@@ -48,7 +48,7 @@ files:
   # The Vite plugin that lists the modules of each built chunk. The first-screen check in
   # tools/check-bundle.ts reads its list, so the plugin ships with the check. A project adds
   # it to the Vite config of each client app. The rest of packages/app-build belongs to the project.
-  - path: packages/app-build/runtime/chunk-modules.ts
+  - path: apps/web/lib/chunk-modules.ts
     rule: managed
   - path: .agents/skills/
     rule: managed

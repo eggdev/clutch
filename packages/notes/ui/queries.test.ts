@@ -1,0 +1,61 @@
+import { expect, test } from 'bun:test';
+
+import { Query } from '@effect/ui';
+import { createNote, noteRecord, renameNote } from '@repo/notes/contract/notes';
+import { notesClient } from '@repo/notes/runtime/client';
+import { Note } from '@repo/notes/ui/note';
+import { NoteIds } from '@repo/notes/ui/note-ids';
+import { createPool } from '@repo/sync/runtime/pool';
+import { testStamps } from '@repo/sync/testing/pool-state';
+import { ClientSync } from '@repo/sync/ui/client';
+import { Deferred, Effect, Fiber, Layer, Stream } from 'effect';
+
+test('Effect UI stream queries follow optimistic creates, renames and rejection rollback', async () => {
+  const pool = createPool(notesClient.localChanges, notesClient.contract, { stamps: testStamps() });
+  const queryLayers = Layer.merge(NoteIds.layer, Note.layer).pipe(
+    Layer.provide(ClientSync.layer(pool)),
+  );
+  const seen: Array<string | undefined> = [];
+  await Effect.runPromise(
+    Effect.scoped(
+      Effect.gen(function* () {
+        const initial = yield* Deferred.make<null>();
+        const created = yield* Deferred.make<null>();
+        const renamed = yield* Deferred.make<null>();
+        const rejected = yield* Deferred.make<null>();
+        const fiber = yield* Note.changes({ id: 'n1' }).pipe(
+          Stream.runForEach((result) =>
+            Effect.gen(function* () {
+              if (result._tag !== 'Success') {
+                return;
+              }
+              seen.push(result.value?.title);
+              yield* Deferred.succeed([initial, created, renamed, rejected][seen.length - 1], null);
+            }),
+          ),
+          Effect.forkScoped,
+        );
+        yield* Deferred.await(initial);
+        pool.run(createNote, { id: 'n1', spaceId: 'general', title: 'Draft' });
+        yield* Deferred.await(created);
+        expect(yield* NoteIds.get({ spaceId: 'general' })).toEqual(['n1']);
+        expect(yield* NoteIds.get({ spaceId: 'other' })).toEqual([]);
+        const renameId = pool.run(renameNote, { id: 'n1', title: 'Updated' });
+        yield* Deferred.await(renamed);
+        pool.settle([
+          {
+            transactionId: renameId,
+            status: 'rejected',
+            syncId: null,
+            reason: 'Refused',
+            code: 'failed',
+          },
+        ]);
+        yield* Deferred.await(rejected);
+        yield* Fiber.interrupt(fiber);
+      }),
+    ).pipe(Effect.provide(Layer.merge(queryLayers, Query.layer()))),
+  );
+  expect(seen).toEqual([undefined, 'Draft', 'Updated', 'Draft']);
+  expect(pool.get(noteRecord, 'n1')?.title).toBe('Draft');
+});

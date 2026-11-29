@@ -1,23 +1,7 @@
 /*
- * The token file. Each role from docs/contributing/architecture/styling.md has
- * a value for each scheme. apps/app/global.css imports this file after
- * Tailwind's layers.
- *
- * `@theme` maps the roles to Tailwind classes, and starts from `--*: initial`,
- * so no default Tailwind color, font or radius works.
- *
- * Light values are on `:root`. Dark values are on `.dark`: on the web, the boot
- * script puts the `dark` class on <html>. The native style build reads the
- * `.dark` block as `@media (prefers-color-scheme: dark)`, so a device follows
- * its own scheme.
- *
- * Sizes are in rem, so the web follows the font size that a reader set. The
- * native style compile reads 1 rem as 16 px. A line height is a ratio of its
- * size. Colors are in hex, with the OKLCH value beside each:
- * the native style compiler reads no OKLCH. No token mixes colors, and no
- * class has an opacity modifier, a slash and a number after a color class,
- * because the native compiler draws both wrong. The native style compile
- * stops when it finds one.
+ * Shared semantic tokens. Web imports this stylesheet through apps/web/global.css.
+ * tools/design-tokens.ts generates native palette values from these blocks.
+ * Web sizes use rem; native dimensions use the same 16-point base.
  */
 
 /* The colors read the scheme's variable in each class, so a nested scheme works. */
@@ -186,19 +170,4 @@
 }
 @utility transition-field {
   transition-property: background-color, border-color;
-}
-
-/*
- * NativeWind points `font-sans` at the system font of each platform. The theme
- * above replaces that with the list of the web, so each platform gets its
- * system font again.
- */
-:root {
-  @media ios {
-    --font-sans: System;
-  }
-
-  @media android {
-    --font-sans: SystemAndroid;
-  }
 }

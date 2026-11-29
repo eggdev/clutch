@@ -112,3 +112,6 @@ factory:
     github: [factory]
     linear: []
     tracker: [todo]
+
+journeys:
+  webApp: apps/web

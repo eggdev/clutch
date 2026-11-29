@@ -12,7 +12,7 @@ rules that keep them from building or starting devices they do not need.
 - A script in this repository drives the device that its caller opened. It
   never opens or closes one.
 
-The template has one native app, `apps/app`. It runs on the web and on iOS.
+The template has one native app, `apps/native`. It runs on iOS through Effect UI and Fabric. Web has a separate app.
 Android is a kickoff choice. See [client](../architecture/client.md#profiles).
 
 ## The device pool
@@ -248,7 +248,7 @@ reads each command of a shell line after its runner, such as `npx`, `bunx`,
 | `eas simulator`                                              | Starts a cloud simulator  | Open a [pool device](#the-device-pool) |
 | `eas build`, `eas build:dev`, `eas build:run`                | Makes a native build      | `mise exec -- bun run native:build`    |
 | `expo run:ios`, `expo run:android`, `expo prebuild`          | Makes a native build      | `mise exec -- bun run native:build`    |
-| `one run:ios`, `one run:android`, `one prebuild`             | Makes a native build      | `mise exec -- bun run native:build`    |
+| `one run:ios`, `one run:android`, `expo prebuild`            | Makes a native build      | `mise exec -- bun run native:build`    |
 | `react-native run-ios` and the other run and build commands  | Makes a native build      | `mise exec -- bun run native:build`    |
 | `xcodebuild`, except `-list` and the other read flags        | Makes a native build      | `mise exec -- bun run native:build`    |
 | `gradlew` with an `assemble`, `bundle` or `install` task     | Makes or installs a build | `mise exec -- bun run native:build`    |

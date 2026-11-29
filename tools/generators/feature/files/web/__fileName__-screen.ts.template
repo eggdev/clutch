@@ -1,0 +1,11 @@
+import { Html } from '@effect/ui/html';
+import { Screen } from '@repo/design-system/ui/web';
+import { Schema } from 'effect';
+
+export const <%= className %>Screen = Html.component({
+  name: '<%= className %>Screen', model: Schema.Null, message: Schema.Never,
+}).make({
+  init: () => null,
+  update: ($) => $.model,
+  view: (h) => Screen(h).children(h.h1.class('text-heading font-semibold').children('<%= heading %>')),
+});

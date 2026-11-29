@@ -1,0 +1,46 @@
+{
+  "name": "web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build:web": "vite build && bun ../../tools/web/service-worker.ts dist/client"
+  },
+  "dependencies": {
+    "@effect/ui": "https://pkg.pr.new/Effect-TS/ui/@effect/ui@1b89db4f3f99ea4996fc6b5065a0c3a25c728fad",
+    "@features/notes": "workspace:*",
+    "@repo/access": "workspace:*",
+    "@repo/design-system": "workspace:*",
+    "@repo/notes": "workspace:*",
+    "@repo/sync": "workspace:*",
+    "effect": "4.1.6"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "4.3.3",
+    "tailwindcss": "4.3.3",
+    "vite": "8.3.5"
+  },
+  "nx": {
+    "tags": [
+      "type:app",
+      "scope:product",
+      "platform:web"
+    ],
+    "targets": {
+      "dev": {
+        "executor": "nx:run-commands",
+        "continuous": true,
+        "options": {
+          "command": "vite",
+          "cwd": "apps/web"
+        }
+      },
+      "typecheck": {
+        "executor": "nx:run-commands",
+        "options": {
+          "command": "tsgo --build apps/web/tsconfig.json"
+        }
+      }
+    }
+  }
+}

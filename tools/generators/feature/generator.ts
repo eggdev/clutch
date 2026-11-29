@@ -1,7 +1,8 @@
 import path from 'node:path';
 
 import type { Tree } from '@nx/devkit';
-import { generateFiles, names } from '@nx/devkit';
+import { generateFiles, names, readJson } from '@nx/devkit';
+import { isNativeApp } from '@tools/apps';
 import { addGate } from '@tools/generators/shared/gates.ts';
 import {
   addAppDependency,
@@ -46,30 +47,43 @@ function addJourneyFlow(tree: Tree, id: string) {
   tree.write(verificationFile, `${JSON.stringify(config, null, 2)}\n`);
 }
 
+function uiVersion(tree: Tree, name: string): string {
+  for (const app of clientAppDirectories(tree)) {
+    const version = readJson(tree, `${app}/package.json`).dependencies?.[name];
+    if (typeof version === 'string') {
+      return version;
+    }
+  }
+  throw new Error(`No client app declares ${name}. Install its pinned snapshot first.`);
+}
+
 /**
- * Writes a feature with its gate, a screen, an empty `components/` and a
+ * Writes a feature with its gate, platform views and a
  * draft journey, then registers it: a primitive, the gate in the `one-gate`
  * lint options, a route in the client app, and the journey as a verify flow.
  */
 export function addFeature(tree: Tree, options: FeatureOptions) {
   const name = names(options.name);
   const directory = `features/${name.fileName}`;
+  const apps = clientAppDirectories(tree);
+  const hasNative = apps.some((app) => isNativeApp(readJson(tree, `${app}/package.json`)));
   const title = name.fileName.replaceAll('-', ' ');
   writeProject(tree, {
     directory,
     name: `@features/${name.fileName}`,
     tag: 'type:feature',
     // The screen is made of the components of the design system.
-    dependencies: { '@repo/design-system': 'workspace:*', react: versionOf(tree, 'react') },
+    dependencies: {
+      '@repo/design-system': 'workspace:*',
+      effect: versionOf(tree, 'effect'),
+      '@effect/ui': uiVersion(tree, '@effect/ui'),
+      ...(hasNative ? { '@effect/ui-native': uiVersion(tree, '@effect/ui-native') } : {}),
+    },
     // The journey imports the accessibility check from @repo/journeys.
     devDependencies: {
       '@repo/journeys': 'workspace:*',
-      '@types/react': versionOf(tree, '@types/react'),
-      // The types that give React Native components a `className` prop.
-      'react-native-css': versionOf(tree, 'react-native-css'),
     },
     references: ['../../packages/design-system'],
-    react: true,
   });
   const substitutions = {
     ...name,
@@ -77,6 +91,9 @@ export function addFeature(tree: Tree, options: FeatureOptions) {
     heading: `${title.charAt(0).toUpperCase()}${title.slice(1)}`,
   };
   generateFiles(tree, path.join(import.meta.dirname, 'files'), directory, substitutions);
+  if (!hasNative) {
+    tree.delete(`${directory}/native/${name.fileName}-screen.ts`);
+  }
   addPrimitive(tree, {
     id: `${name.fileName}-feature`,
     group: 'product',
@@ -87,14 +104,51 @@ export function addFeature(tree: Tree, options: FeatureOptions) {
     docs: ['docs/principles/one-gate-per-feature.md'],
   });
   addJourneyFlow(tree, `${name.fileName}-open`);
-  // The route is a file in the first client app that has an `app/` folder (One's file routes).
-  const app = clientAppDirectories(tree).find((item) => tree.children(`${item}/app`).length > 0);
-  if (app) {
-    const route = `${app}/app/${name.fileName}.tsx`;
-    addGate(tree, `/${name.fileName}`, `${directory}/gate.ts`, route);
-    generateFiles(tree, path.join(import.meta.dirname, 'route'), `${app}/app`, substitutions);
+  for (const app of apps) {
+    const routesFile = `${app}/src/routes.ts`;
+    const appFile = `${app}/src/app.ts`;
+    const routes = tree.read(routesFile, 'utf-8');
+    const source = tree.read(appFile, 'utf-8');
+    if (
+      routes === null ||
+      source === null ||
+      !routes.includes('Route.union({') ||
+      !source.includes('NotFound:')
+    ) {
+      throw new Error(
+        `${app} needs src/routes.ts with Route.union and src/app.ts with a NotFound route before generating a feature.`,
+      );
+    }
+    const platform = isNativeApp(readJson(tree, `${app}/package.json`)) ? 'native' : 'web';
+    tree.write(
+      routesFile,
+      routes.replace(
+        'Route.union({',
+        `Route.union({\n  ${name.className}: Route.make('/${name.fileName}'),`,
+      ),
+    );
+    const screen = `${name.className}Screen`;
+    const imported =
+      platform === 'web'
+        ? `const ${screen} = Component.lazy('${screen}', async () => { const feature = await import('@features/${name.fileName}/web/${name.fileName}-screen'); return feature.${screen}; });`
+        : `import { ${screen} } from '@features/${name.fileName}/native/${name.fileName}-screen';`;
+    const call =
+      platform === 'web'
+        ? `${name.className}: () => ${screen}(h, { fallback: () => h.p.children('Loading…') }),`
+        : `${name.className}: () => ${screen}(s, {}),`;
+    const wired = source.replace('NotFound:', `${call}\nNotFound:`);
+    tree.write(
+      appFile,
+      platform === 'web' ? wired.replace('const ', `${imported}\nconst `) : `${imported}\n${wired}`,
+    );
     addAppDependency(tree, `${app}/package.json`, `@features/${name.fileName}`);
   }
+  addGate(
+    tree,
+    `/${name.fileName}`,
+    `${directory}/gate.ts`,
+    apps.map((app) => `${app}/src/app.ts`),
+  );
 }
 
 /** Adds a feature, and returns the step that installs and formats the result. */

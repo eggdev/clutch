@@ -26,25 +26,25 @@
     "recap:upsert": "bun tools/recap/upsert-recap-block.ts",
     "clutch": "bun tools/clutch.ts",
     "pr": "bun tools/github/pr.ts",
-    "visual": "bun tools/journeys/visual-pull.ts"
+    "visual": "bun tools/journeys/visual-pull.ts",
+    "tokens": "bun tools/design-tokens.ts"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.0",
-    "@babel/core": "8.0.9",
     "@nx/js": "23.3.0",
     "@nx/oxlint": "23.3.0",
     "@playwright/test": "1.64.1",
+    "@swc-node/register": "1.12.1",
+    "@swc/core": "1.16.22",
     "@types/bun": "1.4.3",
     "@types/node": "22.20.5",
     "@typescript/native-preview": "7.0.0-dev.20260707.2",
-    "babel-plugin-react-compiler": "1.0.0",
     "knip": "6.39.0",
     "lint-staged": "17.6.0",
     "nx": "23.3.0",
     "oxfmt": "0.74.0",
     "oxlint": "1.88.0",
     "portless": "0.15.12",
-    "react-native-web": "0.21.2",
     "stylelint": "17.16.0",
     "stylelint-high-performance-animation": "2.0.0",
     "tslib": "2.8.1",
@@ -53,8 +53,7 @@
     "yaml": "2.9.1"
   },
   "overrides": {
-    "image-size": "2.0.4",
-    "lightningcss": "1.30.1",
+    "@effect/ui": "https://pkg.pr.new/Effect-TS/ui/@effect/ui@1b89db4f3f99ea4996fc6b5065a0c3a25c728fad",
     "undici": "7.30.1"
   },
   "packageManager": "bun@1.4.2",
@@ -337,7 +336,8 @@
           "check-clutch-issues",
           "check-factory",
           "check-ratchets",
-          "check-changeset"
+          "check-changeset",
+          "check-design-tokens"
         ]
       },
       "check-journeys": {
@@ -430,11 +430,14 @@
           "command": "bun tools/check-changeset.ts"
         },
         "cache": false
+      },
+      "check-design-tokens": {
+        "executor": "nx:run-commands",
+        "options": {
+          "command": "bun tools/design-tokens.ts --check"
+        },
+        "cache": false
       }
     }
-  },
-  "patchedDependencies": {
-    "one@1.27.1": "patches/one@1.27.1.patch",
-    "vxrn@1.27.1": "patches/vxrn@1.27.1.patch"
   }
 }

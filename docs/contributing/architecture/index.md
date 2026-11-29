@@ -51,8 +51,10 @@ other packages.
 ```
 features/<name>/
   gate.ts        the one way into the feature
-  screens/       what a route renders
-  components/    parts used by this feature only
+  model/         shared Models, Messages, Queries and Commands
+  web/           HTML views and their tests
+  native/        native views and their tests
+  journeys/      behavior on each shipped platform
 ```
 
 When two features need the same part, it moves into a package: the design
@@ -99,13 +101,14 @@ feature folder with other parts. The
 
 ## Source of truth in code
 
-| File                           | Starts                                                          |
-| ------------------------------ | --------------------------------------------------------------- |
-| `apps/app/lib/boot.ts`         | The composition root: local database, object pool, render, sync |
-| `apps/app/app/_layout+ssg.tsx` | The root layout and the web document                            |
-| `apps/app/lib/packages.ts`     | The client half of each package, written by `nx sync`           |
-| `apps/api/src/main.ts`         | The API composition root: database driver, actor, HTTP server   |
-| `apps/api/src/packages.ts`     | The server half of each package, written by `nx sync`           |
+| File                       | Starts                                                          |
+| -------------------------- | --------------------------------------------------------------- |
+| `apps/web/lib/start.ts`    | The composition root: local database, object pool, render, sync |
+| `apps/web/src/app.ts`      | The web root view and route matching                            |
+| `apps/web/lib/packages.ts` | The client half of each package, written by `nx sync`           |
+| `apps/native/src/main.ts`  | Native composition root: SQLite, pool, Fabric and router        |
+| `apps/api/src/main.ts`     | The API composition root: database driver, actor, HTTP server   |
+| `apps/api/src/packages.ts` | The server half of each package, written by `nx sync`           |
 
 <!-- kickoff: One line for each other entry point, router and composition root: the file and what it starts. -->
 
@@ -113,8 +116,8 @@ feature folder with other parts. The
 
 - [Server](./server.md): Effect services, Layers, edges, errors, SQL and the
   event log
-- [Client](./client.md): the React core, the router, the effect-hook ban and
-  the stack profiles
+- [Client](./client.md): Effect UI components, typed routes, shared services and
+  separate web and native hosts
 - [Contract](./contract.md): the records, commands and load functions of each
   package, the manifest, the digest and the check of the snapshot
 - [Local-first sync](./local-first-sync.md): the object pool, the transaction

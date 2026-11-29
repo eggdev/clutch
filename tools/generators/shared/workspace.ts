@@ -43,8 +43,6 @@ type Project = {
   readonly dependencies: Record<string, string>;
   readonly devDependencies?: Record<string, string>;
   readonly references: ReadonlyArray<string>;
-  /** Whether the project holds `.tsx` files, so its tsconfig names the React JSX runtime. */
-  readonly react: boolean;
 };
 
 /** The package.json and the three tsconfig files of a new package or feature. */
@@ -72,14 +70,12 @@ export function writeProject(tree: Tree, project: Project) {
   });
   const compilerOptions = {
     lib: ['es2024', 'dom', 'dom.iterable'],
-    ...(project.react ? { jsx: 'react-jsx' } : {}),
+    exactOptionalPropertyTypes: true,
   };
   // A feature's journeys run in Playwright, so the spec config checks them.
   const journeys = project.tag === 'type:feature';
   writeJson(tree, `${project.directory}/tsconfig.json`, {
     extends: '../../tsconfig.base.json',
-    // knip reads the JSX runtime here to see that a `.tsx` file uses React.
-    ...(project.react ? { compilerOptions: { jsx: 'react-jsx', jsxImportSource: 'react' } } : {}),
     files: [],
     references: [{ path: './tsconfig.lib.json' }, { path: './tsconfig.spec.json' }],
   });
@@ -89,8 +85,7 @@ export function writeProject(tree: Tree, project: Project) {
       outDir: 'out-tsc/lib',
       tsBuildInfoFile: 'out-tsc/lib/tsconfig.lib.tsbuildinfo',
       ...compilerOptions,
-      // A React project styles React Native components with `className`.
-      types: project.react ? ['react-native-css/types'] : [],
+      types: [],
     },
     include: ['**/*.ts', '**/*.tsx'],
     exclude: [
@@ -108,7 +103,7 @@ export function writeProject(tree: Tree, project: Project) {
     compilerOptions: {
       outDir: 'out-tsc/spec',
       tsBuildInfoFile: 'out-tsc/spec/tsconfig.spec.tsbuildinfo',
-      types: project.react ? ['bun', 'react-native-css/types'] : ['bun'],
+      types: ['bun'],
       ...compilerOptions,
     },
     include: [

@@ -297,7 +297,7 @@ test('the web flow covers each workspace package that an app depends on', async 
   const read = async (file: string) => JSON.parse(await readFile(path.join(repo, file), 'utf-8'));
   const verify = await read('.agents/skills/verify/verification.json');
   const paths: Array<string> = verify.flows['notes-sync'].paths;
-  const queue = ['apps/app', 'apps/api'];
+  const queue = ['apps/web', 'apps/api'];
   for (const folder of queue) {
     const manifest = await read(`${folder}/package.json`);
     for (const name of Object.keys({ ...manifest.dependencies, ...manifest.devDependencies })) {

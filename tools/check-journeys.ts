@@ -66,8 +66,10 @@ function shippedOn(root: string, feature: string): Array<keyof typeof platforms>
 
 /** Whether the feature has a screen file. A feature with no screen has nothing to drive yet. */
 function hasScreen(root: string, feature: string): boolean {
-  const screens = path.join(root, 'features', feature, 'screens');
-  return existsSync(screens) && readdirSync(screens).some((name) => name !== '.gitkeep');
+  return ['web', 'native'].some((platform) => {
+    const screens = path.join(root, 'features', feature, platform);
+    return existsSync(screens) && readdirSync(screens).some((name) => name !== '.gitkeep');
+  });
 }
 
 export function missingJourneys(root: string, all: ReadonlyArray<Journey>): Array<string> {

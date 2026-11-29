@@ -28,7 +28,7 @@ The engine is our own code, not a vendor.
 | Local database | `packages/sync/types/local-database.ts` (the seam), `runtime/indexed-db.ts` (web) | Client                        |
 | Boot           | `packages/sync/runtime/boot.ts`                                                   | Client                        |
 | Transport      | `packages/sync/runtime/transport.ts`                                              | Client, after the first paint |
-| React bindings | `packages/sync/ui/sync-provider.tsx`                                              | Client                        |
+| React bindings | `packages/sync/ui/client.ts`                                                      | Client                        |
 | Protocol       | `packages/sync/types/protocol.ts`                                                 | Both                          |
 | Contract       | `packages/sync/contract/`: the fields, groups, records, commands and manifest     | Both                          |
 | Event log      | `packages/sync/service/event-log.ts`, `packages/sync/repo/events.ts`              | Server                        |
@@ -298,7 +298,7 @@ device. Eight rules hold this.
   build does not hear the message. The actor of each waiting row then keeps
   its work from going out as the next person.
 
-`endSessionOnDevice` in `apps/app/lib/boot.ts` calls `endSession`, then starts
+`endSessionOnDevice` in `apps/web/lib/start.ts` calls `endSession`, then starts
 the app again with an empty pool. The app calls it on a 4401 close and on a
 `Pull` that fails with `SessionEnded`. A project's sign-out screen calls it
 after its identity vendor signs out, also offline.

@@ -24,22 +24,19 @@ async function workspace(): Promise<Tree> {
   for (const file of [
     'docs/contributing/architecture/primitives.yaml',
     'oxlint.config.ts',
-    'apps/app/app/index.tsx',
-    'apps/app/package.json',
-    'apps/app/vite.config.ts',
+    'apps/web/src/app.ts',
+    'apps/web/src/routes.ts',
+    'apps/web/package.json',
+    'apps/web/vite.config.ts',
+    'apps/native/src/app.ts',
+    'apps/native/src/routes.ts',
+    'apps/native/package.json',
     'apps/api/package.json',
   ]) {
     tree.write(file, await readFile(path.join(root, file), 'utf-8'));
   }
   tree.write(verificationFile, JSON.stringify({ name: 'acme', flows: {} }));
-  for (const name of [
-    'effect',
-    'react',
-    '@types/react',
-    'react-native-css',
-    'drizzle-orm',
-    'drizzle-kit',
-  ]) {
+  for (const name of ['effect', 'drizzle-orm', 'drizzle-kit']) {
     tree.write(`node_modules/${name}/package.json`, JSON.stringify({ version: '1.0.0' }));
   }
   return tree;
@@ -95,13 +92,17 @@ function lintFolder(folder: string): Array<string> {
  * meets the real helpers. It lists each `error TS` block of the output, so an
  * empty list means the package compiles.
  */
-async function typeErrorsOf(tree: Tree, packageName: string): Promise<Array<string>> {
+async function typeErrorsOf(
+  tree: Tree,
+  packageName: string,
+  tier: 'packages' | 'features' = 'packages',
+): Promise<Array<string>> {
   // A fresh checkout has no `.data/` yet.
   await mkdir(path.join(root, '.data'), { recursive: true });
   const folder = await mkdtemp(path.join(root, '.data', 'generated-types-'));
   try {
     for (const change of tree.listChanges()) {
-      if (change.type !== 'DELETE' && change.path.startsWith(`packages/${packageName}/`)) {
+      if (change.type !== 'DELETE' && change.path.startsWith(`${tier}/${packageName}/`)) {
         await mkdir(path.join(folder, path.dirname(change.path)), { recursive: true });
         await writeFile(path.join(folder, change.path), change.content ?? '');
       }
@@ -115,15 +116,22 @@ async function typeErrorsOf(tree: Tree, packageName: string): Promise<Array<stri
           composite: false,
           emitDeclarationOnly: false,
           declarationMap: false,
-          jsx: 'react-jsx',
+          exactOptionalPropertyTypes: true,
+          types: ['node'],
           lib: ['es2024', 'dom', 'dom.iterable'],
           paths: {
-            [`@repo/${packageName}/*`]: [path.join(folder, `packages/${packageName}/*`)],
+            [`@repo/${packageName}/*`]: [path.join(folder, `${tier}/${packageName}/*`)],
             '@repo/*': [path.join(root, 'packages/*')],
+            [`@features/${packageName}/*`]: [path.join(folder, `${tier}/${packageName}/*`)],
+            '@features/*': [path.join(root, 'features/*')],
           },
         },
-        include: [`packages/${packageName}/**/*.ts`, `packages/${packageName}/**/*.tsx`],
-        exclude: [`packages/${packageName}/**/*.test.ts`, `packages/${packageName}/**/*.test.tsx`],
+        include: [`${tier}/${packageName}/**/*.ts`, `${tier}/${packageName}/**/*.tsx`],
+        exclude: [
+          `${tier}/${packageName}/**/*.test.ts`,
+          `${tier}/${packageName}/**/*.test.tsx`,
+          `${tier}/${packageName}/journeys/**`,
+        ],
       }),
     );
     const run = Bun.spawnSync([
@@ -206,27 +214,33 @@ test('a package, a command and a feature pass lint, the structure check and the 
     'export const billingServer = serverPackage(billingContract, {\n  changes: [archiveInvoiceServer, openInvoiceServer],\n  jobs: [sendInvoice],\n  routes: [],\n  migrate: migrateBilling,\n});',
   );
   expect(tree.listChanges().map((change) => change.path)).not.toContain('apps/api/src/packages.ts');
-  expect(tree.listChanges().map((change) => change.path)).not.toContain('apps/app/lib/packages.ts');
+  expect(tree.listChanges().map((change) => change.path)).not.toContain('apps/web/lib/packages.ts');
   expect(tree.read('packages/billing/repo/schema.ts', 'utf-8')).toContain(
     "export const invoiceRecords = pgTable('invoice', {",
   );
   expect(tree.exists('packages/billing/repo/invoice.test.ts')).toBe(true);
   expect(tree.children('packages/billing/repo/migrations')).toEqual(['.gitkeep']);
-  expect(tree.read('apps/app/app/billing.tsx', 'utf-8')).toContain(
-    "import { BillingScreen } from '@features/billing/screens/billing-screen';",
+  expect(tree.read('apps/web/src/routes.ts', 'utf-8')).toContain("Billing: Route.make('/billing')");
+  expect(tree.read('apps/native/src/routes.ts', 'utf-8')).toContain(
+    "Billing: Route.make('/billing')",
   );
-  expect(tree.read('apps/app/app/billing.tsx', 'utf-8')).toContain(
-    'export default function BillingRoute() {',
+  expect(tree.read('apps/web/src/app.ts', 'utf-8')).toContain(
+    "import('@features/billing/web/billing-screen')",
   );
-  expect(
-    JSON.parse(tree.read('apps/app/package.json', 'utf-8') ?? '{}').dependencies,
-  ).toMatchObject({ '@features/billing': 'workspace:*' });
+  expect(tree.read('apps/native/src/app.ts', 'utf-8')).toContain(
+    "import { BillingScreen } from '@features/billing/native/billing-screen'",
+  );
+  for (const app of ['web', 'native']) {
+    expect(
+      JSON.parse(tree.read(`apps/${app}/package.json`, 'utf-8') ?? '{}').dependencies,
+    ).toMatchObject({ '@features/billing': 'workspace:*' });
+  }
   expect(tree.read('features/billing/journeys/billing-open.journey.ts', 'utf-8')).toContain(
     "open('/billing'),",
   );
   expect(tree.exists('features/billing/journeys/billing-open.pw.ts')).toBe(false);
   expect(tree.read('oxlint.config.ts', 'utf-8')).toContain(
-    "'/billing': { gate: 'features/billing/gate.ts', routes: 'apps/app/app/billing.tsx' }",
+    "'/billing': { gate: 'features/billing/gate.ts', routes: ['apps/native/src/app.ts', 'apps/web/src/app.ts'], constructors: ['AppRoute.Billing'] }",
   );
   const registry = tree.read('docs/contributing/architecture/primitives.yaml', 'utf-8') ?? '';
   expect(registry).toContain('  - id: billing\n');
@@ -237,6 +251,7 @@ test('a package, a command and a feature pass lint, the structure check and the 
     expect(checkJourneys(folder)).toEqual([]);
   });
   expect(await typeErrorsOf(tree, 'billing')).toEqual([]);
+  expect(await typeErrorsOf(tree, 'billing', 'features')).toEqual([]);
 }, 120_000);
 
 test('a package needs contract/ or types/, and names only known sections', () => {

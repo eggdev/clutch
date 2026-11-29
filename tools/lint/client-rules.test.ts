@@ -25,42 +25,20 @@ test('a screen that loads its data in an effect fails twice: the effect and the 
   ]);
 });
 
-test('each way around the effect ban fails', async () => {
+test('application views use Effect UI and cannot import React hooks', async () => {
   expect(
     await lint(
       {
-        'features/notes/components/a.tsx':
-          "import { useLayoutEffect } from 'react'; export const x = useLayoutEffect;",
-        'features/notes/components/b.tsx':
-          "import { useEffect as onMount } from 'react'; export const x = onMount;",
-        'features/notes/components/c.tsx':
-          "import * as React from 'react'; export const x = React.useEffect;",
-        'features/notes/components/d.tsx':
-          "import React from 'react'; export const x = React.useInsertionEffect;",
-        'packages/notes/service/notes.ts':
-          "import { useEffect } from 'react'; export const x = useEffect;",
+        'features/notes/web/note-row.ts':
+          "import { useState } from 'react'; export const x = useState;",
+        'packages/sync/ui/old.ts': "import { useEffect } from 'react'; export const x = useEffect;",
       },
       plugins,
     ),
   ).toEqual([
-    'features/notes/components/a.tsx eslint/no-restricted-imports',
-    'features/notes/components/b.tsx eslint/no-restricted-imports',
-    'features/notes/components/c.tsx eslint/no-restricted-imports',
-    'features/notes/components/c.tsx repo-effect/no-react-effects',
-    'features/notes/components/d.tsx repo-effect/no-react-effects',
-    'packages/notes/service/notes.ts eslint/no-restricted-imports',
+    'features/notes/web/note-row.ts eslint/no-restricted-imports',
+    'packages/sync/ui/old.ts eslint/no-restricted-imports',
   ]);
-  expect(
-    await lint(
-      {
-        'packages/sync/ui/sync-provider.tsx':
-          "import { useEffect, useSyncExternalStore } from 'react'; export const x = [useEffect, useSyncExternalStore];",
-        'features/notes/screens/list.tsx':
-          "import { useState } from 'react'; export const x = useState;",
-      },
-      plugins,
-    ),
-  ).toEqual([]);
 });
 
 test('client code never uses the network or device storage, and the sync engine may', async () => {
@@ -95,32 +73,15 @@ test('client code never uses the network or device storage, and the sync engine 
   ).toEqual([]);
 });
 
-test('client code imports Effect and schemas as types only', async () => {
+test('client services and portable contracts can use Effect and schemas', async () => {
   expect(
     await lint(
       {
-        'features/notes/components/note-row.tsx':
-          "import { Note } from '@repo/notes/types/note'; export const x = Note;",
-        'packages/notes/ui/use-notes.ts':
-          "import { Schema } from 'effect'; export const x = Schema;",
+        'features/notes/web/note-row.ts':
+          "import { Component } from '@effect/ui'; export const x = Component;",
+        'packages/notes/ui/note.ts': "import { Schema } from 'effect'; export const x = Schema;",
         'packages/notes/contract/notes.ts':
-          "import { RpcClient } from 'effect/rpc'; export const x = RpcClient;",
-      },
-      plugins,
-    ),
-  ).toEqual([
-    'features/notes/components/note-row.tsx eslint/no-restricted-imports',
-    'packages/notes/contract/notes.ts eslint/no-restricted-imports',
-    'packages/notes/ui/use-notes.ts eslint/no-restricted-imports',
-  ]);
-  expect(
-    await lint(
-      {
-        'features/notes/components/note-row.tsx':
-          "import type { Note } from '@repo/notes/types/note'; import { type Effect } from 'effect'; export type X = [Note, Effect.Effect<1>];",
-        'packages/notes/types/note.ts': "import { Schema } from 'effect'; export const x = Schema;",
-        'packages/notes/screens.test.tsx':
-          "import { Effect } from 'effect'; export const x = Effect;",
+          "import { Schema } from 'effect'; export const x = Schema;",
       },
       plugins,
     ),

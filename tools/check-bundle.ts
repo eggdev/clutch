@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 
-import { clientApps, manifestOf } from '@tools/apps';
+import { clientApps, isWebApp, manifestOf } from '@tools/apps';
 
 /**
  * The first screen of a web page: the scripts that the built page names, and
@@ -9,16 +9,14 @@ import { clientApps, manifestOf } from '@tools/apps';
  * in them, which is the code that loads before the first paint. A count does
  * not change between runs, and it names what was added: a byte size does
  * neither. The budget is the count of today for the largest page, so each
- * module that joins a first screen is a reviewed change of this number. No
- * module of Effect may be among them, since Effect code loads after the first
- * paint. See docs/contributing/architecture/client-performance.md.
+ * module that joins a first screen is a reviewed change of this number. The removed React and One stack must not be among them. See docs/contributing/architecture/client-performance.md.
  *
- * The build has no source maps. The `chunkModules` plugin of
- * `@repo/app-build` writes the modules of each chunk beside the manifest.
+ * The build has no source maps. The `chunkModules` plugin from
+ * `apps/web/lib/chunk-modules.ts` writes the modules of each chunk beside the manifest.
  */
 export const budget = 391;
-/** A module of the Effect package, by its path from the repository root. */
-const effectModule = /(?:^|\/)node_modules\/effect\//u;
+/** Frameworks removed from the web client. */
+const obsoleteModule = /(?:^|\/)node_modules\/(?:react(?:-dom|-native-web)?|one|nativewind)\//u;
 /** The list that the `chunkModules` plugin writes, from the folder of the built client. */
 const chunkModulesFile = '.vite/chunk-modules.json';
 
@@ -84,7 +82,7 @@ export function bundleProblems(dist: string): Counted {
   if (!existsSync(listed)) {
     return {
       problems: [
-        `The build wrote no ${chunkModulesFile}, so its modules cannot be counted. Add the \`chunkModules\` plugin of \`@repo/app-build\` to the Vite config of the app.`,
+        `The build wrote no ${chunkModulesFile}, so its modules cannot be counted. Add the \`chunkModules\` plugin from \`apps/web/lib/chunk-modules.ts\` to the Vite config of the app.`,
       ],
       modules: 0,
       page: '',
@@ -105,10 +103,10 @@ export function bundleProblems(dist: string): Counted {
         modules.add(module);
       }
     }
-    const effect = [...modules].filter((module) => effectModule.test(module));
-    if (effect.length) {
+    const obsolete = [...modules].filter((module) => obsoleteModule.test(module));
+    if (obsolete.length) {
       problems.push(
-        `${page}: the first screen holds ${effect.length} modules of Effect, such as ${path.basename(effect[0] ?? '')}. Import Effect and schemas as types only (\`import type\`) in client code, and load Effect code after the first paint.`,
+        `${page}: the first screen holds ${obsolete.length} modules of the obsolete UI stack, such as ${path.basename(obsolete[0] ?? '')}. Use Effect UI controls and remove the obsolete dependency.`,
       );
     }
     if (modules.size === 0) {
@@ -139,26 +137,28 @@ export function bundleProblems(dist: string): Counted {
  * repository with no client app has no first screen.
  */
 export function checkBundle(root: string): Array<Counted & { app: string }> {
-  return clientApps(root).map((name) => {
-    const scripts = manifestOf(root, name).scripts ?? {};
-    const app = `apps/${name}`;
-    const failed = (problem: string) => ({ app, problems: [problem], modules: 0, page: '' });
-    if (!scripts['build:web']) {
-      return failed(
-        `${app}: has no \`build:web\` script, so its first screen cannot be checked. Add the script that builds the web client.`,
-      );
-    }
-    const build = Bun.spawnSync(['bun', 'run', 'build:web'], { cwd: path.join(root, app) });
-    if (build.exitCode !== 0) {
-      return failed(`${app}: \`build:web\` failed:\n${build.stderr.toString()}`);
-    }
-    const dist = ['dist/client', 'dist']
-      .map((folder) => path.join(root, app, folder))
-      .find((folder) => existsSync(path.join(folder, '.vite/manifest.json')));
-    return dist
-      ? { app, ...bundleProblems(dist) }
-      : failed(`${app}: \`build:web\` wrote no manifest in dist/client or dist.`);
-  });
+  return clientApps(root)
+    .filter((name) => isWebApp(manifestOf(root, name)))
+    .map((name) => {
+      const scripts = manifestOf(root, name).scripts ?? {};
+      const app = `apps/${name}`;
+      const failed = (problem: string) => ({ app, problems: [problem], modules: 0, page: '' });
+      if (!scripts['build:web']) {
+        return failed(
+          `${app}: has no \`build:web\` script, so its first screen cannot be checked. Add the script that builds the web client.`,
+        );
+      }
+      const build = Bun.spawnSync(['bun', 'run', 'build:web'], { cwd: path.join(root, app) });
+      if (build.exitCode !== 0) {
+        return failed(`${app}: \`build:web\` failed:\n${build.stderr.toString()}`);
+      }
+      const dist = ['dist/client', 'dist']
+        .map((folder) => path.join(root, app, folder))
+        .find((folder) => existsSync(path.join(folder, '.vite/manifest.json')));
+      return dist
+        ? { app, ...bundleProblems(dist) }
+        : failed(`${app}: \`build:web\` wrote no manifest in dist/client or dist.`);
+    });
 }
 
 if (import.meta.main) {
@@ -179,7 +179,7 @@ if (import.meta.main) {
   } else {
     for (const { app, modules, page } of results) {
       console.log(
-        `The largest first screen of ${app} is ${page}: ${modules} modules load before the first paint, of ${budget} allowed, and none is Effect code.`,
+        `The largest first screen of ${app} is ${page}: ${modules} modules load before the first paint, of ${budget} allowed, and none uses the removed UI stack.`,
       );
     }
   }

@@ -22,9 +22,4 @@
 #   note: >-
 #     A person opens it from a text message, with no app.
 
-- route: apps/app/app/_layout+ssg.tsx
-  reason: ready sooner
-  note: >-
-    The root layout is the one static document. One renders it once at build
-    time. It is the same for every person, so a deep link paints the shell and
-    the theme before any module loads.
+[]

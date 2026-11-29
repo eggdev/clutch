@@ -6,15 +6,11 @@ device already has, not from HTML that a server made.
 
 ## Rules
 
-- **The browser renders each route.** A new route needs no setting to render
-  in the browser. That is the default in every web profile. The Vite config
-  of each One app sets `defaultRenderMode: 'spa'` as one string literal, so
-  `check-structure` can read it.
-- **The root document is the one static file.** It holds `<html>`, `<head>`,
-  the inline shell CSS and the boot script. In `apps/app`, it is the root layout
-  in `apps/app/app/_layout+ssg.tsx`, which One renders once at build time. A deep
-  link paints the shell and the theme before any module loads, and the page
-  fills in when its modules arrive.
+- **The browser renders each route.** The Effect UI browser router handles
+  typed routes. Vite builds a static SPA, with no server loader for account data.
+- **The root document is the one static file.** `apps/web/index.html` holds
+  the document and inline boot script. Deep links serve that document.
+  `apps/web/src/app.ts` matches routes after the client starts.
 - **A server render is an exception for one route.** A route renders on the
   server for one of two reasons. A person must see its content without the
   app, such as from a shared link, in a link preview or in a search engine.
@@ -66,12 +62,9 @@ export async function loader({ params }) {
 The fast path reads the object pool in the browser. The screen shows the last
 known record in the first frame, and the sync engine refreshes it:
 
-```tsx
-// the same route, rendered in the browser
-export function ProjectRoute({ id }: { id: string }) {
-  const project = useRecord(projectModel, id); // no request
-  return <ProjectScreen project={project} />;
-}
+```ts
+// The query watches one record in the durable pool.
+queries: { project: { query: Project, args: ({ props }) => ({ id: props.id }) } }
 ```
 
 ## Related

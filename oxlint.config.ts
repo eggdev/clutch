@@ -1,15 +1,14 @@
 import { defineConfig } from 'oxlint';
 import antiSlop from 'ultracite/oxlint/anti-slop';
 import core from 'ultracite/oxlint/core';
-import react from 'ultracite/oxlint/react';
 
 /**
- * Client code: what runs in the browser or on a device. The React preset,
- * the network ban and the Effect import ban apply here. See
+ * Client code: what runs in the browser or on a device. Effect UI owns views;
+ * the sync engine owns network and storage. See
  * docs/contributing/import-boundaries.md#client-code.
  */
 const client = [
-  '**/apps/app/**/*.{ts,tsx}',
+  '**/apps/native/**/*.{ts,tsx}',
   // This config ships to each project, and a project may name its client app apps/web.
   '**/apps/web/**/*.{ts,tsx}',
   '**/features/**/*.{ts,tsx}',
@@ -18,32 +17,10 @@ const client = [
 /** Client code that is plain TypeScript: the contract and the local change of each command. */
 const portable = ['**/packages/*/contract/**/*.ts', '**/packages/*/commands/**/*.ts'];
 
-/** Effects belong to the sync hooks. Everything else derives in render or runs in a handler. */
+/** Application components use Effect UI. React remains a native platform peer. */
 const effectHooks = {
   name: 'react',
-  importNames: ['useEffect', 'useLayoutEffect', 'useInsertionEffect'],
-  message:
-    'Do not use an effect. Derive the value in render, run the work in an event handler, or read records with the sync hooks (useRecords, useCommand). See docs/principles/local-first.md.',
-};
-/** The first screen holds no Effect code. Type imports are erased, so they stay allowed. */
-const noEffectValues = {
-  paths: [
-    effectHooks,
-    {
-      name: 'effect',
-      allowTypeImports: true,
-      message:
-        'Client code imports Effect types only (`import type`). Effect code loads after the first paint, in the sync transport. See docs/contributing/architecture/client-performance.md.',
-    },
-  ],
-  patterns: [
-    {
-      group: ['effect/*', '@repo/*/types/*'],
-      allowTypeImports: true,
-      message:
-        'Client code imports schema types only (`import type`). A value that UI needs, such as a limit, lives in plain TypeScript in `contract/`, and `types/` builds its schema from it. See docs/contributing/architecture/client-performance.md.',
-    },
-  ],
+  message: 'Use Effect UI components, Commands and Subscriptions.',
 };
 /** Only the sync engine talks to the network or stores data on the device. */
 const networkMessage =
@@ -85,8 +62,6 @@ export default defineConfig({
     '.claude/**',
     '.codex/**',
     '.cursor/**',
-    // `one generate-routes` writes this file, and its own disable comment is not ours.
-    'apps/app/app/routes.d.ts',
   ],
   jsPlugins: [
     // Only the rules turned on below. The rest of the anti-slop preset stays off.
@@ -186,32 +161,25 @@ export default defineConfig({
   },
   overrides: [
     {
-      // Client code: React rules, no Effect values, no network and no device storage.
+      // Client views use Effect UI; network and storage remain behind the sync engine.
       files: client,
-      plugins: react.plugins,
       rules: {
-        ...react.rules,
-        // A component is a function declaration, like every other function
-        // here (`func-style`). One way to write a component.
-        'react/function-component-definition': [
-          'error',
-          { namedComponents: 'function-declaration', unnamedComponents: 'arrow-function' },
-        ],
-        // React Native has no DOM tags, so a component names its role with `role`. This rule asks for DOM tags, and oxlint checks custom components too, so each correct role would fail. The other jsx-a11y rules stay on: they check `aria-*` props, which React Native supports.
-        'jsx-a11y/prefer-tag-over-role': 'off',
-        'no-restricted-imports': ['error', noEffectValues],
+        'no-restricted-imports': ['error', { paths: [effectHooks] }],
         'no-restricted-globals': ['error', ...networkGlobals],
         'no-restricted-properties': ['error', ...networkProperties],
         // A component responds to its container. Only the app shell, the root
         // layout, reads the window width. See docs/principles/mobile-first.md.
-        'repo-layout/no-viewport-reads': ['error', { shell: ['apps/app/app/_layout+ssg.tsx'] }],
+        'repo-layout/no-viewport-reads': [
+          'error',
+          { shell: ['apps/web/src/app.ts', 'apps/native/src/app.ts'] },
+        ],
       },
     },
     {
       // The contract and the local change of each command run on the client too.
       files: portable,
       rules: {
-        'no-restricted-imports': ['error', noEffectValues],
+        'no-restricted-imports': ['error', { paths: [effectHooks] }],
         'no-restricted-globals': ['error', ...networkGlobals],
         'no-restricted-properties': ['error', ...networkProperties],
       },
@@ -237,20 +205,8 @@ export default defineConfig({
     {
       files: ['**/packages/sync/ui/**/*.{ts,tsx}'],
       rules: {
-        'no-restricted-imports': [
-          'error',
-          { paths: noEffectValues.paths.slice(1), patterns: noEffectValues.patterns },
-        ],
+        'no-restricted-imports': ['error', { paths: [effectHooks] }],
       },
-    },
-    {
-      // The design system's Button is the one place that renders `<button>`
-      // (`repo-components/design-system-only`). It forwards `type` and
-      // defaults it to `button`. The rule cannot read a forwarded value, and
-      // each caller still passes a literal.
-      files: ['**/packages/design-system/ui/button.tsx'],
-      plugins: react.plugins,
-      rules: { 'react/button-has-type': 'off' },
     },
     {
       // A type assertion tells the compiler to trust a value, so a wrong
@@ -259,7 +215,7 @@ export default defineConfig({
       // a typed source. See docs/contributing/setup/lint-rules.md#escape-hatches.
       files: [
         '**/apps/api/**/*.{ts,tsx}',
-        '**/apps/app/**/*.{ts,tsx}',
+        '**/apps/native/**/*.{ts,tsx}',
         // A project may name its client app apps/web. See the `client` list above.
         '**/apps/web/**/*.{ts,tsx}',
         '**/features/*/**/*.{ts,tsx}',
@@ -312,7 +268,11 @@ export default defineConfig({
           'error',
           {
             gates: {
-              '/notes': { gate: 'features/notes/gate.ts', routes: 'apps/app/app/notes.tsx' },
+              '/notes': {
+                gate: 'features/notes/gate.ts',
+                constructors: ['AppRoute.Notes'],
+                routes: ['apps/web/src/app.ts', 'apps/native/src/app.ts'],
+              },
             },
           },
         ],
@@ -335,14 +295,8 @@ export default defineConfig({
       rules: { 'import/no-default-export': 'off' },
     },
     {
-      // One loads each route file through its default export, so the screens of
-      // apps/app keep one for their component. Other files stay named.
-      files: ['**/apps/*/app/**/*.{ts,tsx}'],
-      rules: { 'import/no-default-export': 'off' },
-    },
-    {
       // Hermes lacks the ES2023 array methods that return a copy. This file adds each missing one to the prototype, from the method that changes the array.
-      files: ['apps/app/lib/hermes.native.ts'],
+      files: ['apps/native/lib/hermes.ts'],
       rules: { 'no-extend-native': 'off', 'unicorn/no-array-sort': 'off' },
     },
     {

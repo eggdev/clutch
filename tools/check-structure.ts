@@ -7,8 +7,8 @@ import { YAMLParseError, parse } from 'yaml';
 
 /**
  * The shape of each package and feature. A package has only section folders
- * and a few config files at its top. A feature has its gate, `screens/`,
- * `components/` and `journeys/`. The generators make these shapes; this check
+ * and a few config files at its top. A feature has its gate, `model/`,
+ * `web/`, `native/` and `journeys/`. The generators make these shapes; this check
  * rejects any other. An `AGENTS.md` file and its `CLAUDE.md` include can also
  * sit at the top. `check-journeys` checks the journeys, and `check-primitives`
  * checks that each one has a primitive. See
@@ -26,9 +26,10 @@ const projectFiles = new Set([
   'README.md',
   'AGENTS.md',
   'CLAUDE.md',
+  'vitest.config.ts',
 ]);
 const packageFiles = new Set([...projectFiles, 'drizzle.config.ts']);
-const featureFolders = new Set(['screens', 'components', 'journeys']);
+const featureFolders = new Set(['model', 'web', 'native', 'journeys']);
 const skipped = new Set(['node_modules', 'out-tsc', 'dist']);
 
 /** Each folder under `parent` with a package.json, as a repository path. */
@@ -84,7 +85,7 @@ function featureProblems(root: string, folder: string): Array<string> {
     )
     .map(
       (entry) =>
-        `${folder}/${entry.name}${entry.isDirectory() ? '/' : ''}: a feature has only \`gate.ts\`, \`screens/\`, \`components/\` and \`journeys/\`. Move shared code into a package.`,
+        `${folder}/${entry.name}${entry.isDirectory() ? '/' : ''}: a feature has only \`gate.ts\`, \`model/\`, \`web/\`, \`native/\` and \`journeys/\`. Move shared code into a package.`,
     );
   if (!found.some((entry) => entry.name === 'gate.ts' && entry.isFile())) {
     problems.push(

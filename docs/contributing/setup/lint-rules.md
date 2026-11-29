@@ -2,7 +2,7 @@
 
 [`oxlint.config.ts`](../../../oxlint.config.ts) holds the lint baseline. It
 extends the `core` preset of [Ultracite](https://github.com/haydenbleasel/ultracite),
-adds the Ultracite React preset for [client code](#client-code), and then
+configures Effect UI boundaries for [client code](#client-code), and then
 states each choice that differs from them. The repository import policy
 is in the same file. See [import boundaries](../import-boundaries.md).
 
@@ -162,22 +162,20 @@ name that does not navigate passes.
 
 ## Client code
 
-Client code runs in the browser or on a device. It is `apps/app`, `features/`
-and the `ui/` of each package. The `contract/` and the client `commands/` of a
-package run there too. `oxlint.config.ts` applies these rules to client code.
-The import and network rows also apply to `contract/` and `commands/`, through
-the `portable` files in `oxlint.config.ts`:
+Client code runs in the browser or on a device. It includes `apps/web`,
+`apps/native`, features and each package's `ui/` section. Portable contracts
+and local commands run there too.
 
-| Rule                                                   | Rejects                                                                                                                         |
-| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
-| The Ultracite React preset                             | React mistakes, with the React Compiler rules as errors. A component is a function declaration                                  |
-| `no-restricted-imports`                                | `useEffect`, `useLayoutEffect` and `useInsertionEffect`, in any code outside `packages/sync/ui/`                                |
-| `no-restricted-imports`                                | A value import from `effect`, `effect/*` or `@repo/*/types/*`. A type import passes                                             |
-| `no-restricted-globals` and `no-restricted-properties` | `fetch`, `WebSocket`, `XMLHttpRequest`, `EventSource`, `indexedDB`, `localStorage`, `sessionStorage` and `navigator.sendBeacon` |
+| Rule                                                   | Rejects                                                          |
+| ------------------------------------------------------ | ---------------------------------------------------------------- |
+| `no-restricted-imports`                                | React imports in application views; use Effect UI                |
+| `no-restricted-globals` and `no-restricted-properties` | Direct network and device storage outside the sync engine        |
+| `repo-effect/run-at-edges`                             | Running Effect in reusable services or feature code              |
+| `repo-components/design-system-only`                   | Wrapped raw controls, including Effect UI builders and kit calls |
 
-Only the sync engine, `packages/sync`, uses the network and device storage.
-Test files may import Effect, because they run Test Layers. The effect-hook ban
-holds in tests too. See [local first](../../principles/local-first.md).
+Effect and Schema value imports are allowed. Typed Queries read the pool;
+Commands write through it. The sync engine owns transport and persistence.
+See [local first](../../principles/local-first.md).
 
 ## Escape hatches
 
@@ -265,7 +263,7 @@ proves it with code that passes and code that fails.
 
 A component responds to its container, so only the app shell reads the
 window width. The rule's `shell` option in `oxlint.config.ts` lists the shell
-files: the root layout, `apps/app/app/_layout+ssg.tsx`. Tests and `testing/`
+files: the root layout, `apps/web/src/app.ts`. Tests and `testing/`
 are exempt. A query that does not read the width passes, such as
 `(prefers-reduced-motion: reduce)`. A query that is not a string literal
 fails, because lint cannot read it. A `matchMedia` or a window under a local

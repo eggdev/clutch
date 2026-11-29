@@ -268,7 +268,7 @@ native run with no native journey fails.
 A journey in data form compiles to a Maestro flow. The first launch of a flow
 clears the state of the app. Each launch passes two launch arguments.
 `devOrganization` gives the run an organization of its own. The app sends it on
-the sync socket, on iOS only. See `apps/app/lib/server.native.ts`.
+the sync socket, on iOS only. See `apps/native/lib/start.ts`.
 `RCT_jsLocation` tells a debug build where its dev server is. The flow writes
 each name with a leading `-`, such as `-devOrganization`. `agent-device` passes
 each name to the app as it is, and iOS reads an argument as `-name value`.
@@ -336,7 +336,7 @@ journey. `tools/journeys/native.test.ts` runs the runner on a fake device host.
 An `offline` step is left out of an iOS flow. The run prints one sentence that
 says so, because a simulator shares the network of its host. The app loads
 plain HTTP only from `localhost` and its subdomains, as set in
-`apps/app/app.json`.
+`apps/native/app.json`.
 
 A known limit: a native run records only the result and the time of each try.
 It does not measure a layout shift, clicks or axe. The device host also does

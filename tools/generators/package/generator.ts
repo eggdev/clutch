@@ -184,7 +184,6 @@ export function addPackage(tree: Tree, options: PackageOptions) {
     tag: 'type:package',
     dependencies: { effect: versionOf(tree, 'effect') },
     references: [],
-    react: chosen.includes('ui'),
   });
   const title = name.fileName.replaceAll('-', ' ');
   generateFiles(tree, path.join(import.meta.dirname, 'files'), directory, {

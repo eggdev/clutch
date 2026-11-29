@@ -1,0 +1,29 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": "out-tsc/lib",
+    "tsBuildInfoFile": "out-tsc/lib/tsconfig.lib.tsbuildinfo",
+    "lib": ["es2024", "dom", "dom.iterable"],
+    "exactOptionalPropertyTypes": true,
+    "types": ["node"]
+  },
+  "include": ["**/*.ts"],
+  "exclude": ["node_modules", "out-tsc", "dist"],
+  "references": [
+    {
+      "path": "../../features/notes/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/sync/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/access/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/notes/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/design-system/tsconfig.lib.json"
+    }
+  ]
+}

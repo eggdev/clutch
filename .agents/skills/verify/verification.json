@@ -104,12 +104,11 @@
         "features/notes/**",
         "packages/notes/**",
         "packages/sync/**",
-        "apps/app/**",
+        "apps/web/**",
         "apps/api/**",
         "packages/access/**",
         "packages/identity/**",
         "packages/design-system/**",
-        "packages/app-build/**",
         "packages/journeys/**",
         "tools/journeys/**",
         "tools/dev.ts"
