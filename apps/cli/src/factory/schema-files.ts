@@ -1,6 +1,8 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
+import { Schema } from 'effect';
+
 import { kinds } from '@/factory/kinds';
 
 const dialect = 'https://json-schema.org/draft/2020-12/schema';
@@ -13,7 +15,9 @@ const dialect = 'https://json-schema.org/draft/2020-12/schema';
 export function schemaFiles(): Record<string, unknown> {
   const files: Record<string, unknown> = {};
   for (const kind of kinds) {
-    const { title, description, ...rest } = kind.schema;
+    const { title, description, ...rest } = Schema.toJsonSchemaDocument(kind.schema, {
+      onExcessProperty: 'error',
+    }).schema;
     const about =
       kind.format === 'markdown'
         ? `${description} This schema checks the YAML frontmatter of ${kind.path}.`

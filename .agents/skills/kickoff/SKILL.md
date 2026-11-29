@@ -258,15 +258,13 @@ Set up the guardrails for agents:
    [weekly gardening](../../../docs/contributing/harness-engineering.md#weekly-gardening)
    pass. Fill its slot with the agent, its day and its reviewer.
 
-Pick the profile of each client app. The template ships One with Expo and
-React Native in `apps/app`. For a project with no client, delete `apps/app`,
-`features/notes` and the React language entry. For a web-only profile, replace
-the app and delete the native slot in `docs/contributing/architecture/styling.md`.
-Then add the SQLite adapter of the local database. Follow the steps in
-[local database](../../../docs/contributing/architecture/client.md#local-database):
-the driver at an exact version, its vendor entry, `runtime/sqlite.ts` in
-`packages/sync`, and the composition root. A native app is not done until it keeps its pool in
-SQLite.
+Keep the requested Effect UI hosts: `apps/web` uses the HTML host and Vite;
+`apps/native` uses the native host and Expo. They share feature Models,
+Messages, Commands and Queries, with separate platform views. Delete only
+unselected hosts and their dependency and registry entries. The web local
+database uses IndexedDB; native already uses SQLite. Verify persistence and
+queued writes on every retained platform. See
+[client architecture](../../../docs/contributing/architecture/client.md).
 
 A native profile also sets up [native builds and devices](../../../docs/contributing/setup/native.md):
 

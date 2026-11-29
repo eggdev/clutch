@@ -122,6 +122,16 @@ test('a warm notes view preserves space filtering, empty states, row identity an
           pool.run(renameNote, { id: 'n1', title: 'Renamed' });
           yield* TestHost.settle;
           expect(play.root.all(title)[1]).toBe(second);
+          const editing = fieldWithValue('Renamed');
+          const editor = play.root.get(editing);
+          yield* play.type(editing, 'Unsaved draft');
+          pool.run(renameNote, { id: 'n1', title: 'Incoming rename' });
+          yield* TestHost.settle;
+          const dirty = fieldWithValue('Unsaved draft');
+          expect(play.root.get(dirty)).toBe(editor);
+          yield* play.fire(dirty, 'keydown', { key: 'Escape' });
+          yield* play.expect(fieldWithValue('Incoming rename')).toExist();
+
           pool.run(createNote, {
             id: 'new',
             spaceId: 'general',
@@ -131,7 +141,7 @@ test('a warm notes view preserves space filtering, empty states, row identity an
           yield* TestHost.settle;
           expect(play.root.all(title).map((node) => node.props?.value)).toEqual([
             'Newest',
-            'Renamed',
+            'Incoming rename',
             'Second',
           ]);
           const newest = fieldWithValue('Newest');
@@ -144,6 +154,22 @@ test('a warm notes view preserves space filtering, empty states, row identity an
           expect(blurCalls.length).toBe(blursBefore + 1);
           yield* play.click(HtmlLocator.role('button', { name: 'New space' }));
           yield* play.expect(HtmlLocator.role('textbox', { name: 'Space name' })).toExist();
+          pool.load(
+            poolState({
+              lastSyncId: 2,
+              tables: {
+                Note: Array.from({ length: 2000 }, (_, index) => ({
+                  ...note,
+                  id: `large-${index}`,
+                  title: `Row ${index}`,
+                })),
+              },
+              groups: ['space:general'],
+            }),
+          );
+          yield* TestHost.settle;
+          expect(play.root.all(title).length).toBeGreaterThan(0);
+          expect(play.root.all(title).length).toBeLessThanOrEqual(10);
         }),
       ).pipe(
         Effect.provide(

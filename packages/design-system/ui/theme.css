@@ -1,6 +1,6 @@
 /*
  * Shared semantic tokens. Web imports this stylesheet through apps/web/global.css.
- * tools/design-tokens.ts generates native palette values from these blocks.
+ * tools/design-tokens.ts generates native palette, size and type values from these blocks.
  * Web sizes use rem; native dimensions use the same 16-point base.
  */
 
@@ -30,6 +30,8 @@
 
 @theme {
   --spacing: 0.25rem;
+  --height-control: 2.75rem;
+  --height-row: 3.5rem;
 
   --font-sans: system-ui, -apple-system, 'Segoe UI', roboto, 'Helvetica Neue', arial, sans-serif;
   --default-font-family: var(--font-sans);

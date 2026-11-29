@@ -1,5 +1,6 @@
 import { Pressable, SafeArea } from '@effect/ui-native/kit';
 import type * as Native from '@effect/ui-native/Native';
+import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
 import type { NativePalette } from '@repo/design-system/ui/native-tokens';
 
 export function Button<M>(
@@ -23,11 +24,11 @@ export function Button<M>(
     .prop('accessibilityRole', 'button')
     .prop('accessibilityLabel', options.label)
     .style({
-      minHeight: 44,
-      paddingHorizontal: 16,
+      minHeight: nativeMetrics.controlHeight,
+      paddingHorizontal: nativeMetrics.spacing * 4,
       alignItems: 'center',
       justifyContent: 'center',
-      borderRadius: 8,
+      borderRadius: nativeMetrics.radiusControl,
       backgroundColor: options.primary ? colors.accent : colors.surface,
       borderWidth: options.primary ? 0 : 1,
       borderColor: colors.line,
@@ -37,7 +38,7 @@ export function Button<M>(
       h.text
         .style({
           color: options.primary ? colors.onAccent : colors.fg,
-          fontSize: 15,
+          fontSize: nativeMetrics.textLabel,
           fontWeight: '600',
         })
         .children(options.label),
@@ -60,7 +61,14 @@ export function TextField<M>(
     .prop('accessibilityLabel', options.label)
     .prop('maxLength', options.maxLength ?? 200)
     .prop('placeholderTextColor', colors.fgMuted)
-    .style({ minHeight: 44, minWidth: 0, flex: 1, fontSize: 16, color: colors.fg, borderRadius: 8 })
+    .style({
+      minHeight: nativeMetrics.controlHeight,
+      minWidth: 0,
+      flex: 1,
+      fontSize: nativeMetrics.textBody,
+      color: colors.fg,
+      borderRadius: nativeMetrics.radiusControl,
+    })
     .on('input', ({ value }) => options.onUpdate(value));
 }
 
@@ -70,19 +78,23 @@ export const List = <M>(h: Native.H<M>, colors: NativePalette) =>
   h.view.style({
     borderWidth: 1,
     borderColor: colors.line,
-    borderRadius: 12,
+    borderRadius: nativeMetrics.radiusSurface,
     backgroundColor: colors.surface,
     overflow: 'hidden',
   });
 export const ListItem = <M>(h: Native.H<M>, colors: NativePalette) =>
   h.view.style({
-    minHeight: 56,
+    minHeight: nativeMetrics.rowHeight,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
-    paddingHorizontal: 16,
+    gap: nativeMetrics.spacing * 3,
+    paddingHorizontal: nativeMetrics.spacing * 4,
     borderBottomWidth: 1,
     borderBottomColor: colors.line,
   });
 export const Text = <M>(h: Native.H<M>, colors: NativePalette) =>
-  h.text.style({ color: colors.fg, fontSize: 16, lineHeight: 24 });
+  h.text.style({
+    color: colors.fg,
+    fontSize: nativeMetrics.textBody,
+    lineHeight: nativeMetrics.bodyLineHeight,
+  });

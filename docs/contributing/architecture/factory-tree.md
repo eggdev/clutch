@@ -283,14 +283,16 @@ and
 [models](https://github.com/eggdev/clutch/blob/main/apps/cli/schemas/factory/models.schema.json).
 A Markdown kind's schema checks the YAML between the `---` lines.
 
-The schemas in code are the source.
+Effect Schema declarations are the source of both validation and the exported JSON schemas.
+Decoding rejects excess keys and reports every error with its field path.
 `apps/cli/src/factory/schema-files.test.ts` fails when a JSON Schema file
 differs from them.
 
 ## Add a key or a kind
 
 1. Change the kind's file in `apps/cli/src/factory/`, such as `runner.ts`.
-   A schema uses only the keywords in `json-schema.ts`. For a new kind, add a
+   Use Effect Schema checks for constraints and annotations for descriptions.
+   For a new kind, add a
    file, and add the kind to `kinds.ts` and `tree.ts`.
 2. Add a rule across files to `references.ts`, when the key names another
    file.

@@ -352,10 +352,10 @@ export async function main(
 
 if (import.meta.main) {
   try {
-    const [first, platform] = process.argv.slice(2);
+    const [first, platform, journey] = process.argv.slice(2);
     process.exitCode =
       first === '--native'
-        ? await nativeMain(process.cwd(), platform as Platform)
+        ? await nativeMain(process.cwd(), platform as Platform, journey ? { journey } : {})
         : await main(
             process.cwd(),
             first,

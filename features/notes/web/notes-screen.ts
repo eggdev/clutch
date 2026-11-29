@@ -1,14 +1,16 @@
 import { Component } from '@effect/ui';
+import { VirtualList } from '@effect/ui-kit';
 import { Html } from '@effect/ui/html';
+import { NoteDrafts } from '@features/notes/model/note-drafts';
 import {
   notesDefinition,
+  notesContent,
   notesLayers,
   notesLogic,
   NotesMessage,
 } from '@features/notes/model/notes';
 import { NoteRow } from '@features/notes/web/note-row';
 import { SpacesPanel } from '@features/notes/web/spaces-panel';
-import { generalSpaceId } from '@repo/access/contract/access';
 import {
   Button,
   List,
@@ -19,23 +21,12 @@ import {
   TextField,
 } from '@repo/design-system/ui/web';
 import { maxTitleLength } from '@repo/notes/contract/notes';
-import { AsyncResult } from 'effect/reactivity';
 
 export const NotesScreen = Html.component(notesDefinition)
   .make({
     ...notesLogic,
     view: (h, model) => {
-      const member =
-        h.props.spaceId === generalSpaceId ||
-        (AsyncResult.isSuccess(h.queries.membership) && h.queries.membership.value.length > 0);
-      const space = AsyncResult.isSuccess(h.queries.space) ? h.queries.space.value : undefined;
-      const count = AsyncResult.isSuccess(h.queries.count)
-        ? h.queries.count.value?.noteCount
-        : undefined;
-      const ids = AsyncResult.isSuccess(h.queries.notes) ? h.queries.notes.value : [];
-      const rejection = AsyncResult.isSuccess(h.queries.rejection)
-        ? h.queries.rejection.value
-        : undefined;
+      const { member, space, count, ids, rejection } = notesContent(h.props.spaceId, h.queries);
       return Screen(h)
         .class('desktop:flex-row-reverse desktop:items-start desktop:gap-8')
         .children(
@@ -52,7 +43,7 @@ export const NotesScreen = Html.component(notesDefinition)
                 .attr('role', 'status')
                 .children('You are not in this space. Join it below to see its notes.'),
             List(h)
-              .attr('aria-label', 'Notes')
+              .attr('aria-label', 'Note creation')
               .children(
                 ListItem(h).children(
                   TextField(h, {
@@ -69,8 +60,26 @@ export const NotesScreen = Html.component(notesDefinition)
                     onPress: NotesMessage.SubmittedNote(),
                   }).children('Add'),
                 ),
-                ids.map((id) => NoteRow(h, { key: id, props: { id } })),
               ),
+            NoteDrafts(h, {
+              view: () =>
+                VirtualList(h, {
+                  props: { keys: ids, itemSize: 56, initialCount: 10 },
+                  view: (list) =>
+                    list.viewport(h.div.class('max-h-96 overflow-auto')).children(
+                      list.list(List(h).attr('aria-label', 'Notes')).children(
+                        list.items.map((index) => {
+                          const id = ids[index];
+                          return id === undefined
+                            ? null
+                            : list
+                                .item({ element: ListItem(h).key(id), index })
+                                .children(NoteRow(h, { key: id, props: { id } }));
+                        }),
+                      ),
+                    ),
+                }),
+            }),
             rejection &&
               ListNote(h).attr('role', 'alert').class('text-danger').children(rejection.reason),
             ids.length === 0 &&

@@ -1,12 +1,16 @@
 import { Command, Component, UiSchema } from '@effect/ui';
+import { DraftMessage, NoteDrafts } from '@features/notes/model/note-drafts';
 import { renameNote } from '@repo/notes/contract/notes';
+import { Note } from '@repo/notes/ui/note';
 import { ClientSync } from '@repo/sync/ui/client';
 import { Effect, Schema } from 'effect';
+import { AsyncResult } from 'effect/reactivity';
 
 export const NoteEditorMessage = UiSchema.TaggedEnum({
   UpdatedTitle: { title: Schema.String },
   FinishedEditing: {},
   PressedEscape: {},
+  ReceivedTitle: { title: Schema.NullOr(Schema.String) },
 });
 
 export class RenameNote extends Command.Service<RenameNote>()('notes/RenameNote', {
@@ -22,22 +26,60 @@ export class RenameNote extends Command.Service<RenameNote>()('notes/RenameNote'
 
 export const editorDefinition = {
   name: 'NoteEditor',
-  props: Schema.Struct({ id: Schema.String, initialTitle: Schema.String }),
+  props: Schema.Struct({ id: Schema.String }),
   model: Schema.Struct({ draft: Schema.String, saved: Schema.String }),
   message: NoteEditorMessage,
+  reads: { drafts: NoteDrafts },
+  queries: {
+    note: {
+      query: Note,
+      args: ({ props }: { props: { id: string } }) => ({ id: props.id }),
+      onChange: (
+        result: AsyncResult.AsyncResult<{ readonly title: string } | undefined, unknown>,
+      ) =>
+        NoteEditorMessage.ReceivedTitle({
+          title: AsyncResult.isSuccess(result) ? (result.value?.title ?? null) : null,
+        }),
+    },
+  },
 };
 const EditorDef = Component.define(editorDefinition);
 
 export const editorLogic = {
-  init: EditorDef.init(($) => ({ draft: $.props.initialTitle, saved: $.props.initialTitle })),
+  init: EditorDef.init(() => ({ draft: '', saved: '' })),
   update: {
-    UpdatedTitle: EditorDef.update('UpdatedTitle', ($, { title }) => $.evolve({ draft: title })),
-    PressedEscape: EditorDef.update('PressedEscape', ($) => $.evolve({ draft: $.model.saved })),
+    ReceivedTitle: EditorDef.update('ReceivedTitle', ($, { title }) => {
+      if (title === null) {
+        return $.model;
+      }
+      const current = $.reads.drafts[$.props.id] ?? $.model;
+      return $.evolve({
+        saved: title,
+        draft: current.draft === current.saved ? title : current.draft,
+      });
+    }),
+    UpdatedTitle: EditorDef.update('UpdatedTitle', ($, { title }) =>
+      $.evolve({ draft: title }).send(
+        NoteDrafts,
+        DraftMessage.KeptDraft({ id: $.props.id, draft: title, saved: $.model.saved }),
+      ),
+    ),
+    PressedEscape: EditorDef.update('PressedEscape', ($) =>
+      $.evolve({ draft: $.model.saved }).send(
+        NoteDrafts,
+        DraftMessage.KeptDraft({ id: $.props.id, draft: $.model.saved, saved: $.model.saved }),
+      ),
+    ),
     FinishedEditing: EditorDef.update('FinishedEditing', ($) => {
       const title = $.model.draft.trim();
+      const saved = title || $.model.saved;
+      const next = $.evolve({ draft: saved, saved }).send(
+        NoteDrafts,
+        DraftMessage.KeptDraft({ id: $.props.id, draft: saved, saved }),
+      );
       return title && title !== $.model.saved
-        ? $.evolve({ draft: title, saved: title }).run(RenameNote.make({ id: $.props.id, title }))
-        : $.evolve({ draft: $.model.saved });
+        ? next.run(RenameNote.make({ id: $.props.id, title }))
+        : next;
     }),
   },
 };

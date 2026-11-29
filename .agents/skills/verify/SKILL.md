@@ -10,15 +10,16 @@ description: Execute Clutch's installer, SQLite session-queue, review-tool and w
 This executor was authored through setup-verification. It is committed with its
 configuration and feature map; the runner lives in tools and works without the
 authoring skill. The tooling flows need no service, browser or sign-in. Web
-journeys need Chromium and the dev servers; no simulator or account sign-in is
-needed.
+journeys need Chromium and the dev servers. Native flows need an opened pool
+device and its bound AGENT_DEVICE command.
 
 ## Select
 
 Read [features](./features/README.md). Changes to the queue use session-queue;
 changes to skill helpers use review-tools; installer changes use installer.
 Changes to a feature, its packages or the web app use that feature's journeys,
-such as notes-sync. Run each affected suite once.
+such as notes-sync. Native and shared changes also require notes-sync-native.
+Run each affected suite once.
 For a missing assertion invoke setup-verification's authoring operation, then
 return here. Do not create another verify skill or run an unrelated passing flow.
 
@@ -73,8 +74,7 @@ tools, as in [the device pool](../../../docs/contributing/setup/native.md#the-de
 Then run these commands with the path that `device_open` returns:
 
 ```sh
-AGENT_DEVICE=<path> mise exec -- bun run native:build --platform ios --install
-AGENT_DEVICE=<path> mise exec -- bun run journey --native ios
+AGENT_DEVICE=<path> python3 tools/verification/verify.py --config .agents/skills/verify/verification.json run notes-sync-native
 ```
 
 Close the device with `device_close` and `shutdown: true` at the end, also

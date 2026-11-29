@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
 import { checkJourneys } from '@tools/check-journeys';
-import { coreJourneys, verificationFile } from '@tools/journeys/journeys';
+import { coreJourneys, nativeJourneyCommands, verificationFile } from '@tools/journeys/journeys';
 import { inRepo } from '@tools/testing/in-repo';
 
 /** An app that depends on React, with the features it ships, and the extra dependencies and scripts it names. */
@@ -182,6 +182,11 @@ test('a data journey is one file with a web flow, and a Core journey in data for
         [verificationFile]: JSON.stringify({
           flows: {
             'pay-invoice': flow('pay-invoice'),
+            'pay-invoice-native': {
+              platform: 'native',
+              commands: nativeJourneyCommands('pay-invoice'),
+            },
+            'pay-core-native': { platform: 'native', commands: nativeJourneyCommands('pay-core') },
             'pay-core': flow('pay-core'),
           },
         }),

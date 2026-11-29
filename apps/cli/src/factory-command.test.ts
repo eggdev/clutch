@@ -50,7 +50,7 @@ test('factory.root in clutch.yaml moves the tree, and a problem names the file a
   });
   const result = await clutch(path.join(repo.root, 'agents'), '--check');
   expect(result.code).toBe(1);
-  expect(result.stderr).toContain('agents/implement/agent.md: team: Unknown key.');
+  expect(result.stderr).toContain('agents/implement/agent.md: team: Expected no excess property');
   expect(result.stderr).toContain('agents/implement/agent.md: runner: No file runners/gpu.yaml.');
 });
 

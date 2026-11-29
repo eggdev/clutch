@@ -46,6 +46,7 @@
       },
       "dependencies": {
         "@clack/prompts": "1.8.1",
+        "effect": "4.1.6",
         "yaml": "2.9.1",
       },
     },
@@ -104,6 +105,7 @@
       "name": "@features/notes",
       "dependencies": {
         "@effect/ui": "https://pkg.pr.new/Effect-TS/ui/@effect/ui@1b89db4f3f99ea4996fc6b5065a0c3a25c728fad",
+        "@effect/ui-kit": "https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@1b89db4f3f99ea4996fc6b5065a0c3a25c728fad",
         "@effect/ui-native": "https://pkg.pr.new/Effect-TS/ui/@effect/ui-native@1b89db4f3f99ea4996fc6b5065a0c3a25c728fad",
         "@repo/access": "workspace:*",
         "@repo/design-system": "workspace:*",

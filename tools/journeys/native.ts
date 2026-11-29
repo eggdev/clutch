@@ -280,6 +280,7 @@ function localServers(root: string): Promise<ReadonlyArray<DevServer & { up: boo
  */
 
 export type NativeOptions = {
+  readonly journey?: string;
   host?: DeviceHost;
   /** The fingerprint tool of a native app. A test gives a fake. */
   tool?: (appRoot: string) => Promise<FingerprintTool>;
@@ -323,7 +324,10 @@ export async function nativeMain(
     log('Name the platform: `mise exec -- bun run journey --native <ios|android>`.');
     return 1;
   }
-  const flows = journeys(root).filter((journey) => journey.platform === 'native');
+  const flows = journeys(root).filter(
+    (journey) =>
+      journey.platform === 'native' && (!options.journey || journey.id === options.journey),
+  );
   // A native app with no native journey has no proof on a device.
   if (flows.length === 0) {
     log(

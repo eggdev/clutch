@@ -5,7 +5,7 @@
     "tsBuildInfoFile": "out-tsc/lib/tsconfig.lib.tsbuildinfo",
     "lib": ["es2024", "dom", "dom.iterable"],
     "exactOptionalPropertyTypes": true,
-    "types": ["node"]
+    "types": ["node", "bun"]
   },
   "include": ["**/*.ts"],
   "exclude": ["node_modules", "out-tsc", "dist"],

@@ -1,4 +1,5 @@
 import { Command, Component, UiSchema } from '@effect/ui';
+import { generalSpaceId } from '@repo/access/contract/access';
 import { MembershipIds } from '@repo/access/ui/membership-ids';
 import { Space } from '@repo/access/ui/space';
 import { createNote } from '@repo/notes/contract/notes';
@@ -7,6 +8,7 @@ import { SpaceNoteCount } from '@repo/notes/ui/space-note-count';
 import { ClientSync } from '@repo/sync/ui/client';
 import { LastRejection } from '@repo/sync/ui/last-rejection';
 import { Effect, Layer, Schema } from 'effect';
+import { AsyncResult } from 'effect/reactivity';
 
 export const NotesMessage = UiSchema.TaggedEnum({
   UpdatedTitle: { title: Schema.String },
@@ -51,6 +53,21 @@ export const notesDefinition = {
 };
 
 const NotesDef = Component.define(notesDefinition);
+
+export function notesContent(
+  spaceId: string,
+  queries: Component.Helper<typeof NotesDef>['queries'],
+) {
+  return {
+    member:
+      spaceId === generalSpaceId ||
+      (AsyncResult.isSuccess(queries.membership) && queries.membership.value.length > 0),
+    space: AsyncResult.isSuccess(queries.space) ? queries.space.value : undefined,
+    count: AsyncResult.isSuccess(queries.count) ? queries.count.value?.noteCount : undefined,
+    ids: AsyncResult.isSuccess(queries.notes) ? queries.notes.value : [],
+    rejection: AsyncResult.isSuccess(queries.rejection) ? queries.rejection.value : undefined,
+  };
+}
 
 export const notesLogic = {
   init: NotesDef.init(() => ({ title: '' })),

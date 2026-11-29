@@ -231,3 +231,32 @@ test('a refused group drops the records of its pages', async () => {
   expect(await gate).toBe(false);
   expect(pool.get(card, 'a')).toBeUndefined();
 });
+
+test('canceled group callers release abort listeners while desired groups still reconnect', async () => {
+  const pool = createPool([], declared);
+  for (let n = 0; n < 100; n++) {
+    const controller = new AbortController();
+    let attached = 0;
+    const add = controller.signal.addEventListener.bind(controller.signal);
+    const detach = controller.signal.removeEventListener.bind(controller.signal);
+    controller.signal.addEventListener = (...args: Parameters<AbortSignal['addEventListener']>) => {
+      attached++;
+      return add(...args);
+    };
+    controller.signal.removeEventListener = (
+      ...args: Parameters<AbortSignal['removeEventListener']>
+    ) => {
+      attached--;
+      return detach(...args);
+    };
+    const waiting = pool.loadGroup('space:offline', controller.signal);
+    controller.abort();
+    expect(await waiting).toBe(false);
+    expect(attached).toBe(0);
+  }
+  expect(pool.requestedGroups()).toContain('space:offline');
+  const waiting = pool.loadGroup('space:offline');
+  pool.applyGroups(['space:offline'], []);
+  expect(await waiting).toBe(true);
+  expect(pool.requestedGroups()).toEqual([]);
+});

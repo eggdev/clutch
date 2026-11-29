@@ -6,6 +6,7 @@ import * as NativeRouter from '@effect/ui-native/NativeRouter';
 import { Button } from '@repo/design-system/ui/native';
 import { nativeTokens } from '@repo/design-system/ui/native-tokens';
 import { ClientSync } from '@repo/sync/ui/client';
+import { clientLifetime } from '@repo/sync/ui/client-lifetime';
 import { ReportLog } from '@repo/sync/ui/report-log';
 import { Deferred, Effect, Layer, Schema } from 'effect';
 
@@ -33,39 +34,46 @@ const StartFailure = Native.component({
       ),
 });
 
-const attempt = Effect.scoped(
-  Effect.gen(function* () {
-    const retry = yield* Deferred.make<null>();
-    const restart = () => {
-      Effect.runSync(Deferred.succeed(retry, null));
-    };
-    const headers = yield* Native.Device.useSync((device) => {
-      const organization: unknown = device.module('SettingsManager')?.getConstants?.()
-        .settings?.devOrganization;
-      return typeof organization === 'string' && organization
-        ? { 'x-dev-organization-id': organization }
-        : {};
-    });
-    const started = yield* Effect.tryPromise({
-      try: () => startClient(restart, headers),
-      catch: (cause) => (cause instanceof Error ? cause.message : String(cause)),
-    }).pipe(Effect.result);
-    if (started._tag === 'Failure') {
-      yield* NativeApp.mountEffect(StartFailure, { reason: started.failure }, { onEmit: restart });
-    } else {
-      const { pool, reports, dispose } = started.success;
-      yield* Effect.addFinalizer(() => Effect.promise(dispose));
-      yield* NativeApp.mountEffect(App, NativeRouter.props(AppRoute)).pipe(
-        Effect.provide(
-          Layer.mergeAll(
-            ReportLog.layer(reports),
-            ClientSync.layer(pool),
-            NativeRouter.layer({ routes: AppRoute, prefixes: ['clutch://', 'clutch-dev://'] }),
-          ),
-        ),
+const failure = (reason: string) =>
+  Effect.scoped(
+    Effect.gen(function* () {
+      const retry = yield* Deferred.make<null>();
+      yield* NativeApp.mountEffect(
+        StartFailure,
+        { reason },
+        {
+          onEmit: () => Effect.runSync(Deferred.succeed(retry, null)),
+        },
       );
-    }
-    yield* Deferred.await(retry);
-  }),
-);
+      yield* Deferred.await(retry);
+    }),
+  );
+const attempt = Effect.gen(function* () {
+  const headers = yield* Native.Device.useSync((device) => {
+    const organization: unknown = device.module('SettingsManager')?.getConstants?.()
+      .settings?.devOrganization;
+    return typeof organization === 'string' && organization
+      ? { 'x-dev-organization-id': organization }
+      : {};
+  });
+  const lost = yield* Deferred.make<null>();
+  yield* Effect.raceFirst(
+    clientLifetime(
+      () => startClient(() => Effect.runSync(Deferred.succeed(lost, null)), headers),
+      ({ pool, reports }) =>
+        NativeApp.mountEffect(App, NativeRouter.props(AppRoute)).pipe(
+          Effect.provide(
+            Layer.mergeAll(
+              ReportLog.layer(reports),
+              ClientSync.layer(pool),
+              NativeRouter.layer({ routes: AppRoute, prefixes: ['clutch://', 'clutch-dev://'] }),
+            ),
+          ),
+          Effect.andThen(Effect.never),
+        ),
+      failure,
+    ),
+    Deferred.await(lost),
+  );
+});
 NativeApp.register(Layer.effectDiscard(attempt.pipe(Effect.forever)));

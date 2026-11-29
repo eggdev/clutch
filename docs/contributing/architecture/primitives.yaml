@@ -208,7 +208,7 @@ languages:
       - /apps/native/
       - /packages/sync/runtime/local-database.native.ts$
   - imports: ^effect(?:/|$)
-    where: '`types/`, `config/`, `repo/`, `service/`, `jobs/`, `runtime/`, `testing/`, `.server` files, tests, `packages/sync` and the API'
+    where: '`types/`, `config/`, `repo/`, `service/`, `jobs/`, `runtime/`, `testing/`, `.server` files, tests, `packages/sync` and Effect application hosts'
     primitives:
       - sync
     packagePaths:
@@ -224,6 +224,7 @@ languages:
       - \.server\.[cm]?[jt]sx?$
       - \.test\.[cm]?[jt]sx?$
       - /apps/api/
+      - /apps/cli/
       - /apps/web/
       - /apps/native/
       - /features/

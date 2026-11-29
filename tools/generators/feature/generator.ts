@@ -12,22 +12,14 @@ import {
   versionOf,
   writeProject,
 } from '@tools/generators/shared/workspace.ts';
+import { journeyCommand, nativeJourneyCommands, verificationFile } from '@tools/journeys/journeys';
 
 export type FeatureOptions = { readonly name: string };
 
 /**
- * The verify config, and the flow command that runs a journey. Nx loads a
- * generator on its own, so these repeat `tools/journeys/journeys.ts`. The
- * generator test runs `check-journeys` on the result.
+ * Registers separate web and native evidence for the same data journey. A project without the config is skipped.
  */
-const verificationFile = '.agents/skills/verify/verification.json';
-const journeyCommand = (id: string) => ['mise', 'exec', '--', 'bun', 'run', 'journey', id];
-
-/**
- * Registers a data journey as its web flow in the verify config. The native run
- * compiles the same file, so it has no flow of its own. A project without the config is skipped.
- */
-function addJourneyFlow(tree: Tree, id: string) {
+function addJourneyFlow(tree: Tree, id: string, directory: string, hasNative: boolean) {
   const source = tree.read(verificationFile, 'utf-8');
   if (source === null) {
     return;
@@ -37,6 +29,7 @@ function addJourneyFlow(tree: Tree, id: string) {
     ...config.flows,
     [id]: {
       platform: 'web',
+      paths: [`${directory}/**`],
       role: 'the dev actor in one browser context, against the dev servers',
       ownsStack: true,
       timeoutSeconds: 300,
@@ -44,6 +37,17 @@ function addJourneyFlow(tree: Tree, id: string) {
       commands: [journeyCommand(id)],
     },
   };
+  if (hasNative) {
+    config.flows[`${id}-native`] = {
+      platform: 'native',
+      role: 'the dev actor on the opened pool device',
+      paths: [`${directory}/**`],
+      ownsStack: true,
+      timeoutSeconds: 600,
+      artifactPaths: ['test-results/journeys/native', 'test-results/native'],
+      commands: nativeJourneyCommands(id),
+    };
+  }
   tree.write(verificationFile, `${JSON.stringify(config, null, 2)}\n`);
 }
 
@@ -72,6 +76,7 @@ export function addFeature(tree: Tree, options: FeatureOptions) {
     directory,
     name: `@features/${name.fileName}`,
     tag: 'type:feature',
+    native: hasNative,
     // The screen is made of the components of the design system.
     dependencies: {
       '@repo/design-system': 'workspace:*',
@@ -82,6 +87,14 @@ export function addFeature(tree: Tree, options: FeatureOptions) {
     // The journey imports the accessibility check from @repo/journeys.
     devDependencies: {
       '@repo/journeys': 'workspace:*',
+      ...(hasNative
+        ? Object.fromEntries(
+            ['vitest', 'flow-remove-types', 'sucrase'].map((dependency) => [
+              dependency,
+              versionOf(tree, dependency),
+            ]),
+          )
+        : {}),
     },
     references: ['../../packages/design-system'],
   });
@@ -93,6 +106,8 @@ export function addFeature(tree: Tree, options: FeatureOptions) {
   generateFiles(tree, path.join(import.meta.dirname, 'files'), directory, substitutions);
   if (!hasNative) {
     tree.delete(`${directory}/native/${name.fileName}-screen.ts`);
+    tree.delete(`${directory}/native/${name.fileName}-screen.test.ts`);
+    tree.delete(`${directory}/vitest.config.ts`);
   }
   addPrimitive(tree, {
     id: `${name.fileName}-feature`,
@@ -103,7 +118,7 @@ export function addFeature(tree: Tree, options: FeatureOptions) {
     code: [`${directory}/`],
     docs: ['docs/principles/one-gate-per-feature.md'],
   });
-  addJourneyFlow(tree, `${name.fileName}-open`);
+  addJourneyFlow(tree, `${name.fileName}-open`, directory, hasNative);
   for (const app of apps) {
     const routesFile = `${app}/src/routes.ts`;
     const appFile = `${app}/src/app.ts`;

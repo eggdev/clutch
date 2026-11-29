@@ -11,14 +11,9 @@ device already has, not from HTML that a server made.
 - **The root document is the one static file.** `apps/web/index.html` holds
   the document and inline boot script. Deep links serve that document.
   `apps/web/src/app.ts` matches routes after the client starts.
-- **A server render is an exception for one route.** A route renders on the
-  server for one of two reasons. A person must see its content without the
-  app, such as from a shared link, in a link preview or in a search engine.
-  Or HTML from the server makes the screen ready sooner than the browser can,
-  such as content that is the same for every person. The route names its
-  mode, and its entry in `tools/server-rendered-routes.yaml` names the reason:
-  `seen without the app` or `ready sooner`. `check-structure` fails a server
-  render that the list does not name.
+- **Public server rendering needs a separate design.** The starter has no server
+  renderer. Document a public-content requirement before introducing one; keep
+  account records in the local pool.
 - **A server render never replaces local data.** A screen that reads the
   account's records renders in the browser from the object pool. HTML from the
   server for such a screen is old the moment it arrives, and it delays the

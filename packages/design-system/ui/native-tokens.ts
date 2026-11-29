@@ -34,3 +34,14 @@ export const nativeTokens = {
   },
 };
 export type NativePalette = typeof nativeTokens.light;
+export const nativeMetrics = {
+  spacing: 4,
+  controlHeight: 44,
+  rowHeight: 56,
+  radiusControl: 8,
+  radiusSurface: 12,
+  textBody: 16,
+  textLabel: 15,
+  textHeading: 28,
+  bodyLineHeight: 24,
+};

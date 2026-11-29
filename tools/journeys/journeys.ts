@@ -134,6 +134,10 @@ const defaultBudgetSeconds = 60;
 
 /** The flow command that runs a journey. */
 export const journeyCommand = (id: string) => ['mise', 'exec', '--', 'bun', 'run', 'journey', id];
+export const nativeJourneyCommands = (id: string) => [
+  ['mise', 'exec', '--', 'bun', 'run', 'native:build', '--platform', 'ios', '--install'],
+  ['mise', 'exec', '--', 'bun', 'run', 'journey', '--native', 'ios', id],
+];
 
 function folders(root: string, parent: string): Array<string> {
   const folder = path.join(root, parent);

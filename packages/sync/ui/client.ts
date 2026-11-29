@@ -15,6 +15,13 @@ export class ClientSync extends Context.Service<ClientSync, SyncClient>()('sync/
   }
 }
 
+/** Capture the client once for a query factory; subscriptions retain their own scopes. */
+export function clientQuery<Args, A>(query: (args: Args) => Stream.Stream<A, never, ClientSync>) {
+  return ClientSync.pipe(
+    Effect.map((pool) => (args: Args) => query(args).pipe(Stream.provideService(ClientSync, pool))),
+  );
+}
+
 /** Subscribe before the first read so a change cannot fall between the snapshot and its watcher. */
 export function watchSnapshot<A>(
   read: () => A,
@@ -98,7 +105,7 @@ export function runCommand<F extends Fields>(
 export function loadGroup(load: Load, id: string) {
   return ClientSync.pipe(
     Effect.flatMap((pool) =>
-      Effect.promise(() => pool.loadGroup(load.group(id))).pipe(
+      Effect.promise((signal) => pool.loadGroup(load.group(id), signal)).pipe(
         Effect.timeoutOption('3 seconds'),
         Effect.map((result) => result._tag === 'Some' && result.value),
       ),

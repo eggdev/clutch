@@ -135,15 +135,13 @@ findings are how a weaker check reaches the owner.
 
 ## Single-page app
 
-- **A server render.** `check-structure` fails a route that renders on the server when
-  `tools/server-rendered-routes.yaml` does not name it with a reason. It also
-  fails a Vite config whose default render mode it cannot read. Review
-  holds the rest of the principle. Flag a server render of a screen that reads
-  the account's records. Also flag a listed reason that is not true for the
-  route. Each finding is `blocking`. See
+- **A server render.** Flag server rendering of a screen that reads the
+  account's records. The browser reads those records from the local pool.
+  Public content that needs server rendering requires a documented architecture
+  decision. Each finding is `blocking`. See
   [single-page app](../principles/single-page-app.md).
 
-  Trigger: files `apps/**`, `features/**`, `packages/**`, `**/vite.config.*`, `tools/server-rendered-routes.yaml`.
+  Trigger: files `apps/**`, `features/**`, `packages/**`, `**/vite.config.*`.
 
   Because: [CL-542](../../.clutch/issues/CL-542.md) in #271, and [single-page app](../principles/single-page-app.md).
 

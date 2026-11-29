@@ -7,8 +7,10 @@ import { createReportLog } from '@repo/sync/ui/report-log';
 import { randomUUID } from 'expo-crypto';
 
 import { packages } from '@/lib/packages';
+import { syncUrl } from '@/lib/server';
 
 export async function startClient(restart: () => void, headers: Readonly<Record<string, string>>) {
+  const url = syncUrl(process.env.EXPO_PUBLIC_API_ORIGIN);
   const { contracts, commands } = clientOf(packages);
   const database = await openLocalDatabase('app');
   const reports = createReportLog();
@@ -22,16 +24,15 @@ export async function startClient(restart: () => void, headers: Readonly<Record<
       reports.append(line);
     },
   );
-  const origin = process.env.EXPO_PUBLIC_API_ORIGIN ?? 'http://localhost:4000';
   const session = new ClientSession(
     database,
     pool,
     {
-      url: `${origin.replace(/^http/u, 'ws').replace(/\/$/u, '')}/sync`,
+      url,
       contracts,
       headers,
     },
     restart,
   );
-  return { pool, reports, dispose: () => session.dispose() };
+  return { pool, reports, session, dispose: () => session.dispose() };
 }

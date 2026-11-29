@@ -26,5 +26,5 @@ export async function startClient() {
     afterSessionEnded,
   );
   registerServiceWorker();
-  return { pool, reports, dispose: () => session.dispose() };
+  return { pool, reports, session, dispose: () => session.dispose() };
 }

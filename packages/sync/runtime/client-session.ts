@@ -1,15 +1,16 @@
 import { connectAfterPaint, endSession, followLostDatabase } from '@repo/sync/runtime/boot';
 import type { SavedPool } from '@repo/sync/runtime/boot';
 import type { LocalDatabase } from '@repo/sync/types/local-database';
+import { Deferred, Effect } from 'effect';
 
-/** Own one connection and its session-end/database-loss listeners. Dispose before replacing the pool. */
+/** Signal termination first: the host unmounts writable views before clearing storage. */
 export class ClientSession {
-  private ended = false;
+  private readonly termination = Deferred.makeUnsafe<null>();
+  readonly ended = Deferred.await(this.termination);
   private readonly disconnect: () => void;
   private readonly unfollow: () => void;
   private readonly database: LocalDatabase;
   private readonly pool: SavedPool;
-  private readonly restart: () => void;
   constructor(
     database: LocalDatabase,
     pool: SavedPool,
@@ -18,23 +19,15 @@ export class ClientSession {
   ) {
     this.database = database;
     this.pool = pool;
-    this.restart = restart;
     this.disconnect = connectAfterPaint(pool, {
       ...options,
-      onSessionEnded: () => {
-        void this.end();
-      },
+      onSessionEnded: () => Effect.runSync(Deferred.succeed(this.termination, null)),
     });
     this.unfollow = followLostDatabase(database, pool, this.disconnect, restart);
   }
-  private async end() {
-    if (this.ended) {
-      return;
-    }
-    this.ended = true;
+  async clear() {
     this.unfollow();
     await endSession(this.database, this.pool, this.disconnect);
-    this.restart();
   }
   async dispose() {
     this.unfollow();

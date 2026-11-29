@@ -9,10 +9,10 @@ import { automationKind } from '@/factory/automation';
 import { benchmarkKind } from '@/factory/benchmark';
 import { namePattern } from '@/factory/common';
 import type { Kind } from '@/factory/common';
-import { check } from '@/factory/json-schema';
 import { modelsKind } from '@/factory/models';
 import { runnerKind } from '@/factory/runner';
 import { scorerKind } from '@/factory/scorer';
+import { check } from '@/factory/validate';
 import { frontmatter } from '@/issues/parse';
 
 /** A problem in one file of the tree. `file` is from the tree root. An empty `key` is the whole file. */

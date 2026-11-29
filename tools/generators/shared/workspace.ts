@@ -43,6 +43,7 @@ type Project = {
   readonly dependencies: Record<string, string>;
   readonly devDependencies?: Record<string, string>;
   readonly references: ReadonlyArray<string>;
+  readonly native?: boolean;
 };
 
 /** The package.json and the three tsconfig files of a new package or feature. */
@@ -62,7 +63,7 @@ export function writeProject(tree: Tree, project: Project) {
         test: {
           executor: 'nx:run-commands',
           options: {
-            command: `bun tools/test-budget.ts 60 -- bun test ${project.directory} --pass-with-no-tests`,
+            command: `bun tools/test-budget.ts 60 -- bun test ${project.directory} --pass-with-no-tests${project.native ? ` --path-ignore-patterns '**/native/**' && bun tools/test-budget.ts 60 -- bun x vitest run --config ${project.directory}/vitest.config.ts` : ''}`,
           },
         },
       },
@@ -145,7 +146,7 @@ export function addDependencies(
 
 /**
  * The client apps, as `apps/<name>`, sorted. A client app is one whose package.json
- * depends on React or React Native, the rule of `isClientApp` in `tools/apps.ts`.
+ * depends on an Effect UI host, the rule of `isClientApp` in `tools/apps.ts`.
  */
 export function clientAppDirectories(tree: Tree): Array<string> {
   return tree

@@ -10,11 +10,11 @@
 
 - [Notes sync](../../../../features/notes/journeys/notes-sync.journey.ts): a note
   that one device adds, renames, and renames offline reaches a second device
-  with no reload. Run notes-sync once.
+  with no reload. Run notes-sync for web and notes-sync-native for iOS.
 
 `paths` in `verification.json` holds the same map in a form that tools read.
 `bun run pr open` reads it for the verification record.
 
 The features deliberately share suites instead of repeating the same expensive
-setup for each assertion. Each web journey is a flow; its header is its feature
-page. No native journey is runnable here; native flows need the device host.
+setup for each assertion. Each platform has its own receipt; a browser receipt never satisfies native
+coverage. Native flows build and install on an opened pool device before driving.

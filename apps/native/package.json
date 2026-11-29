@@ -48,6 +48,12 @@
           "command": "bun run dev",
           "cwd": "apps/native"
         }
+      },
+      "test": {
+        "executor": "nx:run-commands",
+        "options": {
+          "command": "bun tools/test-budget.ts 60 -- bun test apps/native/lib"
+        }
       }
     }
   }
