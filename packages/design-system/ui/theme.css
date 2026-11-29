@@ -30,8 +30,8 @@
 
 @theme {
   --spacing: 0.25rem;
-  --height-control: 2.75rem;
-  --height-row: 3.5rem;
+  --spacing-control: 2.75rem;
+  --spacing-row: 3.5rem;
 
   --font-sans: system-ui, -apple-system, 'Segoe UI', roboto, 'Helvetica Neue', arial, sans-serif;
   --default-font-family: var(--font-sans);

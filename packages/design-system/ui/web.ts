@@ -15,7 +15,7 @@ export function Button<M>(
     props: { disabled: options.disabled, focusableWhenDisabled: true },
   }).class(
     'shrink-0 inline-flex items-center justify-center rounded-control font-sans text-label font-semibold outline-none transition-control focus-visible:shadow-focus disabled:opacity-50 aria-disabled:opacity-50',
-    options.small ? 'h-9 px-3 pointer-coarse:h-11' : 'h-11 px-4',
+    options.small ? 'h-9 px-3 pointer-coarse:h-control' : 'h-control px-4',
     options.primary
       ? 'bg-accent text-on-accent hover:bg-accent-hover active:bg-accent-hover'
       : 'border border-line bg-surface text-fg hover:bg-hover active:bg-press',
@@ -40,7 +40,7 @@ export function TextField<M>(
     .attr('placeholder', options.label)
     .attr('maxlength', String(options.maxLength ?? 200))
     .class(
-      'min-w-0 h-11 w-full flex-1 rounded-control bg-transparent font-sans text-body text-fg placeholder:text-fg-muted outline-none focus-visible:shadow-focus',
+      'min-w-0 h-control w-full flex-1 rounded-control bg-transparent font-sans text-body text-fg placeholder:text-fg-muted outline-none focus-visible:shadow-focus',
     );
 }
 
@@ -49,8 +49,8 @@ export const Screen = <M>(h: Html.H<M>) =>
 export const List = <M>(h: Html.H<M>) =>
   h.ul.class('overflow-hidden rounded-surface border border-line bg-surface shadow-raised');
 export const ListItem = <M>(h: Html.H<M>) =>
-  h.li.class('flex min-h-14 items-center gap-3 border-t border-line px-4 first:border-t-0');
+  h.li.class('flex min-h-row items-center gap-3 border-t border-line px-4 first:border-t-0');
 export const ListHeader = <M>(h: Html.H<M>) =>
-  h.div.class('flex min-h-11 items-center justify-between gap-2 px-4');
+  h.div.class('flex min-h-control items-center justify-between gap-2 px-4');
 export const Text = <M>(h: Html.H<M>) => h.p.class('font-sans text-body text-fg');
 export const ListNote = <M>(h: Html.H<M>) => h.p.class('px-4 font-sans text-label text-fg-muted');

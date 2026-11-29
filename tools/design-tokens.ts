@@ -40,8 +40,8 @@ const value = (name: string) => {
 };
 const nativeMetrics = {
   spacing: value('spacing'),
-  controlHeight: value('height-control'),
-  rowHeight: value('height-row'),
+  controlHeight: value('spacing-control'),
+  rowHeight: value('spacing-row'),
   radiusControl: value('radius-control'),
   radiusSurface: value('radius-surface'),
   textBody: value('text-body'),
