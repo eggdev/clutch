@@ -1,6 +1,7 @@
 import { parseArgs } from 'node:util';
 
-import { git } from '@/git';
+import { commandResult } from '@/command-result';
+import { repositoryRoot, git } from '@/git';
 import { nextCounts } from '@/ratchet/compare';
 import { ratchetsFile, readRatchets, writeRatchets } from '@/ratchet/config';
 import type { Ratchet } from '@/ratchet/config';
@@ -8,12 +9,6 @@ import { checkRatchet, countNow } from '@/ratchet/count';
 
 const usage =
   'Usage: clutch ratchet check [--base REF] [--json]\n       clutch ratchet update\n       clutch ratchet add <name> (--pattern REGEX | --command CMD) --files GLOB';
-
-/** The repository that holds `cwd`, or `cwd` when it is not in one. */
-async function repoRoot(cwd: string) {
-  const top = await git(cwd, 'rev-parse', '--show-toplevel');
-  return top.ok ? top.out : cwd;
-}
 
 /**
  * The merge base to compare touched files with: `--base`, then `CHECK_BASE`
@@ -118,7 +113,7 @@ async function run(args: Array<string>, cwd: string) {
       files: { type: 'string' },
     },
   });
-  const root = await repoRoot(cwd);
+  const root = await repositoryRoot(cwd);
   const [action, name] = positionals;
   if (action === 'check' && positionals.length === 1) {
     return check(root, await mergeBase(root, values.base), values.json === true);
@@ -133,11 +128,6 @@ async function run(args: Array<string>, cwd: string) {
 }
 
 /** `clutch ratchet`: shrink-only counts of old violations. See decision 0001. */
-export async function ratchetCommand(args: Array<string>, cwd: string): Promise<number> {
-  try {
-    return await run(args, cwd);
-  } catch (error) {
-    console.error(error instanceof Error ? error.message : String(error));
-    return 1;
-  }
+export function ratchetCommand(args: Array<string>, cwd: string): Promise<number> {
+  return commandResult(() => run(args, cwd), false);
 }

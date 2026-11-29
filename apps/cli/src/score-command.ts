@@ -1,5 +1,6 @@
 import { parseArgs } from 'node:util';
 
+import { commandResult } from '@/command-result';
 import { originRepo, runGh } from '@/doctor/remote';
 import type { Gh } from '@/doctor/remote';
 import { treeRoot } from '@/factory-command';
@@ -86,20 +87,10 @@ async function run(args: Array<string>, cwd: string, deps: ScoreDeps) {
  * request with the scorer's prompt and labels. It exits 0 with a score, also
  * a score that fails, and 1 when it cannot score.
  */
-export async function scoreCommand(
+export function scoreCommand(
   args: Array<string>,
   cwd: string,
   deps: ScoreDeps = {},
 ): Promise<number> {
-  try {
-    return await run(args, cwd, deps);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    if (args.includes('--json')) {
-      console.log(JSON.stringify({ schemaVersion: 1, status: 'error', message }));
-    } else {
-      console.error(message);
-    }
-    return 1;
-  }
+  return commandResult(() => run(args, cwd, deps), args.includes('--json'));
 }

@@ -3,6 +3,7 @@ import { parseArgs } from 'node:util';
 
 import { clutchCheckout, projectTemplateRepo } from '@/clutch-checkout';
 import { loadClutchConfig } from '@/clutch-config/load';
+import { commandResult } from '@/command-result';
 import { askDecisions } from '@/sync/ask';
 import { defaultGraceDays, firstReleaseAfter, graceFor } from '@/sync/grace';
 import type { Grace } from '@/sync/grace';
@@ -108,12 +109,8 @@ function printNext(result: SyncResult, only: string | undefined, grace: Grace | 
 }
 
 /** `clutch sync`: moves a project to the latest Clutch release. `--check` only reports. */
-export async function syncCommand(
-  args: Array<string>,
-  cwd: string,
-  checkout?: string,
-): Promise<number> {
-  try {
+export function syncCommand(args: Array<string>, cwd: string, checkout?: string): Promise<number> {
+  return commandResult(async () => {
     const { values } = parseArgs({
       args,
       options: {
@@ -167,13 +164,5 @@ export async function syncCommand(
       printNext(result, values.only, grace);
     }
     return grace?.within ? 0 : codes[result.status];
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    if (args.includes('--json')) {
-      console.log(JSON.stringify({ schemaVersion: 1, status: 'error', message }));
-    } else {
-      console.error(message);
-    }
-    return 1;
-  }
+  }, args.includes('--json'));
 }

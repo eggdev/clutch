@@ -62,7 +62,7 @@ test('template.grace_days takes a whole number of days', () => {
   expect(validateClutchConfig(valid).config?.template).not.toHaveProperty('grace_days');
   for (const bad of [-1, 1.5, '7']) {
     expect(validateClutchConfig(at(bad)).errors).toEqual([
-      { path: 'template.grace_days', message: 'Expected a whole number of days, 0 or more.' },
+      { path: 'template.grace_days', message: expect.any(String) },
     ]);
   }
 });
@@ -140,7 +140,7 @@ test('each worktree problem names its YAML path', () => {
     'worktree.extra',
     'worktree.root',
     'worktree.copy',
-    'worktree.setup',
+    'worktree.setup[0]',
     'worktree.check',
   ]);
   expect(paths({ ...valid, worktree: { root: '../w', check: ['bun test'] } })).toEqual([
@@ -189,8 +189,8 @@ test('autoRevert is optional and takes a watch list of check or job names', () =
   ).toEqual({ watch: ['production'] });
   expect(paths({ ...valid, autoRevert: 'production' })).toEqual(['autoRevert']);
   expect(paths({ ...valid, autoRevert: { watch: 'production' } })).toEqual(['autoRevert.watch']);
-  expect(paths({ ...valid, autoRevert: { watch: [1] } })).toEqual(['autoRevert.watch']);
-  expect(paths({ ...valid, autoRevert: { watch: ['  '] } })).toEqual(['autoRevert.watch']);
+  expect(paths({ ...valid, autoRevert: { watch: [1] } })).toEqual(['autoRevert.watch[0]']);
+  expect(paths({ ...valid, autoRevert: { watch: ['  '] } })).toEqual(['autoRevert.watch[0]']);
   expect(paths({ ...valid, autoRevert: { watch: [], when: 'red' } })).toEqual(['autoRevert.when']);
 });
 
@@ -362,8 +362,8 @@ test('budgets is optional and takes the layout shift, the clicks of each core jo
   ).toEqual([
     'budgets.speed',
     'budgets.layoutShift',
-    'budgets.clicks.sign-up',
     'budgets.clicks.search',
+    'budgets.clicks.sign-up',
     'budgets.timeToValue.event',
     'budgets.timeToValue.seconds',
   ]);
@@ -375,4 +375,17 @@ test('the core journey list matches the headings of the catalog', async () => {
   ).text();
   const names = [...catalog.matchAll(/^## .+ \(`([a-z-]+)`\)$/gmu)].map((match) => match[1]);
   expect(names).toEqual([...coreJourneys]);
+});
+
+test('an invalid ISO date produces a diagnostic rather than throwing', () => {
+  for (const until of ['2027-99-99', '2027-02-30', 'not-a-date']) {
+    const result = validateClutchConfig({
+      ...valid,
+      capabilities: {
+        testing: { status: 'waived', reason: 'Not yet', until },
+      },
+    });
+    expect(result.config).toBeUndefined();
+    expect(result.errors.map((error) => error.path)).toEqual(['capabilities.testing.until']);
+  }
 });

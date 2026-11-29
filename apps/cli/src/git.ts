@@ -70,3 +70,9 @@ export async function gitOrThrow(cwd: string, ...args: Array<string>) {
   }
   return result.out;
 }
+
+/** The checkout containing cwd, or cwd when the command also works outside Git. */
+export async function repositoryRoot(cwd: string): Promise<string> {
+  const top = await git(cwd, 'rev-parse', '--show-toplevel');
+  return top.ok ? top.out : cwd;
+}

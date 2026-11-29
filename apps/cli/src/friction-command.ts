@@ -1,19 +1,14 @@
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 
+import { commandResult } from '@/command-result';
 import { appendEntry, frictionFile, readEntries, since } from '@/friction/log';
 import type { FrictionKind } from '@/friction/log';
-import { git } from '@/git';
-
-/** The checkout that holds `cwd`. A task checkout keeps its own log, and its PR commits it. */
-async function checkoutRoot(cwd: string) {
-  const top = await git(cwd, 'rev-parse', '--show-toplevel');
-  return top.ok ? top.out : cwd;
-}
+import { repositoryRoot, git } from '@/git';
 
 async function run(args: Array<string>, cwd: string, now: Date): Promise<number> {
   const [action, ...rest] = args;
-  const root = await checkoutRoot(cwd);
+  const root = await repositoryRoot(cwd);
   if (action === 'add') {
     const { values, positionals } = parseArgs({
       args: rest,
@@ -65,15 +60,10 @@ async function run(args: Array<string>, cwd: string, now: Date): Promise<number>
 }
 
 /** `clutch friction`: record what slowed a task down, and list it for the weekly gardening pass. */
-export async function frictionCommand(
+export function frictionCommand(
   args: Array<string>,
   cwd: string,
   now = new Date(),
 ): Promise<number> {
-  try {
-    return await run(args, cwd, now);
-  } catch (error) {
-    console.error((error as Error).message);
-    return 1;
-  }
+  return commandResult(() => run(args, cwd, now), false);
 }

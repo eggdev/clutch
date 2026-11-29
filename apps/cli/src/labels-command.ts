@@ -3,6 +3,7 @@ import path from 'node:path';
 import { parseArgs } from 'node:util';
 
 import { loadClutchConfig } from '@/clutch-config/load';
+import { commandResult } from '@/command-result';
 import { git, gitOrThrow } from '@/git';
 import {
   changedLines,
@@ -77,16 +78,6 @@ async function run(args: Array<string>, cwd: string): Promise<number> {
 }
 
 /** `clutch labels`: the kind and area labels of a change, from its title and its paths. */
-export async function labelsCommand(args: Array<string>, cwd: string): Promise<number> {
-  try {
-    return await run(args, cwd);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    if (args.includes('--json')) {
-      console.log(JSON.stringify({ schemaVersion: 1, status: 'error', message }));
-    } else {
-      console.error(message);
-    }
-    return 1;
-  }
+export function labelsCommand(args: Array<string>, cwd: string): Promise<number> {
+  return commandResult(() => run(args, cwd), args.includes('--json'));
 }

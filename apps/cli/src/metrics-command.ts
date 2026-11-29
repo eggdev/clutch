@@ -2,6 +2,7 @@ import path from 'node:path';
 import { parseArgs } from 'node:util';
 
 import { loadClutchConfig } from '@/clutch-config/load';
+import { commandResult } from '@/command-result';
 import { originRepo, runGh } from '@/doctor/remote';
 import type { Gh } from '@/doctor/remote';
 import { git } from '@/git';
@@ -77,20 +78,6 @@ async function run(args: Array<string>, cwd: string, gh: Gh) {
 }
 
 /** `clutch metrics`: flow numbers for a repository, from `gh api` GET requests. */
-export async function metricsCommand(
-  args: Array<string>,
-  cwd: string,
-  gh: Gh = runGh,
-): Promise<number> {
-  try {
-    return await run(args, cwd, gh);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    if (args.includes('--json')) {
-      console.log(JSON.stringify({ schemaVersion: 1, status: 'error', message }));
-    } else {
-      console.error(message);
-    }
-    return 1;
-  }
+export function metricsCommand(args: Array<string>, cwd: string, gh: Gh = runGh): Promise<number> {
+  return commandResult(() => run(args, cwd, gh), args.includes('--json'));
 }

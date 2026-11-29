@@ -5,6 +5,7 @@ import { parseArgs } from 'node:util';
 import { capabilityRegistry } from '@/clutch-checkout';
 import { loadClutchConfig } from '@/clutch-config/load';
 import type { ClutchConfig } from '@/clutch-config/schema';
+import { commandResult } from '@/command-result';
 import { baselineFile, nextBaseline, readBaseline, writeBaseline } from '@/doctor/baseline';
 import { coreJourneyFindings } from '@/doctor/core-journeys';
 import { detect } from '@/doctor/detect';
@@ -202,16 +203,6 @@ async function run(args: Array<string>, cwd: string): Promise<number> {
 }
 
 /** `clutch doctor`: which capabilities a repository has, next to what its clutch.yaml declares. */
-export async function doctorCommand(args: Array<string>, cwd: string): Promise<number> {
-  try {
-    return await run(args, cwd);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    if (args.includes('--json')) {
-      console.log(JSON.stringify({ schemaVersion: 1, status: 'error', message }));
-    } else {
-      console.error(message);
-    }
-    return 1;
-  }
+export function doctorCommand(args: Array<string>, cwd: string): Promise<number> {
+  return commandResult(() => run(args, cwd), args.includes('--json'));
 }

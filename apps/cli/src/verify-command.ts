@@ -1,5 +1,6 @@
 import { parseArgs } from 'node:util';
 
+import { commandResult } from '@/command-result';
 import { originRepo, runGh } from '@/doctor/remote';
 import type { Gh } from '@/doctor/remote';
 import { postShots } from '@/verify/post';
@@ -67,20 +68,10 @@ async function run(args: Array<string>, cwd: string, deps: VerifyDeps) {
  * run to the `verify-shots` branch and posts or edits the PR's one verify
  * comment. It exits 0 when the comment is up, and 1 on any failure.
  */
-export async function verifyCommand(
+export function verifyCommand(
   args: Array<string>,
   cwd: string,
   deps: VerifyDeps = {},
 ): Promise<number> {
-  try {
-    return await run(args, cwd, deps);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    if (args.includes('--json')) {
-      console.log(JSON.stringify({ schemaVersion: 1, status: 'error', message }));
-    } else {
-      console.error(message);
-    }
-    return 1;
-  }
+  return commandResult(() => run(args, cwd, deps), args.includes('--json'));
 }

@@ -2,6 +2,7 @@ import { readFile, realpath } from 'node:fs/promises';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 
+import { commandResult } from '@/command-result';
 import { git, gitOrThrow } from '@/git';
 import { issuesCommand } from '@/issues-command';
 import { gitBackend } from '@/worktree/git-backend';
@@ -195,11 +196,6 @@ async function runCommand(args: Array<string>, cwd: string): Promise<number> {
 }
 
 /** `clutch worktree`: a separate checkout for each task, through the git backend. */
-export async function worktreeCommand(args: Array<string>, cwd: string): Promise<number> {
-  try {
-    return await runCommand(args, cwd);
-  } catch (error) {
-    console.error((error as Error).message);
-    return 1;
-  }
+export function worktreeCommand(args: Array<string>, cwd: string): Promise<number> {
+  return commandResult(() => runCommand(args, cwd), false);
 }

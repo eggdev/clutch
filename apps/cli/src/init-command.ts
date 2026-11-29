@@ -6,6 +6,7 @@ import * as prompts from '@clack/prompts';
 import { Document } from 'yaml';
 
 import { capabilityRegistry, clutchCheckout } from '@/clutch-checkout';
+import { commandResult } from '@/command-result';
 import { nextBaseline, writeBaseline } from '@/doctor/baseline';
 import { detect } from '@/doctor/detect';
 import { formatText } from '@/format';
@@ -167,15 +168,9 @@ async function run(args: Array<string>, cwd: string, template: string): Promise<
 }
 
 /** `clutch init`: adopts Clutch in a repository. */
-export async function initCommand(
-  args: Array<string>,
-  cwd: string,
-  checkout?: string,
-): Promise<number> {
-  try {
-    return await run(args, cwd, checkout ?? (await clutchCheckout()));
-  } catch (error) {
-    console.error(error instanceof Error ? error.message : String(error));
-    return 1;
-  }
+export function initCommand(args: Array<string>, cwd: string, checkout?: string): Promise<number> {
+  return commandResult(
+    async () => await run(args, cwd, checkout ?? (await clutchCheckout())),
+    false,
+  );
 }

@@ -5,10 +5,11 @@ import { markStage, stages } from '@/agent/mark';
 import type { Stage } from '@/agent/mark';
 import { buildPrompt, loadAgent, readIssueFile, readPull } from '@/agent/prompt';
 import { runAgent } from '@/agent/run';
+import { commandResult } from '@/command-result';
 import { originRepo, runGh } from '@/doctor/remote';
 import type { Gh } from '@/doctor/remote';
 import { treeRoot } from '@/factory-command';
-import { git } from '@/git';
+import { repositoryRoot } from '@/git';
 
 export type AgentDeps = { gh?: Gh; env?: Record<string, string | undefined> };
 
@@ -48,11 +49,6 @@ function parse(args: Array<string>) {
   return { values, pr: values.pr === undefined ? undefined : Number(values.pr), positionals };
 }
 
-async function projectRoot(cwd: string) {
-  const top = await git(cwd, 'rev-parse', '--show-toplevel');
-  return top.ok ? top.out : cwd;
-}
-
 async function repoFor(cwd: string, flag: string | undefined) {
   const repo = flag ?? (await originRepo(cwd));
   if (!repo) {
@@ -66,7 +62,7 @@ async function preparePrompt(name: string, options: ReturnType<typeof parse>, cw
   const { values, pr } = options;
   const root = await treeRoot(cwd, values.root);
   const agent = await loadAgent(root.dir, name);
-  const project = await projectRoot(cwd);
+  const project = await repositoryRoot(cwd);
   const issue = values.issue ? await readIssueFile(project, values.issue) : undefined;
   const pull =
     pr === undefined ? undefined : await readPull(gh, await repoFor(cwd, values.repo), pr);
@@ -97,7 +93,7 @@ async function run(args: Array<string>, cwd: string, deps: AgentDeps) {
   }
   const result = await markStage({
     gh,
-    root: await projectRoot(cwd),
+    root: await repositoryRoot(cwd),
     role: name as Stage,
     repo: pr === undefined ? undefined : await repoFor(cwd, values.repo),
     pr,
@@ -126,20 +122,10 @@ async function run(args: Array<string>, cwd: string, deps: AgentDeps) {
  * with its harness and model, or records on the PR that a stage ran. It exits
  * with the harness's code for `run`, 0 for the others, and 1 on any failure.
  */
-export async function agentCommand(
+export function agentCommand(
   args: Array<string>,
   cwd: string,
   deps: AgentDeps = {},
 ): Promise<number> {
-  try {
-    return await run(args, cwd, deps);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    if (args.includes('--json')) {
-      console.log(JSON.stringify({ schemaVersion: 1, status: 'error', message }));
-    } else {
-      console.error(message);
-    }
-    return 1;
-  }
+  return commandResult(() => run(args, cwd, deps), args.includes('--json'));
 }
