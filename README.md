@@ -28,7 +28,7 @@ mise exec -- bun install
 mise exec -- bun run dev
 ```
 
-- `http://web.clutch.localhost:1355` opens the app in a browser: Effect UI and Vite. The notes example shows the sync engine. Open it in two
+- `http://clutch.localhost:1355` opens the app in a browser: Effect UI and Vite. The notes example shows the sync engine. Open it in two
   tabs, and an edit in one shows in the other.
 - `http://api.clutch.localhost:1355` is the API: Bun and Effect, with
   Postgres in the process through PGlite. It needs no database server.

@@ -13,6 +13,7 @@ const child = Bun.spawn(
     cwd: new URL('..', import.meta.url).pathname,
     env: {
       ...process.env,
+      EXPO_NO_TYPESCRIPT_SETUP: '1',
       EXPO_PUBLIC_API_ORIGIN:
         process.env.DEV_API_URL ?? process.env.EXPO_PUBLIC_API_ORIGIN ?? 'http://localhost:4000',
     },

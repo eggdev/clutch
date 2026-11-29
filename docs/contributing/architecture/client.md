@@ -287,3 +287,29 @@ cases.
 - `packages/sync/ui/client.ts`
 - [Client performance](./client-performance.md)
 - [Lint rules for client code](../setup/lint-rules.md#client-code)
+
+## Framework capabilities and ownership
+
+| Capability                         | Use in this repository                                                  |
+| ---------------------------------- | ----------------------------------------------------------------------- |
+| Schema Models and tagged Messages  | Shared interaction state in `features/notes/model/`                     |
+| Commands and execution modes       | Queued edits; switching gates; explicit pending server transactions     |
+| Scoped Subscriptions               | Route, appearance and pool watchers end with their owning scope         |
+| Stream queries and query lifetimes | Pool snapshots remain reactive without becoming a second durable cache  |
+| Headless components and providers  | Shared theme context and platform control wrappers                      |
+| Typed routing and lazy components  | Browser route splitting; native stacks and swipe-back                   |
+| HTML and native kits               | Accessible buttons, controlled inputs, safe areas and native navigation |
+| TestHost, Play and TestDevice      | Real service Layers exercise each platform vocabulary                   |
+
+The framework also provides ordinary and infinite queries, forms, overlays,
+virtual lists, animation, SSR/hydration, keep-alive children and development
+tools. Use these when a feature needs them. This starter keeps account data
+local-first and renders its web routes in the browser.
+
+Read documentation at the installed snapshot. The source for this migration is
+[Effect UI's guide](https://github.com/Effect-TS/ui/blob/1b89db4f3f99ea4996fc6b5065a0c3a25c728fad/LLMS.md),
+[the HTML kit](https://github.com/Effect-TS/ui/blob/1b89db4f3f99ea4996fc6b5065a0c3a25c728fad/packages/ui-kit/README.md)
+and [the native host](https://github.com/Effect-TS/ui/blob/1b89db4f3f99ea4996fc6b5065a0c3a25c728fad/packages/ui-native/README.md).
+The [Effect documentation](https://effect.website/docs/) covers service Layers,
+structured concurrency, resource safety, typed errors, streams and testing.
+Check APIs against the pinned Effect 4 types before adopting an example.
