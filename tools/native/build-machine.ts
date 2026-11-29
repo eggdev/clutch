@@ -104,6 +104,9 @@ export const spawnRunner: Runner = {
       tail = `${tail}${chunk}`.slice(-400);
     }
     const [code, sourceCode, problem] = await Promise.all([sink.exited, source.exited, stderr]);
+    if (problem) {
+      options.log?.(problem);
+    }
     const lastLine = tail.split('\n').findLast((line) => line.trim() !== '') ?? '';
     return { code: code === 0 ? sourceCode : code, lastLine: lastLine.trim(), stderr: problem };
   },

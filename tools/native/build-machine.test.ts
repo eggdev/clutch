@@ -3,7 +3,12 @@ import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { buildMachineOf, findOrMakeBuild, projectOf } from '@tools/native/build-machine';
+import {
+  buildMachineOf,
+  findOrMakeBuild,
+  projectOf,
+  spawnRunner,
+} from '@tools/native/build-machine';
 import type { BuildRequest, Runner } from '@tools/native/build-machine';
 
 const fingerprint = 'a1'.repeat(20);
@@ -161,3 +166,20 @@ for (const [name, answers, message] of refusals) {
     expect(existsSync(target(root))).toBe(false);
   });
 }
+
+test('build subprocess diagnostics preserve stderr and the stdout fingerprint', async () => {
+  const log: Array<string> = [];
+  const run = await spawnRunner.pipe(
+    ['sh', '-c', 'printf archive'],
+    ['sh', '-c', 'cat >/dev/null; printf fingerprint; printf diagnostic >&2; exit 76'],
+    {
+      cwd: process.cwd(),
+      log: (line) => {
+        log.push(line);
+      },
+    },
+  );
+  expect(run.code).toBe(76);
+  expect(run.lastLine).toBe('fingerprint');
+  expect(log.join('')).toContain('diagnostic');
+});
