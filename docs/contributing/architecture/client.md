@@ -313,3 +313,14 @@ and [the native host](https://github.com/Effect-TS/ui/blob/1b89db4f3f99ea4996fc6
 The [Effect documentation](https://effect.website/docs/) covers service Layers,
 structured concurrency, resource safety, typed errors, streams and testing.
 Check APIs against the pinned Effect 4 types before adopting an example.
+
+## Platform boundaries
+
+Application components and services use Effect on both hosts. The native
+composition root injects Expo randomness into pool stamps and SQLite generation
+IDs. Shared collection sorting uses Effect Array and Order without changing
+contract ordering. Nothing patches global crypto or Array.prototype.
+
+Platform dependencies stay in native integration modules. React is only a peer
+of the documented Fabric host. The Metro prebundle and Expo type stripper
+follow the pinned upstream setup; neither translates React application views.

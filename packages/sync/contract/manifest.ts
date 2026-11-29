@@ -3,6 +3,7 @@ import type { Contract } from '@repo/sync/contract/define';
 import type { InputField } from '@repo/sync/contract/fields';
 import type { GroupRef } from '@repo/sync/contract/groups';
 import type { RouteDeclaration } from '@repo/sync/contract/route';
+import { sorted } from '@repo/sync/contract/sort';
 
 /**
  * The manifest: every record, command and load function of the contracts of
@@ -94,7 +95,7 @@ function kindOf(kind: InputField): ManifestKind {
       return { kind: 'string', min: kind.min ?? 0, max: kind.max };
     }
     case 'enum': {
-      return { kind: 'enum', values: kind.values.toSorted() };
+      return { kind: 'enum', values: sorted(kind.values) };
     }
     case 'list': {
       return { kind: 'list', of: kindOf(kind.of) };
@@ -103,9 +104,10 @@ function kindOf(kind: InputField): ManifestKind {
       return {
         kind: 'shape',
         fields: Object.fromEntries(
-          Object.entries(kind.fields)
-            .map(([name, of]) => [name, kindOf(of)] as const)
-            .toSorted(([a], [b]) => a.localeCompare(b)),
+          sorted(
+            Object.entries(kind.fields).map(([name, of]) => [name, kindOf(of)] as const),
+            ([a], [b]) => a.localeCompare(b),
+          ),
         ),
       };
     }
@@ -118,9 +120,10 @@ function kindOf(kind: InputField): ManifestKind {
 /** The fields of a record or an input, with their names in order. */
 function fieldsOf(fields: Readonly<Record<string, InputField>>): Record<string, ManifestKind> {
   return Object.fromEntries(
-    Object.entries(fields)
-      .map(([name, kind]) => [name, kindOf(kind)] as const)
-      .toSorted(([a], [b]) => a.localeCompare(b)),
+    sorted(
+      Object.entries(fields).map(([name, kind]) => [name, kindOf(kind)] as const),
+      ([a], [b]) => a.localeCompare(b),
+    ),
   );
 }
 
@@ -132,7 +135,7 @@ function groupText(ref: GroupRef): string {
   const group = `${ref.prefix}:{${'field' in ref ? ref.field : ref.scope}}`;
   const condition = ref.when;
   return condition
-    ? `${group} ${condition.not ? 'unless' : 'when'} ${condition.field} is ${condition.values.map(String).toSorted().join('|')}`
+    ? `${group} ${condition.not ? 'unless' : 'when'} ${condition.field} is ${sorted(condition.values.map(String)).join('|')}`
     : group;
 }
 
@@ -149,7 +152,7 @@ function commandEntry(contract: string, declared: CommandDeclaration): ManifestC
     waits: declared.waits,
     access: declared.access,
     permission: declared.permission ?? null,
-    refuses: declared.refuses.toSorted(),
+    refuses: sorted(declared.refuses),
     tool: declared.tool,
   };
 }
@@ -188,23 +191,25 @@ export function digestOf(text: string): string {
  * name is one thing on the wire.
  */
 export function manifestOf(contracts: ReadonlyArray<Contract>): Manifest {
-  const records = contracts
-    .flatMap((contract) =>
+  const records = sorted(
+    contracts.flatMap((contract) =>
       contract.records.map((declared) => ({
         name: declared.name,
         contract: contract.name,
         fields: fieldsOf(declared.fields),
-        groups: declared.groups.map(groupText).toSorted(),
+        groups: sorted(declared.groups.map(groupText)),
       })),
-    )
-    .toSorted(byName);
-  const commands = contracts
-    .flatMap((contract) =>
+    ),
+    byName,
+  );
+  const commands = sorted(
+    contracts.flatMap((contract) =>
       contract.commands.map((declared) => commandEntry(contract.name, declared)),
-    )
-    .toSorted(byName);
-  const loads = contracts
-    .flatMap((contract) =>
+    ),
+    byName,
+  );
+  const loads = sorted(
+    contracts.flatMap((contract) =>
       contract.loads.map((declared) => ({
         name: declared.name,
         contract: contract.name,
@@ -212,19 +217,21 @@ export function manifestOf(contracts: ReadonlyArray<Contract>): Manifest {
         group: declared.prefix,
         tool: declared.tool,
       })),
-    )
-    .toSorted(byName);
-  const jobs = contracts
-    .flatMap((contract) =>
+    ),
+    byName,
+  );
+  const jobs = sorted(
+    contracts.flatMap((contract) =>
       contract.jobs.map((declared) => ({
         name: declared.name,
         contract: contract.name,
         payload: fieldsOf(declared.payload),
       })),
-    )
-    .toSorted(byName);
-  const routes = contracts
-    .flatMap((contract) =>
+    ),
+    byName,
+  );
+  const routes = sorted(
+    contracts.flatMap((contract) =>
       contract.routes.map((declared) => ({
         name: declared.name,
         contract: contract.name,
@@ -233,8 +240,9 @@ export function manifestOf(contracts: ReadonlyArray<Contract>): Manifest {
         body: bodyManifest(declared.body),
         says: declared.says,
       })),
-    )
-    .toSorted(byName);
+    ),
+    byName,
+  );
   const twice =
     repeated(records) ??
     repeated(commands) ??

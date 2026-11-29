@@ -192,31 +192,21 @@ primitives:
       - packages/access/README.md
 
 languages:
+  - imports: ^(?:one|nativewind|react-native-web|@react-navigation/[^/]+)(?:/|$)
+    where: 'Retired application frameworks are not permitted'
+    files: []
   - imports: ^react(?:-dom)?(?:/|$)
-    where: '`ui/`, features, apps and `@repo/design-system`'
-    primitives:
-      - design-system
-    packagePaths:
-      - ui/
-      - testing/
-    files:
-      - /apps/app/
-      - /features/
+    where: 'No application imports; React is only a native platform peer'
+    files: []
   - imports: ^react-native(?:-web|-css|-safe-area-context|-screens)?(?:/|$)
-    where: '`ui/`, features, `apps/app`, `@repo/design-system` and `@repo/app-build`'
-    primitives:
-      - design-system
-    packagePaths:
-      - ui/
+    where: 'Native platform integrations only'
     files:
-      - /apps/app/
-      - /features/
-      - /packages/app-build/
-  - imports: ^(?:one|expo(?:-[a-z-]+)?|@react-navigation/[a-z-]+)(?:/|$)
-    where: '`apps/native` and the legacy app during migration'
-    files:
-      - /apps/app/
       - /apps/native/
+  - imports: ^expo(?:-[a-z-]+)?(?:/|$)
+    where: 'Native composition and sync platform adapters'
+    files:
+      - /apps/native/
+      - /packages/sync/runtime/local-database.native.ts$
   - imports: ^effect(?:/|$)
     where: '`types/`, `config/`, `repo/`, `service/`, `jobs/`, `runtime/`, `testing/`, `.server` files, tests, `packages/sync` and the API'
     primitives:

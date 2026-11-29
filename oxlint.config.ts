@@ -295,11 +295,6 @@ export default defineConfig({
       rules: { 'import/no-default-export': 'off' },
     },
     {
-      // Hermes lacks the ES2023 array methods that return a copy. This file adds each missing one to the prototype, from the method that changes the array.
-      files: ['apps/native/lib/hermes.ts'],
-      rules: { 'no-extend-native': 'off', 'unicorn/no-array-sort': 'off' },
-    },
-    {
       // The Workers runtime loads a worker entry through its default export.
       files: ['apps/*/src/worker.ts'],
       rules: { 'import/no-default-export': 'off' },

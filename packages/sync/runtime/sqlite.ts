@@ -52,7 +52,11 @@ const schema = [
   'create table if not exists pool_room (name text primary key, value integer not null)',
 ];
 
-export async function openSqlite(driver: SqliteDriver, name: string): Promise<LocalDatabase> {
+export async function openSqlite(
+  driver: SqliteDriver,
+  name: string,
+  newId: () => string,
+): Promise<LocalDatabase> {
   // One statement list at a time, so a database transaction never starts inside another.
   let queue: Promise<unknown> = Promise.resolve();
   function serial<T>(work: () => Promise<T>): Promise<T> {
@@ -161,7 +165,7 @@ export async function openSqlite(driver: SqliteDriver, name: string): Promise<Lo
   // A database from before the generation gets one at its first open.
   await driver.run(
     'insert into pool_generation (name, value) values (?, ?) on conflict (name) do nothing',
-    [name, crypto.randomUUID()],
+    [name, newId()],
   );
   let generation = await generationOf();
   let openedRoom = await roomOf();
@@ -285,7 +289,7 @@ export async function openSqlite(driver: SqliteDriver, name: string): Promise<Lo
             'insert into pool_ended (name, spent) values (?, 0) on conflict (name) do update set spent = 0',
             [name],
           );
-          const next = crypto.randomUUID();
+          const next = newId();
           await driver.run(
             'insert into pool_generation (name, value) values (?, ?) on conflict (name) do update set value = excluded.value',
             [name, next],

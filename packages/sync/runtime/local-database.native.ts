@@ -1,6 +1,7 @@
 import { open } from '@op-engineering/op-sqlite';
 import { openSqlite } from '@repo/sync/runtime/sqlite';
 import type { LocalDatabase } from '@repo/sync/types/local-database';
+import { randomUUID } from 'expo-crypto';
 
 /**
  * Opens the local database on iOS and Android: one SQLite file through
@@ -21,5 +22,6 @@ export function openLocalDatabase(name: string): Promise<LocalDatabase> {
       },
     },
     name,
+    randomUUID,
   );
 }

@@ -9,7 +9,6 @@ import { ClientSync } from '@repo/sync/ui/client';
 import { ReportLog } from '@repo/sync/ui/report-log';
 import { Deferred, Effect, Layer, Schema } from 'effect';
 
-import { fillHermesGaps } from '@/lib/hermes';
 import { startClient } from '@/lib/start';
 import { App } from '@/src/app';
 import { AppRoute } from '@/src/routes';
@@ -34,7 +33,6 @@ const StartFailure = Native.component({
       ),
 });
 
-fillHermesGaps();
 const attempt = Effect.scoped(
   Effect.gen(function* () {
     const retry = yield* Deferred.make<null>();

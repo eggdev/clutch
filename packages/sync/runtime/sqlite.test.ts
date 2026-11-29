@@ -6,7 +6,7 @@ import { defineContract } from '@repo/sync/contract/define';
 import { loadPool } from '@repo/sync/runtime/boot';
 import { createPool } from '@repo/sync/runtime/pool';
 import { fullSave } from '@repo/sync/runtime/pool-doors';
-import { openSqlite } from '@repo/sync/runtime/sqlite';
+import { openSqlite as openSqliteWithIds } from '@repo/sync/runtime/sqlite';
 import {
   expectOldLayoutMoved,
   localDatabaseCases,
@@ -20,6 +20,9 @@ import {
   testStamps,
 } from '@repo/sync/testing/pool-state';
 import type { SqlValue, SqliteDriver } from '@repo/sync/types/sqlite-driver';
+
+const openSqlite = (driver: SqliteDriver, name: string) =>
+  openSqliteWithIds(driver, name, () => crypto.randomUUID());
 
 /** The SQLite of Bun as the driver, so the adapter runs on a real SQLite engine. */
 function bunDriver(database: Database): SqliteDriver {

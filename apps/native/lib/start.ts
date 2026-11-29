@@ -1,53 +1,37 @@
 import { clientOf } from '@repo/sync/contract/define';
-import {
-  connectAfterPaint,
-  endSession,
-  followLostDatabase,
-  loadPool,
-} from '@repo/sync/runtime/boot';
+import { loadPool } from '@repo/sync/runtime/boot';
+import { ClientSession } from '@repo/sync/runtime/client-session';
 import { openLocalDatabase } from '@repo/sync/runtime/local-database.native';
+import { deviceStamps } from '@repo/sync/runtime/pool-doors';
 import { createReportLog } from '@repo/sync/ui/report-log';
+import { randomUUID } from 'expo-crypto';
 
 import { packages } from '@/lib/packages';
 
-function engineNotStarted() {
-  // The connection is created before the session callback can run.
-}
 export async function startClient(restart: () => void, headers: Readonly<Record<string, string>>) {
   const { contracts, commands } = clientOf(packages);
   const database = await openLocalDatabase('app');
   const reports = createReportLog();
-  const pool = await loadPool(database, commands, contracts, undefined, (line) => {
-    console.error(line);
-    reports.append(line);
-  });
-  const origin = process.env.EXPO_PUBLIC_API_ORIGIN ?? 'http://localhost:4000';
-  let ended = false;
-  let disconnect = engineNotStarted;
-  async function end() {
-    if (ended) {
-      return;
-    }
-    ended = true;
-    await endSession(database, pool, disconnect);
-    restart();
-  }
-  disconnect = connectAfterPaint(pool, {
-    url: `${origin.replace(/^http/u, 'ws').replace(/\/$/u, '')}/sync`,
+  const pool = await loadPool(
+    database,
+    commands,
     contracts,
-    headers,
-    onSessionEnded: () => {
-      void end();
+    { newId: randomUUID, now: deviceStamps.now },
+    (line) => {
+      console.error(line);
+      reports.append(line);
     },
-  });
-  const unfollow = followLostDatabase(database, pool, disconnect, restart);
-  return {
+  );
+  const origin = process.env.EXPO_PUBLIC_API_ORIGIN ?? 'http://localhost:4000';
+  const session = new ClientSession(
+    database,
     pool,
-    reports,
-    dispose: async () => {
-      unfollow();
-      disconnect();
-      await pool.stop();
+    {
+      url: `${origin.replace(/^http/u, 'ws').replace(/\/$/u, '')}/sync`,
+      contracts,
+      headers,
     },
-  };
+    restart,
+  );
+  return { pool, reports, dispose: () => session.dispose() };
 }

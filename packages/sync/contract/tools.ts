@@ -3,6 +3,7 @@ import type { CommandDeclaration } from '@repo/sync/contract/command';
 import type { Contract } from '@repo/sync/contract/define';
 import type { InputField } from '@repo/sync/contract/fields';
 import type { Load } from '@repo/sync/contract/record';
+import { sorted } from '@repo/sync/contract/sort';
 
 /**
  * The tools that an app offers to an agent, made from its contracts. A write
@@ -169,7 +170,7 @@ function commandTool(declared: CommandDeclaration): Array<ToolDefinition> {
         idempotentHint: tool.idempotent,
         openWorldHint: !tool.closed,
       },
-      refusals: [...declared.refuses.toSorted(), ...builtInRefusals],
+      refusals: [...sorted(declared.refuses), ...builtInRefusals],
     },
   ];
 }
@@ -244,10 +245,11 @@ function readTools(declared: Load): Array<ToolDefinition> {
  * declares a tool, and two for each load function that declares one.
  */
 export function toolsOf(contracts: ReadonlyArray<Contract>): ReadonlyArray<ToolDefinition> {
-  return contracts
-    .flatMap((contract) => [
+  return sorted(
+    contracts.flatMap((contract) => [
       ...contract.commands.flatMap((declared) => commandTool(declared)),
       ...contract.loads.flatMap((declared) => readTools(declared)),
-    ])
-    .toSorted((a, b) => a.name.localeCompare(b.name));
+    ]),
+    (a, b) => a.name.localeCompare(b.name),
+  );
 }

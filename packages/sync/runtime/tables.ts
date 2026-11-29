@@ -1,5 +1,6 @@
 import type { Draft } from '@repo/sync/contract/command';
 import type { Model, RecordRow } from '@repo/sync/contract/record';
+import { sorted } from '@repo/sync/contract/sort';
 import type { WaitingRow } from '@repo/sync/types/local-database';
 import type { Outcome, SyncActor, Transaction } from '@repo/sync/types/protocol';
 import type { ReadablePool, Rejection } from '@repo/sync/types/records';
@@ -242,10 +243,7 @@ export function visibleTables(): Reads & {
       const ids =
         known && known.changed.size * 8 < known.ids.length
           ? placed(known.ids, known.changed, table, compare, fits)
-          : [...(table?.values() ?? [])]
-              .filter(fits)
-              .toSorted(compare)
-              .map((row) => row.id);
+          : sorted([...(table?.values() ?? [])].filter(fits), compare).map((row) => row.id);
       const kept = known && sameJson(known.ids, ids) ? known.ids : ids;
       lists.set(key, { ids: kept, changed: new Set() });
       return kept;

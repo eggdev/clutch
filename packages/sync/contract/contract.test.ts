@@ -311,11 +311,14 @@ test('a record that carries a field that its contract does not declare never bec
   expect(card.undeclared({ id: 'c1', boardId: 'b1' })).toEqual([]);
 });
 
-test('the contract folder imports nothing outside itself', () => {
+test('the contract folder imports only itself and Effect', () => {
   const offending = offendingIn(
     import.meta.dir,
     (file) => !file.endsWith('.test.ts') && file !== 'engine-groups.ts',
-    (specifier) => specifier.startsWith('@repo/sync/contract/'),
+    (specifier) =>
+      specifier.startsWith('@repo/sync/contract/') ||
+      specifier === 'effect' ||
+      specifier.startsWith('effect/'),
   );
   expect(offending).toEqual([]);
 });
