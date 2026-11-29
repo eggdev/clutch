@@ -27,7 +27,7 @@ gives each app a stable name in place of a port:
 
 | App           | Command                   | URL                                   |
 | ------------- | ------------------------- | ------------------------------------- |
-| `apps/web`    | `vite`                    | `http://web.clutch.localhost:1355`    |
+| `apps/web`    | `vite`                    | `http://clutch.localhost:1355`        |
 | `apps/native` | `bun lib/dev.mjs`         | `http://native.clutch.localhost:1355` |
 | `apps/api`    | `bun --watch src/main.ts` | `http://api.clutch.localhost:1355`    |
 
