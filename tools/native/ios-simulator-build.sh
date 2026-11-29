@@ -82,13 +82,23 @@ mise exec -- bun install --frozen-lockfile
 cd "apps/$app"
 
 # The fingerprint is taken before the prebuild writes ios/.
-fingerprint="$(mise exec -- bun -e 'const tool = await import(Bun.resolveSync("@expo/fingerprint", process.cwd())); console.log((await tool.createFingerprintAsync(process.cwd(), { platforms: ["ios"] })).hash)')"
+fingerprint="$(mise exec -- bun -e 'const tool = await import(Bun.resolveSync("@expo/fingerprint", process.cwd())); const fingerprint = await tool.createFingerprintAsync(process.cwd(), { platforms: ["ios"] }); await Bun.write("../../tmp/native-fingerprint.json", JSON.stringify(fingerprint)); console.log(fingerprint.hash)')"
 if ! printf '%s' "$fingerprint" | grep -Eq '^[0-9a-f]{40}$'; then
   echo "The fingerprint tool gave \"$fingerprint\", not a fingerprint." >&2
   exit 1
 fi
 if [ "$fingerprint" != "$expected" ]; then
   echo "The head commit has the native fingerprint $fingerprint, not $expected." >&2
+  mise exec -- bun -e '
+    const before = JSON.parse(await Bun.file("native-fingerprint.json").text()).ios;
+    const after = JSON.parse(await Bun.file("../../tmp/native-fingerprint.json").text());
+    const key = (source) => source.filePath ?? source.id;
+    const old = new Map(before.sources.map((source) => [key(source), source.hash]));
+    const next = new Map(after.sources.map((source) => [key(source), source.hash]));
+    for (const id of new Set([...old.keys(), ...next.keys()])) {
+      if (old.get(id) !== next.get(id)) console.error(`${id}: ${old.get(id)} -> ${next.get(id)}`);
+    }
+  '
   echo "$fingerprint"
   exit 76
 fi
