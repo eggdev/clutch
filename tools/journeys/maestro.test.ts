@@ -258,7 +258,7 @@ test('a step on a field with a value calls a native command of agent-device from
     { evalScript: `\${device.wait(${selector}, 3000)}` },
     { evalScript: `\${device.fill(${selector}, "New \\"title\\"")}` },
     { evalScript: `\${device.press(${selector})}` },
-    { pressKey: 'Enter' },
+    { evalScript: `\${device.submit(${selector})}` },
     { evalScript: `\${device.gone(${selector}, 10000)}` },
   ]);
 });

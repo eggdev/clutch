@@ -19,6 +19,9 @@ export function Button<M>(
       pressedStyle: { backgroundColor: options.primary ? colors.accentHover : colors.press },
     },
   })
+    .prop('accessible', true)
+    .prop('accessibilityRole', 'button')
+    .prop('accessibilityLabel', options.label)
     .style({
       minHeight: 44,
       paddingHorizontal: 16,

@@ -27,8 +27,15 @@ function deviceCommands(host: DeviceHost) {
   return {
     wait: (selector: string, ms: number) => run(['wait', selector, String(ms)]),
     gone: (selector: string, ms: number) => run(['wait', 'absent', selector, String(ms)]),
-    fill: (selector: string, text: string) => run(['fill', selector, text]),
+    fill: (selector: string, text: string) => {
+      run(['press', selector]);
+      return run(['fill', selector, text]);
+    },
     press: (selector: string) => run(['press', selector]),
+    submit: (selector: string) => {
+      run(['press', selector]);
+      return run(['keyboard', 'enter']);
+    },
   };
 }
 
