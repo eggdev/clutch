@@ -4,9 +4,10 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
+import { journeysPresent } from '@repo/journeys/types/catalog';
 import { parse } from 'yaml';
 
-import { changeTier, classify, heldRules, journeysPresent, validateRiskConfig } from '@/risk/tiers';
+import { changeTier, classify, heldRules, validateRiskConfig } from '@/risk/tiers';
 import type { RiskConfig } from '@/risk/tiers';
 
 const config: RiskConfig = {
@@ -224,14 +225,21 @@ test('journeysPresent names each file and its Core line', async () => {
       path.join(root, 'features/a/journeys/first-visit.pw.ts'),
       '/**\n * Core: sign-up\n */\n',
     );
-    expect([...journeysPresent(root)].toSorted()).toEqual(['first-visit', 'sign-up']);
+    expect(
+      [
+        ...journeysPresent(
+          [...new Bun.Glob('features/*/journeys/*').scanSync(root)].map((journeyFile) => ({
+            file: journeyFile,
+            source: readFileSync(path.join(root, journeyFile), 'utf-8'),
+          })),
+        ),
+      ].toSorted(),
+    ).toEqual(['first-visit', 'sign-up']);
   } finally {
     await rm(root, { recursive: true, force: true });
   }
 });
 
-// tools/codeowners.ts keeps a copy of journeysPresent, since a project has no
-// CLI source. Its test reads the same fixture and expects the same names.
 test('journeysPresent gives the names of the shared fixture', async () => {
   const fixture = JSON.parse(
     readFileSync(
@@ -245,7 +253,16 @@ test('journeysPresent gives the names of the shared fixture', async () => {
       await mkdir(path.join(root, path.dirname(name)), { recursive: true });
       await writeFile(path.join(root, name), content);
     }
-    expect([...journeysPresent(root)].toSorted()).toEqual(fixture.expected);
+    expect(
+      [
+        ...journeysPresent(
+          [...new Bun.Glob('features/*/journeys/*').scanSync(root)].map((journeyFile) => ({
+            file: journeyFile,
+            source: readFileSync(path.join(root, journeyFile), 'utf-8'),
+          })),
+        ),
+      ].toSorted(),
+    ).toEqual(fixture.expected);
   } finally {
     await rm(root, { recursive: true, force: true });
   }

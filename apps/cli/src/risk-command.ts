@@ -1,19 +1,14 @@
+import { readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 
+import { journeysPresent } from '@repo/journeys/types/catalog';
 import { parse } from 'yaml';
 
 import { commandResult } from '@/command-result';
 import { repositoryRoot, git, gitOrThrow } from '@/git';
-import {
-  changeTier,
-  classify,
-  heldRules,
-  journeysPresent,
-  needsLines,
-  validateRiskConfig,
-} from '@/risk/tiers';
+import { changeTier, classify, heldRules, needsLines, validateRiskConfig } from '@/risk/tiers';
 import type { RiskConfig } from '@/risk/tiers';
 
 const riskFile = '.clutch/risk.yaml';
@@ -97,7 +92,18 @@ async function run(args: Array<string>, cwd: string): Promise<number> {
   });
   const root = await repositoryRoot(cwd);
   const loaded = await loadRiskConfig(root);
-  const config = { ...loaded, rules: heldRules(loaded.rules, journeysPresent(root)) };
+  const config = {
+    ...loaded,
+    rules: heldRules(
+      loaded.rules,
+      journeysPresent(
+        [...new Bun.Glob('features/*/journeys/*').scanSync(root)].map((journeyFile) => ({
+          file: journeyFile,
+          source: readFileSync(path.join(root, journeyFile), 'utf-8'),
+        })),
+      ),
+    ),
+  };
   const base = values.base ?? (await defaultBase(root));
   const paths = await changedFiles(root, base, values.head);
   const range = `${base}...${values.head}`;

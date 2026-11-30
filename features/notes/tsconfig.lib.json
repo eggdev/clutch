@@ -22,7 +22,7 @@
       "path": "../../packages/design-system/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/journeys"
+      "path": "../../packages/journeys/tsconfig.lib.json"
     },
     {
       "path": "../../packages/sync/tsconfig.lib.json"

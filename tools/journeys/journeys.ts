@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 
+import { journeyKinds } from '@repo/journeys/types/catalog';
 import { parse } from 'yaml';
 
 /**
@@ -20,13 +21,6 @@ export type Journey = {
   readonly file: string;
   readonly platform: 'web' | 'native';
 };
-
-/** The suffix of each journey file, and the platforms that run it. */
-const kinds = [
-  ['.pw.ts', ['web']],
-  ['.maestro.yaml', ['native']],
-  ['.journey.ts', ['web', 'native']],
-] as const;
 
 /** Whether a journey is in data form: one `<id>.journey.ts` file that runs on each platform. */
 export const isDataJourney = (journey: Journey) => journey.file.endsWith('.journey.ts');
@@ -156,7 +150,7 @@ export function journeys(root: string): Array<Journey> {
       return [];
     }
     return readdirSync(folder).flatMap((name) => {
-      const kind = kinds.find(([suffix]) => name.endsWith(suffix));
+      const kind = journeyKinds.find(([suffix]) => name.endsWith(suffix));
       if (kind === undefined) {
         return [];
       }

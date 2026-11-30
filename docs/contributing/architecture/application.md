@@ -51,3 +51,12 @@ there is no Clutch project-sync command or automatic upgrade workflow.
 The release/native verification must identify its binary, bundled application
 source and API independently. A fingerprint matching native dependencies alone
 does not establish the identity of an embedded JavaScript release bundle.
+
+## Journey catalogue
+
+`packages/journeys/types/catalog.ts` owns the supported journey formats.
+A shared `.journey.ts` journey runs on both web and native; platform-specific
+`.pw.ts` and `.maestro.yaml` journeys remain supported. The runner, CLI risk
+checker and CODEOWNERS generator consume that catalogue, so generated shared
+journeys participate in the same ownership rules as platform-specific ones.
+The catalogue discovers declarations; runtime receipts establish actual proof.

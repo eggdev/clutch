@@ -1,6 +1,3 @@
-import { readFileSync } from 'node:fs';
-import path from 'node:path';
-
 import { Effect, Schema } from 'effect';
 
 import { schemaErrors } from '@/schema-errors';
@@ -149,25 +146,6 @@ export function changeTier(files: Array<FileTier>) {
     tier = higher(tier, file.tier);
   }
   return tier;
-}
-
-/**
- * The names of the journeys on this checkout: each file's id, and the core
- * journey that its `Core:` line names. The judge runs from the default branch,
- * so a PR cannot add the journey that frees its own path.
- */
-export function journeysPresent(root: string) {
-  const names = new Set<string>();
-  for (const file of new Bun.Glob('features/*/journeys/*.{pw.ts,maestro.yaml}').scanSync(root)) {
-    names.add(path.basename(file).replace(/\.(?:pw\.ts|maestro\.yaml)$/u, ''));
-    const core = /^\s*(?:\*|#)\s*Core:\s*(\S+)/mu.exec(
-      readFileSync(path.join(root, file), 'utf-8'),
-    );
-    if (core?.[1]) {
-      names.add(core[1]);
-    }
-  }
-  return names;
 }
 
 /** The rules that still hold their paths: a rule with `journeys` stops when each one exists. */
