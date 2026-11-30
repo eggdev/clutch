@@ -60,3 +60,21 @@ A shared `.journey.ts` journey runs on both web and native; platform-specific
 checker and CODEOWNERS generator consume that catalogue, so generated shared
 journeys participate in the same ownership rules as platform-specific ones.
 The catalogue discovers declarations; runtime receipts establish actual proof.
+
+## Starter feature extension
+
+The starter Home screen is part of the notes feature: its shared model owns the
+open action and default General-space decision. Web and native supply its views.
+Host roots compose routes, theme and platform navigation; they do not redefine
+Home initialization or updates. A shared behavioral test exercises the real
+loading gate before typed navigation.
+
+Doctor recognizes platform views under `web/` and `native/`, and shared
+`.journey.ts` declarations. Core goal names come from the same catalogue used by
+Effect Schema configuration and the journey runner. Adding an Effect feature
+must therefore retain the same project-intent and proof requirements as older
+platform-specific features.
+
+Feature generation checks shared route keys and paths before writing files.
+A collision cannot overwrite a built-in route or leave a partially generated feature. Route-schema ownership checks apply to every
+app directory, including renamed client hosts.

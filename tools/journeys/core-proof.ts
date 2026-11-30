@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
+import { coreJourneys } from '@repo/journeys/types/catalog';
 import {
-  coreJourneys,
   coreWithout,
   fieldOf,
   headerOf,

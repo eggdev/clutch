@@ -37,7 +37,7 @@ export default {
       create(context) {
         const filename = filenameOf(context);
         if (
-          !/\/apps\/(?:web|native)\//u.test(filename) ||
+          !/\/apps\/[^/]+\//u.test(filename) ||
           /\.(?:test|spec)\.[cm]?[jt]sx?$/u.test(filename)
         ) {
           return {};

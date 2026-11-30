@@ -1,7 +1,12 @@
 import { Command, Component, Head, Router, UiSchema } from '@effect/ui';
 import { Html } from '@effect/ui/html';
 import { OpenNotes } from '@features/notes/gate';
-import { generalSpaceId } from '@repo/access/contract/access';
+import {
+  HomeMessage,
+  notesHomeDefinition,
+  notesHomeLogic,
+  notesSpaceId,
+} from '@features/notes/model/home';
 import { AppRoute } from '@repo/application/ui/routes';
 import { Button, Screen, Text } from '@repo/design-system/ui/web';
 import { Reports } from '@repo/sync/ui/reports';
@@ -13,11 +18,9 @@ const NotesScreen = Component.lazy('NotesScreen', async () => {
   return feature.NotesScreen;
 });
 
-const HomeMessage = UiSchema.TaggedEnum({ ClickedOpenNotes: {} });
-const Home = Html.component({ name: 'Home', model: Schema.Null, message: HomeMessage })
+const Home = Html.component(notesHomeDefinition)
   .make({
-    init: () => null,
-    update: { ClickedOpenNotes: ($) => $.run(OpenNotes.make({ spaceId: generalSpaceId })) },
+    ...notesHomeLogic,
     view: (h) =>
       Screen(h).children(
         h.section
@@ -83,8 +86,8 @@ export const App = Html.component({
           Home: () => Home(h, {}),
           Notes: ({ search }) =>
             NotesScreen(h, {
-              key: search.space || generalSpaceId,
-              props: { spaceId: search.space || generalSpaceId },
+              key: notesSpaceId(search.space),
+              props: { spaceId: notesSpaceId(search.space) },
               fallback: (result) =>
                 h.p
                   .attr('role', 'status')

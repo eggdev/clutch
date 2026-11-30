@@ -21,3 +21,15 @@ export function journeysPresent(sources: ReadonlyArray<{ file: string; source: s
   }
   return names;
 }
+
+/** Product goals used by Effect Schema configuration and journey verification. */
+export const coreJourneys = [
+  'sign-up',
+  'sign-in',
+  'onboarding',
+  'profile-management',
+  'billing-and-checkout',
+  'roles-and-access',
+  'account-security',
+  'contact-support',
+] as const;

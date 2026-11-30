@@ -2,8 +2,9 @@ import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
+import { coreJourneys } from '@repo/journeys/types/catalog';
 import { checkJourneys } from '@tools/check-journeys';
-import { coreJourneys, nativeJourneyCommands, verificationFile } from '@tools/journeys/journeys';
+import { nativeJourneyCommands, verificationFile } from '@tools/journeys/journeys';
 import { inRepo } from '@tools/testing/in-repo';
 
 /** An app that depends on React, with the features it ships, and the extra dependencies and scripts it names. */

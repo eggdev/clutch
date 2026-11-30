@@ -147,36 +147,42 @@ test('--check fails for an adopted core journey that no journey proves', async (
   expect(result.code).toBe(1);
   const missing = result.stdout.split('\n').filter((line) => line.startsWith('core journey'));
   expect(missing).toEqual([
-    'core journey missing: sign-in is adopted in clutch.yaml, but no journey has `Core: sign-in`. Add features/<feature>/journeys/<id>.pw.ts from .agents/skills/setup-verification/references/core-journeys/sign-in.md, or record it as n/a with a reason. See docs/contributing/journeys/core.md.',
+    'core journey missing: sign-in is adopted in clutch.yaml, but no journey has `Core: sign-in`. Add features/<feature>/journeys/<id>.journey.ts from .agents/skills/setup-verification/references/core-journeys/sign-in.md, or record it as n/a with a reason. See docs/contributing/journeys/core.md.',
   ]);
 });
 
-test('--check passes the core journeys when each adopted one has a journey', async () => {
-  await using repo = await gitRepo({
-    'clutch.yaml': coreConfig,
-    'features/account/journeys/sign-up.pw.ts': signUpJourney,
-    'features/account/journeys/sign-in.maestro.yaml':
-      '# sign-in: A member signs in on a phone.\n# Core: sign-in\nappId: com.example\n',
-  });
-  const result = await doctor('--root', repo.root, '--check');
-  expect(result.stdout).not.toContain('core journey missing');
-  expect(result.stdout).not.toContain('budget missing');
-});
+test.each(['pw.ts', 'journey.ts'])(
+  '--check accepts adopted core goals in %s journeys',
+  async (format) => {
+    await using repo = await gitRepo({
+      'clutch.yaml': coreConfig,
+      [`features/account/journeys/sign-up.${format}`]: signUpJourney,
+      'features/account/journeys/sign-in.maestro.yaml':
+        '# sign-in: A member signs in on a phone.\n# Core: sign-in\nappId: com.example\n',
+    });
+    const result = await doctor('--root', repo.root, '--check');
+    expect(result.stdout).not.toContain('core journey missing');
+    expect(result.stdout).not.toContain('budget missing');
+  },
+);
 
-test('--check fails after kickoff when screens ship and clutch.yaml records no core journeys', async () => {
-  await using repo = await gitRepo({ 'clutch.yaml': config });
-  const empty = await doctor('--root', repo.root, '--check');
-  expect(empty.stdout).not.toContain('core journeys unrecorded');
-  await repo.write({ 'features/account/screens/home.tsx': 'export {};\n' });
-  const done = await doctor('--root', repo.root, '--check');
-  expect(done.code).toBe(1);
-  expect(done.stdout).toContain(
-    'core journeys unrecorded: kickoff is done and features have screens, but clutch.yaml has no `coreJourneys`',
-  );
-  await repo.write({ 'KICKOFF.md': '# Kickoff\n' });
-  const before = await doctor('--root', repo.root, '--check');
-  expect(before.stdout).not.toContain('core journeys unrecorded');
-});
+test.each(['screens', 'web', 'native'])(
+  '--check requires core decisions for %s views after kickoff',
+  async (platform) => {
+    await using repo = await gitRepo({ 'clutch.yaml': config });
+    const empty = await doctor('--root', repo.root, '--check');
+    expect(empty.stdout).not.toContain('core journeys unrecorded');
+    await repo.write({ [`features/account/${platform}/home.ts`]: 'export {};\n' });
+    const done = await doctor('--root', repo.root, '--check');
+    expect(done.code).toBe(1);
+    expect(done.stdout).toContain(
+      'core journeys unrecorded: kickoff is done and features have screens, but clutch.yaml has no `coreJourneys`',
+    );
+    await repo.write({ 'KICKOFF.md': '# Kickoff\n' });
+    const before = await doctor('--root', repo.root, '--check');
+    expect(before.stdout).not.toContain('core journeys unrecorded');
+  },
+);
 
 test('--check asks for no budget when no core journey is adopted', async () => {
   const none = coreConfig

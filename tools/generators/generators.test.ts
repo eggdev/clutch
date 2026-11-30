@@ -205,9 +205,7 @@ test('a command needs its record in the contract, and a name that is taken fails
   expect(() => addPackage(tree, { name: 'billing', sections: 'types' })).toThrow(
     'packages/billing already exists.',
   );
-  expect(() => addFeature(tree, { name: 'notes' })).toThrow(
-    'already has the primitive `notes-feature`',
-  );
+  expect(() => addFeature(tree, { name: 'notes' })).toThrow('route Notes already exists');
 });
 
 test('each package with a contract gets a test that proves its claims, so check-contract passes', async () => {
@@ -287,3 +285,24 @@ test('a record gets a table only in a package with repo/, and only drizzle-kit w
     );
   });
 }, 120_000);
+
+test('feature route keys and URLs cannot collide or partially mutate the workspace', async () => {
+  for (const name of ['home', 'not-found']) {
+    const tree = await workspace();
+    const before = tree.listChanges();
+    expect(() => addFeature(tree, { name })).toThrow('already exists');
+    expect(tree.listChanges()).toEqual(before);
+  }
+  const tree = await workspace();
+  const file = 'packages/application/ui/routes.ts';
+  tree.write(
+    file,
+    (tree.read(file, 'utf-8') ?? '').replace(
+      'Route.union({',
+      "Route.union({\n  ExistingBilling: Route.make('/billing'),",
+    ),
+  );
+  const before = tree.listChanges();
+  expect(() => addFeature(tree, { name: 'billing' })).toThrow('route /billing already exists');
+  expect(tree.listChanges()).toEqual(before);
+});

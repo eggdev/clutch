@@ -1,7 +1,8 @@
 import { expect, test } from 'bun:test';
 import path from 'node:path';
 
-import { coreJourneys } from '@/clutch-config/core-journeys';
+import { coreJourneys } from '@repo/journeys/types/catalog';
+
 import { validateClutchConfig } from '@/clutch-config/schema';
 
 const valid = {

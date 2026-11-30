@@ -129,3 +129,26 @@ test('shared route ownership follows namespace and direct factory aliases', asyn
     expect(await lint('apps/native/src/app.ts', source)).toHaveLength(1);
   }
 });
+
+test('route ownership follows Effect UI route factories in renamed apps', async () => {
+  for (const app of ['site', 'phone', 'desktop']) {
+    expect(
+      await lint(
+        `apps/${app}/src/routes.ts`,
+        "import { Route } from '@effect/ui'; export const Routes = Route.union({});",
+      ),
+    ).toHaveLength(1);
+    expect(
+      await lint(
+        `apps/${app}/src/routes.ts`,
+        "import { Router } from '@effect/ui'; const route = SharedRoute.Home(); router.push(route);",
+      ),
+    ).toEqual([]);
+    expect(
+      await lint(
+        `apps/${app}/src/data.ts`,
+        "import { Schema } from 'effect'; const Data = Schema.Union([Schema.String, Schema.Number]);",
+      ),
+    ).toEqual([]);
+  }
+});

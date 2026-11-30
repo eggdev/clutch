@@ -3,8 +3,13 @@ import { SafeArea, Stack, StackSlide, StackSwipe } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import * as NativeRouter from '@effect/ui-native/NativeRouter';
 import { OpenNotes } from '@features/notes/gate';
+import {
+  HomeMessage,
+  notesHomeDefinition,
+  notesHomeLogic,
+  notesSpaceId,
+} from '@features/notes/model/home';
 import { NotesScreen } from '@features/notes/native/notes-screen';
-import { generalSpaceId } from '@repo/access/contract/access';
 import { AppRoute } from '@repo/application/ui/routes';
 import { Button, Screen, Text } from '@repo/design-system/ui/native';
 import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native-theme';
@@ -12,16 +17,12 @@ import { Reports } from '@repo/sync/ui/reports';
 import { Effect, Schema } from 'effect';
 import { AsyncResult } from 'effect/reactivity';
 
-const HomeMessage = UiSchema.TaggedEnum({ ClickedOpenNotes: {} });
 const Home = Native.component({
-  name: 'Home',
-  model: Schema.Null,
-  message: HomeMessage,
+  ...notesHomeDefinition,
   reads: nativeThemeReads,
 })
   .make({
-    init: () => null,
-    update: { ClickedOpenNotes: ($) => $.run(OpenNotes.make({ spaceId: generalSpaceId })) },
+    ...notesHomeLogic,
     view: (h) =>
       Screen(h, h.reads.theme).children(
         h.view.style({ padding: 32, gap: 16, alignItems: 'flex-start' }).children(
@@ -121,8 +122,8 @@ export const App = Native.component({
                     Home: () => Home(s, {}),
                     Notes: ({ search }) =>
                       NotesScreen(s, {
-                        key: search.space || generalSpaceId,
-                        props: { spaceId: search.space || generalSpaceId },
+                        key: notesSpaceId(search.space),
+                        props: { spaceId: notesSpaceId(search.space) },
                       }),
                     NotFound: () => s.view.children(s.text.children('Page not found')),
                   }),

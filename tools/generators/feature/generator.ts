@@ -13,6 +13,7 @@ import {
   writeProject,
 } from '@tools/generators/shared/workspace.ts';
 import { journeyCommand, nativeJourneyCommands, verificationFile } from '@tools/journeys/journeys';
+import ts from 'typescript';
 
 export type FeatureOptions = { readonly name: string };
 
@@ -61,6 +62,53 @@ function uiVersion(tree: Tree, name: string): string {
   throw new Error(`No client app declares ${name}. Install its pinned snapshot first.`);
 }
 
+/** Reject a route key or URL collision before the generator writes any file. */
+function featureRoutes(tree: Tree, name: ReturnType<typeof names>) {
+  const file = 'packages/application/ui/routes.ts';
+  const source = tree.read(file, 'utf-8');
+  if (source === null || !source.includes('Route.union({')) {
+    throw new Error(`${file} needs the shared Route.union before generating a feature.`);
+  }
+  const parsed = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true);
+  let routes: ts.ObjectLiteralExpression | undefined;
+  function visit(node: ts.Node) {
+    if (ts.isCallExpression(node) && node.expression.getText(parsed) === 'Route.union') {
+      const [first] = node.arguments;
+      if (first && ts.isObjectLiteralExpression(first)) {
+        routes = first;
+      }
+    }
+    ts.forEachChild(node, visit);
+  }
+  visit(parsed);
+  if (!routes) {
+    throw new Error(`${file} needs an explicit Route.union object before generating a feature.`);
+  }
+  for (const route of routes.properties) {
+    const key =
+      route.name && (ts.isIdentifier(route.name) || ts.isStringLiteral(route.name))
+        ? route.name.text
+        : undefined;
+    if (!key) {
+      throw new Error(`${file} needs explicit route keys before generating a feature.`);
+    }
+    if (key === name.className) {
+      throw new Error(
+        `${file}: route ${name.className} already exists. Choose another feature name.`,
+      );
+    }
+    if (ts.isPropertyAssignment(route) && ts.isCallExpression(route.initializer)) {
+      const [url] = route.initializer.arguments;
+      if (url && ts.isStringLiteral(url) && url.text === `/${name.fileName}`) {
+        throw new Error(
+          `${file}: route /${name.fileName} already exists. Choose another feature name.`,
+        );
+      }
+    }
+  }
+  return { file, source };
+}
+
 /**
  * Writes a feature with its gate, platform views and a
  * draft journey, then registers it: a primitive, the gate in the `one-gate`
@@ -69,6 +117,7 @@ function uiVersion(tree: Tree, name: string): string {
 export function addFeature(tree: Tree, options: FeatureOptions) {
   const name = names(options.name);
   const directory = `features/${name.fileName}`;
+  const routes = featureRoutes(tree, name);
   const apps = clientAppDirectories(tree);
   const hasNative = apps.some((app) => isNativeApp(readJson(tree, `${app}/package.json`)));
   const title = name.fileName.replaceAll('-', ' ');
@@ -120,14 +169,9 @@ export function addFeature(tree: Tree, options: FeatureOptions) {
     docs: ['docs/principles/one-gate-per-feature.md'],
   });
   addJourneyFlow(tree, `${name.fileName}-open`, directory, hasNative);
-  const routesFile = 'packages/application/ui/routes.ts';
-  const routes = tree.read(routesFile, 'utf-8');
-  if (routes === null || !routes.includes('Route.union({')) {
-    throw new Error(`${routesFile} needs the shared Route.union before generating a feature.`);
-  }
   tree.write(
-    routesFile,
-    routes.replace(
+    routes.file,
+    routes.source.replace(
       'Route.union({',
       `Route.union({\n  ${name.className}: Route.make('/${name.fileName}'),`,
     ),

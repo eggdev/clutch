@@ -2,6 +2,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 
 import { journeyKinds } from '@repo/journeys/types/catalog';
+import type { coreJourneys } from '@repo/journeys/types/catalog';
 import { parse } from 'yaml';
 
 /**
@@ -24,22 +25,6 @@ export type Journey = {
 
 /** Whether a journey is in data form: one `<id>.journey.ts` file that runs on each platform. */
 export const isDataJourney = (journey: Journey) => journey.file.endsWith('.journey.ts');
-
-/**
- * The core journeys that every product has, as `docs/contributing/journeys/core.md`
- * names them. A journey whose header has `Core: <name>` proves one of them.
- * The CLI keeps the same list in `apps/cli/src/clutch-config/core-journeys.ts`.
- */
-export const coreJourneys = [
-  'sign-up',
-  'sign-in',
-  'onboarding',
-  'profile-management',
-  'billing-and-checkout',
-  'roles-and-access',
-  'account-security',
-  'contact-support',
-] as const;
 
 /**
  * The outcomes that each core journey proves, its failure states included, as

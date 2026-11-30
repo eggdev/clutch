@@ -1,6 +1,7 @@
+import { coreJourneys } from '@repo/journeys/types/catalog';
 import { Effect, Schema, SchemaGetter } from 'effect';
 
-import { BudgetsSchema, CoreDecisionSchema, coreJourneys } from '@/clutch-config/core-journeys';
+import { BudgetsSchema, CoreDecisionSchema } from '@/clutch-config/core-journeys';
 import { IntakeSchema } from '@/clutch-config/intake';
 import { schemaErrors } from '@/schema-errors';
 

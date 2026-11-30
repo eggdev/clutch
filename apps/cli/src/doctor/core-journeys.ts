@@ -2,11 +2,10 @@ import { existsSync } from 'node:fs';
 import { readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 
-import { coreJourneys } from '@/clutch-config/core-journeys';
+import { journeyKinds, coreJourneys } from '@repo/journeys/types/catalog';
+
 import type { CoreJourney } from '@/clutch-config/core-journeys';
 import type { ClutchConfig } from '@/clutch-config/schema';
-
-const journeySuffixes = ['.pw.ts', '.maestro.yaml'];
 
 async function entries(folder: string) {
   try {
@@ -41,7 +40,7 @@ async function provenCoreJourneys(root: string) {
     }
     const folder = path.join(root, 'features', feature.name, 'journeys');
     for (const file of await entries(folder)) {
-      if (!journeySuffixes.some((suffix) => file.name.endsWith(suffix))) {
+      if (!journeyKinds.some(([suffix]) => file.name.endsWith(suffix))) {
         continue;
       }
       const header = headerOf(await readFile(path.join(folder, file.name), 'utf-8'));
@@ -58,12 +57,15 @@ async function provenCoreJourneys(root: string) {
 
 const catalog = 'See docs/contributing/journeys/core.md.';
 
-/** Whether a feature has screens: `features/<name>/screens`. A repo with none ships no product yet. */
+/** Whether a feature has screens: platform views under `features/<name>/web` or `native` (and legacy `screens`). A repo with none ships no product yet. */
 async function shipsScreens(root: string) {
   const features = await entries(path.join(root, 'features'));
   return features.some(
     (entry) =>
-      entry.isDirectory() && existsSync(path.join(root, 'features', entry.name, 'screens')),
+      entry.isDirectory() &&
+      ['screens', 'web', 'native'].some((folder) =>
+        existsSync(path.join(root, 'features', entry.name, folder)),
+      ),
   );
 }
 
@@ -119,7 +121,7 @@ export async function coreJourneyFindings(root: string, config: ClutchConfig | u
       .map((name) => ({
         id: `core:${name}`,
         kind: 'core journey missing',
-        message: `core journey missing: ${name} is adopted in clutch.yaml, but no journey has \`Core: ${name}\`. Add features/<feature>/journeys/<id>.pw.ts from .agents/skills/setup-verification/references/core-journeys/${name}.md, or record it as n/a with a reason. See docs/contributing/journeys/core.md.`,
+        message: `core journey missing: ${name} is adopted in clutch.yaml, but no journey has \`Core: ${name}\`. Add features/<feature>/journeys/<id>.journey.ts from .agents/skills/setup-verification/references/core-journeys/${name}.md, or record it as n/a with a reason. See docs/contributing/journeys/core.md.`,
       })),
   ];
 }

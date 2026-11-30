@@ -1,15 +1,6 @@
+import { coreJourneys } from '@repo/journeys/types/catalog';
 import { Schema, SchemaGetter } from 'effect';
 
-export const coreJourneys = [
-  'sign-up',
-  'sign-in',
-  'onboarding',
-  'profile-management',
-  'billing-and-checkout',
-  'roles-and-access',
-  'account-security',
-  'contact-support',
-] as const;
 export type CoreJourney = (typeof coreJourneys)[number];
 const reason = Schema.String.check(Schema.isPattern(/\S/u));
 const adopted = Schema.Struct({ status: Schema.Literal('adopted') });
