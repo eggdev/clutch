@@ -46,7 +46,13 @@ export async function deviceBuildProblem(
   }
   const appRoot = path.join(root, 'apps', apps[0] ?? '');
   const fingerprint = await tool(appRoot);
-  const { hash } = await fingerprint.create(appRoot, platform);
+  const { hash } = await fingerprint.create(
+    appRoot,
+    platform,
+    installed.build?.configuration === 'Release'
+      ? { NODE_ENV: 'production', EXPO_PUBLIC_API_ORIGIN: installed.build.apiOrigin }
+      : undefined,
+  );
   return hash === installed.fingerprint
     ? null
     : `The opened device has the build of fingerprint ${installed.fingerprint.slice(0, 8)}, and the sources have ${hash.slice(0, 8)}. Install the build of the sources: ${install}.`;

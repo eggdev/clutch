@@ -4,6 +4,7 @@ import { openLocalDatabase } from '@repo/sync/runtime/local-database.native';
 import { deviceStamps } from '@repo/sync/runtime/pool-doors';
 import { ClientDatabase } from '@repo/sync/ui/client-database';
 import { Effect, Layer } from 'effect';
+import Constants from 'expo-constants';
 import { randomUUID } from 'expo-crypto';
 
 import { packages } from '@/lib/packages';
@@ -24,13 +25,15 @@ const connectionReady = Effect.callback<null>((resume) => {
 export const application = (headers: Readonly<Record<string, string>>) =>
   Layer.unwrap(
     Effect.try({
-      try: () =>
-        ClientApplication.layer(packages, {
-          url: syncUrl(process.env.EXPO_PUBLIC_API_ORIGIN),
+      try: () => {
+        const origin: unknown = Constants.expoConfig?.extra?.apiOrigin;
+        return ClientApplication.layer(packages, {
+          url: syncUrl(typeof origin === 'string' ? origin : undefined),
           headers,
           connectionReady,
           stamps: { newId: randomUUID, now: deviceStamps.now },
-        }).pipe(Layer.provide(ClientDatabase.layer(openLocalDatabase('app')))),
+        }).pipe(Layer.provide(ClientDatabase.layer(openLocalDatabase('app'))));
+      },
       catch: (cause) => new ClientConfigurationError({ cause }),
     }),
   );

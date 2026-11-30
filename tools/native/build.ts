@@ -32,7 +32,11 @@ export type Fingerprint = {
 
 /** The call of `@expo/fingerprint` that `native:build` uses. */
 export type FingerprintTool = {
-  readonly create: (appRoot: string, platform: Platform) => Promise<Fingerprint>;
+  readonly create: (
+    appRoot: string,
+    platform: Platform,
+    environment?: Readonly<Record<string, string>>,
+  ) => Promise<Fingerprint>;
 };
 
 type Recorded = Partial<Record<Platform, Fingerprint>>;
@@ -76,7 +80,29 @@ export async function expoFingerprint(appRoot: string): Promise<FingerprintTool>
   }
   const fingerprint = await import(entry);
   return {
-    create: (root, platform) => fingerprint.createFingerprintAsync(root, { platforms: [platform] }),
+    create: async (root, platform, environment) => {
+      if (!environment) {
+        return fingerprint.createFingerprintAsync(root, { platforms: [platform] });
+      }
+      const child = Bun.spawn(
+        [
+          process.execPath,
+          '-e',
+          'const tool = await import(Bun.resolveSync("@expo/fingerprint", process.cwd())); console.log(JSON.stringify(await tool.createFingerprintAsync(process.cwd(), {platforms:[process.argv[1]]})));',
+          platform,
+        ],
+        { cwd: root, env: { ...process.env, ...environment }, stdout: 'pipe', stderr: 'pipe' },
+      );
+      const [output, error, code] = await Promise.all([
+        new Response(child.stdout).text(),
+        new Response(child.stderr).text(),
+        child.exited,
+      ]);
+      if (code !== 0) {
+        throw new DeviceHostError(`Fingerprint failed: ${error.trim()}`);
+      }
+      return JSON.parse(output.trim().split('\n').at(-1) ?? '') as Fingerprint;
+    },
   };
 }
 
@@ -143,6 +169,9 @@ function targetOf(root: string, args: Array<string>): Target | string {
   if (values.configuration === 'Release' && !values['api-origin']) {
     return `Release requires --api-origin. ${usage}`;
   }
+  if (values.record && values.configuration === 'Release') {
+    return 'Record default native inputs without --configuration Release; Release identity is recorded with its artifact.';
+  }
   const apps = nativeApps(root);
   const app = positionals[0] ?? (apps.length === 1 ? apps[0] : undefined);
   if (!app || !apps.includes(app)) {
@@ -194,7 +223,13 @@ async function buildAndInstall(
   // A missing device refuses before the build, which can take minutes.
   const device = run.target.install ? host() : undefined;
   device?.id();
-  const after = await run.tool.create(run.appRoot, platform);
+  const after = await run.tool.create(
+    run.appRoot,
+    platform,
+    run.target.configuration === 'Release'
+      ? { NODE_ENV: 'production', EXPO_PUBLIC_API_ORIGIN: run.target.apiOrigin ?? '' }
+      : undefined,
+  );
   const app = await (options.build ?? findOrMakeBuild)({
     root: options.root,
     app: run.target.app,
@@ -209,7 +244,7 @@ async function buildAndInstall(
     log,
   });
   const before = run.recorded[platform];
-  if (before?.hash !== after.hash) {
+  if (run.target.configuration !== 'Release' && before?.hash !== after.hash) {
     if (before) {
       log(`The ${platform} native fingerprint changed. Changed sources:`);
       for (const source of changedSources(before, after).slice(0, 20)) {

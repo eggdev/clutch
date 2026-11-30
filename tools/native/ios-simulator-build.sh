@@ -136,6 +136,9 @@ else
     echo "xcodebuild wrote no .app." >&2
     exit 1
   fi
+  if [ "$configuration" = Release ]; then
+    mise exec -- bun -e 'const config = JSON.parse(await Bun.file(process.argv[1]).text()); if (config.extra?.apiOrigin !== process.argv[2]) throw new Error("The Release app does not embed its requested API origin.");' "$built/EXConstants.bundle/app.config" "$api_origin"
+  fi
   # The artifact folder appears only when the app in it is whole.
   rm -rf "$target.partial"
   mkdir -p "$target.partial"

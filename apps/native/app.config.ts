@@ -18,6 +18,7 @@ export default function appConfig({ config }: ConfigContext): ExpoConfig {
     ...config,
     name: development ? 'Clutch Dev' : 'Clutch',
     slug: 'clutch',
+    extra: { ...config.extra, apiOrigin: process.env.EXPO_PUBLIC_API_ORIGIN },
     ...(development ? { scheme: 'clutch-dev' } : {}),
     ios: {
       ...config.ios,

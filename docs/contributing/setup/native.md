@@ -291,6 +291,10 @@ Commit application and tooling source before this command. The native fingerprin
 identifies native inputs; Release artifacts additionally identify the committed
 JavaScript source and explicit API origin. Debug and Release caches are separate.
 Release builds set NODE_ENV=production for upstream NativeMetro prebundling.
+Expo extra.apiOrigin carries the public endpoint through both bundlers; the
+host reads it through expo-constants. The build checks the embedded value.
+The tracked fingerprint describes default native inputs. Release fingerprints
+use an isolated build environment and stay with their artifact metadata.
 Do not accept a matching native fingerprint as proof that embedded JavaScript is
 current. The installed build record retains its source/configuration identity.
 

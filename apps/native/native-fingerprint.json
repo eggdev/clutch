@@ -119,11 +119,11 @@
       {
         "type": "contents",
         "id": "expoConfig",
-        "contents": "{\"ios\":{\"bundleIdentifier\":\"dev.clutch.app\",\"infoPlist\":{\"NSAppTransportSecurity\":{\"NSAllowsLocalNetworking\":true,\"NSExceptionDomains\":{\"localhost\":{\"NSExceptionAllowsInsecureHTTPLoads\":true,\"NSIncludesSubdomains\":true}}}}},\"jsEngine\":\"hermes\",\"name\":\"Clutch\",\"newArchEnabled\":true,\"platforms\":[\"ios\"],\"plugins\":[],\"scheme\":\"clutch\",\"sdkVersion\":\"58.0.0\",\"slug\":\"clutch\",\"userInterfaceStyle\":\"automatic\",\"version\":\"0.1.0\"}",
+        "contents": "{\"extra\":{},\"ios\":{\"bundleIdentifier\":\"dev.clutch.app\",\"infoPlist\":{\"NSAppTransportSecurity\":{\"NSAllowsLocalNetworking\":true,\"NSExceptionDomains\":{\"localhost\":{\"NSExceptionAllowsInsecureHTTPLoads\":true,\"NSIncludesSubdomains\":true}}}}},\"jsEngine\":\"hermes\",\"name\":\"Clutch\",\"newArchEnabled\":true,\"platforms\":[\"ios\"],\"plugins\":[],\"scheme\":\"clutch\",\"sdkVersion\":\"58.0.0\",\"slug\":\"clutch\",\"userInterfaceStyle\":\"automatic\",\"version\":\"0.1.0\"}",
         "reasons": [
           "expoConfig"
         ],
-        "hash": "3a99376e432aa1c4d934b844f3aed9a7ab2d9ffe"
+        "hash": "cbf075b285ade20f9eae180906b9f7cde4f9450f"
       },
       {
         "type": "contents",
@@ -144,6 +144,6 @@
         "hash": "11b0497118bb70aeb1f58992c6c9613be5a6e178"
       }
     ],
-    "hash": "d15fb4c0d8b03dc8fc0124228ebc83800ea27386"
+    "hash": "f356e7c01f256cdb6e0196d53ef15a877c7736ed"
   }
 }
