@@ -104,6 +104,9 @@ test('a drill revert is merged but counts apart from the reverts, on the PRs and
 test('another repository has no issues count, and an unreadable section names its reason', async () => {
   const {
     [`repos/${repo}/actions/runs`]: _runs,
+    [`repos/${repo}/actions/workflows/ci.yml/runs`]: _ciRuns,
+    [`repos/${repo}/issues`]: _issues,
+    [`repos/${repo}/issues/comments`]: _comments,
     [`repos/${repo}/actions/workflows/agent-review.yml/runs`]: _reviews,
     ...rest
   } = routes;
@@ -112,6 +115,12 @@ test('another repository has no issues count, and an unreadable section names it
   expect(report.issuesDone).toBeNull();
   expect(report.ci).toBeNull();
   expect(report.unavailable.ci).toContain('HTTP 404');
+  expect(report.loop).toBeNull();
+  expect(report.dryRunAgreement).toBeNull();
+  expect(report.watch.tighten).toBeNull();
+  for (const field of ['loop', 'dryRunAgreement', 'tighten']) {
+    expect(report.unavailable[field]).toContain('HTTP 404');
+  }
   // With no agent review workflow, only submitted reviews count as a first review.
   expect(report.unavailable.agentReview).toContain('HTTP 404');
   expect(report.factory.cycleTimeHours.toFirstReview.count).toBe(0);

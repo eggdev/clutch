@@ -1,20 +1,24 @@
 import { must } from '@tools/github/github';
 import type { Run } from '@tools/github/stack';
 
-type Review = { id: number; login: string; state: string; commit: string };
+export type Review = { id: number; login: string; commit: string };
 
 /**
  * The reviews on PR `number`, oldest first. The REST list gives each review's
  * commit: `gh pr view --json latestReviews` leaves it empty.
  */
-async function reviews(run: Run, number: string): Promise<Array<Review>> {
+export async function reviews(
+  run: Run,
+  number: string,
+  repo = '{owner}/{repo}',
+): Promise<Array<Review>> {
   const out = await must(run, [
     'gh',
     'api',
     '--paginate',
-    `repos/{owner}/{repo}/pulls/${number}/reviews?per_page=100`,
+    `repos/${repo}/pulls/${number}/reviews?per_page=100`,
     '--jq',
-    '.[] | {id, login: .user.login, state, commit: .commit_id}',
+    '.[] | {id, login: .user.login, commit: .commit_id}',
   ]);
   return out
     .split('\n')
@@ -22,23 +26,28 @@ async function reviews(run: Run, number: string): Promise<Array<Review>> {
     .map((line) => JSON.parse(line) as Review);
 }
 
-type Inline = {
+export type Inline = {
   review: number | null;
   login: string;
   path: string;
   line: number | null;
   body: string;
+  url: string;
 };
 
 /** The inline review comments on PR `number`, oldest first, each with its review. */
-async function inlineComments(run: Run, number: string): Promise<Array<Inline>> {
+export async function inlineComments(
+  run: Run,
+  number: string,
+  repo = '{owner}/{repo}',
+): Promise<Array<Inline>> {
   const out = await must(run, [
     'gh',
     'api',
     '--paginate',
-    `repos/{owner}/{repo}/pulls/${number}/comments?per_page=100`,
+    `repos/${repo}/pulls/${number}/comments?per_page=100`,
     '--jq',
-    '.[] | {review: .pull_request_review_id, login: .user.login, path, line: (.line // .original_line), body}',
+    '.[] | {review: .pull_request_review_id, login: .user.login, path, line: (.line // .original_line), body, url: .html_url}',
   ]);
   return out
     .split('\n')
@@ -50,7 +59,34 @@ async function inlineComments(run: Run, number: string): Promise<Array<Inline>> 
 export const firstLine = (body: string) => body.trimStart().split('\n')[0] ?? '';
 
 /** Whether a first line opens an owner finding, as the workflow's "Count every owner finding" step reads it. */
-export const ownerLine = (line: string) => /^[^A-Za-z0-9]*owner(?![A-Za-z0-9])/iu.test(line);
+const ownerLine = (line: string) => /^[^A-Za-z0-9]*owner(?![A-Za-z0-9])/iu.test(line);
+
+/** Unique bot owner comments in reviews of this head, in their original order. */
+export function ownerComments<T extends Omit<Inline, 'url'>>(
+  head: string,
+  listed: ReadonlyArray<Pick<Review, 'id' | 'commit'>>,
+  comments: ReadonlyArray<T>,
+): Array<T> {
+  const onHead = new Set(
+    listed.filter((review) => review.commit === head).map((review) => review.id),
+  );
+  const seen = new Set<string>();
+  return comments.filter((comment) => {
+    const text = firstLine(comment.body);
+    const key = `${comment.path}:${comment.line}:${text}`;
+    if (
+      !comment.login.endsWith('[bot]') ||
+      comment.review === null ||
+      !onHead.has(comment.review) ||
+      !ownerLine(text) ||
+      seen.has(key)
+    ) {
+      return false;
+    }
+    seen.add(key);
+    return true;
+  });
+}
 
 /**
  * The owner findings of the head, each counted once: the inline owner comments
@@ -65,19 +101,6 @@ export async function ownerCount(run: Run, number: string, head: string, annotat
     return 0;
   }
   const listed = await reviews(run, number);
-  const onHead = new Set(
-    listed.filter((review) => review.commit === head).map((review) => review.id),
-  );
-  const inline = await inlineComments(run, number);
-  const found = inline
-    .filter(
-      (comment) =>
-        comment.login.endsWith('[bot]') &&
-        comment.review !== null &&
-        onHead.has(comment.review) &&
-        ownerLine(firstLine(comment.body)),
-    )
-    .map((comment) => `${comment.path}:${comment.line}:${firstLine(comment.body)}`);
-  const distinct = new Set(found).size;
+  const distinct = ownerComments(head, listed, await inlineComments(run, number)).length;
   return distinct > 0 ? distinct : annotated;
 }

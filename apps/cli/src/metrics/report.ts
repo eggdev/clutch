@@ -83,6 +83,14 @@ export async function metricsReport(options: Options) {
   const until = now.toISOString();
   const since = new Date(now.getTime() - days * 86_400_000).toISOString();
   const unavailable: Unavailable = {};
+  async function optional<T>(field: string, read: () => Promise<T>): Promise<T | null> {
+    try {
+      return await read();
+    } catch (error) {
+      unavailable[field] = reason(error);
+      return null;
+    }
+  }
 
   const numbers = await reader.mergedNumbers(since.slice(0, 10));
   const read = await reader.mergedPulls(numbers);
@@ -127,16 +135,12 @@ export async function metricsReport(options: Options) {
     unavailable.revertCommits = reason(error);
   }
 
-  let ci: ReturnType<typeof ciMetrics> | null = null;
-  try {
-    ci = ciMetrics(await reader.workflowRuns(since.slice(0, 10)));
-  } catch (error) {
-    unavailable.ci = reason(error);
-  }
+  const ci = await optional('ci', async () =>
+    ciMetrics(await reader.workflowRuns(since.slice(0, 10))),
+  );
 
   // The period before is as long as this one, so each median has a baseline.
-  let loop: LoopMetrics | null = null;
-  try {
+  const loop = await optional('loop', async () => {
     const before = new Date(now.getTime() - 2 * days * 86_400_000).toISOString();
     const fetched = await reader.loopRuns(before.slice(0, 10));
     const runs = loopRuns(
@@ -144,28 +148,18 @@ export async function metricsReport(options: Options) {
       since,
     );
     const steps = await reader.stepSeconds(stepRunsToRead(runs).map((run) => run.id));
-    loop = loopMetrics(runs, steps);
-  } catch (error) {
-    unavailable.loop = reason(error);
-  }
+    return loopMetrics(runs, steps);
+  });
 
-  let agreement: ReturnType<typeof dryRunAgreement> | null = null;
-  try {
-    agreement = dryRunAgreement(await reader.dryRunVerdicts(since, options.owner));
+  const agreement = await optional('dryRunAgreement', async () => {
+    const result = dryRunAgreement(await reader.dryRunVerdicts(since, options.owner));
     if (!options.owner) {
       unavailable.verdictOwner =
         'No owner in clutch.yaml automerge.owner or CODEOWNERS, so no reaction counts as a grade.';
     }
-  } catch (error) {
-    unavailable.dryRunAgreement = reason(error);
-  }
-
-  let tighten: Array<{ number: number; title: string; url: string }> | null = null;
-  try {
-    tighten = await reader.openIssues(tightenLabel);
-  } catch (error) {
-    unavailable.tighten = reason(error);
-  }
+    return result;
+  });
+  const tighten = await optional('tighten', () => reader.openIssues(tightenLabel));
 
   let issuesDone: number | null = null;
   if (options.issues) {
