@@ -2,6 +2,7 @@ import path from 'node:path';
 import { parseArgs } from 'node:util';
 
 import { loadClutchConfig } from '@/clutch-config/load';
+import type { ClutchConfig } from '@/clutch-config/schema';
 import { commandResult } from '@/command-result';
 import { originRepo, runGh } from '@/doctor/remote';
 import type { Gh } from '@/doctor/remote';
@@ -30,6 +31,16 @@ async function localIssues(root: string) {
     }
     throw error;
   }
+}
+
+/** Local source and reporting settings apply only to the checkout's own repository. */
+async function localSettings(root: string, local: boolean, config: ClutchConfig | undefined) {
+  const issues = local ? await localIssues(root) : undefined;
+  return {
+    ...(issues === undefined ? {} : { issues }),
+    ...(config?.pr?.branchPrefix === undefined ? {} : { branchPrefix: config.pr.branchPrefix }),
+    ...(config?.pr_size?.exclude === undefined ? {} : { sizeExclude: config.pr_size.exclude }),
+  };
 }
 
 async function run(args: Array<string>, cwd: string, gh: Gh) {
@@ -69,9 +80,7 @@ async function run(args: Array<string>, cwd: string, gh: Gh) {
     days,
     now: new Date(),
     owner,
-    issues: local ? await localIssues(root) : undefined,
-    branchPrefix: config?.pr?.branchPrefix,
-    sizeExclude: config?.pr_size?.exclude,
+    ...(await localSettings(root, local, config)),
   });
   console.log(values.json ? JSON.stringify(report) : renderMetrics(report));
   return 0;

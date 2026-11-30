@@ -26,7 +26,11 @@ function run(cmd: Array<string>, cwd: string, PATH: string, env: Record<string, 
 }
 
 const git = (cwd: string, ...args: Array<string>) =>
-  run(['git', '-c', 'user.name=t', '-c', 'user.email=t@t', ...args], cwd, process.env.PATH ?? '');
+  run(
+    ['git', '-c', 'user.name=t', '-c', 'user.email=t@t', ...args],
+    cwd,
+    process.env['PATH'] ?? '',
+  );
 
 /** A project from Clutch: the tracker, the launcher and its own formatter, but no `apps/cli/`. */
 async function project(parent: string) {
@@ -56,11 +60,16 @@ test('a project runs the clutch commands through the launcher and the release bi
     const [archive] = await buildBinaries(root, path.join(parent, 'dist'), [
       `${process.platform}-${process.arch}`,
     ]);
+    if (archive === undefined) {
+      throw new Error('The build returned no target archive.');
+    }
     const bin = path.join(parent, 'bin');
     await mkdir(bin);
-    expect(run(['tar', '-xzf', archive, '-C', bin], parent, process.env.PATH ?? '').code).toBe(0);
+    expect(run(['tar', '-xzf', archive, '-C', bin], parent, process.env['PATH'] ?? '').code).toBe(
+      0,
+    );
     const dir = await project(parent);
-    const PATH = `${bin}${path.delimiter}${process.env.PATH}`;
+    const PATH = `${bin}${path.delimiter}${process.env['PATH']}`;
     const clutch = (...args: Array<string>) =>
       run([process.execPath, 'tools/clutch.ts', ...args], dir, PATH);
 

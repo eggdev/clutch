@@ -64,7 +64,7 @@ export async function resolveRuleset(ruleset: Ruleset, repo: string, gh: Gh) {
   const actors: Array<BypassActor> = [];
   for (const actor of ruleset.bypass_actors ?? []) {
     const ref = typeof actor.actor_id === 'string' ? variableRef.exec(actor.actor_id) : null;
-    if (!ref) {
+    if (!ref?.[1]) {
       actors.push(actor);
       continue;
     }
@@ -88,7 +88,7 @@ function itemKey(item: unknown) {
   for (const key of ['type', 'context', 'actor_type']) {
     if (typeof item[key] === 'string') {
       return key === 'actor_type'
-        ? `${item.actor_type}:${String(item.actor_id)}`
+        ? `${item['actor_type']}:${String(item['actor_id'])}`
         : String(item[key]);
     }
   }

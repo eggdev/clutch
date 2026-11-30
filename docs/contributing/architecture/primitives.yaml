@@ -218,7 +218,7 @@ languages:
       - /apps/native/
       - /packages/sync/runtime/local-database.native.ts$
   - imports: ^effect(?:/|$)
-    where: '`types/`, `config/`, `repo/`, `service/`, `jobs/`, `runtime/`, `testing/`, `.server` files, tests, `packages/sync` and Effect application hosts'
+    where: '`types/`, `config/`, `repo/`, `service/`, `jobs/`, `runtime/`, `testing/`, `.server` files, tests, `packages/sync` Effect application hosts and tooling'
     primitives:
       - sync
     packagePaths:
@@ -233,10 +233,8 @@ languages:
     files:
       - \.server\.[cm]?[jt]sx?$
       - \.test\.[cm]?[jt]sx?$
-      - /apps/api/
-      - /apps/cli/
-      - /apps/web/
-      - /apps/native/
+      - /apps/
+      - /tools/
       - /features/
   - imports: ^drizzle-orm(?:/|$)
     where: '`repo/`, `service/`, `.server` files and `packages/sync`'

@@ -6,7 +6,7 @@ type Config = { agent?: string };
 
 /** The XDG config folder: `XDG_CONFIG_HOME`, or `.config` in the home folder. */
 export function configBase(env: Record<string, string | undefined>, home = os.homedir()) {
-  return env.XDG_CONFIG_HOME || path.join(home, '.config');
+  return env['XDG_CONFIG_HOME'] || path.join(home, '.config');
 }
 
 /** The user's settings for this CLI, in the XDG config folder. */

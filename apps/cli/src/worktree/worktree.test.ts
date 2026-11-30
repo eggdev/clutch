@@ -3,6 +3,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import { gitOrThrow } from '@/git';
+import { defined } from '@/testing/defined';
 import { commitAll, gitRepo } from '@/testing/git-repo';
 import { worktreeCommand } from '@/worktree-command';
 import type { WorktreeBackend, WorktreeRecord } from '@/worktree/backend';
@@ -216,7 +217,7 @@ test('worktree list --json prints the checkouts, and a bad slug or action exits 
     console.log = log;
     console.error = error;
   }
-  expect(JSON.parse(output[0])).toEqual([
+  expect(JSON.parse(defined(output[0]))).toEqual([
     expect.objectContaining({ path: repo.root, branch: 'main', main: true }),
   ]);
   expect(errors[0]).toContain('Give a slug of lower case letters');

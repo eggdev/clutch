@@ -102,8 +102,11 @@ async function projectFiles(root: string, rev: string) {
   const modes = new Map<string, string>();
   for (const record of listing.toString().split('\0').filter(Boolean)) {
     const [header, file] = record.split('\t');
+    if (!header || !file) {
+      throw new Error('Invalid git tree entry.');
+    }
     const [mode, type] = header.split(' ');
-    if (type === 'blob') {
+    if (type === 'blob' && mode) {
       modes.set(file, mode);
     }
   }
@@ -234,9 +237,14 @@ export async function installTemplate(options: {
   }
   const conflicts: Array<Conflict & { file: string }> = [];
   for (const name of planned.merges) {
-    const merged = mergers[path.basename(name)](
+    const merge = mergers[path.basename(name)];
+    const incoming = source.merge.get(name);
+    if (!merge || !incoming) {
+      throw new Error(`Missing merge input for ${name}.`);
+    }
+    const merged = merge(
       await gitOrThrow(root, 'show', `${project.defaultBranch}:${name}`),
-      (source.merge.get(name) as ReviewFile).content.toString(),
+      incoming.content.toString(),
     );
     await writeFile(path.join(root, name), merged.content);
     if (path.basename(name) === 'package.json') {

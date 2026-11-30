@@ -31,7 +31,7 @@ type LogLine = {
 
 /** `$XDG_STATE_HOME/clutch/<project>/dispatch.jsonl`, by default under `~/.local/state`. */
 function logFile(project: string) {
-  const state = process.env.XDG_STATE_HOME || path.join(homedir(), '.local', 'state');
+  const state = process.env['XDG_STATE_HOME'] || path.join(homedir(), '.local', 'state');
   return path.join(state, 'clutch', project, 'dispatch.jsonl');
 }
 

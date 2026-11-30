@@ -48,9 +48,9 @@ export async function loadSuite(treeDir: string, name: string): Promise<Suite> {
   const agentText = await readFile(path.join(treeDir, agentFile), 'utf-8');
   const prompt = agentText.slice(frontmatter(agentText)?.end ?? 0).trim();
   const agent = tree.agents.find((item) => item.name === data.agent);
-  const runner = tree.runners.find((item) => item.name === agent?.data.runner);
-  const setup = (runner?.data.setup as Array<string> | undefined) ?? [];
-  const models = (tree.models?.data.models ?? []) as Array<{ id: string; harness: string }>;
+  const runner = tree.runners.find((item) => item.name === agent?.data['runner']);
+  const setup = (runner?.data['setup'] as Array<string> | undefined) ?? [];
+  const models = (tree.models?.data['models'] ?? []) as Array<{ id: string; harness: string }>;
   const configs = data.configs.map((config) => ({
     ...config,
     harness: models.find((model) => model.id === config.model)?.harness ?? '',

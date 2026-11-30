@@ -4,6 +4,7 @@ import path from 'node:path';
 import { clutchOnlyNotice, findProblems } from '@tools/check-managed-links';
 import type { FilesList } from '@tools/check-managed-links';
 import { inRepo } from '@tools/testing/in-repo';
+import { Option } from 'effect';
 
 const list: FilesList = {
   files: [
@@ -19,7 +20,9 @@ const list: FilesList = {
 };
 
 const run = (files: Record<string, string>) =>
-  findProblems(list, Object.keys(files), (file) => files[file]);
+  findProblems(list, Object.keys(files), (file) =>
+    Option.getOrThrow(Option.fromUndefinedOr(files[file])),
+  );
 
 test('a managed link to a capability page by path fails, and names its GitHub URL', () => {
   expect(

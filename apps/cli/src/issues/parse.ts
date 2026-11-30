@@ -64,7 +64,8 @@ const checks: Record<string, (value: unknown) => string | undefined> = {
 /** The YAML between the leading `---` lines, and where it ends in `text`. */
 export function frontmatter(text: string) {
   const match = /^---\n([\s\S]*?\n)---\n/u.exec(text);
-  return match ? { yaml: match[1], end: match[0].length } : undefined;
+  const yaml = match?.[1];
+  return match && yaml !== undefined ? { yaml, end: match[0].length } : undefined;
 }
 
 function readFrontmatter(text: string): Record<string, unknown> | string {
@@ -108,20 +109,20 @@ export function parseIssue(
       errors.push({ file, field, message: problem });
     }
   }
-  if (errors.length === 0 && path.basename(file) !== `${String(data.id)}.md`) {
-    errors.push({ file, field: 'id', message: `The file name must be ${String(data.id)}.md.` });
+  if (errors.length === 0 && path.basename(file) !== `${String(data['id'])}.md`) {
+    errors.push({ file, field: 'id', message: `The file name must be ${String(data['id'])}.md.` });
   }
   if (errors.length > 0) {
     return { errors };
   }
   const issue: Issue = {
-    id: data.id as string,
-    title: (data.title as string).trim(),
-    phase: data.phase as Phase,
-    status: data.status as Status,
-    dependsOn: data.depends_on as Array<string>,
-    pr: data.pr as string,
-    owner: data.owner as string,
+    id: data['id'] as string,
+    title: (data['title'] as string).trim(),
+    phase: data['phase'] as Phase,
+    status: data['status'] as Status,
+    dependsOn: data['depends_on'] as Array<string>,
+    pr: data['pr'] as string,
+    owner: data['owner'] as string,
     file,
   };
   return { issue, errors };

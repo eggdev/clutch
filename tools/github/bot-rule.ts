@@ -66,7 +66,7 @@ function lockfileProblems(file: string, patch: string) {
     if (!entry) {
       continue;
     }
-    const [, spec, registry = ''] = entry;
+    const [, spec = '', registry = ''] = entry;
     const source = spec.slice(spec.lastIndexOf('@') + 1);
     const version = /^v?\d[\w.+-]*$/u.test(source) || source.startsWith('workspace:');
     if (!version) {

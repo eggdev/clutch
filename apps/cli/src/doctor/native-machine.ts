@@ -34,7 +34,7 @@ async function hasNativeApp(root: string): Promise<boolean> {
     if (!isRecord(manifest)) {
       continue;
     }
-    const all = [manifest.dependencies, manifest.devDependencies].filter(isRecord);
+    const all = [manifest['dependencies'], manifest['devDependencies']].filter(isRecord);
     if (all.some((deps) => 'expo' in deps || 'react-native' in deps)) {
       return true;
     }
@@ -58,7 +58,10 @@ const plain = (value: unknown): value is string =>
 async function buildMachine(place: MachinePlace): Promise<NativeMachine['buildMachine']> {
   const setting = await readJson(buildMachineFile(place)).catch(() => null);
   const valid =
-    isRecord(setting) && plain(setting.ssh) && plain(setting.root) && path.isAbsolute(setting.root);
+    isRecord(setting) &&
+    plain(setting['ssh']) &&
+    plain(setting['root']) &&
+    path.isAbsolute(setting['root']);
   return valid ? 'present' : 'missing';
 }
 
@@ -74,9 +77,9 @@ async function devicePool(place: MachinePlace): Promise<MachineState> {
   if (!isRecord(settings)) {
     return 'unknown';
   }
-  const hosts = settings.simlockDeviceHosts;
+  const hosts = settings['simlockDeviceHosts'];
   const set =
-    Array.isArray(hosts) && hosts.length > 0 && settings.simlockDeviceHostsEnabled !== false;
+    Array.isArray(hosts) && hosts.length > 0 && settings['simlockDeviceHostsEnabled'] !== false;
   return set ? 'present' : 'missing';
 }
 

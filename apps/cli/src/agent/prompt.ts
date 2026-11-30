@@ -53,9 +53,9 @@ export async function loadAgent(root: string, name: string): Promise<Agent> {
   const block = frontmatter(text);
   return {
     name,
-    role: String(entry.data.role),
-    harness: String(entry.data.harness),
-    model: String(entry.data.model),
+    role: String(entry.data['role']),
+    harness: String(entry.data['harness']),
+    model: String(entry.data['model']),
     body: text.slice(block?.end ?? 0).trim(),
   };
 }

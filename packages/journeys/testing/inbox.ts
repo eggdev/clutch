@@ -39,7 +39,7 @@ export function readInbox(command: ReadonlyArray<string>, to: string): InboxMess
 }
 
 async function arrived(to: string, field: keyof InboxMessage) {
-  const command = JSON.parse(process.env.JOURNEY_INBOX ?? '[]') as ReadonlyArray<string>;
+  const command = JSON.parse(process.env['JOURNEY_INBOX'] ?? '[]') as ReadonlyArray<string>;
   let value: string | undefined;
   await expect
     .poll(

@@ -3,6 +3,7 @@ import { writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import type { Gh } from '@/doctor/remote';
+import { defined } from '@/testing/defined';
 import { gitRepo } from '@/testing/git-repo';
 
 /** The head commit of pull request 7 in the fake. */
@@ -54,7 +55,7 @@ function routes(state: State, id: (kind: string) => string): Array<Route> {
       /^repos\/o\/r\/git\/blobs$/u,
       ({ body }) => {
         const sha = id('b');
-        state.blobs.set(sha, String(body.content));
+        state.blobs.set(sha, String(body['content']));
         return ok({ sha });
       },
     ],
@@ -75,8 +76,8 @@ function routes(state: State, id: (kind: string) => string): Array<Route> {
       'POST',
       /^repos\/o\/r\/git\/trees$/u,
       ({ body }) => {
-        const base = state.trees.get(String(body.base_tree)) ?? {};
-        const entries = body.tree as Array<{ path: string; sha: string }>;
+        const base = state.trees.get(String(body['base_tree'])) ?? {};
+        const entries = body['tree'] as Array<{ path: string; sha: string }>;
         const sha = id('t');
         state.trees.set(sha, {
           ...base,
@@ -90,11 +91,11 @@ function routes(state: State, id: (kind: string) => string): Array<Route> {
       /^repos\/o\/r\/git\/commits$/u,
       ({ body }) => {
         const sha = id('c');
-        const parents = body.parents as Array<string>;
+        const parents = body['parents'] as Array<string>;
         state.commits.set(sha, {
-          tree: String(body.tree),
+          tree: String(body['tree']),
           parents,
-          message: String(body.message),
+          message: String(body['message']),
         });
         return ok({ sha });
       },
@@ -106,7 +107,7 @@ function routes(state: State, id: (kind: string) => string): Array<Route> {
         if (state.tip) {
           return fail(422, 'Reference already exists');
         }
-        state.tip = String(body.sha);
+        state.tip = String(body['sha']);
         return ok({});
       },
     ],
@@ -114,12 +115,12 @@ function routes(state: State, id: (kind: string) => string): Array<Route> {
       'PATCH',
       /^repos\/o\/r\/git\/refs\/heads\/verify-shots$/u,
       ({ body }) => {
-        const parents = state.commits.get(String(body.sha))?.parents ?? [];
+        const parents = state.commits.get(String(body['sha']))?.parents ?? [];
         if (state.refuse > 0 || !parents.includes(state.tip ?? '')) {
           state.refuse -= 1;
           return fail(422, 'Update is not a fast forward');
         }
-        state.tip = String(body.sha);
+        state.tip = String(body['sha']);
         return ok({});
       },
     ],
@@ -136,7 +137,7 @@ function routes(state: State, id: (kind: string) => string): Array<Route> {
         const added = {
           id: number,
           html_url: `https://c/${number}`,
-          body: fields.body,
+          body: defined(fields['body']),
         };
         state.comments.push(added);
         return ok(added);
@@ -150,7 +151,7 @@ function routes(state: State, id: (kind: string) => string): Array<Route> {
         if (!found) {
           return notFound;
         }
-        found.body = request.fields.body;
+        found.body = defined(request.fields['body']);
         return ok(found);
       },
     ],
@@ -167,14 +168,17 @@ function parseApi(args: Array<string>) {
   let body: Record<string, unknown> = {};
   const fields: Record<string, string> = {};
   for (let index = 1; index < args.length; index += 1) {
-    const arg = args[index];
+    const arg = defined(args[index]);
     if (arg === '-X') {
-      method = args[(index += 1)];
+      method = defined(args[(index += 1)]);
     } else if (arg === '--input') {
-      body = JSON.parse(readFileSync(args[(index += 1)], 'utf-8')) as Record<string, unknown>;
+      body = JSON.parse(readFileSync(defined(args[(index += 1)]), 'utf-8')) as Record<
+        string,
+        unknown
+      >;
     } else if (arg === '-f') {
-      const [key, ...value] = args[(index += 1)].split('=');
-      fields[key] = value.join('=');
+      const [key, ...value] = defined(args[(index += 1)]).split('=');
+      fields[defined(key)] = value.join('=');
     } else {
       route = arg;
     }

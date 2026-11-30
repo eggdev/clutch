@@ -76,7 +76,10 @@ export function kindLabel(title: string): Label | undefined {
   if (!type || !Object.hasOwn(kinds, type)) {
     return undefined;
   }
-  return { name: `kind/${type}`, color: '1d76db', description: kinds[type] };
+  const description = kinds[type];
+  return description === undefined
+    ? undefined
+    : { name: `kind/${type}`, color: '1d76db', description };
 }
 
 /** The workspace folders that `package.json` names, such as `apps/*`, as globs for one folder. */
@@ -99,10 +102,13 @@ export function areaOf(file: string, workspaces: Array<string>) {
   for (const glob of workspaces) {
     const depth = glob.split('/').length;
     if (parts.length > depth && new Bun.Glob(glob).match(parts.slice(0, depth).join('/'))) {
-      return parts[depth - 1];
+      const area = parts[depth - 1];
+      if (area !== undefined) {
+        return area;
+      }
     }
   }
-  return parts.length === 1 ? 'root' : parts[0].replace(/^\.+/u, '');
+  return parts.length === 1 ? 'root' : file.slice(0, file.indexOf('/')).replace(/^\.+/u, '');
 }
 
 /**
@@ -129,7 +135,7 @@ export function changedLines(numstat: string, exclude: Array<string>) {
   let lines = 0;
   for (const row of numstat.split('\n').filter(Boolean)) {
     const [added, deleted, file] = row.split('\t');
-    if (!globs.some((glob) => glob.match(file))) {
+    if (file !== undefined && !globs.some((glob) => glob.match(file))) {
       lines += (Number(added) || 0) + (Number(deleted) || 0);
     }
   }
@@ -144,7 +150,9 @@ const sizes = [
 ] as const;
 
 /** `size/S` (up to 100 lines), `size/M` (300), `size/L` (800) or `size/XL`. */
-export function sizeLabel(lines: number): Label {
+type SizeLabel = Label & { name: `size/${(typeof sizes)[number]['name']}` };
+
+export function sizeLabel(lines: number): SizeLabel {
   const size = sizes.find((item) => lines <= item.max) ?? sizes[3];
   const range = size.max === Infinity ? 'more than 800' : `up to ${size.max}`;
   return {

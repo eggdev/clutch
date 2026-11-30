@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test';
 import path from 'node:path';
 
 import { gitOrThrow } from '@/git';
+import { defined } from '@/testing/defined';
 import { gitRepo } from '@/testing/git-repo';
 import { storeFile } from '@/tickets/store';
 
@@ -74,7 +75,9 @@ test('when 20 processes claim one phase at once, 1 exits 0 and 19 exit 1', async
     'Phase',
     'Phase',
   ]);
-  expect(winners[0].json.ticket.phases[0].claimedBy).toBe(json.events[2].actor);
+  expect(defined(defined(winners[0]).json.ticket.phases[0]).claimedBy).toBe(
+    defined(json.events[2]).actor,
+  );
 }, 60_000);
 
 test('route exits 1 and names each missing requirement, then exits 0 once they are set', async () => {
@@ -114,7 +117,7 @@ test('route exits 1 and names each missing requirement, then exits 0 once they a
 
   // The hold kept triage not_ready. Release, then finish each phase up to build.
   const released = await tickets(repo.root, 'release', 'SH-1000');
-  expect(released.json.ticket.phases[0].status).toBe('ready');
+  expect(defined(released.json.ticket.phases[0]).status).toBe('ready');
   await tickets(repo.root, 'phase', 'SH-1000', 'triage', 'done');
   const ready = await tickets(repo.root, 'ready');
   expect(ready.json.phases).toMatchObject([{ phase: 'build' }]);

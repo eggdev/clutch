@@ -1,4 +1,3 @@
-import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 
@@ -19,15 +18,9 @@ import {
 import type { Clock } from '@tools/github/github';
 import { merge } from '@tools/github/merge';
 import { ask } from '@tools/github/needs-owner';
+import { prDoctor } from '@tools/github/pr-doctor';
 import { revert } from '@tools/github/revert-start';
-import {
-  ghStack,
-  ghVersion,
-  pinnedGh,
-  stackAbove,
-  stackChain,
-  stackExtensionVersion,
-} from '@tools/github/stack';
+import { stackAbove, stackChain } from '@tools/github/stack';
 import type { Run } from '@tools/github/stack';
 import { prStatus, renderStatus, waitForChecks } from '@tools/github/status';
 import type { PrStatus } from '@tools/github/status';
@@ -36,6 +29,7 @@ import { recordBody, recordVerification } from '@tools/github/verification-recor
 import type { OpenOptions } from '@tools/github/verification-record';
 import { conventionalProblem } from '@tools/hooks/commit-msg';
 import { bumpOf, changesetDir, changesetText, packageName } from '@tools/release/changeset';
+import { Option } from 'effect';
 
 /**
  * The pull request commands that every project uses. They open each PR ready
@@ -59,46 +53,6 @@ export const usage = [
 ].join('\n');
 
 const root = path.resolve(import.meta.dir, '../..');
-
-async function doctor(run: Run, fix: boolean) {
-  const problems: Array<string> = [];
-  const mise = await readFile(path.join(root, 'mise.toml'), 'utf-8');
-  const pinned = pinnedGh(mise);
-  const gh = await run(['gh', '--version']);
-  const version = ghVersion(gh.out);
-  if (!pinned) {
-    problems.push('mise.toml does not pin gh. Add a line such as gh = "2.103.3" under [tools].');
-  } else if (version !== pinned) {
-    problems.push(
-      `gh is ${version ?? 'missing'}, but mise.toml pins ${pinned}. Run: mise install, then use mise exec -- bun run pr.`,
-    );
-  }
-  const auth = await run(['gh', 'auth', 'status']);
-  if (!auth.ok) {
-    problems.push('gh is not signed in. Run: gh auth login');
-  }
-  const extensions = await run(['gh', 'extension', 'list']);
-  const installed = stackExtensionVersion(extensions.out);
-  if (installed !== ghStack.version) {
-    if (fix) {
-      if (installed) {
-        await must(run, ['gh', 'extension', 'remove', ghStack.name]);
-      }
-      await must(run, ['gh', 'extension', 'install', ghStack.repo, '--pin', ghStack.version]);
-    } else {
-      problems.push(
-        `${ghStack.repo} is ${installed ?? 'not installed'}, not ${ghStack.version}. Run: bun run pr doctor --fix`,
-      );
-    }
-  }
-  for (const problem of problems) {
-    console.error(problem);
-  }
-  if (problems.length === 0) {
-    console.log(`gh ${version} and ${ghStack.repo} ${ghStack.version} are ready.`);
-  }
-  return problems.length === 0 ? 0 : 1;
-}
 
 async function setBody(run: Run, pr: string, file: string) {
   await must(run, [
@@ -218,7 +172,12 @@ async function open(run: Run, options: OpenOptions, write: Write, clock: Clock) 
       `Switch to the branch for this PR. The current branch is ${branch || 'detached'}.`,
     );
   }
-  await recordVerification(run, root, { base, bodyFile, reason: options.unverified, gate: true });
+  await recordVerification(run, root, {
+    base,
+    bodyFile,
+    ...(options.unverified === undefined ? {} : { reason: options.unverified }),
+    gate: true,
+  });
   const ticket = await stampTicket(run, branch, path.resolve(root, bodyFile));
   await ensureChangeset(run, write, base, branch, title);
   // The PR's link is known only once the PR exists, so a first open marks the issue done without it.
@@ -271,6 +230,11 @@ async function open(run: Run, options: OpenOptions, write: Write, clock: Clock) 
   return 0;
 }
 
+/** A required position after command arity validation. */
+function argument(commandArgs: Array<string>, index: number) {
+  return Option.getOrThrow(Option.fromUndefinedOr(commandArgs[index]));
+}
+
 /** Runs `bun run pr <command>`. Returns the exit code. */
 export async function runPr(
   args: Array<string>,
@@ -309,26 +273,34 @@ export async function runPr(
     console.log(values.json ? JSON.stringify(status) : renderStatus(status as PrStatus));
   /** Each command, with the count of arguments it takes. */
   const commands: Record<string, [number, (rest: Array<string>) => Promise<number>]> = {
-    doctor: [0, () => doctor(run, values.fix === true)],
+    doctor: [0, () => prDoctor(run, root, values.fix === true)],
     open: [0, () => open(run, values, write, clock)],
     body: [
       2,
-      async ([number, file]) => {
-        await recordBody(run, root, { number, bodyFile: file, reason: values.unverified });
+      async (commandArgs) => {
+        const number = argument(commandArgs, 0);
+        const file = argument(commandArgs, 1);
+        await recordBody(run, root, {
+          number,
+          bodyFile: file,
+          ...(values.unverified === undefined ? {} : { reason: values.unverified }),
+        });
         await setBody(run, number, file);
         return 0;
       },
     ],
     status: [
       1,
-      async ([number]) => {
+      async (commandArgs) => {
+        const number = argument(commandArgs, 0);
         print(await prStatus(run, number));
         return 0;
       },
     ],
     wait: [
       1,
-      async ([number]) => {
+      async (commandArgs) => {
+        const number = argument(commandArgs, 0);
         const [branch, sha] = await Promise.all([
           run(['git', 'branch', '--show-current']),
           run(['git', 'rev-parse', 'HEAD']),
@@ -337,7 +309,11 @@ export async function runPr(
           branch.out.trim() && sha.out.trim()
             ? { branch: branch.out.trim(), sha: sha.out.trim() }
             : undefined;
-        const options = { timeout: timeout('30m'), interval: 20_000, local };
+        const options = {
+          timeout: timeout('30m'),
+          interval: 20_000,
+          ...(local === undefined ? {} : { local }),
+        };
         const { status, code } = await waitForChecks(run, number, clock, options);
         print({ ...status, timedOut: code === 2 });
         if (code === 2) {
@@ -348,7 +324,8 @@ export async function runPr(
     ],
     failures: [
       1,
-      async ([number]) => {
+      async (commandArgs) => {
+        const number = argument(commandArgs, 0);
         const status = await prStatus(run, number);
         console.log(renderFailures(await failures(run, status.checks)));
         return 0;
@@ -356,17 +333,36 @@ export async function runPr(
     ],
     findings: [
       1,
-      async ([number]) => {
+      async (commandArgs) => {
+        const number = argument(commandArgs, 0);
         const found = await prFindings(run, number);
         console.log(renderFindings(found));
         return values.check === true && unanswered(found).length > 0 ? 1 : 0;
       },
     ],
-    babysit: [1, ([n]) => babysit(run, n, { ...values, now: new Date(clock.now()).toISOString() })],
-    sync: [1, ([target]) => sync(run, root, target, (options) => open(run, options, write, clock))],
-    ready: [2, ([id, number]) => ready(run, root, id, number)],
-    merge: [1, ([n]) => merge(run, n, clock, waits('30m'), { owner: values.owner === true })],
-    revert: [1, ([n]) => revert(run, n, clock, waits('15m'))],
+    babysit: [
+      1,
+      (commandArgs) =>
+        babysit(run, argument(commandArgs, 0), {
+          ...values,
+          now: new Date(clock.now()).toISOString(),
+        }),
+    ],
+    sync: [
+      1,
+      (commandArgs) =>
+        sync(run, root, argument(commandArgs, 0), (options) => open(run, options, write, clock)),
+    ],
+    ready: [
+      2,
+      (commandArgs) => ready(run, root, argument(commandArgs, 0), argument(commandArgs, 1)),
+    ],
+    merge: [
+      1,
+      (commandArgs) =>
+        merge(run, argument(commandArgs, 0), clock, waits('30m'), { owner: values.owner === true }),
+    ],
+    revert: [1, (commandArgs) => revert(run, argument(commandArgs, 0), clock, waits('15m'))],
     ask: [0, () => ask(run, values.title, values['body-file'])],
   };
   const [command = '', ...rest] = positionals;

@@ -49,7 +49,9 @@ export function spreadSample<T>(items: Array<T>, max: number): Array<T> {
     return items.slice(0, max);
   }
   const step = (items.length - 1) / (max - 1);
-  return Array.from({ length: max }, (_, index) => items[Math.round(index * step)]);
+  return Array.from({ length: max }, (_, index) => Math.round(index * step)).flatMap((index) =>
+    items.slice(index, index + 1),
+  );
 }
 
 /**

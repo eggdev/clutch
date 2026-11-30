@@ -5,6 +5,7 @@ import path from 'node:path';
 import { detect } from '@/doctor/detect';
 import { loadRegistry } from '@/doctor/registry';
 import { gitOrThrow } from '@/git';
+import { defined } from '@/testing/defined';
 import { commitAll, gitRepo } from '@/testing/git-repo';
 
 const main = path.join(import.meta.dir, 'main.ts');
@@ -72,7 +73,7 @@ test('an empty ratchets object reads as missing, and a ratchet with its target a
     '.clutch/ratchets.json': '{"schemaVersion":1,"ratchets":{}}',
   });
   const [fromEmpty] = await detect(empty.root, entry);
-  expect(fromEmpty.status).not.toBe('present');
+  expect(defined(fromEmpty).status).not.toBe('present');
   await using real = await gitRepo({
     'package.json': target,
     '.clutch/ratchets.json': JSON.stringify({
@@ -81,5 +82,5 @@ test('an empty ratchets object reads as missing, and a ratchet with its target a
     }),
   });
   const [fromReal] = await detect(real.root, entry);
-  expect(fromReal.status).toBe('present');
+  expect(defined(fromReal).status).toBe('present');
 });

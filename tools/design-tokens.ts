@@ -1,6 +1,8 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
+import { Option } from 'effect';
+
 const root = path.resolve(import.meta.dirname, '..');
 const source = readFileSync(path.join(root, 'packages/design-system/ui/theme.css'), 'utf-8');
 const roles = [
@@ -20,7 +22,9 @@ const roles = [
   'danger',
 ];
 const palette = (selector: string) => {
-  const block = source.slice(source.indexOf(`${selector} {`)).split('}')[0];
+  const block = Option.getOrThrow(
+    Option.fromUndefinedOr(source.slice(source.indexOf(`${selector} {`)).split('}')[0]),
+  );
   return Object.fromEntries(
     roles.map((role) => {
       const value = block.match(new RegExp(`--${role}:\\s*([^;]+);`, 'u'))?.[1];

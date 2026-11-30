@@ -21,11 +21,31 @@ function duration(seconds: number) {
 }
 
 function table(rows: Array<Array<string>>) {
-  const widths = rows[0].map((_, column) => Math.max(...rows.map((row) => row[column].length)));
+  const [header] = rows;
+  if (!header) {
+    throw new Error('A benchmark table requires a header.');
+  }
+  const widths = header.map((_, column) =>
+    Math.max(
+      ...rows.map((row) => {
+        const cell = row[column];
+        if (cell === undefined) {
+          throw new Error('Benchmark table rows must have every header column.');
+        }
+        return cell.length;
+      }),
+    ),
+  );
   return rows
     .map((row) =>
       row
-        .map((cell, column) => cell.padEnd(widths[column]))
+        .map((cell, column) => {
+          const width = widths[column];
+          if (width === undefined) {
+            throw new Error('A benchmark row has more columns than its header.');
+          }
+          return cell.padEnd(width);
+        })
         .join('  ')
         .trimEnd(),
     )
@@ -53,9 +73,13 @@ export function renderResult(result: BenchResult) {
       const runs = result.runs.filter((run) => run.config === name);
       const sum = (pick: (run: PairResult) => number) =>
         runs.reduce((total, run) => total + pick(run), 0);
+      const first = runs[0];
+      if (!first) {
+        throw new Error(`No benchmark runs for ${name}.`);
+      }
       return [
         name,
-        runs[0].model,
+        first.model,
         `${runs.filter((run) => run.pass).length}/${runs.length}`,
         duration(sum((run) => run.seconds)),
         String(sum((run) => run.lines)),

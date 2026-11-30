@@ -9,7 +9,7 @@ const root = path.resolve(import.meta.dir, '../..');
 export const runCommand: Run = async (command, options) => {
   const proc = Bun.spawn(command, {
     cwd: root,
-    env: options?.env ? { ...process.env, ...options.env } : undefined,
+    ...(options?.env ? { env: { ...process.env, ...options.env } } : {}),
     stdout: options?.inherit ? 'inherit' : 'pipe',
     stderr: options?.inherit ? 'inherit' : 'pipe',
   });

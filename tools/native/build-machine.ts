@@ -85,7 +85,7 @@ export type Runner = {
 export const spawnRunner: Runner = {
   capture: async (argv, options = {}) => {
     const child = Bun.spawn([...argv], {
-      cwd: options.cwd,
+      ...(options.cwd === undefined ? {} : { cwd: options.cwd }),
       stdin: options.stdin === undefined ? 'ignore' : new Blob([options.stdin]),
       stderr: 'pipe',
     });

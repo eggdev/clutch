@@ -58,13 +58,13 @@ export default defineConfig({
   // CI. A missing baseline fails, so `visual pull` adds it from the CI shots.
   snapshotPathTemplate: '{testDir}/{testFileDir}/__screenshots__/{arg}{ext}',
   updateSnapshots: 'none',
-  reporter: process.env.JOURNEY_REPORT
-    ? [['list'], ['json', { outputFile: process.env.JOURNEY_REPORT }]]
+  reporter: process.env['JOURNEY_REPORT']
+    ? [['list'], ['json', { outputFile: process.env['JOURNEY_REPORT'] }]]
     : 'list',
-  timeout: Number(process.env.JOURNEY_BUDGET_MS ?? 60_000),
+  timeout: Number(process.env['JOURNEY_BUDGET_MS'] ?? 60_000),
   expect: { timeout: 10_000 },
   use: {
-    baseURL: process.env.JOURNEY_BASE_URL,
+    baseURL: process.env['JOURNEY_BASE_URL'],
     trace: 'retain-on-failure',
     // The same text and dates on every machine, for the screenshots.
     locale: 'en-US',

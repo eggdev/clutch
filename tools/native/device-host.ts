@@ -33,7 +33,7 @@ export function agentDeviceOf(
   env: NodeJS.ProcessEnv = process.env,
   exists: (file: string) => boolean = existsSync,
 ): string {
-  const command = env.AGENT_DEVICE?.trim();
+  const command = env['AGENT_DEVICE']?.trim();
   if (!command) {
     throw new DeviceHostError(`\`AGENT_DEVICE\` is not set, so no device is named. ${howTo}`);
   }

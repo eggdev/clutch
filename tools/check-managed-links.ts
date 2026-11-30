@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
 import { blankFences } from '@tools/docs-files';
+import { Option } from 'effect';
 import { parse } from 'yaml';
 
 /**
@@ -46,7 +47,7 @@ export function referencesOf(
   for (const [index, text] of lines.entries()) {
     if (file.endsWith('.md')) {
       for (const match of text.matchAll(/!?\[[^\]]*\]\(([^)\s]+)\)/gu)) {
-        const target = match[1].replace(/[?#].*$/u, '');
+        const target = Option.getOrThrow(Option.fromUndefinedOr(match[1])).replace(/[?#].*$/u, '');
         if (target && !/^[a-z][a-z0-9+.-]*:/iu.test(target) && !target.startsWith('/')) {
           references.push({
             line: index + 1,
@@ -57,7 +58,10 @@ export function referencesOf(
     }
     if (textSurfaces.some((surface) => file.startsWith(surface))) {
       for (const match of text.matchAll(/(?<![\w./-])(docs\/[\w./-]+\.(?:md|ya?ml))/gu)) {
-        references.push({ line: index + 1, target: match[1] });
+        references.push({
+          line: index + 1,
+          target: Option.getOrThrow(Option.fromUndefinedOr(match[1])),
+        });
       }
     }
   }

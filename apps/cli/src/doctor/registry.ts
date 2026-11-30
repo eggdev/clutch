@@ -61,7 +61,7 @@ const text = (value: unknown) => typeof value === 'string' && value.length > 0;
 const kindChecks: Record<string, (value: unknown) => string | undefined> = {
   file: (value) => (text(value) ? undefined : 'Expected a glob.'),
   grep: (value) =>
-    isObject(value) && text(value.files) && text(value.pattern)
+    isObject(value) && text(value['files']) && text(value['pattern'])
       ? undefined
       : 'Expected { files: <glob>, pattern: <regex> }.',
   script: (value) => (text(value) ? undefined : 'Expected a script name.'),
@@ -73,7 +73,7 @@ const kindChecks: Record<string, (value: unknown) => string | undefined> = {
       ? undefined
       : `Expected one or more of ${workflowFields.join(', ')}.`,
   yaml: (value) =>
-    isObject(value) && text(value.file) && text(value.path)
+    isObject(value) && text(value['file']) && text(value['path'])
       ? undefined
       : 'Expected { file: <path>, path: <dotted path> }.',
   remote: (value) => (text(value) ? undefined : 'Expected a probe name.'),
@@ -89,11 +89,11 @@ function checkRule(rule: unknown, at: string, fail: (field: string, message: str
   const kinds = Object.keys(rule).filter(
     (key) => key in kindChecks || key === 'any' || key === 'all',
   );
-  if (kinds.length !== 1) {
+  const kind = kinds[0];
+  if (kinds.length !== 1 || !kind) {
     fail(at, 'Expected exactly one rule kind.');
     return;
   }
-  const [kind] = kinds;
   const extra = Object.keys(rule).filter(
     (key) => key !== kind && !(kind === 'file' && (key === 'min' || key === 'exclude')),
   );
@@ -111,7 +111,12 @@ function checkRule(rule: unknown, at: string, fail: (field: string, message: str
     }
     return;
   }
-  const problem = kindChecks[kind](body);
+  const check = kindChecks[kind];
+  if (!check) {
+    fail(at, 'Unknown rule kind.');
+    return;
+  }
+  const problem = check(body);
   if (problem) {
     fail(`${at}.${kind}`, problem);
   }
@@ -144,9 +149,9 @@ const fieldChecks: Record<string, (value: unknown) => string | undefined> = {
 };
 
 function checkEntry(entry: Data, index: number, errors: Array<RegistryError>) {
-  const id = typeof entry.id === 'string' ? entry.id : `#${index}`;
+  const id = typeof entry['id'] === 'string' ? entry['id'] : `#${index}`;
   const fail = (field: string, message: string) => errors.push({ id, field, message });
-  if (typeof entry.id !== 'string' || !/^[a-z][a-z0-9_]*$/u.test(entry.id)) {
+  if (typeof entry['id'] !== 'string' || !/^[a-z][a-z0-9_]*$/u.test(entry['id'])) {
     fail('id', 'Expected a snake_case id.');
   }
   for (const [field, check] of Object.entries(fieldChecks)) {
@@ -155,36 +160,36 @@ function checkEntry(entry: Data, index: number, errors: Array<RegistryError>) {
       fail(field, problem);
     }
   }
-  checkRules(entry.detect, 'detect', fail);
-  if (entry.partial_if !== undefined) {
-    checkRules(entry.partial_if, 'partial_if', fail);
+  checkRules(entry['detect'], 'detect', fail);
+  if (entry['partial_if'] !== undefined) {
+    checkRules(entry['partial_if'], 'partial_if', fail);
   }
 }
 
 /** Checks parsed registry data. Returns the entries only when there is no error. */
 export function validateRegistry(data: unknown) {
   const errors: Array<RegistryError> = [];
-  if (!isObject(data) || data.version !== 1 || !Array.isArray(data.capabilities)) {
+  if (!isObject(data) || data['version'] !== 1 || !Array.isArray(data['capabilities'])) {
     errors.push({ id: '', field: '', message: 'Expected version: 1 and a capabilities list.' });
     return { errors };
   }
   const seen = new Set<string>();
-  for (const [index, entry] of (data.capabilities as Array<unknown>).entries()) {
+  for (const [index, entry] of (data['capabilities'] as Array<unknown>).entries()) {
     if (!isObject(entry)) {
       errors.push({ id: `#${index}`, field: '', message: 'Expected a map.' });
       continue;
     }
     checkEntry(entry, index, errors);
-    if (typeof entry.id === 'string') {
-      if (seen.has(entry.id)) {
-        errors.push({ id: entry.id, field: 'id', message: 'The id is used twice.' });
+    if (typeof entry['id'] === 'string') {
+      if (seen.has(entry['id'])) {
+        errors.push({ id: entry['id'], field: 'id', message: 'The id is used twice.' });
       }
-      seen.add(entry.id);
+      seen.add(entry['id']);
     }
   }
   return errors.length > 0
     ? { errors }
-    : { capabilities: data.capabilities as Array<CapabilityEntry>, errors };
+    : { capabilities: data['capabilities'] as Array<CapabilityEntry>, errors };
 }
 
 /**

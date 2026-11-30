@@ -71,7 +71,7 @@ export async function project(phases: string, files: Record<string, string> = {}
   await chmod(path.join(folder, 'bin', 'gh'), 0o755);
   const env = {
     ...process.env,
-    PATH: `${path.join(folder, 'bin')}:${process.env.PATH}`,
+    PATH: `${path.join(folder, 'bin')}:${process.env['PATH']}`,
     XDG_STATE_HOME: path.join(folder, 'state'),
     HOME: path.join(folder, 'home'),
     FAKE_WORKTREE: repo.root,

@@ -127,7 +127,7 @@ export function loadPool(
         records: contracts.flatMap((contract) => contract.records),
         commands: contracts.flatMap((contract) => contract.commands),
       },
-      { stamps, report },
+      { ...(stamps ? { stamps } : {}), ...(report ? { report } : {}) },
     );
     // A tab that writes before its read reads the newest saved state, so it
     // writes only what changes after it. A tab that becomes the writer later

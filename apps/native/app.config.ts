@@ -12,13 +12,13 @@ import type { ConfigContext, ExpoConfig } from 'expo/config';
  * The template ships iOS only. A project that ships Android adds `android.package` here and in app.json, and the Android lane of CI starts with it.
  */
 export default function appConfig({ config }: ConfigContext): ExpoConfig {
-  const development = process.env.APP_VARIANT === 'development';
+  const development = process.env['APP_VARIANT'] === 'development';
 
   return {
     ...config,
     name: development ? 'Clutch Dev' : 'Clutch',
     slug: 'clutch',
-    extra: { ...config.extra, apiOrigin: process.env.EXPO_PUBLIC_API_ORIGIN },
+    extra: { ...config.extra, apiOrigin: process.env['EXPO_PUBLIC_API_ORIGIN'] },
     ...(development ? { scheme: 'clutch-dev' } : {}),
     ios: {
       ...config.ios,

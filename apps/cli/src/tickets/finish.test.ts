@@ -57,5 +57,5 @@ test('deploy done exits 1 while a linked pull request is open, and the worktree 
   const again = await shop.tickets(['dispatch']);
   expect(again.json.dispatch).toEqual([]);
   const log = await shop.log();
-  expect(log.filter((line) => line.kind === 'remove')).toHaveLength(1);
+  expect(log.filter((line) => line['kind'] === 'remove')).toHaveLength(1);
 });

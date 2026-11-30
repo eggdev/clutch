@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test';
 
+import { defined } from '@/testing/defined';
 import { fakeGitHub, head, png, shots } from '@/testing/fake-github';
 import { commentBody, parseVerifyMarker, postShots, readShots, verifyMarker } from '@/verify/post';
 
@@ -37,10 +38,12 @@ test('readShots refuses a file that is not a PNG, a bad name, a second name and 
     'a b.png': png('x'),
   });
   const [mobile, notes, spaced] = files.files;
-  expect(await readShots([mobile])).toEqual([{ name: 'mobile', bytes: png('m') }]);
-  await expect(readShots([notes])).rejects.toThrow('is not a PNG file');
-  await expect(readShots([spaced])).rejects.toThrow('use only letters');
-  await expect(readShots([mobile, mobile])).rejects.toThrow('two files have the name mobile');
+  expect(await readShots([defined(mobile)])).toEqual([{ name: 'mobile', bytes: png('m') }]);
+  await expect(readShots([defined(notes)])).rejects.toThrow('is not a PNG file');
+  await expect(readShots([defined(spaced)])).rejects.toThrow('use only letters');
+  await expect(readShots([defined(mobile), defined(mobile)])).rejects.toThrow(
+    'two files have the name mobile',
+  );
   await expect(readShots([])).rejects.toThrow('Name at least one PNG file.');
 });
 
@@ -63,7 +66,9 @@ test('postShots makes the shots branch, commits each shot under the head and pos
   expect(commit?.message).toBe('chore(verify): add the screenshots of #7 at aaaaaaa');
   const tree = github.state.trees.get(commit?.tree ?? '') ?? {};
   expect(Object.keys(tree)).toEqual([`7/${head}/mobile.png`, `7/${head}/desktop.png`]);
-  expect(github.state.blobs.get(tree[`7/${head}/mobile.png`])).toBe(png('m').toString('base64'));
+  expect(github.state.blobs.get(defined(tree[`7/${head}/mobile.png`]))).toBe(
+    png('m').toString('base64'),
+  );
 
   expect(result).toEqual({
     head,
@@ -81,7 +86,7 @@ test('postShots makes the shots branch, commits each shot under the head and pos
     comment: { url: 'https://c/1', edited: false },
   });
   expect(github.state.comments).toHaveLength(1);
-  expect(github.state.comments[0].body).toBe(
+  expect(defined(github.state.comments[0]).body).toBe(
     commentBody({ repo: 'o/r', head, images: result.images }),
   );
 });
@@ -119,7 +124,7 @@ test('a second run adds to the branch, and edits the one comment with the new he
     undefined,
     newHead,
   ]);
-  expect(github.state.comments[1].body).toContain('Again.');
+  expect(defined(github.state.comments[1]).body).toContain('Again.');
 });
 
 test('when another run moves the branch first, it commits again on the new tip', async () => {

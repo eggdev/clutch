@@ -46,9 +46,12 @@ export async function tree(
   const files = await Promise.all(
     records.map(async (record) => {
       const [header, filename] = record.split('\t');
+      if (!header || !filename) {
+        throw new Error('Invalid git tree entry.');
+      }
       safeRelative(filename);
       const [mode, type] = header.split(' ');
-      if (type !== 'blob' || !['100644', '100755', '120000'].includes(mode)) {
+      if (type !== 'blob' || mode === undefined || !['100644', '100755', '120000'].includes(mode)) {
         throw new Error(`Unsupported review-tooling entry: ${filename}`);
       }
       const content = await gitBytes(root, ['show', `${commit}:${filename}`]);

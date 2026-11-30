@@ -154,6 +154,9 @@ export async function newIssue(root: string, options: NewOptions) {
     await gitOrThrow(root, 'fetch', '--quiet', '--prune', 'origin');
   }
   const range = options.range ? parseRange(options.range) : phaseRanges[phase];
+  if (!range) {
+    throw new Error(`No issue range for phase ${phase}.`);
+  }
   const id = nextId(await takenIds(root), range);
   const file = `${issuesDir}/${id}.md`;
   await mkdir(path.join(root, issuesDir), { recursive: true });

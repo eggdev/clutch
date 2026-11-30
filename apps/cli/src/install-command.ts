@@ -33,8 +33,8 @@ async function pickProvider(flag: string | undefined) {
   const config = await loadConfig(process.env);
   const choice = chooseProvider({
     installed: findProviders(process.env),
-    saved: config.agent,
-    flag,
+    ...(config.agent === undefined ? {} : { saved: config.agent }),
+    ...(flag === undefined ? {} : { flag }),
   });
   if (choice.kind === 'none') {
     stop(choice.reason);
@@ -52,7 +52,7 @@ async function pickProvider(flag: string | undefined) {
   return choice.options.find((provider) => provider.id === id) as Provider;
 }
 
-const unattended: Record<string, { title: string; done: string }> = {
+const unattended: Record<'survey' | 'migrate', { title: string; done: string }> = {
   survey: {
     title: 'Surveying the project and drafting the kickoff docs',
     done: 'The survey is done. The interview is ready.',

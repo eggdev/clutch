@@ -1,6 +1,8 @@
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
+import { pureComponentCallbacks } from './pure-component-callbacks.mjs';
+
 /**
  * The Effect and React effect rules. Each rule names its fix and the page
  * that owns it. See docs/contributing/setup/lint-rules.md#effect-code.
@@ -68,6 +70,18 @@ export function isEffectServerCode(filename) {
 export default {
   meta: { name: 'repo-effect' },
   rules: {
+    'pure-component-callbacks': {
+      meta: {
+        type: 'problem',
+        schema: [],
+        messages: {
+          tagged:
+            'Effect UI update must use a tagged handler object, with one handler per message tag. Shared handler objects and Def.update(tag, handler) factories remain supported.',
+          pure: 'Effect UI init, update, view and head are pure. Request work with $.run(Command.make()); execute I/O in declared Layers, Commands, Subscriptions or the mount entry point.',
+        },
+      },
+      create: pureComponentCallbacks,
+    },
     'run-at-edges': {
       meta: {
         type: 'problem',

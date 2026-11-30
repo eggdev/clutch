@@ -78,3 +78,24 @@ platform-specific features.
 Feature generation checks shared route keys and paths before writing files.
 A collision cannot overwrite a built-in route or leave a partially generated feature. Route-schema ownership checks apply to every
 app directory, including renamed client hosts.
+
+## Elm-style hardening
+
+The template follows the guarantees demonstrated by
+[effect-ui-vite](https://github.com/ronanyeah/effect-ui-vite), within the existing
+package, feature and platform structure. The shared TypeScript baseline extends
+the pinned upstream `@tsconfig/strictest` preset. Generated projects inherit it.
+Indexed reads must account for absence. Optional properties are omitted when
+absent rather than supplied with an unvalidated undefined value.
+
+Models hold Schema data. Tagged Messages require exhaustive update handlers.
+Initialization, updates, views and head callbacks construct state or schedule
+Commands; they do not perform I/O or execute Effects. Commands, Subscriptions,
+Layers and host entry points own effect execution and resource lifetimes.
+Schema decoding and typed errors protect external data boundaries.
+
+The callback lint is a structural guard against direct effects, including named
+callbacks and runner aliases. It is not a theorem prover for arbitrary helpers.
+Behavioral tests and platform journeys remain required. Tooling may use upstream
+Effect utilities, with an explicit root dependency. Existing product import,
+server, persistence and feature boundaries remain enforced.

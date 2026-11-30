@@ -2,6 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { appendFileSync } from 'node:fs';
 
 import { proofFiles } from '@tools/contract-claims';
+import { Option } from 'effect';
 
 /**
  * The claims part of the nightly flake hunt. The blocking runs prove the
@@ -46,7 +47,7 @@ export function brokenClaims(output: string): Array<Broken> {
     }
     const claim = /^ {2}(\S.*?), run \d+: /u.exec(line);
     if (claim && command !== undefined) {
-      found.push({ command, claim: claim[1] });
+      found.push({ command, claim: Option.getOrThrow(Option.fromUndefinedOr(claim[1])) });
     } else if (!line.startsWith('  ')) {
       command = undefined;
     }
@@ -119,8 +120,8 @@ export function huntClaims(
   ];
   // The seed reaches the summary first, so a run that the job stops still names it.
   const write = (lines: ReadonlyArray<string>) => {
-    if (sink.env.GITHUB_STEP_SUMMARY) {
-      appendFileSync(sink.env.GITHUB_STEP_SUMMARY, `${lines.join('\n')}\n`);
+    if (sink.env['GITHUB_STEP_SUMMARY']) {
+      appendFileSync(sink.env['GITHUB_STEP_SUMMARY'], `${lines.join('\n')}\n`);
     }
   };
   write(summary.splice(0));

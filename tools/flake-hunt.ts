@@ -4,6 +4,7 @@ import path from 'node:path';
 import { quarantined, registryFile } from '@tools/flaky';
 import type { FlakyTest } from '@tools/flaky';
 import { testCases } from '@tools/junit';
+import { Option } from 'effect';
 
 /**
  * The nightly flake hunt. `.github/workflows/flake-hunt.yml` runs the tests
@@ -115,10 +116,13 @@ function fileIssue(root: string, flake: Tally, phase: string, runUrl: string): s
   if (run.exitCode !== 0 || !match) {
     throw new Error(`clutch issues new failed: ${out}`);
   }
-  const file = path.join(root, match[2].replace(/\.$/u, ''));
+  const file = path.join(
+    root,
+    Option.getOrThrow(Option.fromUndefinedOr(match[2])).replace(/\.$/u, ''),
+  );
   const text = readFileSync(file, 'utf-8');
   writeFileSync(file, `${text.slice(0, text.indexOf('## Goal'))}${issueBody(flake, runUrl)}`);
-  return match[1];
+  return Option.getOrThrow(Option.fromUndefinedOr(match[1]));
 }
 
 if (import.meta.main) {
@@ -147,7 +151,7 @@ if (import.meta.main) {
     writeFileSync(file, `${JSON.stringify(registry, null, 2)}\n`);
   }
   console.log(`${flakes.length} new flaky test(s).`);
-  if (process.env.GITHUB_OUTPUT) {
-    writeFileSync(process.env.GITHUB_OUTPUT, `found=${flakes.length}\n`, { flag: 'a' });
+  if (process.env['GITHUB_OUTPUT']) {
+    writeFileSync(process.env['GITHUB_OUTPUT'], `found=${flakes.length}\n`, { flag: 'a' });
   }
 }

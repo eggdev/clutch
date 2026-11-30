@@ -9,6 +9,7 @@ import { parse } from 'yaml';
 
 import { changeTier, classify, heldRules, validateRiskConfig } from '@/risk/tiers';
 import type { RiskConfig } from '@/risk/tiers';
+import { defined } from '@/testing/defined';
 
 const config: RiskConfig = {
   unmatched: 'high',
@@ -143,7 +144,7 @@ test('lines must be a list of valid regular expressions', () => {
   expect(validateRiskConfig(linesRule(['('])).errors).toEqual([
     { path: 'rules.0.lines', message: 'Expected a list of regular expressions.' },
   ]);
-  expect(validateRiskConfig(linesRule(['^a'])).config?.rules[0].lines).toEqual(['^a']);
+  expect(defined(validateRiskConfig(linesRule(['^a'])).config?.rules[0]).lines).toEqual(['^a']);
 });
 
 test("this repository's risk file holds only a migration that can lose data", () => {

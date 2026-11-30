@@ -17,7 +17,7 @@ test('the shared process runner captures streams, exit status, cwd and per-call 
     out: `${path.resolve(import.meta.dir, '../..')}\n`,
     err: 'isolated override\n',
   });
-  expect(process.env.CLUTCH_RUN_TEST).toBeUndefined();
+  expect(process.env['CLUTCH_RUN_TEST']).toBeUndefined();
   expect(await runCommand([process.execPath, '-e', 'process.exit(0)'], { inherit: true })).toEqual({
     ok: true,
     out: '',

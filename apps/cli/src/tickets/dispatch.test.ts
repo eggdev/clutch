@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
+import { defined } from '@/testing/defined';
 import { phaseFile, project, requirements, routed, status } from '@/testing/ticket-project';
 
 const triageOwn =
@@ -15,7 +16,7 @@ test('tickets add starts one thread, and a second dispatch starts none', async (
   expect(status(added, 'triage')).toMatchObject({ status: 'in_progress', thread: 'thread-1' });
   const calls = await shop.calls();
   expect(calls).toHaveLength(1);
-  expect(calls[0].slice(0, 9)).toEqual([
+  expect(defined(calls[0]).slice(0, 9)).toEqual([
     'thread',
     'start',
     '--json',
@@ -26,7 +27,7 @@ test('tickets add starts one thread, and a second dispatch starts none', async (
     '--model',
     'haiku',
   ]);
-  expect(calls[0].at(-1)).toContain('clutch tickets phase SH-1000 triage done');
+  expect(defined(calls[0]).at(-1)).toContain('clutch tickets phase SH-1000 triage done');
   expect(await shop.tickets(['dispatch'])).toMatchObject({ code: 0, json: { dispatch: [] } });
   expect(await shop.calls()).toHaveLength(1);
 });
@@ -42,7 +43,7 @@ test('with limits.threads 1, the second work phase starts after the first ticket
   ]);
   const calls = await shop.calls();
   expect(calls[0]).toContain('--worktree');
-  expect(calls[0].slice(-4, -1)).toEqual(['--branch', 'clutch/sh-1000-first', shop.root]);
+  expect(defined(calls[0]).slice(-4, -1)).toEqual(['--branch', 'clutch/sh-1000-first', shop.root]);
   expect(calls[1]).toEqual(['thread', 'show', '--json', 'thread-1']);
 
   const second = await routed(shop, 'Second', 'build');
@@ -57,7 +58,7 @@ test('with limits.threads 1, the second work phase starts after the first ticket
   expect(status(shown, 'build')?.status).toBe('in_progress');
   // Triage has no entry, so each release logs a skip for it too.
   const log = await shop.log();
-  expect(log.map((line) => `${line.ticket} ${line.phase} ${line.kind}`)).toEqual([
+  expect(log.map((line) => `${line['ticket']} ${line['phase']} ${line['kind']}`)).toEqual([
     'SH-1000 triage skip',
     'SH-1000 build start',
     'SH-1001 triage skip',
@@ -101,8 +102,8 @@ test('the second work phase sends its prompt to the work thread, and a status pr
     ['thread', 'send', 'thread-1'],
     ['thread', 'send', 'thread-1'],
   ]);
-  expect(calls[2].at(-1)).toStartWith('Review.');
-  expect(calls[3].at(-1)).toStartWith('Ask the owner.');
+  expect(defined(calls[2]).at(-1)).toStartWith('Review.');
+  expect(defined(calls[3]).at(-1)).toStartWith('Ask the owner.');
 });
 
 test('done exits 1 and keeps the status when the check fails or the owner has not approved', async () => {
@@ -140,7 +141,7 @@ test('when t3 fails, the phase is ready again and the log has one line with the 
   const log = await shop.log();
   expect(log).toHaveLength(1);
   expect(log[0]).toMatchObject({ kind: 'fail', ticket: 'SH-1000', phase: 'triage' });
-  expect(log[0].error).toContain('The T3 Code server is not running.');
+  expect(defined(log[0])['error']).toContain('The T3 Code server is not running.');
   await shop.tickets(['dispatch']);
   expect(status(await shop.tickets(['show', 'SH-1000']), 'triage')?.status).toBe('in_progress');
 });
@@ -199,9 +200,14 @@ test('the default phase file passes the check, and triage of a full bug report s
   expect(await shop.tickets(['phases', '--check'])).toMatchObject({ code: 0 });
   const added = await shop.tickets(['add', 'Fix the total', '--description', 'The total is 0.']);
   const [triage] = await shop.calls();
-  expect(triage.slice(5, 9)).toEqual(['--provider', 'claudeAgent', '--model', 'claude-sonnet-5-5']);
-  expect(triage.at(-1)).toContain('`mise exec -- bun run clutch tickets show SH-1000`');
-  expect(triage.at(-1)).toContain('hold the ticket');
+  expect(defined(triage).slice(5, 9)).toEqual([
+    '--provider',
+    'claudeAgent',
+    '--model',
+    'claude-sonnet-5-5',
+  ]);
+  expect(defined(triage).at(-1)).toContain('`mise exec -- bun run clutch tickets show SH-1000`');
+  expect(defined(triage).at(-1)).toContain('hold the ticket');
 
   // The triage agent fills the requirements and writes a route with no planning and no design.
   const { id } = added.json.ticket;
@@ -211,13 +217,13 @@ test('the default phase file passes the check, and triage of a full bug report s
   expect(done.json.ticket.route).toEqual(['triage', 'build', 'deploy']);
   expect(status(done, 'build')).toMatchObject({ status: 'in_progress', thread: 'thread-2' });
   const [, build] = await shop.calls();
-  expect(build.slice(9, 13)).toEqual([
+  expect(defined(build).slice(9, 13)).toEqual([
     '--worktree',
     'origin/main',
     '--branch',
     'clutch/sh-1000-fix-the-total',
   ]);
-  expect(build.slice(6, 9)).toEqual(['claudeAgent', '--model', 'claude-opus-5-5']);
+  expect(defined(build).slice(6, 9)).toEqual(['claudeAgent', '--model', 'claude-opus-5-5']);
 });
 
 test('a ticket that triage holds keeps its reason, and no Build thread starts', async () => {

@@ -88,7 +88,7 @@ function commandFor(provider: Provider, stage: RunnableStage) {
  * full `validate`.
  */
 function withoutGitHooks(env: Record<string, string | undefined>) {
-  const count = Number(env.GIT_CONFIG_COUNT ?? 0);
+  const count = Number(env['GIT_CONFIG_COUNT'] ?? 0);
   return {
     ...env,
     GIT_CONFIG_COUNT: String(count + 1),
@@ -112,7 +112,7 @@ export async function runStage(options: {
 }) {
   const { provider, stage, root } = options;
   const env = withoutGitHooks(options.env);
-  const bin = Bun.which(provider.bin, { PATH: env.PATH ?? '' });
+  const bin = Bun.which(provider.bin, { PATH: env['PATH'] ?? '' });
   if (!bin) {
     throw new Error(`${provider.bin} is not on PATH`);
   }

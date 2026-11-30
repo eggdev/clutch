@@ -30,7 +30,9 @@ export function issueIdOf(title: string, headRef: string) {
     return fromTitle;
   }
   const fromBranch = /(?:^|\/)([a-z]{1,5})-(\d+[a-z]?)(?:-|$)/iu.exec(headRef);
-  return fromBranch ? `${fromBranch[1].toUpperCase()}-${fromBranch[2]}` : undefined;
+  return fromBranch?.[1] && fromBranch[2]
+    ? `${fromBranch[1].toUpperCase()}-${fromBranch[2]}`
+    : undefined;
 }
 
 export const toPullCommit = (commit: ApiPullCommit): PullCommit => ({

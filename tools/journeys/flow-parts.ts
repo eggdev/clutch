@@ -78,7 +78,7 @@ function localPart(name: LocalStep, command: Record<string, unknown>, step: numb
     }
   }
   if (name === 'takeScreenshot') {
-    const shot = isRecord(value) ? value.path : value;
+    const shot = isRecord(value) ? value['path'] : value;
     if (typeof shot === 'string' && /^[\w.-]+$/u.test(shot)) {
       return { kind: 'takeScreenshot', step, name: shot };
     }
@@ -95,7 +95,7 @@ export function flowOf(source: string): Flow {
   const commands: unknown = second?.toJS();
   if (
     !isRecord(header) ||
-    typeof header.appId !== 'string' ||
+    typeof header['appId'] !== 'string' ||
     !Array.isArray(commands) ||
     rest.length > 0
   ) {
@@ -139,7 +139,7 @@ export function flowOf(source: string): Flow {
   }
   return {
     config,
-    appId: header.appId,
+    appId: header['appId'],
     env: Object.entries(isRecord(env) ? env : {}).map(([name, value]) => [name, String(value)]),
     parts,
   };
@@ -281,7 +281,7 @@ export function scriptHost(
         run(`(${expression}\n)`, `Step ${step}`);
       } catch (error) {
         // An error of the script comes from another realm, so it is no `Error` of this one.
-        const message = isRecord(error) ? String(error.message) : String(error);
+        const message = isRecord(error) ? String(error['message']) : String(error);
         throw new Error(`Step ${step} is an evalScript that failed: ${message}`, { cause: error });
       }
     },

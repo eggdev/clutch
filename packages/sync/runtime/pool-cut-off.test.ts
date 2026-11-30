@@ -59,7 +59,7 @@ test('case A: a first load cut off after one page leaves no record that the serv
   await settle();
   expect(next.ids(card)).toEqual(['r2']);
   const saved = await memory.read();
-  expect(saved?.tables.Card?.map(({ id }) => id)).toEqual(['r2']);
+  expect(saved?.tables['Card']?.map(({ id }) => id)).toEqual(['r2']);
 });
 
 test('a save never writes a record that is in no loaded group', async () => {
@@ -71,12 +71,12 @@ test('a save never writes a record that is in no loaded group', async () => {
   ]);
   await settle();
   const during = await memory.read();
-  expect(during?.tables.Card?.map(({ id }) => id).toSorted()).toEqual(['both', 'k']);
+  expect(during?.tables['Card']?.map(({ id }) => id).toSorted()).toEqual(['both', 'k']);
   // The group loads, and the records of its pages are saved then.
   pool.applyGroups(['space:x', 'space:y'], []);
   await settle();
   const after = await memory.read();
-  expect(after?.tables.Card?.map(({ id }) => id).toSorted()).toEqual(['both', 'k', 'r1']);
+  expect(after?.tables['Card']?.map(({ id }) => id).toSorted()).toEqual(['both', 'k', 'r1']);
 });
 
 test('an older copy of a first load that was cut off loses each record that the pull from 0 does not send', async () => {
@@ -93,7 +93,7 @@ test('an older copy of a first load that was cut off loses each record that the 
   pool.applyDeltas([delta(3)]);
   await settle();
   const saved = await memory.read();
-  expect(saved?.tables.Card?.map(({ id }) => id)).toEqual(['r2']);
+  expect(saved?.tables['Card']?.map(({ id }) => id)).toEqual(['r2']);
 });
 
 test('an older copy with a record of a group that never loaded loses it at the first Groups message', () => {

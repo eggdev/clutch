@@ -65,7 +65,7 @@ async function serverValues(
   step: Extract<Step, { do: 'server-holds' }>,
 ): Promise<Array<string>> {
   const answer = await callTool(page, step.tool, { id: step.id, limit: onePage });
-  const items: Array<unknown> = Array.isArray(answer.items) ? answer.items : [];
+  const items: Array<unknown> = Array.isArray(answer['items']) ? answer['items'] : [];
   return items
     .map((item) => {
       const value: unknown =
@@ -161,13 +161,17 @@ export async function runSteps(steps: ReadonlyArray<Step>, devices: Devices): Pr
  * with the journey test kit, unless `JOURNEY_COMPILE` is `1`.
  */
 export function journey(title: string, steps: ReadonlyArray<Step>): JourneyData {
-  if (process.env.JOURNEY_COMPILE !== '1') {
+  if (process.env['JOURNEY_COMPILE'] !== '1') {
     // The test is registered here, so its location is this file. The measures need the journey file, which is the first `.journey.ts` on the stack.
     const stack = new Error('The journey call, for its file.').stack ?? '';
     const file = /(?:file:\/\/)?([^\s()]+\.journey\.ts)/u.exec(stack)?.[1];
     const annotation = file === undefined ? [] : [{ type: 'journey-file', description: file }];
     test(title, { annotation }, async ({ page, browser, baseURL }) => {
-      await runSteps(steps, { first: page, browser, baseURL });
+      await runSteps(steps, {
+        first: page,
+        browser,
+        ...(baseURL === undefined ? {} : { baseURL }),
+      });
     });
   }
   return { title, steps };

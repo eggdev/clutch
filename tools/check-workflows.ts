@@ -1,3 +1,4 @@
+import { Option } from 'effect';
 /**
  * GitHub Actions workflows in .github/workflows/. GitHub resolves a
  * `steps.<id>` or `needs.<id>` reference that names no step or job to an empty
@@ -17,7 +18,9 @@ function expressions(value: unknown, key = ''): Array<string> {
   if (typeof value === 'string') {
     return key === 'if' && !value.includes('${{')
       ? [value]
-      : [...value.matchAll(/\$\{\{([\s\S]*?)\}\}/gu)].map((match) => match[1]);
+      : [...value.matchAll(/\$\{\{([\s\S]*?)\}\}/gu)].map((match) =>
+          Option.getOrThrow(Option.fromUndefinedOr(match[1])),
+        );
   }
   if (Array.isArray(value)) {
     return value.flatMap((item) => expressions(item));
@@ -33,7 +36,7 @@ const references = (texts: Array<string>, context: string) => [
   ...new Map(
     texts.flatMap((text) =>
       [...text.matchAll(new RegExp(`(?<![\\w.-])${context}\\.([A-Za-z_][\\w-]*)`, 'gu'))].map(
-        (match) => [match[0], match[1]] as const,
+        (match) => [match[0], Option.getOrThrow(Option.fromUndefinedOr(match[1]))] as const,
       ),
     ),
   ),
@@ -55,7 +58,7 @@ function isPinned(uses: string): boolean {
 }
 
 function pinError(file: string, job: string, uses: string): string {
-  const [path, tag = '<tag>'] = uses.split('@');
+  const [path = '', tag = '<tag>'] = uses.split('@');
   const repository = path.split('/').slice(0, 2).join('/');
   return uses.startsWith('docker://')
     ? `${file}: job \`${job}\` uses \`${uses}\`. Pin the image to its digest: \`<image>@sha256:<digest>\`.`

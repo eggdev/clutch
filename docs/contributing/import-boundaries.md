@@ -175,3 +175,8 @@ Alias mappings live in the tsconfigs. Bun and Vite read them. Plain Node does
 not, so run standalone scripts that use aliases with Bun. The Nx generators run
 in Node, so they import each other with the `.ts` extension. After you change a
 mapping, check resolution in each affected bundler and test runner.
+
+Node loads lint plugins without TypeScript path aliases. Files under
+`tools/lint/*.mjs` may import sibling ECMAScript modules with relative paths. Parent paths,
+TypeScript sibling imports and relative imports in application code remain
+forbidden. This keeps plugin modules small without changing application tiers.

@@ -39,8 +39,8 @@ async function run(args: Array<string>, cwd: string, deps: VerifyDeps) {
     repo,
     pr,
     files: positionals,
-    head: values.head,
-    note: values.note,
+    ...(values.head === undefined ? {} : { head: values.head }),
+    ...(values.note === undefined ? {} : { note: values.note }),
   });
   if (values.json) {
     console.log(

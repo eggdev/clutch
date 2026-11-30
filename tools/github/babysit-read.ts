@@ -240,6 +240,6 @@ export async function readPr(
     approved: ownerReview?.state === 'APPROVED' && ownerReview.commit?.oid === pr.headRefOid,
     log: logComment ? parseLog(logComment.body) : emptyLog(),
     logId: logComment?.id ?? null,
-    viewer: data.viewer?.login,
+    ...(data.viewer?.login === undefined ? {} : { viewer: data.viewer.login }),
   };
 }

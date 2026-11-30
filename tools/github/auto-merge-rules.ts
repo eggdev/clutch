@@ -1,4 +1,5 @@
 import { botKind, revertedPr } from '@tools/github/bot-rule';
+import { Option } from 'effect';
 
 /**
  * The rules of auto-merge, without any GitHub call: the steps, the kinds of
@@ -18,7 +19,8 @@ export const steps = ['bots', 'low', 'medium'] as const;
 export type Step = (typeof steps)[number];
 
 /** The step after `step`, which an `on` run calibrates. The last step calibrates itself. */
-export const nextStep = (step: Step): Step => steps[Math.min(steps.indexOf(step) + 1, 2)];
+export const nextStep = (step: Step): Step =>
+  Option.getOrThrow(Option.fromUndefinedOr(steps[Math.min(steps.indexOf(step) + 1, 2)]));
 
 /** Whether an `on` run is at the last step, which has no next step to calibrate, so it posts no dry-run comment. */
 export const lastStepOn = (mode: Mode, step: Step) => mode === 'on' && nextStep(step) === step;

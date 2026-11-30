@@ -71,7 +71,7 @@ export function planJob(files: Record<string, string>, name: string): Plan | nul
     if (!job || !runsOnPulls(workflow.on)) {
       continue;
     }
-    const steps = Array.isArray(job.steps) ? job.steps : [];
+    const steps = Array.isArray(job['steps']) ? job['steps'] : [];
     const uses: Array<string> = steps.map((step) => String(step?.uses ?? ''));
     const named = JSON.stringify([workflow.env, job]).matchAll(
       /\bsecrets(?:\.|\[\\?["'])([A-Za-z_]\w*)/gu,

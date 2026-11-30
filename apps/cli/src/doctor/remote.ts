@@ -308,7 +308,7 @@ export function remoteProber(options: { root: string; repo?: string; gh: Gh }) {
   };
 
   return (probe: string): Promise<RuleResult> => {
-    const [name, argument] = probe.split(':');
+    const [name = '', argument] = probe.split(':');
     const run = probes[name];
     return run ? run(argument) : Promise.resolve(unknown(`no probe named ${name}`));
   };

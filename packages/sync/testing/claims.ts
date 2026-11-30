@@ -71,7 +71,7 @@ const messageOf = (error: unknown) => (error instanceof Error ? error.message : 
 function modelOf(declared: RecordDeclaration): Model<RecordRow> {
   return {
     ...declared,
-    is: (row: unknown): row is RecordRow => declared.is(row) && typeof row.id === 'string',
+    is: (row: unknown): row is RecordRow => declared.is(row) && typeof row['id'] === 'string',
   };
 }
 
@@ -389,7 +389,7 @@ export function proveClaims(
       ].join('\n'),
     );
   }
-  if (process.env.CLAIMS_RUNS) {
+  if (process.env['CLAIMS_RUNS']) {
     console.log(usedLine(proven.contract.name, seed, runCount));
   }
   return { seed, checked: check.checked, unchecked: check.unchecked };

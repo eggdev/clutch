@@ -80,7 +80,7 @@ test('a command that removes, repeats or reaches outside says so in its annotati
     idempotentHint: false,
     openWorldHint: true,
   });
-  expect(tools[1]?.inputSchema.properties).toEqual({ spaceId: { type: 'string' }, extra: {} });
+  expect(tools[1]?.inputSchema['properties']).toEqual({ spaceId: { type: 'string' }, extra: {} });
 });
 
 test('a command with no tool is not offered, and the list is sorted by name', () => {
@@ -236,7 +236,7 @@ test('unconstrained arrays and empty object shapes retain their JSON types throu
   const [tool] = toolsOf([
     defineContract('notes', { records: [], commands: [declared], loads: [] }),
   ]);
-  expect(tool?.inputSchema.properties).toEqual({
+  expect(tool?.inputSchema['properties']).toEqual({
     array: { type: 'array' },
     nullableArray: { anyOf: [{ type: 'array' }, { type: 'null' }] },
     empty,

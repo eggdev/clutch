@@ -62,6 +62,9 @@ export async function detect(
   } = {},
 ) {
   const files = await (options.listFiles ?? trackedFiles)(root);
-  const ctx = { ...context(root, files, options.remote ?? false), probe: options.probe };
+  const ctx = {
+    ...context(root, files, options.remote ?? false),
+    ...(options.probe === undefined ? {} : { probe: options.probe }),
+  };
   return Promise.all(capabilities.map((entry) => detectOne(entry, ctx)));
 }

@@ -61,7 +61,7 @@ export function duplicateKeys(source: string): Array<string> {
     } else if (open === '"') {
       string();
     } else {
-      while (index < source.length && !/[\s,}\]]/u.test(source[index])) {
+      while (index < source.length && !/[\s,}\]]/u.test(source.charAt(index))) {
         index++;
       }
     }

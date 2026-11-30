@@ -46,7 +46,7 @@ function readLink(file: string): string | null {
 export const gitProgram = gitProgramOf({
   platform: process.platform,
   which: (name) => Bun.which(name),
-  developerDir: process.env.DEVELOPER_DIR,
+  developerDir: process.env['DEVELOPER_DIR'],
   readLink,
   exists: existsSync,
 });

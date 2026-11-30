@@ -168,3 +168,20 @@ test('an import that closes a package cycle fails at each end, and passes once t
     }),
   ).toEqual([]);
 });
+
+test('Node-loaded lint plugins use sibling JavaScript modules while application aliases stay required', async () => {
+  expect(
+    await lint({
+      'tools/lint/plugin.mjs': "import { check } from './helper.mjs'; export const rule = check;",
+      'tools/lint/parent.mjs': "import '../helper.mjs';",
+      'tools/lint/typescript.mjs': "import './helper.ts';",
+      'features/notes/model/logic.ts': "import './helper.mjs';",
+      'tools/check-x.ts': "import './helper.mjs';",
+    }),
+  ).toEqual([
+    'features/notes/model/logic.ts aliases-only',
+    'tools/check-x.ts aliases-only',
+    'tools/lint/parent.mjs aliases-only',
+    'tools/lint/typescript.mjs aliases-only',
+  ]);
+});

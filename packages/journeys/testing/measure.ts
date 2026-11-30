@@ -170,7 +170,7 @@ export async function startMeasure(context: BrowserContext, info: MeasureInfo): 
     platform: 'web',
     device: info.project.name,
     retry: info.retry,
-    budgets: budgetsOf(process.env.JOURNEY_BUDGETS),
+    budgets: budgetsOf(process.env['JOURNEY_BUDGETS']),
     startedAt: Date.now(),
     shifts: [],
     clicks: 0,
@@ -275,7 +275,7 @@ export function layoutShiftProblem(measure: Measure) {
 
 /** Writes the run's measures to `JOURNEY_MEASURES_DIR`, when the runner sets it. */
 export function writeMeasure(measure: Measure, attempt: Pick<Attempt, 'status' | 'durationMs'>) {
-  const dir = process.env.JOURNEY_MEASURES_DIR;
+  const dir = process.env['JOURNEY_MEASURES_DIR'];
   if (!dir) {
     return;
   }

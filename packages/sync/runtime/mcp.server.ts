@@ -65,7 +65,7 @@ function callOf(params: unknown): { readonly name: string; readonly input: unkno
 
 /** The `initialize` result: the client's protocol version when it names one, and the tools. */
 function initializeResult(params: unknown) {
-  const requested = isRecord(params) ? params.protocolVersion : undefined;
+  const requested = isRecord(params) ? params['protocolVersion'] : undefined;
   return {
     protocolVersion: typeof requested === 'string' ? requested : defaultProtocolVersion,
     capabilities: { tools: {} },
@@ -154,7 +154,7 @@ export function mcpRoute<R>(
       // cookies: its origin is refused, and a body that is not sent as
       // JSON is refused, which a cross-site form or script cannot send
       // without a preflight.
-      if (!originAllowed(request.headers.origin, yield* syncOrigins)) {
+      if (!originAllowed(request.headers['origin'], yield* syncOrigins)) {
         return HttpServerResponse.text('This origin may not call the MCP endpoint.', {
           status: 403,
         });

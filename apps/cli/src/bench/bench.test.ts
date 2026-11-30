@@ -9,6 +9,7 @@ import { renderResult } from '@/bench/report';
 import { runPair } from '@/bench/run';
 import type { Suite } from '@/bench/suite';
 import { gitOrThrow } from '@/git';
+import { defined } from '@/testing/defined';
 import { gitRepo } from '@/testing/git-repo';
 
 const main = path.join(import.meta.dir, '..', 'main.ts');
@@ -125,7 +126,7 @@ async function clutch(cwd: string, bin: string, ...args: Array<string>) {
     cwd,
     env: {
       ...process.env,
-      PATH: `${bin}:${process.env.PATH}`,
+      PATH: `${bin}:${process.env['PATH']}`,
       TMPDIR: path.dirname(cwd),
       ANTHROPIC_API_KEY: 'secret',
     },
@@ -153,10 +154,11 @@ test('a whole run grades each pair, writes the result and removes each clone', a
   const folder = path.join(repo.root, 'factory/benchmarks/demo/results');
   const [name] = await readdir(folder);
   expect(name).toMatch(new RegExp(`^\\d{4}-\\d{2}-\\d{2}-${head.slice(0, 7)}\\.json$`, 'u'));
-  const result = JSON.parse(await readFile(path.join(folder, name), 'utf-8'));
+  const result = JSON.parse(await readFile(path.join(folder, defined(name)), 'utf-8'));
   expect(result).toMatchObject({ benchmark: 'demo', commit: head, agent: 'implement', limits });
   const pairs = result.runs.map(
-    (pair: Record<string, unknown>) => `${pair.task} ${pair.config} ${pair.pass} ${pair.exit}`,
+    (pair: Record<string, unknown>) =>
+      `${pair['task']} ${pair['config']} ${pair['pass']} ${pair['exit']}`,
   );
   expect(pairs).toEqual([
     'alpha big true done',
@@ -188,7 +190,7 @@ test('a whole run grades each pair, writes the result and removes each clone', a
 
   expect(await clutch(repo.root, fake.dir, 'demo')).toMatchObject({ code: 0 });
   const both = await readdir(folder);
-  expect(both.toSorted()).toEqual([name.replace('.json', '-2.json'), name]);
+  expect(both.toSorted()).toEqual([defined(name).replace('.json', '-2.json'), defined(name)]);
 });
 
 test('--task and --config run some pairs and write no result', async () => {
@@ -236,17 +238,17 @@ test('a wrong name, a wrong flag value or a harness bench cannot run is an error
 });
 
 const saved = { ...limits };
-const savedPath = process.env.PATH;
+const savedPath = process.env['PATH'];
 afterEach(() => {
   Object.assign(limits, saved);
-  process.env.PATH = savedPath;
+  process.env['PATH'] = savedPath;
 });
 
 async function runOne(body: string, setup = ['touch .setup-ran'], pin?: string) {
   const { repo, commit: first } = await project();
   const commit = pin ?? first;
   const fake = await fakeClaude(body);
-  process.env.PATH = `${fake.dir}:${savedPath}`;
+  process.env['PATH'] = `${fake.dir}:${savedPath}`;
   const suite: Suite = {
     name: 'demo',
     agent: 'implement',
@@ -256,7 +258,13 @@ async function runOne(body: string, setup = ['touch .setup-ran'], pin?: string) 
     tasks: [{ name: 'alpha', commit, issue: '.clutch/issues/CL-001.md', check: 'true' }],
   };
   const log = path.join(repo.parent, 'run.log');
-  const result = await runPair(repo.root, suite, suite.tasks[0], suite.configs[0], log);
+  const result = await runPair(
+    repo.root,
+    suite,
+    defined(suite.tasks[0]),
+    defined(suite.configs[0]),
+    log,
+  );
   const calls = await fake.calls();
   await fake[Symbol.asyncDispose]();
   await repo[Symbol.asyncDispose]();
@@ -267,13 +275,13 @@ test('a timeout stops the agent and each process it started, and removes the clo
   limits.minutes = 0.02;
   const { result, calls } = await runOne('sleep 60 & echo $! > child.pid; wait');
   expect(result).toMatchObject({ exit: 'timeout', pass: true, lines: 1 });
-  expect(await exists(calls[0].cwd)).toBe(false);
+  expect(await exists(defined(calls[0]).cwd)).toBe(false);
 });
 
 test('a failed agent, a failed setup and a failed clone are exits, and each removes the clone', async () => {
   const failed = await runOne('echo broken >&2; exit 3');
   expect(failed.result).toMatchObject({ exit: 'error', pass: true, lines: 0 });
-  expect(await exists(failed.calls[0].cwd)).toBe(false);
+  expect(await exists(defined(failed.calls[0]).cwd)).toBe(false);
   const setup = await runOne(`echo '${summary}'`, ['false']);
   expect(setup.result).toMatchObject({ exit: 'setup', pass: false, seconds: 0 });
   expect(setup.calls).toEqual([]);

@@ -9,7 +9,7 @@ import { applyRelease } from '@tools/release/changeset';
  */
 const notes = process.argv[2];
 const result = await applyRelease(process.cwd(), new Date().toISOString().slice(0, 10));
-const output = process.env.GITHUB_OUTPUT;
+const output = process.env['GITHUB_OUTPUT'];
 if (result) {
   if (notes) {
     await writeFile(notes, result.section);

@@ -19,7 +19,7 @@ const fieldWithValue = (value: string): Locator.Locator => ({
   description: `Note title ${value}`,
   all: (root) =>
     Locator.elements(root).filter(
-      (node) => node.attrs?.['aria-label'] === 'Note title' && node.props?.value === value,
+      (node) => node.attrs?.['aria-label'] === 'Note title' && node.props?.['value'] === value,
     ),
 });
 const unsupported = () => {
@@ -68,7 +68,11 @@ test('the Effect UI notes view adds and renames through the durable pool', async
         yield* play.fire(title, 'blur', {});
         yield* play.expect(title).toHaveValue('Renamed');
         expect(pool.ids(noteRecord)).toHaveLength(1);
-        expect(pool.get(noteRecord, pool.ids(noteRecord)[0])?.title).toBe('Renamed');
+        const id = pool.ids(noteRecord)[0];
+        if (id === undefined) {
+          throw new Error('The note was not created.');
+        }
+        expect(pool.get(noteRecord, id)?.title).toBe('Renamed');
       }),
     ).pipe(
       Effect.provide(
@@ -114,7 +118,7 @@ test('a warm notes view preserves space filtering, empty states, row identity an
         Effect.gen(function* () {
           const play = yield* HtmlPlay.make(NotesScreen, { spaceId: 'general' });
           const title = HtmlLocator.role('textbox', { name: 'Note title' });
-          expect(play.root.all(title).map((node) => node.props?.value)).toEqual([
+          expect(play.root.all(title).map((node) => node.props?.['value'])).toEqual([
             'Warm note',
             'Second',
           ]);
@@ -139,7 +143,7 @@ test('a warm notes view preserves space filtering, empty states, row identity an
             at: '2026-10-28T13:00:00.000Z',
           });
           yield* TestHost.settle;
-          expect(play.root.all(title).map((node) => node.props?.value)).toEqual([
+          expect(play.root.all(title).map((node) => node.props?.['value'])).toEqual([
             'Newest',
             'Incoming rename',
             'Second',

@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test';
 
 import { loopMetrics, loopRuns, spreadSample, stepRunsToRead, stepSample } from '@/metrics/loop';
 import type { LoopRun } from '@/metrics/loop';
+import { defined } from '@/testing/defined';
 
 const since = '2026-10-01T00:00:00.000Z';
 
@@ -21,6 +22,7 @@ test('a sample keeps the first and the last item and spreads the rest evenly', (
   const items = Array.from({ length: 100 }, (_, index) => index);
   expect(spreadSample(items, 5)).toEqual([0, 25, 50, 74, 99]);
   expect(spreadSample(items.slice(0, 3), 5)).toEqual([0, 1, 2]);
+  expect(spreadSample([undefined, 1, 2, 3], 2)).toEqual([undefined, 3]);
 });
 
 test('each median is compared with the period before, and a rise over 20% is marked', () => {
@@ -71,6 +73,6 @@ test('the step times are read for at most a sample of runs of each event and per
   );
   const read = stepRunsToRead(loopRuns(many, since));
   expect(read).toHaveLength(stepSample);
-  expect(read[0].id).toBe(0);
+  expect(defined(read[0]).id).toBe(0);
   expect(read.at(-1)?.id).toBe(199);
 });

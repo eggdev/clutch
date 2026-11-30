@@ -133,8 +133,8 @@ async function huntWith(write: (scratch: string) => Report | undefined) {
       (env) => {
         const written = write(scratch);
         if (written !== undefined) {
-          mkdirSync(path.dirname(env.JOURNEY_REPORT ?? ''), { recursive: true });
-          writeFileSync(env.JOURNEY_REPORT ?? '', JSON.stringify(written));
+          mkdirSync(path.dirname(env['JOURNEY_REPORT'] ?? ''), { recursive: true });
+          writeFileSync(env['JOURNEY_REPORT'] ?? '', JSON.stringify(written));
         }
         return Promise.resolve(1);
       },

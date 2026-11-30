@@ -45,7 +45,7 @@ export const shotName = (name: string, width: Width, scheme: Scheme) =>
  * `VISUAL_COMPARE=1`. Not on `CI`, which `validate` sets on a laptop too.
  */
 export function comparing(env: Record<string, string | undefined> = process.env) {
-  return env.VISUAL_COMPARE === '1' || env.GITHUB_ACTIONS === 'true';
+  return env['VISUAL_COMPARE'] === '1' || env['GITHUB_ACTIONS'] === 'true';
 }
 
 /**
@@ -112,7 +112,7 @@ async function setScheme(page: Page, scheme: Scheme) {
 
 /** The width name of the run's device, from the project's `metadata.width`. */
 function widthOf(info: ReturnType<typeof test.info>): Width {
-  const width: unknown = info.project.metadata?.width;
+  const width: unknown = info.project.metadata?.['width'];
   const found = widths.find((item) => item === width);
   if (!found) {
     throw new Error(

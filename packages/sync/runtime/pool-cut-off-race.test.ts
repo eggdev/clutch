@@ -119,7 +119,9 @@ function trial(seed: number) {
     yield* Fiber.interrupt(second.fiber);
     const saved = yield* Effect.promise(() => memory.read());
     const copy = {
-      held: (saved?.tables['Card'] ?? []).map((row) => `${row.id} ${String(row.title)}`).toSorted(),
+      held: (saved?.tables['Card'] ?? [])
+        .map((row) => `${row.id} ${String(row['title'])}`)
+        .toSorted(),
       expected: server.expected(saved?.groups ?? []),
     };
     return { cutAt, inMemory, copy };

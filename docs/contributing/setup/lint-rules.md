@@ -38,7 +38,8 @@ The comments in `oxlint.config.ts` are the record. In short:
 | Added         | `anti-slop/no-chained-type-assertions` and `anti-slop/no-widen-then-assert` from Ultracite's anti-slop plugin. They reject `x as unknown as T`. The rest of that preset stays off |
 | Default files | Config files, lint plugins and Worker entries (`apps/*/src/worker.ts`) that a tool loads by default export may use one                                                            |
 
-`typescript/no-explicit-any` and `no-warning-comments` come from the preset. A
+`typescript/no-explicit-any`, non-null assertions and TypeScript suppression
+comments are explicitly forbidden. `no-warning-comments` comes from the preset. A
 marker comment such as FIXME or HACK fails lint. Record the work in an issue.
 
 ## CSS
@@ -183,15 +184,13 @@ A type assertion tells the compiler to trust a value, so a wrong shape gets
 through. `typescript/consistent-type-assertions` rejects `as` and angle
 casts in apps, features and packages. `as const` stays allowed.
 
-- A repo mapping in `repo/`, a helper in `testing/` and a test file may
-  assert a type. A repo maps database rows to records, and a test builds
-  what it needs.
-- Product code narrows instead. It decodes with a schema at the boundary, or
-  checks a record with the `is` check of its record in `contract/`, or types
-  the source.
-- Each other escape hatch lives in a guardrail file. Agent review gives a new
-  hatch an `owner` finding, so the owner decides. See
-  [guardrail files](../harness-engineering.md#guardrail-files).
+Production repository mappings follow the same boundary-validation rule as other
+application code. Renaming an app does not weaken the assertion ban.
+
+Tooling and test fixtures retain their existing type-assertion policy. Chained
+assertions, explicit `any`, non-null assertions and TypeScript suppression
+comments remain forbidden throughout the repository. Runtime data crosses a
+Schema or an explicit narrowing check before application logic uses it.
 
 ## Test files
 
@@ -211,14 +210,15 @@ assertion, and tests that only check that a value exists. See
 
 The `repo-effect` plugin,
 [`tools/lint/effect-policy.mjs`](../../../tools/lint/effect-policy.mjs), has
-three rules. `tools/lint/client-rules.test.ts` proves each rule with code that
+four rules. `tools/lint/client-rules.test.ts` proves each rule with code that
 passes and code that fails.
 
-| Rule               | Rejects                                                                                                                  |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------ |
-| `run-at-edges`     | `Effect.runPromise` and the other run calls outside `runtime/`, an app, `tools/` or a test                               |
-| `tagged-errors`    | `throw`, an `async` function or `new Promise` in `service/` and `.server.ts` files of a `type:package` package           |
-| `no-react-effects` | `React.useEffect` and the other effect hooks through a default or namespace import of React, outside `packages/sync/ui/` |
+| Rule                       | Rejects                                                                                                                  |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `pure-component-callbacks` | Direct I/O, async handlers and Effect runners inside component initialization, updates, views and head callbacks         |
+| `run-at-edges`             | `Effect.runPromise` and the other run calls outside `runtime/`, an app, `tools/` or a test                               |
+| `tagged-errors`            | `throw`, an `async` function or `new Promise` in `service/` and `.server.ts` files of a `type:package` package           |
+| `no-react-effects`         | `React.useEffect` and the other effect hooks through a default or namespace import of React, outside `packages/sync/ui/` |
 
 A `type:tool` package, such as `packages/runtime`, is exempt from
 `tagged-errors`.

@@ -26,7 +26,7 @@ export const application = (headers: Readonly<Record<string, string>>) =>
   Layer.unwrap(
     Effect.try({
       try: () => {
-        const origin: unknown = Constants.expoConfig?.extra?.apiOrigin;
+        const origin: unknown = Constants.expoConfig?.extra?.['apiOrigin'];
         return ClientApplication.layer(packages, {
           url: syncUrl(typeof origin === 'string' ? origin : undefined),
           headers,

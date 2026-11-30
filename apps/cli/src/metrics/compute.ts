@@ -43,7 +43,12 @@ export function percentile(values: Array<number>, p: number) {
   const rank = (p / 100) * (sorted.length - 1);
   const low = Math.floor(rank);
   const high = Math.ceil(rank);
-  return round(sorted[low] + (sorted[high] - sorted[low]) * (rank - low));
+  const lower = sorted[low];
+  const upper = sorted[high];
+  if (lower === undefined || upper === undefined) {
+    throw new Error(`Percentile must be between 0 and 100, got ${p}.`);
+  }
+  return round(lower + (upper - lower) * (rank - low));
 }
 
 const spread = (values: Array<number>) => ({
@@ -56,7 +61,11 @@ const spread = (values: Array<number>) => ({
 export function agentsIn(message: string) {
   const found = new Set<string>();
   for (const match of message.matchAll(/^co-authored-by:(.*)$/gimu)) {
-    const who = match[1].toLowerCase();
+    const trailer = match[1];
+    if (trailer === undefined) {
+      throw new Error('The co-author trailer has no author.');
+    }
+    const who = trailer.toLowerCase();
     for (const agent of agentNames) {
       if (who.includes(agent)) {
         found.add(agent);

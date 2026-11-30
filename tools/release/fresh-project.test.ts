@@ -19,11 +19,14 @@ test('fresh installation and release adoption preserve project edits until a man
     const [archive] = await buildBinaries(root, path.join(parent, 'dist'), [
       `${process.platform}-${process.arch}`,
     ]);
+    if (archive === undefined) {
+      throw new Error('The build returned no target archive.');
+    }
     const bin = path.join(parent, 'bin');
     await mkdir(bin);
     const upstream = path.join(parent, 'upstream');
     const env = {
-      PATH: `${bin}${path.delimiter}${process.env.PATH}`,
+      PATH: `${bin}${path.delimiter}${process.env['PATH']}`,
       XDG_CACHE_HOME: path.join(parent, 'cache'),
       GIT_CONFIG_COUNT: '3',
       GIT_CONFIG_KEY_0: `url.${upstream}.insteadOf`,

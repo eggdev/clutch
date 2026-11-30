@@ -61,7 +61,7 @@ const trackedWebsocket = Layer.effect(RpcServer.Protocol)(
     const actors = yield* Actors;
     const origins = yield* syncOrigins;
     yield* router.add('GET', syncPath, (request) => {
-      if (!originAllowed(request.headers.origin, origins)) {
+      if (!originAllowed(request.headers['origin'], origins)) {
         return Effect.succeed(
           HttpServerResponse.text('This origin may not open the sync socket.', { status: 403 }),
         );

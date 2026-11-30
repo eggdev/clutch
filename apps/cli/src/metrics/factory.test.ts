@@ -64,7 +64,8 @@ const personOpened = pull(3, {
 });
 
 // A PR with no review at all, whose lane started when its issue went in_progress.
-const noReview = pull(4, { firstReviewAt: undefined, inProgressAt: '2026-10-09T20:00:00Z' });
+const noReview = pull(4, { inProgressAt: '2026-10-09T20:00:00Z' });
+delete noReview.firstReviewAt;
 
 // A revert that the Revert workflow opened for PR 1: a bot commit, and a person's "Update branch" merge.
 const revertOfOne = pull(5, {

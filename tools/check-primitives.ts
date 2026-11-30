@@ -3,6 +3,7 @@ import path from 'node:path';
 
 import { journeys } from '@tools/journeys/journeys';
 import { parseRegistry, readRegistry, registryFile } from '@tools/lint/import-policy.mjs';
+import { Option } from 'effect';
 
 /**
  * Checks the primitives registry: unique ids, known groups and kinds, real
@@ -162,7 +163,9 @@ function registryProblems(root: string, registry: Registry): Array<string> {
   const primitives = registry.primitives ?? [];
   const invariants = registry.invariants ?? [];
   const problems = (['group', 'primitive', 'invariant'] as const).flatMap((list, index) =>
-    duplicates([groups, primitives, invariants][index]).map((id): [string, string] => [
+    duplicates(
+      Option.getOrThrow(Option.fromUndefinedOr([groups, primitives, invariants][index])),
+    ).map((id): [string, string] => [
       `${list} \`${id}\``,
       'appears more than once. Give each entry its own id.',
     ]),

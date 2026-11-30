@@ -103,7 +103,7 @@ export async function metricsReport(options: Options) {
     try {
       reviewRuns = await reader.agentReviewRuns(firstOpened.slice(0, 10));
     } catch (error) {
-      unavailable.agentReview = reason(error);
+      unavailable['agentReview'] = reason(error);
     }
   }
   const factory = factoryMetrics(
@@ -122,7 +122,7 @@ export async function metricsReport(options: Options) {
       (commit) => isRevert(commit.message) && !drillCommits.has(commit.sha),
     ).length;
     if (branch.required.length === 0) {
-      unavailable.mainRed = `${branch.name} requires no status checks.`;
+      unavailable['mainRed'] = `${branch.name} requires no status checks.`;
     } else {
       mainRed = {
         branch: branch.name,
@@ -131,8 +131,8 @@ export async function metricsReport(options: Options) {
       };
     }
   } catch (error) {
-    unavailable.mainRed = reason(error);
-    unavailable.revertCommits = reason(error);
+    unavailable['mainRed'] = reason(error);
+    unavailable['revertCommits'] = reason(error);
   }
 
   const ci = await optional('ci', async () =>
@@ -154,7 +154,7 @@ export async function metricsReport(options: Options) {
   const agreement = await optional('dryRunAgreement', async () => {
     const result = dryRunAgreement(await reader.dryRunVerdicts(since, options.owner));
     if (!options.owner) {
-      unavailable.verdictOwner =
+      unavailable['verdictOwner'] =
         'No owner in clutch.yaml automerge.owner or CODEOWNERS, so no reaction counts as a grade.';
     }
     return result;
@@ -168,7 +168,7 @@ export async function metricsReport(options: Options) {
       (issue) => issue.status === 'done' && merged.has(issue.pr),
     ).length;
   } else {
-    unavailable.issuesDone = 'Counted only from the .clutch/issues of the checkout.';
+    unavailable['issuesDone'] = 'Counted only from the .clutch/issues of the checkout.';
   }
 
   const { revertPulls, drillPulls, ...rest } = flow;

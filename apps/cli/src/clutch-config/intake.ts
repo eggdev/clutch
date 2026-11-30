@@ -1,5 +1,6 @@
 import { Effect, Schema } from 'effect';
 
+import type { ClutchConfig } from '@/clutch-config/schema';
 import { statuses } from '@/issues/parse';
 
 export type Intake = { github: Array<string>; linear: Array<string>; tracker: Array<string> };
@@ -27,6 +28,6 @@ export const IntakeSchema = Schema.Struct({
     .pipe(Schema.withDecodingDefaultKey(Effect.sync(() => ['todo']))),
 });
 
-export function intakeOf(config: { factory?: { intake?: Intake } } | undefined): Intake {
+export function intakeOf(config: Pick<ClutchConfig, 'factory'> | undefined): Intake {
   return config?.factory?.intake ?? defaultIntake;
 }

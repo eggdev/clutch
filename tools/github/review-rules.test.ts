@@ -108,7 +108,7 @@ describe('parseTrigger', () => {
     expect(parseTrigger('files `a/**`, `*.md`; lines `foo`. A note.')).toEqual({
       kind: 'groups',
       groups: [
-        { kind: 'files', globs: ['a/**', '*.md'], lines: undefined },
+        { kind: 'files', globs: ['a/**', '*.md'] },
         { kind: 'lines', lines: ['foo'] },
       ],
     });
@@ -118,7 +118,7 @@ describe('parseTrigger', () => {
     });
     expect(parseTrigger('files listed in `x.json`.')).toEqual({
       kind: 'groups',
-      groups: [{ kind: 'listed', file: 'x.json', lines: undefined }],
+      groups: [{ kind: 'listed', file: 'x.json' }],
     });
   });
 
@@ -186,7 +186,7 @@ describe('the widened triggers', () => {
     for (const change of changes) {
       test(`${rule}: ${change}`, () => {
         const [file = '', line] = change.split(': ');
-        const diff = diffOf([{ file, lines: line === undefined ? undefined : [`+${line}`] }]);
+        const diff = diffOf([{ file, ...(line === undefined ? {} : { lines: [`+${line}`] }) }]);
         expect(namesFor(diff)).toContain(rule);
       });
     }

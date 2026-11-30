@@ -277,8 +277,8 @@ function isJourney(value: unknown): value is JourneyData {
 test('each data journey of this repository compiles to a native flow', async () => {
   const root = path.resolve(import.meta.dir, '../..');
   const files = [...new Bun.Glob('features/*/journeys/*.journey.ts').scanSync({ cwd: root })];
-  const previous = process.env.JOURNEY_COMPILE;
-  process.env.JOURNEY_COMPILE = '1';
+  const previous = process.env['JOURNEY_COMPILE'];
+  process.env['JOURNEY_COMPILE'] = '1';
   try {
     for (const file of files.toSorted()) {
       const loaded: Record<string, unknown> = await import(path.join(root, file));
@@ -293,9 +293,9 @@ test('each data journey of this repository compiles to a native flow', async () 
     }
   } finally {
     if (previous === undefined) {
-      delete process.env.JOURNEY_COMPILE;
+      delete process.env['JOURNEY_COMPILE'];
     } else {
-      process.env.JOURNEY_COMPILE = previous;
+      process.env['JOURNEY_COMPILE'] = previous;
     }
   }
 });
@@ -348,7 +348,7 @@ test('a serverHolds step asks the list tool until the sorted values match, and t
     tools,
   });
   const commands: Array<Record<string, unknown>> = parse(flow.split('---\n')[1] ?? '');
-  const script = String(commands[2]?.evalScript);
+  const script = String(commands[2]?.['evalScript']);
   // The values that the script compares with: the sorted list, as JSON text, as a script string.
   const want = JSON.stringify(JSON.stringify(['Bread', 'Milk']));
   const held = 'output.held3';

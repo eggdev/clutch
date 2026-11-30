@@ -158,10 +158,10 @@ export async function runRevert(
     '--message',
     `${subject}\n\nThis reverts #${pr}, merge commit ${sha}.`,
   ]);
-  const repo = env.GITHUB_REPOSITORY;
+  const repo = env['GITHUB_REPOSITORY'];
   const remote =
-    repo && env.PUSH_TOKEN
-      ? `https://x-access-token:${env.PUSH_TOKEN}@github.com/${repo}.git`
+    repo && env['PUSH_TOKEN']
+      ? `https://x-access-token:${env['PUSH_TOKEN']}@github.com/${repo}.git`
       : 'origin';
   await must(run, ['git', 'push', remote, `HEAD:refs/heads/${branch}`]);
   const drillNote = drill
@@ -191,7 +191,7 @@ export async function runRevert(
   ]);
   log(`Opened ${url}.`);
   if (!drill && repo && (await autoMerged(run, repo, pr))) {
-    const issue = await fileTightenIssue(run, { pr, sha, url }, env.ISSUE_TOKEN);
+    const issue = await fileTightenIssue(run, { pr, sha, url }, env['ISSUE_TOKEN']);
     log(`Auto-merge merged #${pr}. Filed ${issue} to tighten its path.`);
   }
   return 0;

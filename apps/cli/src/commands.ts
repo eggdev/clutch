@@ -144,5 +144,13 @@ export const commands: Record<string, Command> = {
 };
 
 export function usage(names = Object.keys(commands)) {
-  return names.map((name) => `${commands[name].usage}\n  ${commands[name].summary}`).join('\n\n');
+  return names
+    .map((name) => {
+      const command = commands[name];
+      if (!command) {
+        throw new Error(`Unknown command: ${name}`);
+      }
+      return `${command.usage}\n  ${command.summary}`;
+    })
+    .join('\n\n');
 }

@@ -60,7 +60,7 @@ function guideLink(env: Sink['env']) {
   const { GITHUB_REPOSITORY: repository, GITHUB_SHA: sha } = env;
   const base =
     repository && sha
-      ? `${env.GITHUB_SERVER_URL ?? 'https://github.com'}/${repository}/blob/${sha}/`
+      ? `${env['GITHUB_SERVER_URL'] ?? 'https://github.com'}/${repository}/blob/${sha}/`
       : '';
   return `${base}docs/contributing/end-to-end-testing.md`;
 }
@@ -72,9 +72,9 @@ function noJourneyNotice(sink: Sink) {
   sink.log(
     `::warning title=No journey ran::No web journey exists yet, so this check tested nothing. Add one at features/<feature>/journeys/<id>.pw.ts. See ${link}`,
   );
-  if (sink.env.GITHUB_STEP_SUMMARY) {
+  if (sink.env['GITHUB_STEP_SUMMARY']) {
     appendFileSync(
-      sink.env.GITHUB_STEP_SUMMARY,
+      sink.env['GITHUB_STEP_SUMMARY'],
       `**No journey ran.** The journeys check passed with nothing to run. Add a web journey at \`features/<feature>/journeys/<id>.pw.ts\`. See [end-to-end testing](${link}).\n`,
     );
   }

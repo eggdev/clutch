@@ -31,7 +31,7 @@ const toolingSeeds = ['.clutch/risk.yaml', '.changeset/README.md'];
 async function templateRepo(template: string) {
   const url = await git(template, 'remote', 'get-url', 'origin');
   const match = /[:/]([\w.-]+\/[\w.-]+?)(?:\.git)?$/u.exec(url.out);
-  return match ? match[1] : 'eggdev/clutch';
+  return match?.[1] ?? 'eggdev/clutch';
 }
 
 async function write(root: string, file: string, content: string) {

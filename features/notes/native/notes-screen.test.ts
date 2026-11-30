@@ -17,14 +17,15 @@ import { expect, test } from 'vitest';
 
 const field = (label: string): Locator.Locator => ({
   description: `field ${label}`,
-  all: (root) => Locator.elements(root).filter((node) => node.props?.accessibilityLabel === label),
+  all: (root) =>
+    Locator.elements(root).filter((node) => node.props?.['accessibilityLabel'] === label),
 });
 const valueField = (value: unknown): Locator.Locator => ({
   description: `Note field ${String(value)}`,
   all: (root) =>
     field('Note title')
       .all(root)
-      .filter((node) => node.props?.value === value),
+      .filter((node) => node.props?.['value'] === value),
 });
 
 const routes = Route.union({ Notes: Route.make('/notes') });
@@ -34,7 +35,7 @@ const Root = Native.component({
   message: Schema.Never,
 }).make({
   init: () => null,
-  update: ($) => $.model,
+  update: {},
   view: (h) =>
     NativeThemeProvider(h, { view: () => NotesScreen(h, { props: { spaceId: 'general' } }) }),
 });
@@ -61,22 +62,25 @@ test('native controls add and rename through the same pool and follow device app
         yield* play.fire(title, 'input', { value: 'Renamed' });
         yield* play.fire(title, 'blur', {});
         expect(pool.ids(noteRecord)).toHaveLength(1);
-        expect(pool.get(noteRecord, pool.ids(noteRecord)[0])?.title).toBe('Renamed');
+        const id = pool.ids(noteRecord)[0];
+        if (id === undefined) {
+          throw new Error('The note was not created.');
+        }
+        expect(pool.get(noteRecord, id)?.title).toBe('Renamed');
 
         const editor = play.root.get(title);
-        const id = pool.ids(noteRecord)[0];
         pool.run(renameNote, { id, title: 'Remote pristine' });
         yield* TestHost.settle;
-        expect(play.root.get(title).props?.value).toBe('Remote pristine');
+        expect(play.root.get(title).props?.['value']).toBe('Remote pristine');
         yield* play.fire(title, 'input', { value: 'Unsaved draft' });
         pool.run(renameNote, { id, title: 'Remote dirty' });
         yield* TestHost.settle;
         expect(play.root.get(title)).toBe(editor);
-        expect(play.root.get(title).props?.value).toBe('Unsaved draft');
+        expect(play.root.get(title).props?.['value']).toBe('Unsaved draft');
         device.setColorScheme('dark');
         yield* TestHost.settle;
         const input = play.root.get(title);
-        expect(input.props?.color).toBe(nativeTokens.dark.fg);
+        expect(input.props?.['color']).toBe(nativeTokens.dark.fg);
         const saved = pool.get(noteRecord, id);
         pool.load(
           poolState({
@@ -94,7 +98,7 @@ test('native controls add and rename through the same pool and follow device app
         yield* TestHost.settle;
         expect(play.root.all(title).length).toBeGreaterThan(0);
         expect(play.root.all(title).length).toBeLessThanOrEqual(10);
-        const first = play.root.all(title)[0]?.props?.value;
+        const first = play.root.all(title)[0]?.props?.['value'];
         yield* play.fire(valueField(first), 'input', { value: 'Draft kept across scrolling' });
         const scroll: Locator.Locator = {
           description: 'Notes viewport',

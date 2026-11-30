@@ -5,6 +5,7 @@ import { parseArgs } from 'node:util';
 
 import { journeysPresent } from '@repo/journeys/types/catalog';
 import { guardrailPatterns } from '@tools/agent-hooks/guard-guardrails';
+import { Option } from 'effect';
 import { parse } from 'yaml';
 
 /**
@@ -33,7 +34,7 @@ function expandBraces(glob: string): Array<string> {
   if (!match) {
     return [glob];
   }
-  return match[1]
+  return Option.getOrThrow(Option.fromUndefinedOr(match[1]))
     .split(',')
     .flatMap((part) =>
       expandBraces(glob.slice(0, match.index) + part + glob.slice(match.index + match[0].length)),

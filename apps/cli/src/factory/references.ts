@@ -17,7 +17,7 @@ type Model = { harness: string; baseUrl?: unknown };
 
 function modelIds(tree: Tree) {
   const ids = new Map<string, Model>();
-  const list = tree.models?.data.models;
+  const list = tree.models?.data['models'];
   for (const model of Array.isArray(list) ? list : []) {
     const { id, harness, base_url } = (model ?? {}) as Record<string, unknown>;
     if (typeof id === 'string' && typeof harness === 'string') {
@@ -28,7 +28,7 @@ function modelIds(tree: Tree) {
 }
 
 function checkModels(tree: Tree, add: Add) {
-  const models = tree.models?.data.models;
+  const models = tree.models?.data['models'];
   if (!tree.models || !Array.isArray(models)) {
     return;
   }

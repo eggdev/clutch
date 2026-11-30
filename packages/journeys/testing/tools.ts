@@ -51,7 +51,7 @@ export async function callTool(
   const structured = reply.result?.structuredContent ?? {};
   if (reply.result?.isError) {
     throw new Error(
-      `${name} was refused with ${String(structured.code)}: ${String(structured.reason)}`,
+      `${name} was refused with ${String(structured['code'])}: ${String(structured['reason'])}`,
     );
   }
   return structured;

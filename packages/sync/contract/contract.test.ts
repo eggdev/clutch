@@ -99,9 +99,9 @@ test('stamping fills only the stamps that the caller left out', () => {
     title: 'A',
     at: '2026-02-02T00:00:00.000Z',
   });
-  expect(stamped(fields, { id: 'mine', title: 'A' }, stampsAt('2026-01-01T00:00:00.000Z')).id).toBe(
-    'mine',
-  );
+  expect(
+    stamped(fields, { id: 'mine', title: 'A' }, stampsAt('2026-01-01T00:00:00.000Z'))['id'],
+  ).toBe('mine');
 });
 
 const spaceGroup = defineGroup('space');

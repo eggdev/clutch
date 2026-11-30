@@ -209,7 +209,7 @@ test('a delete of the records that stops part way leaves sync ID 0, and the next
   full = false;
   const half = await local.read();
   expect(half?.lastSyncId).toBe(0);
-  expect(half?.tables.Card).toHaveLength(700);
+  expect(half?.tables['Card']).toHaveLength(700);
 
   // The next start pulls from 0. The server holds 1000 of the cards now, with new titles.
   const next = await loadPool(
@@ -237,7 +237,7 @@ test('a delete of the records that stops part way leaves sync ID 0, and the next
   await next.stop();
   const after = await local.read();
   expect(after?.lastSyncId).toBe(90);
-  expect(after?.tables.Card?.map(({ id }) => id).toSorted()).toEqual(
+  expect(after?.tables['Card']?.map(({ id }) => id).toSorted()).toEqual(
     server.map(({ id }) => id).toSorted(),
   );
   database.close();

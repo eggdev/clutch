@@ -10,6 +10,7 @@ import {
   rulesetDifferences,
 } from '@/ruleset/ruleset';
 import type { Gh } from '@/ruleset/ruleset';
+import { defined } from '@/testing/defined';
 import { gitRepo } from '@/testing/git-repo';
 
 const repo = 'acme/shop';
@@ -36,7 +37,7 @@ function fakeGh(routes: Record<string, unknown>) {
       writes.push(args);
       return Promise.resolve({ ok: true, out: '{}', err: '' });
     }
-    const answer = routes[args[1]];
+    const answer = routes[defined(args[1])];
     return Promise.resolve(
       answer === undefined
         ? { ok: false, out: '', err: 'gh: Not Found (HTTP 404)' }
@@ -114,14 +115,18 @@ test('apply creates a missing ruleset with POST and updates one by name with PUT
   expect(empty.writes).toEqual([
     ['api', '-X', 'POST', `repos/${repo}/rulesets`, '--input', '/tmp/body-1.json'],
   ]);
-  expect(JSON.parse(bodies[0]).bypass_actors[0].actor_id).toBe(42);
+  expect(JSON.parse(defined(bodies[0])).bypass_actors[0].actor_id).toBe(42);
   const existing = fakeGh({
     ...variable,
     [`repos/${repo}/rulesets?per_page=100`]: [{ id: 7, name: 'main' }],
     [`repos/${repo}/rulesets/7`]: { id: 7, name: 'main' },
   });
   await applyRulesets(project.root, repo, existing.gh, writeInput);
-  expect(existing.writes[0].slice(1, 4)).toEqual(['-X', 'PUT', `repos/${repo}/rulesets/7`]);
+  expect(defined(existing.writes[0]).slice(1, 4)).toEqual([
+    '-X',
+    'PUT',
+    `repos/${repo}/rulesets/7`,
+  ]);
 });
 
 test('compare reports matches and missing, skips keys the file does not name, and never writes', async () => {
@@ -146,14 +151,14 @@ test('compare reports matches and missing, skips keys the file does not name, an
   expect(renderRulesets(states)).toBe('Ruleset main: matches .github/rulesets/main.json');
   const missing = fakeGh({ ...variable, [`repos/${repo}/rulesets?per_page=100`]: [] });
   const [absent] = await compareRulesets(project.root, repo, missing.gh);
-  expect(absent.state).toBe('missing');
+  expect(defined(absent).state).toBe('missing');
   const drifted = fakeGh({
     ...variable,
     [`repos/${repo}/rulesets?per_page=100`]: [{ id: 7, name: 'main' }],
     [`repos/${repo}/rulesets/7`]: { ...live, enforcement: 'disabled' },
   });
   const [unnamed] = await compareRulesets(project.root, repo, drifted.gh);
-  expect(unnamed.state).toBe('matches');
+  expect(defined(unnamed).state).toBe('matches');
 });
 
 test('a required check pinned to an app differs from an unpinned one on GitHub', () => {

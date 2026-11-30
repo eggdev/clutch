@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import { gitOrThrow } from '@/git';
+import { defined } from '@/testing/defined';
 import { gitRepo } from '@/testing/git-repo';
 import { worktreeCommand } from '@/worktree-command';
 import { gitBackend } from '@/worktree/git-backend';
@@ -141,9 +142,13 @@ test('a missing, broken or main-checkout runner removes the new checkout and its
     ['mac', 'The runner mac has workspace main_checkout'],
     ['Bad', 'must be lowercase kebab case'],
   ];
-  for (const [name, reason] of cases) {
+  for (const entry of cases) {
+    const [name, reason] = entry;
+    if (!name || !reason) {
+      throw new Error('A runner failure fixture needs its name and reason.');
+    }
     const { value } = steps(repo.root);
-    const slug = `lane-${name.toLowerCase()}`;
+    const slug = `lane-${defined(name).toLowerCase()}`;
     await expect(
       newWorktree({ repoRoot: repo.root, slug, base: 'main', settings, runner: name }, value),
     ).rejects.toThrow(reason);
@@ -171,7 +176,7 @@ test('new --json prints one line on stdout and exits with the check result', asy
   }
   expect(code).toBe(5);
   expect(output).toHaveLength(1);
-  expect(JSON.parse(output[0])).toEqual({
+  expect(JSON.parse(defined(output[0]))).toEqual({
     path: path.join(repo.parent, 'shop.worktrees/lane'),
     branch: 'clutch/lane',
     runner: 'box',

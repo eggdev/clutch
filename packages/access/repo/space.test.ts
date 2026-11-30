@@ -75,7 +75,11 @@ test('a new space and a new membership return the rows that the database holds',
       return { written, stored };
     }).pipe(Effect.provide(AccessTest())),
   );
-  expect(result.written).toEqual(result.stored);
+  const [storedSpace, storedMembership] = result.stored;
+  if (!storedSpace || !storedMembership) {
+    throw new Error('The inserted space and membership must both be stored.');
+  }
+  expect(result.written).toEqual([storedSpace, storedMembership]);
   expect(result.written).toEqual([design, joined]);
 });
 

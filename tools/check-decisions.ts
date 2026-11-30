@@ -1,4 +1,5 @@
 import { blankFences, readDoc } from '@tools/docs-files';
+import { Option } from 'effect';
 
 /**
  * Rules for docs/contributing/decisions/. The template (0000) is not a record.
@@ -21,7 +22,7 @@ type Status = { kind: 'accepted' | 'superseded' | 'amended'; targets: Array<stri
 export function parseStatus(content: string): Status {
   const line = /^- \*\*Status:\*\* (.+)$/mu
     .exec(content)?.[1]
-    .replaceAll(/<!--.*?-->/gu, '')
+    ?.replaceAll(/<!--.*?-->/gu, '')
     .trim();
   if (!line) {
     return null;
@@ -33,8 +34,12 @@ export function parseStatus(content: string): Status {
   if (!match) {
     return null;
   }
-  const targets = [...match[2].matchAll(link)].map((found) => found[2]);
-  const rest = match[2].replaceAll(link, '').replaceAll(/[\s,]|and/gu, '');
+  const targets = [...Option.getOrThrow(Option.fromUndefinedOr(match[2])).matchAll(link)].map(
+    (found) => Option.getOrThrow(Option.fromUndefinedOr(found[2])),
+  );
+  const rest = Option.getOrThrow(Option.fromUndefinedOr(match[2]))
+    .replaceAll(link, '')
+    .replaceAll(/[\s,]|and/gu, '');
   if (!targets.length || rest || (match[1] === 'superseded' && targets.length > 1)) {
     return null;
   }
@@ -69,13 +74,13 @@ export async function checkDecisions(root: string): Promise<Array<string>> {
       errors.push(`${folder}/${file}: name a record NNNN-kebab-slug.md.`);
       continue;
     }
-    const other = numbers.get(match[1]);
+    const other = numbers.get(Option.getOrThrow(Option.fromUndefinedOr(match[1])));
     if (other) {
       errors.push(
         `${folder}/${file}: ${match[1]} is also used by ${other}. Renumber the later record.`,
       );
     }
-    numbers.set(match[1], file);
+    numbers.set(Option.getOrThrow(Option.fromUndefinedOr(match[1])), file);
     const content = await readDoc(root, `${folder}/${file}`);
     const status = parseStatus(content);
     statuses.set(file, status);
@@ -87,7 +92,7 @@ export async function checkDecisions(root: string): Promise<Array<string>> {
     for (const target of status?.targets ?? []) {
       if (!records.includes(target)) {
         errors.push(`${folder}/${file}: the status links ${target}, which does not exist.`);
-      } else if (target.slice(0, 4) <= match[1]) {
+      } else if (target.slice(0, 4) <= Option.getOrThrow(Option.fromUndefinedOr(match[1]))) {
         errors.push(`${folder}/${file}: the status links ${target}. It must name a later record.`);
       }
     }

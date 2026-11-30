@@ -19,7 +19,8 @@
   "devDependencies": {
     "@tailwindcss/vite": "4.3.3",
     "tailwindcss": "4.3.3",
-    "vite": "8.3.5"
+    "vite": "8.3.5",
+    "vite-plugin-checker": "1.1.0"
   },
   "nx": {
     "tags": [
@@ -40,6 +41,12 @@
         "executor": "nx:run-commands",
         "options": {
           "command": "tsgo --build apps/web/tsconfig.json"
+        }
+      },
+      "test": {
+        "executor": "nx:run-commands",
+        "options": {
+          "command": "bun tools/test-budget.ts 60 -- bun test apps/web"
         }
       }
     }

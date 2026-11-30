@@ -123,7 +123,13 @@ test("the session's own comment does not start the count again, and a person's d
   expect(planOf(fixRounds(3), { comments: [typed] }).ownerNow).toEqual([]);
   const other = comment('reviewer', `Quoting: ${replyMarker}`, 2);
   expect(planOf(fixRounds(3), { comments: [other] }).ownerNow).toEqual([]);
-  expect(planOf(fixRounds(3), { comments: [own], viewer: undefined }).ownerNow).toHaveLength(1);
+  const withoutViewer = state({
+    comments: [own],
+    head: 'fix3000',
+    log: { version: 1, answered: [], rounds: fixRounds(3) },
+  });
+  delete withoutViewer.viewer;
+  expect(plan(withoutViewer, now).ownerNow).toHaveLength(1);
 });
 
 test('a push where the check was green starts its count again', () => {

@@ -71,6 +71,23 @@ function rulesetFindings(states: Array<RulesetState> | string) {
 const gateLine = (config?: ClutchConfig) =>
   `Verification gate: ${config?.verification?.gate ?? 'observe'}`;
 
+/** Gives local detections a GitHub probe only when remote checking was requested. */
+async function detectCapabilities(
+  root: string,
+  entries: Parameters<typeof detect>[1],
+  remote: boolean,
+  repo: string | undefined,
+) {
+  const probe = remote
+    ? remoteProber({ root, ...(repo === undefined ? {} : { repo }), gh: runGh })
+    : undefined;
+  const detections = await detect(root, entries, {
+    remote,
+    ...(probe === undefined ? {} : { probe }),
+  });
+  return { probe, detections };
+}
+
 async function run(args: Array<string>, cwd: string): Promise<number> {
   const { values } = parseArgs({
     args,
@@ -108,8 +125,12 @@ async function run(args: Array<string>, cwd: string): Promise<number> {
       (!values.category || entry.category === values.category) &&
       (!values.phase || entry.phase === values.phase),
   );
-  const probe = values.remote ? remoteProber({ root, repo: values.repo, gh: runGh }) : undefined;
-  const detections = await detect(root, entries, { remote: values.remote, probe });
+  const { probe, detections } = await detectCapabilities(
+    root,
+    entries,
+    values.remote === true,
+    values.repo,
+  );
   const report = buildReport(entries, detections, config);
   const sast = await sastPath(config, probe);
   const rulesets = values.remote ? await rulesetStates(root, values.repo) : null;
@@ -120,11 +141,13 @@ async function run(args: Array<string>, cwd: string): Promise<number> {
     return 0;
   }
   if (values.check) {
+    const issues = await issueStatuses(root);
+    const baseline = await readBaseline(root);
     const result = gate(report.results, {
       docs: new Map(entries.map((entry) => [entry.id, entry.doc])),
-      issues: await issueStatuses(root),
+      issues,
       today: new Date().toISOString().slice(0, 10),
-      baseline: await readBaseline(root),
+      ...(baseline === undefined ? {} : { baseline }),
     });
     const findings = [
       ...(rulesets ? rulesetFindings(rulesets) : []),

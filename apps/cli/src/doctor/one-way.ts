@@ -9,9 +9,15 @@ export function backwardMoves<T>(
   next: Record<string, T>,
   isBackward: (before: T, after: T) => boolean,
 ) {
-  return Object.keys(next)
-    .filter((key) => key in old && isBackward(old[key], next[key]))
-    .map((key) => ({ key, before: old[key], after: next[key] }));
+  const previous = new Map<string, { value: T }>(
+    Object.entries(old).map(([key, value]) => [key, { value }]),
+  );
+  return Object.entries(next).flatMap(([key, after]) => {
+    const before = previous.get(key);
+    return before !== undefined && isBackward(before.value, after)
+      ? [{ key, before: before.value, after }]
+      : [];
+  });
 }
 
 /** Throws `message` for the backward moves unless `allow` is set. */

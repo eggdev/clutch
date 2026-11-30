@@ -27,8 +27,8 @@ export function addPrimitive(tree: Tree, entry: Record<string, unknown>) {
   }
   const document = parseDocument(source);
   const ids = (document.toJS().primitives ?? []).map((primitive: { id: string }) => primitive.id);
-  if (ids.includes(entry.id)) {
-    throw new Error(`${registryFile} already has the primitive \`${String(entry.id)}\`.`);
+  if (ids.includes(entry['id'])) {
+    throw new Error(`${registryFile} already has the primitive \`${String(entry['id'])}\`.`);
   }
   const node = document.createNode(entry);
   node.spaceBefore = true;

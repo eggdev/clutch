@@ -120,7 +120,7 @@ export function runObserved(
   targets: ReadonlyArray<string>,
   run: (target: string) => ObservedEnd,
   print: (line: string) => void = console.log,
-  ci = Boolean(process.env.GITHUB_ACTIONS),
+  ci = Boolean(process.env['GITHUB_ACTIONS']),
 ) {
   if (targets.length === 0) {
     return blocking;
@@ -149,7 +149,7 @@ export const runObservedTarget =
   (target: string): ObservedEnd => {
     const run = Bun.spawnSync([process.execPath, 'x', 'nx', ...runManyArgs([target])], {
       env,
-      cwd,
+      ...(cwd === undefined ? {} : { cwd }),
       stdout: 'inherit',
       stderr: 'inherit',
       timeout: limitSeconds * 1000,
@@ -243,7 +243,7 @@ export function changedPlan(base: string | null, files: Array<string> | null) {
 
 /** Runs the plan for the change at `root` and reports the time against the budget. */
 async function validateChanged(root: string, explicitBase: string | undefined) {
-  const base = findBase(root, explicitBase ?? process.env.CHECK_BASE);
+  const base = findBase(root, explicitBase ?? process.env['CHECK_BASE']);
   const plan = changedPlan(base, base === null ? null : changedFiles(root, base));
   const why = {
     full: 'no base to compare with, so everything runs',

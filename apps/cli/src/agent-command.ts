@@ -66,14 +66,39 @@ async function preparePrompt(name: string, options: ReturnType<typeof parse>, cw
   const issue = values.issue ? await readIssueFile(project, values.issue) : undefined;
   const pull =
     pr === undefined ? undefined : await readPull(gh, await repoFor(cwd, values.repo), pr);
-  return { agent, project, prompt: buildPrompt(agent, { issue, pull }) };
+  return {
+    agent,
+    project,
+    prompt: buildPrompt(agent, {
+      ...(issue === undefined ? {} : { issue }),
+      ...(pull === undefined ? {} : { pull }),
+    }),
+  };
+}
+
+/** Resolves the mark's repository and note before saving or posting it. */
+async function mark(options: ReturnType<typeof parse>, role: Stage, cwd: string, gh: Gh) {
+  const { values, pr } = options;
+  const root = await repositoryRoot(cwd);
+  const repo = pr === undefined ? undefined : await repoFor(cwd, values.repo);
+  const note = values['note-file'] ? await readFile(values['note-file'], 'utf-8') : values.note;
+  return markStage({
+    gh,
+    root,
+    role,
+    ...(repo === undefined ? {} : { repo }),
+    ...(pr === undefined ? {} : { pr }),
+    ...(values.issue === undefined ? {} : { issue: values.issue }),
+    ...(values.head === undefined ? {} : { head: values.head }),
+    ...(note === undefined ? {} : { note }),
+  });
 }
 
 async function run(args: Array<string>, cwd: string, deps: AgentDeps) {
   const [sub, ...rest] = args;
   const gh = deps.gh ?? runGh;
   const options = parse(rest);
-  const { values, pr, positionals } = options;
+  const { values, positionals } = options;
   const [name, ...extra] = positionals;
   if (!['prompt', 'run', 'mark'].includes(sub ?? '') || !name || extra.length > 0) {
     throw new Error(`Usage:\n${usageText}`);
@@ -88,19 +113,11 @@ async function run(args: Array<string>, cwd: string, deps: AgentDeps) {
     console.error(`Running ${agent.name} (${agent.role}) on ${agent.harness} ${agent.model}.`);
     return runAgent({ agent, prompt, root: project, env: deps.env ?? process.env });
   }
-  if (!stages.includes(name as Stage)) {
+  const role = stages.find((stage) => stage === name);
+  if (!role) {
     throw new Error(`The stage is one of ${stages.join(', ')}, not ${name}.`);
   }
-  const result = await markStage({
-    gh,
-    root: await repositoryRoot(cwd),
-    role: name as Stage,
-    repo: pr === undefined ? undefined : await repoFor(cwd, values.repo),
-    pr,
-    issue: values.issue,
-    head: values.head,
-    note: values['note-file'] ? await readFile(values['note-file'], 'utf-8') : values.note,
-  });
+  const result = await mark(options, role, cwd, gh);
   if (values.json) {
     console.log(JSON.stringify({ schemaVersion: 1, ...result }));
   } else if (result.status === 'saved') {

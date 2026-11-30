@@ -225,7 +225,7 @@ const stepsOf = (text: string) => {
   const jobs = (
     parse(text) as { jobs?: Record<string, { steps?: Array<{ run?: string }> }> } | null
   )?.jobs;
-  return JSON.stringify((jobs?.journeys?.steps ?? []).flatMap((step) => step.run ?? []));
+  return JSON.stringify((jobs?.['journeys']?.steps ?? []).flatMap((step) => step.run ?? []));
 };
 
 /** Why the head CI runs the journeys differently from the base. A pinned action may change. */

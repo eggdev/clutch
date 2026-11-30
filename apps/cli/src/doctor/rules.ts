@@ -94,9 +94,9 @@ const pinnedRef = /@[0-9a-f]{40}$/u;
 
 function workflowMatches(doc: Record<string, unknown>, match: WorkflowMatch) {
   // YAML 1.1 reads a bare `on:` key as the boolean true.
-  const on = doc.on ?? doc.true;
-  const uses = collect(doc.jobs, 'uses').map(String);
-  const runs = collect(doc.jobs, 'run').map(String);
+  const on = doc['on'] ?? doc['true'];
+  const uses = collect(doc['jobs'], 'uses').map(String);
+  const runs = collect(doc['jobs'], 'run').map(String);
   if (match.on && !events(on).includes(match.on)) {
     return false;
   }
@@ -111,8 +111,8 @@ function workflowMatches(doc: Record<string, unknown>, match: WorkflowMatch) {
 }
 
 function targetsOf(doc: Record<string, unknown> | undefined): object {
-  const nx = doc?.nx as { targets?: object } | undefined;
-  return (doc?.targets as object | undefined) ?? nx?.targets ?? {};
+  const nx = doc?.['nx'] as { targets?: object } | undefined;
+  return (doc?.['targets'] as object | undefined) ?? nx?.targets ?? {};
 }
 
 /** The first `package.json` or `project.json` that defines the Nx target `name`. */
@@ -190,7 +190,7 @@ function combine(kind: 'any' | 'all', results: Array<RuleResult>): RuleResult {
 type Evaluator = (rule: never, ctx: Context) => Promise<RuleResult>;
 
 /** One evaluator per rule kind. `any` and `all` are in `evaluate`. */
-const evaluators: Record<string, Evaluator> = {
+const evaluators = {
   file: (rule: { file: string; min?: number; exclude?: Array<string> }, ctx: Context) => {
     const found = matching(ctx.files, rule.file, rule.exclude);
     return Promise.resolve(found.length >= (rule.min ?? 1) ? pass(found) : fail);
@@ -204,7 +204,7 @@ const evaluators: Record<string, Evaluator> = {
   },
   script: async (rule: { script: string }, ctx: Context) => {
     const doc = await json(ctx, 'package.json');
-    const scripts = doc?.scripts;
+    const scripts = doc?.['scripts'];
     return typeof scripts === 'object' && scripts !== null && Object.hasOwn(scripts, rule.script)
       ? pass([`package.json scripts.${rule.script}`])
       : fail;
@@ -234,7 +234,7 @@ const evaluators: Record<string, Evaluator> = {
       ? ctx.probe(rule.remote)
       : Promise.resolve({ outcome: 'unknown', evidence: [`remote ${rule.remote} not checked`] }),
   factory: factoryRule,
-};
+} satisfies Record<string, Evaluator>;
 
 /** Evaluates one rule against the repository in `ctx`. */
 export async function evaluate(rule: Rule, ctx: Context): Promise<RuleResult> {
@@ -243,6 +243,26 @@ export async function evaluate(rule: Rule, ctx: Context): Promise<RuleResult> {
     const children = 'any' in rule ? rule.any : rule.all;
     return combine(kind, await Promise.all(children.map((child) => evaluate(child, ctx))));
   }
-  const kind = Object.keys(rule).find((key) => key in evaluators) as string;
-  return evaluators[kind](rule as never, ctx);
+  if ('file' in rule) {
+    return evaluators.file(rule, ctx);
+  }
+  if ('grep' in rule) {
+    return evaluators.grep(rule, ctx);
+  }
+  if ('script' in rule) {
+    return evaluators.script(rule, ctx);
+  }
+  if ('target' in rule) {
+    return evaluators.target(rule, ctx);
+  }
+  if ('workflow' in rule) {
+    return evaluators.workflow(rule, ctx);
+  }
+  if ('yaml' in rule) {
+    return evaluators.yaml(rule, ctx);
+  }
+  if ('remote' in rule) {
+    return evaluators.remote(rule, ctx);
+  }
+  return evaluators.factory(rule, ctx);
 }

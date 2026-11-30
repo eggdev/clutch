@@ -9,6 +9,7 @@ import {
   mergeNamedImport,
 } from '@tools/generators/shared/registry.ts';
 import { addDependencies, afterWrite } from '@tools/generators/shared/workspace.ts';
+import { Option } from 'effect';
 
 export type RecordOptions = {
   readonly package: string;
@@ -41,7 +42,10 @@ export function parseGroup(group: string): GroupChoice {
       `--group=${group} is not a group. Use \`org\`, \`user\`, or \`<kind>:<field>\` such as \`space:spaceId\`.`,
     );
   }
-  return { kind: match[1], field: match[2] };
+  return {
+    kind: Option.getOrThrow(Option.fromUndefinedOr(match[1])),
+    field: Option.getOrThrow(Option.fromUndefinedOr(match[2])),
+  };
 }
 
 /** The values that write the group of a record: its reference, the name to import, and its note. */

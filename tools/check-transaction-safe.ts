@@ -1,6 +1,7 @@
 import path from 'node:path';
 
 import { isTestFile, readRegistry, registryFile } from '@tools/lint/import-policy.mjs';
+import { Option } from 'effect';
 
 /**
  * A server change may use only a transaction-safe service. The type in
@@ -41,14 +42,16 @@ export async function checkTransactionSafe(root: string): Promise<Array<string>>
       continue;
     }
     const granted = ownerOf(primitives, file)?.transactionSafe ?? [];
-    const marked = [...text.matchAll(service)].filter((match) => match[1].includes(mark));
+    const marked = [...text.matchAll(service)].filter((match) =>
+      Option.getOrThrow(Option.fromUndefinedOr(match[1])).includes(mark),
+    );
     if (!marked.length) {
       problems.push(
         `${file}: it uses the transaction-safe mark outside a Context.Service shape. Put the mark in the service shape, and list the service key in ${registryFile}.`,
       );
     }
     for (const match of marked) {
-      const key = match[3];
+      const key = Option.getOrThrow(Option.fromUndefinedOr(match[3]));
       declared.add(key);
       if (!granted.includes(key)) {
         problems.push(

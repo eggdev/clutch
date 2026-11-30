@@ -255,7 +255,13 @@ async function runAct(request: JobRequest, id: string, run: string, ready: Ready
     const kept = `${request.logFile.replace(/\.log$/u, '')}-artifacts`;
     await quiet(docker('cp', '--quiet', `${name}:${home}/artifacts`, kept));
   }
-  return outcomeOf({ exit, succeeded, seconds: (Date.now() - started) / 1000, stopped, minutes });
+  return outcomeOf({
+    exit,
+    succeeded,
+    seconds: (Date.now() - started) / 1000,
+    ...(stopped === undefined ? {} : { stopped }),
+    minutes,
+  });
 }
 
 /**

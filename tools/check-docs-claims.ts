@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 
 import { listDocs, readDoc, unitsOf } from '@tools/docs-files';
+import { Option } from 'effect';
 
 /**
  * A doc that says a check, lint rule, test or hook enforces something must
@@ -29,7 +30,9 @@ const unnamedClaims = [
 export type Enforcers = { readonly names: ReadonlySet<string>; readonly root: string };
 
 const quotedKeys = (text: string) =>
-  [...text.matchAll(/['"]([@a-z0-9][\w@/-]*)['"]\s*:/gu)].map((match) => match[1]);
+  [...text.matchAll(/['"]([@a-z0-9][\w@/-]*)['"]\s*:/gu)].map((match) =>
+    Option.getOrThrow(Option.fromUndefinedOr(match[1])),
+  );
 
 async function readText(file: string): Promise<string> {
   const handle = Bun.file(file);
@@ -179,7 +182,9 @@ export function findPrincipleGaps(
     rows.add(page);
     const where = `${principlesIndex}:${number + 1}: ${page}`;
     const cell = heldBy === -1 ? '' : (cells[heldBy] ?? '');
-    const names = [...cell.matchAll(/`([^`]+)`/gu)].map((match) => match[1]);
+    const names = [...cell.matchAll(/`([^`]+)`/gu)].map((match) =>
+      Option.getOrThrow(Option.fromUndefinedOr(match[1])),
+    );
     if (cell === reviewOnly) {
       if (!review.includes(`principles/${page}`)) {
         problems.push(

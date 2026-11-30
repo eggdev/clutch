@@ -7,13 +7,17 @@ const args = process.argv.slice(2);
 const [name = '', ...rest] = args;
 
 async function run(command: string, commandArgs: Array<string>) {
-  if (commands[command].clone && !(await inClone())) {
+  const entry = commands[command];
+  if (!entry) {
+    throw new Error(`Unknown command: ${command}`);
+  }
+  if (entry.clone && !(await inClone())) {
     console.error(
       `clutch ${command} runs from a Clutch clone. Run it with \`bun <clutch clone>/apps/cli/src/main.ts ${command}\`.`,
     );
     return 1;
   }
-  return commands[command].run(commandArgs, process.cwd());
+  return entry.run(commandArgs, process.cwd());
 }
 
 if (name === '--version') {

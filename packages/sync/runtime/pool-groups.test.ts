@@ -54,7 +54,7 @@ test('the purge reaches the local database through the next save, which removes 
   expect(saves.length).toBeGreaterThan(0);
   await Promise.all(saves);
   const saved = await database.read();
-  expect(saved?.tables.Card ?? []).toEqual([]);
+  expect(saved?.tables['Card'] ?? []).toEqual([]);
   expect(Object.keys(saved?.meta ?? {})).toEqual([]);
   const [purge] = database.saves();
   expect(purge?.confirmed?.replace).toBe(false);

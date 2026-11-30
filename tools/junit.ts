@@ -1,3 +1,5 @@
+import { Option } from 'effect';
+
 const decode = (text: string) =>
   text
     .replaceAll('&quot;', '"')
@@ -17,7 +19,11 @@ export function* testCases(junit: string) {
       continue;
     }
     const attribute = (name: string) =>
-      decode(new RegExp(`\\s${name}="([^"]*)"`, 'u').exec(match[1])?.[1] ?? '');
+      decode(
+        new RegExp(`\\s${name}="([^"]*)"`, 'u').exec(
+          Option.getOrThrow(Option.fromUndefinedOr(match[1])),
+        )?.[1] ?? '',
+      );
     yield {
       file: attribute('file'),
       name: attribute('name'),

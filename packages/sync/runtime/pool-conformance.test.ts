@@ -117,16 +117,16 @@ function otherDelta(random: Random, harness: Harness): Step {
 
 /** The change that the server makes for a confirmed transaction, on the records it confirmed. */
 function serverChanges(issued: Issued, reference: ReferencePool): Array<Change> {
-  const id = String(issued.input.id);
+  const id = String(issued.input['id']);
   const exists = reference.confirmed(card.name, id) !== undefined;
   if (issued.command === put.name) {
     return [
-      { model: card.name, id, action: 'upsert', data: { title: issued.input.title }, groups },
+      { model: card.name, id, action: 'upsert', data: { title: issued.input['title'] }, groups },
     ];
   }
   if (issued.command === rename.name) {
     return exists
-      ? [{ model: card.name, id, action: 'upsert', data: { title: issued.input.title }, groups }]
+      ? [{ model: card.name, id, action: 'upsert', data: { title: issued.input['title'] }, groups }]
       : [];
   }
   return exists ? [{ model: card.name, id, action: 'delete', data: null, groups }] : [];

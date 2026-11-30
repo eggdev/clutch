@@ -94,7 +94,11 @@ test('a rejected queued write rolls back through the record stream', async () =>
           Stream.runForEach((row) =>
             Effect.gen(function* () {
               titles.push(row?.title);
-              yield* Deferred.succeed([initial, added, rejected][titles.length - 1], null);
+              const observed = [initial, added, rejected][titles.length - 1];
+              if (!observed) {
+                throw new Error('The record emitted more updates than this journey expects.');
+              }
+              yield* Deferred.succeed(observed, null);
             }),
           ),
           Effect.forkScoped,

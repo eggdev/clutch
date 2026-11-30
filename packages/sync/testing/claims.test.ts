@@ -112,31 +112,31 @@ test('a command for which no valid input can be made fails loudly', () => {
 });
 
 test('the seed comes from CLAIMS_SEED when the test names none', () => {
-  const saved = process.env.CLAIMS_SEED;
-  process.env.CLAIMS_SEED = '9';
+  const saved = process.env['CLAIMS_SEED'];
+  process.env['CLAIMS_SEED'] = '9';
   try {
     expect(proveClaims(keeps).seed).toBe(9);
     expect(proveClaims(keeps, { seed: 4 }).seed).toBe(4);
   } finally {
     if (saved === undefined) {
-      delete process.env.CLAIMS_SEED;
+      delete process.env['CLAIMS_SEED'];
     } else {
-      process.env.CLAIMS_SEED = saved;
+      process.env['CLAIMS_SEED'] = saved;
     }
   }
 });
 
 /** Runs `body` with `CLAIMS_RUNS` set to `value`, and puts the old value back. */
 function withRuns(value: string, body: () => void) {
-  const saved = process.env.CLAIMS_RUNS;
-  process.env.CLAIMS_RUNS = value;
+  const saved = process.env['CLAIMS_RUNS'];
+  process.env['CLAIMS_RUNS'] = value;
   try {
     body();
   } finally {
     if (saved === undefined) {
-      delete process.env.CLAIMS_RUNS;
+      delete process.env['CLAIMS_RUNS'];
     } else {
-      process.env.CLAIMS_RUNS = saved;
+      process.env['CLAIMS_RUNS'] = saved;
     }
   }
 }

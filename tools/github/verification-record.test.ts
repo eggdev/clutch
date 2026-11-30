@@ -256,8 +256,8 @@ test('enforce refuses in pr open before any commit, changeset, tracker change or
     writes.push(file);
     return Promise.resolve();
   };
-  const evidence = process.env.DELIVERY_EVIDENCE_ROOT;
-  process.env.DELIVERY_EVIDENCE_ROOT = path.dirname(body);
+  const evidence = process.env['DELIVERY_EVIDENCE_ROOT'];
+  process.env['DELIVERY_EVIDENCE_ROOT'] = path.dirname(body);
   const open = ['open', '--title', 'fix: x', '--body-file', body];
   try {
     const run = fakeGit('enforce', 'packages/runtime/queue.ts\n', log);
@@ -270,7 +270,7 @@ test('enforce refuses in pr open before any commit, changeset, tracker change or
     await runPr([...open, '--unverified', 'host down'], run, write);
     expect(await readFile(body, 'utf-8')).toContain('unverified because: host down');
   } finally {
-    process.env.DELIVERY_EVIDENCE_ROOT = evidence;
+    process.env['DELIVERY_EVIDENCE_ROOT'] = evidence;
   }
 });
 

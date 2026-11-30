@@ -45,14 +45,14 @@ export async function loadScorer(root: string, name: string): Promise<Scorer> {
     passingScore: number;
     samplingRate: number;
   };
-  const list = (tree.models?.data.models ?? []) as Array<Record<string, unknown>>;
-  const model = list.find((item) => item.id === judge);
+  const list = (tree.models?.data['models'] ?? []) as Array<Record<string, unknown>>;
+  const model = list.find((item) => item['id'] === judge);
   if (!model) {
     throw new Error(
       `The judge of ${name} is ${judge}, a person. clutch score runs only a model from models.yaml.`,
     );
   }
-  const baseUrl = model.base_url;
+  const baseUrl = model['base_url'];
   if (baseUrl === undefined) {
     throw new Error(
       `The judge of ${name} is ${judge}, and its item in models.yaml has no base_url. clutch score sends the prompt to an OpenAI-compatible server at that URL.`,
@@ -67,6 +67,6 @@ export async function loadScorer(root: string, name: string): Promise<Scorer> {
     passingScore,
     samplingRate,
     // The check proved that base_url is a URL string.
-    judge: { id: judge, harness: String(model.harness), baseUrl: String(baseUrl) },
+    judge: { id: judge, harness: String(model['harness']), baseUrl: String(baseUrl) },
   };
 }

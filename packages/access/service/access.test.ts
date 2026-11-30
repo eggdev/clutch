@@ -53,7 +53,11 @@ test('a repeated create or join returns the stored rows, and changes nothing', a
       return { created, joined };
     }).pipe(Effect.provide(AccessTest())),
   );
-  expect(result.created[1]).toEqual([result.created[0]?.[0]]);
+  const firstChange = result.created[0]?.[0];
+  if (!firstChange) {
+    throw new Error('The first create must return its saved change.');
+  }
+  expect(result.created[1]).toEqual([firstChange]);
   expect(result.created[1]?.[0]?.data).toMatchObject({ name: 'Design' });
   expect(result.joined[1]).toEqual(result.joined[0]);
 });

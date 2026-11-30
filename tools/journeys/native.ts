@@ -107,8 +107,8 @@ async function compileJourney(
   appId: string,
   options: FlowOptions,
 ): Promise<MaestroFlow> {
-  const previous = process.env.JOURNEY_COMPILE;
-  process.env.JOURNEY_COMPILE = '1';
+  const previous = process.env['JOURNEY_COMPILE'];
+  process.env['JOURNEY_COMPILE'] = '1';
   try {
     const loaded = (await import(path.join(root, journey.file))) as Record<string, unknown>;
     const found = Object.values(loaded).filter(isJourneyData);
@@ -121,9 +121,9 @@ async function compileJourney(
     return toMaestro(only, appId, options);
   } finally {
     if (previous === undefined) {
-      delete process.env.JOURNEY_COMPILE;
+      delete process.env['JOURNEY_COMPILE'];
     } else {
-      process.env.JOURNEY_COMPILE = previous;
+      process.env['JOURNEY_COMPILE'] = previous;
     }
   }
 }
@@ -182,10 +182,11 @@ async function prepare(
     if (typeof budgets === 'string') {
       throw new TypeError(budgets);
     }
+    const scheme = schemeOf(root);
     const flow = await compileJourney(root, journey, appIdOf(root, platform), {
       platform,
       ...runSettings(root, embedded),
-      scheme: schemeOf(root),
+      ...(scheme === undefined ? {} : { scheme }),
     });
     let steps = 0;
     const outcomes = flow.outcomes.map((item) => {

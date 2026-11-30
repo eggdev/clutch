@@ -8,6 +8,7 @@ import { must } from '@tools/github/github';
 import { isRed, latestChecks, requiredChecks } from '@tools/github/main-checks';
 import type { CheckRun } from '@tools/github/main-checks';
 import type { Run } from '@tools/github/stack';
+import { Option } from 'effect';
 
 /**
  * When CI fails on the default branch right after a green run, finds the pull
@@ -94,7 +95,9 @@ export async function mergedPr(run: Run, repo: string, sha: string) {
     ]),
   ) as { message: string; parents: Array<string> };
   const merge =
-    releaseCommit.test(commit.message) && commit.parents.length === 1 ? commit.parents[0] : sha;
+    releaseCommit.test(commit.message) && commit.parents.length === 1
+      ? Option.getOrThrow(Option.fromUndefinedOr(commit.parents[0]))
+      : sha;
   const pr = await must(run, [
     'gh',
     'api',
@@ -296,7 +299,7 @@ export async function runAutoRevert(
   });
   const { sha, branch, attempt, workflow } = values;
   const runId = values['run-id'];
-  const repo = env.GITHUB_REPOSITORY;
+  const repo = env['GITHUB_REPOSITORY'];
   if (!sha || !branch || !runId || !attempt || !repo) {
     throw new Error(usage);
   }
@@ -344,7 +347,13 @@ export async function runAutoRevert(
     return 0;
   }
   if (Number(attempt) < 2) {
-    await rerunOnce(run, { repo, runId, at: `${branch} at ${sha.slice(0, 7)}`, log, reran });
+    await rerunOnce(run, {
+      repo,
+      runId,
+      at: `${branch} at ${sha.slice(0, 7)}`,
+      log,
+      ...(reran === undefined ? {} : { reran }),
+    });
     return 0;
   }
   const { merge, pr } = await mergedPr(run, repo, sha);

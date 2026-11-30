@@ -14,8 +14,9 @@ export function parseCommandCounts(output: string): Counts {
   const counts: Counts = {};
   for (const line of output.split('\n')) {
     const match = /^(.+):(\d+)\s*$/u.exec(line.trim());
-    if (match && Number(match[2]) > 0) {
-      counts[match[1]] = (counts[match[1]] ?? 0) + Number(match[2]);
+    const file = match?.[1];
+    if (file !== undefined && Number(match?.[2]) > 0) {
+      counts[file] = (counts[file] ?? 0) + Number(match?.[2]);
     }
   }
   return counts;

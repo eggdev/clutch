@@ -155,18 +155,23 @@ export function githubReader(gh: Gh, repo: string, concurrency = 8) {
         (event) =>
           humanEvents.has(event.event ?? '') && (isPerson(event.actor) || isPerson(event.user)),
       );
+    const lastGreenAt = green.at(-1);
+    const markedStep = timeline
+      .filter((event) => event.event === 'commented' && !isPerson(event.user))
+      .map((event) => enabledMarker.exec(event.body ?? '')?.[1])
+      .findLast(Boolean);
     return {
       number,
       title: pull.title,
       createdAt: pull.created_at,
       mergedAt: pull.merged_at,
       humanAction: human,
-      lastGreenAt: green.at(-1),
+      ...(lastGreenAt === undefined ? {} : { lastGreenAt }),
       commitMessages: commits.map((commit) => commit.message),
       body: pull.body ?? '',
       commits,
-      firstReviewAt,
-      inProgressAt: started,
+      ...(firstReviewAt === undefined ? {} : { firstReviewAt }),
+      ...(started === undefined ? {} : { inProgressAt: started }),
       headRef: pull.head.ref,
       author: {
         login: pull.user?.login ?? '',
@@ -178,10 +183,7 @@ export function githubReader(gh: Gh, repo: string, concurrency = 8) {
         .map((file) => `${file.additions}\t${file.deletions}\t${file.filename}`)
         .join('\n'),
       // Only a bot's marker counts, as for the dry-run comments.
-      markedStep: timeline
-        .filter((event) => event.event === 'commented' && !isPerson(event.user))
-        .map((event) => enabledMarker.exec(event.body ?? '')?.[1])
-        .findLast(Boolean),
+      ...(markedStep === undefined ? {} : { markedStep }),
     };
   }
 

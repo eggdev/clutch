@@ -134,10 +134,14 @@ test('a full device gives up its confirmed records, keeps each waiting transacti
   expect(next.ids(card)).toEqual([]);
   // A pull from 0 loads each record again, and moves the pool to the head of the log.
   expect(next.confirmActor(ana)).toBe(true);
+  const rows = manyRecords().tables['Card'];
+  if (!rows) {
+    throw new Error('The fixture must contain Card rows.');
+  }
   const snapshot: Delta = {
     syncId: 52,
     transactionId: null,
-    changes: manyRecords().tables.Card.map((row) => ({
+    changes: rows.map((row) => ({
       model: 'Card',
       id: row.id,
       action: 'upsert' as const,
@@ -271,7 +275,7 @@ test('the writer makes room, a tab that is not the writer saves a row after it, 
   await settle();
   const saved = await memory.read();
   expect(saved?.lastSyncId).toBe(60);
-  expect(saved?.tables.Card).toEqual([{ id: 'c9', title: 'Live' }]);
+  expect(saved?.tables['Card']).toEqual([{ id: 'c9', title: 'Live' }]);
   expect(saved?.pending).toHaveLength(1);
 });
 

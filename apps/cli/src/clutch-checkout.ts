@@ -11,7 +11,7 @@ const defaultRepo = 'eggdev/clutch';
 
 /** Where the release binary keeps its bare clones of Clutch. */
 export function cacheFolder(env: Record<string, string | undefined> = process.env) {
-  return path.join(env.XDG_CACHE_HOME || path.join(os.homedir(), '.cache'), 'clutch');
+  return path.join(env['XDG_CACHE_HOME'] || path.join(os.homedir(), '.cache'), 'clutch');
 }
 
 /**

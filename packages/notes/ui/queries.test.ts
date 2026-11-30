@@ -30,7 +30,11 @@ test('Effect UI stream queries follow optimistic creates, renames and rejection 
                 return;
               }
               seen.push(result.value?.title);
-              yield* Deferred.succeed([initial, created, renamed, rejected][seen.length - 1], null);
+              const next = [initial, created, renamed, rejected][seen.length - 1];
+              if (next === undefined) {
+                throw new Error('The query emitted more results than expected.');
+              }
+              yield* Deferred.succeed(next, null);
             }),
           ),
           Effect.forkScoped,

@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test';
 
 import { remoteProber } from '@/doctor/remote';
 import type { Gh } from '@/doctor/remote';
+import { defined } from '@/testing/defined';
 import { gitRepo } from '@/testing/git-repo';
 
 /** A fake `gh`. It answers `api <route>` from `routes`, records each call, and fails on anything else. */
@@ -9,7 +10,7 @@ function fakeGh(routes: Record<string, unknown | number>) {
   const calls: Array<Array<string>> = [];
   const gh: Gh = (args) => {
     calls.push(args);
-    const answer = routes[args[1]];
+    const answer = routes[defined(args[1])];
     if (typeof answer === 'number') {
       return Promise.resolve({ ok: false, out: '', err: `gh: Not Found (HTTP ${answer})` });
     }
@@ -103,7 +104,7 @@ const mainFile = {
 /** GitHub's side of `mainFile`, with the app id 42, after `change` edits it. */
 function liveMain(change: (live: typeof mainFile) => void = () => {}) {
   const live = structuredClone(mainFile);
-  live.bypass_actors[0].actor_id = 42;
+  defined(live.bypass_actors[0]).actor_id = 42;
   change(live);
   return {
     [`repos/${repo}`]: settings(),
@@ -133,7 +134,7 @@ test('a ruleset that matches its file protects main', async () => {
 test('a ruleset without a check of the file fails, and names the check and the fix', async () => {
   const result = await protectedMain(
     liveMain((live) => {
-      live.rules[1].parameters = { required_status_checks: [{ context: 'validate' }] };
+      defined(live.rules[1]).parameters = { required_status_checks: [{ context: 'validate' }] };
     }),
   );
   expect(result.outcome).toBe('fail');
@@ -152,7 +153,7 @@ test('a ruleset with an extra bypass actor or no code owner review fails', async
   expect(extraActor.evidence[0]).toContain('bypass_actors: extra RepositoryRole:5');
   const noOwner = await protectedMain(
     liveMain((live) => {
-      live.rules[0].parameters = { require_code_owner_review: false };
+      defined(live.rules[0]).parameters = { require_code_owner_review: false };
     }),
   );
   expect(noOwner.outcome).toBe('fail');

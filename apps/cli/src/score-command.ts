@@ -58,7 +58,7 @@ async function run(args: Array<string>, cwd: string, deps: ScoreDeps) {
     pr,
     gh,
     sample: values.sample,
-    fetch: deps.fetch,
+    ...(deps.fetch === undefined ? {} : { fetch: deps.fetch }),
   });
   if (result.status === 'skipped') {
     const message = `${scorer} skips ${repo}#${pr}: it is outside the ${result.samplingRate}% sample.`;

@@ -28,10 +28,12 @@ export function linkTargets(body: string) {
       continue;
     }
     for (const match of line.matchAll(inline)) {
-      targets.push(match[1]);
+      if (match[1] !== undefined) {
+        targets.push(match[1]);
+      }
     }
     const ref = definition.exec(line);
-    if (ref) {
+    if (ref?.[1] !== undefined) {
       targets.push(ref[1]);
     }
   }

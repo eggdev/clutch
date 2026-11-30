@@ -14,8 +14,12 @@ export const parsePushedRefs = (stdin: string): Array<PushedRef> =>
   stdin
     .split('\n')
     .map((line) => line.trim().split(/\s+/u))
-    .filter((parts) => parts.length === 4)
-    .map(([, localSha, , remoteSha]) => ({ localSha, remoteSha }));
+    .flatMap((parts) => {
+      const [, localSha, , remoteSha] = parts;
+      return parts.length === 4 && localSha !== undefined && remoteSha !== undefined
+        ? [{ localSha, remoteSha }]
+        : [];
+    });
 
 const git = (...args: Array<string>) => {
   const run = Bun.spawnSync(['git', ...args]);

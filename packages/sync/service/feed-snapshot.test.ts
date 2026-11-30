@@ -81,7 +81,7 @@ function open(
 const held = (pool: Pool) =>
   pool
     .snapshot()
-    .tables['Card']?.map((row) => `${row.id} ${String(row.title)}`)
+    .tables['Card']?.map((row) => `${row.id} ${String(row['title'])}`)
     .toSorted();
 
 test('a group load sends each live record once with its last change, whatever its history', async () => {

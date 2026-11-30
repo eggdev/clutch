@@ -28,7 +28,7 @@ export async function install(
   const result = await installTemplate({
     project: await existing(projectRoot),
     template: templateRoot,
-    answers,
+    ...(answers === undefined ? {} : { answers }),
   });
   if (result.status !== 'installed') {
     throw new Error(`Install waits on decisions: ${JSON.stringify(result.decisions)}`);

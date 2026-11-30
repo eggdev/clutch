@@ -149,12 +149,15 @@ const scalars: Readonly<Record<string, Schema.Top>> = {
   'new-id': Schema.String,
   now: Schema.String,
 };
-const schemas = [new Map<InputField, Schema.Top>(), new Map<InputField, Schema.Top>()];
+const schemas = {
+  data: new Map<InputField, Schema.Top>(),
+  tool: new Map<InputField, Schema.Top>(),
+};
 const checks = new Map<InputField, (value: unknown) => boolean>();
 
 /** The Effect schema shared by stored values, command validation and agent tools. */
 export function fieldSchema(kind: InputField, forTool = false): Schema.Top {
-  const cache = schemas[forTool ? 1 : 0];
+  const cache = forTool ? schemas.tool : schemas.data;
   const nullable = forTool ? Schema.NullOr : Schema.NullishOr;
   const scalarSchema = (scalar: string) => {
     if (forTool && scalar === 'array') {
@@ -163,7 +166,11 @@ export function fieldSchema(kind: InputField, forTool = false): Schema.Top {
     if (forTool && scalar === 'object') {
       return Schema.Record(Schema.String, Schema.Unknown);
     }
-    return scalars[scalar];
+    const schema = scalars[scalar];
+    if (schema === undefined) {
+      throw new Error(`Unknown input field kind: ${scalar}`);
+    }
+    return schema;
   };
   const cached = cache.get(kind);
   if (cached) {
@@ -202,7 +209,7 @@ export function fieldSchema(kind: InputField, forTool = false): Schema.Top {
         break;
       }
       case 'shape': {
-        const empty = forTool ? Schema.Record(Schema.String, Schema.Never) : scalars.object;
+        const empty = forTool ? Schema.Record(Schema.String, Schema.Never) : scalarSchema('object');
         schema =
           Object.keys(kind.fields).length === 0
             ? empty

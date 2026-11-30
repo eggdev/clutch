@@ -16,7 +16,7 @@ const usage =
  * all-zero base, as on a new branch, has none.
  */
 async function mergeBase(root: string, given?: string) {
-  const ref = given ?? process.env.CHECK_BASE;
+  const ref = given ?? process.env['CHECK_BASE'];
   if (ref && /^0+$/u.test(ref)) {
     return null;
   }
@@ -85,7 +85,8 @@ async function add(
     throw new Error(usage);
   }
   const ratchet: Ratchet = {
-    ...(values.pattern ? { pattern: values.pattern } : { command: values.command }),
+    ...(values.pattern ? { pattern: values.pattern } : {}),
+    ...(values.command ? { command: values.command } : {}),
     files: values.files,
     counts: {},
   };

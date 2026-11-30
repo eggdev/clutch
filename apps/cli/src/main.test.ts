@@ -15,7 +15,7 @@ test('installation hands off to any interface without launching even a saved age
   const env = {
     ...process.env,
     FORCE_COLOR: undefined,
-    PATH: `${bin.dir}${path.delimiter}${process.env.PATH}`,
+    PATH: `${bin.dir}${path.delimiter}${process.env['PATH']}`,
     XDG_CONFIG_HOME: path.join(project.parent, 'config'),
   };
   await saveConfig(env, { agent: 'claude' });

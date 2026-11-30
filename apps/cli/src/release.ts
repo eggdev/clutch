@@ -6,11 +6,16 @@ const releaseTag = /^v(\d+)\.(\d+)\.(\d+)$/u;
 export function newestRelease(tags: Array<string>) {
   const versions = tags.flatMap((tag) => {
     const match = releaseTag.exec(tag.trim());
-    return match ? [{ tag: tag.trim(), parts: match.slice(1).map(Number) }] : [];
+    if (!match) {
+      return [];
+    }
+    const [, major, minor, patch] = match;
+    if (major === undefined || minor === undefined || patch === undefined) {
+      return [];
+    }
+    return [{ tag: tag.trim(), major: Number(major), minor: Number(minor), patch: Number(patch) }];
   });
-  versions.sort(
-    (a, b) => b.parts[0] - a.parts[0] || b.parts[1] - a.parts[1] || b.parts[2] - a.parts[2],
-  );
+  versions.sort((a, b) => b.major - a.major || b.minor - a.minor || b.patch - a.patch);
   return versions[0]?.tag ?? null;
 }
 

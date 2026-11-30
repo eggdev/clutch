@@ -57,7 +57,11 @@ export async function readConfig(): Promise<Config> {
   const config = (await file.exists())
     ? (Bun.YAML.parse(await file.text()) as Record<string, unknown>)
     : {};
-  const automerge = (config.automerge ?? {}) as { mode?: unknown; step?: unknown; owner?: unknown };
+  const automerge = (config['automerge'] ?? {}) as {
+    mode?: unknown;
+    step?: unknown;
+    owner?: unknown;
+  };
   const mode = automerge.mode ?? 'off';
   const step = automerge.step ?? 'bots';
   if (!(modes as ReadonlyArray<unknown>).includes(mode)) {
@@ -68,7 +72,7 @@ export async function readConfig(): Promise<Config> {
   }
   const owner =
     typeof automerge.owner === 'string' && automerge.owner ? automerge.owner : undefined;
-  return { mode: mode as Mode, step: step as Step, owner };
+  return { mode: mode as Mode, step: step as Step, ...(owner === undefined ? {} : { owner }) };
 }
 
 /**
@@ -194,7 +198,7 @@ const red = new Set(['failure', 'timed_out', 'cancelled', 'action_required', 'st
 async function redOn(run: Run, repo: string, branch: string, names: Array<string>) {
   const sha = await gh(run, 'api', `repos/${repo}/commits/${branch}`, '--jq', '.sha');
   const checks = await checkConclusions(run, repo, sha, names);
-  return names.filter((name) => red.has(checks[name]));
+  return names.filter((name) => checks[name] !== undefined && red.has(checks[name]));
 }
 
 /**
@@ -321,9 +325,9 @@ export async function runAutoMerge(
 async function main(args: Array<string>) {
   if (!args.includes('--enable')) {
     // In the workflow, the decide job holds no bot key, so it hands the merge on.
-    const output = process.env.GITHUB_OUTPUT;
+    const output = process.env['GITHUB_OUTPUT'];
     const handoff: Handoff | undefined =
-      output && process.env.AUTOMERGE_HANDOFF === '1'
+      output && process.env['AUTOMERGE_HANDOFF'] === '1'
         ? async (step) => {
             await appendFile(output, `merge=true\nstep=${step}\n`);
           }

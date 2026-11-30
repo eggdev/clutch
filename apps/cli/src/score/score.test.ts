@@ -10,6 +10,7 @@ import type { Pull } from '@/score/pull';
 import { sampled, scorePull } from '@/score/run';
 import { loadScorer } from '@/score/scorer';
 import type { Scorer } from '@/score/scorer';
+import { defined } from '@/testing/defined';
 import { gitRepo } from '@/testing/git-repo';
 
 const sha = 'a'.repeat(40);
@@ -85,7 +86,7 @@ function fakeServer(replies: Array<string>) {
       bodies.push((await request.json()) as Record<string, unknown>);
       const content = replies[Math.min(bodies.length - 1, replies.length - 1)];
       // Stream the content 3 characters to an event, with a reasoning event and a usage event.
-      const pieces = content.match(/[\s\S]{1,3}/gu) ?? [];
+      const pieces = defined(content).match(/[\s\S]{1,3}/gu) ?? [];
       const events = [
         { choices: [{ delta: { reasoning: 'Think.' } }] },
         ...pieces.map((piece) => ({ choices: [{ delta: { content: piece } }] })),
@@ -106,7 +107,7 @@ test('parseVerdict reads the JSON after a think block, and names each bad reply'
   const reply =
     '<think>{"label": "missed"}</think>\n```json\n{"label": "partial", "reason": " Half. "}\n```';
   expect(parseVerdict(reply, labels)).toEqual({
-    verdict: { label: labels[1], reason: 'Half.' },
+    verdict: { label: defined(labels[1]), reason: 'Half.' },
   });
   expect(parseVerdict('no json', labels)).toEqual({ problem: 'The reply has no JSON object.' });
   expect(parseVerdict('{"label": ', labels)).toEqual({
@@ -154,13 +155,13 @@ test('the prompt fences the PR as data, and says which part was cut', () => {
   const small = judgeMessages(scorer, pull);
   expect(small.cuts).toEqual([]);
   const [system, user] = small.messages;
-  expect(system.content).toContain('- `partial` (score 0.5): Part.');
-  expect(system.content).toContain('Compare the PR with its issue.');
-  expect(user.content).toContain('No work item:');
-  expect(user.content).toContain('<files count="1">\nmodified a.ts (+1 -0)\n</files>');
+  expect(defined(system).content).toContain('- `partial` (score 0.5): Part.');
+  expect(defined(system).content).toContain('Compare the PR with its issue.');
+  expect(defined(user).content).toContain('No work item:');
+  expect(defined(user).content).toContain('<files count="1">\nmodified a.ts (+1 -0)\n</files>');
 
   const big = Array.from({ length: budget.files + 5 }, (_, index) => ({
-    ...files[0],
+    ...defined(files[0]),
     filename: `f${index}.ts`,
     patch: `${'+line\n'.repeat(400)}`,
   }));
@@ -170,7 +171,7 @@ test('the prompt fences the PR as data, and says which part was cut', () => {
     issue: { id: 'CL-426', file: '.clutch/issues/CL-426.md', text: '# CL-426\n' },
   });
   expect(cut.cuts.map((item) => item.part)).toEqual(['files', 'diff']);
-  const text = cut.messages[1].content;
+  const text = defined(cut.messages[1]).content;
   expect(text).toContain('<work-item file=".clutch/issues/CL-426.md">\n# CL-426\n');
   expect(text).toContain(`This list is cut to ${budget.files} of ${budget.files + 5} files.`);
   expect(text).toMatch(/This diff is cut to its first \d+ of \d+ characters\.\n<diff>/u);
@@ -240,10 +241,10 @@ test('scorePull sends the PR to the judge, and asks again after a bad reply', as
     response_format: { type: 'json_object' },
     stream: true,
   });
-  const user = (first.messages as Array<{ content: string }>)[1].content;
+  const user = defined((defined(first)['messages'] as Array<{ content: string }>)[1]).content;
   expect(user).toContain('<work-item file=".clutch/issues/CL-426.md">');
   expect(user).toContain('+x');
-  const retry = (second.messages as Array<{ role: string; content: string }>).slice(2);
+  const retry = (defined(second)['messages'] as Array<{ role: string; content: string }>).slice(2);
   expect(retry).toEqual([
     { role: 'assistant', content: '{"label": "great"}' },
     {

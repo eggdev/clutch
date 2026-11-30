@@ -8,7 +8,7 @@ const providers: Array<Provider> = [
 
 /** The providers whose CLI is on `env.PATH`, in table order. */
 export function findProviders(env: Record<string, string | undefined>) {
-  return providers.filter((provider) => Bun.which(provider.bin, { PATH: env.PATH ?? '' }));
+  return providers.filter((provider) => Bun.which(provider.bin, { PATH: env['PATH'] ?? '' }));
 }
 
 export type Choice =
@@ -42,8 +42,9 @@ export function chooseProvider(options: {
   if (remembered) {
     return { kind: 'chosen', provider: remembered };
   }
-  if (installed.length === 1) {
-    return { kind: 'chosen', provider: installed[0] };
+  const [only] = installed;
+  if (installed.length === 1 && only) {
+    return { kind: 'chosen', provider: only };
   }
   return { kind: 'ask', options: installed };
 }

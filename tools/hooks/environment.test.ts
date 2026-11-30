@@ -24,8 +24,8 @@ test('push checks isolate Git fixtures from the hook repository', async () => {
     });
     expect(result.exitCode).toBe(0);
     expect(result.stdout.toString().trim()).toBe(await realpath(root));
-    expect(environment.CI).toBe('1');
-    expect(environment.PATH).toBe(process.env.PATH);
+    expect(environment['CI']).toBe('1');
+    expect(environment['PATH']).toBe(process.env['PATH']);
   } finally {
     await rm(root, { recursive: true, force: true });
   }

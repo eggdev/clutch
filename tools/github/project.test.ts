@@ -14,6 +14,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 
 import { buildBinaries } from '@tools/release/binaries';
+import { Option } from 'effect';
 
 /**
  * `bun run pr` in a project that `clutch init` made, with the release binary
@@ -61,7 +62,7 @@ test('the pr commands run in a project made by clutch init', async () => {
     const [archive] = await buildBinaries(root, path.join(parent, 'dist'), [
       `${process.platform}-${process.arch}`,
     ]);
-    sh(['tar', '-xzf', archive, '-C', bin], parent, {});
+    sh(['tar', '-xzf', Option.getOrThrow(Option.fromUndefinedOr(archive)), '-C', bin], parent, {});
     await writeFile(path.join(parent, 'fake-gh.ts'), fakeGh);
     await writeFile(
       path.join(bin, 'gh'),
@@ -74,7 +75,7 @@ test('the pr commands run in a project made by clutch init', async () => {
     await mkdir(upstream);
     await writeFile(path.join(upstream, 'clutch.files.yaml'), 'version: 1\nfiles: []\n');
     const env = {
-      PATH: `${bin}${path.delimiter}${bunDir}${path.delimiter}${process.env.PATH}`,
+      PATH: `${bin}${path.delimiter}${bunDir}${path.delimiter}${process.env['PATH']}`,
       XDG_CACHE_HOME: path.join(parent, 'cache'),
       GIT_CONFIG_COUNT: '3',
       GIT_CONFIG_KEY_0: `url.${upstream}.insteadOf`,
@@ -96,11 +97,21 @@ test('the pr commands run in a project made by clutch init', async () => {
     await mkdir(dir);
     await writeFile(
       path.join(dir, 'package.json'),
-      JSON.stringify({ name: 'shop', version: '0.1.0', scripts: { validate: 'true' } }),
+      JSON.stringify({
+        name: 'shop',
+        version: '0.1.0',
+        scripts: { validate: 'true' },
+        devDependencies: { effect: '4.1.6' },
+      }),
     );
     // The project's own formatter, which the binary uses to write files.
     await mkdir(path.join(dir, 'node_modules/.bin'), { recursive: true });
-    await symlink(path.join(root, 'node_modules/oxfmt'), path.join(dir, 'node_modules/oxfmt'));
+    for (const dependency of ['oxfmt', 'effect']) {
+      await symlink(
+        path.join(root, 'node_modules', dependency),
+        path.join(dir, 'node_modules', dependency),
+      );
+    }
     await symlink('../oxfmt/bin/oxfmt', path.join(dir, 'node_modules/.bin/oxfmt'));
     await cp(path.join(root, '.oxfmtrc.json'), path.join(dir, '.oxfmtrc.json'));
     await writeFile(path.join(dir, '.gitignore'), 'node_modules/\n');
@@ -110,7 +121,7 @@ test('the pr commands run in a project made by clutch init', async () => {
     expect(sh(['clutch', 'init', '--yes'], dir, env)).toMatchObject({ code: 0 });
     expect(await Bun.file(path.join(dir, 'clutch.yaml')).exists()).toBe(true);
 
-    // What sync copies into a project: the pr tools and the clutch launcher.
+    // The adopted PR tools and Clutch launcher run with the project dependencies.
     for (const folder of ['tools/github', 'tools/hooks', 'tools/release']) {
       await cp(path.join(root, folder), path.join(dir, folder), { recursive: true });
     }

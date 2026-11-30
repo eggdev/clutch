@@ -5,6 +5,7 @@ import path from 'node:path';
 import { agentCommand } from '@/agent-command';
 import type { Gh } from '@/doctor/remote';
 import { gitOrThrow } from '@/git';
+import { defined } from '@/testing/defined';
 import { fakeGitHub, head } from '@/testing/fake-github';
 import { gitRepo } from '@/testing/git-repo';
 
@@ -204,7 +205,7 @@ test('clutch agent mark saves the early stages, then posts them before the stage
   expect(await agentCommand(review, repo.root, { gh })).toBe(0);
   expect(await agentCommand(review, repo.root, { gh })).toBe(0);
   expect(fake.state.comments).toHaveLength(4);
-  expect(fake.state.comments[3].body).toBe(
+  expect(defined(fake.state.comments[3]).body).toBe(
     `<!-- clutch-stage:review:${head} -->\nStage \`review\` ran on \`aaaaaaa\`.\n\nVerdict: pass\n\nNo findings.`,
   );
   const [first, second] = out.mock.calls.map((call) => JSON.parse(String(call[0])));

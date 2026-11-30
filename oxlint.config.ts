@@ -122,6 +122,12 @@ export default defineConfig({
     'prefer-destructuring': ['error', { object: true, array: false }],
     // `x as unknown as T` and widen-then-assert are casts that skip the type
     // check. Decode a value from outside the program with a schema instead.
+    'typescript/no-explicit-any': 'error',
+    'typescript/no-non-null-assertion': 'error',
+    'typescript/ban-ts-comment': [
+      'error',
+      { 'ts-expect-error': true, 'ts-ignore': true, 'ts-nocheck': true, 'ts-check': true },
+    ],
     'anti-slop/no-chained-type-assertions': 'error',
     'anti-slop/no-widen-then-assert': 'error',
 
@@ -147,6 +153,7 @@ export default defineConfig({
     'repo-determinism/no-ambient-time': 'error',
 
     'repo-effect/run-at-edges': 'error',
+    'repo-effect/pure-component-callbacks': 'error',
     'repo-effect/tagged-errors': 'error',
     'repo-effect/no-react-effects': 'error',
 
@@ -217,10 +224,7 @@ export default defineConfig({
       // boundary, the fields of a record or a command in the object pool, or
       // a typed source. See docs/contributing/setup/lint-rules.md#escape-hatches.
       files: [
-        '**/apps/api/**/*.{ts,tsx}',
-        '**/apps/native/**/*.{ts,tsx}',
-        // A project may name its client app apps/web. See the `client` list above.
-        '**/apps/web/**/*.{ts,tsx}',
+        '**/apps/*/**/*.{ts,tsx}',
         '**/features/*/**/*.{ts,tsx}',
         '**/packages/*/**/*.{ts,tsx}',
       ],
@@ -239,10 +243,11 @@ export default defineConfig({
       },
     },
     {
-      // A repo maps database rows to records, and a test builds what it
-      // needs, so both may assert a type.
+      // Tooling and test fixtures retain their existing assertion policy.
+      // Product repository mappings follow the same validation boundary as other product code.
       files: [
-        '**/packages/*/repo/**/*.ts',
+        '**/apps/cli/**/*.{ts,tsx}',
+        '**/apps/local-ci/**/*.{ts,tsx}',
         '**/packages/*/testing/**/*.{ts,tsx}',
         '**/*.test.{ts,tsx}',
         '**/*.pw.ts',

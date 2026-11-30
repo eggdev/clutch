@@ -220,6 +220,9 @@ async function buildAndInstall(
 ): Promise<number> {
   const { log, relative } = run;
   const [platform] = run.target.platforms;
+  if (platform === undefined) {
+    throw new DeviceHostError('A build needs a platform.');
+  }
   // A missing device refuses before the build, which can take minutes.
   const device = run.target.install ? host() : undefined;
   device?.id();

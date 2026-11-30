@@ -57,7 +57,7 @@ async function setIssue(
   if (!issue) {
     throw new Error(`No issue ${id} in .clutch/issues.`);
   }
-  if (!(statuses as ReadonlyArray<string>).includes(status)) {
+  if (status === undefined || !(statuses as ReadonlyArray<string>).includes(status)) {
     throw new Error(`Status must be one of ${statuses.join(', ')}.`);
   }
   if (options.owner !== undefined && !ownerPattern.test(options.owner)) {
@@ -65,10 +65,10 @@ async function setIssue(
   }
   const values: Record<string, string> = { status };
   if (options.pr !== undefined) {
-    values.pr = `'${options.pr}'`;
+    values['pr'] = `'${options.pr}'`;
   }
   if (options.owner !== undefined) {
-    values.owner = options.owner;
+    values['owner'] = options.owner;
   }
   const file = path.join(root, issue.file);
   await writeFile(file, setFields(await readFile(file, 'utf-8'), values));
@@ -140,7 +140,10 @@ async function run(args: Array<string>, cwd: string): Promise<number> {
   }
 
   if (action === 'next' && rest.length === 0) {
-    const issue = nextIssue(issues, { stack: values.stack, ready: await readyStates(root) });
+    const issue = nextIssue(issues, {
+      ...(values.stack === undefined ? {} : { stack: values.stack }),
+      ready: await readyStates(root),
+    });
     if (values.json) {
       console.log(JSON.stringify({ schemaVersion: 1, issue: issue ?? null }));
     } else {
