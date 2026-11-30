@@ -5,7 +5,7 @@ import path from 'node:path';
 import { detect } from '@/doctor/detect';
 import { loadRegistry } from '@/doctor/registry';
 import { gitOrThrow } from '@/git';
-import { gitRepo } from '@/testing/git-repo';
+import { commitAll, gitRepo } from '@/testing/git-repo';
 
 const main = path.join(import.meta.dir, 'main.ts');
 const clutchRoot = path.resolve(import.meta.dir, '../../..');
@@ -36,8 +36,7 @@ test('add seeds the counts, check fails on a raise, and exits 2 on a drop until 
   });
   const file = JSON.parse(await readFile(path.join(repo.root, '.clutch/ratchets.json'), 'utf-8'));
   expect(file.ratchets.todo.counts).toEqual({ 'src/a.ts': 2 });
-  await gitOrThrow(repo.root, 'add', '--all');
-  await gitOrThrow(repo.root, 'commit', '--quiet', '--message', 'Ratchet');
+  await commitAll(repo.root, 'Ratchet');
   const base = await gitOrThrow(repo.root, 'rev-parse', 'HEAD');
 
   await repo.write({ 'src/a.ts': todo(3) });

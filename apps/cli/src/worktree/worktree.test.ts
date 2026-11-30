@@ -3,7 +3,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import { gitOrThrow } from '@/git';
-import { gitRepo } from '@/testing/git-repo';
+import { commitAll, gitRepo } from '@/testing/git-repo';
 import { worktreeCommand } from '@/worktree-command';
 import type { WorktreeBackend, WorktreeRecord } from '@/worktree/backend';
 import { gitBackend, parsePorcelain } from '@/worktree/git-backend';
@@ -120,8 +120,7 @@ test('list shows each checkout with its branch, dirty state, issue and PR', asyn
   );
   await newWorktree({ repoRoot: repo.root, slug: 'b', base: 'main', settings }, value);
   // The setup file is untracked, so both are dirty. Commit it in one of them.
-  await gitOrThrow(a.path, 'add', '--all');
-  await gitOrThrow(a.path, 'commit', '--quiet', '--message', 'Setup');
+  await commitAll(a.path, 'Setup');
   const listed = await listWorktrees(gitBackend(repo.root), (branch) =>
     Promise.resolve(
       branch === 'clutch/cl-201-a'
@@ -266,8 +265,7 @@ test('rm refuses commits that no remote holds, and --force removes the checkout 
   const { repo, made, rm, stopped, log, branches } = await withTask();
   await using _repo = repo;
   await writeFile(path.join(made.path, 'work.txt'), 'work\n');
-  await gitOrThrow(made.path, 'add', '--all');
-  await gitOrThrow(made.path, 'commit', '--quiet', '--message', 'Work');
+  await commitAll(made.path, 'Work');
   await expect(rm()).rejects.toThrow('clutch/task has 1 commit(s) that no remote holds');
   await rm(true);
   expect(stopped).toEqual([made.path]);
@@ -280,8 +278,7 @@ test('rm stops the servers, removes a clean checkout, and deletes a merged branc
   const { repo, made, rm, stopped, log, branches } = await withTask();
   await using _repo = repo;
   await writeFile(path.join(made.path, 'done.txt'), 'done\n');
-  await gitOrThrow(made.path, 'add', '--all');
-  await gitOrThrow(made.path, 'commit', '--quiet', '--message', 'Done');
+  await commitAll(made.path, 'Done');
   await gitOrThrow(repo.root, 'merge', '--quiet', '--ff-only', 'clutch/task');
   await rm();
   expect(stopped).toEqual([made.path]);

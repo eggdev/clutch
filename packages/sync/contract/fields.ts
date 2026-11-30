@@ -1,9 +1,4 @@
-/**
- * The field vocabulary of a contract. A record and a command input name each
- * field and its kind. The kinds are plain data, so the client reads them with
- * no Effect code and the server reads the same object. `matches` is the one
- * check of a value against its fields, on both sides.
- */
+import { Schema } from 'effect';
 
 /** A kind with no parts. `array` is a list and `object` a plain object, of any contents. */
 type Scalar = 'string' | 'number' | 'integer' | 'boolean' | 'array' | 'object';
@@ -138,64 +133,110 @@ export function optional<const Of extends RecordField>(of: Of): OptionalField<Of
 const isObject = (value: unknown): value is object =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
-/** Whether a value has a kind with no parts: a scalar, its `?` form, `json` or a stamp. */
-function plainMatches(kind: string, value: unknown): boolean {
-  if (kind === 'json') {
-    return true;
+const scalars: Readonly<Record<string, Schema.Top>> = {
+  string: Schema.String,
+  number: Schema.Number.check(Schema.isFinite()),
+  integer: Schema.Number.check(
+    Schema.isFinite(),
+    Schema.makeFilter(Number.isInteger, { toJsonSchema: () => ({ type: 'integer' }) }),
+  ),
+  boolean: Schema.Boolean,
+  array: Schema.Unknown.check(
+    Schema.makeFilter(Array.isArray, { toJsonSchema: () => ({ type: 'array' }) }),
+  ),
+  object: Schema.Unknown.check(Schema.makeFilter(isObject)),
+  json: Schema.Unknown,
+  'new-id': Schema.String,
+  now: Schema.String,
+};
+const schemas = [new Map<InputField, Schema.Top>(), new Map<InputField, Schema.Top>()];
+const checks = new Map<InputField, (value: unknown) => boolean>();
+
+/** The Effect schema shared by stored values, command validation and agent tools. */
+export function fieldSchema(kind: InputField, forTool = false): Schema.Top {
+  const cache = schemas[forTool ? 1 : 0];
+  const nullable = forTool ? Schema.NullOr : Schema.NullishOr;
+  const scalarSchema = (scalar: string) => {
+    if (forTool && scalar === 'array') {
+      return Schema.Array(Schema.Unknown);
+    }
+    if (forTool && scalar === 'object') {
+      return Schema.Record(Schema.String, Schema.Unknown);
+    }
+    return scalars[scalar];
+  };
+  const cached = cache.get(kind);
+  if (cached) {
+    return cached;
   }
-  if (kind.endsWith('?') && (value === null || value === undefined)) {
-    return true;
+  let schema: Schema.Top;
+  if (typeof kind === 'string') {
+    schema = kind.endsWith('?') ? nullable(scalarSchema(kind.slice(0, -1))) : scalarSchema(kind);
+  } else {
+    switch (kind.kind) {
+      case 'string': {
+        schema = Schema.String.check(
+          Schema.makeFilter(
+            (value) => value.length <= kind.max && value.length >= (kind.min ?? 0),
+            {
+              toJsonSchema: () => ({
+                maxLength: kind.max,
+                ...(kind.min === undefined ? {} : { minLength: kind.min }),
+              }),
+            },
+          ),
+        );
+        break;
+      }
+      case 'enum': {
+        schema = Schema.Literals(kind.values);
+        break;
+      }
+      case 'list': {
+        const check = Schema.is(fieldSchema(kind.of));
+        schema = forTool
+          ? Schema.Array(fieldSchema(kind.of, true))
+          : Schema.Unknown.check(
+              Schema.makeFilter((values) => Array.isArray(values) && values.every(check)),
+            );
+        break;
+      }
+      case 'shape': {
+        const empty = forTool ? Schema.Record(Schema.String, Schema.Never) : scalars.object;
+        schema =
+          Object.keys(kind.fields).length === 0
+            ? empty
+            : Schema.Struct(
+                Object.fromEntries(
+                  Object.entries(kind.fields).map(([name, of]) => {
+                    const child = fieldSchema(of, forTool);
+                    const missing: unknown = undefined;
+                    return [
+                      name,
+                      Schema.is(fieldSchema(of))(missing) ? Schema.optionalKey(child) : child,
+                    ];
+                  }),
+                ),
+              ).check(Schema.makeFilter(isObject));
+        break;
+      }
+      case 'optional': {
+        schema = nullable(fieldSchema(kind.of, forTool));
+        break;
+      }
+    }
   }
-  switch (kind.replace('?', '')) {
-    // JSON has no NaN or Infinity, so a number that is not finite never came from a record.
-    case 'number': {
-      return Number.isFinite(value);
-    }
-    case 'integer': {
-      return Number.isInteger(value);
-    }
-    case 'array': {
-      return Array.isArray(value);
-    }
-    case 'object': {
-      return isObject(value);
-    }
-    case 'boolean': {
-      return typeof value === 'boolean';
-    }
-    // `string`, and the stamps, which travel as strings.
-    default: {
-      return typeof value === 'string';
-    }
-  }
+  cache.set(kind, schema);
+  return schema;
 }
 
 function kindMatches(kind: InputField, value: unknown): boolean {
-  if (typeof kind !== 'object') {
-    return plainMatches(kind, value);
+  let check = checks.get(kind);
+  if (!check) {
+    check = Schema.is(fieldSchema(kind));
+    checks.set(kind, check);
   }
-  switch (kind.kind) {
-    case 'string': {
-      return (
-        typeof value === 'string' && value.length <= kind.max && value.length >= (kind.min ?? 0)
-      );
-    }
-    case 'enum': {
-      return typeof value === 'string' && kind.values.includes(value);
-    }
-    case 'list': {
-      return Array.isArray(value) && value.every((item) => kindMatches(kind.of, item));
-    }
-    case 'shape': {
-      return (
-        isObject(value) &&
-        Object.entries(kind.fields).every(([name, of]) => kindMatches(of, Reflect.get(value, name)))
-      );
-    }
-    case 'optional': {
-      return value === null || value === undefined || kindMatches(kind.of, value);
-    }
-  }
+  return check(value);
 }
 
 /**

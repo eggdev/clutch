@@ -5,7 +5,7 @@ import path from 'node:path';
 import { gitOrThrow } from '@/git';
 import { runSync } from '@/sync/run';
 import { lineagePath, loadClutchSource } from '@/sync/source';
-import { gitRepo } from '@/testing/git-repo';
+import { commitAll, gitRepo } from '@/testing/git-repo';
 
 const list = (extra: Array<string> = []) =>
   [
@@ -21,8 +21,7 @@ const list = (extra: Array<string> = []) =>
 const factoryEntry = ['  - path: factory/', '    rule: seed', '    add_on_sync: true'];
 
 async function tag(root: string, name: string) {
-  await gitOrThrow(root, 'add', '--all');
-  await gitOrThrow(root, 'commit', '--quiet', '--message', name);
+  await commitAll(root, name);
   await gitOrThrow(root, 'tag', name);
 }
 
@@ -57,11 +56,6 @@ beforeAll(async () => {
 afterAll(() => shared[Symbol.asyncDispose]());
 
 const project = () => gitRepo({ 'package.json': JSON.stringify({ name: 'shop' }) });
-
-async function commitAll(root: string) {
-  await gitOrThrow(root, 'add', '--all');
-  await gitOrThrow(root, 'commit', '--quiet', '--message', 'Sync');
-}
 
 const read = (root: string, file: string) => readFile(path.join(root, file), 'utf-8');
 
@@ -161,3 +155,31 @@ test('add_on_sync is only for a seed entry', async () => {
     'factory/ has add_on_sync. Only a seed entry takes it',
   );
 });
+
+test.each([
+  ['version', { version: 2 }, 'version'],
+  ['files', { files: null }, 'files'],
+  ['entry path', { files: [{ path: 12, rule: 'seed' }] }, 'files[0].path'],
+  ['entry rule', { files: [{ path: 'tools/', rule: 'overwrite' }] }, 'files[0].rule'],
+  ['known hashes', { known: { 'tools/check.ts': 12 } }, 'known.tools/check.ts'],
+  [
+    'disabled add_on_sync',
+    { files: [{ path: 'tools/', rule: 'seed', add_on_sync: false }] },
+    'Only a seed entry takes it',
+  ],
+  ['unsafe retired path', { retired: ['../secret'] }, 'Unsafe review-tooling path'],
+  ['unsafe excluded path', { exclude: ['.git/config'] }, 'Unsafe review-tooling path'],
+])(
+  'source decoding rejects invalid %s before loading files',
+  async (_name, invalid, diagnostic) => {
+    await using template = await gitRepo({
+      'clutch.files.yaml': JSON.stringify({
+        version: 1,
+        files: [{ path: 'tools/', rule: 'managed' }],
+        ...invalid,
+      }),
+      'tools/check.ts': 'v1\n',
+    });
+    await expect(loadClutchSource(template.root, 'HEAD')).rejects.toThrow(diagnostic);
+  },
+);

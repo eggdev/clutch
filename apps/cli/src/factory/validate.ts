@@ -1,4 +1,6 @@
-import { Schema, SchemaIssue } from 'effect';
+import { Schema } from 'effect';
+
+import { schemaErrors } from '@/schema-errors';
 
 export type SchemaProblem = { key: string; reason: string };
 
@@ -15,12 +17,7 @@ export function check(
   if (decoded._tag === 'Success') {
     return;
   }
-  for (const issue of SchemaIssue.makeFormatterStandardSchemaV1()(decoded.failure.issue).issues) {
-    let key = at;
-    for (const part of issue.path ?? []) {
-      const field = typeof part === 'object' ? part.key : part;
-      key += typeof field === 'number' ? `[${field}]` : `${key ? '.' : ''}${String(field)}`;
-    }
-    out.push({ key, reason: issue.message });
+  for (const issue of schemaErrors(decoded.failure, at)) {
+    out.push({ key: issue.path, reason: issue.message });
   }
 }

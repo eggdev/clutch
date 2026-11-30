@@ -6,13 +6,12 @@ import { gitOrThrow } from '@/git';
 import { syncCommand } from '@/sync-command';
 import { runSync } from '@/sync/run';
 import { lineagePath } from '@/sync/source';
-import { gitRepo } from '@/testing/git-repo';
+import { commitAll, gitRepo } from '@/testing/git-repo';
 
 const list = 'version: 1\nfiles:\n  - path: tools/\n    rule: managed\n';
 
 async function commit(root: string, message: string) {
-  await gitOrThrow(root, 'add', '--all');
-  await gitOrThrow(root, 'commit', '--quiet', '--message', message);
+  await commitAll(root, message);
   return gitOrThrow(root, 'rev-parse', 'HEAD');
 }
 

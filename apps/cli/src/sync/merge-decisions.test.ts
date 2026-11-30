@@ -4,14 +4,13 @@ import path from 'node:path';
 
 import { gitOrThrow } from '@/git';
 import { runSync } from '@/sync/run';
-import { gitRepo } from '@/testing/git-repo';
+import { commitAll, gitRepo } from '@/testing/git-repo';
 
 const list = 'version: 1\nfiles:\n  - path: package.json\n    rule: merge\n';
 const pkg = (validate: string) => JSON.stringify({ name: 'clutch', scripts: { validate } });
 
 async function commit(root: string) {
-  await gitOrThrow(root, 'add', '--all');
-  await gitOrThrow(root, 'commit', '--quiet', '--message', 'Next');
+  await commitAll(root, 'Next');
   return gitOrThrow(root, 'rev-parse', 'HEAD');
 }
 

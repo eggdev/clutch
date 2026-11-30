@@ -7,13 +7,16 @@ import type { Run } from '@tools/github/stack';
 export const clutch = (...args: Array<string>) => ['bun', 'tools/clutch.ts', ...args];
 
 /** Runs a command and returns its trimmed output, or throws with its error. */
-export async function must(run: Run, command: Array<string>, options?: { inherit?: boolean }) {
+export async function must(run: Run, command: Array<string>, options?: Parameters<Run>[1]) {
   const result = await run(command, options);
   if (!result.ok) {
     throw new Error(`${command.join(' ')} failed: ${result.err || result.out}`);
   }
   return result.out.trim();
 }
+
+/** One GitHub CLI call that must succeed. */
+export const gh = (run: Run, ...args: Array<string>) => must(run, ['gh', ...args]);
 
 export function defaultBranch(run: Run) {
   return must(run, [

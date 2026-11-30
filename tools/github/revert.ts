@@ -2,6 +2,8 @@ import path from 'node:path';
 import { parseArgs } from 'node:util';
 
 import { autoMerged } from '@tools/github/auto-revert';
+import { runCommand } from '@tools/github/command';
+import { must } from '@tools/github/github';
 import type { Run } from '@tools/github/stack';
 import { changesetDir, changesetText, packageName } from '@tools/release/changeset';
 
@@ -41,14 +43,6 @@ const writeFile: Write = async (file, text) => {
   await Bun.write(file, text);
 };
 
-async function must(run: Run, command: Array<string>, env?: Record<string, string>) {
-  const result = await run(command, env ? { env } : undefined);
-  if (!result.ok) {
-    throw new Error(`${command.join(' ')} failed: ${result.err || result.out}`);
-  }
-  return result.out.trim();
-}
-
 /** The label of the issues that propose to tighten a risk path after a revert. */
 export const tightenLabel = 'risk-tighten';
 
@@ -84,8 +78,8 @@ async function fileTightenIssue(
       '--json',
     ]),
   ) as { files?: Array<RiskFile> };
-  const env = token ? { GH_TOKEN: token } : undefined;
-  await must(run, ['gh', 'label', 'create', tightenLabel, '--force', '--color', 'd93f0b'], env);
+  const options = token ? { env: { GH_TOKEN: token } } : undefined;
+  await must(run, ['gh', 'label', 'create', tightenLabel, '--force', '--color', 'd93f0b'], options);
   return must(
     run,
     [
@@ -99,7 +93,7 @@ async function fileTightenIssue(
       '--body',
       tightenBody(pr, url, risk.files ?? []),
     ],
-    env,
+    options,
   );
 }
 
@@ -203,20 +197,9 @@ export async function runRevert(
   return 0;
 }
 
-const spawn: Run = async (command, options) => {
-  const env = options?.env ? { ...process.env, ...options.env } : undefined;
-  const proc = Bun.spawn(command, { cwd: root, env, stdout: 'pipe', stderr: 'pipe' });
-  const [out, err, code] = await Promise.all([
-    new Response(proc.stdout).text(),
-    new Response(proc.stderr).text(),
-    proc.exited,
-  ]);
-  return { ok: code === 0, out, err };
-};
-
 if (import.meta.main) {
   try {
-    process.exit(await runRevert(process.argv.slice(2), spawn));
+    process.exit(await runRevert(process.argv.slice(2), runCommand));
   } catch (error) {
     console.error(error instanceof Error ? error.message : String(error));
     process.exit(1);

@@ -54,9 +54,9 @@ test('the validator names the path of each bad value', () => {
   });
   expect(parsed).toBeUndefined();
   expect(errors).toEqual([
-    { path: 'unmatched', message: 'Expected low, medium, high, one-way-door.' },
-    { path: 'rules.0.colour', message: 'Unknown key.' },
-    { path: 'rules.0.paths', message: 'Expected a list of globs.' },
+    { path: 'unmatched', message: 'Expected "low" | "medium" | "high" | "one-way-door"' },
+    { path: 'rules.0.colour', message: 'Expected no excess property' },
+    { path: 'rules.0.paths', message: 'Expected array' },
   ]);
 });
 
@@ -72,6 +72,40 @@ test('a valid config fills in an empty except list', () => {
       { tier: 'one-way-door', paths: [], except: [], guardrails: 'tools/guardrail-files.json' },
     ],
   });
+});
+
+test.each([
+  ['schema version', { schemaVersion: 2 }, 'schemaVersion'],
+  ['unknown root key', { colour: 'red' }, 'colour'],
+  ['empty rules', { rules: [] }, 'rules'],
+  ['unknown rule key', { rules: [{ tier: 'low', colour: 'red' }] }, 'rules.0.colour'],
+  ['invalid tier', { rules: [{ tier: 'severe' }] }, 'rules.0.tier'],
+  ['nonstring glob', { rules: [{ tier: 'low', paths: [1] }] }, 'rules.0.paths.0'],
+  ['nonstring exception', { rules: [{ tier: 'low', except: [1] }] }, 'rules.0.except.0'],
+  ['empty guardrail path', { rules: [{ tier: 'low', guardrails: '' }] }, 'rules.0.guardrails'],
+  ['empty lines', { rules: [{ tier: 'low', lines: [] }] }, 'rules.0.lines'],
+  ['empty regex', { rules: [{ tier: 'low', lines: [''] }] }, 'rules.0.lines'],
+  ['empty journeys', { rules: [{ tier: 'low', journeys: [] }] }, 'rules.0.journeys'],
+  ['nonstring journey', { rules: [{ tier: 'low', journeys: [1] }] }, 'rules.0.journeys.0'],
+])('the risk schema rejects %s before classification', (_name, invalid, errorPath) => {
+  const result = validateRiskConfig({
+    schemaVersion: 1,
+    unmatched: 'high',
+    rules: [{ tier: 'low' }],
+    ...invalid,
+  });
+  expect(result.config).toBeUndefined();
+  expect(result.errors.map((error) => error.path)).toContain(errorPath);
+});
+
+test('guardrail expansion cannot mutate another rule’s default paths', () => {
+  const { config: parsed } = validateRiskConfig({
+    schemaVersion: 1,
+    unmatched: 'high',
+    rules: [{ tier: 'low' }, { tier: 'high' }],
+  });
+  parsed?.rules[0]?.paths.push('docs/**');
+  expect(parsed?.rules[1]?.paths).toEqual([]);
 });
 
 test('a lines rule matches a file only by a changed line, and a file with no diff matches', () => {

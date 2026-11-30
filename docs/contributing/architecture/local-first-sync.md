@@ -176,8 +176,9 @@ the same, so loading the local database needs no decode.
   reports one sentence, and the next change saves again.
 - Only the sync package uses the network or device storage on the client. The
   [client lint rules](../setup/lint-rules.md#client-code) reject the others.
-- The transport and its Effect code load after the first paint. The first
-  screen holds no Effect code, and `check-bundle` proves it.
+- The transport loads after the first paint. The screen itself uses Effect UI.
+  `check-bundle` enforces its first-screen module budget and rejects the retired
+  React/One stack.
 - A page with no paint still connects. A page that loads hidden connects at
   once. A background tab gets no frame callback, so it connects after 500 ms.
   Without this limit, it misses live deltas until a person opens it.

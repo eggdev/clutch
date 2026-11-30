@@ -1,4 +1,4 @@
-import { must } from '@tools/github/auto-merge-enable';
+import { must } from '@tools/github/github';
 import type { Run } from '@tools/github/stack';
 import ts from 'typescript';
 import { parse } from 'yaml';

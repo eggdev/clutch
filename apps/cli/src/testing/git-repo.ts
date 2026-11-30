@@ -50,3 +50,9 @@ export async function gitRepo(
     [Symbol.asyncDispose]: () => rm(parent, { recursive: true, force: true }),
   };
 }
+
+/** Stages every fixture change and commits it without changing commit options under test. */
+export async function commitAll(root: string, message = 'Sync') {
+  await gitOrThrow(root, 'add', '--all');
+  await gitOrThrow(root, 'commit', '--quiet', '--message', message);
+}

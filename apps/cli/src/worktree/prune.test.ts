@@ -3,7 +3,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import { gitOrThrow } from '@/git';
-import { gitRepo } from '@/testing/git-repo';
+import { commitAll, gitRepo } from '@/testing/git-repo';
 import { gitBackend } from '@/worktree/git-backend';
 import type { ListedWorktree } from '@/worktree/list';
 import { pruneWorktrees } from '@/worktree/prune';
@@ -26,8 +26,7 @@ async function fixture() {
   };
   const commit = async (name: string, file = `${name}.txt`) => {
     await writeFile(path.join(at(name), file), `${file}\n`);
-    await gitOrThrow(at(name), 'add', '--all');
-    await gitOrThrow(at(name), 'commit', '--quiet', '--message', file);
+    await commitAll(at(name), file);
     return gitOrThrow(at(name), 'rev-parse', 'HEAD');
   };
   const push = (name: string) =>
@@ -74,8 +73,7 @@ test('prune removes a squash-merged checkout and its branch, and a closed one bu
   await f.finished('closed', 'CLOSED');
   // A squash merge leaves the branch's commits off main.
   await f.repo.write({ 'squash.txt': 'squash\n' });
-  await gitOrThrow(f.repo.root, 'add', '--all');
-  await gitOrThrow(f.repo.root, 'commit', '--quiet', '--message', 'Squash merge');
+  await commitAll(f.repo.root, 'Squash merge');
   const results = await f.prune();
   // git lists the checkouts by name.
   expect(results.map(({ branch, action }) => [branch, action])).toEqual([
@@ -179,8 +177,7 @@ test('prune finds a worktree that T3 Code made under ~/.t3/worktrees', async () 
   const branch = 'clutch/sh-1000-fix';
   await gitOrThrow(f.repo.root, 'worktree', 'add', '--quiet', '-b', branch, t3, 'main');
   await writeFile(path.join(t3, 'fix.txt'), 'fix\n');
-  await gitOrThrow(t3, 'add', '--all');
-  await gitOrThrow(t3, 'commit', '--quiet', '--message', 'Fix');
+  await commitAll(t3, 'Fix');
   await gitOrThrow(f.repo.root, 'merge', '--quiet', '--no-ff', '--no-edit', branch);
   f.pr(branch, 'MERGED', await gitOrThrow(t3, 'rev-parse', 'HEAD'));
   const results = await f.prune();

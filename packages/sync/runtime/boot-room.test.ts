@@ -274,3 +274,58 @@ test('the writer makes room, a tab that is not the writer saves a row after it, 
   expect(saved?.tables.Card).toEqual([{ id: 'c9', title: 'Live' }]);
   expect(saved?.pending).toHaveLength(1);
 });
+
+test('stopping cancels an unresolved retry wait and future writer acquisition', async () => {
+  const memory = memoryLocalDatabase(manyRecords());
+  const waiting = Promise.withResolvers<null>();
+  let attempts = 0;
+  const database: LocalDatabase = {
+    ...memory,
+    isWriter: () => false,
+    writer: new Promise(() => {}),
+    save: () => {
+      attempts += 1;
+      return Promise.reject(new Error('offline storage'));
+    },
+  };
+  const pool = await loadPool(
+    database,
+    [renameLocal],
+    [cards],
+    undefined,
+    () => {},
+    () => {
+      waiting.resolve(null);
+      return new Promise(() => {});
+    },
+  );
+  await waiting.promise;
+  await pool.stop();
+  pool.run(rename, { id: 'c1', title: 'After stop' });
+  await settle();
+  expect(attempts).toBe(1);
+});
+
+test('a report callback defect leaves the scoped save worker available for the next change', async () => {
+  const memory = memoryLocalDatabase(manyRecords());
+  const reported = Promise.withResolvers<null>();
+  let attempts = 0;
+  const database: LocalDatabase = {
+    ...memory,
+    save: (save) => {
+      attempts += 1;
+      return attempts === 1 ? Promise.reject(new Error('storage failed')) : memory.save(save);
+    },
+  };
+  const pool = await loadPool(database, [renameLocal], [cards], undefined, () => {
+    reported.resolve(null);
+    throw new Error('report failed');
+  });
+  await reported.promise;
+  pool.run(rename, { id: 'c1', title: 'After report defect' });
+  await settle();
+  await pool.stop();
+  expect(attempts).toBe(2);
+  const state = await memory.read();
+  expect(state?.pending).toHaveLength(1);
+});

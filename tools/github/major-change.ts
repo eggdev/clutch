@@ -1,5 +1,5 @@
-import { gh } from '@tools/github/auto-merge-enable';
 import type { ChangedFile } from '@tools/github/bot-rule';
+import { gh } from '@tools/github/github';
 import type { Run } from '@tools/github/stack';
 import { bumpOf } from '@tools/release/changeset';
 

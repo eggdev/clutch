@@ -4,7 +4,7 @@ import path from 'node:path';
 
 import { gitOrThrow as git } from '@/git';
 import { installTemplate } from '@/install-template';
-import { gitRepo } from '@/testing/git-repo';
+import { commitAll, gitRepo } from '@/testing/git-repo';
 import { copyList, existing, install } from '@/testing/install';
 
 test('the install switches the checkout to a new branch from the default branch, and copies the files there', async () => {
@@ -20,8 +20,7 @@ test('the install switches the checkout to a new branch from the default branch,
   );
   await git(project.root, 'switch', '--quiet', '--create', 'feat/rebuild');
   await project.write({ 'feature.ts': 'export {};\n' });
-  await git(project.root, 'add', '--all');
-  await git(project.root, 'commit', '--quiet', '--message', 'Feature work');
+  await commitAll(project.root, 'Feature work');
 
   const result = await install(project.root, template.root, { take: ['AGENTS.md'] });
 
@@ -136,8 +135,7 @@ test('skill symlinks stay symlinks, so Claude finds the skills that live in .age
   });
   await mkdir(path.join(template.root, '.claude/skills'), { recursive: true });
   await symlink('../../.agents/skills/kickoff', path.join(template.root, '.claude/skills/kickoff'));
-  await git(template.root, 'add', '--all');
-  await git(template.root, 'commit', '--quiet', '--message', 'Link the skill');
+  await commitAll(template.root, 'Link the skill');
   await using project = await gitRepo({ 'package.json': '{}' }, { name: 'shop' });
 
   await install(project.root, template.root);

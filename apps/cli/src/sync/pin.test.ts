@@ -6,7 +6,7 @@ import { gitOrThrow } from '@/git';
 import { bodyHash, planPin, setPin } from '@/sync/pin';
 import { runSync } from '@/sync/run';
 import { lineagePath } from '@/sync/source';
-import { gitRepo } from '@/testing/git-repo';
+import { commitAll, gitRepo } from '@/testing/git-repo';
 
 /** A mise.toml with the clutch pin at `version`, a tool at `gh`, and an [env] value. */
 const mise = (gh: string, env = 'PORT = "1355"', version = '0.1.0') =>
@@ -23,8 +23,7 @@ const mise = (gh: string, env = 'PORT = "1355"', version = '0.1.0') =>
 const readMise = (root: string) => readFile(path.join(root, 'mise.toml'), 'utf-8');
 
 async function commit(root: string, message: string) {
-  await gitOrThrow(root, 'add', '--all');
-  await gitOrThrow(root, 'commit', '--quiet', '--message', message);
+  await commitAll(root, message);
 }
 
 /** A Clutch checkout that ships mise.toml, with the release tag `v0.1.0`. */

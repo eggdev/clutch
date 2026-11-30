@@ -4,6 +4,7 @@ import path from 'node:path';
 
 import { bunTests, excludePattern, quarantined } from '@tools/flaky';
 import type { FlakyTest } from '@tools/flaky';
+import { testCases } from '@tools/junit';
 
 /**
  * Runs a test command and fails when it takes longer than its budget. A slow
@@ -73,17 +74,6 @@ export type FileTiming = { readonly file: string; readonly seconds: number };
 export type TestTiming = { readonly file: string; readonly name: string; readonly seconds: number };
 export type Timings = { readonly files: Array<FileTiming>; readonly tests: Array<TestTiming> };
 
-const decode = (text: string) =>
-  text
-    .replaceAll('&quot;', '"')
-    .replaceAll('&apos;', "'")
-    .replaceAll('&lt;', '<')
-    .replaceAll('&gt;', '>')
-    .replaceAll('&amp;', '&');
-
-const attribute = (tag: string, name: string) =>
-  decode(new RegExp(`\\s${name}="([^"]*)"`, 'u').exec(tag)?.[1] ?? '');
-
 /**
  * The time of each test in a bun JUnit report, and the total time of each file,
  * which is the sum of its tests. A skipped test has no time. A test in a
@@ -91,19 +81,8 @@ const attribute = (tag: string, name: string) =>
  */
 export function parseTimings(junit: string): Timings {
   const tests: Array<TestTiming> = [];
-  const testcase = /<testcase\b([^>]*?)(\/>|>([\s\S]*?)<\/testcase>)/gu;
-  for (const match of junit.matchAll(testcase)) {
-    const tag = match[1];
-    if ((match[3] ?? '').includes('<skipped')) {
-      continue;
-    }
-    const classname = attribute(tag, 'classname');
-    const name = attribute(tag, 'name');
-    tests.push({
-      file: attribute(tag, 'file'),
-      name: classname ? `${classname} > ${name}` : name,
-      seconds: Number(attribute(tag, 'time')) || 0,
-    });
+  for (const { file, name, classname, seconds } of testCases(junit)) {
+    tests.push({ file, name: classname ? `${classname} > ${name}` : name, seconds });
   }
   const perFile = new Map<string, number>();
   for (const test of tests) {

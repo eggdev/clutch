@@ -1,32 +1,39 @@
+import { Schema } from 'effect';
 import { parse } from 'yaml';
 
 import { gitProgram } from '@/git';
 import { releaseAt } from '@/release';
 import { fingerprint, gitBytes, safeRelative, tree } from '@/review-source';
+import { schemaErrors } from '@/schema-errors';
 import type { SyncFile, SyncSource } from '@/sync/engine';
 import { pinFile, pinVersion, setPin } from '@/sync/pin';
 
 const filesList = 'clutch.files.yaml';
 /** The record of what the last sync or install wrote, in each project. */
 export const lineagePath = '.clutch/lineage.json';
-const rules = new Set(['managed', 'merge', 'seed']);
-
-type Entry = {
-  path: string;
-  rule: 'managed' | 'merge' | 'seed';
-  capability?: string;
-  group?: string;
-  /** A seed entry only: sync adds a file here that the project lacks, once. See sync/seed-adds.ts. */
-  add_on_sync?: boolean;
-};
-type FilesList = {
-  version: number;
-  files: Array<Entry>;
-  /** Hashes of older Clutch copies, by path. */
-  known?: Record<string, string>;
-  retired?: Array<string>;
-  exclude?: Array<string>;
-};
+const Entry = Schema.Struct({
+  path: Schema.String,
+  rule: Schema.Literals(['managed', 'merge', 'seed']),
+  capability: Schema.optional(Schema.String),
+  group: Schema.optional(Schema.String),
+  add_on_sync: Schema.optional(Schema.Boolean),
+}).check(
+  Schema.makeFilter(
+    (entry) =>
+      entry.add_on_sync === undefined ||
+      (entry.add_on_sync === true && entry.rule === 'seed') ||
+      `${entry.path} has add_on_sync. Only a seed entry takes it, and only as true.`,
+  ),
+);
+const FilesList = Schema.Struct({
+  version: Schema.Literal(1),
+  files: Schema.Array(Entry),
+  known: Schema.optional(Schema.Record(Schema.String, Schema.String)),
+  retired: Schema.optional(Schema.Array(Schema.String)),
+  exclude: Schema.optional(Schema.Array(Schema.String)),
+});
+type Entry = typeof Entry.Type;
+type FilesList = typeof FilesList.Type;
 
 /** What one Clutch commit puts in a project: managed files for the engine, plus merge and seed files. */
 export type ClutchSource = {
@@ -59,26 +66,23 @@ function pinned(file: SyncFile | null, release: string | null): SyncFile | null 
 const covers = (entry: string, file: string) =>
   entry.endsWith('/') ? file.startsWith(entry) : file === entry;
 
-function checkList(list: FilesList) {
-  if (list.version !== 1 || !Array.isArray(list.files)) {
-    throw new Error(`${filesList}: expected version: 1 and a files list.`);
+function readList(data: unknown): FilesList {
+  const decoded = Schema.decodeUnknownResult(FilesList, { errors: 'all' })(data);
+  if (decoded._tag === 'Failure') {
+    throw new Error(
+      `${filesList}: ${schemaErrors(decoded.failure)
+        .map((error) => `${error.path}: ${error.message}`)
+        .join('; ')}`,
+    );
   }
+  const list = decoded.success;
   for (const entry of list.files) {
     safeRelative(entry.path);
-    if (!rules.has(entry.rule)) {
-      throw new Error(
-        `${filesList}: ${entry.path} has the rule ${entry.rule}. Use managed, merge or seed.`,
-      );
-    }
-    if (entry.add_on_sync !== undefined && (entry.add_on_sync !== true || entry.rule !== 'seed')) {
-      throw new Error(
-        `${filesList}: ${entry.path} has add_on_sync. Only a seed entry takes it, and only as true.`,
-      );
-    }
   }
   for (const item of [...(list.retired ?? []), ...(list.exclude ?? [])]) {
     safeRelative(item);
   }
+  return list;
 }
 
 /** The entry that decides `file`: the one with the longest path that covers it. */
@@ -123,8 +127,7 @@ export async function loadClutchSource(
     );
   }
   const listBytes = await gitBytes(template, ['show', `${commit}:${filesList}`]);
-  const list = parse(listBytes.toString()) as FilesList;
-  checkList(list);
+  const list = readList(parse(listBytes.toString()));
   const excluded = list.exclude ?? [];
   const all = await tree(
     template,

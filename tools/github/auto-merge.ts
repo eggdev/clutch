@@ -3,7 +3,7 @@ import path from 'node:path';
 import { parseArgs } from 'node:util';
 
 import { actionsApp, checkConclusions } from '@tools/github/auto-merge-checks';
-import { enableAutoMerge, gh, hasMarker, must } from '@tools/github/auto-merge-enable';
+import { enableAutoMerge, hasMarker } from '@tools/github/auto-merge-enable';
 import {
   blockers,
   dryRunComment,
@@ -23,6 +23,8 @@ import { botKind, gardeningProblems, renovateProblems, syncProblems } from '@too
 import type { ChangedFile } from '@tools/github/bot-rule';
 import { retrying } from '@tools/github/command';
 import { contractBreaks } from '@tools/github/contract-breaks';
+import { gh, must } from '@tools/github/github';
+import { requiredChecks } from '@tools/github/main-checks';
 import { majorChange } from '@tools/github/major-change';
 import type { Run } from '@tools/github/stack';
 
@@ -67,18 +69,6 @@ export async function readConfig(): Promise<Config> {
   const owner =
     typeof automerge.owner === 'string' && automerge.owner ? automerge.owner : undefined;
   return { mode: mode as Mode, step: step as Step, owner };
-}
-
-/** The required status checks of the default branch, plus agent review. */
-async function requiredChecks(run: Run, repo: string, branch: string) {
-  const out = await gh(
-    run,
-    'api',
-    `repos/${repo}/rules/branches/${branch}`,
-    '--jq',
-    '[.[] | select(.type == "required_status_checks") | .parameters.required_status_checks[].context]',
-  );
-  return [...new Set(JSON.parse(out) as Array<string>)];
 }
 
 /**

@@ -6,7 +6,7 @@ import { gitOrThrow } from '@/git';
 import { syncCommand } from '@/sync-command';
 import { runSync } from '@/sync/run';
 import { lineagePath } from '@/sync/source';
-import { gitRepo } from '@/testing/git-repo';
+import { commitAll, gitRepo } from '@/testing/git-repo';
 
 const list = [
   'version: 1',
@@ -39,8 +39,7 @@ async function clutch() {
   const first = await gitOrThrow(repo.root, 'rev-parse', 'HEAD');
   await gitOrThrow(repo.root, 'rm', '--quiet', 'tools/old.ts');
   await repo.write({ 'tools/check.ts': 'v2\n', 'tools/new.ts': 'new\n' });
-  await gitOrThrow(repo.root, 'add', '--all');
-  await gitOrThrow(repo.root, 'commit', '--quiet', '--message', 'Second');
+  await commitAll(repo.root, 'Second');
   const second = await gitOrThrow(repo.root, 'rev-parse', 'HEAD');
   return { repo, first, second };
 }
@@ -58,11 +57,6 @@ function project(files: Record<string, string> = {}) {
     ...files,
   });
 }
-
-const commitAll = async (root: string) => {
-  await gitOrThrow(root, 'add', '--all');
-  await gitOrThrow(root, 'commit', '--quiet', '--message', 'Sync');
-};
 
 test('a sync writes managed files, merges package.json and skips seed files, then --check is clean', async () => {
   const { repo: template, first } = shared;

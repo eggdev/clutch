@@ -1,7 +1,8 @@
-import { Effect, Schema, SchemaGetter, SchemaIssue } from 'effect';
+import { Effect, Schema, SchemaGetter } from 'effect';
 
 import { BudgetsSchema, CoreDecisionSchema, coreJourneys } from '@/clutch-config/core-journeys';
 import { IntakeSchema } from '@/clutch-config/intake';
+import { schemaErrors } from '@/schema-errors';
 
 const { optional } = Schema;
 const string = Schema.String;
@@ -164,15 +165,5 @@ export function validateClutchConfig(data: unknown): {
     // Configuration editors mutate the decoded YAML; Schema's readonly view has no runtime freeze.
     return { config: normalized(decoded.success) as ClutchConfig, errors: [] };
   }
-  const errors = SchemaIssue.makeFormatterStandardSchemaV1()(decoded.failure.issue).issues.map(
-    (issue) => {
-      let path = '';
-      for (const segment of issue.path ?? []) {
-        const key = typeof segment === 'object' ? segment.key : segment;
-        path += typeof key === 'number' ? `[${key}]` : `${path ? '.' : ''}${String(key)}`;
-      }
-      return { path, message: issue.message };
-    },
-  );
-  return { errors };
+  return { errors: schemaErrors(decoded.failure) };
 }

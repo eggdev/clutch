@@ -3,6 +3,7 @@ import path from 'node:path';
 
 import { quarantined, registryFile } from '@tools/flaky';
 import type { FlakyTest } from '@tools/flaky';
+import { testCases } from '@tools/junit';
 
 /**
  * The nightly flake hunt. `.github/workflows/flake-hunt.yml` runs the tests
@@ -22,32 +23,13 @@ export type Tally = {
   failed: number;
 };
 
-const decode = (text: string) =>
-  text
-    .replaceAll('&quot;', '"')
-    .replaceAll('&apos;', "'")
-    .replaceAll('&lt;', '<')
-    .replaceAll('&gt;', '>')
-    .replaceAll('&amp;', '&');
-
-const attribute = (tag: string, name: string) =>
-  decode(new RegExp(`\\s${name}="([^"]*)"`, 'u').exec(tag)?.[1] ?? '');
-
 /** The passes and failures of each test in a bun JUnit report, by file and name. A skipped run counts as neither. */
 export function tally(junit: string): Array<Tally> {
   const tests = new Map<string, Tally>();
-  const testcase = /<testcase\b([^>]*?)(\/>|>([\s\S]*?)<\/testcase>)/gu;
-  for (const match of junit.matchAll(testcase)) {
-    const tag = match[1];
-    const body = match[3] ?? '';
-    if (body.includes('<skipped')) {
-      continue;
-    }
-    const file = attribute(tag, 'file');
-    const name = attribute(tag, 'name');
+  for (const { file, name, failed } of testCases(junit)) {
     const key = `${file}\n${name}`;
     const entry = tests.get(key) ?? { file, name, passed: 0, failed: 0 };
-    if (body.includes('<failure') || body.includes('<error')) {
+    if (failed) {
       entry.failed += 1;
     } else {
       entry.passed += 1;

@@ -5,7 +5,7 @@ import path from 'node:path';
 import { gitOrThrow } from '@/git';
 import { runSync } from '@/sync/run';
 import { lineagePath } from '@/sync/source';
-import { gitRepo } from '@/testing/git-repo';
+import { commitAll, gitRepo } from '@/testing/git-repo';
 
 const list = [
   'version: 1',
@@ -35,8 +35,7 @@ async function clutch() {
     'docs/deleted.md': 'gone v2\n',
     'AGENTS.md': 'agents v2\n',
   });
-  await gitOrThrow(repo.root, 'add', '--all');
-  await gitOrThrow(repo.root, 'commit', '--quiet', '--message', 'Second');
+  await commitAll(repo.root, 'Second');
   await gitOrThrow(repo.root, 'tag', 'v1.1.0');
   return repo;
 }
@@ -57,11 +56,6 @@ function project() {
     'docs/deleted.md': 'gone\n',
     'AGENTS.md': 'project agents\n',
   });
-}
-
-async function commitAll(root: string) {
-  await gitOrThrow(root, 'add', '--all');
-  await gitOrThrow(root, 'commit', '--quiet', '--message', 'Sync');
 }
 
 test('a sync lists the seed pages that Clutch changed, and not the others', async () => {

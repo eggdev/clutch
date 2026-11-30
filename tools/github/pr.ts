@@ -5,6 +5,7 @@ import { parseArgs } from 'node:util';
 import { babysit } from '@tools/github/babysit-session';
 import { openAsBot } from '@tools/github/bot-open';
 import { markBranchDone, ready, recordForkPoint, sync } from '@tools/github/branch';
+import { runCommand } from '@tools/github/command';
 import { failures, renderFailures } from '@tools/github/failures';
 import { prFindings, renderFindings, unanswered } from '@tools/github/findings';
 import {
@@ -376,23 +377,9 @@ export async function runPr(
   return await entry[1](rest);
 }
 
-const spawn: Run = async (command, options) => {
-  const proc = Bun.spawn(command, {
-    cwd: root,
-    stdout: options?.inherit ? 'inherit' : 'pipe',
-    stderr: options?.inherit ? 'inherit' : 'pipe',
-  });
-  const [out, err, code] = await Promise.all([
-    options?.inherit ? '' : new Response(proc.stdout).text(),
-    options?.inherit ? '' : new Response(proc.stderr).text(),
-    proc.exited,
-  ]);
-  return { ok: code === 0, out, err };
-};
-
 if (import.meta.main) {
   try {
-    process.exit(await runPr(process.argv.slice(2), spawn));
+    process.exit(await runPr(process.argv.slice(2), runCommand));
   } catch (error) {
     console.error(error instanceof Error ? error.message : String(error));
     process.exit(1);

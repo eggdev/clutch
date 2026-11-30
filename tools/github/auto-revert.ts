@@ -3,6 +3,8 @@ import { parseArgs } from 'node:util';
 
 import { isAgentPr } from '@tools/github/auto-merge-rules';
 import type { Pr } from '@tools/github/auto-merge-rules';
+import { runCommand } from '@tools/github/command';
+import { must } from '@tools/github/github';
 import { isRed, latestChecks, requiredChecks } from '@tools/github/main-checks';
 import type { CheckRun } from '@tools/github/main-checks';
 import type { Run } from '@tools/github/stack';
@@ -34,14 +36,6 @@ export const enabledMarker = '<!-- automerge-enabled:';
 
 /** The release commit that the Release workflow pushes after each merge. */
 const releaseCommit = /^chore\(release\)/u;
-
-async function must(run: Run, command: Array<string>) {
-  const result = await run(command);
-  if (!result.ok) {
-    throw new Error(`${command.join(' ')} failed: ${result.err || result.out}`);
-  }
-  return result.out.trim();
-}
 
 /**
  * Whether auto-merge merged `pr`: a bot posted the enabled marker on it. Only a
@@ -375,20 +369,10 @@ export async function runAutoRevert(
   return 0;
 }
 
-const spawn: Run = async (command) => {
-  const proc = Bun.spawn(command, { cwd: root, stdout: 'pipe', stderr: 'pipe' });
-  const [out, err, code] = await Promise.all([
-    new Response(proc.stdout).text(),
-    new Response(proc.stderr).text(),
-    proc.exited,
-  ]);
-  return { ok: code === 0, out, err };
-};
-
 if (import.meta.main) {
   try {
     const watch = await readWatch(path.join(root, 'clutch.yaml'));
-    process.exit(await runAutoRevert(process.argv.slice(2), spawn, { watch }));
+    process.exit(await runAutoRevert(process.argv.slice(2), runCommand, { watch }));
   } catch (error) {
     console.error(error instanceof Error ? error.message : String(error));
     process.exit(1);
