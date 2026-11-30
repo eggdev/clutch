@@ -7,12 +7,3 @@ export function syncUrl(): string {
   url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:';
   return url.href;
 }
-
-/**
- * After a session ends, or a newer build takes the local database, the page
- * loads again from its start. It does not call `restart` first: a start in
- * the old page would open the old build on a database that may be newer.
- */
-export function afterSessionEnded(): void {
-  location.assign('/');
-}

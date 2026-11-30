@@ -3,16 +3,14 @@ import '@effect/ui-native/networking';
 import * as Native from '@effect/ui-native/Native';
 import * as NativeApp from '@effect/ui-native/NativeApp';
 import * as NativeRouter from '@effect/ui-native/NativeRouter';
+import { clientLifetime } from '@repo/application/ui/client';
+import { AppRoute } from '@repo/application/ui/routes';
 import { Button } from '@repo/design-system/ui/native';
 import { nativeTokens } from '@repo/design-system/ui/native-tokens';
-import { ClientSync } from '@repo/sync/ui/client';
-import { clientLifetime } from '@repo/sync/ui/client-lifetime';
-import { ReportLog } from '@repo/sync/ui/report-log';
 import { Deferred, Effect, Layer, Schema } from 'effect';
 
-import { startClient } from '@/lib/start';
+import { application } from '@/lib/start';
 import { App } from '@/src/app';
-import { AppRoute } from '@/src/routes';
 
 const Retry = UiSchema.TaggedEnum({ ClickedRetry: {} });
 const RetryEvent = UiSchema.TaggedEnum({ RequestedRetry: {} });
@@ -56,24 +54,15 @@ const attempt = Effect.gen(function* () {
       ? { 'x-dev-organization-id': organization }
       : {};
   });
-  const lost = yield* Deferred.make<null>();
-  yield* Effect.raceFirst(
-    clientLifetime(
-      () => startClient(() => Effect.runSync(Deferred.succeed(lost, null)), headers),
-      ({ pool, reports }) =>
-        NativeApp.mountEffect(App, NativeRouter.props(AppRoute)).pipe(
-          Effect.provide(
-            Layer.mergeAll(
-              ReportLog.layer(reports),
-              ClientSync.layer(pool),
-              NativeRouter.layer({ routes: AppRoute, prefixes: ['clutch://', 'clutch-dev://'] }),
-            ),
-          ),
-          Effect.andThen(Effect.never),
-        ),
-      failure,
+  yield* clientLifetime(
+    application(headers),
+    NativeApp.mountEffect(App, NativeRouter.props(AppRoute)).pipe(
+      Effect.provide(
+        NativeRouter.layer({ routes: AppRoute, prefixes: ['clutch://', 'clutch-dev://'] }),
+      ),
+      Effect.andThen(Effect.never),
     ),
-    Deferred.await(lost),
+    failure,
   );
 });
 NativeApp.register(Layer.effectDiscard(attempt.pipe(Effect.forever)));

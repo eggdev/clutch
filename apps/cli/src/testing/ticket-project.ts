@@ -12,7 +12,7 @@ import { gitRepo } from '@/testing/git-repo';
 export const main = path.join(import.meta.dir, '..', 'main.ts');
 
 const config =
-  'schemaVersion: 1\nproject: shop\ntemplate:\n  repo: eggdev/clutch\n  mode: sync\ncapabilities: {}\ntickets:\n  prefix: SH\n';
+  'schemaVersion: 1\nproject: shop\ntemplate:\n  repo: eggdev/clutch\ncapabilities: {}\ntickets:\n  prefix: SH\n';
 
 /** A phase file with the limits and the phase entries of one test. */
 export const phaseFile = (limits: string, phases: string) =>

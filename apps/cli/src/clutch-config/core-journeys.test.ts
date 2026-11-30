@@ -6,7 +6,7 @@ import { validateClutchConfig } from '@/clutch-config/schema';
 const valid = {
   schemaVersion: 1,
   project: 'shop',
-  template: { repo: 'eggdev/clutch', mode: 'sync' },
+  template: { repo: 'eggdev/clutch' },
   capabilities: { root_agents_md: 'adopted' },
 };
 

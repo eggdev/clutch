@@ -6,19 +6,18 @@ import { isMap, isSeq, parseDocument } from 'yaml';
 import type { Detection } from '@/detect-project';
 import { formatFile } from '@/format';
 import { gitOrThrow } from '@/git';
+import { loadTemplateSource } from '@/install/source';
+import { writeEntry } from '@/install/write';
 import { mergePackageJson } from '@/merge-package-json';
 import type { Conflict } from '@/merge-package-json';
 import { mergePrimitives } from '@/merge-primitives';
 import { fingerprint, gitBytes } from '@/review-source';
-import { writeEntry } from '@/sync/engine';
-import type { SyncFile } from '@/sync/engine';
-import { bodyHash, pinFile } from '@/sync/pin';
-import { lineagePath, loadClutchSource } from '@/sync/source';
+import type { ReviewFile } from '@/review-source';
 
 type FileAction = { path: string; action: 'added' | 'replaced' | 'merged' };
 
 /** A file that the project already has with other content. A person keeps, takes or merges it. */
-export type InstallDecision = { path: string; rule: 'managed' | 'seed' };
+type InstallDecision = { path: string; rule: 'managed' | 'seed' };
 export type InstallAnswers = { keep: Array<string>; take: Array<string>; merge: Array<string> };
 
 type Merged = { content: string; conflicts: Array<Conflict> };
@@ -43,7 +42,7 @@ function mergeLines(project: string, template: string): Merged {
   return { content, conflicts: [] };
 }
 
-export const mergers: Record<
+const mergers: Record<
   string,
   (
     project: string,
@@ -129,16 +128,16 @@ function withMarkers(mine: Buffer, theirs: Buffer) {
 }
 
 type Planned = {
-  writes: Map<string, SyncFile>;
+  writes: Map<string, ReviewFile>;
   merges: Array<string>;
   marked: Map<string, string>;
-  kept: Record<string, string>;
   files: Array<FileAction>;
   decisions: Array<InstallDecision>;
+  asked: Set<string>;
 };
 
 async function planInstall(
-  source: Awaited<ReturnType<typeof loadClutchSource>>,
+  source: Awaited<ReturnType<typeof loadTemplateSource>>,
   project: Awaited<ReturnType<typeof projectFiles>>,
   answers: InstallAnswers,
 ): Promise<Planned> {
@@ -146,28 +145,26 @@ async function planInstall(
     writes: new Map(),
     merges: [],
     marked: new Map(),
-    kept: {},
     files: [],
     decisions: [],
+    asked: new Set(),
   };
   for (const [file] of source.merge) {
     if (project.has(file)) {
       planned.merges.push(file);
       planned.files.push({ path: file, action: 'merged' });
     } else {
-      planned.writes.set(file, source.merge.get(file) as SyncFile);
+      planned.writes.set(file, source.merge.get(file) as ReviewFile);
       planned.files.push({ path: file, action: 'added' });
     }
   }
-  // The pin in mise.toml is a managed file for install, and sync moves its version after that.
-  const managedFiles = new Map(source.managed.files);
-  if (source.pin) {
-    managedFiles.set(pinFile, source.pin);
-  }
   for (const rule of ['managed', 'seed'] as const) {
-    const files = rule === 'managed' ? managedFiles : source.seed;
+    const files = rule === 'managed' ? source.managed : source.seed;
     for (const [file, theirs] of files) {
       const mine = await project.read(file);
+      if (mine && mine.hash !== theirs.hash) {
+        planned.asked.add(file);
+      }
       if (!mine) {
         planned.writes.set(file, theirs);
         planned.files.push({ path: file, action: 'added' });
@@ -179,11 +176,7 @@ async function planInstall(
       } else if (answers.merge.includes(file) && rule === 'seed') {
         planned.marked.set(file, withMarkers(mine.content, theirs.content));
         planned.files.push({ path: file, action: 'merged' });
-      } else if (answers.keep.includes(file)) {
-        if (rule === 'managed') {
-          planned.kept[file] = theirs.hash;
-        }
-      } else {
+      } else if (!answers.keep.includes(file)) {
         planned.decisions.push({ path: file, rule });
       }
     }
@@ -191,16 +184,7 @@ async function planInstall(
   return planned;
 }
 
-function checkAnswers(
-  answers: InstallAnswers,
-  decisions: Array<InstallDecision>,
-  planned: Planned,
-) {
-  const asked = new Set([
-    ...decisions.map((item) => item.path),
-    ...planned.files.map((item) => item.path),
-    ...Object.keys(planned.kept),
-  ]);
+function checkAnswers(answers: InstallAnswers, asked: Set<string>) {
   for (const file of [...answers.keep, ...answers.take, ...answers.merge]) {
     if (!asked.has(file)) {
       throw new Error(
@@ -215,7 +199,7 @@ function checkAnswers(
  * branch. A file the project already has with other content needs a person's
  * answer. Until each one has an answer, nothing changes and no branch exists.
  * With every answer, it switches to a new branch, writes the files, the
- * manifest and the lineage, and commits.
+ * installation manifest, and commits.
  */
 export async function installTemplate(options: {
   project: Extract<Detection, { kind: 'existing' }>;
@@ -225,10 +209,10 @@ export async function installTemplate(options: {
   const { project, template } = options;
   const answers: InstallAnswers = { keep: [], take: [], merge: [], ...options.answers };
   const commit = await gitOrThrow(template, 'rev-parse', 'HEAD');
-  const source = await loadClutchSource(template, commit);
+  const source = await loadTemplateSource(template, commit);
   const mine = await projectFiles(project.root, project.defaultBranch);
   const planned = await planInstall(source, mine, answers);
-  checkAnswers(answers, planned.decisions, planned);
+  checkAnswers(answers, planned.asked);
   if (planned.decisions.length > 0) {
     return { status: 'decisions' as const, decisions: planned.decisions };
   }
@@ -252,7 +236,7 @@ export async function installTemplate(options: {
   for (const name of planned.merges) {
     const merged = mergers[path.basename(name)](
       await gitOrThrow(root, 'show', `${project.defaultBranch}:${name}`),
-      (source.merge.get(name) as SyncFile).content.toString(),
+      (source.merge.get(name) as ReviewFile).content.toString(),
     );
     await writeFile(path.join(root, name), merged.content);
     if (path.basename(name) === 'package.json') {
@@ -287,26 +271,6 @@ export async function installTemplate(options: {
   };
   await mkdir(path.join(root, path.dirname(manifestPath)), { recursive: true });
   await writeFile(path.join(root, manifestPath), `${JSON.stringify(manifest, null, 2)}\n`);
-  // Sync compares the pin's file by its body, so the lineage records that, as sync does.
-  const pinBody = source.pin ? bodyHash(source.pin.content.toString()) : undefined;
-  if (pinBody && planned.kept[pinFile]) {
-    planned.kept[pinFile] = pinBody;
-  }
-  const lineage = {
-    schemaVersion: 1,
-    templateRepo: '',
-    templateCommit: commit,
-    ...(source.release ? { release: source.release } : {}),
-    files: {
-      ...Object.fromEntries([...source.managed.files].map(([name, file]) => [name, file.hash])),
-      ...(pinBody ? { [pinFile]: pinBody } : {}),
-    },
-    ...(Object.keys(planned.kept).length > 0 ? { kept: planned.kept } : {}),
-    // Install writes each seed, so sync never adds an add_on_sync file again. See sync/seed-adds.ts.
-    ...(source.addOnSync.size > 0 ? { seeded: [...source.addOnSync].toSorted() } : {}),
-  };
-  await mkdir(path.join(root, path.dirname(lineagePath)), { recursive: true });
-  await writeFile(path.join(root, lineagePath), `${JSON.stringify(lineage, null, 2)}\n`);
   await gitOrThrow(root, 'add', '--all');
   await gitOrThrow(root, 'commit', '--quiet', '--message', 'Install template: copy files');
   return { status: 'installed' as const, manifest };

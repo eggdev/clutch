@@ -74,7 +74,7 @@ const issue = '# CL-001: Write the answer\n\nWrite answer.txt.\n';
 const config = [
   'schemaVersion: 1',
   'project: shop',
-  'template: { repo: eggdev/clutch, mode: sync }',
+  'template: { repo: eggdev/clutch }',
   'capabilities: {}',
   'worktree:',
   '  root: ../shop.worktrees',

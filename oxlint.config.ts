@@ -72,6 +72,7 @@ export default defineConfig({
     { name: 'repo-effect', specifier: './tools/lint/effect-policy.mjs' },
     { name: 'repo-tests', specifier: './tools/lint/test-policy.mjs' },
     { name: 'repo-components', specifier: './tools/lint/component-policy.mjs' },
+    { name: 'repo-features', specifier: './tools/lint/feature-policy.mjs' },
     { name: 'repo-determinism', specifier: './tools/lint/determinism-policy.mjs' },
     { name: 'repo-layout', specifier: './tools/lint/layout-policy.mjs' },
   ],
@@ -158,6 +159,8 @@ export default defineConfig({
     // elements that they wrap. The design system and tests are exempt. See
     // docs/contributing/setup/lint-rules.md#design-system-components.
     'repo-components/design-system-only': 'error',
+    'repo-features/shared-logic': 'error',
+    'repo-features/shared-routes': 'error',
   },
   overrides: [
     {
@@ -289,6 +292,7 @@ export default defineConfig({
         'tools/lint/effect-policy.mjs',
         'tools/lint/test-policy.mjs',
         'tools/lint/component-policy.mjs',
+        'tools/lint/feature-policy.mjs',
         'tools/lint/determinism-policy.mjs',
         'tools/lint/layout-policy.mjs',
       ],

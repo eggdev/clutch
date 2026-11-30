@@ -2,7 +2,6 @@ import { expect, test } from 'bun:test';
 
 import { localChange } from '@repo/sync/contract/command';
 import { defineContract } from '@repo/sync/contract/define';
-import { loadPool } from '@repo/sync/runtime/boot';
 import { memoryLocalDatabase } from '@repo/sync/testing/local-database';
 import type { MemoryLocalDatabase } from '@repo/sync/testing/local-database';
 import {
@@ -12,6 +11,7 @@ import {
   testModel,
   testStamps,
 } from '@repo/sync/testing/pool-state';
+import { loadPool } from '@repo/sync/testing/saved-pool';
 import type { LocalDatabase, LocalSave } from '@repo/sync/types/local-database';
 import type { Delta } from '@repo/sync/types/protocol';
 

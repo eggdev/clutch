@@ -1,0 +1,15 @@
+import { Component } from '@effect/ui';
+import { Schema } from 'effect';
+
+export const <%= className %>Model = Schema.Null;
+export const <%= className %>Message = Schema.Never;
+export const <%= propertyName %>Definition = {
+  name: '<%= className %>Screen',
+  model: <%= className %>Model,
+  message: <%= className %>Message,
+};
+const Definition = Component.define(<%= propertyName %>Definition);
+export const <%= propertyName %>Logic = {
+  init: Definition.init(() => null),
+  update: Definition.update(($) => $.model),
+};

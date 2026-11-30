@@ -7,7 +7,7 @@ import { validateClutchConfig } from '@/clutch-config/schema';
 const valid = {
   schemaVersion: 1,
   project: 'shop',
-  template: { repo: 'eggdev/clutch', mode: 'sync' },
+  template: { repo: 'eggdev/clutch' },
   capabilities: {
     root_agents_md: 'adopted',
     codeql_sast: {
@@ -30,7 +30,7 @@ test('a valid file gives the typed config, with the short form expanded', () => 
     config: {
       ...valid,
       schemaVersion: 1,
-      template: { repo: 'eggdev/clutch', mode: 'sync' },
+      template: { repo: 'eggdev/clutch' },
       capabilities: {
         root_agents_md: { status: 'adopted' },
         codeql_sast: {
@@ -46,25 +46,10 @@ test('a valid file gives the typed config, with the short form expanded', () => 
   });
 });
 
-test('an older file that pins template.commit still loads, and the pin is not read', () => {
-  const older = { ...valid, template: { ...valid.template, commit: 'any older pin' } };
-  expect(validateClutchConfig(older)).toMatchObject({
-    config: { template: { repo: 'eggdev/clutch', mode: 'sync' } },
-    errors: [],
-  });
-  expect(validateClutchConfig(older).config?.template).not.toHaveProperty('commit');
-});
-
-test('template.grace_days takes a whole number of days', () => {
-  const at = (days: unknown) => ({ ...valid, template: { ...valid.template, grace_days: days } });
-  expect(validateClutchConfig(at(7)).config?.template.grace_days).toBe(7);
-  expect(validateClutchConfig(at(0)).config?.template.grace_days).toBe(0);
-  expect(validateClutchConfig(valid).config?.template).not.toHaveProperty('grace_days');
-  for (const bad of [-1, 1.5, '7']) {
-    expect(validateClutchConfig(at(bad)).errors).toEqual([
-      { path: 'template.grace_days', message: expect.any(String) },
-    ]);
-  }
+test.each(['commit', 'mode', 'grace_days'])('retired template.%s settings are rejected', (key) => {
+  expect(
+    validateClutchConfig({ ...valid, template: { ...valid.template, [key]: 'old' } }).errors,
+  ).toEqual([{ path: `template.${key}`, message: expect.any(String) }]);
 });
 
 test('worktree is optional, copy and setup default to empty lists, and check is optional', () => {
@@ -96,9 +81,10 @@ test('each top-level and template problem names its YAML path', () => {
     'repos',
     'schemaVersion',
     'project',
+    'template.commit',
+    'template.mode',
     'template.branch',
     'template.repo',
-    'template.mode',
   ]);
   expect(paths({ ...valid, template: 'eggdev/clutch' })).toEqual(['template']);
   expect(paths([1])).toEqual(['']);

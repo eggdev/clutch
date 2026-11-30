@@ -1,11 +1,11 @@
 import { openIndexedDb } from '@repo/sync/runtime/indexed-db';
-import type { LocalDatabase } from '@repo/sync/types/local-database';
+import { LocalDatabaseError } from '@repo/sync/types/client-database-error';
+import { Effect } from 'effect';
 
-/**
- * Opens the local database of the platform. The web keeps it in IndexedDB.
- * The native bundler picks `local-database.native.ts` in place of this file,
- * which keeps it in SQLite. An app calls this one function on each platform.
- */
-export function openLocalDatabase(name: string): Promise<LocalDatabase> {
-  return openIndexedDb(name);
+/** IndexedDB acquisition; ClientDatabase.layer releases the handle with its application scope. */
+export function openLocalDatabase(name: string) {
+  return Effect.tryPromise({
+    try: () => openIndexedDb(name),
+    catch: (cause) => new LocalDatabaseError({ operation: 'open', cause }),
+  });
 }

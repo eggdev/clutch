@@ -17,23 +17,12 @@ import { renderSast, sastPath } from '@/doctor/sast';
 import { cliRoot } from '@/format';
 import { git } from '@/git';
 import { readIssues } from '@/issues/parse';
-import { localFile } from '@/review-source';
 import { compareRulesets, renderRulesets } from '@/ruleset/ruleset';
 import type { RulesetState } from '@/ruleset/ruleset';
-import { lineagePath } from '@/sync/source';
 
 async function headCommit(root: string) {
   const head = await git(root, 'rev-parse', 'HEAD');
   return head.ok ? head.out : null;
-}
-
-/** The Clutch release that the project last synced from, as its lineage records it. */
-async function syncedRelease(root: string) {
-  const lineage = await localFile(root, lineagePath);
-  const release = lineage
-    ? (JSON.parse(lineage.content.toString()) as { release?: unknown }).release
-    : null;
-  return typeof release === 'string' ? release : null;
 }
 
 /** The status of each Clutch issue in `root`. A repository without `.clutch/issues` has none. */
@@ -178,7 +167,6 @@ async function run(args: Array<string>, cwd: string): Promise<number> {
       JSON.stringify({
         schemaVersion: 1,
         root,
-        templateRelease: await syncedRelease(root),
         registryCommit: await headCommit(cliRoot),
         ...report,
         sast,

@@ -1,13 +1,13 @@
 import { expect, test } from 'bun:test';
 
-import { loadPool } from '@repo/sync/runtime/boot';
-import type { SavedPool } from '@repo/sync/runtime/boot';
 import { EventLog, eventLog } from '@repo/sync/service/event-log';
 import { feed } from '@repo/sync/service/feed';
 import type { LoadRequest } from '@repo/sync/service/feed';
 import { DatabaseTest } from '@repo/sync/testing/database';
 import { memoryLocalDatabase } from '@repo/sync/testing/local-database';
 import { applyMessage, held, randomCards, randomLog, until } from '@repo/sync/testing/random-log';
+import { loadPool } from '@repo/sync/testing/saved-pool';
+import type { SavedPool } from '@repo/sync/testing/saved-pool';
 import { seeded } from '@repo/sync/testing/seeded';
 import { Effect, Fiber, Latch, Layer, Queue, Stream } from 'effect';
 

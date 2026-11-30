@@ -7,6 +7,7 @@ export type SqlValue = string | number | null;
  * calls: op-sqlite on a device, and the SQLite of Bun in tests.
  */
 export type SqliteDriver = {
+  readonly close: () => Promise<void>;
   readonly run: (sql: string, params?: ReadonlyArray<SqlValue>) => Promise<void>;
   readonly all: (
     sql: string,

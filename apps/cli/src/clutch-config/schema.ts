@@ -8,7 +8,6 @@ const { optional } = Schema;
 const string = Schema.String;
 const text = string.check(Schema.isPattern(/\S/u));
 const strings = Schema.Array(string);
-const nonNegative = Schema.Int.check(Schema.isGreaterThanOrEqualTo(0));
 const positive = Schema.Int.check(Schema.isGreaterThanOrEqualTo(1));
 const repo = string.check(Schema.isPattern(/^[\w.-]+\/[\w.-]+$/u));
 const status = Schema.Literals(['adopted', 'waived', 'n/a']);
@@ -50,9 +49,6 @@ const Input = Schema.Struct({
   project: text,
   template: Schema.Struct({
     repo,
-    mode: Schema.Literals(['sync', 'doctor']),
-    grace_days: optional(nonNegative),
-    commit: optional(Schema.Unknown),
   }),
   capabilities: Schema.Record(
     string.check(Schema.isPattern(/^[a-z][a-z0-9_]*$/u)),
@@ -138,12 +134,8 @@ const Input = Schema.Struct({
 });
 
 function normalized(input: typeof Input.Type) {
-  const {
-    agentReview: _review,
-    template: { commit: _pin, ...template },
-    ...config
-  } = input;
-  return { ...config, template };
+  const { agentReview: _review, ...config } = input;
+  return config;
 }
 type Mutable<T> =
   T extends ReadonlyArray<infer A>

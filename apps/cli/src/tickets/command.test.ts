@@ -8,7 +8,7 @@ import { storeFile } from '@/tickets/store';
 const main = path.join(import.meta.dir, '..', 'main.ts');
 
 const config = (prefix: string) =>
-  `schemaVersion: 1\nproject: shop\ntemplate:\n  repo: eggdev/clutch\n  mode: sync\ncapabilities: {}\ntickets:\n  prefix: ${prefix}\n`;
+  `schemaVersion: 1\nproject: shop\ntemplate:\n  repo: eggdev/clutch\ncapabilities: {}\ntickets:\n  prefix: ${prefix}\n`;
 
 type Row = { phase: string; status: string; claimedBy: string | null };
 

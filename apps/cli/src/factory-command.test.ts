@@ -22,7 +22,7 @@ async function clutch(cwd: string, ...args: Array<string>) {
 }
 
 const config = (extra = '') =>
-  `schemaVersion: 1\nproject: shop\ntemplate:\n  repo: eggdev/clutch\n  mode: sync\ncapabilities: {}\n${extra}`;
+  `schemaVersion: 1\nproject: shop\ntemplate:\n  repo: eggdev/clutch\ncapabilities: {}\n${extra}`;
 
 test('a project with no tree passes with a notice', async () => {
   await using repo = await gitRepo({ 'clutch.yaml': config() });

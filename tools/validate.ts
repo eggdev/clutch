@@ -9,7 +9,7 @@ import { isDocsOnly } from '@tools/hooks/paths.mjs';
  * Runs Nx targets for `validate`, `check` and the pre-push hook, so each one
  * prints a failing task's full output inline. Nx 23 picks the `summary` style
  * when an AI agent runs it, and that style leaves each failure in a file under
- * ~/.nx. Clutch syncs this file, so a project gets changes here without a
+ * ~/.nx. The initial installer includes this file, so a project starts without a
  * decision on its package.json scripts. See docs/contributing/setup/checks.md#validate.
  */
 

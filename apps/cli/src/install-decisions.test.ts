@@ -5,7 +5,7 @@ import path from 'node:path';
 import { gitRepo } from '@/testing/git-repo';
 import { copyList, install } from '@/testing/install';
 
-test('a kept managed file stays, and the lineage records the Clutch copy it declined', async () => {
+test('a kept managed file stays without creating update lineage', async () => {
   await using template = await gitRepo({
     'clutch.files.yaml': copyList,
     'AGENTS.md': '#\n',
@@ -17,10 +17,7 @@ test('a kept managed file stays, and the lineage records the Clutch copy it decl
   );
   await install(project.root, template.root, { keep: ['tools/check.ts'] });
   expect(await readFile(path.join(project.root, 'tools/check.ts'), 'utf-8')).toBe('ours\n');
-  const lineage = JSON.parse(
-    await readFile(path.join(project.root, '.clutch/lineage.json'), 'utf-8'),
-  );
-  expect(Object.keys(lineage.kept)).toEqual(['tools/check.ts']);
+  expect(await Bun.file(path.join(project.root, '.clutch/lineage.json')).exists()).toBe(false);
 });
 
 test('a merged seed file holds both copies between conflict markers, and the manifest lists it', async () => {

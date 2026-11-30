@@ -43,6 +43,7 @@ test('installation hands off to any interface without launching even a saved age
     true,
   );
   expect(await git(project.root, 'status', '--porcelain')).toBe('');
+  expect(await Bun.file(path.join(project.root, '.clutch/lineage.json')).exists()).toBe(false);
   expect(await git(project.root, 'branch', '--show-current')).toBe('template/install');
 
   const file = path.join(project.root, '.template-install/manifest.json');
@@ -57,4 +58,24 @@ test('installation hands off to any interface without launching even a saved age
   await git(project.root, 'commit', '--quiet', '--message', 'Migrate: remove the install folder');
   expect(await run()).toContain('Kickoff is done');
   expect(await bin.calls()).toEqual([]);
+});
+
+test('the removed project sync command fails without changing the project', async () => {
+  await using project = await gitRepo({ 'package.json': '{"name":"shop"}' });
+  const proc = Bun.spawn([process.execPath, main, 'sync', '--check'], {
+    cwd: project.root,
+    stdin: 'ignore',
+    stdout: 'pipe',
+    stderr: 'pipe',
+  });
+  const [stdout, stderr, code] = await Promise.all([
+    new Response(proc.stdout).text(),
+    new Response(proc.stderr).text(),
+    proc.exited,
+  ]);
+  expect(code).toBe(1);
+  expect(stdout).toBe('');
+  expect(stderr).toContain('Unknown command: sync');
+  expect(stderr).not.toContain('clutch sync');
+  expect(await git(project.root, 'status', '--porcelain')).toBe('');
 });

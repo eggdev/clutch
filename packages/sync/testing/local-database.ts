@@ -109,6 +109,11 @@ export function memoryLocalDatabase(initial?: PoolState): MemoryLocalDatabase {
     }
     handles.add(wake);
     return {
+      close: () => {
+        heard.clear();
+        handles.delete(wake);
+        return Promise.resolve();
+      },
       read: () =>
         Promise.resolve(
           structuredClone(stateOf(inKeyOrder(), position, transactions, ended === 'fresh')),

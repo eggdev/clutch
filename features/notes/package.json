@@ -7,6 +7,7 @@
     "@effect/ui-kit": "https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@1b89db4f3f99ea4996fc6b5065a0c3a25c728fad",
     "@effect/ui-native": "https://pkg.pr.new/Effect-TS/ui/@effect/ui-native@1b89db4f3f99ea4996fc6b5065a0c3a25c728fad",
     "@repo/access": "workspace:*",
+    "@repo/application": "workspace:*",
     "@repo/design-system": "workspace:*",
     "@repo/notes": "workspace:*",
     "@repo/sync": "workspace:*",

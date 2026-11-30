@@ -47,7 +47,7 @@ test('a large change gets size/XL and a warning, and still exits 0', async () =>
 test('pr_size in clutch.yaml raises the warning threshold', async () => {
   await using repo = await gitRepo({
     'clutch.yaml':
-      'schemaVersion: 1\nproject: shop\ntemplate:\n  repo: acme/clutch\n  mode: sync\ncapabilities: {}\npr_size:\n  warn: 1000\n',
+      'schemaVersion: 1\nproject: shop\ntemplate:\n  repo: acme/clutch\ncapabilities: {}\npr_size:\n  warn: 1000\n',
   });
   await gitOrThrow(repo.root, 'switch', '--quiet', '--create', 'change');
   await repo.write({ 'src/a.ts': lines(900) });

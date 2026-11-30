@@ -1,6 +1,6 @@
 # 0007: Separate Effect UI hosts over one durable sync model
 
-- **Status:** accepted
+- **Status:** amended by [0008](./0008-shared-effect-application-and-manual-upgrades.md)
 - **Date:** 2026-11-29
 
 ## Context

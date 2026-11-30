@@ -7,7 +7,7 @@ import { gitRepo } from '@/testing/git-repo';
 const sha = 'c'.repeat(40);
 const tree = {
   'clutch.yaml':
-    'schemaVersion: 1\nproject: shop\ntemplate:\n  repo: eggdev/clutch\n  mode: sync\ncapabilities: {}\n',
+    'schemaVersion: 1\nproject: shop\ntemplate:\n  repo: eggdev/clutch\ncapabilities: {}\n',
   'factory/models.yaml':
     'models:\n  - id: opus\n    harness: claude\n  - id: qwen\n    harness: qwen\n    base_url: http://judge.test/v1\n',
   'factory/runners/box.yaml':

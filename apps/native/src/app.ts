@@ -5,13 +5,12 @@ import * as NativeRouter from '@effect/ui-native/NativeRouter';
 import { OpenNotes } from '@features/notes/gate';
 import { NotesScreen } from '@features/notes/native/notes-screen';
 import { generalSpaceId } from '@repo/access/contract/access';
+import { AppRoute } from '@repo/application/ui/routes';
 import { Button, Screen, Text } from '@repo/design-system/ui/native';
 import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native-theme';
 import { Reports } from '@repo/sync/ui/reports';
 import { Effect, Schema } from 'effect';
 import { AsyncResult } from 'effect/reactivity';
-
-import { AppRoute } from '@/src/routes';
 
 const HomeMessage = UiSchema.TaggedEnum({ ClickedOpenNotes: {} });
 const Home = Native.component({

@@ -2,12 +2,11 @@ import { Command, Component, Head, Router, UiSchema } from '@effect/ui';
 import { Html } from '@effect/ui/html';
 import { OpenNotes } from '@features/notes/gate';
 import { generalSpaceId } from '@repo/access/contract/access';
+import { AppRoute } from '@repo/application/ui/routes';
 import { Button, Screen, Text } from '@repo/design-system/ui/web';
 import { Reports } from '@repo/sync/ui/reports';
 import { Schema } from 'effect';
 import { AsyncResult } from 'effect/reactivity';
-
-import { AppRoute } from '@/src/routes';
 
 const NotesScreen = Component.lazy('NotesScreen', async () => {
   const feature = await import('@features/notes/web/notes-screen');

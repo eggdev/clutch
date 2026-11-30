@@ -47,6 +47,16 @@ groups:
     name: Product
 
 primitives:
+  - id: application
+    group: product
+    name: Shared application
+    kind: package
+    summary: Shared route schema and scoped Effect application composition over platform adapters.
+    code:
+      - packages/application/
+    docs:
+      - docs/contributing/architecture/application.md
+
   - id: review-runtime
     group: repository
     name: Review runtime

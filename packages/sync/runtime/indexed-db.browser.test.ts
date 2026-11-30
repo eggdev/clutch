@@ -102,11 +102,38 @@ async function runNoGeneration(): Promise<Array<string>> {
   return [await first.save({ add: [], done: [] }), await second.save({ add: [], done: [] })];
 }
 
+async function recoverBlockedOpen(): Promise<boolean> {
+  const name = 'blocked-cleanup';
+  const old = await openDB(name, 1, { upgrade(db) { db.createObjectStore('pool'); } });
+  try { await openIndexedDb(name); } catch { old.close(); }
+  const next = await openDB(name, 3);
+  next.close();
+  return true;
+}
+
+async function failChannel(): Promise<boolean> {
+  const original = BroadcastChannel;
+  globalThis.BroadcastChannel = class extends original { constructor(name: string) { super(name); this.close(); throw new Error('channel unavailable'); } };
+  try { await openIndexedDb('channel-failure'); return false; }
+  catch { return true; }
+  finally { globalThis.BroadcastChannel = original; }
+}
+
+async function afterChannelFailure(): Promise<boolean> {
+  const next = await openIndexedDb('channel-failure');
+  const held = next.isWriter();
+  await next.close();
+  return held;
+}
+
 Object.assign(globalThis, {
+  failChannel, afterChannelFailure,
+  recoverBlockedOpen,
   runLocalDatabaseCases: runCases,
   runNoGeneration,
   runOldLayout,
   openForLock,
+  closeForLock: () => held?.close(),
   waitForWriter,
   followClears,
   clearTabs,
@@ -167,3 +194,42 @@ test('a clear in one tab wakes each other tab of the database, and not its own',
   expect(await clearing.evaluate<number>('globalThis.clearsHeard()')).toBe(0);
   await context.close();
 }, 60_000);
+
+test('closing a database handle releases the writer lock without closing the page', async () => {
+  const { context, open } = await chromium.context();
+  try {
+    const first = await open();
+    const second = await open();
+    expect(await first.evaluate('globalThis.openForLock()')).toBe(true);
+    expect(await second.evaluate('globalThis.openForLock()')).toBe(false);
+    await first.evaluate('globalThis.closeForLock()');
+    expect(await second.evaluate('globalThis.waitForWriter()')).toBe(true);
+    await second.evaluate('globalThis.closeForLock()');
+    expect(await first.evaluate('globalThis.openForLock()')).toBe(true);
+    await first.evaluate('globalThis.closeForLock()');
+  } finally {
+    await context.close();
+  }
+});
+
+test('a rejected blocked open closes a handle that becomes available later', async () => {
+  const { context, open } = await chromium.context();
+  try {
+    const page = await open();
+    expect(await page.evaluate('globalThis.recoverBlockedOpen()')).toBe(true);
+  } finally {
+    await context.close();
+  }
+});
+
+test('channel initialization failure releases the database and writer before another scope starts', async () => {
+  const { context, open } = await chromium.context();
+  try {
+    const failed = await open();
+    expect(await failed.evaluate('globalThis.failChannel()')).toBe(true);
+    const next = await open();
+    expect(await next.evaluate('globalThis.afterChannelFailure()')).toBe(true);
+  } finally {
+    await context.close();
+  }
+});

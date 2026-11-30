@@ -9,13 +9,13 @@ import { cliRoot } from '@/format';
 import { gitOrThrow } from '@/git';
 import { branch, installTemplate, manifestPath } from '@/install-template';
 import type { InstallAnswers } from '@/install-template';
+import { askDecisions } from '@/install/ask';
 import { nextStep } from '@/next-step';
 import type { Stage } from '@/next-step';
 import { notify } from '@/notify';
 import { chooseProvider, findProviders } from '@/providers';
 import type { Provider } from '@/providers';
 import { runStage } from '@/run-stage';
-import { askDecisions } from '@/sync/ask';
 
 function stop(message: string, code = 1): never {
   prompts.cancel(message);

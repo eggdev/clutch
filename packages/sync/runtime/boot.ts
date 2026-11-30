@@ -7,7 +7,7 @@ import type { Pool } from '@repo/sync/runtime/pool';
 import { consoleReport } from '@repo/sync/runtime/pool-doors';
 import type { Report } from '@repo/sync/runtime/pool-doors';
 import type { LocalDatabase, WaitingRow } from '@repo/sync/types/local-database';
-import { Duration, Effect, Fiber, Queue, Schedule } from 'effect';
+import { Data, Deferred, Duration, Effect, Fiber, Queue, Schedule } from 'effect';
 
 /** The actor of a waiting row as one string, empty for a row with no actor. */
 const actorOf = ({ actor }: WaitingRow) =>
@@ -57,6 +57,14 @@ function isQuotaError(error: unknown): boolean {
   );
 }
 
+export class PoolLoadError extends Data.TaggedError('PoolLoadError')<{
+  readonly cause: unknown;
+}> {
+  override get message() {
+    return this.cause instanceof Error ? this.cause.message : String(this.cause);
+  }
+}
+
 /** The object pool of the app, and the stop of its saves. */
 export type SavedPool = Pool & {
   /**
@@ -64,7 +72,7 @@ export type SavedPool = Pool & {
    * for a save that runs. After it, no change of this pool reaches the local
    * database. A session end calls it before it clears the database.
    */
-  readonly stop: () => Promise<void>;
+  readonly stop: Effect.Effect<void>;
 };
 
 /**
@@ -94,276 +102,183 @@ export type SavedPool = Pool & {
  * full device, or `failuresBeforeRoom` saves that fail in a row, make room:
  * the database drops its confirmed records and keeps the waiting ones.
  */
-export async function loadPool(
+export function loadPool(
   database: LocalDatabase,
   changes: ReadonlyArray<Replayable>,
   contracts: ReadonlyArray<Contract>,
   stamps?: Stamps,
   report?: Report,
   wait?: (ms: number) => Promise<void>,
-): Promise<SavedPool> {
-  const missing = withoutLocalChange(contracts, changes);
-  if (missing.length) {
-    throw new Error(
-      `The app gives the object pool no local change for: ${missing.join(', ')}. Add the local changes of each contract to its \`commands\` list.`,
-    );
-  }
-  const pool = createPool(
-    changes,
-    {
-      records: contracts.flatMap((contract) => contract.records),
-      commands: contracts.flatMap((contract) => contract.commands),
-    },
-    { stamps, report },
-  );
-  // A tab that writes before its read reads the newest saved state, so it
-  // writes only what changes after it. A tab that becomes the writer later
-  // writes its whole confirmed state once.
-  let writer = database.isWriter();
-  const state = await database.read();
-  if (state) {
-    pool.load(state);
-  }
-  // The waiting transactions of this tab in the database: each one that it
-  // loaded, and each one that it added since. A tab deletes only these.
-  let held = new Map(state?.pending.map((row) => [row.id, actorOf(row)]));
-  // One save at a time, and always the newest state. A save that fails is
-  // reported once, and the next attempt waits, longer each time, then saves
-  // every record. A full device drops its confirmed cache to make room.
-  const tell = report ?? consoleReport;
-  const retryWait = Schedule.min([Schedule.exponential(firstWait), Schedule.spaced(longestWait)]);
-  let failures = 0;
-  let roomMade = false;
-  let everything = false;
-  let stopped = false;
-  // The first save spends a session-end mark after loading its surviving queue.
-  let afterLoad = true;
-
-  const saves = Effect.gen(function* () {
-    const signals = yield* Queue.dropping<true>(1);
-    const signal = () => {
-      if (!stopped) {
-        Queue.offerUnsafe(signals, true);
-      }
-    };
-    yield* Effect.acquireRelease(
-      Effect.sync(() => pool.onChange(signal)),
-      (detach) => Effect.sync(detach),
-    );
-    yield* Effect.promise(() => database.writer).pipe(
-      Effect.tap(() =>
-        Effect.sync(() => {
-          if (!writer) {
-            writer = true;
-            everything = true;
-            signal();
-          }
+) {
+  return Effect.gen(function* () {
+    const missing = withoutLocalChange(contracts, changes);
+    if (missing.length) {
+      return yield* Effect.fail(
+        new PoolLoadError({
+          cause: new Error(
+            `The app gives the object pool no local change for: ${missing.join(', ')}. Add the local changes of each contract to its \`commands\` list.`,
+          ),
         }),
-      ),
-      Effect.forkChild,
+      );
+    }
+    const pool = createPool(
+      changes,
+      {
+        records: contracts.flatMap((contract) => contract.records),
+        commands: contracts.flatMap((contract) => contract.commands),
+      },
+      { stamps, report },
     );
-    signal();
+    // A tab that writes before its read reads the newest saved state, so it
+    // writes only what changes after it. A tab that becomes the writer later
+    // writes its whole confirmed state once.
+    let writer = database.isWriter();
+    const state = yield* Effect.tryPromise({
+      try: () => database.read(),
+      catch: (cause) => new PoolLoadError({ cause }),
+    });
+    if (state) {
+      yield* Effect.try({
+        try: () => pool.load(state),
+        catch: (cause) => new PoolLoadError({ cause }),
+      });
+    }
+    // The waiting transactions of this tab in the database: each one that it
+    // loaded, and each one that it added since. A tab deletes only these.
+    let held = new Map(state?.pending.map((row) => [row.id, actorOf(row)]));
+    // One save at a time, and always the newest state. A save that fails is
+    // reported once, and the next attempt waits, longer each time, then saves
+    // every record. A full device drops its confirmed cache to make room.
+    const tell = report ?? consoleReport;
+    const retryWait = Schedule.min([Schedule.exponential(firstWait), Schedule.spaced(longestWait)]);
+    let failures = 0;
+    let roomMade = false;
+    let everything = false;
+    let stopped = false;
+    // The first save spends a session-end mark after loading its surviving queue.
+    let afterLoad = true;
 
-    const save = Effect.gen(function* () {
-      const nextWait = yield* Schedule.toStep(retryWait);
-      const attempt = Effect.gen(function* () {
-        if (stopped) {
-          return false;
+    const started = yield* Deferred.make<null>();
+    const saves = Effect.gen(function* () {
+      const signals = yield* Queue.dropping<true>(1);
+      const signal = () => {
+        if (!stopped) {
+          Queue.offerUnsafe(signals, true);
         }
-        const confirmed = writer && !roomMade ? pool.confirmedChanges(everything) : undefined;
-        everything &&= !confirmed;
-        const { add, done } = queueChanges(pool.queue(), held);
-        const startSave = afterLoad;
-        if (!confirmed && !startSave && add.length === 0 && done.length === 0) {
-          return false;
-        }
-        return yield* Effect.tryPromise(() =>
-          database.save({
-            ...(confirmed ? { confirmed } : {}),
-            add,
-            done,
-            ...(startSave ? { afterLoad: true } : {}),
+      };
+      yield* Effect.acquireRelease(
+        Effect.sync(() => pool.onChange(signal)),
+        (detach) => Effect.sync(detach),
+      );
+      yield* Effect.promise(() => database.writer).pipe(
+        Effect.tap(() =>
+          Effect.sync(() => {
+            if (!writer) {
+              writer = true;
+              everything = true;
+              signal();
+            }
           }),
-        ).pipe(
-          // Closing the scope cancels waits, but must await the database commit
-          // before session cleanup can clear it.
-          Effect.uninterruptible,
-          Effect.matchEffect({
-            onSuccess: (result) =>
-              Effect.sync(() => {
-                if (result === 'cleared') {
-                  stopped = true;
-                  return false;
-                }
-                afterLoad = false;
-                held = new Map([
-                  ...held,
-                  ...add.map((row): [string, string] => [row.id, actorOf(row)]),
-                ]);
-                for (const id of done) {
-                  held.delete(id);
-                }
-                failures = 0;
-                return false;
-              }),
-            onFailure: (failure) =>
-              Effect.gen(function* () {
-                if (stopped) {
-                  return false;
-                }
-                everything = true;
-                failures += 1;
-                if (failures === 1) {
-                  tell(couldNotSave);
-                }
-                if (!roomMade && (isQuotaError(failure.cause) || failures >= failuresBeforeRoom)) {
-                  const room = yield* Effect.tryPromise(() => database.makeRoom()).pipe(
-                    Effect.uninterruptible,
-                    Effect.catch(() => Effect.succeed(null)),
-                  );
-                  if (room === 'cleared') {
+        ),
+        Effect.forkChild,
+      );
+      signal();
+
+      const save = Effect.gen(function* () {
+        const nextWait = yield* Schedule.toStep(retryWait);
+        const attempt = Effect.gen(function* () {
+          if (stopped) {
+            return false;
+          }
+          const confirmed = writer && !roomMade ? pool.confirmedChanges(everything) : undefined;
+          everything &&= !confirmed;
+          const { add, done } = queueChanges(pool.queue(), held);
+          const startSave = afterLoad;
+          if (!confirmed && !startSave && add.length === 0 && done.length === 0) {
+            return false;
+          }
+          return yield* Effect.tryPromise(() => {
+            Deferred.doneUnsafe(started, Effect.succeed(null));
+            return database.save({
+              ...(confirmed ? { confirmed } : {}),
+              add,
+              done,
+              ...(startSave ? { afterLoad: true } : {}),
+            });
+          }).pipe(
+            // Closing the scope cancels waits, but must await the database commit
+            // before session cleanup can clear it.
+            Effect.uninterruptible,
+            Effect.matchEffect({
+              onSuccess: (result) =>
+                Effect.sync(() => {
+                  if (result === 'cleared') {
                     stopped = true;
                     return false;
                   }
-                  if (room !== null) {
-                    roomMade = true;
-                    tell(madeRoom);
-                    return true;
+                  afterLoad = false;
+                  held = new Map([
+                    ...held,
+                    ...add.map((row): [string, string] => [row.id, actorOf(row)]),
+                  ]);
+                  for (const id of done) {
+                    held.delete(id);
                   }
-                }
-                if (stopped) {
+                  failures = 0;
                   return false;
-                }
-                const [, delay] = yield* nextWait(0, null);
-                yield* wait
-                  ? Effect.promise(() => wait(Duration.toMillis(delay)))
-                  : Effect.sleep(delay);
-                return !stopped;
-              }),
-          }),
-        );
+                }),
+              onFailure: (failure) =>
+                Effect.gen(function* () {
+                  if (stopped) {
+                    return false;
+                  }
+                  everything = true;
+                  failures += 1;
+                  if (failures === 1) {
+                    tell(couldNotSave);
+                  }
+                  if (
+                    !roomMade &&
+                    (isQuotaError(failure.cause) || failures >= failuresBeforeRoom)
+                  ) {
+                    const room = yield* Effect.tryPromise(() => database.makeRoom()).pipe(
+                      Effect.uninterruptible,
+                      Effect.catch(() => Effect.succeed(null)),
+                    );
+                    if (room === 'cleared') {
+                      stopped = true;
+                      return false;
+                    }
+                    if (room !== null) {
+                      roomMade = true;
+                      tell(madeRoom);
+                      return true;
+                    }
+                  }
+                  if (stopped) {
+                    return false;
+                  }
+                  const [, delay] = yield* nextWait(0, null);
+                  yield* wait
+                    ? Effect.promise(() => wait(Duration.toMillis(delay)))
+                    : Effect.sleep(delay);
+                  return !stopped;
+                }),
+            }),
+          );
+        });
+        yield* attempt.pipe(Effect.repeat({ while: (retry) => retry }));
       });
-      yield* attempt.pipe(Effect.repeat({ while: (retry) => retry }));
-    });
-    yield* Effect.forever(Queue.take(signals).pipe(Effect.andThen(save.pipe(Effect.ignoreCause))));
-  }).pipe(Effect.scoped);
-  const fiber = Effect.runFork(saves);
-  return Object.assign(pool, {
-    stop: () => {
+      yield* Effect.forever(
+        Queue.take(signals).pipe(Effect.andThen(save.pipe(Effect.ignoreCause))),
+      );
+    }).pipe(Effect.scoped);
+    const fiber = yield* Effect.forkScoped(saves);
+    yield* Deferred.await(started);
+    const stop = Effect.sync(() => {
       stopped = true;
-      return Effect.runPromise(Fiber.interrupt(fiber));
-    },
+    }).pipe(Effect.andThen(Fiber.interrupt(fiber)));
+    yield* Effect.addFinalizer(() => stop);
+    return Object.assign(pool, { stop });
   });
-}
-
-/**
- * Ends the session on this device, with no server: it stops the sync engine
- * with `disconnect`, stops the saves of the pool, then clears the local
- * database. A sign-out calls it, also offline, and so does the app when the
- * server ends the session. Then the app starts again with an empty pool.
- */
-export async function endSession(
-  database: LocalDatabase,
-  pool: SavedPool,
-  disconnect: () => void,
-): Promise<void> {
-  disconnect();
-  await pool.stop();
-  await database.clear();
-}
-
-/**
- * Follows the loss of the local database in this tab. Another tab ended the
- * session and cleared the database: the tab hears it as a message, or as a
- * save that found the database cleared, whichever comes first. Or a tab of a
- * newer build took the database for its new layout, or another tab deletes
- * it to make room. This tab then keeps its whole queue of waiting
- * transactions with `keep`, also each one whose save had not started or
- * waits after a failure. It stops its engine with `disconnect` and the saves
- * of its pool at once, before it can write anything back, keeps its queue
- * again with what ran since, and calls `restart`. So the app starts again on
- * what the database holds now, with each waiting transaction. The adapter
- * writes back no row of a session that a clear ended. The tab that clears
- * never hears its own clear. It follows one loss, and returns the stop of the
- * follow.
- */
-export function followLostDatabase(
-  database: LocalDatabase,
-  pool: SavedPool,
-  disconnect: () => void,
-  restart: () => void,
-): () => void {
-  const stop = database.onLost(() => {
-    // One end is enough: the start that follows has its own follow.
-    stop();
-    database.keep(pool.queue());
-    disconnect();
-    void (async () => {
-      await pool.stop();
-      database.keep(pool.queue());
-      restart();
-    })();
-  });
-  return stop;
-}
-
-/**
- * The longest wait for the first paint, in milliseconds. A page that loads
- * without a paint, such as a background tab, runs no frame callback until it
- * shows. Without this limit it would not connect, and it would miss live
- * deltas until a person opened it.
- */
-const paintWait = 500;
-
-/**
- * Runs `start` once, in the task after the first paint. A page that loads
- * hidden has no paint to wait for, so `start` runs at once. A page that has
- * not painted after `paintWait` starts anyway. A native app has no document,
- * and it waits for its first frame the same way.
- */
-export function afterFirstPaint(start: () => void): void {
-  let started = false;
-  const once = () => {
-    if (!started) {
-      started = true;
-      start();
-    }
-  };
-  if (typeof document !== 'undefined' && document.visibilityState === 'hidden') {
-    once();
-    return;
-  }
-  requestAnimationFrame(() => setTimeout(once, 0));
-  setTimeout(once, paintWait);
-}
-
-/**
- * Starts the sync engine after the first paint. The transport and its Effect
- * code are a separate chunk that loads here, never before the screen shows.
- * It returns the stop of the engine. A stop before the engine starts keeps
- * it from starting.
- */
-export function connectAfterPaint(
-  pool: Pool,
-  options: {
-    readonly url: string;
-    readonly onSessionEnded: () => void;
-    /** The contracts of the app. Their digest names this build to the server. */
-    readonly contracts: ReadonlyArray<Contract>;
-    /** The headers of the socket. Only a native app can send them. */
-    readonly headers?: Readonly<Record<string, string>>;
-  },
-): () => void {
-  let stopped = false;
-  let stopEngine: (() => void) | undefined;
-  afterFirstPaint(async () => {
-    const { connect } = await import('@repo/sync/runtime/transport');
-    if (!stopped) {
-      stopEngine = connect(pool, options);
-    }
-  });
-  return () => {
-    stopped = true;
-    stopEngine?.();
-  };
 }

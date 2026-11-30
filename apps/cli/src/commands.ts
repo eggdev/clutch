@@ -13,7 +13,6 @@ import { ratchetCommand } from '@/ratchet-command';
 import { riskCommand } from '@/risk-command';
 import { rulesetCommand } from '@/ruleset-command';
 import { scoreCommand } from '@/score-command';
-import { syncCommand } from '@/sync-command';
 import { ticketsCommand, ticketsUsage } from '@/tickets-command';
 import { verifyCommand } from '@/verify-command';
 import { worktreeCommand } from '@/worktree-command';
@@ -80,17 +79,10 @@ export const commands: Record<string, Command> = {
     run: (args, cwd) => verifyCommand(args, cwd),
   },
   init: {
-    usage: 'clutch init [--root DIR] [--mode sync|doctor] [--adopt] [--yes]',
+    usage: 'clutch init [--root DIR] [--yes]',
     summary:
       'Adopt Clutch in a repository: write clutch.yaml, the tracker and the doctor baseline.',
     run: (args, cwd) => initCommand(args, cwd),
-  },
-  sync: {
-    usage:
-      'clutch sync [--root DIR] [--to <tag or commit>] [--only GROUP] [--check] [--json]\nclutch sync --only review   (the shared review tooling only)',
-    summary:
-      'Move a project to the latest Clutch release. --check exits 2 when the project is behind it.',
-    run: (args, cwd) => syncCommand(args, cwd),
   },
   issues: {
     usage:

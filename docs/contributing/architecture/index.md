@@ -154,3 +154,5 @@ Each page here follows one shape, so readers know where a fact lives:
 
 A runbook for a one-time operation lives in
 [operations](../operations/index.md).
+
+[Shared application ownership](./application.md) defines the shared runtime, platform adapters, upstream tooling and manual upgrade policy.

@@ -14,12 +14,12 @@ export async function workspace(): Promise<Tree> {
   for (const file of [
     'docs/contributing/architecture/primitives.yaml',
     'oxlint.config.ts',
+    'packages/application/ui/routes.ts',
+    'packages/application/package.json',
     'apps/web/src/app.ts',
-    'apps/web/src/routes.ts',
     'apps/web/package.json',
     'apps/web/vite.config.ts',
     'apps/native/src/app.ts',
-    'apps/native/src/routes.ts',
     'apps/native/package.json',
     'apps/api/package.json',
   ]) {
@@ -104,6 +104,11 @@ export async function typeErrorsOf(
         await writeFile(path.join(folder, change.path), change.content ?? '');
       }
     }
+    const routes = tree.read('packages/application/ui/routes.ts', 'utf-8');
+    if (routes !== null) {
+      await mkdir(path.join(folder, 'packages/application/ui'), { recursive: true });
+      await writeFile(path.join(folder, 'packages/application/ui/routes.ts'), routes);
+    }
     await writeFile(
       path.join(folder, 'tsconfig.json'),
       JSON.stringify({
@@ -118,6 +123,7 @@ export async function typeErrorsOf(
           lib: ['es2024', 'dom', 'dom.iterable'],
           paths: {
             [`@repo/${packageName}/*`]: [path.join(folder, `${tier}/${packageName}/*`)],
+            '@repo/application/ui/routes': [path.join(folder, 'packages/application/ui/routes.ts')],
             '@repo/*': [path.join(root, 'packages/*')],
             [`@features/${packageName}/*`]: [path.join(folder, `${tier}/${packageName}/*`)],
             '@features/*': [path.join(root, 'features/*')],

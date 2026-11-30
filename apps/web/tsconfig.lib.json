@@ -9,8 +9,11 @@
     "allowImportingTsExtensions": true
   },
   "include": ["**/*.ts"],
-  "exclude": ["node_modules", "out-tsc", "dist"],
+  "exclude": ["node_modules", "out-tsc", "dist", "**/*.test.ts", "testing/**"],
   "references": [
+    {
+      "path": "../../packages/design-system/tsconfig.lib.json"
+    },
     {
       "path": "../../features/notes/tsconfig.lib.json"
     },
@@ -18,13 +21,13 @@
       "path": "../../packages/sync/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/access/tsconfig.lib.json"
+      "path": "../../packages/application/tsconfig.lib.json"
     },
     {
       "path": "../../packages/notes/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/design-system/tsconfig.lib.json"
+      "path": "../../packages/access/tsconfig.lib.json"
     }
   ]
 }

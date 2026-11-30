@@ -2,12 +2,6 @@ import { git } from '@/git';
 
 const releaseTag = /^v(\d+)\.(\d+)\.(\d+)$/u;
 
-/** The major, minor and patch numbers of a `vX.Y.Z` tag, or null for any other name. */
-export function releaseParts(tag: string) {
-  const match = releaseTag.exec(tag);
-  return match ? match.slice(1).map(Number) : null;
-}
-
 /** The newest `vX.Y.Z` tag in `tags`, or null. */
 export function newestRelease(tags: Array<string>) {
   const versions = tags.flatMap((tag) => {
@@ -29,9 +23,7 @@ export async function latestRelease(template: string) {
   const tags = await git(template, 'tag', '--list', 'v*');
   const tag = tags.ok ? newestRelease(tags.out.split('\n')) : null;
   if (!tag) {
-    throw new Error(
-      `${template} has no Clutch release tag. Run git fetch --tags there, or pass --to <commit>.`,
-    );
+    throw new Error(`${template} has no Clutch release tag. Run git fetch --tags there.`);
   }
   return tag;
 }

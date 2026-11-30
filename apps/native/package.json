@@ -13,6 +13,7 @@
     "@features/notes": "workspace:*",
     "@op-engineering/op-sqlite": "19.0.2",
     "@repo/access": "workspace:*",
+    "@repo/application": "workspace:*",
     "@repo/design-system": "workspace:*",
     "@repo/notes": "workspace:*",
     "@repo/sync": "workspace:*",

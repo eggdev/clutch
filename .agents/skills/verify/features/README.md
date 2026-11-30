@@ -10,7 +10,7 @@
 
 - [Notes sync](../../../../features/notes/journeys/notes-sync.journey.ts): a note
   that one device adds, renames, and renames offline reaches a second device
-  with no reload. Run notes-sync for web and notes-sync-native for iOS.
+  with no reload. Run notes-sync for web, notes-sync-native for development iOS, and notes-sync-native-release for embedded iOS with Metro stopped.
 
 `paths` in `verification.json` holds the same map in a form that tools read.
 `bun run pr open` reads it for the verification record.

@@ -80,6 +80,7 @@ export function addFeature(tree: Tree, options: FeatureOptions) {
     // The screen is made of the components of the design system.
     dependencies: {
       '@repo/design-system': 'workspace:*',
+      '@repo/application': 'workspace:*',
       effect: versionOf(tree, 'effect'),
       '@effect/ui': uiVersion(tree, '@effect/ui'),
       ...(hasNative ? { '@effect/ui-native': uiVersion(tree, '@effect/ui-native') } : {}),
@@ -96,7 +97,7 @@ export function addFeature(tree: Tree, options: FeatureOptions) {
           )
         : {}),
     },
-    references: ['../../packages/design-system'],
+    references: ['../../packages/design-system', '../../packages/application'],
   });
   const substitutions = {
     ...name,
@@ -119,29 +120,25 @@ export function addFeature(tree: Tree, options: FeatureOptions) {
     docs: ['docs/principles/one-gate-per-feature.md'],
   });
   addJourneyFlow(tree, `${name.fileName}-open`, directory, hasNative);
+  const routesFile = 'packages/application/ui/routes.ts';
+  const routes = tree.read(routesFile, 'utf-8');
+  if (routes === null || !routes.includes('Route.union({')) {
+    throw new Error(`${routesFile} needs the shared Route.union before generating a feature.`);
+  }
+  tree.write(
+    routesFile,
+    routes.replace(
+      'Route.union({',
+      `Route.union({\n  ${name.className}: Route.make('/${name.fileName}'),`,
+    ),
+  );
   for (const app of apps) {
-    const routesFile = `${app}/src/routes.ts`;
     const appFile = `${app}/src/app.ts`;
-    const routes = tree.read(routesFile, 'utf-8');
     const source = tree.read(appFile, 'utf-8');
-    if (
-      routes === null ||
-      source === null ||
-      !routes.includes('Route.union({') ||
-      !source.includes('NotFound:')
-    ) {
-      throw new Error(
-        `${app} needs src/routes.ts with Route.union and src/app.ts with a NotFound route before generating a feature.`,
-      );
+    if (source === null || !source.includes('NotFound:')) {
+      throw new Error(`${app} needs src/app.ts with a NotFound route before generating a feature.`);
     }
     const platform = isNativeApp(readJson(tree, `${app}/package.json`)) ? 'native' : 'web';
-    tree.write(
-      routesFile,
-      routes.replace(
-        'Route.union({',
-        `Route.union({\n  ${name.className}: Route.make('/${name.fileName}'),`,
-      ),
-    );
     const screen = `${name.className}Screen`;
     const imported =
       platform === 'web'

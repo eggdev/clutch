@@ -21,7 +21,9 @@ export async function checksCommand(args: Array<string>, cwd: string): Promise<n
   const root = top.ok ? top.out : cwd;
   const script = path.join(root, 'tools/validate.ts');
   if (!(await Bun.file(script).exists())) {
-    console.error(`${root} has no tools/validate.ts. Run clutch sync first.`);
+    console.error(
+      `${root} has no tools/validate.ts. Install the project validation tooling first.`,
+    );
     return 1;
   }
   // The release binary is not bun, so run the bun on PATH.

@@ -160,7 +160,7 @@ test('factory reads the tree root from clutch.yaml', async () => {
   const config = [
     'schemaVersion: 1',
     'project: shop',
-    'template: { repo: eggdev/clutch, mode: sync }',
+    'template: { repo: eggdev/clutch }',
     'capabilities: {}',
     'factory: { root: . }',
   ].join('\n');

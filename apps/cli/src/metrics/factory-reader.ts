@@ -12,7 +12,7 @@ export type ApiPullCommit = {
   commit: { message: string; author?: { name?: string; date?: string } | null };
 };
 
-/** The workflow file of agent review, which `clutch sync` ships to each project. */
+/** The workflow file of agent review, copied into each project at installation. */
 const agentReviewWorkflow = 'agent-review.yml';
 
 /** The conclusions of an agent review that ran to its end. */

@@ -15,7 +15,7 @@ const config = (check = 'echo check >> order') =>
   [
     'schemaVersion: 1',
     'project: shop',
-    'template: { repo: eggdev/clutch, mode: sync }',
+    'template: { repo: eggdev/clutch }',
     'capabilities: {}',
     'worktree:',
     '  root: ../shop.worktrees',

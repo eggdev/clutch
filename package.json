@@ -27,7 +27,8 @@
     "clutch": "bun tools/clutch.ts",
     "pr": "bun tools/github/pr.ts",
     "visual": "bun tools/journeys/visual-pull.ts",
-    "tokens": "bun tools/design-tokens.ts"
+    "tokens": "bun tools/design-tokens.ts",
+    "native:verify-release": "bun tools/journeys/native-release.ts"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.0",

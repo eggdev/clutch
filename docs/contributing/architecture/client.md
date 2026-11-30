@@ -2,6 +2,7 @@
 
 The web and native apps share Effect services and feature state transitions.
 Each platform owns its views, router host and device integration.
+The [application owner](./application.md) composes one scoped runtime over those adapters.
 
 | Question             | Answer                                                 |
 | -------------------- | ------------------------------------------------------ |
@@ -50,7 +51,7 @@ stamped by the pool, never by a view.
 
 ## Routes and gates
 
-Each app declares Schema-typed routes in `src/routes.ts`. Web uses
+The shared application declares Schema-typed routes in `packages/application/ui/routes.ts`. Web uses
 `BrowserRouter`; native uses `NativeRouter` and the kit's stack, slide and
 swipe-back support. The notes page is loaded lazily on web.
 
@@ -283,7 +284,7 @@ cases.
 
 ## What to read when changing it
 
-- `apps/web/src/app.ts`, `apps/web/src/routes.ts` and `apps/web/lib/start.ts`
+- `apps/web/src/app.ts`, `packages/application/ui/routes.ts` and `apps/web/lib/start.ts`
 - `packages/sync/ui/client.ts`
 - [Client performance](./client-performance.md)
 - [Lint rules for client code](../setup/lint-rules.md#client-code)

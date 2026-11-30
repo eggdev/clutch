@@ -304,3 +304,14 @@ mise exec -- bun x oxlint --fix <paths>
 
 The pre-commit hook runs `oxlint --fix` and `stylelint --fix` on staged files. See
 [Git hooks](./checks.md#git-hooks).
+
+## Shared feature behavior
+
+Feature web/native components consume the shared Definition and Logic emitted
+under `model/`. The feature ownership policy checks declarations and imports.
+Commands, Queries, Subscriptions and domain command imports belong to the shared
+model. Ordinary platform components do not replace shared init/update logic.
+A platform-only control may own focus, hover, drawers or similar transient state
+under its explicit `presentation/` section. Host command composition remains a
+platform adapter; the rule does not infer business semantics from expressions.
+See [application ownership](../architecture/application.md).

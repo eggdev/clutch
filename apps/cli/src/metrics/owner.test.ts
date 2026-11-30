@@ -11,7 +11,7 @@ test('the CODEOWNERS default is the * owner, else the person named most', () => 
 
 /** A clutch.yaml whose automerge block ends with `extra`. */
 const config = (extra: string) =>
-  `schemaVersion: 1\nproject: shop\ntemplate: { repo: eggdev/clutch, mode: sync }\ncapabilities: {}\nautomerge: { mode: dry-run${extra} }\n`;
+  `schemaVersion: 1\nproject: shop\ntemplate: { repo: eggdev/clutch }\ncapabilities: {}\nautomerge: { mode: dry-run${extra} }\n`;
 
 test('the owner comes from the flag, then clutch.yaml, then CODEOWNERS', async () => {
   await using repo = await gitRepo({

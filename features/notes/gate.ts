@@ -1,5 +1,6 @@
 import { Command, Router } from '@effect/ui';
 import { generalSpaceId } from '@repo/access/contract/access';
+import { AppRoute } from '@repo/application/ui/routes';
 import { notesOf } from '@repo/notes/contract/notes';
 import { ClientSync, loadGroup } from '@repo/sync/ui/client';
 import { Effect, Schema } from 'effect';
@@ -17,7 +18,7 @@ export class OpenNotes extends Command.Service<OpenNotes>()('notes/OpenNotes', {
         loadGroup(notesOf, spaceId).pipe(
           Effect.provideService(ClientSync, pool),
           Effect.andThen(() =>
-            router.navigate(`/notes?space=${encodeURIComponent(spaceId || generalSpaceId)}`),
+            router.push(AppRoute.Notes({ search: { space: spaceId || generalSpaceId } })),
           ),
         );
     }),

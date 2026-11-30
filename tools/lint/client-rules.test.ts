@@ -132,3 +132,37 @@ test('only an edge runs an Effect, and server code fails with tagged errors', as
     ),
   ).toEqual([]);
 });
+
+test('only package testing adapters are additional execution edges and production cannot import them', async () => {
+  const run =
+    "import { Effect } from 'effect'; export const save = () => Effect.runPromise(Effect.void);";
+  expect(
+    await lint(
+      {
+        'packages/sync/testing/saved-pool.ts': run,
+      },
+      ['repo-effect'],
+    ),
+  ).toEqual([]);
+  expect(
+    await lint(
+      {
+        'packages/notes/ui/testing/helper.ts': run,
+        'features/notes/web/testing/helper.ts': run,
+        'packages/notes/ui/note.ts':
+          "import { save } from '@repo/sync/testing/saved-pool'; export const x = save;",
+        'features/notes/model/edit.ts':
+          "import { save } from '@repo/sync/testing/saved-pool'; export const x = save;",
+        'apps/native/src/main.ts':
+          "import { save } from '@repo/sync/testing/saved-pool'; export const x = save;",
+      },
+      ['repo-effect', 'repo-imports'],
+    ),
+  ).toEqual([
+    'apps/native/src/main.ts testing-imports',
+    'features/notes/model/edit.ts testing-imports',
+    'features/notes/web/testing/helper.ts repo-effect/run-at-edges',
+    'packages/notes/ui/note.ts testing-imports',
+    'packages/notes/ui/testing/helper.ts repo-effect/run-at-edges',
+  ]);
+});

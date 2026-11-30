@@ -2,7 +2,7 @@ import { Component } from '@effect/ui';
 import { Html, HtmlCommand } from '@effect/ui/html';
 import {
   editorDefinition,
-  editorLogic,
+  editorLogicWith,
   NoteEditorMessage,
   RenameNote,
 } from '@features/notes/model/note-editor';
@@ -13,20 +13,7 @@ import { Note } from '@repo/notes/ui/note';
 const TitleField = Html.ref('NoteEditor.title', 'input');
 const EditorDef = Html.component(editorDefinition);
 export const NoteRow = EditorDef.make({
-  ...editorLogic,
-  update: {
-    ...editorLogic.update,
-    PressedEscape: EditorDef.update('PressedEscape', ($) =>
-      $.combine(editorLogic.update.PressedEscape).run(
-        HtmlCommand.blur(TitleField, () => Component.noop),
-      ),
-    ),
-    FinishedEditing: EditorDef.update('FinishedEditing', ($) =>
-      $.combine(editorLogic.update.FinishedEditing).run(
-        HtmlCommand.blur(TitleField, () => Component.noop),
-      ),
-    ),
-  },
+  ...editorLogicWith(HtmlCommand.blur(TitleField, () => Component.noop)),
   view: (h, model) =>
     TextField(h, {
       label: 'Note title',

@@ -30,7 +30,6 @@ test('the install switches the checkout to a new branch from the default branch,
   );
   expect(await git(project.root, 'ls-files')).toBe(
     [
-      '.clutch/lineage.json',
       '.template-install/manifest.json',
       'AGENTS.md',
       'CHANGELOG.md',
@@ -349,21 +348,16 @@ test('a project starts a fresh changelog, and keeps its own when it has one', as
   );
 });
 
-test('the lineage lists each add_on_sync seed, so a later sync never adds one again', async () => {
+test('installation copies seed files without creating update lineage', async () => {
   await using template = await gitRepo({
-    'clutch.files.yaml': `${copyList}  - path: factory/\n    rule: seed\n    add_on_sync: true\n`,
+    'clutch.files.yaml': `${copyList}  - path: factory/\n    rule: seed\n`,
     'AGENTS.md': '# Template agents\n',
     'tools/check.ts': 'export {};\n',
     'factory/models.yaml': 'models: []\n',
   });
   await using project = await gitRepo({ 'package.json': '{}' }, { name: 'shop' });
-
   await install(project.root, template.root);
-
-  const lineage = JSON.parse(
-    await readFile(path.join(project.root, '.clutch/lineage.json'), 'utf-8'),
-  );
-  expect(lineage.seeded).toEqual(['factory/models.yaml']);
+  expect(await Bun.file(path.join(project.root, '.clutch/lineage.json')).exists()).toBe(false);
   expect(await readFile(path.join(project.root, 'factory/models.yaml'), 'utf-8')).toBe(
     'models: []\n',
   );

@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
 
 import { defineContract } from '@repo/sync/contract/define';
-import { loadPool } from '@repo/sync/runtime/boot';
 import { createPool } from '@repo/sync/runtime/pool';
 import { stateOf } from '@repo/sync/runtime/pool-doors';
 import { memoryLocalDatabase } from '@repo/sync/testing/local-database';
 import { poolState, testCommand, testModel, testStamps } from '@repo/sync/testing/pool-state';
+import { loadPool } from '@repo/sync/testing/saved-pool';
 import type { PoolState } from '@repo/sync/types/local-database';
 import type { SyncActor } from '@repo/sync/types/protocol';
 

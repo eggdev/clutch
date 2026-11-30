@@ -1,38 +1,36 @@
-import { clientOf } from '@repo/sync/contract/define';
-import { loadPool } from '@repo/sync/runtime/boot';
-import { ClientSession } from '@repo/sync/runtime/client-session';
+import { ClientApplication } from '@repo/application/ui/client';
+import { ClientConfigurationError } from '@repo/application/ui/client-error';
 import { openLocalDatabase } from '@repo/sync/runtime/local-database.native';
 import { deviceStamps } from '@repo/sync/runtime/pool-doors';
-import { createReportLog } from '@repo/sync/ui/report-log';
+import { ClientDatabase } from '@repo/sync/ui/client-database';
+import { Effect, Layer } from 'effect';
 import { randomUUID } from 'expo-crypto';
 
 import { packages } from '@/lib/packages';
 import { syncUrl } from '@/lib/server';
 
-export async function startClient(restart: () => void, headers: Readonly<Record<string, string>>) {
-  const url = syncUrl(process.env.EXPO_PUBLIC_API_ORIGIN);
-  const { contracts, commands } = clientOf(packages);
-  const database = await openLocalDatabase('app');
-  const reports = createReportLog();
-  const pool = await loadPool(
-    database,
-    commands,
-    contracts,
-    { newId: randomUUID, now: deviceStamps.now },
-    (line) => {
-      console.error(line);
-      reports.append(line);
-    },
+const connectionReady = Effect.callback<null>((resume) => {
+  let task: ReturnType<typeof setTimeout> | undefined;
+  const frame = requestAnimationFrame(() => {
+    task = setTimeout(() => resume(Effect.succeed(null)), 0);
+  });
+  return Effect.sync(() => {
+    cancelAnimationFrame(frame);
+    clearTimeout(task);
+  });
+}).pipe(Effect.asVoid, Effect.raceFirst(Effect.sleep(500)));
+
+/** Native supplies its endpoint, actor headers, entropy and SQLite adapter. */
+export const application = (headers: Readonly<Record<string, string>>) =>
+  Layer.unwrap(
+    Effect.try({
+      try: () =>
+        ClientApplication.layer(packages, {
+          url: syncUrl(process.env.EXPO_PUBLIC_API_ORIGIN),
+          headers,
+          connectionReady,
+          stamps: { newId: randomUUID, now: deviceStamps.now },
+        }).pipe(Layer.provide(ClientDatabase.layer(openLocalDatabase('app')))),
+      catch: (cause) => new ClientConfigurationError({ cause }),
+    }),
   );
-  const session = new ClientSession(
-    database,
-    pool,
-    {
-      url,
-      contracts,
-      headers,
-    },
-    restart,
-  );
-  return { pool, reports, session, dispose: () => session.dispose() };
-}

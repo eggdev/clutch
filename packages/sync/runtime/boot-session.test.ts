@@ -2,10 +2,10 @@ import { expect, test } from 'bun:test';
 
 import { localChange } from '@repo/sync/contract/command';
 import { defineContract } from '@repo/sync/contract/define';
-import { endSession, followLostDatabase, loadPool } from '@repo/sync/runtime/boot';
-import type { SavedPool } from '@repo/sync/runtime/boot';
 import { memoryLocalDatabase } from '@repo/sync/testing/local-database';
 import { poolState, testCommand, testGroup, testModel } from '@repo/sync/testing/pool-state';
+import { endSession, followLostDatabase, loadPool } from '@repo/sync/testing/saved-pool';
+import type { SavedPool } from '@repo/sync/testing/saved-pool';
 import type { LocalDatabase } from '@repo/sync/types/local-database';
 
 /**

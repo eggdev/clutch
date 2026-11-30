@@ -352,14 +352,14 @@ The Auto-merge workflow (`.github/workflows/auto-merge.yml`) judges one pull
 request of this repository, never a fork's. No schedule starts it. It runs
 when `pr merge` dispatches it, when the owner approves a head, and when CI or
 agent review completes on an agent's `clutch/` PR, a `revert/` PR or a bot's
-`renovate/`, `gardening/` or `clutch-sync/` PR. A green agent PR merges with no
+`renovate/` or `gardening/` PR. A green agent PR merges with no
 session. A session that is still working keeps its PR a draft. When CI turns
 green on the default branch, each open agent PR is judged again, since a red `main` may
 have held it. An agent PR is one that the release
 bot opens, so its author is a bot. The workflow also judges a PR on a
 `clutch/cl-NNN-<slug>` branch, which an agent makes, as a fallback for a project
 whose release bot is not set up. A bot PR's branch starts with `renovate/`,
-`gardening/`, `clutch-sync/` or `revert/`, and its author is a bot. Any other
+`gardening/` or `revert/`, and its author is a bot. Any other
 PR is a person's. The workflow logs that it is not judged, and it posts no
 comment on it.
 
@@ -393,15 +393,6 @@ The bot rule:
   the gardening pass proposes a rule, and the owner approves a new rule. The
   owner's approval of the head lifts this hold, and no other part of the bot
   rule. A PR that only deletes a rule needs no approval (`tools/github/bot-rule.ts`).
-- A Clutch sync PR, which `clutch-sync.yml` opens, may change only what
-  `clutch sync` writes: the managed files that its `.clutch/lineage.json`
-  lists, the lineage, its changeset, `clutch.yaml`, the merged files such as
-  `package.json`, the TypeScript configs and the lockfile. The lockfile rule is
-  the same as Renovate's. Sync also adds a new seed file under an
-  `add_on_sync` entry, such as the factory tree. The bot rule does not accept
-  that file yet (CL-518), so a person merges that PR. The `clutch / doctor` check, which the project's CI
-  runs and no ruleset requires, proves that the managed files match the release.
-
 At each step, the PR also needs all of these:
 
 - It is open, not a draft, and its base is the default branch. A stacked PR

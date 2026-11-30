@@ -49,23 +49,12 @@ other content needs a decision before install changes anything:
 
 In a terminal, install asks. Otherwise it lists the files and stops. Run it
 again with `--keep <file>`, `--take <file>` or `--merge <file>` for each one.
-Install also writes `.clutch/lineage.json`, so `clutch sync` can continue.
 
-## Review tooling only
+## Project upgrades
 
-For an existing project, run from its Git root:
-
-```sh
-bun <clutch clone>/apps/cli/src/main.ts sync --only review --check --json
-bun <clutch clone>/apps/cli/src/main.ts sync --only review
-```
-
-This syncs the entries that `clutch.files.yaml` tags `group: review`: the shared
-delivery, audit, recap and verification-authoring skills, their Claude links and
-the Python helpers. It does not install dependencies, and it never copies this
-template's own verify. Use setup-verification afterward to author or maintain the
-project's own verify. A scoped sync keeps the lineage of the other files, and it
-leaves `clutch.yaml` alone.
+Teams upgrade their projects manually. Compare the relevant Clutch changes,
+port them on a project branch, and run the project's verification before merging.
+Use setup-verification to author or maintain the project's own verification skill.
 
 ## Issues
 
@@ -80,10 +69,8 @@ which mise installs. `clutch --version` prints its release.
 
 - `doctor` in the binary uses the capability registry built into it, the one
   of its release.
-- `sync` and `init` in the binary read Clutch from a bare clone of the
-  `template.repo` in `clutch.yaml`, kept in `$XDG_CACHE_HOME/clutch` or
-  `~/.cache/clutch`. Each run fetches its tags first, so the latest release is
-  the newest one on GitHub.
+- `init` in the binary reads the latest Clutch release from a bare clone of
+  `eggdev/clutch`, kept in `$XDG_CACHE_HOME/clutch` or `~/.cache/clutch`.
 - `install` still runs from a Clutch clone, as [Run it](#run-it) shows. The
   binary says so.
 
@@ -506,7 +493,6 @@ schemaVersion: 1
 project: shop # a short name for reports
 template:
   repo: eggdev/clutch # the template repository
-  mode: sync # sync: clutch sync manages the files. doctor: checks only.
 capabilities: # keys are capability ids from the registry
   root_agents_md: adopted # the short form
   codeql_sast:
@@ -601,154 +587,31 @@ Semgrep even on a public repository. See
 [CodeQL / SAST](../../docs/contributing/capabilities/codeql-sast.md).
 
 The loader rejects unknown keys. Each error names its YAML path, such as
-`template.mode` or `capabilities.codeql_sast.reason`. An older `clutch.yaml`
-has `template.commit`. The loader accepts it and reads nothing from it, and
-the next sync removes it. Its `owner:` line is in the one-way-door tier. The
-rest of the file merges as any other change.
+`template.repo` or `capabilities.codeql_sast.reason`. The `owner:` line is in
+the one-way-door tier. The rest of the file merges as any other change.
 
 ## Init
 
 `clutch init` adopts Clutch in a repository that does not have it yet. It
-writes `clutch.yaml`, the tracker in `.clutch/` and the doctor baseline. It
-never commits.
+writes `clutch.yaml`, the tracker in `.clutch/`, the doctor baseline, and
+missing tooling seeds. It never commits.
 
 ```sh
 mise exec -- bun run clutch init --root ../shop --yes
-mise exec -- bun run clutch init --root ../shop --adopt --yes
-mise exec -- bun run clutch init --root ../bar-savvy-web --mode doctor --yes
 ```
 
-- Each capability that the repository has is adopted. Each core gap gets the
-  waiver "Decide during adoption." Replace each one with a reason and an issue.
-- `--adopt` is for a repository that already holds Clutch files. A managed file
-  that matches an earlier Clutch version goes in `.clutch/lineage.json`, so
-  sync may update it. An edited file stays a keep-or-take decision.
-- `--mode doctor` is for a repository that Clutch checks but never syncs. It
-  writes no lineage.
-- `--adopt` compares the files with the latest Clutch release, the newest
-  `vX.Y.Z` tag in the clone.
-- In `sync` mode, init also writes the seeds that the managed tooling reads:
-  `.clutch/risk.yaml` for the Labels workflow and `clutch risk`, and
-  `.changeset/README.md`. Install writes every seed, and sync adds only a new
-  `add_on_sync` seed, so init fills the gap. It keeps a copy that the project already has.
-- Init refuses a repository that already has `clutch.yaml`.
+Each capability that the repository has is adopted. Each core gap gets the
+waiver "Decide during adoption." Replace each one with a reason and an issue.
+Init keeps existing `.clutch/risk.yaml` and `.changeset/README.md` files, and
+refuses a repository that already has `clutch.yaml`.
 
-### Start a new project from Clutch
-
-Run these steps in order, from the project's root:
-
-1. Install the formatter: `bun add --dev oxfmt`. Init and sync format the
-   files they write, and they fail without it.
-2. Run `clutch init --yes`, then commit. Sync refuses uncommitted changes.
-3. Run `clutch sync`. It copies the managed files and merges `package.json`,
-   which gains the `pr`, `clutch` and `validate` scripts.
-4. Run `bun install`, then commit.
-
-`tools/release/fresh-project.test.ts` runs these steps with the release binary.
-
-## Sync
-
-`clutch sync` moves a project to the latest Clutch release. `clutch.files.yaml` in Clutch
-names the files and gives each one a rule. The longest matching path decides.
-
-| Rule      | What sync does                                                       |
-| --------- | -------------------------------------------------------------------- |
-| `managed` | Replaces the file. A file that the project edited needs a decision.  |
-| `merge`   | Merges the project's copy with Clutch's copy.                        |
-| `seed`    | Nothing. Install writes it once, and the project owns it after that. |
-
-`add_on_sync: true` on a `seed` entry makes sync add each file under it that
-the project does not have, once. The project owns the file after that.
-`seeded` in `.clutch/lineage.json` lists each such file that install or sync
-wrote or found, so sync does not add a file again that the project deleted.
-The factory tree at `factory/` uses it. Put `add_on_sync` only on a new entry.
-On an older entry, sync adds back each file that a project deleted before.
-
-```sh
-mise exec -- bun run clutch sync --root ../shop --check
-mise exec -- bun run clutch sync --root ../shop
-mise exec -- bun run clutch sync --root ../shop --to v0.2.0
-```
-
-- Each merge to Clutch's `main` is a release with a `vX.Y.Z` tag. Without
-  `--to`, sync uses the newest tag. The release binary fetches the tags on each
-  run. A clone uses its own tags, so run `git pull --tags` in it first. Sync
-  prints the release it used.
-- `--to <tag or commit>` syncs to one revision once, such as an unreleased
-  commit for a test.
-- `.clutch/lineage.json` records the release of the last sync in `release`.
-- `.clutch/lineage.json` records the hash of each managed file at the last
-  sync. A project with only the older `.review/tooling.json` starts from it, and
-  sync removes that file once the lineage holds its record.
-- `known` in `clutch.files.yaml` holds the hashes of older Clutch copies. A
-  project file that matches one is unchanged, so sync may replace it.
-- `--check` changes nothing. It exits 0 when the project is up to date, 2 when a
-  sync would change files or a file needs a decision, and 1 on an error.
-- A project that is only behind a newer release gets a grace window, as
-  Renovate gives a dependency update. That covers a keep-or-take decision that
-  the new release brings, too. `--check` prints a warning and exits 0
-  while both releases share a major version, and the oldest release that the
-  project lacks is no more than `template.grace_days` days old (14 by default).
-  After that, or across a major version, it exits 2. Drift from the release
-  that the project already has exits 2 at once.
-- A sync never commits. Commit the result on a branch, and open a PR.
-- A sync lists the seed pages whose Clutch copy changed since the release in `.clutch/lineage.json`, each with a compare link, so the owner can port what applies. The list is in the text output, in `--json` as `seedChanges`, and in the sync PR body. It never fails a sync or edits a seed page.
-- A managed file that the project edited needs a decision, and nothing changes
-  until each one has an answer. In a terminal, sync asks: keep the project
-  copy, take the Clutch copy, or show the difference first.
-- Without a terminal, or with `--json`, sync lists those files and exits 2. An
-  agent asks the owner, then runs sync again with `--keep <file>` or
-  `--take <file>` for each one. An agent never decides for the owner.
-- In a merge file, each value that the project and Clutch set differently is a
-  decision too, named by file and key path, such as
-  `package.json#scripts.validate`. Keep holds the project value, and take lets
-  Clutch's value win. Install still lets Clutch's value win on a new project.
-- A kept file stays quiet until Clutch changes it again. `.clutch/lineage.json`
-  records the Clutch copy that the project declined.
-- `mise.toml` carries the clutch CLI pin. Sync moves only that tool line's
-  version, to the release it syncs to. The rest of the file follows the managed
-  rules, so a release that moves only the pin asks nothing.
-- `docs/contributing/architecture/primitives.yaml` is a merge file. Each folder
-  that sync ships joins the primitive with the same id, so a shipped package has
-  its claim in each project.
-- A managed file links only to paths that a project gets: a managed or merge
-  path, or a seed that install writes. A capability page is linked by its GitHub
-  URL, and `check-managed-links` fails a managed link that a project would not
-  resolve. The check runs in Clutch only, because `clutch.files.yaml` is Clutch's
-  own file and sync does not deliver it. A project's run prints one notice line
-  and exits 0, and the check runs in Clutch before each release.
-
-### Sync pull requests
-
-`.github/workflows/clutch-sync.yml` takes a release for the project when a
-person starts it: Actions, Clutch sync, Run workflow. It has no schedule, so a
-project catches up when it needs to. It compares the release in
-`.clutch/lineage.json` with the newest Clutch release. When the project is
-behind, it runs `clutch sync --to <release>`, refreshes `bun.lock` and the
-TypeScript references, and pushes the result to `clutch-sync/latest` as the
-release bot. One PR stays open, and each run moves it to the newest release.
-`gh workflow run clutch-sync.yml` starts a run from a terminal.
-
-- While the project is behind, the `clutch / doctor` check warns. It fails
-  after `template.grace_days`, as [sync](#sync) says. No ruleset requires it,
-  so it reminds and never blocks a merge.
-
-- Auto-merge takes the PR at the step `bots`, when it passes the sync bot rule
-  and its checks. See
-  [auto-merge](../../.agents/skills/deliver/references/pull-requests.md#auto-merge).
-- A sync that needs a keep-or-take decision opens no PR. The run names the
-  files. Run `clutch sync` locally, and decide each one.
-- The workflow needs the release bot, with Contents, Pull requests and
-  Workflows, each read and write. Without it, the run ends with a notice.
+For a fresh project, use [the installer](#run-it) to copy and merge template
+files, then complete kickoff and run the project's validation. Existing
+projects port later changes manually.
 
 ## Use Clutch in another repository
 
-A repository with `clutch.yaml` can run the Clutch checks in its own CI with
-one job. The workflow checks out the latest release of the Clutch repository
-that `clutch.yaml` names, runs `clutch doctor --check`, and runs
-`clutch sync --check` against that release in `sync` mode. A project that is
-behind the latest release gets a warning within the grace window, and fails
-after it. See [Sync](#sync):
+A repository with `clutch.yaml` can run capability checks in CI with one job:
 
 ```yaml
 jobs:
@@ -757,19 +620,14 @@ jobs:
 ```
 
 Pin a commit SHA from `main`. `check-workflows` rejects a branch or tag ref.
-`gh api repos/eggdev/clutch/commits/main --jq .sha` prints the newest one. The
-workflow still checks against the latest Clutch release, so an older pin only
-holds the workflow steps back.
-
-Pass `with: { root: <folder> }` when `clutch.yaml` is not at the repository
-root.
+`gh api repos/eggdev/clutch/commits/main --jq .sha` prints the newest one.
+Pass `with: { root: <folder> }` when `clutch.yaml` is not at the repository root.
 
 ## Doctor
 
 `clutch doctor` shows each capability that a repository has, next to what its
 `clutch.yaml` declares. It reads the registry of the Clutch checkout that runs
-it. `--json` names the release of the project's last sync in
-`templateRelease`.
+it. `--json` reports capabilities, evidence, and the registry commit.
 
 ```sh
 mise exec -- bun run clutch doctor

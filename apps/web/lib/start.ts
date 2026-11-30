@@ -1,30 +1,20 @@
-import { clientOf } from '@repo/sync/contract/define';
-import { loadPool } from '@repo/sync/runtime/boot';
-import { ClientSession } from '@repo/sync/runtime/client-session';
+import { ClientApplication } from '@repo/application/ui/client';
+import { ClientConfigurationError } from '@repo/application/ui/client-error';
 import { openLocalDatabase } from '@repo/sync/runtime/local-database';
-import { createReportLog } from '@repo/sync/ui/report-log';
+import { ClientDatabase } from '@repo/sync/ui/client-database';
+import { Effect, Layer } from 'effect';
 
+import { connectionReady } from '@/lib/connection-schedule';
 import { packages } from '@/lib/packages';
-import { afterSessionEnded, syncUrl } from '@/lib/server';
-import { registerServiceWorker } from '@/lib/service-worker';
+import { syncUrl } from '@/lib/server';
 
-export async function startClient() {
-  const { contracts, commands } = clientOf(packages);
-  const reports = createReportLog();
-  const database = await openLocalDatabase('app');
-  const pool = await loadPool(database, commands, contracts, undefined, (line) => {
-    console.error(line);
-    reports.append(line);
-  });
-  const session = new ClientSession(
-    database,
-    pool,
-    {
-      url: syncUrl(),
-      contracts,
-    },
-    afterSessionEnded,
-  );
-  registerServiceWorker();
-  return { pool, reports, session, dispose: () => session.dispose() };
-}
+/** The browser contributes storage and endpoint configuration to the shared application. */
+export const application = Layer.unwrap(
+  Effect.try({
+    try: () =>
+      ClientApplication.layer(packages, { url: syncUrl(), connectionReady }).pipe(
+        Layer.provide(ClientDatabase.layer(openLocalDatabase('app'))),
+      ),
+    catch: (cause) => new ClientConfigurationError({ cause }),
+  }),
+);

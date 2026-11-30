@@ -1,11 +1,11 @@
 ---
 name: move-to-contracts
-description: Move a project whose packages have `models/` folders and declare records and commands with `defineModel`, `defineCommand`, `defineServerChange` and `defineLoad` onto contracts, in one branch. Use it after a Clutch sync brings `packages/sync/contract/`, or when `check-structure` rejects a `models/` folder. It keeps the project's own sync engine.
+description: Move a project whose packages have `models/` folders and declare records and commands with `defineModel`, `defineCommand`, `defineServerChange` and `defineLoad` onto contracts, in one branch. Use it after a manual upgrade adds `packages/sync/contract/`, or when `check-structure` rejects a `models/` folder. It keeps the project's own sync engine.
 ---
 
 # Move a project to contracts
 
-Inputs: a project that took the Clutch sync with `packages/sync/contract/`, and
+Inputs: a project manually upgraded with `packages/sync/contract/`, and
 its packages that still have `models/`. Output: each package has one contract,
 no `models/` folder is left, and `contract.json` is committed.
 

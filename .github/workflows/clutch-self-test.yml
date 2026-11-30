@@ -1,5 +1,5 @@
 # Clutch only: runs the reusable doctor workflow on each pull request, so a
-# change to it fails here before a project calls it. clutch.files.yaml excludes
+# change to it fails here before a project calls it. The initial install recipe excludes
 # this file, so projects never get it.
 name: Clutch self-test
 

@@ -262,7 +262,7 @@ test('the watch list comes from autoRevert in clutch.yaml, and a bad one fails',
   const dir = await mkdtemp(path.join(tmpdir(), 'auto-revert-'));
   const file = path.join(dir, 'clutch.yaml');
   const base =
-    'schemaVersion: 1\nproject: shop\ntemplate:\n  repo: eggdev/clutch\n  mode: sync\ncapabilities: {}\n';
+    'schemaVersion: 1\nproject: shop\ntemplate:\n  repo: eggdev/clutch\ncapabilities: {}\n';
   try {
     expect(await readWatch(file)).toEqual([]);
     await writeFile(file, `${base}autoRevert:\n  watch: [production]\n`);

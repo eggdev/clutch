@@ -2,15 +2,14 @@ import { Router, UiSchema } from '@effect/ui';
 
 import '@/global.css';
 import { BrowserHost, BrowserRouter, Html } from '@effect/ui/html';
+import { clientLifetime } from '@repo/application/ui/client';
+import { AppRoute } from '@repo/application/ui/routes';
 import { Button, Screen } from '@repo/design-system/ui/web';
-import { ClientSync } from '@repo/sync/ui/client';
-import { clientLifetime } from '@repo/sync/ui/client-lifetime';
-import { ReportLog } from '@repo/sync/ui/report-log';
 import { Deferred, Effect, Layer, Schema } from 'effect';
 
-import { startClient } from '@/lib/start';
+import { registerServiceWorker } from '@/lib/service-worker';
+import { application } from '@/lib/start';
 import { App } from '@/src/app';
-import { AppRoute } from '@/src/routes';
 
 const RetryMessage = UiSchema.TaggedEnum({ ClickedRetry: {} });
 const StartFailure = Html.component({
@@ -44,19 +43,16 @@ const failure = (reason: string) =>
       yield* Deferred.await(retry);
     }),
   );
+registerServiceWorker();
 clientLifetime(
-  startClient,
-  ({ pool, reports }) =>
-    Layer.launch(
-      BrowserHost.mount(
-        App,
-        Router.currentRoute(AppRoute).pipe(Effect.map((route) => ({ route }))),
-        element,
-      ).pipe(
-        Layer.provide(Layer.merge(ClientSync.layer(pool), ReportLog.layer(reports))),
-        Layer.provide(BrowserRouter.layer({ routes: AppRoute })),
-      ),
-    ),
+  application,
+  Layer.launch(
+    BrowserHost.mount(
+      App,
+      Router.currentRoute(AppRoute).pipe(Effect.map((route) => ({ route }))),
+      element,
+    ).pipe(Layer.provide(BrowserRouter.layer({ routes: AppRoute }))),
+  ),
   failure,
 ).pipe(
   Effect.tap(() => Effect.sync(() => location.assign('/'))),

@@ -13,8 +13,8 @@ import type { BrowserBundle } from '@repo/sync/testing/browser-bundle';
 const entrySource = `
 import { localChange } from '@repo/sync/contract/command';
 import { defineContract } from '@repo/sync/contract/define';
-import { followLostDatabase, loadPool } from '@repo/sync/runtime/boot';
-import type { SavedPool } from '@repo/sync/runtime/boot';
+import { followLostDatabase, loadPool } from '@repo/sync/testing/saved-pool';
+import type { SavedPool } from '@repo/sync/testing/saved-pool';
 import { openIndexedDb } from '@repo/sync/runtime/indexed-db';
 import { testCommand, testModel } from '@repo/sync/testing/pool-state';
 

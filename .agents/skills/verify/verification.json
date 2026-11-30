@@ -111,7 +111,8 @@
         "packages/design-system/**",
         "packages/journeys/**",
         "tools/journeys/**",
-        "tools/dev.ts"
+        "tools/dev.ts",
+        "packages/application/**"
       ],
       "ownsStack": true,
       "timeoutSeconds": 300,
@@ -146,7 +147,8 @@
         "tools/journeys/**",
         "tools/dev.ts",
         "apps/native/**",
-        "tools/native/**"
+        "tools/native/**",
+        "packages/application/**"
       ],
       "ownsStack": true,
       "timeoutSeconds": 900,
@@ -176,6 +178,42 @@
           "--native",
           "ios",
           "notes-sync"
+        ]
+      ],
+      "requireMedia": true
+    },
+    "notes-sync-native-release": {
+      "platform": "native",
+      "role": "dev actor on opened iOS pool device, committed embedded Release bundle, owned API up and Metro down",
+      "paths": [
+        "features/notes/**",
+        "packages/notes/**",
+        "packages/sync/**",
+        "apps/api/**",
+        "packages/access/**",
+        "packages/identity/**",
+        "packages/design-system/**",
+        "packages/journeys/**",
+        "tools/journeys/**",
+        "tools/dev.ts",
+        "apps/native/**",
+        "tools/native/**",
+        "packages/application/**"
+      ],
+      "ownsStack": true,
+      "timeoutSeconds": 1800,
+      "artifactPaths": [
+        "test-results/journeys/native",
+        "test-results/native"
+      ],
+      "commands": [
+        [
+          "mise",
+          "exec",
+          "--",
+          "bun",
+          "run",
+          "native:verify-release"
         ]
       ],
       "requireMedia": true

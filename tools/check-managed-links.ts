@@ -5,7 +5,7 @@ import { blankFences } from '@tools/docs-files';
 import { parse } from 'yaml';
 
 /**
- * What a managed file may link. `clutch sync` replaces a managed file, so its
+ * What a managed file may link. The initial installer copies tooling, so its
  * links must resolve in every project that gets it. A managed Markdown link, and
  * a `docs/` page named in a workflow or a devcontainer file, must point at a path
  * that a project gets: a managed or merge path, or a seed that install writes.
@@ -25,7 +25,7 @@ const textSurfaces = ['.github/', '.devcontainer/'];
 const covers = (entry: string, file: string) =>
   entry.endsWith('/') ? file.startsWith(entry) : file === entry;
 
-/** The rule that decides `file`, or `excluded` or `none` when sync and install never write it. */
+/** The rule that decides `file`, or `excluded` or `none` when initial installation never writes it. */
 export function ruleOf(list: FilesList, file: string): Rule | 'excluded' | 'none' {
   if ((list.exclude ?? []).some((item) => covers(item, file))) {
     return 'excluded';
@@ -83,7 +83,7 @@ export function findProblems(
         );
       } else if (['none', 'excluded'].includes(ruleOf(list, target))) {
         problems.push(
-          `${file}:${line}: links \`${target}\`, which sync and install never write, so a project does not get it. Link it by its GitHub URL, or make it a managed or seed path in clutch.files.yaml.`,
+          `${file}:${line}: links \`${target}\`, which initial installation never writes, so a project does not get it. Link it by its GitHub URL, or make it a managed or seed path in clutch.files.yaml.`,
         );
       }
     }
@@ -94,11 +94,11 @@ export function findProblems(
 export async function checkManagedLinks(root: string): Promise<Array<string>> {
   const list = parse(await Bun.file(path.join(root, 'clutch.files.yaml')).text()) as FilesList;
   const listing = await Bun.$`git -C ${root} ls-files`.text();
-  const tracked = listing.split('\n').filter(Boolean);
+  const tracked = listing.split('\n').filter((file) => file && existsSync(path.join(root, file)));
   return findProblems(list, tracked, (file) => readFileSync(path.join(root, file), 'utf-8'));
 }
 
-/** The notice that a project prints. `clutch.files.yaml` is Clutch's own file, and sync never delivers it. */
+/** The notice that a project prints. `clutch.files.yaml` is Clutch's own file, and initial installation does not copy it. */
 export const clutchOnlyNotice =
   'check-managed-links runs in Clutch only: this checkout has no clutch.files.yaml, so the check is skipped.';
 
@@ -109,7 +109,7 @@ if (import.meta.main) {
       console.error(
         [
           `Managed link check failed (${problems.length}).`,
-          'A managed file replaces the copy in each project, so its links must resolve there.',
+          'Initially installed tooling must link only to paths supplied to the receiving project.',
           '',
           ...problems,
         ].join('\n'),

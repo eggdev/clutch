@@ -7,7 +7,6 @@ import { parse } from 'yaml';
 import { doctorCommand } from '@/doctor-command';
 import { gitOrThrow } from '@/git';
 import { initCommand } from '@/init-command';
-import { lineagePath } from '@/sync/source';
 import { gitRepo } from '@/testing/git-repo';
 
 const editorconfig = 'root = true\n';
@@ -61,7 +60,7 @@ test('init writes clutch.yaml, the tracker and the baseline, and doctor --check 
   const config = parse(await readFile(path.join(repo.root, 'clutch.yaml'), 'utf-8'));
   expect(config).toMatchObject({
     schemaVersion: 1,
-    template: { repo: expect.any(String), mode: 'sync' },
+    template: { repo: expect.any(String) },
   });
   expect(config.template).not.toHaveProperty('commit');
   expect(config.capabilities.root_agents_md).toBe('adopted');
@@ -72,7 +71,7 @@ test('init writes clutch.yaml, the tracker and the baseline, and doctor --check 
   for (const file of ['.clutch/README.md', '.clutch/TRACKER.md', '.clutch/doctor-baseline.json']) {
     expect(await Bun.file(path.join(repo.root, file)).exists()).toBe(true);
   }
-  expect(await Bun.file(path.join(repo.root, lineagePath)).exists()).toBe(false);
+  expect(await Bun.file(path.join(repo.root, '.clutch/lineage.json')).exists()).toBe(false);
   expect(await quiet(() => doctorCommand(['--check'], repo.root))).toBe(0);
 });
 
@@ -86,34 +85,18 @@ test('init refuses a repository that already has clutch.yaml', async () => {
   } finally {
     console.error = error;
   }
-  expect(errors).toEqual([
-    `${repo.root} already has clutch.yaml. Use clutch sync or clutch doctor instead.`,
-  ]);
+  expect(errors).toEqual([`${repo.root} already has clutch.yaml. Use clutch doctor instead.`]);
 });
 
-test('doctor mode writes no lineage, even with --adopt', async () => {
+test.each(['--mode', '--adopt'])('init rejects the retired %s option', async (flag) => {
   await using repo = await gitRepo({ 'package.json': '{}' });
   await using clutch = await template();
-  expect(
-    await quiet(() =>
-      initCommand(['--yes', '--mode', 'doctor', '--adopt'], repo.root, clutch.root),
-    ),
-  ).toBe(0);
-  expect(parse(await readFile(path.join(repo.root, 'clutch.yaml'), 'utf-8')).template.mode).toBe(
-    'doctor',
-  );
-  expect(await Bun.file(path.join(repo.root, lineagePath)).exists()).toBe(false);
-});
-
-test('--adopt records a file that matches an earlier Clutch version, and leaves an edited one out', async () => {
-  await using clutch = await template();
-  await using repo = await gitRepo({
-    '.editorconfig': editorconfig,
-    '.oxfmtrc.json': '{ "printWidth": 80 }\n',
-    'package.json': '{}',
-  });
-  expect(await quiet(() => initCommand(['--yes', '--adopt'], repo.root, clutch.root))).toBe(0);
-  const { files } = JSON.parse(await readFile(path.join(repo.root, lineagePath), 'utf-8'));
-  expect(Object.keys(files)).toContain('.editorconfig');
-  expect(Object.keys(files)).not.toContain('.oxfmtrc.json');
+  const { error } = console;
+  console.error = () => {};
+  try {
+    expect(await initCommand(['--yes', flag], repo.root, clutch.root)).toBe(1);
+  } finally {
+    console.error = error;
+  }
+  expect(await Bun.file(path.join(repo.root, 'clutch.yaml')).exists()).toBe(false);
 });

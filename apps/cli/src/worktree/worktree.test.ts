@@ -17,7 +17,7 @@ import { defaultCheck, defaultSetup, worktreeSettings } from '@/worktree/setting
 const config = [
   'schemaVersion: 1',
   'project: shop',
-  'template: { repo: eggdev/clutch, mode: sync }',
+  'template: { repo: eggdev/clutch }',
   'capabilities: {}',
   'worktree:',
   '  root: ../shop.worktrees',

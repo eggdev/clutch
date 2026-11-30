@@ -3,6 +3,7 @@ import path from 'node:path';
 import { parseArgs } from 'node:util';
 
 import { nativeApps } from '@tools/apps';
+import type { BuildConfiguration } from '@tools/native/build-identity';
 import { findOrMakeBuild } from '@tools/native/build-machine';
 import type { BuildRequest } from '@tools/native/build-machine';
 import {
@@ -106,13 +107,15 @@ export type BuildOptions = {
 };
 
 const usage =
-  'Usage: mise exec -- bun run native:build [app] --platform <ios|android> [--install | --record]';
+  'Usage: mise exec -- bun run native:build [app] --platform <ios|android> [--configuration Debug|Release] [--api-origin <origin>] [--install | --record]';
 
 type Target = {
   app: string;
   platforms: Array<Platform>;
   record: boolean;
   install: boolean;
+  configuration: BuildConfiguration;
+  apiOrigin?: string;
 };
 
 /** The app and platforms that the arguments name, or a refusal to log. */
@@ -124,6 +127,8 @@ function targetOf(root: string, args: Array<string>): Target | string {
       allowPositionals: true,
       options: {
         platform: { type: 'string' },
+        configuration: { type: 'string', default: 'Debug' },
+        'api-origin': { type: 'string' },
         record: { type: 'boolean', default: false },
         install: { type: 'boolean', default: false },
       },
@@ -132,6 +137,12 @@ function targetOf(root: string, args: Array<string>): Target | string {
     return `${(error as Error).message} ${usage}`;
   }
   const { values, positionals } = parsed;
+  if (!['Debug', 'Release'].includes(values.configuration)) {
+    return usage;
+  }
+  if (values.configuration === 'Release' && !values['api-origin']) {
+    return `Release requires --api-origin. ${usage}`;
+  }
   const apps = nativeApps(root);
   const app = positionals[0] ?? (apps.length === 1 ? apps[0] : undefined);
   if (!app || !apps.includes(app)) {
@@ -146,6 +157,8 @@ function targetOf(root: string, args: Array<string>): Target | string {
     platforms: chosen,
     record: values.record,
     install: values.install,
+    configuration: values.configuration as BuildConfiguration,
+    ...(values['api-origin'] ? { apiOrigin: values['api-origin'] } : {}),
   };
 }
 
@@ -187,6 +200,12 @@ async function buildAndInstall(
     app: run.target.app,
     platform,
     fingerprint: after.hash,
+    ...(run.target.configuration === 'Release'
+      ? {
+          configuration: run.target.configuration,
+          ...(run.target.apiOrigin ? { apiOrigin: run.target.apiOrigin } : {}),
+        }
+      : {}),
     log,
   });
   const before = run.recorded[platform];
@@ -204,7 +223,12 @@ async function buildAndInstall(
   log(`The ${platform} build of fingerprint ${short} is at ${path.relative(options.root, app)}.`);
   if (device) {
     install(device, app);
-    recordInstalled(options.root, device, after.hash);
+    const identityFile = path.join(app, '..', 'build.json');
+    const identity =
+      run.target.configuration === 'Release'
+        ? JSON.parse(readFileSync(identityFile, 'utf-8'))
+        : undefined;
+    recordInstalled(options.root, device, after.hash, identity);
     log(`Installed the build of fingerprint ${short} on ${deviceName(device)}.`);
   }
   return 0;

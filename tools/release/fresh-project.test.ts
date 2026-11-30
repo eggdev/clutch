@@ -5,12 +5,7 @@ import path from 'node:path';
 
 import { buildBinaries } from '@tools/release/binaries';
 
-/**
- * The bootstrap order that apps/cli/README.md gives, in a fresh project with
- * the release binary: `clutch init`, then `clutch sync`. Git reads this
- * clone for github.com/eggdev/clutch, so sync takes the latest release tag
- * and the test stays offline.
- */
+/** Public initial installation, compiled adoption, and owner-managed upgrades stay offline. */
 const root = path.resolve(import.meta.dir, '../..');
 
 function sh(cmd: Array<string>, cwd: string, env: Record<string, string>) {
@@ -18,7 +13,7 @@ function sh(cmd: Array<string>, cwd: string, env: Record<string, string>) {
   return { code: proc.exitCode, out: `${proc.stdout}${proc.stderr}` };
 }
 
-test('init then sync finish in a fresh project, and pr and clutch risk run', async () => {
+test('fresh installation and release adoption preserve project edits until a manual upgrade', async () => {
   const parent = await mkdtemp(path.join(tmpdir(), 'clutch-fresh-'));
   try {
     const [archive] = await buildBinaries(root, path.join(parent, 'dist'), [
@@ -26,7 +21,7 @@ test('init then sync finish in a fresh project, and pr and clutch risk run', asy
     ]);
     const bin = path.join(parent, 'bin');
     await mkdir(bin);
-    const upstream = path.join(parent, 'upstream.git');
+    const upstream = path.join(parent, 'upstream');
     const env = {
       PATH: `${bin}${path.delimiter}${process.env.PATH}`,
       XDG_CACHE_HOME: path.join(parent, 'cache'),
@@ -39,7 +34,7 @@ test('init then sync finish in a fresh project, and pr and clutch risk run', asy
       GIT_CONFIG_VALUE_2: 't@t',
     };
     sh(['tar', '-xzf', archive, '-C', bin], parent, env);
-    expect(sh(['git', 'clone', '--quiet', '--bare', root, upstream], parent, env).code).toBe(0);
+    expect(sh(['git', 'clone', '--quiet', root, upstream], parent, env).code).toBe(0);
 
     // A new project with only a package.json and its formatter, which init needs.
     const dir = path.join(parent, 'shop');
@@ -53,25 +48,54 @@ test('init then sync finish in a fresh project, and pr and clutch risk run', asy
     git('add', '--all');
     git('commit', '--quiet', '--message', 'Start');
 
-    const init = sh(['clutch', 'init', '--yes'], dir, env);
-    expect(init.code).toBe(0);
-    expect(init.out).toContain('.clutch/risk.yaml');
-    // The insteadOf rewrite hides the real name, so name the template as a project would.
-    const config = await readFile(path.join(dir, 'clutch.yaml'), 'utf-8');
-    await writeFile(
-      path.join(dir, 'clutch.yaml'),
-      config.replace(/repo: .*/u, 'repo: eggdev/clutch'),
+    const install = sh(
+      [process.execPath, path.join(root, 'apps/cli/src/main.ts'), '--yes'],
+      dir,
+      env,
     );
-    git('add', '--all');
-    git('commit', '--quiet', '--message', 'Adopt Clutch');
-
-    // Sync merges .claude/settings.json, which the formatter ignores, and adds .codex/.
-    const sync = sh(['clutch', 'sync'], dir, env);
-    expect(sync).toMatchObject({ code: 0 });
+    expect(install.code).toBe(0);
+    expect(install.out).toContain('survey stage');
+    expect(git('branch', '--show-current').out.trim()).toBe('template/install');
+    expect(git('status', '--porcelain').out).toBe('');
+    expect(await Bun.file(path.join(dir, '.clutch/lineage.json')).exists()).toBe(false);
     const { scripts } = JSON.parse(await readFile(path.join(dir, 'package.json'), 'utf-8'));
     expect(Object.keys(scripts)).toEqual(expect.arrayContaining(['pr', 'clutch', 'validate']));
+
+    // Adoption writes project decisions; the initial installer excludes Clutch's own config.
+    expect(await Bun.file(path.join(dir, 'clutch.yaml')).exists()).toBe(false);
+    const init = sh(['clutch', 'init', '--yes'], dir, env);
+    expect(init.code).toBe(0);
+    expect(init.out).toContain('Clutch is adopted');
+    const config = Bun.YAML.parse(await readFile(path.join(dir, 'clutch.yaml'), 'utf-8')) as {
+      template: Record<string, unknown>;
+    };
+    expect(Object.keys(config.template)).toEqual(['repo']);
     git('add', '--all');
-    git('commit', '--quiet', '--message', 'Sync');
+    git('commit', '--quiet', '--message', 'Complete project adoption');
+
+    const launcher = path.join(dir, 'tools/clutch.ts');
+    const original = await readFile(launcher, 'utf-8');
+    const owned = `${original}\n// Project-owned configuration.\n`;
+    await writeFile(launcher, owned);
+    git('commit', '--quiet', '--all', '--message', 'Customize project tooling');
+    const upstreamLauncher = path.join(upstream, 'tools/clutch.ts');
+    const updated = `${await readFile(upstreamLauncher, 'utf-8')}\n// New upstream release.\n`;
+    await writeFile(upstreamLauncher, updated);
+    expect(
+      sh(['git', 'commit', '--quiet', '--all', '--message', 'Upstream change'], upstream, env).code,
+    ).toBe(0);
+    expect(sh(['git', 'tag', 'v999.0.0'], upstream, env).code).toBe(0);
+    expect(sh(['clutch', 'doctor', '--json'], dir, env).code).toBe(0);
+    const removed = sh(['clutch', 'sync'], dir, env);
+    expect(removed.code).toBe(1);
+    expect(removed.out).toContain('Unknown command: sync');
+    expect(await readFile(launcher, 'utf-8')).toBe(owned);
+    expect(git('status', '--porcelain').out).toBe('');
+    // The owner ports the chosen upstream change and retains the project edit explicitly.
+    await writeFile(launcher, `${updated}\n// Project-owned configuration.\n`);
+    git('commit', '--quiet', '--all', '--message', 'Port selected upstream change');
+    expect(await readFile(launcher, 'utf-8')).toContain('// New upstream release.');
+    expect(await readFile(launcher, 'utf-8')).toContain('// Project-owned configuration.');
 
     expect(sh(['bun', 'run', 'pr', '--help'], dir, env).code).toBe(0);
     git('switch', '--quiet', '--create', 'change');

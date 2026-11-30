@@ -278,3 +278,25 @@ owner.
 No CI job runs a native journey for now. An agent runs one from its session,
 on a device of the shared pool. CL-596 adds a native check to local CI. See
 [native journeys](../end-to-end-testing.md#native-journeys).
+
+### Embedded Release verification
+
+Use the upstream Release bundling path when checking launch without Metro:
+
+```sh
+mise exec -- bun run native:build --platform ios --configuration Release --api-origin http://api.clutch.localhost:17865 --install
+```
+
+Commit application and tooling source before this command. The native fingerprint
+identifies native inputs; Release artifacts additionally identify the committed
+JavaScript source and explicit API origin. Debug and Release caches are separate.
+Release builds set NODE_ENV=production for upstream NativeMetro prebundling.
+Do not accept a matching native fingerprint as proof that embedded JavaScript is
+current. The installed build record retains its source/configuration identity.
+
+On the leased device, prove initial launch with Metro unavailable. Queue edits
+while the API is unavailable, then relaunch and verify those edits remain.
+Restore the API and verify server confirmation. Keep binary/build metadata and action/result
+screens with the transcript. A Debug session fetching code from Metro does not
+establish these assertions. Follow simlock and use the device tools for all UI
+interaction; close the owned device and servers afterward.

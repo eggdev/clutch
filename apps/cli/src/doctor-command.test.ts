@@ -29,7 +29,7 @@ async function doctor(...args: Array<string>) {
 const config = [
   'schemaVersion: 1',
   'project: shop',
-  'template: { repo: eggdev/clutch, mode: sync }',
+  'template: { repo: eggdev/clutch }',
   'capabilities:',
   '  root_agents_md: adopted',
   '  codeql_sast: { status: waived, reason: Lands in CL-102., issue: CL-102 }',
@@ -39,7 +39,6 @@ test('--json reports every registry capability with its detected and declared st
   await using repo = await gitRepo({
     'AGENTS.md': '# Agents\n',
     'clutch.yaml': config,
-    '.clutch/lineage.json': JSON.stringify({ release: 'v0.2.0', files: {} }),
   });
   const result = await doctor('--root', repo.root, '--json');
   expect(result.code).toBe(0);
@@ -47,7 +46,6 @@ test('--json reports every registry capability with its detected and declared st
   expect(Object.keys(report)).toEqual([
     'schemaVersion',
     'root',
-    'templateRelease',
     'registryCommit',
     'results',
     'summary',
@@ -55,7 +53,7 @@ test('--json reports every registry capability with its detected and declared st
     'rulesets',
     'machine',
   ]);
-  expect(report).toMatchObject({ schemaVersion: 1, root: repo.root, templateRelease: 'v0.2.0' });
+  expect(report).toMatchObject({ schemaVersion: 1, root: repo.root });
   expect(report.machine).toBeNull();
   const all = await capabilities();
   expect(report.results).toHaveLength(all.length);
@@ -103,11 +101,13 @@ test('a repository without Clutch files reports every capability as undeclared',
 });
 
 test('--phase narrows the report, and a bad clutch.yaml exits 1 with its path', async () => {
-  await using repo = await gitRepo({ 'clutch.yaml': config.replace('mode: sync', 'mode: copy') });
+  await using repo = await gitRepo({
+    'clutch.yaml': config.replace('repo: eggdev/clutch', 'repo: invalid'),
+  });
   const bad = await doctor('--root', repo.root);
   expect(bad).toMatchObject({
     code: 1,
-    stderr: expect.stringContaining('clutch.yaml template.mode'),
+    stderr: expect.stringContaining('clutch.yaml template.repo'),
   });
 
   await repo.write({ 'clutch.yaml': config });

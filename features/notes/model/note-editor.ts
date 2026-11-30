@@ -83,3 +83,19 @@ export const editorLogic = {
     }),
   },
 };
+
+/** Adapt editing completion to a host command without redefining draft or rename behavior. */
+export function editorLogicWith<R>(finished: Command.Command<Component.Noop, R>) {
+  return {
+    ...editorLogic,
+    update: {
+      ...editorLogic.update,
+      PressedEscape: EditorDef.update('PressedEscape', ($) =>
+        $.combine(editorLogic.update.PressedEscape).run(finished),
+      ),
+      FinishedEditing: EditorDef.update('FinishedEditing', ($) =>
+        $.combine(editorLogic.update.FinishedEditing).run(finished),
+      ),
+    },
+  };
+}

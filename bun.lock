@@ -67,6 +67,7 @@
         "@features/notes": "workspace:*",
         "@op-engineering/op-sqlite": "19.0.2",
         "@repo/access": "workspace:*",
+        "@repo/application": "workspace:*",
         "@repo/design-system": "workspace:*",
         "@repo/notes": "workspace:*",
         "@repo/sync": "workspace:*",
@@ -90,6 +91,7 @@
         "@effect/ui": "https://pkg.pr.new/Effect-TS/ui/@effect/ui@1b89db4f3f99ea4996fc6b5065a0c3a25c728fad",
         "@features/notes": "workspace:*",
         "@repo/access": "workspace:*",
+        "@repo/application": "workspace:*",
         "@repo/design-system": "workspace:*",
         "@repo/notes": "workspace:*",
         "@repo/sync": "workspace:*",
@@ -108,6 +110,7 @@
         "@effect/ui-kit": "https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@1b89db4f3f99ea4996fc6b5065a0c3a25c728fad",
         "@effect/ui-native": "https://pkg.pr.new/Effect-TS/ui/@effect/ui-native@1b89db4f3f99ea4996fc6b5065a0c3a25c728fad",
         "@repo/access": "workspace:*",
+        "@repo/application": "workspace:*",
         "@repo/design-system": "workspace:*",
         "@repo/notes": "workspace:*",
         "@repo/sync": "workspace:*",
@@ -131,6 +134,14 @@
       },
       "devDependencies": {
         "drizzle-kit": "1.0.0-rc.5",
+      },
+    },
+    "packages/application": {
+      "name": "@repo/application",
+      "dependencies": {
+        "@effect/ui": "https://pkg.pr.new/Effect-TS/ui/@effect/ui@1b89db4f3f99ea4996fc6b5065a0c3a25c728fad",
+        "@repo/sync": "workspace:*",
+        "effect": "4.1.6",
       },
     },
     "packages/design-system": {
@@ -885,6 +896,8 @@
     "@react-native/virtualized-lists": ["@react-native/virtualized-lists@0.88.1", "", { "dependencies": { "invariant": "^2.2.4", "nullthrows": "^1.1.1" }, "peerDependencies": { "@types/react": "^19.2.0", "react": "*", "react-native": "0.88.1" }, "optionalPeers": ["@types/react"] }, "sha512-Zt+OGvJE6VgmzgemZL8TSA0VomNWpHMNcG0OvLkkBQEGrzY8OdDHRfjJh7S+f+UFJF77kicRC6o6mt3A7ER9lQ=="],
 
     "@repo/access": ["@repo/access@workspace:packages/access"],
+
+    "@repo/application": ["@repo/application@workspace:packages/application"],
 
     "@repo/cli": ["@repo/cli@workspace:apps/cli"],
 

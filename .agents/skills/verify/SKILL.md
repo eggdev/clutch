@@ -18,7 +18,7 @@ device and its bound AGENT_DEVICE command.
 Read [features](./features/README.md). Changes to the queue use session-queue;
 changes to skill helpers use review-tools; installer changes use installer.
 Changes to a feature, its packages or the web app use that feature's journeys,
-such as notes-sync. Native and shared changes also require notes-sync-native.
+such as notes-sync. Native and shared changes also require notes-sync-native and notes-sync-native-release.
 Run each affected suite once.
 For a missing assertion invoke setup-verification's authoring operation, then
 return here. Do not create another verify skill or run an unrelated passing flow.
@@ -84,3 +84,19 @@ flow. Report the flow as not verified.
 No cloud archive or gardening schedule is implemented. Logs here are
 local-only, and remote evidence sharing is not verified. Report these as
 prerequisites, not passes.
+
+## Embedded native release
+
+Use notes-sync-native-release after committing application/tooling source. Start
+only the owned API at its configured development URL, leave Metro stopped, open
+the pool device, and supply its bound AGENT_DEVICE command. The flow builds and
+installs the source/configuration-specific Release artifact and runs notes-sync
+against its embedded API origin. It rejects a live Metro or mismatched source.
+
+```sh
+AGENT_DEVICE=<path> python3 tools/verification/verify.py --config .agents/skills/verify/verification.json run notes-sync-native-release
+```
+
+Retain the build.json metadata with screenshots and transcript. An outage/relaunch
+check additionally needs observable pending-data persistence and server confirmation
+after restoring the API; the ordinary native notes journey does not prove it.

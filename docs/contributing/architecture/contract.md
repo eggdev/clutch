@@ -306,7 +306,7 @@ files on disk and runs no test. The package generator writes
 writes `runtime/client.ts`, which the test passes to `proveClaims`. A package
 with no client passes `{ contract, localChanges: [] }`.
 
-`clutch sync` ships `claims.ts`, `claim-inputs.ts` and `seeded.ts` to each
+The initial installer supplies `claims.ts`, `claim-inputs.ts` and `seeded.ts` to each
 project as managed files. The proof runs on the project's own object pool,
 so it imports `packages/sync/runtime/pool.ts` and
 `packages/sync/testing/pool-state.ts`.

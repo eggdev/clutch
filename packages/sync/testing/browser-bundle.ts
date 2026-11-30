@@ -33,7 +33,7 @@ export async function startBundle(entrySource: string): Promise<BrowserBundle> {
   const built = await Bun.build({
     entrypoints: [entry],
     target: 'browser',
-    format: 'iife',
+    format: 'esm',
     tsconfig: path.join(root, 'tsconfig.base.json'),
   });
   if (!built.success) {
@@ -61,7 +61,7 @@ export async function startBundle(entrySource: string): Promise<BrowserBundle> {
         async open() {
           const page = await context.newPage();
           await page.goto('https://app.test/');
-          await page.addScriptTag({ content: bundle });
+          await page.addScriptTag({ type: 'module', content: bundle });
           return page;
         },
       };

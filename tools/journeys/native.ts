@@ -13,6 +13,7 @@ import type { Journey } from '@tools/journeys/journeys';
 import { toMaestro } from '@tools/journeys/maestro';
 import type { FlowOptions, MaestroFlow } from '@tools/journeys/maestro';
 import { budgetsOf, deviceRuns, failedRuns, writeMeasures } from '@tools/journeys/measures';
+import { deviceBuildProblem } from '@tools/journeys/native-build';
 import { runParts } from '@tools/journeys/native-parts';
 import { appIdOfApp, expoFingerprint } from '@tools/native/build';
 import type { FingerprintTool } from '@tools/native/build';
@@ -62,38 +63,6 @@ function schemeOf(root: string): string | undefined {
 }
 
 /**
- * The reason that the opened device cannot run the journeys, or none. A run
- * drives the build that is on the device, so the device must have the build of
- * the sources: the fingerprint that `native:build --install` recorded for the
- * device must be the native fingerprint of the app now. A journey that passes
- * on an older build proves nothing about the sources. A JavaScript-only change
- * keeps the fingerprint, and a debug build loads that JavaScript from the dev
- * server.
- */
-async function deviceBuildProblem(
-  root: string,
-  platform: Platform,
-  host: DeviceHost,
-  tool: (appRoot: string) => Promise<FingerprintTool>,
-): Promise<string | null> {
-  const apps = nativeApps(root);
-  if (apps.length !== 1) {
-    return `The native journeys need one native app, and the repository has ${apps.length}. Keep one app under apps/ with a native dependency.`;
-  }
-  const install = `\`AGENT_DEVICE=${host.id()} mise exec -- bun run native:build --platform ${platform} --install\``;
-  const installed = installedOn(root, host);
-  if (installed === null) {
-    return `This checkout installed no build on the opened device. Install it: ${install}.`;
-  }
-  const appRoot = path.join(root, 'apps', apps[0] ?? '');
-  const fingerprint = await tool(appRoot);
-  const { hash } = await fingerprint.create(appRoot, platform);
-  return hash === installed.fingerprint
-    ? null
-    : `The opened device has the build of fingerprint ${installed.fingerprint.slice(0, 8)}, and the sources have ${hash.slice(0, 8)}. Install the build of the sources: ${install}.`;
-}
-
-/**
  * The settings of one run. `devOrganization` gives the run an organization
  * of its own, as a web run has, so it starts with no record. A `tool` step
  * calls the API as that organization, from the machine that drives the
@@ -101,7 +70,7 @@ async function deviceBuildProblem(
  * server is: the app runs at its portless name, not at the port that React
  * Native expects. A release build holds its own bundle and does not read it.
  */
-function runSettings(root: string): Pick<FlowOptions, 'arguments' | 'tools'> {
+function runSettings(root: string, embedded = false): Pick<FlowOptions, 'arguments' | 'tools'> {
   const [app] = nativeApps(root);
   // The dev servers take their names from the root manifest. A repository with none has no dev server.
   const servers = existsSync(path.join(root, 'package.json')) ? devApps(root) : [];
@@ -111,7 +80,7 @@ function runSettings(root: string): Pick<FlowOptions, 'arguments' | 'tools'> {
   return {
     arguments: {
       devOrganization: organization,
-      ...(client ? { RCT_jsLocation: new URL(urlOf(root, client.name)).host } : {}),
+      ...(client && !embedded ? { RCT_jsLocation: new URL(urlOf(root, client.name)).host } : {}),
     },
     ...(api
       ? {
@@ -203,6 +172,7 @@ async function prepare(
   journey: Journey,
   platform: Platform,
   log: (line: string) => void,
+  embedded = false,
 ): Promise<Prepared | null> {
   if (!isDataJourney(journey)) {
     return withParts({ file: path.join(root, journey.file), outcomes: [] }, journey, log);
@@ -214,7 +184,7 @@ async function prepare(
     }
     const flow = await compileJourney(root, journey, appIdOf(root, platform), {
       platform,
-      ...runSettings(root),
+      ...runSettings(root, embedded),
       scheme: schemeOf(root),
     });
     let steps = 0;
@@ -248,10 +218,11 @@ async function readFlows(
   flows: ReadonlyArray<Journey>,
   platform: Platform,
   log: (line: string) => void,
+  embedded = false,
 ): Promise<Array<{ journey: Journey; prepared: Prepared }>> {
   const ready: Array<{ journey: Journey; prepared: Prepared }> = [];
   for (const journey of flows) {
-    const prepared = await prepare(root, journey, platform, log);
+    const prepared = await prepare(root, journey, platform, log, embedded);
     if (prepared !== null) {
       ready.push({ journey, prepared });
     }
@@ -303,7 +274,20 @@ async function readyToRun(
   if (problem !== null) {
     return `::error title=No build of the sources on the device::${problem}`;
   }
-  const servers = await (options.servers ?? (() => localServers(root)))();
+  let servers = await (options.servers ?? (() => localServers(root)))();
+  const embedded = installedOn(root, host)?.build;
+  if (embedded?.configuration === 'Release') {
+    const api = devApps(root).find((app) =>
+      isServerApp(manifestOf(root, path.basename(app.folder))),
+    );
+    if (!api || urlOf(root, api.name) !== embedded.apiOrigin) {
+      return 'The Release API origin does not match the journey API. Build with the explicit journey API origin.';
+    }
+    servers = servers.filter((server) => server.url === embedded.apiOrigin);
+    if (servers.length !== 1) {
+      return 'The embedded Release API has no unique journey server.';
+    }
+  }
   if (servers.some((server) => !server.up)) {
     return 'The dev servers are down. Start them with `mise exec -- bun run dev`.';
   }
@@ -342,7 +326,13 @@ export async function nativeMain(
       log(refusal);
       return 1;
     }
-    const ready = await readFlows(root, flows, platform, log);
+    const ready = await readFlows(
+      root,
+      flows,
+      platform,
+      log,
+      installedOn(root, host)?.build?.configuration === 'Release',
+    );
     const device = deviceName(host);
     let failed = flows.length - ready.length;
     for (const { journey, prepared } of ready) {

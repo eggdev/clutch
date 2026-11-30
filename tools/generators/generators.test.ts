@@ -88,10 +88,15 @@ test('a package, a command and a feature pass lint, the structure check and the 
   );
   expect(tree.exists('packages/billing/repo/invoice.test.ts')).toBe(true);
   expect(tree.children('packages/billing/repo/migrations')).toEqual(['.gitkeep']);
-  expect(tree.read('apps/web/src/routes.ts', 'utf-8')).toContain("Billing: Route.make('/billing')");
-  expect(tree.read('apps/native/src/routes.ts', 'utf-8')).toContain(
+  expect(tree.read('packages/application/ui/routes.ts', 'utf-8')).toContain(
     "Billing: Route.make('/billing')",
   );
+  for (const platform of ['web', 'native']) {
+    expect(tree.exists(`apps/${platform}/src/routes.ts`)).toBe(false);
+    expect(tree.read(`features/billing/${platform}/billing-screen.ts`, 'utf-8')).toContain(
+      '...billingLogic',
+    );
+  }
   expect(tree.read('apps/web/src/app.ts', 'utf-8')).toContain(
     "import('@features/billing/web/billing-screen')",
   );
@@ -103,6 +108,12 @@ test('a package, a command and a feature pass lint, the structure check and the 
       JSON.parse(tree.read(`apps/${app}/package.json`, 'utf-8') ?? '{}').dependencies,
     ).toMatchObject({ '@features/billing': 'workspace:*' });
   }
+  expect(tree.read('features/billing/gate.ts', 'utf-8')).toContain(
+    'router.push(AppRoute.Billing())',
+  );
+  expect(
+    JSON.parse(tree.read('features/billing/package.json', 'utf-8') ?? '{}').dependencies,
+  ).toHaveProperty('@repo/application', 'workspace:*');
   expect(tree.read('features/billing/journeys/billing-open.journey.ts', 'utf-8')).toContain(
     "open('/billing'),",
   );

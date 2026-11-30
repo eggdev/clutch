@@ -209,6 +209,15 @@ export async function openSqlite(
   }
 
   return {
+    close: async () => {
+      try {
+        await queue;
+      } catch {
+        // The queued operation already delivered its error to its caller.
+      }
+      heard.clear();
+      await driver.close();
+    },
     read: () =>
       serial(async () => {
         const records = await driver.all(
