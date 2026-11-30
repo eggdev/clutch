@@ -44,7 +44,12 @@ test('fresh installation and release adoption preserve project edits until a man
     await mkdir(path.join(dir, 'node_modules/.bin'), { recursive: true });
     await writeFile(path.join(dir, 'package.json'), '{"name":"shop","version":"0.1.0"}\n');
     await writeFile(path.join(dir, '.gitignore'), 'node_modules/\n');
-    await symlink(path.join(root, 'node_modules/oxfmt'), path.join(dir, 'node_modules/oxfmt'));
+    for (const dependency of ['oxfmt', 'effect']) {
+      await symlink(
+        path.join(root, 'node_modules', dependency),
+        path.join(dir, 'node_modules', dependency),
+      );
+    }
     await symlink('../oxfmt/bin/oxfmt', path.join(dir, 'node_modules/.bin/oxfmt'));
     const git = (...args: Array<string>) => sh(['git', ...args], dir, env);
     git('init', '--quiet', '--initial-branch=main');
@@ -100,7 +105,7 @@ test('fresh installation and release adoption preserve project edits until a man
     expect(await readFile(launcher, 'utf-8')).toContain('// New upstream release.');
     expect(await readFile(launcher, 'utf-8')).toContain('// Project-owned configuration.');
 
-    expect(sh(['bun', 'run', 'pr', '--help'], dir, env).code).toBe(0);
+    expect(sh(['bun', 'run', 'pr', '--help'], dir, env)).toMatchObject({ code: 0 });
     git('switch', '--quiet', '--create', 'change');
     await writeFile(path.join(dir, 'notes.md'), 'x\n');
     git('add', '--all');

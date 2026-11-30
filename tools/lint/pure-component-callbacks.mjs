@@ -116,32 +116,45 @@ export function pureComponentCallbacks(context) {
       ]);
       const { ui, uiNamespaces, hosts, effect, effectNamespaces, directRunners } =
         componentImports(program);
-      const namedFunctions = new Map();
-      const declarations = [];
-      walk(program, (node) => {
-        if (node.type === 'VariableDeclarator' && node.id.type === 'Identifier') {
-          declarations.push(node);
-          if (functions.has(node.init?.type)) {
-            namedFunctions.set(node.id.name, node.init);
-          }
-        }
-        if (node.type === 'FunctionDeclaration' && node.id) {
-          namedFunctions.set(node.id.name, node);
-        }
-      });
-      const frames = new Set();
-      const importedName = (node, names) => {
-        if (node?.type !== 'Identifier' || !names.has(node.name)) {
-          return false;
+      const bindingOf = (node) => {
+        if (node?.type !== 'Identifier') {
+          return null;
         }
         for (let current = context.sourceCode.getScope(node); current; current = current.upper) {
           const variable = current.set.get(node.name);
           if (variable) {
-            return variable.defs.some((definition) => definition.type === 'ImportBinding');
+            return variable;
           }
         }
-        return false;
+        return null;
       };
+      const bindings = new Map();
+      const declarations = [];
+      walk(program, (node) => {
+        if (node.type === 'VariableDeclarator' && node.id.type === 'Identifier') {
+          declarations.push(node);
+          bindings.set(bindingOf(node.id), node.init);
+        }
+        if (node.type === 'FunctionDeclaration' && node.id) {
+          bindings.set(bindingOf(node.id), node);
+        }
+      });
+      const resolve = (node, seen = new Set()) => {
+        if (node?.type !== 'Identifier') {
+          return node;
+        }
+        const variable = bindingOf(node);
+        if (!variable || seen.has(variable) || !bindings.has(variable)) {
+          return node;
+        }
+        seen.add(variable);
+        return resolve(bindings.get(variable), seen);
+      };
+      const frames = new Set();
+      const importedName = (node, names) =>
+        node?.type === 'Identifier' &&
+        names.has(node.name) &&
+        (bindingOf(node)?.defs.some((definition) => definition.type === 'ImportBinding') ?? false);
       const uiObject = (node) =>
         importedName(node, ui) ||
         (node?.type === 'MemberExpression' &&
@@ -149,7 +162,7 @@ export function pureComponentCallbacks(context) {
           importedName(node.object, uiNamespaces));
       const frame = (node) => {
         if (node?.type === 'Identifier') {
-          return frames.has(node.name);
+          return frames.has(bindingOf(node));
         }
         if (node?.type !== 'CallExpression' || node.callee.type !== 'MemberExpression') {
           return false;
@@ -164,8 +177,9 @@ export function pureComponentCallbacks(context) {
       for (let changed = true; changed;) {
         changed = false;
         for (const declaration of declarations) {
-          if (!frames.has(declaration.id.name) && frame(declaration.init)) {
-            frames.add(declaration.id.name);
+          const variable = bindingOf(declaration.id);
+          if (variable && !frames.has(variable) && frame(declaration.init)) {
+            frames.add(variable);
             changed = true;
           }
         }
@@ -215,7 +229,7 @@ export function pureComponentCallbacks(context) {
           (isGlobal(callee.object, new Set(['crypto'])) &&
             ['randomUUID', 'getRandomValues'].includes(member(callee))));
       const check = (value) => {
-        const fn = value?.type === 'Identifier' ? namedFunctions.get(value.name) : value;
+        const fn = resolve(value);
         if (!functions.has(fn?.type)) {
           return;
         }
@@ -238,11 +252,19 @@ export function pureComponentCallbacks(context) {
           }
         });
       };
-      const handlers = (node) => {
-        if (node?.type === 'ObjectExpression') {
+      const handlers = (value, seen = new Set()) => {
+        const node = resolve(value);
+        if (!node || seen.has(node)) {
+          return;
+        }
+        seen.add(node);
+        if (node.type === 'ObjectExpression') {
           for (const property of node.properties) {
             if (property.type === 'Property') {
-              handlers(property.value);
+              handlers(property.value, seen);
+            }
+            if (property.type === 'SpreadElement') {
+              handlers(property.argument, seen);
             }
           }
         } else {
@@ -262,18 +284,16 @@ export function pureComponentCallbacks(context) {
         if (method !== 'make' || !frame(node.callee.object)) {
           return;
         }
-        const [config] = node.arguments;
+        const [argument] = node.arguments;
+        const config = resolve(argument);
         if (config?.type !== 'ObjectExpression') {
           return;
         }
         for (const property of config.properties) {
           if (property.type === 'Property' && pureProperties.has(key(property))) {
             const { value } = property;
-            if (
-              key(property) === 'update' &&
-              (functions.has(value.type) ||
-                (value.type === 'Identifier' && namedFunctions.has(value.name)))
-            ) {
+            const resolved = resolve(value);
+            if (key(property) === 'update' && functions.has(resolved?.type)) {
               context.report({ node: value, messageId: 'tagged' });
             }
             handlers(value);

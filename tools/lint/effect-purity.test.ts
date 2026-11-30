@@ -148,3 +148,86 @@ test('component updates use per-tag handler objects rather than catch-all functi
     ),
   ).toEqual([]);
 });
+
+test('local handler objects and aliases retain their component callback checks', async () => {
+  expect(
+    await check(
+      [
+        html,
+        "const handlers = { Saved: () => fetch('/data') };",
+        'const alias = handlers;',
+        'export const App = Html.component({}).make({ update: alias });',
+      ].join('\n'),
+    ),
+  ).toEqual([diagnostic]);
+  expect(
+    await check(
+      [
+        html,
+        'const handlers = { Saved: ($) => $.model };',
+        'function unrelated() { const handlers = { Saved: () => fetch("/other") }; return handlers; }',
+        'export const App = Html.component({}).make({ update: handlers });',
+      ].join('\n'),
+    ),
+  ).toEqual([]);
+});
+
+test('callback resolution follows lexical bindings rather than the last matching name', async () => {
+  expect(
+    await check(
+      [
+        html,
+        "const view = () => fetch('/data');",
+        'function other() { const view = () => 0; return view; }',
+        'export const App = Html.component({}).make({ view });',
+      ].join('\n'),
+    ),
+  ).toEqual([diagnostic]);
+  expect(
+    await check(
+      [
+        html,
+        'const view = () => 0;',
+        'function other() { const view = () => fetch("/other"); return view; }',
+        'export const App = Html.component({}).make({ view });',
+      ].join('\n'),
+    ),
+  ).toEqual([]);
+});
+
+test('shadowing a component frame does not turn an unrelated API into a component', async () => {
+  expect(
+    await check(
+      [
+        html,
+        'const Def = Html.component({});',
+        "function ordinary(Def) { return Def.make({ view: () => fetch('/ordinary') }); }",
+        'export const App = Def.make({ view: (h) => h.p.children("ready") });',
+      ].join('\n'),
+    ),
+  ).toEqual([]);
+  expect(
+    await check(
+      [
+        html,
+        'const Def = unrelated;',
+        "function component() { const Def = Html.component({}); return Def.make({ view: () => fetch('/data') }); }",
+        "export const ordinary = Def.make({ view: () => fetch('/ordinary') });",
+      ].join('\n'),
+    ),
+  ).toEqual([diagnostic]);
+});
+
+test('scoped function declarations keep callback identity in shared frame helpers', async () => {
+  expect(
+    await check(
+      [
+        "import { Component } from '@effect/ui';",
+        'const Def = Component.define({});',
+        'function view() { return fetch("/data"); }',
+        'function other() { function view() { return 0; } return view; }',
+        'export const render = Def.view(view);',
+      ].join('\n'),
+    ),
+  ).toEqual([diagnostic]);
+});
