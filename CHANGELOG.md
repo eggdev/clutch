@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.2 (2026-12-01)
+
+### Fixes and maintenance
+
+- Prove again that public mode writes nothing through MCP, narrow knip to the template's building blocks, and align the security pass, metrics and `visual pull` docs with local CI.
+
 ## 2.0.1 (2026-12-01)
 
 ### Fixes and maintenance
