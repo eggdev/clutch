@@ -21,7 +21,7 @@
  * Failure condition: a rename that the server never confirms stays only on the first device.
  * Driver: `mise exec -- bun run journey notes-sync`
  * Evidence: the Playwright list output, the screenshots in `test-results/visual/`, and a trace and the axe report in `test-results/journeys/` on failure
- * Limits: one actor and one space. The agent is the same actor on the same `/mcp` tool path. The native run compiles the same steps to a Maestro flow, and it runs the first device only. Its flow skips the second device, the axe checks and the pool check, and on iOS it stays online. On a device, a `see` after a `fill` matches the typed text, so it does not prove the write alone. The `serverHolds` step proves that the note and its renames reached the server, and the agent step proves that a note from the server reaches the device. It does not prove sign-out, access rules or a server restore.
+ * Limits: one actor and one space. The agent is the same actor on the same `/mcp` tool path. The native run compiles the same steps to a Maestro flow, and it runs the first device only. Its flow skips the second device, the axe checks and the pool check. On a device, an offline step cuts the link to the dev servers, not the network of the device, and it does not relaunch the app. On a device, a `see` after a `fill` matches the typed text, so it does not prove the write alone. The `serverHolds` step proves that the note and its renames reached the server, and the agent step proves that a note from the server reaches the device. It does not prove sign-out, access rules or a server restore.
  */
 import { journey } from '@repo/journeys/testing/journey';
 import {
