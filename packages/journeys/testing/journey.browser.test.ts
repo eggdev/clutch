@@ -129,3 +129,91 @@ test('offline closes an existing WebKit socket and online permits a new connecti
     await echo.stop(true);
   }
 }, 30_000);
+
+test('email verification repeats cleanly and rejects foreign inbox links before navigation', async () => {
+  const { mkdtempSync, readdirSync, rmSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { default: path } = await import('node:path');
+  const { email, field, inboxCode, inboxLink } = await import('@repo/journeys/testing/steps');
+  const folder = mkdtempSync(path.join(tmpdir(), 'journey-inbox-'));
+  const addresses: Array<string> = [];
+  let foreignLink = false;
+  const app = Bun.serve({
+    port: 0,
+    async fetch(request) {
+      const url = new URL(request.url);
+      if (url.pathname === '/send') {
+        const address = url.searchParams.get('email') ?? '';
+        expect(addresses).not.toContain(address);
+        addresses.push(address);
+        await Bun.write(
+          path.join(folder, address),
+          JSON.stringify({
+            code: '654321',
+            link: foreignLink ? 'https://foreign.example.test/verified' : `${url.origin}/verified`,
+          }),
+        );
+        return new Response('sent');
+      }
+      return new Response(
+        url.pathname === '/verified'
+          ? '<p>Verified</p>'
+          : `<label>Email<input id="email"></label><button onclick="fetch('/send?email='+document.getElementById('email').value)">Send</button><label>Code<input id="code"></label><button onclick="document.getElementById('result').textContent = document.getElementById('code').value === '654321' ? 'Code accepted' : 'Wrong code'">Check code</button><p id="result"></p>`,
+        { headers: { 'content-type': 'text/html' } },
+      );
+    },
+  });
+  const old = process.env['JOURNEY_INBOX'];
+  process.env['JOURNEY_INBOX'] = JSON.stringify([
+    process.execPath,
+    '-e',
+    `const fs = require('node:fs'); const file = require('node:path').join(${JSON.stringify(folder)}, process.argv.at(-1)); if (process.argv.includes('--cleanup')) fs.rmSync(file, { force: true }); else console.log(fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '{}');`,
+    '--',
+  ]);
+  try {
+    for (const mode of ['success', 'success', 'assertion failure', 'foreign link']) {
+      foreignLink = mode === 'foreign link';
+      const fail = mode === 'assertion failure';
+      const context = await browser.newContext({ baseURL: app.url.toString() });
+      try {
+        const steps = [
+          open('/'),
+          email(field('Email')),
+          tap(button('Send')),
+          inboxCode(field('Code')),
+          tap(button('Check code')),
+          see(text('Code accepted')),
+          inboxLink(),
+          see(text(fail ? 'Missing' : 'Verified'), { within: 100 }),
+        ];
+        const first = await context.newPage();
+        const running = runSteps(steps, {
+          first,
+          browser,
+          core: true,
+          baseURL: app.url.toString(),
+        });
+        if (foreignLink) {
+          await expect(running).rejects.toThrow(
+            'Inbox link origin https://foreign.example.test does not match app origin',
+          );
+          expect(first.url()).toBe(app.url.toString());
+        } else {
+          await (fail ? expect(running).rejects.toThrow('toBeVisible') : running);
+        }
+        expect(readdirSync(folder)).toEqual([]);
+      } finally {
+        await context.close();
+      }
+    }
+    expect(new Set(addresses).size).toBe(4);
+  } finally {
+    if (old === undefined) {
+      delete process.env['JOURNEY_INBOX'];
+    } else {
+      process.env['JOURNEY_INBOX'] = old;
+    }
+    await app.stop(true);
+    rmSync(folder, { recursive: true, force: true });
+  }
+}, 60_000);

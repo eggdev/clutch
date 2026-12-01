@@ -110,7 +110,9 @@ an occupied port fails without replacing its rule. Enabling access restarts
 this checkout's owned servers to configure the HTTPS origin.
 
 The endpoint is recorded in `.data/dev-run.json`. `dev --stop`, `clutch worktree rm`
-and `clutch worktree prune` remove it along with the servers. A rule whose target
-has changed stays in place, and cleanup fails so its new owner is protected.
+and `clutch worktree prune` clean up this endpoint after stopping verified owned processes.
+If Serve cleanup fails, `dev --stop` throws after saving only
+`{ pid: 0, children: [], tailnet }` in the run record. The servers are already stopped.
+A foreign Serve rule stays in place. The retained endpoint can be inspected and cleanup retried after restoring Tailscale or checking its owner.
 
 Tailscale has no conditional CLI update, so an external writer can still race the final ownership read and CLI command.

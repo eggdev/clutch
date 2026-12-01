@@ -1,8 +1,10 @@
+import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 
 import { expect } from '@playwright/test';
 import type { Browser, BrowserContext, Page, WebSocketRoute } from '@playwright/test';
 import { accessible } from '@repo/journeys/testing/a11y';
+import { appInboxLink, arrived, cleanInbox } from '@repo/journeys/testing/inbox';
 import { coreOf } from '@repo/journeys/testing/measure';
 import { ownOrganization } from '@repo/journeys/testing/organization';
 import { outcomes } from '@repo/journeys/testing/outcome';
@@ -78,9 +80,29 @@ async function serverValues(
     .toSorted();
 }
 
+type RunIdentity = { email?: string; origin?: string };
+
+type EmailStep = Extract<Step, { do: 'email' | 'inbox-code' | 'inbox-link' }>;
+
+async function runEmail(step: EmailStep, page: Page, identity: RunIdentity, appURL?: string) {
+  if (step.do === 'email') {
+    identity.origin ??= new URL(appURL ?? page.url()).origin;
+    identity.email ??= `journey-${randomUUID()}@${step.domain}`;
+    await locate(page, step.target).fill(identity.email);
+  } else if (step.do === 'inbox-code' || step.do === 'inbox-link') {
+    if (!identity.email) {
+      throw new Error('Use email() before an inbox step.');
+    }
+    const value = await arrived(identity.email, step.do === 'inbox-code' ? 'code' : 'link');
+    await (step.do === 'inbox-code'
+      ? locate(page, step.target).fill(value)
+      : page.goto(appInboxLink(value, identity.origin ?? 'about:blank')));
+  }
+}
+
 /** Runs one step on its page. */
 async function runStep(
-  step: Step,
+  step: Exclude<Step, EmailStep>,
   pageOf: (device: Device) => Promise<Page>,
   setOffline: (page: Page, value: boolean) => Promise<void>,
 ): Promise<void> {
@@ -191,8 +213,13 @@ export async function runSteps(steps: ReadonlyArray<Step>, devices: Devices): Pr
     }
     return second.page;
   };
+  const identity: RunIdentity = {};
   try {
     for (const step of steps) {
+      if (step.do === 'email' || step.do === 'inbox-code' || step.do === 'inbox-link') {
+        await runEmail(step, await pageOf(step.on ?? 'first'), identity, baseURL);
+        continue;
+      }
       await runStep(step, pageOf, async (page, value) => {
         const control = networks.get(page.context());
         if (control) {
@@ -201,8 +228,14 @@ export async function runSteps(steps: ReadonlyArray<Step>, devices: Devices): Pr
       });
     }
   } finally {
-    await Promise.all([...networks.values()].map((control) => control.close()));
-    await second?.close();
+    try {
+      await Promise.all([...networks.values()].map((control) => control.close()));
+      await second?.close();
+    } finally {
+      if (identity.email) {
+        cleanInbox(identity.email);
+      }
+    }
   }
 }
 
