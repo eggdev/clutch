@@ -40,9 +40,8 @@ The text must match the whole visible text, so `Pro` does not hold on
 A journey asserts every outcome and failure state that its section names,
 `signed-up` first, each name as a literal string. `check-journeys` reads the
 source for them. On web, the run is the proof. `outcome()` records each outcome that held,
-and `bun run journey` fails a core journey whose run did not record each one on each device. A native core journey runs on the device host, which
-does not record outcomes yet. Until it does, its source rules are its only
-check. A call in a comment, or one that never runs, proves nothing.
+and `bun run journey` fails a core journey whose run did not record each one on each device. A native core journey compiles its outcomes to screen assertions and
+records them after the flow passes on the device host. A call in a comment, or one that never runs, proves nothing.
 
 Each outcome comes after a user step, such as a tap, a fill or a reload. An
 outcome cannot hold on the screen that the journey was already on.
@@ -104,15 +103,12 @@ A journey uses the test mode of each vendor that it touches, never a stand-in:
   The journey reads the email and opens its link.
 - The payment provider: its test cards and its test clocks.
 
-A web journey reads the inbox through the journey kit:
-`enterEmailCode(page, { to, into })` and `openEmailLink(page, { to })` from
-`@repo/journeys/testing/inbox`. `journeys.inbox` in `clutch.yaml` names the
-project's command, as a list such as `[bun, tools/inbox.ts]`. The kit runs it
-with the address as the last argument. It prints one JSON object with `code`,
-`link` or both, from the newest email to that address, and `{}` until the email
-arrives. When the auth vendor has no test inbox, the command reads the issued
-code from the vendor's test store. The journey's `Limits:` line then says that
-the run does not prove delivery.
+The kit has lower-level email helpers in `@repo/journeys/testing/inbox`, but
+the shared step vocabulary has no inbox or payment-clock step. A journey
+that needs those vendor interactions cannot yet prove them with shared steps.
+Extend the vocabulary and both drivers before claiming that proof; a static
+email code or a seeded session does not count. Do not mark an unproved
+interaction as verified.
 
 ## Sign up (`sign-up`)
 
