@@ -121,3 +121,9 @@ test('the stale list names an old proposal and an adoption whose issue is done',
     `${folder}/old.md: proposed 33 days ago with no choice. Ask the owner again, or retire it as historical.`,
   ]);
 });
+
+test('a project with no proposals folder has nothing to check', () => {
+  using at = fixture();
+  rmSync(path.join(at.root, folder), { recursive: true, force: true });
+  expect(checkProposals(at.root)).toEqual([]);
+});

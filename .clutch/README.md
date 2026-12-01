@@ -26,7 +26,7 @@ Every issue file starts with YAML frontmatter. All keys are required.
 
 ```yaml
 ---
-id: CL-003 # CL- plus 3 digits; letter suffix allowed for splits (CL-003a)
+id: CL-003 # CL- plus 3 or more digits; letter suffix allowed for splits (CL-003a)
 title: 'Add a subcommand router and the clutch issues command'
 phase: P0 # P0 P1 P2 P3 P4 P5 RN RB later
 status: todo # todo | in_progress | blocked | review | done

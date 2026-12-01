@@ -50,6 +50,6 @@ export function nextIssue(
       (issue) =>
         issue.phase !== 'later' && states.includes(issue.status) && issue.owner === 'agent',
     )
-    .toSorted((a, b) => order(a) - order(b) || a.id.localeCompare(b.id))
+    .toSorted((a, b) => order(a) - order(b) || a.id.localeCompare(b.id, 'en', { numeric: true }))
     .find(ready);
 }

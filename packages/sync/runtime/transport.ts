@@ -56,8 +56,8 @@ function protocol(url: string, onSessionEnded: () => void, headers?: SocketHeade
  * device that was offline for a while would wait as long again before it
  * sends what it holds. Each wait is moved by a random part of up to a fifth,
  * so the clients of a server that comes back do not all pull at once. The
- * wait is a guess at when the server can take the pull again; CL-921 is the
- * root fix, in which the server says when.
+ * wait is a guess at when the server can take the pull again. The root fix
+ * is a server that says when.
  */
 const retryWait = Schedule.min([
   Schedule.exponential('200 millis'),

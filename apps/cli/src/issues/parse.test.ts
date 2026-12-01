@@ -98,3 +98,18 @@ test('readIssues reads every file in id order and reports a reused id', async ()
   expect(issues.map((item) => item.id)).toEqual(['CL-001', 'CL-002']);
   expect(errors).toEqual([]);
 });
+
+test('readIssues puts a 4-digit id after the 3-digit ones', async () => {
+  await using repo = await gitRepo({
+    '.clutch/issues/CL-1001.md': text({ ...valid, id: 'CL-1001', depends_on: '[CL-994]' }),
+    '.clutch/issues/CL-994.md': text({ ...valid, id: 'CL-994', depends_on: '[]' }),
+  });
+  const { issues, errors } = await readIssues(repo.root);
+  expect(issues.map((item) => item.id)).toEqual(['CL-994', 'CL-1001']);
+  expect(errors).toEqual([]);
+});
+
+test('readIssues reads no issues and no errors in a project with no issue folder', async () => {
+  await using repo = await gitRepo({ 'README.md': '# Shop\n' });
+  expect(await readIssues(repo.root)).toEqual({ issues: [], errors: [] });
+});

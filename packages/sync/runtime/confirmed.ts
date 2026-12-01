@@ -130,7 +130,8 @@ export function createConfirmed(
   // deleted record keeps an entry marked `deleted`, so an older upsert of it
   // does not bring it back. The pool forgets these marks only in `reset` and
   // when it drops a saved copy, so they grow with the deletes that the device
-  // sees. Snapshots of the server (CL-917) may make them unnecessary.
+  // sees. A snapshot from the server that replaces the confirmed records
+  // would make them unnecessary.
   let meta = new Map<string, RecordMeta>();
   let loaded = new Set<string>();
   // The keys of the records that changed since the last save, or every

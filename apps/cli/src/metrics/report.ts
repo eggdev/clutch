@@ -40,7 +40,7 @@ type Options = {
   owner?: string | null;
 };
 
-/** Each field that the report leaves null, and why. CL-503b fills the reserved ones. */
+/** Each field that the report leaves null, and why. */
 type Unavailable = Record<string, string>;
 
 const reason = (error: unknown) => (error instanceof Error ? error.message : String(error));

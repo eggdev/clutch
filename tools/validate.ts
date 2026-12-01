@@ -37,6 +37,7 @@ export const observedTargets: Array<string> = [
   'check-sentences',
   'check-terms',
   'check-docs-temporal',
+  'check-ticket-ids',
 ];
 
 /**

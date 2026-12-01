@@ -25,7 +25,7 @@ const rowsPerPage = 1000;
  * Each live reader with a connection reads the log again this often, so a
  * lost wake leaves a connection behind for at most this long. When this read
  * finds events that no wake announced, it logs a warning, so each lost wake
- * shows. CL-920 is the root fix: a test of the wake on a real Postgres server.
+ * shows. The root fix is a test of the wake on a real Postgres server.
  */
 const rereadInterval = '30 seconds';
 

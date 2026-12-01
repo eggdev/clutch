@@ -157,6 +157,13 @@
         },
         "cache": false
       },
+      "check-ticket-ids": {
+        "executor": "nx:run-commands",
+        "options": {
+          "command": "bun tools/check-ticket-ids.ts"
+        },
+        "cache": false
+      },
       "check-contract": {
         "executor": "nx:run-commands",
         "options": {

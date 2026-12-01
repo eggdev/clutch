@@ -1,8 +1,4 @@
-import { mkdir, writeFile } from 'node:fs/promises';
-import path from 'node:path';
-
 import type { Clock } from '@tools/github/github';
-import { logOf } from '@tools/github/local-ci';
 import type { AfterMerge } from '@tools/github/merge';
 import type { Result, Run } from '@tools/github/stack';
 import { ownerLogin } from '@tools/github/status';
@@ -130,17 +126,15 @@ export const commentsOf = (number: string, ...bodies: Array<string>): [string, P
 
 /**
  * The records that make comment `index` of PR `number` the trusted review of
- * `head`: the `agent-review` status from the local CI login, and local CI's
- * log under `root`, which this writes.
+ * `head`: the `agent-review` status from the local CI login.
  */
-export async function trustReview(
-  root: string,
-  review: { number: string; head: string; index?: number; blocking?: number },
-): Promise<Array<[string, Partial<Result>]>> {
+export function trustReview(review: {
+  number: string;
+  head: string;
+  index?: number;
+  blocking?: number;
+}): Array<[string, Partial<Result>]> {
   const { number, head, index = 1, blocking = 0 } = review;
-  const log = logOf(root, 'acme/shop', head, 'agent-review');
-  await mkdir(path.dirname(log), { recursive: true });
-  await writeFile(log, 'Agent review CLI completed\n');
   const status = {
     id: 1,
     context: 'agent-review',

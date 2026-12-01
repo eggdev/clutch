@@ -164,10 +164,10 @@ exclude:
   - tools/github/project.test.ts
   - tools/release/binaries.test.ts
   - tools/release/fresh-project.test.ts
-# Clutch's own records and the owner's state. A project made with `gh repo create --template`
-# copies the whole repository, so kickoff runs tools/kickoff-strip.ts first. The installer
-# copies none of these. The CLI, local CI and the verify skill stay: the project's checks run
-# them until kickoff replaces them.
+# Clutch's own records, its process tooling and the owner's state. A project made with
+# `gh repo create --template` copies the whole repository, so kickoff runs
+# tools/kickoff-strip.ts first. The installer copies none of these. The CLI and the verify
+# skill stay: the project's checks run them until kickoff replaces them.
 strip:
   # Removed.
   remove:
@@ -175,7 +175,13 @@ strip:
     - .clutch/TRACKER.md
     - CHANGELOG.md
     - .gitleaksignore
-    - factory/benchmarks/
+    # A machine-wide service. A project uses the local CI of its Clutch checkout: see
+    # "Add a repository" in apps/local-ci/README.md.
+    - apps/local-ci/
+    # The stage agents, runners, models, scorers and benchmarks. A project that runs the
+    # factory restores the tree in kickoff: `git checkout <root commit> -- factory/`, then
+    # deletes factory/benchmarks/, which pins Clutch's own commits.
+    - factory/
     # It installs from Clutch's release tags, which a template copy does not have.
     - tools/release/fresh-project.test.ts
     # Clutch's delivery metrics for eggdev/clutch. `clutch metrics` writes the project's own.
@@ -200,18 +206,6 @@ strip:
     - .clutch/friction.jsonl
     # Clutch's pending changesets. The project's first release is its own.
     - .changeset/
-  # Written with this text.
-  write:
-    # The owner's machine had its T3 environment and its SSH alias here. The stage agents name
-    # this runner, so it stays, on this machine. Kickoff asks whether the project runs the
-    # factory, and a follow-up issue names the real machine when it does.
-    factory/runners/spark.yaml: |
-      # A placeholder: this machine. Replace it with the machine that runs the stage agents,
-      # and rename it in the runner: of each agent. See the factory README.
-      description: A placeholder for the machine that runs the stage agents.
-      machine: localhost
-      t3_environment: local
-      workspace: worktree
   config:
     # Keys removed from clutch.yaml: Clutch's fleet, its owner handle and its size exceptions.
     drop:
@@ -229,3 +223,15 @@ strip:
       capabilities.factory_observability:
         status: waived
         reason: The project records its own delivery metrics once it merges pull requests.
+      # The strip removes factory/. A project that restores it sets this back to adopted.
+      capabilities.factory_as_code:
+        status: waived
+        reason: The project has no factory tree until kickoff restores it for a project that runs the factory.
+      # Local CI of the Clutch checkout runs and posts the agent review, outside this repository,
+      # so doctor finds no review code here.
+      capabilities.ai_review_bot:
+        status: waived
+        reason: The local CI of the Clutch checkout runs the agent review, outside this repository.
+      capabilities.ai_review_blocking:
+        status: waived
+        reason: The local CI of the Clutch checkout posts the blocking agent-review status, outside this repository.
