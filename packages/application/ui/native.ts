@@ -7,13 +7,7 @@ import {
   startFailureText,
   StartFailureMessage,
 } from '@repo/application/ui/start-failure';
-import {
-  Button,
-  NativeThemeProvider,
-  nativeThemeReads,
-  Screen,
-  Text,
-} from '@repo/design-system/ui/native';
+import { Button, NativeThemeProvider, nativeThemeReads, Text } from '@repo/design-system/ui/native';
 
 const StartFailureScreen = Native.component({
   ...startFailureDefinition,
@@ -21,15 +15,20 @@ const StartFailureScreen = Native.component({
   reads: nativeThemeReads,
 }).make({
   ...startFailureLogic,
+  // A padded view that fills the surface, not a safe area, so the message keeps its place on any inset.
   view: (h) =>
-    Screen(h).children(
-      h.view
-        .style({ flex: 1, padding: 32, justifyContent: 'center', gap: 16 })
-        .children(
-          Text(h).prop('role', 'alert').children(startFailureText(h.props.reason)),
-          Button(h, { label: 'Try again', onPress: StartFailureMessage.ClickedRetry() }),
-        ),
-    ),
+    h.view
+      .style({
+        flex: 1,
+        padding: 32,
+        justifyContent: 'center',
+        gap: 16,
+        backgroundColor: h.reads.theme.bg,
+      })
+      .children(
+        Text(h).prop('role', 'alert').children(startFailureText(h.props.reason)),
+        Button(h, { label: 'Try again', onPress: StartFailureMessage.ClickedRetry() }),
+      ),
 });
 
 /** The mounted root: it owns the theme, so the screen reads the device's palette. */
