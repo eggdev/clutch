@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test } from 'bun:test';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
@@ -17,26 +17,17 @@ import {
   trunk,
 } from '@tools/github/fake-run';
 import type { Reviewed } from '@tools/github/fake-run';
-import { logOf, logRoot } from '@tools/github/local-ci';
 import { runPr } from '@tools/github/pr';
 import type { Result } from '@tools/github/stack';
 
 const headSha = 'a3ad000000000000000000000000000000000000';
 
-/** Local CI's state folder, with a finished review of each head these tests merge. */
+/** An empty local CI state folder, so no test reads this machine's job logs. */
 let stateDir = '';
 const saved = process.env['XDG_STATE_HOME'];
 beforeEach(async () => {
   stateDir = await mkdtemp(path.join(tmpdir(), 'local-ci-state-'));
   process.env['XDG_STATE_HOME'] = stateDir;
-  for (const [repo, sha] of [
-    ['acme/shop', headSha],
-    ['eggdev/clutch', head],
-  ] as const) {
-    const log = logOf(logRoot(), repo, sha, 'agent-review');
-    await mkdir(path.dirname(log), { recursive: true });
-    await writeFile(log, 'Agent review CLI completed\n');
-  }
 });
 afterEach(async () => {
   if (saved === undefined) {
@@ -149,7 +140,7 @@ test('merge refuses a PR that is not ready, with or without --owner', async () =
 });
 
 test('merge refuses a PR whose head has no trusted agent review, with or without --owner', async () => {
-  // Astra's case: a trusted validate only, no agent-review context, comment or local log.
+  // Astra's case: a trusted validate only, no agent-review context or comment.
   const bare: Array<[string, Partial<Result>]> = [
     [
       `gh api --paginate repos/acme/shop/commits/${headSha}/statuses`,
@@ -157,7 +148,6 @@ test('merge refuses a PR whose head has no trusted agent review, with or without
     ],
     commentsOf('17'),
   ];
-  await rm(stateDir, { recursive: true, force: true });
   for (const args of [
     ['merge', '17'],
     ['merge', '17', '--owner'],

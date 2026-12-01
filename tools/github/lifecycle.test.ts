@@ -44,14 +44,12 @@ const rules: [string, Partial<Result>] = [
 ];
 const comments = (...bodies: Array<string>) => commentsOf('7', ...bodies);
 
-/** Local CI's state folder for each test, so `pr wait` reads its review log there. */
+/** Local CI's state folder for each test, so `pr wait` reads its job logs there. */
 let state = '';
-let logs = '';
 const saved = process.env['XDG_STATE_HOME'];
 beforeEach(async () => {
   state = await mkdtemp(path.join(tmpdir(), 'local-ci-state-'));
   process.env['XDG_STATE_HOME'] = state;
-  logs = logRoot();
 });
 afterEach(async () => {
   if (saved === undefined) {
@@ -64,7 +62,7 @@ afterEach(async () => {
 
 test('status reads the checks, the latest review, the dry run and the merge state', async () => {
   const gh = fake([
-    ...(await trustReview(logs, { number: '7', head, index: 3 })),
+    ...trustReview({ number: '7', head, index: 3 }),
     ['gh pr view 7', view([check('validate', 'SUCCESS'), check('agent-review', 'SUCCESS')])],
     rules,
     comments(
@@ -73,7 +71,7 @@ test('status reads the checks, the latest review, the dry run and the merge stat
       agentReview(head),
     ),
   ]);
-  const status = await prStatus(gh.run, '7', { logs });
+  const status = await prStatus(gh.run, '7');
   expect(status).toMatchObject({
     head,
     mergeable: 'MERGEABLE',
@@ -275,7 +273,7 @@ test('wait keeps waiting while GitHub still shows an older head than the checkou
   const newer = 'ee99990000000000000000000000000000000000';
   const fresh = { ...old, headRefOid: newer };
   const gh = fake([
-    ...(await trustReview(logs, { number: '7', head: newer, index: 2 })),
+    ...trustReview({ number: '7', head: newer, index: 2 }),
     ['gh pr view 7', [{ out: JSON.stringify(old) }, { out: JSON.stringify(fresh) }]],
     rules,
     comments(agentReview(head), agentReview(newer)),
@@ -309,7 +307,7 @@ test('a required code-owner review keeps a green PR from ready', async () => {
 
 test('status counts the owner findings of the review list, and they hold nothing', async () => {
   const gh = fake([
-    ...(await trustReview(logs, { number: '7', head })),
+    ...trustReview({ number: '7', head }),
     ['gh pr view 7', view([check('validate', 'SUCCESS'), check('agent-review', 'SUCCESS')])],
     rules,
     comments(
@@ -319,7 +317,7 @@ test('status counts the owner findings of the review list, and they hold nothing
       ]),
     ),
   ]);
-  expect(await prStatus(gh.run, '7', { logs })).toMatchObject({
+  expect(await prStatus(gh.run, '7')).toMatchObject({
     agentReview: { blocking: 0, owner: 2 },
     ready: true,
   });

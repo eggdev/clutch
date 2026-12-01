@@ -84,6 +84,24 @@ decodes its escaped fields for the
 disposition tracking keeps owner findings from earlier heads visible, and
 `pr merge` refuses a finding with no disposition.
 
+## Trusted review
+
+`pr status` and `pr merge` count the review of a head only when two records
+from the local CI login agree:
+
+- The latest marked comment for the head comes from that login and is well
+  formed. A malformed comment is never trusted.
+- The latest `agent-review` status from that login on the same head is
+  finished, and its description, `<n> blocking findings; <comment URL>`, names
+  that comment's link and its blocking count.
+
+Both live on GitHub, so `pr merge` reads the same answer on any machine, not
+only on the host that runs local CI. The review stays required: without a
+trusted review a PR is not ready, and `pr merge` refuses it, with `--owner`
+too. Local CI, the session and the owner share one login, so a local actor can
+still forge both records. They stop a confused agent, such as one that pastes
+a review comment, and the owner accepted that risk.
+
 The status succeeds with no blocking findings and fails otherwise. Owner and
 note findings stay visible for the author to answer. The status and journal link
 to the summary; the deterministic weaker-journey gate still applies.

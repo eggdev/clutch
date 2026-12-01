@@ -1,6 +1,5 @@
 import { ciLogin } from '@tools/github/auto-merge-checks';
 import { must } from '@tools/github/github';
-import { logOf, logRoot } from '@tools/github/local-ci';
 import type { Run } from '@tools/github/stack';
 
 /**
@@ -143,31 +142,28 @@ export const reviewOf = (reviews: ReadonlyArray<AgentReview>, head: string) =>
 /** The `agent-review` status that local CI posts: `<n> blocking findings; <comment URL>`. */
 const statusLine = /^(\d+) blocking findings; (\S+)$/u;
 
-/** The line that local CI's agent review writes to its log when the review ran to its end. */
-const completed = 'Agent review CLI completed';
-
 export type Trusted =
   | { review: AgentReview; problem?: undefined }
   | { review?: undefined; problem: string };
 
 /**
- * The review of `head` that three records agree on, or why there is none.
+ * The review of `head` that two records from the local CI login agree on, or
+ * why there is none.
  *
  * 1. The latest marked comment for `head` comes from the local CI login, and
  *    it is well formed.
- * 2. The latest `agent-review` commit status from that login on `head` names
- *    that comment's link and its blocking count.
- * 3. Local CI's own log of that review, on this machine, says the review ran
- *    to its end.
+ * 2. The latest `agent-review` commit status from that login on `head` is
+ *    finished, and names that comment's link and its blocking count.
  *
- * Local CI, the session and the owner share one login, and the log is the
- * owner's own file, so a local actor can still forge all three. This stops a
- * confused agent, such as one that pastes a review comment, not an attacker
- * on the owner's machine. The owner accepted that risk on 2026-12-01.
+ * Local CI posts both when its review runs to its end, so `pr merge` reads
+ * the same answer on any machine. Local CI, the session and the owner share
+ * one login, so a local actor can still forge both. This stops a confused
+ * agent, such as one that pastes a review comment, not an attacker with the
+ * owner's login. The owner accepted that risk on 2026-12-01.
  */
 export async function trustedReview(
   run: Run,
-  where: { repo: string; head: string; comments: ReadonlyArray<IssueComment>; root?: string },
+  where: { repo: string; head: string; comments: ReadonlyArray<IssueComment> },
 ): Promise<Trusted> {
   const login = await ciLogin(run);
   const review = reviewOf(reviewsIn(where.comments, login), where.head);
@@ -210,13 +206,6 @@ export async function trustedReview(
   if (stated[2] !== review.url || Number(stated[1]) !== blocking) {
     return {
       problem: `the agent-review status says ${stated[1]} blocking at ${stated[2]}, not ${blocking} at ${review.url}`,
-    };
-  }
-  const log = Bun.file(logOf(where.root ?? logRoot(), where.repo, where.head, 'agent-review'));
-  const text = (await log.exists()) ? await log.text() : '';
-  if (!text.includes(completed)) {
-    return {
-      problem: `local CI on this machine has no finished review of ${where.head.slice(0, 7)}`,
     };
   }
   return { review };

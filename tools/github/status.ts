@@ -112,7 +112,7 @@ const verdict = (body: string) => (/would not auto-merge/u.test(body) ? 'would n
  * agree on, with its blocking and owner counts. The review and the dry run
  * post with the owner's login, so their markers select them.
  */
-async function readReview(run: Run, number: string, head: string, logs?: string) {
+async function readReview(run: Run, number: string, head: string) {
   const posted = await issueComments(run, number);
   const repo = await must(run, [
     'gh',
@@ -123,12 +123,7 @@ async function readReview(run: Run, number: string, head: string, logs?: string)
     '--jq',
     '.nameWithOwner',
   ]);
-  const trusted = await trustedReview(run, {
-    repo,
-    head,
-    comments: posted,
-    ...(logs === undefined ? {} : { root: logs }),
-  });
+  const trusted = await trustedReview(run, { repo, head, comments: posted });
   const levelCount = (level: string) =>
     trusted.review?.findings.filter((finding) => finding.level === level).length ?? 0;
   return {
@@ -143,7 +138,7 @@ async function readReview(run: Run, number: string, head: string, logs?: string)
 }
 
 /** Everything a person or an agent asks before a merge, in one read. */
-export async function prStatus(run: Run, number: string, options: { logs?: string } = {}) {
+export async function prStatus(run: Run, number: string) {
   const out = await must(run, [
     'gh',
     'pr',
@@ -173,7 +168,7 @@ export async function prStatus(run: Run, number: string, options: { logs?: strin
       checks.find((check) => check.name === name) ?? { name, state: 'pending' as State, url: '' },
   );
   const all = [...checks, ...required.filter((check) => !checks.includes(check))];
-  const { posted, agentReview } = await readReview(run, number, pr.headRefOid, options.logs);
+  const { posted, agentReview } = await readReview(run, number, pr.headRefOid);
   const dryRun = posted.findLast((note) => note.body.includes(marker(pr.headRefOid)));
   const count = (state: State) => all.filter((check) => check.state === state).length;
   // The trusted review is always required, so a PR cannot merge before local CI posts one.
