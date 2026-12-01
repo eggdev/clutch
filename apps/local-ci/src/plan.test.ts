@@ -76,3 +76,14 @@ test('a secrets file keeps an empty value, and the file for act quotes each valu
   expect(read).toEqual({ KEY: 'abc=def', NX_TOKEN: '' });
   expect(dotenv({ A: '["x"] $HOME', B: "it's\n$1" })).toBe(`A='["x"] $HOME'\nB="it's\\n\\$1"\n`);
 });
+
+test('push plans select push workflows and preserve PR-only jobs', () => {
+  const files = { 'a-pr.yml': 'on: pull_request\njobs: { validate: { steps: [] } }', 'ci.yml': ci };
+  expect(planJob(files, 'validate', 'push')?.file).toBe('ci.yml');
+  expect(
+    planJob({ 'ci.yml': 'on: [push]\njobs: { validate: { steps: [] } }' }, 'validate', 'push'),
+  ).not.toBeNull();
+  expect(
+    planJob({ 'ci.yml': 'on: push\njobs: { validate: { steps: [] } }' }, 'validate'),
+  ).toBeNull();
+});

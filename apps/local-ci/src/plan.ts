@@ -9,6 +9,56 @@ export type Pull = {
   base: { repo: unknown };
 };
 
+export type Target = {
+  key: string;
+  sha: string;
+  draft: boolean;
+  event: 'pull_request' | 'push';
+  actor: string;
+  payload: Record<string, unknown>;
+};
+
+export function pullTarget(repo: string, pull: Pull): Target {
+  return {
+    key: `${repo}#${pull.number}`,
+    sha: pull.head.sha,
+    draft: pull.draft,
+    event: 'pull_request',
+    actor: pull.user.login,
+    payload: {
+      action: 'synchronize',
+      number: pull.number,
+      pull_request: pull,
+      repository: pull.base.repo,
+      sender: pull.user,
+    },
+  };
+}
+
+export function pushTarget(
+  repo: string,
+  repository: { default_branch: string; [key: string]: unknown },
+  sha: string,
+): Target {
+  if (!/^[0-9a-f]{40}$/u.test(sha)) {
+    throw new Error('The default branch commit id is malformed');
+  }
+  return {
+    key: `${repo}#main`,
+    sha,
+    draft: false,
+    event: 'push',
+    actor: repo.split('/')[0] ?? '',
+    payload: {
+      ref: `refs/heads/${repository.default_branch}`,
+      after: sha,
+      repository,
+      deleted: false,
+      forced: false,
+    },
+  };
+}
+
 export type Action = { name: string; repo: string; ref: string };
 
 export type Plan = {
@@ -25,6 +75,8 @@ export type Outcome = {
   /** The job's own `if:` was false. It runs again when the pull request leaves draft. */
   skipped?: boolean;
   cancelled?: boolean;
+  /** Planning cannot change at this commit; an explicit rerun can retry it. */
+  terminal?: boolean;
 };
 
 const fallbackLabels = ['ubuntu-latest', 'ubuntu-26.04', 'ubuntu-24.04', 'self-hosted'];
@@ -44,13 +96,13 @@ export function distrust(repo: string, pull: Pull, authors: ReadonlyArray<string
   return null;
 }
 
-function runsOnPulls(on: unknown) {
+function acceptsEvent(on: unknown, event: Target['event']) {
   if (typeof on === 'string') {
-    return on === 'pull_request';
+    return on === event;
   }
   return Array.isArray(on)
-    ? on.includes('pull_request')
-    : typeof on === 'object' && on !== null && 'pull_request' in on;
+    ? on.includes(event)
+    : typeof on === 'object' && on !== null && event in on;
 }
 
 function labelsOf(runsOn: unknown) {
@@ -58,8 +110,12 @@ function labelsOf(runsOn: unknown) {
   return labels.length > 0 ? labels.map(String) : fallbackLabels;
 }
 
-/** The job `name` in the first workflow of one commit that runs on pull requests, or null. */
-export function planJob(files: Record<string, string>, name: string): Plan | null {
+/** The job `name` in the first workflow of one commit that runs on the requested event, or null. */
+export function planJob(
+  files: Record<string, string>,
+  name: string,
+  event: Target['event'] = 'pull_request',
+): Plan | null {
   for (const [file, text] of Object.entries(files).toSorted()) {
     let workflow: { on?: unknown; env?: unknown; jobs?: Record<string, Record<string, unknown>> };
     try {
@@ -68,7 +124,7 @@ export function planJob(files: Record<string, string>, name: string): Plan | nul
       continue;
     }
     const job = workflow.jobs?.[name];
-    if (!job || !runsOnPulls(workflow.on)) {
+    if (!job || !acceptsEvent(workflow.on, event)) {
       continue;
     }
     const steps = Array.isArray(job['steps']) ? job['steps'] : [];
