@@ -116,22 +116,20 @@ test('merge uses gh stack for a PR in a stack, and gh pr merge for a lone PR', a
     ['git show', { out: '{"version":"1.0.0"}' }],
   ]);
   await runPr(['merge', '12', '--owner'], lone.run, noWrite, clock);
-  // The fetch runs after the merge, before the release wait.
+  // The fetch runs after the merge. No release run is awaited.
   const merged = lone.calls.indexOf('gh pr merge 12 --merge');
   expect(merged).not.toBe(-1);
   // Between the merge and the fetch: only the merge commit and trunk lookups.
-  expect(lone.calls.slice(merged, merged + 5)).toEqual([
+  expect(lone.calls.slice(merged, merged + 4)).toEqual([
     'gh pr merge 12 --merge',
     'gh pr view 12 --json mergeCommit --jq .mergeCommit.oid',
     'gh repo view --json defaultBranchRef --jq .defaultBranchRef.name',
     'git fetch --prune origin',
-    'gh run list --workflow release.yml --branch main --limit 20 --json headSha,status,conclusion,url',
   ]);
-  // CI on main at the merge commit is watched after the release.
-  const releasedAt = lone.calls.indexOf('git show origin/main:package.json');
-  expect(releasedAt).toBeGreaterThan(merged);
+  expect(lone.calls.some((call) => call.includes('release.yml'))).toBe(false);
+  // CI on main at the merge commit is watched after the merge.
   expect(
-    lone.calls.slice(releasedAt).some((call) => call.startsWith('gh run list --workflow ci.yml')),
+    lone.calls.slice(merged).some((call) => call.startsWith('gh run list --workflow ci.yml')),
   ).toBe(true);
 });
 

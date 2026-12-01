@@ -13,65 +13,6 @@ const root = path.resolve(import.meta.dir, '../..');
 /** The exit code of `pr merge` when the PR waits for the owner. */
 const heldCode = 3;
 
-type ReleaseRun = { headSha: string; status: string; conclusion: string; url: string };
-
-/**
- * Waits for the release workflow's run on the merge commit and returns what
- * it did. A project without `release.yml` has no release to wait for.
- */
-async function awaitRelease(
-  run: Run,
-  options: { sha: string; trunk: string; clock: Clock; timeout: number; interval: number },
-) {
-  const { clock } = options;
-  const end = clock.now() + options.timeout;
-  for (;;) {
-    const list = await run([
-      'gh',
-      'run',
-      'list',
-      '--workflow',
-      'release.yml',
-      '--branch',
-      options.trunk,
-      '--limit',
-      '20',
-      '--json',
-      'headSha,status,conclusion,url',
-    ]);
-    if (!list.ok) {
-      // Only a missing workflow means no release. Auth, network or rate limits fail the wait.
-      return /HTTP 404|workflow .* not found/iu.test(list.err)
-        ? { code: 0, message: 'This repository has no release.yml, so no release to wait for.' }
-        : { code: 1, message: `Could not read the release runs: ${list.err.trim()}` };
-    }
-    const found = (JSON.parse(list.out || '[]') as Array<ReleaseRun>).find(
-      (item) => item.headSha === options.sha,
-    );
-    if (found?.status === 'completed') {
-      if (found.conclusion !== 'success') {
-        return {
-          code: 1,
-          message: `The release run ended ${found.conclusion}: ${found.url}. Read it with: gh run view --log-failed ${found.url.split('/').at(-1)}`,
-        };
-      }
-      await must(run, ['git', 'fetch', '--quiet', '--tags', 'origin']);
-      const manifest = await must(run, ['git', 'show', `origin/${options.trunk}:package.json`]);
-      const { version } = JSON.parse(manifest) as { version?: string };
-      return { code: 0, message: `Released v${version ?? '?'}: ${found.url}` };
-    }
-    if (clock.now() >= end) {
-      return {
-        code: 1,
-        message: found
-          ? `The release run is still ${found.status} after the timeout: ${found.url}`
-          : `No release run started for ${options.sha.slice(0, 7)} before the timeout.`,
-      };
-    }
-    await clock.sleep(options.interval);
-  }
-}
-
 type Review = {
   reviewDecision: string | null;
   mergeStateStatus: string;
@@ -226,8 +167,8 @@ async function mergeOpen(
  * stack with `gh stack merge`, bottom up, and any other with a plain merge.
  * GitHub can still count a PR as stacked after the PRs below it merged, so a
  * plain merge that GitHub refuses for its stack retries through the stack.
- * Then it waits for the release and for CI on the default branch at the merge
- * commit, and starts the revert when that CI fails twice. It refuses while
+ * Then it says to run `bun run release`, waits for CI on the default branch
+ * at the merge commit, and starts the revert when that CI fails twice. It refuses while
  * GitHub reports that the PR needs a review, and while agent review's owner
  * findings wait for the owner's approval.
  */
@@ -251,7 +192,7 @@ export async function merge(
     mergeCommit?: { oid: string } | null;
   };
   // The owner's approval can merge the PR after `merge` exited 3. Run again,
-  // `merge` goes on to the release and the watch on main.
+  // `merge` goes on to the watch on main.
   const merged = pr.state === 'MERGED' && pr.mergeCommit ? pr.mergeCommit.oid : undefined;
   if (merged) {
     console.log(`#${number} is already merged.`);
@@ -262,12 +203,7 @@ export async function merge(
   }
   const trunk = await defaultBranch(run);
   await must(run, ['git', 'fetch', '--prune', 'origin']);
-  console.log(`Merged #${number} as ${sha.slice(0, 7)}. Waiting for the release.`);
-  const release = await awaitRelease(run, { sha, trunk, clock, ...timing });
-  console.log(release.message);
-  if (release.code !== 0) {
-    return release.code;
-  }
+  console.log(`Merged #${number} as ${sha.slice(0, 7)}. Run \`bun run release\` to publish.`);
   const repo = await must(run, [
     'gh',
     'repo',

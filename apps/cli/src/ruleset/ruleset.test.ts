@@ -17,9 +17,7 @@ const repo = 'acme/shop';
 
 const file = {
   name: 'main',
-  bypass_actors: [
-    { actor_type: 'Integration', actor_id: 'vars.CLUTCH_APP_ID', bypass_mode: 'always' },
-  ],
+  bypass_actors: [{ actor_type: 'RepositoryRole', actor_id: 5, bypass_mode: 'always' }],
   rules: [
     { type: 'deletion' },
     {
@@ -48,17 +46,19 @@ function fakeGh(routes: Record<string, unknown>) {
 }
 
 test('a bypass actor that names a variable gets its value, or is dropped with a note', async () => {
-  const withVar = fakeGh({ [`repos/${repo}/actions/variables/CLUTCH_APP_ID`]: { value: '42' } });
-  const resolved = await resolveRuleset(file, repo, withVar.gh);
+  const app = {
+    name: 'main',
+    bypass_actors: [{ actor_type: 'Integration', actor_id: 'vars.APP_ID', bypass_mode: 'always' }],
+  };
+  const withVar = fakeGh({ [`repos/${repo}/actions/variables/APP_ID`]: { value: '42' } });
+  const resolved = await resolveRuleset(app, repo, withVar.gh);
   expect(resolved.notes).toEqual([]);
-  expect(resolved.ruleset.bypass_actors).toContainEqual({
-    actor_type: 'Integration',
-    actor_id: 42,
-    bypass_mode: 'always',
-  });
-  const without = await resolveRuleset(file, repo, fakeGh({}).gh);
+  expect(resolved.ruleset.bypass_actors).toEqual([
+    { actor_type: 'Integration', actor_id: 42, bypass_mode: 'always' },
+  ]);
+  const without = await resolveRuleset(app, repo, fakeGh({}).gh);
   expect(without.ruleset.bypass_actors).toHaveLength(0);
-  expect(without.notes[0]).toContain('CLUTCH_APP_ID is not set');
+  expect(without.notes[0]).toContain('APP_ID is not set');
 });
 
 test('differences ignore the defaults GitHub adds and list order, and name missing and extra items', () => {
@@ -107,17 +107,16 @@ test('apply creates a missing ruleset with POST and updates one by name with PUT
     bodies.push(body);
     return Promise.resolve(`/tmp/body-${bodies.length}.json`);
   };
-  const variable = { [`repos/${repo}/actions/variables/CLUTCH_APP_ID`]: { value: '42' } };
-  const empty = fakeGh({ ...variable, [`repos/${repo}/rulesets?per_page=100`]: [] });
+  const empty = fakeGh({ [`repos/${repo}/rulesets?per_page=100`]: [] });
   expect(await applyRulesets(project.root, repo, empty.gh, writeInput)).toEqual([
     { file: '.github/rulesets/main.json', name: 'main', action: 'created' },
   ]);
   expect(empty.writes).toEqual([
     ['api', '-X', 'POST', `repos/${repo}/rulesets`, '--input', '/tmp/body-1.json'],
   ]);
-  expect(JSON.parse(defined(bodies[0])).bypass_actors[0].actor_id).toBe(42);
+  // The role bypass names no repository variable, so it goes to GitHub as it is.
+  expect(JSON.parse(defined(bodies[0]))).toEqual(file);
   const existing = fakeGh({
-    ...variable,
     [`repos/${repo}/rulesets?per_page=100`]: [{ id: 7, name: 'main' }],
     [`repos/${repo}/rulesets/7`]: { id: 7, name: 'main' },
   });
@@ -134,14 +133,8 @@ test('compare reports matches and missing, skips keys the file does not name, an
     { '.github/rulesets/main.json': JSON.stringify(file) },
     { git: false },
   );
-  const variable = { [`repos/${repo}/actions/variables/CLUTCH_APP_ID`]: { value: '42' } };
-  const live = {
-    ...file,
-    id: 7,
-    bypass_actors: [{ ...file.bypass_actors[0], actor_id: 42 }],
-  };
+  const live = { ...file, id: 7 };
   const matching = fakeGh({
-    ...variable,
     [`repos/${repo}/rulesets?per_page=100`]: [{ id: 7, name: 'main' }],
     [`repos/${repo}/rulesets/7`]: live,
   });
@@ -149,11 +142,10 @@ test('compare reports matches and missing, skips keys the file does not name, an
   expect(states.map((item) => item.state)).toEqual(['matches']);
   expect(matching.writes).toEqual([]);
   expect(renderRulesets(states)).toBe('Ruleset main: matches .github/rulesets/main.json');
-  const missing = fakeGh({ ...variable, [`repos/${repo}/rulesets?per_page=100`]: [] });
+  const missing = fakeGh({ [`repos/${repo}/rulesets?per_page=100`]: [] });
   const [absent] = await compareRulesets(project.root, repo, missing.gh);
   expect(defined(absent).state).toBe('missing');
   const drifted = fakeGh({
-    ...variable,
     [`repos/${repo}/rulesets?per_page=100`]: [{ id: 7, name: 'main' }],
     [`repos/${repo}/rulesets/7`]: { ...live, enforcement: 'disabled' },
   });
@@ -192,10 +184,25 @@ test('a required check pinned to an app differs from an unpinned one on GitHub',
   expect(rulesetDifferences(want, pinned)).toEqual([]);
 });
 
-test('the main ruleset gives no repository role a bypass, so an admin cannot merge past a code owner review', async () => {
+test('the main ruleset lets only the admin role bypass, and pins no app on a required check', async () => {
   const shipped = path.resolve(import.meta.dir, '../../../../.github/rulesets/main.json');
   const main = JSON.parse(await readFile(shipped, 'utf-8')) as {
-    bypass_actors: Array<{ actor_type: string }>;
+    bypass_actors: Array<unknown>;
+    rules: Array<{
+      type: string;
+      parameters?: {
+        strict_required_status_checks_policy?: boolean;
+        required_status_checks?: Array<Record<string, unknown>>;
+      };
+    }>;
   };
-  expect(main.bypass_actors.map((actor) => actor.actor_type)).toEqual(['Integration']);
+  // The owner's own login pushes the release, so the admin role bypasses. Local runners post the checks.
+  expect(main.bypass_actors).toEqual([
+    { actor_type: 'RepositoryRole', actor_id: 5, bypass_mode: 'always' },
+  ]);
+  const checks = defined(main.rules.find((rule) => rule.type === 'required_status_checks'));
+  expect(checks.parameters?.strict_required_status_checks_policy).toBe(false);
+  expect(checks.parameters?.required_status_checks).toEqual(
+    ['validate', 'journeys', 'secrets', 'commits', 'sast'].map((context) => ({ context })),
+  );
 });

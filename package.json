@@ -26,6 +26,7 @@
     "recap:upsert": "bun tools/recap/upsert-recap-block.ts",
     "clutch": "bun tools/clutch.ts",
     "pr": "bun tools/github/pr.ts",
+    "release": "bun tools/release/publish.ts",
     "visual": "bun tools/journeys/visual-pull.ts",
     "tokens": "bun tools/design-tokens.ts",
     "native:verify-release": "bun tools/journeys/native-release.ts"

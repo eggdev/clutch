@@ -88,14 +88,14 @@ mise exec -- bun run clutch issues --check
   states. With `--stack`, a dependency in review also counts, up to 3 stacked
   PRs. A `later` issue never comes next.
 - `set` changes the frontmatter of one issue. It leaves `.clutch/TRACKER.md`
-  alone: the release workflow regenerates it on the default branch, so a pull
-  request never commits it.
+  alone: each release, `bun run release`, regenerates it on the default branch,
+  so a pull request never commits it.
 - `new` fetches origin and writes a `todo` issue with the next free id. That
   id is one above the highest id in the phase's range, or in `--range`, across
   the working tree, each local branch and each `origin/*` branch. See
   `.clutch/README.md#commands`.
 - `--write` renders `.clutch/TRACKER.md` in the format that `format-check`
-  expects. The release workflow runs it on the default branch. Never edit that
+  expects. Each release, `bun run release`, runs it on the default branch. Never edit that
   file by hand, and never commit it in a pull request.
 - `--check` exits 1 when an issue file has a bad value. The message names the
   file and the field. `--check --fresh` also exits 2 when
@@ -709,9 +709,9 @@ mise exec -- bun run clutch ruleset --apply
 - Only the keys that the file names count, because GitHub adds defaults. A
   list, such as the required checks, must hold the same items in any order.
 - A bypass actor whose `actor_id` is `vars.NAME` gets the value of the
-  repository variable `NAME`. The release bot uses `vars.CLUTCH_APP_ID`, so one
-  file fits each project. When the variable is not set, the actor is left out
-  with a note.
+  repository variable `NAME`, so one file fits each project. When the variable
+  is not set, the actor is left out with a note. The `main` ruleset names no
+  variable: its one bypass actor is the repository admin role.
 - It exits 0 when every ruleset matches, 2 when one differs or is missing, and
   1 when `gh` fails. Applying needs a token with admin rights on the repository.
 
