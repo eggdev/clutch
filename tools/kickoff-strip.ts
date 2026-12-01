@@ -106,7 +106,7 @@ export function refusal(root: string, remotes: Array<string>) {
 }
 
 /** The URLs in the output of `git config --get-regexp '^remote\..*\.url$'`. */
-export const remotesIn = (output: string) =>
+const remotesIn = (output: string) =>
   output
     .split('\n')
     .map((line) => line.split(' ').slice(1).join(' '))
