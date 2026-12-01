@@ -115,7 +115,7 @@ full gate.
    gives `shop` and `SHOP`. It refuses in Clutch itself, after an install and
    after kickoff, so skip it when it refuses.
 2. Register the repository with local CI, as
-   [add a repository](../../../apps/local-ci/README.md#add-a-repository)
+   [add a repository](https://github.com/eggdev/clutch/blob/main/apps/local-ci/README.md#add-a-repository)
    says, then apply the ruleset with `mise exec -- bun run clutch ruleset --apply`.
    CI runs on local runners, not GitHub Actions. When the owner has no runner
    yet, file the step as an issue at close.

@@ -76,7 +76,7 @@ Rules for the common entries:
 - **CI.** CI runs `validate` on local runners. Keep a project job that the
   template does not have as an Nx target, so that `validate` runs it. Register
   the repository with local CI, as
-  [add a repository](../../../../apps/local-ci/README.md#add-a-repository)
+  [add a repository](https://github.com/eggdev/clutch/blob/main/apps/local-ci/README.md#add-a-repository)
   says. Keep deploy pipelines unless the owner moves them to the template's
   model.
 - **Violations.** Show the list from the findings, and ask once if you may
