@@ -1,5 +1,66 @@
 # Changelog
 
+## 2.0.0 (2026-12-01)
+
+### Breaking changes
+
+- Replace the One and React starter with Effect UI web and native apps over shared Effect models and durable sync services. Existing projects need a coordinated manual UI migration when adopting this template version. Automatic project synchronization is retired.
+
+### Features
+
+- feat(cli): add the shared ticket store commands (CL-317)
+- feat(cli): add the ticket store and its rules (CL-317a)
+- feat(cli): start a thread when a phase of a ticket is ready (CL-318)
+- feat(pr): open and babysit the pull requests of a ticket (CL-319)
+- feat(cli): add the Triage, Build and Deploy phases (CL-319a)
+- feat(native): drive the opened pool device through agent-device (CL-498)
+- feat(native): find or make a build on the build machine (CL-499)
+- feat(native): find or make the native build and install it (CL-499)
+- feat(journeys): compile native steps for agent-device (CL-594)
+- feat(journeys): run native journeys in parts on a pool device (CL-594)
+- feat(native): point kickoff, the hooks and doctor to the device pool (CL-595)
+- feat(journeys): run native offline steps and keep each run's evidence (CL-945)
+- feat(native): run native journeys through a device port on the build machine (CL-954)
+- Run default-branch push checks on local CI and document local runner onboarding.
+- Run agent review with the host's logged-in CLI instead of GitHub Actions.
+- feat(kickoff): ask only decisions, close on the first feature (CL-966)
+- feat(api): add an explicit public, no sign-in mode (CL-969)
+- feat(github): open, judge and merge PRs with no GitHub Actions
+- feat(github): revert, read failures and rerun with no GitHub Actions
+- feat(github): trust only a verified agent review
+- feat(local-ci): run the CI jobs on the owner's machine (CL-315)
+- feat(deploy): deploy locally, off GitHub Actions (CL-958)
+- feat(release): release locally, off GitHub Actions (CL-957)
+
+### Fixes and maintenance
+
+- perf(sync): make the cost of a pool change follow what changed (CL-588)
+- Keep dev servers and tailnet previews owned by their checkout through restarts and teardown.
+- fix(cli): `clutch tickets phases` and `phases --check` no longer create the ticket store
+- ci(sast): run Semgrep on this repository (CL-316)
+- ci(native): remove the GitHub Actions native jobs (CL-497)
+- refactor(native): remove the unused Maestro launcher (CL-498)
+- fix(native): close the review findings of the pool stack (CL-597)
+- fix(api): make production identity fail closed (CL-930)
+- Count only additions toward PR scope, observe prose and test timing findings, configure bundle limits, and remove the Dafny toolchain.
+- feat(native): declare the Android app ID and file its blockers (CL-945)
+- refactor(client): give the Effect UI web and native builds one shape (CL-948)
+- chore(deps): accept cross-spawn advisory until 7.1.x (CL-951)
+- docs(architecture): name .journey.ts as the only journey format (CL-953)
+- fix(journeys): restore email proof and safe dev cleanup (CL-963)
+- fix(native): theme header and safe areas, fit headings, align insets (CL-972)
+- fix(deps): clear ws and minimatch advisories (CL-980)
+- fix(deps): clear terser advisory (CL-981)
+- chore(tracker): file the device pool issues (CL-497 to CL-596)
+- chore(tracker): file the device pool follow-ups, block CL-596
+- chore(tracker): file the timer and merge judge issues (CL-324, CL-325)
+- chore(tracker): file the shared ticket store issues (CL-317 to CL-323)
+- Run phone journeys in WebKit and enforce contract names and web screen coverage in the shared journey format.
+- fix(kickoff): strip Clutch records from a template copy (CL-936)
+- Discover only shared journey declarations and document the WebKit lane and first visual baseline workflow.
+- chore(checks): set the PR size limit back to 1,000 lines (CL-593)
+- fix(sync): save the actor of each waiting transaction (CL-587)
+
 ## 1.26.7 (2026-11-20)
 
 ### Fixes and maintenance
