@@ -245,6 +245,17 @@ them in the note import route.
    change.
    Only drizzle-kit writes migrations.
 
+## Tests of the whole API
+
+The tests in `apps/api/src` run the whole API on a test HTTP server. `testApi`
+in `apps/api/src/test/socket.ts` builds it. They drive the engine through
+access and through the probe package in `apps/api/src/test/probe.ts`, which
+only tests use. The probe has what access lacks: a record in a
+space group, a command that shows at once, a route and a job.
+`api(database, [probeServer])` adds it to the API's own packages. So these
+tests keep their coverage when kickoff replaces the notes example. A product
+package tests its own commands, jobs and routes in its package.
+
 ## What to read when changing it
 
 - `apps/api/src/main.ts` and `apps/api/src/server.ts`

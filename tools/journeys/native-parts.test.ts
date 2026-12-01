@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { mkdirSync, readdirSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
 import { runFolder, runNetwork, runSettings } from '@tools/journeys/native-parts';
@@ -82,7 +82,9 @@ test('a debug run reaches its dev servers at their names and the device port, an
     devApiOrigin: `http://${api.hostname}:11355`,
     devOrganization: expect.stringMatching(/^journey-/u),
   });
-  expect(debug.arguments.RCT_jsLocation).toMatch(/native\.clutch\.localhost:11355$/u);
+  // The dev servers take their names from the root manifest, which kickoff renames.
+  const { name } = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf-8'));
+  expect(debug.arguments.RCT_jsLocation).toEndWith(`native.${name}.localhost:11355`);
   const release = runSettings(root, undefined, true);
   expect(release.arguments).toEqual({});
   expect(release.tools?.headers).toEqual({});

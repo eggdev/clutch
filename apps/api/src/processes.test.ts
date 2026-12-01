@@ -37,13 +37,13 @@ test('a client of one API process gets the live delta of a commit on another', a
           Effect.forkChild,
         );
         yield* Deferred.await(connected);
-        // Both notes go through the first process. The client is on the second.
+        // Both spaces go through the first process. The client is on the second.
         yield* Effect.flatMap(RpcClient.make(SyncRpcs), (writer) =>
           writer.Push({
-            transactions: ['n1', 'n2'].map((id) => ({
+            transactions: ['s1', 's2'].map((id) => ({
               id: `t-${id}`,
-              command: 'notes/create',
-              input: { id, spaceId: 'general', title: id, at },
+              command: 'access/create-space',
+              input: { id, name: id, at },
             })),
           }),
         ).pipe(Effect.scoped, Effect.provide(socketClient(firstUrl)));
@@ -52,7 +52,7 @@ test('a client of one API process gets the live delta of a commit on another', a
       }).pipe(Effect.scoped, Effect.provide(socketClient(secondUrl)));
     }).pipe(Effect.scoped, Effect.provide(DatabaseTest())),
   );
-  expect(transactionIds).toEqual(['t-n1', 't-n2']);
+  expect(transactionIds).toEqual(['t-s1', 't-s2']);
 }, 30_000);
 
 test('a sign-out on one API process closes the socket of the user on another', async () => {

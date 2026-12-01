@@ -1,24 +1,15 @@
 import { expect, test } from 'bun:test';
 
-import { BunHttpServer } from '@effect/platform-bun';
-import { ActorsTest } from '@repo/identity/testing/actor';
-import { WebhookSignatureTest } from '@repo/notes/testing/webhook';
 import { DatabasePostgres } from '@repo/sync/runtime/database.server';
 import { Database } from '@repo/sync/service/database';
 import { Sessions } from '@repo/sync/service/sessions';
 import { describeOnPostgres, freshDatabase, listening } from '@repo/sync/testing/postgres';
 import { Context, Effect, Layer } from 'effect';
 
-import { api } from '@/server';
-import { openSocket, syncUrl } from '@/test/socket';
+import { openSocket, syncUrl, testApi } from '@/test/socket';
 
 /** One process of the API over the database of `url`, with its own pool, wake and HTTP server, as in production. */
-const postgresProcess = (url: string) =>
-  api(DatabasePostgres(url)).pipe(
-    Layer.provide(ActorsTest()),
-    Layer.provide(WebhookSignatureTest),
-    Layer.provideMerge(BunHttpServer.layerTest),
-  );
+const postgresProcess = (url: string) => testApi(DatabasePostgres(url));
 
 describeOnPostgres('the API processes on a real Postgres server', (serverUrl) => {
   test('a sign-out on one API process closes the socket of the user on another', async () => {

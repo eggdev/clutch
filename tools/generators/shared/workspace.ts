@@ -123,7 +123,11 @@ export function writeProject(tree: Tree, project: Project) {
   });
 }
 
-/** Adds workspace dependencies and their tsconfig references to an existing project. */
+/**
+ * Adds workspace dependencies and their tsconfig references to an existing
+ * project. The spec config references each spec config too, so a test can
+ * import the `testing/` helpers of a dependency, such as `@repo/sync/testing/claims`.
+ */
 export function addDependencies(
   tree: Tree,
   directory: string,
@@ -134,14 +138,16 @@ export function addDependencies(
     ...manifest,
     dependencies: { ...manifest.dependencies, ...dependencies },
   }));
-  updateJson(tree, `${directory}/tsconfig.lib.json`, (config) => {
-    const known = new Set((config.references ?? []).map((item: { path: string }) => item.path));
-    const added = references
-      .map((reference) => `${reference}/tsconfig.lib.json`)
-      .filter((reference) => !known.has(reference))
-      .map((reference) => ({ path: reference }));
-    return { ...config, references: [...(config.references ?? []), ...added] };
-  });
+  for (const config of ['tsconfig.lib.json', 'tsconfig.spec.json']) {
+    updateJson(tree, `${directory}/${config}`, (json) => {
+      const known = new Set((json.references ?? []).map((item: { path: string }) => item.path));
+      const added = references
+        .map((reference) => `${reference}/${config}`)
+        .filter((reference) => !known.has(reference))
+        .map((reference) => ({ path: reference }));
+      return { ...json, references: [...(json.references ?? []), ...added] };
+    });
+  }
 }
 
 /**
