@@ -5,7 +5,7 @@ import { command, localChange } from '@repo/sync/contract/command';
 import { clientPackage, defineContract } from '@repo/sync/contract/define';
 import { text } from '@repo/sync/contract/fields';
 import { job } from '@repo/sync/contract/job';
-import { record } from '@repo/sync/contract/record';
+import { load, record } from '@repo/sync/contract/record';
 import { route } from '@repo/sync/contract/route';
 import type { DrizzleDatabase } from '@repo/sync/service/database';
 import { defineJob, Outbox } from '@repo/sync/service/jobs';
@@ -20,9 +20,10 @@ import type { TestPackage } from '@/server';
 /**
  * A package that only the API's tests use. It drives each part of the sync
  * engine that access alone does not: a record in the group of a space, a
- * command that shows at once, an HTTP route and a job. The tests use it next
- * to access, so they keep their coverage when kickoff replaces the product
- * packages. It keeps no table: the engine's own record state holds its records.
+ * command that shows at once, a write and a read tool, an HTTP route and a
+ * job. The tests use it next to access, so they keep their coverage when
+ * kickoff replaces the product packages. It keeps no table: the engine's own
+ * record state holds its records.
  */
 const title = text({ max: 80 });
 
@@ -38,13 +39,21 @@ const markRecord = record('ItemMark', {
   groups: [spaceGroup.by('spaceId')],
 });
 
-/** Adds an item to a space. It shows at once, and the server confirms it later. */
+/**
+ * Adds an item to a space. It shows at once, and the server confirms it
+ * later. It is a tool too, so a test can prove who may write through MCP.
+ */
 export const addItem = command('probe/add-item', {
   input: { id: 'new-id', spaceId: 'string', title },
   waits: 'local',
   access: 'group',
   refuses: [],
-  tool: 'none',
+  tool: { does: 'adds', idempotent: true, closed: true, says: 'Add an item to a space.' },
+});
+
+/** The items of a space. An agent reads them through its tool, so a test can see what a call wrote. */
+const itemsOf = load('probe/items-of-space', itemRecord, spaceGroup, {
+  tool: { says: 'List the items of a space, by the ID of the space.', fields: ['title'] },
 });
 
 const markItemJob = job('probe/mark-item', { payload: { id: 'string', spaceId: 'string' } });
@@ -60,7 +69,7 @@ const postItem = route('probe/post-item', {
 const probeContract = defineContract('probe', {
   records: [itemRecord, markRecord],
   commands: [addItem],
-  loads: [],
+  loads: [itemsOf],
   jobs: [markItemJob],
   routes: [postItem],
 });

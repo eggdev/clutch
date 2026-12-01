@@ -2,8 +2,13 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
+import { generalSpaceId } from '@repo/access/contract/access';
+
 /** The API's folder, where its commands run. */
 export const apiFolder = path.join(import.meta.dir, '..', '..');
+
+/** Starts the API's own composition root with the probe package added, so it offers the probe's tools. */
+const probeCommand = ['bun', 'src/test/probe-main.ts'];
 
 const folders: Array<string> = [];
 
@@ -46,7 +51,7 @@ export function start(variables: Record<string, string>, command = ['bun', 'src/
     stdout: 'pipe',
     stderr: 'pipe',
   });
-  return { child, port };
+  return { child, port, folder };
 }
 
 /** The exit code and output of a start that must fail. */
@@ -75,20 +80,37 @@ export async function listening(child: ReturnType<typeof start>['child'], port: 
   );
 }
 
+/** The development actor, which each request below claims in its headers. */
+const claim = {
+  'x-dev-user-id': 'user-dev',
+  'x-dev-organization-id': 'org-dev',
+};
+
+/** The ID of the item that a visitor's tool call asks to add, in the general space. */
+const itemId = 'visitor-item';
+
+/** Sends one MCP `tools/call` request to the API at `port`, as the development actor. */
+function callTool(port: number, name: string, input: Record<string, string>) {
+  return fetch(`http://127.0.0.1:${port}/mcp`, {
+    method: 'POST',
+    headers: { ...claim, 'content-type': 'application/json' },
+    body: JSON.stringify({
+      jsonrpc: '2.0',
+      id: 1,
+      method: 'tools/call',
+      params: { name, arguments: input },
+    }),
+  });
+}
+
 /**
  * What a visitor meets on the API at `port`: the status of `GET /health` and
  * the access mode that it reports, the close code of the sync socket (or
- * `open` when it stays open for 2 seconds), and the status of an MCP tool
- * call. A call with an actor gets 200, even for a tool that does not exist,
- * and a call with no session gets 401 before any tool runs. Each request
- * claims the development actor in its headers, so a Layer that trusted them
- * would let it through.
+ * `open` when it stays open for 2 seconds), and the status of an MCP call to
+ * add an item. Each request claims the development actor in its headers, so
+ * a Layer that trusted them would let it through.
  */
-export async function visitorView(port: number) {
-  const claim = {
-    'x-dev-user-id': 'user-dev',
-    'x-dev-organization-id': 'org-dev',
-  };
+async function visitorView(port: number) {
   const health = await fetch(`http://127.0.0.1:${port}/health`);
   const reported: { access?: string } = JSON.parse(await health.text());
   const socket = new WebSocket(`ws://127.0.0.1:${port}/sync`, {
@@ -101,15 +123,10 @@ export async function visitorView(port: number) {
     Bun.sleep(2000).then(() => 'open' as const),
   ]);
   socket.close();
-  const call = await fetch(`http://127.0.0.1:${port}/mcp`, {
-    method: 'POST',
-    headers: { ...claim, 'content-type': 'application/json' },
-    body: JSON.stringify({
-      jsonrpc: '2.0',
-      id: 1,
-      method: 'tools/call',
-      params: { name: 'any_tool', arguments: {} },
-    }),
+  const call = await callTool(port, 'probe_add_item', {
+    id: itemId,
+    spaceId: generalSpaceId,
+    title: 'A visitor item',
   });
   return {
     health: health.status,
@@ -117,4 +134,50 @@ export async function visitorView(port: number) {
     socket: closed,
     tool: call.status,
   };
+}
+
+/** Whether the general space holds the visitor's item, read through the probe's read tool as the development actor. */
+async function itemAdded(port: number) {
+  const call = await callTool(port, 'probe_items_of_space_get', {
+    id: generalSpaceId,
+    record: itemId,
+  });
+  const answer: { result?: { isError?: boolean } } = JSON.parse(await call.text());
+  return answer.result?.isError === false;
+}
+
+/** Runs `use` on the API that `start` started, once it listens, and stops it after. */
+async function whileRunning<A>(
+  started: ReturnType<typeof start>,
+  use: (port: number) => Promise<A>,
+) {
+  try {
+    await listening(started.child, started.port);
+    return await use(started.port);
+  } finally {
+    started.child.kill();
+    await started.child.exited;
+  }
+}
+
+/**
+ * What a visitor meets on an API that runs with `variables` and the probe
+ * package, and whether its tool call wrote the item. A second API in
+ * development mode, over the same database, reads the item after the first
+ * one stops, so a visitor who may not read still shows that nothing was
+ * written.
+ */
+export async function visitThenRead(variables: Record<string, string>) {
+  const visit = start(variables, probeCommand);
+  const view = await whileRunning(visit, visitorView);
+  const { DATABASE_URL: url } = variables;
+  const reader = start(
+    {
+      APP_ENV: 'development',
+      PGLITE_DIR: path.join(visit.folder, 'pglite'),
+      ...(url === undefined ? {} : { DATABASE_URL: url }),
+    },
+    probeCommand,
+  );
+  return { ...view, added: await whileRunning(reader, itemAdded) };
 }
