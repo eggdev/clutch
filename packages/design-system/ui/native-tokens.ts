@@ -43,6 +43,9 @@ export const nativeMetrics = {
   radiusSurface: 12,
   textBody: 16,
   textLabel: 15,
+  textTitle: 20,
   textHeading: 28,
   bodyLineHeight: 24,
+  titleLineHeight: 28,
+  headingLineHeight: 34,
 };

@@ -82,8 +82,15 @@ export function TextField<M>(h: ThemedH<M>, options: TextFieldOptions<M>) {
     .on('input', ({ value }) => options.onUpdate(value));
 }
 
+/**
+ * A page of the stack. It insets past the home indicator, and its background fills that inset in the theme.
+ * The app header takes the top inset, so a page under it gets none.
+ */
 export const Screen = <M>(h: ThemedH<M>) =>
   SafeArea(h).style({ flex: 1, backgroundColor: h.reads.theme.bg });
+/** The app header: it insets past the status bar, and fills that inset with the page background. */
+export const Header = <M>(h: ThemedH<M>) =>
+  SafeArea(h).style({ backgroundColor: h.reads.theme.bg });
 export const List = <M>(h: ThemedH<M>) =>
   h.view.style({
     borderWidth: 1,
@@ -109,3 +116,43 @@ export const Text = <M>(h: ThemedH<M>) =>
     fontSize: nativeMetrics.textBody,
     lineHeight: nativeMetrics.bodyLineHeight,
   });
+/**
+ * A row of a list whose rows can't sit in one `List`, such as the rows of a virtual list.
+ * It draws its share of the list's border, so the rows read as one `List` at the page gutter.
+ */
+export const ListRow = <M>(h: ThemedH<M>, position: { first: boolean; last: boolean }) =>
+  ListItem(h).style({
+    marginHorizontal: nativeMetrics.spacing * 4,
+    borderLeftWidth: 1,
+    borderRightWidth: 1,
+    borderTopWidth: position.first ? 1 : 0,
+    borderColor: h.reads.theme.line,
+    borderTopLeftRadius: position.first ? nativeMetrics.radiusSurface : 0,
+    borderTopRightRadius: position.first ? nativeMetrics.radiusSurface : 0,
+    borderBottomLeftRadius: position.last ? nativeMetrics.radiusSurface : 0,
+    borderBottomRightRadius: position.last ? nativeMetrics.radiusSurface : 0,
+    backgroundColor: h.reads.theme.surface,
+  });
+/** The heading row of a list: its text lines up with the text of the list's rows. */
+export const ListHeader = <M>(h: ThemedH<M>) =>
+  h.view.style({
+    minHeight: nativeMetrics.controlHeight,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: nativeMetrics.spacing * 2,
+    paddingHorizontal: nativeMetrics.spacing * 4,
+  });
+/** A note under a list's heading, lined up with the text of the list's rows. */
+export const ListNote = <M>(h: ThemedH<M>) =>
+  Text(h).style({ paddingHorizontal: nativeMetrics.spacing * 4 });
+/** A heading: level 1 for the page, level 2 for a section. Its line fits the font, so no glyph is clipped. */
+export const Heading = <M>(h: ThemedH<M>, level: 1 | 2 = 1) =>
+  Text(h)
+    .prop('role', 'heading')
+    .prop('accessibilityLevel', level)
+    .style({
+      fontSize: level === 1 ? nativeMetrics.textHeading : nativeMetrics.textTitle,
+      lineHeight: level === 1 ? nativeMetrics.headingLineHeight : nativeMetrics.titleLineHeight,
+      fontWeight: '600',
+    });

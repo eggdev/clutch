@@ -10,7 +10,7 @@ import {
 } from '@features/notes/model/home';
 import { landingPage } from '@features/notes/model/landing-page';
 import { NotesScreen } from '@features/notes/native/notes-screen';
-import { Button, nativeThemeReads, Screen, Text } from '@repo/design-system/ui/native';
+import { Button, Heading, nativeThemeReads, Screen, Text } from '@repo/design-system/ui/native';
 
 const landing = landingPage();
 
@@ -20,10 +20,7 @@ export const Home = Native.component({ ...notesHomeDefinition, reads: nativeThem
     view: (h) =>
       Screen(h).children(
         h.view.style({ padding: 32, gap: 16, alignItems: 'flex-start' }).children(
-          Text(h)
-            .prop('role', 'heading')
-            .style({ fontSize: 28, fontWeight: '600' })
-            .children(landing.title),
+          Heading(h).children(landing.title),
           Text(h).children(notesHomeTagline),
           Button(h, {
             label: landing.action,

@@ -1,10 +1,18 @@
 import { Command, Component, Router, UiSchema } from '@effect/ui';
-import { SafeArea, Stack, StackSlide, StackSwipe } from '@effect/ui-native/kit';
+import { Stack, StackSlide, StackSwipe } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import * as NativeRouter from '@effect/ui-native/NativeRouter';
 import { Home, notesPage } from '@features/notes/native/pages';
 import { AppRoute } from '@repo/application/ui/routes';
-import { Button, NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native';
+import {
+  Button,
+  Header,
+  Heading,
+  NativeThemeProvider,
+  nativeThemeReads,
+  Screen,
+  Text,
+} from '@repo/design-system/ui/native';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
 import { Reports } from '@repo/sync/ui/reports';
 import { Effect, Schema } from 'effect';
@@ -22,9 +30,17 @@ class Navigate extends Command.Service<Navigate>()('Navigate', { args: { back: S
     ),
   );
 }
+/**
+ * The app header, in the page's theme. It shows Back while the stack can go back, and Home on every page but
+ * Home.
+ */
 const Navigation = Native.component({
   name: 'Navigation',
-  props: Schema.Struct({ canGoBack: Schema.Boolean }),
+  props: Schema.Struct({
+    canGoBack: Schema.Boolean,
+    atHome: Schema.Boolean,
+    alert: Schema.optional(Schema.String),
+  }),
   model: Schema.Null,
   message: NavigationMessage,
   reads: nativeThemeReads,
@@ -36,15 +52,43 @@ const Navigation = Native.component({
       ClickedBack: ($) => $.run(Navigate.make({ back: true })),
     },
     view: (h) =>
-      h.view
-        .style({ flexDirection: 'row', gap: 12, padding: 16 })
-        .children(
-          h.props.canGoBack &&
-            Button(h, { label: 'Back', onPress: NavigationMessage.ClickedBack() }),
-          Button(h, { label: 'Home', onPress: NavigationMessage.ClickedHome() }),
-        ),
+      Header(h).children(
+        h.props.alert !== undefined &&
+          Text(h)
+            .prop('role', 'alert')
+            .style({ paddingHorizontal: nativeMetrics.spacing * 4 })
+            .children(h.props.alert),
+        h.view
+          .style({
+            minHeight: nativeMetrics.controlHeight + nativeMetrics.spacing * 4,
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: nativeMetrics.spacing * 3,
+            paddingHorizontal: nativeMetrics.spacing * 4,
+          })
+          .children(
+            h.props.canGoBack &&
+              Button(h, { label: 'Back', onPress: NavigationMessage.ClickedBack() }),
+            !h.props.atHome &&
+              Button(h, { label: 'Home', onPress: NavigationMessage.ClickedHome() }),
+          ),
+      ),
   })
   .pipe(Component.provide(Navigate.layer));
+
+const NotFound = Native.component({
+  name: 'NotFound',
+  model: Schema.Null,
+  message: Schema.Never,
+  reads: nativeThemeReads,
+}).make({
+  init: () => null,
+  update: {},
+  view: (h) =>
+    Screen(h).children(
+      h.view.style({ padding: 32 }).children(Heading(h).children('Page not found')),
+    ),
+});
 
 const Message = UiSchema.TaggedEnum({
   Navigated: { navigation: NativeRouter.Navigation(AppRoute) },
@@ -69,32 +113,28 @@ export const App = Native.component({
     view: (h, stack) =>
       NativeThemeProvider(h, {
         view: () =>
-          SafeArea(h)
-            .style({ flex: 1 })
-            .children(
-              AsyncResult.match(h.queries.reports, {
-                onInitial: () => null,
-                onFailure: () => null,
-                onSuccess: ({ value }) =>
-                  value.length > 0
-                    ? h.text
-                        .style({ fontFamily: nativeMetrics.fontFamily })
-                        .prop('role', 'alert')
-                        .children(value.join(' '))
-                    : undefined,
-              }),
-              Navigation(h, { props: { canGoBack: stack.length > 1 } }),
-              Stack(h, {
-                entries: stack,
-                transition: StackSlide.slide({ swipeBack: StackSwipe.swipeBack() }),
-                screen: (s, { route }) =>
-                  AppRoute.match(route, {
-                    Home: () => Home(s, {}),
-                    Notes: ({ search }) => notesPage(s, search.space),
-                    NotFound: () => s.view.children(s.text.children('Page not found')),
+          h.view.style({ flex: 1 }).children(
+            Navigation(h, {
+              props: {
+                canGoBack: stack.length > 1,
+                atHome: stack.at(-1)?.route._tag === 'Home',
+                ...(AsyncResult.isSuccess(h.queries.reports) &&
+                  h.queries.reports.value.length > 0 && {
+                    alert: h.queries.reports.value.join(' '),
                   }),
-              }),
-            ),
+              },
+            }),
+            Stack(h, {
+              entries: stack,
+              transition: StackSlide.slide({ swipeBack: StackSwipe.swipeBack() }),
+              screen: (s, { route }) =>
+                AppRoute.match(route, {
+                  Home: () => Home(s, {}),
+                  Notes: ({ search }) => notesPage(s, search.space),
+                  NotFound: () => NotFound(s, {}),
+                }),
+            }),
+          ),
       }),
   })
   .pipe(Component.provide(Reports.layer));
