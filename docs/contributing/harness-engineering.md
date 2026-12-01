@@ -186,7 +186,7 @@ The checks in `tools/` catch most drift on each change. They find:
 - undocumented dependency overrides
 
 [Review](./review.md) holds the rules that no check catches yet. An agent
-reviews each PR against it in `.github/workflows/agent-review.yml`. Agent
+reviews each PR against it in `apps/local-ci/src/review.ts`. Agent
 review is the one reviewer. When a check covers a rule, delete the rule from
 `review.md`.
 

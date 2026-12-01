@@ -13,8 +13,8 @@ PR checks alone leave merges to the default branch unchecked.
 
 No CI, release, deploy or scheduled work runs on GitHub Actions. Local-ci runs
 PR checks and push checks on the repository's default branch after merges.
-Agent review is off until a credential exists; when enabled, it runs as a local
-PR check. Workflow YAML remains the job definition consumed by act.
+Agent review runs as a host-side PR check using the machine's logged-in agent
+CLI, without API tokens. Workflow YAML remains the job definition consumed by act.
 
 Release and deploy run in `pr merge`. Scheduled jobs become T3 scheduled tasks.
 The ruleset gives the repository-admin role bypass for releases. This changes

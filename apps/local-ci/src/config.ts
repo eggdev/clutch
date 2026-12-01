@@ -9,7 +9,10 @@ import { parseEnv } from '@/plan';
 /** `timeout_minutes` is the default for a job with no timeout, and the most that a job can ask for. */
 export type Limits = { cpus: number; memory: string; timeout_minutes: number };
 
+export type AgentReviewConfig = { command?: Array<string>; timeout_minutes?: number };
+
 export type RepoConfig = {
+  agent_review?: AgentReviewConfig;
   /** The job names to run. Each one is the `context` of its commit status. */
   checks: Array<string>;
   authors: Array<string>;
