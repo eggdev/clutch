@@ -51,7 +51,8 @@ test('a journey compiles to a Maestro flow with one command per step', () => {
       '- extendedWaitUntil:',
       '    visible:',
       '      text: Open notes',
-      '    timeout: 10000',
+      // The first check after a launch waits for the bundle of a debug build too.
+      '    timeout: 60000',
       '- tapOn:',
       '    text: Open notes',
       '- extendedWaitUntil:',
@@ -227,14 +228,22 @@ test('an offline step cuts the dev link through the network of the runner, on ea
   expect(commands.at(-1)).toEqual({ evalScript: `\${network.offline(false)}` });
 });
 
-test('a later launch stops the app first and keeps its state, so it is a relaunch', () => {
+test('a later launch is a relaunch, and a see right after one waits for a debug bundle unless it names a wait', () => {
   const result = toMaestro(
-    journey([open('/'), see(button('Open notes')), open('/'), see(button('Open notes'))]),
+    journey([
+      open('/'),
+      see(text('Home')),
+      see(text('Ready')),
+      open('/'),
+      see(text('Home'), { within: 1000 }),
+    ]),
     'com.example',
   );
   const commands: Array<unknown> = parse(result.flow.split('---\n')[1] ?? '');
   const launches = commands.filter((item) => JSON.stringify(item).includes('App'));
   expect(launches).toEqual([{ launchApp: { clearState: true } }, 'stopApp', 'launchApp']);
+  const waits = commands.map((item) => /"timeout":(\d+)/u.exec(JSON.stringify(item))?.[1]);
+  expect(waits.filter(Boolean)).toEqual(['60000', '10000', '1000']);
 });
 
 test('a value with quotes and pattern characters is quoted and escaped', () => {
@@ -263,7 +272,7 @@ test('a step on a field with a value calls a native command of agent-device from
   // The selector escapes each quote and backslash, and the script holds it as a JSON string.
   const selector = JSON.stringify('label="Note title" value="Say \\"hi\\" \\\\ bye"');
   expect(commands.slice(1)).toEqual([
-    { evalScript: `\${device.wait(${selector}, 10000)}` },
+    { evalScript: `\${device.wait(${selector}, 60000)}` },
     { evalScript: `\${device.wait(${selector}, 3000)}` },
     { evalScript: `\${device.fill(${selector}, "New \\"title\\"")}` },
     { evalScript: `\${device.press(${selector})}` },
