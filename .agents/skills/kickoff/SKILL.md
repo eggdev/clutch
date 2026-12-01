@@ -221,7 +221,7 @@ The follow-up groups. Each issue links the pages of its group, and the
 | --- | --- | --- |
 | Services | The rest of project intent, `docs/contributing/decisions/index.md`, `docs/contributing/architecture/` (index, request context, authorization, data storage, feature flags, API errors, soft delete, MCP, local-first sync), the primitives registry: vendors, languages and invariants | Always |
 | Harness | `docs/contributing/setup/`, `testing.md`, `end-to-end-testing.md`, `security.md`, `agent-review.md`, `architecture/styling.md`, `capabilities/codeql-sast.md` | Always |
-| Operations | `docs/contributing/operations/` | Always |
+| Operations | `docs/contributing/operations/`, and `factory_observability` back to adopted in `clutch.yaml` once `clutch metrics` records a baseline | Always |
 | User docs | `docs/users/` | Always |
 | Guardrails | `.github/CODEOWNERS` owner handle, Codex hook trust, the weekly gardening agent (`harness-engineering.md`) | Always |
 | Local CI | Register the repository and apply the ruleset, when phase 0 could not | No runner yet |

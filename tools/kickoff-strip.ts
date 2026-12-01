@@ -2,7 +2,7 @@ import { lstat, mkdir, readdir, readFile, realpath, rm, writeFile } from 'node:f
 import path from 'node:path';
 
 import { collectReferences } from '@tools/check-docs-file-refs';
-import { parse, parseDocument } from 'yaml';
+import { isNode, parse, parseDocument } from 'yaml';
 
 /**
  * The first step of kickoff in a project made with `gh repo create --template`.
@@ -217,6 +217,17 @@ async function empty(root: string, item: string) {
   };
 }
 
+/** The segments of a dotted key of clutch.yaml. A segment that names an object's prototype throws. */
+function keyPath(key: string) {
+  const at = key.split('.');
+  if (at.some((part) => ['__proto__', 'constructor', 'prototype'].includes(part))) {
+    throw new Error(
+      `kickoff-strip: the clutch.yaml key ${key} names a prototype, which it never sets.`,
+    );
+  }
+  return at;
+}
+
 /**
  * Drops each dotted path of `config.drop` from clutch.yaml, and sets each of
  * `config.set`, with `{name}` and `{prefix}` filled from `name`. It keeps the
@@ -226,8 +237,8 @@ async function editConfig(root: string, config: Strip['config'], name: string) {
   const file = path.join(root, 'clutch.yaml');
   const doc = parseDocument(await readFile(file, 'utf-8'));
   const changed: Array<string> = [];
-  for (const key of config.drop.filter((item) => doc.hasIn(item.split('.')))) {
-    doc.deleteIn(key.split('.'));
+  for (const key of config.drop.filter((item) => doc.hasIn(keyPath(item)))) {
+    doc.deleteIn(keyPath(key));
     changed.push(key);
   }
   for (const [key, template] of Object.entries(config.set)) {
@@ -235,11 +246,9 @@ async function editConfig(root: string, config: Strip['config'], name: string) {
       typeof template === 'string'
         ? template.replaceAll('{name}', name).replaceAll('{prefix}', ticketPrefix(name))
         : template;
-    const at = key.split('.');
-    let current: unknown = doc.toJS();
-    for (const part of at) {
-      current = (current as Record<string, unknown> | undefined)?.[part];
-    }
+    const at = keyPath(key);
+    const node: unknown = doc.getIn(at);
+    const current: unknown = isNode(node) ? node.toJSON() : node;
     if (JSON.stringify(current) !== JSON.stringify(value)) {
       doc.setIn(at, doc.createNode(value));
       changed.push(key);
@@ -295,6 +304,9 @@ export async function strip(root: string, name = ''): Promise<StripResult> {
     throw new Error(
       'kickoff-strip: no remote names the project, so clutch.yaml gets no project name.',
     );
+  }
+  for (const key of [...list.strip.config.drop, ...Object.keys(list.strip.config.set)]) {
+    keyPath(key);
   }
   const write = list.strip.write ?? {};
   for (const item of [

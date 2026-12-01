@@ -410,6 +410,14 @@ snapshot, and `breaks`, the IDs of the one-way changes that the owner accepted.
 - A one-way change from the base branch is not named under `breaks`.
 - A package has a contract, and no test calls `proveClaims` on it.
 
+One base has nothing to compare with: the starter of a new project. It is the
+root commit that `gh repo create --template` makes, with `KICKOFF.md` and no
+install manifest. Nothing is installed from it, so the first pull request of a
+project replaces the notes example and its contract with no `breaks` entry. A
+base with a parent is compared as above, in Clutch itself and in every later
+pull request. See `starterAt` in `tools/kickoff-strip.ts`, tested in
+`tools/check-contract-starter.test.ts`.
+
 `mise exec -- bun tools/check-contract.ts --write` writes the snapshot. It
 prints each change as two-way or one-way. A one-way change needs
 `--write --accept-breaks`, and only after the owner agrees. The merge judge holds that: a pull request whose snapshot names a break waits for the owner's approval, whatever its risk tier. See `blockers` in `tools/github/auto-merge-rules.ts`. A break counts only in the pull request whose diff changes `contract.json`.

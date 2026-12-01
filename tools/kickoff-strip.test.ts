@@ -242,3 +242,19 @@ test('a base is the starter only as the root commit of a template copy with KICK
   );
   expect(await isStarter(read({ 'clutch.yaml': files['clutch.yaml'] ?? '' }), true)).toBe(false);
 });
+
+test('the strip changes nothing when a clutch.yaml key names a prototype', async () => {
+  for (const key of ['__proto__.polluted', 'tickets.constructor', 'a.prototype.b']) {
+    await inRepo(
+      {
+        ...template,
+        'clutch.files.yaml': filesList.replace("      project: '{name}'", `      ${key}: 'x'`),
+      },
+      async (root) => {
+        await expect(strip(root, 'shop')).rejects.toThrow('names a prototype');
+        expect(existsSync(path.join(root, '.clutch/PLAN.md'))).toBe(true);
+        expect(({} as Record<string, unknown>)['polluted']).toBeUndefined();
+      },
+    );
+  }
+});
