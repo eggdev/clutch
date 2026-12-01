@@ -9,10 +9,12 @@ const sha = 'abc1234def5678';
 const dir = '/tmp/clutch-revert-test';
 
 /** A fake runner for a merge commit with two parents. `answers` override by command prefix. */
-function fake(answers: Array<[string, Partial<Result>]> = []) {
+function fake(answers: Array<[string, Partial<Result> | Array<Partial<Result>>]> = []) {
   const calls: Array<string> = [];
+  const used = new Map<string, number>();
   const defaults: Array<[string, Partial<Result>]> = [
     ['git ls-remote', { ok: false }],
+    ['git show-ref', { ok: false }],
     [`git -C ${dir} rev-list`, { out: `${sha} p1 p2\n` }],
     ['gh api user', { out: 'eggdev\n' }],
     ['gh pr create', { out: 'https://github.com/acme/shop/pull/90\n' }],
@@ -20,8 +22,15 @@ function fake(answers: Array<[string, Partial<Result>]> = []) {
   const run: Run = (command) => {
     const line = command.join(' ');
     calls.push(line);
-    const answer = [...answers, ...defaults].find(([prefix]) => line.startsWith(prefix))?.[1];
-    return Promise.resolve({ ok: true, out: '', err: '', ...answer });
+    const [prefix, value] =
+      [...answers, ...defaults].find(([start]) => line.startsWith(start)) ?? [];
+    let answer = value;
+    if (Array.isArray(value) && prefix !== undefined) {
+      const index = used.get(prefix) ?? 0;
+      used.set(prefix, index + 1);
+      answer = value[Math.min(index, value.length - 1)];
+    }
+    return Promise.resolve({ ok: true, out: '', err: '', ...(answer as Partial<Result>) });
   };
   return { run, calls };
 }
@@ -188,4 +197,37 @@ test('the target is the merged PR, with its drill label, and an open PR has none
   await expect(targetOf(mergedView('OPEN', null).run, 'acme/shop', '75')).rejects.toThrow(
     '#75 is open, not merged',
   );
+});
+
+test('a revert removes only what it made, and says what it could not remove', async () => {
+  // The add failed after it made the branch: delete the branch, and remove no worktree.
+  const halfway = fake([
+    ['git worktree add', { ok: false, err: 'fatal: could not create directory' }],
+    ['git show-ref', [{ ok: false }, { ok: true }]],
+  ]);
+  await expect(revert(halfway)).rejects.toThrow('git worktree add /tmp/clutch-revert-test failed');
+  expect(halfway.calls).toContain('git branch --delete --force revert/75');
+  expect(halfway.calls.some((call) => call.startsWith('git worktree remove'))).toBe(false);
+  // The revert opened its PR, but the worktree would not go: say so, with the command.
+  const stuck = fake([['git worktree remove', { ok: false, err: 'locked' }]]);
+  const lines: Array<string> = [];
+  await expect(
+    runRevert(stuck.run, 'acme/shop', target, {
+      dir,
+      write: () => Promise.resolve(),
+      log: (line) => lines.push(line),
+    }),
+  ).rejects.toThrow('The revert ran, but its cleanup left 1 item(s).');
+  expect(lines).toContain('Opened https://github.com/acme/shop/pull/90.');
+  expect(lines).toContain(
+    `Cleanup failed: the worktree ${dir} remains. Run: git worktree remove --force ${dir}`,
+  );
+});
+
+test('a local revert branch from an earlier run stops the revert before it makes anything', async () => {
+  const gh = fake([['git show-ref', { ok: true }]]);
+  await expect(revert(gh)).rejects.toThrow(
+    'The local branch revert/75 is left from an earlier revert.',
+  );
+  expect(gh.calls.some((call) => call.startsWith('git worktree'))).toBe(false);
 });

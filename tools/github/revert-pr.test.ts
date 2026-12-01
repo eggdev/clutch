@@ -23,7 +23,12 @@ const opened: [string, Partial<Result>] = [
 ];
 
 test('a revert labels the PR, says why, and opens the revert PR in the session, with no workflow', async () => {
-  const gh = fake([merged, ['git ls-remote', { ok: false }], opened]);
+  const gh = fake([
+    merged,
+    ['git ls-remote', { ok: false }],
+    ['git show-ref', { ok: false }],
+    opened,
+  ]);
   const lines: Array<string> = [];
   const url = await startRevert(gh.run, {
     repo: 'acme/shop',
@@ -74,6 +79,7 @@ test('pr revert reports an open revert PR, and opens one when there is none', as
     ['gh pr list --state open --head revert/42', { out: '[]' }],
     merged,
     ['git ls-remote', { ok: false }],
+    ['git show-ref', { ok: false }],
     opened,
   ]);
   expect(await revert(fresh.run, '42')).toBe(0);

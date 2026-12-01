@@ -142,11 +142,28 @@ test('a local CI log names the failed step and each failed Nx task with its own 
   const read = readJobLog(actLog);
   expect(read.step).toBe('validate');
   expect(read.tasks).toEqual([
-    { name: 'clutch:check-changeset', output: 'Changeset check failed.' },
+    { name: 'clutch:check-changeset', output: 'Changeset check failed.', observed: false },
   ]);
   expect(read.tail).toContain('error: script "validate" exited with code 1');
   expect(read.tail).not.toContain('\u001B[');
   expect(read.tail).not.toContain('Job failed');
+});
+
+test('a real validate log gives every failed task, and marks the observed one', async () => {
+  // Cut from local CI's log of validate on 3a36638. clutch:test failed, a test inside it printed
+  // its own Nx failure (fake:check-fails), and check-sentences failed as observed.
+  const read = readJobLog(await Bun.file(`${import.meta.dir}/failures.test.log`).text());
+  expect(read.step).toBe('validate');
+  expect(read.tasks.map(({ name, observed }) => ({ name, observed }))).toEqual([
+    { name: 'clutch:test', observed: false },
+    { name: 'clutch:check-sentences', observed: true },
+  ]);
+  expect(read.tasks[1]?.output).toContain('Sentence length check failed (1).');
+  const text = renderFailures([{ check: 'validate', log: 'validate.log', ...read }]);
+  expect(text).toContain('-- Nx task clutch:test failed:\n');
+  expect(text).toContain(
+    '-- Nx task clutch:check-sentences failed (observed: it does not fail validate):',
+  );
 });
 
 test('failures reads the local CI log of each failed check only, and says where a log is missing', async () => {
