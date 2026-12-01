@@ -24,9 +24,9 @@ ruleset. No deploy key and no app token can push to `main`. See
 
 No workflow reads a secret. The two that remain, `ci.yml` and `sast.yml`, run
 under local CI through act. Agent review, gardening, the security pass,
-Renovate, the flake hunt and the weekly digest run on this machine, as local CI
-or as T3 scheduled tasks, with the logins above and the host's logged-in Claude
-CLI. See [agent review](../agent-review.md) and
+Renovate, the flake hunt and the weekly digest run on this machine, in local CI
+or T3 scheduled tasks. They use the logins above and the host's logged-in
+Claude CLI. See [agent review](../agent-review.md) and
 [dependencies](./dependencies.md#renovate).
 
 Nothing reads the `CLAUDE_CODE_OAUTH_TOKEN`, `ANTHROPIC_API_KEY`,
