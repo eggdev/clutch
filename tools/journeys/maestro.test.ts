@@ -228,14 +228,22 @@ test('an offline step cuts the dev link through the network of the runner, on ea
   expect(commands.at(-1)).toEqual({ evalScript: `\${network.offline(false)}` });
 });
 
-test('a later launch stops the app first and keeps its state, so it is a relaunch', () => {
+test('a later launch is a relaunch, and a see right after a launch waits for a debug bundle', () => {
   const result = toMaestro(
-    journey([open('/'), see(button('Open notes')), open('/'), see(button('Open notes'))]),
+    journey([
+      open('/'),
+      see(text('Home')),
+      see(text('Ready')),
+      open('/'),
+      see(text('Home'), { within: 90_000 }),
+    ]),
     'com.example',
   );
   const commands: Array<unknown> = parse(result.flow.split('---\n')[1] ?? '');
   const launches = commands.filter((item) => JSON.stringify(item).includes('App'));
   expect(launches).toEqual([{ launchApp: { clearState: true } }, 'stopApp', 'launchApp']);
+  const waits = commands.map((item) => /"timeout":(\d+)/u.exec(JSON.stringify(item))?.[1]);
+  expect(waits.filter(Boolean)).toEqual(['60000', '10000', '90000']);
 });
 
 test('a value with quotes and pattern characters is quoted and escaped', () => {
@@ -387,24 +395,4 @@ test('the server proves an act of the device, and a tool call still needs a chec
   expect(() =>
     toMaestro(journey([open('/'), createTool, heldTitles]), 'com.example', { tools }),
   ).toThrow('Step 2 (tool) is the last act of the native flow');
-});
-
-test('a see right after a launch waits for the bundle of a debug build, and a later see does not', () => {
-  const { flow } = toMaestro(
-    journey([
-      open('/'),
-      see(text('Home')),
-      see(text('Ready')),
-      open('/'),
-      see(text('Home'), { within: 90_000 }),
-    ]),
-    'com.example',
-  );
-  const commands: Array<{ extendedWaitUntil?: { timeout: number } }> = parse(
-    flow.split('---\n')[1] ?? '',
-  );
-  const waits = commands.flatMap((item) =>
-    item.extendedWaitUntil ? [item.extendedWaitUntil.timeout] : [],
-  );
-  expect(waits).toEqual([60_000, 10_000, 90_000]);
 });
