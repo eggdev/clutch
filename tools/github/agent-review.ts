@@ -38,11 +38,19 @@ export type AgentReview = {
   findings: Array<ReviewFinding>;
 };
 
+const entities: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
+
+/** The text without the HTML entities that the agent review writes, such as `&#44;` for a comma. */
+const unescape = (text: string) =>
+  text.replaceAll(/&(#\d+|[a-z]+);/gu, (whole: string, name: string) =>
+    name.startsWith('#') ? String.fromCodePoint(Number(name.slice(1))) : (entities[name] ?? whole),
+  );
+
 const findingLine = /^- (blocking|owner|note) `([^`]+?)(?::(\d+))?`: ([^:]+?): (.+)$/u;
 
 /** The review in a comment body, or null when the body is not an agent review comment. */
 export function parseReview(body: string, id = 0, url = ''): AgentReview | null {
-  const lines = body.replaceAll('\r', '').trim().split('\n');
+  const lines = unescape(body).replaceAll('\r', '').trim().split('\n');
   const head = /^Head: ([0-9a-f]{40})$/u.exec(lines[2]?.trim() ?? '')?.[1];
   if (lines[0]?.trim() !== reviewHeading || lines[1]?.trim() !== reviewMarker || !head) {
     return null;

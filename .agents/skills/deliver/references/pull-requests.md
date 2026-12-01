@@ -116,9 +116,10 @@ trailer that names the agent. The contribution graph credits the owner. No
 workflow and no bot takes part: the repository runs no GitHub Actions.
 
 GitHub never lets a PR's author approve it, so the owner cannot approve their
-own agent's PR on GitHub. The main ruleset requires no approval, and its
-bypass is the repository-admin role, so the owner's login merges a PR that
-waits for them. See [approval](#approval).
+own agent's PR on GitHub. The main ruleset asks for no approving review
+count. It asks only for a code owner's review on the paths that CODEOWNERS
+lists, and its bypass is the repository-admin role, so the owner's login
+merges a PR that waits for them. See [approval](#approval).
 
 ### Approval
 

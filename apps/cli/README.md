@@ -448,10 +448,9 @@ mise exec -- bun run clutch risk --base origin/main --head HEAD --json
 - A rule with `lines` matches a file only when one of its added or removed
   lines matches one of those regular expressions, in upper or lower case. `tools/codeowners.ts` leaves
   such a rule out of CODEOWNERS, which cannot express it.
-- The rules and the CLI come from the working tree. The
-  `clutch labels` run checks out the base
-  branch first, so a pull request cannot lower its own tier. It labels the
-  pull request `risk/<tier>` and removes any other `risk/` label.
+- The rules and the CLI come from the working tree, so run it from the base
+  branch when a pull request must not lower its own tier. No job writes the
+  tier to the pull request as a `risk/` label.
 - `--json` prints the tier and each file with its tier and the pattern that
   set it. Text output prints the tier and the files at that tier.
 
