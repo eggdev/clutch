@@ -94,6 +94,26 @@ test('merge refuses a PR that is not ready, with or without --owner', async () =
   }
 });
 
+test('merge refuses a PR whose head has no trusted agent review, with or without --owner', async () => {
+  const reviewing = [
+    openPr('17', headSha, {
+      statusCheckRollup: [
+        { __typename: 'StatusContext', context: 'agent-review', state: 'SUCCESS' },
+      ],
+    }),
+  ] as Array<[string, Partial<Result>]>;
+  for (const args of [
+    ['merge', '17'],
+    ['merge', '17', '--owner'],
+  ]) {
+    const gh = mergingWithFinding([], reviewing);
+    await expect(runPr(args, gh.run, noWrite, fakeClock())).rejects.toThrow(
+      '#17 is not ready to merge.',
+    );
+    expect(gh.calls.some((call) => call.startsWith('gh pr merge'))).toBe(false);
+  }
+});
+
 test('merge runs only from a clean checkout at the default branch tip', async () => {
   for (const answers of [
     [['git rev-parse HEAD', { out: 'pr-branch-sha\n' }]],

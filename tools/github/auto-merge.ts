@@ -104,40 +104,6 @@ export async function ownerApproved(
   return last?.[0] === 'APPROVED' && last[1] === sha;
 }
 
-/** The check that agent review reports. */
-const agentReview = 'agent-review';
-
-/** The title of the annotation that agent review writes for an `owner` finding. */
-const ownerAnnotation = 'Owner review needed';
-
-/**
- * The `owner` findings of the latest agent-review run on `sha`: the messages of
- * its "Owner review needed" annotations. Only the GitHub Actions app's run
- * counts, and only that job can write its annotations, so an agent cannot
- * remove one the way it could remove a label.
- */
-export async function ownerFindings(run: Run, repo: string, sha: string) {
-  const ids = await gh(
-    run,
-    'api',
-    `repos/${repo}/commits/${sha}/check-runs?check_name=${agentReview}&per_page=100`,
-    '--jq',
-    `.check_runs[] | select(.app.slug == "github-actions") | .id`,
-  );
-  const latest = Math.max(0, ...ids.split('\n').filter(Boolean).map(Number));
-  if (latest === 0) {
-    return [];
-  }
-  const out = await gh(
-    run,
-    'api',
-    `repos/${repo}/check-runs/${latest}/annotations`,
-    '--jq',
-    `.[] | select(.title == "${ownerAnnotation}") | .message`,
-  );
-  return out.split('\n').filter(Boolean);
-}
-
 async function riskTier(run: Run, defaultBranch: string, sha: string) {
   const out = await must(run, [
     'bun',

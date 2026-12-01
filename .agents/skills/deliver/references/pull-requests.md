@@ -193,28 +193,44 @@ release binary in a project.
 ### Answer each finding
 
 When the checks finish, the PR is not done until each agent review finding
-has an answer. Agent review posts one inline comment for each finding, and it
-reviews each new head again. A later review can leave out an older finding
-that no fix resolved, so read every head, not only the last one:
+has an answer. Agent review posts one `## Agent review` comment for each head,
+which lists each finding on one line, and it reviews each new head again. The
+comment posts with the owner's login, so its marker line,
+`<!-- clutch-agent-review -->`, selects it, and only the local CI login's
+comments count. See [agent review](../../../../docs/contributing/agent-review.md). A later review
+can leave out an older finding that no fix resolved, so read every head, not
+only the last one:
 
 ```sh
 mise exec -- bun run pr findings <number>
 ```
 
-It lists each finding by level and file, with its comment ids and the heads
-that raised it. It marks each one that the latest `## Review disposition`
+It lists each finding by level and file, with the heads that raised it. A
+marked comment in any other shape, such as a finding line with no rule, is
+malformed: it may hide a finding, so `pr findings` and `pr merge` refuse the
+PR until local CI reviews it again
+(`local-ci rerun <owner>/<repo>#<number> agent-review`).
+
+`pr status` and `pr merge` count the review of the head only when three
+records agree. The comment comes from the local CI login and is well formed.
+The latest `agent-review` status from that login on the head names that
+comment's link and its blocking count. Local CI's log of the review on this
+machine, `<sha>/agent-review.log` in its log folder, says the review ran to
+its end. Without such a review, a PR with an `agent-review` check is not
+ready, and `pr merge` refuses it. The three records share the owner's login
+and machine, so a local actor can still forge them. They stop a confused
+agent, such as one that pastes a review, and the owner accepted that risk. It marks each one that the latest `## Review disposition`
 comment answers. Post or edit that one comment, with one line for each finding:
 
 ```markdown
 ## Review disposition
 
-- blocking `docs/a.md` (4458028676): fixed in 443119f
-- owner `tools/x.ts` (4458080057, 4458124128): waits for the owner: approve the hatch
-- note `ci.yml` (4458028977): not fixed: it says the check got stronger
+- blocking `docs/a.md`: fixed in 443119f
+- owner `tools/x.ts`: waits for the owner: approve the hatch
+- note `ci.yml`: not fixed: it says the check got stronger
 ```
 
-A line answers a finding when it names one of its comment ids, or its path and
-its level. A `blocking` finding must not merge until it is fixed, so only
+A line answers a finding when it names its path and its level. A `blocking` finding must not merge until it is fixed, so only
 `fixed in <sha>` answers it. `pr findings <number> --check` exits 1 while a finding has no line,
 and `pr merge` refuses the PR until it passes. A new push can bring new
 findings, so run it again after each review. Auto-merge does not read the
