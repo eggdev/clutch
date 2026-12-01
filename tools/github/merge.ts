@@ -188,9 +188,8 @@ async function mergeOpen(
     reviewRequests: pr.reviewRequests ?? [],
     latestReviews: pr.latestReviews ?? [],
   });
-  const link = pr.url ? ` The approve link: ${pr.url}/files` : '';
   if (problem) {
-    throw new Error(`${problem}${link}`);
+    throw new Error(problem);
   }
   // Each finding of every head has a fix or a reason, so none drops out unseen.
   const open = unanswered(await prFindings(run, number));
@@ -231,7 +230,7 @@ async function mergeOpen(
   );
   if (!merged) {
     console.log(
-      `#${number} waits for the owner. Ask in this session's thread${pr.url ? `, with this approve link: ${pr.url}/files` : ''}. Once they approve the head, run \`bun run pr merge ${number}\` again.`,
+      `#${number} waits for the owner. Ask in this session's thread${pr.url ? ` about ${pr.url}` : ''}. The owner opened this PR with their own login, so GitHub will not let them approve it: once they agree in the thread, run \`bun run pr merge ${number} --owner\`.`,
     );
     return heldCode;
   }

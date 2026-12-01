@@ -187,6 +187,9 @@ test('merge holds a PR that the default branch settings do not let through, and 
     );
     expect(code).toBe(3);
     expect(printed.join('\n')).toContain('#7 waits for the owner.');
+    // The owner opened the PR, so GitHub forbids their approval: the owner's word in the thread lifts it.
+    expect(printed.join('\n')).toContain('run `bun run pr merge 7 --owner`');
+    expect(printed.join('\n')).not.toContain('approve link');
     expect(gh.calls.some((call) => call.startsWith('gh pr merge'))).toBe(false);
   }
 });
