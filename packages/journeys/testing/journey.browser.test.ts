@@ -129,3 +129,70 @@ test('offline closes an existing WebKit socket and online permits a new connecti
     await echo.stop(true);
   }
 }, 30_000);
+
+test('email verification runs twice with unique addresses and clears the inbox after success and failure', async () => {
+  const { mkdtempSync, readdirSync, rmSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { default: path } = await import('node:path');
+  const { email, field, inboxCode, inboxLink } = await import('@repo/journeys/testing/steps');
+  const folder = mkdtempSync(path.join(tmpdir(), 'journey-inbox-'));
+  const addresses: Array<string> = [];
+  const app = Bun.serve({
+    port: 0,
+    async fetch(request) {
+      const url = new URL(request.url);
+      if (url.pathname === '/send') {
+        const address = url.searchParams.get('email') ?? '';
+        expect(addresses).not.toContain(address);
+        addresses.push(address);
+        await Bun.write(
+          path.join(folder, address),
+          JSON.stringify({ code: '654321', link: `${url.origin}/verified` }),
+        );
+        return new Response('sent');
+      }
+      return new Response(
+        url.pathname === '/verified'
+          ? '<p>Verified</p>'
+          : `<label>Email<input id="email"></label><button onclick="fetch('/send?email='+document.getElementById('email').value)">Send</button><label>Code<input></label>`,
+        { headers: { 'content-type': 'text/html' } },
+      );
+    },
+  });
+  const old = process.env['JOURNEY_INBOX'];
+  process.env['JOURNEY_INBOX'] = JSON.stringify([
+    process.execPath,
+    '-e',
+    `const fs = require('node:fs'); const file = require('node:path').join(${JSON.stringify(folder)}, process.argv.at(-1)); if (process.argv.includes('--cleanup')) fs.rmSync(file, { force: true }); else console.log(fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '{}');`,
+    '--',
+  ]);
+  try {
+    for (const fail of [false, false, true]) {
+      const context = await browser.newContext({ baseURL: app.url.toString() });
+      try {
+        const steps = [
+          open('/'),
+          email(field('Email')),
+          tap(button('Send')),
+          inboxCode(field('Code')),
+          inboxLink(),
+          see(text(fail ? 'Missing' : 'Verified'), { within: 100 }),
+        ];
+        const running = runSteps(steps, { first: await context.newPage(), browser, core: true });
+        await (fail ? expect(running).rejects.toThrow('toBeVisible') : running);
+        expect(readdirSync(folder)).toEqual([]);
+      } finally {
+        await context.close();
+      }
+    }
+    expect(new Set(addresses).size).toBe(3);
+  } finally {
+    if (old === undefined) {
+      delete process.env['JOURNEY_INBOX'];
+    } else {
+      process.env['JOURNEY_INBOX'] = old;
+    }
+    await app.stop(true);
+    rmSync(folder, { recursive: true, force: true });
+  }
+}, 30_000);

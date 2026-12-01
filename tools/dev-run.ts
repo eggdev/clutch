@@ -203,9 +203,6 @@ export async function stopRun(
       ]),
     ];
   };
-  if (record.tailnet) {
-    stopTailnet(record.tailnet);
-  }
   if (!runner && servers().length === 0 && !record.tailnet) {
     removeRunRecord(root);
     return false;
@@ -227,6 +224,14 @@ export async function stopRun(
   }
   for (const pid of servers()) {
     signal(pid, 'SIGKILL');
+  }
+  if (record.tailnet) {
+    try {
+      stopTailnet(record.tailnet);
+    } catch (error) {
+      saveRunRecord(root, { pid: 0, children: [], tailnet: record.tailnet });
+      throw error;
+    }
   }
   removeRunRecord(root);
   return true;

@@ -38,7 +38,7 @@ export function readInbox(command: ReadonlyArray<string>, to: string): InboxMess
   return JSON.parse(run.stdout) as InboxMessage;
 }
 
-async function arrived(to: string, field: keyof InboxMessage) {
+export async function arrived(to: string, field: keyof InboxMessage) {
   const command = JSON.parse(process.env['JOURNEY_INBOX'] ?? '[]') as ReadonlyArray<string>;
   let value: string | undefined;
   await expect
@@ -65,4 +65,17 @@ export async function openEmailLink(page: Page, where: { to: string }) {
   await test.step(`open the link emailed to ${where.to}`, async () => {
     await page.goto(await arrived(where.to, 'link'));
   });
+}
+
+/** Deletes messages for the run, including after a failed browser step. */
+export function cleanInbox(to: string) {
+  const command = JSON.parse(process.env['JOURNEY_INBOX'] ?? '[]') as Array<string>;
+  const [program, ...args] = command;
+  if (!program) {
+    throw new Error('No inbox command. Set journeys.inbox in clutch.yaml.');
+  }
+  const run = spawnSync(program, [...args, '--cleanup', to], { encoding: 'utf-8' });
+  if (run.status !== 0) {
+    throw new Error(`Inbox cleanup failed for ${to}: ${run.stderr || run.error?.message}`);
+  }
 }

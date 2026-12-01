@@ -229,3 +229,25 @@ for (const name of coreJourneys) {
     ).toEqual([]);
   });
 }
+
+test('UI-only journeys explicitly opt out of registry references', async () => {
+  expect(await inRepo({ [file]: header('none (UI only)') + body }, checkJourneys)).toEqual([]);
+  expect(
+    await inRepo({ [file]: header('none (UI only), Unknown') + body }, checkJourneys),
+  ).not.toEqual([]);
+});
+
+test('core passwordless sign-in accepts runtime email and inbox actions', async () => {
+  const passwordless = body
+    .replace('open, tap, button, outcome', 'open, tap, button, outcome, email, inboxCode, field')
+    .replace(
+      "tap(button('Next')), outcome('signed-up'",
+      "email(field('Email')), tap(button('Next')), inboxCode(field('Code')), outcome('signed-up'",
+    );
+  expect(
+    await inRepo(
+      { [file]: header('none (UI only)', ' * Core: sign-in\n') + passwordless },
+      checkJourneys,
+    ),
+  ).toEqual([]);
+});

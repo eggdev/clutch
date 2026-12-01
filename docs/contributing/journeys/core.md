@@ -65,7 +65,7 @@ real users have.
 ### Entry
 
 The entry is the first screen that a new user sees: `page.goto('/')` on web,
-and `launchApp: { clearState: true }` as the first step on native. The journey opens no other URL or link. It reaches
+and `launchApp: { clearState: true }` as the first step on native. Only `inboxLink()` may open another URL, from the verification email. It reaches
 each screen through the buttons that a user taps. A direct route does not
 count, because it hides a screen that no button leads to.
 
@@ -103,12 +103,24 @@ A journey uses the test mode of each vendor that it touches, never a stand-in:
   The journey reads the email and opens its link.
 - The payment provider: its test cards and its test clocks.
 
-The kit has lower-level email helpers in `@repo/journeys/testing/inbox`, but
-the shared step vocabulary has no inbox or payment-clock step. A journey
-that needs those vendor interactions cannot yet prove them with shared steps.
-Extend the vocabulary and both drivers before claiming that proof; a static
-email code or a seeded session does not count. Do not mark an unproved
-interaction as verified.
+Shared web journeys use `email(field('Email'), 'inbox.example.test')` to fill
+one unique address per run. Repeat `email()` to reuse that address. Use
+`inboxCode(field('Code'))` to enter the latest code, or `inboxLink()` to open
+the latest message's link. These steps are explicitly web-only; they provide
+no native email proof. A core journey may use them before its outcomes.
+
+Set `journeys.inbox` in `clutch.yaml` to an argv array. The runner passes it
+as `JOURNEY_INBOX`. The command receives the address as its last argument and
+prints JSON `{ "code": "123456", "link": "https://..." }`, or `{}` while no
+message exists. It must read the newest message for that exact address.
+The runner polls for up to 30 seconds; command failures stop it immediately.
+In a `finally` block, it calls the same command with `--cleanup <address>`;
+that operation deletes that address's messages and exits zero. It must be
+idempotent, including when signup failed before sending mail. Account cleanup
+remains the project's responsibility in its declared isolation strategy.
+
+For a screen with no contract behavior, declare `Contract: none (UI only)`.
+Any other Contract value must name records, commands or loads in contract.json.
 
 ## Sign up (`sign-up`)
 

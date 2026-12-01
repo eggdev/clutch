@@ -29,17 +29,16 @@ export const isDataJourney = (journey: Journey) => journey.file.endsWith('.journ
  * docs/contributing/journeys/core.md names them. A `Core:` journey asserts
  * each one, after `signed-up`. A test compares this list with the catalog.
  */
-export const coreOutcomes: Readonly<Record<(typeof coreJourneys)[number], ReadonlyArray<string>>> =
-  {
-    'sign-up': ['signed-up', 'email-verified', 'email-taken-refused', 'weak-password-refused'],
-    'sign-in': ['signed-out', 'signed-in', 'session-kept', 'wrong-password-refused'],
-    onboarding: ['onboarded', 'onboarding-resumed', 'required-field-refused'],
-    'profile-management': ['profile-saved', 'email-changed', 'invalid-field-refused'],
-    'billing-and-checkout': ['plan-upgraded', 'plan-cancelled', 'card-declined', 'renewal-failed'],
-    'roles-and-access': ['member-invited', 'member-joined', 'role-refused'],
-    'account-security': ['password-changed', 'password-reset', 'wrong-password-refused'],
-    'contact-support': ['support-request-sent', 'empty-request-refused'],
-  };
+const coreOutcomes: Readonly<Record<(typeof coreJourneys)[number], ReadonlyArray<string>>> = {
+  'sign-up': ['signed-up', 'email-verified', 'email-taken-refused', 'weak-password-refused'],
+  'sign-in': ['signed-out', 'signed-in', 'session-kept', 'wrong-password-refused'],
+  onboarding: ['onboarded', 'onboarding-resumed', 'required-field-refused'],
+  'profile-management': ['profile-saved', 'email-changed', 'invalid-field-refused'],
+  'billing-and-checkout': ['plan-upgraded', 'plan-cancelled', 'card-declined', 'renewal-failed'],
+  'roles-and-access': ['member-invited', 'member-joined', 'role-refused'],
+  'account-security': ['password-changed', 'password-reset', 'wrong-password-refused'],
+  'contact-support': ['support-request-sent', 'empty-request-refused'],
+};
 
 /**
  * The failure states of each core journey, a part of `coreOutcomes`. Only
@@ -159,16 +158,6 @@ export function headerOf(source: string): Array<string> {
   return lines
     .slice(0, comments === -1 ? lines.length : comments)
     .map((line) => line.replace(/^# ?/u, '').trimEnd());
-}
-
-/** The lines of a journey after its header: the code that runs. */
-export function bodyOf(source: string): string {
-  const lines = source.split('\n');
-  if (lines[0]?.trim() === '/**') {
-    return lines.slice(lines.findIndex((line) => line.trim() === '*/') + 1).join('\n');
-  }
-  const comments = lines.findIndex((line) => !line.startsWith('#'));
-  return comments === -1 ? '' : lines.slice(comments).join('\n');
 }
 
 /** The value of a `Name: value` line in a journey header. */

@@ -34,6 +34,20 @@ type Common = {
 /** One step of a journey, as data. The `do` field names the action. */
 export type Step = Common &
   (
+    | {
+        readonly do: 'email';
+        readonly target: Target;
+        readonly domain: string;
+        readonly only: 'web';
+        readonly why: string;
+      }
+    | {
+        readonly do: 'inbox-code';
+        readonly target: Target;
+        readonly only: 'web';
+        readonly why: string;
+      }
+    | { readonly do: 'inbox-link'; readonly only: 'web'; readonly why: string }
     | { readonly do: 'open'; readonly path: string }
     | { readonly do: 'tap'; readonly target: Target }
     | { readonly do: 'fill'; readonly target: Target; readonly text: string }
