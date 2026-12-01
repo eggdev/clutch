@@ -24,8 +24,8 @@ import { starterAt } from '@tools/kickoff-strip';
  * manifest, and holds the committed `contract.json` to it, so a change to
  * what the app offers on the wire is a reviewed diff. A one-way change from
  * the base branch passes only when the snapshot names it under `breaks`. A
- * base that is still the template's starter, in a template copy before
- * kickoff closes, has nothing to compare with (see `starterAt` in
+ * base that is still the template's starter, the root commit of a template
+ * copy with KICKOFF.md, has nothing to compare with (see `starterAt` in
  * tools/kickoff-strip.ts). See docs/contributing/architecture/contract.md.
  *
  * The engine is `packages/sync/contract/`. This file loads it at run time, and

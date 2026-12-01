@@ -14,9 +14,10 @@ own records and the owner's state with `tools/kickoff-strip.ts`.
 
 Kickoff asks only the product decisions: intent, users, access and sign-in,
 tenancy, storage, platforms, hosting and the factory. It replaces the notes
-example with the first feature, generated and proven by a web journey. Until
-this file is gone, the contract and journey checks treat that replacement as
-no break.
+example with the first feature, generated and proven by a web journey. The
+contract and journey checks treat that replacement as no break while `main`
+is still the one commit that the template copy made, so it all goes in the
+first pull request.
 
 Each open question is a `<!-- kickoff: … -->` slot in a doc.
 `mise exec -- bun tools/check-kickoff-slots.ts --list` lists them. A slot that

@@ -5,21 +5,21 @@ import { parseArgs } from 'node:util';
 
 import { blankFences, listDocs, maskInlineCode, readDoc } from '@tools/docs-files';
 import { Option } from 'effect';
+import { parse } from 'yaml';
 
 /**
  * A kickoff slot is an HTML comment that starts with `kickoff:`. Kickoff
  * replaces each slot with project content, or defers it to a tracker issue,
  * and then deletes KICKOFF.md. While KICKOFF.md exists, slots are expected.
  * After that, a slot is a gap in the docs, unless it starts with
- * `deferred to <id>:`. A deferred slot to a `.clutch/issues` id needs that
- * issue, not done yet. An id of another tracker, such as a ticket or a GitHub
- * issue, is taken as written.
+ * `deferred to <id>:`, where `<id>` names an issue file in `.clutch/issues`
+ * that parses, carries that id and is not done. Only that tracker is in the
+ * checkout, so CI can check it. A ticket, a GitHub issue or any other id
+ * fails.
  */
 const slot = /<!--\s*kickoff:\s*(.*?)\s*-->/u;
-
-/** A tracker id: a `.clutch/issues` id, a ticket or Linear id such as `SHOP-1000`, or a GitHub `#12`. */
-const trackerId = /^(?:[A-Z][A-Z0-9]*-\d+[a-z]?|#\d+)$/u;
 const deferral = /^deferred to (\S+?):\s/u;
+/** The id of a `.clutch/issues` file, as `clutch issues` writes it. */
 const issueId = /^CL-\d{3}[a-z]?$/u;
 
 export type Slot = { file: string; line: number; text: string };
@@ -39,10 +39,9 @@ export function findSlots(file: string, content: string): Array<Slot> {
   return slots;
 }
 
-/** The tracker id a slot is deferred to, or null when the slot is open. */
+/** The id a slot is deferred to, or null when the slot is open. */
 export function deferredTo(text: string): string | null {
-  const id = deferral.exec(text)?.[1];
-  return id && trackerId.test(id) ? id : null;
+  return deferral.exec(text)?.[1] ?? null;
 }
 
 export async function checkKickoffSlots(
@@ -55,38 +54,47 @@ export async function checkKickoffSlots(
   return { pending: existsSync(path.join(root, 'KICKOFF.md')), slots };
 }
 
-/** The status in the frontmatter of `.clutch/issues/<id>.md`, or null when the file is missing. */
-function issueStatus(root: string, id: string) {
-  const file = path.join(root, '.clutch/issues', `${id}.md`);
-  if (!existsSync(file)) {
-    return null;
+/** Why a slot may not be deferred to `id`, or null when `id` is an open issue of `.clutch/issues`. */
+export function deferralProblem(root: string, id: string): string | null {
+  const file = `.clutch/issues/${id}.md`;
+  if (!issueId.test(id)) {
+    return `${id} is no .clutch/issues id, which is CL- and 3 digits`;
   }
-  return /^status:\s*(\S+)/mu.exec(readFileSync(file, 'utf-8'))?.[1] ?? '';
+  if (!existsSync(path.join(root, file))) {
+    return `${file} does not exist`;
+  }
+  // The frontmatter block as `clutch issues` reads it, parsed as YAML, so a quoted value counts.
+  const yaml = /^---\n([\s\S]*?\n)---\n/u.exec(readFileSync(path.join(root, file), 'utf-8'))?.[1];
+  let data: { id?: unknown; status?: unknown } | null = null;
+  try {
+    data = yaml === undefined ? null : parse(yaml);
+  } catch {
+    data = null;
+  }
+  if (data?.id !== id || typeof data.status !== 'string') {
+    return `${file} is not an issue with the id ${id} and a status`;
+  }
+  return data.status === 'done' ? `${id} is done, so fill the slot` : null;
 }
 
-/** Why each slot fails once kickoff is done. An open slot fails, and so does one deferred to a done or missing issue. */
+/** Why each slot fails once kickoff is done. An open slot fails, and so does one deferred to an id that is no open issue. */
 export function slotProblems(root: string, slots: Array<Slot>): Array<string> {
   return slots.flatMap((s) => {
     const where = `${s.file}:${s.line}: ${s.text}`;
     const id = deferredTo(s.text);
-    if (!id) {
+    const problem = id === null ? null : deferralProblem(root, id);
+    if (id === null) {
       return [where];
     }
-    if (!issueId.test(id)) {
-      return [];
-    }
-    const status = issueStatus(root, id);
-    if (status === null) {
-      return [`${where} (.clutch/issues/${id}.md does not exist)`];
-    }
-    return status === 'done' ? [`${where} (${id} is done, so fill the slot)`] : [];
+    return problem ? [`${where} (${problem})`] : [];
   });
 }
 
 /** Defers each open slot in `files`, or in every doc, to `id`. Returns the slots it changed. */
 export async function deferSlots(root: string, id: string, files: Array<string> = []) {
-  if (!trackerId.test(id)) {
-    throw new Error(`--defer takes a tracker id, such as CL-012, SHOP-1000 or #12. Got ${id}.`);
+  const problem = deferralProblem(root, id);
+  if (problem) {
+    throw new Error(`--defer takes the id of an open issue in .clutch/issues: ${problem}.`);
   }
   const { slots } = await checkKickoffSlots(root);
   const open = slots.filter(

@@ -5,8 +5,8 @@ import path from 'node:path';
 import { checkContract, writeSnapshot } from '@tools/check-contract';
 
 /**
- * The contract check in a template copy whose kickoff is open: the base is the
- * template's starter, so replacing it breaks nothing. See `starterAt` in
+ * The contract check against the root commit of a template copy: the base is
+ * the template's starter, so replacing it breaks nothing. See `starterAt` in
  * tools/kickoff-strip.ts.
  */
 const root = path.resolve(import.meta.dir, '..');
@@ -71,7 +71,7 @@ function git(folder: string, ...args: Array<string>) {
   return run.stdout.toString().trim();
 }
 
-test("replacing the template's starter breaks nothing before kickoff closes, and the template keeps its check", async () => {
+test("replacing the template's starter breaks nothing on its root commit, and a later base keeps the check", async () => {
   const folder = await repository({
     'KICKOFF.md': '# Kickoff\n',
     'clutch.yaml': 'template:\n  repo: eggdev/clutch\n',
@@ -79,7 +79,6 @@ test("replacing the template's starter breaks nothing before kickoff closes, and
     ...proven,
   });
   git(folder, 'init', '--quiet');
-  git(folder, 'remote', 'add', 'origin', 'https://github.com/example/shop.git');
   expect(await writeSnapshot(folder, false, here)).toEqual([]);
   git(folder, 'add', '--all');
   git(folder, 'commit', '--quiet', '--message', 'The template copy');
@@ -95,9 +94,12 @@ test("replacing the template's starter breaks nothing before kickoff closes, and
   const written = JSON.parse(await readFile(path.join(folder, 'contract.json'), 'utf-8'));
   expect([written.since, written.breaks]).toEqual([null, []]);
   expect(await checkContract(folder, starter)).toEqual([]);
-  // In the template itself the base is a product's contract, so the removal is a break.
-  git(folder, 'remote', 'set-url', 'origin', 'git@github.com:eggdev/clutch.git');
-  const findings = await checkContract(folder, starter);
+  // A base with a parent, which still has KICKOFF.md: a product that added it back, an installed
+  // project that lost its manifest, or Clutch and its forks. Its contract is a product's, so the
+  // removal is a break.
+  git(folder, 'commit', '--quiet', '--allow-empty', '--message', 'A later commit');
+  const later = { engineRoot: root, baseCommit: git(folder, 'rev-parse', 'HEAD') };
+  const findings = await checkContract(folder, later);
   expect(findings.map((finding) => finding.id)).toEqual([
     'check-contract/one-way-change-not-named',
   ]);

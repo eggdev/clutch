@@ -162,9 +162,12 @@ Effect UI views on each client host. See
 ### 2. First feature
 
 Replace the notes example with the first feature of the product. This is an
-expected step. While the base of the change is the template's starter, the
-contract check and the weaker-journey check treat the removal as no break
-(`starterAt` in `tools/kickoff-strip.ts`).
+expected step. The contract check and the weaker-journey check treat the
+removal as no break only while the base is the template's starter: the root
+commit that `gh repo create --template` made, with KICKOFF.md and no install
+manifest (`starterAt` in `tools/kickoff-strip.ts`). So the strip, the removal
+and the first feature go in one pull request, and nothing else reaches `main`
+before it.
 
 1. Pick the feature that reaches the activation event from project intent.
 2. Remove the notes example: `packages/notes`, `features/notes`, the `Notes`
@@ -197,8 +200,9 @@ kickoff.
    `README.md` for the product. Rename the root project in `package.json`.
 2. File one issue for each follow-up group that applies, with
    `mise exec -- bun run clutch issues new --phase P1 --title "<title>"`, and
-   fill its sections. Use the tracker that project intent names, when it is
-   another one.
+   fill its sections. The slot check reads only `.clutch/issues`, so a slot
+   defers to one of these issues even when project intent names another
+   tracker.
 3. Fill each remaining slot that a default or the code answers. Defer each
    other slot to the issue of its group:
    `mise exec -- bun tools/check-kickoff-slots.ts --defer <id> <file>...`.

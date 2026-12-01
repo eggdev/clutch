@@ -226,18 +226,19 @@ test('the project name comes from origin, and the ticket prefix from the name', 
 
 const read = (at: Record<string, string>) => (file: string) => Promise.resolve(at[file] ?? null);
 
-test('a base is the starter only in a template copy with kickoff open', async () => {
+test('a base is the starter only as the root commit of a template copy with KICKOFF.md', async () => {
   const files: Record<string, string> = {
     'KICKOFF.md': '# Kickoff\n',
     'clutch.yaml': 'template:\n  repo: eggdev/clutch\n',
   };
-  const shop = ['https://github.com/example/shop.git'];
-  expect(await isStarter(read(files), shop)).toBe(true);
-  // Clutch itself, a checkout with no remote, an install and a project past kickoff.
-  expect(await isStarter(read(files), ['git@github.com:eggdev/clutch.git'])).toBe(false);
-  expect(await isStarter(read(files), [])).toBe(false);
-  expect(await isStarter(read({ ...files, '.template-install/manifest.json': '{}' }), shop)).toBe(
+  // The one commit that gh repo create --template makes.
+  expect(await isStarter(read(files), true)).toBe(true);
+  // A commit with a parent: a product that adds KICKOFF.md back, an installed project that lost
+  // its manifest, and Clutch itself or a fork of it. Each keeps its protection.
+  expect(await isStarter(read(files), false)).toBe(false);
+  // A root commit with an install manifest, or with no KICKOFF.md.
+  expect(await isStarter(read({ ...files, '.template-install/manifest.json': '{}' }), true)).toBe(
     false,
   );
-  expect(await isStarter(read({ 'clutch.yaml': files['clutch.yaml'] ?? '' }), shop)).toBe(false);
+  expect(await isStarter(read({ 'clutch.yaml': files['clutch.yaml'] ?? '' }), true)).toBe(false);
 });

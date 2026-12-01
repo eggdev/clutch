@@ -1,6 +1,6 @@
 import { must } from '@tools/github/github';
 import type { Run } from '@tools/github/stack';
-import { isStarter, remotesIn } from '@tools/kickoff-strip';
+import { isStarter } from '@tools/kickoff-strip';
 import ts from 'typescript';
 import { parse } from 'yaml';
 
@@ -17,9 +17,9 @@ import { parse } from 'yaml';
  * `coreJourneys` decision, since either can remove the proof without touching a
  * journey. A change to the journey kit holds too, since a no-op `outcome()` would
  * pass every journey.
- * A base that is still the template's starter, in a template copy before
- * kickoff closes, protects no product: replacing the notes example there
- * holds nothing but a change to the journey kit (see `isStarter` in
+ * A base that is still the template's starter, the root commit of a template
+ * copy with KICKOFF.md, protects no product: replacing the notes example
+ * there holds nothing but a change to the journey kit (see `isStarter` in
  * tools/kickoff-strip.ts).
  * See docs/principles/proof-gates-code.md.
  */
@@ -259,16 +259,13 @@ const kitChange = (before: string, after: string) =>
     ? [`${after}: the PR changes the journey kit that proves every journey.`]
     : [];
 
-/** Whether `base` is still the template's starter. The git remotes are those of this checkout. */
+/** Whether `base` is still the template's starter: a root commit with KICKOFF.md and no install manifest. */
 async function starterBase(run: Run, base: string) {
-  const config = await run(['git', 'config', '--get-regexp', String.raw`^remote\..*\.url$`]);
-  return isStarter(
-    async (file) => {
-      const result = await run(['git', 'show', `${base}:${file}`]);
-      return result.ok ? result.out : null;
-    },
-    remotesIn(config.ok ? config.out : ''),
-  );
+  const parent = await run(['git', 'rev-parse', '--verify', '--quiet', `${base}^`]);
+  return isStarter(async (file) => {
+    const result = await run(['git', 'show', `${base}:${file}`]);
+    return result.ok ? result.out : null;
+  }, !parent.ok);
 }
 
 /** Why the PR at `sha` weakens a journey or a budget. None means it does not. */
