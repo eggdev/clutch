@@ -95,6 +95,9 @@ test('the strip refuses when any remote names the template, and with no remote',
       'https://github.com/eggdev/clutch',
       'https://github.com/EggDev/Clutch.git',
       'ssh://git@github.com/eggdev/clutch.git/',
+      'ssh://git@github.com:22/eggdev/clutch.git',
+      'https://user@GitHub.com:443/eggdev/clutch',
+      'github.com:eggdev/clutch.git',
     ]) {
       expect(await refusal(root, [remote])).toContain('eggdev/clutch');
     }
@@ -162,4 +165,7 @@ test('slug reads owner and name from https and ssh remotes', () => {
   expect(slug('https://github.com/acme/shop.git\n')).toBe('acme/shop');
   expect(slug('git@github.com:acme/shop.git')).toBe('acme/shop');
   expect(slug('ssh://git@github.com/Acme/Shop.git/')).toBe('acme/shop');
+  expect(slug('ssh://git@github.com:22/acme/shop.git')).toBe('acme/shop');
+  expect(slug('acme/shop')).toBe('acme/shop');
+  expect(slug('git@gitlab.com:acme/shop.git')).toBe('gitlab.com/acme/shop');
 });

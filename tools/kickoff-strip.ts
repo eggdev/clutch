@@ -25,14 +25,30 @@ export type StripResult = {
   relinked: Array<string>;
 };
 
-/** `owner/name` of a GitHub remote URL, in lower case. */
-export const slug = (url: string) =>
-  url
-    .trim()
-    .toLowerCase()
-    .replace(/\/+$/u, '')
-    .replace(/\.git$/u, '')
-    .replace(/^.*github\.com[:/]/u, '');
+/** The SCP form of a remote, `[user@]host:owner/name`, which has no scheme. */
+const scpRemote = /^(?:[^@/:]+@)?([^/:]+):(.+)$/u;
+
+/**
+ * `owner/name` of a GitHub remote URL, or of a bare `owner/name`, in lower case.
+ * A URL parses with `URL`, so a port or a user changes nothing. A remote on
+ * another host keeps its host, so it never matches a GitHub repository.
+ */
+export function slug(url: string) {
+  const text = url.trim().toLowerCase();
+  const scp = scpRemote.exec(text);
+  let host = 'github.com';
+  let name = text;
+  if (text.includes('://') && URL.canParse(text)) {
+    const parsed = new URL(text);
+    host = parsed.hostname;
+    name = parsed.pathname;
+  } else if (scp) {
+    host = scp[1] ?? '';
+    name = scp[2] ?? '';
+  }
+  name = name.replaceAll(/^\/+|\/+$/gu, '').replace(/\.git$/u, '');
+  return ['github.com', 'www.github.com'].includes(host) ? name : `${host}/${name}`;
+}
 
 const templateRepo = async (root: string) =>
   (
