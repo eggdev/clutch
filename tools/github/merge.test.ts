@@ -113,6 +113,20 @@ test('merge runs only from a clean checkout at the default branch tip', async ()
   expect(await runPr(['merge', '17', '--owner'], notes.run, noWrite, fakeClock())).toBe(0);
 });
 
+test('the bottom of a stack merges plainly at its pinned head, with no stack merge', async () => {
+  // As #371 with #376 on top: gh stack merge failed, and the plain merge worked.
+  const gh = mergingWithFinding(
+    [],
+    [
+      ['gh pr list --state open --base cl-027', { out: '[{"number":18}]' }],
+      ['gh stack merge', { ok: false, err: '' }],
+    ],
+  );
+  expect(await runPr(['merge', '17', '--owner'], gh.run, noWrite, fakeClock())).toBe(0);
+  expect(gh.calls).toContain(`gh pr merge 17 --merge --match-head-commit ${headSha}`);
+  expect(gh.calls.some((call) => call.startsWith('gh stack merge'))).toBe(false);
+});
+
 test('merge falls back to the stack when GitHub refuses a plain merge for its stack', async () => {
   const gh = mergingWithFinding(
     [],
