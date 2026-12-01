@@ -70,6 +70,13 @@ The shared application declares Schema-typed routes in `packages/application/ui/
 `BrowserRouter`; native uses `NativeRouter` and the kit's stack, slide and
 swipe-back support. The notes page is loaded lazily on web.
 
+On native, `routed` in `apps/native/src/app.ts` provides the Router around the
+mount and the wait after it. The Router's Layer lives as long as the effect it
+is provided to, and the mount returns once the root is up. A Router provided to
+the mount alone still pushes, but it hears no history pop, so the header's Back
+and the iOS edge swipe do nothing ([CL-973](../../../.clutch/issues/CL-973.md)).
+The header shows Back while the stack can go back, and nothing on Home.
+
 A feature's gate settles its data requirements before navigating.
 `OpenNotes` loads the selected group, with a three-second offline timeout,
 then navigates. The one-gate rule applies to both app route files and to
