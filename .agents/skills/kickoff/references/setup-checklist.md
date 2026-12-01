@@ -53,7 +53,7 @@ first feature looks like.
 [request-context.md](../../../../docs/contributing/architecture/request-context.md)).
 
 Every other capability starts off. Name it in the table only when the owner's
-brief calls for it, and record it as a "Later, not now" item or a follow-up
+brief calls for it, or, in an existing project, when the code already has it, and record it as a "Later, not now" item or a follow-up
 issue: MCP server, third-party API and API tokens, billing and metering, AI
 features, file uploads, notifications, background jobs, search, product
 analytics, feature flags, inbound webhooks. The repository stays private with

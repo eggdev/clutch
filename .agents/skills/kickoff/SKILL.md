@@ -109,11 +109,11 @@ full gate.
    `mise exec -- bun install`, and commit the result as
    `chore: strip Clutch records`. `gh repo create --template` copies Clutch's
    tracker, friction log, changelog, pending changesets, benchmarks, fleet,
-   baselines and the owner's factory runner. The script applies `strip:` in
-   `clutch.files.yaml`. It names the project and its ticket prefix in
-   `clutch.yaml` after the origin repository: `example/shop` gives `shop` and
-   `SHOP`. It refuses in Clutch itself, after an install and after kickoff, so
-   skip it when it refuses.
+   baselines and the owner's factory runner, which becomes a placeholder. The
+   script applies `strip:` in `clutch.files.yaml`. It names the project and its
+   ticket prefix in `clutch.yaml` after the origin repository: `example/shop`
+   gives `shop` and `SHOP`. It refuses in Clutch itself, after an install and
+   after kickoff, so skip it when it refuses.
 2. Register the repository with local CI, as
    [add a repository](../../../apps/local-ci/README.md#add-a-repository)
    says, then apply the ruleset with `mise exec -- bun run clutch ruleset --apply`.
@@ -212,12 +212,12 @@ The follow-up groups. Each issue links the pages of its group, and the
 
 | Group | Pages | When |
 | --- | --- | --- |
-| Services | `docs/contributing/architecture/` (index, request context, authorization, data storage, feature flags, API errors, soft delete, MCP, local-first sync), the primitives registry: vendors, languages and invariants | Always |
+| Services | The rest of project intent, `docs/contributing/decisions/index.md`, `docs/contributing/architecture/` (index, request context, authorization, data storage, feature flags, API errors, soft delete, MCP, local-first sync), the primitives registry: vendors, languages and invariants | Always |
 | Harness | `docs/contributing/setup/`, `testing.md`, `end-to-end-testing.md`, `security.md`, `agent-review.md`, `architecture/styling.md`, `capabilities/codeql-sast.md` | Always |
 | Operations | `docs/contributing/operations/` | Always |
 | User docs | `docs/users/` | Always |
 | Guardrails | `.github/CODEOWNERS` owner handle, Codex hook trust, the weekly gardening agent (`harness-engineering.md`) | Always |
 | Local CI | Register the repository and apply the ruleset, when phase 0 could not | No runner yet |
-| Factory | A runner in `factory/runners/` for the stage agents, and `factory/models.yaml` | The product uses the factory |
+| Factory | Replace the placeholder runner in `factory/runners/` with the machine that runs the stage agents, and check `factory/models.yaml` | The product uses the factory |
 | Native | `@expo/fingerprint`, the first fingerprint, a native journey and the first device run. See [native builds and devices](../../../docs/contributing/setup/native.md) | iOS or Android is on |
 | Remove a host | Delete an unselected Effect UI host, its dependencies and registry entries. See [client architecture](../../../docs/contributing/architecture/client.md) | A platform is off |

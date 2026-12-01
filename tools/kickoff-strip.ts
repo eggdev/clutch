@@ -8,9 +8,10 @@ import { parse, parseDocument } from 'yaml';
  * The first step of kickoff in a project made with `gh repo create --template`.
  * That copy carries Clutch's own records. This script applies `strip:` in
  * clutch.files.yaml: it removes each `remove` path, empties each `empty` path,
- * drops each `config.drop` key from clutch.yaml and sets each `config.set`
- * key. A set value may name `{name}`, the repository name of the origin, and
- * `{prefix}`, the ticket prefix made from it. A doc link to a file that it
+ * writes each `write` path with its text, drops each `config.drop` key from
+ * clutch.yaml and sets each `config.set` key. A text value of `config.set`
+ * may name `{name}`, the repository name of the origin, and `{prefix}`, the
+ * ticket prefix made from it. A doc link to a file that it
  * removed then points at Clutch's copy on GitHub, so the doc still resolves.
  *
  * It refuses in Clutch itself (any remote that names the template), in a
@@ -24,12 +25,14 @@ import { parse, parseDocument } from 'yaml';
 type Strip = {
   remove: Array<string>;
   empty: Array<string>;
-  config: { drop: Array<string>; set: Record<string, string> };
+  write: Record<string, string>;
+  config: { drop: Array<string>; set: Record<string, unknown> };
 };
 
 export type StripResult = {
   removed: Array<string>;
   emptied: Array<string>;
+  written: Array<string>;
   relinked: Array<string>;
 };
 
@@ -221,9 +224,17 @@ async function editConfig(root: string, config: Strip['config'], name: string) {
     changed.push(key);
   }
   for (const [key, template] of Object.entries(config.set)) {
-    const value = template.replaceAll('{name}', name).replaceAll('{prefix}', ticketPrefix(name));
-    if (doc.getIn(key.split('.')) !== value) {
-      doc.setIn(key.split('.'), value);
+    const value =
+      typeof template === 'string'
+        ? template.replaceAll('{name}', name).replaceAll('{prefix}', ticketPrefix(name))
+        : template;
+    const at = key.split('.');
+    let current: unknown = doc.toJS();
+    for (const part of at) {
+      current = (current as Record<string, unknown> | undefined)?.[part];
+    }
+    if (JSON.stringify(current) !== JSON.stringify(value)) {
+      doc.setIn(at, doc.createNode(value));
       changed.push(key);
     }
   }
@@ -278,7 +289,13 @@ export async function strip(root: string, name = ''): Promise<StripResult> {
       'kickoff-strip: no remote names the project, so clutch.yaml gets no project name.',
     );
   }
-  for (const item of [...list.strip.remove, ...list.strip.empty, 'clutch.yaml']) {
+  const write = list.strip.write ?? {};
+  for (const item of [
+    ...list.strip.remove,
+    ...list.strip.empty,
+    ...Object.keys(write),
+    'clutch.yaml',
+  ]) {
     await guard(root, item);
   }
   const removed: Array<string> = [];
@@ -296,10 +313,19 @@ export async function strip(root: string, name = ''): Promise<StripResult> {
       emptied.push(item);
     }
   }
+  const written: Array<string> = [];
+  for (const [item, text] of Object.entries(write)) {
+    const full = path.join(root, item);
+    if (!(await exists(full)) || (await readFile(full, 'utf-8')) !== text) {
+      await mkdir(path.dirname(full), { recursive: true });
+      await writeFile(full, text);
+      written.push(item);
+    }
+  }
   emptied.push(...(await editConfig(root, list.strip.config, name)));
   const repo = await templateRepo(root);
   const relinked = repo ? await relink(root, removed, repo) : [];
-  return { removed, emptied, relinked };
+  return { removed, emptied, written, relinked };
 }
 
 if (import.meta.main) {
@@ -317,8 +343,9 @@ if (import.meta.main) {
     name: line.split(' ')[0]?.replaceAll(/^remote\.|\.url$/gu, '') ?? '',
     url: line.split(' ').slice(1).join(' '),
   }));
-  const { removed, emptied, relinked } = await strip(root, nameOf(named));
+  const { removed, emptied, written, relinked } = await strip(root, nameOf(named));
   console.log(`Removed ${removed.length} paths.`);
   console.log(`Emptied: ${emptied.join(', ') || 'nothing'}.`);
+  console.log(`Wrote: ${written.join(', ') || 'nothing'}.`);
   console.log(`Linked ${relinked.length} docs to Clutch on GitHub: ${relinked.join(', ')}`);
 }

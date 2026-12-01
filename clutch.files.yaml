@@ -186,9 +186,6 @@ strip:
     # and doctor checks no baseline until then. Its test holds the baseline to the template.
     - .clutch/doctor-baseline.json
     - apps/cli/src/doctor/seed.test.ts
-    # The owner's machine: its T3 environment and its SSH alias. Kickoff asks whether the
-    # project runs the factory, and adds its own runner when it does.
-    - factory/runners/spark.yaml
   # Emptied. A folder keeps its README.md, or a .gitkeep when nothing is left. A file stays, empty.
   empty:
     # The CLI reads this folder, so it stays.
@@ -197,6 +194,18 @@ strip:
     - .clutch/friction.jsonl
     # Clutch's pending changesets. The project's first release is its own.
     - .changeset/
+  # Written with this text.
+  write:
+    # The owner's machine had its T3 environment and its SSH alias here. The stage agents name
+    # this runner, so it stays, on this machine. Kickoff asks whether the project runs the
+    # factory, and a follow-up issue names the real machine when it does.
+    factory/runners/spark.yaml: |
+      # A placeholder: this machine. Replace it with the machine that runs the stage agents,
+      # and rename it in the runner: of each agent. See the factory README.
+      description: A placeholder for the machine that runs the stage agents.
+      machine: localhost
+      t3_environment: local
+      workspace: worktree
   config:
     # Keys removed from clutch.yaml: Clutch's fleet, its owner handle and its size exceptions.
     drop:
@@ -209,3 +218,8 @@ strip:
       project: '{name}'
       tickets.prefix: '{prefix}'
       worktree.root: '../{name}.worktrees'
+      # Clutch records its delivery metrics in .clutch/metrics-baseline.json. A new project
+      # has none until it merges pull requests.
+      capabilities.factory_observability:
+        status: waived
+        reason: The project records its own delivery metrics once it merges pull requests.

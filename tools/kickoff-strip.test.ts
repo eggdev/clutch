@@ -17,6 +17,9 @@ strip:
     - .clutch/issues/
     - .clutch/friction.jsonl
     - .changeset/
+  write:
+    factory/runners/spark.yaml: |
+      machine: localhost
   config:
     drop:
       - fleet
@@ -24,6 +27,9 @@ strip:
     set:
       project: '{name}'
       tickets.prefix: '{prefix}'
+      capabilities.metrics:
+        status: waived
+        reason: Later.
 `;
 
 const clutchYaml = `# How this repository adopts Clutch.
@@ -57,6 +63,7 @@ const template = {
   '.changeset/clutch-cl-001.md': "---\n'clutch': patch\n---\n",
   'factory/benchmarks/suite.yaml': 'commit: abc\n',
   'factory/models.yaml': 'models: []\n',
+  'factory/runners/spark.yaml': 'machine: spark\nssh: agent-dgx\n',
   'docs/contributing/review.md':
     'Because: [CL-001](../../.clutch/issues/CL-001.md#goal) and [tracker](../../.clutch/README.md).\n',
 };
@@ -93,9 +100,22 @@ waiver: { status: waived, reason: Later. }
 # Ticket ids.
 tickets:
   prefix: MYSHOP
+capabilities:
+  metrics:
+    status: waived
+    reason: Later.
 `);
+    expect(first.written).toEqual(['factory/runners/spark.yaml']);
+    expect(await readFile(path.join(root, 'factory/runners/spark.yaml'), 'utf-8')).toBe(
+      'machine: localhost\n',
+    );
 
-    expect(await strip(root, 'my-shop')).toEqual({ removed: [], emptied: [], relinked: [] });
+    expect(await strip(root, 'my-shop')).toEqual({
+      removed: [],
+      emptied: [],
+      written: [],
+      relinked: [],
+    });
   });
 });
 
