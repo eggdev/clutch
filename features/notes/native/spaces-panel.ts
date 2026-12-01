@@ -11,7 +11,9 @@ import { SpaceRow } from '@features/notes/native/space-row';
 import { generalSpaceId, maxSpaceNameLength } from '@repo/access/contract/access';
 import {
   Button,
+  Heading,
   List,
+  ListHeader,
   ListItem,
   nativeThemeReads,
   Text,
@@ -30,22 +32,15 @@ export const SpacesPanel = Native.component({ ...spacesDefinition, reads: native
         .prop('accessibilityLabel', 'Spaces')
         .style({ gap: 12 })
         .children(
-          h.view
-            .style({
-              flexDirection: 'row',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              paddingHorizontal: 16,
-            })
-            .children(
-              Text(h).style({ fontSize: 20, fontWeight: '600' }).children('Spaces'),
-              !model.naming &&
-                Button(h, {
-                  label: pending ? 'Creating…' : 'New space',
-                  disabled: pending,
-                  onPress: SpacesMessage.ClickedNewSpace(),
-                }),
-            ),
+          ListHeader(h).children(
+            Heading(h, 2).children('Spaces'),
+            !model.naming &&
+              Button(h, {
+                label: pending ? 'Creating…' : 'New space',
+                disabled: pending,
+                onPress: SpacesMessage.ClickedNewSpace(),
+              }),
+          ),
           List(h).children(
             ListItem(h).children(
               Text(h).style({ flex: 1 }).children('General'),

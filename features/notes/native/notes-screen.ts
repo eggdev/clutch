@@ -14,8 +14,12 @@ import { NoteRow } from '@features/notes/native/note-row';
 import { SpacesPanel } from '@features/notes/native/spaces-panel';
 import {
   Button,
+  Heading,
   List,
+  ListHeader,
   ListItem,
+  ListNote,
+  ListRow,
   nativeThemeReads,
   Screen,
   Text,
@@ -40,13 +44,15 @@ export const NotesScreen = Native.component({ ...notesDefinition, reads: nativeT
       const { member, space, count, ids, rejection } = notesContent(h.props.spaceId, h.queries);
       return Screen(h).children(
         h.view.style({ padding: 16, gap: 12 }).children(
-          Text(h)
-            .prop('role', 'heading')
-            .prop('accessibilityLevel', 1)
-            .style({ fontSize: 28, fontWeight: '600' })
-            .children(space?.name ?? 'General'),
-          count !== undefined && Text(h).children(count === 1 ? '1 note' : `${count} notes`),
-          !member && Text(h).children('You are not in this space. Join it below to see its notes.'),
+          ListHeader(h).children(
+            Heading(h).children(space?.name ?? 'General'),
+            count !== undefined &&
+              Text(h)
+                .style({ color: h.reads.theme.fgMuted })
+                .children(count === 1 ? '1 note' : `${count} notes`),
+          ),
+          !member &&
+            ListNote(h).children('You are not in this space. Join it below to see its notes.'),
           List(h).children(
             ListItem(h).children(
               TextField(h, {
@@ -63,11 +69,12 @@ export const NotesScreen = Native.component({ ...notesDefinition, reads: nativeT
             ),
           ),
           rejection &&
-            Text(h)
+            ListNote(h)
               .prop('role', 'alert')
               .style({ color: h.reads.theme.danger })
               .children(rejection.reason),
-          ids.length === 0 && Text(h).children('No notes yet. Type a title above, then press Add.'),
+          ids.length === 0 &&
+            ListNote(h).children('No notes yet. Type a title above, then press Add.'),
         ),
         NoteDrafts(h, {
           view: () =>
@@ -87,7 +94,13 @@ export const NotesScreen = Native.component({ ...notesDefinition, reads: nativeT
                       return id === undefined
                         ? null
                         : list
-                            .item({ element: ListItem(h).key(id), index })
+                            .item({
+                              element: ListRow(h, {
+                                first: index === 0,
+                                last: index === ids.length - 1,
+                              }).key(id),
+                              index,
+                            })
                             .children(NoteRow(h, { key: id, props: { id } }));
                     }),
                     h.view
