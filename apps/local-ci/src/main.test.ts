@@ -231,3 +231,81 @@ test('a skipped draft sharing main head reruns when ready, but missing jobs are 
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('failed final status survives restart and retries only the POST with backoff', async () => {
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'local-ci-post-'));
+  let runs = 0;
+  let attempts = 0;
+  let now = 10_000;
+  let final = '';
+  const overrides = {
+    now: () => now,
+    readSecrets: () => ({}),
+    fetchMirror: async () => {},
+    runJob: () => {
+      runs += 1;
+      return Promise.resolve({ state: 'success' as const, description: 'Passed' });
+    },
+    api: (_token: string, method: string, route: string, body?: unknown) => {
+      if (method === 'POST') {
+        const status = body as { state: string };
+        if (status.state !== 'pending') {
+          attempts += 1;
+          if (attempts === 1) {
+            return Promise.reject(new Error('GitHub unavailable'));
+          }
+          final = status.state;
+        }
+        return Promise.resolve({});
+      }
+      if (route.includes('/pulls?')) {
+        return Promise.resolve([]);
+      }
+      return Promise.resolve(
+        route.includes('/commits/') ? { sha: newSha } : { default_branch: 'main' },
+      );
+    },
+  };
+  try {
+    const first = createPoller(dir, overrides);
+    first.initializeSlots(1);
+    await first.poll(
+      {
+        ...config,
+        repos: { 'eggdev/clutch': { checks: [], authors: [], main: { checks: ['validate'] } } },
+      },
+      'test',
+    );
+    await first.idle();
+    expect(runs).toBe(1);
+    expect(attempts).toBe(1);
+    const restarted = createPoller(dir, overrides);
+    restarted.initializeSlots(1);
+    await restarted.poll(
+      {
+        ...config,
+        repos: { 'eggdev/clutch': { checks: [], authors: [], main: { checks: ['validate'] } } },
+      },
+      'test',
+    );
+    expect(attempts).toBe(1);
+    now += 2000;
+    await restarted.poll(
+      {
+        ...config,
+        repos: { 'eggdev/clutch': { checks: [], authors: [], main: { checks: ['validate'] } } },
+      },
+      'test',
+    );
+    await restarted.idle();
+    expect(runs).toBe(1);
+    expect(attempts).toBe(2);
+    expect(final).toBe('success');
+    expect(
+      JSON.parse(readFileSync(path.join(dir, 'state.json'), 'utf-8'))[`eggdev/clutch@${newSha}`]
+        .pending,
+    ).toEqual({});
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

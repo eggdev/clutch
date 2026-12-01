@@ -4,6 +4,7 @@ import path from 'node:path';
 import { isServerApp } from '@tools/apps';
 import {
   acquireLock,
+  sweepRuns,
   stopRun,
   readRunRecord,
   saveRunRecord,
@@ -280,7 +281,13 @@ async function main(root: string, check: boolean): Promise<number> {
 
 if (import.meta.main) {
   try {
-    process.exitCode = await main(process.cwd(), process.argv.includes('--check'));
+    if (process.argv.includes('--sweep')) {
+      for (const removed of sweepRuns(process.cwd())) {
+        console.log(`Removed orphaned dev resources of ${removed}.`);
+      }
+    } else {
+      process.exitCode = await main(process.cwd(), process.argv.includes('--check'));
+    }
   } catch (error) {
     console.error(error instanceof Error ? error.message : error);
     process.exitCode = 1;

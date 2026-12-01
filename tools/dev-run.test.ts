@@ -14,6 +14,11 @@ ${failure === 'missing tailscale' ? "console.error('unavailable'); process.exit(
       },
       async (root) => {
         chmodSync(`${root}/bin/tailscale`, 0o755);
+        const git = Bun.which('git');
+        if (!git) {
+          throw new Error('The ownership test requires git.');
+        }
+        symlinkSync(git, `${root}/bin/git`);
         const ps = Bun.which('ps');
         if (!ps) {
           throw new Error('The process ownership test requires ps.');
@@ -58,6 +63,83 @@ ${failure === 'missing tailscale' ? "console.error('unavailable'); process.exit(
           child.kill();
           await child.exited;
         }
+      },
+    );
+  });
+}
+
+for (const foreign of [false, true]) {
+  test(`sweep deleted checkouts ${foreign ? 'keeps foreign Serve rules and receipt' : 'removes only recorded resources'}`, async () => {
+    await inRepo(
+      {
+        'bin/tailscale': `#!${process.execPath}
+const fs = require('node:fs');
+const args = process.argv.slice(2);
+if (args.includes('off')) {
+  fs.appendFileSync(process.env.SWEEP_CALLS, args.join(' ') + '\\n');
+  fs.writeFileSync(process.env.SWEEP_SERVE, '{}');
+} else {
+  console.log(fs.readFileSync(process.env.SWEEP_SERVE, 'utf8'));
+}
+`,
+        'serve.json': JSON.stringify({
+          Web: {
+            'example.test:12345': {
+              Handlers: { '/': { Proxy: foreign ? 'http://foreign' : 'http://127.0.0.1:1234' } },
+            },
+            'foreign.test:45678': { Handlers: { '/': { Proxy: 'http://foreign' } } },
+          },
+        }),
+        'routes/routes.json': JSON.stringify([
+          { hostname: 'owned.localhost', port: 1234, pid: 42, registeredAt: 1 },
+          { hostname: 'replaced.localhost', port: 5555, pid: 42, registeredAt: 3 },
+          { hostname: 'foreign.localhost', port: 4567, pid: 99, registeredAt: 2 },
+        ]),
+        calls: '',
+        'gone/placeholder': '',
+        'live/placeholder': '',
+      },
+      async (root) => {
+        chmodSync(`${root}/bin/tailscale`, 0o755);
+        expect(Bun.spawnSync(['git', 'init', root]).exitCode).toBe(0);
+        const script = `
+        import { saveRunRecord, sweepRuns } from ${JSON.stringify(new URL('dev-run.ts', import.meta.url).pathname)};
+        import { rmSync, readFileSync, readdirSync } from 'node:fs';
+        const root = ${JSON.stringify(root)};
+        const endpoint = { port: 12345, target: 'http://127.0.0.1:1234', url: 'https://example.test:12345' };
+        saveRunRecord(root + '/gone', { pid: 0, children: [], tailnet: endpoint,
+          routes: { file: root + '/routes/routes.json', entries: [
+            { hostname: 'owned.localhost', port: 1234, pid: 42, registeredAt: 1 },
+            { hostname: 'replaced.localhost', port: 5555, pid: 42, registeredAt: 1 },
+          ] } });
+        saveRunRecord(root + '/live', { pid: 0, children: [], tailnet: endpoint });
+        rmSync(root + '/gone', { recursive: true });
+        ${foreign ? "try { sweepRuns(root); throw new Error('expected ownership rejection'); } catch (error) { if (!String(error).includes('changed owner')) throw error; }" : "if (sweepRuns(root).length !== 1 || sweepRuns(root).length !== 0) throw new Error('sweep count');"}
+        console.log(JSON.stringify({ routes: JSON.parse(readFileSync(root + '/routes/routes.json', 'utf8')), receipts: readdirSync(root + '/.git/dev-runs').length }));
+      `;
+        const run = Bun.spawn([process.execPath, '-e', script], {
+          env: {
+            ...process.env,
+            PATH: `${root}/bin:${process.env['PATH']}`,
+            SWEEP_SERVE: `${root}/serve.json`,
+            SWEEP_CALLS: `${root}/calls`,
+          },
+          stdout: 'pipe',
+          stderr: 'pipe',
+        });
+        const stdout = await new Response(run.stdout).text();
+        const stderr = await new Response(run.stderr).text();
+        expect({ code: await run.exited, stderr }).toEqual({ code: 0, stderr: '' });
+        const result = JSON.parse(stdout);
+        expect(result.receipts).toBe(foreign ? 2 : 1);
+        expect(result.routes.map((route: { hostname: string }) => route.hostname)).toEqual(
+          foreign
+            ? ['owned.localhost', 'replaced.localhost', 'foreign.localhost']
+            : ['replaced.localhost', 'foreign.localhost'],
+        );
+        expect(readFileSync(`${root}/calls`, 'utf-8')).toBe(
+          foreign ? '' : 'serve --https=12345 off\n',
+        );
       },
     );
   });

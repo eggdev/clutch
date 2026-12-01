@@ -69,24 +69,35 @@ Only workflows accepting `push` supply these jobs. PR checks continue to use
 A newer default-branch head cancels the older run. Polling observes the latest
 head; it can coalesce merges between polls. Completed checks survive restarts. A commit and job shared by PR and main
 run once, with one log and status; the first observed event supplies the job
-plan. Infrastructure errors retry on the next poll.
+plan. Infrastructure errors retry on the next poll. Final status delivery is persisted
+before posting; failed GitHub posts retry with exponential backoff (up to five
+minutes), across service restarts, without rerunning the completed job.
 Use `<owner>/<repo>#main` with `rerun` to retry default-branch checks, regardless
 of the actual branch name. Omit `main` from config to disable push checks.
 
 ## Add a repository
 
-A template-created project joins this machine's service through
-`~/.config/local-ci/config.yaml`. Add a block under `repos` using the example
-above, replacing the repository, author allowlist and job names with the
-project's own values. Enable `main.checks` for post-merge checks. Keep GitHub
-Actions execution disabled; local act reads the workflow definitions.
+Run the installed binary with the repository name:
+
+```sh
+~/.local/share/local-ci/local-ci add <owner>/<repo>
+```
+
+The command adds validate, journeys, secrets, commits, sast and the host
+agent-review to PR and default-branch checks, with the current `gh` user as
+the author allowlist. It creates empty `.env` and `.op-token` files with mode
+600 if missing, prints the block and the service-restart command, and never
+writes credentials or restarts the service. An existing repository block is
+printed without changing any files. Extend the author list and optional
+limits or environment settings in config as needed. Keep GitHub Actions
+execution disabled; local act reads the workflow definitions.
 
 The service user's `gh` login needs access to read the repository and post
 commit statuses. `job_token_file`, when configured, supplies the job's GitHub
 token and needs the permissions used by its jobs (including PR comments for
 agent review).
 
-Create `~/.config/local-ci/secrets/<owner>__<repo>.env` with mode 600 for
+Fill `~/.config/local-ci/secrets/<owner>__<repo>.env` with
 `NAME=value` secrets referenced by the jobs. With `op_environment`, place the
 repository's 1Password service account token in the neighboring `.op-token`
 file, also mode 600. Omit the environment setting if the project uses only the
