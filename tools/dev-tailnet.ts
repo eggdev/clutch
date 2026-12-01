@@ -67,25 +67,51 @@ export async function prepareTailnet(root: string): Promise<Tailnet> {
   return { port, target, url: `https://${dns.replace(/\.$/u, '')}:${port}` };
 }
 
-export function startTailnet(endpoint: Tailnet): void {
-  const entry = config().Web?.[new URL(endpoint.url).host];
-  if (entry && entry.Handlers?.['/']?.Proxy !== endpoint.target) {
-    throw new Error(`tailscale Serve port ${endpoint.port} changed owner; kept its rule.`);
+/** Check only the recorded port, including foreground sessions and extra handlers. */
+function ownsEndpoint(endpoint: Tailnet, empty: boolean): boolean {
+  const url = new URL(endpoint.url);
+  if (Number(url.port || 443) !== endpoint.port) {
+    throw new Error('Tailnet record port does not match its URL.');
   }
+  const current = config();
+  const sessions = [current, ...Object.values(current.Foreground ?? {})];
+  const occupied = sessions.some(
+    (session) =>
+      session.TCP?.[String(endpoint.port)] ||
+      Object.keys(session.Web ?? {}).some((host) => host.endsWith(`:${endpoint.port}`)),
+  );
+  if (!occupied) {
+    return empty;
+  }
+  const entry = current.Web?.[url.host];
+  if (
+    entry?.Handlers?.['/']?.Proxy === endpoint.target &&
+    Object.keys(entry.Handlers).length === 1 &&
+    Object.keys(current.Web ?? {}).filter((host) => host.endsWith(`:${endpoint.port}`)).length ===
+      1 &&
+    sessions
+      .slice(1)
+      .every(
+        (session) =>
+          !session.TCP?.[String(endpoint.port)] &&
+          !Object.keys(session.Web ?? {}).some((host) => host.endsWith(`:${endpoint.port}`)),
+      )
+  ) {
+    return true;
+  }
+  throw new Error(
+    `tailscale Serve port ${endpoint.port} changed owner; kept its rule and run record.`,
+  );
+}
+
+export function startTailnet(endpoint: Tailnet): void {
+  ownsEndpoint(endpoint, true);
+  ownsEndpoint(endpoint, true);
   tailscale('serve', '--bg', '--yes', `--https=${endpoint.port}`, endpoint.target);
 }
 
-/** Never remove a port whose target has been replaced by another owner. */
 export function stopTailnet(endpoint: Tailnet): void {
-  const entry = config().Web?.[new URL(endpoint.url).host];
-  if (
-    entry?.Handlers?.['/']?.Proxy === endpoint.target &&
-    Object.keys(entry.Handlers).length === 1
-  ) {
+  if (ownsEndpoint(endpoint, false) && ownsEndpoint(endpoint, false)) {
     tailscale('serve', `--https=${endpoint.port}`, 'off');
-  } else if (entry) {
-    throw new Error(
-      `tailscale Serve port ${endpoint.port} changed owner; kept its rule and run record.`,
-    );
   }
 }

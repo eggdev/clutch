@@ -26,7 +26,14 @@ const file = new URL('./serve.json', import.meta.url);
 const args = process.argv.slice(2);
 const state = await Bun.file(file).json();
 if (args[0] === 'status') console.log(JSON.stringify({ Self: { DNSName: 'fixture.ts.net.' } }));
-else if (args[1] === 'status') console.log(JSON.stringify(state));
+else if (args[1] === 'status') {
+  console.log(JSON.stringify(state));
+  if (state.replaceAfterRead) {
+    state.Web[state.replaceAfterRead.host].Handlers['/'].Proxy = state.replaceAfterRead.target;
+    delete state.replaceAfterRead;
+    await Bun.write(file, JSON.stringify(state));
+  }
+}
 else {
   const port = args.find(arg => arg.startsWith('--https=')).split('=')[1];
   const key = 'fixture.ts.net:' + port;
@@ -186,11 +193,16 @@ test('a changed Serve target prevents stop and reuse from replacing its owner', 
     const original = await file.text();
     const changed = JSON.parse(original);
     changed.Web[new URL(endpoint.url).host].Handlers['/'].Proxy = 'http://127.0.0.1:9998';
-    await Bun.write(file, JSON.stringify(changed));
+    const racing = {
+      ...JSON.parse(original),
+      replaceAfterRead: { host: new URL(endpoint.url).host, target: 'http://127.0.0.1:9998' },
+    };
+    await Bun.write(file, JSON.stringify(racing));
     try {
       const stopped = await command(root, env, '--stop');
       expect(stopped[0]).toBe(1);
       expect(stopped[2]).toContain('changed owner');
+      await Bun.write(file, JSON.stringify(racing));
       const reused = await command(root, env, '--tailnet');
       expect(reused[0]).toBe(1);
       expect(await file.json()).toEqual(changed);

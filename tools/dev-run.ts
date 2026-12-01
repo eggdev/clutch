@@ -44,11 +44,14 @@ export async function acquireLock(file: string, timeoutMs = 120_000): Promise<()
 /** The record of a run that started servers, so `--stop` finds that run and only that run. */
 export const runRecordPath = (root: string) => path.join(root, '.data/dev-run.json');
 
+type OwnedProcess = { readonly started: string; readonly command: string };
+
 type RunRecord = {
   readonly pid: number;
   readonly children: ReadonlyArray<number>;
   readonly identities?: Record<string, string>;
   readonly tailnet?: Tailnet;
+  readonly descendants?: Record<string, OwnedProcess>;
 };
 
 export function readRunRecord(root: string): RunRecord {
@@ -67,14 +70,57 @@ function identity(pid: number): string {
   return run.exitCode === 0 ? run.stdout.toString().trim() : '';
 }
 
+/** The command line of `pid`, or an empty string when no process has it. */
+function commandOf(pid: number): string {
+  const run = Bun.spawnSync(['ps', '-p', String(pid), '-o', 'command='], { stdout: 'pipe' });
+  return run.exitCode === 0 ? run.stdout.toString().trim() : '';
+}
+
+function descendants(parents: ReadonlyArray<number>): Record<string, OwnedProcess> {
+  const table = Bun.spawnSync(['ps', '-axo', 'pid=,ppid=']);
+  if (table.exitCode !== 0) {
+    throw new Error('Could not inspect dev process descendants.');
+  }
+  const rows = table.stdout
+    .toString()
+    .trim()
+    .split('\n')
+    .map((line) => line.trim().split(/\s+/u).map(Number));
+  const found = new Set(parents);
+  for (let size = -1; size !== found.size;) {
+    ({ size } = found);
+    for (const [pid, parent] of rows) {
+      if (pid && parent && found.has(parent)) {
+        found.add(pid);
+      }
+    }
+  }
+  return Object.fromEntries(
+    [...found]
+      .filter((pid) => !parents.includes(pid))
+      .map((pid) => [pid, { started: identity(pid), command: commandOf(pid) }]),
+  );
+}
+
+function matches(pid: number, saved: OwnedProcess) {
+  return (
+    saved.started !== '' &&
+    saved.command !== '' &&
+    identity(pid) === saved.started &&
+    commandOf(pid) === saved.command
+  );
+}
+
 export function writeRunRecord(root: string, children: ReadonlyArray<Bun.Subprocess>) {
   const previous = readRunRecord(root);
+  const active = children.filter((child) => child.exitCode === null);
   saveRunRecord(root, {
     ...previous,
-    children: [...new Set([...previous.children, ...children.map((child) => child.pid)])],
+    descendants: { ...previous.descendants, ...descendants(active.map((child) => child.pid)) },
+    children: [...new Set([...previous.children, ...active.map((child) => child.pid)])],
     identities: {
       ...previous.identities,
-      ...Object.fromEntries(children.map((child) => [child.pid, identity(child.pid)])),
+      ...Object.fromEntries(active.map((child) => [child.pid, identity(child.pid)])),
     },
   });
 }
@@ -94,8 +140,13 @@ export async function finishRun(root: string, children: ReadonlyArray<Bun.Subpro
     const remaining = record.children.filter(
       (pid) => !children.some((child) => child.pid === pid) && isAlive(pid),
     );
-    if (remaining.length > 0) {
-      saveRunRecord(root, { ...record, children: remaining });
+    const survivors = Object.fromEntries(
+      Object.entries(record.descendants ?? {}).filter(([pid, saved]) =>
+        matches(Number(pid), saved),
+      ),
+    );
+    if (remaining.length > 0 || Object.keys(survivors).length > 0) {
+      saveRunRecord(root, { ...record, children: remaining, descendants: survivors });
     } else {
       if (record.tailnet) {
         stopTailnet(record.tailnet);
@@ -107,10 +158,14 @@ export async function finishRun(root: string, children: ReadonlyArray<Bun.Subpro
   }
 }
 
-/** The command line of `pid`, or an empty string when no process has it. */
-function commandOf(pid: number): string {
-  const run = Bun.spawnSync(['ps', '-p', String(pid), '-o', 'command='], { stdout: 'pipe' });
-  return run.exitCode === 0 ? run.stdout.toString().trim() : '';
+function signal(pid: number, value: NodeJS.Signals) {
+  try {
+    process.kill(pid, value);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'ESRCH') {
+      throw error;
+    }
+  }
 }
 
 /**
@@ -129,11 +184,25 @@ export async function stopRun(
   const record = JSON.parse(readFileSync(file, 'utf-8')) as RunRecord;
   const ours = (pid: number, marker: string) => identify(pid).includes(marker);
   const runner = !record.identities && ours(record.pid, `${root}/tools/dev.ts`);
-  const servers = () =>
-    record.children.filter((pid) => {
+  const tracked = { ...record.descendants };
+  const servers = () => {
+    const supervisors = record.children.filter((pid) => {
       const saved = record.identities?.[String(pid)];
       return (!saved || identity(pid) === saved) && ours(pid, `${root}/node_modules/.bin/portless`);
     });
+    const verified = Object.entries(tracked)
+      .filter(([pid, saved]) => matches(Number(pid), saved))
+      .map(([pid]) => Number(pid));
+    Object.assign(tracked, descendants([...supervisors, ...verified]));
+    return [
+      ...new Set([
+        ...supervisors,
+        ...Object.entries(tracked)
+          .filter(([pid, saved]) => matches(Number(pid), saved))
+          .map(([pid]) => Number(pid)),
+      ]),
+    ];
+  };
   if (record.tailnet) {
     stopTailnet(record.tailnet);
   }
@@ -142,10 +211,12 @@ export async function stopRun(
     return false;
   }
   if (runner) {
-    process.kill(record.pid, 'SIGTERM');
+    signal(record.pid, 'SIGTERM');
   }
-  for (const pid of servers()) {
-    process.kill(pid, 'SIGTERM');
+  const targets = servers();
+  saveRunRecord(root, { ...record, descendants: tracked });
+  for (const pid of targets) {
+    signal(pid, 'SIGTERM');
   }
   const until = Date.now() + timeoutMs;
   while (
@@ -155,7 +226,7 @@ export async function stopRun(
     await Bun.sleep(100);
   }
   for (const pid of servers()) {
-    process.kill(pid, 'SIGKILL');
+    signal(pid, 'SIGKILL');
   }
   removeRunRecord(root);
   return true;

@@ -1,0 +1,70 @@
+import { expect, test } from 'bun:test';
+import { existsSync, readFileSync, symlinkSync } from 'node:fs';
+import path from 'node:path';
+
+import { portlessDefaults } from '@tools/dev';
+import { finishRun, runRecordPath, stopRun, writeRunRecord } from '@tools/dev-run';
+import { inRepo } from '@tools/testing/in-repo';
+
+test('stop finds a real detached app after its supervisor crashes and finishRun exits', async () => {
+  await inRepo(
+    {
+      'app.ts': `import { createServer } from 'node:http';
+const server = createServer((_req, res) => res.end('app'));
+server.listen(Number(process.env.PORT), '127.0.0.1', () => console.log(JSON.stringify({ pid: process.pid, port: server.address().port })));`,
+      'node_modules/.bin/.gitkeep': '',
+    },
+    async (root) => {
+      const binary = path.join(root, 'node_modules/.bin/portless');
+      symlinkSync(path.resolve(import.meta.dirname, '../node_modules/.bin/portless'), binary);
+      const supervisor = Bun.spawn(
+        [
+          binary,
+          'run',
+          '--name',
+          `orphan-${path.basename(root)}`,
+          process.execPath,
+          path.join(root, 'app.ts'),
+        ],
+        {
+          cwd: root,
+          env: { ...process.env, ...portlessDefaults },
+          stdout: 'pipe',
+          stderr: 'inherit',
+        },
+      );
+      const foreign = Bun.spawn(['sleep', '30']);
+      try {
+        const reader = supervisor.stdout.getReader();
+        let output = '';
+        while (!/\{"pid":\d+,"port":\d+\}/u.test(output)) {
+          const { value, done } = await reader.read();
+          if (done) {
+            throw new Error(`Portless exited before its app started: ${output}`);
+          }
+          output += new TextDecoder().decode(value);
+        }
+        reader.releaseLock();
+        const app: { pid: number; port: number } = JSON.parse(output.slice(output.indexOf('{')));
+        writeRunRecord(root, [supervisor]);
+        const saved = JSON.parse(readFileSync(runRecordPath(root), 'utf-8'));
+        expect(saved.descendants[String(app.pid)].command).toContain('app.ts');
+        supervisor.kill('SIGKILL');
+        await supervisor.exited;
+        await finishRun(root, [supervisor]);
+        expect(existsSync(runRecordPath(root))).toBe(true);
+        const response = await fetch(`http://127.0.0.1:${app.port}`);
+        expect(await response.text()).toBe('app');
+        expect(await stopRun(root, { timeoutMs: 1000 })).toBe(true);
+        await expect(fetch(`http://127.0.0.1:${app.port}`)).rejects.toThrow();
+        expect(existsSync(runRecordPath(root))).toBe(false);
+        expect(process.kill(foreign.pid, 0)).toBe(true);
+      } finally {
+        supervisor.kill();
+        foreign.kill();
+        await Promise.all([supervisor.exited, foreign.exited]);
+        await stopRun(root, { timeoutMs: 1000 });
+      }
+    },
+  );
+}, 15_000);

@@ -240,6 +240,7 @@ async function main(root: string, check: boolean): Promise<number> {
       children.push(child);
       writeRunRecord(root, children);
       await waitUntilUp(url, app.health, child);
+      writeRunRecord(root, children);
       console.log(`started  ${url}  (${app.folder})`);
     }
     if (endpoint) {

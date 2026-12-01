@@ -61,7 +61,8 @@ started its servers. The second run then finds them and uses them again.
 checkout started, and no others. While a run starts servers, it keeps
 `.data/dev-run.json` with the process ids from every run, including servers reused by a partial restart. `--stop` checks
 each process's command line before it signals it, so a reused process id is
-never hit. It asks each owned server to stop, then kills any left after 10 seconds.
+never hit. It records app descendants after startup and retains their identities
+when a Portless supervisor crashes, so stop also removes orphaned apps. It asks each owned server to stop, then kills any left after 10 seconds.
 `clutch worktree rm` runs it before it removes a checkout. See
 [Worktrees](./worktrees.md).
 
@@ -111,3 +112,5 @@ this checkout's owned servers to configure the HTTPS origin.
 The endpoint is recorded in `.data/dev-run.json`. `dev --stop`, `clutch worktree rm`
 and `clutch worktree prune` remove it along with the servers. A rule whose target
 has changed stays in place, and cleanup fails so its new owner is protected.
+
+Tailscale has no conditional CLI update, so an external writer can still race the final ownership read and CLI command.
