@@ -7,7 +7,7 @@ import { api } from '@/github';
 import type { Outcome, Pull, Target } from '@/plan';
 import { ensureCommit, fetchMirror } from '@/sandbox';
 
-export type Finding = {
+type Finding = {
   level: 'blocking' | 'owner' | 'note';
   path: string;
   line: number;
@@ -15,7 +15,7 @@ export type Finding = {
   message: string;
 };
 export type Review = { summary: string; findings: Array<Finding> };
-export const reviewMarker = '<!-- clutch-agent-review -->';
+const reviewMarker = '<!-- clutch-agent-review -->';
 
 function validateFinding(finding: Finding) {
   if (
