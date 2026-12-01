@@ -65,7 +65,8 @@ that can read this file. `$kickoff`, `/kickoff` and "follow
 `.agents/skills/kickoff/SKILL.md`" all start it. Do not launch another agent
 from this session.
 
-For a new project without an install manifest, start phase 0 below. For an
+For a new project without an install manifest, start phase 0 below. Its
+first step strips Clutch's own records from the template copy. For an
 existing project, the installer switches the project's checkout to the new
 branch `template/install`. Do all kickoff work on that branch. When the
 checkout is on another branch, run `git switch template/install` first. Read
@@ -102,14 +103,20 @@ with it.
 
 ### 0. Read
 
-1. Read `AGENTS.md`, `KICKOFF.md`, `docs/contributing/project-intent.md` and
+1. In a new project, run `mise exec -- bun tools/kickoff-strip.ts`, then
+   `mise exec -- bun install`, and commit the result as
+   `chore: strip Clutch records`. `gh repo create --template` copies Clutch's
+   tracker, friction log, changelog, pending changesets, benchmarks and fleet.
+   The script applies `strip:` in `clutch.files.yaml`. It refuses in Clutch
+   itself, after an install and after kickoff, so skip it when it refuses.
+2. Read `AGENTS.md`, `KICKOFF.md`, `docs/contributing/project-intent.md` and
    `docs/principles/index.md`.
-2. Read `git config user.name`. That is the owner unless they say otherwise.
-3. If the repository has code beyond the template, survey it. Draft from the
+3. Read `git config user.name`. That is the owner unless they say otherwise.
+4. If the repository has code beyond the template, survey it. Draft from the
    code, and ask only what the code cannot answer.
-4. Present and record [the setup checklist](./references/setup-checklist.md).
+5. Present and record [the setup checklist](./references/setup-checklist.md).
    Resume from recorded answers instead of presenting a blank form.
-5. Ask one open question: "Tell me what you want to build. Who is it for,
+6. Ask one open question: "Tell me what you want to build. Who is it for,
    what do they do with it, and why now? Say as much as you like." Let the
    owner talk. Then start the grilling.
 
@@ -166,10 +173,11 @@ each product no.
 
 The template already decides the stack. Do not ask about it, and do not write
 a decision record for it: Effect on the server, Effect Schema, Drizzle with
-Postgres, the sync engine in `packages/sync`, React with React Compiler, and
-the tiers and sections. The architecture pages describe each one. Ask only
-which [profile](../../../docs/contributing/architecture/client.md#profiles)
-each client app uses.
+Postgres, the sync engine in `packages/sync`, Effect UI views on each client
+host, and the tiers and sections. See
+[decision 0007](../../../docs/contributing/decisions/0007-separate-effect-ui-hosts.md).
+The architecture pages describe each one. The checklist settles the
+[platforms](../../../docs/contributing/architecture/client.md#profiles).
 
 Take the capabilities from phase 2 that the checklist has on. Skip off and
 later. Keep a chosen provider. Where no provider is chosen, research two or
@@ -190,7 +198,7 @@ Write the registry entries as the owner agrees to each part:
    a vendor. Its Live Layer goes in `runtime/` and its Test Layer in
    `testing/`.
 3. A `languages` entry for each other shared language, with the folders that
-   may import it. React, React Native, Effect and Drizzle already have one.
+   may import it. React Native, Expo, Effect and Drizzle already have one.
 4. An `invariants` entry for each hard invariant from phase 1. Its `docs` list
    links `docs/contributing/project-intent.md#hard-invariants`. Its `journey`
    names the id of the journey that proves it. Write `journey: not-written`
@@ -257,6 +265,9 @@ Set up the guardrails for agents:
 4. Set up the scheduled agent that runs the
    [weekly gardening](../../../docs/contributing/harness-engineering.md#weekly-gardening)
    pass. Fill its slot with the agent, its day and its reviewer.
+5. Read `factory/runners/` and `factory/models.yaml`. They name the machine and
+   the local models that run the stage agents. Keep them when the project runs
+   there. Otherwise replace the runner and the `runner:` of each agent.
 
 Keep the requested Effect UI hosts: `apps/web` uses the HTML host and Vite;
 `apps/native` uses the native host and Expo. They share feature Models,
@@ -266,16 +277,17 @@ database uses IndexedDB; native already uses SQLite. Verify persistence and
 queued writes on every retained platform. See
 [client architecture](../../../docs/contributing/architecture/client.md).
 
-A native profile also sets up [native builds and devices](../../../docs/contributing/setup/native.md):
+A native platform also sets up [native builds and devices](../../../docs/contributing/setup/native.md):
 
 1. Add `@expo/fingerprint` to the native app's devDependencies at an exact
    version.
 2. Record the first fingerprint with
    `mise exec -- bun run native:build <app> --record`, and commit
    `apps/<app>/native-fingerprint.json`.
-3. Add a native journey for each feature:
-   `features/<feature>/journeys/<id>.maestro.yaml`. It runs on a
+3. Give each feature a journey, `features/<feature>/journeys/<id>.journey.ts`.
+   The native run compiles it to a Maestro flow on a
    [pool device](../../../docs/contributing/setup/native.md#the-device-pool).
+   See [end-to-end testing](../../../docs/contributing/end-to-end-testing.md).
 4. Run `mise exec -- bun run clutch doctor`, and read its two native lines:
    the build machine and the device pool. Do not ask the owner which machine
    has the simulators.
