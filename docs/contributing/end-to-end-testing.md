@@ -219,8 +219,9 @@ the answer can come.
 `packages/journeys/testing/journey.browser.test.ts` proves the step in a real
 Chromium: it moves the clock past a timer of one minute.
 
-The native run writes the flow to `test-results/journeys/native/<id>.maestro.yaml`
-and runs it on the opened device in parts. See [native journeys](#native-journeys).
+The native run writes the flow to
+`test-results/journeys/native/runs/<time>-<platform>/<id>.maestro.yaml` and runs
+it on the opened device in parts. See [native journeys](#native-journeys).
 It records each outcome with the taps and submits before it. A core journey whose outcome goes over the click budget fails,
 with the rule of the web run in `@repo/journeys/types/budget`. The app ID comes
 from `expo.ios.bundleIdentifier` or `expo.android.package` in the app's `app.json`.
@@ -261,10 +262,14 @@ on a device of the shared pool. CL-596 adds a native check to local CI. A
 native run with no native journey fails.
 
 A journey in data form compiles to a Maestro flow. The first launch of a flow
-clears the state of the app. Each launch passes two launch arguments.
-`devOrganization` gives the run an organization of its own. The app sends it on
-the sync socket, on iOS only. See `apps/native/lib/start.ts`.
-`RCT_jsLocation` tells a debug build where its dev server is. The flow writes
+clears the state of the app. Each later launch stops the app first and keeps
+its state, so it is a relaunch. Each launch passes the launch arguments of the
+run. `devOrganization` gives the run an organization of its own, except in a
+core journey. The app sends it on the sync socket, on iOS only. See
+`apps/native/lib/start.ts`. A debug build also gets `RCT_jsLocation`, its
+bundle server, and `devApiOrigin`, its API. Both name the dev server at the
+device port of the build machine. See
+[the dev server link](./setup/native.md#the-dev-server-link). The flow writes
 each name with a leading `-`, such as `-devOrganization`. `agent-device` passes
 each name to the app as it is, and iOS reads an argument as `-name value`.
 
@@ -300,10 +305,12 @@ this machine, before the device gets the step. A `${...}` that the runner
 cannot read, such as one with nested braces, fails the step before the device
 gets it. The cut is `flowOf` in `tools/journeys/flow-parts.ts`.
 
-Each journey writes its evidence to `test-results/journeys/native/<id>/`. The
-runner removes the folder at the start of the journey.
+Each run writes its evidence to a folder of its own,
+`test-results/journeys/native/runs/<time>-<platform>/`. It holds the flow of
+each journey in data form and a folder `<id>/` for each journey. A run removes
+no folder of another run, except the oldest beyond the last 10.
 
-| File               | What it holds                                                     |
+| File in `<id>/`    | What it holds                                                     |
 | ------------------ | ----------------------------------------------------------------- |
 | `output.txt`       | The output of each part, in order.                                |
 | `parts/`           | The flow file of each stretch of device steps, by its first step. |
@@ -328,9 +335,11 @@ device. The check of each one runs on this machine too, so the device gets no
 the write reached the device through the server. A refusal of the tool fails the
 journey. `tools/journeys/native.test.ts` runs the runner on a fake device host.
 
-An `offline` step is left out of an iOS flow. The run prints one sentence that
-says so, because a simulator shares the network of its host. The app loads
-plain HTTP only from `localhost` and its subdomains, as set in
+An `offline` step runs on iOS and on Android. A simulator shares the network of
+its host, so the runner cuts the forward of the dev server link instead, and
+`offline(false)` starts it again. Only the run that started the forward may cut
+it. See [offline steps](./setup/native.md#offline-steps-and-relaunch). The app
+loads plain HTTP only from `localhost` and its subdomains, as set in
 `apps/native/app.json`.
 
 A known limit: a native run records only the result and the time of each try.

@@ -22,22 +22,33 @@ const connectionReady = Effect.callback<null>((resume) => {
   });
 }).pipe(Effect.asVoid, Effect.raceFirst(Effect.sleep(500)));
 
-/** A dev build names its organization in the device settings, and sends it as a header. */
-const devHeaders = Native.Device.useSync((device): Readonly<Record<string, string>> => {
-  const organization: unknown = device.module('SettingsManager')?.getConstants?.()
-    .settings?.devOrganization;
-  return typeof organization === 'string' && organization
-    ? { 'x-dev-organization-id': organization }
-    : {};
+/**
+ * A dev build reads its run settings from the launch arguments, which iOS
+ * keeps in the device settings. `devOrganization` names its organization, and
+ * goes out as a header. In a dev build only, `devApiOrigin` names the API, as
+ * a native journey on a pool device reaches it at the device port of the build
+ * machine. See docs/contributing/setup/native.md#the-dev-server-link.
+ */
+const devSettings = Native.Device.useSync((device) => {
+  const settings = device.module('SettingsManager')?.getConstants?.().settings;
+  const text = (name: string): string | undefined => {
+    const value: unknown = settings?.[name];
+    return typeof value === 'string' && value ? value : undefined;
+  };
+  const organization = text('devOrganization');
+  return {
+    headers: organization ? { 'x-dev-organization-id': organization } : {},
+    origin: __DEV__ ? text('devApiOrigin') : undefined,
+  };
 });
 
 /** Native supplies its endpoint, actor headers, entropy and SQLite adapter. */
 export const application = Layer.unwrap(
-  devHeaders.pipe(
-    Effect.flatMap((headers) =>
+  devSettings.pipe(
+    Effect.flatMap(({ headers, origin: override }) =>
       Effect.try({
         try: () => {
-          const origin: unknown = Constants.expoConfig?.extra?.['apiOrigin'];
+          const origin: unknown = override ?? Constants.expoConfig?.extra?.['apiOrigin'];
           return ClientApplication.layer(packages, {
             url: syncUrl(typeof origin === 'string' ? origin : undefined),
             headers,

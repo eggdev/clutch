@@ -6,6 +6,9 @@ import path from 'node:path';
 import { artifactKey } from '@tools/native/build-identity';
 import {
   buildMachineOf,
+  defaultDevicePort,
+  devicePortOf,
+  deviceUrl,
   findOrMakeBuild,
   projectOf,
   spawnRunner,
@@ -39,6 +42,22 @@ test('a missing or bad setting is refused with the name of the file', () => {
   }
   expect(() => buildMachineOf(env, () => `{"ssh":"m'ac","root":"/b"}`)).toThrow(
     'names no build machine',
+  );
+});
+
+test('the device port is the default, or the devicePort of the setting', () => {
+  expect(devicePortOf(env, () => null)).toBe(defaultDevicePort);
+  expect(devicePortOf(env, () => '{"ssh":"mac","root":"/b","devicePort":12355}')).toBe(12_355);
+  for (const port of ['"12355"', '80', '1.5', '70000']) {
+    expect(() => devicePortOf(env, () => `{"devicePort":${port}}`)).toThrow(
+      `\`devicePort\` in \`${file}\` must be a whole number from 1024 to 65535.`,
+    );
+  }
+});
+
+test('a device URL keeps the name of a dev server and takes the device port', () => {
+  expect(deviceUrl('http://cl-1.api.clutch.localhost:1355', 11_355)).toBe(
+    'http://cl-1.api.clutch.localhost:11355',
   );
 });
 

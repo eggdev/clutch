@@ -28,7 +28,11 @@ const readText = (file: string) => (existsSync(file) ? readFileSync(file, 'utf-8
 const safe = (part: unknown): part is string =>
   typeof part === 'string' && /^[A-Za-z0-9._/@][A-Za-z0-9._/@-]*$/u.test(part);
 
-function parsed(text: string | null): { readonly ssh?: unknown; readonly root?: unknown } {
+function parsed(text: string | null): {
+  readonly ssh?: unknown;
+  readonly root?: unknown;
+  readonly devicePort?: unknown;
+} {
   try {
     const value: unknown = JSON.parse(text ?? 'null');
     return typeof value === 'object' && value !== null ? value : {};
@@ -50,6 +54,43 @@ export function buildMachineOf(
     );
   }
   return { ssh, root };
+}
+
+/**
+ * The port where a pool device reaches the dev servers on the build machine.
+ * The dev proxy of this machine keeps its own port, and the forward joins the
+ * two. The default stays off the port of a dev proxy, which a project that runs
+ * on the build machine can hold. `devicePort` in the setting changes it.
+ */
+export const defaultDevicePort = 11_355;
+
+/** Reads `devicePort` from the setting, or gives the default. */
+export function devicePortOf(
+  env: NodeJS.ProcessEnv = process.env,
+  read: (file: string) => string | null = readText,
+): number {
+  const { devicePort } = parsed(read(settingFile(env)));
+  if (devicePort === undefined) {
+    return defaultDevicePort;
+  }
+  if (
+    typeof devicePort !== 'number' ||
+    !Number.isInteger(devicePort) ||
+    devicePort < 1024 ||
+    devicePort > 65_535
+  ) {
+    throw new DeviceHostError(
+      `\`devicePort\` in \`${settingFile(env)}\` must be a whole number from 1024 to 65535.`,
+    );
+  }
+  return devicePort;
+}
+
+/** A dev server URL as a pool device reaches it: the same name, at the device port. */
+export function deviceUrl(url: string, port: number): string {
+  const device = new URL(url);
+  device.port = String(port);
+  return device.origin;
 }
 
 /** The name of the project: the `name` of the root package.json, without a scope. */
