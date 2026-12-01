@@ -37,6 +37,23 @@ const alwaysExcluded = [
 
 export const defaultMax = 1000;
 
+type SizeException = { repository: string; pr: number; max: number; reason: string };
+
+/** Owner-approved exceptions apply only to the named repository and PR. */
+export function sizeLimit(
+  limits: { max?: number; exceptions?: ReadonlyArray<SizeException> } | undefined,
+  repository: string | undefined,
+  pr: string | undefined,
+) {
+  return (
+    limits?.exceptions?.find(
+      (entry) => entry.repository === repository && String(entry.pr) === pr && entry.reason.trim(),
+    )?.max ??
+    limits?.max ??
+    defaultMax
+  );
+}
+
 function git(root: string, ...args: Array<string>) {
   const run = Bun.spawnSync(['git', '-C', root, ...args]);
   if (run.exitCode !== 0) {
@@ -283,7 +300,7 @@ if (import.meta.main) {
     const base = process.env['SCOPE_BASE'] ?? findBase(root, process.env['CHECK_BASE']);
     const head = process.env['SCOPE_HEAD'] ?? null;
     const config = parse(readFileSync(path.join(root, 'clutch.yaml'), 'utf-8')) as {
-      pr_size?: { max?: number; exclude?: Array<string> };
+      pr_size?: { max?: number; exclude?: Array<string>; exceptions?: Array<SizeException> };
     } | null;
     if (!base) {
       throw new Error('No base commit, so the scope limit cannot run.');
@@ -291,7 +308,10 @@ if (import.meta.main) {
     const errors = checkScope(
       root,
       base,
-      { max: config?.pr_size?.max ?? defaultMax, exclude: config?.pr_size?.exclude ?? [] },
+      {
+        max: sizeLimit(config?.pr_size, process.env['GITHUB_REPOSITORY'], process.env['SCOPE_PR']),
+        exclude: config?.pr_size?.exclude ?? [],
+      },
       head,
     );
     if (errors.length > 0) {

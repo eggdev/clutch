@@ -376,3 +376,21 @@ test('an invalid ISO date produces a diagnostic rather than throwing', () => {
     expect(result.errors.map((error) => error.path)).toEqual(['capabilities.testing.until']);
   }
 });
+
+test('PR size exceptions require a repository, positive PR and budget, and a reason', () => {
+  const exception = {
+    repository: 'acme/starter',
+    pr: 356,
+    max: 30_000,
+    reason: 'Owner approved migration',
+  };
+  expect(
+    validateClutchConfig({ ...valid, pr_size: { exceptions: [exception] } }).config?.pr_size
+      ?.exceptions,
+  ).toEqual([exception]);
+  for (const change of [{ repository: 'bad' }, { pr: 0 }, { max: 0 }, { reason: ' ' }]) {
+    expect(
+      paths({ ...valid, pr_size: { exceptions: [{ ...exception, ...change }] } }),
+    ).toHaveLength(1);
+  }
+});

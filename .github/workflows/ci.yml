@@ -44,6 +44,8 @@ jobs:
       - name: Check review-helper Python prerequisite
         run: python3 -c 'import sys; assert sys.version_info >= (3, 11), "Python 3.11+ is required"'
       - run: bun install --frozen-lockfile
+      - name: Install Chromium for service-worker lifecycle tests
+        run: bunx playwright install --with-deps chromium
       - name: Install Dafny 4.11.0
         run: |
           sudo apt-get update
@@ -68,6 +70,7 @@ jobs:
           CHECK_BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || github.event.before }}
           SCOPE_BASE: ${{ github.event.pull_request.base.sha }}
           SCOPE_HEAD: ${{ github.event.pull_request.head.sha }}
+          SCOPE_PR: ${{ github.event.pull_request.number }}
         run: |
           if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
             bun run validate --changed

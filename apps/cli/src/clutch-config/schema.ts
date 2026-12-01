@@ -99,6 +99,11 @@ const Input = Schema.Struct({
     Schema.Struct({
       warn: positive.pipe(Schema.withDecodingDefaultKey(Effect.succeed(300))),
       max: optional(positive),
+      exceptions: optional(
+        Schema.Array(
+          Schema.Struct({ repository: repo, pr: positive, max: positive, reason: text }),
+        ),
+      ),
       exclude: strings.pipe(Schema.withDecodingDefaultKey(Effect.sync(() => []))),
     }),
   ),

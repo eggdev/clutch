@@ -413,6 +413,11 @@ workspace package or top folder the PR touches. It also sets `size/S` to
 warns. Above `pr_size.max`, `check-scope` fails the PR, so it splits. See
 [labels](../agent-review.md#labels).
 
+An owner-approved `pr_size.exceptions` entry can set a different maximum for one
+repository and PR number. Each entry requires `repository`, `pr`, `max` and a
+nonblank `reason`. CI supplies the repository and `SCOPE_PR`; other PRs retain
+`pr_size.max`. The exception changes only the line budget, not other scope checks.
+
 <!-- kickoff: The globs of the project's payment and billing code, as the paths of the billing rule in .clutch/risk.yaml. Leave the list empty when the product bills nothing. -->
 
 <!-- kickoff: The globs of the project's deploy config, infrastructure code and secret handling, as the paths of the infra, deploy and secrets rule in .clutch/risk.yaml. Leave the list empty when the project has none. -->

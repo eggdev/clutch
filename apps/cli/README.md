@@ -524,6 +524,12 @@ pr_size: # optional
   warn: 300 # the default: clutch labels warns above it
   max: 1000 # a PR above it fails check-scope and splits
   exclude: [] # globs whose lines do not count, such as generated code
+  # Optional owner-approved exceptions. Repository and PR must both match.
+  exceptions:
+    - repository: acme/shop
+      pr: 123
+      max: 30000
+      reason: Owner approved a repository-wide framework migration.
 factory: # optional
   root: factory # the default: the folder of the factory tree. . is the project root
 journeys: # optional: set webApp, inbox or both

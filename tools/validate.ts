@@ -32,7 +32,7 @@ export const validateTargets = [
  * a blocking list. check-scope holds that rule. See
  * docs/contributing/setup/checks.md#observed-checks.
  */
-export const observedTargets: Array<string> = [];
+export const observedTargets: Array<string> = ['check-design-tokens'];
 
 /**
  * The time a `validate --changed` run should take, in seconds. Above it, the

@@ -79,6 +79,12 @@ verification:
 pr_size:
   warn: 300
   max: 1000
+  # Owner approved this one migration PR on 2026-12-01. Other PRs keep the default.
+  exceptions:
+    - repository: eggdev/clutch
+      pr: 356
+      max: 30000
+      reason: Owner approved the repository-wide Effect migration as one PR (CL-612).
   exclude: []
 # clutch tickets ids are <prefix>-<number>, from 1000. See .clutch/README.md#tickets.
 tickets:
