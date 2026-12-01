@@ -287,13 +287,13 @@ test('review workspace contains only explicit input files, never base hooks, set
   }
 });
 
-test('retry updates the authenticated service comment and leaves foreign markers alone', async () => {
+test('each head gets its own comment, a rerun of a head updates it, and foreign markers stay', async () => {
   const comments = [
     {
       id: 1,
       html_url: 'foreign',
       user: { login: 'other' },
-      body: '## Agent review\n<!-- clutch-agent-review -->\nHead: old',
+      body: `## Agent review\n<!-- clutch-agent-review -->\nHead: ${'a'.repeat(40)}`,
     },
   ];
   let posts = 0;
@@ -308,29 +308,39 @@ test('retry updates the authenticated service comment and leaves foreign markers
     const { body } = payload as { body: string };
     if (method === 'POST') {
       posts += 1;
-      const comment = { id: 2, html_url: 'owned', user: { login: 'service' }, body };
+      const id = comments.length + 1;
+      const comment = { id, html_url: `owned-${id}`, user: { login: 'service' }, body };
       comments.push(comment);
       return Promise.resolve(comment);
     }
     patches += 1;
-    expect(route).toBe('/repos/eggdev/clutch/issues/comments/2');
-    const own = comments.find((comment) => comment.id === 2);
-    if (!own) {
-      throw new Error('missing service comment');
+    const own = comments.find(
+      (comment) => route === `/repos/eggdev/clutch/issues/comments/${comment.id}`,
+    );
+    if (!own || own.user.login !== 'service') {
+      throw new Error(`not a service comment: ${route}`);
     }
     own.body = body;
     return Promise.resolve(own);
   };
   const first = renderReview('a'.repeat(40), { summary: 'First', findings: [] });
-  const next = renderReview('b'.repeat(40), { summary: 'Retry', findings: [] });
+  const rerun = renderReview('a'.repeat(40), { summary: 'Rerun', findings: [] });
+  const next = renderReview('b'.repeat(40), { summary: 'Next head', findings: [] });
+  // The foreign comment names the same head, and is not edited.
   expect(await publishReview('test', 'eggdev/clutch', 7, first, request)).toMatchObject({
-    html_url: 'owned',
+    html_url: 'owned-2',
+  });
+  expect(await publishReview('test', 'eggdev/clutch', 7, rerun, request)).toMatchObject({
+    html_url: 'owned-2',
   });
   expect(await publishReview('test', 'eggdev/clutch', 7, next, request)).toMatchObject({
-    html_url: 'owned',
+    html_url: 'owned-3',
   });
-  expect(posts).toBe(1);
+  expect(posts).toBe(2);
   expect(patches).toBe(1);
-  expect(comments[0]?.body).toEndWith('Head: old');
-  expect(comments[1]?.body).toBe(next);
+  expect(comments.map((comment) => comment.body)).toEqual([
+    `## Agent review\n<!-- clutch-agent-review -->\nHead: ${'a'.repeat(40)}`,
+    rerun,
+    next,
+  ]);
 });

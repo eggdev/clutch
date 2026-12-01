@@ -81,7 +81,15 @@ export async function prepareReview(mirror: string, base: string, head: string, 
 }
 
 type Comment = { id: number; html_url: string; body: string; user: { login: string } };
-/** Only edit comments written by the authenticated service account with our marker. */
+/** The `Head: <sha>` line of a marked review comment, or undefined. */
+const headLine = (body: string) => body.split('\n')[2]?.trim();
+
+/**
+ * Posts one comment for each head, so the reviews of earlier heads stay
+ * readable: the findings reader tracks a finding across every head. A rerun
+ * of the same head updates that head's comment. It edits only comments that
+ * the authenticated service account wrote with the marker.
+ */
 export async function publishReview(
   token: string,
   repo: string,
@@ -90,6 +98,7 @@ export async function publishReview(
   request = api,
 ) {
   const user = (await request(token, 'GET', '/user')) as { login: string };
+  const head = headLine(body);
   const route = `/repos/${repo}/issues/${number}/comments`;
   let own: Comment | undefined;
   for (let page = 1; ; page += 1) {
@@ -102,7 +111,9 @@ export async function publishReview(
       comments.findLast(
         (comment) =>
           comment.user.login === user.login &&
-          comment.body.startsWith(`## Agent review\n${reviewMarker}\n`),
+          comment.body.startsWith(`## Agent review\n${reviewMarker}\n`) &&
+          head !== undefined &&
+          headLine(comment.body) === head,
       ) ?? own;
     if (comments.length < 100) {
       break;

@@ -52,8 +52,9 @@ with exactly `hard core: ` or `weaker check: `, as the review rules define.
 Claude's `structured_output` envelope and plain JSON are accepted. Invalid
 responses fail; they never become an empty successful review.
 
-The service creates one marked comment per PR and updates its own comment on
-retries and later heads. It never edits another account's marker. Its shape is:
+The service posts one marked comment for each head of a PR, so the reviews of
+earlier heads stay readable. A rerun of the same head updates that head's
+comment. It never edits another account's marker. Its shape is:
 
 ```text
 ## Agent review

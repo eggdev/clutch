@@ -23,12 +23,16 @@ ruleset. No deploy key and no app token can push to `main`. See
 
 ## Secrets that remaining workflows read
 
-| Name                      | Kind                                | Read by                                                                                                                               | Provider                    |
-| ------------------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
-| `CLAUDE_CODE_OAUTH_TOKEN` | secret                              | `agent-review.yml`, `gardening.yml`, `security.yml`                                                                                   | Anthropic, Claude plan      |
-| `ANTHROPIC_API_KEY`       | secret                              | `agent-review.yml`, `gardening.yml`, `security.yml`                                                                                   | Anthropic, Claude API       |
-| `CLUTCH_APP_PRIVATE_KEY`  | secret in the `release` environment | `auto-merge.yml`, `flake-hunt.yml`, `gardening.yml`, `open-pr.yml`, `renovate.yml`, `revert.yml`, `security.yml`, `weekly-digest.yml` | GitHub App, the release bot |
-| `CLUTCH_APP_ID`           | variable                            | the same workflows as the key                                                                                                         | GitHub App, the release bot |
+| Name                      | Kind                                | Read by                                                                                | Provider                    |
+| ------------------------- | ----------------------------------- | -------------------------------------------------------------------------------------- | --------------------------- |
+| `CLAUDE_CODE_OAUTH_TOKEN` | secret                              | `gardening.yml`, `security.yml`                                                        | Anthropic, Claude plan      |
+| `ANTHROPIC_API_KEY`       | secret                              | `gardening.yml`, `security.yml`                                                        | Anthropic, Claude API       |
+| `CLUTCH_APP_PRIVATE_KEY`  | secret in the `release` environment | `flake-hunt.yml`, `gardening.yml`, `renovate.yml`, `security.yml`, `weekly-digest.yml` | GitHub App, the release bot |
+| `CLUTCH_APP_ID`           | variable                            | the same workflows as the key                                                          | GitHub App, the release bot |
+
+`ci.yml`, `clutch-doctor.yml`, `clutch-self-test.yml` and `sast.yml` read no
+secret. Agent review reads none either: local CI runs it with the host's
+logged-in Claude CLI. See [agent review](../agent-review.md).
 
 The `main` ruleset does not list the release bot, so its token cannot push to
 `main` directly. Gardening also grants `id-token: write`, which the Claude
