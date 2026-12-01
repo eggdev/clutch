@@ -154,7 +154,7 @@ test('email verification runs twice with unique addresses and clears the inbox a
       return new Response(
         url.pathname === '/verified'
           ? '<p>Verified</p>'
-          : `<label>Email<input id="email"></label><button onclick="fetch('/send?email='+document.getElementById('email').value)">Send</button><label>Code<input></label>`,
+          : `<label>Email<input id="email"></label><button onclick="fetch('/send?email='+document.getElementById('email').value)">Send</button><label>Code<input id="code"></label><button onclick="document.getElementById('result').textContent = document.getElementById('code').value === '654321' ? 'Code accepted' : 'Wrong code'">Check code</button><p id="result"></p>`,
         { headers: { 'content-type': 'text/html' } },
       );
     },
@@ -175,6 +175,8 @@ test('email verification runs twice with unique addresses and clears the inbox a
           email(field('Email')),
           tap(button('Send')),
           inboxCode(field('Code')),
+          tap(button('Check code')),
+          see(text('Code accepted')),
           inboxLink(),
           see(text(fail ? 'Missing' : 'Verified'), { within: 100 }),
         ];
