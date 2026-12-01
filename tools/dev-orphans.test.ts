@@ -44,7 +44,6 @@ server.listen(Number(process.env.PORT), '127.0.0.1', () => console.log(JSON.stri
           }
           output += new TextDecoder().decode(value);
         }
-        reader.releaseLock();
         const app: { pid: number; port: number } = JSON.parse(output.slice(output.indexOf('{')));
         writeRunRecord(root, [supervisor]);
         const saved = JSON.parse(readFileSync(runRecordPath(root), 'utf-8'));
@@ -57,7 +56,12 @@ server.listen(Number(process.env.PORT), '127.0.0.1', () => console.log(JSON.stri
         expect(await response.text()).toBe('app');
         expect(await stopRun(root, { timeoutMs: 10_000 })).toBe(true);
         // The detached app inherited this pipe; EOF means it closed its process output.
-        await new Response(supervisor.stdout).text();
+        let closed = false;
+        while (!closed) {
+          const next = await reader.read();
+          closed = next.done;
+        }
+        reader.releaseLock();
         await expect(fetch(`http://127.0.0.1:${app.port}`)).rejects.toThrow();
         expect(existsSync(runRecordPath(root))).toBe(false);
         expect(process.kill(foreign.pid, 0)).toBe(true);
