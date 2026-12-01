@@ -382,8 +382,9 @@ flow for retained evidence, but does not need to repeat every journey command.
 
 A new project or screenshot has no baseline yet. Run the journey locally to
 inspect its shots in `test-results/visual/`. Push the PR: CI compares the
-shots and fails on a missing baseline, then uploads `visual-screenshots`.
-Run `mise exec -- bun run visual pull <pr>` to download those CI shots into
+shots and fails on a missing baseline, then keeps `visual-screenshots` in the
+local CI logs of the PR's head commit. Run `mise exec -- bun run visual pull <pr>`
+on the machine that runs local CI to unzip those CI shots into
 `features/<feature>/journeys/__screenshots__/`. Inspect each PNG, commit it,
 and push again. CI confirms the baseline. Use this same process for the
 WebKit phone shots when switching engines. Baselines come from CI so the
