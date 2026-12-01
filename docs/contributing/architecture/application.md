@@ -54,12 +54,10 @@ does not establish the identity of an embedded JavaScript release bundle.
 
 ## Journey catalogue
 
-`packages/journeys/types/catalog.ts` owns the supported journey formats.
-A shared `.journey.ts` journey runs on both web and native; platform-specific
-`.pw.ts` and `.maestro.yaml` journeys remain supported. The runner, CLI risk
-checker and CODEOWNERS generator consume that catalogue, so generated shared
-journeys participate in the same ownership rules as platform-specific ones.
-The catalogue discovers declarations; runtime receipts establish actual proof.
+`packages/journeys/types/catalog.ts` owns the `.journey.ts` format, shared by
+web and native. The runner, CLI risk checker and CODEOWNERS generator consume
+that catalogue. The catalogue discovers declarations; runtime receipts establish
+actual proof.
 
 ## Starter feature extension
 
