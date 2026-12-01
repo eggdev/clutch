@@ -228,14 +228,14 @@ test('an offline step cuts the dev link through the network of the runner, on ea
   expect(commands.at(-1)).toEqual({ evalScript: `\${network.offline(false)}` });
 });
 
-test('a later launch is a relaunch, and a see right after a launch waits for a debug bundle', () => {
+test('a later launch is a relaunch, and a see right after one waits for a debug bundle unless it names a wait', () => {
   const result = toMaestro(
     journey([
       open('/'),
       see(text('Home')),
       see(text('Ready')),
       open('/'),
-      see(text('Home'), { within: 90_000 }),
+      see(text('Home'), { within: 1000 }),
     ]),
     'com.example',
   );
@@ -243,7 +243,7 @@ test('a later launch is a relaunch, and a see right after a launch waits for a d
   const launches = commands.filter((item) => JSON.stringify(item).includes('App'));
   expect(launches).toEqual([{ launchApp: { clearState: true } }, 'stopApp', 'launchApp']);
   const waits = commands.map((item) => /"timeout":(\d+)/u.exec(JSON.stringify(item))?.[1]);
-  expect(waits.filter(Boolean)).toEqual(['60000', '10000', '90000']);
+  expect(waits.filter(Boolean)).toEqual(['60000', '10000', '1000']);
 });
 
 test('a value with quotes and pattern characters is quoted and escaped', () => {

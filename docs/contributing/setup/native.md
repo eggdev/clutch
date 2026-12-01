@@ -254,7 +254,8 @@ link. Then the server held the rename. No journey yet relaunches the app while
 it is offline, so no device has proven that queued writes survive a relaunch.
 
 A debug build loads its bundle through the link at each launch. So the first
-`see` after a launch waits up to 60 seconds. CL-955 removes that load.
+`see` after a launch waits up to 60 seconds, unless it names its own `within`.
+CL-955 removes that load.
 
 ### The dev server link
 

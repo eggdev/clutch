@@ -51,9 +51,9 @@ const defaultWait = 10_000;
  */
 const launchWait = 60_000;
 
-/** The step with the wait of a launch, when it is a `see` right after one. */
+/** The step with the wait of a launch, when it is a `see` right after one that names no `within`. */
 const afterLaunch = (step: Step): Step =>
-  step.do === 'see' ? { ...step, within: Math.max(step.within ?? defaultWait, launchWait) } : step;
+  step.do === 'see' && step.within === undefined ? { ...step, within: launchWait } : step;
 
 /** Maestro reads text as a pattern, so each character of the text is escaped. */
 function escapePattern(text: string): string {
