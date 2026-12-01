@@ -96,3 +96,22 @@ for platform access and criterion evidence.
 ## Configuration
 
 <!-- kickoff: Configuration: where each secret lives, the example file to copy, and which values a fresh clone needs. -->
+
+## Tailnet access
+
+Use Tailscale Serve to forward an unused HTTPS port to the web app's loopback
+port. Set `SYNC_ORIGINS` to the full HTTPS origin (including a nondefault port) when
+starting `bun run dev`. The launcher adds these explicit sync origins to the
+local app origins. Vite permits the exact hostnames from this list. Keep the
+existing host and origin checks enabled.
+
+For example, with a free HTTPS port 8445 on your development machine:
+
+```sh
+SYNC_ORIGINS=https://your-machine.your-tailnet.ts.net:8445 \
+  mise exec -- bun run dev
+tailscale serve --bg --https=8445 http://127.0.0.1:<web-port>
+```
+
+Use the web port printed by Vite. Stop only this endpoint with
+`tailscale serve --https=8445 off` after previewing.

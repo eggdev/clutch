@@ -266,6 +266,7 @@ async function main(root: string, check: boolean): Promise<number> {
       const origins = [
         ...apps.filter((other) => other.health === '/').map((other) => urls.get(other.name)),
         urlFor('apps/api'),
+        ...(process.env['SYNC_ORIGINS']?.split(',') ?? []),
       ].join(',');
       const links = pick(
         { DEV_API_URL: urlFor('apps/api'), SYNC_ORIGINS: origins },

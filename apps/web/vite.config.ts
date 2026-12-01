@@ -22,6 +22,11 @@ export default defineConfig({
     },
   },
   server: {
+    allowedHosts: (process.env['SYNC_ORIGINS'] ?? '')
+      .split(',')
+      .map((origin) => origin.trim())
+      .filter(Boolean)
+      .map((origin) => new URL(origin).hostname),
     host: process.env['HOST'] ?? '127.0.0.1',
     ...(process.env['PORT'] ? { port: Number(process.env['PORT']), strictPort: true } : {}),
     proxy: {
