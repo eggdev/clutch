@@ -13,7 +13,7 @@ rules that keep them from building or starting devices they do not need.
   never opens or closes one.
 
 The template has one native app, `apps/native`. It runs on iOS through Effect UI and Fabric. Web has a separate app.
-Android is a kickoff choice. See [client](../architecture/client.md#profiles).
+The app declares an Android app ID too, but Android is not proven yet. See [Android](#android).
 
 ## The device pool
 
@@ -175,6 +175,7 @@ A lease gives a device with no app, so each lease needs `--install`. When a
 build of the fingerprint exists, the command makes no new build.
 
 Android builds are not made yet. `--platform android` stops with one sentence.
+See [Android](#android).
 
 A repository with no native app has nothing to build. The command prints
 `No native app in this repository.` and exits 0.
@@ -317,6 +318,21 @@ A shell script that runs one of these commands does not trigger the hook.
 Agent review is the control that holds. A change that weakens the gate in
 `tools/native/` gets an `owner` finding, and auto-merge leaves it for the
 owner.
+
+## Android
+
+The app declares the Android app ID `dev.clutch.app` in `apps/native/app.json`,
+so the reach rule counts Android and the runner can name the app. Android is
+not proven yet: no Android build exists, and no journey has passed on an
+Android device. These issues hold each blocker, with its steps:
+
+- [CL-946](../../../.clutch/issues/CL-946.md): an Android debug build on the
+  build machine, which also needs free disk space there.
+- [CL-947](../../../.clutch/issues/CL-947.md): the link of an Android emulator
+  to the dev servers, and the run settings, which `agent-device` passes as
+  launch arguments to Apple apps only.
+
+Until they are done, run the native journeys on iOS only.
 
 ## CI
 

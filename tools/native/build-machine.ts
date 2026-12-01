@@ -252,7 +252,7 @@ export async function findOrMakeBuild(request: BuildRequest): Promise<string> {
   const { root, app, fingerprint } = request;
   if (request.platform === 'android') {
     throw new DeviceHostError(
-      'The build machine makes no Android build yet. The template ships iOS only.',
+      'The build machine makes no Android build yet. See docs/contributing/setup/native.md#android.',
     );
   }
   if (!/^[0-9a-f]{40}$/u.test(fingerprint) || !/^[a-z0-9][a-z0-9-]*$/u.test(app)) {

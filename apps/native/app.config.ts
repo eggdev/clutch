@@ -9,7 +9,8 @@ import type { ConfigContext, ExpoConfig } from 'expo/config';
  * `api.<project>.localhost`, which a device resolves to itself, so the
  * exception reaches no other host.
  *
- * The template ships iOS only. A project that ships Android adds `android.package` here and in app.json, and the Android lane of CI starts with it.
+ * Android has an app ID too, so the native tools can target it. Android is not
+ * proven yet: see docs/contributing/setup/native.md#android.
  */
 export default function appConfig({ config }: ConfigContext): ExpoConfig {
   const development = process.env['APP_VARIANT'] === 'development';
@@ -23,6 +24,10 @@ export default function appConfig({ config }: ConfigContext): ExpoConfig {
     ios: {
       ...config.ios,
       bundleIdentifier: development ? 'dev.clutch.app.dev' : 'dev.clutch.app',
+    },
+    android: {
+      ...config.android,
+      package: development ? 'dev.clutch.app.dev' : 'dev.clutch.app',
     },
   };
 }
