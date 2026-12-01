@@ -185,3 +185,22 @@ test('a core title cannot run code before the first step', async () => {
     ),
   ).not.toEqual([]);
 });
+
+test('an import without an exported journey call proves no feature coverage', async () => {
+  const imported = "import { journey } from '@repo/journeys/testing/journey';";
+  expect(
+    await inRepo(
+      { [file]: `${header('Invoice')}${imported}`, 'contract.json': contract },
+      checkJourneys,
+    ),
+  ).toHaveLength(1);
+  const alias = body
+    .replaceAll('journey(', 'declareJourney(')
+    .replace('{ journey }', '{ journey as declareJourney }');
+  expect(
+    await inRepo(
+      { [file]: `${header('Invoice')}${alias}`, 'contract.json': contract },
+      checkJourneys,
+    ),
+  ).toEqual([]);
+});

@@ -3,7 +3,7 @@ import path from 'node:path';
 
 import { unprovenCore } from '@tools/journeys/core-proof';
 import type { DeviceRun } from '@tools/journeys/measures';
-import { main } from '@tools/journeys/run';
+import { collect, main } from '@tools/journeys/run';
 import type { Sink } from '@tools/journeys/run';
 import { inRepo } from '@tools/testing/in-repo';
 
@@ -234,4 +234,24 @@ test('a passed core journey run that did not record each catalog outcome, signed
     // A device with no run proves nothing: the tablet and the desktop each fail twice.
     expect(unprovenCore(root, [signInJourney], () => [run('Phone', proven)])).toHaveLength(4);
   });
+});
+
+test('each selected device needs a successful execution record', async () => {
+  for (const status of ['missing', 'skipped', 'passed']) {
+    const files =
+      status === 'missing'
+        ? {}
+        : Object.fromEntries(
+            ['Phone', 'Tablet', 'Desktop'].map((device) => [
+              `runs/sign-in/${device}.json`,
+              JSON.stringify({ device, retry: 0, status }),
+            ]),
+          );
+    await inRepo(files, (root) => {
+      const result = collect(root, [signInJourney], path.join(root, 'runs'));
+      expect(
+        result.failed.filter((message) => message.includes('no successful execution record')),
+      ).toHaveLength(status === 'passed' ? 0 : 3);
+    });
+  }
 });

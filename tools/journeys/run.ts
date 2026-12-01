@@ -190,7 +190,7 @@ async function runPlaywright(
  * journey, and a line for each device run that failed, which names a measured
  * budget that failed.
  */
-function collect(root: string, selected: ReadonlyArray<Journey>, dir: string) {
+export function collect(root: string, selected: ReadonlyArray<Journey>, dir: string) {
   const runs = new Map<string, Array<DeviceRun>>();
   const failed: Array<string> = [];
   for (const journey of selected) {
@@ -198,6 +198,20 @@ function collect(root: string, selected: ReadonlyArray<Journey>, dir: string) {
     runs.set(journey.id, list);
     const where = writeMeasures(root, journey, list);
     failed.push(...failedRuns(journey, list, where));
+    for (const device of webDevices) {
+      if (
+        !list.some(
+          (run) =>
+            run.device === device.name &&
+            run.result === 'passed' &&
+            run.attempts.some((attempt) => attempt.status === 'passed'),
+        )
+      ) {
+        failed.push(
+          `${journey.file}: no successful execution record on ${device.name}. See ${where}.`,
+        );
+      }
+    }
   }
   return { runsOf: (journey: Journey) => runs.get(journey.id) ?? [], failed };
 }

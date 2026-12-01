@@ -206,18 +206,9 @@ function sharedCoreProblems(journey: Journey, source: string, root: string): Arr
   if (!steps || !ts.isArrayLiteralExpression(steps)) {
     return fail('Core journeys declare one journey with a literal step array.');
   }
-  const allowed = new Set([
-    'open',
-    'tap',
-    'fill',
-    'submit',
-    'outcome',
-    'button',
-    'heading',
-    'field',
-    'text',
-    'fieldWith',
-  ]);
+  const allowed = new Set(
+    'open tap fill submit outcome button heading field text fieldWith'.split(' '),
+  );
   function literal(node: ts.Node): boolean {
     if (ts.isStringLiteral(node) || ts.isNumericLiteral(node)) {
       return true;
@@ -235,9 +226,7 @@ function sharedCoreProblems(journey: Journey, source: string, root: string): Arr
     );
   }
   if (!steps.elements.every(literal)) {
-    return fail(
-      'Core steps use only literal user actions, targets and outcomes; no tools, fixtures or scripts.',
-    );
+    return fail('Core steps use literal user actions, targets and outcomes only.');
   }
   const entry = coreEntry(steps, called, file);
   if (entry) {
@@ -260,9 +249,7 @@ function sharedCoreProblems(journey: Journey, source: string, root: string): Arr
   );
   return seen[0] === 'signed-up' && missing.length === 0
     ? []
-    : fail(
-        `Core journeys assert signed-up first and every required outcome; missing: ${missing.join(', ')}.`,
-      );
+    : fail(`Assert signed-up first and every required outcome; missing: ${missing.join(', ')}.`);
 }
 
 function headerProblems(root: string, journey: Journey): Array<string> {
@@ -278,27 +265,44 @@ function headerProblems(root: string, journey: Journey): Array<string> {
     problems.push(`${journey.file}: the header has no \`${name}:\` line. Add it.`);
   }
   const syntax = ts.createSourceFile(journey.file, source, ts.ScriptTarget.Latest, true);
-  const shared = syntax.statements.some((statement) => {
-    if (
-      !ts.isImportDeclaration(statement) ||
-      !ts.isStringLiteral(statement.moduleSpecifier) ||
-      statement.moduleSpecifier.text !== '@repo/journeys/testing/journey' ||
-      statement.importClause?.isTypeOnly
-    ) {
-      return false;
-    }
-    const bindings = statement.importClause?.namedBindings;
-    return (
-      bindings &&
-      ts.isNamedImports(bindings) &&
-      bindings.elements.some(
-        (item) => !item.isTypeOnly && (item.propertyName ?? item.name).text === 'journey',
-      )
-    );
-  });
-  if (!shared) {
+  const builders = new Set(
+    syntax.statements.flatMap((statement) => {
+      if (
+        !ts.isImportDeclaration(statement) ||
+        !ts.isStringLiteral(statement.moduleSpecifier) ||
+        statement.moduleSpecifier.text !== '@repo/journeys/testing/journey' ||
+        statement.importClause?.isTypeOnly
+      ) {
+        return [];
+      }
+      const bindings = statement.importClause?.namedBindings;
+      return bindings && ts.isNamedImports(bindings)
+        ? bindings.elements
+            .filter(
+              (item) => !item.isTypeOnly && (item.propertyName ?? item.name).text === 'journey',
+            )
+            .map((item) => item.name.text)
+        : [];
+    }),
+  );
+  const declared = syntax.statements
+    .filter(ts.isVariableStatement)
+    .filter((statement) =>
+      statement.modifiers?.some((modifier) => modifier.kind === ts.SyntaxKind.ExportKeyword),
+    )
+    .flatMap((statement) => statement.declarationList.declarations)
+    .filter((declaration) => {
+      const value = declaration.initializer;
+      return (
+        value &&
+        ts.isCallExpression(value) &&
+        ts.isIdentifier(value.expression) &&
+        builders.has(value.expression.text)
+      );
+    });
+  if (declared.length !== 1) {
     problems.push(
-      `${journey.file}: import journey from @repo/journeys/testing/journey to run measured shared steps.`,
+      `${journey.file}: import journey from @repo/journeys/testing/journey and declare one exported journey() call.`,
     );
   }
   const contract = fieldOf(header, 'Contract');
