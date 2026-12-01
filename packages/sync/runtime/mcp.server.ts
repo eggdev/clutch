@@ -10,6 +10,7 @@ import type { EventLog } from '@repo/sync/service/event-log';
 import { defineRoute } from '@repo/sync/service/routes';
 import type { Route } from '@repo/sync/service/routes';
 import type { SyncGroups } from '@repo/sync/service/sync-groups';
+import { SessionEnded } from '@repo/sync/types/session-ended';
 import { Effect, Option } from 'effect';
 import { HttpServerResponse } from 'effect/http';
 
@@ -82,6 +83,9 @@ const answer = (id: RpcId, result: unknown) =>
 const failure = (id: RpcId, code: number, message: string, status = 200) =>
   HttpServerResponse.jsonUnsafe({ jsonrpc: '2.0', id, error: { code, message } }, { status });
 
+/** The JSON-RPC error code of a tool call from a connection with no session. */
+export const signInCode = -32_001;
+
 /** The result of a tool call: a text for the model, and the structured data for a program. */
 function toolResultOf(result: ToolResult) {
   if (!result.ok) {
@@ -108,7 +112,9 @@ function toolResultOf(result: ToolResult) {
 /**
  * Runs a `tools/call` request as the actor of its connection. The call ID
  * comes from the actor and the request ID, so a repeat of the request commits
- * once. A refused call is a result with `isError`, not a JSON-RPC error.
+ * once. A refused call is a result with `isError`, not a JSON-RPC error. A
+ * connection with no session gets HTTP 401 and the JSON-RPC error
+ * `signInCode`, and nothing runs.
  */
 function callTool<R>(
   tools: AgentTools<R>,
@@ -122,7 +128,18 @@ function callTool<R>(
       return failure(id, -32_602, 'tools/call needs the name of a tool.');
     }
     const actors = yield* Actors;
-    const actor: Actor = yield* actors.fromHeaders(headers);
+    // A connection with no session, such as a visitor in public mode, gets
+    // a JSON-RPC error. Each other defect stays a server fault.
+    const actor: Actor | null = yield* actors
+      .fromHeaders(headers)
+      .pipe(
+        Effect.catchDefect((defect) =>
+          defect instanceof SessionEnded ? Effect.succeed(null) : Effect.die(defect),
+        ),
+      );
+    if (!actor) {
+      return failure(id, signInCode, 'Sign in to call a tool.', 401);
+    }
     const result = yield* tools.call(call.name, call.input, actor, `${actor.userId}:${String(id)}`);
     return answer(id, toolResultOf(result));
   });

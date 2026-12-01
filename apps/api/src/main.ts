@@ -37,7 +37,7 @@ const ActorsLive: Layer.Layer<Actors, ProductionSetupMissing> = Layer.effect(Act
  * request is an anonymous visitor, who has no session, no user and no
  * organization. Every sync command and load is tenant-scoped, so a visitor
  * reaches none: the sync socket closes with code 4401 at its upgrade, and an
- * MCP tool call fails with status 500. A visitor reaches only HTTP routes that ask
+ * MCP tool call gets HTTP 401. A visitor reaches only HTTP routes that ask
  * `Actors` for nothing. See docs/contributing/architecture/request-context.md#public-mode.
  */
 const ActorsPublic: Layer.Layer<Actors> = Layer.succeed(Actors)({

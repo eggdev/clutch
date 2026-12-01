@@ -50,10 +50,10 @@ test('public mode serves a visitor, and refuses each tenant-scoped load, command
   // Development, so it runs on PGlite. main.postgres.test.ts proves production public mode.
   for (const [variables, expected] of [
     // The control: the development actors let the same requests through.
-    [{ APP_ENV: 'development' }, { health: 200, socket: 'open', added: true }],
+    [{ APP_ENV: 'development' }, { health: 200, socket: 'open', tool: 200, added: true }],
     [
       { APP_ENV: 'development', APP_ACCESS: 'public' },
-      { health: 200, socket: 4401, added: false },
+      { health: 200, socket: 4401, tool: 401, added: false },
     ],
   ] as const) {
     const { child, port } = start(variables);

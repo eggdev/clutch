@@ -28,6 +28,6 @@ describeOnPostgres('the API in production public mode', (serverUrl) => {
         });
       }).pipe(Effect.scoped),
     );
-    expect(view).toEqual({ health: 200, socket: 4401, added: false });
+    expect(view).toEqual({ health: 200, socket: 4401, tool: 401, added: false });
   }, 30_000);
 });
