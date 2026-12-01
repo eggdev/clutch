@@ -223,7 +223,7 @@ test('journeysPresent names each file and its Core line', async () => {
   try {
     await mkdir(path.join(root, 'features/a/journeys'), { recursive: true });
     await writeFile(
-      path.join(root, 'features/a/journeys/first-visit.pw.ts'),
+      path.join(root, 'features/a/journeys/first-visit.journey.ts'),
       '/**\n * Core: sign-up\n */\n',
     );
     expect(

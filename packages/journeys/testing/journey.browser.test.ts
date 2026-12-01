@@ -65,3 +65,16 @@ test('a journey with no clock step runs on real time, so the timer does not fire
   expect(message).toContain('toBeVisible');
   expect(message).toContain('The minute passed');
 }, 30_000);
+
+test('a core journey starts without the development identity cookie', async () => {
+  const baseURL = `http://127.0.0.1:${server.port}`;
+  const context = await browser.newContext({ baseURL });
+  try {
+    const first = await context.newPage();
+    await runSteps([open('/')], { first, browser, baseURL, core: true });
+    const cookies = await context.cookies();
+    expect(cookies.map((cookie) => cookie.name)).not.toContain('dev-organization-id');
+  } finally {
+    await context.close();
+  }
+});

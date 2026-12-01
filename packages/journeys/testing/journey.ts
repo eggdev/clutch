@@ -1,6 +1,9 @@
+import { readFileSync } from 'node:fs';
+
 import { expect } from '@playwright/test';
-import type { Browser, Page } from '@playwright/test';
+import type { Browser, BrowserContext, Page, WebSocketRoute } from '@playwright/test';
 import { accessible } from '@repo/journeys/testing/a11y';
+import { coreOf } from '@repo/journeys/testing/measure';
 import { ownOrganization } from '@repo/journeys/testing/organization';
 import { outcomes } from '@repo/journeys/testing/outcome';
 import { records, settled } from '@repo/journeys/testing/pool';
@@ -21,7 +24,7 @@ import type { Device, JourneyData, Step, Target } from '@repo/journeys/types/ste
  */
 
 /** The devices of a run: the page of the test, and what the second device needs. */
-type Devices = { first: Page; browser: Browser; baseURL?: string };
+type Devices = { first: Page; browser: Browser; baseURL?: string; core?: boolean };
 
 /** The locator of a target, on one page. */
 function locate(page: Page, target: Target) {
@@ -76,7 +79,11 @@ async function serverValues(
 }
 
 /** Runs one step on its page. */
-async function runStep(step: Step, pageOf: (device: Device) => Promise<Page>): Promise<void> {
+async function runStep(
+  step: Step,
+  pageOf: (device: Device) => Promise<Page>,
+  setOffline: (page: Page, value: boolean) => Promise<void>,
+): Promise<void> {
   const page = await pageOf(step.on ?? 'first');
   if (step.do === 'open') {
     await page.goto(step.path);
@@ -93,7 +100,7 @@ async function runStep(step: Step, pageOf: (device: Device) => Promise<Page>): P
   } else if (step.do === 'gone') {
     await expect(locate(page, step.target)).toHaveCount(0);
   } else if (step.do === 'offline') {
-    await page.context().setOffline(step.offline);
+    await setOffline(page, step.offline);
   } else if (step.do === 'advance') {
     await page.context().clock.fastForward(step.ms);
   } else if (step.do === 'tool') {
@@ -116,6 +123,32 @@ async function runStep(step: Step, pageOf: (device: Device) => Promise<Page>): P
   }
 }
 
+/** WebKit leaves existing WebSockets open when setOffline blocks HTTP. Close both transports. */
+async function offlineControl(context: BrowserContext) {
+  if (context.browser()?.browserType().name() !== 'webkit') {
+    return { set: (value: boolean) => context.setOffline(value), close: () => Promise.resolve() };
+  }
+  let offline = false;
+  const sockets = new Set<WebSocketRoute>();
+  await context.routeWebSocket('**', async (socket): Promise<void> => {
+    if (offline) {
+      await socket.close();
+      return;
+    }
+    sockets.add(socket);
+    sockets.add(socket.connectToServer());
+  });
+  const set = async (value: boolean) => {
+    offline = value;
+    await context.setOffline(value);
+    if (value) {
+      await Promise.all([...sockets].map((socket) => socket.close()));
+      sockets.clear();
+    }
+  };
+  return { set, close: () => set(true) };
+}
+
 /**
  * Runs the steps in order. The second device is made only when a step names
  * it, in the organization of the first device, and it is closed at the end.
@@ -126,11 +159,19 @@ export async function runSteps(steps: ReadonlyArray<Step>, devices: Devices): Pr
   // first page loads. Time still passes by itself, and `advance` moves it on.
   // Any other journey runs on real time: its network is real, and a clock that
   // jumps would fire the timers of a retry before the answer can come.
+  const networks = new Map<BrowserContext, Awaited<ReturnType<typeof offlineControl>>>();
+  const ownsNetwork = steps.some((step) => step.do === 'offline');
+  const prepareNetwork = async (context: BrowserContext) => {
+    if (ownsNetwork) {
+      networks.set(context, await offlineControl(context));
+    }
+  };
+  await prepareNetwork(first.context());
   const ownsClock = steps.some((step) => step.do === 'advance');
   if (ownsClock) {
     await first.context().clock.install();
   }
-  const organization = await ownOrganization(first.context(), baseURL);
+  const organization = devices.core ? undefined : await ownOrganization(first.context(), baseURL);
   let second: { close: () => Promise<void>; page: Page } | undefined;
   const pageOf = async (device: Device): Promise<Page> => {
     if (device === 'first') {
@@ -138,10 +179,13 @@ export async function runSteps(steps: ReadonlyArray<Step>, devices: Devices): Pr
     }
     if (second === undefined) {
       const context = await browser.newContext();
+      await prepareNetwork(context);
       if (ownsClock) {
         await context.clock.install();
       }
-      await ownOrganization(context, baseURL, organization);
+      if (!devices.core) {
+        await ownOrganization(context, baseURL, organization);
+      }
       const page = await context.newPage();
       second = { close: () => context.close(), page };
     }
@@ -149,9 +193,15 @@ export async function runSteps(steps: ReadonlyArray<Step>, devices: Devices): Pr
   };
   try {
     for (const step of steps) {
-      await runStep(step, pageOf);
+      await runStep(step, pageOf, async (page, value) => {
+        const control = networks.get(page.context());
+        if (control) {
+          await control.set(value);
+        }
+      });
     }
   } finally {
+    await Promise.all([...networks.values()].map((control) => control.close()));
     await second?.close();
   }
 }
@@ -165,9 +215,11 @@ export function journey(title: string, steps: ReadonlyArray<Step>): JourneyData 
     // The test is registered here, so its location is this file. The measures need the journey file, which is the first `.journey.ts` on the stack.
     const stack = new Error('The journey call, for its file.').stack ?? '';
     const file = /(?:file:\/\/)?([^\s()]+\.journey\.ts)/u.exec(stack)?.[1];
+    const core = file !== undefined && coreOf(readFileSync(file, 'utf-8')) !== null;
     const annotation = file === undefined ? [] : [{ type: 'journey-file', description: file }];
     test(title, { annotation }, async ({ page, browser, baseURL }) => {
       await runSteps(steps, {
+        core,
         first: page,
         browser,
         ...(baseURL === undefined ? {} : { baseURL }),

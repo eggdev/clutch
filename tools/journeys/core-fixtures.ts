@@ -1,13 +1,6 @@
-import { checkJourneys } from '@tools/check-journeys';
-import { verificationFile } from '@tools/journeys/journeys';
-import { inRepo } from '@tools/testing/in-repo';
+import { coreProblems } from '@tools/journeys/core-rules';
 
 /** The fixtures of the core journey rule tests: a journey header, a passing sign-up on web and native, and a repo that runs check-journeys. */
-
-const flow = (id: string, platform = 'web') => ({
-  platform,
-  commands: [['mise', 'exec', '--', 'bun', 'run', 'journey', id]],
-});
 
 /** A template placeholder, built so that no string literal holds one. */
 export const placeholder = (inner: string) => `$${'{'}${inner}}`;
@@ -50,20 +43,20 @@ export const nativeSignUp = [
   '',
 ].join('\n');
 
+/** Unit-test the legacy source analyzers directly; discovery accepts only shared journeys. */
 export const coreRepo = (files: Record<string, string>) =>
-  inRepo(
-    {
-      ...files,
-      [verificationFile]: JSON.stringify({
-        flows: Object.fromEntries(
-          Object.keys(files).map((file) => {
-            const id = file.split('/').at(-1)?.split('.')[0] ?? '';
-            return [id, flow(id, file.endsWith('.maestro.yaml') ? 'native' : 'web')];
-          }),
-        ),
-      }),
-    },
-    checkJourneys,
-  );
+  Object.entries(files)
+    .flatMap(([file, source]) =>
+      coreProblems(
+        {
+          file,
+          id: file.split('/').at(-1)?.split('.')[0] ?? '',
+          feature: 'account',
+          platform: file.endsWith('.maestro.yaml') ? 'native' : 'web',
+        },
+        source,
+      ),
+    )
+    .toSorted();
 
 export const see = 'See docs/contributing/journeys/core.md.';

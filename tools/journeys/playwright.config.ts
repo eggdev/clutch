@@ -8,18 +8,11 @@ type Device = (typeof webDevices)[number];
 
 /**
  * The browser settings of each device, at the viewport that `webDevices` names
- * from docs/principles/mobile-first.md. The journeys run in Chromium, so the
- * phone and the tablet send a Chrome on Android user agent: a phone that
- * emulates touch and a 3x screen, and a tablet with touch and a 2x screen.
+ * from docs/principles/mobile-first.md. Phone uses WebKit with iPhone
+ * settings; tablet and desktop use Chromium.
  */
 const settings: Record<Device['name'], NonNullable<Project['use']>> = {
-  Phone: {
-    userAgent: devices['Pixel 7'].userAgent,
-    deviceScaleFactor: 3,
-    isMobile: true,
-    hasTouch: true,
-    defaultBrowserType: 'chromium',
-  },
+  Phone: devices['iPhone 13'],
   Tablet: {
     userAgent: devices['Galaxy Tab S9'].userAgent,
     deviceScaleFactor: 2,
@@ -48,7 +41,7 @@ const use = (device: Device) => ({
  */
 export default defineConfig({
   testDir: path.resolve(import.meta.dirname, '../../features'),
-  testMatch: ['*/journeys/*.pw.ts', '*/journeys/*.journey.ts'],
+  testMatch: ['*/journeys/*.journey.ts'],
   outputDir: path.resolve(import.meta.dirname, '../../test-results/journeys'),
   fullyParallel: false,
   workers: 1,

@@ -3,7 +3,7 @@ import path from 'node:path';
 
 import { unprovenCore } from '@tools/journeys/core-proof';
 import type { DeviceRun } from '@tools/journeys/measures';
-import { main } from '@tools/journeys/run';
+import { collect, main } from '@tools/journeys/run';
 import type { Sink } from '@tools/journeys/run';
 import { inRepo } from '@tools/testing/in-repo';
 
@@ -44,10 +44,10 @@ test('with no web journey, --all exits 0 and warns, and the step summary names t
         'https://github.com/eggdev/neighborhood/blob/abc123/docs/contributing/end-to-end-testing.md';
       expect(lines).toEqual([
         'No web journey exists yet. Nothing ran.',
-        `::warning title=No journey ran::No web journey exists yet, so this check tested nothing. Add one at features/<feature>/journeys/<id>.pw.ts. See ${link}`,
+        `::warning title=No journey ran::No web journey exists yet, so this check tested nothing. Add one at features/<feature>/journeys/<id>.journey.ts. See ${link}`,
       ]);
       expect(await Bun.file(summary).text()).toContain(
-        `Add a web journey at \`features/<feature>/journeys/<id>.pw.ts\`. See [end-to-end testing](${link}).`,
+        `Add a web journey at \`features/<feature>/journeys/<id>.journey.ts\`. See [end-to-end testing](${link}).`,
       );
     },
   );
@@ -76,7 +76,7 @@ test('--hunt with no whole number of runs fails, and names the form', async () =
   await inRepo(
     {
       'package.json': JSON.stringify({ name: 'shop' }),
-      'features/billing/journeys/pay-invoice.pw.ts': journey,
+      'features/billing/journeys/pay-invoice.journey.ts': journey,
     },
     async (root) => {
       const { sink, lines } = capture({});
@@ -105,21 +105,16 @@ test('no journey ran while a feature ships a screen fails, and names the feature
   );
 });
 
-test('a native feature with its native journey and no web journey still exits 0', async () => {
+test('--all rejects an uncovered web feature even when another journey exists', async () => {
   await inRepo(
     {
-      'package.json': JSON.stringify({ name: 'shop' }),
-      'apps/mobile/package.json': JSON.stringify({
-        name: 'mobile',
-        dependencies: { '@features/billing': 'workspace:*', 'react-native': '0.86.3' },
-      }),
-      'features/billing/package.json': JSON.stringify({ name: '@features/billing' }),
-      'features/billing/web/pay.tsx': 'export const Pay = 1;\n',
-      'features/billing/journeys/pay.maestro.yaml': 'appId: x\n---\n- launchApp\n',
+      'features/billing/web/pay.tsx': '',
+      'features/notes/journeys/notes.journey.ts': journey,
     },
     async (root) => {
-      const { sink } = capture({});
-      expect(await main(root, '--all', sink)).toBe(0);
+      const { sink, lines } = capture({});
+      expect(await main(root, '--all', sink)).toBe(1);
+      expect(lines.join('\n')).toContain('features/billing');
     },
   );
 });
@@ -130,7 +125,7 @@ test('several web apps and no journeys.webApp fail before any server starts', as
       'package.json': JSON.stringify({ name: 'shop' }),
       'apps/web/package.json': app,
       'apps/admin/package.json': app,
-      'features/billing/journeys/pay-invoice.pw.ts': journey,
+      'features/billing/journeys/pay-invoice.journey.ts': journey,
     },
     async (root) => {
       const { sink, lines } = capture({});
@@ -151,7 +146,7 @@ test('a journey that fails its first run fails the run on each device, with no r
     "import path from 'node:path';",
     `import config from '${repo}/tools/journeys/playwright.config.ts';`,
     'const here = import.meta.dirname;',
-    "export default { ...config, testDir: here, testMatch: ['*.pw.ts'], outputDir: path.join(here, 'out'),",
+    "export default { ...config, testDir: here, testMatch: ['*.journey.ts'], outputDir: path.join(here, 'out'),",
     "  reporter: [['json', { outputFile: path.join(here, 'report.json') }]] };",
   ].join('\n');
   // It fails on its first run, and passes on any later run.
@@ -165,7 +160,7 @@ test('a journey that fails its first run fails the run on each device, with no r
     {
       'package.json': JSON.stringify({ type: 'module' }),
       'config.ts': config,
-      'once.pw.ts': journeyFile,
+      'once.journey.ts': journeyFile,
     },
     async (root) => {
       const run = Bun.spawn(
@@ -189,7 +184,7 @@ test('a journey that fails its first run fails the run on each device, with no r
 const signInJourney = {
   id: 'sign-in',
   feature: 'account',
-  file: 'features/account/journeys/sign-in.pw.ts',
+  file: 'features/account/journeys/sign-in.journey.ts',
   platform: 'web' as const,
 };
 
@@ -209,7 +204,7 @@ const run = (device: string, ...tries: Array<Array<string>>): DeviceRun => ({
 
 test('a passed core journey run that did not record each catalog outcome, signed-up first, on each device, is unproven', async () => {
   const signIn = '/**\n * sign-in: A visitor signs in.\n * Core: sign-in\n */\nexport {};\n';
-  await inRepo({ 'features/account/journeys/sign-in.pw.ts': signIn }, (root) => {
+  await inRepo({ 'features/account/journeys/sign-in.journey.ts': signIn }, (root) => {
     const proven = [
       'signed-up',
       'signed-out',
@@ -217,7 +212,7 @@ test('a passed core journey run that did not record each catalog outcome, signed
       'signed-in',
       'session-kept',
     ];
-    const at = 'features/account/journeys/sign-in.pw.ts on Desktop';
+    const at = 'features/account/journeys/sign-in.journey.ts on Desktop';
     // The phone proves each outcome on its retry. The desktop never records signed-up first.
     expect(
       unprovenCore(root, [signInJourney], () => [
@@ -239,4 +234,24 @@ test('a passed core journey run that did not record each catalog outcome, signed
     // A device with no run proves nothing: the tablet and the desktop each fail twice.
     expect(unprovenCore(root, [signInJourney], () => [run('Phone', proven)])).toHaveLength(4);
   });
+});
+
+test('each selected device needs a successful execution record', async () => {
+  for (const status of ['missing', 'skipped', 'passed']) {
+    const files =
+      status === 'missing'
+        ? {}
+        : Object.fromEntries(
+            ['Phone', 'Tablet', 'Desktop'].map((device) => [
+              `runs/sign-in/${device}.json`,
+              JSON.stringify({ device, retry: 0, status }),
+            ]),
+          );
+    await inRepo(files, (root) => {
+      const result = collect(root, [signInJourney], path.join(root, 'runs'));
+      expect(
+        result.failed.filter((message) => message.includes('no successful execution record')),
+      ).toHaveLength(status === 'passed' ? 0 : 3);
+    });
+  }
 });

@@ -43,7 +43,7 @@ jobs:
       - name: Deploy
         run: bun tools/deploy.ts run
       - name: Install Chromium
-        run: bunx playwright install --with-deps chromium
+        run: bunx playwright install --with-deps chromium webkit
       - name: Prove the core journeys on production
         env:
           GH_TOKEN: ${{ github.token }}

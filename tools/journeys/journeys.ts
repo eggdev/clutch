@@ -7,9 +7,7 @@ import { parse } from 'yaml';
 
 /**
  * A journey proves one user goal through the real entry point. It lives in
- * `features/<feature>/journeys/`: `<id>.pw.ts` runs in a browser with
- * Playwright, and `<id>.maestro.yaml` runs on a device with Maestro. A
- * `<id>.journey.ts` file is one journey in data form: it runs in a browser,
+ * `features/<feature>/journeys/<id>.journey.ts` runs in a browser,
  * and the native runner compiles it to a Maestro flow. Its
  * header follows the journey specification in
  * `.agents/skills/setup-verification/references/journey-specification.md`.

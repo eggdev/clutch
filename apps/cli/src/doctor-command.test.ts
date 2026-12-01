@@ -141,7 +141,7 @@ const signUpJourney = '/**\n * sign-up: A visitor makes an account.\n * Core: si
 test('--check fails for an adopted core journey that no journey proves', async () => {
   await using repo = await gitRepo({
     'clutch.yaml': coreConfig,
-    'features/account/journeys/sign-up.pw.ts': signUpJourney,
+    'features/account/journeys/sign-up.journey.ts': signUpJourney,
   });
   const result = await doctor('--root', repo.root, '--check');
   expect(result.code).toBe(1);
@@ -151,20 +151,17 @@ test('--check fails for an adopted core journey that no journey proves', async (
   ]);
 });
 
-test.each(['pw.ts', 'journey.ts'])(
-  '--check accepts adopted core goals in %s journeys',
-  async (format) => {
-    await using repo = await gitRepo({
-      'clutch.yaml': coreConfig,
-      [`features/account/journeys/sign-up.${format}`]: signUpJourney,
-      'features/account/journeys/sign-in.maestro.yaml':
-        '# sign-in: A member signs in on a phone.\n# Core: sign-in\nappId: com.example\n',
-    });
-    const result = await doctor('--root', repo.root, '--check');
-    expect(result.stdout).not.toContain('core journey missing');
-    expect(result.stdout).not.toContain('budget missing');
-  },
-);
+test.each(['journey.ts'])('--check accepts adopted core goals in %s journeys', async (format) => {
+  await using repo = await gitRepo({
+    'clutch.yaml': coreConfig,
+    [`features/account/journeys/sign-up.${format}`]: signUpJourney,
+    'features/account/journeys/sign-in.journey.ts':
+      '/**\n * sign-in: A member signs in.\n * Core: sign-in\n */\n',
+  });
+  const result = await doctor('--root', repo.root, '--check');
+  expect(result.stdout).not.toContain('core journey missing');
+  expect(result.stdout).not.toContain('budget missing');
+});
 
 test.each(['screens', 'web', 'native'])(
   '--check requires core decisions for %s views after kickoff',
@@ -200,7 +197,7 @@ test('--check fails for a budget that the adopted core journeys need', async () 
       '  clicks: { sign-up: 3, sign-in: 3 }\n',
       '  clicks: { sign-up: 3 }\n',
     ),
-    'features/account/journeys/sign-up.pw.ts': signUpJourney,
+    'features/account/journeys/sign-up.journey.ts': signUpJourney,
   });
   const result = await doctor('--root', repo.root, '--check');
   expect(result.code).toBe(1);

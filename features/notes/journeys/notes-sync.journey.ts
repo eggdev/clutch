@@ -1,7 +1,7 @@
 /**
  * notes-sync: A note that one device adds or renames shows on another device without a reload, also after the first device was offline.
  * State: retained
- * Contract: docs/contributing/architecture/local-first-sync.md
+ * Contract: Note, notes/create, notes/rename, notes/of-space
  * Actor and platform: the dev actor, web on each journey device, two browser contexts as two devices. The native run uses the first device only.
  * Entry: the home page, then the Open notes button, which opens the notes gate
  * Prerequisites: the dev servers, from `mise exec -- bun run dev`
