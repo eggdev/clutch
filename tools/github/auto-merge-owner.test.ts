@@ -66,10 +66,10 @@ test('on queues a one-way-door PR once the owner approved its head, and not befo
   expect(merges(waiting.calls)).toEqual([]);
   const afterApproval = fake([oneWayDoor, [reviews, { out: `APPROVED\t${head}` }]]);
   expect(await decide(afterApproval, { mode: 'on', step: 'medium', owner: 'eggdev' })).toEqual([
-    'Would auto-merge at the step medium. The owner approved this head.\nQueued the merge.',
+    'Would auto-merge at the step medium. The owner approved this head.\nMerged.',
   ]);
   expect(merges(afterApproval.calls)).toEqual([
-    `gh pr merge 7 --auto --merge --match-head-commit ${head}`,
+    `gh pr merge 7 --merge --match-head-commit ${head}`,
   ]);
   expect(afterApproval.calls.find((call) => call.startsWith(reviews))).toContain(
     'select(.user.login == "eggdev"',
@@ -113,11 +113,11 @@ test('on holds a low-risk PR whose diff makes a contract break, until the owner 
     [reviews, { out: `APPROVED\t${head}` }],
   ]);
   expect(await decide(approvedHead, config)).toEqual([
-    'Would auto-merge at the step medium. The owner approved this head.\nQueued the merge.',
+    'Would auto-merge at the step medium. The owner approved this head.\nMerged.',
   ]);
   const untouched = fake([files('docs/x.md'), snapshot(['Note.title'])]);
   expect(await decide(untouched, config)).toEqual([
-    'Would auto-merge at the step medium.\nQueued the merge.',
+    'Would auto-merge at the step medium.\nMerged.',
   ]);
 });
 
@@ -138,7 +138,7 @@ test('on holds a gardening PR that adds a review rule, until the owner approves 
   expect(merges(waiting.calls)).toEqual([]);
   const approvedHead = fake([rule, [reviews, { out: `APPROVED\t${head}` }]], gardening);
   expect(await decide(approvedHead, config)).toEqual([
-    'Would auto-merge at the step bots. The owner approved this head.\nQueued the merge.',
+    'Would auto-merge at the step bots. The owner approved this head.\nMerged.',
   ]);
   // GitHub leaves out the patch of a large file, and the listing then says `null`.
   const noPatch = fake(

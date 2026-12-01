@@ -396,7 +396,7 @@ Two more jobs repeat checks that a local hook also runs, because
 PR's commits with gitleaks. The `commits` job checks each PR commit message
 with the `commit-msg` rule in [Git hooks](#git-hooks).
 
-The [Labels workflow](../../../.github/workflows/labels.yml) labels each PR
+The `clutch labels` command labels each PR
 `risk/low`, `risk/medium`, `risk/high` or `risk/one-way-door` from the paths it
 touches. It runs `clutch risk` from the base branch, with the rules in
 `.clutch/risk.yaml`. See [risk](../../../apps/cli/README.md#risk). The
@@ -407,7 +407,7 @@ project fills: its billing code, and its infra, deploy and secrets paths. The
 merge judge holds a major change and a contract break for the owner too. See
 [decision record 0005](../decisions/0005-the-owner-signs-off-what-cannot-be-paid-back.md).
 
-The [Labels workflow](../../../.github/workflows/labels.yml) runs `clutch labels`
+The `clutch labels` command runs
 on each PR. It sets `kind/<type>` from the title and `area/<part>` for each
 workspace package or top folder the PR touches. It also sets `size/S` to
 `size/XL` by the changed lines. Above `pr_size.warn` in `clutch.yaml` the run
@@ -423,7 +423,7 @@ the `pr_size.max` budget for added lines. The exception changes only the line bu
 
 <!-- kickoff: The globs of the project's deploy config, infrastructure code and secret handling, as the paths of the infra, deploy and secrets rule in .clutch/risk.yaml. Leave the list empty when the project has none. -->
 
-The [Auto-merge workflow](../../../.github/workflows/auto-merge.yml) runs when
+The [auto-merge judge](../../../.agents/skills/deliver/references/pull-requests.md#auto-merge) runs when
 `bun run pr merge <number>` dispatches it from the session that built the PR.
 It also runs when the owner approves a head, and when CI completes on an agent's
 `clutch/` PR, a `revert/` PR or a bot PR. No schedule starts it. It judges a pull request of this repository,

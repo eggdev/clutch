@@ -58,7 +58,9 @@ events, follow [`deliver-linear`](../../.agents/skills/deliver-linear/SKILL.md).
 Linear holds the authoritative task, and its actual status UUIDs map to the
 execution stages. Todo authorizes build, verification and a PR. The required
 checks and [agent review](./review.md) must pass at the tested head before the
-PR is declared ready. Auto-merge then decides the merge by risk tier. The owner
+PR is declared ready. Local CI on the owner's machine runs the checks; the
+repository runs no GitHub Actions. `bun run pr merge` then runs the auto-merge
+judge in the session, which decides the merge by risk tier. The owner
 merges one-way-door PRs, PRs that weaken a journey, contract breaks and major
 changes. Each merge is a release.
 
@@ -66,8 +68,8 @@ changes. Each merge is a release.
 
 The [pull request procedure](../../.agents/skills/deliver/references/pull-requests.md)
 owns how a PR opens, stacks and merges. `mise exec -- bun run pr` runs each
-GitHub step, so every session does the same thing. Each PR opens ready for
-review. A PR that builds on another open PR joins its linear GitHub stack.
+GitHub step with the user's own `gh` login, so every session does the same
+thing. Each PR opens ready for review. A PR that builds on another open PR joins its linear GitHub stack.
 
 ## Evidence before handoff
 
