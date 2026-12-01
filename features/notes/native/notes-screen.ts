@@ -12,8 +12,15 @@ import {
 } from '@features/notes/model/notes';
 import { NoteRow } from '@features/notes/native/note-row';
 import { SpacesPanel } from '@features/notes/native/spaces-panel';
-import { Button, List, ListItem, Screen, Text, TextField } from '@repo/design-system/ui/native';
-import { nativeThemeReads } from '@repo/design-system/ui/native-theme';
+import {
+  Button,
+  List,
+  ListItem,
+  nativeThemeReads,
+  Screen,
+  Text,
+  TextField,
+} from '@repo/design-system/ui/native';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
 import { maxTitleLength } from '@repo/notes/contract/notes';
 import type { ClientSync } from '@repo/sync/ui/client';
@@ -30,28 +37,25 @@ export const NotesScreen = Native.component({ ...notesDefinition, reads: nativeT
       Native.ViewEvents,
       'safeArea'
     > => {
-      const colors = h.reads.theme;
       const { member, space, count, ids, rejection } = notesContent(h.props.spaceId, h.queries);
-      return Screen(h, colors).children(
+      return Screen(h).children(
         h.view.style({ padding: 16, gap: 12 }).children(
-          Text(h, colors)
+          Text(h)
             .prop('role', 'heading')
             .prop('accessibilityLevel', 1)
             .style({ fontSize: 28, fontWeight: '600' })
             .children(space?.name ?? 'General'),
-          count !== undefined &&
-            Text(h, colors).children(count === 1 ? '1 note' : `${count} notes`),
-          !member &&
-            Text(h, colors).children('You are not in this space. Join it below to see its notes.'),
-          List(h, colors).children(
-            ListItem(h, colors).children(
-              TextField(h, colors, {
+          count !== undefined && Text(h).children(count === 1 ? '1 note' : `${count} notes`),
+          !member && Text(h).children('You are not in this space. Join it below to see its notes.'),
+          List(h).children(
+            ListItem(h).children(
+              TextField(h, {
                 label: 'New note',
                 value: model.title,
                 maxLength: maxTitleLength,
                 onUpdate: (title) => NotesMessage.UpdatedTitle({ title }),
               }).on('submit', NotesMessage.SubmittedNote()),
-              Button(h, colors, {
+              Button(h, {
                 label: 'Add',
                 primary: true,
                 onPress: NotesMessage.SubmittedNote(),
@@ -59,12 +63,11 @@ export const NotesScreen = Native.component({ ...notesDefinition, reads: nativeT
             ),
           ),
           rejection &&
-            Text(h, colors)
+            Text(h)
               .prop('role', 'alert')
-              .style({ color: colors.danger })
+              .style({ color: h.reads.theme.danger })
               .children(rejection.reason),
-          ids.length === 0 &&
-            Text(h, colors).children('No notes yet. Type a title above, then press Add.'),
+          ids.length === 0 && Text(h).children('No notes yet. Type a title above, then press Add.'),
         ),
         NoteDrafts(h, {
           view: () =>
@@ -84,7 +87,7 @@ export const NotesScreen = Native.component({ ...notesDefinition, reads: nativeT
                       return id === undefined
                         ? null
                         : list
-                            .item({ element: ListItem(h, colors).key(id), index })
+                            .item({ element: ListItem(h).key(id), index })
                             .children(NoteRow(h, { key: id, props: { id } }));
                     }),
                     h.view

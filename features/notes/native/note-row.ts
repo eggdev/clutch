@@ -7,8 +7,7 @@ import {
   NoteEditorMessage,
   RenameNote,
 } from '@features/notes/model/note-editor';
-import { Button, TextField } from '@repo/design-system/ui/native';
-import { nativeThemeReads } from '@repo/design-system/ui/native-theme';
+import { Button, nativeThemeReads, TextField } from '@repo/design-system/ui/native';
 import { maxTitleLength } from '@repo/notes/contract/notes';
 import { Note } from '@repo/notes/ui/note';
 
@@ -22,7 +21,7 @@ export const NoteRow = Native.component({
       h.view
         .style({ flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 8 })
         .children(
-          TextField(h, h.reads.theme, {
+          TextField(h, {
             label: 'Note title',
             value: model.draft,
             maxLength: maxTitleLength,
@@ -30,7 +29,7 @@ export const NoteRow = Native.component({
           })
             .on('blur', NoteEditorMessage.FinishedEditing())
             .on('submit', NoteEditorMessage.FinishedEditing()),
-          Button(h, h.reads.theme, {
+          Button(h, {
             label: 'Delete',
             onPress: NoteEditorMessage.ClickedDelete(),
           }).prop('accessibilityLabel', `Delete note ${model.saved}`),

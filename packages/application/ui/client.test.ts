@@ -84,9 +84,10 @@ test('clearing retries with writable views unmounted and disposes before returni
             events.push('unmount');
           }),
       ).pipe(Effect.andThen(Effect.never)),
-      () =>
+      (_, retry) =>
         Effect.sync(() => {
           events.push('retry');
+          retry();
         }),
     ),
   );
@@ -120,9 +121,10 @@ test('startup retry closes each failed scope before showing retry UI', async () 
   ).pipe(Layer.merge(Layer.mergeAll(ClientSync.layer(model), ReportLog.layer(reports))));
   expect(
     await Effect.runPromise(
-      clientLifetime(application, Effect.never, () =>
+      clientLifetime(application, Effect.never, (_, retry) =>
         Effect.sync(() => {
           events.push('retry');
+          retry();
         }),
       ),
     ),

@@ -9,15 +9,20 @@ import {
 } from '@features/notes/model/spaces';
 import { SpaceRow } from '@features/notes/native/space-row';
 import { generalSpaceId, maxSpaceNameLength } from '@repo/access/contract/access';
-import { Button, List, ListItem, Text, TextField } from '@repo/design-system/ui/native';
-import { nativeThemeReads } from '@repo/design-system/ui/native-theme';
+import {
+  Button,
+  List,
+  ListItem,
+  nativeThemeReads,
+  Text,
+  TextField,
+} from '@repo/design-system/ui/native';
 import { AsyncResult } from 'effect/reactivity';
 
 export const SpacesPanel = Native.component({ ...spacesDefinition, reads: nativeThemeReads })
   .make({
     ...spacesLogic,
     view: (h, model) => {
-      const colors = h.reads.theme;
       const pending =
         h.isRunning(CreateSpace) ||
         (AsyncResult.isSuccess(h.queries.pending) && h.queries.pending.value);
@@ -33,18 +38,18 @@ export const SpacesPanel = Native.component({ ...spacesDefinition, reads: native
               paddingHorizontal: 16,
             })
             .children(
-              Text(h, colors).style({ fontSize: 20, fontWeight: '600' }).children('Spaces'),
+              Text(h).style({ fontSize: 20, fontWeight: '600' }).children('Spaces'),
               !model.naming &&
-                Button(h, colors, {
+                Button(h, {
                   label: pending ? 'Creating…' : 'New space',
                   disabled: pending,
                   onPress: SpacesMessage.ClickedNewSpace(),
                 }),
             ),
-          List(h, colors).children(
-            ListItem(h, colors).children(
-              Text(h, colors).style({ flex: 1 }).children('General'),
-              Button(h, colors, {
+          List(h).children(
+            ListItem(h).children(
+              Text(h).style({ flex: 1 }).children('General'),
+              Button(h, {
                 label: 'Open',
                 disabled: h.props.spaceId === generalSpaceId,
                 onPress: SpacesMessage.ClickedOpen({ spaceId: generalSpaceId }),
@@ -55,10 +60,10 @@ export const SpacesPanel = Native.component({ ...spacesDefinition, reads: native
                 SpaceRow(h, { key: id, props: { id, current: id === h.props.spaceId } }),
               ),
             model.naming &&
-              ListItem(h, colors)
+              ListItem(h)
                 .style({ flexWrap: 'wrap', paddingVertical: 8 })
                 .children(
-                  TextField(h, colors, {
+                  TextField(h, {
                     label: 'Space name',
                     value: model.name,
                     maxLength: maxSpaceNameLength,
@@ -66,8 +71,8 @@ export const SpacesPanel = Native.component({ ...spacesDefinition, reads: native
                   })
                     .prop('autoFocus', true)
                     .on('submit', SpacesMessage.SubmittedSpace()),
-                  Button(h, colors, { label: 'Cancel', onPress: SpacesMessage.CancelledNaming() }),
-                  Button(h, colors, { label: 'Create', onPress: SpacesMessage.SubmittedSpace() }),
+                  Button(h, { label: 'Cancel', onPress: SpacesMessage.CancelledNaming() }),
+                  Button(h, { label: 'Create', onPress: SpacesMessage.SubmittedSpace() }),
                 ),
           ),
         );

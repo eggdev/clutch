@@ -4,7 +4,7 @@ import { TestDevice } from '@effect/ui-native/testing';
 import { Locator, Play, TestHost } from '@effect/ui/testing';
 import { NotesScreen } from '@features/notes/native/notes-screen';
 import { accessClient } from '@repo/access/runtime/client';
-import { NativeThemeProvider } from '@repo/design-system/ui/native-theme';
+import { NativeThemeProvider } from '@repo/design-system/ui/native';
 import { nativeTokens } from '@repo/design-system/ui/native-tokens';
 import { noteRecord, renameNote } from '@repo/notes/contract/notes';
 import { notesClient } from '@repo/notes/runtime/client';

@@ -15,6 +15,21 @@ The [application owner](./application.md) composes one scoped runtime over those
 | Persistent data      | IndexedDB on web and op-sqlite on native               |
 | Reusable views       | `packages/design-system/ui/web.ts` and `native.ts`     |
 
+## One shape on both hosts
+
+Each host has the same parts, and each part has one owner:
+
+- `apps/<host>/src/main.ts` mounts the app root on its host. It passes the host's failure screen to `clientLifetime`, and defines no component.
+- `apps/<host>/lib/start.ts` gives `ClientApplication.layer` the storage, endpoint and device configuration of the host.
+- `apps/<host>/src/app.ts` composes routes, reports and navigation. It renders the pages of each feature and holds no feature copy.
+- `features/<name>/web/` and `native/` hold the pages and views of a feature. Its `model/` holds what both views share.
+- `packages/application/ui/client.ts` builds the application, mounts the root and shows `StartFailure` until the person retries.
+- `packages/application/ui/start-failure.ts` defines that screen once. `web.ts` and `native.ts` beside it render it.
+- The design system exports the same components with the same options on both hosts. `options.ts` types the options.
+
+Native components read their palette from `NativeThemeProvider`. So a component that renders them lists `nativeThemeReads` in its `reads`, and no call site passes colors.
+Web components take their colors from `theme.css`.
+
 ## Components and services
 
 Define props, Models and Messages with Schema. Keep `init`, `update` and
@@ -257,10 +272,9 @@ function, and `Reports` streams those sentences to the root view. Reports arrivi
 after startup update the view too, so a build that is older than its data is never
 quiet.
 
-A start that throws shows a failure and a Retry button. The composition
-roots in `apps/web/src/main.ts` and `apps/native/src/main.ts` own retry and
-resource disposal. Web restarts by loading the page; native closes its
-current Scope and mounts a new client.
+A start that throws shows a failure and a Retry button. `clientLifetime` owns
+retry and resource disposal. When a session ends, web loads the page again, and
+native mounts a new client in place.
 
 The object pool has three files. `packages/sync/runtime/confirmed.ts` holds the
 confirmed records: what the server sent, the groups and sync ID of each record,
@@ -285,6 +299,7 @@ cases.
 ## What to read when changing it
 
 - `apps/web/src/app.ts`, `packages/application/ui/routes.ts` and `apps/web/lib/start.ts`
+- `packages/application/ui/client.ts` and `features/notes/web/pages.ts`
 - `packages/sync/ui/client.ts`
 - [Client performance](./client-performance.md)
 - [Lint rules for client code](../setup/lint-rules.md#client-code)

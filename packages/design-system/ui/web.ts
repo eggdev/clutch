@@ -1,36 +1,23 @@
 import { Button as UiButton, Input } from '@effect/ui-kit';
 import type { Html } from '@effect/ui/html';
+import type { ButtonOptions, TextFieldOptions } from '@repo/design-system/ui/options';
 
-export function Button<M>(
-  h: Html.H<M>,
-  options: {
-    readonly onPress: M;
-    readonly disabled?: boolean;
-    readonly primary?: boolean;
-    readonly small?: boolean;
-  },
-) {
+export function Button<M>(h: Html.H<M>, options: ButtonOptions<M>) {
   return UiButton(h, {
     onPress: options.onPress,
     props: { disabled: options.disabled, focusableWhenDisabled: true },
-  }).class(
-    'shrink-0 inline-flex items-center justify-center rounded-control font-sans text-label font-semibold outline-none transition-control focus-visible:shadow-focus disabled:opacity-50 aria-disabled:opacity-50',
-    options.small ? 'h-9 px-3 pointer-coarse:h-control' : 'h-control px-4',
-    options.primary
-      ? 'bg-accent text-on-accent hover:bg-accent-hover active:bg-accent-hover'
-      : 'border border-line bg-surface text-fg hover:bg-hover active:bg-press',
-  );
+  })
+    .class(
+      'shrink-0 inline-flex items-center justify-center rounded-control font-sans text-label font-semibold outline-none transition-control focus-visible:shadow-focus disabled:opacity-50 aria-disabled:opacity-50',
+      options.small ? 'h-9 px-3 pointer-coarse:h-control' : 'h-control px-4',
+      options.primary
+        ? 'bg-accent text-on-accent hover:bg-accent-hover active:bg-accent-hover'
+        : 'border border-line bg-surface text-fg hover:bg-hover active:bg-press',
+    )
+    .children(options.label);
 }
 
-export function TextField<M>(
-  h: Html.H<M>,
-  options: {
-    readonly label: string;
-    readonly value: string;
-    readonly onUpdate: (value: string) => M;
-    readonly maxLength?: number;
-  },
-) {
+export function TextField<M>(h: Html.H<M>, options: TextFieldOptions<M>) {
   return Input(h, {
     props: { value: options.value },
     onUpdate: ({ value }) => options.onUpdate(value),
