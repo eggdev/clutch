@@ -2,7 +2,7 @@ import { Component, UiSchema } from '@effect/ui';
 import { Schema } from 'effect';
 
 export const StartFailureMessage = UiSchema.TaggedEnum({ ClickedRetry: {} });
-export const StartFailureEvents = UiSchema.TaggedEnum({ RequestedRetry: {} });
+const StartFailureEvents = UiSchema.TaggedEnum({ RequestedRetry: {} });
 
 /** The screen that `clientLifetime` shows when a start fails. Each host renders its own view of it. */
 export const startFailureDefinition = {
