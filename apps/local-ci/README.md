@@ -40,7 +40,7 @@ defaults: { cpus: 4, memory: 12g, timeout_minutes: 60 }
 action_overrides: { actions/upload-artifact: ea165f8d65b6e75b540449e92b4886f43607fa02 }
 repos:
   eggdev/clutch:
-    checks: [validate, journeys, secrets, commits, sast, agent-review]
+    checks: [validate, journeys, secrets, commits, sast]
     main: { checks: [validate, journeys, secrets, commits, sast] }
     authors: [eggdev, 'eggdev-clutch-bot[bot]']
     limits: { journeys: { cpus: 6 } }
@@ -90,8 +90,9 @@ repository's 1Password service account token in the neighboring `.op-token`
 file, also mode 600. Omit the environment setting if the project uses only the
 secrets file. Never commit either file. A referenced but absent secret stops
 the job before it starts; an intentionally empty alternative uses `NAME=`.
-For agent-review, provide `CLAUDE_CODE_OAUTH_TOKEN` and an empty
-`ANTHROPIC_API_KEY` when using OAuth, since its workflow references both names.
+Agent review is off until a credential exists; to enable it, add
+`CLAUDE_CODE_OAUTH_TOKEN` and `ANTHROPIC_API_KEY=` to the secrets file, add
+`agent-review` to the PR `checks` list, then restart the service.
 
 After saving config, run `systemctl --user restart local-ci`. Inspect
 `journalctl --user -u local-ci` for queued PR and push checks, then the commit's
