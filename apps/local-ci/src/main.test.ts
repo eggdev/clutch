@@ -137,3 +137,77 @@ test('poll runs main once, cancels superseded heads, posts statuses and preserve
     rmSync(temp, { recursive: true, force: true });
   }
 });
+
+test('a skipped draft sharing main head reruns when ready, but missing jobs are terminal', async () => {
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'local-ci-draft-'));
+  let draft = true;
+  const same = 'e'.repeat(40);
+  const runs: Array<{ draft: boolean; job: string }> = [];
+  const local = createPoller(dir, {
+    readSecrets: () => ({}),
+    fetchMirror: () => Promise.resolve(),
+    api: (_token, method, route) => {
+      if (method === 'POST') {
+        return Promise.resolve({});
+      }
+      if (route.includes('/pulls?')) {
+        return Promise.resolve([
+          {
+            number: 8,
+            draft,
+            user: { login: 'eggdev' },
+            head: { sha: same, repo: { full_name: 'eggdev/clutch', fork: false } },
+            base: { repo: {} },
+          },
+        ]);
+      }
+      if (route.includes('/commits/')) {
+        return Promise.resolve({ sha: same });
+      }
+      return Promise.resolve({ default_branch: 'main' });
+    },
+    runJob: (request) => {
+      runs.push({ draft: request.target.draft, job: request.job });
+      if (request.job === 'missing') {
+        return Promise.resolve({
+          state: 'error',
+          description: 'No pull_request job named missing at this commit',
+          terminal: true,
+        });
+      }
+      return Promise.resolve({
+        state: 'success',
+        description: request.target.draft ? 'Skipped' : 'Passed',
+        skipped: request.target.draft,
+      });
+    },
+  });
+  const settings: Config = {
+    ...config,
+    repos: {
+      'eggdev/clutch': {
+        checks: ['validate', 'missing'],
+        authors: ['eggdev'],
+        main: { checks: ['validate'] },
+      },
+    },
+  };
+  try {
+    local.initializeSlots(1);
+    await local.poll(settings, 'test');
+    await local.idle();
+    draft = false;
+    await local.poll(settings, 'test');
+    await local.idle();
+    expect(runs.filter((run) => run.job === 'validate')).toEqual([
+      { draft: true, job: 'validate' },
+      { draft: false, job: 'validate' },
+    ]);
+    expect(runs.filter((run) => run.job === 'missing')).toHaveLength(1);
+    await local.poll(settings, 'test');
+    await local.idle();
+    expect(runs).toHaveLength(3);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

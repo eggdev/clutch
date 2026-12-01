@@ -286,7 +286,7 @@ export async function runJob(request: JobRequest): Promise<Outcome> {
   try {
     const ready = await prepare(request, run, path.join(run, 'work', path.basename(request.repo)));
     if (typeof ready === 'string') {
-      return { state: 'error', description: ready };
+      return { state: 'error', description: ready, terminal: true };
     }
     return await runAct(request, id, run, ready);
   } finally {

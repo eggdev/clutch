@@ -75,6 +75,8 @@ export type Outcome = {
   /** The job's own `if:` was false. It runs again when the pull request leaves draft. */
   skipped?: boolean;
   cancelled?: boolean;
+  /** Planning cannot change at this commit; an explicit rerun can retry it. */
+  terminal?: boolean;
 };
 
 const fallbackLabels = ['ubuntu-latest', 'ubuntu-26.04', 'ubuntu-24.04', 'self-hosted'];

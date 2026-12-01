@@ -122,8 +122,13 @@ export function createPoller(stateDir = paths.state, overrides: Partial<typeof r
     await post(result.state, result.description);
     console.log(`${key} ${sha.slice(0, 8)} ${job}: ${result.state}: ${result.description}`);
     const record = seen.get(execution);
-    if (record && result.state !== 'error' && !result.cancelled) {
-      record.done[job] = result.skipped ? 'skipped' : 'done';
+    if (
+      record &&
+      (result.state !== 'error' || result.terminal) &&
+      !result.cancelled &&
+      !result.skipped
+    ) {
+      record.done[job] = 'done';
       await save();
     }
     running.delete(`${execution}/${job}`);
