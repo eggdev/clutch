@@ -14,8 +14,8 @@ the tree, and `validate` runs it as `check-factory`.
 | `models.yaml`              | Each model that an agent or a scorer may name                |
 
 Clutch installs this tree once, as a seed. The project owns it after that, so
-tune each prompt to the project. When Clutch changes its copy of a file, the
-sync PR names the file and links the change. Port what applies.
+tune each prompt to the project. No command syncs it later. To take a newer
+prompt, read Clutch's copy and port what applies in an ordinary pull request.
 
 The 5 stage agents are `triage`, `spec`, `implement`, `review` and `verify`.
 The foreman that hands work to them lives in C-Suite, so this tree has none.

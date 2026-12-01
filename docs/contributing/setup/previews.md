@@ -1,7 +1,8 @@
 # Previews
 
-Each PR gets its own preview deploy. A merge to `main` deploys production. There
-is no staging step.
+A merge to `main` deploys production. There is no staging step. Whether each PR
+also gets a preview deploy depends on the hosting that kickoff chooses. The slot
+below records it.
 
 The [Deploy workflow](../../../.github/workflows/deploy.yml) runs after each
 green CI run of a push to `main`, one run at a time. `deploy:` in `clutch.yaml`

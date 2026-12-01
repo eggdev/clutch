@@ -9,6 +9,9 @@ existing project, the installer puts the checkout on the branch
 `template/install`. The skill reads the manifest on that branch and continues
 from the stage it finds there.
 
+In a repository made from the GitHub template, kickoff first removes Clutch's
+own records with `tools/kickoff-strip.ts`.
+
 Kickoff starts with a setup checklist: app access, sign-in and its provider,
 multi-tenancy, MCP and the other capabilities. The owner accepts or edits it
 in one reply. In an existing project, the code fills in the first draft.

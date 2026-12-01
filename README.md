@@ -53,6 +53,9 @@ mise install && mise exec -- bun install
 # Open this folder in your agent interface and run the kickoff skill.
 ```
 
+The template copies Clutch's own records too: its tracker, friction log,
+changelog and fleet. Kickoff strips them first, with `tools/kickoff-strip.ts`.
+
 Kickoff opens with a setup checklist: access, the sign-in provider, tenancy,
 MCP and the other capabilities. It applies the engineering defaults without
 asking, and spends the interview on product decisions. The choices go into
