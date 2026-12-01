@@ -7,18 +7,13 @@ import { AppRoute } from '@repo/application/ui/routes';
 import { Effect, Layer } from 'effect';
 
 import { application } from '@/lib/start';
-import { App } from '@/src/app';
+import { App, routed } from '@/src/app';
 
 NativeApp.register(
   Layer.effectDiscard(
     clientLifetime(
       application,
-      NativeApp.mountEffect(App, NativeRouter.props(AppRoute)).pipe(
-        Effect.provide(
-          NativeRouter.layer({ routes: AppRoute, prefixes: ['clutch://', 'clutch-dev://'] }),
-        ),
-        Effect.andThen(Effect.never),
-      ),
+      routed(NativeApp.mountEffect(App, NativeRouter.props(AppRoute))),
       showStartFailure,
     ).pipe(Effect.forever),
   ),

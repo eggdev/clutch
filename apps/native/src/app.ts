@@ -18,27 +18,17 @@ import { Reports } from '@repo/sync/ui/reports';
 import { Effect, Schema } from 'effect';
 import { AsyncResult } from 'effect/reactivity';
 
-const NavigationMessage = UiSchema.TaggedEnum({ ClickedHome: {}, ClickedBack: {} });
-class Navigate extends Command.Service<Navigate>()('Navigate', { args: { back: Schema.Boolean } }) {
+const NavigationMessage = UiSchema.TaggedEnum({ ClickedBack: {} });
+class GoBack extends Command.Service<GoBack>()('GoBack', {}) {
   static readonly layer = this.toLayer(
-    Router.Router.pipe(
-      Effect.map(
-        (router) =>
-          ({ back }) =>
-            back ? router.back : router.navigate('/'),
-      ),
-    ),
+    Router.Router.pipe(Effect.map((router) => () => router.back)),
   );
 }
-/**
- * The app header, in the page's theme. It shows Back while the stack can go back, and Home on every page but
- * Home.
- */
+/** The app header, in the page's theme. It shows Back while the stack can go back. */
 const Navigation = Native.component({
   name: 'Navigation',
   props: Schema.Struct({
     canGoBack: Schema.Boolean,
-    atHome: Schema.Boolean,
     alert: Schema.optional(Schema.String),
   }),
   model: Schema.Null,
@@ -48,8 +38,7 @@ const Navigation = Native.component({
   .make({
     init: () => null,
     update: {
-      ClickedHome: ($) => $.run(Navigate.make({ back: false })),
-      ClickedBack: ($) => $.run(Navigate.make({ back: true })),
+      ClickedBack: ($) => $.run(GoBack.make()),
     },
     view: (h) =>
       Header(h).children(
@@ -69,12 +58,10 @@ const Navigation = Native.component({
           .children(
             h.props.canGoBack &&
               Button(h, { label: 'Back', onPress: NavigationMessage.ClickedBack() }),
-            !h.props.atHome &&
-              Button(h, { label: 'Home', onPress: NavigationMessage.ClickedHome() }),
           ),
       ),
   })
-  .pipe(Component.provide(Navigate.layer));
+  .pipe(Component.provide(GoBack.layer));
 
 const NotFound = Native.component({
   name: 'NotFound',
@@ -117,7 +104,6 @@ export const App = Native.component({
             Navigation(h, {
               props: {
                 canGoBack: stack.length > 1,
-                atHome: stack.at(-1)?.route._tag === 'Home',
                 ...(AsyncResult.isSuccess(h.queries.reports) &&
                   h.queries.reports.value.length > 0 && {
                     alert: h.queries.reports.value.join(' '),
@@ -138,3 +124,18 @@ export const App = Native.component({
       }),
   })
   .pipe(Component.provide(Reports.layer));
+
+/**
+ * Runs `mount` under the app's Router for as long as the app runs.
+ *
+ * The Router's Layer lives as long as the effect it is provided to, and `mount` returns once the root has
+ * mounted. So the provide wraps the wait too: a Router closed after the mount still pushes, but no longer hears
+ * the history pop that Back and the iOS edge swipe make (CL-973).
+ */
+export const routed = <E, R>(mount: Effect.Effect<unknown, E, R>) =>
+  mount.pipe(
+    Effect.andThen(Effect.never),
+    Effect.provide(
+      NativeRouter.layer({ routes: AppRoute, prefixes: ['clutch://', 'clutch-dev://'] }),
+    ),
+  );
