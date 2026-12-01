@@ -136,6 +136,8 @@ export type SaveResult = 'saved' | 'cleared';
  * docs/contributing/architecture/client.md#local-database.
  */
 export type LocalDatabase = {
+  /** Releases this handle, its listeners and writer lock without deleting any rows. */
+  readonly close: () => Promise<void>;
   /** Every row as one state, the waiting transactions in the order they were added. */
   readonly read: () => Promise<PoolState | undefined>;
   /**

@@ -1,5 +1,6 @@
+import { createdNote } from '@repo/notes/contract/crud';
 import { countNotes } from '@repo/notes/jobs/count-notes';
-import { insertNote, toChange } from '@repo/notes/repo/notes';
+import { insertNote, toChange, toRow } from '@repo/notes/repo/notes';
 import type { DrizzleDatabase } from '@repo/sync/service/database';
 import { Outbox } from '@repo/sync/service/jobs';
 import { Clock, Effect } from 'effect';
@@ -22,7 +23,13 @@ export function addNote(
 ) {
   return Effect.gen(function* () {
     const now = new Date(yield* Clock.currentTimeMillis);
-    const row = yield* insertNote(db, { ...note, createdAt: now, updatedAt: now });
+    const row = yield* insertNote(
+      db,
+      toRow(
+        createdNote(undefined, note.id, note.spaceId, note.title, now.toISOString()),
+        note.organizationId,
+      ),
+    );
     // The count job runs after this transaction commits, so the screen
     // never counts the notes of a space itself.
     const outbox = yield* Outbox;

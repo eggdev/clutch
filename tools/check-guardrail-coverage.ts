@@ -2,6 +2,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 
 import { guardrailList } from '@tools/agent-hooks/guard-guardrails';
+import { Option } from 'effect';
 
 /**
  * Each file that a check, a lint plugin or a hook reads must be a guardrail
@@ -67,7 +68,8 @@ export function filesRead(root: string): Map<string, Set<string>> {
     }
     seen.add(script);
     const text = readFileSync(path.join(root, script), 'utf-8');
-    for (const [, specifier] of text.matchAll(toolImport)) {
+    for (const match of text.matchAll(toolImport)) {
+      const specifier = Option.getOrThrow(Option.fromUndefinedOr(match[1]));
       const target = importTarget(root, specifier);
       if (target) {
         note(target, script);
@@ -75,7 +77,7 @@ export function filesRead(root: string): Map<string, Set<string>> {
       }
     }
     for (const match of text.matchAll(literal)) {
-      const value = match[2];
+      const value = Option.getOrThrow(Option.fromUndefinedOr(match[2]));
       if (value.length > 2 && value.includes('.') && isFile(root, value)) {
         note(value, script);
       }

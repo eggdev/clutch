@@ -36,7 +36,7 @@ The agent runs on the cheapest model, `claude-haiku-5-5`, because it runs every 
 
 ## Adopt
 
-1. Keep `.github/workflows/security.yml`, which `clutch sync` brings.
+1. Keep `.github/workflows/security.yml`, included by the initial installer.
 2. Do the setup above.
 3. Set `security_agent_loop` to `adopted` in `clutch.yaml`.
 

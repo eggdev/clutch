@@ -114,7 +114,7 @@ export function guardDevServers(payload: Payload, _context: HookContext): Outcom
   if (refusal) {
     return deny(refusal);
   }
-  const line = payload.tool_input?.command;
+  const line = payload.tool_input?.['command'];
   const hit = typeof line === 'string' ? directStart(line) : null;
   if (!hit) {
     return (typeof line === 'string' && commandNudge(line)) || { exitCode: 0 };

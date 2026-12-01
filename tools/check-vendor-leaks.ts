@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 
 import { parseRegistry, readRegistry } from '@tools/lint/import-policy.mjs';
+import { Option } from 'effect';
 
 /**
  * No public section shows a vendor. Lint keeps vendor imports out of public
@@ -18,7 +19,7 @@ export async function productPackages(root: string): Promise<Array<string>> {
   for await (const file of new Bun.Glob('packages/*/package.json').scan({ cwd: root })) {
     const manifest = await Bun.file(path.join(root, file)).json();
     if ((manifest.nx?.tags ?? []).includes('type:package')) {
-      names.push(file.split('/')[1]);
+      names.push(Option.getOrThrow(Option.fromUndefinedOr(file.split('/')[1])));
     }
   }
   return names.toSorted();
@@ -39,7 +40,8 @@ export async function findVendorLeaks(root: string): Promise<Array<string>> {
     const pattern = `{${publicSections.join(',')}}/**/*.d.ts`;
     for await (const declaration of new Bun.Glob(pattern).scan({ cwd: out })) {
       const text = await Bun.file(path.join(out, declaration)).text();
-      for (const [, value] of text.matchAll(specifier)) {
+      for (const match of text.matchAll(specifier)) {
+        const value = Option.getOrThrow(Option.fromUndefinedOr(match[1]));
         const vendor = vendors.find((rule: { pattern: RegExp }) => rule.pattern.test(value));
         if (vendor) {
           problems.push(

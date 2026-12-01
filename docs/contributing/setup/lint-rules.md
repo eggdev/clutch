@@ -2,7 +2,7 @@
 
 [`oxlint.config.ts`](../../../oxlint.config.ts) holds the lint baseline. It
 extends the `core` preset of [Ultracite](https://github.com/haydenbleasel/ultracite),
-adds the Ultracite React preset for [client code](#client-code), and then
+configures Effect UI boundaries for [client code](#client-code), and then
 states each choice that differs from them. The repository import policy
 is in the same file. See [import boundaries](../import-boundaries.md).
 
@@ -38,7 +38,8 @@ The comments in `oxlint.config.ts` are the record. In short:
 | Added         | `anti-slop/no-chained-type-assertions` and `anti-slop/no-widen-then-assert` from Ultracite's anti-slop plugin. They reject `x as unknown as T`. The rest of that preset stays off |
 | Default files | Config files, lint plugins and Worker entries (`apps/*/src/worker.ts`) that a tool loads by default export may use one                                                            |
 
-`typescript/no-explicit-any` and `no-warning-comments` come from the preset. A
+`typescript/no-explicit-any`, non-null assertions and TypeScript suppression
+comments are explicitly forbidden. `no-warning-comments` comes from the preset. A
 marker comment such as FIXME or HACK fails lint. Record the work in an issue.
 
 ## CSS
@@ -162,22 +163,20 @@ name that does not navigate passes.
 
 ## Client code
 
-Client code runs in the browser or on a device. It is `apps/app`, `features/`
-and the `ui/` of each package. The `contract/` and the client `commands/` of a
-package run there too. `oxlint.config.ts` applies these rules to client code.
-The import and network rows also apply to `contract/` and `commands/`, through
-the `portable` files in `oxlint.config.ts`:
+Client code runs in the browser or on a device. It includes `apps/web`,
+`apps/native`, features and each package's `ui/` section. Portable contracts
+and local commands run there too.
 
-| Rule                                                   | Rejects                                                                                                                         |
-| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
-| The Ultracite React preset                             | React mistakes, with the React Compiler rules as errors. A component is a function declaration                                  |
-| `no-restricted-imports`                                | `useEffect`, `useLayoutEffect` and `useInsertionEffect`, in any code outside `packages/sync/ui/`                                |
-| `no-restricted-imports`                                | A value import from `effect`, `effect/*` or `@repo/*/types/*`. A type import passes                                             |
-| `no-restricted-globals` and `no-restricted-properties` | `fetch`, `WebSocket`, `XMLHttpRequest`, `EventSource`, `indexedDB`, `localStorage`, `sessionStorage` and `navigator.sendBeacon` |
+| Rule                                                   | Rejects                                                          |
+| ------------------------------------------------------ | ---------------------------------------------------------------- |
+| `no-restricted-imports`                                | React imports in application views; use Effect UI                |
+| `no-restricted-globals` and `no-restricted-properties` | Direct network and device storage outside the sync engine        |
+| `repo-effect/run-at-edges`                             | Running Effect in reusable services or feature code              |
+| `repo-components/design-system-only`                   | Wrapped raw controls, including Effect UI builders and kit calls |
 
-Only the sync engine, `packages/sync`, uses the network and device storage.
-Test files may import Effect, because they run Test Layers. The effect-hook ban
-holds in tests too. See [local first](../../principles/local-first.md).
+Effect and Schema value imports are allowed. Typed Queries read the pool;
+Commands write through it. The sync engine owns transport and persistence.
+See [local first](../../principles/local-first.md).
 
 ## Escape hatches
 
@@ -185,15 +184,13 @@ A type assertion tells the compiler to trust a value, so a wrong shape gets
 through. `typescript/consistent-type-assertions` rejects `as` and angle
 casts in apps, features and packages. `as const` stays allowed.
 
-- A repo mapping in `repo/`, a helper in `testing/` and a test file may
-  assert a type. A repo maps database rows to records, and a test builds
-  what it needs.
-- Product code narrows instead. It decodes with a schema at the boundary, or
-  checks a record with the `is` check of its record in `contract/`, or types
-  the source.
-- Each other escape hatch lives in a guardrail file. Agent review gives a new
-  hatch an `owner` finding, so the owner decides. See
-  [guardrail files](../harness-engineering.md#guardrail-files).
+Production repository mappings follow the same boundary-validation rule as other
+application code. Renaming an app does not weaken the assertion ban.
+
+Tooling and test fixtures retain their existing type-assertion policy. Chained
+assertions, explicit `any`, non-null assertions and TypeScript suppression
+comments remain forbidden throughout the repository. Runtime data crosses a
+Schema or an explicit narrowing check before application logic uses it.
 
 ## Test files
 
@@ -213,14 +210,15 @@ assertion, and tests that only check that a value exists. See
 
 The `repo-effect` plugin,
 [`tools/lint/effect-policy.mjs`](../../../tools/lint/effect-policy.mjs), has
-three rules. `tools/lint/client-rules.test.ts` proves each rule with code that
+four rules. `tools/lint/client-rules.test.ts` proves each rule with code that
 passes and code that fails.
 
-| Rule               | Rejects                                                                                                                  |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------ |
-| `run-at-edges`     | `Effect.runPromise` and the other run calls outside `runtime/`, an app, `tools/` or a test                               |
-| `tagged-errors`    | `throw`, an `async` function or `new Promise` in `service/` and `.server.ts` files of a `type:package` package           |
-| `no-react-effects` | `React.useEffect` and the other effect hooks through a default or namespace import of React, outside `packages/sync/ui/` |
+| Rule                       | Rejects                                                                                                                  |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `pure-component-callbacks` | Direct I/O, async handlers and Effect runners inside component initialization, updates, views and head callbacks         |
+| `run-at-edges`             | `Effect.runPromise` and the other run calls outside `runtime/`, an app, `tools/` or a test                               |
+| `tagged-errors`            | `throw`, an `async` function or `new Promise` in `service/` and `.server.ts` files of a `type:package` package           |
+| `no-react-effects`         | `React.useEffect` and the other effect hooks through a default or namespace import of React, outside `packages/sync/ui/` |
 
 A `type:tool` package, such as `packages/runtime`, is exempt from
 `tagged-errors`.
@@ -265,7 +263,7 @@ proves it with code that passes and code that fails.
 
 A component responds to its container, so only the app shell reads the
 window width. The rule's `shell` option in `oxlint.config.ts` lists the shell
-files: the root layout, `apps/app/app/_layout+ssg.tsx`. Tests and `testing/`
+files: the root layout, `apps/web/src/app.ts`. Tests and `testing/`
 are exempt. A query that does not read the width passes, such as
 `(prefers-reduced-motion: reduce)`. A query that is not a string literal
 fails, because lint cannot read it. A `matchMedia` or a window under a local
@@ -306,3 +304,14 @@ mise exec -- bun x oxlint --fix <paths>
 
 The pre-commit hook runs `oxlint --fix` and `stylelint --fix` on staged files. See
 [Git hooks](./checks.md#git-hooks).
+
+## Shared feature behavior
+
+Feature web/native components consume the shared Definition and Logic emitted
+under `model/`. The feature ownership policy checks declarations and imports.
+Commands, Queries, Subscriptions and domain command imports belong to the shared
+model. Ordinary platform components do not replace shared init/update logic.
+A platform-only control may own focus, hover, drawers or similar transient state
+under its explicit `presentation/` section. Host command composition remains a
+platform adapter; the rule does not infer business semantics from expressions.
+See [application ownership](../architecture/application.md).

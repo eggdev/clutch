@@ -18,7 +18,7 @@ name: Auto-merge
 #   approval hands the PR to a dispatch from the default branch.
 # - A completed CI or Agent review run on an agent's `clutch/` PR, a `revert/`
 #   PR that the Auto-revert net opened, or a bot's `renovate/`, `gardening/` or
-#   `clutch-sync/` PR. A green agent PR merges with no session. A session that
+#   bot PR. A green agent PR merges with no session. A session that
 #   is still working keeps its PR a draft. When CI turns green on the default
 #   branch, each open agent PR is judged again, since a red main may have held it.
 #
@@ -61,7 +61,6 @@ jobs:
       (startsWith(github.event.workflow_run.head_branch, 'revert/') ||
       startsWith(github.event.workflow_run.head_branch, 'renovate/') ||
       startsWith(github.event.workflow_run.head_branch, 'gardening/') ||
-      startsWith(github.event.workflow_run.head_branch, 'clutch-sync/') ||
       startsWith(github.event.workflow_run.head_branch, 'clutch/'))) ||
       (github.event_name == 'workflow_dispatch' &&
       github.ref == format('refs/heads/{0}', github.event.repository.default_branch))

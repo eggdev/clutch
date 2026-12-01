@@ -217,3 +217,17 @@ test('lint-counts prints one path:count line for each file that breaks the rule'
     ),
   ).toEqual(['apps/a.tsx:1', 'apps/b.tsx:2']);
 });
+
+test('Effect UI builder controls and kit imports use the design system', async () => {
+  expect(
+    await lint({
+      'features/notes/web/view.ts': 'export const view = (h) => h.button.children(h.input);',
+      'features/notes/native/view.ts':
+        "import { Pressable as Tap } from '@effect/ui-native/kit'; export const view = (h) => Tap(h, {});",
+    }),
+  ).toEqual([
+    'features/notes/native/view.ts <Tap> Button',
+    'features/notes/web/view.ts <h.button> Button',
+    'features/notes/web/view.ts <h.input> TextField',
+  ]);
+});

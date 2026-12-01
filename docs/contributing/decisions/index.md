@@ -60,6 +60,10 @@ A record amended more than once lists each amending record:
 - [0005](./0005-the-owner-signs-off-what-cannot-be-paid-back.md): the owner signs off a major change, a contract break, a credential, auth, access, identity and a migration that can lose data. Other changes merge on proof, and the owner pays a problem back.
 - [0006](./0006-no-cap-on-the-blocking-checks.md): no cap on the blocking checks, no not-doing list and no monthly target for checks. A check stays only when it stops a real mistake, and in a session a rule changes on the owner's word.
 
+- [0007](./0007-separate-effect-ui-hosts.md): separate Effect UI web and native hosts share domain logic and durable sync; no universal React view tree.
+
+- [0008](./0008-shared-effect-application-and-manual-upgrades.md): one scoped Effect application supplies separate hosts; generated projects own their files and teams apply upgrades manually.
+
 ## Historical
 
 - [0003](./0003-a-pure-clutch-sync-takes-owner-findings-as-approved-upstream.md): a pure Clutch sync's owner findings held no PR. Record 0005 supersedes it, and no model finding holds a merge.

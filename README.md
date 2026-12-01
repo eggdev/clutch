@@ -28,8 +28,7 @@ mise exec -- bun install
 mise exec -- bun run dev
 ```
 
-- `http://app.clutch.localhost:1355` opens the app in a browser: One, React
-  and React Native for Web. The notes example shows the sync engine. Open it in two
+- `http://clutch.localhost:1355` opens the app in a browser: Effect UI and Vite. The notes example shows the sync engine. Open it in two
   tabs, and an edit in one shows in the other.
 - `http://api.clutch.localhost:1355` is the API: Bun and Effect, with
   Postgres in the process through PGlite. It needs no database server.
@@ -60,19 +59,15 @@ asking, and spends the interview on product decisions. The choices go into
 project intent. In an existing project, the survey fills the checklist from
 the code and leaves unknowns open.
 
-## Add review tooling to an existing project
+## Adopt tooling and upgrade deliberately
 
-From the receiving project's root, use a current committed template clone:
+A generated project owns its files. There is no project synchronization command,
+update workflow or special merge exemption. Teams review upstream changes and
+apply the parts their project needs through ordinary pull requests.
 
-```sh
-bun <clutch clone>/apps/cli/src/main.ts sync --only review --check --json
-bun <clutch clone>/apps/cli/src/main.ts sync --only review
-```
-
-Then ask the agent to use setup-verification to author the project's committed
-`.agents/skills/verify/SKILL.md`. Updates use the same command. A shared file
-that the project edited needs the owner's keep-or-take decision. A review sync
-does not switch branches or replace product configuration. See [the CLI](./apps/cli/README.md) and
+For an existing project, use the initial installer from a reviewed template
+revision and inspect its proposed changes. Author the project's verification
+skill with setup-verification. See [the CLI](./apps/cli/README.md) and
 [review architecture](./docs/contributing/architecture/review-runtime.md).
 
 ## What is universal and what is per project

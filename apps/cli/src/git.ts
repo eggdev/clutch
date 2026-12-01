@@ -46,7 +46,7 @@ function readLink(file: string): string | null {
 export const gitProgram = gitProgramOf({
   platform: process.platform,
   which: (name) => Bun.which(name),
-  developerDir: process.env.DEVELOPER_DIR,
+  developerDir: process.env['DEVELOPER_DIR'],
   readLink,
   exists: existsSync,
 });
@@ -69,4 +69,10 @@ export async function gitOrThrow(cwd: string, ...args: Array<string>) {
     throw new Error(`git ${args.join(' ')} failed in ${cwd}: ${result.err}`);
   }
   return result.out;
+}
+
+/** The checkout containing cwd, or cwd when the command also works outside Git. */
+export async function repositoryRoot(cwd: string): Promise<string> {
+  const top = await git(cwd, 'rev-parse', '--show-toplevel');
+  return top.ok ? top.out : cwd;
 }

@@ -86,7 +86,10 @@ export async function markStage(options: {
     // A stage that runs again before the PR exists replaces its own work, so only its latest marker stays.
     const saved = earlier.filter((stage) => stage.role !== role);
     await mkdir(path.dirname(file), { recursive: true });
-    await writeFile(file, `${JSON.stringify([...saved, { role, head, note }], null, 2)}\n`);
+    await writeFile(
+      file,
+      `${JSON.stringify([...saved, { role, head, ...(note === undefined ? {} : { note }) }], null, 2)}\n`,
+    );
     return { status: 'saved', role, head, file };
   }
   if (!repo) {
@@ -102,7 +105,7 @@ export async function markStage(options: {
   const comments = [];
   for (const [stage, early] of [
     ...saved.map((one) => [one, true] as const),
-    [{ role, head, note }, false] as const,
+    [{ role, head, ...(note === undefined ? {} : { note }) }, false] as const,
   ]) {
     const prefix = marker(stage.role, stage.head);
     const comment = await upsertComment({

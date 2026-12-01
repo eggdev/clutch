@@ -90,13 +90,8 @@ ask it.
 Apply routine setup using the checklist reference. Use these prompts only for
 remaining gaps; do not re-ask platform choices or facts the code supplies.
 
-- Which profile does each client app use? Default: One with Expo and React
-  Native, as `apps/app` ships, on the web, iOS and Android. Propose Vite with
-  TanStack Router only for a web-only app, or Next.js only when public pages
-  need server rendering for search. Write the profile in the
-  architecture index. It is not a decision record.
-- On native, which Tailwind binding? Look up which binding supports the
-  Tailwind version of the web build, and bring its version.
+- Which Effect UI hosts ship: web, iOS, Android? Keep the selected hosts and
+  their shared domain logic; record the platforms in the architecture index.
 - Which deploy target for each app?
 - What should the product feel like? Draft the theme in
   `docs/contributing/architecture/styling.md`: the value of each role in each

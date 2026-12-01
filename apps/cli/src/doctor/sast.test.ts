@@ -8,7 +8,7 @@ const config = (sast?: ClutchConfig['sast']) =>
   ({
     schemaVersion: 1,
     project: 'shop',
-    template: { repo: 'acme/clutch', mode: 'sync' },
+    template: { repo: 'acme/clutch' },
     capabilities: {},
     ...(sast ? { sast } : {}),
   }) as ClutchConfig;

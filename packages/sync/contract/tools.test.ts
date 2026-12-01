@@ -3,6 +3,7 @@ import { expect, test } from 'bun:test';
 import { command } from '@repo/sync/contract/command';
 import { defineContract } from '@repo/sync/contract/define';
 import { list, optional, oneOf, shape, text } from '@repo/sync/contract/fields';
+import type { Fields } from '@repo/sync/contract/fields';
 import { defineGroup } from '@repo/sync/contract/groups';
 import { load, record } from '@repo/sync/contract/record';
 import { toolName, toolsOf } from '@repo/sync/contract/tools';
@@ -49,7 +50,7 @@ test('a tool takes its name, its words and its input schema from its command', (
         },
         spaceId: { type: 'string' },
         title: { type: 'string', maxLength: 200 },
-        pinned: { type: ['boolean', 'null'] },
+        pinned: { anyOf: [{ type: 'boolean' }, { type: 'null' }] },
       },
       required: ['spaceId', 'title'],
       additionalProperties: false,
@@ -79,7 +80,7 @@ test('a command that removes, repeats or reaches outside says so in its annotati
     idempotentHint: false,
     openWorldHint: true,
   });
-  expect(tools[1]?.inputSchema.properties).toEqual({ spaceId: { type: 'string' }, extra: {} });
+  expect(tools[1]?.inputSchema['properties']).toEqual({ spaceId: { type: 'string' }, extra: {} });
 });
 
 test('a command with no tool is not offered, and the list is sorted by name', () => {
@@ -125,7 +126,7 @@ test('each new field kind has its JSON Schema, and an optional kind may be null'
           additionalProperties: false,
         },
       },
-      note: { type: ['string', 'null'] },
+      note: { anyOf: [{ type: 'string' }, { type: 'null' }] },
       summary: {
         anyOf: [
           {
@@ -216,4 +217,45 @@ test('a load function with the tool none gives no read tool', () => {
   expect(
     toolsOf([defineContract('notes', { records: [noteRecord], commands: [], loads: [hidden] })]),
   ).toEqual([]);
+});
+
+test('unconstrained arrays and empty object shapes retain their JSON types through nesting', () => {
+  const empty = { type: 'object', additionalProperties: false };
+  const input = {
+    array: 'array',
+    nullableArray: 'array?',
+    empty: shape({}),
+    nested: list(optional(shape({}))),
+    arrays: list('array'),
+  } as const;
+  const declared = command('notes/types', {
+    ...base,
+    input,
+    tool: { does: 'adds', idempotent: true, closed: true, says: 'Check types.' },
+  });
+  const [tool] = toolsOf([
+    defineContract('notes', { records: [], commands: [declared], loads: [] }),
+  ]);
+  expect(tool?.inputSchema['properties']).toEqual({
+    array: { type: 'array' },
+    nullableArray: { anyOf: [{ type: 'array' }, { type: 'null' }] },
+    empty,
+    nested: { type: 'array', items: { anyOf: [empty, { type: 'null' }] } },
+    arrays: { type: 'array', items: { type: 'array' } },
+  });
+});
+
+test('an empty caller input remains a closed object, including commands with only a time stamp', () => {
+  const inputs: ReadonlyArray<Fields> = [{}, { at: 'now' }];
+  for (const input of inputs) {
+    const declared = command('notes/empty', {
+      ...base,
+      input,
+      tool: { does: 'adds', idempotent: true, closed: true, says: 'No caller fields.' },
+    });
+    const [tool] = toolsOf([
+      defineContract('notes', { records: [], commands: [declared], loads: [] }),
+    ]);
+    expect(tool?.inputSchema).toEqual({ type: 'object', additionalProperties: false });
+  }
 });

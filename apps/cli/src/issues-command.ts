@@ -4,8 +4,9 @@ import { parseArgs } from 'node:util';
 
 import { intakeOf } from '@/clutch-config/intake';
 import { loadClutchConfig } from '@/clutch-config/load';
+import { commandResult } from '@/command-result';
 import { formatFile, formatText } from '@/format';
-import { git } from '@/git';
+import { repositoryRoot } from '@/git';
 import { newIssue } from '@/issues/new';
 import { nextIssue } from '@/issues/next';
 import { frontmatter, ownerPattern, readIssues, statuses } from '@/issues/parse';
@@ -14,12 +15,6 @@ import { renderTracker, trackerFile } from '@/issues/render';
 
 const usage =
   'Usage: clutch issues [--write | --check [--fresh]] [--json]\n       clutch issues next [--stack] [--json]\n       clutch issues set <id> <status> [--pr URL] [--owner NAME]\n       clutch issues new --phase P --title TEXT [--depends CL-NNN,...] [--owner NAME] [--range CL-NNN..CL-NNN] [--json]';
-
-/** The repository that holds `cwd`, or `cwd` when it is not in one. */
-async function repoRoot(cwd: string) {
-  const top = await git(cwd, 'rev-parse', '--show-toplevel');
-  return top.ok ? top.out : cwd;
-}
 
 function describe(error: IssueError) {
   return [error.file, error.field, error.message].filter(Boolean).join(': ');
@@ -62,7 +57,7 @@ async function setIssue(
   if (!issue) {
     throw new Error(`No issue ${id} in .clutch/issues.`);
   }
-  if (!(statuses as ReadonlyArray<string>).includes(status)) {
+  if (status === undefined || !(statuses as ReadonlyArray<string>).includes(status)) {
     throw new Error(`Status must be one of ${statuses.join(', ')}.`);
   }
   if (options.owner !== undefined && !ownerPattern.test(options.owner)) {
@@ -70,10 +65,10 @@ async function setIssue(
   }
   const values: Record<string, string> = { status };
   if (options.pr !== undefined) {
-    values.pr = `'${options.pr}'`;
+    values['pr'] = `'${options.pr}'`;
   }
   if (options.owner !== undefined) {
-    values.owner = options.owner;
+    values['owner'] = options.owner;
   }
   const file = path.join(root, issue.file);
   await writeFile(file, setFields(await readFile(file, 'utf-8'), values));
@@ -133,7 +128,7 @@ async function run(args: Array<string>, cwd: string): Promise<number> {
     },
   });
   const [action, ...rest] = positionals;
-  const root = await repoRoot(cwd);
+  const root = await repositoryRoot(cwd);
   const { issues, errors } = await readIssues(root);
   if (errors.length > 0) {
     if (values.json) {
@@ -145,7 +140,10 @@ async function run(args: Array<string>, cwd: string): Promise<number> {
   }
 
   if (action === 'next' && rest.length === 0) {
-    const issue = nextIssue(issues, { stack: values.stack, ready: await readyStates(root) });
+    const issue = nextIssue(issues, {
+      ...(values.stack === undefined ? {} : { stack: values.stack }),
+      ready: await readyStates(root),
+    });
     if (values.json) {
       console.log(JSON.stringify({ schemaVersion: 1, issue: issue ?? null }));
     } else {
@@ -187,16 +185,6 @@ async function run(args: Array<string>, cwd: string): Promise<number> {
 }
 
 /** `clutch issues`: list, pick and update the issues in `.clutch/issues`. */
-export async function issuesCommand(args: Array<string>, cwd: string): Promise<number> {
-  try {
-    return await run(args, cwd);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    if (args.includes('--json')) {
-      console.log(JSON.stringify({ schemaVersion: 1, status: 'error', message }));
-    } else {
-      console.error(message);
-    }
-    return 1;
-  }
+export function issuesCommand(args: Array<string>, cwd: string): Promise<number> {
+  return commandResult(() => run(args, cwd), args.includes('--json'));
 }

@@ -3,6 +3,7 @@ import { expect, test } from 'bun:test';
 import { inRepo } from '@tools/testing/in-repo';
 import {
   builtFiles,
+  buildVersion,
   pageFor,
   precacheList,
   serviceWorkerSource,
@@ -61,15 +62,15 @@ test('the sync chunks are the transport and its imports, without first-screen ch
 });
 
 test('a new build gets a new cache name, and the worker caches the list it was given', () => {
-  const one = serviceWorkerSource(['/', '/assets/a.js']);
-  const two = serviceWorkerSource(['/', '/assets/b.js']);
+  const one = serviceWorkerSource(['/', '/assets/a.js'], 'one');
+  const two = serviceWorkerSource(['/', '/assets/b.js'], 'two');
   expect(cacheNameOf(one)).not.toBe(cacheNameOf(two));
   expect(one).toContain('const urls = ["/","/assets/a.js"]');
 });
 
 test('a navigation gets the page of its path, or the home page', () => {
   const urls = ['/', '/index.html', '/notes.html', '/team/index.html'];
-  expect(serviceWorkerSource(urls)).toContain('pageFor(urls, url.pathname)');
+  expect(serviceWorkerSource(urls, 'version')).toContain('pageFor(urls, url.pathname)');
   expect(
     ['/', '/notes', '/notes/', '/team', '/missing'].map((path) => pageFor(urls, path)),
   ).toEqual(['/index.html', '/notes.html', '/notes.html', '/team/index.html', '/index.html']);
@@ -81,4 +82,15 @@ test('the build writes the sync chunks into the boot script, and needs the marke
     '<script>const syncChunks = ["/assets/transport-e.js"];</script>',
   );
   expect(() => withSyncChunks('<script></script>', [])).toThrow('Restore it from the template');
+});
+
+const version = (html: string) =>
+  inRepo({ 'index.html': html }, (root) => buildVersion(root, ['index.html']));
+
+test('HTML contents change the worker even when the asset URLs do not change', async () => {
+  expect(await version('first')).not.toBe(await version('second'));
+  const worker = serviceWorkerSource(['/index.html'], 'new');
+  expect(worker).not.toContain('skipWaiting');
+  expect(worker).not.toContain('clients.claim');
+  expect(worker).toContain('caches.open(cacheName).then((cache) => cache.match(key))');
 });

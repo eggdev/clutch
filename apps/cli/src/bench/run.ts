@@ -40,6 +40,10 @@ function exec(
 ) {
   return new Promise<Exec>((resolve, reject) => {
     const [file, ...args] = command;
+    if (!file) {
+      reject(new Error('A benchmark command must name an executable.'));
+      return;
+    }
     const child = spawn(file, args, {
       cwd: options.cwd,
       env: options.env,

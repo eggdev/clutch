@@ -4,6 +4,7 @@ import { rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import { gitOrThrow } from '@/git';
+import { commitAll } from '@/testing/git-repo';
 import { main, phaseFile, project, routed } from '@/testing/ticket-project';
 
 test('deploy done exits 1 while a linked pull request is open, and the worktree goes after the merge', async () => {
@@ -32,8 +33,7 @@ test('deploy done exits 1 while a linked pull request is open, and the worktree 
   expect(open.json.message).toContain('https://github.com/o/r/pull/7 is OPEN');
 
   await writeFile(path.join(worktree, 'fix.txt'), 'fixed\n');
-  await gitOrThrow(worktree, 'add', '--all');
-  await gitOrThrow(worktree, 'commit', '--quiet', '--message', 'Fix');
+  await commitAll(worktree, 'Fix');
   await gitOrThrow(shop.root, 'merge', '--quiet', '--no-ff', '--no-edit', branch);
   const mergedEnv = { ...env, FAKE_GH_STATE: 'MERGED' };
   // The agent ends the phase from inside the worktree, so that dispatch keeps it.
@@ -57,5 +57,5 @@ test('deploy done exits 1 while a linked pull request is open, and the worktree 
   const again = await shop.tickets(['dispatch']);
   expect(again.json.dispatch).toEqual([]);
   const log = await shop.log();
-  expect(log.filter((line) => line.kind === 'remove')).toHaveLength(1);
+  expect(log.filter((line) => line['kind'] === 'remove')).toHaveLength(1);
 });

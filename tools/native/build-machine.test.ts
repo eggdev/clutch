@@ -3,7 +3,13 @@ import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { buildMachineOf, findOrMakeBuild, projectOf } from '@tools/native/build-machine';
+import { artifactKey } from '@tools/native/build-identity';
+import {
+  buildMachineOf,
+  findOrMakeBuild,
+  projectOf,
+  spawnRunner,
+} from '@tools/native/build-machine';
 import type { BuildRequest, Runner } from '@tools/native/build-machine';
 
 const fingerprint = 'a1'.repeat(20);
@@ -161,3 +167,60 @@ for (const [name, answers, message] of refusals) {
     expect(existsSync(target(root))).toBe(false);
   });
 }
+
+test('build subprocess diagnostics preserve stderr and the stdout fingerprint', async () => {
+  const log: Array<string> = [];
+  const run = await spawnRunner.pipe(
+    ['sh', '-c', 'printf archive'],
+    ['sh', '-c', 'cat >/dev/null; printf fingerprint; printf diagnostic >&2; exit 76'],
+    {
+      cwd: process.cwd(),
+      log: (line) => {
+        log.push(line);
+      },
+    },
+  );
+  expect(run.code).toBe(76);
+  expect(run.lastLine).toBe('fingerprint');
+  expect(log.join('')).toContain('diagnostic');
+});
+
+test('a Release cache hit still requires clean committed source and matching embedded identity', async () => {
+  const root = repository();
+  const build = {
+    configuration: 'Release' as const,
+    revision,
+    fingerprint,
+    apiOrigin: 'http://api.localhost:17865',
+  };
+  const artifactFolder = path.join(root, 'tmp/native', artifactKey(build));
+  mkdirSync(path.join(artifactFolder, 'Clutch.app'), { recursive: true });
+  writeFileSync(path.join(artifactFolder, 'build.json'), JSON.stringify(build));
+  let dirty = false;
+  const runner: Runner = {
+    capture: (argv) => {
+      if (argv[0] !== 'git') {
+        throw new Error('A verified cache hit needs no remote calls');
+      }
+      let stdout = revision;
+      if (argv[1] === 'status') {
+        stdout = dirty ? ' M features/notes/model/editor.ts' : '';
+      }
+      return Promise.resolve({ code: 0, stdout, stderr: '' });
+    },
+    pipe: () => Promise.reject(new Error('No build expected')),
+  };
+  expect(await findOrMakeBuild(request(root, runner, build))).toBe(
+    path.join(artifactFolder, 'Clutch.app'),
+  );
+  dirty = true;
+  await expect(findOrMakeBuild(request(root, runner, build))).rejects.toThrow('Commit application');
+  dirty = false;
+  writeFileSync(
+    path.join(artifactFolder, 'build.json'),
+    JSON.stringify({ ...build, revision: 'd'.repeat(40) }),
+  );
+  await expect(findOrMakeBuild(request(root, runner, build))).rejects.toThrow(
+    'identity does not match',
+  );
+});

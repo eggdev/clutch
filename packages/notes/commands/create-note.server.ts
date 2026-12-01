@@ -11,7 +11,10 @@ import { Effect } from 'effect';
  * webhook, so both follow one rule.
  */
 export const createNoteServer = serverChange(createNote, {
-  group: (input) => Effect.succeed(spaceGroup.of(input.spaceId)),
+  group: (input, { db, actor }) =>
+    findNote(db, actor.organizationId, input.id).pipe(
+      Effect.map((existing) => spaceGroup.of(existing ? existing.spaceId : input.spaceId)),
+    ),
   run: (input, { db, actor }) =>
     Effect.gen(function* () {
       const existing = yield* findNote(db, actor.organizationId, input.id);

@@ -104,6 +104,9 @@ test('a drill revert is merged but counts apart from the reverts, on the PRs and
 test('another repository has no issues count, and an unreadable section names its reason', async () => {
   const {
     [`repos/${repo}/actions/runs`]: _runs,
+    [`repos/${repo}/actions/workflows/ci.yml/runs`]: _ciRuns,
+    [`repos/${repo}/issues`]: _issues,
+    [`repos/${repo}/issues/comments`]: _comments,
     [`repos/${repo}/actions/workflows/agent-review.yml/runs`]: _reviews,
     ...rest
   } = routes;
@@ -111,11 +114,17 @@ test('another repository has no issues count, and an unreadable section names it
   const report = await metricsReport({ gh, repo, days: 14, now });
   expect(report.issuesDone).toBeNull();
   expect(report.ci).toBeNull();
-  expect(report.unavailable.ci).toContain('HTTP 404');
+  expect(report.unavailable['ci']).toContain('HTTP 404');
+  expect(report.loop).toBeNull();
+  expect(report.dryRunAgreement).toBeNull();
+  expect(report.watch.tighten).toBeNull();
+  for (const field of ['loop', 'dryRunAgreement', 'tighten']) {
+    expect(report.unavailable[field]).toContain('HTTP 404');
+  }
   // With no agent review workflow, only submitted reviews count as a first review.
-  expect(report.unavailable.agentReview).toContain('HTTP 404');
+  expect(report.unavailable['agentReview']).toContain('HTTP 404');
   expect(report.factory.cycleTimeHours.toFirstReview.count).toBe(0);
-  expect(report.unavailable.issuesDone).toContain('.clutch/issues');
+  expect(report.unavailable['issuesDone']).toContain('.clutch/issues');
 });
 
 /** The comments with the grading bot's reply on a calibration issue. */
@@ -199,7 +208,7 @@ test('with no owner, no reaction is a grade, and the report says why', async () 
   expect(verdicts.ungraded.map((item) => item.pull)).toEqual([1, 2]);
   expect(verdicts.agreement).toMatchObject({ agreed: 0, streak: 0 });
   const report = await metricsReport({ gh, repo, days: 14, now, owner: null });
-  expect(report.unavailable.verdictOwner).toContain('no reaction counts as a grade');
+  expect(report.unavailable['verdictOwner']).toContain('no reaction counts as a grade');
 });
 
 test('the factory numbers lead the report, from reviews, agent review and the in_progress commit', async () => {

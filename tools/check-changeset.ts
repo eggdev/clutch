@@ -53,7 +53,7 @@ function onlyReleases(root: string, base: string, untracked: Array<string>) {
     commits.length > 0 &&
     commits.every((line) => {
       const [author, subject] = line.split('\t');
-      return author === releaseAuthor && releaseSubject.test(subject);
+      return author === releaseAuthor && subject !== undefined && releaseSubject.test(subject);
     })
   );
 }
@@ -88,7 +88,7 @@ export async function checkChangeset(root: string, base: string | null): Promise
 
 if (import.meta.main) {
   const root = process.cwd();
-  const problems = await checkChangeset(root, findBase(root, process.env.CHECK_BASE));
+  const problems = await checkChangeset(root, findBase(root, process.env['CHECK_BASE']));
   if (problems.length > 0) {
     console.error(`Changeset check failed.\n${problems.join('\n')}`);
     process.exit(1);

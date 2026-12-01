@@ -2,7 +2,6 @@ import { expect, test } from 'bun:test';
 
 import { localChange } from '@repo/sync/contract/command';
 import { defineContract } from '@repo/sync/contract/define';
-import { loadPool } from '@repo/sync/runtime/boot';
 import { memoryLocalDatabase } from '@repo/sync/testing/local-database';
 import type { MemoryLocalDatabase } from '@repo/sync/testing/local-database';
 import {
@@ -12,6 +11,7 @@ import {
   testModel,
   testStamps,
 } from '@repo/sync/testing/pool-state';
+import { loadPool } from '@repo/sync/testing/saved-pool';
 import type { LocalDatabase, LocalSave } from '@repo/sync/types/local-database';
 
 const card = testModel('Card', { id: 'string', title: 'string' });
@@ -99,11 +99,11 @@ test('one delta saves only the records that it changed, with the sync position, 
   ]);
   const save = await written;
   expect(save.confirmed?.replace).toBe(false);
-  expect(save.confirmed?.put.map(({ id, row }) => [id, row?.title])).toEqual([['b', 'New']]);
+  expect(save.confirmed?.put.map(({ id, row }) => [id, row?.['title']])).toEqual([['b', 'New']]);
   expect(save.confirmed?.remove).toEqual([]);
   expect(save.confirmed?.position.lastSyncId).toBe(3);
   const saved = await memory.read();
-  expect(saved?.tables.Card?.map(({ title }) => title)).toEqual(['A', 'New', 'C']);
+  expect(saved?.tables['Card']?.map(({ title }) => title)).toEqual(['A', 'New', 'C']);
 });
 
 test('two tabs on one database: a waiting transaction of one stays after the saves of the other', async () => {

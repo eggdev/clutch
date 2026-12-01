@@ -40,7 +40,11 @@ export function nextBaseline(
     }
   }
   refuseBackward(
-    backwardMoves(old, next, (before, after) => rank[before] > rank[after]),
+    backwardMoves(old, next, (before, after) => {
+      const from = rank[before];
+      const to = rank[after];
+      return from !== undefined && to !== undefined && from > to;
+    }),
     allowDowngrade,
     (list) =>
       `The baseline only moves up. These would go down: ${list}. Restore them, or pass --allow-downgrade and ask the owner to review.`,

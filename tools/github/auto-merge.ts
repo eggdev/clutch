@@ -3,7 +3,7 @@ import path from 'node:path';
 import { parseArgs } from 'node:util';
 
 import { actionsApp, checkConclusions } from '@tools/github/auto-merge-checks';
-import { enableAutoMerge, gh, hasMarker, must } from '@tools/github/auto-merge-enable';
+import { enableAutoMerge, hasMarker } from '@tools/github/auto-merge-enable';
 import {
   blockers,
   dryRunComment,
@@ -19,10 +19,12 @@ import {
 } from '@tools/github/auto-merge-rules';
 import type { Config, Facts, Mode, Pr, Step } from '@tools/github/auto-merge-rules';
 import { autoMerged } from '@tools/github/auto-revert';
-import { botKind, gardeningProblems, renovateProblems, syncProblems } from '@tools/github/bot-rule';
+import { botKind, gardeningProblems, renovateProblems } from '@tools/github/bot-rule';
 import type { ChangedFile } from '@tools/github/bot-rule';
 import { retrying } from '@tools/github/command';
 import { contractBreaks } from '@tools/github/contract-breaks';
+import { gh, must } from '@tools/github/github';
+import { requiredChecks } from '@tools/github/main-checks';
 import { majorChange } from '@tools/github/major-change';
 import type { Run } from '@tools/github/stack';
 
@@ -55,7 +57,11 @@ export async function readConfig(): Promise<Config> {
   const config = (await file.exists())
     ? (Bun.YAML.parse(await file.text()) as Record<string, unknown>)
     : {};
-  const automerge = (config.automerge ?? {}) as { mode?: unknown; step?: unknown; owner?: unknown };
+  const automerge = (config['automerge'] ?? {}) as {
+    mode?: unknown;
+    step?: unknown;
+    owner?: unknown;
+  };
   const mode = automerge.mode ?? 'off';
   const step = automerge.step ?? 'bots';
   if (!(modes as ReadonlyArray<unknown>).includes(mode)) {
@@ -66,19 +72,7 @@ export async function readConfig(): Promise<Config> {
   }
   const owner =
     typeof automerge.owner === 'string' && automerge.owner ? automerge.owner : undefined;
-  return { mode: mode as Mode, step: step as Step, owner };
-}
-
-/** The required status checks of the default branch, plus agent review. */
-async function requiredChecks(run: Run, repo: string, branch: string) {
-  const out = await gh(
-    run,
-    'api',
-    `repos/${repo}/rules/branches/${branch}`,
-    '--jq',
-    '[.[] | select(.type == "required_status_checks") | .parameters.required_status_checks[].context]',
-  );
-  return [...new Set(JSON.parse(out) as Array<string>)];
+  return { mode: mode as Mode, step: step as Step, ...(owner === undefined ? {} : { owner }) };
 }
 
 /**
@@ -197,15 +191,6 @@ async function guardrails(): Promise<Array<string>> {
   return (await file.exists()) ? ((await file.json()) as { patterns: Array<string> }).patterns : [];
 }
 
-/** The managed files that `.clutch/lineage.json` lists at `sha`, from the checkout. None without one. */
-async function syncedFiles(run: Run, sha: string) {
-  const lineage = await run(['git', 'show', `${sha}:.clutch/lineage.json`]);
-  if (!lineage.ok) {
-    return new Set<string>();
-  }
-  return new Set(Object.keys((JSON.parse(lineage.out) as { files?: object }).files ?? {}));
-}
-
 /** A conclusion that makes a check red. */
 const red = new Set(['failure', 'timed_out', 'cancelled', 'action_required', 'startup_failure']);
 
@@ -213,7 +198,7 @@ const red = new Set(['failure', 'timed_out', 'cancelled', 'action_required', 'st
 async function redOn(run: Run, repo: string, branch: string, names: Array<string>) {
   const sha = await gh(run, 'api', `repos/${repo}/commits/${branch}`, '--jq', '.sha');
   const checks = await checkConclusions(run, repo, sha, names);
-  return names.filter((name) => red.has(checks[name]));
+  return names.filter((name) => checks[name] !== undefined && red.has(checks[name]));
 }
 
 /**
@@ -278,8 +263,6 @@ export async function runAutoMerge(
   let botProblems: Array<string> = [];
   if (bot === 'renovate') {
     botProblems = renovateProblems(changed);
-  } else if (bot === 'clutch-sync') {
-    botProblems = syncProblems(changed, await syncedFiles(run, pr.headRefOid));
   } else if (bot === 'gardening') {
     botProblems = gardeningProblems(changed, tier, await guardrails(), approved);
   } else if (bot === 'revert') {
@@ -342,9 +325,9 @@ export async function runAutoMerge(
 async function main(args: Array<string>) {
   if (!args.includes('--enable')) {
     // In the workflow, the decide job holds no bot key, so it hands the merge on.
-    const output = process.env.GITHUB_OUTPUT;
+    const output = process.env['GITHUB_OUTPUT'];
     const handoff: Handoff | undefined =
-      output && process.env.AUTOMERGE_HANDOFF === '1'
+      output && process.env['AUTOMERGE_HANDOFF'] === '1'
         ? async (step) => {
             await appendFile(output, `merge=true\nstep=${step}\n`);
           }

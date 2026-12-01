@@ -10,7 +10,7 @@ distinguishes delivery, authoring, execution, audit and recap.
 
 Clutch has two kinds of surface.
 
-- **The starter app.** `apps/app` and `apps/api` run together through
+- **The starter app.** `apps/web`, `apps/native` and `apps/api` run together through
   `mise exec -- bun run dev`. It reuses running servers and prints the
   portless URLs. Open the web URL in a browser to check a screen or a sync
   flow. See [local development](./local-development.md).
@@ -176,7 +176,7 @@ They run in these places:
   [flake hunt](../end-to-end-testing.md#flake-hunt).
 
 A web journey runs against the web app. `journeys.webApp` in `clutch.yaml`
-names it, as `apps/app`. Without the key, it is the one app under `apps/` with
+names it, as `apps/web`. Without the key, it is the one app under `apps/` with
 an Nx `dev` target and is a web app. Several such apps without the key fail the
 run.
 

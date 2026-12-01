@@ -3,7 +3,9 @@ import { writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 
+import { journeysPresent } from '@repo/journeys/types/catalog';
 import { guardrailPatterns } from '@tools/agent-hooks/guard-guardrails';
+import { Option } from 'effect';
 import { parse } from 'yaml';
 
 /**
@@ -32,31 +34,11 @@ function expandBraces(glob: string): Array<string> {
   if (!match) {
     return [glob];
   }
-  return match[1]
+  return Option.getOrThrow(Option.fromUndefinedOr(match[1]))
     .split(',')
     .flatMap((part) =>
       expandBraces(glob.slice(0, match.index) + part + glob.slice(match.index + match[0].length)),
     );
-}
-
-/**
- * The journeys on this checkout: each file's id, and the core journey that its
- * `Core:` line names. The CLI reads them the same way. A project has no CLI
- * source, so this file keeps its own copy. The tests of both copies read
- * tools/testing/journeys-present-fixture.json and expect its names.
- */
-export function journeysPresent(root: string) {
-  const names = new Set<string>();
-  for (const file of new Bun.Glob('features/*/journeys/*.{pw.ts,maestro.yaml}').scanSync(root)) {
-    names.add(path.basename(file).replace(/\.(?:pw\.ts|maestro\.yaml)$/u, ''));
-    const core = /^\s*(?:\*|#)\s*Core:\s*(\S+)/mu.exec(
-      readFileSync(path.join(root, file), 'utf-8'),
-    );
-    if (core?.[1]) {
-      names.add(core[1]);
-    }
-  }
-  return names;
 }
 
 /**
@@ -82,7 +64,12 @@ export function oneWayDoorGlobs(root: string) {
   if (!existsSync(file)) {
     return guardrailPatterns(root);
   }
-  const present = journeysPresent(root);
+  const present = journeysPresent(
+    [...new Bun.Glob('features/*/journeys/*').scanSync(root)].map((journeyFile) => ({
+      file: journeyFile,
+      source: readFileSync(path.join(root, journeyFile), 'utf-8'),
+    })),
+  );
   const rules = (
     (parse(readFileSync(file, 'utf-8')) as { rules?: Array<Rule> }).rules ?? []
   ).filter((rule) => rule.tier === 'one-way-door' && !rule.lines);

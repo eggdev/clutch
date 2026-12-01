@@ -1,6 +1,8 @@
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
+import { pureComponentCallbacks } from './pure-component-callbacks.mjs';
+
 /**
  * The Effect and React effect rules. Each rule names its fix and the page
  * that owns it. See docs/contributing/setup/lint-rules.md#effect-code.
@@ -24,7 +26,10 @@ const isTestFile = (filename) =>
 
 /** An edge: the code that runs an Effect. `runtime/` of a package, an app, tooling or a test. */
 export function isEdge(filename) {
+  // Match the first project tier, so a nested ui/testing folder is not an edge.
+  const location = /\/(apps|features|packages|tools)\/[^/]+\/([^/]+)/u.exec(filename);
   return (
+    (location?.[1] === 'packages' && location[2] === 'testing') ||
     isTestFile(filename) ||
     /\/packages\/[^/]+\/runtime\//u.test(filename) ||
     /\/(?:apps|tools)\//u.test(filename)
@@ -65,12 +70,24 @@ export function isEffectServerCode(filename) {
 export default {
   meta: { name: 'repo-effect' },
   rules: {
+    'pure-component-callbacks': {
+      meta: {
+        type: 'problem',
+        schema: [],
+        messages: {
+          tagged:
+            'Effect UI update must use a tagged handler object, with one handler per message tag. Shared handler objects and Def.update(tag, handler) factories remain supported.',
+          pure: 'Effect UI init, update, view and head are pure. Request work with $.run(Command.make()); execute I/O in declared Layers, Commands, Subscriptions or the mount entry point.',
+        },
+      },
+      create: pureComponentCallbacks,
+    },
     'run-at-edges': {
       meta: {
         type: 'problem',
         schema: [],
         messages: {
-          run: '`Effect.{{name}}` runs an Effect. Only an edge does that: `runtime/`, an app or a test. Return the Effect, and let the caller compose it. See docs/contributing/import-boundaries.md#server-code.',
+          run: '`Effect.{{name}}` runs an Effect. Only an edge does that: `runtime/`, an app, a test or a package testing adapter. Return the Effect, and let the caller compose it. See docs/contributing/import-boundaries.md#server-code.',
         },
       },
       create(context) {

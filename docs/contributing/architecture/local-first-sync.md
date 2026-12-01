@@ -7,8 +7,8 @@ whole engine.
 
 | Question                              | Answer                                                                                                    |
 | ------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| Where does a screen read?             | The object pool, through `useRecordIds` and `useRecord`                                                   |
-| How does a screen write?              | It calls a command through `useCommand`. It never starts a request.                                       |
+| Where does a screen read?             | The object pool, through typed stream queries                                                             |
+| How does a screen write?              | It issues a `Command.Service` through the pool. It never starts a request.                                |
 | What does a write change first?       | The object pool, in the same frame. The transaction goes to the queue.                                    |
 | What does the local database hold?    | The confirmed records with their groups, the sync position, the waiting transactions and their actor      |
 | Who decides if a write stands?        | The server change of the command                                                                          |
@@ -22,21 +22,21 @@ whole engine.
 
 The engine is our own code, not a vendor.
 
-| Part           | File                                                                              | Runs on                       |
-| -------------- | --------------------------------------------------------------------------------- | ----------------------------- |
-| Object pool    | `packages/sync/runtime/pool.ts`, `runtime/confirmed.ts` (the confirmed records)   | Client                        |
-| Local database | `packages/sync/types/local-database.ts` (the seam), `runtime/indexed-db.ts` (web) | Client                        |
-| Boot           | `packages/sync/runtime/boot.ts`                                                   | Client                        |
-| Transport      | `packages/sync/runtime/transport.ts`                                              | Client, after the first paint |
-| React bindings | `packages/sync/ui/sync-provider.tsx`                                              | Client                        |
-| Protocol       | `packages/sync/types/protocol.ts`                                                 | Both                          |
-| Contract       | `packages/sync/contract/`: the fields, groups, records, commands and manifest     | Both                          |
-| Event log      | `packages/sync/service/event-log.ts`, `packages/sync/repo/events.ts`              | Server                        |
-| Feed           | `packages/sync/service/feed.ts`: the messages of one connection                   | Server                        |
-| Group seam     | `packages/sync/service/sync-groups.ts`, filled by `packages/access`               | Server                        |
-| RPC server     | `packages/sync/runtime/server.server.ts`                                          | Server                        |
-| Sessions       | `packages/sync/service/sessions.ts`                                               | Server                        |
-| Wake           | `packages/sync/service/wake.ts`, `packages/sync/runtime/wake.server.ts`           | Server                        |
+| Part               | File                                                                              | Runs on                       |
+| ------------------ | --------------------------------------------------------------------------------- | ----------------------------- |
+| Object pool        | `packages/sync/runtime/pool.ts`, `runtime/confirmed.ts` (the confirmed records)   | Client                        |
+| Local database     | `packages/sync/types/local-database.ts` (the seam), `runtime/indexed-db.ts` (web) | Client                        |
+| Boot               | `packages/sync/runtime/boot.ts`                                                   | Client                        |
+| Transport          | `packages/sync/runtime/transport.ts`                                              | Client, after the first paint |
+| Effect UI bindings | `packages/sync/ui/client.ts`                                                      | Client                        |
+| Protocol           | `packages/sync/types/protocol.ts`                                                 | Both                          |
+| Contract           | `packages/sync/contract/`: the fields, groups, records, commands and manifest     | Both                          |
+| Event log          | `packages/sync/service/event-log.ts`, `packages/sync/repo/events.ts`              | Server                        |
+| Feed               | `packages/sync/service/feed.ts`: the messages of one connection                   | Server                        |
+| Group seam         | `packages/sync/service/sync-groups.ts`, filled by `packages/access`               | Server                        |
+| RPC server         | `packages/sync/runtime/server.server.ts`                                          | Server                        |
+| Sessions           | `packages/sync/service/sessions.ts`                                               | Server                        |
+| Wake               | `packages/sync/service/wake.ts`, `packages/sync/runtime/wake.server.ts`           | Server                        |
 
 The protocol has three calls over one WebSocket for each organization, through
 `effect/rpc`:
@@ -176,8 +176,9 @@ the same, so loading the local database needs no decode.
   reports one sentence, and the next change saves again.
 - Only the sync package uses the network or device storage on the client. The
   [client lint rules](../setup/lint-rules.md#client-code) reject the others.
-- The transport and its Effect code load after the first paint. The first
-  screen holds no Effect code, and `check-bundle` proves it.
+- The transport loads after the first paint. The screen itself uses Effect UI.
+  `check-bundle` enforces its first-screen module budget and rejects the retired
+  React/One stack.
 - A page with no paint still connects. A page that loads hidden connects at
   once. A background tab gets no frame callback, so it connects after 500 ms.
   Without this limit, it misses live deltas until a person opens it.
@@ -298,7 +299,7 @@ device. Eight rules hold this.
   build does not hear the message. The actor of each waiting row then keeps
   its work from going out as the next person.
 
-`endSessionOnDevice` in `apps/app/lib/boot.ts` calls `endSession`, then starts
+`endSessionOnDevice` in `apps/web/lib/start.ts` calls `endSession`, then starts
 the app again with an empty pool. The app calls it on a 4401 close and on a
 `Pull` that fails with `SessionEnded`. A project's sign-out screen calls it
 after its identity vendor signs out, also offline.
@@ -434,7 +435,7 @@ from a large list. The pattern:
 2. A job or a server change computes the value on the server, then commits
    the record. See [jobs and the outbox](./server.md#jobs-and-the-outbox).
 3. The record reaches each client of its sync group as a delta.
-4. The screen reads it with `useRecord` or `useRecordIds`, like any record.
+4. The screen reads it through its typed row or ID query, like any record.
 
 Put the record in the group of the records that it describes when every
 reader loads that group anyway. Give it its own group when a reader must not

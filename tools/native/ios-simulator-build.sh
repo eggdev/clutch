@@ -29,6 +29,12 @@ root="${1:-}"
 app="${2:-}"
 revision="${3:-}"
 expected="${4:-}"
+configuration="${5:-Debug}"
+api_origin="${6:-}"
+if [ "$configuration" != Debug ] && [ "$configuration" != Release ]; then
+  echo "Configuration must be Debug or Release." >&2
+  exit 2
+fi
 if [ -z "$root" ] || [ "${root#/}" = "$root" ] || ! printf '%s' "$app" | grep -Eq '^[a-z0-9][a-z0-9-]*$' ||
   ! printf '%s' "$revision" | grep -Eq '^[0-9a-f]{40}$' || ! printf '%s' "$expected" | grep -Eq '^[0-9a-f]{40}$'; then
   echo "Usage: git archive REVISION | bash ios-simulator-build.sh ROOT APP REVISION FINGERPRINT, with an absolute ROOT, the full commit hash and the full fingerprint." >&2
@@ -79,20 +85,34 @@ export EXPO_NO_TYPESCRIPT_SETUP=1 EXPO_NO_TELEMETRY=1 CI=1
 
 started="$(date +%s)"
 mise exec -- bun install --frozen-lockfile
+artifact="$(mise exec -- bun -e 'import { artifactKey } from "./tools/native/build-identity.ts"; console.log(artifactKey({fingerprint:process.argv[1],revision:process.argv[2],configuration:process.argv[3],apiOrigin:process.argv[4]}))' "$expected" "$revision" "$configuration" "$api_origin")"
+if [ "$configuration" = Release ]; then
+  export EXPO_PUBLIC_API_ORIGIN="$api_origin" NODE_ENV=production
+fi
 cd "apps/$app"
 
 # The fingerprint is taken before the prebuild writes ios/.
-fingerprint="$(mise exec -- bun -e 'const tool = await import(Bun.resolveSync("@expo/fingerprint", process.cwd())); console.log((await tool.createFingerprintAsync(process.cwd(), { platforms: ["ios"] })).hash)')"
+fingerprint="$(mise exec -- bun -e 'const tool = await import(Bun.resolveSync("@expo/fingerprint", process.cwd())); const fingerprint = await tool.createFingerprintAsync(process.cwd(), { platforms: ["ios"] }); await Bun.write("../../tmp/native-fingerprint.json", JSON.stringify(fingerprint)); console.log(fingerprint.hash)')"
 if ! printf '%s' "$fingerprint" | grep -Eq '^[0-9a-f]{40}$'; then
   echo "The fingerprint tool gave \"$fingerprint\", not a fingerprint." >&2
   exit 1
 fi
 if [ "$fingerprint" != "$expected" ]; then
   echo "The head commit has the native fingerprint $fingerprint, not $expected." >&2
+  mise exec -- bun -e '
+    const before = JSON.parse(await Bun.file("native-fingerprint.json").text()).ios;
+    const after = JSON.parse(await Bun.file("../../tmp/native-fingerprint.json").text());
+    const key = (source) => source.filePath ?? source.id;
+    const old = new Map(before.sources.map((source) => [key(source), source.hash]));
+    const next = new Map(after.sources.map((source) => [key(source), source.hash]));
+    for (const id of new Set([...old.keys(), ...next.keys()])) {
+      if (old.get(id) !== next.get(id)) console.error(`${id}: ${old.get(id)} -> ${next.get(id)}`);
+    }
+  '
   echo "$fingerprint"
   exit 76
 fi
-target="$artifacts/$fingerprint"
+target="$artifacts/$artifact"
 
 if [ -d "$target" ]; then
   echo "The build of fingerprint $fingerprint exists: $target"
@@ -107,20 +127,24 @@ else
   # build links the simulated entitlements into the binary, so the keychain
   # works. An unsigned app has none.
   mise exec -- xcodebuild -workspace "$workspace" -scheme "$(basename "$workspace" .xcworkspace)" \
-    -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+    -configuration "$configuration" -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
     -derivedDataPath "$work/tmp/derived" \
     CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual \
     DEVELOPMENT_TEAM= PROVISIONING_PROFILE_SPECIFIER= build -quiet
-  built="$(find "$work/tmp/derived/Build/Products/Debug-iphonesimulator" -maxdepth 1 -name '*.app' | head -n 1)"
+  built="$(find "$work/tmp/derived/Build/Products/$configuration-iphonesimulator" -maxdepth 1 -name '*.app' | head -n 1)"
   if [ -z "$built" ]; then
     echo "xcodebuild wrote no .app." >&2
     exit 1
+  fi
+  if [ "$configuration" = Release ]; then
+    mise exec -- bun -e 'const config = JSON.parse(await Bun.file(process.argv[1]).text()); if (config.extra?.apiOrigin !== process.argv[2]) throw new Error("The Release app does not embed its requested API origin.");' "$built/EXConstants.bundle/app.config" "$api_origin"
   fi
   # The artifact folder appears only when the app in it is whole.
   rm -rf "$target.partial"
   mkdir -p "$target.partial"
   ditto "$built" "$target.partial/$(basename "$built")"
   printf '%s\n' "$revision" > "$target.partial/revision"
+  mise exec -- bun -e 'await Bun.write(process.argv[1], JSON.stringify({revision:process.argv[2],fingerprint:process.argv[3],configuration:process.argv[4],apiOrigin:process.argv[5]}))' "$target.partial/build.json" "$revision" "$fingerprint" "$configuration" "$api_origin"
   mv "$target.partial" "$target"
   echo "Built fingerprint $fingerprint from $revision in $(($(date +%s) - started)) s: $target"
 fi

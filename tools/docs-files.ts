@@ -1,5 +1,7 @@
 import path from 'node:path';
 
+import { Option } from 'effect';
+
 /** Contributor docs, as docs/contributing/documentation.md lists them. Paths are repo-relative. */
 export async function listDocs(root: string): Promise<Array<string>> {
   const files = new Set<string>();
@@ -37,16 +39,25 @@ export function blankFences(content: string): string {
       if (open) {
         if (
           fence &&
-          fence[1][0] === open.character &&
-          fence[1].length >= open.length &&
-          !fence[2].trim()
+          Option.getOrThrow(Option.fromUndefinedOr(fence[1]))[0] === open.character &&
+          Option.getOrThrow(Option.fromUndefinedOr(fence[1])).length >= open.length &&
+          !Option.getOrThrow(Option.fromUndefinedOr(fence[2])).trim()
         ) {
           open = null;
         }
         return '';
       }
-      if (fence && !(fence[1][0] === '`' && fence[2].includes('`'))) {
-        open = { character: fence[1][0], length: fence[1].length };
+      if (
+        fence &&
+        !(
+          Option.getOrThrow(Option.fromUndefinedOr(fence[1]))[0] === '`' &&
+          Option.getOrThrow(Option.fromUndefinedOr(fence[2])).includes('`')
+        )
+      ) {
+        open = {
+          character: Option.getOrThrow(Option.fromUndefinedOr(fence[1])).charAt(0),
+          length: Option.getOrThrow(Option.fromUndefinedOr(fence[1])).length,
+        };
         return '';
       }
       return line;

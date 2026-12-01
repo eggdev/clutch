@@ -1,12 +1,5 @@
+import { gh } from '@tools/github/github';
 import type { Run } from '@tools/github/stack';
-
-/**
- * The required checks of the default branch, and whether a check is red, as
- * auto-merge judges them. auto-merge.ts keeps its `requiredChecks` and
- * `checkConclusions` private, and it is in the one-way-door tier, so they are
- * copied here. Change both together: auto-merge and auto-revert must judge main
- * by the same checks.
- */
 
 /** A conclusion that makes a check red. The same set as auto-merge. */
 const redConclusions = new Set([
@@ -19,15 +12,6 @@ const redConclusions = new Set([
 
 /** The latest run of one check on a commit. `conclusion` stays null until it completes. */
 export type CheckRun = { status: string; conclusion: string | null };
-
-async function gh(run: Run, ...args: Array<string>) {
-  const command = ['gh', ...args];
-  const result = await run(command);
-  if (!result.ok) {
-    throw new Error(`${command.join(' ')} failed: ${result.err || result.out}`);
-  }
-  return result.out.trim();
-}
 
 /** The required status checks of `branch`. */
 export async function requiredChecks(run: Run, repo: string, branch: string) {

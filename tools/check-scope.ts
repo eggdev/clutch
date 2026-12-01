@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
 import { findBase } from '@tools/check-base';
+import { Option } from 'effect';
 import { parse } from 'yaml';
 
 /**
@@ -35,6 +36,23 @@ const alwaysExcluded = [
 ];
 
 export const defaultMax = 1000;
+
+type SizeException = { repository: string; pr: number; max: number; reason: string };
+
+/** Owner-approved exceptions apply only to the named repository and PR. */
+export function sizeLimit(
+  limits: { max?: number; exceptions?: ReadonlyArray<SizeException> } | undefined,
+  repository: string | undefined,
+  pr: string | undefined,
+) {
+  return (
+    limits?.exceptions?.find(
+      (entry) => entry.repository === repository && String(entry.pr) === pr && entry.reason.trim(),
+    )?.max ??
+    limits?.max ??
+    defaultMax
+  );
+}
 
 function git(root: string, ...args: Array<string>) {
   const run = Bun.spawnSync(['git', '-C', root, ...args]);
@@ -124,7 +142,7 @@ const textAt = (root: string, rev: string, file: string) =>
 const withoutComments = (source: string) =>
   source.replaceAll(
     /('(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|`(?:[^`\\]|\\.)*`)|\/\/[^\n]*|\/\*[\s\S]*?\*\//gu,
-    (match, text: string | undefined) => text ?? '',
+    (_match, text: string | undefined) => text ?? '',
   );
 
 /**
@@ -150,7 +168,7 @@ function rootTargets(json: string): Record<string, unknown> | null {
 
 /** The `dependsOn` list of the root `checks` target, or null. */
 function checksList(targets: Record<string, unknown> | null) {
-  const list = (targets?.checks as { dependsOn?: unknown } | undefined)?.dependsOn;
+  const list = (targets?.['checks'] as { dependsOn?: unknown } | undefined)?.dependsOn;
   return Array.isArray(list) ? list.filter((item) => typeof item === 'string') : null;
 }
 
@@ -205,10 +223,10 @@ export function blockingProblems(root: string, base: string, head: string | null
       continue;
     }
     for (const target of list) {
-      was.add(target);
+      was.add(Option.getOrThrow(Option.fromUndefinedOr(target)));
     }
     for (const target of next) {
-      now.add(target);
+      now.add(Option.getOrThrow(Option.fromUndefinedOr(target)));
     }
   }
   const removed = new Set(
@@ -275,14 +293,14 @@ export function checkScope(
 }
 
 if (import.meta.main) {
-  if (process.env.GITHUB_EVENT_NAME === 'pull_request') {
+  if (process.env['GITHUB_EVENT_NAME'] === 'pull_request') {
     const root = process.cwd();
     // GitHub reports a stacked PR's base as the default branch, so CI passes the
     // PR's own base commit and head. Otherwise the check counts the whole stack.
-    const base = process.env.SCOPE_BASE ?? findBase(root, process.env.CHECK_BASE);
-    const head = process.env.SCOPE_HEAD ?? null;
+    const base = process.env['SCOPE_BASE'] ?? findBase(root, process.env['CHECK_BASE']);
+    const head = process.env['SCOPE_HEAD'] ?? null;
     const config = parse(readFileSync(path.join(root, 'clutch.yaml'), 'utf-8')) as {
-      pr_size?: { max?: number; exclude?: Array<string> };
+      pr_size?: { max?: number; exclude?: Array<string>; exceptions?: Array<SizeException> };
     } | null;
     if (!base) {
       throw new Error('No base commit, so the scope limit cannot run.');
@@ -290,7 +308,10 @@ if (import.meta.main) {
     const errors = checkScope(
       root,
       base,
-      { max: config?.pr_size?.max ?? defaultMax, exclude: config?.pr_size?.exclude ?? [] },
+      {
+        max: sizeLimit(config?.pr_size, process.env['GITHUB_REPOSITORY'], process.env['SCOPE_PR']),
+        exclude: config?.pr_size?.exclude ?? [],
+      },
       head,
     );
     if (errors.length > 0) {

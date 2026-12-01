@@ -5,10 +5,11 @@ import { markStage, stages } from '@/agent/mark';
 import type { Stage } from '@/agent/mark';
 import { buildPrompt, loadAgent, readIssueFile, readPull } from '@/agent/prompt';
 import { runAgent } from '@/agent/run';
+import { commandResult } from '@/command-result';
 import { originRepo, runGh } from '@/doctor/remote';
 import type { Gh } from '@/doctor/remote';
 import { treeRoot } from '@/factory-command';
-import { git } from '@/git';
+import { repositoryRoot } from '@/git';
 
 export type AgentDeps = { gh?: Gh; env?: Record<string, string | undefined> };
 
@@ -48,11 +49,6 @@ function parse(args: Array<string>) {
   return { values, pr: values.pr === undefined ? undefined : Number(values.pr), positionals };
 }
 
-async function projectRoot(cwd: string) {
-  const top = await git(cwd, 'rev-parse', '--show-toplevel');
-  return top.ok ? top.out : cwd;
-}
-
 async function repoFor(cwd: string, flag: string | undefined) {
   const repo = flag ?? (await originRepo(cwd));
   if (!repo) {
@@ -66,18 +62,43 @@ async function preparePrompt(name: string, options: ReturnType<typeof parse>, cw
   const { values, pr } = options;
   const root = await treeRoot(cwd, values.root);
   const agent = await loadAgent(root.dir, name);
-  const project = await projectRoot(cwd);
+  const project = await repositoryRoot(cwd);
   const issue = values.issue ? await readIssueFile(project, values.issue) : undefined;
   const pull =
     pr === undefined ? undefined : await readPull(gh, await repoFor(cwd, values.repo), pr);
-  return { agent, project, prompt: buildPrompt(agent, { issue, pull }) };
+  return {
+    agent,
+    project,
+    prompt: buildPrompt(agent, {
+      ...(issue === undefined ? {} : { issue }),
+      ...(pull === undefined ? {} : { pull }),
+    }),
+  };
+}
+
+/** Resolves the mark's repository and note before saving or posting it. */
+async function mark(options: ReturnType<typeof parse>, role: Stage, cwd: string, gh: Gh) {
+  const { values, pr } = options;
+  const root = await repositoryRoot(cwd);
+  const repo = pr === undefined ? undefined : await repoFor(cwd, values.repo);
+  const note = values['note-file'] ? await readFile(values['note-file'], 'utf-8') : values.note;
+  return markStage({
+    gh,
+    root,
+    role,
+    ...(repo === undefined ? {} : { repo }),
+    ...(pr === undefined ? {} : { pr }),
+    ...(values.issue === undefined ? {} : { issue: values.issue }),
+    ...(values.head === undefined ? {} : { head: values.head }),
+    ...(note === undefined ? {} : { note }),
+  });
 }
 
 async function run(args: Array<string>, cwd: string, deps: AgentDeps) {
   const [sub, ...rest] = args;
   const gh = deps.gh ?? runGh;
   const options = parse(rest);
-  const { values, pr, positionals } = options;
+  const { values, positionals } = options;
   const [name, ...extra] = positionals;
   if (!['prompt', 'run', 'mark'].includes(sub ?? '') || !name || extra.length > 0) {
     throw new Error(`Usage:\n${usageText}`);
@@ -92,19 +113,11 @@ async function run(args: Array<string>, cwd: string, deps: AgentDeps) {
     console.error(`Running ${agent.name} (${agent.role}) on ${agent.harness} ${agent.model}.`);
     return runAgent({ agent, prompt, root: project, env: deps.env ?? process.env });
   }
-  if (!stages.includes(name as Stage)) {
+  const role = stages.find((stage) => stage === name);
+  if (!role) {
     throw new Error(`The stage is one of ${stages.join(', ')}, not ${name}.`);
   }
-  const result = await markStage({
-    gh,
-    root: await projectRoot(cwd),
-    role: name as Stage,
-    repo: pr === undefined ? undefined : await repoFor(cwd, values.repo),
-    pr,
-    issue: values.issue,
-    head: values.head,
-    note: values['note-file'] ? await readFile(values['note-file'], 'utf-8') : values.note,
-  });
+  const result = await mark(options, role, cwd, gh);
   if (values.json) {
     console.log(JSON.stringify({ schemaVersion: 1, ...result }));
   } else if (result.status === 'saved') {
@@ -126,20 +139,10 @@ async function run(args: Array<string>, cwd: string, deps: AgentDeps) {
  * with its harness and model, or records on the PR that a stage ran. It exits
  * with the harness's code for `run`, 0 for the others, and 1 on any failure.
  */
-export async function agentCommand(
+export function agentCommand(
   args: Array<string>,
   cwd: string,
   deps: AgentDeps = {},
 ): Promise<number> {
-  try {
-    return await run(args, cwd, deps);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    if (args.includes('--json')) {
-      console.log(JSON.stringify({ schemaVersion: 1, status: 'error', message }));
-    } else {
-      console.error(message);
-    }
-    return 1;
-  }
+  return commandResult(() => run(args, cwd, deps), args.includes('--json'));
 }

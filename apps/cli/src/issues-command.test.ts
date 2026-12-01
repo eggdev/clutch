@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import { gitOrThrow } from '@/git';
-import { gitRepo } from '@/testing/git-repo';
+import { commitAll, gitRepo } from '@/testing/git-repo';
 
 const main = path.join(import.meta.dir, 'main.ts');
 
@@ -86,8 +86,7 @@ test('new takes the next id across every origin branch, and --range reserves a b
   await using upstream = await tracker();
   await gitOrThrow(upstream.root, 'switch', '--quiet', '--create', 'lane-b');
   await upstream.write({ '.clutch/issues/CL-005.md': issueFile('CL-005', 'todo', '') });
-  await gitOrThrow(upstream.root, 'add', '--all');
-  await gitOrThrow(upstream.root, 'commit', '--quiet', '--message', 'File CL-005');
+  await commitAll(upstream.root, 'File CL-005');
   await gitOrThrow(upstream.root, 'switch', '--quiet', 'main');
   const root = path.join(upstream.parent, 'clone');
   await gitOrThrow(upstream.parent, 'clone', '--quiet', upstream.root, root);

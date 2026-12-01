@@ -34,13 +34,16 @@
       "path": "./packages/access"
     },
     {
-      "path": "./apps/app"
-    },
-    {
-      "path": "./packages/app-build"
-    },
-    {
       "path": "./apps/local-ci"
+    },
+    {
+      "path": "./apps/web"
+    },
+    {
+      "path": "./apps/native"
+    },
+    {
+      "path": "./packages/application"
     }
   ]
 }

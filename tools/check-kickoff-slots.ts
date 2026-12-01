@@ -3,6 +3,7 @@ import path from 'node:path';
 import { parseArgs } from 'node:util';
 
 import { blankFences, listDocs, maskInlineCode, readDoc } from '@tools/docs-files';
+import { Option } from 'effect';
 
 /**
  * A kickoff slot is an HTML comment that starts with `kickoff:`. The kickoff
@@ -19,7 +20,11 @@ export function findSlots(file: string, content: string): Array<Slot> {
   for (const [index, line] of blankFences(content).split('\n').entries()) {
     const match = slot.exec(maskInlineCode(line));
     if (match) {
-      slots.push({ file, line: index + 1, text: match[1] });
+      slots.push({
+        file,
+        line: index + 1,
+        text: Option.getOrThrow(Option.fromUndefinedOr(match[1])),
+      });
     }
   }
   return slots;

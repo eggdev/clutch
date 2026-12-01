@@ -140,7 +140,7 @@ test('the core name comes from the journey header only', () => {
 });
 
 test('a try that fails with no measured budget is a timeout, an assertion or a crash', () => {
-  expect(kindOf({ status: 'timedOut', error: undefined })).toBe('timeout');
+  expect(kindOf({ status: 'timedOut' })).toBe('timeout');
   expect(
     kindOf({ status: 'failed', error: { message: 'locator.click: Timeout 10000ms exceeded.' } }),
   ).toBe('timeout');

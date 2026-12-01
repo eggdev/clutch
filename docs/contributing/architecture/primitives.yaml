@@ -47,6 +47,16 @@ groups:
     name: Product
 
 primitives:
+  - id: application
+    group: product
+    name: Shared application
+    kind: package
+    summary: Shared route schema and scoped Effect application composition over platform adapters.
+    code:
+      - packages/application/
+    docs:
+      - docs/contributing/architecture/application.md
+
   - id: review-runtime
     group: repository
     name: Review runtime
@@ -151,25 +161,25 @@ primitives:
     docs:
       - docs/principles/one-gate-per-feature.md
 
-  - id: app
+  - id: web
     group: product
-    name: Universal app
+    name: Web app
     kind: app
-    summary: The One app. It runs on the web, iOS and Android, and loads the object pool before the first paint.
+    summary: Effect UI HTML host, typed routing and offline service worker.
     code:
-      - apps/app/
+      - apps/web/
     docs:
       - docs/principles/fast-first-load.md
 
-  - id: app-build
+  - id: native
     group: product
-    name: App build
-    kind: package
-    summary: The Vite plugins of the app. They give native components className and compile its classes.
+    name: Native app
+    kind: app
+    summary: Effect UI Fabric host on Expo, with shared Effect models and device services.
     code:
-      - packages/app-build/
+      - apps/native/
     docs:
-      - docs/contributing/architecture/styling.md
+      - docs/contributing/setup/native.md
 
   - id: api
     group: product
@@ -192,32 +202,23 @@ primitives:
       - packages/access/README.md
 
 languages:
+  - imports: ^(?:one|nativewind|react-native-web|@react-navigation/[^/]+)(?:/|$)
+    where: 'Retired application frameworks are not permitted'
+    files: []
   - imports: ^react(?:-dom)?(?:/|$)
-    where: '`ui/`, features, apps and `@repo/design-system`'
-    primitives:
-      - design-system
-    packagePaths:
-      - ui/
-      - testing/
-    files:
-      - /apps/app/
-      - /features/
+    where: 'No application imports; React is only a native platform peer'
+    files: []
   - imports: ^react-native(?:-web|-css|-safe-area-context|-screens)?(?:/|$)
-    where: '`ui/`, features, `apps/app`, `@repo/design-system` and `@repo/app-build`'
-    primitives:
-      - design-system
-    packagePaths:
-      - ui/
+    where: 'Native platform integrations only'
     files:
-      - /apps/app/
-      - /features/
-      - /packages/app-build/
-  - imports: ^(?:one|expo(?:-[a-z-]+)?|@react-navigation/[a-z-]+)(?:/|$)
-    where: '`apps/app`'
+      - /apps/native/
+  - imports: ^expo(?:-[a-z-]+)?(?:/|$)
+    where: 'Native composition and sync platform adapters'
     files:
-      - /apps/app/
+      - /apps/native/
+      - /packages/sync/runtime/local-database.native.ts$
   - imports: ^effect(?:/|$)
-    where: '`types/`, `config/`, `repo/`, `service/`, `jobs/`, `runtime/`, `testing/`, `.server` files, tests, `packages/sync` and the API'
+    where: '`types/`, `config/`, `repo/`, `service/`, `jobs/`, `runtime/`, `testing/`, `.server` files, tests, `packages/sync` Effect application hosts and tooling'
     primitives:
       - sync
     packagePaths:
@@ -228,10 +229,13 @@ languages:
       - jobs/
       - runtime/
       - testing/
+      - ui/
     files:
       - \.server\.[cm]?[jt]sx?$
       - \.test\.[cm]?[jt]sx?$
-      - /apps/api/
+      - /apps/
+      - /tools/
+      - /features/
   - imports: ^drizzle-orm(?:/|$)
     where: '`repo/`, `service/`, `.server` files and `packages/sync`'
     primitives:
@@ -244,4 +248,8 @@ languages:
 
 invariants: []
 
-exceptions: []
+exceptions:
+  - rule: aliases-only
+    file: '/apps/web/vite\.config\.ts$'
+    imports: '^\./lib/(?:boot-script|chunk-modules)\.ts$'
+    reason: Vite loads its configuration before the application aliases exist.

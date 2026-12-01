@@ -26,26 +26,11 @@ function run(cmd: Array<string>, cwd: string, PATH: string, env: Record<string, 
 }
 
 const git = (cwd: string, ...args: Array<string>) =>
-  run(['git', '-c', 'user.name=t', '-c', 'user.email=t@t', ...args], cwd, process.env.PATH ?? '');
-
-/** A Clutch repository with two releases. The second changes the managed file. */
-async function upstream(parent: string) {
-  const dir = path.join(parent, 'upstream');
-  await mkdir(path.join(dir, 'lib'), { recursive: true });
-  await writeFile(
-    path.join(dir, 'clutch.files.yaml'),
-    'version: 1\nfiles:\n  - path: lib/\n    rule: managed\n',
+  run(
+    ['git', '-c', 'user.name=t', '-c', 'user.email=t@t', ...args],
+    cwd,
+    process.env['PATH'] ?? '',
   );
-  await writeFile(path.join(dir, 'lib/check.ts'), 'v1\n');
-  git(dir, 'init', '--quiet', '--initial-branch=main');
-  git(dir, 'add', '--all');
-  git(dir, 'commit', '--quiet', '--message', 'First');
-  git(dir, 'tag', 'v0.1.0');
-  await writeFile(path.join(dir, 'lib/check.ts'), 'v2\n');
-  git(dir, 'commit', '--quiet', '--all', '--message', 'Second');
-  git(dir, 'tag', 'v0.2.0');
-  return dir;
-}
 
 /** A project from Clutch: the tracker, the launcher and its own formatter, but no `apps/cli/`. */
 async function project(parent: string) {
@@ -56,7 +41,7 @@ async function project(parent: string) {
   await writeFile(path.join(dir, '.clutch/issues/CL-001.md'), issue);
   await writeFile(
     path.join(dir, 'clutch.yaml'),
-    'schemaVersion: 1\nproject: shop\ntemplate:\n  repo: eggdev/clutch\n  mode: sync\ncapabilities: {}\n',
+    'schemaVersion: 1\nproject: shop\ntemplate:\n  repo: eggdev/clutch\ncapabilities: {}\n',
   );
   await writeFile(path.join(dir, '.gitignore'), 'node_modules/\n');
   await copyFile(path.join(root, 'tools/clutch.ts'), path.join(dir, 'tools/clutch.ts'));
@@ -75,20 +60,18 @@ test('a project runs the clutch commands through the launcher and the release bi
     const [archive] = await buildBinaries(root, path.join(parent, 'dist'), [
       `${process.platform}-${process.arch}`,
     ]);
+    if (archive === undefined) {
+      throw new Error('The build returned no target archive.');
+    }
     const bin = path.join(parent, 'bin');
     await mkdir(bin);
-    expect(run(['tar', '-xzf', archive, '-C', bin], parent, process.env.PATH ?? '').code).toBe(0);
+    expect(run(['tar', '-xzf', archive, '-C', bin], parent, process.env['PATH'] ?? '').code).toBe(
+      0,
+    );
     const dir = await project(parent);
-    // Git reads the local Clutch for github.com/eggdev/clutch, so the test stays offline.
-    const env = {
-      XDG_CACHE_HOME: path.join(parent, 'cache'),
-      GIT_CONFIG_COUNT: '1',
-      GIT_CONFIG_KEY_0: `url.${await upstream(parent)}.insteadOf`,
-      GIT_CONFIG_VALUE_0: 'https://github.com/eggdev/clutch.git',
-    };
-    const PATH = `${bin}${path.delimiter}${process.env.PATH}`;
+    const PATH = `${bin}${path.delimiter}${process.env['PATH']}`;
     const clutch = (...args: Array<string>) =>
-      run([process.execPath, 'tools/clutch.ts', ...args], dir, PATH, env);
+      run([process.execPath, 'tools/clutch.ts', ...args], dir, PATH);
 
     const { version } = JSON.parse(await readFile(path.join(root, 'package.json'), 'utf-8'));
     expect(clutch('--version')).toEqual({ code: 0, out: `${version}\n` });
@@ -114,18 +97,14 @@ test('a project runs the clutch commands through the launcher and the release bi
     git(dir, 'add', '--all');
     git(dir, 'commit', '--quiet', '--message', 'File CL-002');
 
-    const behind = clutch('sync', '--check');
-    expect(behind.code).toBe(2);
-    expect(behind.out).toContain('The project would move to Clutch v0.2.0, the latest release.');
-    expect(clutch('sync')).toMatchObject({ code: 0 });
-    expect(await readFile(path.join(dir, 'lib/check.ts'), 'utf-8')).toBe('v2\n');
-    git(dir, 'add', '--all');
-    git(dir, 'commit', '--quiet', '--message', 'Sync');
-    expect(clutch('sync', '--check')).toMatchObject({ code: 0 });
+    const removed = clutch('sync', '--check');
+    expect(removed.code).toBe(1);
+    expect(removed.out).toContain('Unknown command: sync');
+    expect(git(dir, 'status', '--porcelain').out).toBe('');
 
     const doctor = clutch('doctor', '--json');
     expect(doctor.code).toBe(0);
-    expect(JSON.parse(doctor.out)).toMatchObject({ templateRelease: 'v0.2.0' });
+    expect(JSON.parse(doctor.out)).not.toHaveProperty('templateRelease');
     // The binary reports each capability of the registry that it carries.
     const registry = Bun.YAML.parse(
       await readFile(path.join(root, 'docs/contributing/capabilities/registry.yaml'), 'utf-8'),

@@ -44,7 +44,7 @@ function registrations(config: Config, agent: string) {
  * to `guard-dev-servers`. Its matcher must name each one.
  */
 function simulatorProblems(config: Config): Array<string> {
-  const matchers = (config.hooks?.PreToolUse ?? [])
+  const matchers = (config.hooks?.['PreToolUse'] ?? [])
     .filter((group) =>
       group.hooks?.some((handler) => handler.command?.includes('/guard-dev-servers.ts')),
     )
@@ -99,7 +99,7 @@ export async function checkAgentHooks(root: string): Promise<Array<string>> {
   for (const pair of [...codex].filter((item) => !claude.has(item))) {
     problems.push(`${configs.claude}: register the ${pair} hook that ${configs.codex} has.`);
   }
-  const named = new Set([...claude, ...codex].map((pair) => pair.split(' ')[1]));
+  const named = new Set([...claude, ...codex].map((pair) => pair.split(' ').slice(1).join(' ')));
   const present = existsSync(path.join(root, scripts))
     ? readdirSync(path.join(root, scripts))
         .filter((entry) => entry.endsWith('.ts'))

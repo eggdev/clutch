@@ -3,6 +3,7 @@ import { expect, test } from 'bun:test';
 import { gitOrThrow } from '@/git';
 import { readRatchets, writeRatchets } from '@/ratchet/config';
 import { checkRatchet, countNow } from '@/ratchet/count';
+import { defined } from '@/testing/defined';
 import { gitRepo } from '@/testing/git-repo';
 
 const ratchet = { pattern: 'TODO', files: 'src/**/*.ts', counts: { 'src/a.ts': 2 } };
@@ -41,5 +42,5 @@ test('a repository with no ratchets file has no ratchets, and a write sorts the 
     ratchets: { todo: { ...ratchet, counts: { 'src/z.ts': 1, 'src/a.ts': 2 } } },
   });
   const read = await readRatchets(repo.root);
-  expect(Object.keys(read.ratchets.todo.counts)).toEqual(['src/a.ts', 'src/z.ts']);
+  expect(Object.keys(defined(read.ratchets['todo']).counts)).toEqual(['src/a.ts', 'src/z.ts']);
 });

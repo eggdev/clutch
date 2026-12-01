@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test';
 import path from 'node:path';
 
 import { checkFactoryTree } from '@/factory/check';
+import { defined } from '@/testing/defined';
 import { gitRepo } from '@/testing/git-repo';
 
 const fixtures = path.join(import.meta.dir, 'fixtures');
@@ -60,7 +61,7 @@ test('each bad fixture names its file and its key', async () => {
     });
   }
   const [missing] = await problemsOf(path.join(fixtures, 'missing-runner'));
-  expect(missing.reason).toBe('No file runners/gpu-box.yaml.');
+  expect(defined(missing).reason).toBe('No file runners/gpu-box.yaml.');
 });
 
 test('an empty folder has no files and no problems', async () => {
@@ -213,7 +214,7 @@ test('a scorer whose judge runs with qwen needs the base_url of its model', asyn
   expect(await keys(claude.root)).toEqual([]);
 });
 
-test('each trigger type takes its own keys', async () => {
+test('each trigger type takes its own keys with Effect diagnostics', async () => {
   await using good = await tree({
     ...base,
     'automations/intake/automation.md': automation(
@@ -229,9 +230,9 @@ test('each trigger type takes its own keys', async () => {
     'automations/mail/automation.md': automation('  type: email\n'),
   });
   expect(await keys(bad.root)).toEqual([
-    'automations/intake/automation.md trigger.event',
     'automations/intake/automation.md trigger.time',
-    'automations/mail/automation.md trigger.type',
+    'automations/intake/automation.md trigger.event',
+    'automations/mail/automation.md trigger',
   ]);
 });
 

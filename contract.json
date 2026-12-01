@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "digest": "115f72547d0c4430",
-  "since": null,
+  "digest": "ff9f7e8126ffa335",
+  "since": "115f72547d0c4430",
   "breaks": [],
   "records": [
     {
@@ -124,6 +124,24 @@
         "idempotent": true,
         "closed": true,
         "says": "Add a note to a space. Only a member of the space may add one."
+      }
+    },
+    {
+      "name": "notes/delete",
+      "contract": "notes",
+      "input": {
+        "at": "now",
+        "id": "string"
+      },
+      "waits": "local",
+      "access": "group",
+      "permission": null,
+      "refuses": [],
+      "tool": {
+        "does": "removes",
+        "idempotent": true,
+        "closed": true,
+        "says": "Delete a note from a space you may access."
       }
     },
     {

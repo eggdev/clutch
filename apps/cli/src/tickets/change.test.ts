@@ -108,7 +108,7 @@ test('done makes the next phase ready, and ready again sets every later phase to
     status: 'done',
     reason: null,
   });
-  expect(statuses(store, id).planning).toBe('ready');
+  expect(statuses(store, id)['planning']).toBe('ready');
   setPhase(store, 'a', id, { phase: 'planning', status: 'done', reason: null });
   claimPhase(store, 'builder', id, 'build', 'thread-9');
   setPhase(store, 'builder', id, {

@@ -12,7 +12,7 @@ import { gitRepo } from '@/testing/git-repo';
 export const main = path.join(import.meta.dir, '..', 'main.ts');
 
 const config =
-  'schemaVersion: 1\nproject: shop\ntemplate:\n  repo: eggdev/clutch\n  mode: sync\ncapabilities: {}\ntickets:\n  prefix: SH\n';
+  'schemaVersion: 1\nproject: shop\ntemplate:\n  repo: eggdev/clutch\ncapabilities: {}\ntickets:\n  prefix: SH\n';
 
 /** A phase file with the limits and the phase entries of one test. */
 export const phaseFile = (limits: string, phases: string) =>
@@ -71,7 +71,7 @@ export async function project(phases: string, files: Record<string, string> = {}
   await chmod(path.join(folder, 'bin', 'gh'), 0o755);
   const env = {
     ...process.env,
-    PATH: `${path.join(folder, 'bin')}:${process.env.PATH}`,
+    PATH: `${path.join(folder, 'bin')}:${process.env['PATH']}`,
     XDG_STATE_HOME: path.join(folder, 'state'),
     HOME: path.join(folder, 'home'),
     FAKE_WORKTREE: repo.root,

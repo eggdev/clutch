@@ -6,7 +6,8 @@ import {
   readOwnerFindings,
   renderSection,
 } from '@tools/github/owner-findings-digest';
-import type { Comment, Merged, Pull, Review } from '@tools/github/owner-findings-digest';
+import type { Merged, Pull } from '@tools/github/owner-findings-digest';
+import type { Inline as Comment, Review } from '@tools/github/owner-reviews';
 import type { Run } from '@tools/github/stack';
 
 const bot = 'github-actions[bot]';

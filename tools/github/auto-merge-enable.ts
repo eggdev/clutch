@@ -1,18 +1,7 @@
 import { enabledMarker } from '@tools/github/auto-merge-rules';
 import type { Step } from '@tools/github/auto-merge-rules';
+import { gh } from '@tools/github/github';
 import type { Run } from '@tools/github/stack';
-
-/** The output of a command that must succeed, trimmed. A failure throws with its output. */
-export async function must(run: Run, command: Array<string>) {
-  const result = await run(command);
-  if (!result.ok) {
-    throw new Error(`${command.join(' ')} failed: ${result.err || result.out}`);
-  }
-  return result.out.trim();
-}
-
-/** One `gh` call that must succeed. */
-export const gh = (run: Run, ...args: Array<string>) => must(run, ['gh', ...args]);
 
 /** Whether a comment on the PR holds `text`, such as a verdict marker. */
 export async function hasMarker(run: Run, repo: string, pr: string, text: string) {

@@ -27,7 +27,7 @@ const maxRuns = 1_000_000;
 
 /** The seed of a proof: `option`, then `CLAIMS_SEED`, then `defaultClaimsSeed`. */
 export function claimsSeed(option: number | undefined): number {
-  const named = process.env.CLAIMS_SEED;
+  const named = process.env['CLAIMS_SEED'];
   const fromEnvironment = named ? Math.trunc(Number(named)) : Number.NaN;
   return option ?? (Number.isNaN(fromEnvironment) ? defaultClaimsSeed : fromEnvironment);
 }
@@ -37,7 +37,7 @@ export function claimsSeed(option: number | undefined): number {
  * `defaultRuns`. A count that is not a whole number above zero is refused.
  */
 export function claimsRuns(option: number | undefined): number {
-  const named = process.env.CLAIMS_RUNS;
+  const named = process.env['CLAIMS_RUNS'];
   if (option !== undefined || !named) {
     return option ?? defaultRuns;
   }

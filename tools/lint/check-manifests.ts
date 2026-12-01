@@ -28,7 +28,7 @@ export async function checkManifests(root: string): Promise<Array<string>> {
     const allowed = file.startsWith('packages/') ? ['type:package', 'type:tool'] : ['type:feature'];
     if (
       (file.startsWith('packages/') || file.startsWith('features/')) &&
-      (kinds.length !== 1 || !allowed.includes(kinds[0]))
+      (kinds.length !== 1 || !kinds.some((kind) => allowed.includes(kind)))
     ) {
       errors.push(
         `${file}: needs exactly one Nx tag, ${allowed.join(' or ')}. See docs/contributing/import-boundaries.md.`,

@@ -1,4 +1,4 @@
-import { must } from '@tools/github/github';
+import { gh } from '@tools/github/github';
 import type { Run } from '@tools/github/stack';
 
 /**
@@ -6,8 +6,6 @@ import type { Run } from '@tools/github/stack';
  * tier lists this file with auto-merge.ts, since a check read here decides a
  * merge. It is split out so that auto-merge.ts stays within its line budget.
  */
-
-const gh = (run: Run, ...args: Array<string>) => must(run, ['gh', ...args]);
 
 /** The app that runs the workflows, and so reports each required check. */
 export const actionsApp = 'github-actions';

@@ -9,7 +9,11 @@ import path from 'node:path';
 export const targets = ['linux-x64', 'linux-arm64', 'darwin-x64', 'darwin-arm64'] as const;
 
 async function exec(cmd: Array<string>, cwd?: string) {
-  const proc = Bun.spawn(cmd, { cwd, stdout: 'pipe', stderr: 'pipe' });
+  const proc = Bun.spawn(cmd, {
+    ...(cwd === undefined ? {} : { cwd }),
+    stdout: 'pipe',
+    stderr: 'pipe',
+  });
   const [out, err, code] = await Promise.all([
     new Response(proc.stdout).text(),
     new Response(proc.stderr).text(),

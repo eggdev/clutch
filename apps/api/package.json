@@ -3,12 +3,12 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "@effect/platform-bun": "4.0.7",
+    "@effect/platform-bun": "4.1.6",
     "@repo/access": "workspace:*",
     "@repo/identity": "workspace:*",
     "@repo/notes": "workspace:*",
     "@repo/sync": "workspace:*",
-    "effect": "4.0.7"
+    "effect": "4.1.6"
   },
   "nx": {
     "tags": [

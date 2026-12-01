@@ -86,6 +86,20 @@ export const renameNote = command('notes/rename', {
   },
 });
 
+/** Deletes one note; deleting a missing note leaves local state unchanged. */
+export const deleteNote = command('notes/delete', {
+  input: { id: 'string', at: 'now' },
+  waits: 'local',
+  access: 'group',
+  refuses: [],
+  tool: {
+    does: 'removes',
+    idempotent: true,
+    closed: true,
+    says: 'Delete a note from a space you may access.',
+  },
+});
+
 /**
  * The job that counts the notes of one space. A new note asks for it in its
  * own transaction. The code that runs it is in `jobs/count-notes.ts`.
@@ -110,7 +124,7 @@ export const importNote = route('notes/import-note', {
 
 export const notesContract = defineContract('notes', {
   records: [noteRecord, spaceNoteCountRecord],
-  commands: [createNote, renameNote],
+  commands: [createNote, renameNote, deleteNote],
   loads: [notesOf],
   jobs: [countNotesJob],
   routes: [importNote],

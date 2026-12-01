@@ -1,6 +1,8 @@
 import { readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
+import { Option } from 'effect';
+
 /**
  * Changesets for a repository that releases as one package: Clutch or a project
  * made from it. Each PR adds one file in `.changeset/` with the changesets
@@ -47,8 +49,16 @@ export function parseChangeset(file: string, text: string, name: string): Change
   const match = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/u.exec(text);
   const bump =
     match &&
-    new RegExp(`^["']?${quote(name)}["']?:\\s*(patch|minor|major)\\s*$`, 'mu').exec(match[1]);
-  return match && bump ? { file, bump: bump[1] as Bump, summary: match[2].trim() } : undefined;
+    new RegExp(`^["']?${quote(name)}["']?:\\s*(patch|minor|major)\\s*$`, 'mu').exec(
+      Option.getOrThrow(Option.fromUndefinedOr(match[1])),
+    );
+  return match && bump
+    ? {
+        file,
+        bump: bump[1] as Bump,
+        summary: Option.getOrThrow(Option.fromUndefinedOr(match[2])).trim(),
+      }
+    : undefined;
 }
 
 async function readChangesets(root: string, name: string) {
@@ -74,6 +84,9 @@ async function readChangesets(root: string, name: string) {
 /** The next version after `current`, for the largest bump of `changesets`. */
 export function nextVersion(current: string, changesets: Array<Changeset>) {
   const [major, minor, patch] = current.split('.').map(Number);
+  if (major === undefined || minor === undefined || patch === undefined) {
+    throw new Error(`Version ${current} needs major, minor and patch numbers.`);
+  }
   let bump: Bump = 'patch';
   for (const { bump: next } of changesets) {
     if (rank[next] > rank[bump]) {

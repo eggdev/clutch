@@ -213,7 +213,12 @@ export async function postShots(options: {
       gh,
       repo,
       pr,
-      body: commentBody({ repo, head, note: options.note, images }),
+      body: commentBody({
+        repo,
+        head,
+        ...(options.note === undefined ? {} : { note: options.note }),
+        images,
+      }),
       earlier: (body) => parseVerifyMarker(body) !== undefined,
     });
     return { head, commit, images, comment };

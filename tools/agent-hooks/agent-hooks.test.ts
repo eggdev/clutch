@@ -7,6 +7,7 @@ import { guardGuardrails, guardrailList } from '@tools/agent-hooks/guard-guardra
 import { editedFiles } from '@tools/agent-hooks/payload';
 import type { Run } from '@tools/agent-hooks/payload';
 import { inRepo } from '@tools/testing/in-repo';
+import { Option } from 'effect';
 
 const repo = path.resolve(import.meta.dir, '../..');
 const list = JSON.stringify({ patterns: ['oxlint.config.ts', 'tools/lint/**'] });
@@ -18,7 +19,12 @@ const decision = (stdout = '') => JSON.parse(stdout).hookSpecificOutput;
 function fakeRunner(answers: Array<{ exitCode: number; output: string }>) {
   const commands: Array<string> = [];
   const runner: Run = (command) => {
-    commands.push([path.basename(command[0]), ...command.slice(1)].join(' '));
+    commands.push(
+      [
+        path.basename(Option.getOrThrow(Option.fromUndefinedOr(command[0]))),
+        ...command.slice(1),
+      ].join(' '),
+    );
     return answers.shift() ?? { exitCode: 0, output: '' };
   };
   return { commands, runner };

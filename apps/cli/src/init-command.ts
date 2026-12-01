@@ -6,15 +6,15 @@ import * as prompts from '@clack/prompts';
 import { Document } from 'yaml';
 
 import { capabilityRegistry, clutchCheckout } from '@/clutch-checkout';
+import { commandResult } from '@/command-result';
 import { nextBaseline, writeBaseline } from '@/doctor/baseline';
 import { detect } from '@/doctor/detect';
 import { formatText } from '@/format';
 import { git, gitOrThrow } from '@/git';
-import { adoptedLineage } from '@/init/adopt';
 import { freshChangelog } from '@/install-template';
+import { loadTemplateSource } from '@/install/source';
 import { renderTracker } from '@/issues/render';
 import { latestRelease } from '@/release';
-import { lineagePath, loadClutchSource } from '@/sync/source';
 
 const trackerReadme = `# Tracker
 
@@ -25,18 +25,13 @@ File a new issue with \`clutch issues new\`. See
 \`.agents/skills/deliver/references/commands.md\` for every repeatable command.
 `;
 
-/** The owner/name of the Clutch checkout's origin remote. */
-/**
- * The seed files that the managed tooling reads. Install writes every seed,
- * and sync adds only a new `add_on_sync` seed, so init writes these for a project that adopts
- * Clutch without install. The Labels workflow and `clutch risk` read risk.yaml.
- */
+/** Seed files required by an adopting project's tooling. */
 const toolingSeeds = ['.clutch/risk.yaml', '.changeset/README.md'];
 
 async function templateRepo(template: string) {
   const url = await git(template, 'remote', 'get-url', 'origin');
   const match = /[:/]([\w.-]+\/[\w.-]+?)(?:\.git)?$/u.exec(url.out);
-  return match ? match[1] : 'eggdev/clutch';
+  return match?.[1] ?? 'eggdev/clutch';
 }
 
 async function write(root: string, file: string, content: string) {
@@ -45,16 +40,11 @@ async function write(root: string, file: string, content: string) {
 }
 
 /** `clutch.yaml` for a new adopter. A core gap gets a placeholder waiver that the owner replaces. */
-function configText(input: {
-  project: string;
-  repo: string;
-  mode: string;
-  decisions: Record<string, unknown>;
-}) {
+function configText(input: { project: string; repo: string; decisions: Record<string, unknown> }) {
   const doc = new Document({
     schemaVersion: 1,
     project: input.project,
-    template: { repo: input.repo, mode: input.mode },
+    template: { repo: input.repo },
     capabilities: input.decisions,
   });
   doc.commentBefore =
@@ -67,21 +57,16 @@ async function run(args: Array<string>, cwd: string, template: string): Promise<
     args,
     options: {
       root: { type: 'string' },
-      mode: { type: 'string', default: 'sync' },
-      adopt: { type: 'boolean' },
       yes: { type: 'boolean' },
     },
   });
-  if (values.mode !== 'sync' && values.mode !== 'doctor') {
-    throw new Error('--mode is sync or doctor.');
-  }
   const root = await gitOrThrow(
     path.resolve(cwd, values.root ?? '.'),
     'rev-parse',
     '--show-toplevel',
   );
   if (await Bun.file(path.join(root, 'clutch.yaml')).exists()) {
-    throw new Error(`${root} already has clutch.yaml. Use clutch sync or clutch doctor instead.`);
+    throw new Error(`${root} already has clutch.yaml. Use clutch doctor instead.`);
   }
   if (!values.yes) {
     const go = await prompts.confirm({ message: `Adopt Clutch in ${root}?` });
@@ -110,30 +95,17 @@ async function run(args: Array<string>, cwd: string, template: string): Promise<
     configText({
       project: path.basename(root),
       repo: await templateRepo(template),
-      mode: values.mode,
       decisions,
     }),
   );
   const written = ['clutch.yaml'];
-  const source = values.mode === 'sync' ? await loadClutchSource(template, release) : undefined;
+  const source = await loadTemplateSource(template, release);
   for (const file of toolingSeeds) {
-    const seed = source?.seed.get(file);
+    const seed = source.seed.get(file);
     if (seed && !(await Bun.file(path.join(root, file)).exists())) {
       await write(root, file, seed.content.toString());
       written.push(file);
     }
-  }
-  if (source && values.adopt) {
-    const files = await adoptedLineage(root, template, source.managed);
-    const lineage = {
-      schemaVersion: 1,
-      templateRepo: await templateRepo(template),
-      templateCommit: source.commit,
-      release,
-      files,
-    };
-    await write(root, lineagePath, `${JSON.stringify(lineage, null, 2)}\n`);
-    written.push(lineagePath);
   }
   if (!(await Bun.file(path.join(root, freshChangelog.path)).exists())) {
     await write(root, freshChangelog.path, freshChangelog.text);
@@ -157,7 +129,7 @@ async function run(args: Array<string>, cwd: string, template: string): Promise<
   const waived = Object.values(decisions).filter((value) => typeof value === 'object').length;
   console.log(
     [
-      `Clutch is adopted in ${root} (mode ${values.mode}, Clutch ${release}). Nothing is committed.`,
+      `Clutch is adopted in ${root} (Clutch ${release}). Nothing is committed.`,
       `Wrote: ${written.join(', ')}.`,
       `${waived} core gaps have the placeholder waiver "Decide during adoption." Replace each one with a reason and an issue.`,
       'Next: make a branch, review the files, run clutch doctor --check, then commit and open a PR.',
@@ -167,15 +139,9 @@ async function run(args: Array<string>, cwd: string, template: string): Promise<
 }
 
 /** `clutch init`: adopts Clutch in a repository. */
-export async function initCommand(
-  args: Array<string>,
-  cwd: string,
-  checkout?: string,
-): Promise<number> {
-  try {
-    return await run(args, cwd, checkout ?? (await clutchCheckout()));
-  } catch (error) {
-    console.error(error instanceof Error ? error.message : String(error));
-    return 1;
-  }
+export function initCommand(args: Array<string>, cwd: string, checkout?: string): Promise<number> {
+  return commandResult(
+    async () => await run(args, cwd, checkout ?? (await clutchCheckout())),
+    false,
+  );
 }

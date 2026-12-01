@@ -25,10 +25,11 @@ This is the only way to start the dev servers. It runs
 target through [portless](https://github.com/vercel-labs/portless). Portless
 gives each app a stable name in place of a port:
 
-| App        | Command                   | URL                                |
-| ---------- | ------------------------- | ---------------------------------- |
-| `apps/app` | `one dev`                 | `http://app.clutch.localhost:1355` |
-| `apps/api` | `bun --watch src/main.ts` | `http://api.clutch.localhost:1355` |
+| App           | Command                   | URL                                   |
+| ------------- | ------------------------- | ------------------------------------- |
+| `apps/web`    | `vite`                    | `http://clutch.localhost:1355`        |
+| `apps/native` | `bun lib/dev.mjs`         | `http://native.clutch.localhost:1355` |
+| `apps/api`    | `bun --watch src/main.ts` | `http://api.clutch.localhost:1355`    |
 
 The name comes from the root `package.json` name. Each app gets `<app>.<name>`. In a linked Git worktree,
 portless puts the branch name in front, so two checkouts never collide.
@@ -65,7 +66,7 @@ never hit. It stops the run, then kills any server left after 10 seconds.
 [Worktrees](./worktrees.md).
 
 An agent hook refuses commands that start a server directly: `vite`,
-`bun --watch`, an Nx `dev` target, `portless run`, `expo start` and `one dev`.
+`bun --watch`, an Nx `dev` target, `portless run`, `expo start`.
 Its message points to the dev command. See
 [agent hooks](../harness-engineering.md#agent-hooks). The same hook refuses
 commands that start a simulator or make a native build. See
@@ -95,3 +96,22 @@ for platform access and criterion evidence.
 ## Configuration
 
 <!-- kickoff: Configuration: where each secret lives, the example file to copy, and which values a fresh clone needs. -->
+
+## Tailnet access
+
+Use Tailscale Serve to forward an unused HTTPS port to the web app's loopback
+port. Set `SYNC_ORIGINS` to the full HTTPS origin (including a nondefault port) when
+starting `bun run dev`. The launcher adds these explicit sync origins to the
+local app origins. Vite permits the exact hostnames from this list. Keep the
+existing host and origin checks enabled.
+
+For example, with a free HTTPS port 8445 on your development machine:
+
+```sh
+SYNC_ORIGINS=https://your-machine.your-tailnet.ts.net:8445 \
+  mise exec -- bun run dev
+tailscale serve --bg --https=8445 http://127.0.0.1:<web-port>
+```
+
+Use the web port printed by Vite. Stop only this endpoint with
+`tailscale serve --https=8445 off` after previewing.

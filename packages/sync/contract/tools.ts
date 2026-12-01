@@ -1,8 +1,11 @@
 import { builtInRefusals } from '@repo/sync/contract/command';
 import type { CommandDeclaration } from '@repo/sync/contract/command';
 import type { Contract } from '@repo/sync/contract/define';
-import type { InputField } from '@repo/sync/contract/fields';
+import { fieldSchema } from '@repo/sync/contract/fields';
 import type { Load } from '@repo/sync/contract/record';
+import { sorted } from '@repo/sync/contract/sort';
+import { Schema } from 'effect';
+import type { JsonSchema } from 'effect';
 
 /**
  * The tools that an app offers to an agent, made from its contracts. A write
@@ -13,23 +16,6 @@ import type { Load } from '@repo/sync/contract/record';
  * hand for one tool, so no tool holds logic of its own. See
  * docs/contributing/architecture/mcp.md.
  */
-
-/** The JSON Schema of one input field, as an MCP client reads it. */
-export type PropertySchema = {
-  readonly type?: string | ReadonlyArray<string>;
-  readonly minLength?: number;
-  readonly maxLength?: number;
-  readonly minimum?: number;
-  readonly maximum?: number;
-  readonly default?: number;
-  readonly enum?: ReadonlyArray<string>;
-  readonly items?: PropertySchema;
-  readonly properties?: Readonly<Record<string, PropertySchema>>;
-  readonly required?: ReadonlyArray<string>;
-  readonly additionalProperties?: false;
-  readonly anyOf?: ReadonlyArray<PropertySchema>;
-  readonly description?: string;
-};
 
 /** What a tool does when it is called: it runs a command, lists a group or gets one record of it. */
 export type ToolTarget =
@@ -42,12 +28,7 @@ export type ToolDefinition = {
   readonly name: string;
   readonly target: ToolTarget;
   readonly description: string;
-  readonly inputSchema: {
-    readonly type: 'object';
-    readonly properties: Readonly<Record<string, PropertySchema>>;
-    readonly required: ReadonlyArray<string>;
-    readonly additionalProperties: false;
-  };
+  readonly inputSchema: JsonSchema.JsonSchema;
   /** The four MCP annotations, from the words of the `tool` declaration. */
   readonly annotations: {
     readonly readOnlyHint: boolean;
@@ -67,101 +48,41 @@ export function toolName(name: string): string {
   return name.replaceAll(/[/-]/gu, '_');
 }
 
-/** A schema that also takes null. A simple type gains `null`; any other schema goes in `anyOf`. */
-function orNull(schema: PropertySchema): PropertySchema {
-  return typeof schema.type === 'string' && Object.keys(schema).length === 1
-    ? { type: [schema.type, 'null'] }
-    : { anyOf: [schema, { type: 'null' }] };
-}
-
-/** Whether the caller must give a field: each kind but a stamp, an optional kind and `json`. */
-function isRequired(kind: InputField): boolean {
-  return typeof kind === 'object'
-    ? kind.kind !== 'optional'
-    : !kind.endsWith('?') && kind !== 'json' && kind !== 'new-id' && kind !== 'now';
-}
-
-/** The schema of a kind with a name: a scalar, its `?` form or `json`. */
-function plainProperty(kind: string): PropertySchema {
-  if (kind === 'json') {
-    return {};
-  }
-  return kind.endsWith('?') ? { type: [kind.slice(0, -1), 'null'] } : { type: kind };
-}
-
-/**
- * The schema of one field, or nothing for a field that the caller never
- * gives. The server sets `now`, so a caller cannot choose the time.
- */
-function propertyOf(kind: InputField): PropertySchema | undefined {
-  if (kind === 'now') {
-    return undefined;
-  }
-  if (kind === 'new-id') {
-    return {
-      type: 'string',
-      description:
-        'The ID of the new record. Pass the same ID to repeat the call safely. Leave it out, and the server makes one.',
-    };
-  }
-  if (typeof kind !== 'object') {
-    return plainProperty(kind);
-  }
-  switch (kind.kind) {
-    case 'string': {
-      return kind.min === undefined
-        ? { type: 'string', maxLength: kind.max }
-        : { type: 'string', minLength: kind.min, maxLength: kind.max };
-    }
-    case 'enum': {
-      return { type: 'string', enum: kind.values };
-    }
-    case 'list': {
-      return { type: 'array', items: propertyOf(kind.of) ?? {} };
-    }
-    case 'shape': {
-      return {
-        type: 'object',
-        properties: Object.fromEntries(
-          Object.entries(kind.fields).map(([name, of]) => [name, propertyOf(of) ?? {}]),
-        ),
-        required: Object.entries(kind.fields)
-          .filter(([, of]) => isRequired(of))
-          .map(([name]) => name),
-        additionalProperties: false,
-      };
-    }
-    case 'optional': {
-      return orNull(propertyOf(kind.of) ?? {});
-    }
-  }
-}
-
 function commandTool(declared: CommandDeclaration): Array<ToolDefinition> {
   const { tool } = declared;
   if (tool === 'none') {
     return [];
   }
-  const properties: Record<string, PropertySchema> = {};
-  for (const [name, kind] of Object.entries(declared.input)) {
-    const property = propertyOf(kind);
-    if (property) {
-      properties[name] = property;
-    }
-  }
+  const fields = Object.fromEntries(
+    Object.entries(declared.input)
+      .filter(([, kind]) => kind !== 'now')
+      .map(([name, kind]) => {
+        const schema = fieldSchema(kind, true);
+        if (kind === 'new-id') {
+          return [
+            name,
+            Schema.optionalKey(
+              schema.annotate({
+                description:
+                  'The ID of the new record. Pass the same ID to repeat the call safely. Leave it out, and the server makes one.',
+              }),
+            ),
+          ];
+        }
+        const missing: unknown = undefined;
+        return [name, Schema.is(fieldSchema(kind))(missing) ? Schema.optionalKey(schema) : schema];
+      }),
+  );
+  const input =
+    Object.keys(fields).length === 0
+      ? Schema.Record(Schema.String, Schema.Never)
+      : Schema.Struct(fields);
   return [
     {
       name: toolName(declared.name),
       target: { kind: 'command', command: declared.name },
       description: tool.says,
-      inputSchema: {
-        type: 'object',
-        properties,
-        required: Object.entries(declared.input)
-          .filter(([, kind]) => isRequired(kind))
-          .map(([name]) => name),
-        additionalProperties: false,
-      },
+      inputSchema: Schema.toJsonSchemaDocument(input, { onExcessProperty: 'error' }).schema,
       annotations: {
         readOnlyHint: false,
         // MCP reads a change that is not only an addition as destructive.
@@ -169,7 +90,7 @@ function commandTool(declared: CommandDeclaration): Array<ToolDefinition> {
         idempotentHint: tool.idempotent,
         openWorldHint: !tool.closed,
       },
-      refusals: [...declared.refuses.toSorted(), ...builtInRefusals],
+      refusals: [...sorted(declared.refuses), ...builtInRefusals],
     },
   ];
 }
@@ -244,10 +165,11 @@ function readTools(declared: Load): Array<ToolDefinition> {
  * declares a tool, and two for each load function that declares one.
  */
 export function toolsOf(contracts: ReadonlyArray<Contract>): ReadonlyArray<ToolDefinition> {
-  return contracts
-    .flatMap((contract) => [
+  return sorted(
+    contracts.flatMap((contract) => [
       ...contract.commands.flatMap((declared) => commandTool(declared)),
       ...contract.loads.flatMap((declared) => readTools(declared)),
-    ])
-    .toSorted((a, b) => a.name.localeCompare(b.name));
+    ]),
+    (a, b) => a.name.localeCompare(b.name),
+  );
 }

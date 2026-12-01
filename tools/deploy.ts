@@ -159,9 +159,9 @@ async function revertAfterProof(
   },
 ): Promise<string | null> {
   const { sha, log, env } = options;
-  const repo = env.GITHUB_REPOSITORY;
-  const runId = env.GITHUB_RUN_ID;
-  const branch = env.GITHUB_REF_NAME;
+  const repo = env['GITHUB_REPOSITORY'];
+  const runId = env['GITHUB_RUN_ID'];
+  const branch = env['GITHUB_REF_NAME'];
   if (!repo || !runId || !branch) {
     return 'this run is not a Deploy run on GitHub Actions.';
   }

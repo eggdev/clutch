@@ -2,6 +2,7 @@ import type { Replayable, Waits } from '@repo/sync/contract/command';
 import { stamped } from '@repo/sync/contract/fields';
 import type { CallOf, Fields } from '@repo/sync/contract/fields';
 import { createConfirmed } from '@repo/sync/runtime/confirmed';
+import { groupWaits } from '@repo/sync/runtime/group-waits';
 import {
   consoleReport,
   countNothing,
@@ -14,7 +15,6 @@ import type { PoolDeclarations, PoolOptions } from '@repo/sync/runtime/pool-door
 import {
   applyOutcomes,
   draftOver,
-  groupWaits,
   keepActor,
   rowOf,
   sameActor,
@@ -81,7 +81,7 @@ export type Pool = ReadablePool & {
    * Asks the engine to load a group. It resolves `true` once the records of
    * the group are in the pool, and `false` when the server refuses the group.
    */
-  readonly loadGroup: (group: string) => Promise<boolean>;
+  readonly loadGroup: (group: string, signal?: AbortSignal) => Promise<boolean>;
   /** The server will not load this group for the actor. Only the engine uses it. */
   readonly refuseGroup: (group: string) => void;
   /** The groups that a gate asked for and that are not loaded yet. */
@@ -308,8 +308,8 @@ export function createPool(
       recompute();
     },
     loadedGroups: () => [...confirmed.loaded()],
-    loadGroup: (group) =>
-      confirmed.loaded().has(group) ? Promise.resolve(true) : waits.wait(group),
+    loadGroup: (group, signal) =>
+      confirmed.loaded().has(group) ? Promise.resolve(true) : waits.wait(group, signal),
     refuseGroup(group) {
       report(
         `The server refused to load ${group} for this account, so its screen shows no records.`,

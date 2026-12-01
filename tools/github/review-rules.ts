@@ -75,9 +75,15 @@ function groupOf(text: string): Group | undefined {
     return lines ? undefined : { kind: 'lines', lines: items };
   }
   if (parts[1] === 'files listed in') {
-    return items.length === 1 ? { kind: 'listed', file: items[0] ?? '', lines } : undefined;
+    return items.length === 1
+      ? { kind: 'listed', file: items[0] ?? '', ...(lines === undefined ? {} : { lines }) }
+      : undefined;
   }
-  return { kind: parts[1] === 'files' ? 'files' : 'except', globs: items, lines };
+  return {
+    kind: parts[1] === 'files' ? 'files' : 'except',
+    globs: items,
+    ...(lines === undefined ? {} : { lines }),
+  };
 }
 
 /** Reads the text after `Trigger:`. The machine part ends at the first `.` outside backticks. */

@@ -12,7 +12,7 @@ export type ApiPullCommit = {
   commit: { message: string; author?: { name?: string; date?: string } | null };
 };
 
-/** The workflow file of agent review, which `clutch sync` ships to each project. */
+/** The workflow file of agent review, copied into each project at installation. */
 const agentReviewWorkflow = 'agent-review.yml';
 
 /** The conclusions of an agent review that ran to its end. */
@@ -30,7 +30,9 @@ export function issueIdOf(title: string, headRef: string) {
     return fromTitle;
   }
   const fromBranch = /(?:^|\/)([a-z]{1,5})-(\d+[a-z]?)(?:-|$)/iu.exec(headRef);
-  return fromBranch ? `${fromBranch[1].toUpperCase()}-${fromBranch[2]}` : undefined;
+  return fromBranch?.[1] && fromBranch[2]
+    ? `${fromBranch[1].toUpperCase()}-${fromBranch[2]}`
+    : undefined;
 }
 
 export const toPullCommit = (commit: ApiPullCommit): PullCommit => ({

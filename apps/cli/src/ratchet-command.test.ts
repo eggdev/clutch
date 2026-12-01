@@ -5,7 +5,8 @@ import path from 'node:path';
 import { detect } from '@/doctor/detect';
 import { loadRegistry } from '@/doctor/registry';
 import { gitOrThrow } from '@/git';
-import { gitRepo } from '@/testing/git-repo';
+import { defined } from '@/testing/defined';
+import { commitAll, gitRepo } from '@/testing/git-repo';
 
 const main = path.join(import.meta.dir, 'main.ts');
 const clutchRoot = path.resolve(import.meta.dir, '../../..');
@@ -36,8 +37,7 @@ test('add seeds the counts, check fails on a raise, and exits 2 on a drop until 
   });
   const file = JSON.parse(await readFile(path.join(repo.root, '.clutch/ratchets.json'), 'utf-8'));
   expect(file.ratchets.todo.counts).toEqual({ 'src/a.ts': 2 });
-  await gitOrThrow(repo.root, 'add', '--all');
-  await gitOrThrow(repo.root, 'commit', '--quiet', '--message', 'Ratchet');
+  await commitAll(repo.root, 'Ratchet');
   const base = await gitOrThrow(repo.root, 'rev-parse', 'HEAD');
 
   await repo.write({ 'src/a.ts': todo(3) });
@@ -73,7 +73,7 @@ test('an empty ratchets object reads as missing, and a ratchet with its target a
     '.clutch/ratchets.json': '{"schemaVersion":1,"ratchets":{}}',
   });
   const [fromEmpty] = await detect(empty.root, entry);
-  expect(fromEmpty.status).not.toBe('present');
+  expect(defined(fromEmpty).status).not.toBe('present');
   await using real = await gitRepo({
     'package.json': target,
     '.clutch/ratchets.json': JSON.stringify({
@@ -82,5 +82,5 @@ test('an empty ratchets object reads as missing, and a ratchet with its target a
     }),
   });
   const [fromReal] = await detect(real.root, entry);
-  expect(fromReal.status).toBe('present');
+  expect(defined(fromReal).status).toBe('present');
 });

@@ -206,7 +206,7 @@ const rowCases: ReadonlyArray<LocalDatabaseCase> = [
       const first = await readState(db, 'The first read');
       Reflect.set(first, 'lastSyncId', 999);
       Reflect.set(first.pending, 'length', 0);
-      const firstCard = first.tables.Card?.[0];
+      const firstCard = first.tables['Card']?.[0];
       if (firstCard) {
         Reflect.set(firstCard, 'title', 'Changed');
       }

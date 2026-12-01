@@ -2,8 +2,9 @@ import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
+import { coreJourneys } from '@repo/journeys/types/catalog';
 import { checkJourneys } from '@tools/check-journeys';
-import { coreJourneys, verificationFile } from '@tools/journeys/journeys';
+import { nativeJourneyCommands, verificationFile } from '@tools/journeys/journeys';
 import { inRepo } from '@tools/testing/in-repo';
 
 /** An app that depends on React, with the features it ships, and the extra dependencies and scripts it names. */
@@ -42,7 +43,7 @@ test('a shipped feature with a registered journey for each platform passes', asy
       {
         'apps/app/package.json': app(['billing']),
         'apps/mobile/package.json': nativeApp,
-        'features/billing/screens/billing-screen.tsx': '',
+        'features/billing/web/billing-screen.tsx': '',
         'features/billing/journeys/pay-invoice.pw.ts': `${header('pay-invoice')}${kit}`,
         'features/billing/journeys/pay-on-phone.maestro.yaml':
           '# pay-on-phone: A member pays an invoice.\n# Contract: docs/a.md\n# Entry: the app icon\n# Isolation and cleanup: a unique invoice\nappId: com.example\n',
@@ -65,8 +66,8 @@ test('a shipped feature with no journey, a bare journey, and an unregistered or 
     await inRepo(
       {
         'apps/app/package.json': app(['billing', 'notes']),
-        'features/billing/screens/billing-screen.tsx': '',
-        'features/notes/screens/notes-screen.tsx': '',
+        'features/billing/web/billing-screen.tsx': '',
+        'features/notes/web/notes-screen.tsx': '',
         'features/notes/journeys/notes-sync.pw.ts': "import { test } from '@playwright/test';\n",
         [verificationFile]: JSON.stringify({ flows: { 'old-journey': flow('old-journey') } }),
       },
@@ -92,7 +93,7 @@ test('a universal app ships its features on native and on web, so each needs bot
           dependencies: { expo: '~57.0.30' },
           scripts: { 'build:web': 'one build' },
         }),
-        'features/billing/screens/billing-screen.tsx': '',
+        'features/billing/web/billing-screen.tsx': '',
         'features/billing/journeys/pay-invoice.pw.ts': `${header('pay-invoice')}${kit}`,
         [verificationFile]: JSON.stringify({
           flows: { 'pay-invoice': flow('pay-invoice') },
@@ -173,7 +174,7 @@ test('a data journey is one file with a web flow, and a Core journey in data for
           dependencies: { expo: '~57.0.30' },
           scripts: { 'build:web': 'one build' },
         }),
-        'features/billing/screens/billing-screen.tsx': '',
+        'features/billing/web/billing-screen.tsx': '',
         'features/billing/journeys/pay-invoice.journey.ts': dataJourney('pay-invoice'),
         'features/billing/journeys/pay-core.journey.ts': dataJourney(
           'pay-core',
@@ -182,6 +183,11 @@ test('a data journey is one file with a web flow, and a Core journey in data for
         [verificationFile]: JSON.stringify({
           flows: {
             'pay-invoice': flow('pay-invoice'),
+            'pay-invoice-native': {
+              platform: 'native',
+              commands: nativeJourneyCommands('pay-invoice'),
+            },
+            'pay-core-native': { platform: 'native', commands: nativeJourneyCommands('pay-core') },
             'pay-core': flow('pay-core'),
           },
         }),

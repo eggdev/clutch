@@ -4,10 +4,12 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
+import { journeysPresent } from '@repo/journeys/types/catalog';
 import { parse } from 'yaml';
 
-import { changeTier, classify, heldRules, journeysPresent, validateRiskConfig } from '@/risk/tiers';
+import { changeTier, classify, heldRules, validateRiskConfig } from '@/risk/tiers';
 import type { RiskConfig } from '@/risk/tiers';
+import { defined } from '@/testing/defined';
 
 const config: RiskConfig = {
   unmatched: 'high',
@@ -54,9 +56,9 @@ test('the validator names the path of each bad value', () => {
   });
   expect(parsed).toBeUndefined();
   expect(errors).toEqual([
-    { path: 'unmatched', message: 'Expected low, medium, high, one-way-door.' },
-    { path: 'rules.0.colour', message: 'Unknown key.' },
-    { path: 'rules.0.paths', message: 'Expected a list of globs.' },
+    { path: 'unmatched', message: 'Expected "low" | "medium" | "high" | "one-way-door"' },
+    { path: 'rules.0.colour', message: 'Expected no excess property' },
+    { path: 'rules.0.paths', message: 'Expected array' },
   ]);
 });
 
@@ -72,6 +74,40 @@ test('a valid config fills in an empty except list', () => {
       { tier: 'one-way-door', paths: [], except: [], guardrails: 'tools/guardrail-files.json' },
     ],
   });
+});
+
+test.each([
+  ['schema version', { schemaVersion: 2 }, 'schemaVersion'],
+  ['unknown root key', { colour: 'red' }, 'colour'],
+  ['empty rules', { rules: [] }, 'rules'],
+  ['unknown rule key', { rules: [{ tier: 'low', colour: 'red' }] }, 'rules.0.colour'],
+  ['invalid tier', { rules: [{ tier: 'severe' }] }, 'rules.0.tier'],
+  ['nonstring glob', { rules: [{ tier: 'low', paths: [1] }] }, 'rules.0.paths.0'],
+  ['nonstring exception', { rules: [{ tier: 'low', except: [1] }] }, 'rules.0.except.0'],
+  ['empty guardrail path', { rules: [{ tier: 'low', guardrails: '' }] }, 'rules.0.guardrails'],
+  ['empty lines', { rules: [{ tier: 'low', lines: [] }] }, 'rules.0.lines'],
+  ['empty regex', { rules: [{ tier: 'low', lines: [''] }] }, 'rules.0.lines'],
+  ['empty journeys', { rules: [{ tier: 'low', journeys: [] }] }, 'rules.0.journeys'],
+  ['nonstring journey', { rules: [{ tier: 'low', journeys: [1] }] }, 'rules.0.journeys.0'],
+])('the risk schema rejects %s before classification', (_name, invalid, errorPath) => {
+  const result = validateRiskConfig({
+    schemaVersion: 1,
+    unmatched: 'high',
+    rules: [{ tier: 'low' }],
+    ...invalid,
+  });
+  expect(result.config).toBeUndefined();
+  expect(result.errors.map((error) => error.path)).toContain(errorPath);
+});
+
+test('guardrail expansion cannot mutate another rule’s default paths', () => {
+  const { config: parsed } = validateRiskConfig({
+    schemaVersion: 1,
+    unmatched: 'high',
+    rules: [{ tier: 'low' }, { tier: 'high' }],
+  });
+  parsed?.rules[0]?.paths.push('docs/**');
+  expect(parsed?.rules[1]?.paths).toEqual([]);
 });
 
 test('a lines rule matches a file only by a changed line, and a file with no diff matches', () => {
@@ -108,7 +144,7 @@ test('lines must be a list of valid regular expressions', () => {
   expect(validateRiskConfig(linesRule(['('])).errors).toEqual([
     { path: 'rules.0.lines', message: 'Expected a list of regular expressions.' },
   ]);
-  expect(validateRiskConfig(linesRule(['^a'])).config?.rules[0].lines).toEqual(['^a']);
+  expect(defined(validateRiskConfig(linesRule(['^a'])).config?.rules[0]).lines).toEqual(['^a']);
 });
 
 test("this repository's risk file holds only a migration that can lose data", () => {
@@ -190,14 +226,21 @@ test('journeysPresent names each file and its Core line', async () => {
       path.join(root, 'features/a/journeys/first-visit.pw.ts'),
       '/**\n * Core: sign-up\n */\n',
     );
-    expect([...journeysPresent(root)].toSorted()).toEqual(['first-visit', 'sign-up']);
+    expect(
+      [
+        ...journeysPresent(
+          [...new Bun.Glob('features/*/journeys/*').scanSync(root)].map((journeyFile) => ({
+            file: journeyFile,
+            source: readFileSync(path.join(root, journeyFile), 'utf-8'),
+          })),
+        ),
+      ].toSorted(),
+    ).toEqual(['first-visit', 'sign-up']);
   } finally {
     await rm(root, { recursive: true, force: true });
   }
 });
 
-// tools/codeowners.ts keeps a copy of journeysPresent, since a project has no
-// CLI source. Its test reads the same fixture and expects the same names.
 test('journeysPresent gives the names of the shared fixture', async () => {
   const fixture = JSON.parse(
     readFileSync(
@@ -211,7 +254,16 @@ test('journeysPresent gives the names of the shared fixture', async () => {
       await mkdir(path.join(root, path.dirname(name)), { recursive: true });
       await writeFile(path.join(root, name), content);
     }
-    expect([...journeysPresent(root)].toSorted()).toEqual(fixture.expected);
+    expect(
+      [
+        ...journeysPresent(
+          [...new Bun.Glob('features/*/journeys/*').scanSync(root)].map((journeyFile) => ({
+            file: journeyFile,
+            source: readFileSync(path.join(root, journeyFile), 'utf-8'),
+          })),
+        ),
+      ].toSorted(),
+    ).toEqual(fixture.expected);
   } finally {
     await rm(root, { recursive: true, force: true });
   }

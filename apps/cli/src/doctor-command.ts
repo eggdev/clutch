@@ -5,6 +5,7 @@ import { parseArgs } from 'node:util';
 import { capabilityRegistry } from '@/clutch-checkout';
 import { loadClutchConfig } from '@/clutch-config/load';
 import type { ClutchConfig } from '@/clutch-config/schema';
+import { commandResult } from '@/command-result';
 import { baselineFile, nextBaseline, readBaseline, writeBaseline } from '@/doctor/baseline';
 import { coreJourneyFindings } from '@/doctor/core-journeys';
 import { detect } from '@/doctor/detect';
@@ -16,23 +17,12 @@ import { renderSast, sastPath } from '@/doctor/sast';
 import { cliRoot } from '@/format';
 import { git } from '@/git';
 import { readIssues } from '@/issues/parse';
-import { localFile } from '@/review-source';
 import { compareRulesets, renderRulesets } from '@/ruleset/ruleset';
 import type { RulesetState } from '@/ruleset/ruleset';
-import { lineagePath } from '@/sync/source';
 
 async function headCommit(root: string) {
   const head = await git(root, 'rev-parse', 'HEAD');
   return head.ok ? head.out : null;
-}
-
-/** The Clutch release that the project last synced from, as its lineage records it. */
-async function syncedRelease(root: string) {
-  const lineage = await localFile(root, lineagePath);
-  const release = lineage
-    ? (JSON.parse(lineage.content.toString()) as { release?: unknown }).release
-    : null;
-  return typeof release === 'string' ? release : null;
 }
 
 /** The status of each Clutch issue in `root`. A repository without `.clutch/issues` has none. */
@@ -81,6 +71,23 @@ function rulesetFindings(states: Array<RulesetState> | string) {
 const gateLine = (config?: ClutchConfig) =>
   `Verification gate: ${config?.verification?.gate ?? 'observe'}`;
 
+/** Gives local detections a GitHub probe only when remote checking was requested. */
+async function detectCapabilities(
+  root: string,
+  entries: Parameters<typeof detect>[1],
+  remote: boolean,
+  repo: string | undefined,
+) {
+  const probe = remote
+    ? remoteProber({ root, ...(repo === undefined ? {} : { repo }), gh: runGh })
+    : undefined;
+  const detections = await detect(root, entries, {
+    remote,
+    ...(probe === undefined ? {} : { probe }),
+  });
+  return { probe, detections };
+}
+
 async function run(args: Array<string>, cwd: string): Promise<number> {
   const { values } = parseArgs({
     args,
@@ -118,8 +125,12 @@ async function run(args: Array<string>, cwd: string): Promise<number> {
       (!values.category || entry.category === values.category) &&
       (!values.phase || entry.phase === values.phase),
   );
-  const probe = values.remote ? remoteProber({ root, repo: values.repo, gh: runGh }) : undefined;
-  const detections = await detect(root, entries, { remote: values.remote, probe });
+  const { probe, detections } = await detectCapabilities(
+    root,
+    entries,
+    values.remote === true,
+    values.repo,
+  );
   const report = buildReport(entries, detections, config);
   const sast = await sastPath(config, probe);
   const rulesets = values.remote ? await rulesetStates(root, values.repo) : null;
@@ -130,11 +141,13 @@ async function run(args: Array<string>, cwd: string): Promise<number> {
     return 0;
   }
   if (values.check) {
+    const issues = await issueStatuses(root);
+    const baseline = await readBaseline(root);
     const result = gate(report.results, {
       docs: new Map(entries.map((entry) => [entry.id, entry.doc])),
-      issues: await issueStatuses(root),
+      issues,
       today: new Date().toISOString().slice(0, 10),
-      baseline: await readBaseline(root),
+      ...(baseline === undefined ? {} : { baseline }),
     });
     const findings = [
       ...(rulesets ? rulesetFindings(rulesets) : []),
@@ -177,7 +190,6 @@ async function run(args: Array<string>, cwd: string): Promise<number> {
       JSON.stringify({
         schemaVersion: 1,
         root,
-        templateRelease: await syncedRelease(root),
         registryCommit: await headCommit(cliRoot),
         ...report,
         sast,
@@ -202,16 +214,6 @@ async function run(args: Array<string>, cwd: string): Promise<number> {
 }
 
 /** `clutch doctor`: which capabilities a repository has, next to what its clutch.yaml declares. */
-export async function doctorCommand(args: Array<string>, cwd: string): Promise<number> {
-  try {
-    return await run(args, cwd);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    if (args.includes('--json')) {
-      console.log(JSON.stringify({ schemaVersion: 1, status: 'error', message }));
-    } else {
-      console.error(message);
-    }
-    return 1;
-  }
+export function doctorCommand(args: Array<string>, cwd: string): Promise<number> {
+  return commandResult(() => run(args, cwd), args.includes('--json'));
 }

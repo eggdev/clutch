@@ -1,13 +1,11 @@
+import { createdNote } from '@repo/notes/contract/crud';
 import { createNote, noteRecord } from '@repo/notes/contract/notes';
 import { localChange } from '@repo/sync/contract/command';
 
-/** The local change of `notes/create`: the note shows in its space at once. */
+/** A repeated create preserves the first record, matching the server. */
 export const createNoteLocal = localChange(createNote, (draft, input) =>
-  draft.put(noteRecord, {
-    id: input.id,
-    spaceId: input.spaceId,
-    title: input.title,
-    createdAt: input.at,
-    updatedAt: input.at,
-  }),
+  draft.put(
+    noteRecord,
+    createdNote(draft.get(noteRecord, input.id), input.id, input.spaceId, input.title, input.at),
+  ),
 );

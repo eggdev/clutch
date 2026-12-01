@@ -10,11 +10,10 @@ upgrade is a reviewed change. These are the template's core pins:
 
 | Package                                                                  | Version    |
 | ------------------------------------------------------------------------ | ---------- |
-| `effect`, `@effect/platform-bun`, `@effect/sql-pg`, `@effect/sql-pglite` | 4.0.7      |
+| `effect`, `@effect/platform-bun`, `@effect/sql-pg`, `@effect/sql-pglite` | 4.1.6      |
 | `drizzle-orm`, `drizzle-kit`                                             | 1.0.0-rc.5 |
-| `react`, `react-dom`                                                     | 19.3.1     |
+| `react` (native peer)                                                    | 19.3.1     |
 | `vite`                                                                   | 8.3.5      |
-| `@tanstack/react-router`                                                 | 1.170.46   |
 | `tailwindcss`, `@tailwindcss/vite`                                       | 4.3.3      |
 
 [Renovate](#renovate) opens the upgrade PRs.
@@ -128,31 +127,17 @@ Bun applies each file in `patches/` that `patchedDependencies` in the root
 `package.json` names. A patch changes the code of a dependency, so each one
 has a section here with its reason and the event that removes it.
 
-### One and a navigator that mounts late
+## Native peers
 
-The root layout of the app is
-[`apps/app/app/_layout+ssg.tsx`](../../../apps/app/app/_layout+ssg.tsx), so
-One renders it at build time as the document of each page. In that mode, One
-1.27.1 resets its navigation one frame after the page loads. The app mounts
-its navigator only after it reads the local database, so the reset finds no
-navigator. React Navigation then logs that the navigation object is not
-ready. `patches/one@1.27.1.patch` skips the reset until the navigator is
-ready, in each build of `Root`. The same patch keeps the duplicate-route
-warning of `getServerManifest` to routes that differ.
+The native app pins Expo 58.1.0 and React Native 0.88.1. React 19.3.1 is
+present as the native platform's peer dependency. Application code uses
+Effect UI instead of React components. The web app has no React dependency.
+The One and vxrn patches and NativeWind overrides are removed.
 
-Remove the patch when One checks `isReady()` before the reset. To see whether
-One still needs it, remove the patch and load the app: the browser console
-shows the error on each load.
+## Effect UI snapshots
 
-### vxrn, image sizes and the address of the dev server
-
-`patches/vxrn@1.27.1.patch` has two parts. The first gives image-size the
-bytes of a file. The override of image-size pins version 2, which reads bytes
-and not file paths. Its entry in
-[`tools/dependency-overrides.yaml`](../../../tools/dependency-overrides.yaml)
-holds the reason and the event that removes this part.
-
-The second part makes the Expo manifest and the native bundle read
-`ONE_SERVER_URL`. Without it, a dev server behind a proxy gives a native app
-the address of the machine, not the address of the proxy. Remove this part
-when One keeps the public address in both places.
+Effect UI is a public preview without an npm release. All UI packages use
+immutable pkg.pr.new URLs at one full commit SHA. This is an exception to
+the npm-version-only policy. Keep the snapshots aligned and verify both
+platforms on each upgrade. The npm dependencies retain the three-day
+minimum release age. The root UI override resolves snapshot peer ranges.

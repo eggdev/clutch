@@ -44,7 +44,7 @@ export async function scorePull(
     model: scorer.judge.id,
     messages,
     labels: scorer.labels,
-    fetch: options.fetch,
+    ...(options.fetch === undefined ? {} : { fetch: options.fetch }),
   });
   const { score } = verdict.label;
   return {

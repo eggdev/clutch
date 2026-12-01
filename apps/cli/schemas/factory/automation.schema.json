@@ -3,13 +3,18 @@
   "title": "automation.md frontmatter",
   "description": "What starts an agent without a person. The folder name is the automation name. The body of the file is the starting prompt. This schema checks the YAML frontmatter of automations/<name>/automation.md.",
   "type": "object",
-  "additionalProperties": false,
-  "required": ["agent", "trigger"],
   "properties": {
     "description": {
-      "type": "string",
-      "pattern": "\\S",
-      "description": "One line that says what the automation does."
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "\\S",
+          "description": "One line that says what the automation does."
+        },
+        {
+          "type": "null"
+        }
+      ]
     },
     "agent": {
       "type": "string",
@@ -17,17 +22,13 @@
       "description": "The name of a folder in agents/. A lowercase kebab-case name."
     },
     "trigger": {
-      "description": "What starts the agent. The type decides the other keys.",
-      "oneOf": [
+      "anyOf": [
         {
           "type": "object",
-          "description": "Runs at a time of day.",
-          "additionalProperties": false,
-          "required": ["type", "time"],
           "properties": {
             "type": {
               "type": "string",
-              "const": "schedule"
+              "enum": ["schedule"]
             },
             "time": {
               "type": "string",
@@ -35,28 +36,35 @@
               "description": "The runner's local time, as HH:MM."
             },
             "weekdays": {
-              "type": "array",
-              "description": "The days to run, 0 is Sunday. Leave it out for every day.",
-              "minItems": 1,
-              "maxItems": 7,
-              "uniqueItems": true,
-              "items": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 6
-              }
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 6
+                  },
+                  "minItems": 1,
+                  "maxItems": 7,
+                  "uniqueItems": true,
+                  "description": "The days to run, 0 is Sunday. Leave it out for every day."
+                },
+                {
+                  "type": "null"
+                }
+              ]
             }
-          }
+          },
+          "required": ["type", "time"],
+          "additionalProperties": false,
+          "description": "Runs at a time of day."
         },
         {
           "type": "object",
-          "description": "Runs on a GitHub event in a repository.",
-          "additionalProperties": false,
-          "required": ["type", "event"],
           "properties": {
             "type": {
               "type": "string",
-              "const": "github"
+              "enum": ["github"]
             },
             "event": {
               "type": "string",
@@ -64,47 +72,74 @@
               "description": "The event, such as issue_labeled. Snake case."
             },
             "label": {
-              "type": "string",
-              "pattern": "\\S",
-              "description": "Only an issue or a PR with this label."
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "\\S",
+                  "description": "Only an issue or a PR with this label."
+                },
+                {
+                  "type": "null"
+                }
+              ]
             }
-          }
+          },
+          "required": ["type", "event"],
+          "additionalProperties": false,
+          "description": "Runs on a GitHub event in a repository."
         },
         {
           "type": "object",
-          "description": "Runs on a Linear issue.",
-          "additionalProperties": false,
-          "required": ["type"],
           "properties": {
             "type": {
               "type": "string",
-              "const": "linear"
+              "enum": ["linear"]
             },
             "label": {
-              "type": "string",
-              "pattern": "\\S",
-              "description": "Only an issue with this label."
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "\\S",
+                  "description": "Only an issue with this label."
+                },
+                {
+                  "type": "null"
+                }
+              ]
             }
-          }
+          },
+          "required": ["type"],
+          "additionalProperties": false,
+          "description": "Runs on a Linear issue."
         },
         {
           "type": "object",
-          "description": "Runs on a call to a webhook.",
-          "additionalProperties": false,
-          "required": ["type"],
           "properties": {
             "type": {
               "type": "string",
-              "const": "webhook"
+              "enum": ["webhook"]
             }
-          }
+          },
+          "required": ["type"],
+          "additionalProperties": false,
+          "description": "Runs on a call to a webhook."
         }
-      ]
+      ],
+      "description": "What starts the agent. The type decides the other keys."
     },
     "enabled": {
-      "type": "boolean",
-      "default": true,
-      "description": "false stops the automation and keeps the file."
+      "anyOf": [
+        {
+          "type": "boolean",
+          "description": "false stops the automation and keeps the file.",
+          "default": true
+        },
+        {
+          "type": "null"
+        }
+      ]
     }
-  }
+  },
+  "required": ["agent", "trigger"],
+  "additionalProperties": false
 }

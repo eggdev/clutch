@@ -1,4 +1,5 @@
 import { createNoteServer } from '@repo/notes/commands/create-note.server';
+import { deleteNoteServer } from '@repo/notes/commands/delete-note.server';
 import { renameNoteServer } from '@repo/notes/commands/rename-note.server';
 import { notesContract } from '@repo/notes/contract/notes';
 import { countNotes } from '@repo/notes/jobs/count-notes';
@@ -19,7 +20,7 @@ export function migrateNotes(db: DrizzleDatabase) {
  * app lists it in `packages`.
  */
 export const notesServer = serverPackage(notesContract, {
-  changes: [createNoteServer, renameNoteServer],
+  changes: [createNoteServer, renameNoteServer, deleteNoteServer],
   jobs: [countNotes],
   routes: [importNoteRoute],
   migrate: migrateNotes,

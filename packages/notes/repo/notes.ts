@@ -1,3 +1,4 @@
+import { editedNote } from '@repo/notes/contract/crud';
 import { noteRecord } from '@repo/notes/contract/notes';
 import type { Note } from '@repo/notes/contract/notes';
 import { notes } from '@repo/notes/repo/schema';
@@ -62,9 +63,19 @@ export function insertNote(db: DrizzleDatabase, row: NoteRow) {
 
 /** Fails with `RowNotStored` when the note is no longer in the database. */
 export function updateTitle(db: DrizzleDatabase, row: NoteRow, title: string, at: Date) {
+  const edited = editedNote(toRecord(row), title, at.toISOString());
   return db
     .update(notes)
-    .set({ title, updatedAt: at })
+    .set({ title: edited.title, updatedAt: new Date(edited.updatedAt) })
+    .where(and(eq(notes.id, row.id), eq(notes.organizationId, row.organizationId)))
+    .returning()
+    .pipe(Effect.flatMap(storedRow(getTableName(notes))));
+}
+
+/** Delete exactly one organization-scoped row, retaining it for the sync tombstone. */
+export function removeNote(db: DrizzleDatabase, row: NoteRow) {
+  return db
+    .delete(notes)
     .where(and(eq(notes.id, row.id), eq(notes.organizationId, row.organizationId)))
     .returning()
     .pipe(Effect.flatMap(storedRow(getTableName(notes))));

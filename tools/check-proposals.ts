@@ -1,6 +1,8 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 
+import { Option } from 'effect';
+
 /**
  * Rules for design proposals in docs/design/proposals/. The lifecycle and the
  * fields are in .agents/skills/design-proposal/SKILL.md.
@@ -48,24 +50,37 @@ export function parseProposal(file: string, source: string): Proposal | string {
   }
   let data: Record<string, unknown>;
   try {
-    data = (Bun.YAML.parse(header[1]) ?? {}) as Record<string, unknown>;
+    data = (Bun.YAML.parse(Option.getOrThrow(Option.fromUndefinedOr(header[1]))) ?? {}) as Record<
+      string,
+      unknown
+    >;
   } catch {
     return `${file}: the frontmatter is not valid YAML.`;
   }
-  const directions = Array.isArray(data.directions) ? data.directions.map(String) : undefined;
+  const directions = Array.isArray(data['directions']) ? data['directions'].map(String) : undefined;
+  const title = text(data['title']);
+  const status = text(data['status']) as Status | undefined;
+  const date = day(data['date']);
+  const issue = text(data['issue']);
+  const screen = text(data['screen']);
+  const prototype = text(data['prototype']);
+  const gallery = text(data['gallery']);
+  const adopted = text(data['adopted']);
+  const decided = day(data['decided']);
+  const retired = text(data['retired']);
   return {
     file,
-    title: text(data.title),
-    status: text(data.status) as Status | undefined,
-    date: day(data.date),
-    issue: text(data.issue),
-    screen: text(data.screen),
-    prototype: text(data.prototype),
-    gallery: text(data.gallery),
-    directions,
-    adopted: text(data.adopted),
-    decided: day(data.decided),
-    retired: text(data.retired),
+    ...(title === undefined ? {} : { title }),
+    ...(status === undefined ? {} : { status }),
+    ...(date === undefined ? {} : { date }),
+    ...(issue === undefined ? {} : { issue }),
+    ...(screen === undefined ? {} : { screen }),
+    ...(prototype === undefined ? {} : { prototype }),
+    ...(gallery === undefined ? {} : { gallery }),
+    ...(adopted === undefined ? {} : { adopted }),
+    ...(decided === undefined ? {} : { decided }),
+    ...(retired === undefined ? {} : { retired }),
+    ...(directions === undefined ? {} : { directions }),
   };
 }
 

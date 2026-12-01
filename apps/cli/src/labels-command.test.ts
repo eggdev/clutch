@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import path from 'node:path';
 
 import { gitOrThrow } from '@/git';
-import { gitRepo } from '@/testing/git-repo';
+import { commitAll, gitRepo } from '@/testing/git-repo';
 
 const main = path.join(import.meta.dir, 'main.ts');
 
@@ -29,8 +29,7 @@ test('a large change gets size/XL and a warning, and still exits 0', async () =>
     'bun.lock': lines(5000),
     'docs/a.md': lines(2),
   });
-  await gitOrThrow(repo.root, 'add', '--all');
-  await gitOrThrow(repo.root, 'commit', '--quiet', '--message', 'Change');
+  await commitAll(repo.root, 'Change');
   const result = await clutchLabels(repo.root, '--base', 'main', '--title=feat(web): x', '--json');
   expect(result.code).toBe(0);
   const out = JSON.parse(result.stdout);
@@ -48,12 +47,11 @@ test('a large change gets size/XL and a warning, and still exits 0', async () =>
 test('pr_size in clutch.yaml raises the warning threshold', async () => {
   await using repo = await gitRepo({
     'clutch.yaml':
-      'schemaVersion: 1\nproject: shop\ntemplate:\n  repo: acme/clutch\n  mode: sync\ncapabilities: {}\npr_size:\n  warn: 1000\n',
+      'schemaVersion: 1\nproject: shop\ntemplate:\n  repo: acme/clutch\ncapabilities: {}\npr_size:\n  warn: 1000\n',
   });
   await gitOrThrow(repo.root, 'switch', '--quiet', '--create', 'change');
   await repo.write({ 'src/a.ts': lines(900) });
-  await gitOrThrow(repo.root, 'add', '--all');
-  await gitOrThrow(repo.root, 'commit', '--quiet', '--message', 'Change');
+  await commitAll(repo.root, 'Change');
   const result = await clutchLabels(repo.root, '--base', 'main');
   expect(result.stdout).toBe('area/src\nsize/XL\n');
 });

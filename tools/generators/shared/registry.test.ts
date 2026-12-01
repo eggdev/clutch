@@ -141,7 +141,7 @@ test('a gate goes into the gates object once', () => {
     'apps/web/src/routes/billing',
   );
   expect(added).toBe(
-    "rules: { 'repo-gates/one-gate': ['error', { gates: {'/billing': { gate: 'features/billing/gate.ts', routes: 'apps/web/src/routes/billing' }} }] },\n",
+    "rules: { 'repo-gates/one-gate': ['error', { gates: {'/billing': { gate: 'features/billing/gate.ts', routes: 'apps/web/src/routes/billing', constructors: ['AppRoute.Billing'] }} }] },\n",
   );
   expect(addGateEntry(added, '/billing', 'x', 'y')).toBe(added);
   expect(() => addGateEntry('const x = 1;\n', '/a', 'b', 'c')).toThrow('has no `gates` object');

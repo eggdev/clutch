@@ -32,8 +32,13 @@ const reads = new Set(['pr view', 'pr list', 'repo view', 'run list', 'run view'
  */
 function apiReads(args: Array<string>) {
   let method: string | undefined;
-  for (let i = 0; i < args.length; i++) {
-    const arg = args[i];
+  let takesMethod = false;
+  for (const arg of args) {
+    if (takesMethod) {
+      method = arg;
+      takesMethod = false;
+      continue;
+    }
     if (/^(-[fF]|--(raw-)?field(=|$)|--input(=|$))/u.test(arg)) {
       return false;
     }
@@ -41,7 +46,8 @@ function apiReads(args: Array<string>) {
     if (attached) {
       method = attached[1];
     } else if (arg === '-X' || arg === '--method') {
-      method = args[++i];
+      method = undefined;
+      takesMethod = true;
     }
   }
   return method === undefined || method.toUpperCase() === 'GET';

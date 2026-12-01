@@ -249,7 +249,9 @@ async function inspect(root: string, options: Options) {
   }
   const manifest = engine.manifestOf(contracts);
   const baseCommit =
-    options.baseCommit === undefined ? findBase(root, process.env.CHECK_BASE) : options.baseCommit;
+    options.baseCommit === undefined
+      ? findBase(root, process.env['CHECK_BASE'])
+      : options.baseCommit;
   const base = baseCommit ? snapshotAt(root, baseCommit) : null;
   return {
     problems: [...unproven, ...(await appProblems(root, engine, contracts))],

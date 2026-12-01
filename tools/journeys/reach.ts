@@ -148,9 +148,9 @@ async function main(args: Array<string>, root = process.cwd()) {
   }
   const outputs = outputsOf(root, reach);
   console.log(summaryOf(reach, outputs, nativeApps(root).length > 0).join('\n'));
-  if (process.env.GITHUB_OUTPUT) {
+  if (process.env['GITHUB_OUTPUT']) {
     appendFileSync(
-      process.env.GITHUB_OUTPUT,
+      process.env['GITHUB_OUTPUT'],
       `native=${outputs.native}\nios=${outputs.ios}\nandroid=${outputs.android}\n`,
     );
   }

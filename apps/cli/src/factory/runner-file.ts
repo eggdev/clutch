@@ -6,9 +6,9 @@ import { parse } from 'yaml';
 import { loadClutchConfig } from '@/clutch-config/load';
 import { factoryTreeRoot } from '@/factory/check';
 import { namePattern } from '@/factory/common';
-import { check } from '@/factory/json-schema';
-import type { SchemaProblem } from '@/factory/json-schema';
 import { runnerKind } from '@/factory/runner';
+import { check } from '@/factory/validate';
+import type { SchemaProblem } from '@/factory/validate';
 
 /** The settings of one `runners/<name>.yaml`, after the schema check. */
 export type Runner = {

@@ -13,7 +13,7 @@ import { gitOrThrow } from '@/git';
  *   works. In a worktree, Git keeps its objects in the main checkout, so that
  *   folder is writable too.
  */
-async function commandFor(agent: Agent, root: string) {
+async function commandFor(agent: Agent, root: string): Promise<[string, ...Array<string>]> {
   if (agent.harness === 'claude') {
     return ['claude', '-p', '--model', agent.model, '--permission-mode', 'auto'];
   }
@@ -51,7 +51,7 @@ export async function runAgent(options: {
 }) {
   const { agent, prompt, root, env } = options;
   const [name, ...args] = await commandFor(agent, root);
-  const bin = Bun.which(name, { PATH: env.PATH ?? '' });
+  const bin = Bun.which(name, { PATH: env['PATH'] ?? '' });
   if (!bin) {
     throw new Error(
       `${name} is not on PATH. The ${agent.name} agent runs on the ${agent.harness} harness.`,

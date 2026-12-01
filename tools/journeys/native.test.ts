@@ -293,3 +293,35 @@ test('a data journey with no app ID in app.json fails with a sentence, and does 
     'apps/mobile/app.json names no app ID, so the native journeys cannot run. Set expo.android.package.',
   );
 });
+
+test('submitting a value field focuses that field before pressing Return', async () => {
+  const steps = `- launchApp\n- evalScript: \${device.submit("label=Title value=Draft")}\n`;
+  const result = await run(maestro(steps));
+  expect(result.exitCode).toBe(0);
+  expect(result.calls.map((call) => call[0])).toEqual([
+    'replay',
+    'press',
+    'keyboard',
+    'screenshot',
+  ]);
+  expect(result.calls[1]).toEqual(['press', 'label=Title value=Draft']);
+  expect(result.calls[2]).toEqual(['keyboard', 'enter']);
+});
+
+test('a failed submit focus never presses Return in another field', async () => {
+  const steps = `- launchApp\n- evalScript: \${device.submit("label=Title value=Draft")}\n`;
+  const result = await run(maestro(steps), {
+    answer: (args) => (args[0] === 'press' ? { exitCode: 1, output: 'No matching field' } : null),
+  });
+  expect(result.exitCode).toBe(1);
+  expect(result.calls.map((call) => call[0])).toEqual(['replay', 'press', 'screenshot']);
+});
+
+test('a value-field fill focuses its target before replacing the current text', async () => {
+  const steps = `- launchApp\n- evalScript: \${device.fill("label=Title value=Draft", "Renamed")}\n`;
+  const result = await run(maestro(steps));
+  expect(result.exitCode).toBe(0);
+  expect(result.calls.map((call) => call[0])).toEqual(['replay', 'press', 'fill', 'screenshot']);
+  expect(result.calls[1]).toEqual(['press', 'label=Title value=Draft']);
+  expect(result.calls[2]).toEqual(['fill', 'label=Title value=Draft', 'Renamed']);
+});

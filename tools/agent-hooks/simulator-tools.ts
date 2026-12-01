@@ -22,12 +22,12 @@ export const simulatorTools = {
  */
 export function simulatorToolRefusal(payload: Payload): string | null {
   const input = payload.tool_input ?? {};
-  if (payload.tool_name === simulatorTools.build && input.action === 'build') {
+  if (payload.tool_name === simulatorTools.build && input['action'] === 'build') {
     return 'This tool makes a native iOS build. Run `mise exec -- bun run native:build` instead. It makes a build only when no build of the native fingerprint exists. See docs/contributing/setup/native.md.';
   }
   if (
     payload.tool_name === simulatorTools.control &&
-    (input.device !== undefined || input.udid !== undefined)
+    (input['device'] !== undefined || input['udid'] !== undefined)
   ) {
     return "This call picks a simulator by name or UDID, and can start a second one. Open a device of the shared pool with T3 Code's `device_open` instead. See docs/contributing/setup/native.md#the-device-pool.";
   }

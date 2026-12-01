@@ -29,7 +29,7 @@ async function doctor(...args: Array<string>) {
 const config = [
   'schemaVersion: 1',
   'project: shop',
-  'template: { repo: eggdev/clutch, mode: sync }',
+  'template: { repo: eggdev/clutch }',
   'capabilities:',
   '  root_agents_md: adopted',
   '  codeql_sast: { status: waived, reason: Lands in CL-102., issue: CL-102 }',
@@ -39,7 +39,6 @@ test('--json reports every registry capability with its detected and declared st
   await using repo = await gitRepo({
     'AGENTS.md': '# Agents\n',
     'clutch.yaml': config,
-    '.clutch/lineage.json': JSON.stringify({ release: 'v0.2.0', files: {} }),
   });
   const result = await doctor('--root', repo.root, '--json');
   expect(result.code).toBe(0);
@@ -47,7 +46,6 @@ test('--json reports every registry capability with its detected and declared st
   expect(Object.keys(report)).toEqual([
     'schemaVersion',
     'root',
-    'templateRelease',
     'registryCommit',
     'results',
     'summary',
@@ -55,7 +53,7 @@ test('--json reports every registry capability with its detected and declared st
     'rulesets',
     'machine',
   ]);
-  expect(report).toMatchObject({ schemaVersion: 1, root: repo.root, templateRelease: 'v0.2.0' });
+  expect(report).toMatchObject({ schemaVersion: 1, root: repo.root });
   expect(report.machine).toBeNull();
   const all = await capabilities();
   expect(report.results).toHaveLength(all.length);
@@ -103,11 +101,13 @@ test('a repository without Clutch files reports every capability as undeclared',
 });
 
 test('--phase narrows the report, and a bad clutch.yaml exits 1 with its path', async () => {
-  await using repo = await gitRepo({ 'clutch.yaml': config.replace('mode: sync', 'mode: copy') });
+  await using repo = await gitRepo({
+    'clutch.yaml': config.replace('repo: eggdev/clutch', 'repo: invalid'),
+  });
   const bad = await doctor('--root', repo.root);
   expect(bad).toMatchObject({
     code: 1,
-    stderr: expect.stringContaining('clutch.yaml template.mode'),
+    stderr: expect.stringContaining('clutch.yaml template.repo'),
   });
 
   await repo.write({ 'clutch.yaml': config });
@@ -147,36 +147,42 @@ test('--check fails for an adopted core journey that no journey proves', async (
   expect(result.code).toBe(1);
   const missing = result.stdout.split('\n').filter((line) => line.startsWith('core journey'));
   expect(missing).toEqual([
-    'core journey missing: sign-in is adopted in clutch.yaml, but no journey has `Core: sign-in`. Add features/<feature>/journeys/<id>.pw.ts from .agents/skills/setup-verification/references/core-journeys/sign-in.md, or record it as n/a with a reason. See docs/contributing/journeys/core.md.',
+    'core journey missing: sign-in is adopted in clutch.yaml, but no journey has `Core: sign-in`. Add features/<feature>/journeys/<id>.journey.ts from .agents/skills/setup-verification/references/core-journeys/sign-in.md, or record it as n/a with a reason. See docs/contributing/journeys/core.md.',
   ]);
 });
 
-test('--check passes the core journeys when each adopted one has a journey', async () => {
-  await using repo = await gitRepo({
-    'clutch.yaml': coreConfig,
-    'features/account/journeys/sign-up.pw.ts': signUpJourney,
-    'features/account/journeys/sign-in.maestro.yaml':
-      '# sign-in: A member signs in on a phone.\n# Core: sign-in\nappId: com.example\n',
-  });
-  const result = await doctor('--root', repo.root, '--check');
-  expect(result.stdout).not.toContain('core journey missing');
-  expect(result.stdout).not.toContain('budget missing');
-});
+test.each(['pw.ts', 'journey.ts'])(
+  '--check accepts adopted core goals in %s journeys',
+  async (format) => {
+    await using repo = await gitRepo({
+      'clutch.yaml': coreConfig,
+      [`features/account/journeys/sign-up.${format}`]: signUpJourney,
+      'features/account/journeys/sign-in.maestro.yaml':
+        '# sign-in: A member signs in on a phone.\n# Core: sign-in\nappId: com.example\n',
+    });
+    const result = await doctor('--root', repo.root, '--check');
+    expect(result.stdout).not.toContain('core journey missing');
+    expect(result.stdout).not.toContain('budget missing');
+  },
+);
 
-test('--check fails after kickoff when screens ship and clutch.yaml records no core journeys', async () => {
-  await using repo = await gitRepo({ 'clutch.yaml': config });
-  const empty = await doctor('--root', repo.root, '--check');
-  expect(empty.stdout).not.toContain('core journeys unrecorded');
-  await repo.write({ 'features/account/screens/home.tsx': 'export {};\n' });
-  const done = await doctor('--root', repo.root, '--check');
-  expect(done.code).toBe(1);
-  expect(done.stdout).toContain(
-    'core journeys unrecorded: kickoff is done and features have screens, but clutch.yaml has no `coreJourneys`',
-  );
-  await repo.write({ 'KICKOFF.md': '# Kickoff\n' });
-  const before = await doctor('--root', repo.root, '--check');
-  expect(before.stdout).not.toContain('core journeys unrecorded');
-});
+test.each(['screens', 'web', 'native'])(
+  '--check requires core decisions for %s views after kickoff',
+  async (platform) => {
+    await using repo = await gitRepo({ 'clutch.yaml': config });
+    const empty = await doctor('--root', repo.root, '--check');
+    expect(empty.stdout).not.toContain('core journeys unrecorded');
+    await repo.write({ [`features/account/${platform}/home.ts`]: 'export {};\n' });
+    const done = await doctor('--root', repo.root, '--check');
+    expect(done.code).toBe(1);
+    expect(done.stdout).toContain(
+      'core journeys unrecorded: kickoff is done and features have screens, but clutch.yaml has no `coreJourneys`',
+    );
+    await repo.write({ 'KICKOFF.md': '# Kickoff\n' });
+    const before = await doctor('--root', repo.root, '--check');
+    expect(before.stdout).not.toContain('core journeys unrecorded');
+  },
+);
 
 test('--check asks for no budget when no core journey is adopted', async () => {
   const none = coreConfig

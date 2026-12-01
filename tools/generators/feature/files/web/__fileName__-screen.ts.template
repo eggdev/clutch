@@ -1,0 +1,8 @@
+import { Html } from '@effect/ui/html';
+import { Screen } from '@repo/design-system/ui/web';
+import { <%= propertyName %>Definition, <%= propertyName %>Logic } from '@features/<%= fileName %>/model/<%= fileName %>';
+
+export const <%= className %>Screen = Html.component(<%= propertyName %>Definition).make({
+  ...<%= propertyName %>Logic,
+  view: (h) => Screen(h).children(h.h1.class('text-heading font-semibold').children('<%= heading %>')),
+});

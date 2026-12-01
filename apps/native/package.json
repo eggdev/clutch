@@ -1,0 +1,63 @@
+{
+  "name": "native",
+  "private": true,
+  "type": "module",
+  "main": "src/main.ts",
+  "scripts": {
+    "dev": "bun lib/dev.mjs",
+    "prebuild:native": "expo prebuild"
+  },
+  "dependencies": {
+    "@effect/ui": "https://pkg.pr.new/Effect-TS/ui/@effect/ui@1b89db4f3f99ea4996fc6b5065a0c3a25c728fad",
+    "@effect/ui-native": "https://pkg.pr.new/Effect-TS/ui/@effect/ui-native@1b89db4f3f99ea4996fc6b5065a0c3a25c728fad",
+    "@features/notes": "workspace:*",
+    "@op-engineering/op-sqlite": "19.0.2",
+    "@repo/access": "workspace:*",
+    "@repo/application": "workspace:*",
+    "@repo/design-system": "workspace:*",
+    "@repo/notes": "workspace:*",
+    "@repo/sync": "workspace:*",
+    "effect": "4.1.6",
+    "expo": "58.1.0",
+    "expo-constants": "58.0.16",
+    "expo-crypto": "58.0.4",
+    "expo-font": "58.0.12",
+    "react": "19.3.1",
+    "react-native": "0.88.1"
+  },
+  "devDependencies": {
+    "@babel/plugin-transform-typescript": "7.29.9",
+    "@expo/fingerprint": "0.20.14",
+    "@react-native-community/cli": "20.2.0",
+    "babel-preset-expo": "58.0.27",
+    "vite": "8.3.5"
+  },
+  "nx": {
+    "tags": [
+      "type:app",
+      "scope:product",
+      "platform:native"
+    ],
+    "targets": {
+      "typecheck": {
+        "executor": "nx:run-commands",
+        "options": {
+          "command": "tsgo --build apps/native/tsconfig.json"
+        }
+      },
+      "dev": {
+        "executor": "nx:run-commands",
+        "options": {
+          "command": "bun run dev",
+          "cwd": "apps/native"
+        }
+      },
+      "test": {
+        "executor": "nx:run-commands",
+        "options": {
+          "command": "bun tools/test-budget.ts 60 -- bun test apps/native/lib"
+        }
+      }
+    }
+  }
+}

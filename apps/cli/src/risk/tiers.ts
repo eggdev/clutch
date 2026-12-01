@@ -1,5 +1,6 @@
-import { readFileSync } from 'node:fs';
-import path from 'node:path';
+import { Effect, Schema } from 'effect';
+
+import { schemaErrors } from '@/schema-errors';
 
 /** The risk tiers, lowest first. A higher tier needs more human review before a merge. */
 const tiers = ['low', 'medium', 'high', 'one-way-door'] as const;
@@ -30,20 +31,8 @@ export type FileTier = { path: string; tier: Tier; pattern?: string };
 /** A problem in `.clutch/risk.yaml`, at a dotted YAML path such as `rules.0.tier`. */
 export type RiskError = { path: string; message: string };
 
-type Data = Record<string, unknown>;
-
-function isObject(value: unknown): value is Data {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-function isTier(value: unknown): value is Tier {
-  return typeof value === 'string' && (tiers as ReadonlyArray<string>).includes(value);
-}
-
-const tierMessage = `Expected ${tiers.join(', ')}.`;
-
-function isRegex(value: unknown) {
-  if (typeof value !== 'string' || !value) {
+function isRegex(value: string) {
+  if (!value) {
     return false;
   }
   try {
@@ -53,97 +42,46 @@ function isRegex(value: unknown) {
   }
 }
 
-/** Sets `journeys` on `rule` when `value` is a good list, and records an error when it is not. */
-function readJourneys(value: unknown, at: string, errors: Array<RiskError>, rule: Partial<Rule>) {
-  if (value === undefined) {
-    return;
-  }
-  if (!Array.isArray(value) || value.length === 0 || !value.every((j) => typeof j === 'string')) {
-    errors.push({ path: `${at}.journeys`, message: 'Expected a list of journey names.' });
-    return;
-  }
-  rule.journeys = value as Array<string>;
-}
-
-function readRule(value: unknown, at: string, errors: Array<RiskError>): Rule | undefined {
-  if (!isObject(value)) {
-    errors.push({ path: at, message: 'Expected a map with tier and paths.' });
-    return undefined;
-  }
-  for (const key of Object.keys(value)) {
-    if (!['tier', 'paths', 'except', 'guardrails', 'lines', 'journeys'].includes(key)) {
-      errors.push({ path: `${at}.${key}`, message: 'Unknown key.' });
-    }
-  }
-  const { tier, paths = [], except = [], guardrails, lines, journeys } = value;
-  const before = errors.length;
-  if (!isTier(tier)) {
-    errors.push({ path: `${at}.tier`, message: tierMessage });
-  }
-  for (const [key, list] of [
-    ['paths', paths],
-    ['except', except],
-  ] as const) {
-    if (!Array.isArray(list) || !list.every((item) => typeof item === 'string')) {
-      errors.push({ path: `${at}.${key}`, message: 'Expected a list of globs.' });
-    }
-  }
-  if (guardrails !== undefined && (typeof guardrails !== 'string' || !guardrails)) {
-    errors.push({ path: `${at}.guardrails`, message: 'Expected the path of a JSON file.' });
-  }
-  if (
-    lines !== undefined &&
-    (!Array.isArray(lines) || lines.length === 0 || !lines.every(isRegex))
-  ) {
-    errors.push({ path: `${at}.lines`, message: 'Expected a list of regular expressions.' });
-  }
-  if (errors.length > before) {
-    return undefined;
-  }
-  const rule: Rule = {
-    tier: tier as Tier,
-    paths: paths as Array<string>,
-    except: except as Array<string>,
-  };
-  if (typeof guardrails === 'string') {
-    rule.guardrails = guardrails;
-  }
-  if (lines !== undefined) {
-    rule.lines = lines as Array<string>;
-  }
-  readJourneys(journeys, at, errors, rule);
-  return rule;
-}
+const globList = Schema.Array(Schema.String).pipe(
+  Schema.withDecodingDefaultKey(Effect.sync(() => [])),
+);
+const Input = Schema.Struct({
+  schemaVersion: Schema.Literal(1),
+  unmatched: Schema.Literals(tiers),
+  rules: Schema.Array(
+    Schema.Struct({
+      tier: Schema.Literals(tiers),
+      paths: globList,
+      except: globList,
+      guardrails: Schema.optional(Schema.String.check(Schema.isMinLength(1))),
+      lines: Schema.optional(
+        Schema.Array(Schema.String).check(
+          Schema.makeFilter(
+            (values) =>
+              (values.length > 0 && values.every(isRegex)) ||
+              'Expected a list of regular expressions.',
+          ),
+        ),
+      ),
+      journeys: Schema.optional(Schema.Array(Schema.String).check(Schema.isMinLength(1))),
+    }),
+  ).check(Schema.isMinLength(1)),
+});
 
 /** Checks parsed `.clutch/risk.yaml` data. Returns the typed config only when there is no error. */
 export function validateRiskConfig(data: unknown): {
   config?: RiskConfig;
   errors: Array<RiskError>;
 } {
-  if (!isObject(data)) {
-    return { errors: [{ path: '', message: 'Expected a YAML map at the top level.' }] };
+  const decoded = Schema.decodeUnknownResult(Input, { errors: 'all', onExcessProperty: 'error' })(
+    data,
+  );
+  if (decoded._tag === 'Failure') {
+    return { errors: schemaErrors(decoded.failure, '', true) };
   }
-  const errors: Array<RiskError> = [];
-  for (const key of Object.keys(data)) {
-    if (!['schemaVersion', 'unmatched', 'rules'].includes(key)) {
-      errors.push({ path: key, message: 'Unknown key.' });
-    }
-  }
-  if (data.schemaVersion !== 1) {
-    errors.push({ path: 'schemaVersion', message: 'Expected 1.' });
-  }
-  if (!isTier(data.unmatched)) {
-    errors.push({ path: 'unmatched', message: tierMessage });
-  }
-  if (!Array.isArray(data.rules) || data.rules.length === 0) {
-    errors.push({ path: 'rules', message: 'Expected a list of rules.' });
-    return { errors };
-  }
-  const rules = data.rules.map((rule, index) => readRule(rule, `rules.${index}`, errors));
-  if (errors.length > 0) {
-    return { errors };
-  }
-  return { config: { unmatched: data.unmatched as Tier, rules: rules as Array<Rule> }, errors };
+  const { schemaVersion: _version, ...config } = decoded.success;
+  // The command expands guardrail paths in place; decoded arrays are not frozen.
+  return { config: config as RiskConfig, errors: [] };
 }
 
 const rank = (tier: Tier) => tiers.indexOf(tier);
@@ -208,25 +146,6 @@ export function changeTier(files: Array<FileTier>) {
     tier = higher(tier, file.tier);
   }
   return tier;
-}
-
-/**
- * The names of the journeys on this checkout: each file's id, and the core
- * journey that its `Core:` line names. The judge runs from the default branch,
- * so a PR cannot add the journey that frees its own path.
- */
-export function journeysPresent(root: string) {
-  const names = new Set<string>();
-  for (const file of new Bun.Glob('features/*/journeys/*.{pw.ts,maestro.yaml}').scanSync(root)) {
-    names.add(path.basename(file).replace(/\.(?:pw\.ts|maestro\.yaml)$/u, ''));
-    const core = /^\s*(?:\*|#)\s*Core:\s*(\S+)/mu.exec(
-      readFileSync(path.join(root, file), 'utf-8'),
-    );
-    if (core?.[1]) {
-      names.add(core[1]);
-    }
-  }
-  return names;
 }
 
 /** The rules that still hold their paths: a rule with `journeys` stops when each one exists. */

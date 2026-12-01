@@ -46,6 +46,9 @@ test('validate --changed runs the affected projects, then the root checks', () =
   const plan = changedPlan('abc', ['apps/cli/src/main.ts', 'docs/a.md']);
   expect(plan.kind).toBe('affected');
   const [affected, checks] = plan.steps;
+  if (affected === undefined) {
+    throw new Error('The affected plan needs its first command.');
+  }
   expect(affected.slice(0, 3)).toEqual([
     'affected',
     '--base=abc',

@@ -96,7 +96,9 @@ function valueFieldStep(step: Step): unknown {
   if (step.do === 'see') {
     return deviceStep('wait', step.target, step.within ?? defaultWait);
   }
-  // A submit presses the key of the keyboard, which needs no selector.
+  if (step.do === 'submit') {
+    return deviceStep('submit', step.target);
+  }
   return step.do === 'gone' ? deviceStep('gone', step.target, defaultWait) : null;
 }
 

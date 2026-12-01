@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 
+import { commandResult } from '@/command-result';
 import { originRepo, runGh } from '@/doctor/remote';
 import { applyRulesets, compareRulesets, renderRulesets } from '@/ruleset/ruleset';
 
@@ -48,16 +49,6 @@ async function run(args: Array<string>, cwd: string): Promise<number> {
 }
 
 /** `clutch ruleset`: compare the ruleset files with GitHub, and with --apply, create or update them. */
-export async function rulesetCommand(args: Array<string>, cwd: string): Promise<number> {
-  try {
-    return await run(args, cwd);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    if (args.includes('--json')) {
-      console.log(JSON.stringify({ schemaVersion: 1, status: 'error', message }));
-    } else {
-      console.error(message);
-    }
-    return 1;
-  }
+export function rulesetCommand(args: Array<string>, cwd: string): Promise<number> {
+  return commandResult(() => run(args, cwd), args.includes('--json'));
 }

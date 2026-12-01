@@ -6,15 +6,9 @@ import { loadClutchConfig } from '@/clutch-config/load';
 import { checkFactoryTree, factoryTreeRoot } from '@/factory/check';
 import { checkIntakeDoc } from '@/factory/intake-doc';
 import { writeSchemaFiles } from '@/factory/schema-files';
-import { git } from '@/git';
+import { repositoryRoot } from '@/git';
 
 const schemaPage = 'docs/contributing/architecture/factory-tree.md';
-
-/** The repository that holds `cwd`, or `cwd` when it is not in one. */
-async function projectRoot(cwd: string) {
-  const top = await git(cwd, 'rev-parse', '--show-toplevel');
-  return top.ok ? top.out : cwd;
-}
 
 async function isFolder(dir: string) {
   try {
@@ -33,7 +27,7 @@ async function isFolder(dir: string) {
  * `config` is the project's clutch.yaml, read only when no `--root` is given.
  */
 export async function treeRoot(cwd: string, flag: string | undefined) {
-  const project = await projectRoot(cwd);
+  const project = await repositoryRoot(cwd);
   if (flag !== undefined) {
     return { dir: path.resolve(cwd, flag), base: cwd, explicit: true, project, config: undefined };
   }

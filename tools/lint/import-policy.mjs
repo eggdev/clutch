@@ -1,7 +1,9 @@
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
 import { parse } from 'yaml';
+
+import { packageCycle } from './package-cycle.mjs';
 
 /** The `vi` and `jest` methods whose first argument is a module specifier. */
 const mockMethods = new Set([
@@ -156,65 +158,6 @@ function isServerFile(file, filename) {
 
 const repoTarget = (value) => value.match(/^@repo\/([^/]+)\//u)?.[1];
 
-/** Adds each `@repo/<name>` import under `directory` to `edges`. */
-function collectEdges(directory, edges) {
-  for (const entry of readdirSync(directory, { withFileTypes: true })) {
-    if (entry.name === 'node_modules' || entry.name.startsWith('.')) {
-      continue;
-    }
-    const entryPath = path.join(directory, entry.name);
-    if (entry.isDirectory()) {
-      collectEdges(entryPath, edges);
-    } else if (/\.[cm]?[jt]sx?$/u.test(entry.name)) {
-      for (const match of readFileSync(entryPath, 'utf-8').matchAll(
-        /(?:\bfrom|\bimport|\brequire\s*\(|\bimport\s*\()\s*['"`]@repo\/([^/'"`]+)\//gu,
-      )) {
-        edges.add(match[1]);
-      }
-    }
-  }
-}
-
-const graphs = new Map();
-/** Package-to-package edges from every source and test file under `packages/`. */
-function graphOf(root) {
-  if (graphs.has(root)) {
-    return graphs.get(root);
-  }
-  const graph = new Map();
-  const packages = path.join(root, 'packages');
-  if (existsSync(packages)) {
-    for (const entry of readdirSync(packages, { withFileTypes: true })) {
-      if (entry.isDirectory()) {
-        const edges = new Set();
-        collectEdges(path.join(packages, entry.name), edges);
-        edges.delete(entry.name);
-        graph.set(entry.name, edges);
-      }
-    }
-  }
-  graphs.set(root, graph);
-  return graph;
-}
-/** The package path from `from` back to `to`, or null when there is none. */
-function pathBetween(graph, from, to) {
-  const queue = [[from]];
-  const seen = new Set([from]);
-  while (queue.length) {
-    const route = queue.shift();
-    for (const next of graph.get(route.at(-1)) ?? []) {
-      if (next === to) {
-        return [...route, next];
-      }
-      if (!seen.has(next)) {
-        seen.add(next);
-        queue.push([...route, next]);
-      }
-    }
-  }
-  return null;
-}
-
 /** The identifier at the root of a member chain: `vi` for `vi.mock.calls`. */
 function rootName(node) {
   let current = node;
@@ -350,7 +293,14 @@ export default {
       create(context) {
         return specifiers((source) => {
           const value = valueOf(source);
-          if (typeof value === 'string' && notAnAlias(value)) {
+          if (
+            typeof value === 'string' &&
+            notAnAlias(value) &&
+            !(
+              /\/tools\/lint\/[^/]+\.mjs$/u.test(filenameOf(context)) &&
+              /^\.\/[^/]+\.mjs$/u.test(value)
+            )
+          ) {
             report(context, 'aliases-only', { node: source, messageId: 'alias' });
           }
         });
@@ -498,7 +448,7 @@ export default {
           if (!target || target === file.name) {
             return;
           }
-          const cycle = pathBetween(graphOf(file.root), target, file.name);
+          const cycle = packageCycle(file.root, target, file.name);
           if (cycle) {
             report(context, 'no-cycles', {
               node: source,

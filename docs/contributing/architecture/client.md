@@ -1,146 +1,72 @@
 # Client
 
-How client code is written. Client code runs in the browser or on a device:
-`apps/app`, `features/`, and the `ui/`, `contract/` and client `commands/` of
-each package.
+The web and native apps share Effect services and feature state transitions.
+Each platform owns its views, router host and device integration.
+The [application owner](./application.md) composes one scoped runtime over those adapters.
 
-| Question                                | Answer                                                  |
-| --------------------------------------- | ------------------------------------------------------- |
-| Which framework?                        | React 19, with React Compiler                           |
-| Which profile ships in the template?    | One with Expo and React Native, in `apps/app`           |
-| Where does a screen read?               | The object pool, through `useRecordIds` and `useRecord` |
-| How does a screen write?                | `useCommand` with a command. Never a request.           |
-| Which IDs and times does a screen pass? | None. The object pool fills each stamp of a command.    |
-| Where can `useEffect` run?              | Only in `packages/sync/ui/`                             |
-| How does a route open?                  | Through the feature's gate                              |
-| How does client code use the contract?  | As plain TypeScript. Effect only through `import type`. |
-| Where do the shared parts live?         | `packages/design-system/ui/`                            |
+| Question             | Answer                                                 |
+| -------------------- | ------------------------------------------------------ |
+| Which framework?     | Effect UI over Effect 4                                |
+| Web entry            | `apps/web/src/main.ts`, Vite and the HTML host         |
+| Native entry         | `apps/native/src/main.ts`, Expo, Metro and Fabric      |
+| Shared feature logic | `features/notes/model/` and `features/notes/gate.ts`   |
+| Reads                | `Query.StreamService` watching the durable object pool |
+| Writes               | `Command.Service` calls the pool through `ClientSync`  |
+| Persistent data      | IndexedDB on web and op-sqlite on native               |
+| Reusable views       | `packages/design-system/ui/web.ts` and `native.ts`     |
 
-## React core
+## Components and services
 
-The React core is the same in every profile:
+Define props, Models and Messages with Schema. Keep `init`, `update` and
+`view` pure. Commands own writes; keyed Subscriptions own ongoing work.
+Services are supplied with Layers. Only composition roots and tests run an
+Effect. Read the guide shipped with the installed Effect UI snapshot before
+changing a component; preview APIs can change between commits.
 
-- React Compiler memoizes components. `apps/app/vite.config.ts` turns it on
-  with `react: { compiler: true }`.
-- The Ultracite React preset runs on client code, with the React Compiler
-  rules as errors. A component is a function declaration.
-- A hook reads the object pool through `useSyncExternalStore`, in
-  `packages/sync/ui/sync-provider.tsx`. Each snapshot stays the same object
-  until its data changes, so the compiler never holds an old value.
+The Model holds interaction state. Fetched records stay in queries, and
+durable records and queued changes stay in the object pool. Do not copy
+query results into a Model or use the query cache as persistent storage.
 
 ## Reading records
 
-A change re-renders only the components that show it. Two hooks make this
-work:
+`ClientSync` exposes the client boundary of the existing pool. The stream
+adapter subscribes before its first snapshot and unsubscribes when its
+Scope closes. Unchanged snapshots are suppressed. ID queries watch a model;
+row queries watch one record. A rename keeps the ID array and unaffected
+rows stable. Each row component has its own query and a stable key.
 
-- `useRecordIds(model, order)` gives a list its IDs. The list re-renders only
-  when a record is added or removed, or when the order changes.
-- `useRecord(model, id)` gives a row its record. The row re-renders only when
-  that record changes.
-
-A list maps its IDs to rows, and each row reads its own record. Wrap a row in
-`memo`, and give it only stable props, such as its ID. A list rebuilds its row
-elements when a record is added or moved, and `memo` keeps the other rows from
-rendering again. `features/notes/components/note-row.tsx` shows the pattern.
-
-The pool keeps each record that did not change as the same object. It wakes
-only the watchers of the models and records that changed. A test that counts
-renders is in `packages/sync/ui/sync-provider.test.tsx`.
-
-A change costs what it changed, not what the pool holds. The confirmed
-records name the records that a delta or a purge changed. The waiting
-changes write over the confirmed records, into a small set of writes. The
-pool then compares only those records and the ones that the waiting changes
-wrote the time before. A load or a reset of the confirmed records compares
-every record once. With 100,000 records, one local edit or a delta of 3
-records takes well under a millisecond. `packages/sync/runtime/pool-change-cost.test.ts`
-holds this.
-
-An ID list follows what changed too. When a screen reads it after a change,
-it takes out the IDs of the changed records. Then it puts back each one that
-still matches its filter, at its place by the sort key, with a binary search.
-A change to many records sorts the list again. The list keeps the same array
-when its IDs did not change, and gives a new array when they did.
-`packages/sync/runtime/pool-sorted-ids.test.ts` holds this.
+`NoteIds`, `Note`, `Space`, `MembershipIds` and `SpaceNoteCount` provide
+typed stream queries. Their Layers capture `ClientSync` once. An idle query
+releases its subscription immediately. The pool remains alive at the app
+root, so leaving a page never deletes queued work.
 
 ## Pending writes
 
-A command with `waits: 'server'` shows a pending state on the control that
-sent it. The rest of the screen stays live.
-
-- `usePendingCommand(command)` returns `run`, `pending` and `refused`. `pending`
-  is true while the last run waits for its delta or its refusal.
-- `refused` holds the code and the reason of a refused run. Its `code` is one
-  of the command's `refuses` codes or a built-in code. A code that the
-  installed build does not know reads as `failed`.
-- `usePending(transactionId)` reads one transaction. A component re-renders
-  only when that transaction starts or stops waiting.
-- `useLastRejection()` gives the last refusal of the whole pool, with its
-  `command`, `code` and `reason`. A screen uses it for one message.
-
-A screen passes no ID and no time. `rename({ id, title })` and
-`create({ spaceId, title })` are the whole call. The object pool fills each
-stamp when the command runs.
-
-`features/notes/components/space-row.tsx` disables Join and Leave and changes
-their labels while they wait.
-
-## No effects outside the sync package
-
-`useEffect`, `useLayoutEffect` and `useInsertionEffect` fail lint everywhere
-except `packages/sync/ui/`. Use the tool that fits instead:
-
-| You want to                        | Use                                                       |
-| ---------------------------------- | --------------------------------------------------------- |
-| Show a value computed from records | Derive it in render                                       |
-| Respond to a click or a submit     | An event handler                                          |
-| Read records                       | `useRecordIds` and `useRecord`                            |
-| Write records                      | `useCommand`, or `usePendingCommand` for a server wait    |
-| Load what a screen needs           | The feature's gate, through a load function and `useLoad` |
-
-The ban covers aliased imports, namespace imports and `React.useEffect`. See
-[lint rules for client code](../setup/lint-rules.md#client-code).
-
-## No network outside the sync package
-
-Client code never calls `fetch`, `WebSocket`, `XMLHttpRequest`, `EventSource`,
-`navigator.sendBeacon`, `indexedDB`, `localStorage` or `sessionStorage`. Only
-`packages/sync` does. A screen reads the object pool and calls a command. See
-[local-first sync](./local-first-sync.md).
-
-## The contract on the client
-
-Client code reads a package's `contract/`. It holds the records, the commands
-and the load functions as plain TypeScript, with no Effect, Drizzle or React
-import. Client code imports `effect` only with `import type`. A value import
-would put Effect code in the first screen. A constant that the UI needs, such
-as a length limit, lives in `contract/`. See `maxTitleLength` in
-`packages/notes/contract/notes.ts`.
+Local commands update the pool optimistically. Server-waiting commands keep
+their transaction ID in the control's Model. `PendingTransaction` watches
+that ID until a delta or refusal settles it. The control stays disabled
+while its command runs or its transaction remains pending. `LastRejection`
+provides the reason displayed by the screen. IDs and times continue to be
+stamped by the pool, never by a view.
 
 ## Routes and gates
 
-- One's file routing makes each file under `apps/app/app/` a route. A route
-  file default-exports a component that renders a feature's screen, as
-  `apps/app/app/notes.tsx` does.
-- A route has no loader. A feature's gate settles its needs, then navigates
-  once. See [one gate into each feature](../../principles/one-gate-per-feature.md).
-- The `one-gate` lint rule rejects a navigation to a gated route from any file
-  other than its gate.
+The shared application declares Schema-typed routes in `packages/application/ui/routes.ts`. Web uses
+`BrowserRouter`; native uses `NativeRouter` and the kit's stack, slide and
+swipe-back support. The notes page is loaded lazily on web.
+
+A feature's gate settles its data requirements before navigating.
+`OpenNotes` loads the selected group, with a three-second offline timeout,
+then navigates. The one-gate rule applies to both app route files and to
+HTML builder links. No screen starts its own network connection or writes
+device storage.
 
 ## Profiles
 
-Kickoff picks one profile for each client app. The React core stays the same.
-A profile changes only the routing, the paths that generators write to, and
-the subscriptions that the sync hooks wrap.
-
-| Platform          | Profile                        | In the template |
-| ----------------- | ------------------------------ | --------------- |
-| Web, iOS, Android | One with Expo and React Native | `apps/app`      |
-| Web               | Vite with TanStack Router      | No              |
-| Web               | Next.js                        | No              |
-
-One is the usual choice for native. A project with no client deletes
-`apps/app`, `features/` and the React language entry at kickoff.
+The starter ships separate web and iOS apps. Android remains an explicit
+project choice. React is a peer of React Native in the native app; application
+views use Fabric through Effect UI and import no React renderer or hooks.
+The backend stays on Effect, with the same RPC contracts and storage format.
 
 ## Local database
 
@@ -236,7 +162,7 @@ Each tab writes its own waiting transactions:
 `loadPool` gives the pool a `stop`. It detaches the save listener and waits
 for a save that runs, so no later change of the pool reaches the database.
 `connectAfterPaint` returns the stop of the engine. `endSession` calls both,
-then clears the database. `endSessionOnDevice` in `apps/app/lib/boot.ts`
+then clears the database. `endSessionOnDevice` in `apps/web/lib/start.ts`
 calls it, then starts the app again: native starts it in place, and the web
 loads the page again. A project's sign-out calls
 `endSessionOnDevice`. The Web Lock stays with the page, so the next start in
@@ -309,7 +235,7 @@ other tab when one tab deletes the database to make room.
 `openLocalDatabase` in `packages/sync/runtime/local-database.ts` opens IndexedDB
 on the web. `packages/sync/runtime/local-database.native.ts` replaces it on a
 device and opens SQLite through op-sqlite. The composition root,
-`apps/app/lib/boot.ts`, calls it once.
+`apps/web/lib/start.ts`, calls it once.
 
 | Adapter   | File                                      | Platform |
 | --------- | ----------------------------------------- | -------- |
@@ -326,15 +252,15 @@ and the pool reports it in one sentence. The rules are in
 [older copies recover](../../principles/older-copies-recover.md). The checks
 are in `packages/sync/runtime/pool-doors.ts`.
 
-The app tells the person too. `apps/app/lib/boot.ts` gives the pool a report
-function, and its store keeps each sentence. The root layout shows a notice
-while the list holds one, so a build that is older than its data is never
+The app tells the person too. `apps/web/lib/start.ts` gives the pool a report
+function, and `Reports` streams those sentences to the root view. Reports arriving
+after startup update the view too, so a build that is older than its data is never
 quiet.
 
-A start that throws does not leave an empty page. The store in
-`apps/app/lib/boot-store.ts` keeps the reason as one sentence, and the layout
-shows it with a button that starts again. `apps/app/lib/boot-store.test.ts`
-holds that rule.
+A start that throws shows a failure and a Retry button. The composition
+roots in `apps/web/src/main.ts` and `apps/native/src/main.ts` own retry and
+resource disposal. Web restarts by loading the page; native closes its
+current Scope and mounts a new client.
 
 The object pool has three files. `packages/sync/runtime/confirmed.ts` holds the
 confirmed records: what the server sent, the groups and sync ID of each record,
@@ -358,7 +284,44 @@ cases.
 
 ## What to read when changing it
 
-- `apps/app/app/_layout+ssg.tsx`, `apps/app/app/notes.tsx` and `apps/app/lib/boot.ts`
-- `packages/sync/ui/sync-provider.tsx`
+- `apps/web/src/app.ts`, `packages/application/ui/routes.ts` and `apps/web/lib/start.ts`
+- `packages/sync/ui/client.ts`
 - [Client performance](./client-performance.md)
 - [Lint rules for client code](../setup/lint-rules.md#client-code)
+
+## Framework capabilities and ownership
+
+| Capability                         | Use in this repository                                                  |
+| ---------------------------------- | ----------------------------------------------------------------------- |
+| Schema Models and tagged Messages  | Shared interaction state in `features/notes/model/`                     |
+| Commands and execution modes       | Queued edits; switching gates; explicit pending server transactions     |
+| Scoped Subscriptions               | Route, appearance and pool watchers end with their owning scope         |
+| Stream queries and query lifetimes | Pool snapshots remain reactive without becoming a second durable cache  |
+| Headless components and providers  | Shared theme context and platform control wrappers                      |
+| Typed routing and lazy components  | Browser route splitting; native stacks and swipe-back                   |
+| HTML and native kits               | Accessible buttons, controlled inputs, safe areas and native navigation |
+| TestHost, Play and TestDevice      | Real service Layers exercise each platform vocabulary                   |
+
+The framework also provides ordinary and infinite queries, forms, overlays,
+virtual lists, animation, SSR/hydration, keep-alive children and development
+tools. Use these when a feature needs them. This starter keeps account data
+local-first and renders its web routes in the browser.
+
+Read documentation at the installed snapshot. The source for this migration is
+[Effect UI's guide](https://github.com/Effect-TS/ui/blob/1b89db4f3f99ea4996fc6b5065a0c3a25c728fad/LLMS.md),
+[the HTML kit](https://github.com/Effect-TS/ui/blob/1b89db4f3f99ea4996fc6b5065a0c3a25c728fad/packages/ui-kit/README.md)
+and [the native host](https://github.com/Effect-TS/ui/blob/1b89db4f3f99ea4996fc6b5065a0c3a25c728fad/packages/ui-native/README.md).
+The [Effect documentation](https://effect.website/docs/) covers service Layers,
+structured concurrency, resource safety, typed errors, streams and testing.
+Check APIs against the pinned Effect 4 types before adopting an example.
+
+## Platform boundaries
+
+Application components and services use Effect on both hosts. The native
+composition root injects Expo randomness into pool stamps and SQLite generation
+IDs. Shared collection sorting uses Effect Array and Order without changing
+contract ordering. Nothing patches global crypto or Array.prototype.
+
+Platform dependencies stay in native integration modules. React is only a peer
+of the documented Fabric host. The Metro prebundle and Expo type stripper
+follow the pinned upstream setup; neither translates React application views.

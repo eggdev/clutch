@@ -24,7 +24,7 @@ const config = (intake?: Partial<Record<'github' | 'linear' | 'tracker', Array<s
   ({
     schemaVersion: 1,
     project: 'shop',
-    template: { repo: 'eggdev/clutch', mode: 'sync' },
+    template: { repo: 'eggdev/clutch' },
     capabilities: {},
     ...(intake
       ? { factory: { intake: { github: ['factory'], linear: [], tracker: ['todo'], ...intake } } }

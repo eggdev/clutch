@@ -4,6 +4,7 @@ import path from 'node:path';
 import { clutchOnlyNotice, findProblems } from '@tools/check-managed-links';
 import type { FilesList } from '@tools/check-managed-links';
 import { inRepo } from '@tools/testing/in-repo';
+import { Option } from 'effect';
 
 const list: FilesList = {
   files: [
@@ -19,7 +20,9 @@ const list: FilesList = {
 };
 
 const run = (files: Record<string, string>) =>
-  findProblems(list, Object.keys(files), (file) => files[file]);
+  findProblems(list, Object.keys(files), (file) =>
+    Option.getOrThrow(Option.fromUndefinedOr(files[file])),
+  );
 
 test('a managed link to a capability page by path fails, and names its GitHub URL', () => {
   expect(
@@ -39,7 +42,7 @@ test('a managed link to an excluded path, or to a path no entry covers, fails', 
   });
   expect(problems).toHaveLength(2);
   expect(problems[0]).toContain(
-    '`.agents/skills/verify/SKILL.md`, which sync and install never write',
+    '`.agents/skills/verify/SKILL.md`, which initial installation never writes',
   );
 });
 
@@ -64,7 +67,7 @@ test('a workflow names a capability page by path, which fails, and by its URL, w
   ).toEqual(['.github/workflows/sast.yml:1']);
 });
 
-test('a file that sync does not manage is not checked', () => {
+test('a file outside the initial tooling recipe is not checked', () => {
   expect(
     run({
       'docs/contributing/security.md': 'See [capability](./capabilities/security-agent-loop.md).\n',
@@ -88,7 +91,7 @@ test('a principles page is checked, so its link to the verify skill fails, which
       'docs/principles/stable-layout.md': 'See [verify](../../.agents/skills/verify/SKILL.md).\n',
     }),
   ).toEqual([
-    'docs/principles/stable-layout.md:1: links `.agents/skills/verify/SKILL.md`, which sync and install never write, so a project does not get it. Link it by its GitHub URL, or make it a managed or seed path in clutch.files.yaml.',
+    'docs/principles/stable-layout.md:1: links `.agents/skills/verify/SKILL.md`, which initial installation never writes, so a project does not get it. Link it by its GitHub URL, or make it a managed or seed path in clutch.files.yaml.',
   ]);
 });
 

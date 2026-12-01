@@ -1,6 +1,8 @@
 import { existsSync, readFileSync, readdirSync, realpathSync } from 'node:fs';
 import path from 'node:path';
 
+import { Option } from 'effect';
+
 function checkVerifyConfiguration(folder: string): Array<string> {
   const config = path.join(folder, 'verification.json');
   if (!existsSync(config)) {
@@ -41,7 +43,9 @@ export function checkSkills(root: string): Array<string> {
     const header = /^---\n([\s\S]*?)\n---/u.exec(source);
     let metadata: { name?: string; description?: string } = {};
     try {
-      const parsed: unknown = header ? Bun.YAML.parse(header[1]) : {};
+      const parsed: unknown = header
+        ? Bun.YAML.parse(Option.getOrThrow(Option.fromUndefinedOr(header[1])))
+        : {};
       if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
         metadata = parsed as typeof metadata;
       }

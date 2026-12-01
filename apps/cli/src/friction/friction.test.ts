@@ -4,6 +4,7 @@ import path from 'node:path';
 
 import { frictionCommand } from '@/friction-command';
 import { readEntries, since } from '@/friction/log';
+import { defined } from '@/testing/defined';
 import { gitRepo } from '@/testing/git-repo';
 
 /** Runs `clutch friction` with output captured. */
@@ -56,7 +57,7 @@ test('add appends one valid JSON line with the time, issue, kind, text and branc
   const lines = text.split('\n');
   expect(lines).toHaveLength(3);
   expect(lines[2]).toBe('');
-  expect(JSON.parse(lines[1])).toEqual({
+  expect(JSON.parse(defined(lines[1]))).toEqual({
     at: '2026-11-02T10:00:00.000Z',
     issue: 'CL-024',
     kind: 'tooling',
@@ -102,7 +103,7 @@ test('list --since keeps the recent entries, and --json prints them as data', as
     repo.root,
     now,
   );
-  expect(JSON.parse(recent.out[0]).map((entry: { text: string }) => entry.text)).toEqual([
+  expect(JSON.parse(defined(recent.out[0])).map((entry: { text: string }) => entry.text)).toEqual([
     'two days ago',
   ]);
   const all = await friction(['list', '--file', file], repo.root, now);

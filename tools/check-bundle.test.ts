@@ -38,10 +38,10 @@ const dist = (modules: Modules, later = ['node_modules/effect/dist/Effect.js']) 
 });
 
 const few: Modules = {
-  entry: ['apps/app/lib/boot.ts', 'node_modules/react/index.js'],
+  entry: ['apps/web/lib/start.ts', 'node_modules/@effect/ui/dist/Component.js'],
   // The bundler can put one module in two chunks. It counts once.
-  vendor: ['node_modules/react/index.js', 'node_modules/idb/build.js'],
-  notes: ['features/notes/screens/notes-screen.tsx'],
+  vendor: ['node_modules/@effect/ui/dist/Component.js', 'node_modules/idb/build.js'],
+  notes: ['features/notes/web/notes-screen.ts'],
 };
 
 test('the first screen of a page is its scripts and their static imports, not a dynamic import', () => {
@@ -59,17 +59,22 @@ test('the count is of the largest page, each module once, and not of a later chu
   });
 });
 
-test('a module of Effect in a first screen fails, and Effect code after the first paint passes', async () => {
-  const effect = ['node_modules/effect/dist/Schema.js', 'node_modules/effect/dist/Effect.js'];
-  // A value import from `types/` in UI code pulls the Effect runtime into a chunk of the notes page.
-  const { problems } = await inRepo(dist({ ...few, notes: effect }), bundleProblems);
-  expect(problems).toEqual([
-    'notes.html: the first screen holds 2 modules of Effect, such as Schema.js. Import Effect and schemas as types only (`import type`) in client code, and load Effect code after the first paint.',
-  ]);
+test('Effect UI is allowed and obsolete client frameworks fail the first screen', async () => {
+  const allowed = await inRepo(
+    dist({ ...few, notes: ['node_modules/effect/dist/Schema.js'] }),
+    bundleProblems,
+  );
+  expect(allowed.problems).toEqual([]);
+  const { problems } = await inRepo(
+    dist({ ...few, notes: ['node_modules/react/index.js'] }),
+    bundleProblems,
+  );
+  expect(problems).toHaveLength(1);
+  expect(problems[0]).toContain('obsolete');
 });
 
 test('a first screen over the module budget fails with its page and its count', async () => {
-  const many = Array.from({ length: budget + 1 }, (_, index) => `apps/app/lib/module-${index}.ts`);
+  const many = Array.from({ length: budget + 1 }, (_, index) => `apps/web/lib/module-${index}.ts`);
   const over = await inRepo(dist({ entry: many, vendor: [], notes: [] }), bundleProblems);
   expect(over.problems).toEqual([
     `index.html: the first screen loads ${budget + 1} modules before the first paint, over the budget of ${budget}. Move code that the first screen does not need behind a dynamic import. To take the modules on purpose, raise \`budget\` in tools/check-bundle.ts in a reviewed change.`,
@@ -83,7 +88,9 @@ test('a build with no list of chunk modules fails, and names the plugin that wri
   const { '.vite/chunk-modules.json': _dropped, ...withoutList } = dist(few);
   const { problems } = await inRepo(withoutList, bundleProblems);
   expect(problems).toHaveLength(1);
-  expect(problems[0]).toContain('Add the `chunkModules` plugin of `@repo/app-build`');
+  expect(problems[0]).toContain(
+    'Add the `chunkModules` plugin from `apps/web/lib/chunk-modules.ts`',
+  );
 });
 
 test('a chunk that the list leaves out fails, since its modules cannot be counted', async () => {

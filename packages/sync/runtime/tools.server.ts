@@ -89,9 +89,9 @@ function loadFor(declared: Load, groupId: string, actor: Actor) {
 
 /** One page of a list tool: the fields named, sorted by ID, after the cursor, up to the limit. */
 function page(records: Map<string, Json>, fields: ReadonlyArray<string>, input: Json): ToolResult {
-  const asked = typeof input.limit === 'number' ? Math.trunc(input.limit) : listLimit.usual;
+  const asked = typeof input['limit'] === 'number' ? Math.trunc(input['limit']) : listLimit.usual;
   const limit = Math.min(Math.max(asked, 1), listLimit.most);
-  const cursor = typeof input.cursor === 'string' ? input.cursor : '';
+  const cursor = typeof input['cursor'] === 'string' ? input['cursor'] : '';
   const after = [...records.keys()].toSorted().filter((id) => id > cursor);
   const ids = after.slice(0, limit);
   const hasMore = after.length > ids.length;
@@ -115,20 +115,20 @@ function page(records: Map<string, Json>, fields: ReadonlyArray<string>, input: 
 /** Runs a read tool: a page of the group, or one whole record of it. */
 function read(tool: ToolDefinition, declared: Load, input: Json, actor: Actor) {
   return Effect.gen(function* () {
-    if (typeof input.id !== 'string') {
+    if (typeof input['id'] !== 'string') {
       return refused(
         'invalid-input',
         `${tool.name} needs \`id\`, the ID of the ${declared.prefix}.`,
       );
     }
-    const records = yield* loadFor(declared, input.id, actor);
+    const records = yield* loadFor(declared, input['id'], actor);
     if (!(records instanceof Map)) {
       return records;
     }
     if (tool.target.kind === 'list') {
       return page(records, tool.target.fields, input);
     }
-    const found = typeof input.record === 'string' ? records.get(input.record) : undefined;
+    const found = typeof input['record'] === 'string' ? records.get(input['record']) : undefined;
     return found
       ? ({ ok: true, data: found } satisfies ToolResult)
       : refused(

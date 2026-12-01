@@ -3,8 +3,9 @@ import { expect, test } from 'bun:test';
 import { createSpaceServer } from '@repo/access/commands/create-space.server';
 import { testActor } from '@repo/identity/testing/actor';
 import { createNoteServer } from '@repo/notes/commands/create-note.server';
+import { deleteNoteServer } from '@repo/notes/commands/delete-note.server';
 import { renameNoteServer } from '@repo/notes/commands/rename-note.server';
-import { createNote, noteRecord, renameNote } from '@repo/notes/contract/notes';
+import { createNote, deleteNote, noteRecord, renameNote } from '@repo/notes/contract/notes';
 import { findNote } from '@repo/notes/repo/notes';
 import { notesClient } from '@repo/notes/runtime/client';
 import { NotesTest } from '@repo/notes/testing/notes';
@@ -117,4 +118,119 @@ test('only a member of a space can write a note there, and the note is in its sp
   );
   expect(outsider).toMatchObject({ code: 'forbidden', reason: 'You may not change records here.' });
   expect(Array.isArray(member) && member[0]?.groups).toEqual(['space:design']);
+});
+
+test('local CRUD preserves unrelated records and repeated create keeps the first note', () => {
+  const pool = createPool(notesClient.localChanges, notesClient.contract);
+  pool.run(createNote, { id: 'n1', spaceId: 'general', title: 'Draft', at });
+  pool.run(createNote, { id: 'n2', spaceId: 'general', title: 'Keep', at });
+  const other = pool.get(noteRecord, 'n2');
+  pool.run(createNote, {
+    id: 'n1',
+    spaceId: 'other',
+    title: 'Overwrite',
+    at: '2026-10-29T12:00:00.000Z',
+  });
+  expect(pool.get(noteRecord, 'n1')).toMatchObject({
+    title: 'Draft',
+    spaceId: 'general',
+    createdAt: at,
+    updatedAt: at,
+  });
+  const later = '2026-10-30T12:00:00.000Z';
+  pool.run(renameNote, { id: 'n1', title: 'Edited', at: later });
+  expect(pool.get(noteRecord, 'n1')).toEqual({
+    id: 'n1',
+    spaceId: 'general',
+    title: 'Edited',
+    createdAt: at,
+    updatedAt: later,
+  });
+  pool.run(renameNote, { id: 'missing', title: 'No record', at });
+  expect(pool.get(noteRecord, 'missing')).toBeUndefined();
+  const deletion = pool.run(deleteNote, { id: 'n1', at });
+  expect(pool.get(noteRecord, 'n1')).toBeUndefined();
+  pool.settle([
+    {
+      transactionId: deletion,
+      status: 'rejected',
+      syncId: null,
+      reason: 'Refused',
+      code: 'forbidden',
+    },
+  ]);
+  expect(pool.get(noteRecord, 'n1')?.title).toBe('Edited');
+  pool.run(deleteNote, { id: 'n1', at: later });
+  pool.run(deleteNote, { id: 'n1', at: later });
+  expect(pool.get(noteRecord, 'n1')).toBeUndefined();
+  expect(pool.get(noteRecord, 'n2')).toEqual(other);
+});
+
+test('server deletion is scoped, emits a tombstone, and keeps the other note', async () => {
+  const result = await server(
+    Effect.gen(function* () {
+      const db = yield* Database;
+      const actor = testActor;
+      yield* createSpaceServer.run({ id: 'private', name: 'Private', at }, { db, actor });
+      for (const id of ['delete-me', 'keep-me']) {
+        yield* createNoteServer.run({ id, spaceId: 'private', title: id, at }, { db, actor });
+      }
+      const foreign = yield* deleteNoteServer
+        .run({ id: 'delete-me', at }, { db, actor: { ...actor, organizationId: 'another-org' } })
+        .pipe(Effect.flip);
+      const outsider = yield* deleteNoteServer
+        .run({ id: 'delete-me', at }, { db, actor: { ...actor, userId: 'outsider' } })
+        .pipe(Effect.flip);
+      const before = yield* findNote(db, actor.organizationId, 'delete-me');
+      const changes = yield* deleteNoteServer.run({ id: 'delete-me', at }, { db, actor });
+      const missing = yield* deleteNoteServer
+        .run({ id: 'delete-me', at }, { db, actor })
+        .pipe(Effect.flip);
+      return {
+        foreign,
+        outsider,
+        before,
+        changes,
+        missing,
+        removed: yield* findNote(db, actor.organizationId, 'delete-me'),
+        kept: yield* findNote(db, actor.organizationId, 'keep-me'),
+      };
+    }),
+  );
+  expect(result.foreign).toMatchObject({ code: 'not-found' });
+  expect(result.outsider).toMatchObject({ code: 'forbidden' });
+  expect(result.before?.title).toBe('delete-me');
+  expect(result.changes).toHaveLength(1);
+  expect(result.changes[0]).toMatchObject({
+    action: 'delete',
+    id: 'delete-me',
+    groups: ['space:private'],
+  });
+  expect(result.missing).toMatchObject({ code: 'not-found' });
+  expect(result.removed).toBeUndefined();
+  expect(result.kept?.title).toBe('keep-me');
+});
+
+test('a repeated create checks the stored space, even when the input names an accessible space', async () => {
+  const result = await server(
+    Effect.gen(function* () {
+      const db = yield* Database;
+      const actor = testActor;
+      yield* createSpaceServer.run({ id: 'private', name: 'Private', at }, { db, actor });
+      yield* createNoteServer.run(
+        { id: 'private-note', spaceId: 'private', title: 'Private title', at },
+        { db, actor },
+      );
+      const refused = yield* createNoteServer
+        .run(
+          { id: 'private-note', spaceId: 'general', title: 'Overwrite', at },
+          { db, actor: { ...actor, userId: 'outsider' } },
+        )
+        .pipe(Effect.flip);
+      const kept = yield* findNote(db, actor.organizationId, 'private-note');
+      return { refused, kept };
+    }),
+  );
+  expect(result.refused).toMatchObject({ code: 'forbidden' });
+  expect(result.kept).toMatchObject({ spaceId: 'private', title: 'Private title' });
 });

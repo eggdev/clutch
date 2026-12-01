@@ -14,7 +14,6 @@
     "tools/check-*.ts",
     "tools/file-size-budgets.json",
     "tools/dependency-overrides.yaml",
-    "tools/server-rendered-routes.yaml",
     "tools/guardrail-files.json",
     "tools/codeowners.ts",
     "tools/agent-hooks/**",
@@ -45,6 +44,7 @@
     "tools/audit-prod.ts",
     "tools/accepted-advisories.yaml",
     "tools/test-budget.ts",
+    "tools/junit.ts",
     "tools/flaky-tests.json",
     "tools/flaky.ts",
     "tools/run-quarantined.ts",
@@ -80,7 +80,10 @@
     "contract.json",
     "packages/sync/contract/**",
     "apps/*/src/packages.ts",
-    "apps/*/lib/packages.ts"
+    "apps/*/lib/packages.ts",
+    "apps/web/lib/chunk-modules.ts",
+    "tools/design-tokens.ts",
+    "packages/design-system/ui/theme.css"
   ],
   "exempt": {
     "AGENTS.md": "check-file-size measures the length of each AGENTS.md file, check-structure allows one in a package, and the doc checks read it as a doc. It sets no rule.",
@@ -95,6 +98,7 @@
     "CHANGELOG.md": "The release workflow writes it from the changesets, and tools/release/changeset.ts reads it to add a section. It sets no rule.",
     ".data/dev-run.json": "tools/dev.ts writes the dev servers that a run started here, and reads it to stop them. Git ignores the folder, so no pull request holds it. It sets no rule.",
     "test-results/journeys/hunt.json": "The Playwright JSON report that tools/journeys/run.ts --hunt writes, and that tools/journeys/hunt.ts reads to count the first-run failures of each journey. Git ignores the folder, so no pull request holds it. It sets no rule.",
-    "docs/principles/index.md": "check-docs-claims reads its Held by column to check that each principle page has a row and that each name in a cell exists. The column describes checks, and it sets no rule."
+    "docs/principles/index.md": "check-docs-claims reads its Held by column to check that each principle page has a row and that each name in a cell exists. The column describes checks, and it sets no rule.",
+    "packages/design-system/ui/native-tokens.ts": "Generated palette values, checked against theme.css; defines no independent rule."
   }
 }

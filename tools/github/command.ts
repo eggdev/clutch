@@ -6,11 +6,16 @@ import type { Run } from '@tools/github/stack';
 const root = path.resolve(import.meta.dir, '../..');
 
 /** Runs a command at the repository root and returns its output. */
-const runCommand: Run = async (command) => {
-  const proc = Bun.spawn(command, { cwd: root, stdout: 'pipe', stderr: 'pipe' });
+export const runCommand: Run = async (command, options) => {
+  const proc = Bun.spawn(command, {
+    cwd: root,
+    ...(options?.env ? { env: { ...process.env, ...options.env } } : {}),
+    stdout: options?.inherit ? 'inherit' : 'pipe',
+    stderr: options?.inherit ? 'inherit' : 'pipe',
+  });
   const [out, err, code] = await Promise.all([
-    new Response(proc.stdout).text(),
-    new Response(proc.stderr).text(),
+    options?.inherit ? '' : new Response(proc.stdout).text(),
+    options?.inherit ? '' : new Response(proc.stderr).text(),
     proc.exited,
   ]);
   return { ok: code === 0, out, err };

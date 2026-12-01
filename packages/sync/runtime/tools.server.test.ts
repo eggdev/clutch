@@ -131,7 +131,7 @@ test('a call runs the server change through the event log, with each stamp fille
     }),
   );
   expect(result).toMatchObject({ ok: true, syncId: 1, input: { id: 'c1', title: 'First' } });
-  expect('input' in result && typeof result.input.at).toBe('string');
+  expect('input' in result && typeof result.input['at']).toBe('string');
   expect(head).toBe(1);
 }, 30_000);
 

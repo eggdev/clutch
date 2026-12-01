@@ -1,5 +1,6 @@
 import { clutch, must } from '@tools/github/github';
 import type { Run } from '@tools/github/stack';
+import { Option } from 'effect';
 
 /**
  * A ticket id, such as `CL-1000`. Ticket numbers start at 1000, and an issue
@@ -10,7 +11,7 @@ export const ticketPattern = /^[a-z][a-z\d]*-\d{4,}$/iu;
 /** The ticket id that a branch names: `clutch/cl-1000-fix-the-total` is CL-1000. */
 export function ticketOf(branch: string) {
   const match = /^clutch\/([a-z][a-z\d]*-\d{4,})(?:-|$)/iu.exec(branch);
-  return match ? match[1].toUpperCase() : undefined;
+  return match ? Option.getOrThrow(Option.fromUndefinedOr(match[1])).toUpperCase() : undefined;
 }
 
 type Ticket = { id: string; acceptance: Array<string> };

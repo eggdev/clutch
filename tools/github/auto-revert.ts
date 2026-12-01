@@ -3,9 +3,12 @@ import { parseArgs } from 'node:util';
 
 import { isAgentPr } from '@tools/github/auto-merge-rules';
 import type { Pr } from '@tools/github/auto-merge-rules';
+import { runCommand } from '@tools/github/command';
+import { must } from '@tools/github/github';
 import { isRed, latestChecks, requiredChecks } from '@tools/github/main-checks';
 import type { CheckRun } from '@tools/github/main-checks';
 import type { Run } from '@tools/github/stack';
+import { Option } from 'effect';
 
 /**
  * When CI fails on the default branch right after a green run, finds the pull
@@ -34,14 +37,6 @@ export const enabledMarker = '<!-- automerge-enabled:';
 
 /** The release commit that the Release workflow pushes after each merge. */
 const releaseCommit = /^chore\(release\)/u;
-
-async function must(run: Run, command: Array<string>) {
-  const result = await run(command);
-  if (!result.ok) {
-    throw new Error(`${command.join(' ')} failed: ${result.err || result.out}`);
-  }
-  return result.out.trim();
-}
 
 /**
  * Whether auto-merge merged `pr`: a bot posted the enabled marker on it. Only a
@@ -100,7 +95,9 @@ export async function mergedPr(run: Run, repo: string, sha: string) {
     ]),
   ) as { message: string; parents: Array<string> };
   const merge =
-    releaseCommit.test(commit.message) && commit.parents.length === 1 ? commit.parents[0] : sha;
+    releaseCommit.test(commit.message) && commit.parents.length === 1
+      ? Option.getOrThrow(Option.fromUndefinedOr(commit.parents[0]))
+      : sha;
   const pr = await must(run, [
     'gh',
     'api',
@@ -302,7 +299,7 @@ export async function runAutoRevert(
   });
   const { sha, branch, attempt, workflow } = values;
   const runId = values['run-id'];
-  const repo = env.GITHUB_REPOSITORY;
+  const repo = env['GITHUB_REPOSITORY'];
   if (!sha || !branch || !runId || !attempt || !repo) {
     throw new Error(usage);
   }
@@ -350,7 +347,13 @@ export async function runAutoRevert(
     return 0;
   }
   if (Number(attempt) < 2) {
-    await rerunOnce(run, { repo, runId, at: `${branch} at ${sha.slice(0, 7)}`, log, reran });
+    await rerunOnce(run, {
+      repo,
+      runId,
+      at: `${branch} at ${sha.slice(0, 7)}`,
+      log,
+      ...(reran === undefined ? {} : { reran }),
+    });
     return 0;
   }
   const { merge, pr } = await mergedPr(run, repo, sha);
@@ -375,20 +378,10 @@ export async function runAutoRevert(
   return 0;
 }
 
-const spawn: Run = async (command) => {
-  const proc = Bun.spawn(command, { cwd: root, stdout: 'pipe', stderr: 'pipe' });
-  const [out, err, code] = await Promise.all([
-    new Response(proc.stdout).text(),
-    new Response(proc.stderr).text(),
-    proc.exited,
-  ]);
-  return { ok: code === 0, out, err };
-};
-
 if (import.meta.main) {
   try {
     const watch = await readWatch(path.join(root, 'clutch.yaml'));
-    process.exit(await runAutoRevert(process.argv.slice(2), spawn, { watch }));
+    process.exit(await runAutoRevert(process.argv.slice(2), runCommand, { watch }));
   } catch (error) {
     console.error(error instanceof Error ? error.message : String(error));
     process.exit(1);

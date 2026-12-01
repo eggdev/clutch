@@ -3,8 +3,6 @@ schemaVersion: 1
 project: clutch
 template:
   repo: eggdev/clutch
-  # The template is the source of Clutch, so doctor checks it and sync never runs on it.
-  mode: doctor
 # Each capability the template has is adopted. Each gap is waived until the issue
 # that adopts it is done. clutch doctor --check enforces both.
 capabilities:
@@ -81,6 +79,12 @@ verification:
 pr_size:
   warn: 300
   max: 1000
+  # Owner approved this one migration PR on 2026-12-01. Other PRs keep the default.
+  exceptions:
+    - repository: eggdev/clutch
+      pr: 356
+      max: 30000
+      reason: Owner approved the repository-wide Effect migration as one PR (CL-612).
   exclude: []
 # clutch tickets ids are <prefix>-<number>, from 1000. See .clutch/README.md#tickets.
 tickets:
@@ -112,3 +116,6 @@ factory:
     github: [factory]
     linear: []
     tracker: [todo]
+
+journeys:
+  webApp: apps/web

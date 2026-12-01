@@ -9,10 +9,10 @@ import { automationKind } from '@/factory/automation';
 import { benchmarkKind } from '@/factory/benchmark';
 import { namePattern } from '@/factory/common';
 import type { Kind } from '@/factory/common';
-import { check } from '@/factory/json-schema';
 import { modelsKind } from '@/factory/models';
 import { runnerKind } from '@/factory/runner';
 import { scorerKind } from '@/factory/scorer';
+import { check } from '@/factory/validate';
 import { frontmatter } from '@/issues/parse';
 
 /** A problem in one file of the tree. `file` is from the tree root. An empty `key` is the whole file. */
@@ -113,6 +113,9 @@ function readEntry(
  */
 async function readFolders(root: string, pattern: string, problems: Array<Problem>) {
   const [folder, , fileName] = pattern.split('/');
+  if (!folder || !fileName) {
+    throw new Error(`Invalid factory folder pattern: ${pattern}`);
+  }
   const found: Array<{ name: string; file: string; text: string }> = [];
   for (const item of await list(path.join(root, folder))) {
     const at = `${folder}/${item.name}`;
@@ -194,5 +197,13 @@ export async function readTree(root: string): Promise<Tree> {
           file: modelsKind.path,
           ...readEntry(modelsKind, modelsKind.path, modelsText, problems),
         };
-  return { agents, automations, runners, scorers, benchmarks, models, problems };
+  return {
+    agents,
+    automations,
+    runners,
+    scorers,
+    benchmarks,
+    ...(models === undefined ? {} : { models }),
+    problems,
+  };
 }

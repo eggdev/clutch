@@ -51,7 +51,7 @@ export function withAgentReview<T extends Pick<FactoryPull, 'commits' | 'firstRe
   const [first] = [pull.firstReviewAt, ...pull.commits.map((commit) => runs.get(commit.sha))]
     .filter((at): at is string => Boolean(at))
     .toSorted();
-  return { ...pull, firstReviewAt: first };
+  return { ...pull, ...(first === undefined ? {} : { firstReviewAt: first }) };
 }
 
 const hour = 3_600_000;
@@ -69,7 +69,8 @@ const toolSubjects = [
 
 /** Whether `pr open` or `pr ready` made the commit, not a person. */
 export function isToolCommit(message: string) {
-  const subject = message.split('\n', 1)[0].trim();
+  const newline = message.indexOf('\n');
+  const subject = (newline === -1 ? message : message.slice(0, newline)).trim();
   return toolSubjects.some((pattern) => pattern.test(subject));
 }
 
@@ -107,7 +108,7 @@ export function laneStart(pull: Pick<FactoryPull, 'commits' | 'inProgressAt' | '
   const starts = [pull.commits[0]?.authoredAt, pull.inProgressAt].filter((at): at is string =>
     Boolean(at),
   );
-  return starts.length === 0 ? pull.createdAt : starts.toSorted()[0];
+  return starts.toSorted()[0] ?? pull.createdAt;
 }
 
 const escape = (text: string) => text.replaceAll(/[.*+?^${}()|[\]\\]/gu, '\\$&');
@@ -132,7 +133,8 @@ export function reverts(revert: FactoryPull, target: FactoryPull, repo: string) 
   }
   const shas = [target.mergeSha, ...target.commits.map((commit) => commit.sha)].filter(Boolean);
   for (const match of text.matchAll(/This reverts commit ([0-9a-f]{7,40})/gu)) {
-    if (shas.some((sha) => sha.startsWith(match[1]))) {
+    const revertedSha = match[1];
+    if (revertedSha !== undefined && shas.some((sha) => sha.startsWith(revertedSha))) {
       return true;
     }
   }

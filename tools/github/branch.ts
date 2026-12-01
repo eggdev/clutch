@@ -5,6 +5,7 @@ import path from 'node:path';
 import { clutch, must, prWithHead } from '@tools/github/github';
 import type { Run } from '@tools/github/stack';
 import { ticketPattern } from '@tools/github/ticket';
+import { Option } from 'effect';
 
 const tracker = '.clutch/TRACKER.md';
 
@@ -57,7 +58,7 @@ async function resolve(run: Run, root: string, target: string) {
     if (heads.length !== 1) {
       throw new Error(`${heads.length} open PRs have a branch that starts with ${prefix}.`);
     }
-    [branch] = heads;
+    branch = Option.getOrThrow(Option.fromUndefinedOr(heads[0]));
   }
   const found = await prWithHead(run, branch);
   if (!found) {
@@ -218,7 +219,9 @@ async function trackedIssues(run: Run): Promise<Array<Tracked>> {
 function issueOf(branch: string, prefix: string) {
   const escaped = prefix.replaceAll(/[$()*+.?[\\\]^{|}]/gu, '\\$&');
   const match = new RegExp(`^${escaped}(\\d{3}[a-z]?)(?:-|$)`, 'iu').exec(branch);
-  return match ? `CL-${match[1].toLowerCase()}` : undefined;
+  return match
+    ? `CL-${Option.getOrThrow(Option.fromUndefinedOr(match[1])).toLowerCase()}`
+    : undefined;
 }
 
 /**

@@ -10,15 +10,22 @@ description: Execute Clutch's installer, SQLite session-queue, review-tool and w
 This executor was authored through setup-verification. It is committed with its
 configuration and feature map; the runner lives in tools and works without the
 authoring skill. The tooling flows need no service, browser or sign-in. Web
-journeys need Chromium and the dev servers; no simulator or account sign-in is
-needed.
+journeys need Chromium and the dev servers. Native flows need an opened pool
+device and its bound AGENT_DEVICE command.
 
 ## Select
+
+For the smallest starter checks, run `health` and `app-open`. The native equivalent
+is `app-open-native`, after installing a matching build on the leased device.
+These prove only HTTP 200 and landing-page visibility. The landing/health source
+contracts additionally run with `mise exec -- bun run proof` (Dafny 4.11.0 on
+PATH). Formal value guarantees and runtime observations are separate evidence.
 
 Read [features](./features/README.md). Changes to the queue use session-queue;
 changes to skill helpers use review-tools; installer changes use installer.
 Changes to a feature, its packages or the web app use that feature's journeys,
-such as notes-sync. Run each affected suite once.
+such as notes-sync. Native and shared changes also require notes-sync-native and notes-sync-native-release.
+Run each affected suite once.
 For a missing assertion invoke setup-verification's authoring operation, then
 return here. Do not create another verify skill or run an unrelated passing flow.
 
@@ -73,8 +80,7 @@ tools, as in [the device pool](../../../docs/contributing/setup/native.md#the-de
 Then run these commands with the path that `device_open` returns:
 
 ```sh
-AGENT_DEVICE=<path> mise exec -- bun run native:build --platform ios --install
-AGENT_DEVICE=<path> mise exec -- bun run journey --native ios
+AGENT_DEVICE=<path> python3 tools/verification/verify.py --config .agents/skills/verify/verification.json run notes-sync-native
 ```
 
 Close the device with `device_close` and `shutdown: true` at the end, also
@@ -84,3 +90,19 @@ flow. Report the flow as not verified.
 No cloud archive or gardening schedule is implemented. Logs here are
 local-only, and remote evidence sharing is not verified. Report these as
 prerequisites, not passes.
+
+## Embedded native release
+
+Use notes-sync-native-release after committing application/tooling source. Start
+only the owned API at its configured development URL, leave Metro stopped, open
+the pool device, and supply its bound AGENT_DEVICE command. The flow builds and
+installs the source/configuration-specific Release artifact and runs notes-sync
+against its embedded API origin. It rejects a live Metro or mismatched source.
+
+```sh
+AGENT_DEVICE=<path> python3 tools/verification/verify.py --config .agents/skills/verify/verification.json run notes-sync-native-release
+```
+
+Retain the build.json metadata with screenshots and transcript. An outage/relaunch
+check additionally needs observable pending-data persistence and server confirmation
+after restoring the API; the ordinary native notes journey does not prove it.

@@ -1,10 +1,7 @@
 import { expect, test } from 'bun:test';
-import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { symlink } from 'node:fs/promises';
 import path from 'node:path';
 
-import type { Tree } from '@nx/devkit';
-import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import { checkContract } from '@tools/check-contract';
 import { checkDb } from '@tools/check-db';
 import { checkJourneys } from '@tools/check-journeys';
@@ -14,134 +11,13 @@ import { addFeature } from '@tools/generators/feature/generator.ts';
 import { addJob } from '@tools/generators/job/generator.ts';
 import { addPackage, parseSections } from '@tools/generators/package/generator.ts';
 import { recordGenerator } from '@tools/generators/record/generator.ts';
-import { verificationFile } from '@tools/journeys/journeys';
-
-const root = path.resolve(import.meta.dir, '../..');
-
-/** A tree with the files that the generators read from a real workspace. */
-async function workspace(): Promise<Tree> {
-  const tree = createTreeWithEmptyWorkspace();
-  for (const file of [
-    'docs/contributing/architecture/primitives.yaml',
-    'oxlint.config.ts',
-    'apps/app/app/index.tsx',
-    'apps/app/package.json',
-    'apps/app/vite.config.ts',
-    'apps/api/package.json',
-  ]) {
-    tree.write(file, await readFile(path.join(root, file), 'utf-8'));
-  }
-  tree.write(verificationFile, JSON.stringify({ name: 'acme', flows: {} }));
-  for (const name of [
-    'effect',
-    'react',
-    '@types/react',
-    'react-native-css',
-    'drizzle-orm',
-    'drizzle-kit',
-  ]) {
-    tree.write(`node_modules/${name}/package.json`, JSON.stringify({ version: '1.0.0' }));
-  }
-  return tree;
-}
-
-/**
- * Writes each created or changed source file of the tree into a new folder in
- * `parent`, then runs `check` there. A folder in the repository reads its aliases.
- */
-async function inFolder<T>(
-  tree: Tree,
-  check: (folder: string) => Promise<T> | T,
-  parent = tmpdir(),
-): Promise<T> {
-  await mkdir(parent, { recursive: true });
-  const folder = await mkdtemp(path.join(parent, 'generated-'));
-  try {
-    for (const change of tree.listChanges()) {
-      if (change.type !== 'DELETE' && !change.path.startsWith('node_modules/')) {
-        await mkdir(path.join(folder, path.dirname(change.path)), { recursive: true });
-        await writeFile(path.join(folder, change.path), change.content ?? '');
-      }
-    }
-    return await check(folder);
-  } finally {
-    await rm(folder, { recursive: true, force: true });
-  }
-}
-
-/** Each oxlint diagnostic in the generated source files, as `path rule`, with the real config. */
-function lintFolder(folder: string): Array<string> {
-  const run = Bun.spawnSync([
-    path.join(root, 'node_modules/.bin/oxlint'),
-    '-c',
-    path.join(root, 'oxlint.config.ts'),
-    '--format',
-    'json',
-    path.join(folder, 'packages'),
-    path.join(folder, 'features'),
-    path.join(folder, 'apps'),
-  ]);
-  const result = JSON.parse(run.stdout.toString());
-  return result.diagnostics.map(
-    (item: { code: string; filename: string }) =>
-      `${path.relative(folder, item.filename)} ${item.code}`,
-  );
-}
-
-/**
- * Typechecks one generated package against the real contract code. The
- * package's files are written into a fresh folder under `.data/`, and the
- * `@repo/*` paths reach the repository's packages, so the generated code
- * meets the real helpers. It lists each `error TS` block of the output, so an
- * empty list means the package compiles.
- */
-async function typeErrorsOf(tree: Tree, packageName: string): Promise<Array<string>> {
-  // A fresh checkout has no `.data/` yet.
-  await mkdir(path.join(root, '.data'), { recursive: true });
-  const folder = await mkdtemp(path.join(root, '.data', 'generated-types-'));
-  try {
-    for (const change of tree.listChanges()) {
-      if (change.type !== 'DELETE' && change.path.startsWith(`packages/${packageName}/`)) {
-        await mkdir(path.join(folder, path.dirname(change.path)), { recursive: true });
-        await writeFile(path.join(folder, change.path), change.content ?? '');
-      }
-    }
-    await writeFile(
-      path.join(folder, 'tsconfig.json'),
-      JSON.stringify({
-        extends: path.join(root, 'tsconfig.base.json'),
-        compilerOptions: {
-          noEmit: true,
-          composite: false,
-          emitDeclarationOnly: false,
-          declarationMap: false,
-          jsx: 'react-jsx',
-          lib: ['es2024', 'dom', 'dom.iterable'],
-          paths: {
-            [`@repo/${packageName}/*`]: [path.join(folder, `packages/${packageName}/*`)],
-            '@repo/*': [path.join(root, 'packages/*')],
-          },
-        },
-        include: [`packages/${packageName}/**/*.ts`, `packages/${packageName}/**/*.tsx`],
-        exclude: [`packages/${packageName}/**/*.test.ts`, `packages/${packageName}/**/*.test.tsx`],
-      }),
-    );
-    const run = Bun.spawnSync([
-      path.join(root, 'node_modules/.bin/tsgo'),
-      '-p',
-      path.join(folder, 'tsconfig.json'),
-      // Plain output: colors would split the `error TS` text that this helper reads.
-      '--pretty',
-      'false',
-    ]);
-    return run.stdout
-      .toString()
-      .split(/\n(?=\S)/u)
-      .filter((block) => block.includes('error TS'));
-  } finally {
-    await rm(folder, { recursive: true, force: true });
-  }
-}
+import {
+  workspace,
+  inFolder,
+  lintFolder,
+  typeErrorsOf,
+  root,
+} from '@tools/generators/testing/workspace';
 
 test('a package, a command and a feature pass lint, the structure check and the typecheck', async () => {
   const tree = await workspace();
@@ -206,27 +82,44 @@ test('a package, a command and a feature pass lint, the structure check and the 
     'export const billingServer = serverPackage(billingContract, {\n  changes: [archiveInvoiceServer, openInvoiceServer],\n  jobs: [sendInvoice],\n  routes: [],\n  migrate: migrateBilling,\n});',
   );
   expect(tree.listChanges().map((change) => change.path)).not.toContain('apps/api/src/packages.ts');
-  expect(tree.listChanges().map((change) => change.path)).not.toContain('apps/app/lib/packages.ts');
+  expect(tree.listChanges().map((change) => change.path)).not.toContain('apps/web/lib/packages.ts');
   expect(tree.read('packages/billing/repo/schema.ts', 'utf-8')).toContain(
     "export const invoiceRecords = pgTable('invoice', {",
   );
   expect(tree.exists('packages/billing/repo/invoice.test.ts')).toBe(true);
   expect(tree.children('packages/billing/repo/migrations')).toEqual(['.gitkeep']);
-  expect(tree.read('apps/app/app/billing.tsx', 'utf-8')).toContain(
-    "import { BillingScreen } from '@features/billing/screens/billing-screen';",
+  expect(tree.read('packages/application/ui/routes.ts', 'utf-8')).toContain(
+    "Billing: Route.make('/billing')",
   );
-  expect(tree.read('apps/app/app/billing.tsx', 'utf-8')).toContain(
-    'export default function BillingRoute() {',
+  for (const platform of ['web', 'native']) {
+    expect(tree.exists(`apps/${platform}/src/routes.ts`)).toBe(false);
+    expect(tree.read(`features/billing/${platform}/billing-screen.ts`, 'utf-8')).toContain(
+      '...billingLogic',
+    );
+  }
+  expect(tree.read('apps/web/src/app.ts', 'utf-8')).toContain(
+    "import('@features/billing/web/billing-screen')",
+  );
+  expect(tree.read('apps/native/src/app.ts', 'utf-8')).toContain(
+    "import { BillingScreen } from '@features/billing/native/billing-screen'",
+  );
+  for (const app of ['web', 'native']) {
+    expect(
+      JSON.parse(tree.read(`apps/${app}/package.json`, 'utf-8') ?? '{}').dependencies,
+    ).toMatchObject({ '@features/billing': 'workspace:*' });
+  }
+  expect(tree.read('features/billing/gate.ts', 'utf-8')).toContain(
+    'router.push(AppRoute.Billing())',
   );
   expect(
-    JSON.parse(tree.read('apps/app/package.json', 'utf-8') ?? '{}').dependencies,
-  ).toMatchObject({ '@features/billing': 'workspace:*' });
+    JSON.parse(tree.read('features/billing/package.json', 'utf-8') ?? '{}').dependencies,
+  ).toHaveProperty('@repo/application', 'workspace:*');
   expect(tree.read('features/billing/journeys/billing-open.journey.ts', 'utf-8')).toContain(
     "open('/billing'),",
   );
   expect(tree.exists('features/billing/journeys/billing-open.pw.ts')).toBe(false);
   expect(tree.read('oxlint.config.ts', 'utf-8')).toContain(
-    "'/billing': { gate: 'features/billing/gate.ts', routes: 'apps/app/app/billing.tsx' }",
+    "'/billing': { gate: 'features/billing/gate.ts', routes: ['apps/native/src/app.ts', 'apps/web/src/app.ts'], constructors: ['AppRoute.Billing'] }",
   );
   const registry = tree.read('docs/contributing/architecture/primitives.yaml', 'utf-8') ?? '';
   expect(registry).toContain('  - id: billing\n');
@@ -237,6 +130,33 @@ test('a package, a command and a feature pass lint, the structure check and the 
     expect(checkJourneys(folder)).toEqual([]);
   });
   expect(await typeErrorsOf(tree, 'billing')).toEqual([]);
+  expect(await typeErrorsOf(tree, 'billing', 'features')).toEqual([]);
+  await inFolder(
+    tree,
+    async (folder) => {
+      await symlink(path.join(root, 'node_modules'), path.join(folder, 'node_modules'));
+      await symlink(
+        path.join(root, 'packages/design-system'),
+        path.join(folder, 'packages/design-system'),
+      );
+      await symlink(path.join(root, 'packages/sync'), path.join(folder, 'packages/sync'));
+      // Vite resolves feature imports and the real platform dependencies from this temporary workspace.
+      const run = Bun.spawnSync(
+        [
+          path.join(root, 'node_modules/.bin/vitest'),
+          'run',
+          '--config',
+          path.join(folder, 'features/billing/vitest.config.ts'),
+        ],
+        { cwd: root },
+      );
+      expect({
+        code: run.exitCode,
+        output: run.stdout.toString() + run.stderr.toString(),
+      }).toMatchObject({ code: 0 });
+    },
+    path.join(root, '.data'),
+  );
 }, 120_000);
 
 test('a package needs contract/ or types/, and names only known sections', () => {
@@ -285,9 +205,7 @@ test('a command needs its record in the contract, and a name that is taken fails
   expect(() => addPackage(tree, { name: 'billing', sections: 'types' })).toThrow(
     'packages/billing already exists.',
   );
-  expect(() => addFeature(tree, { name: 'notes' })).toThrow(
-    'already has the primitive `notes-feature`',
-  );
+  expect(() => addFeature(tree, { name: 'notes' })).toThrow('route Notes already exists');
 });
 
 test('each package with a contract gets a test that proves its claims, so check-contract passes', async () => {
@@ -367,3 +285,24 @@ test('a record gets a table only in a package with repo/, and only drizzle-kit w
     );
   });
 }, 120_000);
+
+test('feature route keys and URLs cannot collide or partially mutate the workspace', async () => {
+  for (const name of ['home', 'not-found']) {
+    const tree = await workspace();
+    const before = tree.listChanges();
+    expect(() => addFeature(tree, { name })).toThrow('already exists');
+    expect(tree.listChanges()).toEqual(before);
+  }
+  const tree = await workspace();
+  const file = 'packages/application/ui/routes.ts';
+  tree.write(
+    file,
+    (tree.read(file, 'utf-8') ?? '').replace(
+      'Route.union({',
+      "Route.union({\n  ExistingBilling: Route.make('/billing'),",
+    ),
+  );
+  const before = tree.listChanges();
+  expect(() => addFeature(tree, { name: 'billing' })).toThrow('route /billing already exists');
+  expect(tree.listChanges()).toEqual(before);
+});

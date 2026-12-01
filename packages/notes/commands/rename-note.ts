@@ -1,10 +1,11 @@
+import { editedNote } from '@repo/notes/contract/crud';
 import { noteRecord, renameNote } from '@repo/notes/contract/notes';
 import { localChange } from '@repo/sync/contract/command';
 
-/** The local change of `notes/rename`: the new title shows at once. */
+/** The local edit uses the verified field-preserving transition. */
 export const renameNoteLocal = localChange(renameNote, (draft, input) => {
   const note = draft.get(noteRecord, input.id);
   if (note) {
-    draft.put(noteRecord, { ...note, title: input.title, updatedAt: input.at });
+    draft.put(noteRecord, editedNote(note, input.title, input.at));
   }
 });

@@ -5,18 +5,18 @@ commands and its load functions. The object pool, the server, the manifest
 and each tool read it. `packages/sync/contract/` holds the engine. Each
 package declares its contract in the `contract/` section of its own folder.
 
-| Question                                             | Answer                                                                                             |
-| ---------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| Where does a contract live?                          | `contract/<name>.ts` in its package, built with `defineContract`                                   |
-| Which code may import it?                            | Any code. Its files import no Effect, Drizzle or React, and only the other files of its own folder |
-| What does a record declare?                          | Its fields, with the kind of each, and its sync groups                                             |
-| What does a command declare?                         | Its name, its input, `waits`, `access`, `permission`, `refuses` and `tool`                         |
-| What does a load function declare?                   | Its record, its group, and the `tool` that an agent reads it through, or `'none'`                  |
-| What does a job declare?                             | Its name and the fields of its payload                                                             |
-| What does an HTTP route declare?                     | Its name, its method and path, the fields of its body or `'none'`, and what calls it (`says`)      |
-| Where is the code of a command?                      | The local change in `commands/<name>.ts`, the server change in `commands/<name>.server.ts`         |
-| What does a build send to the server?                | The digest of its manifest, in each `Pull`                                                         |
-| What names a change that strands an installed build? | The snapshot `contract.json`, which `check-contract` holds to the contracts                        |
+| Question                                             | Answer                                                                                                      |
+| ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Where does a contract live?                          | `contract/<name>.ts` in its package, built with `defineContract`                                            |
+| Which code may import it?                            | Any code. The shared vocabulary uses Effect Schema; declarations do not depend on storage or platform hosts |
+| What does a record declare?                          | Its fields, with the kind of each, and its sync groups                                                      |
+| What does a command declare?                         | Its name, its input, `waits`, `access`, `permission`, `refuses` and `tool`                                  |
+| What does a load function declare?                   | Its record, its group, and the `tool` that an agent reads it through, or `'none'`                           |
+| What does a job declare?                             | Its name and the fields of its payload                                                                      |
+| What does an HTTP route declare?                     | Its name, its method and path, the fields of its body or `'none'`, and what calls it (`says`)               |
+| Where is the code of a command?                      | The local change in `commands/<name>.ts`, the server change in `commands/<name>.server.ts`                  |
+| What does a build send to the server?                | The digest of its manifest, in each `Pull`                                                                  |
+| What names a change that strands an installed build? | The snapshot `contract.json`, which `check-contract` holds to the contracts                                 |
 
 ## Field kinds
 
@@ -46,8 +46,11 @@ A `text` field with no `min` has the minimum 0 in the manifest. So `text({ max: 
 and `text({ max: 5, min: 0 })` give one manifest, and one digest.
 
 `matches` in `packages/sync/contract/fields.ts` checks a value against its
-fields, nested kinds too. The object pool uses it before it reads a record or
-replays a saved input. The server uses it on each command input.
+fields, nested kinds too, through a cached Effect Schema. Tool JSON Schema
+comes from the same schema rather than a second field interpreter. The plain
+field metadata remains the manifest format, so this does not rewrite saved
+records or queued inputs. The object pool validates before reading a record or
+replaying a saved input; the server validates each command input.
 
 Two checks hold a written record to its contract. `upsertChange` in
 `packages/sync/contract/change.ts` checks a record when a server change builds
@@ -303,7 +306,7 @@ files on disk and runs no test. The package generator writes
 writes `runtime/client.ts`, which the test passes to `proveClaims`. A package
 with no client passes `{ contract, localChanges: [] }`.
 
-`clutch sync` ships `claims.ts`, `claim-inputs.ts` and `seeded.ts` to each
+The initial installer supplies `claims.ts`, `claim-inputs.ts` and `seeded.ts` to each
 project as managed files. The proof runs on the project's own object pool,
 so it imports `packages/sync/runtime/pool.ts` and
 `packages/sync/testing/pool-state.ts`.

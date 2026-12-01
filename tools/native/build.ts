@@ -3,6 +3,7 @@ import path from 'node:path';
 import { parseArgs } from 'node:util';
 
 import { nativeApps } from '@tools/apps';
+import type { BuildConfiguration } from '@tools/native/build-identity';
 import { findOrMakeBuild } from '@tools/native/build-machine';
 import type { BuildRequest } from '@tools/native/build-machine';
 import {
@@ -31,7 +32,11 @@ export type Fingerprint = {
 
 /** The call of `@expo/fingerprint` that `native:build` uses. */
 export type FingerprintTool = {
-  readonly create: (appRoot: string, platform: Platform) => Promise<Fingerprint>;
+  readonly create: (
+    appRoot: string,
+    platform: Platform,
+    environment?: Readonly<Record<string, string>>,
+  ) => Promise<Fingerprint>;
 };
 
 type Recorded = Partial<Record<Platform, Fingerprint>>;
@@ -75,7 +80,29 @@ export async function expoFingerprint(appRoot: string): Promise<FingerprintTool>
   }
   const fingerprint = await import(entry);
   return {
-    create: (root, platform) => fingerprint.createFingerprintAsync(root, { platforms: [platform] }),
+    create: async (root, platform, environment) => {
+      if (!environment) {
+        return fingerprint.createFingerprintAsync(root, { platforms: [platform] });
+      }
+      const child = Bun.spawn(
+        [
+          process.execPath,
+          '-e',
+          'const tool = await import(Bun.resolveSync("@expo/fingerprint", process.cwd())); console.log(JSON.stringify(await tool.createFingerprintAsync(process.cwd(), {platforms:[process.argv[1]]})));',
+          platform,
+        ],
+        { cwd: root, env: { ...process.env, ...environment }, stdout: 'pipe', stderr: 'pipe' },
+      );
+      const [output, error, code] = await Promise.all([
+        new Response(child.stdout).text(),
+        new Response(child.stderr).text(),
+        child.exited,
+      ]);
+      if (code !== 0) {
+        throw new DeviceHostError(`Fingerprint failed: ${error.trim()}`);
+      }
+      return JSON.parse(output.trim().split('\n').at(-1) ?? '') as Fingerprint;
+    },
   };
 }
 
@@ -106,13 +133,15 @@ export type BuildOptions = {
 };
 
 const usage =
-  'Usage: mise exec -- bun run native:build [app] --platform <ios|android> [--install | --record]';
+  'Usage: mise exec -- bun run native:build [app] --platform <ios|android> [--configuration Debug|Release] [--api-origin <origin>] [--install | --record]';
 
 type Target = {
   app: string;
   platforms: Array<Platform>;
   record: boolean;
   install: boolean;
+  configuration: BuildConfiguration;
+  apiOrigin?: string;
 };
 
 /** The app and platforms that the arguments name, or a refusal to log. */
@@ -124,6 +153,8 @@ function targetOf(root: string, args: Array<string>): Target | string {
       allowPositionals: true,
       options: {
         platform: { type: 'string' },
+        configuration: { type: 'string', default: 'Debug' },
+        'api-origin': { type: 'string' },
         record: { type: 'boolean', default: false },
         install: { type: 'boolean', default: false },
       },
@@ -132,6 +163,15 @@ function targetOf(root: string, args: Array<string>): Target | string {
     return `${(error as Error).message} ${usage}`;
   }
   const { values, positionals } = parsed;
+  if (!['Debug', 'Release'].includes(values.configuration)) {
+    return usage;
+  }
+  if (values.configuration === 'Release' && !values['api-origin']) {
+    return `Release requires --api-origin. ${usage}`;
+  }
+  if (values.record && values.configuration === 'Release') {
+    return 'Record default native inputs without --configuration Release; Release identity is recorded with its artifact.';
+  }
   const apps = nativeApps(root);
   const app = positionals[0] ?? (apps.length === 1 ? apps[0] : undefined);
   if (!app || !apps.includes(app)) {
@@ -146,6 +186,8 @@ function targetOf(root: string, args: Array<string>): Target | string {
     platforms: chosen,
     record: values.record,
     install: values.install,
+    configuration: values.configuration as BuildConfiguration,
+    ...(values['api-origin'] ? { apiOrigin: values['api-origin'] } : {}),
   };
 }
 
@@ -178,19 +220,34 @@ async function buildAndInstall(
 ): Promise<number> {
   const { log, relative } = run;
   const [platform] = run.target.platforms;
+  if (platform === undefined) {
+    throw new DeviceHostError('A build needs a platform.');
+  }
   // A missing device refuses before the build, which can take minutes.
   const device = run.target.install ? host() : undefined;
   device?.id();
-  const after = await run.tool.create(run.appRoot, platform);
+  const after = await run.tool.create(
+    run.appRoot,
+    platform,
+    run.target.configuration === 'Release'
+      ? { NODE_ENV: 'production', EXPO_PUBLIC_API_ORIGIN: run.target.apiOrigin ?? '' }
+      : undefined,
+  );
   const app = await (options.build ?? findOrMakeBuild)({
     root: options.root,
     app: run.target.app,
     platform,
     fingerprint: after.hash,
+    ...(run.target.configuration === 'Release'
+      ? {
+          configuration: run.target.configuration,
+          ...(run.target.apiOrigin ? { apiOrigin: run.target.apiOrigin } : {}),
+        }
+      : {}),
     log,
   });
   const before = run.recorded[platform];
-  if (before?.hash !== after.hash) {
+  if (run.target.configuration !== 'Release' && before?.hash !== after.hash) {
     if (before) {
       log(`The ${platform} native fingerprint changed. Changed sources:`);
       for (const source of changedSources(before, after).slice(0, 20)) {
@@ -204,7 +261,12 @@ async function buildAndInstall(
   log(`The ${platform} build of fingerprint ${short} is at ${path.relative(options.root, app)}.`);
   if (device) {
     install(device, app);
-    recordInstalled(options.root, device, after.hash);
+    const identityFile = path.join(app, '..', 'build.json');
+    const identity =
+      run.target.configuration === 'Release'
+        ? JSON.parse(readFileSync(identityFile, 'utf-8'))
+        : undefined;
+    recordInstalled(options.root, device, after.hash, identity);
     log(`Installed the build of fingerprint ${short} on ${deviceName(device)}.`);
   }
   return 0;

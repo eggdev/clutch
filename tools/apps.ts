@@ -35,7 +35,7 @@ export function isClientApp(manifest: Manifest): boolean {
   return (
     !isServerApp(manifest) &&
     ((manifest.nx?.tags ?? []).includes('platform:native') ||
-      dependencies.some((name) => ['react', 'react-native', 'expo'].includes(name)))
+      dependencies.some((name) => ['@effect/ui', 'react', 'react-native', 'expo'].includes(name)))
   );
 }
 

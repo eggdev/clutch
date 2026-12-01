@@ -256,8 +256,8 @@ test('enforce refuses in pr open before any commit, changeset, tracker change or
     writes.push(file);
     return Promise.resolve();
   };
-  const evidence = process.env.DELIVERY_EVIDENCE_ROOT;
-  process.env.DELIVERY_EVIDENCE_ROOT = path.dirname(body);
+  const evidence = process.env['DELIVERY_EVIDENCE_ROOT'];
+  process.env['DELIVERY_EVIDENCE_ROOT'] = path.dirname(body);
   const open = ['open', '--title', 'fix: x', '--body-file', body];
   try {
     const run = fakeGit('enforce', 'packages/runtime/queue.ts\n', log);
@@ -270,7 +270,7 @@ test('enforce refuses in pr open before any commit, changeset, tracker change or
     await runPr([...open, '--unverified', 'host down'], run, write);
     expect(await readFile(body, 'utf-8')).toContain('unverified because: host down');
   } finally {
-    process.env.DELIVERY_EVIDENCE_ROOT = evidence;
+    process.env['DELIVERY_EVIDENCE_ROOT'] = evidence;
   }
 });
 
@@ -297,7 +297,7 @@ test('the web flow covers each workspace package that an app depends on', async 
   const read = async (file: string) => JSON.parse(await readFile(path.join(repo, file), 'utf-8'));
   const verify = await read('.agents/skills/verify/verification.json');
   const paths: Array<string> = verify.flows['notes-sync'].paths;
-  const queue = ['apps/app', 'apps/api'];
+  const queue = ['apps/web', 'apps/api'];
   for (const folder of queue) {
     const manifest = await read(`${folder}/package.json`);
     for (const name of Object.keys({ ...manifest.dependencies, ...manifest.devDependencies })) {
@@ -308,4 +308,47 @@ test('the web flow covers each workspace package that an app depends on', async 
       }
     }
   }
+});
+
+test('native app edits require their native receipt and a web receipt cannot satisfy it', async () => {
+  const repo = await repository();
+  const current = JSON.parse(
+    await readFile(
+      path.resolve(import.meta.dir, '../../.agents/skills/verify/verification.json'),
+      'utf-8',
+    ),
+  );
+  await repo.commit(
+    '.agents/skills/verify/verification.json',
+    JSON.stringify({
+      name: 'shop',
+      flows: {
+        'notes-sync': current.flows['notes-sync'],
+        'notes-sync-native': current.flows['notes-sync-native'],
+      },
+    }),
+  );
+  const file = path.join(repo.dir, 'apps/native/src/main.ts');
+  await mkdir(path.dirname(file), { recursive: true });
+  await writeFile(file, '// native change');
+  await repo.run(['git', 'add', 'apps']);
+  await repo.run([
+    'git',
+    '-c',
+    'user.name=T',
+    '-c',
+    'user.email=t@example.test',
+    '-c',
+    'core.hooksPath=/dev/null',
+    'commit',
+    '-m',
+    'native',
+  ]);
+  await repo.receipt('web', 'notes-sync', await repo.tree('HEAD'));
+  const missing = await repo.record();
+  expect(missing.due).toEqual(['notes-sync-native']);
+  expect(missing.verified).toEqual([]);
+  await repo.receipt('native', 'notes-sync-native', await repo.tree('HEAD'));
+  const verified = await repo.record();
+  expect(verified.verified).toEqual(['notes-sync-native']);
 });

@@ -4,7 +4,7 @@ import path from 'node:path';
 
 import { gitOrThrow as git } from '@/git';
 import { installTemplate } from '@/install-template';
-import { gitRepo } from '@/testing/git-repo';
+import { commitAll, gitRepo } from '@/testing/git-repo';
 import { copyList, existing, install } from '@/testing/install';
 
 test('the install switches the checkout to a new branch from the default branch, and copies the files there', async () => {
@@ -20,8 +20,7 @@ test('the install switches the checkout to a new branch from the default branch,
   );
   await git(project.root, 'switch', '--quiet', '--create', 'feat/rebuild');
   await project.write({ 'feature.ts': 'export {};\n' });
-  await git(project.root, 'add', '--all');
-  await git(project.root, 'commit', '--quiet', '--message', 'Feature work');
+  await commitAll(project.root, 'Feature work');
 
   const result = await install(project.root, template.root, { take: ['AGENTS.md'] });
 
@@ -31,7 +30,6 @@ test('the install switches the checkout to a new branch from the default branch,
   );
   expect(await git(project.root, 'ls-files')).toBe(
     [
-      '.clutch/lineage.json',
       '.template-install/manifest.json',
       'AGENTS.md',
       'CHANGELOG.md',
@@ -136,8 +134,7 @@ test('skill symlinks stay symlinks, so Claude finds the skills that live in .age
   });
   await mkdir(path.join(template.root, '.claude/skills'), { recursive: true });
   await symlink('../../.agents/skills/kickoff', path.join(template.root, '.claude/skills/kickoff'));
-  await git(template.root, 'add', '--all');
-  await git(template.root, 'commit', '--quiet', '--message', 'Link the skill');
+  await commitAll(template.root, 'Link the skill');
   await using project = await gitRepo({ 'package.json': '{}' }, { name: 'shop' });
 
   await install(project.root, template.root);
@@ -351,21 +348,16 @@ test('a project starts a fresh changelog, and keeps its own when it has one', as
   );
 });
 
-test('the lineage lists each add_on_sync seed, so a later sync never adds one again', async () => {
+test('installation copies seed files without creating update lineage', async () => {
   await using template = await gitRepo({
-    'clutch.files.yaml': `${copyList}  - path: factory/\n    rule: seed\n    add_on_sync: true\n`,
+    'clutch.files.yaml': `${copyList}  - path: factory/\n    rule: seed\n`,
     'AGENTS.md': '# Template agents\n',
     'tools/check.ts': 'export {};\n',
     'factory/models.yaml': 'models: []\n',
   });
   await using project = await gitRepo({ 'package.json': '{}' }, { name: 'shop' });
-
   await install(project.root, template.root);
-
-  const lineage = JSON.parse(
-    await readFile(path.join(project.root, '.clutch/lineage.json'), 'utf-8'),
-  );
-  expect(lineage.seeded).toEqual(['factory/models.yaml']);
+  expect(await Bun.file(path.join(project.root, '.clutch/lineage.json')).exists()).toBe(false);
   expect(await readFile(path.join(project.root, 'factory/models.yaml'), 'utf-8')).toBe(
     'models: []\n',
   );

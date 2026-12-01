@@ -213,14 +213,14 @@ async function git(args: Array<string>) {
 }
 
 function output(name: string, value: string) {
-  if (process.env.GITHUB_OUTPUT) {
-    appendFileSync(process.env.GITHUB_OUTPUT, `${name}=${value}\n`);
+  if (process.env['GITHUB_OUTPUT']) {
+    appendFileSync(process.env['GITHUB_OUTPUT'], `${name}=${value}\n`);
   }
 }
 
 /** Writes the pairs and the prompt under `out`. Returns how many baselines changed. */
 async function prepare(run: Run, out: string, env = process.env) {
-  const base = env.BASE_SHA ?? '';
+  const base = env['BASE_SHA'] ?? '';
   const diff = await git([
     'diff',
     '--name-status',
@@ -257,9 +257,9 @@ async function prepare(run: Run, out: string, env = process.env) {
       'gh',
       'pr',
       'view',
-      env.PR ?? '',
+      env['PR'] ?? '',
       '--repo',
-      env.REPO ?? '',
+      env['REPO'] ?? '',
       '--json',
       'title,body',
     ]),
@@ -277,18 +277,18 @@ export async function report(run: Run, out: string, env = process.env) {
   const changes = JSON.parse(
     await readFile(path.join(out, 'changes.json'), 'utf-8'),
   ) as Array<Change>;
-  const result = env.RESULT ? (JSON.parse(env.RESULT) as Result) : null;
-  const repo = env.REPO ?? '';
+  const result = env['RESULT'] ? (JSON.parse(env['RESULT']) as Result) : null;
+  const repo = env['REPO'] ?? '';
   const body = comment(changes, result, {
     repo,
-    base: env.BASE_SHA ?? '',
-    head: env.HEAD_SHA ?? '',
+    base: env['BASE_SHA'] ?? '',
+    head: env['HEAD_SHA'] ?? '',
   });
   const existing = await must(run, [
     'gh',
     'api',
     '--paginate',
-    `repos/${repo}/issues/${env.PR}/comments`,
+    `repos/${repo}/issues/${env['PR']}/comments`,
     '--jq',
     `.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("${marker}"))) | .id`,
   ]);
@@ -298,7 +298,7 @@ export async function report(run: Run, out: string, env = process.env) {
     'api',
     '--method',
     id ? 'PATCH' : 'POST',
-    id ? `repos/${repo}/issues/comments/${id}` : `repos/${repo}/issues/${env.PR}/comments`,
+    id ? `repos/${repo}/issues/comments/${id}` : `repos/${repo}/issues/${env['PR']}/comments`,
     '-f',
     `body=${body}`,
   ]);

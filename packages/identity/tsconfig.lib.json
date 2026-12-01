@@ -13,5 +13,6 @@
     "out-tsc/**",
     "node_modules/**",
     "dist/**"
-  ]
+  ],
+  "references": []
 }

@@ -29,44 +29,24 @@
       "entry": ["src/main.ts", "**/*.test.{ts,tsx}"],
       "project": ["**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}"],
     },
-    "apps/app": {
-      // The One runtime loads the route files under app/ and the native setup
-      // file, and react-native.config.cjs loads the native commands. The native
-      // bundle loads the lib/*.native files by platform, which knip cannot read.
+    "apps/web": {
+      "entry": ["src/main.ts", "vite.config.ts"],
+      "project": ["**/*.{ts,js,cjs}"],
+      // CSS imports Tailwind.
+      "ignoreDependencies": ["tailwindcss"],
+    },
+    "apps/native": {
       "entry": [
-        "react-native.config.cjs",
-        "fingerprint.config.cjs",
-        // Expo loads this config plugin by the path that app.json names.
-        "scene-lifecycle.cjs",
-        // Vite loads the One plugin and the app's build settings by file name.
-        "vite.config.ts",
-        // Expo loads the app config by its file name.
+        "src/main.ts",
         "app.config.ts",
-        "native-setup.ts",
-        // Each platform's file loads by its suffix, which knip does not read.
-        "lib/*.native.{ts,tsx}",
-        "app/**/*.{ts,tsx}",
+        "metro.config.ts",
+        "babel.config.cjs",
+        "fingerprint.config.cjs",
       ],
-      "project": ["**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}"],
-      // Expo reads app.json and app.config.ts for its own default modules, which
-      // the app does not install.
+      "project": ["**/*.{ts,js,cjs}"],
       "expo": false,
-      // The One plugin loads the route tree when knip loads the Vite config,
-      // and no route tree exists before the first route is generated.
-      "vite": false,
-      "ignoreDependencies": [
-        // The global stylesheet and the env types load Tailwind and NativeWind
-        // through CSS `@import` and a triple-slash reference, which knip does not read.
-        "tailwindcss",
-        "nativewind",
-        // The native build links each native module that the app lists, so the
-        // app lists the SQLite library that packages/sync imports.
-        "@op-engineering/op-sqlite",
-        // tools/native/build.ts loads the fingerprint tool from the app.
-        "@expo/fingerprint",
-        // One loads the compiler for `react: { compiler: true }` in vite.config.ts.
-        "babel-plugin-react-compiler",
-      ],
+      // Expo peers, linked native modules and app.json config plugins are loaded by tooling.
+      "ignoreDependencies": ["@op-engineering/op-sqlite", "@expo/fingerprint", "expo-font"],
     },
     "tools/generators": {
       // Nx loads each generator through generators.json.

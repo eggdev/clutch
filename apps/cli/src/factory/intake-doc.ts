@@ -46,7 +46,9 @@ export function readIntakeSection(text: string): Partial<Intake> | null {
     if (line === undefined) {
       continue;
     }
-    const values = [...line.matchAll(/`([^`]+)`/gu)].map((match) => match[1]);
+    const values = [...line.matchAll(/`([^`]+)`/gu)].flatMap((match) =>
+      match[1] === undefined ? [] : [match[1]],
+    );
     found[key] =
       key === 'tracker'
         ? values.flatMap((value) => /^status: (\S+)$/u.exec(value)?.[1] ?? [])

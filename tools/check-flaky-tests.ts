@@ -4,6 +4,7 @@ import path from 'node:path';
 import { findBase } from '@tools/check-base';
 import { escape, journeyFile, parseRegistry, registry, registryFile } from '@tools/flaky';
 import type { FlakyTest, RemovedTest } from '@tools/flaky';
+import { Option } from 'effect';
 
 /**
  * Each quarantined test in `tools/flaky-tests.json` needs an open issue that
@@ -113,7 +114,7 @@ function entryProblems(
     );
   } else if (before.length && !before.some((old) => old.since === entry.since)) {
     problems.push(
-      `${where}: since moved from ${before[0].since} to ${entry.since}. A quarantine cannot be renewed. Put back ${before[0].since}.`,
+      `${where}: since moved from ${Option.getOrThrow(Option.fromUndefinedOr(before[0])).since} to ${entry.since}. A quarantine cannot be renewed. Put back ${Option.getOrThrow(Option.fromUndefinedOr(before[0])).since}.`,
     );
   }
   if (!isDate(entry.until)) {
@@ -221,7 +222,7 @@ export function checkFlakyTests(
 
 if (import.meta.main) {
   const root = process.cwd();
-  const base = baseTests(root, findBase(root, process.env.CHECK_BASE));
+  const base = baseTests(root, findBase(root, process.env['CHECK_BASE']));
   const problems = checkFlakyTests(root, new Date().toISOString().slice(0, 10), base);
   if (problems.length) {
     console.error(

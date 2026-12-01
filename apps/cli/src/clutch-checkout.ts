@@ -3,7 +3,6 @@ import os from 'node:os';
 import path from 'node:path';
 
 import { build } from '@/build';
-import { loadClutchConfig } from '@/clutch-config/load';
 import { builtInRegistry, loadRegistry } from '@/doctor/registry';
 import { cliRoot, inClone } from '@/format';
 import { gitOrThrow } from '@/git';
@@ -12,7 +11,7 @@ const defaultRepo = 'eggdev/clutch';
 
 /** Where the release binary keeps its bare clones of Clutch. */
 export function cacheFolder(env: Record<string, string | undefined> = process.env) {
-  return path.join(env.XDG_CACHE_HOME || path.join(os.homedir(), '.cache'), 'clutch');
+  return path.join(env['XDG_CACHE_HOME'] || path.join(os.homedir(), '.cache'), 'clutch');
 }
 
 /**
@@ -37,14 +36,8 @@ export async function cachedClone(url: string, folder: string) {
   return folder;
 }
 
-/** The Clutch repository that the project at `root` names in clutch.yaml. */
-export async function projectTemplateRepo(root: string) {
-  const loaded = await loadClutchConfig(root);
-  return loaded.kind === 'loaded' ? loaded.config.template.repo : defaultRepo;
-}
-
 /**
- * The Clutch checkout that sync and init read: this clone, or, in the release
+ * The Clutch checkout that init reads: this clone, or, in the release
  * binary, a cached clone of `repo` from GitHub that is fetched on each run.
  */
 export async function clutchCheckout(repo = defaultRepo) {

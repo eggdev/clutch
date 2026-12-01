@@ -3,16 +3,11 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "clsx": "2.1.1",
-    "react": "19.2.3",
-    "react-native": "0.86.3",
-    "react-native-safe-area-context": "~5.7.0",
-    "tailwind-merge": "3.7.0"
+    "@effect/ui": "https://pkg.pr.new/Effect-TS/ui/@effect/ui@1b89db4f3f99ea4996fc6b5065a0c3a25c728fad",
+    "@effect/ui-kit": "https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@1b89db4f3f99ea4996fc6b5065a0c3a25c728fad",
+    "@effect/ui-native": "https://pkg.pr.new/Effect-TS/ui/@effect/ui-native@1b89db4f3f99ea4996fc6b5065a0c3a25c728fad"
   },
-  "devDependencies": {
-    "@types/react": "19.2.18",
-    "react-native-css": "3.1.0-rc.0"
-  },
+  "devDependencies": {},
   "nx": {
     "tags": [
       "type:package"

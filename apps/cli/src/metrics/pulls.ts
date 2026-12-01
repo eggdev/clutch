@@ -72,9 +72,15 @@ export function byStep(pulls: Array<PullShape>) {
  */
 export function prSize(pulls: Array<PullShape>, exclude: Array<string>) {
   const lines = pulls.map((pull) => changedLines(pull.numstat, exclude));
-  const labels: Record<string, number> = { 'size/S': 0, 'size/M': 0, 'size/L': 0, 'size/XL': 0 };
+  const labels: Record<ReturnType<typeof sizeLabel>['name'], number> = {
+    'size/S': 0,
+    'size/M': 0,
+    'size/L': 0,
+    'size/XL': 0,
+  };
   for (const count of lines) {
-    labels[sizeLabel(count).name] += 1;
+    const { name } = sizeLabel(count);
+    labels[name] += 1;
   }
   return {
     lines: { p50: percentile(lines, 50), p90: percentile(lines, 90), count: lines.length },

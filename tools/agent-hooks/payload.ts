@@ -1,6 +1,8 @@
 import { existsSync, realpathSync } from 'node:fs';
 import path from 'node:path';
 
+import { Option } from 'effect';
+
 /**
  * Shared input and output for the agent hooks in `.agents/hooks/`. Claude Code
  * and Codex send one JSON object on stdin with the same core fields. A hook
@@ -75,9 +77,9 @@ export function editedFiles(payload: Payload, root: string): Array<string> {
       named.push(value);
     }
   }
-  if (payload.tool_name === 'apply_patch' && typeof input.command === 'string') {
-    for (const match of input.command.matchAll(patchFile)) {
-      named.push(match[1].trim());
+  if (payload.tool_name === 'apply_patch' && typeof input['command'] === 'string') {
+    for (const match of input['command'].matchAll(patchFile)) {
+      named.push(Option.getOrThrow(Option.fromUndefinedOr(match[1])).trim());
     }
   }
   // A linked folder, such as /var and /private/var on macOS, can name one file

@@ -1,4 +1,5 @@
 import { blankFences, listDocs, maskInlineCode, readDoc } from '@tools/docs-files';
+import { Option } from 'effect';
 
 /**
  * Rejected words in contributor docs. The list is the "Rejected words" table
@@ -19,7 +20,8 @@ export function parseTerms(content: string): Array<Term> {
   for (const line of section?.split('\n') ?? []) {
     const row = /^\|\s*`([^`]+)`\s*\|\s*(.+?)\s*\|\s*$/u.exec(line);
     if (row) {
-      const [, word, instead] = row;
+      const word = Option.getOrThrow(Option.fromUndefinedOr(row[1]));
+      const instead = Option.getOrThrow(Option.fromUndefinedOr(row[2]));
       // A word matches as a whole word. A symbol, such as a dash, matches anywhere.
       const pattern = /\w/u.test(word)
         ? new RegExp(String.raw`(?<![\w-])${escape(word)}(?![\w-])`, 'iu')

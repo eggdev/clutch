@@ -12,7 +12,7 @@ rules that keep them from building or starting devices they do not need.
 - A script in this repository drives the device that its caller opened. It
   never opens or closes one.
 
-The template has one native app, `apps/app`. It runs on the web and on iOS.
+The template has one native app, `apps/native`. It runs on iOS through Effect UI and Fabric. Web has a separate app.
 Android is a kickoff choice. See [client](../architecture/client.md#profiles).
 
 ## The device pool
@@ -248,7 +248,7 @@ reads each command of a shell line after its runner, such as `npx`, `bunx`,
 | `eas simulator`                                              | Starts a cloud simulator  | Open a [pool device](#the-device-pool) |
 | `eas build`, `eas build:dev`, `eas build:run`                | Makes a native build      | `mise exec -- bun run native:build`    |
 | `expo run:ios`, `expo run:android`, `expo prebuild`          | Makes a native build      | `mise exec -- bun run native:build`    |
-| `one run:ios`, `one run:android`, `one prebuild`             | Makes a native build      | `mise exec -- bun run native:build`    |
+| `one run:ios`, `one run:android`, `expo prebuild`            | Makes a native build      | `mise exec -- bun run native:build`    |
 | `react-native run-ios` and the other run and build commands  | Makes a native build      | `mise exec -- bun run native:build`    |
 | `xcodebuild`, except `-list` and the other read flags        | Makes a native build      | `mise exec -- bun run native:build`    |
 | `gradlew` with an `assemble`, `bundle` or `install` task     | Makes or installs a build | `mise exec -- bun run native:build`    |
@@ -278,3 +278,29 @@ owner.
 No CI job runs a native journey for now. An agent runs one from its session,
 on a device of the shared pool. CL-596 adds a native check to local CI. See
 [native journeys](../end-to-end-testing.md#native-journeys).
+
+### Embedded Release verification
+
+Use the upstream Release bundling path when checking launch without Metro:
+
+```sh
+mise exec -- bun run native:build --platform ios --configuration Release --api-origin http://api.clutch.localhost:17865 --install
+```
+
+Commit application and tooling source before this command. The native fingerprint
+identifies native inputs; Release artifacts additionally identify the committed
+JavaScript source and explicit API origin. Debug and Release caches are separate.
+Release builds set NODE_ENV=production for upstream NativeMetro prebundling.
+Expo extra.apiOrigin carries the public endpoint through both bundlers; the
+host reads it through expo-constants. The build checks the embedded value.
+The tracked fingerprint describes default native inputs. Release fingerprints
+use an isolated build environment and stay with their artifact metadata.
+Do not accept a matching native fingerprint as proof that embedded JavaScript is
+current. The installed build record retains its source/configuration identity.
+
+On the leased device, prove initial launch with Metro unavailable. Queue edits
+while the API is unavailable, then relaunch and verify those edits remain.
+Restore the API and verify server confirmation. Keep binary/build metadata and action/result
+screens with the transcript. A Debug session fetching code from Metro does not
+establish these assertions. Follow simlock and use the device tools for all UI
+interaction; close the owned device and servers afterward.

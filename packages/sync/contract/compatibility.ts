@@ -14,6 +14,7 @@ import type {
   ManifestLoad,
   ManifestRecord,
 } from '@repo/sync/contract/manifest';
+import { sorted } from '@repo/sync/contract/sort';
 
 /**
  * The changes of one record. An installed build reads each record with its
@@ -168,33 +169,36 @@ export function compareManifests(before: Manifest, after: Manifest): Array<Manif
   const records = split(before.records, after.records);
   const commands = split(before.commands, after.commands);
   const loads = split(before.loads, after.loads);
-  return [
-    ...jobChanges(before.jobs, after.jobs),
-    ...routeChanges(before.routes, after.routes),
-    ...records.removed.map(({ name }) =>
-      oneWay(
-        `record-removed:${name}`,
-        `${name} is gone. An installed build still holds and reads its records.`,
+  return sorted(
+    [
+      ...jobChanges(before.jobs, after.jobs),
+      ...routeChanges(before.routes, after.routes),
+      ...records.removed.map(({ name }) =>
+        oneWay(
+          `record-removed:${name}`,
+          `${name} is gone. An installed build still holds and reads its records.`,
+        ),
       ),
-    ),
-    ...records.added.map(({ name }) =>
-      twoWay(`record-added:${name}`, `${name} is a record of its own.`),
-    ),
-    ...records.kept.flatMap(([old, next]) => recordChanges(old, next)),
-    ...commands.removed.map(({ name }) =>
-      oneWay(
-        `command-removed:${name}`,
-        `${name} is gone. An installed build still sends it, and each of those writes is refused.`,
+      ...records.added.map(({ name }) =>
+        twoWay(`record-added:${name}`, `${name} is a record of its own.`),
       ),
-    ),
-    ...commands.added.map(({ name }) =>
-      twoWay(`command-added:${name}`, `${name} is a command of its own.`),
-    ),
-    ...commands.kept.flatMap(([old, next]) => commandChanges(old, next)),
-    ...loads.removed.map(({ name }) => twoWay(`load-removed:${name}`, `${name} is gone.`)),
-    ...loads.added.map(({ name }) =>
-      twoWay(`load-added:${name}`, `${name} is a load function of its own.`),
-    ),
-    ...loads.kept.flatMap(([old, next]) => loadChanges(old, next)),
-  ].toSorted((a, b) => a.id.localeCompare(b.id));
+      ...records.kept.flatMap(([old, next]) => recordChanges(old, next)),
+      ...commands.removed.map(({ name }) =>
+        oneWay(
+          `command-removed:${name}`,
+          `${name} is gone. An installed build still sends it, and each of those writes is refused.`,
+        ),
+      ),
+      ...commands.added.map(({ name }) =>
+        twoWay(`command-added:${name}`, `${name} is a command of its own.`),
+      ),
+      ...commands.kept.flatMap(([old, next]) => commandChanges(old, next)),
+      ...loads.removed.map(({ name }) => twoWay(`load-removed:${name}`, `${name} is gone.`)),
+      ...loads.added.map(({ name }) =>
+        twoWay(`load-added:${name}`, `${name} is a load function of its own.`),
+      ),
+      ...loads.kept.flatMap(([old, next]) => loadChanges(old, next)),
+    ],
+    (a, b) => a.id.localeCompare(b.id),
+  );
 }

@@ -18,7 +18,8 @@ export function describeEvent(line: string) {
   }
   const tool = event.message?.content?.find((part) => part.type === 'tool_use');
   if (tool?.name) {
-    const target = tool.input?.file_path ?? tool.input?.command ?? tool.input?.pattern ?? '';
+    const target =
+      tool.input?.['file_path'] ?? tool.input?.['command'] ?? tool.input?.['pattern'] ?? '';
     return `${tool.name} ${String(target)}`.trim().slice(0, 80);
   }
   return event.item?.type === 'command_execution' ? event.item.command?.slice(0, 80) : undefined;

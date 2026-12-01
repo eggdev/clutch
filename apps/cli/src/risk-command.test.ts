@@ -4,7 +4,7 @@ import path from 'node:path';
 
 import { cliRoot } from '@/format';
 import { gitOrThrow } from '@/git';
-import { gitRepo } from '@/testing/git-repo';
+import { commitAll, gitRepo } from '@/testing/git-repo';
 
 const main = path.join(import.meta.dir, 'main.ts');
 
@@ -34,8 +34,7 @@ async function changeOf(files: Array<string> | Record<string, string>) {
   await repo.write(
     Array.isArray(files) ? Object.fromEntries(files.map((file) => [file, 'changed\n'])) : files,
   );
-  await gitOrThrow(repo.root, 'add', '--all');
-  await gitOrThrow(repo.root, 'commit', '--quiet', '--message', 'Change');
+  await commitAll(repo.root, 'Change');
   return repo;
 }
 

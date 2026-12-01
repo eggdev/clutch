@@ -1,6 +1,8 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 
+import { journeyKinds } from '@repo/journeys/types/catalog';
+import type { coreJourneys } from '@repo/journeys/types/catalog';
 import { parse } from 'yaml';
 
 /**
@@ -21,31 +23,8 @@ export type Journey = {
   readonly platform: 'web' | 'native';
 };
 
-/** The suffix of each journey file, and the platforms that run it. */
-const kinds = [
-  ['.pw.ts', ['web']],
-  ['.maestro.yaml', ['native']],
-  ['.journey.ts', ['web', 'native']],
-] as const;
-
 /** Whether a journey is in data form: one `<id>.journey.ts` file that runs on each platform. */
 export const isDataJourney = (journey: Journey) => journey.file.endsWith('.journey.ts');
-
-/**
- * The core journeys that every product has, as `docs/contributing/journeys/core.md`
- * names them. A journey whose header has `Core: <name>` proves one of them.
- * The CLI keeps the same list in `apps/cli/src/clutch-config/core-journeys.ts`.
- */
-export const coreJourneys = [
-  'sign-up',
-  'sign-in',
-  'onboarding',
-  'profile-management',
-  'billing-and-checkout',
-  'roles-and-access',
-  'account-security',
-  'contact-support',
-] as const;
 
 /**
  * The outcomes that each core journey proves, its failure states included, as
@@ -134,6 +113,10 @@ const defaultBudgetSeconds = 60;
 
 /** The flow command that runs a journey. */
 export const journeyCommand = (id: string) => ['mise', 'exec', '--', 'bun', 'run', 'journey', id];
+export const nativeJourneyCommands = (id: string) => [
+  ['mise', 'exec', '--', 'bun', 'run', 'native:build', '--platform', 'ios', '--install'],
+  ['mise', 'exec', '--', 'bun', 'run', 'journey', '--native', 'ios', id],
+];
 
 function folders(root: string, parent: string): Array<string> {
   const folder = path.join(root, parent);
@@ -152,7 +135,7 @@ export function journeys(root: string): Array<Journey> {
       return [];
     }
     return readdirSync(folder).flatMap((name) => {
-      const kind = kinds.find(([suffix]) => name.endsWith(suffix));
+      const kind = journeyKinds.find(([suffix]) => name.endsWith(suffix));
       if (kind === undefined) {
         return [];
       }

@@ -3,12 +3,12 @@ import { expect, test } from 'bun:test';
 import { defineContract } from '@repo/sync/contract/define';
 import { defineGroup } from '@repo/sync/contract/groups';
 import { record } from '@repo/sync/contract/record';
-import { loadPool } from '@repo/sync/runtime/boot';
 import { createPool } from '@repo/sync/runtime/pool';
 import type { Pool } from '@repo/sync/runtime/pool';
 import { engine } from '@repo/sync/runtime/transport';
 import { memoryLocalDatabase } from '@repo/sync/testing/local-database';
 import { testStamps } from '@repo/sync/testing/pool-state';
+import { loadPool } from '@repo/sync/testing/saved-pool';
 import { SyncRpcs } from '@repo/sync/types/protocol';
 import type { Change, Delta, SyncMessage } from '@repo/sync/types/protocol';
 import { Effect, Queue, Schedule, Stream } from 'effect';
@@ -59,7 +59,7 @@ test('case A: a first load cut off after one page leaves no record that the serv
   await settle();
   expect(next.ids(card)).toEqual(['r2']);
   const saved = await memory.read();
-  expect(saved?.tables.Card?.map(({ id }) => id)).toEqual(['r2']);
+  expect(saved?.tables['Card']?.map(({ id }) => id)).toEqual(['r2']);
 });
 
 test('a save never writes a record that is in no loaded group', async () => {
@@ -71,12 +71,12 @@ test('a save never writes a record that is in no loaded group', async () => {
   ]);
   await settle();
   const during = await memory.read();
-  expect(during?.tables.Card?.map(({ id }) => id).toSorted()).toEqual(['both', 'k']);
+  expect(during?.tables['Card']?.map(({ id }) => id).toSorted()).toEqual(['both', 'k']);
   // The group loads, and the records of its pages are saved then.
   pool.applyGroups(['space:x', 'space:y'], []);
   await settle();
   const after = await memory.read();
-  expect(after?.tables.Card?.map(({ id }) => id).toSorted()).toEqual(['both', 'k', 'r1']);
+  expect(after?.tables['Card']?.map(({ id }) => id).toSorted()).toEqual(['both', 'k', 'r1']);
 });
 
 test('an older copy of a first load that was cut off loses each record that the pull from 0 does not send', async () => {
@@ -93,7 +93,7 @@ test('an older copy of a first load that was cut off loses each record that the 
   pool.applyDeltas([delta(3)]);
   await settle();
   const saved = await memory.read();
-  expect(saved?.tables.Card?.map(({ id }) => id)).toEqual(['r2']);
+  expect(saved?.tables['Card']?.map(({ id }) => id)).toEqual(['r2']);
 });
 
 test('an older copy with a record of a group that never loaded loses it at the first Groups message', () => {

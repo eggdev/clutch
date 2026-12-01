@@ -1,12 +1,14 @@
 import { Database } from 'bun:sqlite';
 import { expect, test } from 'bun:test';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 
 import { localChange } from '@repo/sync/contract/command';
 import { defineContract } from '@repo/sync/contract/define';
-import { loadPool } from '@repo/sync/runtime/boot';
 import { createPool } from '@repo/sync/runtime/pool';
 import { fullSave } from '@repo/sync/runtime/pool-doors';
-import { openSqlite } from '@repo/sync/runtime/sqlite';
+import { openSqlite as openSqliteWithIds } from '@repo/sync/runtime/sqlite';
 import {
   expectOldLayoutMoved,
   localDatabaseCases,
@@ -19,11 +21,19 @@ import {
   testModel,
   testStamps,
 } from '@repo/sync/testing/pool-state';
+import { loadPool } from '@repo/sync/testing/saved-pool';
 import type { SqlValue, SqliteDriver } from '@repo/sync/types/sqlite-driver';
+
+const openSqlite = (driver: SqliteDriver, name: string) =>
+  openSqliteWithIds(driver, name, () => crypto.randomUUID());
 
 /** The SQLite of Bun as the driver, so the adapter runs on a real SQLite engine. */
 function bunDriver(database: Database): SqliteDriver {
   return {
+    close: () => {
+      database.close();
+      return Promise.resolve();
+    },
     run: (sql, params = []) => {
       database.query<unknown, Array<SqlValue>>(sql).run(...params);
       return Promise.resolve();
@@ -199,7 +209,7 @@ test('a delete of the records that stops part way leaves sync ID 0, and the next
   full = false;
   const half = await local.read();
   expect(half?.lastSyncId).toBe(0);
-  expect(half?.tables.Card).toHaveLength(700);
+  expect(half?.tables['Card']).toHaveLength(700);
 
   // The next start pulls from 0. The server holds 1000 of the cards now, with new titles.
   const next = await loadPool(
@@ -227,8 +237,24 @@ test('a delete of the records that stops part way leaves sync ID 0, and the next
   await next.stop();
   const after = await local.read();
   expect(after?.lastSyncId).toBe(90);
-  expect(after?.tables.Card?.map(({ id }) => id).toSorted()).toEqual(
+  expect(after?.tables['Card']?.map(({ id }) => id).toSorted()).toEqual(
     server.map(({ id }) => id).toSorted(),
   );
   database.close();
+});
+
+test('closing SQLite releases its handle and preserves queued writes for the next application scope', async () => {
+  const directory = mkdtempSync(path.join(tmpdir(), 'clutch-close-'));
+  const file = path.join(directory, 'pool.sqlite');
+  try {
+    const first = await openSqlite(bunDriver(new Database(file)), 'app');
+    await first.save({ add: oldLayoutCopy.pending, done: [] });
+    await first.close();
+    const next = await openSqlite(bunDriver(new Database(file)), 'app');
+    const saved = await next.read();
+    expect(saved?.pending).toEqual(oldLayoutCopy.pending);
+    await next.close();
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
 });

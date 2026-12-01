@@ -1,5 +1,6 @@
 import type { Draft } from '@repo/sync/contract/command';
 import type { Model, RecordRow } from '@repo/sync/contract/record';
+import { sorted } from '@repo/sync/contract/sort';
 import type { WaitingRow } from '@repo/sync/types/local-database';
 import type { Outcome, SyncActor, Transaction } from '@repo/sync/types/protocol';
 import type { ReadablePool, Rejection } from '@repo/sync/types/records';
@@ -242,96 +243,13 @@ export function visibleTables(): Reads & {
       const ids =
         known && known.changed.size * 8 < known.ids.length
           ? placed(known.ids, known.changed, table, compare, fits)
-          : [...(table?.values() ?? [])]
-              .filter(fits)
-              .toSorted(compare)
-              .map((row) => row.id);
+          : sorted([...(table?.values() ?? [])].filter(fits), compare).map((row) => row.id);
       const kept = known && sameJson(known.ids, ids) ? known.ids : ids;
       lists.set(key, { ids: kept, changed: new Set() });
       return kept;
     },
     watchModel: (model, listener) => modelWatchers.add(model.name, listener),
     watchRecord: (model, id, listener) => recordWatchers.add(recordKey(model.name, id), listener),
-  };
-}
-
-/**
- * The gates that wait for a group, and the groups that the engine still has
- * to ask the server for. A wait ends in one of two ways: the group is loaded,
- * or the server refuses it. A group whose backfill comes in pages loads from
- * its first page until that end.
- */
-export type GroupWaits = {
-  /** Waits for a group and wakes the engine. `true` means loaded, `false` means refused. */
-  readonly wait: (group: string) => Promise<boolean>;
-  /** Keeps a group asked for with no gate that waits, so the engine asks for it again. */
-  readonly keep: (group: string) => void;
-  /** Ends, as loaded, each wait whose group is loaded now. */
-  readonly wake: (isLoaded: (group: string) => boolean) => void;
-  /** Ends, as refused, each wait for one group, and forgets the request. */
-  readonly refuse: (group: string) => void;
-  /** The groups asked for and not loaded yet. */
-  readonly requested: () => ReadonlyArray<string>;
-  /** Notes that a page of the backfill of a group came. */
-  readonly paged: (group: string) => void;
-  /** The groups whose pages came, and that are not loaded or refused yet. */
-  readonly loading: () => ReadonlySet<string>;
-  /** Wakes when a gate asks for a group. Only the engine uses it, for the length of one pull. */
-  readonly onRequest: (listener: (group: string) => void) => () => void;
-  /** Each group whose pages came and that did not load stops loading. It returns `true` when there was one. */
-  readonly cutOff: () => boolean;
-};
-
-export function groupWaits(): GroupWaits {
-  const waiters = new Map<string, Array<(loaded: boolean) => void>>();
-  const listeners = new Set<(group: string) => void>();
-  const paged = new Set<string>();
-
-  function end(group: string, loaded: boolean) {
-    const resolves = waiters.get(group) ?? [];
-    waiters.delete(group);
-    paged.delete(group);
-    for (const resolve of resolves) {
-      resolve(loaded);
-    }
-  }
-
-  return {
-    wait: (group) =>
-      new Promise((resolve) => {
-        const resolves = waiters.get(group);
-        if (resolves) {
-          resolves.push(resolve);
-        } else {
-          waiters.set(group, [resolve]);
-        }
-        for (const listener of listeners) {
-          listener(group);
-        }
-      }),
-    keep(group) {
-      waiters.set(group, waiters.get(group) ?? []);
-    },
-    wake(isLoaded) {
-      for (const group of new Set([...waiters.keys(), ...paged].filter(isLoaded))) {
-        end(group, true);
-      }
-    },
-    refuse: (group) => end(group, false),
-    requested: () => [...waiters.keys()],
-    paged: (group) => paged.add(group),
-    loading: () => paged,
-    onRequest(listener) {
-      listeners.add(listener);
-      return () => {
-        listeners.delete(listener);
-      };
-    },
-    cutOff() {
-      const any = paged.size > 0;
-      paged.clear();
-      return any;
-    },
   };
 }
 

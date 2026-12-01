@@ -190,8 +190,31 @@ const useDesignSystem = {
       }
     };
     return {
+      MemberExpression(node) {
+        if (node.object.type !== 'Identifier' || node.object.name !== 'h' || node.computed) {
+          return;
+        }
+        const { name } = node.property;
+        if (Object.hasOwn(wrapped.web, name)) {
+          report(node, `h.${name}`, 'Effect UI', wrapped.web[name]);
+        }
+      },
+      CallExpression(node) {
+        if (node.callee.type !== 'Identifier' || !native.has(node.callee.name)) {
+          return;
+        }
+        const imported = native.get(node.callee.name);
+        const kitControls = { Input: wrapped.web.input, Button: wrapped.web.button };
+        const candidates = kitControls[imported] ?? wrapped.native[imported];
+        report(node, node.callee.name, 'Effect UI', candidates);
+      },
       ImportDeclaration(node) {
-        if (node.source.value !== 'react-native' || node.importKind === 'type') {
+        if (
+          !['react-native', '@effect/ui-native/kit', '@effect/ui-kit'].includes(
+            node.source.value,
+          ) ||
+          node.importKind === 'type'
+        ) {
           return;
         }
         for (const specifier of node.specifiers) {

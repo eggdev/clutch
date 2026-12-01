@@ -1,8 +1,8 @@
+import { coreJourneys } from '@repo/journeys/types/catalog';
 import { webFindings } from '@tools/journeys/core-web';
 import {
   bodyOf,
   coreFailureStates,
-  coreJourneys,
   fieldOf,
   headerOf,
   requiredOutcomes,

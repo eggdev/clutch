@@ -12,7 +12,13 @@ import { parseArgs } from 'node:util';
 
 import { retrying } from '@tools/github/command';
 import { must } from '@tools/github/github';
-import { firstLine, ownerLine } from '@tools/github/owner-reviews';
+import {
+  firstLine,
+  inlineComments,
+  ownerComments,
+  reviews as readReviews,
+} from '@tools/github/owner-reviews';
+import type { Inline as Comment, Review } from '@tools/github/owner-reviews';
 import type { Run } from '@tools/github/stack';
 
 export type Pull = {
@@ -21,21 +27,6 @@ export type Pull = {
   readonly url: string;
   readonly headRefOid: string;
   readonly mergedAt: string;
-};
-
-export type Review = {
-  readonly id: number;
-  readonly login: string;
-  readonly commit: string;
-};
-
-export type Comment = {
-  readonly review: number | null;
-  readonly login: string;
-  readonly path: string;
-  readonly line: number | null;
-  readonly body: string;
-  readonly url: string;
 };
 
 type Finding = {
@@ -69,30 +60,12 @@ export function findingsOf(
   reviews: ReadonlyArray<Review>,
   comments: ReadonlyArray<Comment>,
 ): Array<Finding> {
-  const onHead = new Set(
-    reviews.filter((review) => review.commit === pull.headRefOid).map((review) => review.id),
-  );
-  const seen = new Set<string>();
-  const findings: Array<Finding> = [];
-  for (const comment of comments) {
-    const text = firstLine(comment.body);
-    const counts =
-      comment.login.endsWith('[bot]') &&
-      comment.review !== null &&
-      onHead.has(comment.review) &&
-      ownerLine(text);
-    const key = `${comment.path}:${comment.line}:${text}`;
-    if (counts && !seen.has(key)) {
-      seen.add(key);
-      findings.push({
-        path: comment.path,
-        line: comment.line,
-        text,
-        url: comment.url,
-      });
-    }
-  }
-  return findings;
+  return ownerComments(pull.headRefOid, reviews, comments).map((comment) => ({
+    path: comment.path,
+    line: comment.line,
+    text: firstLine(comment.body),
+    url: comment.url,
+  }));
 }
 
 /**
@@ -140,15 +113,6 @@ export function renderSection(merged: ReadonlyArray<Merged>, days: number): stri
     .trimEnd();
 }
 
-/** The lines of a `gh api` or `gh` JSON-lines answer, each parsed. */
-async function lines<T>(run: Run, command: Array<string>): Promise<Array<T>> {
-  const out = await must(run, command);
-  return out
-    .split('\n')
-    .filter(Boolean)
-    .map((line) => JSON.parse(line) as T);
-}
-
 /**
  * The owner findings of each pull request that merged in the last `days` days,
  * counted from `now` in UTC.
@@ -180,22 +144,8 @@ export async function readOwnerFindings(
   // One pull request at a time: a week can hold 200, and GitHub limits calls that run together.
   const merged: Array<Merged> = [];
   for (const pull of pulls) {
-    const reviews = await lines<Review>(run, [
-      'gh',
-      'api',
-      '--paginate',
-      `repos/${repo}/pulls/${pull.number}/reviews?per_page=100`,
-      '--jq',
-      '.[] | {id, login: .user.login, commit: .commit_id}',
-    ]);
-    const comments = await lines<Comment>(run, [
-      'gh',
-      'api',
-      '--paginate',
-      `repos/${repo}/pulls/${pull.number}/comments?per_page=100`,
-      '--jq',
-      '.[] | {review: .pull_request_review_id, login: .user.login, path, line: (.line // .original_line), body, url: .html_url}',
-    ]);
+    const reviews = await readReviews(run, String(pull.number), repo);
+    const comments = await inlineComments(run, String(pull.number), repo);
     merged.push({ pull, findings: findingsOf(pull, reviews, comments) });
   }
   return merged;

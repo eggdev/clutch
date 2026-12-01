@@ -2,6 +2,7 @@ import { existsSync, statSync } from 'node:fs';
 import path from 'node:path';
 
 import { blankFences, listDocs, readDoc } from '@tools/docs-files';
+import { Option } from 'effect';
 
 /**
  * A relative Markdown link, or an inline code path that starts at a repository
@@ -34,14 +35,14 @@ export function collectReferences(file: string, content: string): Array<Referenc
     for (const match of line.matchAll(/`([^`\s]+)`/gu)) {
       if (
         /\b(?:no|not|without|missing)\s+$/iu.test(line.slice(0, match.index)) ||
-        !match[1].includes('/')
+        !Option.getOrThrow(Option.fromUndefinedOr(match[1])).includes('/')
       ) {
         continue;
       }
-      if (/[*?<>$|()[\]{}!]/u.test(match[1])) {
+      if (/[*?<>$|()[\]{}!]/u.test(Option.getOrThrow(Option.fromUndefinedOr(match[1])))) {
         continue;
       }
-      const target = resolve(match[1], false);
+      const target = resolve(Option.getOrThrow(Option.fromUndefinedOr(match[1])), false);
       if (target) {
         references.push({ file, line: index + 1, path: target, kind: 'code' });
       }
@@ -49,7 +50,7 @@ export function collectReferences(file: string, content: string): Array<Referenc
     for (const match of line
       .replaceAll(/`[^`]*`/gu, (span) => ' '.repeat(span.length))
       .matchAll(/!?\[[^\]]*\]\(([^)\s]+)\)/gu)) {
-      const target = resolve(match[1], true);
+      const target = resolve(Option.getOrThrow(Option.fromUndefinedOr(match[1])), true);
       if (target) {
         references.push({ file, line: index + 1, path: target, kind: 'link' });
       }

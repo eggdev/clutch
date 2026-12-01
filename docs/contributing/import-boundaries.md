@@ -102,24 +102,25 @@ its primitive. A language applies to the package folders of its `primitives`.
 are regular expressions on the full file path, for apps, features and file
 suffixes.
 
-The template registry has five languages:
+The registry owns framework imports alongside vendor imports:
 
-| Language                             | Allowed in                                                                                                                     |
-| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
-| `react`                              | `ui/`, features, `apps/app` and `@repo/design-system`                                                                          |
-| `react-native`                       | `ui/`, features, `apps/app`, `@repo/design-system` and `@repo/app-build`                                                       |
-| `one`, `expo`, `@react-navigation/*` | `apps/app`                                                                                                                     |
-| `effect`                             | `types/`, `config/`, `repo/`, `service/`, `jobs/`, `runtime/`, `testing/`, `.server` files, tests, `packages/sync` and the API |
-| `drizzle-orm`                        | `repo/`, `service/`, `.server` files and `packages/sync`                                                                       |
+| Language             | Allowed in                                                         |
+| -------------------- | ------------------------------------------------------------------ |
+| Effect and Effect UI | Shared contracts, services, UI, features and app composition roots |
+| Effect UI Native     | Native views and the native app                                    |
+| Expo                 | Native app and its platform integration                            |
+| Drizzle              | Repository and server sections                                     |
 
 ## Client code
 
-Client code imports Effect only as types. Effect code loads after the first
-paint, in the sync transport. The `contract/` and `commands/` sections are public,
-so client code imports them, as plain TypeScript. `contract/` is not in the
-folders that may import `effect`, `drizzle-orm` or `react`. The
-[lint rules for client code](./setup/lint-rules.md#client-code) reject a value
-import, and `check-bundle` rejects Effect code in the first screen.
+Client views use Effect UI with Schema Models, Messages, Queries and Commands.
+A component never opens a socket or writes device storage. The sync engine
+owns those resources. The app supplies its pool through a Layer.
+
+The portable contract remains the common boundary for optimistic changes and
+server validation. It may use Effect and Schema. Server-only imports remain
+forbidden in client views and portable contracts. Only composition roots and
+tests run an Effect; reusable services return it to their caller.
 
 ## Server code
 
@@ -174,3 +175,8 @@ Alias mappings live in the tsconfigs. Bun and Vite read them. Plain Node does
 not, so run standalone scripts that use aliases with Bun. The Nx generators run
 in Node, so they import each other with the `.ts` extension. After you change a
 mapping, check resolution in each affected bundler and test runner.
+
+Node loads lint plugins without TypeScript path aliases. Files under
+`tools/lint/*.mjs` may import sibling ECMAScript modules with relative paths. Parent paths,
+TypeScript sibling imports and relative imports in application code remain
+forbidden. This keeps plugin modules small without changing application tiers.

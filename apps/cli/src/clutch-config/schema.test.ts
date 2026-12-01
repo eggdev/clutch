@@ -1,13 +1,14 @@
 import { expect, test } from 'bun:test';
 import path from 'node:path';
 
-import { coreJourneys } from '@/clutch-config/core-journeys';
+import { coreJourneys } from '@repo/journeys/types/catalog';
+
 import { validateClutchConfig } from '@/clutch-config/schema';
 
 const valid = {
   schemaVersion: 1,
   project: 'shop',
-  template: { repo: 'eggdev/clutch', mode: 'sync' },
+  template: { repo: 'eggdev/clutch' },
   capabilities: {
     root_agents_md: 'adopted',
     codeql_sast: {
@@ -30,7 +31,7 @@ test('a valid file gives the typed config, with the short form expanded', () => 
     config: {
       ...valid,
       schemaVersion: 1,
-      template: { repo: 'eggdev/clutch', mode: 'sync' },
+      template: { repo: 'eggdev/clutch' },
       capabilities: {
         root_agents_md: { status: 'adopted' },
         codeql_sast: {
@@ -46,25 +47,10 @@ test('a valid file gives the typed config, with the short form expanded', () => 
   });
 });
 
-test('an older file that pins template.commit still loads, and the pin is not read', () => {
-  const older = { ...valid, template: { ...valid.template, commit: 'any older pin' } };
-  expect(validateClutchConfig(older)).toMatchObject({
-    config: { template: { repo: 'eggdev/clutch', mode: 'sync' } },
-    errors: [],
-  });
-  expect(validateClutchConfig(older).config?.template).not.toHaveProperty('commit');
-});
-
-test('template.grace_days takes a whole number of days', () => {
-  const at = (days: unknown) => ({ ...valid, template: { ...valid.template, grace_days: days } });
-  expect(validateClutchConfig(at(7)).config?.template.grace_days).toBe(7);
-  expect(validateClutchConfig(at(0)).config?.template.grace_days).toBe(0);
-  expect(validateClutchConfig(valid).config?.template).not.toHaveProperty('grace_days');
-  for (const bad of [-1, 1.5, '7']) {
-    expect(validateClutchConfig(at(bad)).errors).toEqual([
-      { path: 'template.grace_days', message: 'Expected a whole number of days, 0 or more.' },
-    ]);
-  }
+test.each(['commit', 'mode', 'grace_days'])('retired template.%s settings are rejected', (key) => {
+  expect(
+    validateClutchConfig({ ...valid, template: { ...valid.template, [key]: 'old' } }).errors,
+  ).toEqual([{ path: `template.${key}`, message: expect.any(String) }]);
 });
 
 test('worktree is optional, copy and setup default to empty lists, and check is optional', () => {
@@ -96,9 +82,10 @@ test('each top-level and template problem names its YAML path', () => {
     'repos',
     'schemaVersion',
     'project',
+    'template.commit',
+    'template.mode',
     'template.branch',
     'template.repo',
-    'template.mode',
   ]);
   expect(paths({ ...valid, template: 'eggdev/clutch' })).toEqual(['template']);
   expect(paths([1])).toEqual(['']);
@@ -140,7 +127,7 @@ test('each worktree problem names its YAML path', () => {
     'worktree.extra',
     'worktree.root',
     'worktree.copy',
-    'worktree.setup',
+    'worktree.setup[0]',
     'worktree.check',
   ]);
   expect(paths({ ...valid, worktree: { root: '../w', check: ['bun test'] } })).toEqual([
@@ -189,8 +176,8 @@ test('autoRevert is optional and takes a watch list of check or job names', () =
   ).toEqual({ watch: ['production'] });
   expect(paths({ ...valid, autoRevert: 'production' })).toEqual(['autoRevert']);
   expect(paths({ ...valid, autoRevert: { watch: 'production' } })).toEqual(['autoRevert.watch']);
-  expect(paths({ ...valid, autoRevert: { watch: [1] } })).toEqual(['autoRevert.watch']);
-  expect(paths({ ...valid, autoRevert: { watch: ['  '] } })).toEqual(['autoRevert.watch']);
+  expect(paths({ ...valid, autoRevert: { watch: [1] } })).toEqual(['autoRevert.watch[0]']);
+  expect(paths({ ...valid, autoRevert: { watch: ['  '] } })).toEqual(['autoRevert.watch[0]']);
   expect(paths({ ...valid, autoRevert: { watch: [], when: 'red' } })).toEqual(['autoRevert.when']);
 });
 
@@ -362,8 +349,8 @@ test('budgets is optional and takes the layout shift, the clicks of each core jo
   ).toEqual([
     'budgets.speed',
     'budgets.layoutShift',
-    'budgets.clicks.sign-up',
     'budgets.clicks.search',
+    'budgets.clicks.sign-up',
     'budgets.timeToValue.event',
     'budgets.timeToValue.seconds',
   ]);
@@ -375,4 +362,35 @@ test('the core journey list matches the headings of the catalog', async () => {
   ).text();
   const names = [...catalog.matchAll(/^## .+ \(`([a-z-]+)`\)$/gmu)].map((match) => match[1]);
   expect(names).toEqual([...coreJourneys]);
+});
+
+test('an invalid ISO date produces a diagnostic rather than throwing', () => {
+  for (const until of ['2027-99-99', '2027-02-30', 'not-a-date']) {
+    const result = validateClutchConfig({
+      ...valid,
+      capabilities: {
+        testing: { status: 'waived', reason: 'Not yet', until },
+      },
+    });
+    expect(result.config).toBeUndefined();
+    expect(result.errors.map((error) => error.path)).toEqual(['capabilities.testing.until']);
+  }
+});
+
+test('PR size exceptions require a repository, positive PR and budget, and a reason', () => {
+  const exception = {
+    repository: 'acme/starter',
+    pr: 356,
+    max: 30_000,
+    reason: 'Owner approved migration',
+  };
+  expect(
+    validateClutchConfig({ ...valid, pr_size: { exceptions: [exception] } }).config?.pr_size
+      ?.exceptions,
+  ).toEqual([exception]);
+  for (const change of [{ repository: 'bad' }, { pr: 0 }, { max: 0 }, { reason: ' ' }]) {
+    expect(
+      paths({ ...valid, pr_size: { exceptions: [{ ...exception, ...change }] } }),
+    ).toHaveLength(1);
+  }
 });

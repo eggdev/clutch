@@ -76,7 +76,7 @@ type Handler = (
   cwd: string,
 ) => object | Promise<object>;
 
-function required(name: string, value: string | undefined) {
+function required(name: string, value?: string) {
   if (!value) {
     throw new Error(`Pass ${name}.\nUsage:\n${ticketsUsage}`);
   }
@@ -182,8 +182,8 @@ const reads: Record<string, [number, Handler]> = {
       return { tickets };
     },
   ],
-  show: [1, (store, [id]) => ({ ticket: shown(store, id) })],
-  merged: [1, (store, [id], _values, cwd) => checkMerged(store, id, cwd)],
+  show: [1, (store, [id = required('ticket ID')]) => ({ ticket: shown(store, id) })],
+  merged: [1, (store, [id = required('ticket ID')], _values, cwd) => checkMerged(store, id, cwd)],
   ready: [0, (store) => ({ phases: readyPhases(store) })],
   events: [
     0,
@@ -192,7 +192,12 @@ const reads: Record<string, [number, Handler]> = {
       if (!Number.isInteger(since) || since < 0) {
         throw new Error(`--since must be an event number. Got ${values.since}.`);
       }
-      return { events: store.events({ ticket: values.ticket, since }) };
+      return {
+        events: store.events({
+          ...(values.ticket === undefined ? {} : { ticket: values.ticket }),
+          since,
+        }),
+      };
     },
   ],
 };
@@ -204,7 +209,7 @@ const reads: Record<string, [number, Handler]> = {
 const writes: Record<string, [number, Handler]> = {
   add: [
     1,
-    async (store, [title], values, cwd) => {
+    async (store, [title = required('title')], values, cwd) => {
       const event = addTicket(store, actorOf(values), {
         prefix: await prefixOf(cwd),
         title,
@@ -218,32 +223,34 @@ const writes: Record<string, [number, Handler]> = {
   ],
   edit: [
     1,
-    async (store, [id], values) => {
+    async (store, [id = required('ticket ID')], values) => {
       const edit: Edit = {
-        now: values.now,
-        expected: values.expected,
-        location: values.location,
-        acceptance: values.acceptance,
-        kind: values.kind,
-        major:
-          values.major === undefined
-            ? undefined
-            : oneOf('--major', ['yes', 'no'], values.major) === 'yes',
-        dependsOn: values.depends
-          ?.split(',')
-          .map((dependency) => dependency.trim())
-          .filter(Boolean),
-        body:
-          values['body-file'] === undefined
-            ? undefined
-            : await readFile(values['body-file'], 'utf-8'),
+        ...(values.now === undefined ? {} : { now: values.now }),
+        ...(values.expected === undefined ? {} : { expected: values.expected }),
+        ...(values.location === undefined ? {} : { location: values.location }),
+        ...(values.acceptance === undefined ? {} : { acceptance: values.acceptance }),
+        ...(values.kind === undefined ? {} : { kind: values.kind }),
+        ...(values.major === undefined
+          ? {}
+          : { major: oneOf('--major', ['yes', 'no'], values.major) === 'yes' }),
+        ...(values.depends === undefined
+          ? {}
+          : {
+              dependsOn: values.depends
+                .split(',')
+                .map((dependency) => dependency.trim())
+                .filter(Boolean),
+            }),
+        ...(values['body-file'] === undefined
+          ? {}
+          : { body: await readFile(values['body-file'], 'utf-8') }),
       };
       return written(store, id, editTicket(store, actorOf(values), id, edit));
     },
   ],
   route: [
     1,
-    (store, [id], values) => {
+    (store, [id = required('ticket ID')], values) => {
       const phases = required('--phases', values.phases)
         .split(',')
         .map((phase) => phase.trim());
@@ -253,16 +260,17 @@ const writes: Record<string, [number, Handler]> = {
   ],
   hold: [
     1,
-    (store, [id], values) =>
+    (store, [id = required('ticket ID')], values) =>
       written(store, id, holdTicket(store, actorOf(values), id, values.reason ?? null)),
   ],
   release: [
     1,
-    (store, [id], values) => written(store, id, releaseTicket(store, actorOf(values), id)),
+    (store, [id = required('ticket ID')], values) =>
+      written(store, id, releaseTicket(store, actorOf(values), id)),
   ],
   claim: [
     2,
-    (store, [id, phase], values) => {
+    (store, [id = required('ticket ID'), phase = required('phase')], values) => {
       const event = claimPhase(
         store,
         required('--as', values.as),
@@ -275,11 +283,19 @@ const writes: Record<string, [number, Handler]> = {
   ],
   phase: [
     3,
-    async (store, [id, phase, status], values, cwd) => {
+    async (
+      store,
+      [id = required('ticket ID'), phase = required('phase'), status = required('status')],
+      values,
+      cwd,
+    ) => {
       const driver = await driverOf(store, cwd, values);
       let reason = values.reason ?? null;
       if (driver && status === 'done') {
-        const approval = { approvedBy: values['approved-by'], quote: values.quote };
+        const approval = {
+          ...(values['approved-by'] === undefined ? {} : { approvedBy: values['approved-by'] }),
+          ...(values.quote === undefined ? {} : { quote: values.quote }),
+        };
         reason = (await checkDone(driver, { id, phase, cwd, ...approval })) ?? reason;
       }
       const event = setPhase(store, actorOf(values), id, { phase, status, reason });
@@ -289,7 +305,7 @@ const writes: Record<string, [number, Handler]> = {
   ],
   link: [
     2,
-    (store, [id, value], values) => {
+    (store, [id = required('ticket ID'), value = required('value')], values) => {
       const kind = required('--kind', values.kind);
       return written(store, id, linkTicket(store, actorOf(values), id, { kind, value }));
     },

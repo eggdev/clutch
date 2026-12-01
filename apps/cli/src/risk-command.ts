@@ -1,27 +1,17 @@
+import { readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 
+import { journeysPresent } from '@repo/journeys/types/catalog';
 import { parse } from 'yaml';
 
-import { git, gitOrThrow } from '@/git';
-import {
-  changeTier,
-  classify,
-  heldRules,
-  journeysPresent,
-  needsLines,
-  validateRiskConfig,
-} from '@/risk/tiers';
+import { commandResult } from '@/command-result';
+import { repositoryRoot, git, gitOrThrow } from '@/git';
+import { changeTier, classify, heldRules, needsLines, validateRiskConfig } from '@/risk/tiers';
 import type { RiskConfig } from '@/risk/tiers';
 
 const riskFile = '.clutch/risk.yaml';
-
-/** The repository that holds `cwd`, or `cwd` when it is not in one. */
-async function repoRoot(cwd: string) {
-  const top = await git(cwd, 'rev-parse', '--show-toplevel');
-  return top.ok ? top.out : cwd;
-}
 
 /** The remote default branch, such as `origin/main`, or `main` when the clone has no remote HEAD. */
 async function defaultBase(root: string) {
@@ -100,9 +90,20 @@ async function run(args: Array<string>, cwd: string): Promise<number> {
       json: { type: 'boolean' },
     },
   });
-  const root = await repoRoot(cwd);
+  const root = await repositoryRoot(cwd);
   const loaded = await loadRiskConfig(root);
-  const config = { ...loaded, rules: heldRules(loaded.rules, journeysPresent(root)) };
+  const config = {
+    ...loaded,
+    rules: heldRules(
+      loaded.rules,
+      journeysPresent(
+        [...new Bun.Glob('features/*/journeys/*').scanSync(root)].map((journeyFile) => ({
+          file: journeyFile,
+          source: readFileSync(path.join(root, journeyFile), 'utf-8'),
+        })),
+      ),
+    ),
+  };
   const base = values.base ?? (await defaultBase(root));
   const paths = await changedFiles(root, base, values.head);
   const range = `${base}...${values.head}`;
@@ -120,16 +121,6 @@ async function run(args: Array<string>, cwd: string): Promise<number> {
 }
 
 /** `clutch risk`: the risk tier of the change from `--base` to `--head`, by the paths it touches. */
-export async function riskCommand(args: Array<string>, cwd: string): Promise<number> {
-  try {
-    return await run(args, cwd);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    if (args.includes('--json')) {
-      console.log(JSON.stringify({ schemaVersion: 1, status: 'error', message }));
-    } else {
-      console.error(message);
-    }
-    return 1;
-  }
+export function riskCommand(args: Array<string>, cwd: string): Promise<number> {
+  return commandResult(() => run(args, cwd), args.includes('--json'));
 }

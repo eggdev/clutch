@@ -4,6 +4,7 @@ import path from 'node:path';
 
 import { must } from '@tools/github/github';
 import type { Run } from '@tools/github/stack';
+import { Option } from 'effect';
 
 /**
  * The verification record of a PR: the flows that the feature map asks for,
@@ -155,7 +156,7 @@ export async function buildRecord(
   const name = configs[1].name || configs[0].name;
   const evidenceRoot =
     options.evidenceRoot ??
-    process.env.DELIVERY_EVIDENCE_ROOT ??
+    process.env['DELIVERY_EVIDENCE_ROOT'] ??
     path.join(homedir(), '.local/share/delivery/evidence');
   const receipts = name && due.size > 0 ? await readReceipts(path.join(evidenceRoot, name)) : [];
   const verified = await verifiedFlows(run, receipts, due);
@@ -261,7 +262,9 @@ async function gateAt(run: Run, ref: string): Promise<GateMode> {
 async function gateMode(run: Run, base: string) {
   const head = await gateAt(run, 'HEAD');
   const atBase = await gateAt(run, `origin/${base}`).catch(() => 'enforce' as const);
-  return gateModes[Math.max(gateModes.indexOf(head), gateModes.indexOf(atBase))];
+  return Option.getOrThrow(
+    Option.fromUndefinedOr(gateModes[Math.max(gateModes.indexOf(head), gateModes.indexOf(atBase))]),
+  );
 }
 
 /** The options of `bun run pr open`. */
@@ -278,7 +281,12 @@ export async function recordVerification(
   root: string,
   options: { base: string; bodyFile: string; reason?: string; gate: boolean },
 ) {
-  const record = await buildRecord(run, root, options.base, { reason: options.reason });
+  const record = await buildRecord(
+    run,
+    root,
+    options.base,
+    options.reason === undefined ? {} : { reason: options.reason },
+  );
   if (options.gate) {
     const decision = gateDecision(await gateMode(run, options.base), record);
     if (decision.refuse) {
@@ -303,10 +311,14 @@ export async function recordBody(
   const view = ['gh', 'pr', 'view', options.number, '--json', 'baseRefName,headRefName'];
   const pr = JSON.parse(await must(run, view)) as Record<string, string>;
   // The record describes the local branch, so it must be the PR's head.
-  if (pr.headRefName !== (await must(run, ['git', 'branch', '--show-current']))) {
+  if (pr['headRefName'] !== (await must(run, ['git', 'branch', '--show-current']))) {
     throw new Error(
-      `Switch to ${pr.headRefName}, the branch of PR ${options.number}, to set its body.`,
+      `Switch to ${pr['headRefName']}, the branch of PR ${options.number}, to set its body.`,
     );
   }
-  await recordVerification(run, root, { ...options, base: pr.baseRefName, gate: false });
+  await recordVerification(run, root, {
+    ...options,
+    base: Option.getOrThrow(Option.fromUndefinedOr(pr['baseRefName'])),
+    gate: false,
+  });
 }

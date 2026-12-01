@@ -95,7 +95,7 @@ test('no journey ran while a feature ships a screen fails, and names the feature
         dependencies: { '@features/billing': 'workspace:*', react: '19.2.3' },
       }),
       'features/billing/package.json': JSON.stringify({ name: '@features/billing' }),
-      'features/billing/screens/pay.tsx': 'export const Pay = 1;\n',
+      'features/billing/web/pay.tsx': 'export const Pay = 1;\n',
     },
     async (root) => {
       const { sink, lines } = capture({});
@@ -114,7 +114,7 @@ test('a native feature with its native journey and no web journey still exits 0'
         dependencies: { '@features/billing': 'workspace:*', 'react-native': '0.86.3' },
       }),
       'features/billing/package.json': JSON.stringify({ name: '@features/billing' }),
-      'features/billing/screens/pay.tsx': 'export const Pay = 1;\n',
+      'features/billing/web/pay.tsx': 'export const Pay = 1;\n',
       'features/billing/journeys/pay.maestro.yaml': 'appId: x\n---\n- launchApp\n',
     },
     async (root) => {

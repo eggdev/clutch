@@ -1,5 +1,6 @@
 import type { Run } from '@tools/github/stack';
 import type { Check } from '@tools/github/status';
+import { Option } from 'effect';
 
 const ansi = new RegExp(String.raw`${String.fromCodePoint(27)}\[[0-9;]*[A-Za-z]`, 'gu');
 
@@ -57,13 +58,16 @@ export function readJobLog(log: string, lines = 40) {
   const error = rows.findLastIndex((row) => row.startsWith('##[error]'));
   const end = error === -1 ? rows.length : error + 1;
   const stepAt = rows.findLastIndex((row, index) => index < end && row.startsWith('##[group]Run '));
-  const step = stepAt === -1 ? undefined : rows[stepAt].slice('##[group]Run '.length);
+  const step =
+    stepAt === -1
+      ? undefined
+      : Option.getOrThrow(Option.fromUndefinedOr(rows[stepAt])).slice('##[group]Run '.length);
   const tail = rows
     .slice(Math.max(stepAt + 1, end - lines), end)
     .filter((row) => !row.startsWith('##[group]') && row !== '##[endgroup]')
     .join('\n')
     .trim();
-  return { step, tasks, tail };
+  return { ...(step === undefined ? {} : { step }), tasks, tail };
 }
 
 /** The job id in a check run's details URL. */

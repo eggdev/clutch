@@ -1,3 +1,4 @@
+import { writerOf } from '@repo/sync/runtime/indexed-db-writer';
 import {
   emptiedPosition,
   leftBehind,
@@ -132,48 +133,6 @@ async function openGeneration(
   return { generation, room };
 }
 
-type Writer = { held: boolean; readonly taken: Promise<null> };
-
-/**
- * Whether this page writes the confirmed records of a database name. The
- * page that holds the Web Lock of the name is the writer until it closes.
- * Then the next page gets the lock. The open asks for a free lock first, so
- * the first page knows that it writes before it reads. Each handle of one
- * page shares the answer, so a start again after a sign-out stays the
- * writer. A browser with no Web Locks lets each page write.
- */
-const writers = new Map<string, Promise<Writer>>();
-
-async function takeWriter(name: string): Promise<Writer> {
-  if (typeof navigator === 'undefined' || !('locks' in navigator)) {
-    return { held: true, taken: Promise.resolve(null) };
-  }
-  const lock = `local-database:${name}`;
-  const taken = Promise.withResolvers<null>();
-  const writer: Writer = { held: false, taken: taken.promise };
-  function hold() {
-    writer.held = true;
-    taken.resolve(null);
-    // The lock is held until the page closes.
-    return Promise.withResolvers<never>().promise;
-  }
-  const free = Promise.withResolvers<boolean>();
-  void navigator.locks.request(lock, { ifAvailable: true }, (granted) => {
-    free.resolve(granted !== null);
-    return granted === null ? null : hold();
-  });
-  if (!(await free.promise)) {
-    void navigator.locks.request(lock, hold);
-  }
-  return writer;
-}
-
-function writerOf(name: string): Promise<Writer> {
-  const known = writers.get(name) ?? takeWriter(name);
-  writers.set(name, known);
-  return known;
-}
-
 /**
  * The web adapter of the local database: one IndexedDB database with a store
  * for the confirmed records, one for the waiting transactions and one for
@@ -237,12 +196,39 @@ export async function openIndexedDb(name: string, version = 2): Promise<LocalDat
       }
     },
   };
-  let database = await Promise.race([openDB(name, version, callbacks), blocked.promise]);
+  let abandoned = false;
+  const opening = (async () => {
+    const handle = await openDB(name, version, callbacks);
+    if (abandoned) {
+      handle.close();
+    }
+    return handle;
+  })();
+  let database: IDBPDatabase;
+  try {
+    database = await Promise.race([opening, blocked.promise]);
+  } catch (error) {
+    abandoned = true;
+    throw error;
+  }
   // `openedRoom` is the count that this handle read. A save after it changed writes only the waiting rows.
-  let { generation, room: openedRoom } = await openGeneration(database, name);
+  let initial: Awaited<ReturnType<typeof openGeneration>>;
+  try {
+    initial = await openGeneration(database, name);
+  } catch (error) {
+    database.close();
+    throw error;
+  }
+  let { generation, room: openedRoom } = initial;
   // The copy that this handle keeps when it loses its database.
   const keptKey = `${copyKey(name)}:${crypto.randomUUID()}`;
-  const writer = await writerOf(name);
+  let writer: Awaited<ReturnType<typeof writerOf>>;
+  try {
+    writer = await writerOf(name);
+  } catch (error) {
+    database.close();
+    throw error;
+  }
 
   /** Deletes the database and creates it again with only what a device must keep. */
   async function recreate(): Promise<SaveResult> {
@@ -288,9 +274,23 @@ export async function openIndexedDb(name: string, version = 2): Promise<LocalDat
 
   // Each other tab of this database hears a clear on this channel. A channel
   // never hears its own message.
-  const tabs = typeof BroadcastChannel === 'undefined' ? undefined : new BroadcastChannel(name);
+  let tabs: BroadcastChannel | undefined;
+  try {
+    tabs = typeof BroadcastChannel === 'undefined' ? undefined : new BroadcastChannel(name);
+  } catch (error) {
+    database.close();
+    await writer.release();
+    throw error;
+  }
   tabs?.addEventListener('message', wake);
   return {
+    close: async () => {
+      heard.clear();
+      tabs?.removeEventListener('message', wake);
+      tabs?.close();
+      database.close();
+      await writer.release();
+    },
     read: async () => {
       const tx = database.transaction(stores, 'readonly');
       const [rows, waiting, saved, ended] = await Promise.all([

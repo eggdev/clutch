@@ -33,7 +33,7 @@ export function agentDeviceOf(
   env: NodeJS.ProcessEnv = process.env,
   exists: (file: string) => boolean = existsSync,
 ): string {
-  const command = env.AGENT_DEVICE?.trim();
+  const command = env['AGENT_DEVICE']?.trim();
   if (!command) {
     throw new DeviceHostError(`\`AGENT_DEVICE\` is not set, so no device is named. ${howTo}`);
   }
@@ -98,16 +98,27 @@ function recordOf(root: string, host: DeviceHost): string {
 }
 
 /** The fingerprint of the build that `recordInstalled` wrote for the opened device, or null. */
-export function installedOn(root: string, host: DeviceHost): { fingerprint: string } | null {
+export function installedOn(
+  root: string,
+  host: DeviceHost,
+): {
+  fingerprint: string;
+  build?: { configuration: string; revision: string; apiOrigin: string };
+} | null {
   const file = recordOf(root, host);
   return existsSync(file) ? JSON.parse(readFileSync(file, 'utf-8')) : null;
 }
 
 /** Records the fingerprint of the build on the opened device. A reader never gets half of the file. */
-export function recordInstalled(root: string, host: DeviceHost, fingerprint: string): void {
+export function recordInstalled(
+  root: string,
+  host: DeviceHost,
+  fingerprint: string,
+  build?: { configuration: string; revision: string; apiOrigin: string },
+): void {
   const file = recordOf(root, host);
   mkdirSync(path.dirname(file), { recursive: true });
-  writeFileSync(`${file}.new`, `${JSON.stringify({ fingerprint })}\n`);
+  writeFileSync(`${file}.new`, `${JSON.stringify({ fingerprint, ...(build ? { build } : {}) })}\n`);
   renameSync(`${file}.new`, file);
 }
 

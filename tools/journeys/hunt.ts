@@ -228,8 +228,8 @@ export async function hunt(
   for (const error of errors) {
     sink.error(error);
   }
-  if (sink.env.GITHUB_STEP_SUMMARY) {
-    appendFileSync(sink.env.GITHUB_STEP_SUMMARY, huntSummary(counts, devices, repeat, errors));
+  if (sink.env['GITHUB_STEP_SUMMARY']) {
+    appendFileSync(sink.env['GITHUB_STEP_SUMMARY'], huntSummary(counts, devices, repeat, errors));
   }
   const missing = notRun(counts);
   if (errors.length > 0 || missing.length > 0) {

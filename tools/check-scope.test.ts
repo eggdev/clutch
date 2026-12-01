@@ -4,7 +4,7 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { checkScope, sourceList } from '@tools/check-scope';
+import { checkScope, sizeLimit, sourceList } from '@tools/check-scope';
 import { observedTargets, validateTargets } from '@tools/validate';
 
 let root = '';
@@ -191,4 +191,26 @@ test('the source reader finds the lists of tools/validate.ts', () => {
   const source = readFileSync(path.join(import.meta.dir, 'validate.ts'), 'utf-8');
   expect(sourceList(source, 'validateTargets')).toEqual(validateTargets);
   expect(sourceList(source, 'observedTargets')).toEqual(observedTargets);
+});
+
+test('size exceptions are confined to the approved repository and PR', () => {
+  const config = {
+    max: 5,
+    exceptions: [
+      { repository: 'acme/starter', pr: 356, max: 30, reason: 'Owner approved migration' },
+    ],
+  };
+  expect(sizeLimit(config, 'acme/starter', '356')).toBe(30);
+  expect(sizeLimit(config, 'acme/starter', '357')).toBe(5);
+  expect(sizeLimit(config, 'other/starter', '356')).toBe(5);
+  const missing: { repository?: string; pr?: string } = {};
+  expect(sizeLimit(config, missing.repository, missing.pr)).toBe(5);
+  expect(sizeLimit(undefined, 'acme/starter', '356')).toBe(1000);
+  expect(
+    sizeLimit(
+      { ...config, exceptions: [{ repository: 'acme/starter', pr: 356, max: 30, reason: ' ' }] },
+      'acme/starter',
+      '356',
+    ),
+  ).toBe(5);
 });

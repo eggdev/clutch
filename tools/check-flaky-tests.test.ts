@@ -5,6 +5,7 @@ import { baseTests, checkFlakyTests, declares } from '@tools/check-flaky-tests';
 import { bunTests, excludePattern, onlyPattern } from '@tools/flaky';
 import type { FlakyTest, RemovedTest } from '@tools/flaky';
 import { inRepo } from '@tools/testing/in-repo';
+import { Option } from 'effect';
 
 const today = '2026-11-01';
 const name = 'a sometimes slow thing finishes';
@@ -192,8 +193,8 @@ test('the patterns leave a quarantined test out of a run, and run it alone, also
   expect(excludePattern([])).toBeNull();
   const counts = await inRepo(files, (root) => [
     passCount(root, pattern ?? ''),
-    passCount(root, onlyPattern(flaky[0])),
-    passCount(root, onlyPattern(flaky[1])),
+    passCount(root, onlyPattern(Option.getOrThrow(Option.fromUndefinedOr(flaky[0])))),
+    passCount(root, onlyPattern(Option.getOrThrow(Option.fromUndefinedOr(flaky[1])))),
   ]);
   expect(counts).toEqual(['1', '1', '1']);
 });
@@ -202,7 +203,8 @@ test('a renamed entry with the same issue keeps the base since, and a base entry
   const base = [entry({ name: 'an old name', since: '2026-10-01', until: '2026-10-31' })];
   const [moved] = await inRepo(repo([entry()]), (root) => checkFlakyTests(root, today, base));
   expect(moved).toContain('since moved from 2026-10-01 to 2026-10-25');
-  const upgraded = [{ ...entry(), since: undefined }];
+  const { since: _since, ...withoutSince } = entry();
+  const upgraded = [withoutSince];
   expect(await inRepo(repo([entry()]), (root) => checkFlakyTests(root, today, upgraded))).toEqual(
     [],
   );

@@ -3,22 +3,19 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "@effect/sql-pg": "4.0.7",
-    "@effect/sql-pglite": "4.0.7",
+    "@effect/sql-pg": "4.1.6",
+    "@effect/sql-pglite": "4.1.6",
+    "@effect/ui": "https://pkg.pr.new/Effect-TS/ui/@effect/ui@1b89db4f3f99ea4996fc6b5065a0c3a25c728fad",
     "@electric-sql/pglite": "0.5.13",
     "@op-engineering/op-sqlite": "19.0.2",
     "@repo/identity": "workspace:*",
     "drizzle-orm": "1.0.0-rc.5",
-    "effect": "4.0.7",
-    "idb": "8.0.4",
-    "react": "19.2.3"
+    "effect": "4.1.6",
+    "expo-crypto": "58.0.4",
+    "idb": "8.0.4"
   },
   "devDependencies": {
-    "@happy-dom/global-registrator": "21.0.4",
-    "@types/react": "19.2.18",
-    "@types/react-dom": "19.2.7",
-    "drizzle-kit": "1.0.0-rc.5",
-    "react-dom": "19.2.3"
+    "drizzle-kit": "1.0.0-rc.5"
   },
   "nx": {
     "tags": [

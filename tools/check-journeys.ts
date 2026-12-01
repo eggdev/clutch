@@ -9,6 +9,7 @@ import {
   headerOf,
   isDataJourney,
   journeyCommand,
+  nativeJourneyCommands,
   journeys,
   verificationFile,
 } from '@tools/journeys/journeys';
@@ -66,8 +67,10 @@ function shippedOn(root: string, feature: string): Array<keyof typeof platforms>
 
 /** Whether the feature has a screen file. A feature with no screen has nothing to drive yet. */
 function hasScreen(root: string, feature: string): boolean {
-  const screens = path.join(root, 'features', feature, 'screens');
-  return existsSync(screens) && readdirSync(screens).some((name) => name !== '.gitkeep');
+  return ['web', 'native'].some((platform) => {
+    const screens = path.join(root, 'features', feature, platform);
+    return existsSync(screens) && readdirSync(screens).some((name) => name !== '.gitkeep');
+  });
 }
 
 export function missingJourneys(root: string, all: ReadonlyArray<Journey>): Array<string> {
@@ -175,15 +178,16 @@ function headerProblems(root: string, journey: Journey): Array<string> {
 function registrationProblems(root: string, all: ReadonlyArray<Journey>): Array<string> {
   const flows: Record<string, Flow> = readJson(path.join(root, verificationFile))?.flows ?? {};
   const problems: Array<string> = [];
-  // A data journey has one flow, the web run. Its native run is not a registered flow.
-  for (const journey of all.filter(
-    (item) => !(isDataJourney(item) && item.platform === 'native'),
-  )) {
-    const flow = flows[journey.id];
-    const command = JSON.stringify([journeyCommand(journey.id)]);
+  for (const journey of all) {
+    const native = isDataJourney(journey) && journey.platform === 'native';
+    const id = native ? `${journey.id}-native` : journey.id;
+    const flow = flows[id];
+    const command = JSON.stringify(
+      native ? nativeJourneyCommands(journey.id) : [journeyCommand(journey.id)],
+    );
     if (flow?.platform !== journey.platform || JSON.stringify(flow.commands) !== command) {
       problems.push(
-        `${journey.file}: ${verificationFile} does not register it. Add the flow \`${journey.id}\` with \`"platform": "${journey.platform}"\` and \`"commands": ${command}\`.`,
+        `${journey.file}: ${verificationFile} does not register it. Add the flow \`${id}\` with \`"platform": "${journey.platform}"\` and \`"commands": ${command}\`.`,
       );
     }
   }
@@ -192,7 +196,12 @@ function registrationProblems(root: string, all: ReadonlyArray<Journey>): Array<
     for (const argv of flow.commands ?? []) {
       const at = argv.indexOf('journey');
       const id = argv[at + 1];
-      if (at > 0 && argv[at - 1] === 'run' && id !== undefined && !ids.has(id)) {
+      if (
+        at > 0 &&
+        argv[at - 1] === 'run' &&
+        id !== undefined &&
+        !ids.has(id === '--native' ? (argv[at + 3] ?? '') : id)
+      ) {
         problems.push(
           `${verificationFile}: the flow \`${name}\` runs the journey \`${id}\`, which does not exist. Remove the flow, or restore the journey file.`,
         );

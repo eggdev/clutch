@@ -2,6 +2,8 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync } 
 import { homedir } from 'node:os';
 import path from 'node:path';
 
+import { artifactKey } from '@tools/native/build-identity';
+import type { BuildConfiguration } from '@tools/native/build-identity';
 import { DeviceHostError } from '@tools/native/device-host';
 
 // The build machine is a Mac with Xcode, over ssh. It keeps each iOS simulator build by native
@@ -83,7 +85,7 @@ export type Runner = {
 export const spawnRunner: Runner = {
   capture: async (argv, options = {}) => {
     const child = Bun.spawn([...argv], {
-      cwd: options.cwd,
+      ...(options.cwd === undefined ? {} : { cwd: options.cwd }),
       stdin: options.stdin === undefined ? 'ignore' : new Blob([options.stdin]),
       stderr: 'pipe',
     });
@@ -104,6 +106,9 @@ export const spawnRunner: Runner = {
       tail = `${tail}${chunk}`.slice(-400);
     }
     const [code, sourceCode, problem] = await Promise.all([sink.exited, source.exited, stderr]);
+    if (problem) {
+      options.log?.(problem);
+    }
     const lastLine = tail.split('\n').findLast((line) => line.trim() !== '') ?? '';
     return { code: code === 0 ? sourceCode : code, lastLine: lastLine.trim(), stderr: problem };
   },
@@ -115,17 +120,42 @@ export type BuildRequest = {
   readonly app: string;
   readonly platform: 'ios' | 'android';
   readonly fingerprint: string;
+  readonly configuration?: BuildConfiguration;
+  readonly apiOrigin?: string;
   readonly log: (line: string) => void;
   readonly machine?: () => BuildMachine;
   readonly runner?: Runner;
 };
 
+type ResolvedBuild = BuildRequest & { readonly artifact: string; readonly revision?: string };
+
 /** The built app of a fingerprint in `tmp/native/<fingerprint>/` of the repository, or null. */
-function cachedApp(root: string, fingerprint: string): string | null {
+function cachedApp(
+  root: string,
+  fingerprint: string,
+  release?: BuildRequest & { revision?: string },
+): string | null {
   const folder = path.join(root, 'tmp/native', fingerprint);
   const app = existsSync(folder)
     ? readdirSync(folder).find((name) => name.endsWith('.app'))
     : undefined;
+  if (app && release?.configuration === 'Release') {
+    const file = path.join(folder, 'build.json');
+    if (!existsSync(file)) {
+      throw new DeviceHostError('Release artifact has no embedded-source identity.');
+    }
+    const identity = JSON.parse(readFileSync(file, 'utf-8'));
+    if (
+      identity.configuration !== 'Release' ||
+      identity.revision !== release.revision ||
+      identity.fingerprint !== release.fingerprint ||
+      identity.apiOrigin !== release.apiOrigin
+    ) {
+      throw new DeviceHostError(
+        'Release artifact identity does not match the requested source and configuration.',
+      );
+    }
+  }
   return app ? path.join(folder, app) : null;
 }
 
@@ -145,10 +175,10 @@ export const sshOptions = [
 export const remote = (to: string, cmd: string) => ['ssh', ...sshOptions, to, `zsh -lc '${cmd}'`];
 
 /** Builds the head commit on the build machine. The build machine gets a snapshot from Git, so the build has only committed changes. */
-async function makeBuild(request: BuildRequest, runner: Runner, ssh: string, folder: string) {
+async function makeBuild(request: ResolvedBuild, runner: Runner, ssh: string, folder: string) {
   const { root, app, fingerprint, log } = request;
   const head = await runner.capture(['git', 'rev-parse', 'HEAD'], { cwd: root });
-  const revision = head.stdout.trim();
+  const revision = request.revision ?? head.stdout.trim();
   if (!/^[0-9a-f]{40}$/u.test(revision)) {
     throw new DeviceHostError(`Cannot read the head commit: ${head.stderr.trim()}`);
   }
@@ -167,7 +197,7 @@ async function makeBuild(request: BuildRequest, runner: Runner, ssh: string, fol
     ['git', 'archive', '--format=tar', revision],
     remote(
       ssh,
-      `exec bash ${folder}/bin/ios-simulator-build.sh ${folder} ${app} ${revision} ${fingerprint}`,
+      `exec bash ${folder}/bin/ios-simulator-build.sh ${folder} ${app} ${revision} ${fingerprint}${request.configuration === 'Release' ? ` Release ${request.apiOrigin}` : ''}`,
     ),
     { cwd: root, log },
   );
@@ -187,9 +217,9 @@ async function makeBuild(request: BuildRequest, runner: Runner, ssh: string, fol
 }
 
 /** Copies the build here. It unpacks beside the final folder and renames it when whole, so a copy that stops halfway leaves no app. */
-async function copyBuild(request: BuildRequest, runner: Runner, ssh: string, folder: string) {
+async function copyBuild(request: ResolvedBuild, runner: Runner, ssh: string, folder: string) {
   const { root, fingerprint } = request;
-  const target = path.join(root, 'tmp/native', fingerprint);
+  const target = path.join(root, 'tmp/native', request.artifact);
   const partial = `${target}.partial`;
   rmSync(partial, { recursive: true, force: true });
   mkdirSync(partial, { recursive: true });
@@ -197,7 +227,7 @@ async function copyBuild(request: BuildRequest, runner: Runner, ssh: string, fol
   const copied = await runner.pipe(
     remote(
       ssh,
-      `COPYFILE_DISABLE=1 tar --no-xattrs --no-mac-metadata -C ${folder}/artifacts/${fingerprint} -cf - .`,
+      `COPYFILE_DISABLE=1 tar --no-xattrs --no-mac-metadata -C ${folder}/artifacts/${request.artifact} -cf - .`,
     ),
     ['tar', '-xf', '-', '-C', partial],
     { cwd: root },
@@ -208,7 +238,7 @@ async function copyBuild(request: BuildRequest, runner: Runner, ssh: string, fol
   }
   rmSync(target, { recursive: true, force: true });
   renameSync(partial, target);
-  const app = cachedApp(root, fingerprint);
+  const app = cachedApp(root, request.artifact, request);
   if (app === null) {
     throw new DeviceHostError(
       `The build of fingerprint ${fingerprint.slice(0, 8)} on the build machine holds no app.`,
@@ -228,14 +258,31 @@ export async function findOrMakeBuild(request: BuildRequest): Promise<string> {
   if (!/^[0-9a-f]{40}$/u.test(fingerprint) || !/^[a-z0-9][a-z0-9-]*$/u.test(app)) {
     throw new DeviceHostError('A build needs a 40-character fingerprint and a plain app name.');
   }
-  const cached = cachedApp(root, fingerprint);
+  let revision: string | undefined;
+  if (request.configuration === 'Release') {
+    const runner = request.runner ?? spawnRunner;
+    const clean = await runner.capture(
+      ['git', 'status', '--porcelain', '--untracked-files=normal', '--', '.', ':(exclude).clutch'],
+      { cwd: root },
+    );
+    if (clean.code !== 0 || clean.stdout.trim()) {
+      throw new DeviceHostError(
+        'Commit application and tooling changes before building Release; its embedded JavaScript must match the source revision.',
+      );
+    }
+    const head = await runner.capture(['git', 'rev-parse', 'HEAD'], { cwd: root });
+    revision = head.stdout.trim();
+  }
+  const artifact = artifactKey({ ...request, ...(revision ? { revision } : {}) });
+  const resolved: ResolvedBuild = { ...request, artifact, ...(revision ? { revision } : {}) };
+  const cached = cachedApp(root, artifact, resolved);
   if (cached !== null) {
     return cached;
   }
   const { ssh, root: machineRoot } = (request.machine ?? buildMachineOf)();
   const runner = request.runner ?? spawnRunner;
   const folder = `${machineRoot}/${projectOf(root)}`;
-  const found = await runner.capture(remote(ssh, `test -d ${folder}/artifacts/${fingerprint}`), {
+  const found = await runner.capture(remote(ssh, `test -d ${folder}/artifacts/${artifact}`), {
     cwd: root,
   });
   // ssh exits 255 for its own failure, and with the status of `test` otherwise.
@@ -243,7 +290,7 @@ export async function findOrMakeBuild(request: BuildRequest): Promise<string> {
     throw new DeviceHostError(`ssh ${ssh} failed: ${found.stderr.trim()}`);
   }
   if (found.code !== 0) {
-    await makeBuild(request, runner, ssh, folder);
+    await makeBuild(resolved, runner, ssh, folder);
   }
-  return copyBuild(request, runner, ssh, folder);
+  return copyBuild(resolved, runner, ssh, folder);
 }

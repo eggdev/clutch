@@ -39,6 +39,9 @@ export function checkMigrations(root: string, base: string | null): Array<string
   const errors: Array<string> = [];
   for (const line of listed.split('\n').filter(Boolean)) {
     const [status, before, after] = line.split('\t');
+    if (status === undefined || before === undefined) {
+      throw new Error(`git diff returned a malformed migration entry: ${line}`);
+    }
     if (status.startsWith('A') || !migration.test(before)) {
       continue;
     }
@@ -49,7 +52,7 @@ export function checkMigrations(root: string, base: string | null): Array<string
 
 if (import.meta.main) {
   const root = process.cwd();
-  const base = findBase(root, process.env.CHECK_BASE);
+  const base = findBase(root, process.env['CHECK_BASE']);
   const errors = checkMigrations(root, base);
   if (errors.length > 0) {
     console.error(

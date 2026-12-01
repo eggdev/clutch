@@ -61,8 +61,8 @@ if (import.meta.main) {
   const outcomes = bunTests(quarantined(process.cwd())).map((test) => retry(test, bunRun));
   const text = report(outcomes);
   console.log(text);
-  if (process.env.GITHUB_STEP_SUMMARY) {
-    appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${text}\n`);
+  if (process.env['GITHUB_STEP_SUMMARY']) {
+    appendFileSync(process.env['GITHUB_STEP_SUMMARY'], `${text}\n`);
   }
   for (const { test, passedOn } of outcomes) {
     if (passedOn === null) {

@@ -30,7 +30,9 @@ const context = {
 };
 
 const kinds = (rows: Array<Row>, baseline?: Record<string, string>) =>
-  gate(rows, { ...context, baseline }).failures.map((finding) => [finding.id, finding.kind]);
+  gate(rows, { ...context, ...(baseline === undefined ? {} : { baseline }) }).failures.map(
+    (finding) => [finding.id, finding.kind],
+  );
 
 test('an adopted capability must be present', () => {
   expect(kinds([row('codeowners', { declared: 'adopted' })])).toEqual([]);

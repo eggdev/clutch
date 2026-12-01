@@ -4,7 +4,7 @@ import type { Pool } from '@repo/sync/runtime/pool';
 import { SyncRpcs, transactionsPerPush } from '@repo/sync/types/protocol';
 import type { SyncMessage } from '@repo/sync/types/protocol';
 import { sessionEndedCode } from '@repo/sync/types/session-ended';
-import { Data, Deferred, Effect, Fiber, Latch, Layer, Queue, Schedule, Stream } from 'effect';
+import { Data, Deferred, Effect, Latch, Layer, Queue, Schedule, Stream } from 'effect';
 import { RpcClient, RpcSerialization } from 'effect/rpc';
 import type { RpcClientError } from 'effect/rpc/RpcClientError';
 import { Socket } from 'effect/socket';
@@ -290,16 +290,9 @@ export function connect(
     /** A native app names its actor here. A browser leaves it out and sends its cookies. */
     readonly headers?: SocketHeaders;
   },
-): () => void {
+) {
   const contract = manifestOf(options.contracts).digest;
-  const fiber = Effect.runFork(
-    untilSessionEnded(options.onSessionEnded, (end) =>
-      session(pool, contract, end).pipe(
-        Effect.provide(protocol(options.url, end, options.headers)),
-      ),
-    ),
+  return untilSessionEnded(options.onSessionEnded, (end) =>
+    session(pool, contract, end).pipe(Effect.provide(protocol(options.url, end, options.headers))),
   );
-  return () => {
-    Effect.runFork(Fiber.interrupt(fiber));
-  };
 }

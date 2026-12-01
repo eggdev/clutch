@@ -93,8 +93,8 @@ export async function readPull(gh: Gh, repo: string, number: number): Promise<Pu
       status,
       additions,
       deletions,
-      patch,
+      ...(patch === undefined ? {} : { patch }),
     })),
-    issue,
+    ...(issue === undefined ? {} : { issue }),
   };
 }

@@ -99,9 +99,9 @@ test('stamping fills only the stamps that the caller left out', () => {
     title: 'A',
     at: '2026-02-02T00:00:00.000Z',
   });
-  expect(stamped(fields, { id: 'mine', title: 'A' }, stampsAt('2026-01-01T00:00:00.000Z')).id).toBe(
-    'mine',
-  );
+  expect(
+    stamped(fields, { id: 'mine', title: 'A' }, stampsAt('2026-01-01T00:00:00.000Z'))['id'],
+  ).toBe('mine');
 });
 
 const spaceGroup = defineGroup('space');
@@ -311,11 +311,14 @@ test('a record that carries a field that its contract does not declare never bec
   expect(card.undeclared({ id: 'c1', boardId: 'b1' })).toEqual([]);
 });
 
-test('the contract folder imports nothing outside itself', () => {
+test('the contract folder imports only itself and Effect', () => {
   const offending = offendingIn(
     import.meta.dir,
     (file) => !file.endsWith('.test.ts') && file !== 'engine-groups.ts',
-    (specifier) => specifier.startsWith('@repo/sync/contract/'),
+    (specifier) =>
+      specifier.startsWith('@repo/sync/contract/') ||
+      specifier === 'effect' ||
+      specifier.startsWith('effect/'),
   );
   expect(offending).toEqual([]);
 });
