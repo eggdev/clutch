@@ -73,7 +73,7 @@ development headers and cookies grant nothing.
 
 - **Each sync load and command refuses a visitor.** Each one is
   tenant-scoped: it reads or writes one organization's records, and a visitor
-  has none. `ActorsPublic` answers each request with `SessionEnded`, so the
+  has none. `ActorsPublic` answers each request with `SessionEnded`. So the
   sync socket closes with code 4401 at its upgrade, and an MCP tool call
   fails with status 500. Nothing gives a visitor any tenant's data.
 - **A visitor reaches only routes that need no actor.** These are the health

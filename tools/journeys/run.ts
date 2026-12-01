@@ -6,14 +6,7 @@ import { devApps, isUp, urlOf } from '@tools/dev';
 import type { DevApp } from '@tools/dev';
 import { isCore, unprovenCore } from '@tools/journeys/core-proof';
 import { hunt } from '@tools/journeys/hunt';
-import {
-  budgetOf,
-  fieldOf,
-  headerOf,
-  inboxCommandOf,
-  journeys,
-  webDevices,
-} from '@tools/journeys/journeys';
+import { budgetOf, inboxCommandOf, journeys, webDevices } from '@tools/journeys/journeys';
 import type { Journey } from '@tools/journeys/journeys';
 import {
   budgetsOf,
@@ -225,10 +218,7 @@ export function collect(root: string, selected: ReadonlyArray<Journey>, dir: str
 
 /** The journeys that `id` selects: one by its ID, or each web journey for `--all` and `--hunt`. */
 function select(all: ReadonlyArray<Journey>, id: string | undefined): Array<Journey> | string {
-  if (id === '--production' || id === '--hunt') {
-    return all.filter((item) => item.platform === 'web');
-  }
-  if (id === '--all') {
+  if (id === '--production' || id === '--hunt' || id === '--all') {
     return all.filter((item) => item.platform === 'web');
   }
   const journey = all.find((item) => item.id === id);
@@ -285,40 +275,23 @@ async function runJourneys(
   return unproven.length > 0 ? 1 : 0;
 }
 
-/** Whether a journey's `Actor and platform:` line names a visitor, who acts with no sign-in. */
-function isVisitor(root: string, journey: Journey) {
-  const actor = fieldOf(
-    headerOf(readFileSync(path.join(root, journey.file), 'utf-8')),
-    'Actor and platform',
-  );
-  return /^an? (anonymous )?visitor\b/iu.test(actor ?? '');
-}
-
 /**
- * The journeys that prove production, or the reason that none can. They are
- * the core journeys. In public mode, which `APP_ACCESS=public` selects in the
- * run's environment as in the API's, no one signs in, so they are the visitor
- * journeys instead. Either way, none means no proof. Exported for the
- * runner's tests. See docs/contributing/architecture/request-context.md#public-mode.
+ * The journeys that prove production, or why none can: the core ones, or with APP_ACCESS=public,
+ * as the API reads it, the visitor ones. See docs/contributing/architecture/request-context.md.
  */
-export function productionJourneys(
-  root: string,
-  found: ReadonlyArray<Journey>,
-  env: Sink['env'],
-): Array<Journey> | string {
-  const access = env['APP_ACCESS'];
-  if (access !== undefined && access !== 'sign-in' && access !== 'public') {
-    return `APP_ACCESS is \`${access}\`. Use \`public\` for a product with no sign-in, or leave it unset.`;
+export function productionJourneys(root: string, found: ReadonlyArray<Journey>, env: Sink['env']) {
+  const open = env['APP_ACCESS'] === 'public';
+  const visitor = /^ \* Actor and platform: an? visitor\b/imu;
+  const selected = found.filter((journey) =>
+    open
+      ? visitor.test(readFileSync(path.join(root, journey.file), 'utf-8'))
+      : isCore(root, journey),
+  );
+  if (selected.length > 0) {
+    return selected;
   }
-  if (access === 'public') {
-    const visitors = found.filter((journey) => isVisitor(root, journey));
-    return visitors.length > 0
-      ? visitors
-      : 'APP_ACCESS=public, and no journey has an `Actor and platform: a visitor` line, so production has no proof. Add a visitor journey.';
-  }
-  const core = found.filter((journey) => isCore(root, journey));
-  return core.length > 0
-    ? core
+  return open
+    ? 'APP_ACCESS=public, and no journey has an `Actor and platform: a visitor` line, so production has no proof. Add a visitor journey.'
     : 'No core journey exists, so production has no proof. Add a journey with a `Core:` line.';
 }
 

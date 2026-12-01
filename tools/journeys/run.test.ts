@@ -103,7 +103,8 @@ test('public mode proves production with the visitor journeys, and still fails w
       // Without public mode, the core journeys prove production, as before.
       expect(ids({})).toEqual(['sign-in']);
       expect(ids({ APP_ACCESS: 'sign-in' })).toEqual(['sign-in']);
-      expect(ids({ APP_ACCESS: 'open' })).toContain('APP_ACCESS is `open`');
+      // Only the exact value selects public mode.
+      expect(ids({ APP_ACCESS: 'Public' })).toEqual(['sign-in']);
       // Public mode with no visitor journey has no proof, even with core journeys.
       const noVisitor = web.filter((item) => item.id !== 'app-open');
       expect(productionJourneys(root, noVisitor, { APP_ACCESS: 'public' })).toContain(
