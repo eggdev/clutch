@@ -133,7 +133,13 @@ function coreEntry(
     !ts.isCallExpression(first) ||
     called(first) !== 'open' ||
     (first.arguments[0]?.getText(file) !== "'/'" && first.arguments[0]?.getText(file) !== '"/"') ||
-    steps.elements.slice(1).some((step) => called(step) === 'open')
+    steps.elements.some(
+      (step) =>
+        called(step) === 'open' &&
+        ts.isCallExpression(step) &&
+        step.arguments[0]?.getText(file) !== "'/'" &&
+        step.arguments[0]?.getText(file) !== '"/"',
+    )
   ) {
     return 'Core journeys open only /, as their first step.';
   }
@@ -158,7 +164,7 @@ function coreSeen(
       }
       seen.push(outcome.text);
       acted = false;
-    } else if (action && ['tap', 'fill', 'submit'].includes(action)) {
+    } else if (action && ['tap', 'fill', 'submit', 'open'].includes(action)) {
       acted = true;
     } else {
       return 'Core journeys assert only through outcomes.';

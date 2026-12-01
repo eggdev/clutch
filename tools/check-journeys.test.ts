@@ -162,3 +162,26 @@ test('a script renamed to the shared suffix must use the shared runner', async (
   expect(problems).toHaveLength(1);
   expect(problems[0]).toContain('import journey');
 });
+
+test('a core journey may reopen the entry to prove its session survives', async () => {
+  const reload = body.replace(
+    "tap(button('Next')), outcome('session-kept'",
+    "open('/'), outcome('session-kept'",
+  );
+  expect(
+    await inRepo(
+      { [file]: `${header('Invoice', ' * Core: sign-in\n')}${reload}`, 'contract.json': contract },
+      checkJourneys,
+    ),
+  ).toEqual([]);
+});
+
+test('a core title cannot run code before the first step', async () => {
+  const script = body.replace("journey('pays'", "journey(fetch('/seed')");
+  expect(
+    await inRepo(
+      { [file]: `${header('Invoice', ' * Core: sign-in\n')}${script}`, 'contract.json': contract },
+      checkJourneys,
+    ),
+  ).not.toEqual([]);
+});
