@@ -144,7 +144,48 @@ test('a change to the journey kit holds', async () => {
 });
 
 const notes = 'features/notes/journeys/notes-sync.journey.ts';
-const steps = await Bun.file(new URL(`../../${notes}`, import.meta.url)).text();
+/** A data journey in the shape of the template's notes-sync, kept here so a project can replace its notes. */
+const steps = `import { journey } from '@repo/journeys/testing/journey';
+import { accessible, button, field, fieldWith, fill, heading, holds, offline, onSecond, open, see, serverHolds, settled, submit, tap, tool, webOnly } from '@repo/journeys/testing/steps';
+import { createNote, noteRecord, notesOf } from '@repo/notes/contract/notes';
+
+const oneDevice = 'a native run has one device';
+const axe = 'axe reads a web page';
+const poolOfThePage = 'the runner reads the pool from the IndexedDB of the page';
+const noteTitle = 'Note title';
+const title = 'Journey note';
+const renamed = 'Journey note renamed';
+const offlineTitle = 'Journey note offline';
+const agent = 'Agent note';
+
+export const notesSync = journey('a note syncs to another device, also after an offline rename', [
+  open('/'),
+  see(button('Open notes')),
+  open('/'),
+  see(button('Open notes')),
+  webOnly(accessible('home'), axe),
+  tap(button('Open notes')),
+  see(heading('General', 1)),
+  webOnly(onSecond(see(heading('General', 1))), oneDevice),
+  fill(field('New note'), title),
+  tap(button('Add')),
+  see(fieldWith(noteTitle, title)),
+  fill(fieldWith(noteTitle, title), renamed),
+  submit(fieldWith(noteTitle, renamed)),
+  see(fieldWith(noteTitle, renamed)),
+  offline(true),
+  fill(fieldWith(noteTitle, renamed), offlineTitle),
+  submit(fieldWith(noteTitle, offlineTitle)),
+  see(fieldWith(noteTitle, offlineTitle)),
+  offline(false),
+  tool(createNote, { spaceId: 'general', title: agent }),
+  see(fieldWith(noteTitle, agent)),
+  serverHolds(notesOf, 'general', 'title', [agent, offlineTitle]),
+  webOnly(onSecond(see(fieldWith(noteTitle, agent))), oneDevice),
+  webOnly(settled(), poolOfThePage),
+  webOnly(holds(noteRecord, 'title', [agent, offlineTitle]), poolOfThePage),
+]);
+`;
 
 test('the same steps of a data journey are not weaker', () => {
   expect(weakerJourney(notes, steps, steps)).toEqual([]);
