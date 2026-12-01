@@ -46,16 +46,15 @@ jobs:
       - run: bun install --frozen-lockfile
       - name: Install Dafny 4.11.0
         run: |
-          curl --fail --location --retry 3 \
-            https://github.com/dafny-lang/dafny/releases/download/v4.11.0/dafny-4.11.0-x64-ubuntu-22.04.zip \
-            --output "$RUNNER_TEMP/dafny.zip"
-          echo "a46a9ff7cdd720f7955854c78e95df13f4cfe6b80691b05f8654fe19e8267179  $RUNNER_TEMP/dafny.zip" | sha256sum --check
-          unzip -q "$RUNNER_TEMP/dafny.zip" -d "$RUNNER_TEMP/dafny-toolchain"
-          echo "$RUNNER_TEMP/dafny-toolchain/dafny" >> "$GITHUB_PATH"
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends z3 libicu-dev
+          mise exec dotnet@8.0.415 -- dotnet tool install Dafny --version 4.11.0 --tool-path "$RUNNER_TEMP/dafny-toolchain"
+          echo "$RUNNER_TEMP/dafny-toolchain" >> "$GITHUB_PATH"
       - name: Verify contracts
         run: |
-          dafny --version
-          bun run proof
+          mise exec dotnet@8.0.415 -- dafny --version
+          z3 --version
+          mise exec dotnet@8.0.415 -- bun run proof
           git diff --exit-code -- '*.dfy' '*.dfy.gen'
           test -z "$(git ls-files --others --exclude-standard -- '*.dfy' '*.dfy.gen')"
 

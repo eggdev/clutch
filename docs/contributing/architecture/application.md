@@ -124,8 +124,9 @@ on PATH. Then run `mise exec -- bun run proof`. LemmaScript 0.6.14 is pinned in
 package.json and bun.lock. Use `bun x lsc regen --backend=dafny <file.ts>` after
 editing a verified source to preserve proof additions; review the resulting diff.
 
-The existing required CI validate job installs checksum-pinned Dafny, verifies
-all manifest entries with `--slow`, and rejects generated proof drift. It runs
+The required CI validate job installs Dafny 4.11.0 through its upstream NuGet tool
+and architecture-matched .NET SDK 8.0.415. It installs the platform Z3 package,
+verifies all manifest entries with `--slow`, and rejects generated proof drift. It runs
 before affected-project validation on every PR and main push. Local validate
 continues to run compiler, policy and runtime tests; run proof separately when
 changing these contracts. No generator or additional contract DSL is introduced.
