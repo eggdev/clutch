@@ -12,6 +12,7 @@ import {
 } from '@tools/dev-run';
 import { prepareTailnet, startTailnet } from '@tools/dev-tailnet';
 import type { Tailnet } from '@tools/dev-tailnet';
+import { devicePortOf, deviceUrl } from '@tools/native/build-machine';
 
 /**
  * The one way to start the dev servers: `mise exec -- bun run dev`. Each app
@@ -150,10 +151,13 @@ function startApp(
   // Each client app proxies the sync socket to the API, and the API accepts
   // the origin of each client app. The socket of a native app goes to the
   // API directly and carries the origin of the API itself, so the API
-  // accepts its own origin too.
+  // accepts its own origin too, also at the device port where a pool device
+  // reaches it. See docs/contributing/setup/native.md#the-dev-server-link.
+  const api = urlFor('apps/api');
   const origins = [
     ...apps.filter((other) => other.health === '/').map((other) => urls.get(other.name)),
-    urlFor('apps/api'),
+    api,
+    ...(api ? [deviceUrl(api, devicePortOf())] : []),
     ...(process.env['SYNC_ORIGINS']?.split(',') ?? []),
     ...(endpoint ? [endpoint.url] : []),
   ].join(',');

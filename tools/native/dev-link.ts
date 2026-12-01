@@ -1,11 +1,19 @@
-import { buildMachineOf, remote, sshOptions } from '@tools/native/build-machine';
+import {
+  buildMachineOf,
+  devicePortOf,
+  deviceUrl,
+  remote,
+  sshOptions,
+} from '@tools/native/build-machine';
 import type { BuildMachine } from '@tools/native/build-machine';
 import { DeviceHostError } from '@tools/native/device-host';
 
 // A pool device runs on the build machine, so it cannot reach the dev servers of this machine
 // by a `localhost` name. A simulator shares the network of its Mac, and the Mac resolves each
-// `*.localhost` name to itself. So a forward of the dev proxy port from the build machine to
-// this machine makes each dev server answer there at its own URL. The link is also the network
+// `*.localhost` name to itself. So a forward from the device port of the build machine to the dev
+// proxy port of this machine makes each dev server answer there at its own name. The device port
+// differs from the dev proxy port, so a dev proxy on the build machine never blocks the link.
+// The link is also the network
 // of a native journey: an `offline` step cuts it. A script step of a flow runs synchronously,
 // so each call here is synchronous too.
 // See docs/contributing/setup/native.md#the-dev-server-link.
@@ -31,6 +39,8 @@ export type LinkOptions = {
   readonly capture?: Capture;
   /** Waits this many milliseconds. A test gives one that returns at once. */
   readonly sleep?: (ms: number) => void;
+  /** The device port of the build machine. It defaults to the setting. */
+  readonly port?: number;
 };
 
 /** The one port of the dev proxy, which each dev server URL carries. */
@@ -91,8 +101,29 @@ function probe(target: string, ssh: string, capture: Capture): number | null {
   );
 }
 
-/** The forward of the dev proxy port from the build machine to this machine. */
-function forwardOf(port: string, ssh: string): Array<string> {
+/** What one link joins: the dev proxy port here, the device port there, and the probe of each server. */
+function linkOf(servers: ReadonlyArray<DevServer>, options: LinkOptions) {
+  const local = portOf(servers);
+  const device = String(options.port ?? devicePortOf());
+  // Each server answers on the build machine at its own name and the device port.
+  const targets = servers.map(({ url, health }) => {
+    const at = deviceUrl(url, Number(device));
+    return { url: at, target: targetOf({ url: at, health }) };
+  });
+  const { ssh } = (options.machine ?? buildMachineOf)();
+  return {
+    local,
+    device,
+    targets,
+    ssh,
+    capture: options.capture ?? spawnCapture,
+    // What names the forward in `pgrep -f` and `pkill -f`: its exact `-R` and machine.
+    pattern: `-R ${device}:127\\.0\\.0\\.1:${local} ${ssh.replaceAll('.', '\\.')}$`,
+  };
+}
+
+/** The forward of the device port of the build machine to the dev proxy port of this machine. */
+function forwardOf(device: string, local: string, ssh: string): Array<string> {
   return [
     'ssh',
     '-f',
@@ -101,14 +132,10 @@ function forwardOf(port: string, ssh: string): Array<string> {
     '-o',
     'ExitOnForwardFailure=yes',
     '-R',
-    `${port}:127.0.0.1:${port}`,
+    `${device}:127.0.0.1:${local}`,
     ssh,
   ];
 }
-
-/** What names the forward of a port in `pgrep -f` and `pkill -f`: its exact `-R` and machine. */
-const forwardPattern = (port: string, ssh: string) =>
-  `-R ${port}:127\\.0\\.0\\.1:${port} ${ssh.replaceAll('.', '\\.')}$`;
 
 /**
  * Makes each dev server of this machine answer on the build machine. The link
@@ -122,17 +149,14 @@ export function linkDevServers(servers: ReadonlyArray<DevServer>, options: LinkO
   if (servers.length === 0) {
     return false;
   }
-  const port = portOf(servers);
-  const targets = servers.map((server) => ({ url: server.url, target: targetOf(server) }));
-  const { ssh } = (options.machine ?? buildMachineOf)();
-  const capture = options.capture ?? spawnCapture;
+  const { local, device, targets, ssh, capture, pattern } = linkOf(servers, options);
   // pgrep exits 0 when a process of this machine runs the exact forward command.
-  const running = capture(['pgrep', '-f', '--', forwardPattern(port, ssh)]).code === 0;
+  const running = capture(['pgrep', '-f', '--', pattern]).code === 0;
   let linked = false;
   try {
     if (!running) {
       options.log(
-        `Forwarding port ${port} of the build machine to the dev servers of this machine.`,
+        `Forwarding port ${device} of the build machine to port ${local} of the dev servers of this machine.`,
       );
       // ssh -f keeps its output open in its background process, so the capture would wait for the
       // forward to end. The forward writes its errors to a file, and the capture reads only that file.
@@ -141,11 +165,11 @@ export function linkDevServers(servers: ReadonlyArray<DevServer>, options: LinkO
         '-c',
         'log="$(mktemp)"; "$@" >/dev/null 2>"$log"; code=$?; cat "$log" >&2; rm -f "$log"; exit $code',
         'forward',
-        ...forwardOf(port, ssh),
+        ...forwardOf(device, local, ssh),
       ]);
       if (started.code !== 0) {
         throw new DeviceHostError(
-          `The build machine could not forward port ${port} to this machine: ${started.stderr.trim()}. Another listener holds that port there: the dev servers of the build machine, or the forward of another machine.`,
+          `The build machine could not forward port ${device} to this machine: ${started.stderr.trim()}. Another listener holds that port there. Set another \`devicePort\` in the build machine setting. See docs/contributing/setup/native.md#the-dev-server-link.`,
         );
       }
     }
@@ -162,7 +186,7 @@ export function linkDevServers(servers: ReadonlyArray<DevServer>, options: LinkO
   } finally {
     // A forward that this call started serves no run when the link fails, so it stops.
     if (!running && !linked) {
-      capture(['pkill', '-f', '--', forwardPattern(port, ssh)]);
+      capture(['pkill', '-f', '--', pattern]);
     }
   }
 }
@@ -180,11 +204,7 @@ export function cutDevLink(servers: ReadonlyArray<DevServer>, options: LinkOptio
   if (servers.length === 0) {
     return;
   }
-  const port = portOf(servers);
-  const targets = servers.map((server) => ({ url: server.url, target: targetOf(server) }));
-  const { ssh } = (options.machine ?? buildMachineOf)();
-  const capture = options.capture ?? spawnCapture;
-  const pattern = forwardPattern(port, ssh);
+  const { device: port, targets, ssh, capture, pattern } = linkOf(servers, options);
   // pkill exits 1 when no process matched, which is the state it makes.
   const cut = capture(['pkill', '-f', '--', pattern]);
   if (cut.code > 1) {

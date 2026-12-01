@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import { mkdirSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 
-import { runFolder, runNetwork } from '@tools/journeys/native-parts';
+import { runFolder, runNetwork, runSettings } from '@tools/journeys/native-parts';
 import { inRepo } from '@tools/testing/in-repo';
 
 const runs = 'test-results/journeys/native/runs';
@@ -28,7 +28,7 @@ function network(starts: boolean, cutFails = false) {
   const lines: Array<string> = [];
   const made = runNetwork(
     [{ url: 'http://api.x.localhost:1355', health: '/health' }],
-    (line) => lines.push(line),
+    { log: (line) => lines.push(line) },
     () => {
       calls.push('link');
       return starts;
@@ -70,4 +70,20 @@ test('a cut that fails at the end only logs, so it never hides the result of the
   const { made, lines } = network(true, true);
   made.close();
   expect(lines).toEqual(['Could not stop the forward of port 1355: denied']);
+});
+
+test('a debug run reaches its dev servers at their names and the device port, and a release run holds its own', () => {
+  const root = path.join(import.meta.dir, '../..');
+  const debug = runSettings(root, 11_355, false);
+  const api = new URL(debug.tools?.url ?? '');
+  // The tool calls run on this machine, so they keep the dev proxy port.
+  expect(api.port).not.toBe('11355');
+  expect(debug.arguments).toMatchObject({
+    devApiOrigin: `http://${api.hostname}:11355`,
+    devOrganization: expect.stringMatching(/^journey-/u),
+  });
+  expect(debug.arguments.RCT_jsLocation).toMatch(/native\.clutch\.localhost:11355$/u);
+  const release = runSettings(root, undefined, true);
+  expect(release.arguments).toEqual({});
+  expect(release.tools?.headers).toEqual({});
 });

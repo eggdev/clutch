@@ -258,24 +258,38 @@ project held port 1355 there, so the forward failed. The owner holds both.
 A pool device runs on the build machine. It cannot reach the dev servers of
 this machine by a `localhost` name. A simulator shares the network of its Mac,
 and the Mac resolves each `*.localhost` name to itself. So the runner forwards
-the port of the dev proxy from the build machine to this machine. Each dev
-server then answers on the build machine at its own URL.
+a port of the build machine, the device port, to the port of the dev proxy of
+this machine. Each dev server then answers on the build machine at its own
+name and the device port.
+
+The device port is 11355 unless the build machine setting names another, as
+`"devicePort": <port>`. It differs from the port of a dev proxy, 1355, so the
+dev servers of a project on the build machine never block the link.
 [`tools/native/dev-link.ts`](../../../tools/native/dev-link.ts) makes the link:
 
-1. It reads the port from the dev server URLs. All of them carry one port.
+1. It reads the dev proxy port from the dev server URLs. All of them carry one port.
 2. It looks for the forward on this machine, with `pgrep -f`.
 3. When no forward runs, it starts one:
-   `ssh -f -N -o ExitOnForwardFailure=yes -R <port>:127.0.0.1:<port> <build machine>`.
+   `ssh -f -N -o ExitOnForwardFailure=yes -R <device port>:127.0.0.1:<dev proxy port> <build machine>`.
    When the forward fails, it stops and names the port.
-4. It probes each dev server from the build machine, with `curl` over ssh.
-   When a dev server does not answer, it stops and names the dev server.
+4. It probes each dev server from the build machine, at its name and the
+   device port, with `curl` over ssh. When a dev server does not answer, it
+   stops the forward that it started, and names the dev server.
 
 The probe comes after the forward, so an answer of another server on that
 port never counts. The forward runs in the background until the run that
-started it ends. One listener at a time can hold the port on the build machine. When
-the dev servers of the build machine or the forward of another machine hold
-it, the forward fails, and the message says so. A dev server URL that holds a
-quote, `$`, a backtick or `\` stops the probe.
+started it ends. One listener at a time can hold the device port on the build
+machine. When another listener holds it, the forward fails, and the message
+names the setting that changes the port. A dev server URL that holds a quote,
+`$`, a backtick or `\` stops the probe.
+
+The app learns the device port at launch. A debug build gets two launch
+arguments: `RCT_jsLocation` names its bundle server, and `devApiOrigin` names
+its API, each at the device port. Only a debug build reads `devApiOrigin`.
+`mise exec -- bun run dev` lets the API accept its own origin at the device
+port too, since the socket of the app carries that origin. A release build
+embeds its API origin, so build it with that origin at the device port, such
+as `--api-origin http://api.clutch.localhost:11355`.
 
 Hot reload does not reach the device. Each journey launches the app, and the
 launch loads the JavaScript of the dev server.
@@ -345,7 +359,7 @@ on a device of the shared pool. CL-596 adds a native check to local CI. See
 Use the upstream Release bundling path when checking launch without Metro:
 
 ```sh
-mise exec -- bun run native:build --platform ios --configuration Release --api-origin http://api.clutch.localhost:17865 --install
+mise exec -- bun run native:build --platform ios --configuration Release --api-origin http://api.clutch.localhost:11355 --install
 ```
 
 Commit application and tooling source before this command. The native fingerprint
