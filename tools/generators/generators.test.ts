@@ -205,7 +205,7 @@ test('a command needs its record in the contract, and a name that is taken fails
   expect(() => addPackage(tree, { name: 'billing', sections: 'types' })).toThrow(
     'packages/billing already exists.',
   );
-  expect(() => addFeature(tree, { name: 'notes' })).toThrow('route Notes already exists');
+  expect(() => addFeature(tree, { name: 'home' })).toThrow('route Home already exists');
 });
 
 test('each package with a contract gets a test that proves its claims, so check-contract passes', async () => {
@@ -222,6 +222,9 @@ test('each package with a contract gets a test that proves its claims, so check-
     const proof = tree.read(`packages/${name}/runtime/contract-claims.test.ts`, 'utf-8') ?? '';
     expect(proof).toContain(`import { ${client} } from '@repo/${name}/runtime/client';`);
     expect(proof).toContain(`proveClaims(${client})`);
+    // The proof imports `@repo/sync/testing`, so the spec config references sync's.
+    const spec = JSON.parse(tree.read(`packages/${name}/tsconfig.spec.json`, 'utf-8') ?? '{}');
+    expect(spec.references).toContainEqual({ path: '../sync/tsconfig.spec.json' });
   }
   expect(tree.exists('packages/email/runtime')).toBe(false);
   const findings = await inFolder(

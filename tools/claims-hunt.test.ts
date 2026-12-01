@@ -113,18 +113,18 @@ test('a proof file that fails with no named claim gets its own title', () => {
   );
 });
 
-test('the real proof of the notes package says the seed and the count that the hunt gave it', async () => {
+test('the real proof of the access package says the seed and the count that the hunt gave it', async () => {
   const folder = await mkdtemp(path.join(tmpdir(), 'claims-hunt-'));
   scratch.push(folder);
   const summary = path.join(folder, 'summary.md');
   const lines: Array<string> = [];
-  const code = huntClaims([notes], 7, 60, {
+  const code = huntClaims([access], 7, 60, {
     env: { GITHUB_STEP_SUMMARY: summary },
     log: (line) => lines.push(line),
   });
-  expect(lines).toEqual(['Seed: 7. Runs of each command: 60.', `${notes}: each claim holds.`]);
+  expect(lines).toEqual(['Seed: 7. Runs of each command: 60.', `${access}: each claim holds.`]);
   expect(code).toBe(0);
-  expect(await readFile(summary, 'utf-8')).toContain('- `notes`: each claim holds.');
+  expect(await readFile(summary, 'utf-8')).toContain('- `access`: each claim holds.');
 });
 
 test('a proof that fails with no broken claim still fails the hunt', () => {

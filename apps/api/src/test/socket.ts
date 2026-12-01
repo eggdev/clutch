@@ -5,6 +5,7 @@ import { WebhookSignatureTest } from '@repo/notes/testing/webhook';
 import { DatabasePglite } from '@repo/sync/runtime/database.server';
 import { WakePglite } from '@repo/sync/runtime/wake.server';
 import { Database } from '@repo/sync/service/database';
+import type { Wake } from '@repo/sync/service/wake';
 import type { SyncMessage } from '@repo/sync/types/protocol';
 import { Deferred, Effect, Layer } from 'effect';
 import { HttpServer } from 'effect/http';
@@ -12,15 +13,25 @@ import { RpcClient, RpcSerialization } from 'effect/rpc';
 import { Socket } from 'effect/socket';
 
 import { api } from '@/server';
+import { probeServer } from '@/test/probe';
 
-/** The whole API on a test HTTP server, over a fresh in-memory database, with these actors. */
-export function testServerWith(actors: Layer.Layer<Actors>) {
-  return api(DatabasePglite()).pipe(
+/**
+ * The whole API and the probe package on a test HTTP server, over `database`,
+ * with these actors. Each package's service gets its test version.
+ */
+export function testApi<E, R>(
+  database: Layer.Layer<Database | Wake, E, R>,
+  actors: Layer.Layer<Actors> = ActorsTest(),
+) {
+  return api(database, [probeServer]).pipe(
     Layer.provide(actors),
     Layer.provide(WebhookSignatureTest),
     Layer.provideMerge(BunHttpServer.layerTest),
   );
 }
+
+/** The whole API on a test HTTP server, over a fresh in-memory database, with these actors. */
+export const testServerWith = (actors: Layer.Layer<Actors>) => testApi(DatabasePglite(), actors);
 
 /** The whole API on a test HTTP server, over a fresh in-memory database. */
 export const testServer = testServerWith(ActorsTest());
@@ -32,7 +43,7 @@ export const testServer = testServerWith(ActorsTest());
  * A test can give a wake of its own, such as one that cannot send.
  */
 export const apiProcess = (wake = WakePglite) =>
-  api(
+  testApi(
     Layer.merge(
       Layer.effect(Database)(
         Effect.gen(function* () {
@@ -41,10 +52,6 @@ export const apiProcess = (wake = WakePglite) =>
       ),
       Layer.fresh(wake),
     ),
-  ).pipe(
-    Layer.provide(ActorsTest()),
-    Layer.provide(WebhookSignatureTest),
-    Layer.provideMerge(BunHttpServer.layerTest),
   );
 
 /** The sync socket URL of the test server. */

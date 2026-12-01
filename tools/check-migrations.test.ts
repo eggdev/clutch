@@ -5,6 +5,7 @@ import path from 'node:path';
 
 import { findBase } from '@tools/check-base';
 import { checkMigrations } from '@tools/check-migrations';
+import { starterAt } from '@tools/kickoff-strip';
 
 function git(root: string, ...args: Array<string>) {
   const run = Bun.spawnSync(['git', '-C', root, ...args]);
@@ -59,6 +60,37 @@ test('a repository with no origin/main has no merged migrations', async () => {
     git(root, 'init', '-q', '-b', 'main');
     expect(findBase(root)).toBeNull();
     expect(checkMigrations(root, null)).toEqual([]);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("against the template's starter, a migration may go away but not change", async () => {
+  const root = await mkdtemp(path.join(tmpdir(), 'migrations-'));
+  try {
+    git(root, 'init', '-q', '-b', 'main');
+    git(root, 'config', 'user.email', 'test@example.com');
+    git(root, 'config', 'user.name', 'Test');
+    await write(root, 'KICKOFF.md', '# Kickoff\n');
+    await write(root, 'packages/notes/migrations/0001.sql', 'create table notes;');
+    await write(root, 'packages/access/migrations/0001.sql', 'create table spaces;');
+    git(root, 'add', '-A');
+    git(root, 'commit', '-qm', 'Initial commit');
+    git(root, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
+    git(root, 'rm', '-q', 'packages/notes/migrations/0001.sql');
+    await write(root, 'packages/access/migrations/0001.sql', 'create table spaces2;');
+    git(root, 'add', '-A');
+    const base = findBase(root);
+
+    expect(await starterAt(root, base ?? '')).toBe(true);
+    expect(checkMigrations(root, base, true)).toEqual([
+      'packages/access/migrations/0001.sql is changed. It reached main, so it never changes.',
+    ]);
+    // Any other base keeps the deletion held.
+    expect(checkMigrations(root, base)).toEqual([
+      'packages/access/migrations/0001.sql is changed. It reached main, so it never changes.',
+      'packages/notes/migrations/0001.sql is deleted. It reached main, so it never changes.',
+    ]);
   } finally {
     await rm(root, { recursive: true, force: true });
   }

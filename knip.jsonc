@@ -65,11 +65,16 @@
       // has no reader until the first screen uses it, and the contract check
       // loads each contract file by path. A `.native` file replaces its twin
       // in the native bundle, so the bundler loads it by suffix, which knip
-      // does not read.
+      // does not read. The `ui/`, `service/` and `testing/` files of a package
+      // are the building blocks that features and tests call, such as the
+      // design system's `List` or the sync engine's client queries. A new
+      // project keeps them before its first feature calls them.
       "entry": [
         "contract/*.ts",
         "runtime/*.native.{ts,tsx}",
-        "ui/*.native.{ts,tsx}",
+        "ui/*.{ts,tsx}",
+        "service/*.ts",
+        "testing/*.ts",
         "**/*.test.{ts,tsx}",
       ],
       "project": ["**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}"],
@@ -85,7 +90,10 @@
       // same holds for `poolState`, `records` and `settled` in testing/pool.ts,
       // for `callTool` in testing/tools.ts and for the screen checks in
       // testing/screen.ts, until a journey reads the pool, calls a tool or checks a screen.
+      // The step kit in testing/steps.ts offers each step, and a journey uses
+      // only some, such as `settled` once a journey waits for the pool.
       "entry": [
+        "testing/steps.ts",
         "testing/a11y.ts",
         "testing/visual.ts",
         "testing/outcome.ts",

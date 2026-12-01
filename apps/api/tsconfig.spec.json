@@ -15,6 +15,12 @@
       "path": "../../packages/identity/tsconfig.spec.json"
     },
     {
+      "path": "../../packages/sync/tsconfig.spec.json"
+    },
+    {
+      "path": "../../packages/access/tsconfig.spec.json"
+    },
+    {
       "path": "../../packages/notes/tsconfig.spec.json"
     }
   ]

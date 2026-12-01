@@ -177,7 +177,7 @@ A journey does not need the name of the page's database. `poolState` reads the
 one database that has the stores `records` and `transactions`. See
 [the pool helper](../../packages/journeys/testing/pool.ts).
 
-The [notes journey](../../features/notes/journeys/notes-sync.journey.ts) uses all four.
+The template's [notes journey](https://github.com/eggdev/clutch/blob/main/features/notes/journeys/notes-sync.journey.ts) uses all four.
 
 ## Screen findings
 
