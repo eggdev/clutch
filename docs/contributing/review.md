@@ -5,18 +5,18 @@ one reviewer, and a person who reviews reads the same list. Each rule has a
 trigger, and agent review applies only the rules that the diff triggers. A
 person tunes agent review by changing this page. The rules here are the
 rules that no lint rule, type or check enforces yet. When a check covers a
-rule, delete the rule from this page in the same PR. How the agent review job
-runs, and the labels each PR carries, are in [agent review](./agent-review.md).
+rule, delete the rule from this page in the same PR. The host check posts findings in one summary comment. Its execution and comment
+format are in [agent review](./agent-review.md).
 
 ## Finding levels
 
 Each finding has one level:
 
-| Level      | Means                                                        |
-| ---------- | ------------------------------------------------------------ |
-| `blocking` | The author fixes it or answers why not. It holds no merge.   |
-| `owner`    | The author weighs it with the owner. It holds no merge.      |
-| `note`     | The author reads it and decides. The change can merge as is. |
+| Level      | Means                                                                     |
+| ---------- | ------------------------------------------------------------------------- |
+| `blocking` | Sets `agent-review` to failure; the author fixes it and reruns the check. |
+| `owner`    | The author weighs it with the owner. It holds no merge.                   |
+| `note`     | The author reads it and decides. The change can merge as is.              |
 
 A rule below says which level it gives. When a rule does not say, the level is
 `note`.
@@ -24,8 +24,9 @@ A rule below says which level it gives. When a rule does not say, the level is
 ## Owner findings
 
 An `owner` finding tells the session to weigh a concern with the owner. It does
-not hold the merge, and neither does a `blocking` finding. A deterministic check
-holds a weaker journey: see [proof gates code](../principles/proof-gates-code.md).
+not fail the status by itself. A `blocking` finding sets `agent-review` to
+failure. Findings arrive in one summary comment, with their levels and paths.
+A deterministic check holds a weaker journey: see [proof gates code](../principles/proof-gates-code.md).
 The [weekly digest](./capabilities/factory-observability.md#weekly-digest) lists each `owner` finding of a merged pull request.
 An `owner` finding has two causes only. Start the finding with its level, `owner`, then name its cause,
 `hard core` or `weaker check`. Any other concern is a `note`, or `blocking`
