@@ -1,7 +1,7 @@
 /**
  * notes-crud: Create, read, edit and delete a note while keeping another note.
  * State: retained
- * Contract: docs/contributing/architecture/application.md
+ * Contract: notes/create, notes/rename, notes/delete, notes/of-space
  * Actor and platform: a space member, web and native.
  * Entry: home route /, then Open notes.
  * Isolation and cleanup: a runner-owned organization; only its own disposable notes are changed.

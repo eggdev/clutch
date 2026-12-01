@@ -1,7 +1,7 @@
 /**
  * <%= fileName %>-open: A user opens the <%= title %> screen.
  * State: draft. Replace the goal and the steps with the feature's real user goal.
- * Contract: docs/contributing/project-intent.md#end-to-end-journeys
+ * Contract: <record, command or load name from contract.json>
  * Actor and platform: the dev actor, web and native
  * Entry: the `/<%= fileName %>` route, until a button or link calls the gate
  * Prerequisites: the dev servers, from `mise exec -- bun run dev`

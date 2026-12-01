@@ -1,7 +1,7 @@
 /**
  * app-open: Opening the app shows its landing page.
  * State: retained
- * Contract: docs/contributing/architecture/application.md
+ * Contract: Note
  * Actor and platform: a visitor, web and native.
  * Entry: the home route /.
  * Isolation and cleanup: the runner owns the browser context or simulator session; no records are changed.

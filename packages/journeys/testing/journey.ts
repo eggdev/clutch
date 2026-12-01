@@ -1,6 +1,9 @@
+import { readFileSync } from 'node:fs';
+
 import { expect } from '@playwright/test';
 import type { Browser, Page } from '@playwright/test';
 import { accessible } from '@repo/journeys/testing/a11y';
+import { coreOf } from '@repo/journeys/testing/measure';
 import { ownOrganization } from '@repo/journeys/testing/organization';
 import { outcomes } from '@repo/journeys/testing/outcome';
 import { records, settled } from '@repo/journeys/testing/pool';
@@ -21,7 +24,7 @@ import type { Device, JourneyData, Step, Target } from '@repo/journeys/types/ste
  */
 
 /** The devices of a run: the page of the test, and what the second device needs. */
-type Devices = { first: Page; browser: Browser; baseURL?: string };
+type Devices = { first: Page; browser: Browser; baseURL?: string; core?: boolean };
 
 /** The locator of a target, on one page. */
 function locate(page: Page, target: Target) {
@@ -130,7 +133,7 @@ export async function runSteps(steps: ReadonlyArray<Step>, devices: Devices): Pr
   if (ownsClock) {
     await first.context().clock.install();
   }
-  const organization = await ownOrganization(first.context(), baseURL);
+  const organization = devices.core ? undefined : await ownOrganization(first.context(), baseURL);
   let second: { close: () => Promise<void>; page: Page } | undefined;
   const pageOf = async (device: Device): Promise<Page> => {
     if (device === 'first') {
@@ -141,7 +144,9 @@ export async function runSteps(steps: ReadonlyArray<Step>, devices: Devices): Pr
       if (ownsClock) {
         await context.clock.install();
       }
-      await ownOrganization(context, baseURL, organization);
+      if (!devices.core) {
+        await ownOrganization(context, baseURL, organization);
+      }
       const page = await context.newPage();
       second = { close: () => context.close(), page };
     }
@@ -165,9 +170,11 @@ export function journey(title: string, steps: ReadonlyArray<Step>): JourneyData 
     // The test is registered here, so its location is this file. The measures need the journey file, which is the first `.journey.ts` on the stack.
     const stack = new Error('The journey call, for its file.').stack ?? '';
     const file = /(?:file:\/\/)?([^\s()]+\.journey\.ts)/u.exec(stack)?.[1];
+    const core = file !== undefined && coreOf(readFileSync(file, 'utf-8')) !== null;
     const annotation = file === undefined ? [] : [{ type: 'journey-file', description: file }];
     test(title, { annotation }, async ({ page, browser, baseURL }) => {
       await runSteps(steps, {
+        core,
         first: page,
         browser,
         ...(baseURL === undefined ? {} : { baseURL }),
