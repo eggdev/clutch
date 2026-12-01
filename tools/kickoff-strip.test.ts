@@ -4,7 +4,7 @@ import { mkdtemp, readdir, readFile, rm, symlink, writeFile } from 'node:fs/prom
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { isStarter, nameOf, refusal, slug, strip, ticketPrefix } from '@tools/kickoff-strip';
+import { nameOf, refusal, slug, starterAt, strip, ticketPrefix } from '@tools/kickoff-strip';
 import { inRepo } from '@tools/testing/in-repo';
 
 const filesList = `version: 1
@@ -224,23 +224,33 @@ test('the project name comes from origin, and the ticket prefix from the name', 
   expect(ticketPrefix('42')).toBe('T');
 });
 
-const read = (at: Record<string, string>) => (file: string) => Promise.resolve(at[file] ?? null);
-
-test('a base is the starter only as the root commit of a template copy with KICKOFF.md', async () => {
-  const files: Record<string, string> = {
-    'KICKOFF.md': '# Kickoff\n',
-    'clutch.yaml': 'template:\n  repo: eggdev/clutch\n',
-  };
-  // The one commit that gh repo create --template makes.
-  expect(await isStarter(read(files), true)).toBe(true);
-  // A commit with a parent: a product that adds KICKOFF.md back, an installed project that lost
-  // its manifest, and Clutch itself or a fork of it. Each keeps its protection.
-  expect(await isStarter(read(files), false)).toBe(false);
-  // A root commit with an install manifest, or with no KICKOFF.md.
-  expect(await isStarter(read({ ...files, '.template-install/manifest.json': '{}' }), true)).toBe(
-    false,
-  );
-  expect(await isStarter(read({ 'clutch.yaml': files['clutch.yaml'] ?? '' }), true)).toBe(false);
+test('a commit is the starter only as the root commit of a full clone, with KICKOFF.md', async () => {
+  await inRepo({ 'KICKOFF.md': '# Kickoff\n' }, async (root) => {
+    const git = (...args: Array<string>) =>
+      Bun.spawnSync(['git', '-C', root, '-c', 'user.name=t', '-c', 'user.email=t@t', ...args])
+        .stdout.toString()
+        .trim();
+    git('init', '--quiet');
+    git('add', '--all');
+    git('commit', '--quiet', '--message', 'The template copy');
+    const first = git('rev-parse', 'HEAD');
+    expect(await starterAt(root, first)).toBe(true);
+    // A commit with a parent that has KICKOFF.md: a product that added it back, an installed
+    // project that lost its manifest, or Clutch and its forks.
+    git('commit', '--quiet', '--allow-empty', '--message', 'Later');
+    expect(await starterAt(root, 'HEAD')).toBe(false);
+    // In a shallow clone the boundary commit has no parent either, and it proves nothing.
+    const clone = `${root}-shallow`;
+    git('clone', '--quiet', '--depth', '1', `file://${root}`, clone);
+    expect(await starterAt(clone, 'HEAD')).toBe(false);
+    await rm(clone, { recursive: true, force: true });
+    // A root commit with an install manifest.
+    git('checkout', '--quiet', '--orphan', 'installed');
+    await Bun.write(path.join(root, '.template-install/manifest.json'), '{}');
+    git('add', '--all');
+    git('commit', '--quiet', '--message', 'An install');
+    expect(await starterAt(root, 'HEAD')).toBe(false);
+  });
 });
 
 test('the strip changes nothing when a clutch.yaml key names a prototype', async () => {

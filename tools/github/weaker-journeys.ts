@@ -259,14 +259,12 @@ const kitChange = (before: string, after: string) =>
     ? [`${after}: the PR changes the journey kit that proves every journey.`]
     : [];
 
-/** Whether `base` is still the template's starter: a root commit with KICKOFF.md and no install manifest. */
-async function starterBase(run: Run, base: string) {
-  const parent = await run(['git', 'rev-parse', '--verify', '--quiet', `${base}^`]);
-  return isStarter(async (file) => {
-    const result = await run(['git', 'show', `${base}:${file}`]);
+/** Whether `base` is still the template's starter. */
+const starterBase = (run: Run, base: string) =>
+  isStarter(async (args) => {
+    const result = await run(['git', ...args]);
     return result.ok ? result.out : null;
-  }, !parent.ok);
-}
+  }, base);
 
 /** Why the PR at `sha` weakens a journey or a budget. None means it does not. */
 export async function weakerJourneys(run: Run, defaultBranch: string, sha: string) {

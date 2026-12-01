@@ -119,31 +119,36 @@ async function git(root: string, ...args: Array<string>) {
   return (await proc.exited) === 0 ? out : null;
 }
 
+/** Runs git with these arguments, and gives its output, or null when it fails. */
+export type Git = (args: Array<string>) => Promise<string | null>;
+
 /**
- * Whether a base commit is still the template's starter, from positive
- * evidence only. `gh repo create --template` makes one root commit, a copy of
- * the template with KICKOFF.md and no install manifest, and kickoff runs on
- * the branch of the first feature, so `main` is still that commit when the
- * first pull request is checked. Its notes example and contract are Clutch's,
- * not a product's, so nothing is installed or released from it, and
- * replacing the example is no break. A commit with a parent is never the
- * starter: Clutch itself and its forks, a product that adds KICKOFF.md back,
- * an installed project that lost its manifest, and every later pull request.
- * `read` reads a file at the commit, and `root` says whether it has no parent.
+ * Whether `commit` is still the template's starter, from positive evidence
+ * only: the root commit that `gh repo create --template` made, in a full
+ * clone (a shallow clone's boundary commit has no parent either), with
+ * KICKOFF.md and no install manifest. Kickoff's first pull request replaces
+ * the notes example against it. Any other commit keeps every hold.
  */
-export async function isStarter(read: Read, root: boolean) {
+export async function isStarter(run: Git, commit: string) {
+  const [shallow, sha, roots] = await Promise.all([
+    run(['rev-parse', '--is-shallow-repository']),
+    run(['rev-parse', '--verify', '--quiet', `${commit}^{commit}`]),
+    run(['rev-list', '--max-parents=0', commit]),
+  ]);
+  const root =
+    shallow?.trim() === 'false' &&
+    Boolean(sha?.trim()) &&
+    (roots ?? '').split('\n').includes(sha?.trim() ?? '');
   return (
     root &&
-    (await read('KICKOFF.md')) !== null &&
-    (await read('.template-install/manifest.json')) === null
+    (await run(['show', `${commit}:KICKOFF.md`])) !== null &&
+    (await run(['show', `${commit}:.template-install/manifest.json`])) === null
   );
 }
 
 /** `isStarter` for a commit of the checkout at `root`. */
-export async function starterAt(root: string, commit: string) {
-  const parent = await git(root, 'rev-parse', '--verify', '--quiet', `${commit}^`);
-  return isStarter((file) => git(root, 'show', `${commit}:${file}`), parent === null);
-}
+export const starterAt = (root: string, commit: string) =>
+  isStarter((args) => git(root, ...args), commit);
 
 /** The repository name of the origin remote, or of the first remote. */
 export function nameOf(remotes: Array<{ name: string; url: string }>) {

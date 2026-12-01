@@ -146,14 +146,13 @@ test('a change to the journey kit holds', async () => {
 const notes = 'features/notes/journeys/notes-sync.journey.ts';
 /** A data journey in the shape of the template's notes-sync, kept here so a project can replace its notes. */
 const steps = `import { journey } from '@repo/journeys/testing/journey';
-import { accessible, button, field, fieldWith, fill, heading, holds, offline, onSecond, open, see, serverHolds, settled, submit, tap, tool, webOnly } from '@repo/journeys/testing/steps';
+import { accessible, button, fieldWith, heading, holds, offline, onSecond, open, see, serverHolds, settled, tap, tool, webOnly } from '@repo/journeys/testing/steps';
 import { createNote, noteRecord, notesOf } from '@repo/notes/contract/notes';
 
 const oneDevice = 'a native run has one device';
 const axe = 'axe reads a web page';
 const poolOfThePage = 'the runner reads the pool from the IndexedDB of the page';
 const noteTitle = 'Note title';
-const title = 'Journey note';
 const renamed = 'Journey note renamed';
 const offlineTitle = 'Journey note offline';
 const agent = 'Agent note';
@@ -167,17 +166,9 @@ export const notesSync = journey('a note syncs to another device, also after an 
   tap(button('Open notes')),
   see(heading('General', 1)),
   webOnly(onSecond(see(heading('General', 1))), oneDevice),
-  fill(field('New note'), title),
   tap(button('Add')),
-  see(fieldWith(noteTitle, title)),
-  fill(fieldWith(noteTitle, title), renamed),
-  submit(fieldWith(noteTitle, renamed)),
   see(fieldWith(noteTitle, renamed)),
   offline(true),
-  fill(fieldWith(noteTitle, renamed), offlineTitle),
-  submit(fieldWith(noteTitle, offlineTitle)),
-  see(fieldWith(noteTitle, offlineTitle)),
-  offline(false),
   tool(createNote, { spaceId: 'general', title: agent }),
   see(fieldWith(noteTitle, agent)),
   serverHolds(notesOf, 'general', 'title', [agent, offlineTitle]),
@@ -306,7 +297,9 @@ test("replacing the template's starter holds only a change to the journey kit, a
   const answers = (root: boolean, manifest: boolean): Parameters<typeof fake>[0] => [
     ['git merge-base', { out: 'b4se\n' }],
     ['git diff --name-status', { out: diff }],
-    ['git rev-parse --verify --quiet b4se^', root ? { ok: false } : { out: 'p4rent\n' }],
+    ['git rev-parse --is-shallow-repository', { out: 'false\n' }],
+    ['git rev-parse --verify --quiet b4se^{commit}', { out: 'b4se\n' }],
+    ['git rev-list --max-parents=0 b4se', { out: root ? 'b4se\n' : 'r00t\n' }],
     ['git show b4se:KICKOFF.md', { out: '# Kickoff\n' }],
     ['git show b4se:.template-install/manifest.json', manifest ? { out: '{}' } : { ok: false }],
     ['git show b4se:clutch.yaml', { out: 'budgets:\n  clicks: 3\n' }],
