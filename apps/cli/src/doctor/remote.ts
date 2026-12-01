@@ -173,24 +173,6 @@ export function remoteProber(options: { root: string; repo?: string; gh: Gh }) {
   };
 
   const probes: Record<string, (argument?: string) => Promise<RuleResult>> = {
-    /** `actions_secret:A|B`: the repository has an Actions secret named A or B. */
-    actions_secret: async (names) => {
-      const name = await repo();
-      if (!name) {
-        return unknown('no GitHub origin remote');
-      }
-      const response = await get(`repos/${name}/actions/secrets?per_page=100`);
-      if (response.status !== 200) {
-        return unknown(response.reason);
-      }
-      const found = new Set(
-        ((response.body as { secrets?: Array<{ name: string }> }).secrets ?? []).map(
-          (secret) => secret.name,
-        ),
-      );
-      const hit = (names ?? '').split('|').find((secret) => found.has(secret));
-      return hit ? pass(`GitHub Actions secret ${hit}`) : fail;
-    },
     /** `bot_review:a|b`: bot a or b reviewed or commented on one of the 10 latest pull requests. */
     bot_review: async (logins) => {
       const seen = await reviewers();

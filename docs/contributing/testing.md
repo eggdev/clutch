@@ -106,18 +106,14 @@ journey:
   tried, and why the cause was not found. `check-flaky-tests` fails on a removed
   entry with no reason, a missing issue or a future date. It also fails when a
   test call in the file still has the name.
-- The nightly [flake hunt](../../.github/workflows/flake-hunt.yml) runs the
-  tools tests 20 times on the same code. Each test that passes on some runs and
+- The nightly T3 flake hunt task runs the
+  tools tests 20 times on the same code. `tools/flake-hunt.ts` records each test that passes on some runs and
   fails on others gets a 14-day entry and a new issue, in one PR. The hunt files
   each issue with `clutch issues new`, titled `Fix the flaky test <file>: <name>`,
   and writes its id to the entry's `issue` field. The issue file is part of the
-  same PR. The entry's `since` is the day of the hunt. Its phase is the `FLAKE_ISSUE_PHASE` repository variable, `later` when
-  unset. The release bot opens the PR, so CI runs on it. The hunt uses no agent.
+  same PR. The entry's `since` is the day of the hunt. Its phase is the task argument, `later` when
+  unset. The scheduled session opens the PR, and local CI checks it.
   While its PR is open, the next hunt skips.
-- The same flake hunt runs each web journey 20 times on each device, with no
-  retry. It counts the first runs of each journey that failed. It only
-  measures, and never quarantines a journey. See
-  [flake hunt](./end-to-end-testing.md#flake-hunt).
 
 ## Slow tests
 

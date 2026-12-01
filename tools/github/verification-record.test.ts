@@ -292,39 +292,48 @@ test('the gate comes from clutch.yaml, and a bad value throws', async () => {
   await recordVerification(fakeGit('enforce', runtime), '/', { ...options, gate: false });
 });
 
-test('the web flow covers each workspace package that an app depends on', async () => {
+test('a web flow over the web app and the API covers each workspace package that they depend on', async () => {
   const repo = path.resolve(import.meta.dir, '../..');
   const read = async (file: string) => JSON.parse(await readFile(path.join(repo, file), 'utf-8'));
-  const verify = await read('.agents/skills/verify/verification.json');
-  const paths: Array<string> = verify.flows['notes-sync'].paths;
+  const verify: { flows: Record<string, { platform?: string; paths?: Array<string> }> } =
+    await read('.agents/skills/verify/verification.json');
   const queue = ['apps/web', 'apps/api'];
+  const needed: Array<string> = [];
   for (const folder of queue) {
     const manifest = await read(`${folder}/package.json`);
     for (const name of Object.keys({ ...manifest.dependencies, ...manifest.devDependencies })) {
       const dependency = name.startsWith('@repo/') ? `packages/${name.slice(6)}` : '';
       if (dependency && !queue.includes(dependency)) {
-        expect(paths).toContain(`${dependency}/**`);
+        needed.push(`${dependency}/**`);
         queue.push(dependency);
       }
     }
   }
+  const stacks = Object.values(verify.flows).filter(
+    ({ platform, paths = [] }) =>
+      platform === 'web' && paths.includes('apps/web/**') && paths.includes('apps/api/**'),
+  );
+  for (const { paths = [] } of stacks) {
+    expect(paths).toEqual(expect.arrayContaining(needed));
+  }
+});
+
+/** A journey flow of one platform, over the files of one app. */
+const journeyFlow = (platform: string, app: string) => ({
+  platform,
+  paths: ['features/notes/**', 'packages/sync/**', `${app}/**`],
+  commands: [['mise', 'exec', '--', 'bun', 'run', 'journey', 'notes-sync']],
 });
 
 test('native app edits require their native receipt and a web receipt cannot satisfy it', async () => {
   const repo = await repository();
-  const current = JSON.parse(
-    await readFile(
-      path.resolve(import.meta.dir, '../../.agents/skills/verify/verification.json'),
-      'utf-8',
-    ),
-  );
   await repo.commit(
     '.agents/skills/verify/verification.json',
     JSON.stringify({
       name: 'shop',
       flows: {
-        'notes-sync': current.flows['notes-sync'],
-        'notes-sync-native': current.flows['notes-sync-native'],
+        'notes-sync': journeyFlow('web', 'apps/web'),
+        'notes-sync-native': journeyFlow('native', 'apps/native'),
       },
     }),
   );

@@ -34,7 +34,11 @@ capabilities:
       status: waived,
       reason: 'CI deploys to no cloud provider. The Claude plan token has no OIDC exchange, and the release bot needs its GitHub App key. See docs/contributing/setup/ci-credentials.md.',
     }
-  security_agent_loop: adopted
+  security_agent_loop:
+    {
+      status: waived,
+      reason: 'Runs as a T3 scheduled task on the Spark; host schedules are not visible to repository detection.',
+    }
   worktree_parallel: adopted
   cloud_agent_vm: adopted
   mcp_config: adopted
@@ -43,20 +47,22 @@ capabilities:
   ci_failure_explainer: adopted
   flaky_quarantine: adopted
   a11y_checks: adopted
-  flake_hunter: adopted
+  flake_hunter:
+    {
+      status: waived,
+      reason: 'Runs as a T3 scheduled task on the Spark; host schedules are not visible to repository detection.',
+    }
   pr_size_limits: adopted
-  merge_queue: { status: waived, reason: Waits for its trigger in CL-906., issue: CL-906 }
+  merge_queue:
+    { status: waived, reason: 'GitHub Actions retired; pr merge judges and merges in the session.' }
   risk_tier_automerge: adopted
-  gardener_bots: adopted
+  gardener_bots:
+    {
+      status: waived,
+      reason: 'Runs as a T3 scheduled task on the Spark; host schedules are not visible to repository detection.',
+    }
   factory_observability: adopted
-# What the Auto-merge workflow does: off, dry-run or on. on queues GitHub's
-# auto-merge, with the release bot, for each PR in reach at the step, and never
-# while main is red. The step is how far it reaches: bots, then low, then
-# medium. Brendan approved the steps on 2026-10-30, the step low on
-# 2026-11-01, and the step medium on 2026-11-02, with the target of 80% of PRs
-# merging with no human. See
-# docs/contributing/decisions/0002-merge-most-prs-with-no-human.md and
-# .agents/skills/deliver/references/pull-requests.md#auto-merge.
+# bun run pr merge runs the judge in the session and merges as the user.
 automerge:
   mode: on
   # Bot PRs that pass the bot rule, and agent PRs whose risk tier is low or
@@ -89,6 +95,10 @@ pr_size:
       pr: 385
       max: 8600
       reason: Owner approved bundling wave 2 (CL-957, CL-958, CL-961, CL-963, CL-966, CL-969, CL-975, CL-976, CL-977, CL-981) into one PR to free the local runners, 2026-12-01.
+    - repository: eggdev/clutch
+      pr: 386
+      max: 1200
+      reason: Owner approved bundling wave 3 (CL-973, CL-985, CL-988) into one PR to free the local runners, 2026-12-01.
   exclude: []
 # clutch tickets ids are <prefix>-<number>, from 1000. See .clutch/README.md#tickets.
 tickets:
@@ -99,8 +109,8 @@ worktree:
   copy: [.env.local]
   setup: ['mise trust --quiet', 'mise exec -- bun install']
   check: mise exec -- bun run validate
-# The repositories that .github/workflows/weekly-digest.yml reads each Monday. The release
-# bot reads each one, so it must be installed on it. See
+# The repositories that the T3 weekly digest task reads each Monday. The local
+# gh user needs read access to each one. See
 # docs/contributing/capabilities/factory-observability.md#weekly-digest.
 fleet:
   - repo: eggdev/clutch

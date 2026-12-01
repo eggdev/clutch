@@ -1,6 +1,6 @@
 import { SyncGroupsFromAccess } from '@repo/access/service/access';
 import { Actors } from '@repo/identity/service/actors';
-import type { ServicesOf } from '@repo/sync/commands/server-change.server';
+import type { ServerChange, ServicesOf } from '@repo/sync/commands/server-change.server';
 import { HttpRoutes } from '@repo/sync/runtime/http-routes.server';
 import { JobRunner } from '@repo/sync/runtime/job-runner.server';
 import { syncSchedules } from '@repo/sync/runtime/jobs.server';
@@ -9,10 +9,14 @@ import { migrateSync } from '@repo/sync/runtime/migrate.server';
 import { SyncServer } from '@repo/sync/runtime/server.server';
 import { Database } from '@repo/sync/service/database';
 import { eventLog } from '@repo/sync/service/event-log';
+import type { EventLog } from '@repo/sync/service/event-log';
 import { OutboxLive } from '@repo/sync/service/jobs';
-import type { RouteServicesOf } from '@repo/sync/service/routes';
+import type { Outbox, RunnableJob } from '@repo/sync/service/jobs';
+import type { Route, RouteServicesOf } from '@repo/sync/service/routes';
 import { serverOf } from '@repo/sync/service/server-package.server';
+import type { ServerPackage } from '@repo/sync/service/server-package.server';
 import { SessionsLive } from '@repo/sync/service/sessions';
+import type { SyncGroups } from '@repo/sync/service/sync-groups';
 import type { Wake } from '@repo/sync/service/wake';
 import { Effect, Layer } from 'effect';
 import { HttpRouter, HttpServerResponse } from 'effect/http';
@@ -21,23 +25,20 @@ import { RpcSerialization } from 'effect/rpc';
 import { healthResponse } from '@/health-response';
 import { packages } from '@/packages';
 
-const { contracts, serverChanges, jobs, routes: packageRoutes, migrations } = serverOf(packages);
+/** The services that the API gives each server change, job and route of a package, beyond its own. */
+type ApiServices = Database | EventLog | Outbox | SyncGroups;
 
-/** The HTTP routes of the packages, and the MCP endpoint that serves each command with a `tool` declaration. */
-const routes = [
-  ...packageRoutes,
-  mcpRoute<ServicesOf<typeof serverChanges>>(serverChanges, contracts),
-];
-
-/** Runs the migrations of the sync engine, then of each package, before the server takes a request. */
-const migrated = Layer.effectDiscard(
-  Effect.gen(function* () {
-    const db = yield* Database;
-    for (const migrate of [migrateSync, ...migrations]) {
-      yield* migrate(db);
-    }
-  }),
-);
+/**
+ * A package that a test adds to the API's own packages. The engine's tests
+ * add one with a record in a space, a route and a job, so they keep their
+ * coverage when kickoff replaces the product packages. It may use only the
+ * services that the API gives.
+ */
+export type TestPackage = ServerPackage<
+  ReadonlyArray<ServerChange<ApiServices>>,
+  ReadonlyArray<RunnableJob<ApiServices>>,
+  ReadonlyArray<Route<ApiServices>>
+>;
 
 /**
  * `GET /health` answers 200, so the dev command can see that the API runs. Its
@@ -62,9 +63,33 @@ const health = Layer.effectDiscard(
  * provides test versions. Access names the sync groups that each actor may
  * load. The job runner runs the jobs that the outbox holds. The driver also
  * gives the wake, which tells the other processes of the server about each
- * commit and each sign-out.
+ * commit and each sign-out. A test may add packages of its own in `more`.
  */
-export function api<E, R>(database: Layer.Layer<Database | Wake, E, R>) {
+export function api<E, R>(
+  database: Layer.Layer<Database | Wake, E, R>,
+  more: ReadonlyArray<TestPackage> = [],
+) {
+  const {
+    contracts,
+    serverChanges,
+    jobs,
+    routes: packageRoutes,
+    migrations,
+  } = serverOf([...packages, ...more]);
+  /** The HTTP routes of the packages, and the MCP endpoint that serves each command with a `tool` declaration. */
+  const routes = [
+    ...packageRoutes,
+    mcpRoute<ServicesOf<typeof serverChanges>>(serverChanges, contracts),
+  ];
+  /** Runs the migrations of the sync engine, then of each package, before the server takes a request. */
+  const migrated = Layer.effectDiscard(
+    Effect.gen(function* () {
+      const db = yield* Database;
+      for (const migrate of [migrateSync, ...migrations]) {
+        yield* migrate(db);
+      }
+    }),
+  );
   return HttpRouter.serve(
     Layer.mergeAll(
       // The services of every server change, so a change of any package fits

@@ -1,13 +1,12 @@
 import { expect, test } from 'bun:test';
 
-import { createNote } from '@repo/notes/contract/notes';
-import { notesClient } from '@repo/notes/runtime/client';
 import { createPool } from '@repo/sync/runtime/pool';
 import { engine } from '@repo/sync/runtime/transport';
 import { SyncRpcs } from '@repo/sync/types/protocol';
 import { Effect, Schedule } from 'effect';
 import { RpcClient } from 'effect/rpc';
 
+import { addItem, probeClient } from '@/test/probe';
 import { socketClient, syncUrl, testServer } from '@/test/socket';
 
 function sessionStays() {
@@ -15,14 +14,9 @@ function sessionStays() {
 }
 
 test('a transaction into a group that the client did not load stops waiting', async () => {
-  const pool = createPool(notesClient.localChanges, notesClient.contract);
-  // The client loads only its eager groups, so it sees no note of the space.
-  pool.run(createNote, {
-    id: 'n1',
-    spaceId: 'general',
-    title: 'n1',
-    at: '2026-10-28T12:00:00.000Z',
-  });
+  const pool = createPool(probeClient.localChanges, probeClient.contract);
+  // The client loads only its eager groups, so it sees no item of the space.
+  pool.run(addItem, { id: 'n1', spaceId: 'general', title: 'n1' });
   const settled = Effect.sync(() => pool.snapshot().pending.length === 0).pipe(
     Effect.repeat({ until: (done) => done, schedule: Schedule.spaced('20 millis') }),
     Effect.as('settled'),
@@ -43,18 +37,13 @@ test('a transaction into a group that the client did not load stops waiting', as
 }, 30_000);
 
 test('a transaction accepted while no pull heard of it stops waiting on the next connection', async () => {
-  const pool = createPool(notesClient.localChanges, notesClient.contract);
+  const pool = createPool(probeClient.localChanges, probeClient.contract);
   const result = await Effect.runPromise(
     Effect.gen(function* () {
       const url = yield* syncUrl;
       // On the first connection, a first write settles, so the client holds
       // a sync ID past 0. Then its socket closes.
-      pool.run(createNote, {
-        id: 'n0',
-        spaceId: 'general',
-        title: 'n0',
-        at: '2026-10-28T12:00:00.000Z',
-      });
+      pool.run(addItem, { id: 'n0', spaceId: 'general', title: 'n0' });
       yield* Effect.gen(function* () {
         const client = yield* RpcClient.make(SyncRpcs);
         yield* Effect.forkScoped(engine(pool, client, 'digest', sessionStays));
@@ -66,12 +55,7 @@ test('a transaction accepted while no pull heard of it stops waiting on the next
       // The push goes on a socket with no pull, so no pull hears that the
       // server accepted it, as when the socket drops right after the push.
       // The transaction writes only to a group that the client did not load.
-      pool.run(createNote, {
-        id: 'n1',
-        spaceId: 'general',
-        title: 'n1',
-        at: '2026-10-28T12:00:00.000Z',
-      });
+      pool.run(addItem, { id: 'n1', spaceId: 'general', title: 'n1' });
       const outcomes = yield* Effect.gen(function* () {
         const client = yield* RpcClient.make(SyncRpcs);
         const batch = pool.unsent();

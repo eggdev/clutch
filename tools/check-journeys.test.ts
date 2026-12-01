@@ -285,19 +285,3 @@ export const pay = journey('pays', [steps.open('/'), steps.webOnly(steps.tool(co
     1,
   );
 });
-
-test('notes-sync cannot opt out of its contract references', async () => {
-  const source = readFileSync(
-    path.join(import.meta.dir, '../features/notes/journeys/notes-sync.journey.ts'),
-    'utf-8',
-  ).replace(
-    'Contract: Note, notes/create, notes/rename, notes/of-space',
-    'Contract: none (UI only)',
-  );
-  const problems = await inRepo(
-    { 'features/notes/journeys/notes-sync.journey.ts': source },
-    checkJourneys,
-  );
-  expect(problems).toHaveLength(1);
-  expect(problems[0]).toContain('cannot use tool, holds or serverHolds');
-});

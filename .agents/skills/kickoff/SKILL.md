@@ -173,9 +173,12 @@ before it.
 2. Remove the notes example: `packages/notes`, `features/notes`, the `Notes`
    route in `packages/application/ui/routes.ts`, its gate in
    `oxlint.config.ts`, its entries in `tsconfig.json`, each app's
-   `package.json`, `lib/packages.ts` and `src/app.ts`, `apps/api/src`, the
-   primitives registry and `.agents/skills/verify/verification.json`. Remove
-   each test that only exercised notes. Keep `packages/access` and the sync
+   `package.json`, `lib/packages.ts` and `src/app.ts`, `apps/api/src`
+   (including `WebhookSignatureTest` in `apps/api/src/test/socket.ts`), the
+   primitives registry, the notes, `app-open` and `app-open-native` flows in
+   `.agents/skills/verify/verification.json`, and
+   `.agents/skills/verify/features/README.md`. Remove each test that only
+   exercised notes. Keep `packages/access` and the sync
    engine.
 3. Generate the feature with
    `mise exec -- bun nx g @tools/generators:feature <name>`, and its packages

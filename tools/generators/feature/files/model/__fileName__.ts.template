@@ -1,8 +1,8 @@
 import { Component } from '@effect/ui';
 import { Schema } from 'effect';
 
-export const <%= className %>Model = Schema.Null;
-export const <%= className %>Message = Schema.Never;
+const <%= className %>Model = Schema.Null;
+const <%= className %>Message = Schema.Never;
 export const <%= propertyName %>Definition = {
   name: '<%= className %>Screen',
   model: <%= className %>Model,

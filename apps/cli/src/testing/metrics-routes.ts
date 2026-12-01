@@ -78,19 +78,16 @@ export const pullRoutes = (number: number, shape: Shape) => ({
     ...(shape.comments ?? []).map((body) => ({ event: 'commented', user: bot, body })),
     { event: 'merged', actor: shape.mergedBy },
   ],
-  [`repos/${repo}/commits/head${number}/check-runs`]: {
-    check_runs: [
-      {
-        name: 'validate',
-        status: 'completed',
-        conclusion: 'success',
-        completed_at: '2026-10-10T00:30:00Z',
-      },
-    ],
-  },
+  [`repos/${repo}/commits/head${number}/statuses`]:
+    number === 1
+      ? [
+          { id: 2, context: 'validate', state: 'success', created_at: '2026-10-10T00:04:00Z' },
+          { id: 1, context: 'validate', state: 'pending', created_at: '2026-10-10T00:00:00Z' },
+        ]
+      : [],
 });
 
-export const routes = {
+export const routes: Record<string, unknown> = {
   'search/issues': { items: [{ number: 1 }, { number: 2 }] },
   // An agent PR that auto-merge merged at the low step, with a lockfile that does not count.
   ...pullRoutes(1, {
@@ -126,109 +123,26 @@ export const routes = {
     { sha: 'm2', parents: [{ sha: 'm1' }], commit: { message: 'Revert "feat: add x"' } },
     { sha: 'm1', parents: [{ sha: 'm0' }], commit: { message: 'feat: add x' } },
   ],
-  [`repos/${repo}/commits/m0/check-runs`]: { check_runs: [] },
-  [`repos/${repo}/commits/m1/check-runs`]: {
-    check_runs: [
-      {
-        name: 'validate',
-        status: 'completed',
-        conclusion: 'failure',
-        completed_at: '2026-10-10T01:00:00Z',
-      },
-    ],
-  },
-  [`repos/${repo}/commits/m2/check-runs`]: {
-    check_runs: [
-      {
-        name: 'validate',
-        status: 'completed',
-        conclusion: 'success',
-        completed_at: '2026-10-10T02:15:00Z',
-      },
-    ],
-  },
-  // Agent review finished on each PR's only commit, 20 minutes after it opened. A cancelled run does not count.
-  [`repos/${repo}/actions/workflows/agent-review.yml/runs`]: {
-    workflow_runs: [
-      {
-        head_sha: 'c1',
-        status: 'completed',
-        conclusion: 'cancelled',
-        updated_at: '2026-10-10T00:05:00Z',
-      },
-      {
-        head_sha: 'c1',
-        status: 'completed',
-        conclusion: 'success',
-        updated_at: '2026-10-10T00:20:00Z',
-      },
-      {
-        head_sha: 'c2',
-        status: 'completed',
-        conclusion: 'failure',
-        updated_at: '2026-10-10T00:20:00Z',
-      },
-    ],
-  },
-  [`repos/${repo}/actions/runs`]: {
-    workflow_runs: [
-      {
-        conclusion: 'success',
-        run_started_at: '2026-10-10T00:00:00Z',
-        updated_at: '2026-10-10T00:04:00Z',
-      },
-    ],
-  },
-  // The CI workflow: one PR run in the period, which took 5 min, and one in the period before, which took 4 min.
-  [`repos/${repo}/actions/workflows/ci.yml/runs`]: {
-    workflow_runs: [
-      {
-        id: 901,
-        event: 'pull_request',
-        conclusion: 'success',
-        created_at: '2026-10-10T00:00:00Z',
-        run_started_at: '2026-10-10T00:00:00Z',
-        updated_at: '2026-10-10T00:05:00Z',
-      },
-      {
-        id: 900,
-        event: 'pull_request',
-        conclusion: 'success',
-        created_at: '2026-09-25T00:00:00Z',
-        run_started_at: '2026-09-25T00:00:00Z',
-        updated_at: '2026-09-25T00:04:00Z',
-      },
-    ],
-  },
-  // Its validate step took 90 s, against 60 s in the period before: a rise of 50%.
+  [`repos/${repo}/commits/m0/statuses`]: [],
+  [`repos/${repo}/commits/m1/statuses`]: [
+    { id: 1, context: 'validate', state: 'failure', created_at: '2026-10-10T01:00:00Z' },
+  ],
+  [`repos/${repo}/commits/m2/statuses`]: [
+    { id: 1, context: 'validate', state: 'success', created_at: '2026-10-10T02:15:00Z' },
+  ],
+  user: { login: 'local-runner' },
   ...Object.fromEntries(
-    [
-      [901, '2026-10-10T00:01:00Z', '2026-10-10T00:02:30Z'],
-      [900, '2026-09-25T00:01:00Z', '2026-09-25T00:02:00Z'],
-    ].map(([id, started, completed], index) => [
-      `repos/${repo}/actions/runs/${id}/jobs`,
-      {
-        jobs: [
-          {
-            name: 'validate',
-            steps: [
-              {
-                name: 'Set up job',
-                conclusion: 'success',
-                started_at: started,
-                completed_at: started,
-              },
-              // The older run has the step's name from before 2026-10-30.
-              {
-                name: index === 0 ? 'validate' : 'Run bun run validate',
-                conclusion: 'success',
-                started_at: started,
-                completed_at: completed,
-              },
-            ],
-          },
-        ],
-      },
+    [1, 2].map((n) => [
+      `repos/${repo}/commits/c${n}/statuses`,
+      [
+        {
+          id: 2,
+          context: 'agent-review',
+          state: n === 1 ? 'success' : 'failure',
+          created_at: '2026-10-10T00:20:00Z',
+        },
+        { id: 1, context: 'agent-review', state: 'pending', created_at: '2026-10-10T00:05:00Z' },
+      ],
     ]),
   ),
   [`repos/${repo}`]: { default_branch: 'main' },

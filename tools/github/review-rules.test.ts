@@ -157,7 +157,7 @@ const widened: Record<string, Array<string>> = {
     'a/__snapshots__/a.snap',
     'f/__screenshots__/a.png',
   ],
-  'A second door': ['.github/workflows/deploy.yml', 'factory/jobs/sync.ts'],
+  'A second door': ['.github/workflows/ci.yml', 'factory/jobs/sync.ts'],
   'A layout for one width': ['p/a.ts: "lg:flex-row"', 'p/a.ts: @media (width > 40rem)', 'p/a.scss'],
   'Keyboard first': ['p/keys.ts: if (event.key === "k")'],
   'A delete with no name guard': [

@@ -1,4 +1,5 @@
 import { findBase } from '@tools/check-base';
+import { starterAt } from '@tools/kickoff-strip';
 
 /**
  * A migration that reached `main` never changes. Migration `.sql` files live
@@ -6,6 +7,10 @@ import { findBase } from '@tools/check-base';
  * the working tree with a base commit on `main` and rejects a change, rename or
  * deletion of a migration that the base already has. A new migration passes.
  * Other files in the folder, such as the migration tool's journal, can change.
+ *
+ * Kickoff's first pull request replaces the notes example, so against the
+ * template's starter (see `starterAt` in tools/kickoff-strip.ts) a deleted
+ * migration passes. A change or a rename still fails there.
  *
  * The base comes from tools/check-base.ts. A repository with no remote default
  * branch has nothing on `main` yet, so the check passes. So does the first
@@ -28,7 +33,7 @@ function describe(status: string, after: string | undefined): string {
   return 'is changed';
 }
 
-export function checkMigrations(root: string, base: string | null): Array<string> {
+export function checkMigrations(root: string, base: string | null, starter = false): Array<string> {
   if (!base) {
     return [];
   }
@@ -42,7 +47,7 @@ export function checkMigrations(root: string, base: string | null): Array<string
     if (status === undefined || before === undefined) {
       throw new Error(`git diff returned a malformed migration entry: ${line}`);
     }
-    if (status.startsWith('A') || !migration.test(before)) {
+    if (status.startsWith('A') || (starter && status.startsWith('D')) || !migration.test(before)) {
       continue;
     }
     errors.push(`${before} ${describe(status, after)}. It reached main, so it never changes.`);
@@ -53,7 +58,7 @@ export function checkMigrations(root: string, base: string | null): Array<string
 if (import.meta.main) {
   const root = process.cwd();
   const base = findBase(root, process.env['CHECK_BASE']);
-  const errors = checkMigrations(root, base);
+  const errors = checkMigrations(root, base, base !== null && (await starterAt(root, base)));
   if (errors.length > 0) {
     console.error(
       [

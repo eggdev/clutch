@@ -1,7 +1,5 @@
 import { expect, test } from 'bun:test';
 
-import { sign } from '@repo/notes/service/webhook-signature';
-import { webhookTestSecret } from '@repo/notes/testing/webhook';
 import { SyncRpcs } from '@repo/sync/types/protocol';
 import { Deferred, Effect, Fiber, Stream } from 'effect';
 import { HttpServer } from 'effect/http';
@@ -9,7 +7,7 @@ import { RpcClient } from 'effect/rpc';
 
 import { deltasOnly, socketClient as client, testServer as server } from '@/test/socket';
 
-test('a signed webhook reaches each client, and the job runner then sends the space count', async () => {
+test('a route commit reaches each client, and the job runner then sends the job it asked for', async () => {
   const models = await Effect.runPromise(
     Effect.gen(function* () {
       const address = yield* HttpServer.addressFormattedWith((value) => Effect.succeed(value));
@@ -27,19 +25,17 @@ test('a signed webhook reaches each client, and the job runner then sends the sp
           Stream.runCollect,
           Effect.forkChild,
         );
-        // The first message comes after the subscription, so the webhook's note cannot be missed.
+        // The first message comes after the subscription, so the route's item cannot be missed.
         yield* Deferred.await(connected);
-        const body = JSON.stringify({
-          eventId: 'evt-api',
-          organizationId: 'org-test',
-          title: 'Imported',
-        });
-        const signature = yield* sign(webhookTestSecret, body);
         const response = yield* Effect.promise(() =>
-          fetch(`${address}/webhooks/notes`, {
+          fetch(`${address}/probe/items`, {
             method: 'POST',
-            body,
-            headers: { 'x-notes-signature': signature },
+            body: JSON.stringify({
+              eventId: 'evt-api',
+              organizationId: 'org-test',
+              spaceId: 'general',
+              title: 'Imported',
+            }),
           }),
         );
         expect(response.status).toBe(200);
@@ -47,5 +43,6 @@ test('a signed webhook reaches each client, and the job runner then sends the sp
       }).pipe(Effect.scoped, Effect.provide(client(url)));
     }).pipe(Effect.provide(server)),
   );
-  expect(models).toEqual(['Note', 'SpaceNoteCount']);
+  // The probe package's route writes an item, and its job marks the item after the commit.
+  expect(models).toEqual(['Item', 'ItemMark']);
 }, 15_000);

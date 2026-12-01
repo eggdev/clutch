@@ -314,12 +314,11 @@ test('apply replies in each thread, resolves the answered ones, reruns a flaky c
   expect(result.items.find((i) => i.ref === 'T1')?.action).toBe('fixed in feed123');
 });
 
-test("the owner's approval answers the threads left for the owner, with no model", () => {
+test('GitHub approval does not trigger a round; owner decisions use pr merge --owner', () => {
   const left = thread('T9', `The owner decides.\n\n${replyMarker}`);
   expect(plan(state({ threads: [left] }), now).skip).toBe('nothing to do');
   const next = plan(state({ threads: [left], approved: true }), now);
-  expect(next.triggers).toEqual(['owner-approved']);
-  expect(next.approvedThreads.map((t) => t.id)).toEqual(['T9']);
+  expect(next.triggers).toEqual([]);
   expect(next.threads).toEqual([]);
 });
 
@@ -332,6 +331,5 @@ test("the owner's approval never closes a blocking finding's thread", () => {
     ],
   };
   const next = plan(state({ threads: [blocking], approved: true }), now);
-  expect(next.approvedThreads).toEqual([]);
   expect(next.skip).toBe('nothing to do');
 });

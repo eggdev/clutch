@@ -1,6 +1,5 @@
 import { isAgentPr as agentRule } from '@tools/github/auto-merge-rules';
 import { roundsToday } from '@tools/github/babysit-log';
-import { isBlocking } from '@tools/github/babysit-read';
 import type { Comment, FailedCheck, PrState, Thread } from '@tools/github/babysit-read';
 
 /**
@@ -35,13 +34,7 @@ const machine = [
   /^Opened by the release bot/u,
 ];
 
-type Trigger =
-  | 'conflict'
-  | 'behind'
-  | 'red-check'
-  | 'open-thread'
-  | 'new-comment'
-  | 'owner-approved';
+type Trigger = 'conflict' | 'behind' | 'red-check' | 'open-thread' | 'new-comment';
 
 /** A failed check that the session could not fix: its failed run, its failing test when known, and its pushed fixes. */
 export type OwnerCheck = {
@@ -63,8 +56,6 @@ export type Plan = {
   failed: Array<FailedCheck>;
   threads: Array<Thread>;
   comments: Array<Comment>;
-  /** Threads left for the owner that the owner's approval of this head now answers. They need no model. */
-  approvedThreads: Array<Thread>;
   /** Failed checks that still fail after their third pushed fix in a row. Only the owner clears them. */
   ownerNow: Array<OwnerCheck>;
   /** Why no round runs, when none does. */
@@ -143,11 +134,6 @@ export function plan(state: PrState, now: string): Plan {
   const answered = new Set(state.log.answered);
   // A thread is open work until the babysitter has the last word in it.
   const threads = state.threads.filter((t) => !answeredByBabysitter(t.comments.at(-1)?.body ?? ''));
-  // The owner's approval of the head answers each thread the babysitter left for the owner.
-  // A blocking finding is never answered by the approval: only a fix closes it.
-  const approvedThreads = state.approved
-    ? state.threads.filter((t) => !threads.includes(t) && !isBlocking(t.comments[0]?.body))
-    : [];
   const comments = state.comments.filter(
     (c) =>
       !answered.has(c.id) && !answeredByBabysitter(c.body) && !machine.some((m) => m.test(c.body)),
@@ -165,7 +151,6 @@ export function plan(state: PrState, now: string): Plan {
     [state.failed.length > 0 && state.pending === 0, 'red-check'],
     [threads.length > 0, 'open-thread'],
     [comments.length > 0, 'new-comment'],
-    [approvedThreads.length > 0, 'owner-approved'],
   ];
   const triggers = work.filter(([on]) => on).map(([, trigger]) => trigger);
   const base = {
@@ -177,7 +162,6 @@ export function plan(state: PrState, now: string): Plan {
     failed: state.failed,
     threads,
     comments,
-    approvedThreads,
     ownerNow: state.pending === 0 ? checksForOwner(state) : [],
   } as const;
   const skip = (reason: string, stuck = false): Plan => ({ ...base, skip: reason, stuck });

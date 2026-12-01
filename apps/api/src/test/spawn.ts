@@ -2,8 +2,6 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { generalSpaceId } from '@repo/access/contract/access';
-
 /** The API's folder, where its commands run. */
 export const apiFolder = path.join(import.meta.dir, '..', '..');
 
@@ -80,9 +78,11 @@ export async function listening(child: ReturnType<typeof start>['child'], port: 
 /**
  * What a visitor meets on the API at `port`: the status of `GET /health` and
  * the access mode that it reports, the close code of the sync socket (or
- * `open` when it stays open for 2 seconds), and the status of an MCP call to
- * add a note and whether it added one. Each request claims the development
- * actor in its headers, so a Layer that trusted them would let it through.
+ * `open` when it stays open for 2 seconds), and the status of an MCP tool
+ * call. A call with an actor gets 200, even for a tool that does not exist,
+ * and a call with no session gets 401 before any tool runs. Each request
+ * claims the development actor in its headers, so a Layer that trusted them
+ * would let it through.
  */
 export async function visitorView(port: number) {
   const claim = {
@@ -108,19 +108,13 @@ export async function visitorView(port: number) {
       jsonrpc: '2.0',
       id: 1,
       method: 'tools/call',
-      params: {
-        name: 'notes_create',
-        arguments: { spaceId: generalSpaceId, title: 'A note' },
-      },
+      params: { name: 'any_tool', arguments: {} },
     }),
   });
-  const answer: { result?: { isError?: boolean } } = JSON.parse(call.ok ? await call.text() : '{}');
-  const added = answer.result?.isError === false;
   return {
     health: health.status,
     access: reported.access,
     socket: closed,
     tool: call.status,
-    added,
   };
 }

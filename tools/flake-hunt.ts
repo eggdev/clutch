@@ -7,7 +7,7 @@ import { testCases } from '@tools/junit';
 import { Option } from 'effect';
 
 /**
- * The nightly flake hunt. `.github/workflows/flake-hunt.yml` runs the tests
+ * The nightly flake hunt. A T3 scheduled task runs the tests
  * many times with `bun test --rerun-each` and a JUnit report. This script reads
  * the report, finds each test that passed on some runs and failed on others,
  * and quarantines each new one in `tools/flaky-tests.json` with a new issue.

@@ -5,7 +5,6 @@ import {
   answerChecks,
   answerComments,
   answerThreads,
-  closeApproved,
   fixes,
 } from '@tools/github/babysit-answer';
 import type { Answer, Context } from '@tools/github/babysit-answer';
@@ -146,7 +145,6 @@ export async function apply(
   };
   const items = [
     ...(await answerThreads(context)),
-    ...(await closeApproved(context)),
     ...(await answerComments(context)),
     ...(await answerChecks(context)),
   ];

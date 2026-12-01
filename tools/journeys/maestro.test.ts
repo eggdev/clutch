@@ -304,7 +304,8 @@ test('each data journey of this repository compiles to a native flow', async () 
       // One journey to a file, and each step has a native form or the `webOnly` mark.
       expect({ file, journeys: found.length }).toEqual({ file, journeys: 1 });
       for (const data of found) {
-        expect(toMaestro(data, 'com.example', { tools }).flow).toStartWith(
+        // A generated journey opens its own route, which needs the URL scheme of the app.
+        expect(toMaestro(data, 'com.example', { tools, scheme: 'example' }).flow).toStartWith(
           'appId: com.example\n---\n',
         );
       }
