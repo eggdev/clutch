@@ -92,9 +92,16 @@ repository's 1Password service account token in the neighboring `.op-token`
 file, also mode 600. Omit the environment setting if the project uses only the
 secrets file. Never commit either file. A referenced but absent secret stops
 the job before it starts; an intentionally empty alternative uses `NAME=`.
-Agent review is off until a credential exists; to enable it, add
-`CLAUDE_CODE_OAUTH_TOKEN` and `ANTHROPIC_API_KEY=` to the secrets file, add
-`agent-review` to the PR `checks` list, then restart the service.
+`agent-review` is a reserved host check, executed outside act. Add it to PR
+`checks` to use the machine's logged-in agent, with no API token or secrets file.
+The default command is `claude -p` with read tools and structured output. Configure
+one alternative per repository with `agent_review.command` (an argv array), for
+example `[codex, exec, --sandbox, read-only, --skip-git-repo-check, '-']`.
+The command reads its prompt on stdin and returns review JSON on stdout.
+`agent_review.timeout_minutes` defaults to 30. Missing CLI, login failure,
+malformed output or timeout reports an error. The check posts its findings list
+and fails for blocking findings. Draft PRs skip it. See
+[the review format](../../docs/contributing/agent-review.md).
 
 After saving config, run `systemctl --user restart local-ci`. Inspect
 `journalctl --user -u local-ci` for queued PR and push checks, then the commit's

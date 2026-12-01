@@ -84,3 +84,21 @@ test('detection on the template tree gives one result for each capability', asyn
     found.filter((item) => !['present', 'partial', 'missing', 'unknown'].includes(item.status)),
   ).toEqual([]);
 });
+
+test('host review detection needs the configured dispatch and blocking status implementation', async () => {
+  const registry = await loadRegistry(path.resolve(import.meta.dir, '../../../..'));
+  const entries = (registry.capabilities ?? []).filter((item) =>
+    ['ai_review_bot', 'ai_review_blocking'].includes(item.id),
+  );
+  expect(entries).toHaveLength(2);
+  await using repo = await gitRepo({
+    'apps/local-ci/src/review.ts': "state: blocking ? 'failure' : 'success'",
+    'apps/local-ci/src/config.ts': 'agent_review?: AgentReviewConfig;',
+    'apps/local-ci/src/main.ts': 'await io.runReview(request);',
+  });
+  const configured = await detect(repo.root, entries);
+  expect(configured.map((item) => item.status)).toEqual(['present', 'present']);
+  await Bun.write(path.join(repo.root, 'apps/local-ci/src/main.ts'), 'no host dispatch');
+  const missing = await detect(repo.root, entries);
+  expect(missing.every((item) => item.status !== 'present')).toBe(true);
+});
