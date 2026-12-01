@@ -19,16 +19,19 @@ as the service user; login stays in the agent's own account storage.
 
 Only allowlisted authors on same-repository branches run. Draft PRs skip review.
 The service reads Git objects without checking out the repository. Each review
-gets a fresh directory containing only `AGENTS.md`, `review-rules.md` and
-`pr.diff`. Instructions and rules come from the base commit; the diff is inert
+gets a fresh directory containing `AGENTS.md`, `review-rules.md`, `pr.diff`,
+`tools/guardrail-files.json`, `.clutch/risk.yaml` and `matched-rules.md`.
+Instructions, rules, guardrail paths and risk tiers come from the base commit.
+The service uses the pure deterministic trigger selector on the full diff and
+base guardrail context; its matched rules are both written and passed to the
+prompt. Unreadable triggers apply rather than hiding a rule. The diff is inert
 input. No repository hooks, settings, source checkout or Git directory is copied.
 
 Claude runs with `--restricted`, `--safe-mode`, empty `--setting-sources`, hooks
 disabled through `--settings`, and `--strict-mcp-config` with an empty MCP config.
 Skills, commands and Chrome are disabled. Its only tools are Read, Glob and Grep,
 confined to the fresh directory. User/project settings and pre-approved tool
-permissions are ignored. These flags were checked against the installed Claude
-CLI help. No fallback command runs.
+permissions are ignored. Flags match installed Claude CLI help; no fallback runs.
 
 The child environment is an allowlist of PATH, HOME, locale, terminal and TLS
 certificate paths, plus NO_COLOR. GitHub, provider, 1Password and arbitrary
@@ -73,19 +76,16 @@ The service alone writes the marker and Head line.
 
 Changes to the [findings reader](../../tools/github/findings.ts) and
 [merge reader](../../tools/github/auto-merge.ts) ship in lane L's separate PR.
-This posting PR does not provide those reader changes. Compatibility requires
-that reader PR as well; it must recognize the marker, head and escaped fields.
+Those readers' disposition tracking keeps owner findings from earlier heads
+visible. This posting PR does not provide those changes; compatibility requires
+the reader PR and support for escaped fields.
 
-The `agent-review` commit status succeeds when no blocking findings exist and
-fails when any exist. Owner and note findings remain visible for the author to
-answer. This is the owner's local-runner decision; the older advisory wording
-in the review rules does not turn a blocking result green. The status description
-and journal link to the posted comment. The deterministic weaker-journey gate
-still decides when a weakened journey needs the owner.
+The status succeeds with no blocking findings and fails otherwise. Owner and
+note findings stay visible for the author to answer. The status and journal link
+to the summary; the deterministic weaker-journey gate still applies.
 
-Retry through `local-ci rerun <owner>/<repo>#<number> agent-review`. Every new
-head gets a new review. A retained result for the same commit/job is reused until
-explicitly rerun. The former workflow's separate visual-model comparison is not
-part of this source-diff check.
+Retry with `local-ci rerun <owner>/<repo>#<number> agent-review`; new heads run
+automatically. Visual screenshot review remains a known gap: the former separate
+visual-model stages are outside this source-diff check.
 
 <!-- kickoff: Whether the agent-review job is a required status check on the main branch, and who reviews when the agent finds a blocking problem. -->

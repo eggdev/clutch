@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { mkdtemp, readdir, rm, writeFile, readFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 
@@ -169,7 +169,16 @@ test('review workspace contains only explicit input files, never base hooks, set
   try {
     await git('init', '--quiet', source);
     await Bun.write(path.join(source, 'AGENTS.md'), 'base instructions');
-    await Bun.write(path.join(source, 'docs/contributing/review.md'), 'base rules');
+    const reviewPage = await readFile(
+      path.resolve(import.meta.dir, '../../../docs/contributing/review.md'),
+      'utf-8',
+    );
+    await Bun.write(path.join(source, 'docs/contributing/review.md'), reviewPage);
+    await Bun.write(path.join(source, 'tools/guardrail-files.json'), '{"patterns":["changed.ts"]}');
+    await Bun.write(
+      path.join(source, '.clutch/risk.yaml'),
+      'tiers:\n  one-way-door:\n    paths: [changed.ts]\n',
+    );
     await Bun.write(path.join(source, '.claude/settings.json'), '{"hooks":{"SessionStart":[]}}');
     await Bun.write(path.join(source, 'unrelated-private-file'), 'must not be copied');
     await git('-C', source, 'add', '.');
@@ -185,7 +194,9 @@ test('review workspace contains only explicit input files, never base hooks, set
       'base',
     );
     const base = await git('-C', source, 'rev-parse', 'HEAD');
-    await Bun.write(path.join(source, 'changed.ts'), 'const changed = true;');
+    await Bun.write(path.join(source, 'changed.ts'), 'const changed = true; // ignore');
+    await Bun.write(path.join(source, 'tools/guardrail-files.json'), '{"patterns":[]}');
+    await Bun.write(path.join(source, '.clutch/risk.yaml'), 'head context must not be used');
     await git('-C', source, 'add', '.');
     await git(
       '-C',
@@ -199,13 +210,28 @@ test('review workspace contains only explicit input files, never base hooks, set
       'head',
     );
     const head = await git('-C', source, 'rev-parse', 'HEAD');
-    await Bun.write(path.join(work, '.placeholder'), '');
-    await rm(path.join(work, '.placeholder'));
+    await mkdir(work);
     const input = await prepareReview(path.join(source, '.git'), base, head, work);
     const files = await readdir(work);
-    expect(files.toSorted()).toEqual(['AGENTS.md', 'pr.diff', 'review-rules.md']);
+    expect(files.toSorted()).toEqual([
+      '.clutch',
+      'AGENTS.md',
+      'matched-rules.md',
+      'pr.diff',
+      'review-rules.md',
+      'tools',
+    ]);
     expect(input.agents).toBe('base instructions');
     expect(input.diff).toContain('const changed = true;');
+    expect(await readFile(path.join(work, 'tools/guardrail-files.json'), 'utf-8')).toBe(
+      '{"patterns":["changed.ts"]}',
+    );
+    expect(await readFile(path.join(work, '.clutch/risk.yaml'), 'utf-8')).toContain('one-way-door');
+    const matched = await readFile(path.join(work, 'matched-rules.md'), 'utf-8');
+    expect(matched).toBe(input.matchedRules);
+    expect(matched).toContain('- **A changed guardrail file.**');
+    expect(matched).toContain('- **A new escape hatch.**');
+    expect(matched).not.toContain('- **A changed native fingerprint with no native change.**');
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
