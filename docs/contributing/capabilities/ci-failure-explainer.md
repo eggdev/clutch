@@ -18,7 +18,7 @@ The session that built a pull request explains its own failures. No workflow wai
 2. Keep the step in [babysit-pr](../../../.agents/skills/babysit-pr/SKILL.md) that reads each red check with `pr failures` before it decides.
 3. Set `ci_failure_explainer` to `adopted` in `clutch.yaml`.
 
-A red default branch after a merge belongs to the session that merged: `pr merge` prints local CI's status of `main`, and the session reverts or fixes forward. See [rollback](../operations/rollback.md#auto-revert).
+A red default branch after a merge belongs to the session that merged. `pr merge` prints local CI's status of `main`, and the session reverts or fixes forward. See [rollback](../operations/rollback.md#auto-revert).
 
 ## Waive
 
