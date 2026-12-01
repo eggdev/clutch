@@ -123,12 +123,8 @@ const mergeable = (
   [`gh pr list --state open --base ${branch}`, { out: '[]' }],
 ];
 
-test('merge uses gh stack for a PR in a stack, and gh pr merge for a lone PR', async () => {
+test('merge pins a plain merge, then fetches and reads main, never a workflow', async () => {
   const clock = { now: () => 0, sleep: () => Promise.resolve() };
-  const stacked = fake(mergeable('10', 'cl-004', 'cl-007'));
-  await runPr(['merge', '10', '--owner'], stacked.run, noWrite, clock);
-  expect(stacked.calls).toContain('gh stack merge 10 --merge --yes');
-
   const lone = fake(mergeable('12', 'main', 'cl-024'));
   await runPr(['merge', '12', '--owner'], lone.run, noWrite, clock);
   const merged = lone.calls.indexOf('gh pr merge 12 --merge --match-head-commit h3ad');

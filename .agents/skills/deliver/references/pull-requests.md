@@ -260,8 +260,8 @@ stale reviews. So the owner approves a batch once:
    with 0 blocking findings and its head already marks the issue `done`.
 2. Ask the owner in this session's thread to agree to every PR in the stack in
    one sitting, with each PR's link.
-3. Run `bun run pr merge <top> --owner`. It merges the whole stack, bottom
-   up, in one step.
+3. Run `bun run pr merge <bottom> --owner`, then the same for each next PR.
+   GitHub retargets the next PR to the default branch after each merge.
 4. After the approval, push only a sync with the base or a blocking fix.
    GitHub dismisses the approval only when a push changes the PR's diff. A
    sync that merges or rebases a moved base, with no conflict, keeps it, as
@@ -301,9 +301,7 @@ the clean checkout, a ready PR and a passing status from the local CI login
 for each required check. The owner's word lifts a contract break or a major
 change, which the owner cannot approve on GitHub on a PR their own login
 opened. A plain merge is pinned to the head that was checked, with
-`--match-head-commit`. A PR in a stack
-needs `--owner`, since the judge takes only a PR whose base is the default
-branch.
+`--match-head-commit`.
 
 `merge` refuses while GitHub reports that the PR needs a review
 (`REVIEW_REQUIRED`) or has changes requested, and it names the reviewer. A
@@ -320,12 +318,11 @@ The owner is `automerge.owner` in `clutch.yaml`, else the
 default owner in `.github/CODEOWNERS`. A dismissed approval, or one on an older
 commit, does not count, and neither does another login's approval.
 
-With `--owner`, a PR whose base is the default branch merges plainly with a
-merge commit, pinned to its head, even at the bottom of a stack. GitHub then
-moves the PR above it onto the default branch. Only when GitHub refuses the
-plain merge for its stack does `merge` use `gh stack merge`. A PR whose base
-is another PR merges through `gh stack merge`, which merges every PR from the
-bottom up to that one, with merge commits.
+`merge` only ever makes a plain merge commit, pinned to the checked head. A
+stack merge would not keep that pin, so `merge` never runs one. The bottom
+PR of a stack merges like any other, and GitHub then retargets the next PR
+to the default branch. A PR whose base is another PR, or one that GitHub
+refuses for its stack, exits 1: merge the bottom PR of the stack first.
 
 Each merge to the default branch is a release. `merge` then waits for the run of
 `release.yml` on the merge commit, and prints the released version or the
@@ -429,8 +426,8 @@ It refuses a fork's PR. `automerge.mode` decides what it does:
   metrics` counts those reactions as `dryRunAgreement`.
 - `on` merges a PR that may merge at the step, with
   `gh pr merge --merge --match-head-commit <judged head>` as the user, and
-  comments that it merged. A PR in a stack merges through GitHub's
-  asynchronous merge API, still only at the judged head. Each agent PR also
+  comments that it merged. A PR that GitHub refuses for its stack is
+  refused, so nothing merges without the pin. Each agent PR also
   gets the dry-run verdict for the next step, so the owner can grade it before
   that step turns on. At the last step, `medium`, there is no next step, so
   `on` posts no verdict.
