@@ -76,11 +76,12 @@ encoded as numeric HTML entities; unsafe path characters are escaped too.
 Generated fields cannot introduce markers, Head lines, links, comments or mentions.
 The service alone writes the marker and Head line.
 
-Changes to the [findings reader](../../tools/github/findings.ts) and
-[merge reader](../../tools/github/auto-merge.ts) ship in lane L's separate PR.
-Those readers' disposition tracking keeps owner findings from earlier heads
-visible. This posting PR does not provide those changes; compatibility requires
-the reader PR and support for escaped fields.
+[agent-review.ts](../../tools/github/agent-review.ts) parses this comment and
+decodes its escaped fields for the
+[findings reader](../../tools/github/findings.ts) and the
+[status reader](../../tools/github/status.ts). The findings reader's
+disposition tracking keeps owner findings from earlier heads visible, and
+`pr merge` refuses a finding with no disposition.
 
 The status succeeds with no blocking findings and fails otherwise. Owner and
 note findings stay visible for the author to answer. The status and journal link
@@ -92,3 +93,27 @@ visual-model stages are outside this source-diff check.
 [CL-962](../../.clutch/issues/CL-962.md) tracks restoring that coverage.
 
 <!-- kickoff: Whether the agent-review job is a required status check on the main branch, and who reviews when the agent finds a blocking problem. -->
+
+## Labels
+
+Each PR carries labels that tools and people route on:
+
+| Label            | Set by                                                     | From                                                                                                                  |
+| ---------------- | ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `kind/<type>`    | `clutch labels`                                            | The conventional type of the PR title, such as `kind/fix`.                                                            |
+| `area/<part>`    | `clutch labels`                                            | Each workspace package or top folder the PR touches, such as `area/cli`.                                              |
+| `size/<S to XL>` | `clutch labels`                                            | The changed lines. Above `pr_size.warn` the run warns, and it never fails.                                            |
+| `risk/<tier>`    | `clutch labels`                                            | The paths in `.clutch/risk.yaml`. See [risk](../../apps/cli/README.md#risk).                                          |
+| `one-way-door`   | A person                                                   | The change is one-way. See [two-way and one-way doors](../principles/two-way-doors.md).                               |
+| `revert`         | `bun run pr revert`                                        | The merged PR's [revert](./operations/rollback.md#revert-a-merged-pull-request) started.                              |
+| `drill`          | A person                                                   | Add it to a merged PR before `pr revert` to rehearse a revert. The revert does not count toward the revert metric.    |
+| `needs-owner`    | `bun run pr ask`                                           | An issue waits for the owner, when no T3 thread can reach them. The issue holds the question in the fixed form.       |
+| `babysit:stuck`  | The [babysitter](../../.agents/skills/babysit-pr/SKILL.md) | A cap or a conflict stopped it. Its `## Babysit log` comment says why, and the session tells the owner in its thread. |
+| `babysit:off`    | A person                                                   | The babysitter leaves the PR alone.                                                                                   |
+
+`clutch labels` prints the `kind/`, `area/` and `size/` labels, and `clutch risk`
+gives the tier. No job applies them on each push. No job creates the other
+labels either: `bun run pr ask`, the babysitter and `pr revert` create the
+label that they add. `risk/one-way-door` comes from paths. `one-way-door` is a person's call
+about a change that the paths do not show, such as one that breaks a hard
+invariant.

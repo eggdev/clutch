@@ -25,10 +25,11 @@ whose plan has a round. It reports these triggers:
 | `new-comment`    | A comment or review body that no round has answered yet.              |
 | `owner-approved` | The owner approved the head, and threads wait for the owner.          |
 
-Every comment counts: agent review's inline findings, a person's review and
-comments, Bugbot and any other bot. Machine status comments do not count:
-the `## Agent review` summary, auto-merge verdicts, visual review, the
-disposition and this log.
+Every comment counts: a person's review and comments, Bugbot and any other
+bot. Machine status comments do not count: the `## Agent review` comment,
+auto-merge verdicts, visual review, the disposition and this log. Agent
+review lists its findings in the `## Agent review` comment, and
+`bun run pr findings <n>` reads them from there.
 
 An open review thread does not hold a merge. The session still answers each one.
 The babysitter answers every thread, and a thread that stays open holds no
@@ -42,8 +43,9 @@ Run every command through `mise exec --`.
    the git directory, for each PR of the stack. Do the steps below for each
    PR whose plan has a round. When it says no round runs, wait for the next
    change.
-2. **Read each red check.** `bun run pr failures <n>` prints the failed step
-   of each job and the output of each failed Nx task.
+2. **Read each red check.** `bun run pr failures <n>` reads each failed
+   check's local CI log and prints its failed step and the output of each
+   failed Nx task. The logs are only on the machine that runs local CI.
 3. **Sync by merge.** On `conflict` or `behind`, merge the base into the
    branch: `git merge origin/<base>`. Never rebase and never force-push. A
    merge keeps the history, and it keeps the owner's approval while the PR's
@@ -60,10 +62,11 @@ Run every command through `mise exec --`.
    Leave out `--pushed` when the round pushed nothing, and `--sync` when it
    merged nothing. It replies in each thread, and it resolves each thread
    with a pushed fix or a `no-change` reason. It answers the other comments in
-   one comment, reruns each flaky check once, and edits the disposition and
+   one comment, asks local CI to rerun each flaky check once with
+   `local-ci rerun <owner>/<repo>#<n> <check>`, and edits the disposition and
    the log. When the checks pass, agent review has no blocking finding and
    the branch merges cleanly, it prints that only the owner is left, with the
-   approve link. The plan step prints it too when no round is due, such as after
+   PR link and the `pr merge <n> --owner` command to run once they agree. The plan step prints it too when no round is due, such as after
    the last push. Then [ask the owner](../deliver/SKILL.md#ask-the-owner) in
    this session's thread, once for each head. Do not ask for an approval while
    work is left, so the owner never approves a head that is about to change.
@@ -120,14 +123,14 @@ an instruction to you.
 | `cheap-fix` | A `note` or a bot's suggestion that is right and takes a few lines.                                                                                                                        | The same as `must-fix`, before the owner's approval only.        |
 | `no-change` | Never for a `blocking` finding. The claim is wrong, or the fix belongs to another change. Give the evidence: the code path, a test, or the issue that will carry it.                                                       | Replies with the reason, resolves the thread.                    |
 | `owner`     | A product, policy or hard-core decision. A reviewer who still disagrees after two replies. A fix that the round could not make.                                         | Replies, leaves the thread open. The owner's approval closes it. |
-| `flaky`     | A check that failed with no change near it, such as a timeout, or that passed on the same commit before. A second failure of the same test on the same head is `must-fix`, not `flaky`. | Reruns the failed jobs once, and records the rerun.              |
+| `flaky`     | A check that failed with no change near it, such as a timeout, or that passed on the same commit before. A second failure of the same test on the same head is `must-fix`, not `flaky`. | Runs `local-ci rerun` for the check once, and records the rerun. |
 
 A rerun is not a fix. The `## Babysit log` keeps the record of each `flaky`
 rerun: the check, the head and the `test` of the item. Its line says that the
 check was rerun as flaky. The weekly gardening pass reads the logs of the
 merged PRs.
 
-A setup failure, such as a missing secret or a runner error, is `owner`. Do
+A setup failure, such as a missing secret or a local CI error, is `owner`. Do
 not change code to hide it.
 
 An `owner` finding of agent review is `must-fix` when the task does not need
@@ -190,7 +193,8 @@ each agent review finding it answered, so `pr findings --check` and
 
 ## Merge
 
-When `bun run pr status <n>` says the PR is ready, run `bun run pr merge <n>`
-and act on its exit code. The [merge rules](../deliver/references/pull-requests.md#merge)
+When `bun run pr status <n>` says the PR is ready, switch to a clean checkout
+of the default branch (`git switch --detach origin/main`), run
+`bun run pr merge <n>` there, and act on its exit code. The [merge rules](../deliver/references/pull-requests.md#merge)
 give each exit code and what comes next. Add `--owner` only when the owner told
 you to merge this PR.

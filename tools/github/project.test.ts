@@ -77,6 +77,7 @@ test('the pr commands run in a project made by clutch init', async () => {
     const env = {
       PATH: `${bin}${path.delimiter}${bunDir}${path.delimiter}${process.env['PATH']}`,
       XDG_CACHE_HOME: path.join(parent, 'cache'),
+      XDG_STATE_HOME: path.join(parent, 'state'),
       GIT_CONFIG_COUNT: '3',
       GIT_CONFIG_KEY_0: `url.${upstream}.insteadOf`,
       GIT_CONFIG_VALUE_0: 'https://github.com/eggdev/clutch.git',
@@ -202,6 +203,17 @@ test('the pr commands run in a project made by clutch init', async () => {
 
     // GitHub reports the commit that ready pushed, so pr wait sees its own head.
     const pushed = git(dir, 'rev-parse', 'HEAD').out.trim();
+    // Local CI's records of a finished agent review of that head: its log, its status and its comment.
+    const reviewLog = path.join(parent, 'state/local-ci/logs/o__r', pushed, 'agent-review.log');
+    await mkdir(path.dirname(reviewLog), { recursive: true });
+    await writeFile(reviewLog, 'Agent review CLI completed\n');
+    const reviewUrl = 'https://github.com/o/r/pull/7#issuecomment-1';
+    const review = {
+      id: 1,
+      url: reviewUrl,
+      login: 'ci-bot',
+      body: `## Agent review\n<!-- clutch-agent-review -->\nHead: ${pushed}\n\nNo findings.`,
+    };
     await writeFile(
       env.FAKE_GH,
       JSON.stringify({
@@ -227,20 +239,35 @@ test('the pr commands run in a project made by clutch init', async () => {
         'pr view 7': { out: JSON.stringify(pull) },
         'api repos/{owner}/{repo}/rules': { out: '["validate"]' },
         'pr list --state open --base': { out: '[]' },
-        'run list': {
-          out: JSON.stringify([
-            { headSha: 'abc', status: 'completed', conclusion: 'success', url: 'u' },
-          ]),
+        'repo view --json nameWithOwner': { out: 'o/r\n' },
+        'api user': { out: 'ci-bot\n' },
+        'api repos/o/r/rules': { out: '["validate"]' },
+        'api --paginate repos/o/r/commits/': {
+          out: [
+            { id: 1, context: 'validate', state: 'success', creator: 'ci-bot' },
+            {
+              id: 2,
+              context: 'agent-review',
+              state: 'success',
+              description: `0 blocking findings; ${reviewUrl}`,
+              creator: 'ci-bot',
+            },
+          ]
+            .map((status) => JSON.stringify(status))
+            .join('\n'),
         },
+        'api --paginate repos/{owner}/{repo}/issues/7/comments': { out: JSON.stringify(review) },
       }),
     );
     await appendFile(env.FAKE_GH_LOG, '-- github\n');
     expect(pr('status', '7').out).toContain('Ready to merge: yes');
     expect(pr('wait', '7', '--timeout', '1m')).toMatchObject({ code: 0 });
     expect(pr('failures', '7').out).toContain('No check failed.');
+    // pr merge runs from a clean checkout of the default branch, so the PR's code judges nothing.
+    git(dir, 'switch', '--quiet', '--detach', 'origin/main');
     const merge = pr('merge', '7', '--owner');
     expect(merge).toMatchObject({ code: 0 });
-    expect(merge.out).toContain('Run `bun run release` to publish.');
+    expect(merge.out).toContain('Merged #7 as abc.');
     const log = await readFile(env.FAKE_GH_LOG, 'utf-8');
     expect(log).toContain('pr merge 7 --merge');
     expect(log).not.toContain('eggdev');

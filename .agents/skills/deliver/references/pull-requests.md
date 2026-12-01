@@ -39,7 +39,7 @@ mise exec -- bun run pr open --title "<sentence>" --body-file <file>
 - To change only the body, run `bun run pr body <number> <file>`.
 - `open` writes the verification record as the first line of the
   "Verification" section. See [verification record](#verification-record).
-- `open` asks the release bot to open a new PR. See
+- `open` opens a new PR as the user, with the `gh` login. See
   [who opens the pull request](#who-opens-the-pull-request).
 - `open` marks the branch's issue `done` in the PR head, before it pushes. A
   merge can come as soon as the checks pass, so the merged default branch must
@@ -110,32 +110,25 @@ gh pr list --state merged --limit 200 --search 'merged:>=2026-11-17 in:body "Ver
 
 ### Who opens the pull request
 
-GitHub never lets a PR's author approve it. So that the owner can approve an
-agent's PR, the release bot opens it, and the owner stays the author of each
-commit:
+The session opens each PR with the user's own `gh` login, and the agent
+commits as the owner, with the owner's git identity and a `Co-Authored-By`
+trailer that names the agent. The contribution graph credits the owner. No
+workflow and no bot takes part: the repository runs no GitHub Actions.
 
-1. The agent commits as the owner, with the owner's git identity and a
-   `Co-Authored-By` trailer that names the agent. The contribution graph
-   credits the owner.
-2. `open` pushes the branch, then runs
-   `gh workflow run open-pr.yml --ref <default branch>` with the head, the base
-   and the title. That workflow mints the bot token in the `release`
-   environment, so the key stays limited to the default branch. It never checks
-   out or runs code from the branch. It only calls the pull request API.
-3. `open` waits up to 3 minutes for the PR, then sets the body as the owner.
-
-When the repository has no `CLUTCH_APP_ID` variable, or the default branch has
-no `open-pr.yml`, or the bot opens no PR in time, `open` opens the PR as the
-user. See [the release bot](../../../../docs/contributing/setup/releases.md#the-release-bot).
+GitHub never lets a PR's author approve it, so the owner cannot approve their
+own agent's PR on GitHub. The main ruleset asks for no approving review
+count. It asks only for a code owner's review on the paths that CODEOWNERS
+lists, and its bypass is the repository-admin role, so the owner's login
+merges a PR that waits for them. See [approval](#approval).
 
 ### Approval
 
 `.github/CODEOWNERS` lists the path rules of the `one-way-door` tier of
 `.clutch/risk.yaml`, and the main ruleset requires a code owner's approval. So
 GitHub requires the owner's approval on a PR that changes one of those paths.
-No repository role can bypass the ruleset, the owner's admin role included, so
-a one-way-door PR merges only with that approval. The release bot opens each
-agent PR, so the owner approves it on GitHub like any other PR from another author.
+The ruleset's bypass is the repository-admin role, so the owner's own login
+can still merge such a PR. The owner opens each agent PR through the session,
+so the owner cannot approve it on GitHub, and says so in the session instead.
 `tools/codeowners.ts` generates the file, and `check-agent-hooks` fails when it
 drifts. After a change to the one-way-door tier, run
 `mise exec -- bun tools/codeowners.ts --write`.
@@ -156,15 +149,16 @@ Four kinds of PR wait for the owner without a GitHub approval rule:
 Do not merge any of these kinds with `pr merge` until the owner says so. A model
 finding holds neither `pr status` nor `pr merge`. The session still answers it.
 
-The owner's approval is the last step. When `automerge.owner` in `clutch.yaml`
-approves the head commit, an `on` run of Auto-merge passes an agent PR at any
-tier, and lifts a weaker journey, a contract break and a major change. The bot rule still holds a bot
-PR, and a PR that a person opened is still refused. The required checks, a
-native journey job that failed or still runs, a draft, the base branch and a
-red `main` still hold any PR (`tools/github/auto-merge-rules.ts`). The
-session that watches the PR sees the approval and runs `bun run pr merge`
-again. A later push needs a new approval, and a later "Request changes" from
-the owner cancels it.
+The owner's word is the last step. Each PR opens with the owner's own login,
+and GitHub forbids an author to approve their own PR, so a GitHub approval
+cannot lift a hold. The session asks the owner in its thread. Once the owner
+agrees, the session or the coordinator runs `bun run pr merge <number>
+--owner`, which lifts the tier, a weaker journey, a contract break and a major
+change. It is still pinned to the head, and the clean checkout, the checks,
+the trusted statuses and the readiness gates still apply. A later push needs
+the owner's word again. The judge still lifts the holds for an approval from
+`automerge.owner` on a PR that another login opened, such as a bot's
+(`tools/github/auto-merge-rules.ts`).
 
 ## Follow a pull request to green
 
@@ -181,10 +175,10 @@ PR, and each change to its checks or reviews starts the next round. Elsewhere,
 | --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | `bun run pr status <number> [--json]`   | Before each decision. It shows the required checks, the agent review's blocking count, the dry-run verdict, the review decision and the mergeable state at the head commit. A PR that a rule still blocks, such as one waiting on a code-owner review, is not ready. |
 | `bun run pr wait <number> [--timeout 30m]` | After a push. It waits until no check is pending and GitHub shows the commit that the checkout has, then prints the status. It exits 0 when the PR is ready, 1 when it is not, and 2 at the timeout. |
-| `bun run pr failures <number>`          | When a check failed. It prints the failed step of each job, and the output of each failed Nx task, without ANSI codes. A job with no log, such as one that never started, gets its check run's annotations instead. |
+| `bun run pr failures <number>`          | When a check failed. It reads each failed check's local CI log, `~/.local/state/local-ci/logs/<owner>__<repo>/<sha>/<check>.log`, and prints the failed step and the output of every failed Nx task, without ANSI codes. It marks an observed task, which does not fail validate. On a machine that does not run local CI, it says that the log is not there. |
 | `bun run pr findings <number> [--check]` | After the checks finish, and after each new review. It lists every agent review finding from every head, and which ones the `## Review disposition` comment answers. See [answer each finding](#answer-each-finding). |
 | `bun run pr babysit <number>`           | At the start of each babysit round. It prints the round's plan for each PR of the stack, from the bottom up: each open thread, each unanswered comment, each failed check, and the sync that the branch needs. It keeps each plan in the git directory. |
-| `bun run pr babysit <number> --answers <file> [--pushed <sha>] [--sync merge]` | After you decide, fix, validate and push. It replies in each thread, resolves the answered ones, reruns each flaky check once, writes the disposition and the `## Babysit log`, and says when to ask the owner in the session's thread. `--stuck "<why>"` logs a round that a cap or a conflict stopped. |
+| `bun run pr babysit <number> --answers <file> [--pushed <sha>] [--sync merge]` | After you decide, fix, validate and push. It replies in each thread, resolves the answered ones, reruns each flaky check once with `local-ci rerun`, writes the disposition and the `## Babysit log`, and says when to ask the owner in the session's thread. `--stuck "<why>"` logs a round that a cap or a conflict stopped. |
 | `bun run pr sync <number, branch or id>` | When GitHub reports the PR as conflicting. The id is an issue id, such as `CL-117`, or a ticket id, such as `CL-1000`. It rebases on the PR's base, takes the base's copy of `.clutch/TRACKER.md` if an older branch still committed it, runs `validate` and pushes with a lease. It stops on any other conflict. For a stacked PR whose base was rewritten or merged, it replays only the PR's own commits, even when another clone rewrote the base. On a PR in the middle of a stack, it keeps the PRs above it linked. After a rebase that you finished by hand, it rebases as usual. |
 | `bun run pr ready <id> <number>`        | Optional, once the PR exists. It adds the PR link to the issue's `done` record, commits only the issue file as `chore(tracker): mark <id> done`, and pushes. It makes no commit when the issue already says `done` with that link. The release regenerates `.clutch/TRACKER.md` on `main`. |
 
@@ -199,28 +193,44 @@ release binary in a project.
 ### Answer each finding
 
 When the checks finish, the PR is not done until each agent review finding
-has an answer. Agent review posts one inline comment for each finding, and it
-reviews each new head again. A later review can leave out an older finding
-that no fix resolved, so read every head, not only the last one:
+has an answer. Agent review posts one `## Agent review` comment for each head,
+which lists each finding on one line, and it reviews each new head again. The
+comment posts with the owner's login, so its marker line,
+`<!-- clutch-agent-review -->`, selects it, and only the local CI login's
+comments count. See [agent review](../../../../docs/contributing/agent-review.md). A later review
+can leave out an older finding that no fix resolved, so read every head, not
+only the last one:
 
 ```sh
 mise exec -- bun run pr findings <number>
 ```
 
-It lists each finding by level and file, with its comment ids and the heads
-that raised it. It marks each one that the latest `## Review disposition`
+It lists each finding by level and file, with the heads that raised it. A
+marked comment in any other shape, such as a finding line with no rule, is
+malformed: it may hide a finding, so `pr findings` and `pr merge` refuse the
+PR until local CI reviews it again
+(`local-ci rerun <owner>/<repo>#<number> agent-review`).
+
+`pr status` and `pr merge` count the review of the head only when three
+records agree. The comment comes from the local CI login and is well formed.
+The latest `agent-review` status from that login on the head names that
+comment's link and its blocking count. Local CI's log of the review on this
+machine, `<sha>/agent-review.log` in its log folder, says the review ran to
+its end. Without such a review a PR is not ready, even before local CI posts
+any `agent-review` status, and `pr merge` refuses it, with `--owner` too. The three records share the owner's login
+and machine, so a local actor can still forge them. They stop a confused
+agent, such as one that pastes a review, and the owner accepted that risk. It marks each one that the latest `## Review disposition`
 comment answers. Post or edit that one comment, with one line for each finding:
 
 ```markdown
 ## Review disposition
 
-- blocking `docs/a.md` (4458028676): fixed in 443119f
-- owner `tools/x.ts` (4458080057, 4458124128): waits for the owner: approve the hatch
-- note `ci.yml` (4458028977): not fixed: it says the check got stronger
+- blocking `docs/a.md`: fixed in 443119f
+- owner `tools/x.ts`: waits for the owner: approve the hatch
+- note `ci.yml`: not fixed: it says the check got stronger
 ```
 
-A line answers a finding when it names one of its comment ids, or its path and
-its level. A `blocking` finding must not merge until it is fixed, so only
+A line answers a finding when it names its path and its level. A `blocking` finding must not merge until it is fixed, so only
 `fixed in <sha>` answers it. `pr findings <number> --check` exits 1 while a finding has no line,
 and `pr merge` refuses the PR until it passes. A new push can bring new
 findings, so run it again after each review. Auto-merge does not read the
@@ -264,10 +274,10 @@ stale reviews. So the owner approves a batch once:
 1. Before you ask the owner for approval, put your finished PRs in one stack
    with `open --base`, so `gh stack` links them bottom to top. Each PR is green,
    with 0 blocking findings and its head already marks the issue `done`.
-2. Ask the owner in this session's thread to approve every PR in the stack in
-   one sitting, with each approve link.
-3. Run `bun run pr merge <top> --owner`. It merges the whole stack, bottom
-   up, in one step.
+2. Ask the owner in this session's thread to agree to every PR in the stack in
+   one sitting, with each PR's link.
+3. Run `bun run pr merge <bottom> --owner`, then the same for each next PR.
+   GitHub retargets the next PR to the default branch after each merge.
 4. After the approval, push only a sync with the base or a blocking fix.
    GitHub dismisses the approval only when a push changes the PR's diff. A
    sync that merges or rebases a moved base, with no conflict, keeps it, as
@@ -278,35 +288,43 @@ stale reviews. So the owner approves a batch once:
 
 ## Merge
 
-The session that built the PR merges it, as soon as it is ready:
+The session that built the PR merges it, as soon as it is ready, from a clean
+checkout at the tip of the default branch:
 
 ```sh
+git switch --detach origin/main
 mise exec -- bun run pr merge <number>
 ```
 
-`merge` waits for the checks, then dispatches the
-[Auto-merge workflow](#auto-merge) from the default branch. The workflow judges
-the PR with the default branch's rules, under `automerge.mode` and
-`automerge.step` in `clutch.yaml`, and merges it with the release bot's token.
-The bot's merge starts CI on `main`, and the session's own token would not. When the judge holds the PR, `merge` prints the
-verdict and exits 3. The PR then waits for the owner: finish the work that does not
+`merge` refuses to run anywhere else: HEAD must equal `origin/<default
+branch>`, with no local change but `.clutch/friction.jsonl`. So the judge, the
+risk command and their dependencies are the default branch's code, never the
+PR's. `merge` waits for the checks, refuses a PR that `pr status` does not
+call ready, then runs the [auto-merge judge](#auto-merge) in the session. The
+judge reads `automerge.mode` and `automerge.step` from the default branch's
+`clutch.yaml`, with `git show origin/<default branch>:clutch.yaml`. When the judge lets the PR
+through, `merge` merges it as the user, with `gh pr merge --merge`, pinned to
+the judged head. When the judge holds the PR, `merge` prints the verdict and
+exits 3. The PR then waits for the owner: finish the work that does not
 depend on the answer, then ask in this session's thread, in the
-[fixed form](../SKILL.md#ask-the-owner), with the approve link that `merge`
-prints. The approval starts the judge again, so the PR merges even when the
-session has ended. A session that still runs sees the merge, and goes on to
-watch `main`.
+[fixed form](../SKILL.md#ask-the-owner), with the PR link that `merge`
+prints. Nothing merges the PR while the session is gone. Once the owner
+agrees, run `bun run pr merge <number> --owner`, as the hold message says.
 
 Add `--owner` only when the owner told this session to merge this PR. `merge`
-then merges with the session's own token, and skips the judge. A PR in a stack
-needs `--owner`, since the judge takes only a PR whose base is the default
-branch.
+then merges with the session's own login, and skips the judge. It still needs
+the clean checkout, a ready PR and a passing status from the local CI login
+for each required check. The owner's word lifts a contract break or a major
+change, which the owner cannot approve on GitHub on a PR their own login
+opened. A plain merge is pinned to the head that was checked, with
+`--match-head-commit`.
 
 `merge` refuses while GitHub reports that the PR needs a review
 (`REVIEW_REQUIRED`) or has changes requested, and it names the reviewer. A
 ruleset's code owner review leaves that decision empty, so `merge` also
 refuses a PR that GitHub reports as blocked while a review is still requested.
-The ruleset itself refuses such a merge too, since no repository role bypasses
-it. The check gives the message that names the reviewer.
+Only the repository-admin role bypasses the ruleset. The check gives the
+message that names the reviewer.
 
 `merge` also refuses a PR while an agent review finding, from any head, has no
 line in its `## Review disposition` comment. See
@@ -316,30 +334,27 @@ The owner is `automerge.owner` in `clutch.yaml`, else the
 default owner in `.github/CODEOWNERS`. A dismissed approval, or one on an older
 commit, does not count, and neither does another login's approval.
 
-With `--owner`, for a PR in a stack, `merge` merges every PR from the bottom up
-to that one, with merge commits. When one merge fails, none of them merge. For
-a PR that is not in a stack, it merges that PR with a merge commit. GitHub can
-still count a PR as stacked after the PRs below it merged. When GitHub refuses
-the plain merge for that reason, `merge` merges through the stack.
+`merge` only ever makes a plain merge commit, pinned to the checked head. A
+stack merge would not keep that pin, so `merge` never runs one. The bottom
+PR of a stack merges like any other, and GitHub then retargets the next PR
+to the default branch. A PR whose base is another PR, or one that GitHub
+refuses for its stack, exits 1: merge the bottom PR of the stack first.
 
-`merge` waits for no release. It prints "Run `bun run release` to publish",
-and you run `mise exec -- bun run release` after the merge, until the
-lifecycle lane makes `merge` call it. `merge` waits for CI's push run on the
-merge commit, under the
-[auto-revert](../../../../docs/contributing/operations/rollback.md#auto-revert)
-rules: a red run reruns its failed jobs once, and a second red run starts the
-revert of an auto-merged PR. Each wait lasts up to `--timeout`, 30 minutes by
-default. `merge` exits 0 only when `main` is green at the merge. When it exits
-1 after a revert started, drive the revert PR to the merge before you report
-the task.
+Each merge to the default branch is a release. `merge` then waits for the run of
+`release.yml` on the merge commit, and prints the released version or the
+failed run. Then it prints local CI's latest status of each required check on
+`main`, which local CI's push mode posts. It does not wait for them. When
+`main` turns red, revert the PR with `bun run pr revert <number>`, as
+[rollback](../../../../docs/contributing/operations/rollback.md#revert-a-merged-pull-request)
+says.
 
 The exit code of `merge` says what comes next:
 
 | Exit | Meaning                                 | Next                                                                            |
 | ---- | --------------------------------------- | ------------------------------------------------------------------------------- |
-| 0    | Merged, and `main` is green.            | Report the task done.                                                           |
-| 1    | `merge` refused before it merged, or `main` went red. | Read the output. When a revert started, babysit the revert PR and merge it.     |
-| 3    | The judge holds the PR for the owner.   | Finish the work that does not depend on the answer. Ask in this session's thread, in the fixed form, with the approve link. The approval merges the PR. |
+| 0    | Merged. The output ends with local CI's status of `main`. | Report the task done. When `main` is red at the merge, revert or fix forward. |
+| 1    | `merge` refused before it merged: the checkout is not the default branch, a check failed, or the PR is not ready. | Read the output, fix what it names, and run `merge` again.                      |
+| 3    | The judge holds the PR for the owner.   | Finish the work that does not depend on the answer. Ask in this session's thread, in the fixed form, with the PR link. After the owner agrees, run `merge <number> --owner`. |
 
 The default branch takes no direct pushes, so a task cannot become `done`
 after its merge. The PR head makes it so: `open` commits the task as `done`
@@ -348,20 +363,15 @@ merge, set its task back to `todo` in the next branch.
 
 ## Auto-merge
 
-The Auto-merge workflow (`.github/workflows/auto-merge.yml`) judges one pull
-request of this repository, never a fork's. No schedule starts it. It runs
-when `pr merge` dispatches it, when the owner approves a head, and when CI or
-agent review completes on an agent's `clutch/` PR, a `revert/` PR or a bot's
-`renovate/` or `gardening/` PR. A green agent PR merges with no
-session. A session that is still working keeps its PR a draft. When CI turns
-green on the default branch, each open agent PR is judged again, since a red `main` may
-have held it. An agent PR is one that the release
-bot opens, so its author is a bot. The workflow also judges a PR on a
-`clutch/cl-NNN-<slug>` branch, which an agent makes, as a fallback for a project
-whose release bot is not set up. A bot PR's branch starts with `renovate/`,
-`gardening/` or `revert/`, and its author is a bot. Any other
-PR is a person's. The workflow logs that it is not judged, and it posts no
-comment on it.
+The auto-merge judge (`tools/github/auto-merge.ts`) judges one pull request of
+this repository, never a fork's. `bun run pr merge` runs it in the session, as
+the user. No workflow and no schedule runs it, so a PR merges only while a
+session drives it. An agent PR is one on a `clutch/cl-NNN-<slug>` branch,
+which an agent makes, or one that a bot opened. A bot PR's branch starts with
+`renovate/`, `gardening/` or `revert/`, and its author is a bot. A `revert/`
+PR may also come from the local CI login, since `bun run pr revert` opens it
+as the user. Any other PR is a person's. The judge says that it is not
+judged, and it posts no comment on it.
 
 `automerge.step` in `clutch.yaml` sets how far auto-merge reaches. Each step
 takes the PRs of the steps before it:
@@ -372,11 +382,11 @@ takes the PRs of the steps before it:
 | `low`    | Also agent PRs that `clutch risk` gives `low`.                                                |
 | `medium` | Also agent PRs that it gives `medium`. |
 
-The revert rule: a `revert/<number>` PR, which the Revert workflow opens, merges
+The revert rule: a `revert/<number>` PR, which `bun run pr revert` opens, merges
 at every step. It merges when auto-merge merged PR `<number>` and the revert's
 own `clutch risk` tier is `low` or `medium`. It may merge while `main` is red,
 because it is the fix. A revert of a PR that a person merged waits for a person.
-See [auto-revert](../../../../docs/contributing/operations/rollback.md#auto-revert).
+See [rollback](../../../../docs/contributing/operations/rollback.md#revert-a-merged-pull-request).
 
 A person tightens a path from its `risk-tighten` issue.
 
@@ -397,9 +407,15 @@ At each step, the PR also needs all of these:
 
 - It is open, not a draft, and its base is the default branch. A stacked PR
   waits.
-- The latest run of each required check of the default branch succeeded on its head commit. Only runs that the GitHub
-  Actions app reported count, as in the main ruleset. A run with the same name
-  from another app or token counts for nothing.
+- The latest status of each required check of the default branch succeeded
+  on its head commit. Local CI posts these commit statuses. Only statuses that
+  the local CI login created count: `CLUTCH_CI_LOGIN`, else the `gh` user. A
+  status with the same name from another login counts for nothing. This is
+  weaker proof than a check run of the GitHub Actions app. Local CI, the
+  session and the owner share one login, so no evidence on GitHub is
+  unforgeable by a local actor. The rules guard against a confused agent, not
+  an attacker on the owner's machine, and the owner accepted that risk on
+  2026-12-01.
 - No required check is red on the default branch's latest commit. A red
   `main` stops every auto-merge until it is green again, except a revert PR.
 - The PR weakens no journey or budget, and removes no screen or route, by the
@@ -413,34 +429,31 @@ At each step, the PR also needs all of these:
   approval of the head lifts this.
 - No native journey job failed or is running on its head.
 
-The workflow runs only from the default branch, with the default branch's
-rules, so a PR cannot change the rules that judge it. It refuses a fork's PR,
-because the run gets this repository's token. `automerge.mode` decides what it
-does:
+The judge runs from a clean checkout of the default branch, and reads
+`clutch.yaml` and `tools/guardrail-files.json` from `origin/<default branch>`
+with `git show`, so a PR cannot change the code or the settings that judge it.
+It refuses a fork's PR. `automerge.mode` decides what it does:
 
-- `off` prints the verdict in the job summary.
+- `off` prints the verdict.
 - `dry-run` comments its verdict at the step, once for each head commit of an
   open, ready agent PR: "would auto-merge", or "would not auto-merge" with the
   reasons. It waits until every required check has finished. The comment asks
   the owner to react 👍 when they agree and 👎 when they do not. `clutch
   metrics` counts those reactions as `dryRunAgreement`.
-- `on` runs `gh pr merge --auto --merge` with the release bot token, for a
-  PR that may merge at the step, and comments that the merge is queued. A
-  separate `merge` job does that in the `release` environment, which holds the
-  bot's key and admits only the default branch. The merge is pinned to the
-  judged head commit. GitHub merges it with a merge commit once the required
-  checks pass, and `pr merge` waits for that. A merge made with
-  the default token starts no workflow, so the bot's token keeps the release
-  and CI running on `main`. Each agent PR also gets the dry-run verdict for the
-  next step, so the owner can grade it before that step turns on. At the last
-  step, `medium`, there is no next step, so `on` posts no verdict.
+- `on` merges a PR that may merge at the step, with
+  `gh pr merge --merge --match-head-commit <judged head>` as the user, and
+  comments that it merged. A PR that GitHub refuses for its stack is
+  refused, so nothing merges without the pin. Each agent PR also
+  gets the dry-run verdict for the next step, so the owner can grade it before
+  that step turns on. At the last step, `medium`, there is no next step, so
+  `on` posts no verdict.
 
 The `gh` reads of these scripts are retried on a transient GitHub error (a 5xx,
 a timeout or a reset connection), up to 3 tries. A write is never retried,
 because a 5xx on a write may have taken effect.
 
-To stop one queued merge, run `gh pr merge --disable-auto <number>`. To stop
-every merge that the judge would make, set `automerge.mode` to `dry-run`.
+To stop every merge that the judge would make, set `automerge.mode` to
+`dry-run` on the default branch.
 
 ### Grade the verdicts
 

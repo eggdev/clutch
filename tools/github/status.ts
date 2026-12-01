@@ -1,12 +1,12 @@
 import path from 'node:path';
 
-import { changedFiles, ownerApproved, ownerFindings } from '@tools/github/auto-merge';
+import { issueComments, trustedReview } from '@tools/github/agent-review';
+import { changedFiles, ownerApproved } from '@tools/github/auto-merge';
 import { marker } from '@tools/github/auto-merge-rules';
 import { contractBreaks } from '@tools/github/contract-breaks';
 import { must } from '@tools/github/github';
 import type { Clock } from '@tools/github/github';
 import { majorChange } from '@tools/github/major-change';
-import { ownerCount } from '@tools/github/owner-reviews';
 import type { Run } from '@tools/github/stack';
 
 type State = 'pass' | 'fail' | 'pending' | 'skipped';
@@ -21,7 +21,6 @@ type Rollup = {
   state?: string;
   detailsUrl?: string;
   targetUrl?: string;
-  startedAt?: string;
 };
 
 const failed = new Set([
@@ -48,74 +47,6 @@ function checkOf(item: Rollup): Check {
     return { name, state: 'skipped', url };
   }
   return { name, state: failed.has(result ?? '') ? 'fail' : 'pending', url };
-}
-
-/** The review text without Markdown emphasis or code marks, which the agent words around levels. */
-const plain = (body: string) => body.replaceAll(/[*`]/gu, '');
-
-/**
- * The blocking count in an agent review comment. The agent words it in several
- * ways: "Blocking findings: 0", "Blocking: 0", "Findings: 1 (0 blocking)",
- * "0 blocking", "No `blocking` findings" or "Findings (2, all `note`; none blocking)".
- */
-export function blockingCount(body: string) {
-  const text = plain(body);
-  const match =
-    /blocking(?: findings)?:\s*(\d+)/iu.exec(text) ??
-    /blocking findings\s+(\d+)/iu.exec(text) ??
-    /(\d+)\s+blocking\b/iu.exec(text) ??
-    undefined;
-  if (match) {
-    return Number(match[1]);
-  }
-  // Only when no count is written: "No blocking findings", "No findings" or "none blocking".
-  return /\bno (?:blocking )?findings\b|\bnone blocking\b/iu.test(text) ? 0 : null;
-}
-
-type Comment = { body: string; login: string; createdAt?: string };
-
-/** The comments on a PR, oldest first. */
-async function comments(run: Run, number: string): Promise<Array<Comment>> {
-  const out = await must(run, [
-    'gh',
-    'api',
-    '--paginate',
-    `repos/{owner}/{repo}/issues/${number}/comments?per_page=100`,
-    '--jq',
-    '.[] | {body, login: .user.login, createdAt: .created_at}',
-  ]);
-  return out
-    .split('\n')
-    .filter(Boolean)
-    .map((line) => JSON.parse(line) as Comment);
-}
-
-/** Whether a note was posted after the run that started at `started`. Without either time, it counts. */
-const postedInRun = (note: Comment, started?: string) =>
-  started === undefined || note.createdAt === undefined || note.createdAt >= started;
-
-/** The bot's latest agent review summary among `posted`, or undefined. */
-function latestReview(posted: Array<Comment>) {
-  return posted
-    .filter((note) => note.login.endsWith('[bot]'))
-    .findLast((note) => note.body.trimStart().startsWith('## Agent review'));
-}
-
-/**
- * The summary of this head's agent-review run, or undefined. With no credential the
- * run posts none, so an earlier head's summary is not this head's.
- */
-function thisRunsReview(posted: Array<Comment>, started?: string) {
-  const latest = latestReview(posted);
-  return latest && postedInRun(latest, started) ? latest : undefined;
-}
-
-/**
- * The blocking count of the head, from the agent review summary. No summary means the
- * review did not run, so the count stays unknown.
- */
-function blockingOf(review: Comment | undefined): number | null {
-  return review === undefined ? null : blockingCount(review.body);
 }
 
 const root = path.resolve(import.meta.dir, '../..');
@@ -176,8 +107,43 @@ async function requiredChecks(run: Run, branch: string) {
 /** The verdict of a dry-run comment. */
 const verdict = (body: string) => (/would not auto-merge/u.test(body) ? 'would not' : 'would');
 
+/**
+ * The PR's comments, and its agent review of `head` that local CI's records
+ * agree on, with its blocking and owner counts. The review and the dry run
+ * post with the owner's login, so their markers select them.
+ */
+async function readReview(run: Run, number: string, head: string, logs?: string) {
+  const posted = await issueComments(run, number);
+  const repo = await must(run, [
+    'gh',
+    'repo',
+    'view',
+    '--json',
+    'nameWithOwner',
+    '--jq',
+    '.nameWithOwner',
+  ]);
+  const trusted = await trustedReview(run, {
+    repo,
+    head,
+    comments: posted,
+    ...(logs === undefined ? {} : { root: logs }),
+  });
+  const levelCount = (level: string) =>
+    trusted.review?.findings.filter((finding) => finding.level === level).length ?? 0;
+  return {
+    posted,
+    agentReview: {
+      posted: trusted.review !== undefined,
+      blocking: trusted.review === undefined ? null : levelCount('blocking'),
+      owner: levelCount('owner'),
+      ...(trusted.problem === undefined ? {} : { problem: trusted.problem }),
+    },
+  };
+}
+
 /** Everything a person or an agent asks before a merge, in one read. */
-export async function prStatus(run: Run, number: string) {
+export async function prStatus(run: Run, number: string, options: { logs?: string } = {}) {
   const out = await must(run, [
     'gh',
     'pr',
@@ -207,22 +173,11 @@ export async function prStatus(run: Run, number: string) {
       checks.find((check) => check.name === name) ?? { name, state: 'pending' as State, url: '' },
   );
   const all = [...checks, ...required.filter((check) => !checks.includes(check))];
-  // Only a bot posts the review and the dry run. A person's comment that quotes one does not count.
-  const posted = await comments(run, number);
-  const notes = posted.filter((note) => note.login.endsWith('[bot]'));
-  const agentRun = (pr.statusCheckRollup ?? []).find(
-    (item) => (item.name ?? item.context) === 'agent-review',
-  );
-  const reviewComment = thisRunsReview(posted, agentRun?.startedAt);
-  const dryRun = notes.findLast((note) => note.body.includes(marker(pr.headRefOid)));
+  const { posted, agentReview } = await readReview(run, number, pr.headRefOid, options.logs);
+  const dryRun = posted.findLast((note) => note.body.includes(marker(pr.headRefOid)));
   const count = (state: State) => all.filter((check) => check.state === state).length;
-  const blocking = blockingOf(reviewComment);
-  // The annotations of the latest agent-review run on the head decide whether an owner finding exists, as auto-merge reads them.
-  const findings = await ownerFindings(run, '{owner}/{repo}', pr.headRefOid);
-  const owner = await ownerCount(run, number, pr.headRefOid, findings.length);
-  // A repository without agent review has no review to wait for.
-  const reviewed =
-    reviewComment !== undefined || !all.some((check) => check.name === 'agent-review');
+  // The trusted review is always required, so a PR cannot merge before local CI posts one.
+  const reviewed = agentReview.posted;
   // A rule such as a code-owner review can still hold the merge after every check passes.
   // A ruleset's code-owner review leaves reviewDecision empty, but GitHub
   // still reports the merge state as BLOCKED.
@@ -237,15 +192,15 @@ export async function prStatus(run: Run, number: string) {
   const lifted =
     holds.length === 0 ||
     (await ownerApproved(run, '{owner}/{repo}', number, pr.headRefOid, await ownerLogin()));
-  const ready =
+  const readyBeforeOwner =
     pr.state === 'OPEN' &&
     pr.mergeable === 'MERGEABLE' &&
     count('fail') === 0 &&
     count('pending') === 0 &&
     required.every((check) => check.state === 'pass' || check.state === 'skipped') &&
     reviewed &&
-    approved &&
-    lifted;
+    approved;
+  const ready = readyBeforeOwner && lifted;
   return {
     number: pr.number,
     url: pr.url,
@@ -258,28 +213,30 @@ export async function prStatus(run: Run, number: string) {
     required,
     checks: all,
     counts: { pass: count('pass'), fail: count('fail'), pending: count('pending') },
-    agentReview: { posted: reviewComment !== undefined, blocking, owner },
+    agentReview,
     review: review || 'none required',
     contractBreaks: breaks,
     major,
     dryRun: dryRun ? verdict(dryRun.body) : null,
     ready,
+    /** Ready but for the holds that the owner lifts: a contract break or a major change. */
+    readyBeforeOwner,
   };
 }
 
 export type PrStatus = Awaited<ReturnType<typeof prStatus>>;
 
-function reviewLine(review: { posted: boolean; blocking: number | null; owner: number }) {
+function reviewLine(review: {
+  posted: boolean;
+  blocking: number | null;
+  owner: number;
+  problem?: string;
+}) {
   if (!review.posted) {
-    return 'no review yet';
+    return `no trusted review: ${review.problem ?? 'none yet'}`;
   }
-  const blocking =
-    review.blocking === null
-      ? 'posted, but its blocking count is unreadable'
-      : `${review.blocking} blocking`;
-  return review.owner > 0
-    ? `${blocking}, ${review.owner} owner (the weekly digest lists them)`
-    : blocking;
+  const blocking = `${review.blocking ?? 0} blocking`;
+  return review.owner > 0 ? `${blocking}, ${review.owner} owner` : blocking;
 }
 
 /** The status as a short block. */

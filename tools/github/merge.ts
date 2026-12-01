@@ -1,14 +1,11 @@
-import path from 'node:path';
-
-import { readWatch } from '@tools/github/auto-revert';
+import { judge, trunkConfig } from '@tools/github/auto-merge';
+import { checkConclusions, ciLogin } from '@tools/github/auto-merge-checks';
 import { prFindings, unanswered } from '@tools/github/findings';
 import { defaultBranch, must } from '@tools/github/github';
 import type { Clock } from '@tools/github/github';
-import { autoMerge, watchMain } from '@tools/github/main-watch';
+import { requiredChecks } from '@tools/github/main-checks';
 import type { Run } from '@tools/github/stack';
 import { waitForChecks } from '@tools/github/status';
-
-const root = path.resolve(import.meta.dir, '../..');
 
 /** The exit code of `pr merge` when the PR waits for the owner. */
 const heldCode = 3;
@@ -44,39 +41,24 @@ function reviewProblem(number: string, pr: Review) {
   return null;
 }
 
+/** Why `pr merge` takes no PR in a stack but the bottom one. */
+const stackRefusal = (trunk: string) =>
+  `Merge the bottom PR of the stack first; GitHub retargets the next one to ${trunk}.`;
+
 /**
- * Merges PR `number` with the session's own token, on the owner's word. A PR
- * in a stack merges through `gh stack merge`. Returns the merge commit.
+ * Merges PR `number` with the session's own login, on the owner's word, with
+ * a plain merge pinned to `head`, the checked commit. A stack merge would
+ * not keep that pin, so a PR that GitHub refuses for its stack is refused
+ * here too. Returns the merge commit.
  */
-async function mergeAsOwner(
-  run: Run,
-  number: string,
-  pr: { baseRefName: string; headRefName: string; trunk: string },
-) {
-  const { baseRefName, headRefName, trunk } = pr;
-  const above = await must(run, [
-    'gh',
-    'pr',
-    'list',
-    '--state',
-    'open',
-    '--base',
-    headRefName,
-    '--json',
-    'number',
-  ]);
-  const viaStack = () =>
-    must(run, ['gh', 'stack', 'merge', number, '--merge', '--yes'], { inherit: true });
-  if (baseRefName !== trunk || (JSON.parse(above || '[]') as Array<unknown>).length > 0) {
-    await viaStack();
-  } else {
-    const plain = await run(['gh', 'pr', 'merge', number, '--merge']);
-    if (!plain.ok && /stack/iu.test(`${plain.err}${plain.out}`)) {
-      console.log(`GitHub counts #${number} as part of a stack. Merging through gh stack.`);
-      await viaStack();
-    } else if (!plain.ok) {
-      throw new Error(`gh pr merge ${number} failed: ${plain.err || plain.out}`);
-    }
+async function mergeAsOwner(run: Run, number: string, pr: { trunk: string; head: string }) {
+  const { trunk, head } = pr;
+  const plain = await run(['gh', 'pr', 'merge', number, '--merge', '--match-head-commit', head]);
+  if (!plain.ok && /stack/iu.test(`${plain.err}${plain.out}`)) {
+    throw new Error(`GitHub refuses #${number} as part of a stack. ${stackRefusal(trunk)}`);
+  }
+  if (!plain.ok) {
+    throw new Error(`gh pr merge ${number} failed: ${plain.err || plain.out}`);
   }
   return must(run, [
     'gh',
@@ -88,6 +70,83 @@ async function mergeAsOwner(
     '--jq',
     '.mergeCommit.oid',
   ]);
+}
+
+/** The merge commit of PR `number`, once GitHub reports the merge. */
+async function mergeCommit(
+  run: Run,
+  number: string,
+  timing: { clock: Clock; timeout: number; interval: number },
+) {
+  const end = timing.clock.now() + timing.timeout;
+  for (;;) {
+    const sha = await must(run, [
+      'gh',
+      'pr',
+      'view',
+      number,
+      '--json',
+      'mergeCommit',
+      '--jq',
+      '.mergeCommit.oid // empty',
+    ]);
+    if (sha) {
+      return sha;
+    }
+    if (timing.clock.now() >= end) {
+      throw new Error(`GitHub reports no merge of #${number} before the timeout.`);
+    }
+    await timing.clock.sleep(timing.interval);
+  }
+}
+
+/**
+ * Refuses a merge on the owner's word unless each required check of the
+ * default branch has a passing status from the local CI login on `head`, as
+ * the judge reads them.
+ */
+async function trustedGreen(run: Run, number: string, trunk: string, head: string) {
+  const repo = await must(run, [
+    'gh',
+    'repo',
+    'view',
+    '--json',
+    'nameWithOwner',
+    '--jq',
+    '.nameWithOwner',
+  ]);
+  const names = await requiredChecks(run, repo, trunk);
+  const checks = await checkConclusions(run, repo, head, names, await ciLogin(run));
+  const red = Object.entries(checks).filter(([, conclusion]) => conclusion !== 'success');
+  if (red.length > 0) {
+    throw new Error(
+      `#${number} has no passing local CI status for ${red.map(([name, conclusion]) => `${name} (${conclusion})`).join(', ')} at ${head.slice(0, 7)}.`,
+    );
+  }
+}
+
+/** A change that `pr merge` leaves out of the clean-checkout test: the local friction log. */
+const notCode = /^\.clutch\/friction\.jsonl$/u;
+
+/**
+ * Refuses unless this checkout is a clean checkout at `origin/<trunk>`, so the
+ * judge, the risk command and their dependencies are the default branch's
+ * code, not the PR's.
+ */
+async function onTrunk(run: Run, trunk: string) {
+  await must(run, ['git', 'fetch', '--quiet', 'origin', trunk]);
+  const head = await must(run, ['git', 'rev-parse', 'HEAD']);
+  const tip = await must(run, ['git', 'rev-parse', `origin/${trunk}`]);
+  const porcelain = await must(run, ['git', 'status', '--porcelain']);
+  const changed = porcelain
+    .split('\n')
+    .map((line) => line.trim().replace(/^\S+\s+/u, ''))
+    .filter((file) => file && !notCode.test(file));
+  if (head !== tip || changed.length > 0) {
+    throw new Error(
+      `pr merge runs the default branch's judge, so run it from a clean checkout at origin/${trunk}: git switch --detach origin/${trunk}, then run it again.`,
+    );
+  }
 }
 
 type OpenPr = Review & {
@@ -109,7 +168,7 @@ async function mergeOpen(
   timing: { timeout: number; interval: number },
   options: { owner?: boolean },
 ): Promise<string | typeof heldCode> {
-  const { baseRefName, headRefName } = pr;
+  const { baseRefName } = pr;
   const problem = reviewProblem(number, {
     // gh prints an empty reviewDecision as an empty string.
     reviewDecision: pr.reviewDecision || null,
@@ -117,9 +176,8 @@ async function mergeOpen(
     reviewRequests: pr.reviewRequests ?? [],
     latestReviews: pr.latestReviews ?? [],
   });
-  const link = pr.url ? ` The approve link: ${pr.url}/files` : '';
   if (problem) {
-    throw new Error(`${problem}${link}`);
+    throw new Error(problem);
   }
   // Each finding of every head has a fix or a reason, so none drops out unseen.
   const open = unanswered(await prFindings(run, number));
@@ -129,10 +187,8 @@ async function mergeOpen(
     );
   }
   const trunk = await defaultBranch(run);
-  if (!options.owner && baseRefName !== trunk) {
-    throw new Error(
-      `#${number} is stacked on ${baseRefName}. Merge the PR below it first, or merge the stack with --owner once the owner tells you to.`,
-    );
+  if (baseRefName !== trunk) {
+    throw new Error(`#${number} is stacked on ${baseRefName}. ${stackRefusal(trunk)}`);
   }
   // The owner's word skips the judge, never the checks.
   const { status, code } = await waitForChecks(run, number, clock, timing);
@@ -144,33 +200,65 @@ async function mergeOpen(
       `#${number} has ${status.counts.fail} failed check(s). Babysit it to green first: bun run pr failures ${number}`,
     );
   }
-  if (options.owner) {
-    return mergeAsOwner(run, number, { baseRefName, headRefName, trunk });
+  // The owner's holds are the judge's to report, and the owner's word lifts them.
+  if (!status.readyBeforeOwner) {
+    throw new Error(`#${number} is not ready to merge. Read \`bun run pr status ${number}\`.`);
   }
-  const result = await autoMerge(run, number, trunk, { clock, ...timing });
-  if (!result.merged) {
-    console.log(result.message);
+  if (options.owner) {
+    await trustedGreen(run, number, trunk, pr.headRefOid);
+    return mergeAsOwner(run, number, { trunk, head: pr.headRefOid });
+  }
+  // The judge reads its settings from the default branch, so this PR cannot change them.
+  const merged = await judge(
+    run,
+    { pr: number, head: pr.headRefOid },
+    await trunkConfig(run, trunk),
+  );
+  if (!merged) {
     console.log(
-      `#${number} waits for the owner. Ask in this session's thread${pr.url ? `, with this approve link: ${pr.url}/files` : ''}. The approval merges it, then run \`bun run pr merge ${number}\` again to watch main.`,
+      `#${number} waits for the owner. Ask in this session's thread${pr.url ? ` about ${pr.url}` : ''}. The owner opened this PR with their own login, so GitHub will not let them approve it: once they agree in the thread, run \`bun run pr merge ${number} --owner\`.`,
     );
     return heldCode;
   }
-  return result.sha;
+  return mergeCommit(run, number, { clock, ...timing });
 }
 
 /**
- * Merges a PR with a merge commit, in the session that built it. By default
- * it dispatches the Auto-merge workflow, which judges the PR with the default
- * branch's rules and merges it with the release bot's token. When the judge
- * holds the PR, it prints the verdict and returns `heldCode`. With `owner`,
- * because the owner told the session to merge, it merges itself: a PR in a
- * stack with `gh stack merge`, bottom up, and any other with a plain merge.
- * GitHub can still count a PR as stacked after the PRs below it merged, so a
- * plain merge that GitHub refuses for its stack retries through the stack.
- * Then it says to run `bun run release`, waits for CI on the default branch
- * at the merge commit, and starts the revert when that CI fails twice. It refuses while
- * GitHub reports that the PR needs a review, and while agent review's owner
- * findings wait for the owner's approval.
+ * The latest local CI status of each required check on the head of the
+ * default branch. Local CI's push mode posts them. It reports and never waits,
+ * and a failed read is only a note.
+ */
+async function reportMain(run: Run, repo: string, trunk: string) {
+  try {
+    const sha = await must(run, ['gh', 'api', `repos/${repo}/commits/${trunk}`, '--jq', '.sha']);
+    const names = await requiredChecks(run, repo, trunk);
+    const checks = await checkConclusions(run, repo, sha, names, await ciLogin(run));
+    const line = Object.entries(checks)
+      .map(([name, conclusion]) => `${name} ${conclusion}`)
+      .join(', ');
+    console.log(
+      `Local CI on ${trunk} at ${sha.slice(0, 7)}: ${line || 'no required checks'}. Read it again with \`gh api repos/${repo}/commits/${sha}/statuses\`.`,
+    );
+  } catch (error) {
+    console.log(
+      `Could not read local CI on ${trunk}: ${error instanceof Error ? error.message : String(error)}`,
+    );
+  }
+}
+
+/**
+ * Merges a PR with a merge commit, in the session that built it, as the
+ * session's `gh` user. By default it runs the auto-merge judge in the
+ * session, with the default branch's settings, and merges when the judge lets
+ * the PR through. When the judge holds the PR, it prints the verdict and
+ * returns `heldCode`. With `owner`, because the owner told the session to
+ * merge, it merges without the judge. Either way it makes only a plain merge
+ * pinned to the checked head, and refuses a PR in the middle of a stack.
+ * After the merge it reports local CI's latest result on the default branch,
+ * without waiting for it. It runs only from a clean checkout of the default
+ * branch, and refuses a PR that is not ready, that GitHub says needs a
+ * review, that has a failed check, or that has an agent review finding with
+ * no disposition.
  */
 export async function merge(
   run: Run,
@@ -191,8 +279,9 @@ export async function merge(
     state?: string;
     mergeCommit?: { oid: string } | null;
   };
-  // The owner's approval can merge the PR after `merge` exited 3. Run again,
-  // `merge` goes on to the watch on main.
+  await onTrunk(run, await defaultBranch(run));
+  // The owner can merge the PR by hand after `merge` exited 3. Run again, and
+  // `merge` goes on to the steps after the merge.
   const merged = pr.state === 'MERGED' && pr.mergeCommit ? pr.mergeCommit.oid : undefined;
   if (merged) {
     console.log(`#${number} is already merged.`);
@@ -203,7 +292,7 @@ export async function merge(
   }
   const trunk = await defaultBranch(run);
   await must(run, ['git', 'fetch', '--prune', 'origin']);
-  console.log(`Merged #${number} as ${sha.slice(0, 7)}. Run \`bun run release\` to publish.`);
+  console.log(`Merged #${number} as ${sha.slice(0, 7)}.`);
   const repo = await must(run, [
     'gh',
     'repo',
@@ -213,6 +302,6 @@ export async function merge(
     '--jq',
     '.nameWithOwner',
   ]);
-  const watch = await readWatch(path.join(root, 'clutch.yaml'));
-  return watchMain(run, { clock, ...timing, repo, trunk, sha, watch });
+  await reportMain(run, repo, trunk);
+  return 0;
 }

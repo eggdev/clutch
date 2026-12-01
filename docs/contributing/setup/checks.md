@@ -396,10 +396,10 @@ Two more jobs repeat checks that a local hook also runs, because
 PR's commits with gitleaks. The `commits` job checks each PR commit message
 with the `commit-msg` rule in [Git hooks](#git-hooks).
 
-The [Labels workflow](../../../.github/workflows/labels.yml) labels each PR
-`risk/low`, `risk/medium`, `risk/high` or `risk/one-way-door` from the paths it
-touches. It runs `clutch risk` from the base branch, with the rules in
-`.clutch/risk.yaml`. See [risk](../../../apps/cli/README.md#risk). The
+`clutch risk` gives each PR a tier, `low`, `medium`, `high` or
+`one-way-door`, from the paths it touches, with the rules in
+`.clutch/risk.yaml`. The merge judge reads that tier. No job writes it to the
+PR as a `risk/` label. See [risk](../../../apps/cli/README.md#risk). The
 `one-way-door` tier holds only what cannot be paid back. That is credentials,
 auth until its journeys exist, and a migration that can lose data. It is also a
 workflow line that gives a grant, and the `owner:` line of `clutch.yaml`. It also holds two lists that each
@@ -407,11 +407,10 @@ project fills: its billing code, and its infra, deploy and secrets paths. The
 merge judge holds a major change and a contract break for the owner too. See
 [decision record 0005](../decisions/0005-the-owner-signs-off-what-cannot-be-paid-back.md).
 
-The [Labels workflow](../../../.github/workflows/labels.yml) runs `clutch labels`
-on each PR. It sets `kind/<type>` from the title and `area/<part>` for each
-workspace package or top folder the PR touches. It also sets `size/S` to
-`size/XL` by the changed lines. Above `pr_size.warn` in `clutch.yaml` the run
-warns. When added lines exceed `pr_size.max`, `check-scope` fails the PR, so it splits. See
+`clutch labels` prints the labels of a PR. It gives `kind/<type>` from the
+title, and `area/<part>` for each workspace package or top folder the PR
+touches. It gives `size/S` to `size/XL` by the changed lines. Above `pr_size.warn` in
+`clutch.yaml` it warns. No job applies these labels on each PR. When added lines exceed `pr_size.max`, `check-scope` fails the PR, so it splits. See
 [labels](../agent-review.md#labels).
 
 An owner-approved `pr_size.exceptions` entry can set a different maximum for one
@@ -423,16 +422,14 @@ the `pr_size.max` budget for added lines. The exception changes only the line bu
 
 <!-- kickoff: The globs of the project's deploy config, infrastructure code and secret handling, as the paths of the infra, deploy and secrets rule in .clutch/risk.yaml. Leave the list empty when the project has none. -->
 
-The [Auto-merge workflow](../../../.github/workflows/auto-merge.yml) runs when
-`bun run pr merge <number>` dispatches it from the session that built the PR.
-It also runs when the owner approves a head, and when CI completes on an agent's
-`clutch/` PR, a `revert/` PR or a bot PR. No schedule starts it. It judges a pull request of this repository,
-never a fork's, and logs a person's as not judged.
-An agent's PR is one that a bot opens. A bot's PR is on a `renovate/`,
-`gardening/` or `revert/` branch. It acts on `automerge.mode`
-and `automerge.step` in `clutch.yaml`. Its `merge` job enables GitHub's
-auto-merge with the release bot, in the `release` environment. See
-[auto-merge](../../../.agents/skills/deliver/references/pull-requests.md#auto-merge).
+The [auto-merge judge](../../../.agents/skills/deliver/references/pull-requests.md#auto-merge)
+runs only inside `bun run pr merge <number>`, in the session that built the
+PR. No workflow and no schedule runs it, so nothing merges while no session
+drives a PR. It judges a pull request of this repository, never a fork's, and
+says that a person's PR is not judged. An agent's PR is on a
+`clutch/cl-NNN-<slug>` branch. A bot's PR is on a `renovate/`, `gardening/` or
+`revert/` branch. It acts on `automerge.mode` and `automerge.step` in the
+default branch's `clutch.yaml`, and merges as the session's `gh` user.
 
 - Each job names its runner image, `ubuntu-26.04`, not `ubuntu-latest`. A
   new image then arrives in a reviewed PR, not on GitHub's schedule.

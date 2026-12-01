@@ -64,7 +64,7 @@ test('a cancelled check is not red, and the log is found among the oldest commen
                   nodes: [
                     {
                       databaseId: 2,
-                      author: { login: 'github-actions', __typename: 'Bot' },
+                      author: { login: 'renovate', __typename: 'Bot' },
                       body: 'owner: weaker check',
                       createdAt: 'x',
                       url: '',
@@ -107,7 +107,7 @@ test('a cancelled check is not red, and the log is found among the oldest commen
   expect(read.log.answered).toEqual([5]);
   expect(read.comments.length).toBe(1);
   // GitHub's GraphQL API gives a bot's login with no "[bot]", so the read adds it, as the REST API writes it.
-  expect(read.threads[0]?.comments.map((c) => c.author)).toEqual(['github-actions[bot]', 'eggdev']);
+  expect(read.threads[0]?.comments.map((c) => c.author)).toEqual(['renovate[bot]', 'eggdev']);
 });
 
 test('the owner is asked only when nothing but the approval is left', () => {
@@ -178,7 +178,9 @@ test('the ask names what the owner must do', () => {
   const base = { repo: 'a/b', number: '7', stuck: false, left: false, now: [] };
   expect(ownerAsk(base)).toBeNull();
   expect(ownerAsk({ ...base, stuck: true })).toContain('fixed form');
-  expect(ownerAsk({ ...base, left: true })).toContain('https://github.com/a/b/pull/7/files');
+  expect(ownerAsk({ ...base, left: true })).toContain(
+    'https://github.com/a/b/pull/7. Once they agree, run `bun run pr merge 7 --owner`.',
+  );
   expect(ownerAsk({ ...base, now: [{ ref: 'deploy' }] })).toContain('deploy need the owner now');
 });
 

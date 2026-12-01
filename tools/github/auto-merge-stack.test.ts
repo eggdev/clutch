@@ -1,29 +1,31 @@
 import { expect, test } from 'bun:test';
 
-import { enableAutoMerge } from '@tools/github/auto-merge-enable';
+import { mergeJudged } from '@tools/github/auto-merge-enable';
 import { fake, head } from '@tools/github/auto-merge-fake';
 
 const stacked =
   'GraphQL: This pull request is part of a stack and must be merged using the asynchronous merge REST API.';
 
-test('a stacked PR merges through the asynchronous merge API, only at the judged head', async () => {
+test('a PR that GitHub refuses for its stack is refused, with no unpinned merge', async () => {
   const gh = fake([['gh pr merge', { ok: false, err: stacked }]]);
-  await enableAutoMerge(gh.run, 'eggdev/clutch', '7', head, 'medium');
-  expect(gh.calls.filter((call) => call.startsWith('gh api --method PUT'))).toEqual([
-    `gh api --method PUT repos/eggdev/clutch/pulls/7/merge-async -f merge_method=merge -f sha=${head}`,
-  ]);
+  await expect(mergeJudged(gh.run, 'eggdev/clutch', '7', head, 'medium')).rejects.toThrow(
+    'Merge the bottom PR of the stack first; GitHub retargets the next one to the default branch.',
+  );
+  expect(gh.calls.some((call) => call.includes('merge-async') || call.startsWith('gh stack'))).toBe(
+    false,
+  );
 });
 
-test('a PR outside a stack queues auto-merge and never calls the asynchronous merge API', async () => {
+test('a PR outside a stack merges at the judged head and never calls the asynchronous merge API', async () => {
   const gh = fake();
-  await enableAutoMerge(gh.run, 'eggdev/clutch', '7', head, 'medium');
+  await mergeJudged(gh.run, 'eggdev/clutch', '7', head, 'medium');
   expect(gh.calls.some((call) => call.includes('merge-async'))).toBe(false);
-  expect(gh.calls).toContain(`gh pr merge 7 --auto --merge --match-head-commit ${head}`);
+  expect(gh.calls).toContain(`gh pr merge 7 --merge --match-head-commit ${head}`);
 });
 
 test('any other refusal fails the merge, so the run shows it', async () => {
   const gh = fake([['gh pr merge', { ok: false, err: 'Pull request is not mergeable' }]]);
-  await expect(enableAutoMerge(gh.run, 'eggdev/clutch', '7', head, 'medium')).rejects.toThrow(
+  await expect(mergeJudged(gh.run, 'eggdev/clutch', '7', head, 'medium')).rejects.toThrow(
     'Pull request is not mergeable',
   );
   expect(gh.calls.some((call) => call.includes('merge-async'))).toBe(false);

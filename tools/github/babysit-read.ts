@@ -128,7 +128,7 @@ type PrNode = {
 };
 /**
  * GitHub's GraphQL API gives a bot's login with no `[bot]`, such as
- * `github-actions`. The read adds it, as the REST API writes it, so a rule can
+ * `renovate`. The read adds it, as the REST API writes it, so a rule can
  * tell a bot's comment from a person's.
  */
 const login = (author: Node['author']) => {

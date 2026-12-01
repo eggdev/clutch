@@ -642,8 +642,8 @@ capabilities:
     detect:
       - file: .clutch/risk.yaml
       - grep:
-          files: .github/workflows/*.y*ml
-          pattern: gh pr merge --auto
+          files: tools/github/auto-merge-enable.ts
+          pattern: '--match-head-commit'
       - remote: allow_auto_merge
   - id: gardener_bots
     name: Scheduled gardener / maintenance agents

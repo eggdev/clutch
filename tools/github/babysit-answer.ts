@@ -1,3 +1,6 @@
+import { homedir } from 'node:os';
+import path from 'node:path';
+
 import { replyMarker } from '@tools/github/babysit';
 import type { Plan } from '@tools/github/babysit';
 import type { Decision, Item } from '@tools/github/babysit-log';
@@ -213,15 +216,22 @@ export async function answerComments({ run, repo, plan, answers, pushed }: Conte
   return items;
 }
 
-/** Reruns the failed jobs of each check that the agent calls flaky. */
+/** The `local-ci` binary, where its install puts it: `$XDG_DATA_HOME/local-ci/local-ci`. */
+export function localCi(env: Record<string, string | undefined> = process.env) {
+  return path.join(
+    env['XDG_DATA_HOME'] || path.join(homedir(), '.local/share'),
+    'local-ci/local-ci',
+  );
+}
+
+/** Asks local CI to run each check that the agent calls flaky again. */
 export async function answerChecks({ run, repo, plan, answers, pushed }: Context) {
   const items: Array<Item> = [];
   for (const check of plan.failed) {
     const answer = answers.find((a) => a.kind === 'check' && a.ref === check.name);
     const decision = answer?.decision ?? 'owner';
-    const runId = /\/runs\/(\d+)/u.exec(check.url)?.[1];
-    if (decision === 'flaky' && runId) {
-      await must(run, ['gh', 'run', 'rerun', runId, '--failed', '--repo', repo]);
+    if (decision === 'flaky') {
+      await must(run, [localCi(), 'rerun', `${repo}#${plan.number}`, check.name]);
     }
     items.push({
       kind: 'check',
