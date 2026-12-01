@@ -1,4 +1,15 @@
-import { existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import {
+  renameSync,
+  readdirSync,
+  rmdirSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  unlinkSync,
+  writeFileSync,
+} from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 
 import { stopTailnet } from '@tools/dev-tailnet';
@@ -46,7 +57,10 @@ export const runRecordPath = (root: string) => path.join(root, '.data/dev-run.js
 
 type OwnedProcess = { readonly started: string; readonly command: string };
 
+type Route = { hostname: string; port: number; pid: number; registeredAt?: number };
+
 type RunRecord = {
+  readonly routes?: { file: string; entries: Array<Route> };
   readonly pid: number;
   readonly children: ReadonlyArray<number>;
   readonly identities?: Record<string, string>;
@@ -60,9 +74,70 @@ export function readRunRecord(root: string): RunRecord {
     : { pid: process.pid, children: [] };
 }
 
+function registry(root: string) {
+  const git = Bun.spawnSync(['git', '-C', root, 'rev-parse', '--git-common-dir']);
+  return git.exitCode === 0
+    ? path.resolve(root, git.stdout.toString().trim(), 'dev-runs')
+    : path.join(root, '.data/dev-runs');
+}
+
+function retainedPath(root: string, directory = registry(root)) {
+  return path.join(directory, `${createHash('sha256').update(root).digest('hex')}.json`);
+}
+
 export function saveRunRecord(root: string, record: RunRecord) {
-  mkdirSync(path.dirname(runRecordPath(root)), { recursive: true });
-  writeFileSync(runRecordPath(root), JSON.stringify(record));
+  const file = runRecordPath(root);
+  mkdirSync(path.dirname(file), { recursive: true });
+  writeFileSync(file, JSON.stringify(record));
+  const retained = retainedPath(root);
+  mkdirSync(path.dirname(retained), { recursive: true });
+  writeFileSync(`${retained}.tmp`, JSON.stringify({ root, record }));
+  renameSync(`${retained}.tmp`, retained);
+}
+
+/** Retained records live in the common Git directory, outside disposable worktrees. */
+export function sweepRuns(root: string): Array<string> {
+  const directory = registry(root);
+  const removed: Array<string> = [];
+  for (const name of existsSync(directory) ? readdirSync(directory) : []) {
+    if (!name.endsWith('.json')) {
+      continue;
+    }
+    const file = path.join(directory, name);
+    const saved = JSON.parse(readFileSync(file, 'utf-8')) as { root: string; record: RunRecord };
+    if (existsSync(saved.root)) {
+      continue;
+    }
+    // stopTailnet rechecks proxy, port and handler ownership before removing a rule.
+    if (saved.record.tailnet) {
+      stopTailnet(saved.record.tailnet);
+    }
+    if (saved.record.routes && existsSync(saved.record.routes.file)) {
+      const { file: routesFile, entries } = saved.record.routes;
+      const lock = path.join(path.dirname(routesFile), 'routes.lock');
+      // Use portless's directory lock; contention keeps the receipt for a later sweep.
+      mkdirSync(lock);
+      try {
+        const routes = JSON.parse(readFileSync(routesFile, 'utf-8')) as Array<Route>;
+        const kept = routes.filter(
+          (route) =>
+            !entries.some(
+              (owned) =>
+                owned.hostname === route.hostname &&
+                owned.port === route.port &&
+                owned.pid === route.pid &&
+                owned.registeredAt === route.registeredAt,
+            ),
+        );
+        writeFileSync(routesFile, JSON.stringify(kept, null, 2));
+      } finally {
+        rmdirSync(lock);
+      }
+    }
+    unlinkSync(file);
+    removed.push(saved.root);
+  }
+  return removed;
 }
 
 function identity(pid: number): string {
@@ -111,11 +186,30 @@ function matches(pid: number, saved: OwnedProcess) {
   );
 }
 
+function ownedRoutes(pids: Array<number>, previous: RunRecord['routes']) {
+  const file = path.join(
+    process.env['PORTLESS_STATE_DIR'] || path.join(os.homedir(), '.portless'),
+    'routes.json',
+  );
+  const routes: Array<Route> = existsSync(file) ? JSON.parse(readFileSync(file, 'utf-8')) : [];
+  return {
+    file,
+    entries: [
+      ...(previous?.file === file ? previous.entries : []),
+      ...routes.filter((route) => pids.includes(route.pid)),
+    ],
+  };
+}
+
 export function writeRunRecord(root: string, children: ReadonlyArray<Bun.Subprocess>) {
   const previous = readRunRecord(root);
   const active = children.filter((child) => child.exitCode === null);
   saveRunRecord(root, {
     ...previous,
+    routes: ownedRoutes(
+      active.map((child) => child.pid),
+      previous.routes,
+    ),
     descendants: { ...previous.descendants, ...descendants(active.map((child) => child.pid)) },
     children: [...new Set([...previous.children, ...active.map((child) => child.pid)])],
     identities: {
@@ -128,6 +222,10 @@ export function writeRunRecord(root: string, children: ReadonlyArray<Bun.Subproc
 function removeRunRecord(root: string) {
   try {
     unlinkSync(runRecordPath(root));
+    const retained = retainedPath(root);
+    if (existsSync(retained)) {
+      unlinkSync(retained);
+    }
   } catch {
     // Already gone.
   }
