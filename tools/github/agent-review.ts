@@ -183,7 +183,7 @@ export async function trustedReview(
     '--paginate',
     `repos/${where.repo}/commits/${where.head}/statuses?per_page=100`,
     '--jq',
-    '.[] | select(.context == "agent-review") | {id, state, description, creator: .creator.login}',
+    '.[] | {id, context, state, description, creator: .creator.login}',
   ]);
   const status = out
     .split('\n')
@@ -192,12 +192,13 @@ export async function trustedReview(
       (line) =>
         JSON.parse(line) as {
           id: number;
+          context: string;
           state: string;
           description: string | null;
           creator: string;
         },
     )
-    .filter((item) => item.creator === login)
+    .filter((item) => item.context === 'agent-review' && item.creator === login)
     .toSorted((a, b) => b.id - a.id)[0];
   const stated = statusLine.exec(status?.description ?? '');
   const blocking = review.findings.filter((finding) => finding.level === 'blocking').length;

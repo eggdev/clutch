@@ -216,8 +216,8 @@ records agree. The comment comes from the local CI login and is well formed.
 The latest `agent-review` status from that login on the head names that
 comment's link and its blocking count. Local CI's log of the review on this
 machine, `<sha>/agent-review.log` in its log folder, says the review ran to
-its end. Without such a review, a PR with an `agent-review` check is not
-ready, and `pr merge` refuses it. The three records share the owner's login
+its end. Without such a review a PR is not ready, even before local CI posts
+any `agent-review` status, and `pr merge` refuses it, with `--owner` too. The three records share the owner's login
 and machine, so a local actor can still forge them. They stop a confused
 agent, such as one that pastes a review, and the owner accepted that risk. It marks each one that the latest `## Review disposition`
 comment answers. Post or edit that one comment, with one line for each finding:

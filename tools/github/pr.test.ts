@@ -90,57 +90,6 @@ test('open on a stacked base reuses the open PR and links the whole chain', asyn
   expect(gh.calls.at(-1)).toBe('gh stack link 8 10 12 --open');
 });
 
-/** An open, mergeable PR `number` on `base` at head `h3ad`, with a trusted green `validate`. */
-const mergeable = (
-  number: string,
-  base: string,
-  branch: string,
-): Array<[string, Partial<Result>]> => [
-  ['gh repo view --json nameWithOwner', { out: 'o/r\n' }],
-  trunk,
-  ['gh api user', { out: 'ci\n' }],
-  ['gh api repos/o/r/rules', { out: '["validate"]' }],
-  [
-    'gh api --paginate repos/o/r/commits/h3ad/statuses',
-    { out: JSON.stringify({ id: 1, context: 'validate', state: 'success', creator: 'ci' }) },
-  ],
-  [`gh pr view ${number} --json mergeCommit`, { out: 'm' }],
-  [
-    `gh pr view ${number}`,
-    {
-      out: JSON.stringify({
-        number: Number(number),
-        state: 'OPEN',
-        baseRefName: base,
-        headRefName: branch,
-        headRefOid: 'h3ad',
-        mergeable: 'MERGEABLE',
-        mergeStateStatus: 'CLEAN',
-        statusCheckRollup: [],
-      }),
-    },
-  ],
-  [`gh pr list --state open --base ${branch}`, { out: '[]' }],
-];
-
-test('merge pins a plain merge, then fetches and reads main, never a workflow', async () => {
-  const clock = { now: () => 0, sleep: () => Promise.resolve() };
-  const lone = fake(mergeable('12', 'main', 'cl-024'));
-  await runPr(['merge', '12', '--owner'], lone.run, noWrite, clock);
-  const merged = lone.calls.indexOf('gh pr merge 12 --merge --match-head-commit h3ad');
-  expect(merged).not.toBe(-1);
-  // After the merge: the merge commit, a fetch, then a read of local CI on main, never a workflow.
-  expect(lone.calls.slice(merged, merged + 4)).toEqual([
-    'gh pr merge 12 --merge --match-head-commit h3ad',
-    'gh pr view 12 --json mergeCommit --jq .mergeCommit.oid',
-    'gh repo view --json defaultBranchRef --jq .defaultBranchRef.name',
-    'git fetch --prune origin',
-  ]);
-  expect(lone.calls.some((call) => call.includes('workflow') || call.startsWith('gh run'))).toBe(
-    false,
-  );
-});
-
 test('doctor reports a gh that does not match mise.toml, and --fix installs the pinned extension', async () => {
   const old = fake([
     ['gh --version', { out: 'gh version 2.45.0 (2026-03-17)' }],

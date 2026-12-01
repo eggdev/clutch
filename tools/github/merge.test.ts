@@ -1,12 +1,65 @@
-import { expect, test } from 'bun:test';
+import { afterEach, beforeEach, expect, test } from 'bun:test';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 
 import { fake as judged, head } from '@tools/github/auto-merge-fake';
-import { fake, fakeClock, noWrite, repoOwner, reviewsOf, trunk } from '@tools/github/fake-run';
+import {
+  agentReview,
+  commentUrl,
+  commentsOf,
+  fake,
+  fakeClock,
+  noWrite,
+  repoOwner,
+  reviewsOf,
+  trunk,
+} from '@tools/github/fake-run';
 import type { Reviewed } from '@tools/github/fake-run';
+import { logOf, logRoot } from '@tools/github/local-ci';
 import { runPr } from '@tools/github/pr';
 import type { Result } from '@tools/github/stack';
 
 const headSha = 'a3ad000000000000000000000000000000000000';
+
+/** Local CI's state folder, with a finished review of each head these tests merge. */
+let stateDir = '';
+const saved = process.env['XDG_STATE_HOME'];
+beforeEach(async () => {
+  stateDir = await mkdtemp(path.join(tmpdir(), 'local-ci-state-'));
+  process.env['XDG_STATE_HOME'] = stateDir;
+  for (const [repo, sha] of [
+    ['acme/shop', headSha],
+    ['eggdev/clutch', head],
+  ] as const) {
+    const log = logOf(logRoot(), repo, sha, 'agent-review');
+    await mkdir(path.dirname(log), { recursive: true });
+    await writeFile(log, 'Agent review CLI completed\n');
+  }
+});
+afterEach(async () => {
+  if (saved === undefined) {
+    delete process.env['XDG_STATE_HOME'];
+  } else {
+    process.env['XDG_STATE_HOME'] = saved;
+  }
+  await rm(stateDir, { recursive: true, force: true });
+});
+
+/** The local CI login's statuses on `sha`: `validate` in `state`, and the agent review of comment 1 of PR `number`. */
+const statusesOf = (state: string, number: string) =>
+  [
+    { id: 1, context: 'validate', state, creator: 'eggdev' },
+    {
+      id: 2,
+      context: 'agent-review',
+      state: 'success',
+      description: `0 blocking findings; ${commentUrl(number, 1)}`,
+      creator: 'eggdev',
+    },
+  ]
+    .map((status) => JSON.stringify(status))
+    .join('\n');
 
 /** PR `number` as every `gh pr view` reads it: open, mergeable, at `sha`. */
 const openPr = (number: string, sha: string, fields: object = {}): [string, Partial<Result>] => [
@@ -30,15 +83,13 @@ const openPr = (number: string, sha: string, fields: object = {}): [string, Part
   },
 ];
 
-/** The local CI login's statuses of the required check `validate` on `sha`, as the judge reads them. */
+/** The local CI login's statuses on `sha`, and the trusted agent review of PR 17, as merge reads them. */
 const trusted = (sha: string, state = 'success'): Array<[string, Partial<Result>]> => [
   ['gh repo view --json nameWithOwner', { out: 'acme/shop\n' }],
   ['gh api user', { out: 'eggdev\n' }],
   ['gh api repos/acme/shop/rules/branches/main', { out: '["validate"]' }],
-  [
-    `gh api --paginate repos/acme/shop/commits/${sha}/statuses`,
-    { out: JSON.stringify({ id: 1, context: 'validate', state, creator: 'eggdev' }) },
-  ],
+  [`gh api --paginate repos/acme/shop/commits/${sha}/statuses`, { out: statusesOf(state, '17') }],
+  commentsOf('17', agentReview(sha)),
 ];
 
 /** A merge of PR 17 at `headSha`, and the reviews that the owner has left. */
@@ -95,18 +146,20 @@ test('merge refuses a PR that is not ready, with or without --owner', async () =
 });
 
 test('merge refuses a PR whose head has no trusted agent review, with or without --owner', async () => {
-  const reviewing = [
-    openPr('17', headSha, {
-      statusCheckRollup: [
-        { __typename: 'StatusContext', context: 'agent-review', state: 'SUCCESS' },
-      ],
-    }),
-  ] as Array<[string, Partial<Result>]>;
+  // Astra's case: a trusted validate only, no agent-review context, comment or local log.
+  const bare: Array<[string, Partial<Result>]> = [
+    [
+      `gh api --paginate repos/acme/shop/commits/${headSha}/statuses`,
+      { out: JSON.stringify({ id: 1, context: 'validate', state: 'success', creator: 'eggdev' }) },
+    ],
+    commentsOf('17'),
+  ];
+  await rm(stateDir, { recursive: true, force: true });
   for (const args of [
     ['merge', '17'],
     ['merge', '17', '--owner'],
   ]) {
-    const gh = mergingWithFinding([], reviewing);
+    const gh = mergingWithFinding([], bare);
     await expect(runPr(args, gh.run, noWrite, fakeClock())).rejects.toThrow(
       '#17 is not ready to merge.',
     );
@@ -180,6 +233,11 @@ const inSession = (config: string, answers: Array<[string, Partial<Result>]> = [
     ...answers,
     ['git show origin/main:clutch.yaml', { out: config }],
     ['gh pr view 7 --json mergeCommit', { out: 'm3rge\n' }],
+    [
+      `gh api --paginate repos/eggdev/clutch/commits/${head}/statuses`,
+      { out: statusesOf('success', '7') },
+    ],
+    commentsOf('7', agentReview(head)),
     openPr('7', head, {
       number: 7,
       headRefName: 'clutch/cl-123-docs',
