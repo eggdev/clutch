@@ -150,9 +150,12 @@ path, as the `visual-screenshots` artifact.
 To change a screen on purpose:
 
 1. Push the change. The `journeys` check fails on the screenshots that moved.
-2. Run `mise exec -- bun run visual pull <pr>`. It downloads the artifact of
-   the PR's latest CI run and writes the changed and new shots into the
-   baselines.
+2. Run `mise exec -- bun run visual pull <pr>` on the machine that runs local
+   CI. Local CI keeps the artifacts of the `journeys` job of each commit in
+   `~/.local/state/local-ci/logs/<owner>__<repo>/<head>/journeys-artifacts/`.
+   The command unzips `visual-screenshots` from the folder of the PR's head
+   commit and writes the changed and new shots into the baselines. With no
+   artifact there yet, it says so: wait for the `journeys` job.
 3. Look at each PNG, commit them, and say in the PR body what changed on screen
    and why.
 

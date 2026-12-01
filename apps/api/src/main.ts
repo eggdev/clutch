@@ -9,6 +9,7 @@ import { SessionEnded, sessionEndedCode } from '@repo/sync/types/session-ended';
 import { Config, Data, Effect, Layer, Option } from 'effect';
 
 import { api } from '@/server';
+import type { TestPackage } from '@/server';
 
 /** A production API that lacks a fact it needs. The message names the fact and where it comes from. */
 class ProductionSetupMissing extends Data.TaggedError('ProductionSetupMissing')<{
@@ -56,38 +57,39 @@ const ActorsPublic: Layer.Layer<Actors> = Layer.succeed(Actors)({
  * with no sign-in. Only that exact value selects it, so a missing or
  * misspelled variable still needs the Live Layer in production.
  */
-const app = Layer.unwrap(
-  Effect.gen(function* () {
-    const environment = yield* Config.Literals(['development', 'production'], 'APP_ENV').pipe(
-      Config.withDefault('production'),
-    );
-    const production = environment === 'production';
-    const access = yield* Config.Literals(['sign-in', 'public'], 'APP_ACCESS').pipe(
-      Config.withDefault('sign-in'),
-    );
-    const url = yield* Config.option(Config.String('DATABASE_URL'));
-    if (production && Option.isNone(url)) {
-      return yield* Effect.fail(
-        new ProductionSetupMissing({
-          message:
-            'The API runs as production unless APP_ENV=development, and production needs DATABASE_URL, ' +
-            'the Postgres connection string from the database host. Production never falls back to PGlite.',
-        }),
+const app = (more: ReadonlyArray<TestPackage>) =>
+  Layer.unwrap(
+    Effect.gen(function* () {
+      const environment = yield* Config.Literals(['development', 'production'], 'APP_ENV').pipe(
+        Config.withDefault('production'),
       );
-    }
-    const signIn: Layer.Layer<Actors, Config.ConfigError | ProductionSetupMissing> = production
-      ? ActorsLive
-      : ActorsDev;
-    const actors = access === 'public' ? ActorsPublic : signIn;
-    if (Option.isSome(url)) {
-      return api(DatabasePostgres(url.value)).pipe(Layer.provide(actors));
-    }
-    const dataDir = yield* Config.String('PGLITE_DIR').pipe(Config.withDefault('.data/pglite'));
-    // PGlite creates its folder but not the folders above it.
-    mkdirSync(dataDir, { recursive: true });
-    return api(DatabasePglite(dataDir)).pipe(Layer.provide(actors));
-  }),
-);
+      const production = environment === 'production';
+      const access = yield* Config.Literals(['sign-in', 'public'], 'APP_ACCESS').pipe(
+        Config.withDefault('sign-in'),
+      );
+      const url = yield* Config.option(Config.String('DATABASE_URL'));
+      if (production && Option.isNone(url)) {
+        return yield* Effect.fail(
+          new ProductionSetupMissing({
+            message:
+              'The API runs as production unless APP_ENV=development, and production needs DATABASE_URL, ' +
+              'the Postgres connection string from the database host. Production never falls back to PGlite.',
+          }),
+        );
+      }
+      const signIn: Layer.Layer<Actors, Config.ConfigError | ProductionSetupMissing> = production
+        ? ActorsLive
+        : ActorsDev;
+      const actors = access === 'public' ? ActorsPublic : signIn;
+      if (Option.isSome(url)) {
+        return api(DatabasePostgres(url.value), more).pipe(Layer.provide(actors));
+      }
+      const dataDir = yield* Config.String('PGLITE_DIR').pipe(Config.withDefault('.data/pglite'));
+      // PGlite creates its folder but not the folders above it.
+      mkdirSync(dataDir, { recursive: true });
+      return api(DatabasePglite(dataDir), more).pipe(Layer.provide(actors));
+    }),
+  );
 
 const http = Layer.unwrap(
   Effect.map(Config.Port('PORT').pipe(Config.withDefault(4000)), (port) =>
@@ -95,6 +97,16 @@ const http = Layer.unwrap(
   ),
 );
 
-BunRuntime.runMain(
-  Layer.launch(app.pipe(Layer.provide(WebhookSignatureLive), Layer.provide(http))),
-);
+/**
+ * Runs the API until the process stops. A test entry adds its own packages in
+ * `more`, so a spawned API can offer a tool that the product packages do not.
+ */
+export function launch(more: ReadonlyArray<TestPackage> = []) {
+  BunRuntime.runMain(
+    Layer.launch(app(more).pipe(Layer.provide(WebhookSignatureLive), Layer.provide(http))),
+  );
+}
+
+if (import.meta.main) {
+  launch();
+}

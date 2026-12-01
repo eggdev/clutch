@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from 'bun:test';
 import path from 'node:path';
 
-import { apiFolder, listening, refusal, removeFolders, start, visitorView } from '@/test/spawn';
+import { apiFolder, listening, refusal, removeFolders, start, visitThenRead } from '@/test/spawn';
 
 afterEach(removeFolders);
 
@@ -48,24 +48,23 @@ test('an unknown APP_ACCESS refuses to start', async () => {
 
 test('public mode serves a visitor, and refuses each tenant-scoped load, command and tool call', async () => {
   // Development, so it runs on PGlite. main.postgres.test.ts proves production public mode.
-  for (const [variables, expected] of [
-    // The control: the development actors let the same requests through.
-    [{ APP_ENV: 'development' }, { health: 200, access: 'sign-in', socket: 'open', tool: 200 }],
-    [
-      { APP_ENV: 'development', APP_ACCESS: 'public' },
-      { health: 200, access: 'public', socket: 4401, tool: 401 },
-    ],
-  ] as const) {
-    const { child, port } = start(variables);
-    try {
-      await listening(child, port);
-      expect(await visitorView(port)).toEqual(expected);
-    } finally {
-      child.kill();
-      await child.exited;
-    }
-  }
-}, 30_000);
+  // The control: the development actor's tool call writes the item.
+  expect(await visitThenRead({ APP_ENV: 'development' })).toEqual({
+    health: 200,
+    access: 'sign-in',
+    socket: 'open',
+    tool: 200,
+    added: true,
+  });
+  // The visitor's same call gets 401, and writes nothing.
+  expect(await visitThenRead({ APP_ENV: 'development', APP_ACCESS: 'public' })).toEqual({
+    health: 200,
+    access: 'public',
+    socket: 4401,
+    tool: 401,
+    added: false,
+  });
+}, 60_000);
 
 test('the dev target starts development on PGlite, which answers GET /health', async () => {
   // tools/dev.ts runs the `dev` target's command, split on whitespace, with no shell.

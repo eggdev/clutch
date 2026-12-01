@@ -4,8 +4,10 @@
  *   mise exec -- bun run visual pull <pr>
  *
  * CI is the only renderer. The `journeys` job uploads each changed or new
- * screenshot as the `visual-screenshots` artifact, at its baseline path. This
- * copies them into the checkout. Commit them, and give the reason in the PR
+ * screenshot as the `visual-screenshots` artifact, at its baseline path, and
+ * local CI keeps it under
+ * `~/.local/state/local-ci/logs/<owner>__<repo>/<head>/journeys-artifacts/`.
+ * This unzips the artifact of the PR's head commit into the checkout. Commit them, and give the reason in the PR
  * body. See docs/contributing/setup/verification.md#screenshots.
  */
 import { mkdtemp, readFile, readdir, rm, writeFile, mkdir } from 'node:fs/promises';
