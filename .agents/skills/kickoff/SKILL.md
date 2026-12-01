@@ -105,15 +105,17 @@ full gate.
 
 ### 0. Read
 
-1. In a new project, run `mise exec -- bun tools/kickoff-strip.ts`, then
-   `mise exec -- bun install`, and commit the result as
-   `chore: strip Clutch records`. `gh repo create --template` copies Clutch's
-   tracker, friction log, changelog, pending changesets, benchmarks, fleet,
-   baselines and the owner's factory runner, which becomes a placeholder. The
-   script applies `strip:` in `clutch.files.yaml`. It names the project and its
-   ticket prefix in `clutch.yaml` after the origin repository: `example/shop`
-   gives `shop` and `SHOP`. It refuses in Clutch itself, after an install and
-   after kickoff, so skip it when it refuses.
+1. In a new project, start a branch with `git switch -c kickoff`. Run
+   `mise exec -- bun tools/kickoff-strip.ts`, then `mise exec -- bun install`,
+   and commit the result as `chore: strip Clutch records`. The strip reaches
+   `main` with the first feature, in one pull request.
+   `gh repo create --template` copies Clutch's tracker, friction log,
+   changelog, pending changesets, benchmarks, fleet, baselines and the owner's
+   factory runner, which becomes a placeholder. The script applies `strip:` in
+   `clutch.files.yaml`. It names the project and its ticket prefix in
+   `clutch.yaml` after the origin repository: `example/shop` gives `shop` and
+   `SHOP`. It refuses in Clutch itself, after an install and after kickoff, so
+   skip it when it refuses.
 2. Register the repository with local CI, as
    [add a repository](https://github.com/eggdev/clutch/blob/main/apps/local-ci/README.md#add-a-repository)
    says, then apply the ruleset with `mise exec -- bun run clutch ruleset --apply`.
@@ -182,7 +184,8 @@ contract check and the weaker-journey check treat the removal as no break
 5. Run `mise exec -- bunx nx sync` and
    `mise exec -- bun tools/check-contract.ts --write`.
 6. File the feature as an issue with `goal:` set to a user goal of project
-   intent, so `check-scope` can tie it to the intent.
+   intent, so `check-scope` can tie it to the intent. Rename the branch after
+   it: `git branch -m clutch/cl-<number>-<feature>`.
 
 A native platform waits for its follow-up issue. The web journey closes
 kickoff.
