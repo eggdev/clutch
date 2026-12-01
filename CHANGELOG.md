@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.1.0 (2026-12-01)
+
+### Features
+
+- Make a new product's first ship hands-off: the deploy after `pr merge` reads `deploy:` from the tip it deploys, `clutch risk` lets kickoff's strip through on the starter, `tools/kickoff-remove-example.ts` removes the notes example in one command, `tools/prereqs.ts` reports what each missing tool blocks, and `tools/kickoff-proof.ts` proves the copy-to-first-feature path.
+- Add local CI repository onboarding, durable status retries and owned dev resource sweeping.
+- A new product no longer carries local CI or the factory tree: the kickoff strip removes `apps/local-ci/` and `factory/`, and the Clutch-only checks pass when their files are absent. `pr merge` trusts an agent review from its comment and its `agent-review` status alone, so it works on any machine. The new observed `check-ticket-ids` keeps ticket ids out of shipped source, and issue ids may take 4 digits.
+
 ## 2.0.2 (2026-12-01)
 
 ### Fixes and maintenance
