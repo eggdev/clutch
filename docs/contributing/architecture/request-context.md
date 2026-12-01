@@ -54,9 +54,41 @@ of each socket and each call. It passes the request headers of the socket.
   production, `apps/api/src/main.ts` provides `ActorsLive` instead. In the
   template, `ActorsLive` refuses to start with a `ProductionSetupMissing` error
   that names the missing Layer. A project writes its sign-in vendor's `Actors`
-  Layer in `packages/identity/runtime/` and provides it as `ActorsLive`.
+  Layer in `packages/identity/runtime/` and provides it as `ActorsLive`. A
+  product with no sign-in runs in [public mode](#public-mode) instead.
 
 <!-- kickoff: One row for each other entry point from the journeys, and the Live Layer that builds `Actors` from the sign-in vendor. -->
+
+## Public mode
+
+A product with no sign-in runs the API in public mode. `APP_ACCESS=public`
+selects it, in production and in development. Only that exact value selects
+it: a missing or misspelled variable leaves the API needing `ActorsLive` in
+production, so it still refuses to start. Production still needs
+`DATABASE_URL`.
+
+In public mode, `apps/api/src/main.ts` provides `ActorsPublic`. Every request
+is an anonymous visitor, with no session, no user and no organization. The
+development headers and cookies grant nothing.
+
+- **Each sync load and command refuses a visitor.** Each one is
+  tenant-scoped: it reads or writes one organization's records, and a visitor
+  has none. `ActorsPublic` answers each request with `SessionEnded`, so the
+  sync socket closes with code 4401 at its upgrade, and an MCP tool call
+  fails with status 500. Nothing gives a visitor any tenant's data.
+- **A visitor reaches only routes that need no actor.** These are the health
+  check, `GET /health`, and each package HTTP route that asks `Actors` for
+  nothing, such as a signed webhook. Public content comes from routes like these, or from the
+  web app itself.
+- **No command is public yet.** A contract cannot mark a command public, and
+  the template has none. A product that needs a visitor write decides first
+  which tenant the write lands in, then adds that marking to the sync engine.
+- **The production proof uses the visitor journeys.** With `APP_ACCESS=public`
+  in its environment, `bun run journey --production <url>` runs each web
+  journey whose header has an `Actor and platform: a visitor` line, instead of
+  the core journeys, which sign up. With no visitor journey, it fails, since
+  production then has no proof. Set the variable in the deploy environment, so
+  the API and the proof read the same value.
 
 ## What to read when changing it
 

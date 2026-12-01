@@ -1,4 +1,4 @@
-import { appendFileSync, existsSync, readdirSync, rmSync, statSync } from 'node:fs';
+import { appendFileSync, existsSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs';
 import path from 'node:path';
 
 import { missingJourneys } from '@tools/check-journeys';
@@ -6,7 +6,14 @@ import { devApps, isUp, urlOf } from '@tools/dev';
 import type { DevApp } from '@tools/dev';
 import { isCore, unprovenCore } from '@tools/journeys/core-proof';
 import { hunt } from '@tools/journeys/hunt';
-import { budgetOf, inboxCommandOf, journeys, webDevices } from '@tools/journeys/journeys';
+import {
+  budgetOf,
+  fieldOf,
+  headerOf,
+  inboxCommandOf,
+  journeys,
+  webDevices,
+} from '@tools/journeys/journeys';
 import type { Journey } from '@tools/journeys/journeys';
 import {
   budgetsOf,
@@ -278,18 +285,53 @@ async function runJourneys(
   return unproven.length > 0 ? 1 : 0;
 }
 
-/** Runs only the core journeys against a deployed URL. No core journey means no proof. */
+/** Whether a journey's `Actor and platform:` line names a visitor, who acts with no sign-in. */
+function isVisitor(root: string, journey: Journey) {
+  const actor = fieldOf(
+    headerOf(readFileSync(path.join(root, journey.file), 'utf-8')),
+    'Actor and platform',
+  );
+  return /^an? (anonymous )?visitor\b/iu.test(actor ?? '');
+}
+
+/**
+ * The journeys that prove production, or the reason that none can. They are
+ * the core journeys. In public mode, which `APP_ACCESS=public` selects in the
+ * run's environment as in the API's, no one signs in, so they are the visitor
+ * journeys instead. Either way, none means no proof. Exported for the
+ * runner's tests. See docs/contributing/architecture/request-context.md#public-mode.
+ */
+export function productionJourneys(
+  root: string,
+  found: ReadonlyArray<Journey>,
+  env: Sink['env'],
+): Array<Journey> | string {
+  const access = env['APP_ACCESS'];
+  if (access !== undefined && access !== 'sign-in' && access !== 'public') {
+    return `APP_ACCESS is \`${access}\`. Use \`public\` for a product with no sign-in, or leave it unset.`;
+  }
+  if (access === 'public') {
+    const visitors = found.filter((journey) => isVisitor(root, journey));
+    return visitors.length > 0
+      ? visitors
+      : 'APP_ACCESS=public, and no journey has an `Actor and platform: a visitor` line, so production has no proof. Add a visitor journey.';
+  }
+  const core = found.filter((journey) => isCore(root, journey));
+  return core.length > 0
+    ? core
+    : 'No core journey exists, so production has no proof. Add a journey with a `Core:` line.';
+}
+
+/** Runs the journeys that prove production against a deployed URL. */
 function runProduction(root: string, found: ReadonlyArray<Journey>, url: string, sink: Sink) {
-  const selected = found.filter((journey) => isCore(root, journey));
   const budgets = budgetsOf(root);
   if (typeof budgets === 'string') {
     sink.error(budgets);
     return 1;
   }
-  if (selected.length === 0) {
-    sink.error(
-      'No core journey exists, so production has no proof. Add a journey with a `Core:` line.',
-    );
+  const selected = productionJourneys(root, found, sink.env);
+  if (typeof selected === 'string') {
+    sink.error(selected);
     return 1;
   }
   return runJourneys(root, selected, url, budgets, sink);

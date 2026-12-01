@@ -2,8 +2,9 @@ import { expect, test } from 'bun:test';
 import path from 'node:path';
 
 import { unprovenCore } from '@tools/journeys/core-proof';
+import { journeys } from '@tools/journeys/journeys';
 import type { DeviceRun } from '@tools/journeys/measures';
-import { collect, main } from '@tools/journeys/run';
+import { collect, main, productionJourneys } from '@tools/journeys/run';
 import type { Sink } from '@tools/journeys/run';
 import { inRepo } from '@tools/testing/in-repo';
 
@@ -12,7 +13,9 @@ const app = JSON.stringify({
   dependencies: { react: '19.2.3' },
   nx: {
     tags: ['type:app'],
-    targets: { dev: { executor: 'nx:run-commands', options: { command: 'one dev' } } },
+    targets: {
+      dev: { executor: 'nx:run-commands', options: { command: 'one dev' } },
+    },
   },
 });
 
@@ -31,7 +34,10 @@ function capture(env: Sink['env']) {
 
 test('with no web journey, --all exits 0 and warns, and the step summary names the guide', async () => {
   await inRepo(
-    { 'package.json': JSON.stringify({ name: 'shop' }), 'apps/app/package.json': app },
+    {
+      'package.json': JSON.stringify({ name: 'shop' }),
+      'apps/app/package.json': app,
+    },
     async (root) => {
       const summary = path.join(root, 'summary.md');
       const { sink, lines } = capture({
@@ -63,11 +69,61 @@ test('production with no URL fails', async () => {
 
 test('production with no core journey fails, since it has no proof', async () => {
   await inRepo(
-    { 'package.json': JSON.stringify({ name: 'shop' }), 'apps/web/package.json': app },
+    {
+      'package.json': JSON.stringify({ name: 'shop' }),
+      'apps/web/package.json': app,
+    },
     async (root) => {
       const { sink, lines } = capture({});
       expect(await main(root, '--production', sink, 'https://x.test')).toBe(1);
       expect(lines.join('\n')).toContain('No core journey exists');
+    },
+  );
+});
+
+test('public mode proves production with the visitor journeys, and still fails with none', async () => {
+  const visitor =
+    '/**\n * app-open: Opening the app shows its landing page.\n * Actor and platform: a visitor, web and native.\n */\nexport {};\n';
+  const member =
+    '/**\n * pay-invoice: A member pays an invoice.\n * Actor and platform: a member, web.\n */\nexport {};\n';
+  const signIn = '/**\n * sign-in: A visitor signs in.\n * Core: sign-in\n */\nexport {};\n';
+  await inRepo(
+    {
+      'features/home/journeys/app-open.journey.ts': visitor,
+      'features/billing/journeys/pay-invoice.journey.ts': member,
+      'features/account/journeys/sign-in.journey.ts': signIn,
+    },
+    (root) => {
+      const web = journeys(root).filter((item) => item.platform === 'web');
+      const ids = (env: Sink['env']) => {
+        const selected = productionJourneys(root, web, env);
+        return typeof selected === 'string' ? selected : selected.map((item) => item.id);
+      };
+      expect(ids({ APP_ACCESS: 'public' })).toEqual(['app-open']);
+      // Without public mode, the core journeys prove production, as before.
+      expect(ids({})).toEqual(['sign-in']);
+      expect(ids({ APP_ACCESS: 'sign-in' })).toEqual(['sign-in']);
+      expect(ids({ APP_ACCESS: 'open' })).toContain('APP_ACCESS is `open`');
+      // Public mode with no visitor journey has no proof, even with core journeys.
+      const noVisitor = web.filter((item) => item.id !== 'app-open');
+      expect(productionJourneys(root, noVisitor, { APP_ACCESS: 'public' })).toContain(
+        'no journey has an `Actor and platform: a visitor` line',
+      );
+      expect(productionJourneys(root, [], { APP_ACCESS: 'public' })).toContain('no proof');
+    },
+  );
+});
+
+test('production in public mode with no visitor journey fails, since it has no proof', async () => {
+  await inRepo(
+    {
+      'package.json': JSON.stringify({ name: 'shop' }),
+      'apps/web/package.json': app,
+    },
+    async (root) => {
+      const { sink, lines } = capture({ APP_ACCESS: 'public' });
+      expect(await main(root, '--production', sink, 'https://x.test')).toBe(1);
+      expect(lines.join('\n')).toContain('production has no proof. Add a visitor journey.');
     },
   );
 });
@@ -94,7 +150,9 @@ test('no journey ran while a feature ships a screen fails, and names the feature
         name: 'web',
         dependencies: { '@features/billing': 'workspace:*', react: '19.2.3' },
       }),
-      'features/billing/package.json': JSON.stringify({ name: '@features/billing' }),
+      'features/billing/package.json': JSON.stringify({
+        name: '@features/billing',
+      }),
       'features/billing/web/pay.tsx': 'export const Pay = 1;\n',
     },
     async (root) => {
@@ -169,7 +227,11 @@ test('a journey that fails its first run fails the run on each device, with no r
       );
       expect(await run.exited).toBe(1);
       const report = (await Bun.file(path.join(root, 'report.json')).json()) as {
-        suites: Array<{ specs: Array<{ tests: Array<{ results: Array<{ status: string }> }> }> }>;
+        suites: Array<{
+          specs: Array<{
+            tests: Array<{ results: Array<{ status: string }> }>;
+          }>;
+        }>;
       };
       const runs = report.suites.flatMap((suite) =>
         suite.specs.flatMap((spec) =>
@@ -258,7 +320,13 @@ test('each selected device needs a successful execution record', async () => {
 
 test('one successful device cannot stand in for the other selected devices', async () => {
   await inRepo(
-    { 'runs/sign-in/phone.json': JSON.stringify({ device: 'Phone', retry: 0, status: 'passed' }) },
+    {
+      'runs/sign-in/phone.json': JSON.stringify({
+        device: 'Phone',
+        retry: 0,
+        status: 'passed',
+      }),
+    },
     (root) => {
       const result = collect(root, [signInJourney], path.join(root, 'runs'));
       expect(result.failed).toHaveLength(2);

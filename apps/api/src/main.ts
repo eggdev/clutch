@@ -5,6 +5,7 @@ import { ActorsDev } from '@repo/identity/runtime/dev.server';
 import { Actors } from '@repo/identity/service/actors';
 import { WebhookSignatureLive } from '@repo/notes/service/webhook-signature';
 import { DatabasePglite, DatabasePostgres } from '@repo/sync/runtime/database.server';
+import { SessionEnded, sessionEndedCode } from '@repo/sync/types/session-ended';
 import { Config, Data, Effect, Layer, Option } from 'effect';
 
 import { api } from '@/server';
@@ -25,10 +26,23 @@ const ActorsLive: Layer.Layer<Actors, ProductionSetupMissing> = Layer.effect(Act
       message:
         'The API runs as production unless APP_ENV=development, and production needs the Live Actors Layer ' +
         'of the sign-in vendor. The template has none. Write it in packages/identity/runtime/ and provide it ' +
-        'as ActorsLive in apps/api/src/main.ts. See docs/contributing/architecture/request-context.md.',
+        'as ActorsLive in apps/api/src/main.ts. A product with no sign-in sets APP_ACCESS=public instead. ' +
+        'See docs/contributing/architecture/request-context.md.',
     }),
   ),
 );
+
+/**
+ * The actors of public mode, which `APP_ACCESS=public` selects: every
+ * request is an anonymous visitor, who has no session, no user and no
+ * organization. Every sync command and load is tenant-scoped, so a visitor
+ * reaches none: the sync socket closes with code 4401 at its upgrade, and an
+ * MCP tool call fails with status 500. A visitor reaches only HTTP routes that ask
+ * `Actors` for nothing. See docs/contributing/architecture/request-context.md#public-mode.
+ */
+const ActorsPublic: Layer.Layer<Actors> = Layer.succeed(Actors)({
+  fromHeaders: () => Effect.die(new SessionEnded({ code: sessionEndedCode })),
+});
 
 /**
  * The composition root of the API. It runs as production unless
@@ -37,6 +51,9 @@ const ActorsLive: Layer.Layer<Actors, ProductionSetupMissing> = Layer.effect(Act
  * `ActorsLive`. Development runs Postgres when `DATABASE_URL` is set,
  * otherwise PGlite in `.data/pglite`, so it needs no database server, and runs
  * `ActorsDev`. The API's `dev` target sets `APP_ENV=development`.
+ * `APP_ACCESS=public` runs `ActorsPublic` in either environment, for a product
+ * with no sign-in. Only that exact value selects it, so a missing or
+ * misspelled variable still needs the Live Layer in production.
  */
 const app = Layer.unwrap(
   Effect.gen(function* () {
@@ -44,6 +61,9 @@ const app = Layer.unwrap(
       Config.withDefault('production'),
     );
     const production = environment === 'production';
+    const access = yield* Config.Literals(['sign-in', 'public'], 'APP_ACCESS').pipe(
+      Config.withDefault('sign-in'),
+    );
     const url = yield* Config.option(Config.String('DATABASE_URL'));
     if (production && Option.isNone(url)) {
       return yield* Effect.fail(
@@ -54,9 +74,10 @@ const app = Layer.unwrap(
         }),
       );
     }
-    const actors: Layer.Layer<Actors, Config.ConfigError | ProductionSetupMissing> = production
+    const signIn: Layer.Layer<Actors, Config.ConfigError | ProductionSetupMissing> = production
       ? ActorsLive
       : ActorsDev;
+    const actors = access === 'public' ? ActorsPublic : signIn;
     if (Option.isSome(url)) {
       return api(DatabasePostgres(url.value)).pipe(Layer.provide(actors));
     }
