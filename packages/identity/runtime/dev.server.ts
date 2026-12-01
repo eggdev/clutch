@@ -24,6 +24,7 @@ function cookie(headers: RequestHeaders, name: string): string | undefined {
 export const ActorsDev = Layer.effect(Actors)(
   devActor.pipe(
     Effect.map((fallback) => ({
+      access: 'sign-in' as const,
       fromHeaders: (headers) =>
         Effect.succeed({
           userId: headers['x-dev-user-id'] ?? cookie(headers, 'dev-user-id') ?? fallback.userId,

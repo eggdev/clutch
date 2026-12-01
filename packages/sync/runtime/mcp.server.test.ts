@@ -96,7 +96,10 @@ const fileServer = serverChange(fileCard, {
 const reads = mcpRoute([fileServer], [filing]);
 
 /** The actor of every connection in these tests. */
-const signedIn = Layer.succeed(Actors)({ fromHeaders: () => Effect.succeed(actor) });
+const signedIn = Layer.succeed(Actors)({
+  access: 'sign-in',
+  fromHeaders: () => Effect.succeed(actor),
+});
 
 const groups = Layer.succeed(SyncGroups)({
   groupsFor: () => Effect.succeed({ eager: [], lazy: ['space:open'] }),
@@ -279,6 +282,7 @@ test('a call of an unknown tool is a result with isError and the code unknown-co
 test('a call with no session is HTTP 401 with a JSON-RPC error, and it commits nothing', async () => {
   // A visitor in public mode: the Layer finds no session.
   const visitor = Layer.succeed(Actors)({
+    access: 'public',
     fromHeaders: () => Effect.die(new SessionEnded({ code: sessionEndedCode })),
   });
   const call = JSON.stringify({

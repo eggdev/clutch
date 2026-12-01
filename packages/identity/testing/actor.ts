@@ -11,6 +11,7 @@ export const testActor: Actor = { userId: 'user-test', organizationId: 'org-test
  */
 export function ActorsTest(actor: Actor = testActor) {
   return Layer.succeed(Actors)({
+    access: 'sign-in',
     fromHeaders: (headers) =>
       Effect.succeed({
         userId: headers['x-dev-user-id'] ?? actor.userId,

@@ -41,6 +41,7 @@ const ActorsLive: Layer.Layer<Actors, ProductionSetupMissing> = Layer.effect(Act
  * `Actors` for nothing. See docs/contributing/architecture/request-context.md#public-mode.
  */
 const ActorsPublic: Layer.Layer<Actors> = Layer.succeed(Actors)({
+  access: 'public',
   fromHeaders: () => Effect.die(new SessionEnded({ code: sessionEndedCode })),
 });
 

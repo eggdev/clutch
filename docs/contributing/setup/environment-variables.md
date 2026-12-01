@@ -71,7 +71,8 @@ A product with no sign-in sets `APP_ACCESS=public` instead of writing a Live
 Layer. Every request is then an anonymous visitor, and each tenant-scoped sync
 load and command refuses it. Only the exact value `public` selects it, and an
 unknown value stops startup. The production proof reads the same variable, so
-set it in the deploy environment. See
+set it in the deploy environment. The API reports its mode in `GET /health`,
+and the proof in public mode fails unless the deployment reports `public`. See
 [public mode](../architecture/request-context.md#public-mode).
 
 The API's `dev` target in `apps/api/package.json` sets `APP_ENV=development`,

@@ -283,7 +283,7 @@ async function runProduction(root: string, found: ReadonlyArray<Journey>, url: s
     sink.error(budgets);
     return 1;
   }
-  const selected = await productionJourneys(root, found, sink.env);
+  const selected = await productionJourneys(root, found, sink.env, url);
   if (typeof selected === 'string') {
     sink.error(selected);
     return 1;

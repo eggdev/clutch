@@ -92,6 +92,13 @@ development headers and cookies grant nothing.
   So each page comes from the URL under proof. With no such journey, the
   proof fails, since production then has no proof. Set the variable in the
   deploy environment, so the API and the proof read the same value.
+- **The deployment says which mode runs.** Each `Actors` Layer names its
+  `access`, `sign-in` or `public`. `GET /health` answers it as JSON, such as
+  `{ "status": "ok", "access": "public" }`. In public mode, the proof reads
+  `/health` at the URL under proof before any browser runs. It fails unless
+  the answer says `public`, so a proof step cannot skip the core journeys of
+  a sign-in deployment. Route `/health` at that URL to the API, as `/sync`
+  and `/mcp` are.
 
 ## What to read when changing it
 

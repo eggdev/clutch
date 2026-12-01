@@ -59,6 +59,7 @@ test('the first Groups message of a pull names the actor of the connection', asy
 
 test('a socket with no session opens and closes at once with code 4401', async () => {
   const noSession = Layer.succeed(Actors)({
+    access: 'sign-in',
     fromHeaders: () => Effect.die(new SessionEnded({ code: 4401 })),
   });
   const code = await Effect.runPromise(
@@ -71,6 +72,7 @@ test('a socket with no session opens and closes at once with code 4401', async (
 
 test('another failure of the actors is a server fault, not an ended session', async () => {
   const broken = Layer.succeed(Actors)({
+    access: 'sign-in',
     fromHeaders: () => Effect.die(new Error('The sign-in vendor did not answer.')),
   });
   const code = await Effect.runPromise(
@@ -85,6 +87,7 @@ test('another failure of the actors is a server fault, not an ended session', as
 function namedThenGone(defect: unknown) {
   let calls = 0;
   return Layer.succeed(Actors)({
+    access: 'sign-in',
     fromHeaders: () => {
       calls += 1;
       return calls === 1 ? Effect.succeed(testActor) : Effect.die(defect);

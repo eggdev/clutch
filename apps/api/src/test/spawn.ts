@@ -78,9 +78,10 @@ export async function listening(child: ReturnType<typeof start>['child'], port: 
 }
 
 /**
- * What a visitor meets on the API at `port`: the status of `GET /health`, the
- * close code of the sync socket, or `open` when it stays open for 2 seconds,
- * and the status of an MCP call to add a note, and whether it added one. Each request claims the development
+ * What a visitor meets on the API at `port`: the status of `GET /health` and
+ * the access mode that it reports, the close code of the sync socket (or
+ * `open` when it stays open for 2 seconds), and the status of an MCP call to
+ * add a note and whether it added one. Each request claims the development
  * actor in its headers, so a Layer that trusted them would let it through.
  */
 export async function visitorView(port: number) {
@@ -89,6 +90,7 @@ export async function visitorView(port: number) {
     'x-dev-organization-id': 'org-dev',
   };
   const health = await fetch(`http://127.0.0.1:${port}/health`);
+  const reported: { access?: string } = JSON.parse(await health.text());
   const socket = new WebSocket(`ws://127.0.0.1:${port}/sync`, {
     headers: claim,
   });
@@ -114,5 +116,11 @@ export async function visitorView(port: number) {
   });
   const answer: { result?: { isError?: boolean } } = JSON.parse(call.ok ? await call.text() : '{}');
   const added = answer.result?.isError === false;
-  return { health: health.status, socket: closed, tool: call.status, added };
+  return {
+    health: health.status,
+    access: reported.access,
+    socket: closed,
+    tool: call.status,
+    added,
+  };
 }
