@@ -29,9 +29,9 @@ or as T3 scheduled tasks, with the logins above and the host's logged-in Claude
 CLI. See [agent review](../agent-review.md) and
 [dependencies](./dependencies.md#renovate).
 
-The `CLAUDE_CODE_OAUTH_TOKEN`, `ANTHROPIC_API_KEY`, `CLUTCH_APP_PRIVATE_KEY` and
-`CLUTCH_APP_ID` Actions secrets and variables are no longer read. Removing them
-from the repository settings is the owner's call.
+Nothing reads the `CLAUDE_CODE_OAUTH_TOKEN`, `ANTHROPIC_API_KEY`,
+`CLUTCH_APP_PRIVATE_KEY` and `CLUTCH_APP_ID` Actions secrets and variables.
+Removing them from the repository settings is the owner's call.
 
 ## Why there is no OIDC
 
