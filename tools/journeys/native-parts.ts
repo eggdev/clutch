@@ -1,8 +1,10 @@
-import { appendFileSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { appendFileSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
 import { deviceFlow, scriptHost } from '@tools/journeys/flow-parts';
 import type { Flow } from '@tools/journeys/flow-parts';
+import { cutDevLink, linkDevServers } from '@tools/native/dev-link';
+import type { DevServer, LinkOptions } from '@tools/native/dev-link';
 import { DeviceHostError, runFlow } from '@tools/native/device-host';
 import type { DeviceHost, Result } from '@tools/native/device-host';
 
@@ -52,23 +54,28 @@ function local(step: number, act: () => void): Result {
   }
 }
 
-/** Saves `final-screen.png`. A failure here only logs, so it never hides the result of the flow. */
-function finalScreen(host: DeviceHost, folder: string, log: (line: string) => void) {
+/** Runs one device call after the flow. A failure here only logs, so it never hides the result of the flow. */
+function after(call: () => Result, what: string, log: (line: string) => void) {
   try {
-    const shot = host.device(['screenshot', path.join(folder, 'final-screen.png')]);
-    if (shot.exitCode !== 0) {
-      log(`The final screenshot failed: ${shot.output}`);
+    const result = call();
+    if (result.exitCode !== 0) {
+      log(`${what} failed: ${result.output}`);
     }
   } catch (error) {
-    log(`The final screenshot failed: ${error instanceof Error ? error.message : String(error)}`);
+    log(`${what} failed: ${error instanceof Error ? error.message : String(error)}`);
   }
 }
+
+/** What an `offline` step calls: it cuts the link of the device to the dev servers, or restores it. */
+export type Network = { readonly offline: (cut: boolean) => void };
 
 /**
  * Runs the parts of one flow in order, and stops at the first that fails. Each
  * stretch of device steps goes to the device as a flow file in `parts/`. A
  * script step and a check run here, and a screenshot comes here. The output of each part
  * goes to `output.txt`, and `final-screen.png` shows the screen at the end.
+ * Then a flow of one `stopApp` step stops the app, also after a failure, so no
+ * app runs on after the flow.
  * Returns whether each part passed.
  */
 export function runParts(
@@ -76,14 +83,25 @@ export function runParts(
   flow: Flow,
   folder: string,
   log: (line: string) => void,
+  network: Network,
 ) {
-  rmSync(folder, { recursive: true, force: true });
   mkdirSync(path.join(folder, 'parts'), { recursive: true });
   const record = (output: string) => {
     appendFileSync(path.join(folder, 'output.txt'), `${output.trimEnd()}\n`);
     log(output);
   };
-  const scripts = scriptHost({}, { device: deviceCommands(host) });
+  const scripts = scriptHost(
+    {},
+    {
+      device: deviceCommands(host),
+      network: {
+        offline: (cut: boolean) => {
+          network.offline(cut);
+          return true;
+        },
+      },
+    },
+  );
   const defined = local(0, () => scripts.define(flow.env));
   let passed = defined.exitCode === 0;
   if (!passed) {
@@ -124,7 +142,86 @@ export function runParts(
       }
     }
   } finally {
-    finalScreen(host, folder, log);
+    const shot = path.join(folder, 'final-screen.png');
+    after(() => host.device(['screenshot', shot]), 'The final screenshot', log);
+    // `agent-device close` would end the session of the device, so a flow of one step stops the app.
+    const stop = path.join(folder, 'parts', 'stop.maestro.yaml');
+    after(
+      () => {
+        writeFileSync(stop, deviceFlow(flow.config, ['stopApp']));
+        return runFlow(host, stop);
+      },
+      `Stopping ${flow.appId}`,
+      log,
+    );
   }
   return passed;
+}
+
+/** How many native runs keep their evidence. A new run removes the oldest beyond it. */
+const keptRuns = 10;
+
+/** The name that `runFolder` gives a run: its ISO time with `-` for `:`, and its platform. */
+const runName = /^\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}\.\d{3}Z-(?:ios|android)$/u;
+
+/**
+ * A new folder for the evidence of one run: `test-results/journeys/native/runs/<time>-<platform>/`.
+ * No run removes the folder of another, except the oldest beyond the last `keptRuns`.
+ */
+export function runFolder(root: string, platform: string, now: Date): string {
+  const runs = path.join(root, 'test-results/journeys/native/runs');
+  mkdirSync(runs, { recursive: true });
+  // Only a folder that a run named counts. An ISO time sorts as text, so the first names are the oldest.
+  const old = readdirSync(runs)
+    .filter((name) => runName.test(name))
+    .toSorted();
+  for (const name of old.slice(0, Math.max(0, old.length - keptRuns + 1))) {
+    rmSync(path.join(runs, name), { recursive: true, force: true });
+  }
+  const folder = path.join(runs, `${now.toISOString().replaceAll(':', '-')}-${platform}`);
+  mkdirSync(folder, { recursive: true });
+  return folder;
+}
+
+/**
+ * The network of a run: the link of the device to the dev servers. An
+ * `offline` step cuts it and restores it, which only the run that started the
+ * forward may do: the forward of another run serves that run too. `close`
+ * stops the forward when this run owns it, and leaves the forward of another
+ * run as it was.
+ */
+export function runNetwork(
+  servers: ReadonlyArray<DevServer>,
+  log: (line: string) => void,
+  link: (servers: ReadonlyArray<DevServer>, options: LinkOptions) => boolean = linkDevServers,
+  cut: (servers: ReadonlyArray<DevServer>, options: LinkOptions) => void = cutDevLink,
+) {
+  let owned = link(servers, { log });
+  const network: Network = {
+    offline: (down) => {
+      if (!owned) {
+        throw new Error(
+          'Another run on this machine started the forward of the dev servers, so this run cannot go offline without cutting that run too. Stop the other native run, then run this one again.',
+        );
+      }
+      if (down) {
+        cut(servers, { log });
+      } else {
+        owned = link(servers, { log });
+      }
+    },
+  };
+  return {
+    network,
+    /** A failure here only logs, so it never hides the result of the run. */
+    close: () => {
+      try {
+        if (owned) {
+          cut(servers, { log });
+        }
+      } catch (error) {
+        log(error instanceof Error ? error.message : String(error));
+      }
+    },
+  };
 }
