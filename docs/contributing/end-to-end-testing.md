@@ -52,7 +52,7 @@ compile the same `.journey.ts` steps to a generated Maestro flow.
 ## Flake hunt
 
 A journey that fails at random can pass one PR and fail the next. The
-`journeys` job of the nightly [flake hunt](../../.github/workflows/flake-hunt.yml)
+manual journey measurement command (outside the scheduled hunt)
 shows it. It runs `bun tools/journeys/run.ts --hunt 20`: each web journey runs
 20 times on each device, with no retry.
 

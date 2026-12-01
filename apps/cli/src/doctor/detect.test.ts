@@ -34,11 +34,11 @@ test('present, partial, missing and unknown follow the status rules, and git run
       entry('only_partial_if', [{ file: 'nope' }], [{ file: 'SECURITY.md' }]),
       entry('none_pass', [{ file: 'nope' }], [{ file: 'nope.too' }]),
       entry('all_unknown', [{ remote: 'branch_protection' }]),
-      entry('files_pass_remote_left', [{ file: 'AGENTS.md' }, { remote: 'actions_secret:X' }]),
+      entry('files_pass_remote_left', [{ file: 'AGENTS.md' }, { remote: 'bot_review:x' }]),
       entry('one_fails_one_unknown', [
         { file: 'AGENTS.md' },
         { file: 'nope' },
-        { remote: 'actions_secret:X' },
+        { remote: 'bot_review:x' },
       ]),
     ],
     { listFiles },

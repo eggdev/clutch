@@ -53,7 +53,7 @@ test('a tag, a branch, a short SHA or a Docker tag fails and names the fix', () 
 });
 
 test('a reusable workflow from another repository needs a SHA pin too', () => {
-  const uses = 'eggdev/clutch/.github/workflows/clutch-doctor.yml';
+  const uses = 'acme/template/.github/workflows/check.yml';
   expect(findWorkflowErrors(file, workflow({ uses: `${uses}@main` }))).toEqual([
     expect.stringContaining('job `build` uses'),
   ]);

@@ -401,7 +401,7 @@ prints a warning. `tools/check-scope.ts` fails a PR above `pr_size.max`.
 
 `--json` adds the color and description of each label, the label prefixes
 that the command owns, and the person labels `one-way-door`, `revert` and
-`drill`, which the Labels workflow creates so a person can add them. See
+`drill`, which `pr open` creates so a person can add them. See
 [labels](../../docs/contributing/agent-review.md#labels).
 
 ## Ratchets
@@ -553,7 +553,7 @@ fleet: # optional: the repositories the weekly digest reads
     ref: main # the branch to read
 ```
 
-`automerge.mode` tells the Auto-merge workflow what to do, and `automerge.step`
+`automerge.mode` tells the session judge what to do, and `automerge.step`
 how far it reaches: bot PRs, then low-risk agent PRs, then medium-risk ones. See
 [auto-merge](../../.agents/skills/deliver/references/pull-requests.md#auto-merge).
 
@@ -581,8 +581,8 @@ it, the runner uses the one such app, and fails when there are several. See
 `budgets` holds the quality budgets of the core journeys. The template
 defaults are `layoutShift: 0.01` and 3 clicks for sign-up.
 
-`fleet` lists the repositories that `.github/workflows/weekly-digest.yml`
-reads each Monday, as the release bot. See
+`fleet` lists the repositories that the T3 weekly digest task
+reads each Monday, as the local authenticated user. See
 [weekly digest](../../docs/contributing/capabilities/factory-observability.md#weekly-digest).
 
 `sast` picks the static analysis engine that `.github/workflows/sast.yml` runs.
@@ -616,17 +616,13 @@ projects port later changes manually.
 
 ## Use Clutch in another repository
 
-A repository with `clutch.yaml` can run capability checks in CI with one job:
+Run capability checks from a local runner or T3 session with the target checkout:
 
-```yaml
-jobs:
-  clutch:
-    uses: eggdev/clutch/.github/workflows/clutch-doctor.yml@<sha> # main
+```sh
+mise exec -- bun run clutch doctor --root ../shop --check
 ```
 
-Pin a commit SHA from `main`. `check-workflows` rejects a branch or tag ref.
-`gh api repos/eggdev/clutch/commits/main --jq .sha` prints the newest one.
-Pass `with: { root: <folder> }` when `clutch.yaml` is not at the repository root.
+The repository's `check-clutch` target already runs `doctor --check`.
 
 ## Doctor
 
@@ -659,7 +655,7 @@ mise exec -- bun run clutch doctor --phase P1
 - `--category` and `--phase` narrow the report.
 - `--remote` reads GitHub settings for the `remote:` rules: branch rules and
   protection, secret scanning, push protection, the merge queue, auto-merge,
-  CodeQL default setup, Actions secret names and recent review bot comments.
+  CodeQL default setup and recent review bot comments.
   It sends only `gh api` GET requests, for the origin repository or
   `--repo OWNER/NAME`. A setting that the token cannot read is
   unknown, and an unknown result never fails `--check`.

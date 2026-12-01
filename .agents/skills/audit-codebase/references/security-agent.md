@@ -1,10 +1,10 @@
 # The daily security pass
 
-`.github/workflows/security.yml` runs this pass once a day. It keeps the
+A T3 scheduled task runs this pass daily at 12:00 UTC. It keeps the
 promises in [SECURITY.md](../../../../SECURITY.md) without a person on call:
 acknowledge a report within 3 business days, triage it within 7 days, and fix
 a critical bug within 30 days. Run each command below exactly as written. The
-workflow allows only these commands.
+scheduled session allows only these commands.
 
 ## Inputs
 
@@ -32,17 +32,13 @@ it, say so in the pull request body and go on.
 A private report stays private until the owner publishes it.
 
 - Never write a report's id, title or details in a file, a commit, the pull
-  request title or its body. The workflow refuses to push a pull request that
-  names one.
-- For each report, return an item in `advisories` with its `ghsa_id`, a
-  `severity` and a `note`. The workflow adds the note to the report's
-  description, where only the owner and the reporter read it. It sets the
-  severity only when the report has none. This is the acknowledgement.
+  request title or its body. Check the proposed public diff and PR text before pushing; neither may name one.
+- For each report, add a triage note directly to the private report description, where only the owner and reporter can read it. Set severity only when none exists. This is the acknowledgement.
 - The note says whether you could confirm the report, and how: the file and
   line, or the request that shows it. Rate the severity from the impact and
   the reach, as CVSS does. Then propose a fix in prose, with the files it
   changes. The owner makes the fix in the report's private fork.
-- Never publish, close or accept a report. The workflow cannot do it either:
+- Never publish, close or accept a report. The scheduled session cannot do it either:
   only the owner does.
 
 ## Other findings
@@ -50,8 +46,7 @@ A private report stays private until the owner publishes it.
 - Fix what you can confirm with small edits to files: update a vulnerable
   package, remove a secret from a file and name its rotation in the body, or
   fix the code that an alert names.
-- Do not run git, and do not push. A later step commits your edits and opens
-  one pull request.
+- Commit verified fixes on a security branch and open one PR through the normal delivery commands.
 - Never copy a secret's value anywhere, even a revoked one.
 - An alert that is a false positive goes in the body with the reason. Do not
   dismiss it: the owner does.
@@ -64,4 +59,4 @@ A private report stays private until the owner publishes it.
   when there is no edit.
 - `body`: each edit and its reason, each false positive, each proposal and
   each input that you could not read.
-- `advisories`: one item for each private report in the triage state.
+- Private report triage stays in the private reports; public output must not identify them.

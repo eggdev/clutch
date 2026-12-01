@@ -56,28 +56,39 @@ test('copyShots adds new baselines, changes different ones and leaves equal ones
   }
 });
 
-test('pull downloads the artifact of the latest CI run on the PR head', async () => {
+test('pull extracts local CI artifacts for the PR head', async () => {
   const root = await folder();
+  const state = await folder();
+  await put(
+    state,
+    'logs/acme__shop/abc1234/journeys-artifacts/visual-screenshots.zip',
+    'zip fixture',
+  );
   const calls: Array<string> = [];
   const run: Run = async (command) => {
     calls.push(command.slice(0, 3).join(' '));
     if (command[1] === 'pr') {
       return { ok: true, out: 'abc1234\n', err: '' };
     }
-    if (command[2] === 'list') {
-      return { ok: true, out: '42\n', err: '' };
+    if (command[1] === 'repo') {
+      return { ok: true, out: 'acme/shop\n', err: '' };
     }
     await put(command.at(-1) ?? '', baseline, 'ci pixels');
     return { ok: true, out: '', err: '' };
   };
   const lines: Array<string> = [];
   try {
-    expect(await pull(run, root, '7', (line) => lines.push(line))).toBe(0);
-    expect(calls).toEqual(['gh pr view', 'gh run list', 'gh run download']);
+    expect(await pull(run, root, '7', (line) => lines.push(line), state)).toBe(0);
+    expect(calls).toEqual([
+      'gh pr view',
+      'gh repo view',
+      `unzip -o ${path.join(state, 'logs/acme__shop/abc1234/journeys-artifacts/visual-screenshots.zip')}`,
+    ]);
     expect(await readFile(path.join(root, baseline), 'utf-8')).toBe('ci pixels');
     expect(lines.at(-1)).toContain('1 added, 0 changed');
   } finally {
     await rm(root, { recursive: true, force: true });
+    await rm(state, { recursive: true, force: true });
   }
 });
 
@@ -92,6 +103,8 @@ const noArtifact: Run = (command) =>
 test('pull says so when the run has no screenshot artifact', async () => {
   const run = noArtifact;
   const lines: Array<string> = [];
-  expect(await pull(run, '/nowhere', '7', (line) => lines.push(line))).toBe(1);
+  expect(
+    await pull(run, '/nowhere', '7', (line) => lines.push(line), '/nonexistent-local-ci'),
+  ).toBe(1);
   expect(lines[0]).toContain('has no visual-screenshots artifact');
 });

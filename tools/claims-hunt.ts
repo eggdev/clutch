@@ -14,7 +14,7 @@ import { Option } from 'effect';
  */
 
 /** The runs of each command in the hunt. 40 is the count of a blocking run. */
-export const huntRuns = 20_000;
+const huntRuns = 20_000;
 
 /** The time limit of one proof test in milliseconds. The default of `bun test` is 5 seconds. */
 const testTimeout = 600_000;
@@ -59,7 +59,7 @@ export function brokenClaims(output: string): Array<Broken> {
 const packageOf = (file: string) => file.split('/')[1] ?? file;
 
 /** What the run of one proof file gave. */
-export type FileResult = {
+type FileResult = {
   readonly file: string;
   readonly passed: boolean;
   readonly output: string;
@@ -81,7 +81,7 @@ const runProof: RunProof = (file, seed, runs) => {
  * the time limit of the hunt, because the default limit of `bun test` ends a
  * long run before it reaches the failing input.
  */
-export const againLine = (file: string, seed: number, runs: number) =>
+const againLine = (file: string, seed: number, runs: number) =>
   `CLAIMS_SEED=${seed} CLAIMS_RUNS=${runs} mise exec -- bun test --timeout ${testTimeout} ${file}`;
 
 /**
@@ -90,7 +90,7 @@ export const againLine = (file: string, seed: number, runs: number) =>
  * `CLAIMS_RUNS` was set. A `seed` or `runs` option of the call wins over the
  * variables, and a skipped test prints no line, so each case reads as no.
  */
-export const usedHunt = (output: string, seed: number, runs: number) =>
+const usedHunt = (output: string, seed: number, runs: number) =>
   output.includes(`was proved with seed ${seed} and ${runs} runs of each command.`);
 
 /** Where the hunt writes: the console and the process environment, or a test's capture. */

@@ -24,12 +24,8 @@ version is a planned upgrade for every package at once.
 
 ## Renovate
 
-The repository runs Renovate itself.
-[`renovate.yml`](../../../.github/workflows/renovate.yml) runs the open-source
-Renovate CLI each day at 04:17 UTC, and on demand from the Actions tab. It reads
-[`renovate.json`](../../../renovate.json) and signs in as the
-[release bot](./releases.md#the-release-bot), so its PRs start CI and agent
-review. Without the release bot, the job skips with a notice.
+A T3 scheduled task runs Renovate 44.186.4 daily at 04:17 UTC, using the
+local `gh` credentials. It reads [`renovate.json`](../../../renovate.json).
 
 The config keeps the PR count low:
 
@@ -45,14 +41,11 @@ The config keeps the PR count low:
   `commits` check passes.
 - Each PR carries its changeset. A post-upgrade task runs
   [`tools/release/renovate-changeset.mjs`](../../../tools/release/renovate-changeset.mjs),
-  which writes a patch changeset named after the branch. The workflow allows
+  which writes a patch changeset named after the branch. The task allows
   only that command.
 
-Renovate also updates each GitHub Action. It keeps the full commit SHA, and
-it updates the SHA and the `# vX.Y.Z` comment together. Updating a pin
-changes a workflow file, and GitHub refuses that push unless the token has the
-Workflows permission. So the release bot needs Workflows write, and the token
-step in `renovate.yml` asks for it. An app without it fails that step.
+Renovate updates action pins in the workflows that local CI executes through act.
+The authenticated user needs permission to update those files.
 
 Dependabot security updates stay off, so updates come only from Renovate. The
 GitHub vulnerability alerts stay on, because Renovate reads them.
@@ -62,28 +55,15 @@ Each PR waits for a person to merge it. `renovate.json` sets
 let GitHub's own auto-merge merge each dependency PR once the required checks
 pass. No script in the repository does the merge.
 
-The workflow uses Actions minutes. A public repository's runs are free. A
-private one pays for each daily run from its plan's minutes.
-
-### The hosted app
-
-The hosted Mend Renovate app is free, and it is the alternative to the
-workflow. Use one of the two, never both on one repository. Both read the same
-`renovate.json`, and both would open PRs on the same `renovate/` branches.
-The hosted app also cannot run the changeset task, so each of its PRs would
-need `mise exec -- bun run pr open` to add a changeset.
-
-Where both are installed, the workflow opens the update PRs, and the hosted
-app must stay in a mode that opens no update PRs. In its "Scan and Alert" mode, the app
-still opens a "Configure Renovate" onboarding PR on a repository with no
-`renovate.json`. Close that PR unmerged.
+The hosted Mend Renovate app is an alternative. Run only one updater for the
+repository; the host task supports the changeset command in `renovate.json`.
 
 ## Production audit
 
 The `audit-prod` target runs [`tools/audit-prod.ts`](../../../tools/audit-prod.ts).
 It reads the advisories for each production dependency in `bun.lock` with
-`bun audit --prod`. A moderate, high or critical advisory fails the target. A
-low advisory does not. Dev dependencies are out of scope, because they do not
+`bun audit --prod`. An unaccepted high or critical advisory fails the target.
+Moderate and low advisories print warnings and do not fail. Dev dependencies are out of scope, because they do not
 ship.
 
 The target asks the registry for advisories, so it needs network access. Nx

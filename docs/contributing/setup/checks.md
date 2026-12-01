@@ -75,12 +75,9 @@ Lint fixes run before formatting, because a lint fix can leave code unformatted.
 Never skip a hook with `--no-verify`. When `pre-commit` or `pre-push` fails,
 fix what it found. When a hook is wrong, fix the hook in its own change.
 
-A workflow that pushes a branch runs no Git hook. The release, security,
-Clutch sync, revert, flake hunt and gardening workflows install with
-`--ignore-scripts`, so the hooks stay off. The gardening workflow also turns
-them off before its push, because its `validate` step installs again. CI runs
-the same checks on the pull request of that branch. The
-[escape hatch table](../harness-engineering.md#guardrail-files) lists this.
+Local sessions run the Git hooks when committing and pushing. Local CI runs
+`ci.yml` and `sast.yml` through act and publishes commit statuses. T3 scheduled
+tasks own maintenance; `pr merge` owns release and deploy.
 
 ## Checks
 
@@ -108,14 +105,14 @@ A new check also starts as an [observed check](#observed-checks).
 | `check-contract`             | A `contract.json` that does not match the contracts. A package with two contracts, or with one that is not named after it. A declared part that the contract of its package does not list. An app whose `packages` list lacks one. A one-way change from the base branch that `breaks` does not name. See [contract](../architecture/contract.md)                                       |
 | `check-structure`            | A package folder that is not a section, a loose file in a package, or a feature without `gate.ts` or with other folders. A package may hold `AGENTS.md` and its `CLAUDE.md` include. `check-primitives` checks the primitive of each project.                                                                                                                                           |
 | `check-vendor-leaks`         | A vendor type in the built declarations of a public section. It runs after `typecheck`                                                                                                                                                                                                                                                                                                  |
-| `check-bundle`               | A first screen of a client app that loads more modules before the first paint than `bundle.max_modules` in `clutch.yaml`, or a module of the removed UI stack. It runs the `build:web` script of each client app                                                                                                                                                                        |
+| `check-bundle`               | A client app's first screen loads more modules before first paint than `bundle.max_modules` in `clutch.yaml` permits. Or it loads a removed UI stack module. It runs the `build:web` script of each client app                                                                                                                                                                          |
 | `check-decisions`            | Duplicate decision numbers, or an index that does not match                                                                                                                                                                                                                                                                                                                             |
 | `check-deploy`               | A project past kickoff with a shippable app and no `deploy:` in `clutch.yaml`.                                                                                                                                                                                                                                                                                                          |
 | `check-proposals`            | A design proposal with a bad status, too few or too many directions, or prototype code left after the build shipped                                                                                                                                                                                                                                                                     |
 | `check-file-size`            | An `AGENTS.md` file over 20 lines at any depth, or a source file over its limit. See [file size](#file-size)                                                                                                                                                                                                                                                                            |
 | `knip`                       | An unused file, export or dependency. See [dead code](#dead-code)                                                                                                                                                                                                                                                                                                                       |
 | `check-kickoff-slots`        | A kickoff slot left in a doc after `KICKOFF.md` is deleted                                                                                                                                                                                                                                                                                                                              |
-| `check-primitives`           | A broken [registry](../architecture/primitives.yaml) entry, or an Nx project with no primitive. An invariant with no `journey`, or with a journey that has no file. More invariants with `journey: not-written` than the `invariants-without-journey` ratchet allows                                                                                                                    |
+| `check-primitives`           | A broken [registry](../architecture/primitives.yaml) entry, or an Nx project with no primitive. An invariant with no `journey`, or a journey whose file is missing. The count of `journey: not-written` invariants exceeds the `invariants-without-journey` ratchet.                                                                                                                    |
 | `check-workflows`            | A step or job reference that names nothing, a missing `permissions` block, `pull_request_target`, an unpinned `uses:`                                                                                                                                                                                                                                                                   |
 | `check-workflow-lint`        | actionlint errors, shellcheck findings in `run:` scripts, and zizmor findings of medium severity or higher                                                                                                                                                                                                                                                                              |
 | `check-flaky-tests`          | A quarantined test that is expired or ends more than 30 days after `since`. One that moves a `since` of the base branch, is missing from its file, is tied to a done issue, or is in `removed`. A removed test that is still in its file, or that has no reason, a missing issue or a future date                                                                                       |
@@ -187,13 +184,8 @@ reports, run the check on `main`:
 mise exec -- bun tools/<name>.ts
 ```
 
-Then read the warning annotations of the CI runs on `main`. These commands list
-the runs and show the annotations of one run:
-
-```sh
-gh run list --workflow CI --branch main --limit 20
-gh run view <run-id>
-```
+Then read the local CI log under
+`~/.local/state/local-ci/logs/<owner>__<repo>/<commit>/validate.log`.
 
 `check-scope` holds this rule on a pull request. It fails when the pull request
 adds a target to a blocking list, and the base has that target in no list. Only
@@ -381,7 +373,7 @@ mise exec -- bun run format   # write formatting
 
 ## CI
 
-GitHub Actions runs the `validate` job on each PR and each push to `main`. On a
+Local CI runs the `validate` job on each PR and each push to `main`. On a
 PR it runs `bun run validate --changed` against the PR's target branch, so it
 checks only what the PR affects. See [only what changed](#only-what-changed).
 A push to `main` runs the full `validate`, and so does a PR whose base is all
@@ -437,8 +429,8 @@ default branch's `clutch.yaml`, and merges as the session's `gh` user.
   actions, and no action offers Node.js 26 yet.
 - Each `uses:` pins a full commit SHA, with the release tag in a comment, such
   as `actions/checkout@<sha> # v7.0.1`. A tag or branch can move to other code
-  after review. A reusable workflow from another repository, such as the Clutch
-  doctor workflow, pins a SHA too. Only a local `./` path needs no pin.
+  after review. A reusable workflow from another repository, such as an external
+  check workflow, pins a SHA too. Only a local `./` path needs no pin.
   `check-workflows` rejects any other `uses:`, and its message names the
   `gh api` command that prints the SHA.
 - `check-workflow-lint` runs actionlint and zizmor, at the versions in

@@ -9,7 +9,7 @@
  * body. See docs/contributing/setup/verification.md#screenshots.
  */
 import { mkdtemp, readFile, readdir, rm, writeFile, mkdir } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { homedir, tmpdir } from 'node:os';
 import path from 'node:path';
 
 import { retrying } from '@tools/github/command';
@@ -56,8 +56,13 @@ export async function copyShots(from: string, root: string) {
   return { added, changed };
 }
 
-/** The ID of the latest CI run on the PR's head commit. */
-async function ciRun(run: Run, pr: string) {
+export async function pull(
+  run: Run,
+  root: string,
+  pr: string,
+  log = console.log,
+  stateDir = path.join(homedir(), '.local/state/local-ci'),
+) {
   const head = await must(run, [
     'gh',
     'pr',
@@ -68,37 +73,41 @@ async function ciRun(run: Run, pr: string) {
     '-q',
     '.headRefOid',
   ]);
-  const id = await must(run, [
+  const repo = await must(run, [
     'gh',
-    'run',
-    'list',
-    '--workflow',
-    'ci.yml',
-    '--commit',
-    head,
-    '--limit',
-    '1',
+    'repo',
+    'view',
     '--json',
-    'databaseId',
+    'nameWithOwner',
     '-q',
-    '.[0].databaseId // ""',
+    '.nameWithOwner',
   ]);
-  if (!id) {
-    throw new Error(`No CI run exists for the head of PR ${pr} (${head.slice(0, 7)}) yet.`);
-  }
-  return id;
-}
-
-export async function pull(run: Run, root: string, pr: string, log = console.log) {
-  const id = await ciRun(run, pr);
+  const artifacts = path.join(
+    stateDir,
+    'logs',
+    repo.replace('/', '__'),
+    head,
+    'journeys-artifacts',
+  );
   const folder = await mkdtemp(path.join(tmpdir(), 'visual-pull-'));
   try {
-    const download = await run(['gh', 'run', 'download', id, '-n', artifactName, '-D', folder]);
-    if (!download.ok) {
+    const files = await readdir(artifacts, { recursive: true }).catch(
+      (error: NodeJS.ErrnoException) => {
+        if (error.code === 'ENOENT') {
+          return [];
+        }
+        throw error;
+      },
+    );
+    const zips = files.filter((file) => path.basename(file) === `${artifactName}.zip`);
+    if (zips.length === 0) {
       log(
-        `CI run ${id} has no ${artifactName} artifact: no screenshot changed, or the run is not finished. Wait for the journeys job.`,
+        `Local CI ${head} has no ${artifactName} artifact in ${artifacts}. Wait for the journeys job.`,
       );
       return 1;
+    }
+    for (const zip of zips) {
+      await must(run, ['unzip', '-o', path.join(artifacts, zip), '-d', folder]);
     }
     const { added, changed } = await copyShots(folder, root);
     for (const file of added) {

@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 
-import { auditProblems } from '@tools/audit-prod';
+import { auditProblems, auditWarnings } from '@tools/audit-prod';
 
 const advisory = (id: string, severity: string) => ({
   url: `https://github.com/advisories/${id}`,
@@ -27,4 +27,15 @@ test('a stale or incomplete entry fails', () => {
     'tools/accepted-advisories.yaml[0]: add `revisit`.',
     'tools/accepted-advisories.yaml: the audit no longer reports GHSA-aaaa-bbbb-cccc (forge). Delete its entry.',
   ]);
+});
+
+test('moderate and low findings warn, including accepted entries, without failing', () => {
+  const report = {
+    pkg: [advisory('GHSA-aaaa-bbbb-cccc', 'moderate'), advisory('GHSA-dddd-eeee-ffff', 'low')],
+  };
+  const accepted = [{ id: 'GHSA-aaaa-bbbb-cccc', package: 'pkg', reason: 'r', revisit: 'v' }];
+  expect(auditProblems(report, [])).toEqual([]);
+  expect(auditProblems(report, accepted)).toEqual([]);
+  expect(auditWarnings(report)).toHaveLength(2);
+  expect(auditProblems({}, accepted)).toHaveLength(1);
 });
