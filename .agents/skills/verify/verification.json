@@ -217,6 +217,89 @@
         ]
       ],
       "requireMedia": true
+    },
+    "health": {
+      "platform": "api",
+      "role": "visitor requesting the API health route on a disposable HTTP server",
+      "paths": [
+        "apps/api/**"
+      ],
+      "ownsStack": true,
+      "commands": [
+        [
+          "mise",
+          "exec",
+          "--",
+          "bun",
+          "test",
+          "apps/api/src/health.test.ts"
+        ]
+      ]
+    },
+    "app-open": {
+      "platform": "web",
+      "role": "visitor opening the landing page",
+      "paths": [
+        "apps/web/**",
+        "features/notes/model/home.ts",
+        "features/notes/journeys/app-open.journey.ts"
+      ],
+      "ownsStack": true,
+      "timeoutSeconds": 300,
+      "artifactPaths": [
+        "test-results/journeys",
+        "test-results/visual"
+      ],
+      "commands": [
+        [
+          "mise",
+          "exec",
+          "--",
+          "bun",
+          "run",
+          "journey",
+          "app-open"
+        ]
+      ]
+    },
+    "app-open-native": {
+      "platform": "native",
+      "role": "visitor opening the landing page on the leased device with a matching installed build",
+      "paths": [
+        "apps/native/**",
+        "features/notes/model/home.ts",
+        "features/notes/journeys/app-open.journey.ts"
+      ],
+      "ownsStack": true,
+      "timeoutSeconds": 300,
+      "artifactPaths": [
+        "test-results/journeys/native"
+      ],
+      "requireMedia": true,
+      "commands": [
+        [
+          "mise",
+          "exec",
+          "--",
+          "bun",
+          "run",
+          "native:build",
+          "--platform",
+          "ios",
+          "--install"
+        ],
+        [
+          "mise",
+          "exec",
+          "--",
+          "bun",
+          "run",
+          "journey",
+          "--native",
+          "ios",
+          "app-open"
+        ]
+      ]
     }
   }
 }

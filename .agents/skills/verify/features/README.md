@@ -1,5 +1,8 @@
 # Verification journeys
 
+- [App opens](../../../../features/notes/journeys/app-open.journey.ts): landing heading and Open notes button appear. Run app-open for web or app-open-native with a matching installed iOS build and the owned AGENT_DEVICE command.
+- Health: GET /health returns exactly 200 from a disposable real API server. Run health.
+
 - [Session ownership](./session-ownership.md): FIFO admission, stale-lease rejection,
   quarantine and recovery through the public SQLite API. Run session-queue once.
 - [Review helpers](./review-helpers.md): command cleanup, receipts, source drift,

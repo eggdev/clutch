@@ -15,6 +15,10 @@ device and its bound AGENT_DEVICE command.
 
 ## Select
 
+For the smallest starter checks, run `health` and `app-open`. The native equivalent
+is `app-open-native`, after installing a matching build on the leased device.
+These prove only HTTP 200 and landing-page visibility.
+
 Read [features](./features/README.md). Changes to the queue use session-queue;
 changes to skill helpers use review-tools; installer changes use installer.
 Changes to a feature, its packages or the web app use that feature's journeys,
