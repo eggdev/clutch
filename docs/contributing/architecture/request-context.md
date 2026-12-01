@@ -49,8 +49,12 @@ of each socket and each call. It passes the request headers of the socket.
   socket, so the Layer also reads the cookies `dev-user-id` and
   `dev-organization-id`. Without a header or a cookie, it uses `DEV_USER_ID` and
   `DEV_ORGANIZATION_ID`.
-- Any client can claim any actor with the development Layer. A project replaces
-  it with a Live Layer for its sign-in vendor.
+- Any client can claim any actor with the development Layer, so production
+  never runs it. With `APP_ENV=production`, `apps/api/src/main.ts` provides
+  `ActorsLive` instead. In the template, `ActorsLive` refuses to start with a
+  `ProductionSetupMissing` error that names the missing Layer. A project writes
+  its sign-in vendor's `Actors` Layer in `packages/identity/runtime/` and
+  provides it as `ActorsLive`.
 
 <!-- kickoff: One row for each other entry point from the journeys, and the Live Layer that builds `Actors` from the sign-in vendor. -->
 
