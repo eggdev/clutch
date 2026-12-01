@@ -24,6 +24,7 @@ node_modules
 .nx/polygraph
 
 # Agents
+.playwright-mcp/
 .claude/worktrees
 .claude/settings.local.json
 

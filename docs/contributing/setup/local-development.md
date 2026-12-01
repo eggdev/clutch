@@ -59,9 +59,9 @@ started its servers. The second run then finds them and uses them again.
 
 `mise exec -- bun run dev --stop` stops the servers that a dev run in this
 checkout started, and no others. While a run starts servers, it keeps
-`.data/dev-run.json` with its own process id and each server's. `--stop` checks
+`.data/dev-run.json` with the process ids from every run, including servers reused by a partial restart. `--stop` checks
 each process's command line before it signals it, so a reused process id is
-never hit. It stops the run, then kills any server left after 10 seconds.
+never hit. It asks each owned server to stop, then kills any left after 10 seconds.
 `clutch worktree rm` runs it before it removes a checkout. See
 [Worktrees](./worktrees.md).
 
@@ -99,19 +99,15 @@ for platform access and criterion evidence.
 
 ## Tailnet access
 
-Use Tailscale Serve to forward an unused HTTPS port to the web app's loopback
-port. Set `SYNC_ORIGINS` to the full HTTPS origin (including a nondefault port) when
-starting `bun run dev`. The launcher adds these explicit sync origins to the
-local app origins. Vite permits the exact hostnames from this list. Keep the
-existing host and origin checks enabled.
-
-For example, with a free HTTPS port 8445 on your development machine:
-
 ```sh
-SYNC_ORIGINS=https://your-machine.your-tailnet.ts.net:8445 \
-  mise exec -- bun run dev
-tailscale serve --bg --https=8445 http://127.0.0.1:<web-port>
+mise exec -- bun run dev --tailnet
 ```
 
-Use the web port printed by Vite. Stop only this endpoint with
-`tailscale serve --https=8445 off` after previewing.
+The command prints the checkout's HTTPS URL on the connected tailnet. Tailscale
+must be installed and HTTPS enabled. Each checkout uses its own Serve port;
+an occupied port fails without replacing its rule. Enabling access restarts
+this checkout's owned servers to configure the HTTPS origin.
+
+The endpoint is recorded in `.data/dev-run.json`. `dev --stop`, `clutch worktree rm`
+and `clutch worktree prune` remove it along with the servers. A rule whose target
+has changed stays in place, and cleanup fails so its new owner is protected.

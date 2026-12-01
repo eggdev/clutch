@@ -1,14 +1,17 @@
-import {
-  readFileSync,
-  readdirSync,
-  existsSync,
-  mkdirSync,
-  unlinkSync,
-  writeFileSync,
-} from 'node:fs';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import path from 'node:path';
 
 import { isServerApp } from '@tools/apps';
+import {
+  acquireLock,
+  stopRun,
+  readRunRecord,
+  saveRunRecord,
+  writeRunRecord,
+  finishRun,
+} from '@tools/dev-run';
+import { prepareTailnet, startTailnet } from '@tools/dev-tailnet';
+import type { Tailnet } from '@tools/dev-tailnet';
 
 /**
  * The one way to start the dev servers: `mise exec -- bun run dev`. Each app
@@ -83,43 +86,6 @@ export async function isUp(url: string, health: string): Promise<boolean> {
   }
 }
 
-const isAlive = (pid: number) => {
-  try {
-    process.kill(pid, 0);
-    return true;
-  } catch {
-    return false;
-  }
-};
-
-/**
- * Takes the lock file. When a live process holds it, waits for that process to
- * finish its starts. A lock from a process that has ended is taken over.
- */
-export async function acquireLock(file: string, timeoutMs = 120_000): Promise<() => void> {
-  mkdirSync(path.dirname(file), { recursive: true });
-  const until = Date.now() + timeoutMs;
-  for (;;) {
-    try {
-      writeFileSync(file, String(process.pid), { flag: 'wx' });
-      return () => {
-        if (existsSync(file)) {
-          unlinkSync(file);
-        }
-      };
-    } catch {
-      const holder = Number(readFileSync(file, 'utf-8'));
-      if (!isAlive(holder)) {
-        unlinkSync(file);
-      } else if (Date.now() > until) {
-        throw new Error(`Another dev run (PID ${holder}) holds ${file}. Wait for it, or stop it.`);
-      } else {
-        await Bun.sleep(250);
-      }
-    }
-  }
-}
-
 function pick(env: NodeJS.ProcessEnv, keys: ReadonlyArray<string>): Record<string, string> {
   return Object.fromEntries(keys.flatMap((key) => (env[key] ? [[key, env[key]]] : [])));
 }
@@ -143,67 +109,6 @@ export function urlOf(root: string, name: string): string {
   return url;
 }
 
-/** The record of a run that started servers, so `--stop` finds that run and only that run. */
-export const runRecordPath = (root: string) => path.join(root, '.data/dev-run.json');
-
-type RunRecord = { readonly pid: number; readonly children: ReadonlyArray<number> };
-
-function writeRunRecord(root: string, children: ReadonlyArray<Bun.Subprocess>) {
-  mkdirSync(path.dirname(runRecordPath(root)), { recursive: true });
-  const record: RunRecord = { pid: process.pid, children: children.map((child) => child.pid) };
-  writeFileSync(runRecordPath(root), JSON.stringify(record));
-}
-
-function removeRunRecord(root: string) {
-  try {
-    unlinkSync(runRecordPath(root));
-  } catch {
-    // Already gone.
-  }
-}
-
-/** The command line of `pid`, or an empty string when no process has it. */
-export function commandOf(pid: number): string {
-  const run = Bun.spawnSync(['ps', '-p', String(pid), '-o', 'command='], { stdout: 'pipe' });
-  return run.exitCode === 0 ? run.stdout.toString().trim() : '';
-}
-
-/**
- * Stops the run that `.data/dev-run.json` names: SIGTERM to the dev run, which
- * stops each server it started, then SIGKILL to any server left after
- * `timeoutMs`. It checks each process's command line first, so a reused PID
- * is never signalled. Returns false when no record names a live run.
- */
-export async function stopRun(
-  root: string,
-  { timeoutMs = 10_000, identify = commandOf } = {},
-): Promise<boolean> {
-  const file = runRecordPath(root);
-  if (!existsSync(file)) {
-    return false;
-  }
-  const record = JSON.parse(readFileSync(file, 'utf-8')) as RunRecord;
-  const ours = (pid: number, marker: string) => identify(pid).includes(marker);
-  const runner = ours(record.pid, 'tools/dev.ts');
-  const servers = () => record.children.filter((pid) => ours(pid, 'portless'));
-  if (!runner && servers().length === 0) {
-    removeRunRecord(root);
-    return false;
-  }
-  if (runner) {
-    process.kill(record.pid, 'SIGTERM');
-  }
-  const until = Date.now() + timeoutMs;
-  while (Date.now() < until && (ours(record.pid, 'tools/dev.ts') || servers().length > 0)) {
-    await Bun.sleep(100);
-  }
-  for (const pid of servers()) {
-    process.kill(pid, 'SIGKILL');
-  }
-  removeRunRecord(root);
-  return true;
-}
-
 async function waitUntilUp(url: string, health: string, child: Bun.Subprocess): Promise<void> {
   const until = Date.now() + 120_000;
   while (Date.now() < until) {
@@ -218,19 +123,84 @@ async function waitUntilUp(url: string, health: string, child: Bun.Subprocess): 
   throw new Error(`${url} did not answer ${health} within 120 seconds.`);
 }
 
+async function configureTailnet(root: string, apps: ReadonlyArray<DevApp>) {
+  const previous = readRunRecord(root).tailnet;
+  if (!process.argv.includes('--tailnet') || previous) {
+    return previous;
+  }
+  if (!apps.some((app) => app.folder === 'apps/web')) {
+    throw new Error('--tailnet needs apps/web.');
+  }
+  const endpoint = await prepareTailnet(root);
+  // Origins are startup configuration, so enabling a preview restarts owned servers.
+  await stopRun(root);
+  saveRunRecord(root, { ...readRunRecord(root), tailnet: endpoint });
+  return endpoint;
+}
+
+function startApp(
+  root: string,
+  app: DevApp,
+  apps: ReadonlyArray<DevApp>,
+  urls: Map<string, string>,
+  endpoint: Tailnet | undefined,
+) {
+  const urlFor = (folder: string) =>
+    urls.get(apps.find((candidate) => candidate.folder === folder)?.name ?? '');
+  // Each client app proxies the sync socket to the API, and the API accepts
+  // the origin of each client app. The socket of a native app goes to the
+  // API directly and carries the origin of the API itself, so the API
+  // accepts its own origin too.
+  const origins = [
+    ...apps.filter((other) => other.health === '/').map((other) => urls.get(other.name)),
+    urlFor('apps/api'),
+    ...(process.env['SYNC_ORIGINS']?.split(',') ?? []),
+    ...(endpoint ? [endpoint.url] : []),
+  ].join(',');
+  const links = pick(
+    { DEV_API_URL: urlFor('apps/api'), SYNC_ORIGINS: origins },
+    app.folder === 'apps/api' ? ['SYNC_ORIGINS'] : ['DEV_API_URL', 'SYNC_ORIGINS'],
+  );
+  return Bun.spawn(
+    [
+      portless(root),
+      'run',
+      '--name',
+      app.name,
+      ...(endpoint && app.folder === 'apps/web'
+        ? ['--app-port', new URL(endpoint.target).port]
+        : []),
+      ...app.command,
+    ],
+    {
+      cwd: path.join(root, app.folder),
+      env: { ...process.env, ...portlessEnv(), ...links },
+      stdout: 'inherit',
+      stderr: 'inherit',
+    },
+  );
+}
+
 async function main(root: string, check: boolean): Promise<number> {
   if (process.argv.includes('--stop')) {
-    console.log(
-      (await stopRun(root))
-        ? 'Stopped the dev servers that this checkout started.'
-        : 'No dev run in this checkout. Nothing to stop.',
-    );
-    return 0;
+    const release = await acquireLock(path.join(root, '.data/dev.lock'));
+    try {
+      console.log(
+        (await stopRun(root))
+          ? 'Stopped the dev servers that this checkout started.'
+          : 'No dev run in this checkout. Nothing to stop.',
+      );
+      return 0;
+    } finally {
+      release();
+    }
+  }
+  // Fail before starting or stopping anything when Tailscale is unavailable.
+  if (process.argv.includes('--tailnet') && !Bun.which('tailscale')) {
+    throw new Error('tailscale is not installed; install it before using --tailnet.');
   }
   const apps = devApps(root);
   const urls = new Map(apps.map((app) => [app.name, urlOf(root, app.name)]));
-  const urlFor = (folder: string) =>
-    urls.get(apps.find((app) => app.folder === folder)?.name ?? '');
   const state = () =>
     Promise.all(
       apps.map(async (app) => ({ app, up: await isUp(urls.get(app.name) ?? '', app.health) })),
@@ -243,6 +213,13 @@ async function main(root: string, check: boolean): Promise<number> {
     return now.every(({ up }) => up) ? 0 : 1;
   }
   const release = await acquireLock(path.join(root, '.data/dev.lock'));
+  let endpoint: Tailnet | undefined;
+  try {
+    endpoint = await configureTailnet(root, apps);
+  } catch (error) {
+    release();
+    throw error;
+  }
   const children: Array<Bun.Subprocess> = [];
   // A stop signal reaches the servers that this run started, also while they start.
   const stop = () => {
@@ -259,35 +236,30 @@ async function main(root: string, check: boolean): Promise<number> {
         console.log(`reused   ${url}  (${app.folder})`);
         continue;
       }
-      // Each client app proxies the sync socket to the API, and the API accepts
-      // the origin of each client app. The socket of a native app goes to the
-      // API directly and carries the origin of the API itself, so the API
-      // accepts its own origin too.
-      const origins = [
-        ...apps.filter((other) => other.health === '/').map((other) => urls.get(other.name)),
-        urlFor('apps/api'),
-        ...(process.env['SYNC_ORIGINS']?.split(',') ?? []),
-      ].join(',');
-      const links = pick(
-        { DEV_API_URL: urlFor('apps/api'), SYNC_ORIGINS: origins },
-        app.folder === 'apps/api' ? ['SYNC_ORIGINS'] : ['DEV_API_URL'],
-      );
-      const child = Bun.spawn([portless(root), 'run', '--name', app.name, ...app.command], {
-        cwd: path.join(root, app.folder),
-        env: { ...process.env, ...portlessEnv(), ...links },
-        stdout: 'inherit',
-        stderr: 'inherit',
-      });
+      const child = startApp(root, app, apps, urls, endpoint);
       children.push(child);
       writeRunRecord(root, children);
       await waitUntilUp(url, app.health, child);
       console.log(`started  ${url}  (${app.folder})`);
     }
+    if (endpoint) {
+      startTailnet(endpoint);
+      console.log(`tailnet  ${endpoint.url}`);
+    }
   } catch (error) {
     for (const child of children) {
       child.kill();
     }
-    removeRunRecord(root);
+    await Promise.all(children.map((child) => child.exited));
+    // Preserve ownership of servers reused from earlier runs.
+    const record = readRunRecord(root);
+    saveRunRecord(root, {
+      ...record,
+      children: record.children.filter((pid) => !children.some((child) => child.pid === pid)),
+    });
+    if (readRunRecord(root).children.length === 0) {
+      await stopRun(root);
+    }
     throw error;
   } finally {
     release();
@@ -297,7 +269,7 @@ async function main(root: string, check: boolean): Promise<number> {
     return 0;
   }
   const codes = await Promise.all(children.map((child) => child.exited));
-  removeRunRecord(root);
+  await finishRun(root, children);
   return codes.find((code) => code !== 0) ?? 0;
 }
 
