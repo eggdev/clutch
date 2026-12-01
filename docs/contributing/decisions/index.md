@@ -64,6 +64,8 @@ A record amended more than once lists each amending record:
 
 - [0008](./0008-shared-effect-application-and-manual-upgrades.md): one scoped Effect application supplies separate hosts; generated projects own their files and teams apply upgrades manually.
 
+- [0009](./0009-observe-prose-checks.md): observe sentence length, rejected terms and temporal phrasing until reports show real mistakes.
+
 ## Historical
 
 - [0003](./0003-a-pure-clutch-sync-takes-owner-findings-as-approved-upstream.md): a pure Clutch sync's owner findings held no PR. Record 0005 supersedes it, and no model finding holds a merge.

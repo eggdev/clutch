@@ -44,22 +44,8 @@ jobs:
       - name: Check review-helper Python prerequisite
         run: python3 -c 'import sys; assert sys.version_info >= (3, 11), "Python 3.11+ is required"'
       - run: bun install --frozen-lockfile
-      - name: Install Chromium for service-worker lifecycle tests
-        run: bunx playwright install --with-deps chromium
-      - name: Install Dafny 4.11.0
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends z3 libicu-dev
-          mise exec dotnet@8.0.415 -- dotnet tool install Dafny --version 4.11.0 --tool-path "$RUNNER_TEMP/dafny-toolchain"
-          echo "$RUNNER_TEMP/dafny-toolchain" >> "$GITHUB_PATH"
-      - name: Verify contracts
-        run: |
-          mise exec dotnet@8.0.415 -- dafny --version
-          z3 --version
-          mise exec dotnet@8.0.415 -- bun run proof
-          git diff --exit-code -- '*.dfy' '*.dfy.gen'
-          test -z "$(git ls-files --others --exclude-standard -- '*.dfy' '*.dfy.gen')"
-
+      - name: Install Chromium and WebKit for service-worker lifecycle tests
+        run: bunx playwright install --with-deps chromium webkit
       # A PR checks only what it affects, against its target branch. A push to
       # main checks everything. validate --changed runs everything when the base
       # is all zeros. The job keeps the name validate, so the ruleset matches.
@@ -166,7 +152,7 @@ jobs:
           persist-credentials: false
       - uses: jdx/mise-action@6be3c7ed4c21d4f76b208d351d95aac273ebb76d # v5.2.4
       - run: bun install --frozen-lockfile
-      # Chromium is about 150 MB, so the cache keeps it for each Playwright version.
+      # Cache both browsers for each Playwright version.
       - name: Read the Playwright version
         id: playwright
         run: echo "version=$(node -p "require('./node_modules/@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
@@ -174,13 +160,13 @@ jobs:
         id: browsers
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
-      - name: Install Chromium
+          key: playwright-chromium-webkit-${{ runner.os }}-${{ runner.arch }}-${{ steps.playwright.outputs.version }}
+      - name: Install Chromium and WebKit
         if: steps.browsers.outputs.cache-hit != 'true'
-        run: bunx playwright install --with-deps chromium
-      - name: Install the Chromium system libraries
+        run: bunx playwright install --with-deps chromium webkit
+      - name: Install the Chromium and WebKit system libraries
         if: steps.browsers.outputs.cache-hit == 'true'
-        run: bunx playwright install-deps chromium
+        run: bunx playwright install-deps chromium webkit
       # Each test that needs a real Chromium: the page scripts of the journey kit, and each
       # local database of the object pool that the project has. Validate has no browser.
       - name: Run the browser tests

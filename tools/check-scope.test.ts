@@ -51,7 +51,7 @@ test('a change over the limit fails, and excluded files do not count', async () 
   await write('gen/c.txt', 'x\n'.repeat(50));
   git('add', '-A');
   expect(checkScope(root, 'HEAD', limits)).toEqual([
-    'The PR changes 6 lines, over the limit of 5. Split it.',
+    'The PR adds 6 lines, over the limit of 5. Split it.',
   ]);
   git('rm', '-q', '--cached', 'b.txt');
   await rm(path.join(root, 'b.txt'));
@@ -66,7 +66,7 @@ test('the generated snapshot of a migration does not count, and its SQL does', a
   await write('packages/x/repo/migrations/1_init/migration.sql', 'select 1;\n'.repeat(6));
   git('add', '-A');
   expect(checkScope(root, 'HEAD', limits)).toEqual([
-    'The PR changes 6 lines, over the limit of 5. Split it.',
+    'The PR adds 6 lines, over the limit of 5. Split it.',
   ]);
 });
 
@@ -74,7 +74,7 @@ test('a new screen needs an issue that states hand_test', async () => {
   await write('KICKOFF.md', '# Kickoff\n');
   git('add', '-A');
   git('commit', '-qm', 'kickoff');
-  await write('features/a/screens/x.tsx', 'x\n');
+  await write('features/a/web/x.tsx', 'x\n');
   git('add', '-A');
   expect(checkScope(root, 'HEAD', limits)[0]).toContain('hand_test');
   await write('.clutch/issues/CL-1.md', '---\nhand_test: no\n---\n');
@@ -104,7 +104,7 @@ test('a hand_test line in the body of an issue does not count', async () => {
   await write('KICKOFF.md', '# Kickoff\n');
   git('add', '-A');
   git('commit', '-qm', 'kickoff');
-  await write('features/a/screens/x.tsx', 'x\n');
+  await write('features/a/web/x.tsx', 'x\n');
   await write('.clutch/issues/CL-1.md', '---\nid: CL-1\n---\n\nhand_test: yes\n');
   git('add', '-A');
   const errors = checkScope(root, 'HEAD', { ...limits, max: 100 });
@@ -213,4 +213,26 @@ test('size exceptions are confined to the approved repository and PR', () => {
       '356',
     ),
   ).toBe(5);
+});
+
+test('new web and native views require hand_test', async () => {
+  await write('KICKOFF.md', '# Kickoff\n');
+  commit('kickoff');
+  for (const platform of ['web', 'native']) {
+    await write(`features/a/${platform}/view.ts`, 'view\n');
+    git('add', '-A');
+    expect(checkScope(root, 'HEAD', limits)[0]).toContain('hand_test');
+    git('rm', '-f', `features/a/${platform}/view.ts`);
+  }
+});
+
+test('deletions do not consume the addition budget', async () => {
+  await write('a.txt', 'old\n'.repeat(50));
+  commit('large base');
+  await write('a.txt', 'new\n'.repeat(5));
+  expect(checkScope(root, 'HEAD', limits)).toEqual([]);
+  await write('a.txt', 'new\n'.repeat(6));
+  expect(checkScope(root, 'HEAD', limits)[0]).toContain('adds 6 lines');
+  git('rm', '-f', 'a.txt');
+  expect(checkScope(root, 'HEAD', limits)).toEqual([]);
 });

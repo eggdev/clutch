@@ -168,3 +168,11 @@ test('validate runs a real observed target with Nx, and stops one at its limit',
     await rm(root, { recursive: true, force: true });
   }
 }, 30_000);
+
+test('prose checks are observed and absent from the blocking root checks', async () => {
+  const manifest = await Bun.file(path.join(import.meta.dir, '../package.json')).json();
+  for (const target of ['check-sentences', 'check-terms', 'check-docs-temporal']) {
+    expect(observedTargets).toContain(target);
+    expect(manifest.nx.targets.checks.dependsOn).not.toContain(target);
+  }
+});

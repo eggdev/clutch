@@ -8,7 +8,7 @@ import { parse } from 'yaml';
 /**
  * The scope limit of one pull request, for a PR only:
  *
- * - It changes at most `pr_size.max` lines of `clutch.yaml`. A larger change is
+ * - It adds at most `pr_size.max` lines of `clutch.yaml`. A larger change is
  *   more than one piece of scoped work, so it splits.
  * - A PR that adds a screen changes an issue that says `hand_test: yes` or
  *   `hand_test: no`, so the choice is written down before the merge. See
@@ -21,7 +21,7 @@ import { parse } from 'yaml';
  *   the new target runs the command of a removed one. See
  *   docs/contributing/setup/checks.md#observed-checks.
  */
-const screen = /^features\/[^/]+\/screens\/(?!\.gitkeep$).+$/u;
+const screen = /^features\/[^/]+\/(?:web|native)\/(?!\.gitkeep$).+$/u;
 const issue = /^\.clutch\/issues\/[^/]+\.md$/u;
 /**
  * A generated tracker, a lockfile, a screenshot baseline and the snapshot that
@@ -68,9 +68,9 @@ function changedLines(root: string, range: Array<string>, exclude: ReadonlyArray
   for (const line of git(root, 'diff', '--numstat', ...range)
     .split('\n')
     .filter(Boolean)) {
-    const [added = '0', removed = '0', file = ''] = line.split('\t');
+    const [added = '0', , file = ''] = line.split('\t');
     if (added !== '-' && !skip.some((glob) => glob.match(file))) {
-      total += Number(added) + Number(removed);
+      total += Number(added);
     }
   }
   return total;
@@ -260,7 +260,7 @@ export function checkScope(
   const errors: Array<string> = [];
   const lines = changedLines(root, range, limits.exclude);
   if (lines > limits.max) {
-    errors.push(`The PR changes ${lines} lines, over the limit of ${limits.max}. Split it.`);
+    errors.push(`The PR adds ${lines} lines, over the limit of ${limits.max}. Split it.`);
   }
   const listed = git(root, 'diff', '--name-status', ...range)
     .split('\n')

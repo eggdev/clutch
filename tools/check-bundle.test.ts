@@ -1,7 +1,11 @@
 import { expect, test } from 'bun:test';
+import path from 'node:path';
 
-import { budget, bundleProblems, firstScreen } from '@tools/check-bundle';
+import { bundleProblems, checkBundle, firstScreen, moduleBudget } from '@tools/check-bundle';
 import { inRepo } from '@tools/testing/in-repo';
+
+const budget = 391;
+const count = (dist: string) => bundleProblems(dist, budget);
 
 const manifest = JSON.stringify({
   'virtual:entry': {
@@ -52,7 +56,7 @@ test('the first screen of a page is its scripts and their static imports, not a 
 });
 
 test('the count is of the largest page, each module once, and not of a later chunk', async () => {
-  expect(await inRepo(dist(few), bundleProblems)).toEqual({
+  expect(await inRepo(dist(few), count)).toEqual({
     problems: [],
     modules: 4,
     page: 'notes.html',
@@ -62,12 +66,12 @@ test('the count is of the largest page, each module once, and not of a later chu
 test('Effect UI is allowed and obsolete client frameworks fail the first screen', async () => {
   const allowed = await inRepo(
     dist({ ...few, notes: ['node_modules/effect/dist/Schema.js'] }),
-    bundleProblems,
+    count,
   );
   expect(allowed.problems).toEqual([]);
   const { problems } = await inRepo(
     dist({ ...few, notes: ['node_modules/react/index.js'] }),
-    bundleProblems,
+    count,
   );
   expect(problems).toHaveLength(1);
   expect(problems[0]).toContain('obsolete');
@@ -75,18 +79,18 @@ test('Effect UI is allowed and obsolete client frameworks fail the first screen'
 
 test('a first screen over the module budget fails with its page and its count', async () => {
   const many = Array.from({ length: budget + 1 }, (_, index) => `apps/web/lib/module-${index}.ts`);
-  const over = await inRepo(dist({ entry: many, vendor: [], notes: [] }), bundleProblems);
+  const over = await inRepo(dist({ entry: many, vendor: [], notes: [] }), count);
   expect(over.problems).toEqual([
-    `index.html: the first screen loads ${budget + 1} modules before the first paint, over the budget of ${budget}. Move code that the first screen does not need behind a dynamic import. To take the modules on purpose, raise \`budget\` in tools/check-bundle.ts in a reviewed change.`,
+    `index.html: the first screen loads ${budget + 1} modules before the first paint, over the budget of ${budget}. Move code that the first screen does not need behind a dynamic import. To take the modules on purpose, raise \`bundle.max_modules\` in clutch.yaml in a reviewed change.`,
   ]);
   const within = many.slice(1);
-  const under = await inRepo(dist({ entry: within, vendor: [], notes: [] }), bundleProblems);
+  const under = await inRepo(dist({ entry: within, vendor: [], notes: [] }), count);
   expect(under.problems).toEqual([]);
 });
 
 test('a build with no list of chunk modules fails, and names the plugin that writes it', async () => {
   const { '.vite/chunk-modules.json': _dropped, ...withoutList } = dist(few);
-  const { problems } = await inRepo(withoutList, bundleProblems);
+  const { problems } = await inRepo(withoutList, count);
   expect(problems).toHaveLength(1);
   expect(problems[0]).toContain(
     'Add the `chunkModules` plugin from `apps/web/lib/chunk-modules.ts`',
@@ -99,7 +103,7 @@ test('a chunk that the list leaves out fails, since its modules cannot be counte
   delete listed['assets/vendor.js'];
   const { problems } = await inRepo(
     { ...files, '.vite/chunk-modules.json': JSON.stringify(listed) },
-    bundleProblems,
+    count,
   );
   expect(problems).toContain(
     'index.html: loads assets/vendor.js, and .vite/chunk-modules.json does not list that chunk.',
@@ -107,11 +111,71 @@ test('a chunk that the list leaves out fails, since its modules cannot be counte
 });
 
 test('a page with no script fails, and so does a build with no page', async () => {
-  const empty = await inRepo({ ...dist(few), 'about.html': '<p>About</p>' }, bundleProblems);
+  const empty = await inRepo({ ...dist(few), 'about.html': '<p>About</p>' }, count);
   expect(empty.problems).toEqual([
     'about.html: has no first screen to count. The page names no module script with a module. Check the web build of the app.',
   ]);
   const { 'index.html': _home, 'notes.html': _notes, ...noPage } = dist(few);
-  const none = await inRepo(noPage, bundleProblems);
+  const none = await inRepo(noPage, count);
   expect(none.problems).toEqual(['The build has no page, so there is no first screen to count.']);
+});
+
+test('the project config controls the module limit', async () => {
+  for (const max of [3, 4]) {
+    const result = await inRepo(
+      { ...dist(few), 'clutch.yaml': `bundle:\n  max_modules: ${max}\n` },
+      (root) => bundleProblems(root, moduleBudget(root)),
+    );
+    expect(result.problems.length).toBe(max === 3 ? 1 : 0);
+  }
+});
+
+test('a missing or invalid module budget needs a project setting', async () => {
+  for (const value of [
+    '{}',
+    'bundle: {max_modules: 0}',
+    'bundle: {max_modules: 1.5}',
+    'bundle: {max_modules: "4"}',
+  ]) {
+    await inRepo({ 'clutch.yaml': value }, (root) => {
+      expect(() => moduleBudget(root)).toThrow('positive integer');
+    });
+  }
+});
+
+test('a repository without web apps needs no bundle budget, through the API or CLI', async () => {
+  for (const apps of [
+    {},
+    { 'apps/api/package.json': JSON.stringify({ nx: { tags: ['platform:server'] } }) },
+    { 'apps/native/package.json': JSON.stringify({ dependencies: { expo: '*' } }) },
+  ]) {
+    await inRepo(
+      {
+        'clutch.yaml':
+          'schemaVersion: 1\nproject: api\ntemplate: {repo: acme/template}\ncapabilities: {}\n',
+        ...apps,
+      },
+      (root) => {
+        expect(checkBundle(root)).toEqual([]);
+        const run = Bun.spawnSync(
+          [process.execPath, path.join(import.meta.dir, 'check-bundle.ts')],
+          { cwd: root },
+        );
+        expect(run.exitCode).toBe(0);
+        expect(run.stdout.toString()).toContain('no first screen to check');
+      },
+    );
+  }
+});
+
+test('a web app still requires a module budget', async () => {
+  await inRepo(
+    {
+      'clutch.yaml': '{}',
+      'apps/web/package.json': JSON.stringify({ dependencies: { '@effect/ui': '*' } }),
+    },
+    (root) => {
+      expect(() => checkBundle(root)).toThrow('Set bundle.max_modules');
+    },
+  );
 });

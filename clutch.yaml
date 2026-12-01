@@ -119,3 +119,7 @@ factory:
 
 journeys:
   webApp: apps/web
+
+# First-screen module limit for the web bundle.
+bundle:
+  max_modules: 391

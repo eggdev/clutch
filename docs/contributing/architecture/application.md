@@ -100,62 +100,12 @@ Behavioral tests and platform journeys remain required. Tooling may use upstream
 Effect utilities, with an explicit root dependency. Existing product import,
 server, persistence and feature boundaries remain enforced.
 
-## Starter LemmaScript contracts
-
-The first contracts deliberately cover only landing content and the health
-response. Both platform views call `landingPage` in
-`features/notes/model/landing-page.ts`. The API calls `healthResponse` in
-`apps/api/src/health-response.ts`. Their LemmaScript postconditions prove the
-returned title/action and HTTP status/body. Neither function has a precondition
-or an external dependency.
-
-These are value guarantees, not proofs that a device boots, a view renders or a
-network request succeeds. The app-open journey and real HTTP health test retain
-those checks. Native runtime checks still require a leased device.
-
-`LemmaScript-files.txt` lists the selected source files. `lemmascript.json` uses
-JavaScript UTF-16 string semantics with the local Dafny library. Each source has
-committed `.dfy.gen` (generated) and `.dfy` (proof) files. Do not edit generated
-files or weaken specifications to make a failure pass. The upstream CLI checks
-that the proof differs from generated code only by additions.
-
-Install Dafny 4.11.0 from its official release for your platform and put `dafny`
-on PATH. Then run `mise exec -- bun run proof`. LemmaScript 0.6.14 is pinned in
-package.json and bun.lock. Use `bun x lsc regen --backend=dafny <file.ts>` after
-editing a verified source to preserve proof additions; review the resulting diff.
-
-The required CI validate job installs Dafny 4.11.0 through its upstream NuGet tool
-and architecture-matched .NET SDK 8.0.415. It installs the platform Z3 package,
-verifies all manifest entries with `--slow`, and rejects generated proof drift. It runs
-before affected-project validation on every PR and main push. Local validate
-continues to run compiler, policy and runtime tests; run proof separately when
-changing these contracts. No generator or additional contract DSL is introduced.
-
-Upstream instructions: https://docs.lemmascript.org/getting-started/.
-
-## Note CRUD proofs
+## Note CRUD transitions
 
 `packages/notes/contract/crud.ts` contains production-used record transitions.
-Create keeps an existing record on retry, or constructs all fields for a new
-record. Read returns only a matching ID. Edit preserves ID, space and creation
-time while changing title/update time. Delete removes a matching record and
-preserves a different one. The Dafny proof also checks create/read and
-create/delete round trips, plus repeated create, edit and delete idempotence.
-These proofs join the existing manifest and required CI proof step.
-
-`NoteState` is a plain structural view of the fields the transitions consume.
-The existing schema-derived `Note` is opaque to the pinned LemmaScript frontend.
-Passing live Note records into the core and its results into the real pool
-checks structural compatibility with TypeScript. Runtime schemas still own
-field validation. No opaque Note type or assumed external function participates
-in the proofs. Record equality in the model establishes equal field values,
-not JavaScript object-reference identity.
-
-The proofs concern individual record values. They do not prove database
-transactions, access checks, clock correctness, title validation or an entire
-collection's isolation. Command integration tests cover unrelated-record
-preservation, duplicate creates, missing records, rejected-delete rollback and
-server authorization. The notes-crud journey checks the actual create/read/edit/
-delete controls and authoritative server contents while preserving another note.
-Both platform views share the DeleteNote command service. Deletion emits a sync
-tombstone and schedules the existing count job in the same server transaction.
+Command integration tests cover unrelated-record preservation, duplicate creates,
+missing records, rejected-delete rollback and server authorization.
+The notes-crud journey checks create, read, edit and delete controls against
+server contents while preserving another note.
+Both platform views share the DeleteNote command service.
+Deletion emits a sync tombstone and schedules the count job in the same transaction.
