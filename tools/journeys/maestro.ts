@@ -10,14 +10,19 @@ import { stringify } from 'yaml';
  * docs/contributing/end-to-end-testing.md#data-journeys.
  *
  * The first launch of a flow clears the state of the app, as a web run starts
- * in a new browser context. Each launch passes the arguments of the run, such
+ * in a new browser context. A later launch stops the app first and keeps its
+ * state, so it is a relaunch. Each launch passes the arguments of the run, such
  * as its development organization, so a run starts with no record of another.
+ *
+ * An `offline` step cuts the link from the device to the dev servers, and the
+ * next `offline(false)` restores it. The runner does both on its own machine,
+ * through the `network` object of a script step. A simulator shares the
+ * network of its Mac, so airplane mode would not cut it. See
+ * docs/contributing/setup/native.md#the-dev-server-link.
  */
 
 /** What the compile needs beside the journey and the app ID. */
 export type FlowOptions = {
-  /** The platform of the device. A step with no form on it is left out, and `left` says so. */
-  readonly platform?: 'ios' | 'android';
   /** The launch arguments of the app, on each launch of the flow. */
   readonly arguments?: Readonly<Record<string, string>>;
   /** The URL scheme of the app, which a step that opens a path needs. */
@@ -104,10 +109,11 @@ function valueFieldStep(step: Step): unknown {
 
 /**
  * The launch of the app. The first launch of a flow clears the state of the
- * app. `agent-device` passes each argument name to the app as it is, and iOS
+ * app, and a later one stops the app first, so it starts again with its state.
+ * `agent-device` passes each argument name to the app as it is, and iOS
  * reads an argument as `-name value`, so each name gets a leading `-`.
  */
-function launchOf(first: boolean, options: FlowOptions): unknown {
+function launchOf(first: boolean, options: FlowOptions): Array<unknown> {
   const named = Object.entries(options.arguments ?? {}).map(([name, value]) => [
     name.startsWith('-') ? name : `-${name}`,
     value,
@@ -116,7 +122,10 @@ function launchOf(first: boolean, options: FlowOptions): unknown {
     ...(first ? { clearState: true } : {}),
     ...(named.length ? { arguments: Object.fromEntries(named) } : {}),
   };
-  return Object.keys(launch).length ? { launchApp: launch } : 'launchApp';
+  return [
+    ...(first ? [] : ['stopApp']),
+    Object.keys(launch).length ? { launchApp: launch } : 'launchApp',
+  ];
 }
 
 /** The script that posts one call of an agent tool from the machine that drives the device. */
@@ -236,7 +245,7 @@ function commandsOf(step: Step, number: number, options: FlowOptions): Array<unk
     return [{ assertNotVisible: selectorOf(step.target) }];
   }
   if (step.do === 'offline') {
-    return [{ setAirplaneMode: step.offline ? 'enabled' : 'disabled' }];
+    return [{ evalScript: `\${network.offline(${step.offline})}` }];
   }
   if (step.do === 'shot') {
     return [{ takeScreenshot: step.name }];
@@ -267,7 +276,7 @@ function commandsOf(step: Step, number: number, options: FlowOptions): Array<unk
  * runs. A web-only step needs its reason, and a step of the second device
  * needs the web-only mark: without either, the compile stops.
  */
-function leftOut(step: Step, number: number, options: FlowOptions): string | null {
+function leftOut(step: Step, number: number): string | null {
   if (step.only === 'web') {
     if (!step.why) {
       throw new Error(
@@ -281,10 +290,7 @@ function leftOut(step: Step, number: number, options: FlowOptions): string | nul
       `Step ${number} (${step.do}) runs on the second device, which has no native form. Mark it with webOnly(...) if the native flow does not need it.`,
     );
   }
-  // A simulator shares the network of its host, and Maestro cannot cut it.
-  return step.do === 'offline' && options.platform === 'ios'
-    ? `Step ${number} (offline) has no form on iOS, so the iOS flow stays online and does not prove it.`
-    : null;
+  return null;
 }
 
 /** A step that acts: a tap, a fill, a submit or a tool call. */
@@ -325,13 +331,13 @@ export function toMaestro(
   let unchecked: Act | null = null;
   for (const [index, step] of journey.steps.entries()) {
     const number = index + 1;
-    const skipped = leftOut(step, number, options);
+    const skipped = leftOut(step, number);
     if (skipped !== null) {
       left.push(skipped);
       continue;
     }
     if (step.do === 'open' && step.path === '/') {
-      commands.push(launchOf(!launched, options));
+      commands.push(...launchOf(!launched, options));
       launched = true;
     } else {
       commands.push(...commandsOf(step, number, options));

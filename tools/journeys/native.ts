@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
 import { budgetsFrom, clickBudgetAt, clickBudgetMessage } from '@repo/journeys/types/budget';
@@ -14,10 +14,10 @@ import { toMaestro } from '@tools/journeys/maestro';
 import type { FlowOptions, MaestroFlow } from '@tools/journeys/maestro';
 import { budgetsOf, deviceRuns, failedRuns, writeMeasures } from '@tools/journeys/measures';
 import { deviceBuildProblem } from '@tools/journeys/native-build';
-import { runParts } from '@tools/journeys/native-parts';
+import { runFolder, runNetwork, runParts } from '@tools/journeys/native-parts';
+import type { Network } from '@tools/journeys/native-parts';
 import { appIdOfApp, expoFingerprint } from '@tools/native/build';
 import type { FingerprintTool } from '@tools/native/build';
-import { linkDevServers } from '@tools/native/dev-link';
 import type { DevServer, LinkOptions } from '@tools/native/dev-link';
 import { DeviceHostError, deviceHost, deviceName, installedOn } from '@tools/native/device-host';
 import type { DeviceHost, Platform } from '@tools/native/device-host';
@@ -63,14 +63,12 @@ function schemeOf(root: string): string | undefined {
 }
 
 /**
- * The settings of one run. `devOrganization` gives the run an organization
- * of its own, as a web run has, so it starts with no record. A `tool` step
- * calls the API as that organization, from the machine that drives the
- * device. `RCT_jsLocation` tells a debug build of React Native where its dev
- * server is: the app runs at its portless name, not at the port that React
- * Native expects. A release build holds its own bundle and does not read it.
+ * The settings of one run. `devOrganization` gives the run an organization of its own, as on
+ * web, and a `tool` step calls the API as that organization. A core journey gets neither: it
+ * starts as a visitor, as on web. `RCT_jsLocation` tells a debug build where its dev server is,
+ * at its portless name. A release build holds its own bundle.
  */
-function runSettings(root: string, embedded = false): Pick<FlowOptions, 'arguments' | 'tools'> {
+function runSettings(root: string, embedded: boolean, core: boolean) {
   const [app] = nativeApps(root);
   // The dev servers take their names from the root manifest. A repository with none has no dev server.
   const servers = existsSync(path.join(root, 'package.json')) ? devApps(root) : [];
@@ -79,14 +77,14 @@ function runSettings(root: string, embedded = false): Pick<FlowOptions, 'argumen
   const organization = `journey-${Date.now().toString(36)}`;
   return {
     arguments: {
-      devOrganization: organization,
+      ...(core ? {} : { devOrganization: organization }),
       ...(client && !embedded ? { RCT_jsLocation: new URL(urlOf(root, client.name)).host } : {}),
     },
     ...(api
       ? {
           tools: {
             url: new URL('/mcp', urlOf(root, api.name)).href,
-            headers: { 'x-dev-organization-id': organization },
+            headers: core ? {} : { 'x-dev-organization-id': organization },
           },
         }
       : {}),
@@ -171,8 +169,9 @@ async function prepare(
   root: string,
   journey: Journey,
   platform: Platform,
+  folder: string,
   log: (line: string) => void,
-  embedded = false,
+  embedded: boolean,
 ): Promise<Prepared | null> {
   if (!isDataJourney(journey)) {
     return withParts({ file: path.join(root, journey.file), outcomes: [] }, journey, log);
@@ -183,9 +182,9 @@ async function prepare(
       throw new TypeError(budgets);
     }
     const scheme = schemeOf(root);
+    const core = fieldOf(headerOf(readFileSync(path.join(root, journey.file), 'utf-8')), 'Core');
     const flow = await compileJourney(root, journey, appIdOf(root, platform), {
-      platform,
-      ...runSettings(root, embedded),
+      ...runSettings(root, embedded, core !== undefined),
       ...(scheme === undefined ? {} : { scheme }),
     });
     let steps = 0;
@@ -193,10 +192,7 @@ async function prepare(
       steps += item.clicks;
       return { name: item.name, clicks: item.clicks, steps };
     });
-    const core = fieldOf(headerOf(readFileSync(path.join(root, journey.file), 'utf-8')), 'Core');
-    const dir = path.join(root, 'test-results/journeys/native');
-    mkdirSync(dir, { recursive: true });
-    const file = path.join(dir, `${journey.id}.maestro.yaml`);
+    const file = path.join(folder, `${journey.id}.maestro.yaml`);
     writeFileSync(file, flow.flow);
     for (const line of flow.left) {
       log(`${journey.file}: ${line}`);
@@ -218,12 +214,13 @@ async function readFlows(
   root: string,
   flows: ReadonlyArray<Journey>,
   platform: Platform,
+  folder: string,
   log: (line: string) => void,
-  embedded = false,
+  embedded: boolean,
 ): Promise<Array<{ journey: Journey; prepared: Prepared }>> {
   const ready: Array<{ journey: Journey; prepared: Prepared }> = [];
   for (const journey of flows) {
-    const prepared = await prepare(root, journey, platform, log, embedded);
+    const prepared = await prepare(root, journey, platform, folder, log, embedded);
     if (prepared !== null) {
       ready.push({ journey, prepared });
     }
@@ -247,8 +244,9 @@ function localServers(root: string): Promise<ReadonlyArray<DevServer & { up: boo
  * <ios|android>`. The device must have the build of the sources, and the dev
  * servers must run here and answer on the build machine. Each journey runs in
  * parts, once, with no retry, so a failed run fails. Its evidence goes to
- * `test-results/journeys/native/<id>/`, and its measures to
- * `<id>.<platform>.json`. See docs/contributing/end-to-end-testing.md#native-journeys.
+ * `test-results/journeys/native/runs/<time>-<platform>/<id>/`, and its measures to
+ * `<id>.<platform>.json`. Pass or fail, the run stops the app and its forward.
+ * The caller closes the device. See docs/contributing/setup/native.md#native-journeys.
  */
 
 export type NativeOptions = {
@@ -259,18 +257,21 @@ export type NativeOptions = {
   log?: (line: string) => void;
   /** The dev servers of this machine and whether each answers. A test gives a fake. */
   servers?: () => Promise<ReadonlyArray<DevServer & { up: boolean }>>;
-  /** The link of the dev servers to the build machine. A test gives a fake. */
-  link?: (servers: ReadonlyArray<DevServer>, options: LinkOptions) => Promise<void>;
+  /** The link of the dev servers to the build machine, and whether it started the forward. A test gives a fake. */
+  link?: (servers: ReadonlyArray<DevServer>, options: LinkOptions) => boolean;
+  /** The cut of that link. A test gives a fake. */
+  cut?: (servers: ReadonlyArray<DevServer>, options: LinkOptions) => void;
+  /** The time of the run, which names its folder. A test gives a fixed one. */
+  now?: Date;
 };
 
-/** Checks the device build and the dev servers before the first flow. Returns the refusal, or null. */
+/** Checks the device build and the dev servers before the first flow. Returns the refusal, or the servers that the device reaches. */
 async function readyToRun(
   root: string,
   platform: Platform,
   host: DeviceHost,
   options: NativeOptions,
-  log: (line: string) => void,
-): Promise<string | null> {
+): Promise<string | Array<DevServer>> {
   const problem = await deviceBuildProblem(root, platform, host, options.tool ?? expoFingerprint);
   if (problem !== null) {
     return `::error title=No build of the sources on the device::${problem}`;
@@ -292,11 +293,43 @@ async function readyToRun(
   if (servers.some((server) => !server.up)) {
     return 'The dev servers are down. Start them with `mise exec -- bun run dev`.';
   }
-  await (options.link ?? linkDevServers)(
-    servers.map(({ url, health }) => ({ url, health })),
-    { log },
-  );
-  return null;
+  return servers.map(({ url, health }) => ({ url, health }));
+}
+
+/** Runs one prepared journey on the device, records its measures, and returns whether it passed. */
+function runJourney(
+  root: string,
+  platform: Platform,
+  journey: Journey,
+  prepared: Prepared,
+  run: {
+    host: DeviceHost;
+    device: string;
+    evidence: string;
+    network: Network;
+    log: (line: string) => void;
+  },
+): boolean {
+  const start = Date.now();
+  const passed = runParts(run.host, prepared.flow, run.evidence, run.log, run.network);
+  run.log(`The evidence of ${journey.id} is in ${path.relative(root, run.evidence)}/.`);
+  // The flow is linear, so a click budget that its outcomes go over fails a run that passes the flow.
+  const failure = passed ? prepared.failure : undefined;
+  const runs = deviceRuns(platform, [
+    {
+      device: run.device,
+      retry: 0,
+      status: passed && failure === undefined ? 'passed' : 'failed',
+      durationMs: Date.now() - start,
+      outcomes: prepared.outcomes.map(({ name, clicks }) => ({ name, clicks })),
+      failure: failure ?? null,
+    },
+  ]);
+  const lines = failedRuns(journey, runs, writeMeasures(root, journey, runs));
+  for (const line of lines) {
+    run.log(line);
+  }
+  return lines.length === 0;
 }
 
 export async function nativeMain(
@@ -321,44 +354,36 @@ export async function nativeMain(
     return 1;
   }
   const host = options.host ?? deviceHost();
+  let linked: ReturnType<typeof runNetwork> | undefined;
   try {
-    const refusal = await readyToRun(root, platform, host, options, log);
-    if (refusal !== null) {
-      log(refusal);
+    const ready = await readyToRun(root, platform, host, options);
+    if (typeof ready === 'string') {
+      log(ready);
       return 1;
     }
-    const ready = await readFlows(
+    linked = runNetwork(ready, log, options.link, options.cut);
+    const folder = runFolder(root, platform, options.now ?? new Date());
+    const prepared = await readFlows(
       root,
       flows,
       platform,
+      folder,
       log,
       installedOn(root, host)?.build?.configuration === 'Release',
     );
     const device = deviceName(host);
-    let failed = flows.length - ready.length;
-    for (const { journey, prepared } of ready) {
-      const start = Date.now();
-      const folder = path.join(root, 'test-results/journeys/native', journey.id);
-      const passed = runParts(host, prepared.flow, folder, log);
-      log(`The evidence of ${journey.id} is in ${path.relative(root, folder)}/.`);
-      // The flow is linear, so a click budget that its outcomes go over fails a run that passes the flow.
-      const failure = passed ? prepared.failure : undefined;
-      const runs = deviceRuns(platform, [
-        {
-          device,
-          retry: 0,
-          status: passed && failure === undefined ? 'passed' : 'failed',
-          durationMs: Date.now() - start,
-          outcomes: prepared.outcomes.map(({ name, clicks }) => ({ name, clicks })),
-          failure: failure ?? null,
-        },
-      ]);
-      const where = writeMeasures(root, journey, runs);
-      const lines = failedRuns(journey, runs, where);
-      for (const line of lines) {
-        log(line);
-      }
-      failed += lines.length > 0 ? 1 : 0;
+    let failed = flows.length - prepared.length;
+    for (const { journey, prepared: one } of prepared) {
+      const evidence = path.join(folder, journey.id);
+      failed += runJourney(root, platform, journey, one, {
+        host,
+        device,
+        evidence,
+        network: linked.network,
+        log,
+      })
+        ? 0
+        : 1;
     }
     return failed > 0 ? 1 : 0;
   } catch (error) {
@@ -367,5 +392,7 @@ export async function nativeMain(
     }
     log(error.message);
     return 1;
+  } finally {
+    linked?.close();
   }
 }

@@ -39,7 +39,9 @@ const app = (id: string | null = 'com.example') => ({
   ),
 });
 
-const evidence = 'test-results/journeys/native/sign-up';
+const runs = 'test-results/journeys/native/runs';
+const folder = `${runs}/2026-11-30T10-00-00.000Z-android`;
+const evidence = `${folder}/sign-up`;
 const dataFile = 'features/account/journeys/sign-up.journey.ts';
 
 const flowFile = 'features/account/journeys/sign-up.maestro.yaml';
@@ -54,6 +56,7 @@ type Setup = {
   sources?: string;
   opened?: boolean;
   up?: boolean;
+  starts?: boolean;
 };
 
 function run(files: Record<string, string>, setup: Setup = {}, raw = false) {
@@ -73,6 +76,7 @@ function run(files: Record<string, string>, setup: Setup = {}, raw = false) {
     }
     const lines: Array<string> = [];
     const links: Array<unknown> = [];
+    const network: Array<string> = [];
     const options: NativeOptions = {
       host: device,
       tool: () =>
@@ -86,17 +90,22 @@ function run(files: Record<string, string>, setup: Setup = {}, raw = false) {
         ]),
       link: (servers) => {
         links.push(servers);
-        return Promise.resolve();
+        network.push('link');
+        return setup.starts ?? false;
       },
+      cut: () => {
+        network.push('cut');
+      },
+      now: new Date('2026-11-30T10:00:00.000Z'),
     };
     let exitCode: number;
     // Raw flow error cases test the executor directly; discovery sees only shared declarations.
     if (raw) {
       try {
         const flow = flowOf(files[flowFile] ?? '');
-        exitCode = runParts(device, flow, path.join(root, evidence), options.log ?? (() => {}))
-          ? 0
-          : 1;
+        const offline = { offline: (down: boolean) => network.push(down ? 'cut' : 'link') };
+        const log = options.log ?? (() => {});
+        exitCode = runParts(device, flow, path.join(root, evidence), log, offline) ? 0 : 1;
       } catch (error) {
         lines.push(error instanceof Error ? error.message : String(error));
         exitCode = 1;
@@ -114,8 +123,8 @@ function run(files: Record<string, string>, setup: Setup = {}, raw = false) {
     const read = Object.assign((file: string) => saved.get(file) ?? null, {
       files: () => saved.keys(),
     });
-    const measures = read('test-results/journeys/measures/sign-up.android.json');
-    return { exitCode, calls, lines, links, read, measures: measures && JSON.parse(measures) };
+    const m = read('test-results/journeys/measures/sign-up.android.json');
+    return { exitCode, calls, lines, links, network, read, measures: m && JSON.parse(m) };
   });
 }
 
@@ -125,7 +134,7 @@ function journeyFile(body: string, header = '') {
   return [
     `/**\n * sign-up: A visitor signs up.\n${header}*/`,
     `import { journey } from ${JSON.stringify(journeyKit)};`,
-    `import { button, open, outcome, tap } from ${JSON.stringify(steps)};`,
+    `import { button, offline, open, outcome, tap } from ${JSON.stringify(steps)};`,
     `export const signUp = journey('a visitor signs up', [${body}]);`,
     '',
   ].join('\n');
@@ -140,14 +149,22 @@ const signUp = {
 
 const replay = (first: string) => ['replay', `<root>/${evidence}/parts/${first}.maestro.yaml`];
 const screenshot = (name: string) => ['screenshot', `<root>/${evidence}/${name}.png`];
+/** The calls after each flow, pass or fail: the final screen, then the stop of the app. */
+const end = [screenshot('final-screen'), replay('stop')];
 
 test('a native journey that passes runs once, links the dev servers, and saves the final screen', async () => {
   const result = await run(signUp);
   expect(result.exitCode).toBe(0);
-  expect(result.calls).toEqual([replay('001'), screenshot('final-screen')]);
+  expect(result.calls).toEqual([replay('001'), ...end]);
   expect(result.links).toEqual([[{ url: 'http://api.x.localhost:1355', health: '/health' }]]);
+  // The forward was up before the run, so the run leaves it up.
+  expect(result.network).toEqual(['link']);
   expect(result.measures.runs[0].result).toBe('passed');
   expect(result.lines).toContain(`The evidence of sign-up is in ${evidence}/.`);
+  // `agent-device close` would end the session of the device.
+  expect(result.read(`${evidence}/parts/stop.maestro.yaml`)).toBe(
+    'appId: com.example\n---\n- stopApp\n',
+  );
 });
 
 test('a flow with a script step and a screenshot runs its parts in order, and writes each part', async () => {
@@ -166,7 +183,7 @@ test('a flow with a script step and a screenshot runs its parts in order, and wr
     ['wait', 'label="Title" value="Milk"', '500'],
     screenshot('middle'),
     replay('005'),
-    screenshot('final-screen'),
+    ...end,
   ]);
   expect(result.read(`${evidence}/output.txt`)).toContain('Step 2 passed.\nStep 3 passed.');
   // The check runs here, so no part file holds it.
@@ -187,7 +204,7 @@ test('a check that is false fails the journey here, and the device gets no asser
   ].join('\n');
   const result = await run(maestro(steps), {}, true);
   expect(result.exitCode).toBe(1);
-  expect(result.calls).toEqual([replay('001'), screenshot('final-screen')]);
+  expect(result.calls).toEqual([replay('001'), ...end]);
   expect(result.lines).toContain(
     'Step 3 (assertTrue) failed: The agent tool answers with no refusal',
   );
@@ -201,18 +218,20 @@ test('a device step with a `${` that the runner cannot read fails before the dev
   const steps = `- launchApp\n- inputText: \${(function () { if (output.ok) { return 'a' } return 'b' })()}\n`;
   const result = await run(maestro(steps), {}, true);
   expect(result.exitCode).toBe(1);
-  expect(result.calls).toEqual([screenshot('final-screen')]);
+  expect(result.calls).toEqual([...end]);
   expect(result.lines).toContain(
     `Step 2 holds a \`\${...}\` that the runner cannot read. Move the expression to an \`evalScript\` step that writes \`output\`, and read \`\${output.<name>}\`.`,
   );
 });
 
-test('a device part that fails stops the journey, runs no retry, and still saves the final screen', async () => {
+test('a device part that fails stops the journey, runs no retry, saves the final screen, and stops its forward', async () => {
   const result = await run(signUp, {
+    starts: true,
     answer: (args) => (args[0] === 'replay' ? { exitCode: 1, output: 'no Sign up' } : null),
   });
   expect(result.exitCode).toBe(1);
-  expect(result.calls).toEqual([replay('001'), screenshot('final-screen')]);
+  expect(result.calls).toEqual([replay('001'), ...end]);
+  expect(result.network).toEqual(['link', 'cut']);
   expect(result.lines).toContain(
     `${dataFile} failed on pixel-7-api-35. See test-results/journeys/measures/sign-up.android.json.`,
   );
@@ -231,7 +250,7 @@ test('a device.wait that fails makes the journey fail with the output of the com
     true,
   );
   expect(result.exitCode).toBe(1);
-  expect(result.calls.map((call) => call[0])).toEqual(['replay', 'wait', 'screenshot']);
+  expect(result.calls.map((call) => call[0])).toEqual(['replay', 'wait', 'screenshot', 'replay']);
   expect(result.lines).toContain(
     'Step 2 is an evalScript that failed: agent-device wait failed: No element matched within 500 ms',
   );
@@ -289,10 +308,8 @@ const welcome =
 test('a data journey compiles to a flow, runs it, and records each outcome with its clicks', async () => {
   const result = await run({ ...app(), [dataFile]: journeyFile(welcome) });
   expect(result.exitCode).toBe(0);
-  expect(result.calls).toEqual([replay('001'), screenshot('final-screen')]);
-  expect(result.read('test-results/journeys/native/sign-up.maestro.yaml')).toStartWith(
-    'appId: com.example\n---\n',
-  );
+  expect(result.calls).toEqual([replay('001'), ...end]);
+  expect(result.read(`${folder}/sign-up.maestro.yaml`)).toStartWith('appId: com.example\n---\n');
   expect(result.measures.runs[0]).toMatchObject({ result: 'passed' });
   expect(result.measures.runs[0].attempts[0].outcomes).toEqual([{ name: 'signed-up', clicks: 1 }]);
 });
@@ -304,7 +321,7 @@ test('a data journey whose outcome is over the click budget of its core journey 
     [dataFile]: journeyFile(`${taps}${welcome}`, ' * Core: sign-up\n'),
   });
   expect(result.exitCode).toBe(1);
-  expect(result.calls).toHaveLength(2);
+  expect(result.calls).toHaveLength(3);
   expect(result.measures.runs[0].result).toBe('failed');
   expect(result.measures.runs[0].budgetFailure).toMatchObject({ kind: 'click-budget' });
   expect(result.measures.runs[0].budgetFailure.message).toContain(
@@ -329,6 +346,7 @@ test('submitting a value field focuses that field before pressing Return', async
     'press',
     'keyboard',
     'screenshot',
+    'replay',
   ]);
   expect(result.calls[1]).toEqual(['press', 'label=Title value=Draft']);
   expect(result.calls[2]).toEqual(['keyboard', 'enter']);
@@ -344,14 +362,38 @@ test('a failed submit focus never presses Return in another field', async () => 
     true,
   );
   expect(result.exitCode).toBe(1);
-  expect(result.calls.map((call) => call[0])).toEqual(['replay', 'press', 'screenshot']);
+  expect(result.calls.map((call) => call[0])).toEqual(['replay', 'press', 'screenshot', 'replay']);
 });
 
 test('a value-field fill focuses its target before replacing the current text', async () => {
   const steps = `- launchApp\n- evalScript: \${device.fill("label=Title value=Draft", "Renamed")}\n`;
   const result = await run(maestro(steps), {}, true);
   expect(result.exitCode).toBe(0);
-  expect(result.calls.map((call) => call[0])).toEqual(['replay', 'press', 'fill', 'screenshot']);
+  expect(result.calls.map((call) => call[0]).join(' ')).toBe('replay press fill screenshot replay');
   expect(result.calls[1]).toEqual(['press', 'label=Title value=Draft']);
   expect(result.calls[2]).toEqual(['fill', 'label=Title value=Draft', 'Renamed']);
+});
+
+test('an offline step cuts and restores the forward that this run owns, and refuses one of another run', async () => {
+  const body = `open('/'), offline(true), tap(button('Done')), offline(false), outcome('synced', { text: 'Synced' })`;
+  const files = { ...app(), [dataFile]: journeyFile(body) };
+  const owner = await run(files, { starts: true });
+  expect(owner.exitCode).toBe(0);
+  expect(owner.network).toEqual(['link', 'cut', 'link', 'cut']);
+  expect(owner.calls).toEqual([replay('001'), replay('003'), replay('005'), ...end]);
+  // The forward of another run serves that run too, so this run fails the step and leaves it up.
+  const borrower = await run(files);
+  expect(borrower.exitCode).toBe(1);
+  expect(borrower.network).toEqual(['link']);
+  expect(borrower.lines.join('\n')).toContain('Another run on this machine started the forward');
+});
+
+test('a core journey launches with no development identity, as a visitor does on web', async () => {
+  const flow = `${folder}/sign-up.maestro.yaml`;
+  const plain = await run({ ...app(), [dataFile]: journeyFile(welcome) });
+  expect(plain.read(flow)).toContain('-devOrganization: journey-');
+  const core = await run({ ...app(), [dataFile]: journeyFile(welcome, ' * Core: sign-up\n') });
+  expect(core.read(flow)).toBe(
+    'appId: com.example\n---\n- launchApp:\n    clearState: true\n- tapOn:\n    text: Sign up\n- assertVisible:\n    text: Welcome\n    label: outcome signed-up\n',
+  );
 });

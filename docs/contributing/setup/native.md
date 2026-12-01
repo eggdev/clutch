@@ -202,10 +202,55 @@ Do these steps in this order:
    `AGENT_DEVICE=<path> mise exec -- bun run native:build --platform ios --install`.
 4. Run the journeys with the command above.
 
+5. Close the device with `device_close` and `shutdown: true`, also after a
+   failure, and stop the dev servers with `mise exec -- bun run dev --stop`.
+
 The runner stops before the first flow when the device has no build of the
 sources, or when a dev server is down. Each message names the fix. See
-[native journeys](../end-to-end-testing.md#native-journeys) for how a flow runs
-and where its evidence goes.
+[native journeys](../end-to-end-testing.md#native-journeys) for how a flow runs.
+
+### Evidence and cleanup
+
+Each run writes to `test-results/journeys/native/runs/<time>-<platform>/`:
+the compiled flow `<id>.maestro.yaml`, and `<id>/` with `output.txt`, the
+flow of each part in `parts/`, each screenshot and `final-screen.png`. A run
+removes no folder of another run, except the oldest beyond the last 10.
+
+After each flow, pass or fail, the runner saves the final screen and stops the
+app with a flow of one `stopApp` step, `parts/stop.maestro.yaml`. It does not
+run `agent-device close`, which ends the session and the lease of the device.
+At the end of the run, it stops the forward of
+[the dev server link](#the-dev-server-link) when the run started it. A
+forward that another run started stays up. The runner starts no dev server and opens no device, so the
+caller stops the dev servers and closes the device.
+
+### Offline steps and relaunch
+
+A simulator shares the network of its Mac, and airplane mode on an iOS
+simulator changes only its status bar. So an `offline(true)` step cuts the
+link instead: the runner stops the forward of the dev server link, and the
+device reaches no dev server. The step fails when the forward still runs 5
+seconds later, or when a dev server still answers on the build machine.
+`offline(false)` starts the forward again and probes each dev server. Both run
+on this machine, as a script step that calls `network.offline(...)`. The same
+form runs on Android.
+
+The forward serves each checkout of this machine. So only the run that
+started the forward may cut it. When the run found the forward of another run,
+an `offline` step fails and names the fix: stop the other native run first.
+
+The first `open('/')` of a flow launches the app with no state. Each later
+`open('/')` stops the app and launches it again with its state, so it is a
+relaunch. A journey that opens `/` while it is offline proves that its queued
+writes survive a relaunch, as
+[decision 0008](../decisions/0008-shared-effect-application-and-manual-upgrades.md)
+asks.
+
+No device has proven the offline steps or the relaunch yet. The tests of
+`tools/journeys` hold the compile and the runner. On 2026-11-30, two problems
+of the build machine stopped each native run. Its disk had about 2 GB free, so
+an iOS build failed with "No space left on device". A portless proxy of another
+project held port 1355 there, so the forward failed. The owner holds both.
 
 ### The dev server link
 
@@ -225,8 +270,8 @@ server then answers on the build machine at its own URL.
    When a dev server does not answer, it stops and names the dev server.
 
 The probe comes after the forward, so an answer of another server on that
-port never counts. The forward runs in the background and stays up for the
-next run. One listener at a time can hold the port on the build machine. When
+port never counts. The forward runs in the background until the run that
+started it ends. One listener at a time can hold the port on the build machine. When
 the dev servers of the build machine or the forward of another machine hold
 it, the forward fails, and the message says so. A dev server URL that holds a
 quote, `$`, a backtick or `\` stops the probe.

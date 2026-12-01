@@ -1,0 +1,73 @@
+import { expect, test } from 'bun:test';
+import { mkdirSync, readdirSync } from 'node:fs';
+import path from 'node:path';
+
+import { runFolder, runNetwork } from '@tools/journeys/native-parts';
+import { inRepo } from '@tools/testing/in-repo';
+
+const runs = 'test-results/journeys/native/runs';
+
+test('each run gets a folder of its own, keeps the earlier ones, and removes the oldest beyond ten', async () => {
+  const earlier = Array.from({ length: 10 }, (_, day) => `2026-11-${day + 10}T10-00-00.000Z-ios`);
+  // A folder that no run named is neither counted nor removed.
+  const other = ['0000-notes', '1999-latest'];
+  const folders = await inRepo({}, (root) => {
+    for (const name of [...other, ...earlier]) {
+      mkdirSync(path.join(root, runs, name), { recursive: true });
+    }
+    const made = runFolder(root, 'android', new Date('2026-11-30T10:00:00.000Z'));
+    expect(path.relative(root, made)).toBe(`${runs}/2026-11-30T10-00-00.000Z-android`);
+    return readdirSync(path.join(root, runs)).toSorted();
+  });
+  expect(folders).toEqual([...other, ...earlier.slice(1), '2026-11-30T10-00-00.000Z-android']);
+});
+
+/** A network over fake link and cut calls. `starts` is whether the first link starts the forward. */
+function network(starts: boolean, cutFails = false) {
+  const calls: Array<string> = [];
+  const lines: Array<string> = [];
+  const made = runNetwork(
+    [{ url: 'http://api.x.localhost:1355', health: '/health' }],
+    (line) => lines.push(line),
+    () => {
+      calls.push('link');
+      return starts;
+    },
+    () => {
+      calls.push('cut');
+      if (cutFails) {
+        throw new Error('Could not stop the forward of port 1355: denied');
+      }
+    },
+  );
+  return { made, calls, lines };
+}
+
+test('a run that found the forward of another run leaves it up', () => {
+  const { made, calls } = network(false);
+  made.close();
+  expect(calls).toEqual(['link']);
+});
+
+test('a run that owns the forward cuts and restores it, and stops it at its end', () => {
+  const { made, calls } = network(true);
+  made.network.offline(true);
+  made.network.offline(false);
+  made.close();
+  expect(calls).toEqual(['link', 'cut', 'link', 'cut']);
+});
+
+test('an offline step of a run that borrows the forward of another run fails, and leaves that forward up', () => {
+  const { made, calls } = network(false);
+  expect(() => made.network.offline(true)).toThrow(
+    'Another run on this machine started the forward of the dev servers',
+  );
+  made.close();
+  expect(calls).toEqual(['link']);
+});
+
+test('a cut that fails at the end only logs, so it never hides the result of the run', () => {
+  const { made, lines } = network(true, true);
+  made.close();
+  expect(lines).toEqual(['Could not stop the forward of port 1355: denied']);
+});

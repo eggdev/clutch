@@ -65,7 +65,7 @@ test('a journey compiles to a Maestro flow with one command per step', () => {
       '- pressKey: Enter',
       '- assertNotVisible:',
       '    text: Empty',
-      '- setAirplaneMode: enabled',
+      `- evalScript: \${network.offline(true)}`,
       '- takeScreenshot: home',
       '',
     ].join('\n'),
@@ -216,16 +216,25 @@ test('the first launch clears the state of the app, and each launch passes the a
   });
 });
 
-test('an offline step is left out of an iOS flow, and one sentence names it', () => {
-  const steps = journey([open('/'), offline(true), see(button('Open notes'))]);
-  const ios = toMaestro(steps, 'com.example', { platform: 'ios' });
-  expect(ios.flow).not.toContain('setAirplaneMode');
-  expect(ios.left).toEqual([
-    'Step 2 (offline) has no form on iOS, so the iOS flow stays online and does not prove it.',
-  ]);
-  expect(toMaestro(steps, 'com.example', { platform: 'android' }).flow).toContain(
-    'setAirplaneMode: enabled',
+test('an offline step cuts the dev link through the network of the runner, on each platform', () => {
+  const result = toMaestro(
+    journey([open('/'), offline(true), see(button('Open notes')), offline(false)]),
+    'com.example',
   );
+  expect(result.left).toEqual([]);
+  const commands: Array<unknown> = parse(result.flow.split('---\n')[1] ?? '');
+  expect(commands).toContainEqual({ evalScript: `\${network.offline(true)}` });
+  expect(commands.at(-1)).toEqual({ evalScript: `\${network.offline(false)}` });
+});
+
+test('a later launch stops the app first and keeps its state, so it is a relaunch', () => {
+  const result = toMaestro(
+    journey([open('/'), see(button('Open notes')), open('/'), see(button('Open notes'))]),
+    'com.example',
+  );
+  const commands: Array<unknown> = parse(result.flow.split('---\n')[1] ?? '');
+  const launches = commands.filter((item) => JSON.stringify(item).includes('App'));
+  expect(launches).toEqual([{ launchApp: { clearState: true } }, 'stopApp', 'launchApp']);
 });
 
 test('a value with quotes and pattern characters is quoted and escaped', () => {
