@@ -29,7 +29,7 @@
     "visual": "bun tools/journeys/visual-pull.ts",
     "tokens": "bun tools/design-tokens.ts",
     "native:verify-release": "bun tools/journeys/native-release.ts",
-    "proof": "test -s LemmaScript-files.txt && lsc check --backend=dafny --slow"
+    "proof": "grep -q '[^[:space:]]' LemmaScript-files.txt && lsc check --backend=dafny --slow"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.0",

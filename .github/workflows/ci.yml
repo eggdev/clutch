@@ -57,6 +57,7 @@ jobs:
           dafny --version
           bun run proof
           git diff --exit-code -- '*.dfy' '*.dfy.gen'
+          test -z "$(git ls-files --others --exclude-standard -- '*.dfy' '*.dfy.gen')"
 
       # A PR checks only what it affects, against its target branch. A push to
       # main checks everything. validate --changed runs everything when the base
