@@ -1,3 +1,4 @@
+import { isGone } from '@tools/kickoff-primitives';
 import { isStarter, keyPath } from '@tools/kickoff-strip';
 import type { Git, Strip } from '@tools/kickoff-strip';
 import { isMap, isNode, isScalar, parse, parseDocument } from 'yaml';
@@ -12,7 +13,7 @@ export type StarterRemovals = {
 
 /** Whether `file` is a `paths` entry of `removals`, or lies in a folder entry. */
 export const strippedPath = (removals: StarterRemovals, file: string) =>
-  removals.paths.some((entry) => file === entry || (entry.endsWith('/') && file.startsWith(entry)));
+  isGone(removals.paths, file);
 
 /** The lines of `text` that hold each dotted `keys` path: its key line and its whole value. */
 function keyLines(text: string, keys: Array<string>) {

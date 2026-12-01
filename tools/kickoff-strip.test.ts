@@ -120,6 +120,45 @@ capabilities:
   });
 });
 
+test('strip drops the primitive of a removed folder, and relinks a doc into it', async () => {
+  const registry = [
+    'primitives:',
+    '  - id: cli',
+    '    code:',
+    '      - apps/cli/',
+    '',
+    '  # The machine-wide service.',
+    '  - id: local-ci',
+    '    code:',
+    '      - apps/local-ci/',
+    '',
+  ].join('\n');
+  const files = {
+    ...template,
+    'clutch.files.yaml': filesList.replace(
+      '    - .clutch/PLAN.md',
+      '    - .clutch/PLAN.md\n    - apps/local-ci/',
+    ),
+    'apps/cli/main.ts': 'export {};\n',
+    'apps/local-ci/README.md': '# Local CI\n',
+    'docs/contributing/architecture/primitives.yaml': registry,
+    'docs/contributing/agent-review.md':
+      'See [local-ci](../../apps/local-ci/README.md#add-a-repository).\n',
+  };
+  await inRepo(files, async (root) => {
+    const result = await strip(root, 'shop');
+    expect(result.emptied).toContain('docs/contributing/architecture/primitives.yaml local-ci');
+    expect(
+      await readFile(path.join(root, 'docs/contributing/architecture/primitives.yaml'), 'utf-8'),
+    ).toBe('primitives:\n  - id: cli\n    code:\n      - apps/cli/\n');
+    expect(await readFile(path.join(root, 'docs/contributing/agent-review.md'), 'utf-8')).toBe(
+      'See [local-ci](https://github.com/eggdev/clutch/blob/main/apps/local-ci/README.md#add-a-repository).\n',
+    );
+    const again = await strip(root, 'shop');
+    expect(again.emptied).toEqual([]);
+  });
+});
+
 test('the strip refuses when any remote names the template, and with no remote', async () => {
   await inRepo(template, async (root) => {
     const shop = 'https://github.com/acme/shop.git';
