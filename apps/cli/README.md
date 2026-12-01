@@ -449,7 +449,7 @@ mise exec -- bun run clutch risk --base origin/main --head HEAD --json
   lines matches one of those regular expressions, in upper or lower case. `tools/codeowners.ts` leaves
   such a rule out of CODEOWNERS, which cannot express it.
 - The rules and the CLI come from the working tree. The
-  [Labels workflow](../../.github/workflows/labels.yml) checks out the base
+  `clutch labels` run checks out the base
   branch first, so a pull request cannot lower its own tier. It labels the
   pull request `risk/<tier>` and removes any other `risk/` label.
 - `--json` prints the tier and each file with its tier and the pattern that

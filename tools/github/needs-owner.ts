@@ -67,7 +67,7 @@ export async function ask(run: Run, title?: string, bodyFile?: string) {
     console.log(`Already asked: ${asked.url}`);
     return 0;
   }
-  // The Labels workflow makes the label too. A project that never ran it still gets one here.
+  // `clutch labels` makes the label too. A project that never ran it still gets one here.
   await run(['gh', 'label', 'create', label, '--force', '--color', 'd93f0b']);
   const url = await must(run, [
     'gh',

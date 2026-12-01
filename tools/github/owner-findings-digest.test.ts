@@ -1,5 +1,8 @@
 import { expect, test } from 'bun:test';
 
+import { parseReview } from '@tools/github/agent-review';
+import type { AgentReview } from '@tools/github/agent-review';
+import { agentReview, sampleFindings } from '@tools/github/fake-run';
 import {
   findingsOf,
   maxRows,
@@ -7,64 +10,41 @@ import {
   renderSection,
 } from '@tools/github/owner-findings-digest';
 import type { Merged, Pull } from '@tools/github/owner-findings-digest';
-import type { Inline as Comment, Review } from '@tools/github/owner-reviews';
 import type { Run } from '@tools/github/stack';
 
-const bot = 'github-actions[bot]';
 const repo = 'acme/tools';
+const head1 = 'c0ffee0000000000000000000000000000000001';
 
 const pull = (number: number, mergedAt: string, title = `PR ${number}`): Pull => ({
   number,
   title,
   url: `https://github.com/${repo}/pull/${number}`,
-  headRefOid: 'head1',
+  headRefOid: head1,
   mergedAt,
 });
 
-const comment = (overrides: Partial<Comment>): Comment => ({
-  review: 1,
-  login: bot,
-  path: 'tools/a.ts',
-  line: 12,
-  body: 'owner, weaker check (review.md, Owner findings 2). The budget rises.',
-  url: `https://github.com/${repo}/pull/1#discussion_r1`,
-  ...overrides,
-});
+const review = (head: string, findings: Array<string>, id = 1) =>
+  parseReview(
+    agentReview(head, findings),
+    id,
+    `https://github.com/${repo}/pull/1#issuecomment-${id}`,
+  ) as AgentReview;
 
-const reviews: Array<Review> = [
-  { id: 1, login: bot, commit: 'head1' },
-  { id: 2, login: bot, commit: 'old' },
-  { id: 3, login: 'alice', commit: 'head1' },
-];
-
-test('findingsOf keeps only a bot comment on the head whose first line opens an owner finding', () => {
-  const comments: Array<Comment> = [
-    comment({}),
-    comment({ path: 'tools/b.ts', body: 'note: style only' }),
-    comment({ path: 'tools/c.ts', body: '**blocking: a bug**' }),
-    comment({ path: 'tools/d.ts', login: 'alice', review: 3 }),
-    comment({ path: 'tools/e.ts', review: 2 }),
-    comment({ path: 'tools/f.ts', review: null }),
+test('findingsOf keeps only the owner findings of the latest review of the head', () => {
+  const reviews = [
+    review(head1, ['- owner `tools/old.ts:1`: Owner findings: weaker check: replaced.'], 1),
+    review(head1, sampleFindings, 2),
+    review('d00d000000000000000000000000000000000002', sampleFindings, 3),
   ];
-  expect(findingsOf(pull(1, '2026-11-10T09:00:00Z'), reviews, comments)).toEqual([
+  expect(findingsOf(pull(1, '2026-11-10T09:00:00Z'), reviews)).toEqual([
     {
-      path: 'tools/a.ts',
-      line: 12,
-      text: 'owner, weaker check (review.md, Owner findings 2). The budget rises.',
-      url: `https://github.com/${repo}/pull/1#discussion_r1`,
+      path: 'tools/file-size-budgets.json',
+      line: 7,
+      text: 'Owner findings: weaker check: the budget of merge.ts rises.',
+      url: `https://github.com/${repo}/pull/1#issuecomment-2`,
     },
   ]);
-});
-
-test('findingsOf counts the same path, line and first line once', () => {
-  const comments: Array<Comment> = [
-    comment({}),
-    comment({
-      body: 'owner, weaker check (review.md, Owner findings 2). The budget rises.\n\nMore detail.',
-    }),
-    comment({ line: 13 }),
-  ];
-  expect(findingsOf(pull(1, '2026-11-10T09:00:00Z'), reviews, comments)).toHaveLength(2);
+  expect(findingsOf(pull(1, '2026-11-10T09:00:00Z'), reviews.slice(2))).toEqual([]);
 });
 
 test('the section lists two pull requests newest first, with escaped pipes, a cut text and a null line', () => {
@@ -164,16 +144,11 @@ test('readOwnerFindings asks the repository given by --repo, with the date of to
     let out = '';
     if (command[1] === 'pr') {
       out = JSON.stringify([pull(12, '2026-11-10T09:00:00Z')]);
-    } else if (command.some((arg) => arg.includes('/reviews?'))) {
-      out = JSON.stringify({ id: 1, login: bot, commit: 'head1' });
     } else if (command.some((arg) => arg.includes('/comments?'))) {
       out = JSON.stringify({
-        review: 1,
-        login: bot,
-        path: 'tools/a.ts',
-        line: 5,
-        body: 'owner: check it',
-        url: 'https://github.com/acme/shop/pull/12#discussion_r1',
+        id: 1,
+        url: 'https://github.com/acme/shop/pull/12#issuecomment-1',
+        body: agentReview(head1, sampleFindings),
       });
     }
     return Promise.resolve({ ok: true, out, err: '' });
@@ -182,11 +157,8 @@ test('readOwnerFindings asks the repository given by --repo, with the date of to
   expect(merged).toHaveLength(1);
   expect(merged[0]?.findings).toHaveLength(1);
   expect(calls.some((call) => call.includes('--search merged:>=2026-11-05'))).toBe(true);
-  expect(calls.some((call) => call.includes('repos/acme/shop/pulls/12/reviews?per_page=100'))).toBe(
-    true,
-  );
   expect(
-    calls.some((call) => call.includes('repos/acme/shop/pulls/12/comments?per_page=100')),
+    calls.some((call) => call.includes('repos/acme/shop/issues/12/comments?per_page=100')),
   ).toBe(true);
   expect(calls.some((call) => call.includes('{owner}'))).toBe(false);
 });

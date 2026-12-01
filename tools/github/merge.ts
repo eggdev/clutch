@@ -1,76 +1,14 @@
-import path from 'node:path';
-
-import { readWatch } from '@tools/github/auto-revert';
+import { judge, trunkConfig } from '@tools/github/auto-merge';
+import { checkConclusions, ciLogin } from '@tools/github/auto-merge-checks';
 import { prFindings, unanswered } from '@tools/github/findings';
 import { defaultBranch, must } from '@tools/github/github';
 import type { Clock } from '@tools/github/github';
-import { autoMerge, watchMain } from '@tools/github/main-watch';
+import { requiredChecks } from '@tools/github/main-checks';
 import type { Run } from '@tools/github/stack';
 import { waitForChecks } from '@tools/github/status';
 
-const root = path.resolve(import.meta.dir, '../..');
-
 /** The exit code of `pr merge` when the PR waits for the owner. */
 const heldCode = 3;
-
-type ReleaseRun = { headSha: string; status: string; conclusion: string; url: string };
-
-/**
- * Waits for the release workflow's run on the merge commit and returns what
- * it did. A project without `release.yml` has no release to wait for.
- */
-async function awaitRelease(
-  run: Run,
-  options: { sha: string; trunk: string; clock: Clock; timeout: number; interval: number },
-) {
-  const { clock } = options;
-  const end = clock.now() + options.timeout;
-  for (;;) {
-    const list = await run([
-      'gh',
-      'run',
-      'list',
-      '--workflow',
-      'release.yml',
-      '--branch',
-      options.trunk,
-      '--limit',
-      '20',
-      '--json',
-      'headSha,status,conclusion,url',
-    ]);
-    if (!list.ok) {
-      // Only a missing workflow means no release. Auth, network or rate limits fail the wait.
-      return /HTTP 404|workflow .* not found/iu.test(list.err)
-        ? { code: 0, message: 'This repository has no release.yml, so no release to wait for.' }
-        : { code: 1, message: `Could not read the release runs: ${list.err.trim()}` };
-    }
-    const found = (JSON.parse(list.out || '[]') as Array<ReleaseRun>).find(
-      (item) => item.headSha === options.sha,
-    );
-    if (found?.status === 'completed') {
-      if (found.conclusion !== 'success') {
-        return {
-          code: 1,
-          message: `The release run ended ${found.conclusion}: ${found.url}. Read it with: gh run view --log-failed ${found.url.split('/').at(-1)}`,
-        };
-      }
-      await must(run, ['git', 'fetch', '--quiet', '--tags', 'origin']);
-      const manifest = await must(run, ['git', 'show', `origin/${options.trunk}:package.json`]);
-      const { version } = JSON.parse(manifest) as { version?: string };
-      return { code: 0, message: `Released v${version ?? '?'}: ${found.url}` };
-    }
-    if (clock.now() >= end) {
-      return {
-        code: 1,
-        message: found
-          ? `The release run is still ${found.status} after the timeout: ${found.url}`
-          : `No release run started for ${options.sha.slice(0, 7)} before the timeout.`,
-      };
-    }
-    await clock.sleep(options.interval);
-  }
-}
 
 type Review = {
   reviewDecision: string | null;
@@ -149,6 +87,37 @@ async function mergeAsOwner(
   ]);
 }
 
+/**
+ * The merge commit of PR `number`. A PR in a stack merges through GitHub's
+ * asynchronous merge API, so this waits until GitHub reports the merge.
+ */
+async function mergeCommit(
+  run: Run,
+  number: string,
+  timing: { clock: Clock; timeout: number; interval: number },
+) {
+  const end = timing.clock.now() + timing.timeout;
+  for (;;) {
+    const sha = await must(run, [
+      'gh',
+      'pr',
+      'view',
+      number,
+      '--json',
+      'mergeCommit',
+      '--jq',
+      '.mergeCommit.oid // empty',
+    ]);
+    if (sha) {
+      return sha;
+    }
+    if (timing.clock.now() >= end) {
+      throw new Error(`GitHub reports no merge of #${number} before the timeout.`);
+    }
+    await timing.clock.sleep(timing.interval);
+  }
+}
+
 type OpenPr = Review & {
   baseRefName: string;
   headRefName: string;
@@ -206,30 +175,57 @@ async function mergeOpen(
   if (options.owner) {
     return mergeAsOwner(run, number, { baseRefName, headRefName, trunk });
   }
-  const result = await autoMerge(run, number, trunk, { clock, ...timing });
-  if (!result.merged) {
-    console.log(result.message);
+  // The judge reads its settings from the default branch, so this PR cannot change them.
+  const merged = await judge(
+    run,
+    { pr: number, head: pr.headRefOid },
+    await trunkConfig(run, trunk),
+  );
+  if (!merged) {
     console.log(
-      `#${number} waits for the owner. Ask in this session's thread${pr.url ? `, with this approve link: ${pr.url}/files` : ''}. The approval merges it, then run \`bun run pr merge ${number}\` again to watch main.`,
+      `#${number} waits for the owner. Ask in this session's thread${pr.url ? `, with this approve link: ${pr.url}/files` : ''}. Once they approve the head, run \`bun run pr merge ${number}\` again.`,
     );
     return heldCode;
   }
-  return result.sha;
+  return mergeCommit(run, number, { clock, ...timing });
 }
 
 /**
- * Merges a PR with a merge commit, in the session that built it. By default
- * it dispatches the Auto-merge workflow, which judges the PR with the default
- * branch's rules and merges it with the release bot's token. When the judge
- * holds the PR, it prints the verdict and returns `heldCode`. With `owner`,
- * because the owner told the session to merge, it merges itself: a PR in a
- * stack with `gh stack merge`, bottom up, and any other with a plain merge.
- * GitHub can still count a PR as stacked after the PRs below it merged, so a
- * plain merge that GitHub refuses for its stack retries through the stack.
- * Then it waits for the release and for CI on the default branch at the merge
- * commit, and starts the revert when that CI fails twice. It refuses while
- * GitHub reports that the PR needs a review, and while agent review's owner
- * findings wait for the owner's approval.
+ * The latest local CI status of each required check on the head of the
+ * default branch. Local CI's push mode posts them. It reports and never waits,
+ * and a failed read is only a note.
+ */
+async function reportMain(run: Run, repo: string, trunk: string) {
+  try {
+    const sha = await must(run, ['gh', 'api', `repos/${repo}/commits/${trunk}`, '--jq', '.sha']);
+    const names = await requiredChecks(run, repo, trunk);
+    const checks = await checkConclusions(run, repo, sha, names, await ciLogin(run));
+    const line = Object.entries(checks)
+      .map(([name, conclusion]) => `${name} ${conclusion}`)
+      .join(', ');
+    console.log(
+      `Local CI on ${trunk} at ${sha.slice(0, 7)}: ${line || 'no required checks'}. Read it again with \`gh api repos/${repo}/commits/${sha}/statuses\`.`,
+    );
+  } catch (error) {
+    console.log(
+      `Could not read local CI on ${trunk}: ${error instanceof Error ? error.message : String(error)}`,
+    );
+  }
+}
+
+/**
+ * Merges a PR with a merge commit, in the session that built it, as the
+ * session's `gh` user. By default it runs the auto-merge judge in the
+ * session, with the default branch's settings, and merges when the judge lets
+ * the PR through. When the judge holds the PR, it prints the verdict and
+ * returns `heldCode`. With `owner`, because the owner told the session to
+ * merge, it merges without the judge: a PR in a stack with `gh stack merge`,
+ * bottom up, and any other with a plain merge. GitHub can still count a PR as
+ * stacked after the PRs below it merged, so a plain merge that GitHub refuses
+ * for its stack retries through the stack. After the merge it reports local
+ * CI's latest result on the default branch, without waiting for it. It
+ * refuses while GitHub reports that the PR needs a review, while a check
+ * fails, and while an agent review finding has no disposition.
  */
 export async function merge(
   run: Run,
@@ -250,8 +246,8 @@ export async function merge(
     state?: string;
     mergeCommit?: { oid: string } | null;
   };
-  // The owner's approval can merge the PR after `merge` exited 3. Run again,
-  // `merge` goes on to the release and the watch on main.
+  // The owner can merge the PR by hand after `merge` exited 3. Run again, and
+  // `merge` goes on to the steps after the merge.
   const merged = pr.state === 'MERGED' && pr.mergeCommit ? pr.mergeCommit.oid : undefined;
   if (merged) {
     console.log(`#${number} is already merged.`);
@@ -262,12 +258,7 @@ export async function merge(
   }
   const trunk = await defaultBranch(run);
   await must(run, ['git', 'fetch', '--prune', 'origin']);
-  console.log(`Merged #${number} as ${sha.slice(0, 7)}. Waiting for the release.`);
-  const release = await awaitRelease(run, { sha, trunk, clock, ...timing });
-  console.log(release.message);
-  if (release.code !== 0) {
-    return release.code;
-  }
+  console.log(`Merged #${number} as ${sha.slice(0, 7)}.`);
   const repo = await must(run, [
     'gh',
     'repo',
@@ -277,6 +268,6 @@ export async function merge(
     '--jq',
     '.nameWithOwner',
   ]);
-  const watch = await readWatch(path.join(root, 'clutch.yaml'));
-  return watchMain(run, { clock, ...timing, repo, trunk, sha, watch });
+  await reportMain(run, repo, trunk);
+  return 0;
 }

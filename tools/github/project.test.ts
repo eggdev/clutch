@@ -227,11 +227,6 @@ test('the pr commands run in a project made by clutch init', async () => {
         'pr view 7': { out: JSON.stringify(pull) },
         'api repos/{owner}/{repo}/rules': { out: '["validate"]' },
         'pr list --state open --base': { out: '[]' },
-        'run list': {
-          out: JSON.stringify([
-            { headSha: 'abc', status: 'completed', conclusion: 'success', url: 'u' },
-          ]),
-        },
       }),
     );
     await appendFile(env.FAKE_GH_LOG, '-- github\n');
@@ -240,7 +235,7 @@ test('the pr commands run in a project made by clutch init', async () => {
     expect(pr('failures', '7').out).toContain('No check failed.');
     const merge = pr('merge', '7', '--owner');
     expect(merge).toMatchObject({ code: 0 });
-    expect(merge.out).toContain('Released v0.1.0');
+    expect(merge.out).toContain('Merged #7 as abc.');
     const log = await readFile(env.FAKE_GH_LOG, 'utf-8');
     expect(log).toContain('pr merge 7 --merge');
     expect(log).not.toContain('eggdev');
