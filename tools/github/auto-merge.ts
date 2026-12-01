@@ -14,13 +14,13 @@ import {
   verdictText,
 } from '@tools/github/auto-merge-rules';
 import type { Config, Facts, Mode, Pr, Step } from '@tools/github/auto-merge-rules';
-import { autoMerged } from '@tools/github/auto-revert';
 import { botKind, gardeningProblems, renovateProblems } from '@tools/github/bot-rule';
 import type { ChangedFile } from '@tools/github/bot-rule';
 import { contractBreaks } from '@tools/github/contract-breaks';
 import { gh, must } from '@tools/github/github';
 import { requiredChecks } from '@tools/github/main-checks';
 import { majorChange } from '@tools/github/major-change';
+import { autoMerged } from '@tools/github/revert';
 import type { Run } from '@tools/github/stack';
 
 /**

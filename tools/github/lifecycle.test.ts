@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, expect, test } from 'bun:test';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
 import { marker } from '@tools/github/auto-merge-rules';
-import { readJobLog } from '@tools/github/failures';
+import { failures, readJobLog, renderFailures } from '@tools/github/failures';
 import {
   agentReview,
   commentsOf,
@@ -13,7 +13,7 @@ import {
   noWrite,
   trustReview,
 } from '@tools/github/fake-run';
-import { logRoot } from '@tools/github/local-ci';
+import { logOf, logRoot } from '@tools/github/local-ci';
 import { runPr } from '@tools/github/pr';
 import type { Result } from '@tools/github/stack';
 import { prStatus } from '@tools/github/status';
@@ -118,39 +118,75 @@ test('wait polls until no check is pending, and stops at the timeout', async () 
   expect(await runPr(['wait', '7', '--timeout', '60s'], stuck.run, noWrite, fakeClock())).toBe(2);
 });
 
-const nxLog = [
-  '2026-10-30T18:42:59.5Z ##[group]Run bun run validate',
-  '2026-10-30T18:43:00.0Z \u001B[32m✔\u001B[39m  nx run clutch:lint',
-  '2026-10-30T18:43:10.3Z ##[group]❌ > nx run clutch:check-changeset',
-  '2026-10-30T18:43:10.3Z ',
-  '2026-10-30T18:43:10.3Z Changeset check failed.',
-  '2026-10-30T18:43:10.4Z ##[endgroup]',
-  '2026-10-30T18:43:49.2Z Failed tasks:',
-  '2026-10-30T18:43:49.2Z ',
-  '2026-10-30T18:43:49.2Z - clutch:check-changeset',
-  '2026-10-30T18:43:49.2Z ',
-  '2026-10-30T18:43:49.2Z  full log: /home/runner/.nx/cache/terminalOutputs/123',
-  '2026-10-30T18:43:49.3Z ##[error]Process completed with exit code 130.',
-  '2026-10-30T18:43:50.0Z Post job cleanup.',
+/** A failed validate job, as local CI's `act` writes it. */
+const actLog = [
+  '[CI/validate] ⭐ Run Main bun install --frozen-lockfile',
+  '[CI/validate]   ✅  Success - Main bun install --frozen-lockfile [3s]',
+  '[CI/validate] ⭐ Run Main validate',
+  '[CI/validate]   | \u001B[32m✔\u001B[39m  nx run clutch:lint',
+  '[CI/validate]   ❓  ::group::❌ > nx run clutch:check-changeset',
+  '[CI/validate]   | ',
+  '[CI/validate]   | Changeset check failed.',
+  '[CI/validate]   ❓  ::endgroup::',
+  '[CI/validate]   | Failed tasks:',
+  '[CI/validate]   | ',
+  '[CI/validate]   | - clutch:check-changeset',
+  '[CI/validate]   | ',
+  '[CI/validate]   | error: script "validate" exited with code 1',
+  '[CI/validate]   ❌  Failure - Main validate [1m52s]',
+  '[CI/validate] ⭐ Run Post jdx/mise-action@6be3c7e',
+  '[CI/validate] 🏁  Job failed',
 ].join('\n');
 
-test('a job log names the failed step and each failed Nx task with its own output', () => {
-  const read = readJobLog(nxLog);
-  expect(read.step).toBe('bun run validate');
+test('a local CI log names the failed step and each failed Nx task with its own output', () => {
+  const read = readJobLog(actLog);
+  expect(read.step).toBe('validate');
   expect(read.tasks).toEqual([
     { name: 'clutch:check-changeset', output: 'Changeset check failed.' },
   ]);
-  expect(read.tail).toContain('##[error]Process completed with exit code 130.');
+  expect(read.tail).toContain('error: script "validate" exited with code 1');
   expect(read.tail).not.toContain('\u001B[');
-  expect(read.tail).not.toContain('Post job cleanup');
+  expect(read.tail).not.toContain('Job failed');
 });
 
-test('failures reads the log of each failed job only', async () => {
+test('failures reads the local CI log of each failed check only, and says where a log is missing', async () => {
+  const root = await mkdtemp(path.join(tmpdir(), 'local-ci-logs-'));
+  try {
+    const log = logOf(root, 'o/r', head, 'validate');
+    await mkdir(path.dirname(log), { recursive: true });
+    await writeFile(log, actLog);
+    const found = await failures(
+      [
+        { name: 'validate', state: 'fail', url: '' },
+        { name: 'journeys', state: 'fail', url: '' },
+        { name: 'secrets', state: 'pass', url: '' },
+      ],
+      { repo: 'o/r', sha: head, root },
+    );
+    const text = renderFailures(found);
+    expect(text).toContain(`== validate, step: validate\n${log}`);
+    expect(text).toContain('-- Nx task clutch:check-changeset failed:\nChangeset check failed.');
+    expect(text).toContain('== journeys');
+    expect(text).toContain('No local CI log on this machine.');
+    expect(text).not.toContain('secrets');
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('the log root follows XDG_STATE_HOME, as local CI does', () => {
+  expect(logRoot({ XDG_STATE_HOME: '/state' })).toBe('/state/local-ci/logs');
+  expect(logOf('/state/local-ci/logs', 'o/r', 'abc', 'validate')).toBe(
+    '/state/local-ci/logs/o__r/abc/validate.log',
+  );
+});
+
+test('pr failures reads the PR head and the repository, and prints the report', async () => {
   const gh = fake([
-    ['gh pr view 7', view([check('validate', 'FAILURE'), check('agent-review', 'SUCCESS')])],
+    ['gh pr view 7', view([check('validate', 'SUCCESS'), check('agent-review', 'SUCCESS')])],
     rules,
     comments(),
-    ['gh api repos/{owner}/{repo}/actions/jobs/8/logs', { out: nxLog }],
+    ['gh repo view', { out: 'o/r\n' }],
   ]);
   const logged: Array<string> = [];
   const original = console.log;
@@ -160,12 +196,7 @@ test('failures reads the log of each failed job only', async () => {
   } finally {
     console.log = original;
   }
-  expect(gh.calls.filter((call) => call.includes('/logs'))).toEqual([
-    'gh api repos/{owner}/{repo}/actions/jobs/8/logs --allow-escape-sequences',
-  ]);
-  expect(logged.join('\n')).toContain(
-    '-- Nx task clutch:check-changeset failed:\nChangeset check failed.',
-  );
+  expect(logged).toEqual(['No check failed.']);
 });
 
 const pull7: [string, Partial<Result>] = [
@@ -217,47 +248,6 @@ test('ready makes no commit and no push when the issue is already done with this
   expect(gh.calls.some((call) => call.includes(' issues set '))).toBe(false);
   expect(gh.calls.some((call) => call.startsWith('git commit'))).toBe(false);
   expect(gh.calls.some((call) => call.startsWith('git push'))).toBe(false);
-});
-
-test('failures reports a job log that GitHub no longer has', async () => {
-  const gh = fake([
-    ['gh pr view 7', view([check('validate', 'CANCELLED'), check('agent-review', 'SUCCESS')])],
-    rules,
-    comments(),
-    ['gh api repos/{owner}/{repo}/actions/jobs/8/logs', { ok: false, err: 'gh: HTTP 404' }],
-  ]);
-  const logged: Array<string> = [];
-  const original = console.log;
-  console.log = (text: string) => logged.push(text);
-  try {
-    expect(await runPr(['failures', '7'], gh.run, noWrite)).toBe(0);
-  } finally {
-    console.log = original;
-  }
-  expect(logged.join('\n')).toContain('The log is not available: gh: HTTP 404');
-});
-test('failures reports a job that never started, with its annotation', async () => {
-  const gh = fake([
-    ['gh pr view 7', view([check('validate', 'CANCELLED'), check('agent-review', 'SUCCESS')])],
-    rules,
-    comments(),
-    ['gh api repos/{owner}/{repo}/actions/jobs/8/logs', { ok: false, err: 'gh: HTTP 404' }],
-    [
-      'gh api repos/{owner}/{repo}/check-runs/8/annotations',
-      { out: 'The job was not started because recent account payments have failed.\n' },
-    ],
-  ]);
-  const logged: Array<string> = [];
-  const original = console.log;
-  console.log = (text: string) => logged.push(text);
-  try {
-    expect(await runPr(['failures', '7'], gh.run, noWrite)).toBe(0);
-  } finally {
-    console.log = original;
-  }
-  expect(logged.join('\n')).toContain(
-    'The log is not available: gh: HTTP 404\nAnnotations:\nThe job was not started because recent account payments have failed.',
-  );
 });
 
 test('wait keeps waiting while GitHub still shows an older head than the checkout', async () => {
