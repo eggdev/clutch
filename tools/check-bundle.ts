@@ -2,6 +2,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 
 import { clientApps, isWebApp, manifestOf } from '@tools/apps';
+import { parse } from 'yaml';
 
 /**
  * The first screen of a web page: the scripts that the built page names, and
@@ -14,7 +15,14 @@ import { clientApps, isWebApp, manifestOf } from '@tools/apps';
  * The build has no source maps. The `chunkModules` plugin from
  * `apps/web/lib/chunk-modules.ts` writes the modules of each chunk beside the manifest.
  */
-export const budget = 391;
+export function moduleBudget(root: string): number {
+  const config = parse(readFileSync(path.join(root, 'clutch.yaml'), 'utf-8'));
+  const budget: unknown = config?.bundle?.max_modules;
+  if (typeof budget !== 'number' || !Number.isInteger(budget) || budget <= 0) {
+    throw new Error('Set bundle.max_modules in clutch.yaml to a positive integer.');
+  }
+  return budget;
+}
 /** Frameworks removed from the web client. */
 const obsoleteModule = /(?:^|\/)node_modules\/(?:react(?:-dom|-native-web)?|one|nativewind)\//u;
 /** The list that the `chunkModules` plugin writes, from the folder of the built client. */
@@ -74,7 +82,7 @@ type Counted = { problems: Array<string>; modules: number; page: string };
  * Counts the modules of the first screen of each page of a built client
  * folder, and names each problem. `modules` is the count of the largest page.
  */
-export function bundleProblems(dist: string): Counted {
+export function bundleProblems(dist: string, budget: number): Counted {
   const manifest: Manifest = JSON.parse(
     readFileSync(path.join(dist, '.vite/manifest.json'), 'utf-8'),
   );
@@ -124,7 +132,7 @@ export function bundleProblems(dist: string): Counted {
   }
   if (largest.modules > budget) {
     problems.push(
-      `${largest.page}: the first screen loads ${largest.modules} modules before the first paint, over the budget of ${budget}. Move code that the first screen does not need behind a dynamic import. To take the modules on purpose, raise \`budget\` in tools/check-bundle.ts in a reviewed change.`,
+      `${largest.page}: the first screen loads ${largest.modules} modules before the first paint, over the budget of ${budget}. Move code that the first screen does not need behind a dynamic import. To take the modules on purpose, raise \`bundle.max_modules\` in clutch.yaml in a reviewed change.`,
     );
   }
   return { problems, ...largest };
@@ -137,6 +145,7 @@ export function bundleProblems(dist: string): Counted {
  * repository with no client app has no first screen.
  */
 export function checkBundle(root: string): Array<Counted & { app: string }> {
+  const budget = moduleBudget(root);
   return clientApps(root)
     .filter((name) => isWebApp(manifestOf(root, name)))
     .map((name) => {
@@ -156,12 +165,13 @@ export function checkBundle(root: string): Array<Counted & { app: string }> {
         .map((folder) => path.join(root, app, folder))
         .find((folder) => existsSync(path.join(folder, '.vite/manifest.json')));
       return dist
-        ? { app, ...bundleProblems(dist) }
+        ? { app, ...bundleProblems(dist, budget) }
         : failed(`${app}: \`build:web\` wrote no manifest in dist/client or dist.`);
     });
 }
 
 if (import.meta.main) {
+  const budget = moduleBudget(process.cwd());
   const results = checkBundle(process.cwd());
   const problems = results.flatMap((result) => result.problems);
   if (problems.length) {

@@ -102,16 +102,13 @@ A new check also starts as an [observed check](#observed-checks).
 | `format-check`               | Oxfmt differences                                                                                                                                                                                                                                                                                                                                                                       |
 | `check-docs-file-refs`       | A doc link or path to a file that does not exist                                                                                                                                                                                                                                                                                                                                        |
 | `check-managed-links`        | A managed Markdown link, or a `docs/` path in a workflow, that a project does not get, or that names a capability page by path. Clutch only: a project has no `clutch.files.yaml`, so it skips the check. See [installation](../../../apps/cli/README.md#install)                                                                                                                       |
-| `check-docs-temporal`        | Changelog phrases in durable docs                                                                                                                                                                                                                                                                                                                                                       |
 | `check-suppressions`         | A lint or type suppression comment, such as `oxlint-disable` or `@ts-expect-error`. See [lint rules](./lint-rules.md#how-a-rule-is-chosen)                                                                                                                                                                                                                                              |
-| `check-terms`                | A word from the [glossary](../glossary.md#rejected-words)'s rejected words table, or an em dash, in contributor docs                                                                                                                                                                                                                                                                    |
 | `check-docs-claims`          | A doc sentence that says a check, lint rule, test or hook enforces a rule, but names none that exists                                                                                                                                                                                                                                                                                   |
 | `check-agent-hooks`          | Claude Code and Codex configs that run different hooks, a hook script that no config calls, or a stale `.github/CODEOWNERS`. It must match the one-way-door tier of `.clutch/risk.yaml`. `bun tools/codeowners.ts --write` regenerates it. See [agent hooks](../harness-engineering.md#agent-hooks)                                                                                     |
-| `check-sentences`            | A sentence over 25 words in `docs/`. Decision records, skills and `AGENTS.md` are exempt                                                                                                                                                                                                                                                                                                |
 | `check-contract`             | A `contract.json` that does not match the contracts. A package with two contracts, or with one that is not named after it. A declared part that the contract of its package does not list. An app whose `packages` list lacks one. A one-way change from the base branch that `breaks` does not name. See [contract](../architecture/contract.md)                                       |
 | `check-structure`            | A package folder that is not a section, a loose file in a package, or a feature without `gate.ts` or with other folders. A package may hold `AGENTS.md` and its `CLAUDE.md` include. `check-primitives` checks the primitive of each project.                                                                                                                                           |
 | `check-vendor-leaks`         | A vendor type in the built declarations of a public section. It runs after `typecheck`                                                                                                                                                                                                                                                                                                  |
-| `check-bundle`               | A first screen of a client app that loads more modules before the first paint than `budget` in the check, or a module of Effect. It runs the `build:web` script of each client app                                                                                                                                                                                                      |
+| `check-bundle`               | A first screen of a client app that loads more modules before the first paint than `bundle.max_modules` in `clutch.yaml`, or a module of the removed UI stack. It runs the `build:web` script of each client app                                                                                                                                                                        |
 | `check-decisions`            | Duplicate decision numbers, or an index that does not match                                                                                                                                                                                                                                                                                                                             |
 | `check-deploy`               | A project past kickoff with a shippable app and no `deploy:` in `clutch.yaml`.                                                                                                                                                                                                                                                                                                          |
 | `check-proposals`            | A design proposal with a bad status, too few or too many directions, or prototype code left after the build shipped                                                                                                                                                                                                                                                                     |
@@ -123,7 +120,7 @@ A new check also starts as an [observed check](#observed-checks).
 | `check-workflow-lint`        | actionlint errors, shellcheck findings in `run:` scripts, and zizmor findings of medium severity or higher                                                                                                                                                                                                                                                                              |
 | `check-flaky-tests`          | A quarantined test that is expired or ends more than 30 days after `since`. One that moves a `since` of the base branch, is missing from its file, is tied to a done issue, or is in `removed`. A removed test that is still in its file, or that has no reason, a missing issue or a future date                                                                                       |
 | `check-user-docs`            | A user page whose frontmatter breaks the table in [user docs](../../users/README.md)                                                                                                                                                                                                                                                                                                    |
-| `check-scope`                | A PR over `pr_size.max` lines, a new screen with no stated `hand_test`, or a new feature after kickoff with no `goal:` from project intent. A new target in a blocking list that the base did not observe. See [observed checks](#observed-checks)                                                                                                                                      |
+| `check-scope`                | A PR over `pr_size.max` added lines, a new screen with no stated `hand_test`, or a new feature after kickoff with no `goal:` from project intent. A new target in a blocking list that the base did not observe. See [observed checks](#observed-checks)                                                                                                                                |
 | `check-migrations`           | A change, rename or deletion of a migration that reached `main`. See [migrations](./migrations.md)                                                                                                                                                                                                                                                                                      |
 | `check-guardrail-coverage`   | A file that a check, a lint plugin or a hook reads, with no pattern in `tools/guardrail-files.json`. See [guardrail files](../harness-engineering.md#guardrail-files)                                                                                                                                                                                                                   |
 | `check-transaction-safe`     | A service that marks itself transaction-safe when `primitives.yaml` does not list it. See [server](../architecture/server.md#services-in-a-server-change)                                                                                                                                                                                                                               |
@@ -157,6 +154,10 @@ string, and the run continues. See [CI](#ci) for the other three rules.
 `audit-prod`. `audit-prod` needs network access.
 
 ### Observed checks
+
+`check-sentences`, `check-terms` and `check-docs-temporal` report prose findings
+without blocking delivery. See [decision 0009](../decisions/0009-observe-prose-checks.md).
+They check sentence length, rejected terms and changelog phrases in durable docs.
 
 A new check starts in `observedTargets` in
 [`tools/validate.ts`](../../../tools/validate.ts). `validate` and
@@ -282,12 +283,12 @@ When a tool calls a file in a way that knip cannot see, run it through a
 ## Test time budget
 
 Each test target runs through
-[`tools/test-budget.ts`](../../../tools/test-budget.ts). A suite that takes more
-than 60 seconds fails, even when every test passes. A slow suite slows every
+[`tools/test-budget.ts`](../../../tools/test-budget.ts). A passing suite that exceeds its time budget warns and exits successfully.
+In CI, it also emits a warning annotation. Test failures still fail. A slow suite slows every
 push, and it is often the first sign of a test that reaches the network or
 builds too much setup.
 
-When the budget fails, the output lists the 10 slowest test files and the 10
+When a run exceeds the budget, the output lists the 10 slowest test files and the 10
 slowest tests, with their times. Make those faster. Never delete or skip a test
 to fit the budget. Raise a budget only in a reviewed change that says why. The
 budget is the first argument of the target's command in `package.json`.
@@ -410,13 +411,13 @@ The [Labels workflow](../../../.github/workflows/labels.yml) runs `clutch labels
 on each PR. It sets `kind/<type>` from the title and `area/<part>` for each
 workspace package or top folder the PR touches. It also sets `size/S` to
 `size/XL` by the changed lines. Above `pr_size.warn` in `clutch.yaml` the run
-warns. Above `pr_size.max`, `check-scope` fails the PR, so it splits. See
+warns. When added lines exceed `pr_size.max`, `check-scope` fails the PR, so it splits. See
 [labels](../agent-review.md#labels).
 
 An owner-approved `pr_size.exceptions` entry can set a different maximum for one
 repository and PR number. Each entry requires `repository`, `pr`, `max` and a
 nonblank `reason`. CI supplies the repository and `SCOPE_PR`; other PRs retain
-`pr_size.max`. The exception changes only the line budget, not other scope checks.
+the `pr_size.max` budget for added lines. The exception changes only the line budget, not other scope checks.
 
 <!-- kickoff: The globs of the project's payment and billing code, as the paths of the billing rule in .clutch/risk.yaml. Leave the list empty when the product bills nothing. -->
 

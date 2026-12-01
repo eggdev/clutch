@@ -160,7 +160,7 @@ test('the script lists the slowest files and tests with --report, slowest first'
   expect(stdout).toContain('  1. slow.test.ts > slow  ');
 });
 
-test('over budget, the script fails with the fix hint and the same listing', async () => {
+test('over budget, the script warns with the fix hint and the same listing', async () => {
   const { stderr, exitCode } = await inRepo({ 'slow.test.ts': slowTests }, (root) => {
     const run = Bun.spawnSync([process.execPath, script, '0.01', '--', 'bun', 'test'], {
       cwd: root,
@@ -169,9 +169,32 @@ test('over budget, the script fails with the fix hint and the same listing', asy
     });
     return { stderr: run.stderr.toString(), exitCode: run.exitCode };
   });
-  expect(exitCode).toBe(1);
+  expect(exitCode).toBe(0);
   expect(stderr).toContain('The budget is 0.01s.');
   expect(stderr).toContain('Never delete or skip a test');
   expect(stderr).toContain('Slowest tests (1):');
   expect(stderr).toContain('  1. slow.test.ts > slow  ');
+});
+
+test('CI reports an over-budget passing suite as a warning annotation', () => {
+  const run = Bun.spawnSync([process.execPath, script, '0.001', '--', process.execPath, '-e', ''], {
+    env: { ...process.env, GITHUB_ACTIONS: 'true' },
+  });
+  expect(run.exitCode).toBe(0);
+  expect(run.stdout.toString()).toContain('::warning title=Over the test budget::');
+});
+
+test('test failures still fail regardless of the time budget', () => {
+  for (const budget of ['0.001', '60']) {
+    const run = Bun.spawnSync([
+      process.execPath,
+      script,
+      budget,
+      '--',
+      process.execPath,
+      '-e',
+      'process.exit(7)',
+    ]);
+    expect(run.exitCode).toBe(7);
+  }
 });

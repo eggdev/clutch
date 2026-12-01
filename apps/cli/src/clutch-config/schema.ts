@@ -95,6 +95,7 @@ const Input = Schema.Struct({
   ),
   sast: optional(Schema.Literals(['auto', 'codeql', 'semgrep'])),
   verification: optional(Schema.Struct({ gate: Schema.Literals(['off', 'observe', 'enforce']) })),
+  bundle: optional(Schema.Struct({ max_modules: positive })),
   pr_size: optional(
     Schema.Struct({
       warn: positive.pipe(Schema.withDecodingDefaultKey(Effect.succeed(300))),

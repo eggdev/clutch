@@ -12,7 +12,7 @@
 
 Effect UI is the renderer, so Effect belongs in the initial bundle. The
 previous ban on all Effect modules does not apply to this architecture.
-The module-count budget remains unchanged. The notes screen uses
+The module-count budget is `bundle.max_modules` in `clutch.yaml`. The notes screen uses
 `Component.lazy`; no manual vendor chunk pulls its query implementation
 back into the home page.
 

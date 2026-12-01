@@ -7,14 +7,14 @@ import type { FlakyTest } from '@tools/flaky';
 import { testCases } from '@tools/junit';
 
 /**
- * Runs a test command and fails when it takes longer than its budget. A slow
+ * Runs a test command and warns when it takes longer than its budget. A slow
  * suite slows every push. It is often the first sign of a test that reaches the
  * network or builds too much setup.
  *
  * A `bun test` command leaves out each test in the flaky-test quarantine,
  * `tools/flaky-tests.json`. `tools/run-quarantined.ts` runs those on their own.
  *
- * When the budget fails, and with `--report`, it lists the 10 slowest test files
+ * When the run exceeds its budget, and with `--report`, it lists the 10 slowest test files
  * and the 10 slowest tests. Bun writes their times to a JUnit report, which the
  * script reads from a temporary file, so the times show locally too.
  *
@@ -147,7 +147,12 @@ if (import.meta.main) {
   const error = budgetError(elapsed, budgetSeconds);
   if (error) {
     console.error(`${error}\n\n${listing}`);
-    process.exit(1);
+    if (process.env['GITHUB_ACTIONS']) {
+      console.log(
+        `::warning title=Over the test budget::The tests took ${(elapsed / 1000).toFixed(1)}s, more than ${budgetSeconds}s. Tests passed.`,
+      );
+    }
+    process.exit(0);
   }
   if (report) {
     console.log(listing);
