@@ -69,9 +69,10 @@ async function setBody(run: Run, pr: string, file: string) {
 }
 
 /**
- * The release of the default branch and the deploy of the merge commit, from
- * the checkout at `dir`. The deploy loads only when a merge reaches it, so the
- * other commands need none of its dependencies.
+ * The release of the default branch and the deploy of its tip, from the
+ * checkout at `dir`. That checkout predates the merge, so the deploy reads
+ * `deploy:` from the tip it fetches, not from `dir`. The deploy loads only
+ * when a merge reaches it, so the other commands need none of its dependencies.
  */
 const shipFrom = (dir: string): AfterMerge => ({
   release: () => release({ root: dir }),
