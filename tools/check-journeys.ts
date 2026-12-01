@@ -9,6 +9,7 @@ import {
   coreFailureStates,
   fieldOf,
   headerOf,
+  hasContractSteps,
   isDataJourney,
   journeys,
   verificationFile,
@@ -255,61 +256,6 @@ function sharedCoreProblems(journey: Journey, source: string, root: string): Arr
   return seen[0] === 'signed-up' && missing.length === 0
     ? []
     : fail(`Assert signed-up first and every required outcome; missing: ${missing.join(', ')}.`);
-}
-
-/** Find contract builders through import/local aliases, including calls nested in wrappers. */
-function hasContractSteps(source: ts.SourceFile): boolean {
-  const names = new Map<string, string>();
-  const aliases: Array<ts.VariableDeclaration> = [];
-  function collect(node: ts.Node) {
-    if (
-      ts.isImportDeclaration(node) &&
-      ts.isStringLiteral(node.moduleSpecifier) &&
-      node.moduleSpecifier.text === '@repo/journeys/testing/steps'
-    ) {
-      const bindings = node.importClause?.namedBindings;
-      if (bindings && ts.isNamedImports(bindings)) {
-        for (const item of bindings.elements) {
-          names.set(item.name.text, (item.propertyName ?? item.name).text);
-        }
-      } else if (bindings && ts.isNamespaceImport(bindings)) {
-        names.set(bindings.name.text, '*');
-      }
-    }
-    if (ts.isVariableDeclaration(node)) {
-      aliases.push(node);
-    }
-    ts.forEachChild(node, collect);
-  }
-  collect(source);
-  function nameOf(node: ts.Node): string | undefined {
-    if (ts.isIdentifier(node)) {
-      return names.get(node.text);
-    }
-    if (ts.isParenthesizedExpression(node)) {
-      return nameOf(node.expression);
-    }
-    return ts.isPropertyAccessExpression(node) && nameOf(node.expression) === '*'
-      ? node.name.text
-      : undefined;
-  }
-  for (let size = -1; size !== names.size;) {
-    ({ size } = names);
-    for (const item of aliases) {
-      const name = item.initializer && nameOf(item.initializer);
-      if (name && ts.isIdentifier(item.name) && !names.has(item.name.text)) {
-        names.set(item.name.text, name);
-      }
-    }
-  }
-  const contractBuilders = new Set(['tool', 'holds', 'serverHolds']);
-  function usesContract(node: ts.Node): boolean {
-    return (
-      (ts.isCallExpression(node) && contractBuilders.has(nameOf(node.expression) ?? '')) ||
-      (ts.forEachChild(node, usesContract) ?? false)
-    );
-  }
-  return usesContract(source);
 }
 
 function headerProblems(root: string, journey: Journey): Array<string> {
