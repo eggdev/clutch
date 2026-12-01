@@ -96,8 +96,9 @@ the job before it starts; an intentionally empty alternative uses `NAME=`.
 `checks` to use the machine's logged-in agent, with no API token or secrets file.
 The default command is `claude -p` with read tools and structured output. Configure
 one alternative per repository with `agent_review.command` (an argv array), for
-example `[codex, exec, --sandbox, read-only, --skip-git-repo-check, '-']`.
-The command reads its prompt on stdin and returns review JSON on stdout.
+example `[codex, exec]`. Only provider selection and `--model <id>` can be
+configured; fixed isolation arguments cannot be overridden.
+The service applies fixed isolation flags and an environment allowlist.
 `agent_review.timeout_minutes` defaults to 30. Missing CLI, login failure,
 malformed output or timeout reports an error. The check posts its findings list
 and fails for blocking findings. Draft PRs skip it. See
