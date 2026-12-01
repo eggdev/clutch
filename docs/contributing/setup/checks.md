@@ -472,6 +472,6 @@ the output of each failed Nx task. The session reads it, classifies the
 failure and fixes it on the branch. No workflow waits for CI to comment later.
 
 A red default branch after a merge belongs to the session that merged.
-`pr merge` watches CI on the merge commit. It reruns a failure once, and it
-starts the revert on a second one. See
-[rollback](../operations/rollback.md#auto-revert).
+`pr merge` prints local CI's status of `main` after the merge. When `main`
+turns red, the session reverts with `bun run pr revert <number>` or fixes
+forward. See [rollback](../operations/rollback.md#auto-revert).

@@ -10,6 +10,7 @@ import {
   commentsOf,
   fake,
   fakeClock,
+  fakeShip,
   noWrite,
   repoOwner,
   reviewsOf,
@@ -123,12 +124,14 @@ async function printing(run: () => Promise<number>) {
 test('merge on the owner word pins the judged head, and needs trusted green statuses', async () => {
   const me = await repoOwner();
   const gh = mergingWithFinding([{ login: me, state: 'APPROVED', commit: headSha }]);
-  expect(await runPr(['merge', '17', '--owner'], gh.run, noWrite, fakeClock())).toBe(0);
+  expect(
+    await runPr(['merge', '17', '--owner'], gh.run, noWrite, fakeClock(), fakeShip().after),
+  ).toBe(0);
   expect(gh.calls).toContain(`gh pr merge 17 --merge --match-head-commit ${headSha}`);
   const red = mergingWithFinding([], trusted(headSha, 'failure'));
-  await expect(runPr(['merge', '17', '--owner'], red.run, noWrite, fakeClock())).rejects.toThrow(
-    'no passing local CI status for validate (failure)',
-  );
+  await expect(
+    runPr(['merge', '17', '--owner'], red.run, noWrite, fakeClock(), fakeShip().after),
+  ).rejects.toThrow('no passing local CI status for validate (failure)');
   expect(red.calls.some((call) => call.startsWith('gh pr merge'))).toBe(false);
 });
 
@@ -138,7 +141,7 @@ test('merge refuses a PR that is not ready, with or without --owner', async () =
     ['merge', '17', '--owner'],
   ]) {
     const gh = mergingWithFinding([], [openPr('17', headSha, { mergeable: 'CONFLICTING' })]);
-    await expect(runPr(args, gh.run, noWrite, fakeClock())).rejects.toThrow(
+    await expect(runPr(args, gh.run, noWrite, fakeClock(), fakeShip().after)).rejects.toThrow(
       '#17 is not ready to merge. Read `bun run pr status 17`.',
     );
     expect(gh.calls.some((call) => call.startsWith('gh pr merge'))).toBe(false);
@@ -160,7 +163,7 @@ test('merge refuses a PR whose head has no trusted agent review, with or without
     ['merge', '17', '--owner'],
   ]) {
     const gh = mergingWithFinding([], bare);
-    await expect(runPr(args, gh.run, noWrite, fakeClock())).rejects.toThrow(
+    await expect(runPr(args, gh.run, noWrite, fakeClock(), fakeShip().after)).rejects.toThrow(
       '#17 is not ready to merge.',
     );
     expect(gh.calls.some((call) => call.startsWith('gh pr merge'))).toBe(false);
@@ -173,7 +176,9 @@ test('merge runs only from a clean checkout at the default branch tip', async ()
     [['git status --porcelain', { out: ' M tools/github/auto-merge.ts\n' }]],
   ] as Array<Array<[string, Partial<Result>]>>) {
     const gh = mergingWithFinding([], answers);
-    await expect(runPr(['merge', '17'], gh.run, noWrite, fakeClock())).rejects.toThrow(
+    await expect(
+      runPr(['merge', '17'], gh.run, noWrite, fakeClock(), fakeShip().after),
+    ).rejects.toThrow(
       'run it from a clean checkout at origin/main: git switch --detach origin/main',
     );
     expect(gh.calls.some((call) => call.startsWith('gh pr merge'))).toBe(false);
@@ -183,7 +188,9 @@ test('merge runs only from a clean checkout at the default branch tip', async ()
     [],
     [['git status --porcelain', { out: ' M .clutch/friction.jsonl\n' }]],
   );
-  expect(await runPr(['merge', '17', '--owner'], notes.run, noWrite, fakeClock())).toBe(0);
+  expect(
+    await runPr(['merge', '17', '--owner'], notes.run, noWrite, fakeClock(), fakeShip().after),
+  ).toBe(0);
 });
 
 test('the bottom of a stack merges plainly at its pinned head, as #371 did under #376', async () => {
@@ -191,7 +198,9 @@ test('the bottom of a stack merges plainly at its pinned head, as #371 did under
     [],
     [['gh pr list --state open --base cl-027', { out: '[{"number":18}]' }]],
   );
-  expect(await runPr(['merge', '17', '--owner'], gh.run, noWrite, fakeClock())).toBe(0);
+  expect(
+    await runPr(['merge', '17', '--owner'], gh.run, noWrite, fakeClock(), fakeShip().after),
+  ).toBe(0);
   expect(gh.calls).toContain(`gh pr merge 17 --merge --match-head-commit ${headSha}`);
   expect(gh.calls.some((call) => call.startsWith('gh stack'))).toBe(false);
 });
@@ -204,7 +213,7 @@ test('merge refuses a PR in the middle of a stack, or one GitHub refuses for its
     ['merge', '17'],
     ['merge', '17', '--owner'],
   ]) {
-    await expect(runPr(args, middle.run, noWrite, fakeClock())).rejects.toThrow(
+    await expect(runPr(args, middle.run, noWrite, fakeClock(), fakeShip().after)).rejects.toThrow(
       `#17 is stacked on cl-026. ${bottomFirst}`,
     );
   }
@@ -213,7 +222,7 @@ test('merge refuses a PR in the middle of a stack, or one GitHub refuses for its
     [['gh pr merge 17 --merge', { ok: false, err: 'GraphQL: Pull request is part of a stack' }]],
   );
   await expect(
-    runPr(['merge', '17', '--owner'], refused.run, noWrite, fakeClock()),
+    runPr(['merge', '17', '--owner'], refused.run, noWrite, fakeClock(), fakeShip().after),
   ).rejects.toThrow(`GitHub refuses #17 as part of a stack. ${bottomFirst}`);
   for (const gh of [middle, refused]) {
     expect(gh.calls.some((call) => call.startsWith('gh stack'))).toBe(false);
@@ -222,9 +231,9 @@ test('merge refuses a PR in the middle of a stack, or one GitHub refuses for its
     [],
     [['gh pr merge 17 --merge', { ok: false, err: 'Pull request is not mergeable' }]],
   );
-  await expect(runPr(['merge', '17', '--owner'], broken.run, noWrite, fakeClock())).rejects.toThrow(
-    'not mergeable',
-  );
+  await expect(
+    runPr(['merge', '17', '--owner'], broken.run, noWrite, fakeClock(), fakeShip().after),
+  ).rejects.toThrow('not mergeable');
 });
 
 /** A green, low-risk agent PR 7, judged in the session, with the default branch's clutch.yaml `config`. */
@@ -248,10 +257,15 @@ const inSession = (config: string, answers: Array<[string, Partial<Result>]> = [
 
 test('merge judges the PR in the session with the default branch settings, merges it, and reports main', async () => {
   const gh = inSession('automerge:\n  mode: on\n  step: medium\n');
+  const ship = fakeShip({ outcome: 'released' });
   const { code, printed } = await printing(() =>
-    runPr(['merge', '7'], gh.run, noWrite, fakeClock()),
+    runPr(['merge', '7'], gh.run, noWrite, fakeClock(), ship.after),
   );
   expect(code).toBe(0);
+  // The release, then the deploy of the merge commit, between the merge and the report of main.
+  expect(ship.calls).toEqual(['release', 'deploy m3rge']);
+  const merged = printed.indexOf('Merged #7 as m3rge.');
+  expect(printed.slice(merged + 1, merged + 3)).toEqual(['release: released', 'deploy: 0']);
   expect(gh.calls).toContain('git show origin/main:clutch.yaml');
   expect(gh.calls).toContain(`gh pr merge 7 --merge --match-head-commit ${head}`);
   expect(gh.calls.some((call) => call.includes('workflow') || call.startsWith('gh run'))).toBe(
@@ -271,10 +285,12 @@ test('merge holds a PR that the default branch settings do not let through, and 
     ],
   ] as Array<[string, Array<[string, Partial<Result>]>]>) {
     const gh = inSession(config, answers);
+    const ship = fakeShip();
     const { code, printed } = await printing(() =>
-      runPr(['merge', '7'], gh.run, noWrite, fakeClock()),
+      runPr(['merge', '7'], gh.run, noWrite, fakeClock(), ship.after),
     );
     expect(code).toBe(3);
+    expect(ship.calls).toEqual([]);
     expect(printed.join('\n')).toContain('#7 waits for the owner.');
     // The owner opened the PR, so GitHub forbids their approval: the owner's word in the thread lifts it.
     expect(printed.join('\n')).toContain('run `bun run pr merge 7 --owner`');
@@ -301,10 +317,50 @@ test('merge of a PR that is already merged reports main, and a failed read of ma
     merged,
     ['gh api repos/{owner}/{repo}/commits/main', { ok: false, err: 'HTTP 502' }],
   ]);
+  const ship = fakeShip();
   const { code, printed } = await printing(() =>
-    runPr(['merge', '17'], gh.run, noWrite, fakeClock()),
+    runPr(['merge', '17'], gh.run, noWrite, fakeClock(), ship.after),
   );
   expect(code).toBe(0);
   expect(gh.calls.some((call) => call.startsWith('gh pr merge'))).toBe(false);
+  // A run after the merge releases and deploys again, so a failed release or deploy can be retried.
+  expect(ship.calls).toEqual(['release', 'deploy m3rge']);
   expect(printed.at(-1)).toStartWith('Could not read local CI on main:');
+});
+
+test('a failed release or deploy after the merge exits 1, still runs the other step, and says how to retry', async () => {
+  for (const options of [
+    { throws: 'release' },
+    { outcome: 'raced' },
+    { throws: 'deploy' },
+    { code: 1 },
+  ] as Array<Parameters<typeof fakeShip>[0]>) {
+    const gh = inSession('automerge:\n  mode: on\n  step: medium\n');
+    const ship = fakeShip(options);
+    const { code, printed } = await printing(() =>
+      runPr(['merge', '7'], gh.run, noWrite, fakeClock(), ship.after),
+    );
+    expect(code).toBe(1);
+    expect(gh.calls).toContain(`gh pr merge 7 --merge --match-head-commit ${head}`);
+    expect(ship.calls).toEqual(['release', 'deploy m3rge']);
+    const text = printed.join('\n');
+    if (options?.throws) {
+      expect(text).toContain(`The ${options.throws} failed: the`);
+    }
+    expect(text).toContain(
+      '#7 is merged. Fix what the lines above name, then run `bun run pr merge 7` again',
+    );
+    // main is still reported after a failed step.
+    expect(printed.at(-1)).toStartWith('Local CI on main at mainsha:');
+  }
+});
+
+test('pr merge without release and deploy steps never publishes, and exits 1', async () => {
+  const gh = inSession('automerge:\n  mode: on\n  step: medium\n');
+  const { code, printed } = await printing(() =>
+    runPr(['merge', '7'], gh.run, noWrite, fakeClock()),
+  );
+  expect(code).toBe(1);
+  expect(printed).toContain('The release failed: this run of pr merge has no release step');
+  expect(printed).toContain('The deploy failed: this run of pr merge has no deploy step');
 });

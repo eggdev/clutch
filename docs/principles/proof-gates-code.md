@@ -152,9 +152,9 @@ Each journey proves its outcome as the weakest real user meets it:
   merge.
 - A skipped deploy is red.
 - The core journeys run on production after each deploy. A second failure marks
-  the deploy red. When auto-merge merged the change, its revert starts with no
-  person. Otherwise one `needs-owner` question names the commit. See
-  [auto-revert](../contributing/operations/rollback.md#auto-revert).
+  the deploy red, and one `needs-owner` question names the commit. The owner
+  reverts or fixes forward. See
+  [after a failed production proof](../contributing/operations/rollback.md#after-a-failed-production-proof).
 
 ## Example
 

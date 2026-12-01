@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
 import {
   appendFile,
   chmod,
@@ -36,6 +37,14 @@ owner: agent
 
 # ${id}: Issue ${id}
 `;
+
+/** The version of `name` that Clutch itself pins. */
+function rootDevDependency(name: string) {
+  const manifest = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf-8')) as {
+    devDependencies: Record<string, string>;
+  };
+  return Option.getOrThrow(Option.fromUndefinedOr(manifest.devDependencies[name]));
+}
 
 function sh(cmd: Array<string>, cwd: string, env: Record<string, string>) {
   const proc = Bun.spawnSync(cmd, { cwd, env: { ...process.env, ...env } });
@@ -102,12 +111,13 @@ test('the pr commands run in a project made by clutch init', async () => {
         name: 'shop',
         version: '0.1.0',
         scripts: { validate: 'true' },
-        devDependencies: { effect: '4.1.6' },
+        // The release installs these in its own worktree, from Bun's cache.
+        devDependencies: { effect: '4.1.6', oxfmt: rootDevDependency('oxfmt') },
       }),
     );
     // The project's own formatter, which the binary uses to write files.
     await mkdir(path.join(dir, 'node_modules/.bin'), { recursive: true });
-    for (const dependency of ['oxfmt', 'effect']) {
+    for (const dependency of ['oxfmt', 'effect', 'yaml']) {
       await symlink(
         path.join(root, 'node_modules', dependency),
         path.join(dir, 'node_modules', dependency),
@@ -126,7 +136,9 @@ test('the pr commands run in a project made by clutch init', async () => {
     for (const folder of ['tools/github', 'tools/hooks', 'tools/release']) {
       await cp(path.join(root, folder), path.join(dir, folder), { recursive: true });
     }
-    await cp(path.join(root, 'tools/clutch.ts'), path.join(dir, 'tools/clutch.ts'));
+    for (const file of ['tools/clutch.ts', 'tools/deploy.ts', 'tools/deploy-lock.ts']) {
+      await cp(path.join(root, file), path.join(dir, file));
+    }
     await writeFile(
       path.join(dir, 'tsconfig.json'),
       JSON.stringify({ compilerOptions: { paths: { '@tools/*': ['./tools/*'] } } }),
@@ -140,7 +152,7 @@ test('the pr commands run in a project made by clutch init', async () => {
     git(dir, 'add', '--all');
     git(dir, 'commit', '--quiet', '--message', 'chore: adopt clutch');
     const origin = path.join(parent, 'origin.git');
-    git(parent, 'init', '--quiet', '--bare', origin);
+    git(parent, 'init', '--quiet', '--bare', '--initial-branch=main', origin);
     git(dir, 'remote', 'add', 'origin', origin);
     git(dir, 'push', '--quiet', 'origin', 'main');
 
@@ -268,6 +280,9 @@ test('the pr commands run in a project made by clutch init', async () => {
     const merge = pr('merge', '7', '--owner');
     expect(merge).toMatchObject({ code: 0 });
     expect(merge.out).toContain('Merged #7 as abc.');
+    // The release of main runs for real against the local origin, and clutch.yaml names no deploy.
+    expect(merge.out).toContain('Nothing to release on origin/main');
+    expect(merge.out).toContain('clutch.yaml names no `deploy:`. Nothing deployed.');
     const log = await readFile(env.FAKE_GH_LOG, 'utf-8');
     expect(log).toContain('pr merge 7 --merge');
     expect(log).not.toContain('eggdev');

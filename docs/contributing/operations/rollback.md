@@ -20,10 +20,10 @@ health endpoint each show it.
 
 ## 2. Choose the path
 
-| Path                 | What it does                                           | Time         |
-| -------------------- | ------------------------------------------------------ | ------------ |
-| A: platform rollback | The host serves a version it already stores            | Minutes      |
-| B: forward fix       | A revert or fix PR merges and the deploy workflow runs | One CI cycle |
+| Path                 | What it does                                        | Time         |
+| -------------------- | --------------------------------------------------- | ------------ |
+| A: platform rollback | The host serves a version it already stores         | Minutes      |
+| B: forward fix       | A revert or fix PR merges and `pr merge` deploys it | One CI cycle |
 
 Path A is safe only when all of these are true:
 
@@ -57,9 +57,9 @@ If one is false, use Path B. Migrations only move forward. See
 1. Open a revert PR or a fix PR against the main branch. To revert a merged
    PR, run `bun run pr revert <number>`. See
    [revert a merged pull request](#revert-a-merged-pull-request).
-2. Merge it when CI passes.
-3. Watch the deploy workflow until it ends.
-4. Check that health reports the new SHA.
+2. Merge it with `bun run pr merge <number>` when CI passes. It deploys the
+   merge commit and proves it.
+3. Check that health reports the new SHA.
 
 To put a known-good commit live, make it the head of the main branch. Do not
 deploy an old SHA by hand.

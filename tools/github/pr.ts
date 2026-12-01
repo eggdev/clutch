@@ -1,6 +1,7 @@
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 
+import { deploy, spawnRun } from '@tools/deploy';
 import { babysit } from '@tools/github/babysit-session';
 import { markBranchDone, ready, recordForkPoint, sync } from '@tools/github/branch';
 import { runCommand } from '@tools/github/command';
@@ -16,6 +17,7 @@ import {
 } from '@tools/github/github';
 import type { Clock } from '@tools/github/github';
 import { merge } from '@tools/github/merge';
+import type { AfterMerge } from '@tools/github/merge';
 import { ask } from '@tools/github/needs-owner';
 import { prDoctor } from '@tools/github/pr-doctor';
 import { revert } from '@tools/github/revert-pr';
@@ -28,6 +30,7 @@ import { recordBody, recordVerification } from '@tools/github/verification-recor
 import type { OpenOptions } from '@tools/github/verification-record';
 import { conventionalProblem } from '@tools/hooks/commit-msg';
 import { bumpOf, changesetDir, changesetText, packageName } from '@tools/release/changeset';
+import { release } from '@tools/release/publish';
 import { Option } from 'effect';
 
 /**
@@ -65,6 +68,18 @@ async function setBody(run: Run, pr: string, file: string) {
     '--silent',
   ]);
 }
+
+/** The release of the default branch and the deploy of the merge commit, from the checkout at `root`. */
+const shipFrom = (dir: string): AfterMerge => ({
+  release: () => release({ root: dir }),
+  deploy: (sha) => deploy(dir, spawnRun, sha, console.log),
+});
+
+/** No release and no deploy, so a test that merges never publishes. Such a test passes its own steps. */
+const noShip: AfterMerge = {
+  release: () => Promise.reject(new Error('this run of pr merge has no release step')),
+  deploy: () => Promise.reject(new Error('this run of pr merge has no deploy step')),
+};
 
 /** Writes a file at a path inside the repository. Tests pass a fake. */
 export type Write = (file: string, text: string) => Promise<void>;
@@ -222,6 +237,7 @@ export async function runPr(
   run: Run,
   write: Write = writeInRepo,
   clock: Clock = realClock,
+  after: AfterMerge = noShip,
 ): Promise<number> {
   const { values, positionals } = parseArgs({
     args,
@@ -350,7 +366,10 @@ export async function runPr(
     merge: [
       1,
       (commandArgs) =>
-        merge(run, argument(commandArgs, 0), clock, waits('30m'), { owner: values.owner === true }),
+        merge(run, argument(commandArgs, 0), clock, waits('30m'), {
+          owner: values.owner === true,
+          after,
+        }),
     ],
     revert: [1, (commandArgs) => revert(run, argument(commandArgs, 0))],
     ask: [0, () => ask(run, values.title, values['body-file'])],
@@ -365,7 +384,9 @@ export async function runPr(
 
 if (import.meta.main) {
   try {
-    process.exit(await runPr(process.argv.slice(2), runCommand));
+    process.exit(
+      await runPr(process.argv.slice(2), runCommand, writeInRepo, realClock, shipFrom(root)),
+    );
   } catch (error) {
     console.error(error instanceof Error ? error.message : String(error));
     process.exit(1);

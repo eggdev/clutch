@@ -155,12 +155,14 @@ or schedule finishes it later:
 2. [babysit-pr](../babysit-pr/SKILL.md) rounds take it to ready. In T3,
    register the PR and watch it, so each change to its checks or reviews
    starts the next round. Elsewhere, `bun run pr wait` blocks between rounds.
-3. `bun run pr merge <number>` dispatches the auto-merge judge. The judge
-   decides whether the PR merges now or waits for the owner's approval. An
-   open PR authorizes this step, because the judge applies the repository's
+3. `bun run pr merge <number>` runs the auto-merge judge in the session. The
+   judge decides whether the PR merges now or waits for the owner. An open PR
+   authorizes this step, because the judge applies the repository's
    auto-merge rules. `--owner` needs the owner's word.
-4. `pr merge` says to run `bun run release`, and waits for CI on `main`. When `main` goes
-   red, it starts the revert, and this session drives the revert PR to the
+4. After the merge, `pr merge` runs the release and the deploy, then prints
+   local CI's status of `main`. When the release or the deploy fails, it exits
+   1: fix the cause and run it again. When `main` goes red, revert with
+   `bun run pr revert <number>`, and this session drives the revert PR to the
    merge too.
 
 Delegated children return their result to the parent rather than watching

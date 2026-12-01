@@ -83,10 +83,10 @@ command prints the command that finishes the release.
 The release commit and push run with the repository's Git hooks off. The commit holds only release output of a branch whose checks
 already passed, and the pre-push hook would run every test and journey again.
 
-`bun run pr merge` will run the release after each merge. Until then, run it by
-hand after a merge. `release()` in `tools/release/publish.ts` is the function
-that `pr merge` calls. Its tests push to a local bare remote, in
-`tools/release/publish.test.ts`.
+`bun run pr merge` runs the release after each merge, through `release()` in
+`tools/release/publish.ts`, then deploys. When the release fails, `pr merge`
+exits 1; run it again, or run `mise exec -- bun run release` by hand. The
+release tests push to a local bare remote, in `tools/release/publish.test.ts`.
 
 ## The release bot
 

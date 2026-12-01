@@ -511,7 +511,7 @@ deploy: # optional: the production deploy and the URL that proves it
   command: [bun, run, deploy]
   url: https://example.com
 autoRevert: # optional
-  watch: [production] # checks or jobs that also count as required for auto-revert only
+  watch: [production] # unused: the Auto-revert workflow is gone
 pr: # optional
   branchPrefix: clutch/cl- # the default: how bun run pr finds an agent's branch
 tickets: # optional: clutch tickets add needs it
@@ -563,11 +563,11 @@ prints that the gate would block it, `enforce` refuses it, and `off` only writes
 the record. `clutch doctor` prints the gate. See
 [verification record](../../.agents/skills/deliver/references/pull-requests.md#verification-record).
 
-`autoRevert.watch` lists checks or job names that count as required for the
-Auto-revert workflow only. A project with a live deploy lists its deploy job, so
-a failed health check still reverts the PR that broke it. The default is an
-empty list. Auto-merge and the red-main metric judge main by the required checks
-alone. See [rollback](../../docs/contributing/operations/rollback.md#auto-revert).
+`autoRevert.watch` listed checks or job names for the Auto-revert workflow,
+which is gone: nothing reverts a PR on its own. The key stays valid so older
+files still pass, and no tool reads it. Auto-merge and the red-main metric judge
+main by the required checks alone. See
+[rollback](../../docs/contributing/operations/rollback.md#auto-revert).
 
 `journeys.webApp` names the app that `bun run journey` drives in a browser. Set
 it when a repository has more than one app with a web entry, which is an Nx

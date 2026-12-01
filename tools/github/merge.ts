@@ -6,6 +6,7 @@ import type { Clock } from '@tools/github/github';
 import { requiredChecks } from '@tools/github/main-checks';
 import type { Run } from '@tools/github/stack';
 import { waitForChecks } from '@tools/github/status';
+import type { Released } from '@tools/release/publish';
 
 /** The exit code of `pr merge` when the PR waits for the owner. */
 const heldCode = 3;
@@ -247,6 +248,52 @@ async function reportMain(run: Run, repo: string, trunk: string) {
 }
 
 /**
+ * What `pr merge` runs once the PR is merged. `pr.ts` passes the release of
+ * tools/release/publish.ts and the deploy of tools/deploy.ts.
+ */
+export type AfterMerge = {
+  /** Releases the default branch: its pending changesets and its tracker. */
+  release: () => Promise<Released>;
+  /** Deploys the merge commit `sha` and proves it. Returns the exit code. */
+  deploy: (sha: string) => Promise<number>;
+};
+
+const reason = (error: unknown) => (error instanceof Error ? error.message : String(error));
+
+/**
+ * Releases the default branch, then deploys the merge commit. Each runs even
+ * when the other failed, and each prints its own result. Returns 1 when either
+ * failed. Running `pr merge` again skips the merge and runs both again.
+ */
+async function ship(after: AfterMerge, number: string, sha: string) {
+  let code = 0;
+  try {
+    // The release prints its result, and a lost push race says to run it again.
+    const released = await after.release();
+    if (released.outcome === 'raced') {
+      code = 1;
+    }
+  } catch (error) {
+    console.log(`The release failed: ${reason(error)}`);
+    code = 1;
+  }
+  try {
+    if ((await after.deploy(sha)) !== 0) {
+      code = 1;
+    }
+  } catch (error) {
+    console.log(`The deploy failed: ${reason(error)}`);
+    code = 1;
+  }
+  if (code !== 0) {
+    console.log(
+      `#${number} is merged. Fix what the lines above name, then run \`bun run pr merge ${number}\` again from a clean checkout at the default branch: it skips the merge, and releases and deploys again.`,
+    );
+  }
+  return code;
+}
+
+/**
  * Merges a PR with a merge commit, in the session that built it, as the
  * session's `gh` user. By default it runs the auto-merge judge in the
  * session, with the default branch's settings, and merges when the judge lets
@@ -254,8 +301,10 @@ async function reportMain(run: Run, repo: string, trunk: string) {
  * returns `heldCode`. With `owner`, because the owner told the session to
  * merge, it merges without the judge. Either way it makes only a plain merge
  * pinned to the checked head, and refuses a PR in the middle of a stack.
- * After the merge it reports local CI's latest result on the default branch,
- * without waiting for it. It runs only from a clean checkout of the default
+ * After the merge it releases the default branch and deploys the merge
+ * commit, through `after`, then reports local CI's latest result on the
+ * default branch, without waiting for it. It returns 1 when the release or
+ * the deploy failed. It runs only from a clean checkout of the default
  * branch, and refuses a PR that is not ready, that GitHub says needs a
  * review, that has a failed check, or that has an agent review finding with
  * no disposition.
@@ -265,7 +314,7 @@ export async function merge(
   number: string,
   clock: Clock,
   timing: { timeout: number; interval: number },
-  options: { owner?: boolean } = {},
+  options: { owner?: boolean; after: AfterMerge },
 ) {
   const out = await must(run, [
     'gh',
@@ -293,6 +342,7 @@ export async function merge(
   const trunk = await defaultBranch(run);
   await must(run, ['git', 'fetch', '--prune', 'origin']);
   console.log(`Merged #${number} as ${sha.slice(0, 7)}.`);
+  const shipped = await ship(options.after, number, sha);
   const repo = await must(run, [
     'gh',
     'repo',
@@ -303,5 +353,5 @@ export async function merge(
     '.nameWithOwner',
   ]);
   await reportMain(run, repo, trunk);
-  return 0;
+  return shipped;
 }

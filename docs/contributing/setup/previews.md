@@ -6,7 +6,8 @@ below records it.
 
 No GitHub Actions workflow deploys. Run
 `mise exec -- bun tools/deploy.ts deploy [<sha>]` from a clone. `bun run pr merge`
-will call its `deploy()` after each merge. `deploy:` in `clutch.yaml` names the
+calls its `deploy()` with the merge commit after each merge, once the release
+ran. `deploy:` in `clutch.yaml` names the
 command and the production URL, and a project that names none deploys nothing.
 
 - It deploys only a commit on `origin/main`. It checks the commit out in a

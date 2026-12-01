@@ -3,8 +3,10 @@ import path from 'node:path';
 
 import type { Clock } from '@tools/github/github';
 import { logOf } from '@tools/github/local-ci';
+import type { AfterMerge } from '@tools/github/merge';
 import type { Result, Run } from '@tools/github/stack';
 import { ownerLogin } from '@tools/github/status';
+import type { Released } from '@tools/release/publish';
 
 /**
  * A fake runner for `gh` and `git`. Each answer matches a command by prefix,
@@ -46,6 +48,46 @@ export function fakeClock(): Clock & { slept: number } {
 }
 
 export const noWrite = () => Promise.resolve();
+
+/**
+ * The release and the deploy after `pr merge`, recorded in order. Each says
+ * what `outcome` and `code` give, or throws `throws`.
+ */
+export function fakeShip(
+  options: {
+    outcome?: Released['outcome'];
+    code?: number;
+    throws?: 'release' | 'deploy';
+  } = {},
+) {
+  const calls: Array<string> = [];
+  const after: AfterMerge = {
+    release: () => {
+      calls.push('release');
+      if (options.throws === 'release') {
+        return Promise.reject(new Error('the release push failed'));
+      }
+      const outcome = options.outcome ?? 'nothing';
+      console.log(`release: ${outcome}`);
+      const released: Record<Released['outcome'], Released> = {
+        released: { outcome: 'released', version: '1.2.0', notes: '' },
+        raced: { outcome: 'raced', message: 'main moved' },
+        tracker: { outcome: 'tracker' },
+        nothing: { outcome: 'nothing' },
+      };
+      return Promise.resolve(released[outcome]);
+    },
+    deploy: (sha) => {
+      calls.push(`deploy ${sha}`);
+      if (options.throws === 'deploy') {
+        return Promise.reject(new Error('the deploy lock is held'));
+      }
+      console.log(`deploy: ${options.code ?? 0}`);
+      return Promise.resolve(options.code ?? 0);
+    },
+  };
+  return { after, calls };
+}
 export const trunk: [string, Partial<Result>] = ['gh repo view', { out: 'main\n' }];
 
 /**

@@ -246,7 +246,8 @@ export async function deploy(root: string, run: Run, sha: string, log: (line: st
   }
 }
 
-const spawnRun: Run = async (command, options) => {
+/** Runs a command, in `cwd` when given. */
+export const spawnRun: Run = async (command, options) => {
   const cwd = options?.cwd === undefined ? {} : { cwd: options.cwd };
   const child = Bun.spawn(command, { ...cwd, stdout: 'pipe', stderr: 'pipe' });
   const [out, err, code] = await Promise.all([

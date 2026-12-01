@@ -340,10 +340,13 @@ PR of a stack merges like any other, and GitHub then retargets the next PR
 to the default branch. A PR whose base is another PR, or one that GitHub
 refuses for its stack, exits 1: merge the bottom PR of the stack first.
 
-Each merge to the default branch is a release. `merge` then waits for the run of
-`release.yml` on the merge commit, and prints the released version or the
-failed run. Then it prints local CI's latest status of each required check on
-`main`, which local CI's push mode posts. It does not wait for them. When
+Each merge to the default branch is a release. After the merge, `merge` runs
+`release()` of `tools/release/publish.ts`, as `mise exec -- bun run release`
+does, and prints the released version, or that nothing was pending. Then it
+runs `deploy()` of `tools/deploy.ts` on the merge commit, which does nothing
+when `clutch.yaml` names no `deploy:`. Each runs even when the other failed.
+Then it prints local CI's latest status of each required check on `main`,
+which local CI's push mode posts. It does not wait for them. When
 `main` turns red, revert the PR with `bun run pr revert <number>`, as
 [rollback](../../../../docs/contributing/operations/rollback.md#revert-a-merged-pull-request)
 says.
@@ -352,8 +355,8 @@ The exit code of `merge` says what comes next:
 
 | Exit | Meaning                                 | Next                                                                            |
 | ---- | --------------------------------------- | ------------------------------------------------------------------------------- |
-| 0    | Merged. The output ends with local CI's status of `main`. | Report the task done. When `main` is red at the merge, revert or fix forward. |
-| 1    | `merge` refused before it merged: the checkout is not the default branch, a check failed, or the PR is not ready. | Read the output, fix what it names, and run `merge` again.                      |
+| 0    | Merged, released and deployed. The output ends with local CI's status of `main`. | Report the task done. When `main` is red at the merge, revert or fix forward. |
+| 1    | `merge` refused before it merged: the checkout is not the default branch, a check failed, or the PR is not ready. Or it merged, and the release or the deploy failed. | Read the output, fix what it names, and run `merge` again. On a merged PR it skips the merge, and releases and deploys again. |
 | 3    | The judge holds the PR for the owner.   | Finish the work that does not depend on the answer. Ask in this session's thread, in the fixed form, with the PR link. After the owner agrees, run `merge <number> --owner`. |
 
 The default branch takes no direct pushes, so a task cannot become `done`
