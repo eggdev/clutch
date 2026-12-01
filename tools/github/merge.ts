@@ -48,9 +48,9 @@ function reviewProblem(number: string, pr: Review) {
 async function mergeAsOwner(
   run: Run,
   number: string,
-  pr: { baseRefName: string; headRefName: string; trunk: string },
+  pr: { baseRefName: string; headRefName: string; trunk: string; head: string },
 ) {
-  const { baseRefName, headRefName, trunk } = pr;
+  const { baseRefName, headRefName, trunk, head } = pr;
   const above = await must(run, [
     'gh',
     'pr',
@@ -67,7 +67,7 @@ async function mergeAsOwner(
   if (baseRefName !== trunk || (JSON.parse(above || '[]') as Array<unknown>).length > 0) {
     await viaStack();
   } else {
-    const plain = await run(['gh', 'pr', 'merge', number, '--merge']);
+    const plain = await run(['gh', 'pr', 'merge', number, '--merge', '--match-head-commit', head]);
     if (!plain.ok && /stack/iu.test(`${plain.err}${plain.out}`)) {
       console.log(`GitHub counts #${number} as part of a stack. Merging through gh stack.`);
       await viaStack();
@@ -115,6 +115,55 @@ async function mergeCommit(
       throw new Error(`GitHub reports no merge of #${number} before the timeout.`);
     }
     await timing.clock.sleep(timing.interval);
+  }
+}
+
+/**
+ * Refuses a merge on the owner's word unless each required check of the
+ * default branch has a passing status from the local CI login on `head`, as
+ * the judge reads them.
+ */
+async function trustedGreen(run: Run, number: string, trunk: string, head: string) {
+  const repo = await must(run, [
+    'gh',
+    'repo',
+    'view',
+    '--json',
+    'nameWithOwner',
+    '--jq',
+    '.nameWithOwner',
+  ]);
+  const names = await requiredChecks(run, repo, trunk);
+  const checks = await checkConclusions(run, repo, head, names, await ciLogin(run));
+  const red = Object.entries(checks).filter(([, conclusion]) => conclusion !== 'success');
+  if (red.length > 0) {
+    throw new Error(
+      `#${number} has no passing local CI status for ${red.map(([name, conclusion]) => `${name} (${conclusion})`).join(', ')} at ${head.slice(0, 7)}.`,
+    );
+  }
+}
+
+/** A change that `pr merge` leaves out of the clean-checkout test: the local friction log. */
+const notCode = /^\.clutch\/friction\.jsonl$/u;
+
+/**
+ * Refuses unless this checkout is a clean checkout at `origin/<trunk>`, so the
+ * judge, the risk command and their dependencies are the default branch's
+ * code, not the PR's.
+ */
+async function onTrunk(run: Run, trunk: string) {
+  await must(run, ['git', 'fetch', '--quiet', 'origin', trunk]);
+  const head = await must(run, ['git', 'rev-parse', 'HEAD']);
+  const tip = await must(run, ['git', 'rev-parse', `origin/${trunk}`]);
+  const porcelain = await must(run, ['git', 'status', '--porcelain']);
+  const changed = porcelain
+    .split('\n')
+    .map((line) => line.trim().replace(/^\S+\s+/u, ''))
+    .filter((file) => file && !notCode.test(file));
+  if (head !== tip || changed.length > 0) {
+    throw new Error(
+      `pr merge runs the default branch's judge, so run it from a clean checkout at origin/${trunk}: git switch --detach origin/${trunk}, then run it again.`,
+    );
   }
 }
 
@@ -172,8 +221,13 @@ async function mergeOpen(
       `#${number} has ${status.counts.fail} failed check(s). Babysit it to green first: bun run pr failures ${number}`,
     );
   }
+  // The owner's holds are the judge's to report, and the owner's word lifts them.
+  if (!status.readyBeforeOwner) {
+    throw new Error(`#${number} is not ready to merge. Read \`bun run pr status ${number}\`.`);
+  }
   if (options.owner) {
-    return mergeAsOwner(run, number, { baseRefName, headRefName, trunk });
+    await trustedGreen(run, number, trunk, pr.headRefOid);
+    return mergeAsOwner(run, number, { baseRefName, headRefName, trunk, head: pr.headRefOid });
   }
   // The judge reads its settings from the default branch, so this PR cannot change them.
   const merged = await judge(
@@ -246,6 +300,7 @@ export async function merge(
     state?: string;
     mergeCommit?: { oid: string } | null;
   };
+  await onTrunk(run, await defaultBranch(run));
   // The owner can merge the PR by hand after `merge` exited 3. Run again, and
   // `merge` goes on to the steps after the merge.
   const merged = pr.state === 'MERGED' && pr.mergeCommit ? pr.mergeCommit.oid : undefined;

@@ -1,47 +1,58 @@
 import { expect, test } from 'bun:test';
 
 import { fake as judged, head } from '@tools/github/auto-merge-fake';
-import {
-  agentReview,
-  commentsOf,
-  fake,
-  fakeClock,
-  noWrite,
-  repoOwner,
-  reviewsOf,
-  trunk,
-} from '@tools/github/fake-run';
+import { fake, fakeClock, noWrite, repoOwner, reviewsOf, trunk } from '@tools/github/fake-run';
 import type { Reviewed } from '@tools/github/fake-run';
 import { runPr } from '@tools/github/pr';
 import type { Result } from '@tools/github/stack';
 
 const headSha = 'a3ad000000000000000000000000000000000000';
 
-/** A merge of PR 17 at `headSha` with one owner finding, and the reviews that the owner has left. */
-function mergingWithFinding(reviews: Array<Reviewed>, reviewDecision = '') {
+/** PR `number` as every `gh pr view` reads it: open, mergeable, at `sha`. */
+const openPr = (number: string, sha: string, fields: object = {}): [string, Partial<Result>] => [
+  `gh pr view ${number}`,
+  {
+    out: JSON.stringify({
+      number: Number(number),
+      url: `https://github.com/acme/shop/pull/${number}`,
+      state: 'OPEN',
+      baseRefName: 'main',
+      headRefName: 'cl-027',
+      headRefOid: sha,
+      mergeable: 'MERGEABLE',
+      mergeStateStatus: 'CLEAN',
+      reviewDecision: '',
+      reviewRequests: [],
+      latestReviews: [],
+      statusCheckRollup: [],
+      ...fields,
+    }),
+  },
+];
+
+/** The local CI login's statuses of the required check `validate` on `sha`, as the judge reads them. */
+const trusted = (sha: string, state = 'success'): Array<[string, Partial<Result>]> => [
+  ['gh repo view --json nameWithOwner', { out: 'acme/shop\n' }],
+  ['gh api user', { out: 'eggdev\n' }],
+  ['gh api repos/acme/shop/rules/branches/main', { out: '["validate"]' }],
+  [
+    `gh api --paginate repos/acme/shop/commits/${sha}/statuses`,
+    { out: JSON.stringify({ id: 1, context: 'validate', state, creator: 'eggdev' }) },
+  ],
+];
+
+/** A merge of PR 17 at `headSha`, and the reviews that the owner has left. */
+function mergingWithFinding(
+  reviews: Array<Reviewed>,
+  first: Array<[string, Partial<Result>]> = [],
+) {
   return fake([
+    ...first,
+    ...trusted(headSha),
     trunk,
     ['gh pr view 17 --json mergeCommit', { out: 'm3rge' }],
-    [
-      'gh pr view 17',
-      {
-        out: JSON.stringify({
-          baseRefName: 'main',
-          headRefName: 'cl-027',
-          headRefOid: headSha,
-          reviewDecision,
-          mergeStateStatus: 'CLEAN',
-          reviewRequests: [],
-          latestReviews: [],
-        }),
-      },
-    ],
+    openPr('17', headSha),
     ['gh pr list --state open --base cl-027', { out: '[]' }],
-    commentsOf(
-      '17',
-      agentReview(headSha, ['- owner `tools/x.ts:1`: Owner findings: weaker check: a hatch.']),
-      '## Review disposition\n- owner tools/x.ts: waits for the owner',
-    ),
     reviewsOf('17', ...reviews),
   ]);
 }
@@ -58,36 +69,63 @@ async function printing(run: () => Promise<number>) {
   }
 }
 
-test('merge proceeds with an owner finding once the owner approves the current head', async () => {
+test('merge on the owner word pins the judged head, and needs trusted green statuses', async () => {
   const me = await repoOwner();
   const gh = mergingWithFinding([{ login: me, state: 'APPROVED', commit: headSha }]);
   expect(await runPr(['merge', '17', '--owner'], gh.run, noWrite, fakeClock())).toBe(0);
-  expect(gh.calls).toContain('gh pr merge 17 --merge');
+  expect(gh.calls).toContain(`gh pr merge 17 --merge --match-head-commit ${headSha}`);
+  const red = mergingWithFinding([], trusted(headSha, 'failure'));
+  await expect(runPr(['merge', '17', '--owner'], red.run, noWrite, fakeClock())).rejects.toThrow(
+    'no passing local CI status for validate (failure)',
+  );
+  expect(red.calls.some((call) => call.startsWith('gh pr merge'))).toBe(false);
 });
 
-test('a model owner finding does not refuse the merge', async () => {
-  const gh = mergingWithFinding([]);
-  expect(await runPr(['merge', '17', '--owner'], gh.run, noWrite, fakeClock())).toBe(0);
+test('merge refuses a PR that is not ready, with or without --owner', async () => {
+  for (const args of [
+    ['merge', '17'],
+    ['merge', '17', '--owner'],
+  ]) {
+    const gh = mergingWithFinding([], [openPr('17', headSha, { mergeable: 'CONFLICTING' })]);
+    await expect(runPr(args, gh.run, noWrite, fakeClock())).rejects.toThrow(
+      '#17 is not ready to merge. Read `bun run pr status 17`.',
+    );
+    expect(gh.calls.some((call) => call.startsWith('gh pr merge'))).toBe(false);
+  }
+});
+
+test('merge runs only from a clean checkout at the default branch tip', async () => {
+  for (const answers of [
+    [['git rev-parse HEAD', { out: 'pr-branch-sha\n' }]],
+    [['git status --porcelain', { out: ' M tools/github/auto-merge.ts\n' }]],
+  ] as Array<Array<[string, Partial<Result>]>>) {
+    const gh = mergingWithFinding([], answers);
+    await expect(runPr(['merge', '17'], gh.run, noWrite, fakeClock())).rejects.toThrow(
+      'run it from a clean checkout at origin/main: git switch --detach origin/main',
+    );
+    expect(gh.calls.some((call) => call.startsWith('gh pr merge'))).toBe(false);
+  }
+  // Local friction notes are not code, so they do not stop the merge.
+  const notes = mergingWithFinding(
+    [],
+    [['git status --porcelain', { out: ' M .clutch/friction.jsonl\n' }]],
+  );
+  expect(await runPr(['merge', '17', '--owner'], notes.run, noWrite, fakeClock())).toBe(0);
 });
 
 test('merge falls back to the stack when GitHub refuses a plain merge for its stack', async () => {
-  const gh = fake([
-    trunk,
-    ['gh pr view 12 --json mergeCommit', { out: 'm3rge' }],
-    ['gh pr view 12', { out: '{"baseRefName":"main","headRefName":"cl-024"}' }],
-    ['gh pr list --state open --base cl-024', { out: '[]' }],
-    ['gh pr merge 12 --merge', { ok: false, err: 'GraphQL: Pull request is part of a stack' }],
-  ]);
-  expect(await runPr(['merge', '12', '--owner'], gh.run, noWrite, fakeClock())).toBe(0);
-  expect(gh.calls).toContain('gh stack merge 12 --merge --yes');
-  const refused = fake([
-    trunk,
-    ['gh pr view 12', { out: '{"baseRefName":"main","headRefName":"cl-024"}' }],
-    ['gh pr list --state open --base cl-024', { out: '[]' }],
-    ['gh pr merge 12 --merge', { ok: false, err: 'Pull request is not mergeable' }],
-  ]);
+  const gh = mergingWithFinding(
+    [],
+    [['gh pr merge 17 --merge', { ok: false, err: 'GraphQL: Pull request is part of a stack' }]],
+  );
+  expect(await runPr(['merge', '17', '--owner'], gh.run, noWrite, fakeClock())).toBe(0);
+  expect(gh.calls).toContain('gh stack merge 17 --merge --yes');
+  const refused = mergingWithFinding(
+    [],
+    [['gh pr merge 17 --merge', { ok: false, err: 'Pull request is not mergeable' }]],
+  );
   await expect(
-    runPr(['merge', '12', '--owner'], refused.run, noWrite, fakeClock()),
+    runPr(['merge', '17', '--owner'], refused.run, noWrite, fakeClock()),
   ).rejects.toThrow('not mergeable');
 });
 
@@ -97,6 +135,12 @@ const inSession = (config: string, answers: Array<[string, Partial<Result>]> = [
     ...answers,
     ['git show origin/main:clutch.yaml', { out: config }],
     ['gh pr view 7 --json mergeCommit', { out: 'm3rge\n' }],
+    openPr('7', head, {
+      number: 7,
+      headRefName: 'clutch/cl-123-docs',
+      author: { login: 'eggdev', is_bot: false },
+      isDraft: false,
+    }),
   ]);
 
 test('merge judges the PR in the session with the default branch settings, merges it, and reports main', async () => {

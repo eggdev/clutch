@@ -227,12 +227,20 @@ test('the pr commands run in a project made by clutch init', async () => {
         'pr view 7': { out: JSON.stringify(pull) },
         'api repos/{owner}/{repo}/rules': { out: '["validate"]' },
         'pr list --state open --base': { out: '[]' },
+        'repo view --json nameWithOwner': { out: 'o/r\n' },
+        'api user': { out: 'ci-bot\n' },
+        'api repos/o/r/rules': { out: '["validate"]' },
+        'api --paginate repos/o/r/commits/': {
+          out: JSON.stringify({ id: 1, context: 'validate', state: 'success', creator: 'ci-bot' }),
+        },
       }),
     );
     await appendFile(env.FAKE_GH_LOG, '-- github\n');
     expect(pr('status', '7').out).toContain('Ready to merge: yes');
     expect(pr('wait', '7', '--timeout', '1m')).toMatchObject({ code: 0 });
     expect(pr('failures', '7').out).toContain('No check failed.');
+    // pr merge runs from a clean checkout of the default branch, so the PR's code judges nothing.
+    git(dir, 'switch', '--quiet', '--detach', 'origin/main');
     const merge = pr('merge', '7', '--owner');
     expect(merge).toMatchObject({ code: 0 });
     expect(merge.out).toContain('Merged #7 as abc.');
