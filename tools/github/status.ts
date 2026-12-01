@@ -176,8 +176,8 @@ export async function prStatus(run: Run, number: string, options: { logs?: strin
   const { posted, agentReview } = await readReview(run, number, pr.headRefOid, options.logs);
   const dryRun = posted.findLast((note) => note.body.includes(marker(pr.headRefOid)));
   const count = (state: State) => all.filter((check) => check.state === state).length;
-  // A repository without agent review has no review to wait for.
-  const reviewed = agentReview.posted || !all.some((check) => check.name === 'agent-review');
+  // The trusted review is always required, so a PR cannot merge before local CI posts one.
+  const reviewed = agentReview.posted;
   // A rule such as a code-owner review can still hold the merge after every check passes.
   // A ruleset's code-owner review leaves reviewDecision empty, but GitHub
   // still reports the merge state as BLOCKED.

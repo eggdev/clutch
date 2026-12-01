@@ -101,6 +101,7 @@ export async function trustReview(
   await writeFile(log, 'Agent review CLI completed\n');
   const status = {
     id: 1,
+    context: 'agent-review',
     state: blocking > 0 ? 'failure' : 'success',
     description: `${blocking} blocking findings; ${commentUrl(number, index)}`,
     creator: ciUser,
