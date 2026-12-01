@@ -10,8 +10,8 @@ When no writable tracker is available, use one Markdown file per task in
 `mise exec -- bun run clutch issues new --phase <P> --title <title>`, never by
 hand. It takes the next free id across every branch, so parallel branches never
 reuse one. Pass `--range` when a coordinator reserved a block of ids. Commit
-only the issue files. The release workflow regenerates `.clutch/TRACKER.md` on
-the default branch, so a pull request never commits it. Keep these files outside durable
+only the issue files. Each release, `mise exec -- bun run release`, regenerates
+`.clutch/TRACKER.md` on the default branch, so a pull request never commits it. Keep these files outside durable
 architecture docs: task state changes as work proceeds. Never store credentials, personal data or private
 logs in the record. Local artifacts can be referenced by path.
 
@@ -36,9 +36,9 @@ both `todo`, and Active is `in_progress`. Blocked, Review and Done keep their
 names. An idea that is not ready has the owner's handle in `owner`, so no agent
 picks it. For a task that ends in a PR, `review` means the PR is open with
 green checks and its URL in `pr`, and `done` means the PR is merged. `pr open`
-commits `done` into the PR head before it pushes, because the default branch
-takes no direct pushes and a merge can come as soon as the checks pass. The
-merge makes it true.
+commits `done` into the PR head before it pushes, because only a release
+pushes to the default branch and a merge can come as soon as the checks pass.
+The merge makes it true.
 
 A preview task can be done when the working preview is verified. A release
 task is not done at preview or PR. A required device check that cannot run

@@ -1,6 +1,6 @@
 # Clutch tracker
 
-This folder is the task tracker for Clutch work. [`PLAN.md`](./PLAN.md) says what each phase means and why the issues sit where they do. It holds one Markdown file per issue in `issues/CL-NNN.md`. `TRACKER.md` is generated from those files on `main`, by the release workflow. A pull request commits only its own `issues/CL-NNN.md` changes, never `TRACKER.md`, so open PRs never conflict on it.
+This folder is the task tracker for Clutch work. [`PLAN.md`](./PLAN.md) says what each phase means and why the issues sit where they do. It holds one Markdown file per issue in `issues/CL-NNN.md`. `TRACKER.md` is generated from those files on `main`, by each release (`mise exec -- bun run release`). A pull request commits only its own `issues/CL-NNN.md` changes, never `TRACKER.md`, so open PRs never conflict on it.
 
 ## One issue per PR
 
@@ -66,7 +66,7 @@ New issues take the next free id in their range. Make them with `clutch issues n
 ## Commands
 
 - `clutch issues`: print the table.
-- `clutch issues --write`: regenerate `TRACKER.md`. The release workflow runs it on `main`. Run it locally to read the table, but do not commit the result.
+- `clutch issues --write`: regenerate `TRACKER.md`. Each release (`bun run release`) runs it on `main`. Run it locally to read the table, but do not commit the result.
 - `clutch issues --check`: exit 1 when an issue file is bad. With `--fresh`, also exit 2 when `TRACKER.md` is stale.
 - `clutch issues next [--stack]`: print the first ready issue (see [Ready for the factory](#ready-for-the-factory)) with `owner: agent`, outside `later`, whose dependencies are `done` (or in `review`, up to 3 deep, with `--stack`).
 - `clutch issues set CL-NNN <status> [--pr <url>] [--owner <name>]`.

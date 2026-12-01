@@ -12,10 +12,11 @@
 #   one-way-door: a change that cannot be paid back later: a credential, who an
 #                 actor is and what it may see, a migration that can lose data,
 #                 a workflow line that gives a grant, and the owner's login in
-#                 clutch.yaml. Brendan reviews the paths through
-#                 .github/CODEOWNERS, which tools/codeowners.ts writes, and the
-#                 main ruleset requires a code owner's approval. The merge
-#                 judge holds the line rules. It also holds a major change, a
+#                 clutch.yaml. .github/CODEOWNERS, which tools/codeowners.ts
+#                 writes, names Brendan for the paths. The main ruleset does
+#                 not require a code owner's approval: before a one-way-door
+#                 PR merges, the coordinator asks Brendan. The merge judge
+#                 holds the line rules. It also holds a major change, a
 #                 contract break and a PR that weakens a journey for the owner,
 #                 whatever the tier. See tools/github/auto-merge-rules.ts.
 # Brendan, 2026-11-02: start at 80% of PRs merging with no human, and tighten
