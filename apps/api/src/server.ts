@@ -1,4 +1,5 @@
 import { SyncGroupsFromAccess } from '@repo/access/service/access';
+import { Actors } from '@repo/identity/service/actors';
 import type { ServicesOf } from '@repo/sync/commands/server-change.server';
 import { HttpRoutes } from '@repo/sync/runtime/http-routes.server';
 import { JobRunner } from '@repo/sync/runtime/job-runner.server';
@@ -38,13 +39,19 @@ const migrated = Layer.effectDiscard(
   }),
 );
 
-/** `GET /health` answers 200, so the dev command can see that the API runs. */
+/**
+ * `GET /health` answers 200, so the dev command can see that the API runs. Its
+ * JSON names the access mode of the `Actors` Layer, for the production proof.
+ */
 const health = Layer.effectDiscard(
   Effect.gen(function* () {
     const router = yield* HttpRouter.HttpRouter;
+    const { access } = yield* Actors;
     yield* router.add('GET', '/health', () => {
-      const response = healthResponse();
-      return Effect.succeed(HttpServerResponse.text(response.body, { status: response.status }));
+      const response = healthResponse(access);
+      return Effect.succeed(
+        HttpServerResponse.jsonUnsafe(response.body, { status: response.status }),
+      );
     });
   }),
 );

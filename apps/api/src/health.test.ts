@@ -5,15 +5,14 @@ import { HttpServer } from 'effect/http';
 
 import { testServer } from '@/test/socket';
 
-test('GET /health returns 200', async () => {
+test('GET /health returns 200 and the access mode of the Actors Layer', async () => {
   const status = await Effect.runPromise(
     HttpServer.addressFormattedWith((origin) =>
       Effect.promise(async () => {
         const response = await fetch(new URL('/health', origin));
-        await response.text();
-        return response.status;
+        return { status: response.status, body: await response.json() };
       }),
     ).pipe(Effect.provide(testServer)),
   );
-  expect(status).toBe(200);
+  expect(status).toEqual({ status: 200, body: { status: 'ok', access: 'sign-in' } });
 });

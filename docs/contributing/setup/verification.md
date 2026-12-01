@@ -188,7 +188,8 @@ project before its first journey can merge, but it tests nothing.
 
 `--production <url>` runs only the core journeys, against that URL. `tools/deploy.ts`
 calls it after each deploy. With no core journey it fails, since production then
-has no proof.
+has no proof. In [public mode](../architecture/request-context.md#public-mode),
+it runs the visitor journeys instead, and fails with none.
 
 A web journey shares the dev database. It writes records with unique names, so
 runs do not collide. Delete `.data/` to reset the dev database.
