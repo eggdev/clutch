@@ -247,11 +247,14 @@ writes survive a relaunch, as
 [decision 0008](../decisions/0008-shared-effect-application-and-manual-upgrades.md)
 asks.
 
-No device has proven the offline steps or the relaunch yet. The tests of
-`tools/journeys` hold the compile and the runner. On 2026-11-30, two problems
-of the build machine stopped each native run. Its disk had about 2 GB free, so
-an iOS build failed with "No space left on device". A portless proxy of another
-project held port 1355 there, so the forward failed. The owner holds both.
+On 2026-12-01 the notes journeys passed on a pool iPhone 17 Pro, on a debug
+build. A dev proxy of another project held port 1355 of the build machine at
+the time. The notes-sync journey cut the link, renamed a note offline and restored the
+link. Then the server held the rename. No journey yet relaunches the app while
+it is offline, so no device has proven that queued writes survive a relaunch.
+
+A debug build loads its bundle through the link at each launch. So the first
+`see` after a launch waits up to 60 seconds. CL-955 removes that load.
 
 ### The dev server link
 

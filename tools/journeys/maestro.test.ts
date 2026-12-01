@@ -51,7 +51,8 @@ test('a journey compiles to a Maestro flow with one command per step', () => {
       '- extendedWaitUntil:',
       '    visible:',
       '      text: Open notes',
-      '    timeout: 10000',
+      // The first check after a launch waits for the bundle of a debug build too.
+      '    timeout: 60000',
       '- tapOn:',
       '    text: Open notes',
       '- extendedWaitUntil:',
@@ -263,7 +264,7 @@ test('a step on a field with a value calls a native command of agent-device from
   // The selector escapes each quote and backslash, and the script holds it as a JSON string.
   const selector = JSON.stringify('label="Note title" value="Say \\"hi\\" \\\\ bye"');
   expect(commands.slice(1)).toEqual([
-    { evalScript: `\${device.wait(${selector}, 10000)}` },
+    { evalScript: `\${device.wait(${selector}, 60000)}` },
     { evalScript: `\${device.wait(${selector}, 3000)}` },
     { evalScript: `\${device.fill(${selector}, "New \\"title\\"")}` },
     { evalScript: `\${device.press(${selector})}` },
@@ -386,4 +387,24 @@ test('the server proves an act of the device, and a tool call still needs a chec
   expect(() =>
     toMaestro(journey([open('/'), createTool, heldTitles]), 'com.example', { tools }),
   ).toThrow('Step 2 (tool) is the last act of the native flow');
+});
+
+test('a see right after a launch waits for the bundle of a debug build, and a later see does not', () => {
+  const { flow } = toMaestro(
+    journey([
+      open('/'),
+      see(text('Home')),
+      see(text('Ready')),
+      open('/'),
+      see(text('Home'), { within: 90_000 }),
+    ]),
+    'com.example',
+  );
+  const commands: Array<{ extendedWaitUntil?: { timeout: number } }> = parse(
+    flow.split('---\n')[1] ?? '',
+  );
+  const waits = commands.flatMap((item) =>
+    item.extendedWaitUntil ? [item.extendedWaitUntil.timeout] : [],
+  );
+  expect(waits).toEqual([60_000, 10_000, 90_000]);
 });

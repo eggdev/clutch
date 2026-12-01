@@ -44,6 +44,17 @@ const eraseLength = 100;
 /** How long a `see` waits for the target, in milliseconds, when the step names no `within`. */
 const defaultWait = 10_000;
 
+/**
+ * How long a `see` right after a launch waits. A debug build loads its bundle
+ * from the dev server through the dev link at each launch, which takes longer
+ * than a check. CL-955 removes that load from the journeys.
+ */
+const launchWait = 60_000;
+
+/** The step with the wait of a launch, when it is a `see` right after one. */
+const afterLaunch = (step: Step): Step =>
+  step.do === 'see' ? { ...step, within: Math.max(step.within ?? defaultWait, launchWait) } : step;
+
 /** Maestro reads text as a pattern, so each character of the text is escaped. */
 function escapePattern(text: string): string {
   return text.replaceAll(/[.*+?^${}()|[\]\\]/gu, '\\$&');
@@ -329,6 +340,7 @@ export function toMaestro(
   let marked = 0;
   let checks = 0;
   let unchecked: Act | null = null;
+  let justLaunched = false;
   for (const [index, step] of journey.steps.entries()) {
     const number = index + 1;
     const skipped = leftOut(step, number);
@@ -336,12 +348,14 @@ export function toMaestro(
       left.push(skipped);
       continue;
     }
-    if (step.do === 'open' && step.path === '/') {
+    const launch = step.do === 'open' && step.path === '/';
+    if (launch) {
       commands.push(...launchOf(!launched, options));
       launched = true;
     } else {
-      commands.push(...commandsOf(step, number, options));
+      commands.push(...commandsOf(justLaunched ? afterLaunch(step) : step, number, options));
     }
+    justLaunched = launch;
     if (step.do === 'tap' || step.do === 'submit') {
       clicks += 1;
     }
