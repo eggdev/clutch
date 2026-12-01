@@ -3,6 +3,9 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 
+import { coreJourneys } from '@repo/journeys/types/catalog';
+import { parseDocument } from 'yaml';
+
 /**
  * Proves the path from a template copy to a product's first feature, end to
  * end, with no hand edit: in a scratch directory outside the repository, it
@@ -17,13 +20,16 @@ import { parseArgs } from 'node:util';
  * full output goes to `proof.log` in the scratch directory.
  */
 
-type Step = { name: string; run: () => Promise<void> };
+export type Step = { name: string; run: () => Promise<void> };
 
 const repoRoot = path.resolve(import.meta.dir, '..');
 
-/** The environment of each step: colors on, as validate expects, and no inherited check base. */
-function stepEnv() {
-  const env = { ...process.env };
+/**
+ * The environment of each step: colors on, as validate expects, no inherited
+ * check base, and mise trusting the scratch copy's mise.toml for this run only.
+ */
+function stepEnv(scratch: string) {
+  const env: NodeJS.ProcessEnv = { ...process.env, MISE_TRUSTED_CONFIG_PATHS: scratch };
   delete env['NO_COLOR'];
   delete env['CHECK_BASE'];
   return env;
@@ -31,10 +37,11 @@ function stepEnv() {
 
 /** Runs `command` in `cwd`, appends its output to `log`, and throws with its tail when it fails. */
 async function sh(log: string, cwd: string, command: Array<string>, input?: Uint8Array) {
+  const scratch = path.dirname(log);
   await appendFile(log, `\n$ ${command.join(' ')}\n`);
   const child = Bun.spawn(command, {
     cwd,
-    env: stepEnv(),
+    env: stepEnv(scratch),
     stdin: input ?? 'ignore',
     stdout: 'pipe',
     stderr: 'pipe',
@@ -50,6 +57,37 @@ async function sh(log: string, cwd: string, command: Array<string>, input?: Uint
     throw new Error(`\`${command.join(' ')}\` exited ${code}:\n${tail}`);
   }
   return out;
+}
+
+/** The files that the formatter reads. */
+const formatted = /\.(?:[cm]?[jt]sx?|json|jsonc|md|ya?ml|css)$/u;
+
+/** Fills each empty section of a new issue, as kickoff does before it defers a slot to it. */
+async function fillIssue(file: string) {
+  const text = await readFile(file, 'utf-8');
+  await writeFile(
+    file,
+    text.replaceAll(
+      /^(## [^\n]+)\n(?=\n*(?:## |$))/gmu,
+      '$1\n\nThe kickoff proof leaves this follow-up open.\n',
+    ),
+  );
+}
+
+/** The decisions of kickoff's phase 1 in clutch.yaml: a deploy, and each core journey as n/a. */
+async function recordDecisions(file: string) {
+  const doc = parseDocument(await readFile(file, 'utf-8'));
+  doc.set('deploy', { command: ['echo', 'deployed'], url: 'https://shop.example' });
+  doc.set(
+    'coreJourneys',
+    Object.fromEntries(
+      coreJourneys.map((name) => [
+        name,
+        { status: 'n/a', reason: 'The kickoff proof ships one catalog screen and no accounts.' },
+      ]),
+    ),
+  );
+  await writeFile(file, doc.toString());
 }
 
 /** The steps of the proof in `scratch`. */
@@ -74,8 +112,17 @@ function steps(scratch: string, log: string): Array<Step> {
   const exec = async (...command: Array<string>) => {
     await sh(log, shop, command);
   };
-  const commitAll = async (message: string) => {
+  /** Commits every change. Like the pre-commit hook, it formats the staged files first. */
+  const commitAll = async (message: string, format = true) => {
     await git('add', '--all');
+    if (format) {
+      const listed = await git('diff', '--cached', '--name-only', '--diff-filter=d');
+      const staged = listed.split('\n').filter((file) => formatted.test(file));
+      if (staged.length > 0) {
+        await run(bun, 'x', 'oxfmt', '--no-error-on-unmatched-pattern', ...staged);
+        await git('add', '--all');
+      }
+    }
     await git('commit', '--quiet', '--no-verify', '--message', message);
   };
   return [
@@ -89,7 +136,7 @@ function steps(scratch: string, log: string): Array<Step> {
         }
         await sh(log, shop, ['tar', '-x', '-f', '-'], archive.stdout);
         await git('init', '--quiet', '--initial-branch=main');
-        await commitAll('Initial commit');
+        await commitAll('Initial commit', false);
       },
     },
     {
@@ -148,6 +195,7 @@ function steps(scratch: string, log: string): Array<Step> {
         if (!id) {
           throw new Error(`clutch issues new named no issue id:\n${filed}`);
         }
+        await fillIssue(path.join(shop, `.clutch/issues/${id}.md`));
         await run(bun, 'tools/check-kickoff-slots.ts', '--defer', id);
         await rm(path.join(shop, 'KICKOFF.md'));
         const agents = path.join(shop, 'AGENTS.md');
@@ -159,11 +207,14 @@ function steps(scratch: string, log: string): Array<Step> {
             .filter((line) => !line.includes('KICKOFF.md'))
             .join('\n'),
         );
-        await appendFile(
-          path.join(shop, 'clutch.yaml'),
-          'deploy:\n  command: [echo, deployed]\n  url: https://shop.example\n',
+        await recordDecisions(path.join(shop, 'clutch.yaml'));
+        const { name } = JSON.parse(await readFile(path.join(shop, 'package.json'), 'utf-8')) as {
+          name: string;
+        };
+        await writeFile(
+          path.join(shop, '.changeset/catalog.md'),
+          `---\n'${name}': minor\n---\n\nOpen the catalog.\n`,
         );
-        await run(bun, 'x', 'oxfmt', '--no-error-on-unmatched-pattern', 'clutch.yaml', 'AGENTS.md');
         await commitAll('feat(catalog): open the catalog');
       },
     },
@@ -174,13 +225,18 @@ function steps(scratch: string, log: string): Array<Step> {
 }
 
 /** Runs the proof. Returns the exit code. */
-export async function proof(options: { keep: boolean; log: (line: string) => void }) {
+export async function proof(options: {
+  keep: boolean;
+  log: (line: string) => void;
+  /** The steps to run. Tests pass their own. */
+  steps?: (scratch: string, log: string) => Array<Step>;
+}) {
   const scratch = await mkdtemp(path.join(tmpdir(), 'kickoff-proof-'));
   const log = path.join(scratch, 'proof.log');
   const started = Date.now();
   let failed: string | null = null;
   try {
-    for (const step of steps(scratch, log)) {
+    for (const step of (options.steps ?? steps)(scratch, log)) {
       const at = Date.now();
       try {
         await step.run();

@@ -54,25 +54,35 @@ const jsonText = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`;
 /** A tsconfig without its references to the example. */
 function tsconfigWithout(text: string) {
   const config = json(text) as { references?: Array<{ path: string }> };
-  if (config.references) {
-    config.references = config.references.filter((reference) => !inExample.test(reference.path));
+  const kept = config.references?.filter((reference) => !inExample.test(reference.path));
+  if (!kept || kept.length === config.references?.length) {
+    return text;
   }
+  config.references = kept;
   return jsonText(config);
 }
+
+/** The workspace names of the example. */
+const exampleNames = new Set(['@repo/notes', '@features/notes']);
 
 /** A package.json without its dependencies on the example. */
 function manifestWithout(text: string) {
   const manifest = json(text) as Record<string, Record<string, string> | undefined>;
+  let changed = false;
   for (const field of ['dependencies', 'devDependencies']) {
-    for (const name of ['@repo/notes', '@features/notes']) {
-      delete manifest[field]?.[name];
+    const listed = manifest[field];
+    if (listed && Object.keys(listed).some((name) => exampleNames.has(name))) {
+      manifest[field] = Object.fromEntries(
+        Object.entries(listed).filter(([name]) => !exampleNames.has(name)),
+      );
+      changed = true;
     }
   }
-  return jsonText(manifest);
+  return changed ? jsonText(manifest) : text;
 }
 
 /** A package list that `nx sync` generates, without the example's client or server. */
-function packageListWithout(file: string, text: string) {
+function packageListWithout(text: string, file: string) {
   const listed = dropLine(file, text, importsExample);
   return replaceOnce(
     file,
@@ -100,8 +110,13 @@ const Home = Native.component({
 
 /** Each file the removal edits, and its edit. A file that does not exist is skipped. */
 const edits: Record<string, (text: string, file: string) => string> = {
-  'packages/application/ui/routes.ts': (text, file) =>
-    dropLine(file, text, /^\s*Notes: Route\.make\('\/notes'/u),
+  // The notes route was the only one with a search schema.
+  'packages/application/ui/routes.ts': (text, file) => {
+    const routes = dropLine(file, text, /^\s*Notes: Route\.make\('\/notes'/u);
+    return routes.includes('Schema.')
+      ? routes
+      : dropLine(file, routes, /^import \{ Schema \} from 'effect';$/u);
+  },
   'oxlint.config.ts': (text, file) => replaceOnce(file, text, /\n\s*'\/notes': \{[^}]*\},/u, ''),
   'apps/web/lib/packages.ts': packageListWithout,
   'apps/native/lib/packages.ts': packageListWithout,
@@ -142,7 +157,7 @@ const edits: Record<string, (text: string, file: string) => string> = {
         return !(isSeq(code) && code.items.some((entry) => inExample.test(String(entry))));
       });
     }
-    return doc.toString();
+    return doc.toString({ lineWidth: 0 });
   },
   '.agents/skills/verify/verification.json': (text) => {
     const config = json(text) as { flows: Record<string, { paths?: Array<string> }> };
@@ -153,13 +168,83 @@ const edits: Record<string, (text: string, file: string) => string> = {
     );
     return jsonText(config);
   },
-  // Each bullet that links a notes journey, with its continuation lines.
+  // Each bullet that links a notes journey, with its continuation lines and the blank line after it.
   '.agents/skills/verify/features/README.md': (text) =>
-    text.replaceAll(/^- [^\n]*\b(?:features|packages)\/notes\/[^\n]*\n(?: {2}[^\n]*\n)*/gmu, ''),
+    text.replaceAll(/^- [^\n]*\b(?:features|packages)\/notes\/[^\n]*\n(?: {2}[^\n]*\n)*\n?/gmu, ''),
 };
 
-/** Files whose tests only exercise the example. */
-const exampleTests = ['apps/native/src/app.test.ts'];
+/**
+ * The native app's test drove the notes screens. Its replacement keeps the
+ * native app suite: the app mounts Home at the root of its stack, with no Back.
+ */
+const nativeAppTest = `import * as NativeRouter from '@effect/ui-native/NativeRouter';
+import { TestDevice } from '@effect/ui-native/testing';
+import { Locator, Play, TestHost } from '@effect/ui/testing';
+import { accessClient } from '@repo/access/runtime/client';
+import { AppRoute } from '@repo/application/ui/routes';
+import { clientOf } from '@repo/sync/contract/define';
+import { createPool } from '@repo/sync/runtime/pool';
+import { ClientSync } from '@repo/sync/ui/client';
+import { createReportLog, ReportLog } from '@repo/sync/ui/report-log';
+import { Deferred, Effect, Fiber, Layer } from 'effect';
+import { expect, test } from 'vitest';
+
+import { App, routed } from '@/src/app';
+
+const mount = (props: Effect.Success<ReturnType<typeof NativeRouter.props<typeof AppRoute>>>) =>
+  Play.make(App, props);
+
+const back: Locator.Locator = {
+  description: 'button Back',
+  all: (root) =>
+    Locator.elements(root).filter(
+      (node) =>
+        node.props?.['accessibilityRole'] === 'button' &&
+        node.props?.['accessibilityLabel'] === 'Back',
+    ),
+};
+
+test('the app opens Home at the root of its stack, with no Back', async () => {
+  const client = clientOf([accessClient]);
+  const pool = createPool(client.commands, {
+    records: client.contracts.flatMap((contract) => contract.records),
+    commands: client.contracts.flatMap((contract) => contract.commands),
+  });
+  pool.load({ lastSyncId: 1, tables: {}, groups: [], meta: {}, pending: [] });
+  await Effect.runPromise(
+    Effect.scoped(
+      Effect.gen(function* () {
+        const mounted = yield* Deferred.make<Effect.Success<ReturnType<typeof mount>>>();
+        const app = yield* Effect.forkScoped(
+          routed(
+            NativeRouter.props(AppRoute).pipe(
+              Effect.flatMap(mount),
+              Effect.flatMap((play) => Deferred.succeed(mounted, play)),
+            ),
+          ),
+        );
+        const play = yield* Deferred.await(mounted);
+        yield* play.expect(Locator.text('Home', { exact: true })).toExist();
+        yield* TestHost.settle;
+        expect(play.root.all(back)).toHaveLength(0);
+        yield* Fiber.interrupt(app);
+      }),
+    ).pipe(
+      Effect.provide(
+        Layer.mergeAll(
+          TestHost.layer(),
+          TestDevice.layer('ios'),
+          ClientSync.layer(pool),
+          ReportLog.layer(createReportLog()),
+        ),
+      ),
+    ),
+  );
+});
+`;
+
+/** The test files that only exercised the example, and their replacements. */
+const replacedTests: Record<string, string> = { 'apps/native/src/app.test.ts': nativeAppTest };
 
 /** Each tsconfig and package.json that may name the example. */
 async function manifests(root: string) {
@@ -172,10 +257,10 @@ async function manifests(root: string) {
   return found.toSorted();
 }
 
-/** Every file outside the example, node_modules and Markdown that still imports or names it. */
+/** Every file of the apps and packages that still imports the example. Tool tests only name it as a fixture. */
 async function leftovers(root: string) {
   const left: Array<string> = [];
-  const scan = new Bun.Glob('{apps,packages,features,tools}/**/*.{ts,tsx,json}').scan({
+  const scan = new Bun.Glob('{apps,packages,features}/**/*.{ts,tsx,json}').scan({
     cwd: root,
   });
   for await (const file of scan) {
@@ -191,38 +276,55 @@ async function leftovers(root: string) {
 }
 
 /** Removes the notes example from `root`. Returns the paths it changed; none when it is gone already. */
-export async function removeExample(root: string) {
+/** One planned edit: the file, its text now, and its text after the removal. */
+export type Edit = { file: string; text: string; next: string };
+
+/**
+ * Every edit of the removal in `root`, read and made in memory, so a drifted
+ * anchor throws before the first write. None when the example is gone.
+ */
+export async function planEdits(root: string): Promise<Array<Edit>> {
   if (!exampleFolders.some((folder) => existsSync(path.join(root, folder)))) {
     return [];
   }
-  const changed: Array<string> = [];
-  const write = async (file: string, next: string, text: string) => {
-    if (next !== text) {
-      await writeFile(path.join(root, file), next);
-      changed.push(file);
-    }
-  };
-  // Read and edit every file before the first write, so a drifted anchor changes nothing.
-  const planned: Array<[string, string, string]> = [];
+  const planned: Array<Edit> = [];
   for (const [file, edit] of Object.entries(edits)) {
     const full = path.join(root, file);
     if (existsSync(full)) {
       const text = await readFile(full, 'utf-8');
-      planned.push([file, edit(text, file), text]);
+      planned.push({ file, text, next: edit(text, file) });
     }
   }
   for (const file of await manifests(root)) {
     const text = await readFile(path.join(root, file), 'utf-8');
-    planned.push([
-      file,
-      file.endsWith('package.json') ? manifestWithout(text) : tsconfigWithout(text),
-      text,
-    ]);
+    const next = file.endsWith('package.json') ? manifestWithout(text) : tsconfigWithout(text);
+    planned.push({ file, text, next });
   }
-  for (const [file, next, text] of planned) {
-    await write(file, next, text);
+  return planned.filter((edit) => edit.next !== edit.text);
+}
+
+/** The files that the removal edits, whatever the tree. Tests hold the plan to them. */
+export const editedFiles = Object.keys(edits);
+
+/** Removes the notes example from `root`. Returns the paths it changed; none when it is gone already. */
+async function removeExample(root: string) {
+  const planned = await planEdits(root);
+  if (planned.length === 0) {
+    return [];
   }
-  for (const item of [...exampleFolders, ...exampleTests]) {
+  const changed: Array<string> = [];
+  for (const { file, next } of planned) {
+    await writeFile(path.join(root, file), next);
+    changed.push(file);
+  }
+  for (const [file, text] of Object.entries(replacedTests)) {
+    const full = path.join(root, file);
+    if (existsSync(full) && importsExample.test(await readFile(full, 'utf-8'))) {
+      await writeFile(full, text);
+      changed.push(file);
+    }
+  }
+  for (const item of exampleFolders) {
     if (existsSync(path.join(root, item))) {
       await rm(path.join(root, item), { recursive: true, force: true });
       changed.push(item);
@@ -237,6 +339,14 @@ export async function removeExample(root: string) {
   return changed;
 }
 
+/** Why the removal must not run in `root`, or null when its branch starts from the template's starter. */
+export async function refusal(root: string) {
+  const base = defaultBranchBase(root);
+  return base && (await starterAt(root, base))
+    ? null
+    : 'the base of this branch is not the template starter, so the notes example is not removed here. It goes with the strip and the first feature, in the first pull request of a project made with `gh repo create --template`.';
+}
+
 /** Runs a command in `root` and throws with its output when it fails. */
 function step(root: string, command: Array<string>) {
   const run = Bun.spawnSync(command, { cwd: root, stdout: 'pipe', stderr: 'pipe' });
@@ -249,11 +359,9 @@ function step(root: string, command: Array<string>) {
 
 if (import.meta.main) {
   const root = process.cwd();
-  const base = defaultBranchBase(root);
-  if (!base || !(await starterAt(root, base))) {
-    console.error(
-      'kickoff-remove-example: the base of this branch is not the template starter, so the notes example is not removed here. It goes with the strip and the first feature, in the first pull request of a project made with `gh repo create --template`.',
-    );
+  const why = await refusal(root);
+  if (why) {
+    console.error(`kickoff-remove-example: ${why}`);
     process.exit(1);
   }
   const changed = await removeExample(root);
