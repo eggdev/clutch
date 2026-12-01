@@ -1,3 +1,6 @@
+import { existsSync } from 'node:fs';
+import path from 'node:path';
+
 import { blankFences, readDoc } from '@tools/docs-files';
 import { Option } from 'effect';
 
@@ -11,6 +14,8 @@ import { Option } from 'effect';
  * - A record has at most 500 words. A longer one is an architecture page.
  * - The index lists each record once: a superseded record under "Historical",
  *   every other record under "Steering list".
+ *
+ * A project with no decisions folder has nothing to check.
  */
 const folder = 'docs/contributing/decisions';
 const record = /^(\d{4})-[a-z0-9]+(?:-[a-z0-9]+)*\.md$/u;
@@ -62,6 +67,9 @@ const linksIn = (text: string) =>
     .filter((file) => file !== '0000-template.md');
 
 export async function checkDecisions(root: string): Promise<Array<string>> {
+  if (!existsSync(path.join(root, folder))) {
+    return [];
+  }
   const errors: Array<string> = [];
   const scanned = await Array.fromAsync(new Bun.Glob('*.md').scan({ cwd: `${root}/${folder}` }));
   const files = scanned.toSorted();

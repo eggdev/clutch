@@ -55,6 +55,10 @@ test('decisions reject a duplicate number and a record the index does not list o
   ]);
 });
 
+test('a project with no decisions folder has nothing to check', async () => {
+  expect(await inRepo({ 'README.md': '# Shop\n' }, checkDecisions)).toEqual([]);
+});
+
 test('decisions need a known status that names a later record, a revisit-if, the word limit, and the right index section', async () => {
   const errors = await inRepo(
     {

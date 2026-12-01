@@ -166,10 +166,22 @@ export function checkGraph(issues: Array<Issue>): Array<IssueError> {
   return errors;
 }
 
-/** Reads every issue under `.clutch/issues` in `root`, sorted by id. */
+/** The names in `dir`, or none when it is missing, as in a project that keeps no issue files. */
+async function namesIn(dir: string) {
+  try {
+    return await readdir(dir);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+      return [];
+    }
+    throw error;
+  }
+}
+
+/** Reads every issue under `.clutch/issues` in `root`, sorted by id. A missing folder holds none. */
 export async function readIssues(root: string) {
   const dir = path.join(root, issuesDir);
-  const entries = await readdir(dir);
+  const entries = await namesIn(dir);
   const names = entries.filter((name) => name.endsWith('.md')).toSorted();
   const issues: Array<Issue> = [];
   const errors: Array<IssueError> = [];

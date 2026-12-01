@@ -8,8 +8,8 @@ import { Option } from 'effect';
 /**
  * Checks the primitives registry: unique ids, known groups and kinds, real
  * paths, short summaries, vendors only on packages, docs and a journey for
- * each invariant, and a primitive for each Nx project folder. See
- * docs/contributing/architecture/index.md#modules.
+ * each invariant, and a primitive for each Nx project folder. A project with
+ * no registry passes. See docs/contributing/architecture/index.md#modules.
  */
 const kinds = new Set(['package', 'feature', 'app', 'tool']);
 const maxSummary = 120;
@@ -213,10 +213,11 @@ function registryProblems(root: string, registry: Registry): Array<string> {
   return problems.map(([entry, problem]) => `${registryFile}: ${entry} ${problem}`);
 }
 
+/** The problems of the registry in `root`. A project with no registry has nothing to check. */
 export function checkPrimitives(root: string): Array<string> {
   const registry: Registry | null = readRegistry(root);
   if (!registry) {
-    return [`${registryFile}: the file is missing. Restore it from Clutch.`];
+    return [];
   }
   const errors: Array<string> = [];
   try {

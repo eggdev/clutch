@@ -84,3 +84,8 @@ test('an empty ratchets object reads as missing, and a ratchet with its target a
   const [fromReal] = await detect(real.root, entry);
   expect(defined(fromReal).status).toBe('present');
 });
+
+test('check passes in a project with no ratchets file', async () => {
+  await using repo = await gitRepo({ 'src/a.ts': todo(1) });
+  expect(await clutch(repo.root, 'check')).toMatchObject({ code: 0 });
+});

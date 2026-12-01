@@ -116,10 +116,8 @@ test('the old `layers` key fails with the rename', async () => {
   ]);
 });
 
-test('a missing registry fails with the fix', async () => {
-  expect(await inRepo(projects, checkPrimitives)).toEqual([
-    `${file}: the file is missing. Restore it from Clutch.`,
-  ]);
+test('a project with no registry has nothing to check', async () => {
+  expect(await inRepo(projects, checkPrimitives)).toEqual([]);
 });
 
 /** The valid registry with the `paid-plans` invariant's journey line replaced. */
