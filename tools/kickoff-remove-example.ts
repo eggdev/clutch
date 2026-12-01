@@ -370,7 +370,9 @@ if (import.meta.main) {
     process.exit(0);
   }
   // The workspace lost two packages: refresh the lockfile, the contract snapshot and the format.
-  step(root, [process.execPath, 'install']);
+  // Only the lockfile: the feature generator reads the versions of the native test tools that
+  // notes installed, so node_modules keeps them until the first feature declares its own.
+  step(root, [process.execPath, 'install', '--lockfile-only']);
   step(root, [process.execPath, 'tools/check-contract.ts', '--write']);
   const formatted = changed.filter((file) => existsSync(path.join(root, file)));
   step(root, [process.execPath, 'x', 'oxfmt', '--no-error-on-unmatched-pattern', ...formatted]);

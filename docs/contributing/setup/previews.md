@@ -9,6 +9,9 @@ No GitHub Actions workflow deploys. Run
 calls its `deploy()` after each merge, once the release ran, with the tip of
 `origin/main` at that moment. `deploy:` in `clutch.yaml` names the
 command and the production URL, and a project that names none deploys nothing.
+The deploy fetches `origin/main` first and reads `deploy:` from the tip it
+deploys, not from the clone. So the merge that adds `deploy:`, such as the
+first pull request of a new project, deploys too.
 
 - It deploys only the tip of `origin/main`. A given `<sha>` must be that tip,
   and any older commit is refused, so a deploy never rolls back newer work. It
