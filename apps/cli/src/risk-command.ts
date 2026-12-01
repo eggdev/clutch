@@ -7,6 +7,7 @@ import { journeysPresent } from '@repo/journeys/types/catalog';
 import { parse } from 'yaml';
 
 import { commandResult } from '@/command-result';
+import { cliRoot } from '@/format';
 import { repositoryRoot, git, gitOrThrow } from '@/git';
 import { changeTier, classify, heldRules, needsLines, validateRiskConfig } from '@/risk/tiers';
 import type { RiskConfig } from '@/risk/tiers';
@@ -56,8 +57,17 @@ async function changedFiles(root: string, base: string, head: string) {
   return out ? out.split('\n') : [];
 }
 
-/** The added and removed lines of each file that a `lines` rule reads, without `+` or `-`. */
-async function changedLines(root: string, config: RiskConfig, files: Array<string>, range: string) {
+/**
+ * The added and removed lines of each file that a `lines` rule reads, without
+ * `+` or `-`. A removed line of clutch.yaml in `dropped` is left out once.
+ */
+async function changedLines(
+  root: string,
+  config: RiskConfig,
+  files: Array<string>,
+  range: string,
+  dropped: Array<string>,
+) {
   const changed = new Map<string, Array<string>>();
   for (const file of files.filter((candidate) => needsLines(config, candidate))) {
     const diff = await gitOrThrow(
@@ -70,15 +80,70 @@ async function changedLines(root: string, config: RiskConfig, files: Array<strin
       '--',
       file,
     );
+    const left = file === 'clutch.yaml' ? [...dropped] : [];
     changed.set(
       file,
       diff
         .split('\n')
         .filter((line) => /^[+-]/u.test(line) && !/^(?:\+\+\+|---) /u.test(line))
+        .filter((line) => {
+          const at = line.startsWith('-') ? left.indexOf(line.slice(1)) : -1;
+          if (at !== -1) {
+            left.splice(at, 1);
+          }
+          return at === -1;
+        })
         .map((line) => line.slice(1)),
     );
   }
   return changed;
+}
+
+/** What the kickoff strip removes from the template's starter: `StarterRemovals` in tools/kickoff-strip.ts. */
+type StarterRemovals = { paths: Array<string>; configLines: Array<string> };
+
+/** The functions of tools/kickoff-strip.ts that `clutch risk` reads. */
+type StripRule = {
+  starterRemovals: (
+    run: (args: Array<string>) => Promise<string | null>,
+    base: string,
+  ) => Promise<StarterRemovals | null>;
+  strippedPath: (removals: StarterRemovals, file: string) => boolean;
+};
+
+/**
+ * The strip's rule, from the clone that this CLI runs from. A template copy
+ * runs the CLI from its source, beside the strip. The release binary has no
+ * strip, so it exempts nothing and every change keeps its tier.
+ */
+async function stripRule(): Promise<StripRule | null> {
+  const file = path.join(cliRoot, 'tools/kickoff-strip.ts');
+  return (await Bun.file(file).exists()) ? ((await import(file)) as StripRule) : null;
+}
+
+/**
+ * The files that the change deletes and the kickoff strip removes, when `base`
+ * is the template's starter: kickoff's first pull request carries the strip.
+ * See `starterRemovals` in tools/kickoff-strip.ts.
+ */
+async function strippedFiles(
+  root: string,
+  rule: StripRule | null,
+  removals: StarterRemovals | null,
+  range: string,
+) {
+  if (!rule || !removals) {
+    return new Set<string>();
+  }
+  const out = await gitOrThrow(
+    root,
+    'diff',
+    '--name-only',
+    '--no-renames',
+    '--diff-filter=D',
+    range,
+  );
+  return new Set(out.split('\n').filter((file) => file && rule.strippedPath(removals, file)));
 }
 
 async function run(args: Array<string>, cwd: string): Promise<number> {
@@ -107,7 +172,20 @@ async function run(args: Array<string>, cwd: string): Promise<number> {
   const base = values.base ?? (await defaultBase(root));
   const paths = await changedFiles(root, base, values.head);
   const range = `${base}...${values.head}`;
-  const files = classify(config, paths, await changedLines(root, config, paths, range));
+  const rule = await stripRule();
+  const removals = rule
+    ? await rule.starterRemovals(async (gitArgs) => {
+        const result = await git(root, ...gitArgs);
+        return result.ok ? result.out : null;
+      }, base)
+    : null;
+  const stripped = await strippedFiles(root, rule, removals, range);
+  const lines = await changedLines(root, config, paths, range, removals?.configLines ?? []);
+  const files = classify(config, paths, lines).map((file) =>
+    stripped.has(file.path)
+      ? { path: file.path, tier: 'low' as const, pattern: 'kickoff strip' }
+      : file,
+  );
   const tier = changeTier(files);
   if (values.json) {
     console.log(JSON.stringify({ schemaVersion: 1, tier, base, head: values.head, files }));
