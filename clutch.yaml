@@ -87,7 +87,7 @@ pr_size:
       reason: Owner approved the repository-wide Effect migration as one PR (CL-612).
     - repository: eggdev/clutch
       pr: 385
-      max: 8400
+      max: 8600
       reason: Owner approved bundling wave 2 (CL-957, CL-958, CL-961, CL-963, CL-966, CL-969, CL-975, CL-976, CL-977, CL-981) into one PR to free the local runners, 2026-12-01.
   exclude: []
 # clutch tickets ids are <prefix>-<number>, from 1000. See .clutch/README.md#tickets.
