@@ -4,16 +4,8 @@ import { mkdtemp, readdir, readFile, rm, symlink, writeFile } from 'node:fs/prom
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import {
-  nameOf,
-  refusal,
-  slug,
-  starterAt,
-  starterRemovals,
-  strip,
-  strippedPath,
-  ticketPrefix,
-} from '@tools/kickoff-strip';
+import { starterRemovals, strippedPath } from '@tools/kickoff-removals';
+import { nameOf, refusal, slug, starterAt, strip, ticketPrefix } from '@tools/kickoff-strip';
 import { inRepo } from '@tools/testing/in-repo';
 
 const filesList = `version: 1

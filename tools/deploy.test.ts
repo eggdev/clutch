@@ -78,7 +78,7 @@ test('with no deploy on the tip, nothing runs and no status is posted', async ()
     const lines: Array<string> = [];
     const gh = fake(answers(yaml));
     expect(await deploy(root, gh.run, 'abc1234', (l) => lines.push(l))).toBe(0);
-    expect(lines.at(-1)).toBe('clutch.yaml on origin/main names no `deploy:`. Nothing deployed.');
+    expect(lines.at(-1)).toBe('clutch.yaml names no `deploy:`. Nothing deployed.');
     expect(gh.calls).not.toContain('bun ship');
     expect(statuses(gh)).toEqual([]);
   }

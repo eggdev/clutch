@@ -235,7 +235,7 @@ export async function deploy(
     const tip = await must(run, ['git', '-C', root, 'rev-parse', '--verify', `${main}^{commit}`]);
     const config = await deployAt(run, root, tip);
     if (!config) {
-      log(`clutch.yaml on origin/${branch} names no \`deploy:\`. Nothing deployed.`);
+      log('clutch.yaml names no `deploy:`. Nothing deployed.');
       return 0;
     }
     const commit =

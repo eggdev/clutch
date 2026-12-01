@@ -7,6 +7,7 @@ import { judge } from '@tools/github/auto-merge';
 import { facts, fake, merges } from '@tools/github/auto-merge-fake';
 import type { Run } from '@tools/github/stack';
 import { strip } from '@tools/kickoff-strip';
+import { parseDocument } from 'yaml';
 
 /**
  * Kickoff's first pull request carries the strip, which deletes Clutch's
@@ -18,11 +19,20 @@ import { strip } from '@tools/kickoff-strip';
 const repoRoot = path.resolve(import.meta.dir, '..');
 const real = (file: string) => readFile(path.join(repoRoot, file), 'utf-8');
 
+/** The template's clutch.yaml names its owner. A project's may not, after its own strip, so the fixture names one. */
+const withOwner = (text: string) => {
+  const doc = parseDocument(text);
+  if (!doc.hasIn(['automerge', 'owner'])) {
+    doc.setIn(['automerge', 'owner'], 'template-owner');
+  }
+  return doc.toString();
+};
+
 /** The files of a fresh template copy that the strip and the risk rules read. */
 const starterFiles = async () => ({
   'KICKOFF.md': '# Kickoff\n',
   'clutch.files.yaml': await real('clutch.files.yaml'),
-  'clutch.yaml': await real('clutch.yaml'),
+  'clutch.yaml': await withOwner(await real('clutch.yaml')),
   '.clutch/risk.yaml': await real('.clutch/risk.yaml'),
   'tools/guardrail-files.json': await real('tools/guardrail-files.json'),
   '.gitleaksignore': 'abc123:docs/example.md:generic-api-key:1\n',

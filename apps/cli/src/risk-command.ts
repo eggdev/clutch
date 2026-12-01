@@ -99,10 +99,10 @@ async function changedLines(
   return changed;
 }
 
-/** What the kickoff strip removes from the template's starter: `StarterRemovals` in tools/kickoff-strip.ts. */
+/** What the kickoff strip removes from the template's starter: `StarterRemovals` in tools/kickoff-removals.ts. */
 type StarterRemovals = { paths: Array<string>; configLines: Array<string> };
 
-/** The functions of tools/kickoff-strip.ts that `clutch risk` reads. */
+/** The functions of tools/kickoff-removals.ts that `clutch risk` reads. */
 type StripRule = {
   starterRemovals: (
     run: (args: Array<string>) => Promise<string | null>,
@@ -117,14 +117,14 @@ type StripRule = {
  * strip, so it exempts nothing and every change keeps its tier.
  */
 async function stripRule(): Promise<StripRule | null> {
-  const file = path.join(cliRoot, 'tools/kickoff-strip.ts');
+  const file = path.join(cliRoot, 'tools/kickoff-removals.ts');
   return (await Bun.file(file).exists()) ? ((await import(file)) as StripRule) : null;
 }
 
 /**
  * The files that the change deletes and the kickoff strip removes, when `base`
  * is the template's starter: kickoff's first pull request carries the strip.
- * See `starterRemovals` in tools/kickoff-strip.ts.
+ * See `starterRemovals` in tools/kickoff-removals.ts.
  */
 async function strippedFiles(
   root: string,
