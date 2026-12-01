@@ -31,8 +31,8 @@ class Navigate extends Command.Service<Navigate>()('Navigate', { args: { back: S
   );
 }
 /**
- * The app header, in the page's theme. It holds one control: Back while the stack can go back, or Home on a
- * page that a link opened with no history. Home itself shows none.
+ * The app header, in the page's theme. It shows Back while the stack can go back, and Home on every page but
+ * Home.
  */
 const Navigation = Native.component({
   name: 'Navigation',
@@ -63,13 +63,14 @@ const Navigation = Native.component({
             minHeight: nativeMetrics.controlHeight + nativeMetrics.spacing * 4,
             flexDirection: 'row',
             alignItems: 'center',
+            gap: nativeMetrics.spacing * 3,
             paddingHorizontal: nativeMetrics.spacing * 4,
           })
           .children(
-            h.props.canGoBack
-              ? Button(h, { label: 'Back', onPress: NavigationMessage.ClickedBack() })
-              : !h.props.atHome &&
-                  Button(h, { label: 'Home', onPress: NavigationMessage.ClickedHome() }),
+            h.props.canGoBack &&
+              Button(h, { label: 'Back', onPress: NavigationMessage.ClickedBack() }),
+            !h.props.atHome &&
+              Button(h, { label: 'Home', onPress: NavigationMessage.ClickedHome() }),
           ),
       ),
   })
