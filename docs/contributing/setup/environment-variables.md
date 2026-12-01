@@ -45,7 +45,7 @@ startup with an error that names the variable.
 
 | Name                  | Required | Secret | Purpose                                                    |
 | --------------------- | -------- | ------ | ---------------------------------------------------------- |
-| `APP_ENV`             | Deployed | No     | `production` or `development`. The default is development  |
+| `APP_ENV`             | Local    | No     | `development` or `production`. The default is production   |
 | `DATABASE_URL`        | Deployed | Yes    | A Postgres server. In development without it, PGlite runs  |
 | `PGLITE_DIR`          | No       | No     | The PGlite data folder. The default is `.data/pglite`      |
 | `PORT`                | No       | No     | The API port. The default is 4000                          |
@@ -58,10 +58,14 @@ startup with an error that names the variable.
 
 ## Production
 
-The deploy sets `APP_ENV=production`. The API then refuses to start without
-`DATABASE_URL`, and it never falls back to PGlite. It also refuses to start
-until the project provides its Live `Actors` Layer, so production never trusts
-the development actor headers. See
+The API runs as production unless `APP_ENV=development`. A deploy that leaves
+`APP_ENV` unset, or misspells its name, still runs as production. Production
+refuses to start without `DATABASE_URL`, and it never falls back to PGlite. It
+also refuses to start until the project provides its Live `Actors` Layer, so
+production never trusts the development actor headers. See
 [request context](../architecture/request-context.md#sources). An unknown
-`APP_ENV` value stops startup too. Local development, tests and journeys leave
-`APP_ENV` unset.
+`APP_ENV` value stops startup too.
+
+The API's `dev` target in `apps/api/package.json` sets `APP_ENV=development`,
+so `bun run dev` and the journeys run as development. A test of the API
+provides its own Layers and reads no `APP_ENV`.

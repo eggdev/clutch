@@ -23,23 +23,25 @@ const ActorsLive: Layer.Layer<Actors, ProductionSetupMissing> = Layer.effect(Act
   Effect.fail(
     new ProductionSetupMissing({
       message:
-        'APP_ENV=production needs the Live Actors Layer of the sign-in vendor, and the template has none. ' +
-        'Write it in packages/identity/runtime/ and provide it as ActorsLive in apps/api/src/main.ts. ' +
-        'See docs/contributing/architecture/request-context.md.',
+        'The API runs as production unless APP_ENV=development, and production needs the Live Actors Layer ' +
+        'of the sign-in vendor. The template has none. Write it in packages/identity/runtime/ and provide it ' +
+        'as ActorsLive in apps/api/src/main.ts. See docs/contributing/architecture/request-context.md.',
     }),
   ),
 );
 
 /**
- * The composition root of the API. `APP_ENV` selects production or
- * development. Production needs `DATABASE_URL` and runs `ActorsLive`.
- * Development runs Postgres when `DATABASE_URL` is set, otherwise PGlite in
- * `.data/pglite`, so it needs no database server, and runs `ActorsDev`.
+ * The composition root of the API. It runs as production unless
+ * `APP_ENV=development`, so a deploy that forgets the variable, or misspells
+ * its name, still fails closed. Production needs `DATABASE_URL` and runs
+ * `ActorsLive`. Development runs Postgres when `DATABASE_URL` is set,
+ * otherwise PGlite in `.data/pglite`, so it needs no database server, and runs
+ * `ActorsDev`. The API's `dev` target sets `APP_ENV=development`.
  */
 const app = Layer.unwrap(
   Effect.gen(function* () {
     const environment = yield* Config.Literals(['development', 'production'], 'APP_ENV').pipe(
-      Config.withDefault('development'),
+      Config.withDefault('production'),
     );
     const production = environment === 'production';
     const url = yield* Config.option(Config.String('DATABASE_URL'));
@@ -47,8 +49,8 @@ const app = Layer.unwrap(
       return yield* Effect.fail(
         new ProductionSetupMissing({
           message:
-            'APP_ENV=production needs DATABASE_URL, the Postgres connection string from the database host. ' +
-            'Production never falls back to PGlite.',
+            'The API runs as production unless APP_ENV=development, and production needs DATABASE_URL, ' +
+            'the Postgres connection string from the database host. Production never falls back to PGlite.',
         }),
       );
     }

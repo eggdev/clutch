@@ -19,7 +19,7 @@
         "executor": "nx:run-commands",
         "continuous": true,
         "options": {
-          "command": "bun --watch src/main.ts",
+          "command": "env APP_ENV=development bun --watch src/main.ts",
           "cwd": "apps/api"
         }
       },
