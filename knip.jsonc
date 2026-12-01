@@ -45,8 +45,8 @@
       ],
       "project": ["**/*.{ts,js,cjs}"],
       "expo": false,
-      // Expo peers and linked native modules are loaded by tooling.
-      "ignoreDependencies": ["@op-engineering/op-sqlite", "@expo/fingerprint"],
+      // Expo peers, linked native modules and app.json config plugins are loaded by tooling.
+      "ignoreDependencies": ["@op-engineering/op-sqlite", "@expo/fingerprint", "expo-font"],
     },
     "tools/generators": {
       // Nx loads each generator through generators.json.

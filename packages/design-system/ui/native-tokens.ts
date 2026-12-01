@@ -35,6 +35,7 @@ export const nativeTokens = {
 };
 export type NativePalette = typeof nativeTokens.light;
 export const nativeMetrics = {
+  fontFamily: 'Geist',
   spacing: 4,
   controlHeight: 44,
   rowHeight: 56,

@@ -42,7 +42,12 @@ const value = (name: string) => {
   }
   return raw.endsWith('rem') ? Number(raw.slice(0, -3)) * 16 : Number(raw);
 };
+const fontFamily = source.match(/--font-sans:\s*'([^']+)'/u)?.[1];
+if (!fontFamily) {
+  throw new Error('The shared sans font must start with a quoted family name.');
+}
 const nativeMetrics = {
+  fontFamily,
   spacing: value('spacing'),
   controlHeight: value('spacing-control'),
   rowHeight: value('spacing-row'),

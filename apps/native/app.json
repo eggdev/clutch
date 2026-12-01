@@ -6,7 +6,18 @@
     "scheme": "clutch",
     "userInterfaceStyle": "automatic",
     "platforms": ["ios"],
-    "plugins": [],
+    "plugins": [
+      [
+        "expo-font",
+        {
+          "fonts": [
+            "../../packages/design-system/ui/fonts/Geist-Regular.ttf",
+            "../../packages/design-system/ui/fonts/Geist-Medium.ttf",
+            "../../packages/design-system/ui/fonts/Geist-SemiBold.ttf"
+          ]
+        }
+      ]
+    ],
     "ios": {
       "bundleIdentifier": "dev.clutch.app",
       "infoPlist": {

@@ -14,6 +14,7 @@ import { NotesScreen } from '@features/notes/native/notes-screen';
 import { AppRoute } from '@repo/application/ui/routes';
 import { Button, Screen, Text } from '@repo/design-system/ui/native';
 import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native-theme';
+import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
 import { Reports } from '@repo/sync/ui/reports';
 import { Effect, Schema } from 'effect';
 import { AsyncResult } from 'effect/reactivity';
@@ -113,7 +114,10 @@ export const App = Native.component({
                 onFailure: () => null,
                 onSuccess: ({ value }) =>
                   value.length > 0
-                    ? h.text.prop('role', 'alert').children(value.join(' '))
+                    ? h.text
+                        .style({ fontFamily: nativeMetrics.fontFamily })
+                        .prop('role', 'alert')
+                        .children(value.join(' '))
                     : undefined,
               }),
               Navigation(h, { props: { canGoBack: stack.length > 1 } }),

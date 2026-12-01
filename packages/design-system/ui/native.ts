@@ -38,6 +38,7 @@ export function Button<M>(
       h.text
         .style({
           color: options.primary ? colors.onAccent : colors.fg,
+          fontFamily: nativeMetrics.fontFamily,
           fontSize: nativeMetrics.textLabel,
           fontWeight: '600',
         })
@@ -65,6 +66,7 @@ export function TextField<M>(
       minHeight: nativeMetrics.controlHeight,
       minWidth: 0,
       flex: 1,
+      fontFamily: nativeMetrics.fontFamily,
       fontSize: nativeMetrics.textBody,
       color: colors.fg,
       borderRadius: nativeMetrics.radiusControl,
@@ -95,6 +97,7 @@ export const ListItem = <M>(h: Native.H<M>, colors: NativePalette) =>
 export const Text = <M>(h: Native.H<M>, colors: NativePalette) =>
   h.text.style({
     color: colors.fg,
+    fontFamily: nativeMetrics.fontFamily,
     fontSize: nativeMetrics.textBody,
     lineHeight: nativeMetrics.bodyLineHeight,
   });

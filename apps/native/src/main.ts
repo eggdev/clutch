@@ -5,7 +5,7 @@ import * as NativeApp from '@effect/ui-native/NativeApp';
 import * as NativeRouter from '@effect/ui-native/NativeRouter';
 import { clientLifetime } from '@repo/application/ui/client';
 import { AppRoute } from '@repo/application/ui/routes';
-import { Button } from '@repo/design-system/ui/native';
+import { Button, Text } from '@repo/design-system/ui/native';
 import { nativeTokens } from '@repo/design-system/ui/native-tokens';
 import { Deferred, Effect, Layer, Schema } from 'effect';
 
@@ -27,7 +27,9 @@ const StartFailure = Native.component({
     h.view
       .style({ flex: 1, padding: 32, justifyContent: 'center', gap: 16 })
       .children(
-        h.text.prop('role', 'alert').children(`The app could not start: ${h.props.reason}`),
+        Text(h, nativeTokens.light)
+          .prop('role', 'alert')
+          .children(`The app could not start: ${h.props.reason}`),
         Button(h, nativeTokens.light, { label: 'Try again', onPress: Retry.ClickedRetry() }),
       ),
 });

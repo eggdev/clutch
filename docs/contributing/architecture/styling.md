@@ -16,6 +16,19 @@ Run `mise exec -- bun tools/design-tokens.ts` after changing a palette.
 The generator reads the light and dark blocks and fails if a required role
 is absent. It writes the native palette. Do not edit generated values.
 
+## Typography
+
+Geist Sans is the default on web and native. The shared `--font-sans` token
+is the source of the family; the token generator writes the native family.
+Use the design system Text, Button and TextField builders so native text and
+inputs receive it, with normal (400), medium (500) and semibold (600) weights.
+
+Web preloads a bundled variable WOFF2 and disables synthetic weights. Native
+embeds the three static TTF weights with the upstream `expo-font` config
+plugin, so it needs a new native build after font changes. Neither platform
+fetches fonts from a third-party service. Font source, version and license
+are recorded in `packages/design-system/ui/fonts/README.md`.
+
 ## Views
 
 `web.ts` wraps Effect UI Kit Button and Input and returns builders, so
