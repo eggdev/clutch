@@ -15,13 +15,20 @@ const clean = (line: string) =>
     .replace(/^\s*(?:\| ?|❓\s+)/u, '')
     .trimEnd();
 
+export type Task = {
+  name: string;
+  output: string;
+  /** An observed check: it would block, but validate still passes. */
+  observed: boolean;
+};
+
 export type Failure = {
   check: string;
   /** Where the log is on the machine that runs local CI. */
   log: string;
   step?: string;
   /** The Nx tasks that failed, each with its own output. */
-  tasks: Array<{ name: string; output: string }>;
+  tasks: Array<Task>;
   tail: string;
 };
 
@@ -29,30 +36,46 @@ export type Failure = {
 const failedStep = /^\s*❌\s+Failure - (?:Main |Pre |Post )?(.+?)(?: \[[^\]]*\])?$/u;
 
 /**
+ * The failed Nx tasks of a log, in order and each once. Validate runs several
+ * Nx runs, and each lists its failures under `Failed tasks:`. A task's own
+ * output can print such a list too, such as a test of Nx, so a listed task
+ * counts only when the log also has its `::group::❌ > nx run <task>` output.
+ * A log with no such group, which Nx writes outside CI, keeps every list.
+ */
+function failedTasks(rows: Array<string>) {
+  const grouped = rows.flatMap((row) => /^::group::❌ > nx run (\S+)$/u.exec(row)?.[1] ?? []);
+  const listed: Array<string> = [];
+  let listing = false;
+  for (const row of rows) {
+    const task = /^- (\S+)$/u.exec(row)?.[1];
+    if (row === 'Failed tasks:') {
+      listing = true;
+    } else if (listing && task) {
+      listed.push(task);
+    } else if (row !== '') {
+      listing = false;
+    }
+  }
+  const named = grouped.length > 0 ? listed.filter((task) => grouped.includes(task)) : listed;
+  return [...new Set([...named, ...grouped])];
+}
+
+/**
  * The failed step and the failed Nx tasks in a local CI job log, which `act`
  * writes. Nx groups a failed task's output as `::group::❌ > nx run <task>`,
- * so the task output comes from the log.
+ * so the task output comes from the log. Validate warns
+ * `Observed check <target>` for an observed task that failed.
  */
 export function readJobLog(log: string, lines = 40) {
   const rows = log.split('\n').map(clean);
-  const listed: Array<string> = [];
-  const start = rows.lastIndexOf('Failed tasks:');
-  if (start !== -1) {
-    for (const row of rows.slice(start + 1)) {
-      const task = /^- (\S+)$/u.exec(row)?.[1];
-      if (task) {
-        listed.push(task);
-      } else if (row !== '') {
-        break;
-      }
-    }
-  }
-  const tasks = listed.map((name) => {
+  const tasks = failedTasks(rows).map((name): Task => {
+    const target = name.slice(name.indexOf(':') + 1);
+    const observed = rows.some((row) => row.includes(`title=Observed check ${target}::`));
     const open = rows.findIndex(
       (row) => row.startsWith('::group::') && row.endsWith(`> nx run ${name}`),
     );
     if (open === -1) {
-      return { name, output: '' };
+      return { name, output: '', observed };
     }
     const close = rows.findIndex((row, index) => index > open && row === '::endgroup::');
     return {
@@ -61,6 +84,7 @@ export function readJobLog(log: string, lines = 40) {
         .slice(open + 1, close === -1 ? undefined : close)
         .join('\n')
         .trim(),
+      observed,
     };
   });
   const failed = rows.findLastIndex((row) => failedStep.test(row));
@@ -112,7 +136,8 @@ export function renderFailures(found: Array<Failure>) {
     .map((failure) => {
       const head = `== ${failure.check}${failure.step ? `, step: ${failure.step}` : ''}\n${failure.log}`;
       const tasks = failure.tasks.map(
-        (task) => `-- Nx task ${task.name} failed:\n${task.output || '(no output in the log)'}`,
+        (task) =>
+          `-- Nx task ${task.name} failed${task.observed ? ' (observed: it does not fail validate)' : ''}:\n${task.output || '(no output in the log)'}`,
       );
       return [head, ...tasks, `-- End of the log:\n${failure.tail}`].join('\n');
     })

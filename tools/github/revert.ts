@@ -234,6 +234,34 @@ type Options = {
   dir?: string;
 };
 
+/** Removes what `runRevert` made, and says what it could not remove, with the command that does. */
+async function cleanUp(
+  run: Run,
+  made: { dir: string; worktree: boolean; branch: boolean; path: string; name: string },
+) {
+  const left: Array<string> = [];
+  if (made.worktree) {
+    const removed = await run(['git', 'worktree', 'remove', '--force', made.path]);
+    if (!removed.ok) {
+      left.push(`the worktree ${made.path} remains. Run: git worktree remove --force ${made.path}`);
+    }
+  }
+  if (made.branch) {
+    const deleted = await run(['git', 'branch', '--delete', '--force', made.name]);
+    if (!deleted.ok) {
+      left.push(`the branch ${made.name} remains. Run: git branch -D ${made.name}`);
+    }
+  }
+  if (made.dir) {
+    try {
+      await rm(made.dir, { recursive: true, force: true });
+    } catch (error) {
+      left.push(`the folder ${made.dir} remains (${String(error)}). Delete it by hand.`);
+    }
+  }
+  return left;
+}
+
 /**
  * Reverts `target` and opens its revert PR. Returns the exit code and the
  * revert PR's link. A revert branch that already exists is left alone.
@@ -253,15 +281,59 @@ export async function runRevert(
     return { code: 0 };
   }
   await must(run, ['git', 'fetch', '--quiet', 'origin', base]);
-  const dir = options.dir ?? (await mkdtemp(path.join(tmpdir(), 'clutch-revert-')));
-  await must(run, ['git', 'worktree', 'add', '--quiet', '-b', branch, dir, `origin/${base}`]);
-  try {
-    return await revertIn(run, { repo, target, dir, write, log });
-  } finally {
-    await run(['git', 'worktree', 'remove', '--force', dir]);
-    await run(['git', 'branch', '--delete', '--force', branch]);
-    if (options.dir === undefined) {
-      await rm(dir, { recursive: true, force: true });
-    }
+  const local = await run(['git', 'show-ref', '--verify', '--quiet', `refs/heads/${branch}`]);
+  if (local.ok) {
+    throw new Error(
+      `The local branch ${branch} is left from an earlier revert. Delete it with \`git branch -D ${branch}\`, then run the revert again.`,
+    );
   }
+  // What this run made, so the cleanup removes exactly that, even after a failed step.
+  const made = { dir: '', worktree: false, branch: false };
+  let outcome: { code: number; url?: string } = { code: 1 };
+  let failure: unknown;
+  try {
+    if (options.dir === undefined) {
+      made.dir = await mkdtemp(path.join(tmpdir(), 'clutch-revert-'));
+    }
+    const dir = options.dir ?? made.dir;
+    const added = await run([
+      'git',
+      'worktree',
+      'add',
+      '--quiet',
+      '-b',
+      branch,
+      dir,
+      `origin/${base}`,
+    ]);
+    made.worktree = added.ok;
+    // A failed add can still have made the branch.
+    const madeBranch = await run([
+      'git',
+      'show-ref',
+      '--verify',
+      '--quiet',
+      `refs/heads/${branch}`,
+    ]);
+    made.branch = added.ok || madeBranch.ok;
+    if (!added.ok) {
+      throw new Error(`git worktree add ${dir} failed: ${added.err || added.out}`);
+    }
+    outcome = await revertIn(run, { repo, target, dir, write, log });
+  } catch (error) {
+    failure = error;
+  }
+  const left = await cleanUp(run, { ...made, path: options.dir ?? made.dir, name: branch });
+  for (const line of left) {
+    log(`Cleanup failed: ${line}`);
+  }
+  if (failure !== undefined) {
+    throw failure;
+  }
+  if (left.length > 0) {
+    throw new Error(
+      `The revert ran, but its cleanup left ${left.length} item(s). Read the lines above.`,
+    );
+  }
+  return outcome;
 }
