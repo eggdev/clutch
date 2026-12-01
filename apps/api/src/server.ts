@@ -17,6 +17,7 @@ import { Effect, Layer } from 'effect';
 import { HttpRouter, HttpServerResponse } from 'effect/http';
 import { RpcSerialization } from 'effect/rpc';
 
+import { healthResponse } from '@/health-response';
 import { packages } from '@/packages';
 
 const { contracts, serverChanges, jobs, routes: packageRoutes, migrations } = serverOf(packages);
@@ -41,7 +42,10 @@ const migrated = Layer.effectDiscard(
 const health = Layer.effectDiscard(
   Effect.gen(function* () {
     const router = yield* HttpRouter.HttpRouter;
-    yield* router.add('GET', '/health', () => Effect.succeed(HttpServerResponse.text('ok')));
+    yield* router.add('GET', '/health', () => {
+      const response = healthResponse();
+      return Effect.succeed(HttpServerResponse.text(response.body, { status: response.status }));
+    });
   }),
 );
 

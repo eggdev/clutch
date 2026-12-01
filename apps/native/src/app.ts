@@ -9,6 +9,7 @@ import {
   notesHomeLogic,
   notesSpaceId,
 } from '@features/notes/model/home';
+import { landingPage } from '@features/notes/model/landing-page';
 import { NotesScreen } from '@features/notes/native/notes-screen';
 import { AppRoute } from '@repo/application/ui/routes';
 import { Button, Screen, Text } from '@repo/design-system/ui/native';
@@ -16,6 +17,8 @@ import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/na
 import { Reports } from '@repo/sync/ui/reports';
 import { Effect, Schema } from 'effect';
 import { AsyncResult } from 'effect/reactivity';
+
+const landing = landingPage();
 
 const Home = Native.component({
   ...notesHomeDefinition,
@@ -29,12 +32,12 @@ const Home = Native.component({
           Text(h, h.reads.theme)
             .prop('role', 'heading')
             .style({ fontSize: 28, fontWeight: '600' })
-            .children('Clutch'),
+            .children(landing.title),
           Text(h, h.reads.theme).children(
             'Notes that work offline. Each change shows at once and reaches your other devices in the background.',
           ),
           Button(h, h.reads.theme, {
-            label: 'Open notes',
+            label: landing.action,
             primary: true,
             onPress: HomeMessage.ClickedOpenNotes(),
           }),

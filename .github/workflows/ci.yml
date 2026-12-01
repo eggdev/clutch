@@ -44,6 +44,20 @@ jobs:
       - name: Check review-helper Python prerequisite
         run: python3 -c 'import sys; assert sys.version_info >= (3, 11), "Python 3.11+ is required"'
       - run: bun install --frozen-lockfile
+      - name: Install Dafny 4.11.0
+        run: |
+          curl --fail --location --retry 3 \
+            https://github.com/dafny-lang/dafny/releases/download/v4.11.0/dafny-4.11.0-x64-ubuntu-22.04.zip \
+            --output "$RUNNER_TEMP/dafny.zip"
+          echo "a46a9ff7cdd720f7955854c78e95df13f4cfe6b80691b05f8654fe19e8267179  $RUNNER_TEMP/dafny.zip" | sha256sum --check
+          unzip -q "$RUNNER_TEMP/dafny.zip" -d "$RUNNER_TEMP/dafny-toolchain"
+          echo "$RUNNER_TEMP/dafny-toolchain/dafny" >> "$GITHUB_PATH"
+      - name: Verify contracts
+        run: |
+          dafny --version
+          bun run proof
+          git diff --exit-code -- '*.dfy' '*.dfy.gen'
+
       # A PR checks only what it affects, against its target branch. A push to
       # main checks everything. validate --changed runs everything when the base
       # is all zeros. The job keeps the name validate, so the ruleset matches.

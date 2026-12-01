@@ -28,7 +28,8 @@
     "pr": "bun tools/github/pr.ts",
     "visual": "bun tools/journeys/visual-pull.ts",
     "tokens": "bun tools/design-tokens.ts",
-    "native:verify-release": "bun tools/journeys/native-release.ts"
+    "native:verify-release": "bun tools/journeys/native-release.ts",
+    "proof": "test -s LemmaScript-files.txt && lsc check --backend=dafny --slow"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.0",
@@ -43,6 +44,7 @@
     "@typescript/native-preview": "7.0.0-dev.20260707.2",
     "effect": "4.1.6",
     "knip": "6.39.0",
+    "lemmascript": "0.6.14",
     "lint-staged": "17.6.0",
     "nx": "23.3.0",
     "oxfmt": "0.74.0",

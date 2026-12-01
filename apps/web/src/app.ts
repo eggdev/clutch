@@ -7,6 +7,7 @@ import {
   notesHomeLogic,
   notesSpaceId,
 } from '@features/notes/model/home';
+import { landingPage } from '@features/notes/model/landing-page';
 import { AppRoute } from '@repo/application/ui/routes';
 import { Button, Screen, Text } from '@repo/design-system/ui/web';
 import { Reports } from '@repo/sync/ui/reports';
@@ -17,6 +18,8 @@ const NotesScreen = Component.lazy('NotesScreen', async () => {
   const feature = await import('@features/notes/web/notes-screen');
   return feature.NotesScreen;
 });
+
+const landing = landingPage();
 
 const Home = Html.component(notesHomeDefinition)
   .make({
@@ -29,7 +32,7 @@ const Home = Html.component(notesHomeDefinition)
             h.div
               .class('flex flex-col gap-2')
               .children(
-                h.h1.class('text-heading font-semibold').children('Clutch'),
+                h.h1.class('text-heading font-semibold').children(landing.title),
                 Text(h)
                   .class('text-fg-muted')
                   .children(
@@ -37,7 +40,7 @@ const Home = Html.component(notesHomeDefinition)
                   ),
               ),
             Button(h, { primary: true, onPress: HomeMessage.ClickedOpenNotes() }).children(
-              'Open notes',
+              landing.action,
             ),
           ),
       ),
@@ -79,7 +82,7 @@ export const App = Html.component({
                 h.a
                   .attr('href', '/')
                   .class('font-sans text-label font-semibold text-fg focus-visible:shadow-focus')
-                  .children('Clutch'),
+                  .children(landing.title),
               ),
           ),
         AppRoute.match(route, {

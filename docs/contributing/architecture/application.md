@@ -99,3 +99,35 @@ callbacks and runner aliases. It is not a theorem prover for arbitrary helpers.
 Behavioral tests and platform journeys remain required. Tooling may use upstream
 Effect utilities, with an explicit root dependency. Existing product import,
 server, persistence and feature boundaries remain enforced.
+
+## Starter LemmaScript contracts
+
+The first contracts deliberately cover only landing content and the health
+response. Both platform views call `landingPage` in
+`features/notes/model/landing-page.ts`. The API calls `healthResponse` in
+`apps/api/src/health-response.ts`. Their LemmaScript postconditions prove the
+returned title/action and HTTP status/body. Neither function has a precondition
+or an external dependency.
+
+These are value guarantees, not proofs that a device boots, a view renders or a
+network request succeeds. The app-open journey and real HTTP health test retain
+those checks. Native runtime checks still require a leased device.
+
+`LemmaScript-files.txt` lists the selected source files. `lemmascript.json` uses
+JavaScript UTF-16 string semantics with the local Dafny library. Each source has
+committed `.dfy.gen` (generated) and `.dfy` (proof) files. Do not edit generated
+files or weaken specifications to make a failure pass. The upstream CLI checks
+that the proof differs from generated code only by additions.
+
+Install Dafny 4.11.0 from its official release for your platform and put `dafny`
+on PATH. Then run `mise exec -- bun run proof`. LemmaScript 0.6.14 is pinned in
+package.json and bun.lock. Use `bun x lsc regen --backend=dafny <file.ts>` after
+editing a verified source to preserve proof additions; review the resulting diff.
+
+The existing required CI validate job installs checksum-pinned Dafny, verifies
+all manifest entries with `--slow`, and rejects generated proof drift. It runs
+before affected-project validation on every PR and main push. Local validate
+continues to run compiler, policy and runtime tests; run proof separately when
+changing these contracts. No generator or additional contract DSL is introduced.
+
+Upstream instructions: https://docs.lemmascript.org/getting-started/.

@@ -17,7 +17,9 @@ device and its bound AGENT_DEVICE command.
 
 For the smallest starter checks, run `health` and `app-open`. The native equivalent
 is `app-open-native`, after installing a matching build on the leased device.
-These prove only HTTP 200 and landing-page visibility.
+These prove only HTTP 200 and landing-page visibility. The landing/health source
+contracts additionally run with `mise exec -- bun run proof` (Dafny 4.11.0 on
+PATH). Formal value guarantees and runtime observations are separate evidence.
 
 Read [features](./features/README.md). Changes to the queue use session-queue;
 changes to skill helpers use review-tools; installer changes use installer.
