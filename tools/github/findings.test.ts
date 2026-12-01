@@ -53,6 +53,16 @@ test('a review comment parses by its marker and head line, and anything else is 
     ],
   });
   expect(parseReview(agentReview(head))?.findings).toEqual([]);
+  // The posted comment escapes punctuation as HTML entities, as on #377.
+  const escaped = parseReview(
+    agentReview(head, [
+      '- owner `a.ts:60`: Owner findings: hard core&#58; the gate&#39;s proof&#44; weaker.',
+    ]),
+  );
+  expect(escaped?.findings[0]).toMatchObject({
+    rule: 'Owner findings',
+    message: "hard core: the gate's proof, weaker.",
+  });
   expect(parseReview(`## Agent review\nHead: ${head}\n- note \`a:1\`: R: m`)).toBeNull();
   expect(parseReview(`## Agent review\n<!-- clutch-agent-review -->\nHead: abc1234`)).toBeNull();
 });
