@@ -223,3 +223,15 @@ strip:
       capabilities.factory_observability:
         status: waived
         reason: The project records its own delivery metrics once it merges pull requests.
+      # The strip removes factory/. A project that restores it sets this back to adopted.
+      capabilities.factory_as_code:
+        status: waived
+        reason: The project has no factory tree until kickoff restores it for a project that runs the factory.
+      # Local CI of the Clutch checkout runs and posts the agent review, outside this repository,
+      # so doctor finds no review code here.
+      capabilities.ai_review_bot:
+        status: waived
+        reason: The local CI of the Clutch checkout runs the agent review, outside this repository.
+      capabilities.ai_review_blocking:
+        status: waived
+        reason: The local CI of the Clutch checkout posts the blocking agent-review status, outside this repository.
