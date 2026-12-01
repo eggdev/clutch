@@ -41,33 +41,24 @@ function reviewProblem(number: string, pr: Review) {
   return null;
 }
 
+/** Why `pr merge` takes no PR in a stack but the bottom one. */
+const stackRefusal = (trunk: string) =>
+  `Merge the bottom PR of the stack first; GitHub retargets the next one to ${trunk}.`;
+
 /**
- * Merges PR `number` with the session's own login, on the owner's word. A PR
- * on the trunk merges plainly, pinned to `head`, even at the bottom of a
- * stack, and falls back to `gh stack merge` only when GitHub refuses it for
- * its stack. A PR on another PR merges through `gh stack merge`. Returns the
- * merge commit.
+ * Merges PR `number` with the session's own login, on the owner's word, with
+ * a plain merge pinned to `head`, the checked commit. A stack merge would
+ * not keep that pin, so a PR that GitHub refuses for its stack is refused
+ * here too. Returns the merge commit.
  */
-async function mergeAsOwner(
-  run: Run,
-  number: string,
-  pr: { baseRefName: string; trunk: string; head: string },
-) {
-  const { baseRefName, trunk, head } = pr;
-  const viaStack = () =>
-    must(run, ['gh', 'stack', 'merge', number, '--merge', '--yes'], { inherit: true });
-  if (baseRefName === trunk) {
-    // The bottom of a stack merges plainly too, and GitHub moves the PR above onto the trunk.
-    const plain = await run(['gh', 'pr', 'merge', number, '--merge', '--match-head-commit', head]);
-    if (!plain.ok && /stack/iu.test(`${plain.err}${plain.out}`)) {
-      console.log(`GitHub counts #${number} as part of a stack. Merging through gh stack.`);
-      await viaStack();
-    } else if (!plain.ok) {
-      throw new Error(`gh pr merge ${number} failed: ${plain.err || plain.out}`);
-    }
-  } else {
-    // A PR on another PR merges into that branch, so only the stack merge takes it to the trunk.
-    await viaStack();
+async function mergeAsOwner(run: Run, number: string, pr: { trunk: string; head: string }) {
+  const { trunk, head } = pr;
+  const plain = await run(['gh', 'pr', 'merge', number, '--merge', '--match-head-commit', head]);
+  if (!plain.ok && /stack/iu.test(`${plain.err}${plain.out}`)) {
+    throw new Error(`GitHub refuses #${number} as part of a stack. ${stackRefusal(trunk)}`);
+  }
+  if (!plain.ok) {
+    throw new Error(`gh pr merge ${number} failed: ${plain.err || plain.out}`);
   }
   return must(run, [
     'gh',
@@ -81,10 +72,7 @@ async function mergeAsOwner(
   ]);
 }
 
-/**
- * The merge commit of PR `number`. A PR in a stack merges through GitHub's
- * asynchronous merge API, so this waits until GitHub reports the merge.
- */
+/** The merge commit of PR `number`, once GitHub reports the merge. */
 async function mergeCommit(
   run: Run,
   number: string,
@@ -199,10 +187,8 @@ async function mergeOpen(
     );
   }
   const trunk = await defaultBranch(run);
-  if (!options.owner && baseRefName !== trunk) {
-    throw new Error(
-      `#${number} is stacked on ${baseRefName}. Merge the PR below it first, or merge the stack with --owner once the owner tells you to.`,
-    );
+  if (baseRefName !== trunk) {
+    throw new Error(`#${number} is stacked on ${baseRefName}. ${stackRefusal(trunk)}`);
   }
   // The owner's word skips the judge, never the checks.
   const { status, code } = await waitForChecks(run, number, clock, timing);
@@ -220,7 +206,7 @@ async function mergeOpen(
   }
   if (options.owner) {
     await trustedGreen(run, number, trunk, pr.headRefOid);
-    return mergeAsOwner(run, number, { baseRefName, trunk, head: pr.headRefOid });
+    return mergeAsOwner(run, number, { trunk, head: pr.headRefOid });
   }
   // The judge reads its settings from the default branch, so this PR cannot change them.
   const merged = await judge(

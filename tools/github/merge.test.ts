@@ -113,34 +113,45 @@ test('merge runs only from a clean checkout at the default branch tip', async ()
   expect(await runPr(['merge', '17', '--owner'], notes.run, noWrite, fakeClock())).toBe(0);
 });
 
-test('the bottom of a stack merges plainly at its pinned head, with no stack merge', async () => {
-  // As #371 with #376 on top: gh stack merge failed, and the plain merge worked.
+test('the bottom of a stack merges plainly at its pinned head, as #371 did under #376', async () => {
   const gh = mergingWithFinding(
     [],
-    [
-      ['gh pr list --state open --base cl-027', { out: '[{"number":18}]' }],
-      ['gh stack merge', { ok: false, err: '' }],
-    ],
+    [['gh pr list --state open --base cl-027', { out: '[{"number":18}]' }]],
   );
   expect(await runPr(['merge', '17', '--owner'], gh.run, noWrite, fakeClock())).toBe(0);
   expect(gh.calls).toContain(`gh pr merge 17 --merge --match-head-commit ${headSha}`);
-  expect(gh.calls.some((call) => call.startsWith('gh stack merge'))).toBe(false);
+  expect(gh.calls.some((call) => call.startsWith('gh stack'))).toBe(false);
 });
 
-test('merge falls back to the stack when GitHub refuses a plain merge for its stack', async () => {
-  const gh = mergingWithFinding(
+test('merge refuses a PR in the middle of a stack, or one GitHub refuses for its stack', async () => {
+  const bottomFirst =
+    'Merge the bottom PR of the stack first; GitHub retargets the next one to main.';
+  const middle = mergingWithFinding([], [openPr('17', headSha, { baseRefName: 'cl-026' })]);
+  for (const args of [
+    ['merge', '17'],
+    ['merge', '17', '--owner'],
+  ]) {
+    await expect(runPr(args, middle.run, noWrite, fakeClock())).rejects.toThrow(
+      `#17 is stacked on cl-026. ${bottomFirst}`,
+    );
+  }
+  const refused = mergingWithFinding(
     [],
     [['gh pr merge 17 --merge', { ok: false, err: 'GraphQL: Pull request is part of a stack' }]],
   );
-  expect(await runPr(['merge', '17', '--owner'], gh.run, noWrite, fakeClock())).toBe(0);
-  expect(gh.calls).toContain('gh stack merge 17 --merge --yes');
-  const refused = mergingWithFinding(
+  await expect(
+    runPr(['merge', '17', '--owner'], refused.run, noWrite, fakeClock()),
+  ).rejects.toThrow(`GitHub refuses #17 as part of a stack. ${bottomFirst}`);
+  for (const gh of [middle, refused]) {
+    expect(gh.calls.some((call) => call.startsWith('gh stack'))).toBe(false);
+  }
+  const broken = mergingWithFinding(
     [],
     [['gh pr merge 17 --merge', { ok: false, err: 'Pull request is not mergeable' }]],
   );
-  await expect(
-    runPr(['merge', '17', '--owner'], refused.run, noWrite, fakeClock()),
-  ).rejects.toThrow('not mergeable');
+  await expect(runPr(['merge', '17', '--owner'], broken.run, noWrite, fakeClock())).rejects.toThrow(
+    'not mergeable',
+  );
 });
 
 /** A green, low-risk agent PR 7, judged in the session, with the default branch's clutch.yaml `config`. */
