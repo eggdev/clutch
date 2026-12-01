@@ -11,9 +11,9 @@ Add `agent-review` to a repository's PR `checks` in
 [local-ci](../../apps/local-ci/README.md#add-a-repository) for repository setup.
 
 The default command uses `claude -p` with read tools and structured JSON output.
-`agent_review.command` selects `[claude, -p]` or `[codex, exec]`, optionally with
-`--model <id>`. Legacy Codex read-only arguments are accepted. Other options are
-rejected, so repository configuration cannot override isolation flags.
+`agent_review.command` selects the Claude executable, optionally with
+`--model <id>`. Other providers and options are rejected, so repository
+configuration cannot override isolation flags.
 `agent_review.timeout_minutes` defaults to 30. The CLI must already be logged in
 as the service user; login stays in the agent's own account storage.
 
@@ -27,11 +27,8 @@ Claude runs with `--restricted`, `--safe-mode`, empty `--setting-sources`, hooks
 disabled through `--settings`, and `--strict-mcp-config` with an empty MCP config.
 Skills, commands and Chrome are disabled. Its only tools are Read, Glob and Grep,
 confined to the fresh directory. User/project settings and pre-approved tool
-permissions are ignored. Codex uses `--ignore-user-config`, `--ignore-rules` and
-`--sandbox read-only`; hooks, plugins, agents and command tools are disabled.
-Codex receives the full input on stdin and has empty MCP configuration and no
-web search. These flags were checked against the installed CLI help and feature
-list. No fallback command runs.
+permissions are ignored. These flags were checked against the installed Claude
+CLI help. No fallback command runs.
 
 The child environment is an allowlist of PATH, HOME, locale, terminal and TLS
 certificate paths, plus NO_COLOR. GitHub, provider, 1Password and arbitrary

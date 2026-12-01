@@ -95,9 +95,9 @@ the job before it starts; an intentionally empty alternative uses `NAME=`.
 `agent-review` is a reserved host check, executed outside act. Add it to PR
 `checks` to use the machine's logged-in agent, with no API token or secrets file.
 The default command is `claude -p` with read tools and structured output. Configure
-one alternative per repository with `agent_review.command` (an argv array), for
-example `[codex, exec]`. Only provider selection and `--model <id>` can be
-configured; fixed isolation arguments cannot be overridden.
+the Claude executable and model with `agent_review.command`, for example
+`[claude, -p, --model, sonnet]`. Other providers are rejected; fixed isolation
+arguments cannot be overridden.
 The service applies fixed isolation flags and an environment allowlist.
 `agent_review.timeout_minutes` defaults to 30. Missing CLI, login failure,
 malformed output or timeout reports an error. The check posts its findings list
