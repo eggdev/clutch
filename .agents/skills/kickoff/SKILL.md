@@ -105,28 +105,32 @@ full gate.
 
 ### 0. Read
 
-1. In a new project, start a branch with `git switch -c kickoff`. Run
+1. Run `mise exec -- bun tools/prereqs.ts`. It shows in one screen which of
+   Docker, `act`, the Claude CLI and its login, Tailscale, the `gh` login,
+   mise and the device pool this machine has, and what each missing one
+   blocks. Tell the owner what is missing and go on: it gates nothing.
+2. In a new project, start a branch with `git switch -c kickoff`. Run
    `mise exec -- bun tools/kickoff-strip.ts`, then `mise exec -- bun install`,
    and commit the result as `chore: strip Clutch records`. The strip reaches
    `main` with the first feature, in one pull request.
    `gh repo create --template` copies Clutch's tracker, friction log,
-   changelog, pending changesets, benchmarks, fleet, baselines and the owner's
-   factory runner, which becomes a placeholder. The script applies `strip:` in
+   changelog, pending changesets, fleet, baselines, local CI and the factory
+   tree. The script applies `strip:` in
    `clutch.files.yaml`. It names the project and its ticket prefix in
    `clutch.yaml` after the origin repository: `example/shop` gives `shop` and
    `SHOP`. It refuses in Clutch itself, after an install and after kickoff, so
    skip it when it refuses.
-2. Register the repository with local CI, as
+3. Register the repository with local CI, as
    [add a repository](https://github.com/eggdev/clutch/blob/main/apps/local-ci/README.md#add-a-repository)
    says, then apply the ruleset with `mise exec -- bun run clutch ruleset --apply`.
    CI runs on local runners, not GitHub Actions. When the owner has no runner
    yet, file the step as an issue at close.
-3. Read `AGENTS.md`, `KICKOFF.md`, `docs/contributing/project-intent.md` and
+4. Read `AGENTS.md`, `KICKOFF.md`, `docs/contributing/project-intent.md` and
    `docs/principles/index.md`.
-4. Read `git config user.name`. That is the owner unless they say otherwise.
-5. If the repository has code beyond the template, survey it. Draft from the
+5. Read `git config user.name`. That is the owner unless they say otherwise.
+6. If the repository has code beyond the template, survey it. Draft from the
    code, and ask only what the code cannot answer.
-6. Ask one open question: "Tell me what you want to build. Who is it for,
+7. Ask one open question: "Tell me what you want to build. Who is it for,
    what do they do with it, and why now? Say as much as you like."
 
 ### 1. Decisions
@@ -165,21 +169,21 @@ Replace the notes example with the first feature of the product. This is an
 expected step. The contract check and the weaker-journey check treat the
 removal as no break only while the base is the template's starter: the root
 commit that `gh repo create --template` made, with KICKOFF.md and no install
-manifest (`starterAt` in `tools/kickoff-strip.ts`). So the strip, the removal
-and the first feature go in one pull request, and nothing else reaches `main`
-before it.
+manifest (`starterAt` in `tools/kickoff-strip.ts`). On the same base,
+`clutch risk` lets through what the strip itself removes, such as
+`.gitleaksignore` and the template owner's login, so the judge does not hold
+this pull request for them. So the strip, the removal and the first feature
+go in one pull request, and nothing else reaches `main` before it.
 
 1. Pick the feature that reaches the activation event from project intent.
-2. Remove the notes example: `packages/notes`, `features/notes`, the `Notes`
-   route in `packages/application/ui/routes.ts`, its gate in
-   `oxlint.config.ts`, its entries in `tsconfig.json`, each app's
-   `package.json`, `lib/packages.ts` and `src/app.ts`, `apps/api/src`
-   (including `WebhookSignatureTest` in `apps/api/src/test/socket.ts`), the
-   primitives registry, the notes, `app-open` and `app-open-native` flows in
-   `.agents/skills/verify/verification.json`, and
-   `.agents/skills/verify/features/README.md`. Remove each test that only
-   exercised notes. Keep `packages/access` and the sync
-   engine.
+2. Remove the notes example with
+   `mise exec -- bun tools/kickoff-remove-example.ts`. It deletes
+   `packages/notes` and `features/notes`, unwires them from the routes, the
+   lint gate, the tsconfigs, each app, the primitives registry and the verify
+   flows, rewrites the native app test, and refreshes the lockfile and the
+   contract snapshot. The tree it leaves typechecks, and Home shows a
+   placeholder. It refuses unless the branch starts from the starter. Keep
+   `packages/access` and the sync engine.
 3. Generate the feature with
    `mise exec -- bun nx g @tools/generators:feature <name>`, and its packages
    with their [generators](../../../docs/contributing/setup/nx.md#generators).
@@ -228,6 +232,6 @@ The follow-up groups. Each issue links the pages of its group, and the
 | User docs | `docs/users/` | Always |
 | Guardrails | `.github/CODEOWNERS` owner handle, Codex hook trust, the weekly gardening agent (`harness-engineering.md`) | Always |
 | Local CI | Register the repository and apply the ruleset, when phase 0 could not | No runner yet |
-| Factory | Replace the placeholder runner in `factory/runners/` with the machine that runs the stage agents, and check `factory/models.yaml` | The product uses the factory |
+| Factory | Restore the tree with `git checkout $(git rev-list --max-parents=0 HEAD) -- factory/`, delete `factory/benchmarks/`, replace the owner's runner in `factory/runners/` with the machine that runs the stage agents, check `factory/models.yaml`, and set `factory_as_code: adopted` in `clutch.yaml`. | The product uses the factory |
 | Native | `@expo/fingerprint`, the first fingerprint, a native journey and the first device run. See [native builds and devices](../../../docs/contributing/setup/native.md) | iOS or Android is on |
 | Remove a host | Delete an unselected Effect UI host, its dependencies and registry entries. See [client architecture](../../../docs/contributing/architecture/client.md) | A platform is off |

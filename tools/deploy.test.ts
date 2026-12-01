@@ -12,11 +12,12 @@ const configured = 'deploy:\n  command: [bun, ship]\n  url: https://x.test\n';
 
 /**
  * The repository and default branch that `gh` sees from the checkout, and git:
- * abc1234 is a commit on origin/main.
+ * abc1234 is the tip of origin/main, and its clutch.yaml is `yaml`.
  */
-const repo: Array<[string, Partial<Result>]> = [
+const answers = (yaml: string | null = configured): Array<[string, Partial<Result>]> => [
   ['gh repo view --json nameWithOwner', { out: 'acme/shop\n' }],
   ['gh repo view --json defaultBranchRef', { out: 'main\n' }],
+  [`git -C ${root} show`, yaml === null ? { ok: false, err: 'no clutch.yaml' } : { out: yaml }],
   ['git -C', { out: 'abc1234\n' }],
   ['gh issue list', { out: '[]' }],
   ['gh issue create', { out: 'https://github.com/acme/shop/issues/9\n' }],
@@ -72,17 +73,19 @@ test('the template, before kickoff, needs no deploy', async () => {
   expect(deployProblem(root)).toBeNull();
 });
 
-test('with no deploy, nothing runs and no status is posted', async () => {
-  const lines: Array<string> = [];
-  const gh = fake([]);
-  expect(await deploy(root, gh.run, 'abc1234', (l) => lines.push(l))).toBe(0);
-  expect(lines[0]).toContain('names no `deploy:`');
-  expect(gh.calls).toEqual([]);
+test('with no deploy on the tip, nothing runs and no status is posted', async () => {
+  for (const yaml of [null, 'mode: doctor\n']) {
+    const lines: Array<string> = [];
+    const gh = fake(answers(yaml));
+    expect(await deploy(root, gh.run, 'abc1234', (l) => lines.push(l))).toBe(0);
+    expect(lines.at(-1)).toBe('clutch.yaml names no `deploy:`. Nothing deployed.');
+    expect(gh.calls).not.toContain('bun ship');
+    expect(statuses(gh)).toEqual([]);
+  }
 });
 
 test('a proven deploy posts a green deploy status and asks no one', async () => {
-  await writeFile(path.join(root, 'clutch.yaml'), configured);
-  const gh = fake(repo);
+  const gh = fake(answers());
   expect(await deploy(root, gh.run, 'abc1234', () => {})).toBe(0);
   expect(gh.calls).toContain('bun ship');
   expect(statuses(gh)).toEqual(['abc1234 success']);
@@ -90,11 +93,10 @@ test('a proven deploy posts a green deploy status and asks no one', async () => 
 });
 
 test('a commit that is not the tip of origin/main is not deployed', async () => {
-  await writeFile(path.join(root, 'clutch.yaml'), configured);
   const lines: Array<string> = [];
   const gh = fake([
     [`git -C ${root} rev-parse --verify refs/remotes/origin/main`, { out: 'def5678\n' }],
-    ...repo,
+    ...answers(),
   ]);
   expect(await deploy(root, gh.run, 'abc1234', (l) => lines.push(l))).toBe(1);
   expect(lines.at(-1)).toBe(
@@ -105,9 +107,8 @@ test('a commit that is not the tip of origin/main is not deployed', async () => 
 });
 
 test('a failed deploy command posts a red deploy status, proves nothing and asks the owner', async () => {
-  await writeFile(path.join(root, 'clutch.yaml'), configured);
   const lines: Array<string> = [];
-  const gh = fake([['bun ship', { ok: false, err: 'host down' }], ...repo]);
+  const gh = fake([['bun ship', { ok: false, err: 'host down' }], ...answers()]);
   expect(await deploy(root, gh.run, 'abc1234', (l) => lines.push(l))).toBe(1);
   expect(lines).toContain('The deploy failed: host down');
   expect(statuses(gh)).toEqual(['abc1234 failure']);
@@ -116,8 +117,7 @@ test('a failed deploy command posts a red deploy status, proves nothing and asks
 });
 
 test('a production journey that fails once and then passes is green', async () => {
-  await writeFile(path.join(root, 'clutch.yaml'), configured);
-  const gh = fake([...repo, ['bun tools/journeys/run.ts', [{ ok: false }, { ok: true }]]]);
+  const gh = fake([...answers(), ['bun tools/journeys/run.ts', [{ ok: false }, { ok: true }]]]);
   expect(await deploy(root, gh.run, 'abc1234', () => {})).toBe(0);
   // One flaky run asks no one.
   expect(statuses(gh)).toEqual(['abc1234 success']);
@@ -125,15 +125,16 @@ test('a production journey that fails once and then passes is green', async () =
 });
 
 test('a status that cannot be posted fails the deploy', async () => {
-  await writeFile(path.join(root, 'clutch.yaml'), configured);
-  const gh = fake([...repo, ['gh api --method POST', { ok: false, err: 'HTTP 403' }]]);
+  const gh = fake([...answers(), ['gh api --method POST', { ok: false, err: 'HTTP 403' }]]);
   await expect(deploy(root, gh.run, 'abc1234', () => {})).rejects.toThrow('HTTP 403');
 });
 
 test('two production failures post a red status and ask the owner, and revert nothing', async () => {
-  await writeFile(path.join(root, 'clutch.yaml'), configured);
   const lines: Array<string> = [];
-  const gh = fake([['bun tools/journeys/run.ts', { ok: false, err: 'sign-in failed' }], ...repo]);
+  const gh = fake([
+    ['bun tools/journeys/run.ts', { ok: false, err: 'sign-in failed' }],
+    ...answers(),
+  ]);
   expect(await deploy(root, gh.run, 'abc1234', (l) => lines.push(l))).toBe(1);
   expect(lines.at(-1)).toBe(
     'The production proof failed: https://x.test failed its core journeys twice.',
@@ -149,8 +150,8 @@ test('two production failures post a red status and ask the owner, and revert no
 });
 
 /** A runner that runs git and the deploy command for real, and answers `gh`, `bun` and the journeys. */
-function machine(answers: Array<[string, Partial<Result>]> = []) {
-  const github = fake([...answers, ...repo.filter(([prefix]) => prefix.startsWith('gh '))]);
+function machine(extra: Array<[string, Partial<Result>]> = []) {
+  const github = fake([...extra, ...answers().filter(([prefix]) => prefix.startsWith('gh '))]);
   const run: Parameters<typeof deploy>[1] = async (command, options) => {
     if (command[0] === 'gh' || command[0] === 'bun') {
       return github.run(command);
@@ -223,6 +224,29 @@ test('deploy ships exactly the commit from a clean worktree, never the checkout'
   expect(git(checkout, 'worktree', 'list').split('\n')).toHaveLength(1);
 });
 
+test('pr merge from a checkout before the merge deploys the tip that adds deploy:', async () => {
+  const { checkout, shipped } = await clone();
+  const yaml = await readFile(path.join(checkout, 'clutch.yaml'), 'utf-8');
+  const push = async (text: string, message: string) => {
+    await writeFile(path.join(checkout, 'clutch.yaml'), text);
+    git(checkout, 'commit', '--quiet', '--no-verify', '--all', '-m', message);
+    git(checkout, 'push', '--quiet', '--no-verify', 'origin', 'HEAD:main');
+    return git(checkout, 'rev-parse', 'HEAD');
+  };
+  await push('mode: kickoff\n', 'chore: a fresh project names no deploy');
+  // The checkout of pr merge, from before the merge: no `deploy:`, and a stale origin/main.
+  const before = path.join(root, 'before');
+  git(root, 'clone', '--quiet', path.join(root, 'remote.git'), before);
+  // The merge of kickoff's first PR adds `deploy:` on origin/main.
+  const tip = await push(yaml, 'feat: kickoff names the deploy');
+  const host = machine();
+  expect(await deploy(before, host.run, tip, () => {})).toBe(0);
+  expect(await readFile(shipped, 'utf-8')).toBe(`${tip}\nv1\n`);
+  expect(host.calls).toContain(
+    `gh api --method POST repos/acme/shop/statuses/${tip} -f state=success -f context=deploy -f description=Proven on https://x.test.`,
+  );
+});
+
 test('deploy refuses a commit that is not on origin/main', async () => {
   const { checkout, shipped } = await clone();
   await writeFile(path.join(checkout, 'app.txt'), 'local\n');
@@ -262,17 +286,14 @@ test('production must report the deployed commit before the journeys prove it', 
   let reported = 'abc1234';
   const server = Bun.serve({ port: 0, fetch: () => new Response(`${reported}\n`) });
   try {
-    await writeFile(
-      path.join(root, 'clutch.yaml'),
-      `${configured}  revision: http://127.0.0.1:${server.port}/revision\n`,
-    );
-    const right = fake(repo);
+    const yaml = `${configured}  revision: http://127.0.0.1:${server.port}/revision\n`;
+    const right = fake(answers(yaml));
     expect(await deploy(root, right.run, 'abc1234', () => {})).toBe(0);
     expect(statuses(right)).toEqual(['abc1234 success']);
 
     reported = 'def5678';
     const lines: Array<string> = [];
-    const stale = fake(repo);
+    const stale = fake(answers(yaml));
     expect(await deploy(root, stale.run, 'abc1234', (l) => lines.push(l))).toBe(1);
     expect(lines.at(-1)).toContain('reports "def5678", not abc1234');
     expect(statuses(stale)).toEqual(['abc1234 failure']);

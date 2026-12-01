@@ -2,6 +2,7 @@ import { lstat, mkdir, readdir, readFile, realpath, rm, writeFile } from 'node:f
 import path from 'node:path';
 
 import { collectReferences } from '@tools/check-docs-file-refs';
+import { dropPrimitives, isGone, registryFile } from '@tools/kickoff-primitives';
 import { isNode, parse, parseDocument } from 'yaml';
 
 /**
@@ -11,8 +12,10 @@ import { isNode, parse, parseDocument } from 'yaml';
  * writes each `write` path with its text, drops each `config.drop` key from
  * clutch.yaml and sets each `config.set` key. A text value of `config.set`
  * may name `{name}`, the repository name of the origin, and `{prefix}`, the
- * ticket prefix made from it. A doc link to a file that it
- * removed then points at Clutch's copy on GitHub, so the doc still resolves.
+ * ticket prefix made from it. It drops each primitive of the registry whose
+ * code it removed. A doc link to a file that it removed, or to a file in a
+ * folder that it removed, then points at Clutch's copy on GitHub, so the doc
+ * still resolves.
  *
  * It refuses in Clutch itself (any remote that names the template), in a
  * checkout with no remote, in a project that the installer set up, and after
@@ -22,7 +25,7 @@ import { isNode, parse, parseDocument } from 'yaml';
  * The same rule tells the contract and journey checks when a base commit is
  * still the template's starter: see `starterAt`.
  */
-type Strip = {
+export type Strip = {
   remove: Array<string>;
   empty: Array<string>;
   write: Record<string, string>;
@@ -223,7 +226,7 @@ async function empty(root: string, item: string) {
 }
 
 /** The segments of a dotted key of clutch.yaml. A segment that names an object's prototype throws. */
-function keyPath(key: string) {
+export function keyPath(key: string) {
   const at = key.split('.');
   if (at.some((part) => ['__proto__', 'constructor', 'prototype'].includes(part))) {
     throw new Error(
@@ -231,6 +234,14 @@ function keyPath(key: string) {
     );
   }
   return at;
+}
+
+/** The YAML writer spaces flow maps its own way. The project's formatter puts them back. */
+function format(file: string) {
+  const run = Bun.spawnSync([process.execPath, 'x', 'oxfmt', file], { cwd: import.meta.dir });
+  if (run.exitCode !== 0) {
+    throw new Error(`oxfmt could not format ${path.basename(file)}: ${run.stderr}`);
+  }
 }
 
 /**
@@ -263,11 +274,7 @@ async function editConfig(root: string, config: Strip['config'], name: string) {
     return [];
   }
   await writeFile(file, doc.toString());
-  // The YAML writer spaces flow maps its own way. The project's formatter puts them back.
-  const format = Bun.spawnSync([process.execPath, 'x', 'oxfmt', file], { cwd: import.meta.dir });
-  if (format.exitCode !== 0) {
-    throw new Error(`oxfmt could not format clutch.yaml: ${format.stderr}`);
-  }
+  format(file);
   return changed.map((key) => `clutch.yaml ${key}`);
 }
 
@@ -278,7 +285,7 @@ async function relink(root: string, gone: Array<string>, repo: string) {
     const content = await readFile(path.join(root, file), 'utf-8');
     const lines = content.split('\n');
     const stale = collectReferences(file, content).filter(
-      (reference) => reference.kind === 'link' && gone.includes(reference.path),
+      (reference) => reference.kind === 'link' && isGone(gone, reference.path),
     );
     for (const { line, path: target } of stale) {
       lines[line - 1] = (lines[line - 1] ?? '').replaceAll(
@@ -319,6 +326,7 @@ export async function strip(root: string, name = ''): Promise<StripResult> {
     ...list.strip.empty,
     ...Object.keys(write),
     'clutch.yaml',
+    registryFile,
   ]) {
     await guard(root, item);
   }
@@ -346,7 +354,10 @@ export async function strip(root: string, name = ''): Promise<StripResult> {
       written.push(item);
     }
   }
-  emptied.push(...(await editConfig(root, list.strip.config, name)));
+  emptied.push(
+    ...(await editConfig(root, list.strip.config, name)),
+    ...(await dropPrimitives(root, removed, format)),
+  );
   const repo = await templateRepo(root);
   const relinked = repo ? await relink(root, removed, repo) : [];
   return { removed, emptied, written, relinked };

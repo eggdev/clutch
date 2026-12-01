@@ -11,10 +11,11 @@ import type { Result } from '@tools/github/stack';
 let root = '';
 const configured = 'deploy:\n  command: [bun, ship]\n  url: https://x.test\n';
 
-/** acme/shop on GitHub, and abc1234 on its origin/main. */
-const repo: Array<[string, Partial<Result>]> = [
+/** acme/shop on GitHub, and abc1234 on its origin/main, whose clutch.yaml names the deploy. */
+const repo = (): Array<[string, Partial<Result>]> => [
   ['gh repo view --json nameWithOwner', { out: 'acme/shop\n' }],
   ['gh repo view --json defaultBranchRef', { out: 'main\n' }],
+  [`git -C ${root} show`, { out: configured }],
   ['git -C', { out: 'abc1234\n' }],
 ];
 
@@ -25,7 +26,6 @@ const realState = process.env['XDG_STATE_HOME'];
 beforeEach(async () => {
   root = await mkdtemp(path.join(tmpdir(), 'deploy-lock-'));
   process.env['XDG_STATE_HOME'] = path.join(root, 'state');
-  await writeFile(path.join(root, 'clutch.yaml'), configured);
 });
 afterEach(async () => {
   if (realState === undefined) {
@@ -37,7 +37,7 @@ afterEach(async () => {
 });
 
 test('one deploy runs at a time on the machine, so no proof sees another deploy', async () => {
-  const github = fake(repo);
+  const github = fake(repo());
   const gate = Promise.withResolvers<null>();
   const shipping = Promise.withResolvers<null>();
   const waiting = Promise.withResolvers<string>();
@@ -77,7 +77,7 @@ async function deadPid() {
 test('a lock left by a process that is gone is taken over', async () => {
   await mkdir(machineState(), { recursive: true, mode: 0o700 });
   await writeFile(path.join(machineState(), 'deploy.lock'), `old-token ${await deadPid()}\n`);
-  expect(await deploy(root, fake(repo).run, 'abc1234', () => {})).toBe(0);
+  expect(await deploy(root, fake(repo()).run, 'abc1234', () => {})).toBe(0);
   expect(await Bun.file(path.join(machineState(), 'deploy.lock')).exists()).toBe(false);
 });
 

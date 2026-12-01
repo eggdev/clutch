@@ -188,11 +188,19 @@ async function shipAndProve(
   );
 }
 
+/** The `deploy:` that the clutch.yaml of `commit` names, or null. */
+async function deployAt(run: Run, root: string, commit: string) {
+  const file = await run(['git', '-C', root, 'show', `${commit}:clutch.yaml`]);
+  return file.ok ? ((parse(file.out) as { deploy?: Deploy } | null)?.deploy ?? null) : null;
+}
+
 /**
- * Deploys the tip of the remote default branch, with the clutch.yaml of the
- * checkout at `root`, and proves it. Returns the exit code. A given `sha` must
- * be that tip: a deploy of an older commit would roll back newer work, so it
- * is refused. With no `deploy:` it does nothing and posts no status.
+ * Deploys the tip of the remote default branch, with the clutch.yaml of that
+ * tip, and proves it. Returns the exit code. The checkout at `root` only
+ * fetches: `pr merge` passes its checkout from before the merge, and the merge
+ * may be the one that adds `deploy:`. A given `sha` must be that tip: a deploy
+ * of an older commit would roll back newer work, so it is refused. When the
+ * tip names no `deploy:`, it does nothing and posts no status.
  */
 export async function deploy(
   root: string,
@@ -200,11 +208,6 @@ export async function deploy(
   sha: string | undefined,
   log: (line: string) => void,
 ) {
-  const config = deployOf(root);
-  if (!config) {
-    log('clutch.yaml names no `deploy:`. Nothing deployed.');
-    return 0;
-  }
   const repo = await must(run, [
     'gh',
     'repo',
@@ -230,6 +233,11 @@ export async function deploy(
       `+refs/heads/${branch}:${main}`,
     ]);
     const tip = await must(run, ['git', '-C', root, 'rev-parse', '--verify', `${main}^{commit}`]);
+    const config = await deployAt(run, root, tip);
+    if (!config) {
+      log('clutch.yaml names no `deploy:`. Nothing deployed.');
+      return 0;
+    }
     const commit =
       sha === undefined
         ? tip
