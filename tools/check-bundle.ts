@@ -145,33 +145,34 @@ export function bundleProblems(dist: string, budget: number): Counted {
  * repository with no client app has no first screen.
  */
 export function checkBundle(root: string): Array<Counted & { app: string }> {
+  const apps = clientApps(root).filter((name) => isWebApp(manifestOf(root, name)));
+  if (apps.length === 0) {
+    return [];
+  }
   const budget = moduleBudget(root);
-  return clientApps(root)
-    .filter((name) => isWebApp(manifestOf(root, name)))
-    .map((name) => {
-      const scripts = manifestOf(root, name).scripts ?? {};
-      const app = `apps/${name}`;
-      const failed = (problem: string) => ({ app, problems: [problem], modules: 0, page: '' });
-      if (!scripts['build:web']) {
-        return failed(
-          `${app}: has no \`build:web\` script, so its first screen cannot be checked. Add the script that builds the web client.`,
-        );
-      }
-      const build = Bun.spawnSync(['bun', 'run', 'build:web'], { cwd: path.join(root, app) });
-      if (build.exitCode !== 0) {
-        return failed(`${app}: \`build:web\` failed:\n${build.stderr.toString()}`);
-      }
-      const dist = ['dist/client', 'dist']
-        .map((folder) => path.join(root, app, folder))
-        .find((folder) => existsSync(path.join(folder, '.vite/manifest.json')));
-      return dist
-        ? { app, ...bundleProblems(dist, budget) }
-        : failed(`${app}: \`build:web\` wrote no manifest in dist/client or dist.`);
-    });
+  return apps.map((name) => {
+    const scripts = manifestOf(root, name).scripts ?? {};
+    const app = `apps/${name}`;
+    const failed = (problem: string) => ({ app, problems: [problem], modules: 0, page: '' });
+    if (!scripts['build:web']) {
+      return failed(
+        `${app}: has no \`build:web\` script, so its first screen cannot be checked. Add the script that builds the web client.`,
+      );
+    }
+    const build = Bun.spawnSync(['bun', 'run', 'build:web'], { cwd: path.join(root, app) });
+    if (build.exitCode !== 0) {
+      return failed(`${app}: \`build:web\` failed:\n${build.stderr.toString()}`);
+    }
+    const dist = ['dist/client', 'dist']
+      .map((folder) => path.join(root, app, folder))
+      .find((folder) => existsSync(path.join(folder, '.vite/manifest.json')));
+    return dist
+      ? { app, ...bundleProblems(dist, budget) }
+      : failed(`${app}: \`build:web\` wrote no manifest in dist/client or dist.`);
+  });
 }
 
 if (import.meta.main) {
-  const budget = moduleBudget(process.cwd());
   const results = checkBundle(process.cwd());
   const problems = results.flatMap((result) => result.problems);
   if (problems.length) {
@@ -187,6 +188,7 @@ if (import.meta.main) {
   } else if (results.length === 0) {
     console.log('No client app in this repository, so there is no first screen to check.');
   } else {
+    const budget = moduleBudget(process.cwd());
     for (const { app, modules, page } of results) {
       console.log(
         `The largest first screen of ${app} is ${page}: ${modules} modules load before the first paint, of ${budget} allowed, and none uses the removed UI stack.`,

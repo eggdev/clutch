@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test';
+import path from 'node:path';
 
-import { bundleProblems, firstScreen, moduleBudget } from '@tools/check-bundle';
+import { bundleProblems, checkBundle, firstScreen, moduleBudget } from '@tools/check-bundle';
 import { inRepo } from '@tools/testing/in-repo';
 
 const budget = 391;
@@ -140,4 +141,41 @@ test('a missing or invalid module budget needs a project setting', async () => {
       expect(() => moduleBudget(root)).toThrow('positive integer');
     });
   }
+});
+
+test('a repository without web apps needs no bundle budget, through the API or CLI', async () => {
+  for (const apps of [
+    {},
+    { 'apps/api/package.json': JSON.stringify({ nx: { tags: ['platform:server'] } }) },
+    { 'apps/native/package.json': JSON.stringify({ dependencies: { expo: '*' } }) },
+  ]) {
+    await inRepo(
+      {
+        'clutch.yaml':
+          'schemaVersion: 1\nproject: api\ntemplate: {repo: acme/template}\ncapabilities: {}\n',
+        ...apps,
+      },
+      (root) => {
+        expect(checkBundle(root)).toEqual([]);
+        const run = Bun.spawnSync(
+          [process.execPath, path.join(import.meta.dir, 'check-bundle.ts')],
+          { cwd: root },
+        );
+        expect(run.exitCode).toBe(0);
+        expect(run.stdout.toString()).toContain('no first screen to check');
+      },
+    );
+  }
+});
+
+test('a web app still requires a module budget', async () => {
+  await inRepo(
+    {
+      'clutch.yaml': '{}',
+      'apps/web/package.json': JSON.stringify({ dependencies: { '@effect/ui': '*' } }),
+    },
+    (root) => {
+      expect(() => checkBundle(root)).toThrow('Set bundle.max_modules');
+    },
+  );
 });

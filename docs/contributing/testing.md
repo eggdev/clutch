@@ -121,8 +121,8 @@ journey:
 
 ## Slow tests
 
-`tools/test-budget.ts` fails a `bun test` target that takes longer than its
-budget. It then lists the 10 slowest test files and the 10 slowest tests, each
+`tools/test-budget.ts` warns when a passing suite exceeds its time budget.
+Real test failures still block the target. An over-budget run lists the 10 slowest test files and the 10 slowest tests, each
 with its time. Run `bun tools/test-budget.ts --report 60 -- bun test <path>` to
 see the same list when the run passes. The times come from a JUnit report that
 Bun writes to a temporary file, so they show locally as well as in CI. A test
