@@ -14,10 +14,11 @@ import { toMaestro } from '@tools/journeys/maestro';
 import type { FlowOptions, MaestroFlow } from '@tools/journeys/maestro';
 import { budgetsOf, deviceRuns, failedRuns, writeMeasures } from '@tools/journeys/measures';
 import { deviceBuildProblem } from '@tools/journeys/native-build';
-import { runFolder, runNetwork, runParts } from '@tools/journeys/native-parts';
+import { runFolder, runNetwork, runParts, runSettings } from '@tools/journeys/native-parts';
 import type { Network } from '@tools/journeys/native-parts';
 import { appIdOfApp, expoFingerprint } from '@tools/native/build';
 import type { FingerprintTool } from '@tools/native/build';
+import { devicePortOf, deviceUrl } from '@tools/native/build-machine';
 import type { DevServer, LinkOptions } from '@tools/native/dev-link';
 import { DeviceHostError, deviceHost, deviceName, installedOn } from '@tools/native/device-host';
 import type { DeviceHost, Platform } from '@tools/native/device-host';
@@ -60,35 +61,6 @@ function schemeOf(root: string): string | undefined {
   }
   const scheme: unknown = JSON.parse(readFileSync(config, 'utf-8')).expo?.scheme;
   return typeof scheme === 'string' ? scheme : undefined;
-}
-
-/**
- * The settings of one run. `devOrganization` gives the run an organization of its own, as on
- * web, and a `tool` step calls the API as that organization. A core journey gets neither: it
- * starts as a visitor, as on web. `RCT_jsLocation` tells a debug build where its dev server is,
- * at its portless name. A release build holds its own bundle.
- */
-function runSettings(root: string, embedded: boolean, core: boolean) {
-  const [app] = nativeApps(root);
-  // The dev servers take their names from the root manifest. A repository with none has no dev server.
-  const servers = existsSync(path.join(root, 'package.json')) ? devApps(root) : [];
-  const client = servers.find((item) => item.folder === `apps/${app ?? ''}`);
-  const api = servers.find((item) => isServerApp(manifestOf(root, path.basename(item.folder))));
-  const organization = `journey-${Date.now().toString(36)}`;
-  return {
-    arguments: {
-      ...(core ? {} : { devOrganization: organization }),
-      ...(client && !embedded ? { RCT_jsLocation: new URL(urlOf(root, client.name)).host } : {}),
-    },
-    ...(api
-      ? {
-          tools: {
-            url: new URL('/mcp', urlOf(root, api.name)).href,
-            headers: core ? {} : { 'x-dev-organization-id': organization },
-          },
-        }
-      : {}),
-  };
 }
 
 /** Whether a loaded export is the data of a journey: a title and a list of steps. */
@@ -171,7 +143,7 @@ async function prepare(
   platform: Platform,
   folder: string,
   log: (line: string) => void,
-  embedded: boolean,
+  port: number | undefined,
 ): Promise<Prepared | null> {
   if (!isDataJourney(journey)) {
     return withParts({ file: path.join(root, journey.file), outcomes: [] }, journey, log);
@@ -184,7 +156,7 @@ async function prepare(
     const scheme = schemeOf(root);
     const core = fieldOf(headerOf(readFileSync(path.join(root, journey.file), 'utf-8')), 'Core');
     const flow = await compileJourney(root, journey, appIdOf(root, platform), {
-      ...runSettings(root, embedded, core !== undefined),
+      ...runSettings(root, port, core !== undefined),
       ...(scheme === undefined ? {} : { scheme }),
     });
     let steps = 0;
@@ -216,11 +188,11 @@ async function readFlows(
   platform: Platform,
   folder: string,
   log: (line: string) => void,
-  embedded: boolean,
+  port: number | undefined,
 ): Promise<Array<{ journey: Journey; prepared: Prepared }>> {
   const ready: Array<{ journey: Journey; prepared: Prepared }> = [];
   for (const journey of flows) {
-    const prepared = await prepare(root, journey, platform, folder, log, embedded);
+    const prepared = await prepare(root, journey, platform, folder, log, port);
     if (prepared !== null) {
       ready.push({ journey, prepared });
     }
@@ -263,6 +235,8 @@ export type NativeOptions = {
   cut?: (servers: ReadonlyArray<DevServer>, options: LinkOptions) => void;
   /** The time of the run, which names its folder. A test gives a fixed one. */
   now?: Date;
+  /** The device port of the build machine. It defaults to the setting. */
+  devicePort?: number;
 };
 
 /** Checks the device build and the dev servers before the first flow. Returns the refusal, or the servers that the device reaches. */
@@ -271,6 +245,7 @@ async function readyToRun(
   platform: Platform,
   host: DeviceHost,
   options: NativeOptions,
+  port: number,
 ): Promise<string | Array<DevServer>> {
   const problem = await deviceBuildProblem(root, platform, host, options.tool ?? expoFingerprint);
   if (problem !== null) {
@@ -282,10 +257,12 @@ async function readyToRun(
     const api = devApps(root).find((app) =>
       isServerApp(manifestOf(root, path.basename(app.folder))),
     );
-    if (!api || urlOf(root, api.name) !== embedded.apiOrigin) {
-      return 'The Release API origin does not match the journey API. Build with the explicit journey API origin.';
+    // The device reaches the API at the device port, so the embedded origin names that port.
+    const origin = api && deviceUrl(urlOf(root, api.name), port);
+    if (origin !== embedded.apiOrigin) {
+      return `The Release API origin does not match the journey API. Build with \`--api-origin ${origin ?? '<API URL>'}\`.`;
     }
-    servers = servers.filter((server) => server.url === embedded.apiOrigin);
+    servers = servers.filter((server) => deviceUrl(server.url, port) === embedded.apiOrigin);
     if (servers.length !== 1) {
       return 'The embedded Release API has no unique journey server.';
     }
@@ -356,20 +333,22 @@ export async function nativeMain(
   const host = options.host ?? deviceHost();
   let linked: ReturnType<typeof runNetwork> | undefined;
   try {
-    const ready = await readyToRun(root, platform, host, options);
+    const port = options.devicePort ?? devicePortOf();
+    const ready = await readyToRun(root, platform, host, options, port);
     if (typeof ready === 'string') {
       log(ready);
       return 1;
     }
-    linked = runNetwork(ready, log, options.link, options.cut);
+    linked = runNetwork(ready, { log, port }, options.link, options.cut);
     const folder = runFolder(root, platform, options.now ?? new Date());
+    const release = installedOn(root, host)?.build?.configuration === 'Release';
     const prepared = await readFlows(
       root,
       flows,
       platform,
       folder,
       log,
-      installedOn(root, host)?.build?.configuration === 'Release',
+      release ? undefined : port,
     );
     const device = deviceName(host);
     let failed = flows.length - prepared.length;

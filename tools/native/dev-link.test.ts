@@ -57,12 +57,18 @@ const quiet = (line: string) => line.length;
 function link(list: ReadonlyArray<DevServer>, runner: ReturnType<typeof fake>) {
   const lines: Array<string> = [];
   const run = () =>
-    linkDevServers(list, { log: (line) => lines.push(line), machine, capture: runner.capture });
+    linkDevServers(list, {
+      log: (line) => lines.push(line),
+      machine,
+      capture: runner.capture,
+      port: 11_355,
+    });
   return { lines, run };
 }
 
-const forwardLine = 'Forwarding port 1355 of the build machine to the dev servers of this machine.';
-const pattern = '-R 1355:127\\.0\\.0\\.1:1355 builder\\.test$';
+const forwardLine =
+  'Forwarding port 11355 of the build machine to port 1355 of the dev servers of this machine.';
+const pattern = '-R 11355:127\\.0\\.0\\.1:1355 builder\\.test$';
 const look = ['pgrep', '-f', '--', pattern];
 const probe = (url: string) => [
   'ssh',
@@ -71,8 +77,8 @@ const probe = (url: string) => [
   `zsh -lc 'curl -s -o /dev/null -w "%{http_code}" -m 5 "${url}"'`,
 ];
 const probes = [
-  probe('http://clutch.localhost:1355/'),
-  probe('http://api.clutch.localhost:1355/health'),
+  probe('http://clutch.localhost:11355/'),
+  probe('http://api.clutch.localhost:11355/health'),
 ];
 
 test('when this machine already runs the forward, no forward starts, and each server is probed', () => {
@@ -100,7 +106,7 @@ test('when no forward runs, the link starts its own, probes each server, and say
     '-o',
     'ExitOnForwardFailure=yes',
     '-R',
-    '1355:127.0.0.1:1355',
+    '11355:127.0.0.1:1355',
     'builder.test',
   ]);
   expect(runner.calls.slice(2)).toEqual(probes);
@@ -109,11 +115,11 @@ test('when no forward runs, the link starts its own, probes each server, and say
 test('a forward that fails refuses before any probe, names the port, and names no machine', () => {
   const runner = fake(
     { running: [1], forward: 255 },
-    'remote port forwarding failed for listen port 1355\n',
+    'remote port forwarding failed for listen port 11355\n',
   );
   // The exact message holds no ssh name.
   expect(link(servers, runner).run).toThrow(
-    /^The build machine could not forward port 1355 to this machine: remote port forwarding failed for listen port 1355\. Another listener holds that port there: the dev servers of the build machine, or the forward of another machine\.$/u,
+    /^The build machine could not forward port 11355 to this machine: remote port forwarding failed for listen port 11355\. Another listener holds that port there\. Set another `devicePort` in the build machine setting\. See docs\/contributing\/setup\/native\.md#the-dev-server-link\.$/u,
   );
   // No probe runs, and the cleanup stops anything that the failed forward left.
   expect(runner.calls.map((call) => call[0])).toEqual(['pgrep', 'sh', 'pkill']);
@@ -121,10 +127,10 @@ test('a forward that fails refuses before any probe, names the port, and names n
 
 test('a server that does not answer through the forward refuses, and names its URL', () => {
   expect(link(servers, fake({ probe: refused })).run).toThrow(
-    'The build machine cannot reach http://clutch.localhost:1355. Start the dev servers with `mise exec -- bun run dev`, then run the command again.',
+    'The build machine cannot reach http://clutch.localhost:11355. Start the dev servers with `mise exec -- bun run dev`, then run the command again.',
   );
   expect(link(servers, fake({ probe: { code: 0, status: '503' } })).run).toThrow(
-    'The build machine cannot reach http://clutch.localhost:1355 (HTTP 503).',
+    'The build machine cannot reach http://clutch.localhost:11355 (HTTP 503).',
   );
 });
 
@@ -173,6 +179,7 @@ function cut(runner: ReturnType<typeof fake>) {
       log: quiet,
       machine,
       capture: runner.capture,
+      port: 11_355,
       sleep: (ms) => waits.push(ms),
     });
   return { run, waits };
@@ -190,20 +197,22 @@ test('a cut with no forward running is no error, and a kill that fails is one', 
   const none = fake({ running: [1], kill: 1, probe: refused });
   cut(none).run();
   expect(none.calls).toEqual([['pkill', '-f', '--', pattern], look, look, ...probes]);
-  expect(cut(fake({ kill: 2 })).run).toThrow('Could not stop the forward of port 1355: pkill: bad');
+  expect(cut(fake({ kill: 2 })).run).toThrow(
+    'Could not stop the forward of port 11355: pkill: bad',
+  );
 });
 
 test('a forward that still runs after 5 seconds fails the cut, so no offline step passes while online', () => {
   const runner = fake({ running: [0], probe: refused });
   const { run, waits } = cut(runner);
-  expect(run).toThrow('The forward of port 1355 still runs 5 seconds after its stop.');
+  expect(run).toThrow('The forward of port 11355 still runs 5 seconds after its stop.');
   expect(waits).toHaveLength(50);
 });
 
 test('any HTTP answer after the cut fails it, an error status too, and names the server', () => {
   for (const answer of [ok, { code: 0, status: '503' }, { code: 0, status: '404' }]) {
     expect(cut(fake({ running: [1], probe: answer })).run).toThrow(
-      'The build machine still reaches http://clutch.localhost:1355 after the forward stopped, so the device is not offline.',
+      'The build machine still reaches http://clutch.localhost:11355 after the forward stopped, so the device is not offline.',
     );
   }
 });
@@ -219,9 +228,9 @@ test('only a refused or timed-out connection counts as offline', () => {
 
 test('a probe that cannot run fails the cut, and never counts as offline', () => {
   expect(cut(fake({ running: [1], probe: { code: 255, error: 'ssh: timed out' } })).run).toThrow(
-    'The probe of http://clutch.localhost:1355/ could not reach the build machine: ssh: timed out',
+    'The probe of http://clutch.localhost:11355/ could not reach the build machine: ssh: timed out',
   );
   expect(cut(fake({ running: [1], probe: { code: 3, error: 'bad URL' } })).run).toThrow(
-    'The probe of http://clutch.localhost:1355/ failed with curl exit 3: bad URL',
+    'The probe of http://clutch.localhost:11355/ failed with curl exit 3: bad URL',
   );
 });

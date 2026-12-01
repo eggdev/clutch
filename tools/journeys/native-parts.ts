@@ -1,8 +1,11 @@
-import { appendFileSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
+import { isServerApp, manifestOf, nativeApps } from '@tools/apps';
+import { devApps, urlOf } from '@tools/dev';
 import { deviceFlow, scriptHost } from '@tools/journeys/flow-parts';
 import type { Flow } from '@tools/journeys/flow-parts';
+import { deviceUrl } from '@tools/native/build-machine';
 import { cutDevLink, linkDevServers } from '@tools/native/dev-link';
 import type { DevServer, LinkOptions } from '@tools/native/dev-link';
 import { DeviceHostError, runFlow } from '@tools/native/device-host';
@@ -192,11 +195,12 @@ export function runFolder(root: string, platform: string, now: Date): string {
  */
 export function runNetwork(
   servers: ReadonlyArray<DevServer>,
-  log: (line: string) => void,
+  options: LinkOptions,
   link: (servers: ReadonlyArray<DevServer>, options: LinkOptions) => boolean = linkDevServers,
   cut: (servers: ReadonlyArray<DevServer>, options: LinkOptions) => void = cutDevLink,
 ) {
-  let owned = link(servers, { log });
+  const { log } = options;
+  let owned = link(servers, options);
   const network: Network = {
     offline: (down) => {
       if (!owned) {
@@ -205,9 +209,9 @@ export function runNetwork(
         );
       }
       if (down) {
-        cut(servers, { log });
+        cut(servers, options);
       } else {
-        owned = link(servers, { log });
+        owned = link(servers, options);
       }
     },
   };
@@ -217,11 +221,46 @@ export function runNetwork(
     close: () => {
       try {
         if (owned) {
-          cut(servers, { log });
+          cut(servers, options);
         }
       } catch (error) {
         log(error instanceof Error ? error.message : String(error));
       }
     },
+  };
+}
+
+/**
+ * The settings of one run. `devOrganization` gives the run an organization of its own, as on
+ * web, and a `tool` step calls the API as that organization. A core journey gets neither: it
+ * starts as a visitor, as on web. A debug build reaches its dev servers at their names and the
+ * device port of the build machine: `RCT_jsLocation` names its bundle server and `devApiOrigin`
+ * its API. A release build, with no `port`, holds its own bundle and API origin.
+ */
+export function runSettings(root: string, port: number | undefined, core: boolean) {
+  const [app] = nativeApps(root);
+  // The dev servers take their names from the root manifest. A repository with none has no dev server.
+  const servers = existsSync(path.join(root, 'package.json')) ? devApps(root) : [];
+  const client = servers.find((item) => item.folder === `apps/${app ?? ''}`);
+  const api = servers.find((item) => isServerApp(manifestOf(root, path.basename(item.folder))));
+  const organization = `journey-${Date.now().toString(36)}`;
+  const at = (name: string) =>
+    port === undefined ? undefined : deviceUrl(urlOf(root, name), port);
+  const bundle = client && at(client.name);
+  const origin = api && at(api.name);
+  return {
+    arguments: {
+      ...(core ? {} : { devOrganization: organization }),
+      ...(bundle ? { RCT_jsLocation: new URL(bundle).host } : {}),
+      ...(origin ? { devApiOrigin: origin } : {}),
+    },
+    ...(api
+      ? {
+          tools: {
+            url: new URL('/mcp', urlOf(root, api.name)).href,
+            headers: core ? {} : { 'x-dev-organization-id': organization },
+          },
+        }
+      : {}),
   };
 }
