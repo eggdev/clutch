@@ -407,9 +407,9 @@ project fills: its billing code, and its infra, deploy and secrets paths. The
 merge judge holds a major change and a contract break for the owner too. See
 [decision record 0005](../decisions/0005-the-owner-signs-off-what-cannot-be-paid-back.md).
 
-`clutch labels` prints the labels of a PR: `kind/<type>` from the title,
-`area/<part>` for each workspace package or top folder the PR touches, and
-`size/S` to `size/XL` by the changed lines. Above `pr_size.warn` in
+`clutch labels` prints the labels of a PR. It gives `kind/<type>` from the
+title, and `area/<part>` for each workspace package or top folder the PR
+touches. It gives `size/S` to `size/XL` by the changed lines. Above `pr_size.warn` in
 `clutch.yaml` it warns. No job applies these labels on each PR. When added lines exceed `pr_size.max`, `check-scope` fails the PR, so it splits. See
 [labels](../agent-review.md#labels).
 

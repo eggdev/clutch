@@ -192,30 +192,28 @@ release binary in a project.
 ### Answer each finding
 
 When the checks finish, the PR is not done until each agent review finding
-has an answer. Agent review posts one `## Agent review` comment for each head,
-which lists each finding on one line, and it reviews each new head again. The
-comment posts with the owner's login, so its marker line,
-`<!-- clutch-agent-review -->`, selects it, not its author. See
-[agent review](../../../../docs/contributing/agent-review.md). A later review
-can leave out an older finding that no fix resolved, so read every head, not
-only the last one:
+has an answer. Agent review posts one inline comment for each finding, and it
+reviews each new head again. A later review can leave out an older finding
+that no fix resolved, so read every head, not only the last one:
 
 ```sh
 mise exec -- bun run pr findings <number>
 ```
 
-It lists each finding by level and file, with the heads that raised it. It marks each one that the latest `## Review disposition`
+It lists each finding by level and file, with its comment ids and the heads
+that raised it. It marks each one that the latest `## Review disposition`
 comment answers. Post or edit that one comment, with one line for each finding:
 
 ```markdown
 ## Review disposition
 
-- blocking `docs/a.md`: fixed in 443119f
-- owner `tools/x.ts`: waits for the owner: approve the hatch
-- note `ci.yml`: not fixed: it says the check got stronger
+- blocking `docs/a.md` (4458028676): fixed in 443119f
+- owner `tools/x.ts` (4458080057, 4458124128): waits for the owner: approve the hatch
+- note `ci.yml` (4458028977): not fixed: it says the check got stronger
 ```
 
-A line answers a finding when it names its path and its level. A `blocking` finding must not merge until it is fixed, so only
+A line answers a finding when it names one of its comment ids, or its path and
+its level. A `blocking` finding must not merge until it is fixed, so only
 `fixed in <sha>` answers it. `pr findings <number> --check` exits 1 while a finding has no line,
 and `pr merge` refuses the PR until it passes. A new push can bring new
 findings, so run it again after each review. Auto-merge does not read the
@@ -273,16 +271,21 @@ stale reviews. So the owner approves a batch once:
 
 ## Merge
 
-The session that built the PR merges it, as soon as it is ready:
+The session that built the PR merges it, as soon as it is ready, from a clean
+checkout at the tip of the default branch:
 
 ```sh
+git switch --detach origin/main
 mise exec -- bun run pr merge <number>
 ```
 
-`merge` waits for the checks, then runs the [auto-merge judge](#auto-merge)
-in the session. The judge reads `automerge.mode` and `automerge.step` from
-the default branch's `clutch.yaml`, with `git show origin/<default branch>:clutch.yaml`,
-so a PR cannot change the settings that judge it. When the judge lets the PR
+`merge` refuses to run anywhere else: HEAD must equal `origin/<default
+branch>`, with no local change but `.clutch/friction.jsonl`. So the judge, the
+risk command and their dependencies are the default branch's code, never the
+PR's. `merge` waits for the checks, refuses a PR that `pr status` does not
+call ready, then runs the [auto-merge judge](#auto-merge) in the session. The
+judge reads `automerge.mode` and `automerge.step` from the default branch's
+`clutch.yaml`, with `git show origin/<default branch>:clutch.yaml`. When the judge lets the PR
 through, `merge` merges it as the user, with `gh pr merge --merge`, pinned to
 the judged head. When the judge holds the PR, `merge` prints the verdict and
 exits 3. The PR then waits for the owner: finish the work that does not
@@ -292,7 +295,12 @@ prints. Nothing merges the PR while the session is gone. Once the owner
 approves the head, run `merge` again.
 
 Add `--owner` only when the owner told this session to merge this PR. `merge`
-then merges with the session's own login, and skips the judge. A PR in a stack
+then merges with the session's own login, and skips the judge. It still needs
+the clean checkout, a ready PR and a passing status from the local CI login
+for each required check. The owner's word lifts a contract break or a major
+change, which the owner cannot approve on GitHub on a PR their own login
+opened. A plain merge is pinned to the head that was checked, with
+`--match-head-commit`. A PR in a stack
 needs `--owner`, since the judge takes only a PR whose base is the default
 branch.
 
@@ -330,7 +338,7 @@ The exit code of `merge` says what comes next:
 | Exit | Meaning                                 | Next                                                                            |
 | ---- | --------------------------------------- | ------------------------------------------------------------------------------- |
 | 0    | Merged. The output ends with local CI's status of `main`. | Report the task done. When `main` is red at the merge, revert or fix forward. |
-| 1    | `merge` refused before it merged.       | Read the output, fix what it names, and run `merge` again.                      |
+| 1    | `merge` refused before it merged: the checkout is not the default branch, a check failed, or the PR is not ready. | Read the output, fix what it names, and run `merge` again.                      |
 | 3    | The judge holds the PR for the owner.   | Finish the work that does not depend on the answer. Ask in this session's thread, in the fixed form, with the approve link. After the owner approves the head, run `merge` again. |
 
 The default branch takes no direct pushes, so a task cannot become `done`
@@ -388,8 +396,11 @@ At each step, the PR also needs all of these:
   on its head commit. Local CI posts these commit statuses. Only statuses that
   the local CI login created count: `CLUTCH_CI_LOGIN`, else the `gh` user. A
   status with the same name from another login counts for nothing. This is
-  weaker proof than a check run of the GitHub Actions app, since any token of
-  that login can post a status.
+  weaker proof than a check run of the GitHub Actions app. Local CI, the
+  session and the owner share one login, so no evidence on GitHub is
+  unforgeable by a local actor. The rules guard against a confused agent, not
+  an attacker on the owner's machine, and the owner accepted that risk on
+  2026-12-01.
 - No required check is red on the default branch's latest commit. A red
   `main` stops every auto-merge until it is green again, except a revert PR.
 - The PR weakens no journey or budget, and removes no screen or route, by the
@@ -403,11 +414,10 @@ At each step, the PR also needs all of these:
   approval of the head lifts this.
 - No native journey job failed or is running on its head.
 
-The judge reads `clutch.yaml` and `tools/guardrail-files.json` from the
-default branch with `git show`, so a PR cannot change those settings. Its own
-code and `.clutch/risk.yaml` still come from the session's checkout. That is
-weaker than a workflow that ran only from the default branch. It refuses a
-fork's PR. `automerge.mode` decides what it does:
+The judge runs from a clean checkout of the default branch, and reads
+`clutch.yaml` and `tools/guardrail-files.json` from `origin/<default branch>`
+with `git show`, so a PR cannot change the code or the settings that judge it.
+It refuses a fork's PR. `automerge.mode` decides what it does:
 
 - `off` prints the verdict.
 - `dry-run` comments its verdict at the step, once for each head commit of an

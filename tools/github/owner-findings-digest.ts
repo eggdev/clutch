@@ -10,10 +10,15 @@
  */
 import { parseArgs } from 'node:util';
 
-import { agentReviews, reviewOf } from '@tools/github/agent-review';
-import type { AgentReview } from '@tools/github/agent-review';
 import { retrying } from '@tools/github/command';
 import { must } from '@tools/github/github';
+import {
+  firstLine,
+  inlineComments,
+  ownerComments,
+  reviews as readReviews,
+} from '@tools/github/owner-reviews';
+import type { Inline as Comment, Review } from '@tools/github/owner-reviews';
 import type { Run } from '@tools/github/stack';
 
 export type Pull = {
@@ -46,19 +51,21 @@ const maxText = 200;
 const maxPulls = 200;
 
 /**
- * The owner findings of the head of `pull`: the `owner` lines of the latest
- * agent review of that head. A review of an older head does not count.
+ * The owner findings of the head of `pull`, each counted once. A finding is an
+ * inline comment of a bot, in a review of the head commit, whose first line
+ * opens an owner finding. The key is the path, the line and the first line.
  */
-export function findingsOf(pull: Pull, reviews: ReadonlyArray<AgentReview>): Array<Finding> {
-  const review = reviewOf(reviews, pull.headRefOid);
-  return (review?.findings ?? [])
-    .filter((finding) => finding.level === 'owner')
-    .map((finding) => ({
-      path: finding.path,
-      line: finding.line,
-      text: `${finding.rule}: ${finding.message}`,
-      url: review?.url ?? pull.url,
-    }));
+export function findingsOf(
+  pull: Pull,
+  reviews: ReadonlyArray<Review>,
+  comments: ReadonlyArray<Comment>,
+): Array<Finding> {
+  return ownerComments(pull.headRefOid, reviews, comments).map((comment) => ({
+    path: comment.path,
+    line: comment.line,
+    text: firstLine(comment.body),
+    url: comment.url,
+  }));
 }
 
 /**
@@ -137,10 +144,9 @@ export async function readOwnerFindings(
   // One pull request at a time: a week can hold 200, and GitHub limits calls that run together.
   const merged: Array<Merged> = [];
   for (const pull of pulls) {
-    merged.push({
-      pull,
-      findings: findingsOf(pull, await agentReviews(run, String(pull.number), repo)),
-    });
+    const reviews = await readReviews(run, String(pull.number), repo);
+    const comments = await inlineComments(run, String(pull.number), repo);
+    merged.push({ pull, findings: findingsOf(pull, reviews, comments) });
   }
   return merged;
 }

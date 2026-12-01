@@ -44,39 +44,13 @@ export function fakeClock(): Clock & { slept: number } {
 export const noWrite = () => Promise.resolve();
 export const trunk: [string, Partial<Result>] = ['gh repo view', { out: 'main\n' }];
 
-/**
- * An agent review comment, as the local agent review posts it. See
- * docs/contributing/agent-review.md. With no findings it says `No findings.`
- */
-export const agentReview = (head: string, findings: Array<string> = []) =>
-  [
-    '## Agent review',
-    '<!-- clutch-agent-review -->',
-    `Head: ${head}`,
-    ...(findings.length > 0 ? findings : ['No findings.']),
-  ].join('\n');
-
-/** A sample review: one finding at each level, in the exact format. */
-export const sampleFindings = [
-  '- blocking `tools/github/merge.ts:42`: Docs move with the behavior: the merge page still names the workflow.',
-  '- owner `tools/file-size-budgets.json:7`: Owner findings: weaker check: the budget of merge.ts rises.',
-  '- note `tools/github/status.ts:3`: One door for each decision: the owner login is read twice.',
-];
-
-/** The comments of PR `number` with `bodies`, as the issues comments API lists them. */
-export const commentsOf = (number: string, ...bodies: Array<string>): [string, Partial<Result>] => [
-  `gh api --paginate repos/{owner}/{repo}/issues/${number}/comments`,
-  {
-    out: bodies
-      .map((body, index) =>
-        JSON.stringify({
-          id: index + 1,
-          url: `https://github.com/acme/shop/pull/${number}#issuecomment-${index + 1}`,
-          body,
-        }),
-      )
-      .join('\n'),
-  },
+/** The "Owner review needed" annotations of the latest agent-review run on `sha`, as auto-merge reads them. */
+export const findingsOn = (
+  sha: string,
+  messages: Array<string>,
+): Array<[string, Partial<Result>]> => [
+  [`gh api repos/{owner}/{repo}/commits/${sha}/check-runs`, { out: messages.length ? '42' : '' }],
+  ['gh api repos/{owner}/{repo}/check-runs/42/annotations', { out: messages.join('\n') }],
 ];
 
 /** A review as `merge` and `status` read it from the pulls reviews API. */

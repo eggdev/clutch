@@ -90,29 +90,52 @@ test('open on a stacked base reuses the open PR and links the whole chain', asyn
   expect(gh.calls.at(-1)).toBe('gh stack link 8 10 12 --open');
 });
 
+/** An open, mergeable PR `number` on `base` at head `h3ad`, with a trusted green `validate`. */
+const mergeable = (
+  number: string,
+  base: string,
+  branch: string,
+): Array<[string, Partial<Result>]> => [
+  ['gh repo view --json nameWithOwner', { out: 'o/r\n' }],
+  trunk,
+  ['gh api user', { out: 'ci\n' }],
+  ['gh api repos/o/r/rules', { out: '["validate"]' }],
+  [
+    'gh api --paginate repos/o/r/commits/h3ad/statuses',
+    { out: JSON.stringify({ id: 1, context: 'validate', state: 'success', creator: 'ci' }) },
+  ],
+  [`gh pr view ${number} --json mergeCommit`, { out: 'm' }],
+  [
+    `gh pr view ${number}`,
+    {
+      out: JSON.stringify({
+        number: Number(number),
+        state: 'OPEN',
+        baseRefName: base,
+        headRefName: branch,
+        headRefOid: 'h3ad',
+        mergeable: 'MERGEABLE',
+        mergeStateStatus: 'CLEAN',
+        statusCheckRollup: [],
+      }),
+    },
+  ],
+  [`gh pr list --state open --base ${branch}`, { out: '[]' }],
+];
+
 test('merge uses gh stack for a PR in a stack, and gh pr merge for a lone PR', async () => {
   const clock = { now: () => 0, sleep: () => Promise.resolve() };
-  const stacked = fake([
-    trunk,
-    ['gh pr view 10 --json mergeCommit', { out: 'm' }],
-    ['gh pr view 10', { out: '{"baseRefName":"cl-004","headRefName":"cl-007"}' }],
-    ['gh pr list --state open --base cl-007', { out: '[]' }],
-  ]);
+  const stacked = fake(mergeable('10', 'cl-004', 'cl-007'));
   await runPr(['merge', '10', '--owner'], stacked.run, noWrite, clock);
   expect(stacked.calls).toContain('gh stack merge 10 --merge --yes');
 
-  const lone = fake([
-    trunk,
-    ['gh pr view 12 --json mergeCommit', { out: 'm' }],
-    ['gh pr view 12', { out: '{"baseRefName":"main","headRefName":"cl-024"}' }],
-    ['gh pr list --state open --base cl-024', { out: '[]' }],
-  ]);
+  const lone = fake(mergeable('12', 'main', 'cl-024'));
   await runPr(['merge', '12', '--owner'], lone.run, noWrite, clock);
-  const merged = lone.calls.indexOf('gh pr merge 12 --merge');
+  const merged = lone.calls.indexOf('gh pr merge 12 --merge --match-head-commit h3ad');
   expect(merged).not.toBe(-1);
   // After the merge: the merge commit, a fetch, then a read of local CI on main, never a workflow.
   expect(lone.calls.slice(merged, merged + 4)).toEqual([
-    'gh pr merge 12 --merge',
+    'gh pr merge 12 --merge --match-head-commit h3ad',
     'gh pr view 12 --json mergeCommit --jq .mergeCommit.oid',
     'gh repo view --json defaultBranchRef --jq .defaultBranchRef.name',
     'git fetch --prune origin',

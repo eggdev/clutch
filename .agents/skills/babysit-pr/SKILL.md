@@ -190,7 +190,8 @@ each agent review finding it answered, so `pr findings --check` and
 
 ## Merge
 
-When `bun run pr status <n>` says the PR is ready, run `bun run pr merge <n>`
-and act on its exit code. The [merge rules](../deliver/references/pull-requests.md#merge)
+When `bun run pr status <n>` says the PR is ready, switch to a clean checkout
+of the default branch (`git switch --detach origin/main`), run
+`bun run pr merge <n>` there, and act on its exit code. The [merge rules](../deliver/references/pull-requests.md#merge)
 give each exit code and what comes next. Add `--owner` only when the owner told
 you to merge this PR.
