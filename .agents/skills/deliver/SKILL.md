@@ -159,7 +159,7 @@ or schedule finishes it later:
    decides whether the PR merges now or waits for the owner's approval. An
    open PR authorizes this step, because the judge applies the repository's
    auto-merge rules. `--owner` needs the owner's word.
-4. `pr merge` waits for the release and for CI on `main`. When `main` goes
+4. `pr merge` says to run `bun run release`, and waits for CI on `main`. When `main` goes
    red, it starts the revert, and this session drives the revert PR to the
    merge too.
 

@@ -288,8 +288,7 @@ mise exec -- bun run pr merge <number>
 [Auto-merge workflow](#auto-merge) from the default branch. The workflow judges
 the PR with the default branch's rules, under `automerge.mode` and
 `automerge.step` in `clutch.yaml`, and merges it with the release bot's token.
-The bot's merge starts the release and CI on `main`, and the session's own
-token would start neither. When the judge holds the PR, `merge` prints the
+The bot's merge starts CI on `main`, and the session's own token would not. When the judge holds the PR, `merge` prints the
 verdict and exits 3. The PR then waits for the owner: finish the work that does not
 depend on the answer, then ask in this session's thread, in the
 [fixed form](../SKILL.md#ask-the-owner), with the approve link that `merge`
@@ -323,9 +322,10 @@ a PR that is not in a stack, it merges that PR with a merge commit. GitHub can
 still count a PR as stacked after the PRs below it merged. When GitHub refuses
 the plain merge for that reason, `merge` merges through the stack.
 
-Each merge to the default branch is a release. `merge` then waits for the run of
-`release.yml` on the merge commit, and prints the released version or the
-failed run. Then it waits for CI's push run on the merge commit, under the
+`merge` waits for no release. It prints "Run `bun run release` to publish",
+and you run `mise exec -- bun run release` after the merge, until the
+lifecycle lane makes `merge` call it. `merge` waits for CI's push run on the
+merge commit, under the
 [auto-revert](../../../../docs/contributing/operations/rollback.md#auto-revert)
 rules: a red run reruns its failed jobs once, and a second red run starts the
 revert of an auto-merged PR. Each wait lasts up to `--timeout`, 30 minutes by
@@ -337,8 +337,8 @@ The exit code of `merge` says what comes next:
 
 | Exit | Meaning                                 | Next                                                                            |
 | ---- | --------------------------------------- | ------------------------------------------------------------------------------- |
-| 0    | Merged, released, and `main` is green.  | Report the task done.                                                           |
-| 1    | `merge` refused before it merged, the release failed, or `main` went red. | Read the output. When a revert started, babysit the revert PR and merge it.     |
+| 0    | Merged, and `main` is green.            | Report the task done.                                                           |
+| 1    | `merge` refused before it merged, or `main` went red. | Read the output. When a revert started, babysit the revert PR and merge it.     |
 | 3    | The judge holds the PR for the owner.   | Finish the work that does not depend on the answer. Ask in this session's thread, in the fixed form, with the approve link. The approval merges the PR. |
 
 The default branch takes no direct pushes, so a task cannot become `done`

@@ -19,28 +19,29 @@ protection is a reviewed change to a file. Sync manages the file, so a new
 required check reaches each project. This repository's file is the example.
 
 1. Require a pull request before each merge. Dismiss stale approvals after a
-   push. Require 0 approvals, and require code owner review
-   (`require_code_owner_review: true`). Then only a pull request that changes
-   a path in `.github/CODEOWNERS`, the one-way-door paths, waits for the
-   owner's approval. The release bot opens agent pull requests, so the owner
-   can approve them. See
+   push. Require 0 approvals. With code owner review
+   (`require_code_owner_review: true`), only a pull request that changes a
+   path in `.github/CODEOWNERS`, the one-way-door paths, waits for the owner's
+   approval. This repository's file sets it to `false`, by the owner's
+   decision, so GitHub holds no pull request for a code owner. Before a
+   one-way-door pull request merges, the coordinator asks the owner. See
    [approval](../../../.agents/skills/deliver/references/pull-requests.md#approval).
 2. Allow merge commits only, so the rule matches `bun run pr merge`.
    Do not require review threads to be resolved. An open thread is advice, and the
    [babysitter](../../../.agents/skills/babysit-pr/SKILL.md) still answers each one.
 3. Require the status checks that run the canonical check command. This
    repository requires `validate`, `journeys`, `secrets` and `commits`, plus
-   `sast` (see [CodeQL / SAST](./codeql-sast.md)). Pin each one to the GitHub Actions app with
-   `"integration_id": 15368`. Then a check run with the same name from another
-   app, or from a token with `checks: write`, cannot pass the rule. Auto-merge
-   counts only those runs too.
+   `sast` (see [CodeQL / SAST](./codeql-sast.md)). No GitHub Actions workflow
+   runs them. Local runners post each one as a commit status with the owner's
+   login, so the file pins no app with `integration_id`. This is a weaker
+   proof, and the owner accepts it. Any login with write access can post a
+   status of the same name and pass the rule.
 4. Block force pushes and branch deletion.
-5. Add bypass actors. Only the release bot bypasses, always, so the release
-   commit can reach the default branch. See
-   [releases](../setup/releases.md#the-release-bot). No repository role gets a
-   bypass, the admin role included, so a one-way-door PR merges only with the
-   code owner's approval. The bot's `actor_id` is `vars.CLUTCH_APP_ID`, the
-   repository variable that holds the app id, so one file fits each project.
+5. Add bypass actors. Only the repository admin role bypasses, always:
+   `"actor_type": "RepositoryRole", "actor_id": 5`. Then the local release can
+   push its commit and tag to the default branch with the owner's login. See [releases](../setup/releases.md#release-locally). The bypass is
+   `always`, because the release pushes directly, so an admin can also merge
+   past any rule.
 6. Run `mise exec -- bun run clutch ruleset --apply`. It creates each ruleset
    in `.github/rulesets/`, or updates the one with the same name with PUT.
    Run it again after each change to a file. Without `--apply`, it only

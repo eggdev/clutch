@@ -29,11 +29,13 @@ feat(cli): add clutch init
   `tools/release/renovate-changeset.mjs`. See
   [Renovate](./dependencies.md#renovate).
 - `check-changeset` fails a change outside `.clutch/` that has no changeset.
-  A release needs none. Its range may touch only the release output: deleted
-  changesets, `CHANGELOG.md` and the root `package.json`. It passes when it
-  consumes a changeset, or when each of its commits is a `chore(release):
-  vX.Y.Z` commit by `github-actions[bot]`. Its tests are in
-  `tools/check-changeset.test.ts`.
+  A release on `main` needs none. Its range may touch only the release output:
+  deleted changesets, `CHANGELOG.md`, and the `version` of the root
+  `package.json`. Each of its commits must be a `chore(release): vX.Y.Z`
+  commit whose `package.json` holds that version, on the first-parent line of
+  `origin/main`. A release never arrives in a pull request, so a PR commit with
+  a release subject still needs a changeset. Anyone may push a release, so the
+  author does not count. Its tests are in `tools/check-changeset.test.ts`.
 
 ## Versions and the changelog
 
@@ -43,110 +45,65 @@ version in the root `package.json`. The release adds one section to
 A stack that merges at once is one release, with one line for each pull
 request.
 
-## The release workflow
+## Release locally
 
-[`release.yml`](../../../.github/workflows/release.yml) runs on each push to
-`main`, one run at a time. It checks out the latest `main`, so it sees each
-earlier release commit. When changesets are pending, it does these steps:
+No GitHub Actions workflow releases. The owner decided on 2026-12-01 that all
+CI runs on local runners. Run the release from any clone:
 
-1. It writes the version and `CHANGELOG.md` with
-   [`tools/release/release.ts`](../../../tools/release/release.ts).
+```sh
+mise exec -- bun run release
+```
+
+[`tools/release/publish.ts`](../../../tools/release/publish.ts) releases the
+default branch of `origin`. It works in a temporary worktree of that branch, so
+your checkout and its uncommitted work stay as they are. When changesets are
+pending, it does these steps:
+
+1. It writes the version and `CHANGELOG.md` from the changesets.
 2. It regenerates `.clutch/TRACKER.md` from the issue files with
    `clutch issues --write`.
-3. It commits them as `chore(release): vX.Y.Z` with the GitHub Actions bot.
-4. It tags `vX.Y.Z` and pushes the commit and the tag to `main`.
-5. It publishes a GitHub release with the changelog section as its notes and
-   the `clutch` binaries.
+3. It builds the `clutch` binaries, when the repository has `apps/cli`.
+4. It commits them as `chore(release): vX.Y.Z`, with your git identity.
+5. It pushes the commit to the default branch and the tag `vX.Y.Z` in one
+   atomic push, so a refused push leaves no tag behind. The push carries no
+   other tag, even with `push.followTags` set.
+6. It publishes a GitHub release with the changelog section as its notes and
+   the binaries.
 
-With no pending changesets, the workflow makes no release. When the issue
-files changed the tracker, it commits `chore(tracker): regenerate the tracker`
-instead. Pull requests never commit the tracker, so two open PRs never conflict on it.
-A sync never has to push a tracker fix to an approved PR. The push is
-atomic, so a refused push to `main` leaves no tag behind.
+With no pending changesets, it makes no release. When the issue files changed
+the tracker, it commits `chore(tracker): regenerate the tracker` instead, and
+otherwise it does nothing. So a run is always safe. Pull requests never commit
+the tracker, so two open PRs never conflict on it.
+
+When a PR merges between the fetch and the push, the push fails and nothing
+lands. The command says so and exits 1. Run it again: the next run picks up
+every pending changeset. When the push lands but `gh release create` fails, the
+command prints the command that finishes the release.
+
+The release commit and push run with the repository's Git hooks off. The commit holds only release output of a branch whose checks
+already passed, and the pre-push hook would run every test and journey again.
+
+`bun run pr merge` will run the release after each merge. Until then, run it by
+hand after a merge. `release()` in `tools/release/publish.ts` is the function
+that `pr merge` calls. Its tests push to a local bare remote, in
+`tools/release/publish.test.ts`.
 
 ## The release bot
 
-A protected `main` refuses a direct push. Only an actor on the ruleset's bypass
-list can push the release commit, and the default Actions token cannot be on
-that list. So the release pushes with a GitHub App token, the release bot. The
-bypass list names only the release bot. No repository role, the owner's admin
-role included, bypasses the ruleset, so the owner approves a one-way-door PR on
-GitHub like any other. The
-gardening workflow opens its pull request with the same token, so CI runs on
-that PR. The Auto-merge workflow, which `pr merge` dispatches, merges with it,
-so the release runs after an auto-merge. The Revert workflow pushes and opens
-each revert PR with it, for the same reason.
-The Open PR workflow opens each agent PR with it, so the owner
-can approve it. See
-[who opens the pull request](../../../.agents/skills/deliver/references/pull-requests.md#who-opens-the-pull-request).
-Self-hosted Renovate signs in with it too. See
-[Renovate](./dependencies.md#renovate). The nightly flake hunt opens its
-quarantine PR with it, so CI runs on that PR. See
-[flaky tests](../testing.md#flaky-tests).
+The release uses no bot. It pushes with your own login: the `gh` login for a
+GitHub HTTPS remote, or your SSH key. A protected `main` refuses a direct push,
+so the `main` ruleset in `.github/rulesets/main.json` gives the repository admin
+role a bypass. Only a repository admin can release. Apply the ruleset with
+`mise exec -- bun run clutch ruleset --apply`.
 
-Without the app, these workflows use the default token. Once `main` has a
-ruleset, the release push then fails, so set the bot up before the ruleset. Set the bot up once per repository:
+The bypass is `always`, because the release pushes to `main` directly. It
+also lets an admin merge a PR past any rule of the ruleset. The ruleset does
+not require a code owner's review.
 
-1. Create a private GitHub App with no webhook. Give it the repository
-   permissions Contents, Pull requests and Workflows, each read and write.
-   Renovate needs Workflows to update action pins. See
-   [Renovate](./dependencies.md#renovate). For the weekly digest, also give it
-   Administration and Actions, each read only. See
-   [weekly digest](../capabilities/factory-observability.md#weekly-digest).
-   The
-   [daily security agent](../capabilities/security-agent-loop.md) needs four
-   more. Give it Code scanning alerts, Dependabot alerts and Secret scanning
-   alerts, each read only. Give it Repository security advisories, read and
-   write.
-2. Install the app on the repository.
-3. Set the `CLUTCH_APP_ID` repository variable to the app id.
-4. Create the `release` environment, which only the default branch may deploy
-   to. Replace `<repo>` with `owner/name`, and `main` with the default branch:
-
-   ```sh
-   gh api -X PUT repos/<repo>/environments/release \
-     -F 'deployment_branch_policy[protected_branches]=false' \
-     -F 'deployment_branch_policy[custom_branch_policies]=true'
-   gh api -X POST repos/<repo>/environments/release/deployment-branch-policies \
-     -f name=main -f type=branch
-   ```
-
-5. Generate a private key for the app. Store it as the
-   `CLUTCH_APP_PRIVATE_KEY` secret of the `release` environment, never as a
-   repository secret:
-
-   ```sh
-   gh secret set CLUTCH_APP_PRIVATE_KEY --env release --repo <repo> < <key>.pem
-   ```
-
-6. Run `mise exec -- bun run clutch ruleset --apply`. The `main` ruleset in
-   `.github/rulesets/main.json` names the bot's bypass with
-   `"actor_id": "vars.CLUTCH_APP_ID"`, and the command puts in the variable's
-   value.
-
-Each job that mints the bot token names `environment: release`, so only a run
-on the default branch can read the key. A workflow that a pull request starts
-cannot, so the Revert workflow starts a run of itself on the default branch.
-A job in an environment still reads repository secrets, and the environment's
-secret wins when both exist. When a job names an environment that does not exist,
-GitHub creates it with no branch rule, so run step 4 in each repository.
-
-### Move the key into the environment
-
-An older setup keeps the key as a repository secret, which every branch's runs
-can read. Secrets cannot be copied, so upload the key again:
-
-1. Make sure the `release` environment exists, as in step 4 above. Until the
-   next step, the workflows read the repository secret, so releases keep
-   working.
-2. Upload the key to the environment:
-   `gh secret set CLUTCH_APP_PRIVATE_KEY --env release --repo <repo> < <key>.pem`.
-3. Run a workflow that mints the token, such as Renovate from the Actions tab,
-   and check that the token step passes.
-4. Delete the repository secret:
-   `gh secret delete CLUTCH_APP_PRIVATE_KEY --repo <repo>`.
-
-<!-- kickoff: Whether this project has its own release bot app, and who holds its private key. -->
+The release uses no Actions secret and no release bot key. The
+other workflows that still mint the bot's token are removed in their own PRs,
+as CI moves to local runners. See [CI credentials](./ci-credentials.md). The
+ruleset does not list the bot, so none of them can push to `main` directly.
 
 ## The clutch binary
 

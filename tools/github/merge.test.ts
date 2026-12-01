@@ -1,4 +1,4 @@
-import { expect, test } from 'bun:test';
+import { expect, spyOn, test } from 'bun:test';
 
 import {
   fake,
@@ -29,17 +29,6 @@ const mainGreen: [string, { out: string }] = [
   },
 ];
 
-const succeeded = {
-  out: JSON.stringify([
-    {
-      headSha: 'm3rge',
-      status: 'completed',
-      conclusion: 'success',
-      url: 'https://github.com/o/r/actions/runs/9',
-    },
-  ]),
-};
-
 /** A merge of PR 17 at `headSha` with one owner finding, and the reviews that the owner has left. */
 function mergingWithFinding(
   headSha: string,
@@ -66,7 +55,6 @@ function mergingWithFinding(
       },
     ],
     ['gh pr list --state open --base cl-027', { out: '[]' }],
-    ['gh run list --workflow release.yml', succeeded],
     mainGreen,
     ['git show origin/main:package.json', { out: '{"version":"1.2.3"}' }],
     ...findingsOn(headSha, ['**owner**: weaker check.']),
@@ -103,12 +91,6 @@ test('a model owner finding does not refuse the merge', async () => {
   expect(String(outcome)).not.toContain('owner finding');
 });
 
-const release = (status: string, conclusion: string) => ({
-  out: JSON.stringify([
-    { headSha: 'm3rge', status, conclusion, url: 'https://github.com/o/r/actions/runs/9' },
-  ]),
-});
-
 test('merge falls back to the stack when GitHub refuses a plain merge for its stack', async () => {
   const gh = fake([
     trunk,
@@ -116,31 +98,31 @@ test('merge falls back to the stack when GitHub refuses a plain merge for its st
     ['gh pr view 12', { out: '{"baseRefName":"main","headRefName":"cl-024"}' }],
     ['gh pr list --state open --base cl-024', { out: '[]' }],
     ['gh pr merge 12 --merge', { ok: false, err: 'GraphQL: Pull request is part of a stack' }],
-    [
-      'gh run list --workflow release.yml',
-      [release('in_progress', ''), release('completed', 'success')],
-    ],
     mainGreen,
-    ['git show origin/main:package.json', { out: '{"version":"1.2.3"}' }],
   ]);
-  const clock = fakeClock();
-  expect(await runPr(['merge', '12', '--owner'], gh.run, noWrite, clock)).toBe(0);
+  expect(await runPr(['merge', '12', '--owner'], gh.run, noWrite, fakeClock())).toBe(0);
   expect(gh.calls).toContain('gh stack merge 12 --merge --yes');
-  expect(gh.calls).toContain('git fetch --quiet --tags origin');
-  expect(clock.slept).toBe(15_000);
 });
 
-test('merge reports a failed release, and a plain merge error that is not the stack', async () => {
-  const failed = fake([
+test('merge waits for no release run, and says to run the release', async () => {
+  const gh = fake([
     trunk,
     ['gh pr view 12 --json mergeCommit', { out: 'm3rge' }],
     ['gh pr view 12', { out: '{"baseRefName":"main","headRefName":"cl-024"}' }],
     ['gh pr list --state open --base cl-024', { out: '[]' }],
-    ['gh run list --workflow release.yml', release('completed', 'failure')],
+    mainGreen,
   ]);
-  expect(await runPr(['merge', '12', '--owner'], failed.run, noWrite, fakeClock())).toBe(1);
-  expect(failed.calls.some((call) => call.startsWith('gh stack'))).toBe(false);
+  const log = spyOn(console, 'log').mockImplementation(() => null);
+  try {
+    expect(await runPr(['merge', '12', '--owner'], gh.run, noWrite, fakeClock())).toBe(0);
+    expect(log).toHaveBeenCalledWith('Merged #12 as m3rge. Run `bun run release` to publish.');
+  } finally {
+    log.mockRestore();
+  }
+  expect(gh.calls.some((call) => call.includes('release.yml'))).toBe(false);
+});
 
+test('merge reports a plain merge error that is not the stack', async () => {
   const refused = fake([
     trunk,
     ['gh pr view 12', { out: '{"baseRefName":"main","headRefName":"cl-024"}' }],
@@ -152,24 +134,7 @@ test('merge reports a failed release, and a plain merge error that is not the st
   ).rejects.toThrow('not mergeable');
 });
 
-const releaseLookup = (err: string) =>
-  fake([
-    trunk,
-    ['gh pr view 12 --json mergeCommit', { out: 'm3rge' }],
-    ['gh pr view 12', { out: '{"baseRefName":"main","headRefName":"cl-024"}' }],
-    ['gh pr list --state open --base cl-024', { out: '[]' }],
-    ['gh run list --workflow release.yml', { ok: false, err }],
-    mainGreen,
-  ]);
-
-test('merge passes without release.yml, and fails when it cannot read the release runs', async () => {
-  const missing = releaseLookup('HTTP 404: workflow release.yml not found on the default branch');
-  expect(await runPr(['merge', '12', '--owner'], missing.run, noWrite, fakeClock())).toBe(0);
-  const offline = releaseLookup('error connecting to api.github.com');
-  expect(await runPr(['merge', '12', '--owner'], offline.run, noWrite, fakeClock())).toBe(1);
-});
-
-test('merge of a PR that the owner approval already merged goes on to the release and main', async () => {
+test('merge of a PR that the owner approval already merged goes on to main', async () => {
   const gh = fake([
     trunk,
     [
@@ -184,7 +149,6 @@ test('merge of a PR that the owner approval already merged goes on to the releas
         }),
       },
     ],
-    ['gh run list --workflow release.yml', succeeded],
     mainGreen,
     ['git show origin/main:package.json', { out: '{"version":"1.2.3"}' }],
   ]);
