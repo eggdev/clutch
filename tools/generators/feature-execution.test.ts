@@ -27,7 +27,7 @@ const proof = `import { HtmlLocator, HtmlPlay } from '@effect/ui/html/testing';
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
 import { Locator, Play, TestHost } from '@effect/ui/testing';
-import { NativeThemeProvider } from '@repo/design-system/ui/native-theme';
+import { NativeThemeProvider } from '@repo/design-system/ui/native';
 import { Effect, Layer, Schema } from 'effect';
 import { expect, test } from 'vitest';
 import { ProofScreen as Web } from '@features/proof/web/proof-screen';
@@ -65,8 +65,8 @@ test('a generated feature extends its shared behavior once and executes on both 
     const imports = `import { Component } from '@effect/ui';\nimport { AsyncResult } from 'effect/reactivity';\nimport { ProofMessage, proofLayers } from '@features/proof/model/proof';\nimport { Button } from '@repo/design-system/ui/${platform}';\n`;
     const additions =
       platform === 'web'
-        ? `Button(h, { onPress: ProofMessage.Clicked() }).children('Increment'), h.p.children(String(model.value)), AsyncResult.match(h.queries.info, { onInitial: () => null, onFailure: () => null, onSuccess: ({ value }) => h.p.children(value) })`
-        : `Button(h, h.reads.theme, { label: 'Increment', onPress: ProofMessage.Clicked() }), Text(h, h.reads.theme).children(String(model.value)), AsyncResult.match(h.queries.info, { onInitial: () => null, onFailure: () => null, onSuccess: ({ value }) => Text(h, h.reads.theme).children(value) })`;
+        ? `Button(h, { label: 'Increment', onPress: ProofMessage.Clicked() }), h.p.children(String(model.value)), AsyncResult.match(h.queries.info, { onInitial: () => null, onFailure: () => null, onSuccess: ({ value }) => h.p.children(value) })`
+        : `Button(h, { label: 'Increment', onPress: ProofMessage.Clicked() }), Text(h).children(String(model.value)), AsyncResult.match(h.queries.info, { onInitial: () => null, onFailure: () => null, onSuccess: ({ value }) => Text(h).children(value) })`;
     tree.write(
       file,
       imports +

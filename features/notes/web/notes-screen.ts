@@ -55,10 +55,11 @@ export const NotesScreen = Html.component(notesDefinition)
                     key === 'Enter' ? NotesMessage.SubmittedNote() : undefined,
                   ),
                   Button(h, {
+                    label: 'Add',
                     small: true,
                     primary: true,
                     onPress: NotesMessage.SubmittedNote(),
-                  }).children('Add'),
+                  }),
                 ),
               ),
             NoteDrafts(h, {

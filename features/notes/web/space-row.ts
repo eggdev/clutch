@@ -31,25 +31,24 @@ export const SpaceRow = Html.component(spaceRowDefinition)
             member
               ? [
                   Button(h, {
+                    label: 'Open',
                     small: true,
                     disabled: h.props.current,
                     onPress: SpaceRowMessage.ClickedOpen(),
-                  }).children('Open'),
+                  }),
                   Button(h, {
+                    label: pending ? 'Leaving…' : 'Leave',
                     small: true,
                     disabled: pending,
                     onPress: SpaceRowMessage.ClickedLeave(),
-                  })
-                    .attr('aria-busy', String(pending))
-                    .children(pending ? 'Leaving…' : 'Leave'),
+                  }).attr('aria-busy', String(pending)),
                 ]
               : Button(h, {
+                  label: pending ? 'Joining…' : 'Join',
                   small: true,
                   disabled: pending,
                   onPress: SpaceRowMessage.ClickedJoin(),
-                })
-                  .attr('aria-busy', String(pending))
-                  .children(pending ? 'Joining…' : 'Join'),
+                }).attr('aria-busy', String(pending)),
           ),
         );
     },

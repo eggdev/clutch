@@ -1,18 +1,34 @@
-import { Pressable, SafeArea } from '@effect/ui-native/kit';
+import { Component, UiSchema } from '@effect/ui';
+import { Appearance, Pressable, SafeArea } from '@effect/ui-native/kit';
 import type * as Native from '@effect/ui-native/Native';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import { nativeMetrics, nativeTokens } from '@repo/design-system/ui/native-tokens';
 import type { NativePalette } from '@repo/design-system/ui/native-tokens';
+import type { ButtonOptions, TextFieldOptions } from '@repo/design-system/ui/options';
+import { Schema } from 'effect';
 
-export function Button<M>(
-  h: Native.H<M>,
-  colors: NativePalette,
-  options: {
-    readonly label: string;
-    readonly onPress: M;
-    readonly disabled?: boolean;
-    readonly primary?: boolean;
-  },
-) {
+const ThemeMessage = UiSchema.TaggedEnum({
+  ChangedScheme: { scheme: Schema.Literals(['light', 'dark']) },
+});
+/** Shares the palette of the device's appearance with each component below it that reads `theme`. */
+export const NativeThemeProvider = Component.define({
+  name: 'NativeThemeProvider',
+  model: Schema.Struct({ scheme: Schema.Literals(['light', 'dark']) }),
+  message: ThemeMessage,
+  shares: ({ model }) => nativeTokens[model.scheme],
+}).make({
+  init: () => ({ scheme: 'light' }),
+  update: { ChangedScheme: ($, { scheme }) => $.evolve({ scheme }) },
+  subscriptions: () => [Appearance.onChange((scheme) => ThemeMessage.ChangedScheme({ scheme }))],
+});
+/** The `reads` of a component that renders the native design system. */
+export const nativeThemeReads = { theme: NativeThemeProvider };
+
+/** The view helper of a component that lists `nativeThemeReads`. The components take their palette from it. */
+export type ThemedH<M> = Native.H<M> & { readonly reads: { readonly theme: NativePalette } };
+
+/** `small` has no effect on native: a touch screen keeps the full control height. */
+export function Button<M>(h: ThemedH<M>, options: ButtonOptions<M>) {
+  const colors = h.reads.theme;
   return Pressable(h, {
     onPress: options.onPress,
     props: {
@@ -46,16 +62,8 @@ export function Button<M>(
     );
 }
 
-export function TextField<M>(
-  h: Native.H<M>,
-  colors: NativePalette,
-  options: {
-    readonly label: string;
-    readonly value: string;
-    readonly onUpdate: (value: string) => M;
-    readonly maxLength?: number;
-  },
-) {
+export function TextField<M>(h: ThemedH<M>, options: TextFieldOptions<M>) {
+  const colors = h.reads.theme;
   return h.input
     .value(options.value)
     .placeholder(options.label)
@@ -74,17 +82,17 @@ export function TextField<M>(
     .on('input', ({ value }) => options.onUpdate(value));
 }
 
-export const Screen = <M>(h: Native.H<M>, colors: NativePalette) =>
-  SafeArea(h).style({ flex: 1, backgroundColor: colors.bg });
-export const List = <M>(h: Native.H<M>, colors: NativePalette) =>
+export const Screen = <M>(h: ThemedH<M>) =>
+  SafeArea(h).style({ flex: 1, backgroundColor: h.reads.theme.bg });
+export const List = <M>(h: ThemedH<M>) =>
   h.view.style({
     borderWidth: 1,
-    borderColor: colors.line,
+    borderColor: h.reads.theme.line,
     borderRadius: nativeMetrics.radiusSurface,
-    backgroundColor: colors.surface,
+    backgroundColor: h.reads.theme.surface,
     overflow: 'hidden',
   });
-export const ListItem = <M>(h: Native.H<M>, colors: NativePalette) =>
+export const ListItem = <M>(h: ThemedH<M>) =>
   h.view.style({
     minHeight: nativeMetrics.rowHeight,
     flexDirection: 'row',
@@ -92,11 +100,11 @@ export const ListItem = <M>(h: Native.H<M>, colors: NativePalette) =>
     gap: nativeMetrics.spacing * 3,
     paddingHorizontal: nativeMetrics.spacing * 4,
     borderBottomWidth: 1,
-    borderBottomColor: colors.line,
+    borderBottomColor: h.reads.theme.line,
   });
-export const Text = <M>(h: Native.H<M>, colors: NativePalette) =>
+export const Text = <M>(h: ThemedH<M>) =>
   h.text.style({
-    color: colors.fg,
+    color: h.reads.theme.fg,
     fontFamily: nativeMetrics.fontFamily,
     fontSize: nativeMetrics.textBody,
     lineHeight: nativeMetrics.bodyLineHeight,

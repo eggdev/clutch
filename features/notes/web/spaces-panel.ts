@@ -27,10 +27,11 @@ export const SpacesPanel = Html.component(spacesDefinition)
             h.h2.class('text-title font-semibold').children('Spaces'),
             !model.naming &&
               Button(h, {
+                label: pending ? 'Creating…' : 'New space',
                 small: true,
                 disabled: pending,
                 onPress: SpacesMessage.ClickedNewSpace(),
-              }).children(pending ? 'Creating…' : 'New space'),
+              }),
           ),
           List(h)
             .attr('aria-label', 'Spaces')
@@ -40,10 +41,11 @@ export const SpacesPanel = Html.component(spacesDefinition)
                 .children(
                   Text(h).class('min-w-0 grow basis-32').children('General'),
                   Button(h, {
+                    label: 'Open',
                     small: true,
                     disabled: h.props.spaceId === generalSpaceId,
                     onPress: SpacesMessage.ClickedOpen({ spaceId: generalSpaceId }),
-                  }).children('Open'),
+                  }),
                 ),
               AsyncResult.isSuccess(h.queries.spaces) &&
                 h.queries.spaces.value.map((id) =>
@@ -68,13 +70,15 @@ export const SpacesPanel = Html.component(spacesDefinition)
                       }),
                     h.div.class('flex gap-2').children(
                       Button(h, {
+                        label: 'Cancel',
                         small: true,
                         onPress: SpacesMessage.CancelledNaming(),
-                      }).children('Cancel'),
+                      }),
                       Button(h, {
+                        label: 'Create',
                         small: true,
                         onPress: SpacesMessage.SubmittedSpace(),
-                      }).children('Create'),
+                      }),
                     ),
                   ),
             ),

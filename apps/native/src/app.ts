@@ -2,50 +2,13 @@ import { Command, Component, Router, UiSchema } from '@effect/ui';
 import { SafeArea, Stack, StackSlide, StackSwipe } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import * as NativeRouter from '@effect/ui-native/NativeRouter';
-import { OpenNotes } from '@features/notes/gate';
-import {
-  HomeMessage,
-  notesHomeDefinition,
-  notesHomeLogic,
-  notesSpaceId,
-} from '@features/notes/model/home';
-import { landingPage } from '@features/notes/model/landing-page';
-import { NotesScreen } from '@features/notes/native/notes-screen';
+import { Home, notesPage } from '@features/notes/native/pages';
 import { AppRoute } from '@repo/application/ui/routes';
-import { Button, Screen, Text } from '@repo/design-system/ui/native';
-import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native-theme';
+import { Button, NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
 import { Reports } from '@repo/sync/ui/reports';
 import { Effect, Schema } from 'effect';
 import { AsyncResult } from 'effect/reactivity';
-
-const landing = landingPage();
-
-const Home = Native.component({
-  ...notesHomeDefinition,
-  reads: nativeThemeReads,
-})
-  .make({
-    ...notesHomeLogic,
-    view: (h) =>
-      Screen(h, h.reads.theme).children(
-        h.view.style({ padding: 32, gap: 16, alignItems: 'flex-start' }).children(
-          Text(h, h.reads.theme)
-            .prop('role', 'heading')
-            .style({ fontSize: 28, fontWeight: '600' })
-            .children(landing.title),
-          Text(h, h.reads.theme).children(
-            'Notes that work offline. Each change shows at once and reaches your other devices in the background.',
-          ),
-          Button(h, h.reads.theme, {
-            label: landing.action,
-            primary: true,
-            onPress: HomeMessage.ClickedOpenNotes(),
-          }),
-        ),
-      ),
-  })
-  .pipe(Component.provide(OpenNotes.layer));
 
 const NavigationMessage = UiSchema.TaggedEnum({ ClickedHome: {}, ClickedBack: {} });
 class Navigate extends Command.Service<Navigate>()('Navigate', { args: { back: Schema.Boolean } }) {
@@ -77,8 +40,8 @@ const Navigation = Native.component({
         .style({ flexDirection: 'row', gap: 12, padding: 16 })
         .children(
           h.props.canGoBack &&
-            Button(h, h.reads.theme, { label: 'Back', onPress: NavigationMessage.ClickedBack() }),
-          Button(h, h.reads.theme, { label: 'Home', onPress: NavigationMessage.ClickedHome() }),
+            Button(h, { label: 'Back', onPress: NavigationMessage.ClickedBack() }),
+          Button(h, { label: 'Home', onPress: NavigationMessage.ClickedHome() }),
         ),
   })
   .pipe(Component.provide(Navigate.layer));
@@ -127,11 +90,7 @@ export const App = Native.component({
                 screen: (s, { route }) =>
                   AppRoute.match(route, {
                     Home: () => Home(s, {}),
-                    Notes: ({ search }) =>
-                      NotesScreen(s, {
-                        key: notesSpaceId(search.space),
-                        props: { spaceId: notesSpaceId(search.space) },
-                      }),
+                    Notes: ({ search }) => notesPage(s, search.space),
                     NotFound: () => s.view.children(s.text.children('Page not found')),
                   }),
               }),
