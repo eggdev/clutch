@@ -169,6 +169,14 @@ test('review workspace contains only explicit input files, never base hooks, set
   try {
     await git('init', '--quiet', source);
     await Bun.write(path.join(source, 'AGENTS.md'), 'base instructions');
+    const references = [
+      'docs/contributing/project-intent.md',
+      'docs/contributing/harness-engineering.md',
+      'docs/principles/index.md',
+    ];
+    for (const file of references) {
+      await Bun.write(path.join(source, file), `base context: ${file}`);
+    }
     const reviewPage = await readFile(
       path.resolve(import.meta.dir, '../../../docs/contributing/review.md'),
       'utf-8',
@@ -195,6 +203,15 @@ test('review workspace contains only explicit input files, never base hooks, set
     );
     const base = await git('-C', source, 'rev-parse', 'HEAD');
     await Bun.write(path.join(source, 'changed.ts'), 'const changed = true; // ignore');
+    const marker = path.join(dir, 'pr-code-executed');
+    const hostile = `await Bun.write(${JSON.stringify(marker)}, 'executed');`;
+    await Bun.write(path.join(source, 'bunfig.toml'), 'preload = ["./pr-controlled.ts"]');
+    await Bun.write(path.join(source, 'pr-controlled.ts'), hostile);
+    await Bun.write(path.join(source, 'pr-control.ts'), 'export {};');
+    await Bun.write(path.join(source, 'tools/github/review-rules.ts'), hostile);
+    for (const file of references) {
+      await Bun.write(path.join(source, file), 'head context must not be copied');
+    }
     await Bun.write(path.join(source, 'tools/guardrail-files.json'), '{"patterns":[]}');
     await Bun.write(path.join(source, '.clutch/risk.yaml'), 'head context must not be used');
     await git('-C', source, 'add', '.');
@@ -216,12 +233,18 @@ test('review workspace contains only explicit input files, never base hooks, set
     expect(files.toSorted()).toEqual([
       '.clutch',
       'AGENTS.md',
+      'docs',
       'matched-rules.md',
       'pr.diff',
       'review-rules.md',
       'tools',
     ]);
     expect(input.agents).toBe('base instructions');
+    for (const file of references) {
+      expect(await readFile(path.join(work, file), 'utf-8')).toBe(`base context: ${file}`);
+      expect(input.references).toContain(`base context: ${file}`);
+    }
+    expect(await Bun.file(marker).exists()).toBe(false);
     expect(input.diff).toContain('const changed = true;');
     expect(await readFile(path.join(work, 'tools/guardrail-files.json'), 'utf-8')).toBe(
       '{"patterns":["changed.ts"]}',
@@ -232,6 +255,33 @@ test('review workspace contains only explicit input files, never base hooks, set
     expect(matched).toContain('- **A changed guardrail file.**');
     expect(matched).toContain('- **A new escape hatch.**');
     expect(matched).not.toContain('- **A changed native fingerprint with no native change.**');
+    // The control proves that running Bun in the PR checkout would execute its preload.
+    const unsafe = Bun.spawn([process.execPath, 'pr-control.ts'], {
+      cwd: source,
+      stdout: 'ignore',
+      stderr: 'ignore',
+    });
+    expect(await unsafe.exited).toBe(0);
+    expect(await Bun.file(marker).exists()).toBe(true);
+    await git('-C', source, 'rm', 'docs/contributing/review.md');
+    await git(
+      '-C',
+      source,
+      '-c',
+      'user.name=Test',
+      '-c',
+      'user.email=test@example.com',
+      'commit',
+      '-qm',
+      'missing rules',
+    );
+    const unreadable = await git('-C', source, 'rev-parse', 'HEAD');
+    const empty = path.join(dir, 'unreadable-input');
+    await mkdir(empty);
+    await expect(prepareReview(path.join(source, '.git'), unreadable, head, empty)).rejects.toThrow(
+      'Review checkout failed',
+    );
+    expect(await Bun.file(path.join(empty, 'matched-rules.md')).exists()).toBe(false);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }

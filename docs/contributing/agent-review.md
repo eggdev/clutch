@@ -20,7 +20,9 @@ as the service user; login stays in the agent's own account storage.
 Only allowlisted authors on same-repository branches run. Draft PRs skip review.
 The service reads Git objects without checking out the repository. Each review
 gets a fresh directory containing `AGENTS.md`, `review-rules.md`, `pr.diff`,
-`tools/guardrail-files.json`, `.clutch/risk.yaml` and `matched-rules.md`.
+`tools/guardrail-files.json`, `.clutch/risk.yaml`, `matched-rules.md`,
+`docs/contributing/project-intent.md`, `docs/contributing/harness-engineering.md`
+and `docs/principles/index.md`.
 Instructions, rules, guardrail paths and risk tiers come from the base commit.
 The service uses the pure deterministic trigger selector on the full diff and
 base guardrail context; its matched rules are both written and passed to the
@@ -87,5 +89,6 @@ to the summary; the deterministic weaker-journey gate still applies.
 Retry with `local-ci rerun <owner>/<repo>#<number> agent-review`; new heads run
 automatically. Visual screenshot review remains a known gap: the former separate
 visual-model stages are outside this source-diff check.
+[CL-962](../../.clutch/issues/CL-962.md) tracks restoring that coverage.
 
 <!-- kickoff: Whether the agent-review job is a required status check on the main branch, and who reviews when the agent finds a blocking problem. -->
