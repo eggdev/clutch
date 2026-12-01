@@ -5,8 +5,8 @@ OIDC. Change a credential only with the owner. `clutch.yaml` records the
 `oidc_ci` decision.
 
 The owner decided on 2026-12-01: no GitHub Actions, and all CI runs on local
-runners. The release runs locally with the owner's own login, and uses no
-Actions secret and no release bot key. The other workflows below still
+runners. The release and the deploy run locally with the owner's own login, and
+use no Actions secret and no release bot key. The other workflows below still
 read their secrets until their own PRs remove them.
 
 ## The owner's own login
@@ -14,6 +14,7 @@ read their secrets until their own PRs remove them.
 | Step                     | Credential                                 | Needs                                     |
 | ------------------------ | ------------------------------------------ | ----------------------------------------- |
 | `bun run release`        | the `gh` login, or the SSH key of `origin` | the repository admin role to push to main |
+| `tools/deploy.ts deploy` | the `gh` login                             | write access to commit statuses           |
 | `clutch ruleset --apply` | the `gh` login                             | the repository admin role                 |
 
 The release pushes to `main` through the admin role's bypass in the `main`

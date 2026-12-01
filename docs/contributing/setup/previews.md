@@ -4,14 +4,30 @@ A merge to `main` deploys production. There is no staging step. Whether each PR
 also gets a preview deploy depends on the hosting that kickoff chooses. The slot
 below records it.
 
-The [Deploy workflow](../../../.github/workflows/deploy.yml) runs after each
-green CI run of a push to `main`, one run at a time. `deploy:` in `clutch.yaml`
-names the command and the production URL. `tools/deploy.ts` deploys, then runs
-the core journeys on production, and runs them once more on a failure. A second
-failure marks the deploy red. When auto-merge merged the change, the job starts
-its revert. Otherwise it opens one `needs-owner` question. See
+No GitHub Actions workflow deploys. Run
+`mise exec -- bun tools/deploy.ts deploy [<sha>]` from a clone. `bun run pr merge`
+will call its `deploy()` after each merge. `deploy:` in `clutch.yaml` names the
+command and the production URL, and a project that names none deploys nothing.
+
+- It deploys only a commit on `origin/main`. It checks the commit out in a
+  temporary worktree and runs the command there, so no uncommitted change of
+  the clone ships.
+- One deploy of a repository runs at a time on the machine. Each one holds a
+  lock in `$XDG_STATE_HOME/clutch/<owner>/<repo>/`, by default under
+  `~/.local/state`, so a proof never runs against another deploy's code. Only
+  the user can read the folder, and a deploy refuses a folder that others can
+  open.
+- When `deploy.revision` names a URL whose body is the commit that production
+  runs, the deploy fails unless it reports the deployed commit.
+- It runs the core journeys on production, and runs them once more on a
+  failure. It posts the result as the `deploy` commit status, for people to
+  read.
+
+When the deploy or its proof fails, it posts a `failure` status and asks the
+owner one `needs-owner` question. It reverts nothing. The owner reverts the PR
+with `mise exec -- bun run pr revert <number>`, or fixes forward. See
 [where journeys run](./verification.md#where-journeys-run) and
-[auto-revert after a deploy](../operations/rollback.md#after-a-failed-production-proof).
+[after a failed production proof](../operations/rollback.md#after-a-failed-production-proof).
 
 <!-- kickoff: The hosting for previews, the preview URL pattern, the workflow that deploys it, and what each preview gets of its own (database, storage, mail). Delete this page when the hosting cannot run previews, and say so in local-development.md. -->
 

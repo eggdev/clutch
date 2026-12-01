@@ -100,7 +100,7 @@ The bypass is `always`, because the release pushes to `main` directly. It
 also lets an admin merge a PR past any rule of the ruleset. The ruleset does
 not require a code owner's review.
 
-The release uses no Actions secret and no release bot key. The
+The release and the deploy use no Actions secret and no release bot key. The
 other workflows that still mint the bot's token are removed in their own PRs,
 as CI moves to local runners. See [CI credentials](./ci-credentials.md). The
 ruleset does not list the bot, so none of them can push to `main` directly.
