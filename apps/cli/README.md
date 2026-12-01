@@ -448,6 +448,17 @@ mise exec -- bun run clutch risk --base origin/main --head HEAD --json
 - A rule with `lines` matches a file only when one of its added or removed
   lines matches one of those regular expressions, in upper or lower case. `tools/codeowners.ts` leaves
   such a rule out of CODEOWNERS, which cannot express it.
+- On the template's starter base, kickoff's first pull request carries the
+  strip. The starter base is the root commit of a full clone, with
+  `KICKOFF.md` and no install manifest (`starterAt` in
+  `tools/kickoff-strip.ts`). There, `clutch risk` reads `strip:` from the
+  base's `clutch.files.yaml`, through `starterRemovals` in
+  `tools/kickoff-removals.ts`. A file that the change deletes and that
+  `strip.remove` or `strip.empty` names gets the tier `low`, with the pattern
+  `kickoff strip`. The `clutch.yaml` lines that `strip.config.drop` removes
+  match no `lines` rule. Anything the change adds or edits keeps its normal
+  tier, such as an edited `.gitleaksignore` or a new owner login. On any
+  other base the exemption does not apply.
 - The rules and the CLI come from the working tree, so run it from the base
   branch when a pull request must not lower its own tier. No job writes the
   tier to the pull request as a `risk/` label.
