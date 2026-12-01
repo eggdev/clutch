@@ -13,6 +13,8 @@ export type RepoConfig = {
   /** The job names to run. Each one is the `context` of its commit status. */
   checks: Array<string>;
   authors: Array<string>;
+  /** Jobs to run when the default branch moves. Omit to watch only PRs. */
+  main?: { checks: Array<string> };
   limits?: Record<string, Partial<Limits>>;
   op_environment?: string;
   vars?: Record<string, string>;

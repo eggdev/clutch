@@ -2,6 +2,7 @@
 
 - **Status:** superseded by [0005](./0005-the-owner-signs-off-what-cannot-be-paid-back.md)
 - **Note:** Since 2026-11-08 (CL-455), no model finding holds a merge, so a sync needs no exemption.
+- **Execution note:** [0010](./0010-ci-runs-on-local-runners.md) retires GitHub Actions execution. The linked sync workflow below describes the historical mechanism.
 - **Date:** 2026-11-03
 
 ## Context

@@ -40,7 +40,8 @@ defaults: { cpus: 4, memory: 12g, timeout_minutes: 60 }
 action_overrides: { actions/upload-artifact: ea165f8d65b6e75b540449e92b4886f43607fa02 }
 repos:
   eggdev/clutch:
-    checks: [validate, journeys, secrets, commits, sast]
+    checks: [validate, journeys, secrets, commits, sast, agent-review]
+    main: { checks: [validate, journeys, secrets, commits, sast] }
     authors: [eggdev, 'eggdev-clutch-bot[bot]']
     limits: { journeys: { cpus: 6 } }
     op_environment: clutch-ci
@@ -55,6 +56,46 @@ run for an action that act cannot run as pinned.
 CLI reads it with the repository's service account token, in
 `~/.config/local-ci/secrets/<owner>__<repo>.op-token`, with mode 600. The `.env` file next to it
 holds `NAME=value` lines for what the Environment lacks. `NAME=` means that the secret is empty on purpose.
+
+## Push mode
+
+`main.checks` opts a repository into default-branch checks. On the first poll,
+and whenever GitHub's default branch moves, the service runs those jobs with
+`act push` on that head and posts their statuses on that commit. The branch need
+not be named `main`. The event supplies `ref`, `after` and repository metadata.
+Only workflows accepting `push` supply these jobs. PR checks continue to use
+`act pull_request`. Both modes share job limits, slots, secrets and logs.
+
+A newer default-branch head cancels the older run. Polling observes the latest
+head; it can coalesce merges between polls. Completed checks survive restarts.
+Use `<owner>/<repo>#main` with `rerun` to retry default-branch checks, regardless
+of the actual branch name. Omit `main` from config to disable push checks.
+
+## Add a repository
+
+A template-created project joins this machine's service through
+`~/.config/local-ci/config.yaml`. Add a block under `repos` using the example
+above, replacing the repository, author allowlist and job names with the
+project's own values. Enable `main.checks` for post-merge checks. Keep GitHub
+Actions execution disabled; local act reads the workflow definitions.
+
+The service user's `gh` login needs access to read the repository and post
+commit statuses. `job_token_file`, when configured, supplies the job's GitHub
+token and needs the permissions used by its jobs (including PR comments for
+agent review).
+
+Create `~/.config/local-ci/secrets/<owner>__<repo>.env` with mode 600 for
+`NAME=value` secrets referenced by the jobs. With `op_environment`, place the
+repository's 1Password service account token in the neighboring `.op-token`
+file, also mode 600. Omit the environment setting if the project uses only the
+secrets file. Never commit either file. A referenced but absent secret stops
+the job before it starts; an intentionally empty alternative uses `NAME=`.
+For agent-review, provide `CLAUDE_CODE_OAUTH_TOKEN` and an empty
+`ANTHROPIC_API_KEY` when using OAuth, since its workflow references both names.
+
+After saving config, run `systemctl --user restart local-ci`. Inspect
+`journalctl --user -u local-ci` for queued PR and push checks, then the commit's
+job logs for results. Configuration is loaded on service startup.
 
 ## Operate
 

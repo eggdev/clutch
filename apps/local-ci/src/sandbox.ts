@@ -4,12 +4,12 @@ import path from 'node:path';
 
 import type { Limits } from '@/config';
 import { paths, readPrivate } from '@/config';
-import type { Action, Outcome, Plan, Pull } from '@/plan';
+import type { Action, Outcome, Plan, Target } from '@/plan';
 import { dotenv, outcomeOf, parseEnv, planJob, redact } from '@/plan';
 
 export type JobRequest = {
   repo: string;
-  pull: Pull;
+  target: Target;
   job: string;
   limits: Limits;
   cpuset: string;
@@ -150,17 +150,17 @@ async function environment(repo: string, name?: string) {
 
 /** The checkout of the exact commit, the job's plan and its secrets. A text when the job cannot start. */
 async function prepare(request: JobRequest, run: string, source: string) {
-  const { repo, pull, job } = request;
+  const { repo, target, job } = request;
   await mkdir(path.join(run, 'lci'), { recursive: true });
   const mirror = path.join(paths.cache, 'mirrors', `${repo}.git`);
   await sh(['git', 'clone', '--quiet', '--no-checkout', mirror, source]);
   await sh(['git', '-C', source, 'remote', 'set-url', 'origin', `https://github.com/${repo}.git`]);
-  await sh(['git', '-C', source, 'checkout', '--quiet', '--detach', pull.head.sha]);
+  await sh(['git', '-C', source, 'checkout', '--quiet', '--detach', target.sha]);
   // act reads its own options from this file, so a pull request must not supply it.
   await rm(path.join(source, '.actrc'), { force: true });
-  const plan = planJob(workflowsOf(source), job);
+  const plan = planJob(workflowsOf(source), job, target.event);
   if (!plan) {
-    return `No pull request job named ${job} at this commit`;
+    return `No ${target.event} job named ${job} at this commit`;
   }
   // The Environment comes first. The secrets file gives what the Environment lacks.
   const have = { ...request.secrets, ...(await environment(repo, request.environment)) };
@@ -168,9 +168,7 @@ async function prepare(request: JobRequest, run: string, source: string) {
   if (missing.length > 0) {
     return `Missing secret: ${missing.join(', ')}`.slice(0, 140);
   }
-  const event = { action: 'synchronize', number: pull.number, pull_request: pull };
-  const full = { ...event, repository: pull.base.repo, sender: pull.user };
-  await writeFile(path.join(run, 'lci/event.json'), JSON.stringify(full));
+  await writeFile(path.join(run, 'lci/event.json'), JSON.stringify(target.payload));
   await writeFile(path.join(run, 'lci/vars'), dotenv(request.vars));
   return {
     plan,
@@ -181,7 +179,7 @@ async function prepare(request: JobRequest, run: string, source: string) {
 /** Starts the container, runs `act` in it and writes the output to the log, with no secret value. */
 async function runAct(request: JobRequest, id: string, run: string, ready: Ready) {
   const { plan, secrets } = ready;
-  const { pull, job, limits, image } = request;
+  const { target, job, limits, image } = request;
   const name = `local-ci-${id}`;
   const started = Date.now();
   await request.onStart();
@@ -220,7 +218,7 @@ async function runAct(request: JobRequest, id: string, run: string, ready: Ready
     stop('cancelled');
   }
   const args = [
-    ['--workflows', `.github/workflows/${plan.file}`, '--job', job, '--actor', pull.user.login],
+    ['--workflows', `.github/workflows/${plan.file}`, '--job', job, '--actor', target.actor],
     ['--eventpath', `${home}/lci/event.json`, '--secret-file', `${home}/lci/secrets`],
     ['--var-file', `${home}/lci/vars`, '--artifact-server-path', `${home}/artifacts`],
     ['--action-offline-mode', '--pull=false', '--bind'],
@@ -228,7 +226,7 @@ async function runAct(request: JobRequest, id: string, run: string, ready: Ready
     plan.labels.flatMap((runsOn) => ['--platform', `${runsOn}=${image}`]),
     local,
   ].flat();
-  const merged = ['sh', '-c', 'exec "$@" 2>&1', 'sh', 'act', 'pull_request', ...args];
+  const merged = ['sh', '-c', 'exec "$@" 2>&1', 'sh', 'act', target.event, ...args];
   const act = Bun.spawn(['docker', 'exec', '--workdir', work, name, ...merged], {
     stdin: 'ignore',
     stdout: 'pipe',

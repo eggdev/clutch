@@ -1,0 +1,117 @@
+import { expect, test } from 'bun:test';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+
+import type { Config } from '@/config';
+import { createPoller } from '@/main';
+import type { JobRequest } from '@/sandbox';
+
+const temp = mkdtempSync(path.join(os.tmpdir(), 'local-ci-'));
+const state = path.join(temp, 'state.json');
+const oldSha = 'a'.repeat(40);
+const newSha = 'b'.repeat(40);
+// The previous build's persisted PR shape must survive enabling main checks.
+writeFileSync(
+  state,
+  JSON.stringify({ 'eggdev/clutch#7': { sha: oldSha, draft: false, done: { validate: 'done' } } }),
+);
+let sha = oldSha;
+const jobs: Array<JobRequest> = [];
+const posts: Array<{ route: string; body: unknown }> = [];
+let finish: (() => void) | undefined;
+let fetched = 0;
+let started = Promise.withResolvers<null>();
+let completed = Promise.withResolvers<null>();
+const { initializeSlots, poll, idle } = createPoller(temp, {
+  readSecrets: () => ({}),
+  api: (_token: string, method: string, route: string, body?: unknown) => {
+    if (method === 'POST') {
+      posts.push({ route, body });
+      return Promise.resolve({});
+    }
+    if (route.includes('/pulls?')) {
+      return Promise.resolve([
+        {
+          number: 7,
+          draft: false,
+          user: { login: 'eggdev' },
+          head: { sha: oldSha, repo: { full_name: 'eggdev/clutch', fork: false } },
+          base: { repo: {} },
+        },
+      ]);
+    }
+    if (route.includes('/commits/')) {
+      expect(route).toEndWith('/trunk');
+      return Promise.resolve({ sha });
+    }
+    return Promise.resolve({ default_branch: 'trunk', full_name: 'eggdev/clutch' });
+  },
+  fetchMirror: () => {
+    fetched += 1;
+    return Promise.resolve();
+  },
+  runJob: async (request: JobRequest) => {
+    jobs.push(request);
+    await request.onStart();
+    started.resolve(null);
+    if (request.target.sha === oldSha) {
+      await new Promise<void>((resolve) => {
+        finish = resolve;
+      });
+      completed.resolve(null);
+      return { state: 'error', description: 'Cancelled', cancelled: true };
+    }
+    completed.resolve(null);
+    return { state: 'success', description: 'Passed' };
+  },
+});
+
+const config: Config = {
+  poll_seconds: 30,
+  max_jobs: 1,
+  log_days: 14,
+  image: 'test',
+  defaults: { cpus: 1, memory: '1g', timeout_minutes: 1 },
+  repos: {
+    'eggdev/clutch': { checks: ['validate'], authors: ['eggdev'], main: { checks: ['validate'] } },
+  },
+};
+
+test('poll runs main once, cancels superseded heads, posts statuses and preserves old PR state', async () => {
+  try {
+    initializeSlots(1);
+    await poll(config, 'test');
+    await started.promise;
+    expect(jobs).toHaveLength(1);
+    expect(jobs[0]?.target.payload['ref']).toBe('refs/heads/trunk');
+    await poll(config, 'test');
+    expect(jobs).toHaveLength(1);
+    sha = newSha;
+    await poll(config, 'test');
+    expect(jobs[0]?.signal.aborted).toBe(true);
+    finish?.();
+    await completed.promise;
+    await idle();
+    started = Promise.withResolvers<null>();
+    completed = Promise.withResolvers<null>();
+    await poll(config, 'test');
+    await completed.promise;
+    await idle();
+    expect(jobs).toHaveLength(2);
+    expect(jobs[1]?.target.sha).toBe(newSha);
+    expect(posts).toContainEqual({
+      route: `/repos/eggdev/clutch/statuses/${newSha}`,
+      body: { state: 'success', context: 'validate', description: 'Passed' },
+    });
+    await poll(config, 'test');
+    expect(jobs).toHaveLength(2);
+    expect(fetched).toBe(2);
+    expect(JSON.parse(readFileSync(state, 'utf-8'))['eggdev/clutch#7'].done.validate).toBe('done');
+    delete config.repos['eggdev/clutch']?.main;
+    await poll(config, 'test');
+    expect(JSON.parse(readFileSync(state, 'utf-8'))['eggdev/clutch#main']).toBeUndefined();
+  } finally {
+    rmSync(temp, { recursive: true, force: true });
+  }
+});
