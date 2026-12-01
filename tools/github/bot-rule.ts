@@ -18,8 +18,8 @@
 export type ChangedFile = { filename: string; patch?: string; previous?: string };
 
 /**
- * The bot whose pull request this is, from its head branch, or null. The
- * Revert workflow opens a `revert/<number>` PR as the release bot.
+ * The bot whose pull request this is, from its head branch, or null. `bun
+ * run pr revert` opens a `revert/<number>` PR with the local CI login.
  */
 export function botKind(headRefName: string) {
   if (headRefName.startsWith('renovate/')) {

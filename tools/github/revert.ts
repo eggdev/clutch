@@ -1,32 +1,50 @@
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { parseArgs } from 'node:util';
 
-import { autoMerged } from '@tools/github/auto-revert';
-import { runCommand } from '@tools/github/command';
+import { ciLogin } from '@tools/github/auto-merge-checks';
 import { must } from '@tools/github/github';
 import type { Run } from '@tools/github/stack';
 import { changesetDir, changesetText, packageName } from '@tools/release/changeset';
 
 /**
  * Reverts a merged pull request on a `revert/<number>` branch and opens the
- * revert PR. The Revert workflow runs it when someone adds the `revert` label
- * to a merged PR. It pushes and opens the PR with the token in `PUSH_TOKEN` and
- * `GH_TOKEN`, the release bot's, so CI runs on the revert PR. See
+ * revert PR, with the session's own `gh` login. It works in a temporary
+ * worktree of the base branch, so the session's checkout stays as it was.
+ * `bun run pr revert` and the automatic reverts run it. See
  * https://github.com/eggdev/clutch/blob/main/docs/contributing/operations/rollback.md#revert-a-merged-pull-request.
  *
  * When auto-merge merged the reverted PR, it also files a `risk-tighten` issue
  * that lists the PR's files and their risk tiers, and proposes to tighten the
- * path that broke. It files the issue with `ISSUE_TOKEN`, the workflow's own
- * token, because the release bot has no Issues permission.
+ * path that broke.
  *
- * With `--drill`, the reverted PR was a rehearsal. The revert PR carries the
- * `drill` label, so it does not count toward the revert metric, and
- * no risk-tighten issue is filed.
+ * A PR that carries the `drill` label was a rehearsal. The revert PR carries
+ * `drill` too, so it does not count toward the revert metric, and no
+ * risk-tighten issue is filed.
  */
-const usage =
-  'Usage: bun tools/github/revert.ts --pr <number> --sha <merge commit> --title <title> --base <branch> [--drill]';
 
 const root = path.resolve(import.meta.dir, '../..');
+
+/** The start of the comment that auto-merge posts when it merges. */
+const enabledMarker = '<!-- automerge-enabled:';
+
+/**
+ * Whether auto-merge merged `pr`: the merge judge posted the enabled marker on
+ * it. Only a bot's comment or the local CI login's comment counts. The judge
+ * runs in the owner's session, so this proof is only as strong as that login.
+ */
+export async function autoMerged(run: Run, repo: string, pr: string) {
+  const login = await ciLogin(run);
+  const out = await must(run, [
+    'gh',
+    'api',
+    '--paginate',
+    `repos/${repo}/issues/${pr}/comments`,
+    '--jq',
+    `.[] | select((.user.type == "Bot" or .user.login == "${login}") and (.body | contains("${enabledMarker}"))) | .id`,
+  ]);
+  return out.length > 0;
+}
 
 /** The commit-msg hook's limit on the first line. */
 const maxLength = 72;
@@ -37,19 +55,19 @@ export function revertTitle(title: string) {
   return full.length <= maxLength ? full : `${full.slice(0, maxLength - 3).trimEnd()}...`;
 }
 
-export type Write = (file: string, text: string) => Promise<void>;
+type Write = (file: string, text: string) => Promise<void>;
 
 const writeFile: Write = async (file, text) => {
   await Bun.write(file, text);
 };
 
 /** The label of the issues that propose to tighten a risk path after a revert. */
-export const tightenLabel = 'risk-tighten';
+const tightenLabel = 'risk-tighten';
 
 type RiskFile = { path: string; tier: string; pattern?: string };
 
 /** The body of the issue that proposes to tighten the path of an auto-merged PR that was reverted. */
-export function tightenBody(pr: string, url: string, files: Array<RiskFile>) {
+function tightenBody(pr: string, url: string, files: Array<RiskFile>) {
   return [
     `Auto-merge merged #${pr}, and it was reverted in ${url}. Its files and their risk tiers:`,
     '',
@@ -64,7 +82,6 @@ export function tightenBody(pr: string, url: string, files: Array<RiskFile>) {
 async function fileTightenIssue(
   run: Run,
   { pr, sha, url }: { pr: string; sha: string; url: string },
-  token?: string,
 ) {
   const risk = JSON.parse(
     await must(run, [
@@ -78,92 +95,101 @@ async function fileTightenIssue(
       '--json',
     ]),
   ) as { files?: Array<RiskFile> };
-  const options = token ? { env: { GH_TOKEN: token } } : undefined;
-  await must(run, ['gh', 'label', 'create', tightenLabel, '--force', '--color', 'd93f0b'], options);
-  return must(
-    run,
-    [
-      'gh',
-      'issue',
-      'create',
-      '--title',
-      `Tighten risk? #${pr} was reverted after auto-merge`,
-      '--label',
-      tightenLabel,
-      '--body',
-      tightenBody(pr, url, risk.files ?? []),
-    ],
-    options,
-  );
+  await must(run, ['gh', 'label', 'create', tightenLabel, '--force', '--color', 'd93f0b']);
+  return must(run, [
+    'gh',
+    'issue',
+    'create',
+    '--title',
+    `Tighten risk? #${pr} was reverted after auto-merge`,
+    '--label',
+    tightenLabel,
+    '--body',
+    tightenBody(pr, url, risk.files ?? []),
+  ]);
 }
 
-/** Runs the revert. Returns the exit code. */
-export async function runRevert(
-  args: Array<string>,
+/** The merged PR to revert. */
+export type Target = { pr: string; sha: string; title: string; base: string; drill: boolean };
+
+/** The merge commit, title, base and `drill` label of merged PR `pr`. */
+export async function targetOf(run: Run, repo: string, pr: string): Promise<Target> {
+  const view = JSON.parse(
+    await must(run, [
+      'gh',
+      'pr',
+      'view',
+      pr,
+      '--repo',
+      repo,
+      '--json',
+      'state,mergeCommit,title,baseRefName,labels',
+    ]),
+  ) as {
+    state: string;
+    mergeCommit: { oid: string } | null;
+    title: string;
+    baseRefName: string;
+    labels: Array<{ name: string }>;
+  };
+  if (view.state !== 'MERGED' || !view.mergeCommit) {
+    throw new Error(
+      `#${pr} is ${view.state.toLowerCase()}, not merged, so there is nothing to revert.`,
+    );
+  }
+  return {
+    pr,
+    sha: view.mergeCommit.oid,
+    title: view.title,
+    base: view.baseRefName,
+    drill: view.labels.some((label) => label.name === 'drill'),
+  };
+}
+
+async function revertIn(
   run: Run,
-  options: {
-    write?: Write;
-    log?: (text: string) => void;
-    env?: Record<string, string | undefined>;
-  } = {},
-): Promise<number> {
-  const { write = writeFile, log = console.log } = options;
-  const env = options.env ?? process.env;
-  const { values } = parseArgs({
-    args,
-    options: {
-      pr: { type: 'string' },
-      sha: { type: 'string' },
-      title: { type: 'string' },
-      base: { type: 'string' },
-      drill: { type: 'boolean', default: false },
-    },
-  });
-  const { pr, sha, title, base, drill } = values;
-  if (!pr || !sha || !title || !base) {
-    throw new Error(usage);
-  }
+  context: {
+    repo: string;
+    target: Target;
+    dir: string;
+    write: Write;
+    log: (text: string) => void;
+  },
+): Promise<{ code: number; url?: string }> {
+  const { repo, target, dir, write, log } = context;
+  const { pr, sha, title, base, drill } = target;
   const branch = `revert/${pr}`;
-  const existing = await run(['git', 'ls-remote', '--exit-code', '--heads', 'origin', branch]);
-  if (existing.ok) {
-    log(`${branch} already exists. Its revert PR is open or done.`);
-    return 0;
-  }
-  await must(run, ['git', 'switch', '--create', branch, `origin/${base}`]);
+  const git = (...args: Array<string>) => ['git', '-C', dir, ...args];
   // A merge commit names its first parent, the base, as the side to keep.
-  const commit = await must(run, ['git', 'rev-list', '--parents', '-n', '1', sha]);
-  const parents = commit.split(' ');
-  const mainline = parents.length > 2 ? ['-m', '1'] : [];
-  const reverted = await run(['git', 'revert', '--no-commit', ...mainline, sha]);
+  const commit = await must(run, git('rev-list', '--parents', '-n', '1', sha));
+  const mainline = commit.split(' ').length > 2 ? ['-m', '1'] : [];
+  const reverted = await run(git('revert', '--no-commit', ...mainline, sha));
   if (!reverted.ok) {
-    await run(['git', 'revert', '--abort']);
+    await run(git('revert', '--abort'));
     await must(run, [
       'gh',
       'pr',
       'comment',
       pr,
+      '--repo',
+      repo,
       '--body',
-      `The \`revert\` label could not revert ${sha.slice(0, 7)} cleanly: a later change touches the same lines. Revert it by hand, or fix forward.`,
+      `The revert of ${sha.slice(0, 7)} does not apply cleanly: a later change touches the same lines. Revert it by hand, or fix forward.`,
     ]);
     log(`The revert of #${pr} conflicts. Commented on the PR.`);
-    return 1;
+    return { code: 1 };
   }
   const subject = revertTitle(title);
   const changeset = path.join(changesetDir, `revert-${pr}.md`);
-  await write(path.join(root, changeset), changesetText(await packageName(root), 'patch', subject));
-  await must(run, ['git', 'add', '--all']);
-  await must(run, [
-    'git',
-    'commit',
-    '--message',
-    `${subject}\n\nThis reverts #${pr}, merge commit ${sha}.`,
-  ]);
-  const repo = env['GITHUB_REPOSITORY'];
-  const remote =
-    repo && env['PUSH_TOKEN']
-      ? `https://x-access-token:${env['PUSH_TOKEN']}@github.com/${repo}.git`
-      : 'origin';
-  await must(run, ['git', 'push', remote, `HEAD:refs/heads/${branch}`]);
+  await write(path.join(dir, changeset), changesetText(await packageName(root), 'patch', subject));
+  // The commit and push hooks run in the worktree, so it needs its own install.
+  await must(run, ['bun', 'install', '--frozen-lockfile', '--silent', '--cwd', dir]);
+  await must(run, git('add', '--all'));
+  await must(
+    run,
+    git('commit', '--message', `${subject}\n\nThis reverts #${pr}, merge commit ${sha}.`),
+  );
+  await must(run, git('push', 'origin', `HEAD:refs/heads/${branch}`), { inherit: true });
   const drillNote = drill
     ? ' This is a rehearsal: the original PR carries `drill`, so this revert does not count toward the revert metric, and no risk-tighten issue is filed.'
     : '';
@@ -171,6 +197,8 @@ export async function runRevert(
     'gh',
     'pr',
     'create',
+    '--repo',
+    repo,
     '--base',
     base,
     '--head',
@@ -179,29 +207,61 @@ export async function runRevert(
     subject,
     ...(drill ? ['--label', 'drill'] : []),
     '--body',
-    `Reverts #${pr} (merge commit ${sha}). Someone added the \`revert\` label to it.${drillNote}\n\nWhen auto-merge merged the original PR and this revert is low or medium risk, auto-merge takes it once its checks pass. Otherwise, a person merges it.`,
+    `Reverts #${pr} (merge commit ${sha}).${drillNote}\n\nWhen auto-merge merged the original PR and this revert is low or medium risk, auto-merge takes it once its checks pass. Otherwise, a person merges it.`,
   ]);
   await must(run, [
     'gh',
     'pr',
     'comment',
     pr,
+    '--repo',
+    repo,
     '--body',
     `Reverted in ${url}. Reply here with the reason for the revert, so the next change avoids it.`,
   ]);
   log(`Opened ${url}.`);
-  if (!drill && repo && (await autoMerged(run, repo, pr))) {
-    const issue = await fileTightenIssue(run, { pr, sha, url }, env['ISSUE_TOKEN']);
+  if (!drill && (await autoMerged(run, repo, pr))) {
+    const issue = await fileTightenIssue(run, { pr, sha, url });
     log(`Auto-merge merged #${pr}. Filed ${issue} to tighten its path.`);
   }
-  return 0;
+  return { code: 0, url };
 }
 
-if (import.meta.main) {
+type Options = {
+  write?: Write;
+  log?: (text: string) => void;
+  /** The temporary worktree. Tests pass one. */
+  dir?: string;
+};
+
+/**
+ * Reverts `target` and opens its revert PR. Returns the exit code and the
+ * revert PR's link. A revert branch that already exists is left alone.
+ */
+export async function runRevert(
+  run: Run,
+  repo: string,
+  target: Target,
+  options: Options = {},
+): Promise<{ code: number; url?: string }> {
+  const { write = writeFile, log = console.log } = options;
+  const { pr, base } = target;
+  const branch = `revert/${pr}`;
+  const existing = await run(['git', 'ls-remote', '--exit-code', '--heads', 'origin', branch]);
+  if (existing.ok) {
+    log(`${branch} already exists. Its revert PR is open or done.`);
+    return { code: 0 };
+  }
+  await must(run, ['git', 'fetch', '--quiet', 'origin', base]);
+  const dir = options.dir ?? (await mkdtemp(path.join(tmpdir(), 'clutch-revert-')));
+  await must(run, ['git', 'worktree', 'add', '--quiet', '-b', branch, dir, `origin/${base}`]);
   try {
-    process.exit(await runRevert(process.argv.slice(2), runCommand));
-  } catch (error) {
-    console.error(error instanceof Error ? error.message : String(error));
-    process.exit(1);
+    return await revertIn(run, { repo, target, dir, write, log });
+  } finally {
+    await run(['git', 'worktree', 'remove', '--force', dir]);
+    await run(['git', 'branch', '--delete', '--force', branch]);
+    if (options.dir === undefined) {
+      await rm(dir, { recursive: true, force: true });
+    }
   }
 }

@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 
 import { fixesPerCheck, plan, replyMarker, stuckLabel } from '@tools/github/babysit';
-import { answerChecks } from '@tools/github/babysit-answer';
+import { answerChecks, localCi } from '@tools/github/babysit-answer';
 import { emptyLog, renderLog } from '@tools/github/babysit-log';
 import type { Round } from '@tools/github/babysit-log';
 import { ownerEvidence } from '@tools/github/babysit-owner';
@@ -182,10 +182,14 @@ test('a flaky rerun is recorded in the babysit log with its test', async () => {
     ],
     pushed: null,
   });
-  expect(gh.calls).toEqual(['gh run rerun 42 --failed --repo acme/shop']);
+  expect(gh.calls).toEqual([`${localCi()} rerun acme/shop#7 unit`]);
   expect(items[0]).toMatchObject({ decision: 'flaky', test: 'parses a date' });
   const log = { version: 1 as const, answered: [], rounds: [round(1, [], { items })] };
   expect(renderLog(log)).toContain(
     `| [check unit](${runUrl(42)}) | ci | flaky | timeout | reran as flaky, test parses a date | no |`,
   );
+});
+
+test('a flaky check reruns through the local-ci binary that its install puts in XDG_DATA_HOME', () => {
+  expect(localCi({ XDG_DATA_HOME: '/data' })).toBe('/data/local-ci/local-ci');
 });

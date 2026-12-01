@@ -18,7 +18,7 @@ import type { Clock } from '@tools/github/github';
 import { merge } from '@tools/github/merge';
 import { ask } from '@tools/github/needs-owner';
 import { prDoctor } from '@tools/github/pr-doctor';
-import { revert } from '@tools/github/revert-start';
+import { revert } from '@tools/github/revert-pr';
 import { stackAbove, stackChain } from '@tools/github/stack';
 import type { Run } from '@tools/github/stack';
 import { prStatus, renderStatus, waitForChecks } from '@tools/github/status';
@@ -47,7 +47,7 @@ export const usage = [
   '       bun run pr sync <number | branch | issue or ticket id>',
   '       bun run pr ready <CL-id> <number>',
   '       bun run pr merge <number> [--owner] [--timeout 30m]',
-  '       bun run pr revert <number> [--timeout 15m]',
+  '       bun run pr revert <number>',
   '       bun run pr ask --title TEXT --body-file FILE',
 ].join('\n');
 
@@ -308,7 +308,16 @@ export async function runPr(
       async (commandArgs) => {
         const number = argument(commandArgs, 0);
         const status = await prStatus(run, number);
-        console.log(renderFailures(await failures(run, status.checks)));
+        const repo = await must(run, [
+          'gh',
+          'repo',
+          'view',
+          '--json',
+          'nameWithOwner',
+          '--jq',
+          '.nameWithOwner',
+        ]);
+        console.log(renderFailures(await failures(status.checks, { repo, sha: status.head })));
         return 0;
       },
     ],
@@ -343,7 +352,7 @@ export async function runPr(
       (commandArgs) =>
         merge(run, argument(commandArgs, 0), clock, waits('30m'), { owner: values.owner === true }),
     ],
-    revert: [1, (commandArgs) => revert(run, argument(commandArgs, 0), clock, waits('15m'))],
+    revert: [1, (commandArgs) => revert(run, argument(commandArgs, 0))],
     ask: [0, () => ask(run, values.title, values['body-file'])],
   };
   const [command = '', ...rest] = positionals;
