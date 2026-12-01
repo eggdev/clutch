@@ -125,6 +125,9 @@ async function runStep(
 
 /** WebKit leaves existing WebSockets open when setOffline blocks HTTP. Close both transports. */
 async function offlineControl(context: BrowserContext) {
+  if (context.browser()?.browserType().name() !== 'webkit') {
+    return { set: (value: boolean) => context.setOffline(value), close: () => Promise.resolve() };
+  }
   let offline = false;
   const sockets = new Set<WebSocketRoute>();
   await context.routeWebSocket('**', async (socket): Promise<void> => {
