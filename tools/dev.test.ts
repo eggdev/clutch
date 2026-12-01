@@ -2,7 +2,8 @@ import { expect, test } from 'bun:test';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
-import { acquireLock, devApps, isUp, runRecordPath, stopRun } from '@tools/dev';
+import { devApps, isUp } from '@tools/dev';
+import { acquireLock, runRecordPath, stopRun } from '@tools/dev-run';
 import { inRepo } from '@tools/testing/in-repo';
 
 const app = (dev: string | null, tags: Array<string> = []) =>
@@ -103,7 +104,10 @@ test('--stop stops the run and the servers that its record names, then removes t
     // The run stops its own servers on SIGTERM. Here the server is killed when the runner exits.
     void runner.exited.then(() => server.kill());
     const identify = (pid: number) =>
-      ({ [runner.pid]: 'bun tools/dev.ts', [server.pid]: 'portless run --name web' })[pid] ?? '';
+      ({
+        [runner.pid]: `bun ${root}/tools/dev.ts`,
+        [server.pid]: `${root}/node_modules/.bin/portless run --name web`,
+      })[pid] ?? '';
     const live = (pid: number) => (alive(pid) ? identify(pid) : '');
     expect(await stopRun(root, { timeoutMs: 5000, identify: live })).toBe(true);
     await Promise.all([runner.exited, server.exited]);
@@ -130,7 +134,8 @@ test('--stop kills a server that outlived a killed dev run', async () => {
     const server = sleeper();
     // PID 2 to the power 22 is above the macOS and Linux limits, so the run is gone.
     record(root, 2 ** 22, [server.pid]);
-    const identify = (pid: number) => (pid === server.pid && alive(pid) ? 'portless run' : '');
+    const identify = (pid: number) =>
+      pid === server.pid && alive(pid) ? `${root}/node_modules/.bin/portless run` : '';
     expect(await stopRun(root, { timeoutMs: 300, identify })).toBe(true);
     await server.exited;
     expect(alive(server.pid)).toBe(false);

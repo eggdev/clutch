@@ -54,7 +54,9 @@ exits with its result.
 `clutch worktree rm <slug>` refuses a checkout with uncommitted changes, or
 with commits that neither the base nor a remote branch holds. Push the work,
 or pass `--force` to lose it. It stops that checkout's dev servers first,
-through `bun run dev --stop`, and leaves the other checkouts running. It
+through `bun run dev --stop`, including its recorded Tailscale Serve endpoint,
+and leaves the other checkouts running. Prune uses the same cleanup before
+removing a checkout. A cleanup failure keeps the checkout and its record. It
 deletes the branch only when the branch is merged into the base.
 
 ## An external database
