@@ -1,7 +1,7 @@
 import { changedLines, sizeLabel } from '@/labels/compute';
 import { percentile } from '@/metrics/compute';
 
-/** What CL-503b reads about one merged pull request, next to `MergedPull`. */
+/** What the delivery metrics read about one merged pull request, next to `MergedPull`. */
 export type PullShape = {
   number: number;
   humanAction: boolean;
@@ -15,11 +15,11 @@ export type PullShape = {
   markedStep?: string;
 };
 
-/** The auto-merge steps of CL-405, in order. */
+/** The steps of auto-merge, from the safest, in order. */
 const steps = ['bots', 'low', 'medium'] as const;
 type Step = (typeof steps)[number];
 
-/** The marker that auto-merge leaves when it turns on a merge, as agreed with CL-405. */
+/** The marker that auto-merge leaves when it turns on a merge. */
 export const enabledMarker = /<!-- automerge-enabled:(bots|low|medium):[0-9a-f]+ -->/u;
 
 const botBranches = ['renovate/', 'gardening/'];

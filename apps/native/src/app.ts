@@ -130,7 +130,7 @@ export const App = Native.component({
  *
  * The Router's Layer lives as long as the effect it is provided to, and `mount` returns once the root has
  * mounted. So the provide wraps the wait too: a Router closed after the mount still pushes, but no longer hears
- * the history pop that Back and the iOS edge swipe make (CL-973).
+ * the history pop that Back and the iOS edge swipe make, so those gestures stop going back.
  */
 export const routed = <E, R>(mount: Effect.Effect<unknown, E, R>) =>
   mount.pipe(
