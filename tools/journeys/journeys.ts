@@ -30,16 +30,17 @@ export const isDataJourney = (journey: Journey) => journey.file.endsWith('.journ
  * docs/contributing/journeys/core.md names them. A `Core:` journey asserts
  * each one, after `signed-up`. A test compares this list with the catalog.
  */
-const coreOutcomes: Readonly<Record<(typeof coreJourneys)[number], ReadonlyArray<string>>> = {
-  'sign-up': ['signed-up', 'email-verified', 'email-taken-refused', 'weak-password-refused'],
-  'sign-in': ['signed-out', 'signed-in', 'session-kept', 'wrong-password-refused'],
-  onboarding: ['onboarded', 'onboarding-resumed', 'required-field-refused'],
-  'profile-management': ['profile-saved', 'email-changed', 'invalid-field-refused'],
-  'billing-and-checkout': ['plan-upgraded', 'plan-cancelled', 'card-declined', 'renewal-failed'],
-  'roles-and-access': ['member-invited', 'member-joined', 'role-refused'],
-  'account-security': ['password-changed', 'password-reset', 'wrong-password-refused'],
-  'contact-support': ['support-request-sent', 'empty-request-refused'],
-};
+export const coreOutcomes: Readonly<Record<(typeof coreJourneys)[number], ReadonlyArray<string>>> =
+  {
+    'sign-up': ['signed-up', 'email-verified', 'email-taken-refused', 'weak-password-refused'],
+    'sign-in': ['signed-out', 'signed-in', 'session-kept', 'wrong-password-refused'],
+    onboarding: ['onboarded', 'onboarding-resumed', 'required-field-refused'],
+    'profile-management': ['profile-saved', 'email-changed', 'invalid-field-refused'],
+    'billing-and-checkout': ['plan-upgraded', 'plan-cancelled', 'card-declined', 'renewal-failed'],
+    'roles-and-access': ['member-invited', 'member-joined', 'role-refused'],
+    'account-security': ['password-changed', 'password-reset', 'wrong-password-refused'],
+    'contact-support': ['support-request-sent', 'empty-request-refused'],
+  };
 
 /**
  * The failure states of each core journey, a part of `coreOutcomes`. Only

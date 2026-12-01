@@ -130,13 +130,14 @@ test('offline closes an existing WebKit socket and online permits a new connecti
   }
 }, 30_000);
 
-test('email verification runs twice with unique addresses and clears the inbox after success and failure', async () => {
+test('email verification repeats cleanly and rejects foreign inbox links before navigation', async () => {
   const { mkdtempSync, readdirSync, rmSync } = await import('node:fs');
   const { tmpdir } = await import('node:os');
   const { default: path } = await import('node:path');
   const { email, field, inboxCode, inboxLink } = await import('@repo/journeys/testing/steps');
   const folder = mkdtempSync(path.join(tmpdir(), 'journey-inbox-'));
   const addresses: Array<string> = [];
+  let foreignLink = false;
   const app = Bun.serve({
     port: 0,
     async fetch(request) {
@@ -147,7 +148,10 @@ test('email verification runs twice with unique addresses and clears the inbox a
         addresses.push(address);
         await Bun.write(
           path.join(folder, address),
-          JSON.stringify({ code: '654321', link: `${url.origin}/verified` }),
+          JSON.stringify({
+            code: '654321',
+            link: foreignLink ? 'https://foreign.example.test/verified' : `${url.origin}/verified`,
+          }),
         );
         return new Response('sent');
       }
@@ -167,7 +171,9 @@ test('email verification runs twice with unique addresses and clears the inbox a
     '--',
   ]);
   try {
-    for (const fail of [false, false, true]) {
+    for (const mode of ['success', 'success', 'assertion failure', 'foreign link']) {
+      foreignLink = mode === 'foreign link';
+      const fail = mode === 'assertion failure';
       const context = await browser.newContext({ baseURL: app.url.toString() });
       try {
         const steps = [
@@ -180,14 +186,27 @@ test('email verification runs twice with unique addresses and clears the inbox a
           inboxLink(),
           see(text(fail ? 'Missing' : 'Verified'), { within: 100 }),
         ];
-        const running = runSteps(steps, { first: await context.newPage(), browser, core: true });
-        await (fail ? expect(running).rejects.toThrow('toBeVisible') : running);
+        const first = await context.newPage();
+        const running = runSteps(steps, {
+          first,
+          browser,
+          core: true,
+          baseURL: app.url.toString(),
+        });
+        if (foreignLink) {
+          await expect(running).rejects.toThrow(
+            'Inbox link origin https://foreign.example.test does not match app origin',
+          );
+          expect(first.url()).toBe(app.url.toString());
+        } else {
+          await (fail ? expect(running).rejects.toThrow('toBeVisible') : running);
+        }
         expect(readdirSync(folder)).toEqual([]);
       } finally {
         await context.close();
       }
     }
-    expect(new Set(addresses).size).toBe(3);
+    expect(new Set(addresses).size).toBe(4);
   } finally {
     if (old === undefined) {
       delete process.env['JOURNEY_INBOX'];
@@ -197,4 +216,4 @@ test('email verification runs twice with unique addresses and clears the inbox a
     await app.stop(true);
     rmSync(folder, { recursive: true, force: true });
   }
-}, 30_000);
+}, 60_000);

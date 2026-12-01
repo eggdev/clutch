@@ -67,6 +67,19 @@ export async function openEmailLink(page: Page, where: { to: string }) {
   });
 }
 
+/** Resolve an inbox link without leaving the HTTP app or deployment under test. */
+export function appInboxLink(value: string, appURL: string): string {
+  const app = new URL(appURL);
+  if (!['http:', 'https:'].includes(app.protocol)) {
+    throw new Error('Inbox links need an HTTP app or deployment origin under test.');
+  }
+  const link = new URL(value, app);
+  if (link.origin !== app.origin) {
+    throw new Error(`Inbox link origin ${link.origin} does not match app origin ${app.origin}.`);
+  }
+  return link.href;
+}
+
 /** Deletes messages for the run, including after a failed browser step. */
 export function cleanInbox(to: string) {
   const command = JSON.parse(process.env['JOURNEY_INBOX'] ?? '[]') as Array<string>;

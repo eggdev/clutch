@@ -106,7 +106,9 @@ A journey uses the test mode of each vendor that it touches, never a stand-in:
 Shared web journeys use `email(field('Email'), 'inbox.example.test')` to fill
 one unique address per run. Repeat `email()` to reuse that address. Use
 `inboxCode(field('Code'))` to enter the latest code, or `inboxLink()` to open
-the latest message's link. These steps are explicitly web-only; they provide
+the latest message's link. Its origin must match the configured app or deployment origin under test.
+When no base URL is configured, the runner pins the origin when `email()` first runs.
+An inbox link to another origin fails before navigation. These steps are explicitly web-only; they provide
 no native email proof. A core journey may use them before its outcomes.
 
 Set `journeys.inbox` in `clutch.yaml` to an argv array. The runner passes it
