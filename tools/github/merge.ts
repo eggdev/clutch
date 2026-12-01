@@ -252,13 +252,13 @@ async function reportMain(run: Run, repo: string, trunk: string) {
  * session, with the default branch's settings, and merges when the judge lets
  * the PR through. When the judge holds the PR, it prints the verdict and
  * returns `heldCode`. With `owner`, because the owner told the session to
- * merge, it merges without the judge: a PR in a stack with `gh stack merge`,
- * bottom up, and any other with a plain merge. GitHub can still count a PR as
- * stacked after the PRs below it merged, so a plain merge that GitHub refuses
- * for its stack retries through the stack. After the merge it reports local
- * CI's latest result on the default branch, without waiting for it. It
- * refuses while GitHub reports that the PR needs a review, while a check
- * fails, and while an agent review finding has no disposition.
+ * merge, it merges without the judge. Either way it makes only a plain merge
+ * pinned to the checked head, and refuses a PR in the middle of a stack.
+ * After the merge it reports local CI's latest result on the default branch,
+ * without waiting for it. It runs only from a clean checkout of the default
+ * branch, and refuses a PR that is not ready, that GitHub says needs a
+ * review, that has a failed check, or that has an agent review finding with
+ * no disposition.
  */
 export async function merge(
   run: Run,
