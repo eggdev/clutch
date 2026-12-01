@@ -25,8 +25,9 @@
       "ignoreBinaries": ["actionlint", "zizmor"],
     },
     "apps/api": {
-      // The dev target runs this file with `bun --watch`, which knip cannot read.
-      "entry": ["src/main.ts", "**/*.test.{ts,tsx}"],
+      // The dev target runs main.ts with `bun --watch`, and the public-mode
+      // tests spawn probe-main.ts with `bun`, which knip cannot read.
+      "entry": ["src/main.ts", "src/test/probe-main.ts", "**/*.test.{ts,tsx}"],
       "project": ["**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}"],
     },
     "apps/web": {
@@ -65,16 +66,48 @@
       // has no reader until the first screen uses it, and the contract check
       // loads each contract file by path. A `.native` file replaces its twin
       // in the native bundle, so the bundler loads it by suffix, which knip
-      // does not read. The `ui/`, `service/` and `testing/` files of a package
-      // are the building blocks that features and tests call, such as the
-      // design system's `List` or the sync engine's client queries. A new
-      // project keeps them before its first feature calls them.
+      // does not read. The blocks below name, for each package, the building
+      // blocks that a new project keeps before its first feature calls them.
       "entry": [
         "contract/*.ts",
         "runtime/*.native.{ts,tsx}",
-        "ui/*.{ts,tsx}",
-        "service/*.ts",
-        "testing/*.ts",
+        "ui/*.native.{ts,tsx}",
+        "**/*.test.{ts,tsx}",
+      ],
+      "project": ["**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}"],
+    },
+    "packages/access": {
+      // The client helpers of spaces and memberships, and `accessTables`,
+      // which a feature's tests seed. Kickoff removes notes, their only
+      // caller, so they wait for the first feature. Its dependency
+      // `@effect/ui` serves these files.
+      "entry": [
+        "contract/*.ts",
+        "ui/membership-ids.ts",
+        "ui/space-ids.ts",
+        "ui/space.ts",
+        "testing/access.ts",
+        "**/*.test.{ts,tsx}",
+      ],
+      "project": ["**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}"],
+    },
+    "packages/design-system": {
+      // The components of each host, such as `List`, `ListItem` and
+      // `TextField`. The app shell calls only some of them before the first
+      // feature calls the rest.
+      "entry": ["ui/native.ts", "ui/web.ts", "**/*.test.{ts,tsx}"],
+      "project": ["**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}"],
+    },
+    "packages/sync": {
+      // The client queries of a feature: `clientQuery`, `loadGroup`,
+      // `lastRejection` and the pending transaction. The app shell calls
+      // none of them before the first feature.
+      "entry": [
+        "contract/*.ts",
+        "runtime/*.native.{ts,tsx}",
+        "ui/client.ts",
+        "ui/last-rejection.ts",
+        "ui/pending-transaction.ts",
         "**/*.test.{ts,tsx}",
       ],
       "project": ["**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}"],
@@ -91,9 +124,11 @@
       // for `callTool` in testing/tools.ts and for the screen checks in
       // testing/screen.ts, until a journey reads the pool, calls a tool or checks a screen.
       // The step kit in testing/steps.ts offers each step, and a journey uses
-      // only some, such as `settled` once a journey waits for the pool.
+      // only some, such as `settled` once a journey waits for the pool. The
+      // same holds for `journey` in testing/journey.ts until the first journey.
       "entry": [
         "testing/steps.ts",
+        "testing/journey.ts",
         "testing/a11y.ts",
         "testing/visual.ts",
         "testing/outcome.ts",
