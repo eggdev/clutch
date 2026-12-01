@@ -90,6 +90,13 @@ PR that removes a screen or a route goes to the owner too. So a PR cannot weaken
 that judges it. A path stays held for the owner until its journeys exist. The required
 `journeys` check proves them on each PR.
 
+One base is no product: the starter of a new project. It is the root commit
+that `gh repo create --template` makes, with `KICKOFF.md` and no install
+manifest. The first pull request of a project replaces the notes example
+there. So against that base, the check holds only a change to the journey kit.
+Any base with a parent keeps every hold. See `isStarter` in
+`tools/kickoff-strip.ts`, tested in `tools/github/weaker-journeys.test.ts`.
+
 A migration also needs its rehearsal on a branch of the production database.
 A journey cannot show that a copy survives or rolls back. See
 [two-way and one-way doors](./two-way-doors.md#rules-for-stored-shapes).

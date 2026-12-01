@@ -144,7 +144,39 @@ test('a change to the journey kit holds', async () => {
 });
 
 const notes = 'features/notes/journeys/notes-sync.journey.ts';
-const steps = await Bun.file(new URL(`../../${notes}`, import.meta.url)).text();
+/** A data journey in the shape of the template's notes-sync, kept here so a project can replace its notes. */
+const steps = `import { journey } from '@repo/journeys/testing/journey';
+import { accessible, button, fieldWith, heading, holds, offline, onSecond, open, see, serverHolds, settled, tap, tool, webOnly } from '@repo/journeys/testing/steps';
+import { createNote, noteRecord, notesOf } from '@repo/notes/contract/notes';
+
+const oneDevice = 'a native run has one device';
+const axe = 'axe reads a web page';
+const poolOfThePage = 'the runner reads the pool from the IndexedDB of the page';
+const noteTitle = 'Note title';
+const renamed = 'Journey note renamed';
+const offlineTitle = 'Journey note offline';
+const agent = 'Agent note';
+
+export const notesSync = journey('a note syncs to another device, also after an offline rename', [
+  open('/'),
+  see(button('Open notes')),
+  open('/'),
+  see(button('Open notes')),
+  webOnly(accessible('home'), axe),
+  tap(button('Open notes')),
+  see(heading('General', 1)),
+  webOnly(onSecond(see(heading('General', 1))), oneDevice),
+  tap(button('Add')),
+  see(fieldWith(noteTitle, renamed)),
+  offline(true),
+  tool(createNote, { spaceId: 'general', title: agent }),
+  see(fieldWith(noteTitle, agent)),
+  serverHolds(notesOf, 'general', 'title', [agent, offlineTitle]),
+  webOnly(onSecond(see(fieldWith(noteTitle, agent))), oneDevice),
+  webOnly(settled(), poolOfThePage),
+  webOnly(holds(noteRecord, 'title', [agent, offlineTitle]), poolOfThePage),
+]);
+`;
 
 test('the same steps of a data journey are not weaker', () => {
   expect(weakerJourney(notes, steps, steps)).toEqual([]);
@@ -258,4 +290,32 @@ test('a changed data journey is compared with its base copy', async () => {
   expect(await weakerJourneys(gh.run, 'main', 'h3ad')).toEqual([
     `${notes}: it loses the step \`settled()\`.`,
   ]);
+});
+
+test("replacing the template's starter holds only a change to the journey kit, and only on its root commit", async () => {
+  const diff = `D\t${notes}\nD\tfeatures/notes/screens/notes.tsx\nM\tclutch.yaml\nM\ttools/journeys/x.ts\n`;
+  const answers = (root: boolean, manifest: boolean): Parameters<typeof fake>[0] => [
+    ['git merge-base', { out: 'b4se\n' }],
+    ['git diff --name-status', { out: diff }],
+    ['git rev-parse --is-shallow-repository', { out: 'false\n' }],
+    ['git rev-parse --verify --quiet b4se^{commit}', { out: 'b4se\n' }],
+    ['git rev-list --max-parents=0 b4se', { out: root ? 'b4se\n' : 'r00t\n' }],
+    ['git show b4se:KICKOFF.md', { out: '# Kickoff\n' }],
+    ['git show b4se:.template-install/manifest.json', manifest ? { out: '{}' } : { ok: false }],
+    ['git show b4se:clutch.yaml', { out: 'budgets:\n  clicks: 3\n' }],
+    ['git show h3ad:clutch.yaml', { out: 'project: shop\n' }],
+  ];
+  const kit = 'tools/journeys/x.ts: the PR changes the journey kit that proves every journey.';
+  const copy = fake(answers(true, false));
+  expect(await weakerJourneys(copy.run, 'main', 'h3ad')).toEqual([kit]);
+  // A base with a parent and KICKOFF.md: a product that added it back, an installed project that
+  // lost its manifest, or Clutch and its forks. A root commit with a manifest. Each keeps every hold.
+  for (const gh of [fake(answers(false, false)), fake(answers(true, true))]) {
+    expect(await weakerJourneys(gh.run, 'main', 'h3ad')).toEqual([
+      `${notes}: the PR deletes this journey.`,
+      'features/notes/screens/notes.tsx: the PR removes this screen, with no rename.',
+      'clutch.yaml: the budget `budgets.clicks` is gone.',
+      kit,
+    ]);
+  }
 });

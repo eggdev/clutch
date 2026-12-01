@@ -1,27 +1,38 @@
-import { existsSync } from 'node:fs';
 import { lstat, mkdir, readdir, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import { collectReferences } from '@tools/check-docs-file-refs';
-import { parse, parseDocument } from 'yaml';
+import { isNode, parse, parseDocument } from 'yaml';
 
 /**
  * The first step of kickoff in a project made with `gh repo create --template`.
  * That copy carries Clutch's own records. This script applies `strip:` in
- * clutch.files.yaml: it removes each `remove` path, empties each `empty` path
- * and drops each `config` key from clutch.yaml. A doc link to a file that it
+ * clutch.files.yaml: it removes each `remove` path, empties each `empty` path,
+ * writes each `write` path with its text, drops each `config.drop` key from
+ * clutch.yaml and sets each `config.set` key. A text value of `config.set`
+ * may name `{name}`, the repository name of the origin, and `{prefix}`, the
+ * ticket prefix made from it. A doc link to a file that it
  * removed then points at Clutch's copy on GitHub, so the doc still resolves.
  *
  * It refuses in Clutch itself (any remote that names the template), in a
  * checkout with no remote, in a project that the installer set up, and after
  * kickoff. It touches no path that is a symlink or lies outside the checkout.
  * A second run changes nothing.
+ *
+ * The same rule tells the contract and journey checks when a base commit is
+ * still the template's starter: see `starterAt`.
  */
-type Strip = { remove: Array<string>; empty: Array<string>; config: Array<string> };
+type Strip = {
+  remove: Array<string>;
+  empty: Array<string>;
+  write: Record<string, string>;
+  config: { drop: Array<string>; set: Record<string, unknown> };
+};
 
 export type StripResult = {
   removed: Array<string>;
   emptied: Array<string>;
+  written: Array<string>;
   relinked: Array<string>;
 };
 
@@ -52,33 +63,105 @@ export function slug(url: string) {
     : `${host}/${name}`;
 }
 
-const templateRepo = async (root: string) =>
-  (
-    parse(await readFile(path.join(root, 'clutch.yaml'), 'utf-8')) as {
-      template?: { repo?: string };
-    }
-  ).template?.repo;
+const repoOf = (text: string | null) =>
+  (parse(text ?? '') as { template?: { repo?: string } } | null)?.template?.repo;
 
-/** Why the script must not run in `root`, or null when it may. `remotes` are the URLs of every remote. */
-export async function refusal(root: string, remotes: Array<string>) {
-  if (!existsSync(path.join(root, 'KICKOFF.md'))) {
+const templateRepo = async (root: string) =>
+  repoOf(await readFile(path.join(root, 'clutch.yaml'), 'utf-8'));
+
+/** lstat, so a symlink whose target is gone still counts. */
+const exists = async (file: string) => Boolean(await lstat(file).catch(() => null));
+
+/** Reads a file of a checkout or of a commit, or null when it is missing. */
+type Read = (file: string) => Promise<string | null>;
+
+/**
+ * Why `read` is not a template copy with kickoff open, or null when it is.
+ * `remotes` are the URLs of every remote. A template copy has KICKOFF.md, no
+ * install manifest, and a remote, of which none names the template.
+ */
+async function notTemplateCopy(read: Read, remotes: Array<string>) {
+  if ((await read('KICKOFF.md')) === null) {
     return 'KICKOFF.md is gone, so kickoff is done.';
   }
-  if (existsSync(path.join(root, '.template-install/manifest.json'))) {
+  if ((await read('.template-install/manifest.json')) !== null) {
     return 'The installer set up this project, and it copies no Clutch records.';
   }
   if (remotes.length === 0) {
     return "This checkout has no remote. Add your project's origin first: git remote add origin <url>.";
   }
-  const template = slug((await templateRepo(root)) ?? 'eggdev/clutch');
+  const template = slug(repoOf(await read('clutch.yaml')) ?? 'eggdev/clutch');
   if (remotes.some((url) => slug(url) === template)) {
     return `A remote names ${template}, the template itself. Run the strip in a project made from it, with no remote to the template.`;
   }
   return null;
 }
 
-/** lstat, so a symlink whose target is gone still counts. */
-const exists = async (file: string) => Boolean(await lstat(file).catch(() => null));
+/** Why the script must not run in `root`, or null when it may. `remotes` are the URLs of every remote. */
+export function refusal(root: string, remotes: Array<string>) {
+  return notTemplateCopy(async (file) => {
+    const full = path.join(root, file);
+    return (await exists(full)) ? readFile(full, 'utf-8') : null;
+  }, remotes);
+}
+
+/** The URLs in the output of `git config --get-regexp '^remote\..*\.url$'`. */
+const remotesIn = (output: string) =>
+  output
+    .split('\n')
+    .map((line) => line.split(' ').slice(1).join(' '))
+    .filter(Boolean);
+
+/** Runs `git` in `root`, and gives its output, or null when it fails. */
+async function git(root: string, ...args: Array<string>) {
+  const proc = Bun.spawn(['git', '-C', root, ...args], { stdout: 'pipe', stderr: 'ignore' });
+  const out = await new Response(proc.stdout).text();
+  return (await proc.exited) === 0 ? out : null;
+}
+
+/** Runs git with these arguments, and gives its output, or null when it fails. */
+export type Git = (args: Array<string>) => Promise<string | null>;
+
+/**
+ * Whether `commit` is still the template's starter, from positive evidence
+ * only: the root commit that `gh repo create --template` made, in a full
+ * clone (a shallow clone's boundary commit has no parent either), with
+ * KICKOFF.md and no install manifest. Kickoff's first pull request replaces
+ * the notes example against it. Any other commit keeps every hold.
+ */
+export async function isStarter(run: Git, commit: string) {
+  const [shallow, sha, roots] = await Promise.all([
+    run(['rev-parse', '--is-shallow-repository']),
+    run(['rev-parse', '--verify', '--quiet', `${commit}^{commit}`]),
+    run(['rev-list', '--max-parents=0', commit]),
+  ]);
+  const root =
+    shallow?.trim() === 'false' &&
+    Boolean(sha?.trim()) &&
+    (roots ?? '').split('\n').includes(sha?.trim() ?? '');
+  return (
+    root &&
+    (await run(['show', `${commit}:KICKOFF.md`])) !== null &&
+    (await run(['show', `${commit}:.template-install/manifest.json`])) === null
+  );
+}
+
+/** `isStarter` for a commit of the checkout at `root`. */
+export const starterAt = (root: string, commit: string) =>
+  isStarter((args) => git(root, ...args), commit);
+
+/** The repository name of the origin remote, or of the first remote. */
+export function nameOf(remotes: Array<{ name: string; url: string }>) {
+  const remote = remotes.find((item) => item.name === 'origin') ?? remotes[0];
+  return remote ? (slug(remote.url).split('/').at(-1) ?? '') : '';
+}
+
+/** The ticket prefix of a repository name: its letters and digits in upper case, from the first letter. */
+export const ticketPrefix = (name: string) =>
+  name
+    .toUpperCase()
+    .replaceAll(/[^A-Z0-9]/gu, '')
+    .replace(/^\d+/u, '') || 'T';
 
 /**
  * Throws when `item`, or a folder on its way from `root`, is a symlink, or
@@ -106,7 +189,7 @@ async function guard(root: string, item: string) {
 async function markdown(root: string) {
   const files: Array<string> = [];
   for await (const file of new Bun.Glob('**/*.md').scan({ cwd: root, dot: true })) {
-    if (!file.split('/').some((part) => part === 'node_modules' || part === '.git')) {
+    if (!file.split('/').some((part) => /^(?:node_modules|\.git)$/u.test(part))) {
       files.push(file);
     }
   }
@@ -139,15 +222,44 @@ async function empty(root: string, item: string) {
   };
 }
 
-/** Drops each dotted path in `keys` from clutch.yaml, and keeps its comments. */
-async function dropKeys(root: string, keys: Array<string>) {
+/** The segments of a dotted key of clutch.yaml. A segment that names an object's prototype throws. */
+function keyPath(key: string) {
+  const at = key.split('.');
+  if (at.some((part) => ['__proto__', 'constructor', 'prototype'].includes(part))) {
+    throw new Error(
+      `kickoff-strip: the clutch.yaml key ${key} names a prototype, which it never sets.`,
+    );
+  }
+  return at;
+}
+
+/**
+ * Drops each dotted path of `config.drop` from clutch.yaml, and sets each of
+ * `config.set`, with `{name}` and `{prefix}` filled from `name`. It keeps the
+ * comments, and changes a key only when its value differs.
+ */
+async function editConfig(root: string, config: Strip['config'], name: string) {
   const file = path.join(root, 'clutch.yaml');
   const doc = parseDocument(await readFile(file, 'utf-8'));
-  const present = keys.map((key) => key.split('.')).filter((key) => doc.hasIn(key));
-  for (const key of present) {
-    doc.deleteIn(key);
+  const changed: Array<string> = [];
+  for (const key of config.drop.filter((item) => doc.hasIn(keyPath(item)))) {
+    doc.deleteIn(keyPath(key));
+    changed.push(key);
   }
-  if (present.length === 0) {
+  for (const [key, template] of Object.entries(config.set)) {
+    const value =
+      typeof template === 'string'
+        ? template.replaceAll('{name}', name).replaceAll('{prefix}', ticketPrefix(name))
+        : template;
+    const at = keyPath(key);
+    const node: unknown = doc.getIn(at);
+    const current: unknown = isNode(node) ? node.toJSON() : node;
+    if (JSON.stringify(current) !== JSON.stringify(value)) {
+      doc.setIn(at, doc.createNode(value));
+      changed.push(key);
+    }
+  }
+  if (changed.length === 0) {
     return [];
   }
   await writeFile(file, doc.toString());
@@ -156,7 +268,7 @@ async function dropKeys(root: string, keys: Array<string>) {
   if (format.exitCode !== 0) {
     throw new Error(`oxfmt could not format clutch.yaml: ${format.stderr}`);
   }
-  return present.map((key) => `clutch.yaml ${key.join('.')}`);
+  return changed.map((key) => `clutch.yaml ${key}`);
 }
 
 /** Points each relative doc link to a path in `gone` at `repo` on GitHub. Returns the docs it changed. */
@@ -187,13 +299,27 @@ async function relink(root: string, gone: Array<string>, repo: string) {
   return changed;
 }
 
-/** Applies `strip:` of clutch.files.yaml in `root`. */
-export async function strip(root: string): Promise<StripResult> {
+/** Applies `strip:` of clutch.files.yaml in `root`. `name` is the repository name of the project. */
+export async function strip(root: string, name = ''): Promise<StripResult> {
   const list = parse(await readFile(path.join(root, 'clutch.files.yaml'), 'utf-8')) as {
     strip: Strip;
   };
-  // Check every path before the first change, so a refusal changes nothing.
-  for (const item of [...list.strip.remove, ...list.strip.empty, 'clutch.yaml']) {
+  // Check every path and the name before the first change, so a refusal changes nothing.
+  if (!name && Object.keys(list.strip.config.set).length > 0) {
+    throw new Error(
+      'kickoff-strip: no remote names the project, so clutch.yaml gets no project name.',
+    );
+  }
+  for (const key of [...list.strip.config.drop, ...Object.keys(list.strip.config.set)]) {
+    keyPath(key);
+  }
+  const write = list.strip.write ?? {};
+  for (const item of [
+    ...list.strip.remove,
+    ...list.strip.empty,
+    ...Object.keys(write),
+    'clutch.yaml',
+  ]) {
     await guard(root, item);
   }
   const removed: Array<string> = [];
@@ -211,29 +337,39 @@ export async function strip(root: string): Promise<StripResult> {
       emptied.push(item);
     }
   }
-  emptied.push(...(await dropKeys(root, list.strip.config)));
+  const written: Array<string> = [];
+  for (const [item, text] of Object.entries(write)) {
+    const full = path.join(root, item);
+    if (!(await exists(full)) || (await readFile(full, 'utf-8')) !== text) {
+      await mkdir(path.dirname(full), { recursive: true });
+      await writeFile(full, text);
+      written.push(item);
+    }
+  }
+  emptied.push(...(await editConfig(root, list.strip.config, name)));
   const repo = await templateRepo(root);
   const relinked = repo ? await relink(root, removed, repo) : [];
-  return { removed, emptied, relinked };
+  return { removed, emptied, written, relinked };
 }
 
 if (import.meta.main) {
   const root = process.cwd();
-  const config = Bun.spawnSync(['git', 'config', '--get-regexp', String.raw`^remote\..*\.url$`], {
-    cwd: root,
-  });
   // Each line is `remote.<name>.url <url>`.
-  const remotes = `${config.stdout}`
+  const lines = ((await git(root, 'config', '--get-regexp', String.raw`^remote\..*\.url$`)) ?? '')
     .split('\n')
-    .map((line) => line.split(' ').slice(1).join(' '))
     .filter(Boolean);
-  const why = await refusal(root, remotes);
+  const why = await refusal(root, remotesIn(lines.join('\n')));
   if (why) {
     console.error(`kickoff-strip: ${why}`);
     process.exit(1);
   }
-  const { removed, emptied, relinked } = await strip(root);
+  const named = lines.map((line) => ({
+    name: line.split(' ')[0]?.replaceAll(/^remote\.|\.url$/gu, '') ?? '',
+    url: line.split(' ').slice(1).join(' '),
+  }));
+  const { removed, emptied, written, relinked } = await strip(root, nameOf(named));
   console.log(`Removed ${removed.length} paths.`);
   console.log(`Emptied: ${emptied.join(', ') || 'nothing'}.`);
+  console.log(`Wrote: ${written.join(', ') || 'nothing'}.`);
   console.log(`Linked ${relinked.length} docs to Clutch on GitHub: ${relinked.join(', ')}`);
 }
