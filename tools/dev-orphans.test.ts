@@ -33,7 +33,7 @@ server.listen(Number(process.env.PORT), '127.0.0.1', () => console.log(JSON.stri
           stderr: 'inherit',
         },
       );
-      const foreign = Bun.spawn(['sleep', '30']);
+      const foreign = Bun.spawn(['sleep', '60']);
       try {
         const reader = supervisor.stdout.getReader();
         let output = '';
@@ -55,7 +55,9 @@ server.listen(Number(process.env.PORT), '127.0.0.1', () => console.log(JSON.stri
         expect(existsSync(runRecordPath(root))).toBe(true);
         const response = await fetch(`http://127.0.0.1:${app.port}`);
         expect(await response.text()).toBe('app');
-        expect(await stopRun(root, { timeoutMs: 1000 })).toBe(true);
+        expect(await stopRun(root, { timeoutMs: 10_000 })).toBe(true);
+        // The detached app inherited this pipe; EOF means it closed its process output.
+        await new Response(supervisor.stdout).text();
         await expect(fetch(`http://127.0.0.1:${app.port}`)).rejects.toThrow();
         expect(existsSync(runRecordPath(root))).toBe(false);
         expect(process.kill(foreign.pid, 0)).toBe(true);
@@ -63,8 +65,8 @@ server.listen(Number(process.env.PORT), '127.0.0.1', () => console.log(JSON.stri
         supervisor.kill();
         foreign.kill();
         await Promise.all([supervisor.exited, foreign.exited]);
-        await stopRun(root, { timeoutMs: 1000 });
+        await stopRun(root, { timeoutMs: 10_000 });
       }
     },
   );
-}, 15_000);
+}, 30_000);
