@@ -1,10 +1,10 @@
-import { appendFileSync, existsSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs';
+import { appendFileSync, existsSync, readdirSync, rmSync, statSync } from 'node:fs';
 import path from 'node:path';
 
 import { missingJourneys } from '@tools/check-journeys';
 import { devApps, isUp, urlOf } from '@tools/dev';
 import type { DevApp } from '@tools/dev';
-import { isCore, unprovenCore } from '@tools/journeys/core-proof';
+import { unprovenCore } from '@tools/journeys/core-proof';
 import { hunt } from '@tools/journeys/hunt';
 import { budgetOf, inboxCommandOf, journeys, webDevices } from '@tools/journeys/journeys';
 import type { Journey } from '@tools/journeys/journeys';
@@ -17,6 +17,7 @@ import {
 } from '@tools/journeys/measures';
 import type { DeviceRun } from '@tools/journeys/measures';
 import { nativeMain } from '@tools/journeys/native';
+import { productionJourneys } from '@tools/journeys/production-proof';
 import { webAppOf } from '@tools/journeys/web-app';
 import type { Platform } from '@tools/native/device-host';
 
@@ -275,34 +276,14 @@ async function runJourneys(
   return unproven.length > 0 ? 1 : 0;
 }
 
-/**
- * The journeys that prove production, or why none can: the core ones, or with APP_ACCESS=public,
- * as the API reads it, the visitor ones. See docs/contributing/architecture/request-context.md.
- */
-export function productionJourneys(root: string, found: ReadonlyArray<Journey>, env: Sink['env']) {
-  const open = env['APP_ACCESS'] === 'public';
-  const visitor = /^ \* Actor and platform: an? visitor\b/imu;
-  const selected = found.filter((journey) =>
-    open
-      ? visitor.test(readFileSync(path.join(root, journey.file), 'utf-8'))
-      : isCore(root, journey),
-  );
-  if (selected.length > 0) {
-    return selected;
-  }
-  return open
-    ? 'APP_ACCESS=public, and no journey has an `Actor and platform: a visitor` line, so production has no proof. Add a visitor journey.'
-    : 'No core journey exists, so production has no proof. Add a journey with a `Core:` line.';
-}
-
 /** Runs the journeys that prove production against a deployed URL. */
-function runProduction(root: string, found: ReadonlyArray<Journey>, url: string, sink: Sink) {
+async function runProduction(root: string, found: ReadonlyArray<Journey>, url: string, sink: Sink) {
   const budgets = budgetsOf(root);
   if (typeof budgets === 'string') {
     sink.error(budgets);
     return 1;
   }
-  const selected = productionJourneys(root, found, sink.env);
+  const selected = await productionJourneys(root, found, sink.env);
   if (typeof selected === 'string') {
     sink.error(selected);
     return 1;

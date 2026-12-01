@@ -85,10 +85,13 @@ development headers and cookies grant nothing.
   which tenant the write lands in, then adds that marking to the sync engine.
 - **The production proof uses the visitor journeys.** With `APP_ACCESS=public`
   in its environment, `bun run journey --production <url>` runs each web
-  journey whose header has an `Actor and platform: a visitor` line, instead of
-  the core journeys, which sign up. With no visitor journey, it fails, since
-  production then has no proof. Set the variable in the deploy environment, so
-  the API and the proof read the same value.
+  journey whose header field `Actor and platform:` names a visitor, instead of
+  the core journeys, which sign up. Each one must prove the deployment. Its
+  first step opens a path such as `/`, and each `open` step opens a path, not
+  a full URL. At least one step asserts what the page shows, such as `see`.
+  So each page comes from the URL under proof. With no such journey, the
+  proof fails, since production then has no proof. Set the variable in the
+  deploy environment, so the API and the proof read the same value.
 
 ## What to read when changing it
 

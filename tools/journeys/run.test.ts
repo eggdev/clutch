@@ -2,9 +2,8 @@ import { expect, test } from 'bun:test';
 import path from 'node:path';
 
 import { unprovenCore } from '@tools/journeys/core-proof';
-import { journeys } from '@tools/journeys/journeys';
 import type { DeviceRun } from '@tools/journeys/measures';
-import { collect, main, productionJourneys } from '@tools/journeys/run';
+import { collect, main } from '@tools/journeys/run';
 import type { Sink } from '@tools/journeys/run';
 import { inRepo } from '@tools/testing/in-repo';
 
@@ -81,40 +80,6 @@ test('production with no core journey fails, since it has no proof', async () =>
   );
 });
 
-test('public mode proves production with the visitor journeys, and still fails with none', async () => {
-  const visitor =
-    '/**\n * app-open: Opening the app shows its landing page.\n * Actor and platform: a visitor, web and native.\n */\nexport {};\n';
-  const member =
-    '/**\n * pay-invoice: A member pays an invoice.\n * Actor and platform: a member, web.\n */\nexport {};\n';
-  const signIn = '/**\n * sign-in: A visitor signs in.\n * Core: sign-in\n */\nexport {};\n';
-  await inRepo(
-    {
-      'features/home/journeys/app-open.journey.ts': visitor,
-      'features/billing/journeys/pay-invoice.journey.ts': member,
-      'features/account/journeys/sign-in.journey.ts': signIn,
-    },
-    (root) => {
-      const web = journeys(root).filter((item) => item.platform === 'web');
-      const ids = (env: Sink['env']) => {
-        const selected = productionJourneys(root, web, env);
-        return typeof selected === 'string' ? selected : selected.map((item) => item.id);
-      };
-      expect(ids({ APP_ACCESS: 'public' })).toEqual(['app-open']);
-      // Without public mode, the core journeys prove production, as before.
-      expect(ids({})).toEqual(['sign-in']);
-      expect(ids({ APP_ACCESS: 'sign-in' })).toEqual(['sign-in']);
-      // Only the exact value selects public mode.
-      expect(ids({ APP_ACCESS: 'Public' })).toEqual(['sign-in']);
-      // Public mode with no visitor journey has no proof, even with core journeys.
-      const noVisitor = web.filter((item) => item.id !== 'app-open');
-      expect(productionJourneys(root, noVisitor, { APP_ACCESS: 'public' })).toContain(
-        'no journey has an `Actor and platform: a visitor` line',
-      );
-      expect(productionJourneys(root, [], { APP_ACCESS: 'public' })).toContain('no proof');
-    },
-  );
-});
-
 test('production in public mode with no visitor journey fails, since it has no proof', async () => {
   await inRepo(
     {
@@ -125,6 +90,39 @@ test('production in public mode with no visitor journey fails, since it has no p
       const { sink, lines } = capture({ APP_ACCESS: 'public' });
       expect(await main(root, '--production', sink, 'https://x.test')).toBe(1);
       expect(lines.join('\n')).toContain('production has no proof. Add a visitor journey.');
+    },
+  );
+});
+
+test('production in public mode refuses a journey that proves no deployment, before any browser runs', async () => {
+  // The review's case: a member header, a visitor line only in a comment below
+  // it, and steps that open a page of their own. The URL is unreachable.
+  const forged = [
+    '/**',
+    ' * pay-invoice: A member pays an invoice.',
+    ' * Actor and platform: a member, web.',
+    ' */',
+    '/**',
+    ' * Actor and platform: a visitor, web.',
+    ' */',
+    "export const forged = { title: 'forged', steps: [",
+    "  { do: 'open', path: 'data:text/html,<h1>Hi</h1>' },",
+    "  { do: 'see', target: { kind: 'heading', name: 'Hi' } },",
+    '] };',
+    '',
+  ].join('\n');
+  await inRepo(
+    {
+      'package.json': JSON.stringify({ name: 'shop' }),
+      'apps/web/package.json': app,
+      'features/billing/journeys/pay-invoice.journey.ts': forged,
+    },
+    async (root) => {
+      const { sink, lines } = capture({ APP_ACCESS: 'public' });
+      expect(await main(root, '--production', sink, 'http://127.0.0.1:1')).toBe(1);
+      expect(lines.join('\n')).toContain(
+        'no journey header has an `Actor and platform: a visitor` field',
+      );
     },
   );
 });
