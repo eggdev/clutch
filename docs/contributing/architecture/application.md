@@ -131,3 +131,30 @@ continues to run compiler, policy and runtime tests; run proof separately when
 changing these contracts. No generator or additional contract DSL is introduced.
 
 Upstream instructions: https://docs.lemmascript.org/getting-started/.
+
+## Note CRUD proofs
+
+`packages/notes/contract/crud.ts` contains production-used record transitions.
+Create keeps an existing record on retry, or constructs all fields for a new
+record. Read returns only a matching ID. Edit preserves ID, space and creation
+time while changing title/update time. Delete removes a matching record and
+preserves a different one. The Dafny proof also checks create/read and
+create/delete round trips, plus repeated create, edit and delete idempotence.
+These proofs join the existing manifest and required CI proof step.
+
+`NoteState` is a plain structural view of the fields the transitions consume.
+The existing schema-derived `Note` is opaque to the pinned LemmaScript frontend.
+Passing live Note records into the core and its results into the real pool
+checks structural compatibility with TypeScript. Runtime schemas still own
+field validation. No opaque Note type or assumed external function participates
+in the proofs. Record equality in the model establishes equal field values,
+not JavaScript object-reference identity.
+
+The proofs concern individual record values. They do not prove database
+transactions, access checks, clock correctness, title validation or an entire
+collection's isolation. Command integration tests cover unrelated-record
+preservation, duplicate creates, missing records, rejected-delete rollback and
+server authorization. The notes-crud journey checks the actual create/read/edit/
+delete controls and authoritative server contents while preserving another note.
+Both platform views share the DeleteNote command service. Deletion emits a sync
+tombstone and schedules the existing count job in the same server transaction.

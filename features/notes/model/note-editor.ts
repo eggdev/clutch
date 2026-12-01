@@ -1,4 +1,5 @@
 import { Command, Component, UiSchema } from '@effect/ui';
+import { DeleteNote } from '@features/notes/model/delete-note';
 import { DraftMessage, NoteDrafts } from '@features/notes/model/note-drafts';
 import { renameNote } from '@repo/notes/contract/notes';
 import { Note } from '@repo/notes/ui/note';
@@ -7,6 +8,7 @@ import { Effect, Schema } from 'effect';
 import { AsyncResult } from 'effect/reactivity';
 
 export const NoteEditorMessage = UiSchema.TaggedEnum({
+  ClickedDelete: {},
   UpdatedTitle: { title: Schema.String },
   FinishedEditing: {},
   PressedEscape: {},
@@ -48,6 +50,9 @@ const EditorDef = Component.define(editorDefinition);
 export const editorLogic = {
   init: EditorDef.init(() => ({ draft: '', saved: '' })),
   update: {
+    ClickedDelete: EditorDef.update('ClickedDelete', ($) =>
+      $.run(DeleteNote.make({ id: $.props.id })),
+    ),
     ReceivedTitle: EditorDef.update('ReceivedTitle', ($, { title }) => {
       if (title === null) {
         return $.model;

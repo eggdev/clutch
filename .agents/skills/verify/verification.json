@@ -300,6 +300,91 @@
           "app-open"
         ]
       ]
+    },
+    "notes-crud": {
+      "platform": "web",
+      "role": "the dev actor on two browser contexts, against dev servers that the runner reuses or starts and stops",
+      "paths": [
+        "features/notes/**",
+        "packages/notes/**",
+        "packages/sync/**",
+        "apps/web/**",
+        "apps/api/**",
+        "packages/access/**",
+        "packages/identity/**",
+        "packages/design-system/**",
+        "packages/journeys/**",
+        "tools/journeys/**",
+        "tools/dev.ts",
+        "packages/application/**"
+      ],
+      "ownsStack": true,
+      "timeoutSeconds": 300,
+      "artifactPaths": [
+        "test-results/journeys",
+        "test-results/visual"
+      ],
+      "commands": [
+        [
+          "mise",
+          "exec",
+          "--",
+          "bun",
+          "run",
+          "journey",
+          "notes-crud"
+        ]
+      ]
+    },
+    "notes-crud-native": {
+      "platform": "native",
+      "role": "the dev actor on the opened pool iOS device; fingerprinted build installed before driving",
+      "paths": [
+        "features/notes/**",
+        "packages/notes/**",
+        "packages/sync/**",
+        "apps/api/**",
+        "packages/access/**",
+        "packages/identity/**",
+        "packages/design-system/**",
+        "packages/journeys/**",
+        "tools/journeys/**",
+        "tools/dev.ts",
+        "apps/native/**",
+        "tools/native/**",
+        "packages/application/**"
+      ],
+      "ownsStack": true,
+      "timeoutSeconds": 900,
+      "artifactPaths": [
+        "test-results/journeys/native",
+        "test-results/native"
+      ],
+      "commands": [
+        [
+          "mise",
+          "exec",
+          "--",
+          "bun",
+          "run",
+          "native:build",
+          "--platform",
+          "ios",
+          "--install"
+        ],
+        [
+          "mise",
+          "exec",
+          "--",
+          "bun",
+          "run",
+          "journey",
+          "--native",
+          "ios",
+          "notes-crud"
+        ]
+      ],
+      "requireMedia": true
     }
   }
 }

@@ -1,5 +1,7 @@
 # Verification journeys
 
+- [Note CRUD](../../../../features/notes/journeys/notes-crud.journey.ts): create/read/edit/delete and preserve another note, with server confirmation. Run notes-crud or notes-crud-native.
+
 - [App opens](../../../../features/notes/journeys/app-open.journey.ts): landing heading and Open notes button appear. Run app-open for web or app-open-native with a matching installed iOS build and the owned AGENT_DEVICE command.
 - Health: GET /health returns exactly 200 from a disposable real API server. Run health.
 

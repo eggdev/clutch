@@ -1,7 +1,8 @@
 import { Query } from '@effect/ui';
+import { readNote } from '@repo/notes/contract/crud';
 import { noteRecord } from '@repo/notes/contract/notes';
 import { clientQuery, recordValue } from '@repo/sync/ui/client';
-import { Schema } from 'effect';
+import { Schema, Stream } from 'effect';
 
 export class Note extends Query.StreamService<Note>()('notes/Note', {
   args: { id: Schema.String },
@@ -9,6 +10,8 @@ export class Note extends Query.StreamService<Note>()('notes/Note', {
   idleTimeToLive: '0 seconds',
 }) {
   static readonly layer = this.toLayer(
-    clientQuery(({ id }: { id: string }) => recordValue(noteRecord, id)),
+    clientQuery(({ id }: { id: string }) =>
+      recordValue(noteRecord, id).pipe(Stream.map((note) => readNote(note, id))),
+    ),
   );
 }

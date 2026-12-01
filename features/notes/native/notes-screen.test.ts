@@ -40,7 +40,7 @@ const Root = Native.component({
     NativeThemeProvider(h, { view: () => NotesScreen(h, { props: { spaceId: 'general' } }) }),
 });
 
-test('native controls add and rename through the same pool and follow device appearance', async () => {
+test('native controls create, read, edit and delete through the same pool', async () => {
   const client = clientOf([accessClient, notesClient]);
   const pool = createPool(
     client.commands,
@@ -82,6 +82,11 @@ test('native controls add and rename through the same pool and follow device app
         const input = play.root.get(title);
         expect(input.props?.['color']).toBe(nativeTokens.dark.fg);
         const saved = pool.get(noteRecord, id);
+        yield* play.fire(field('Delete note Remote dirty'), 'press', {});
+        yield* TestHost.settle;
+        expect(pool.get(noteRecord, id)).toBeUndefined();
+        expect(play.root.all(title)).toHaveLength(0);
+
         pool.load(
           poolState({
             lastSyncId: 2,

@@ -1,12 +1,13 @@
 import { Component } from '@effect/ui';
 import * as Native from '@effect/ui-native/Native';
+import { DeleteNote } from '@features/notes/model/delete-note';
 import {
   editorDefinition,
   editorLogic,
   NoteEditorMessage,
   RenameNote,
 } from '@features/notes/model/note-editor';
-import { TextField } from '@repo/design-system/ui/native';
+import { Button, TextField } from '@repo/design-system/ui/native';
 import { nativeThemeReads } from '@repo/design-system/ui/native-theme';
 import { maxTitleLength } from '@repo/notes/contract/notes';
 import { Note } from '@repo/notes/ui/note';
@@ -18,13 +19,25 @@ export const NoteRow = Native.component({
   .make({
     ...editorLogic,
     view: (h, model) =>
-      TextField(h, h.reads.theme, {
-        label: 'Note title',
-        value: model.draft,
-        maxLength: maxTitleLength,
-        onUpdate: (title) => NoteEditorMessage.UpdatedTitle({ title }),
-      })
-        .on('blur', NoteEditorMessage.FinishedEditing())
-        .on('submit', NoteEditorMessage.FinishedEditing()),
+      h.view
+        .style({ flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 8 })
+        .children(
+          TextField(h, h.reads.theme, {
+            label: 'Note title',
+            value: model.draft,
+            maxLength: maxTitleLength,
+            onUpdate: (title) => NoteEditorMessage.UpdatedTitle({ title }),
+          })
+            .on('blur', NoteEditorMessage.FinishedEditing())
+            .on('submit', NoteEditorMessage.FinishedEditing()),
+          Button(h, h.reads.theme, {
+            label: 'Delete',
+            onPress: NoteEditorMessage.ClickedDelete(),
+          }).prop('accessibilityLabel', `Delete note ${model.saved}`),
+        ),
   })
-  .pipe(Component.provide(RenameNote.layer), Component.provide(Note.layer));
+  .pipe(
+    Component.provide(DeleteNote.layer),
+    Component.provide(RenameNote.layer),
+    Component.provide(Note.layer),
+  );
