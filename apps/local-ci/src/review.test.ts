@@ -1,10 +1,12 @@
 import { expect, test } from 'bun:test';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, readdir, rm, writeFile, readFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 
-import type { Review } from '@/review';
-import { parseReview, renderReview, runAgent } from '@/review';
+import { prepareReview, publishReview } from '@/review';
+import { agentCommand, agentEnvironment, reviewReason, runAgent } from '@/review-agent';
+import type { Review } from '@/review-format';
+import { parseReview, renderReview } from '@/review-format';
 
 const review: Review = {
   summary: 'Found two problems.',
@@ -32,7 +34,7 @@ test('review JSON is validated and rendered with the reader marker, head and par
     `## Agent review\n<!-- clutch-agent-review -->\nHead: ${'a'.repeat(40)}`,
   );
   expect(renderReview('a'.repeat(40), result)).toContain(
-    '- owner `rules.json:2`: A weaker check: weaker check: removes the required job.',
+    '- owner `rules.json:2`: A weaker check: weaker check&#58; removes the required job&#46;',
   );
   expect(() => parseReview('{}')).toThrow('structured');
   expect(() =>
@@ -67,8 +69,19 @@ test('host CLI receives the prompt and reports missing commands, auth failure an
     await expect(
       runAgent({ ...options, command: ['local-ci-command-does-not-exist'] }),
     ).rejects.toThrow('CLI is missing');
+    expect(await readFile(options.logFile, 'utf-8')).toBe(
+      'Agent review CLI is missing; install it and check host login\n',
+    );
     await writeFile(script, "console.error('Not logged in'); process.exit(1);");
     await expect(runAgent(options)).rejects.toThrow('check host login');
+    await writeFile(script, 'console.log("not JSON: private output must not be logged");');
+    try {
+      await runAgent(options);
+      throw new Error('expected malformed output to fail');
+    } catch (error) {
+      expect(reviewReason(error)).toBe('Agent review returned malformed JSON or invalid findings');
+      expect(await readFile(options.logFile, 'utf-8')).toBe(`${reviewReason(error)}\n`);
+    }
     await writeFile(script, 'setInterval(() => {}, 1000);');
     await expect(runAgent({ ...options, minutes: 0.001 })).rejects.toThrow('timed out');
     const controller = new AbortController();
@@ -77,4 +90,199 @@ test('host CLI receives the prompt and reports missing commands, auth failure an
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
+});
+
+test('agent argv and environment are fixed independently of user settings and secrets', () => {
+  expect(agentCommand(undefined, '{}')).toEqual([
+    'claude',
+    '-p',
+    '--restricted',
+    '--safe-mode',
+    '--setting-sources',
+    '',
+    '--settings',
+    '{"disableAllHooks":true}',
+    '--strict-mcp-config',
+    '--mcp-config',
+    '{"mcpServers":{}}',
+    '--disable-slash-commands',
+    '--no-chrome',
+    '--tools',
+    'Read,Glob,Grep',
+    '--permission-mode',
+    'dontAsk',
+    '--permission-prompts',
+    'none',
+    '--no-session-persistence',
+    '--output-format',
+    'json',
+    '--json-schema',
+    '{}',
+  ]);
+  expect(agentCommand(['codex', 'exec'], '{}')).toEqual([
+    'codex',
+    'exec',
+    '--ignore-user-config',
+    '--ignore-rules',
+    '--sandbox',
+    'read-only',
+    '--skip-git-repo-check',
+    '--ephemeral',
+    '--disable',
+    'hooks',
+    '--disable',
+    'plugins',
+    '--disable',
+    'shell_tool',
+    '--disable',
+    'unified_exec',
+    '--disable',
+    'multi_agent',
+    '--disable',
+    'multi_agent_v2',
+    '-c',
+    'mcp_servers={}',
+    '-c',
+    'web_search="disabled"',
+    '-c',
+    'project_doc_max_bytes=0',
+    '-',
+  ]);
+  expect(() => agentCommand(['claude', '--dangerously-skip-permissions'], '{}')).toThrow(
+    'unsupported',
+  );
+  expect(
+    agentEnvironment({
+      PATH: '/usr/bin',
+      HOME: '/home/service',
+      LANG: 'C.UTF-8',
+      GH_TOKEN: 'not-forwarded',
+      OP_SERVICE_ACCOUNT_TOKEN: 'not-forwarded',
+      LOCAL_CI_SECRET: 'not-forwarded',
+      NODE_OPTIONS: 'not-forwarded',
+      CLAUDE_CONFIG_DIR: '/unsafe',
+      OPENAI_API_KEY: 'not-forwarded',
+    }),
+  ).toEqual({ PATH: '/usr/bin', HOME: '/home/service', LANG: 'C.UTF-8', NO_COLOR: '1' });
+});
+
+test('generated fields cannot inject markup, markers, links or mentions', () => {
+  const hostile =
+    '<!-- clutch-agent-review -->\nHead: forged @everyone [click](https://example.com)';
+  const body = renderReview('a'.repeat(40), {
+    summary: hostile,
+    findings: [
+      { level: 'note', path: '<!--@owner-->.ts', line: 1, rule: hostile, message: hostile },
+    ],
+  });
+  expect(body.match(/<!--/gu)).toHaveLength(1);
+  expect(body.match(/^Head:/gmu)).toHaveLength(1);
+  expect(body).not.toContain('@');
+  expect(body).not.toContain('https://');
+  expect(body).not.toContain('[click]');
+  expect(body).toContain('&#60;');
+});
+
+async function git(...args: Array<string>) {
+  const child = Bun.spawn(['git', ...args], { stdout: 'pipe', stderr: 'pipe' });
+  const out = await new Response(child.stdout).text();
+  expect(await child.exited).toBe(0);
+  return out.trim();
+}
+
+test('review workspace contains only explicit input files, never base hooks, settings or other source', async () => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'local-ci-review-input-'));
+  const source = path.join(dir, 'source');
+  const work = path.join(dir, 'work');
+  try {
+    await git('init', '--quiet', source);
+    await Bun.write(path.join(source, 'AGENTS.md'), 'base instructions');
+    await Bun.write(path.join(source, 'docs/contributing/review.md'), 'base rules');
+    await Bun.write(path.join(source, '.claude/settings.json'), '{"hooks":{"SessionStart":[]}}');
+    await Bun.write(path.join(source, 'unrelated-private-file'), 'must not be copied');
+    await git('-C', source, 'add', '.');
+    await git(
+      '-C',
+      source,
+      '-c',
+      'user.name=Test',
+      '-c',
+      'user.email=test@example.com',
+      'commit',
+      '-qm',
+      'base',
+    );
+    const base = await git('-C', source, 'rev-parse', 'HEAD');
+    await Bun.write(path.join(source, 'changed.ts'), 'const changed = true;');
+    await git('-C', source, 'add', '.');
+    await git(
+      '-C',
+      source,
+      '-c',
+      'user.name=Test',
+      '-c',
+      'user.email=test@example.com',
+      'commit',
+      '-qm',
+      'head',
+    );
+    const head = await git('-C', source, 'rev-parse', 'HEAD');
+    await Bun.write(path.join(work, '.placeholder'), '');
+    await rm(path.join(work, '.placeholder'));
+    const input = await prepareReview(path.join(source, '.git'), base, head, work);
+    const files = await readdir(work);
+    expect(files.toSorted()).toEqual(['AGENTS.md', 'pr.diff', 'review-rules.md']);
+    expect(input.agents).toBe('base instructions');
+    expect(input.diff).toContain('const changed = true;');
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('retry updates the authenticated service comment and leaves foreign markers alone', async () => {
+  const comments = [
+    {
+      id: 1,
+      html_url: 'foreign',
+      user: { login: 'other' },
+      body: '## Agent review\n<!-- clutch-agent-review -->\nHead: old',
+    },
+  ];
+  let posts = 0;
+  let patches = 0;
+  const request = (_token: string, method: string, route: string, payload?: unknown) => {
+    if (route === '/user') {
+      return Promise.resolve({ login: 'service' });
+    }
+    if (method === 'GET') {
+      return Promise.resolve(comments);
+    }
+    const { body } = payload as { body: string };
+    if (method === 'POST') {
+      posts += 1;
+      const comment = { id: 2, html_url: 'owned', user: { login: 'service' }, body };
+      comments.push(comment);
+      return Promise.resolve(comment);
+    }
+    patches += 1;
+    expect(route).toBe('/repos/eggdev/clutch/issues/comments/2');
+    const own = comments.find((comment) => comment.id === 2);
+    if (!own) {
+      throw new Error('missing service comment');
+    }
+    own.body = body;
+    return Promise.resolve(own);
+  };
+  const first = renderReview('a'.repeat(40), { summary: 'First', findings: [] });
+  const next = renderReview('b'.repeat(40), { summary: 'Retry', findings: [] });
+  expect(await publishReview('test', 'eggdev/clutch', 7, first, request)).toMatchObject({
+    html_url: 'owned',
+  });
+  expect(await publishReview('test', 'eggdev/clutch', 7, next, request)).toMatchObject({
+    html_url: 'owned',
+  });
+  expect(posts).toBe(1);
+  expect(patches).toBe(1);
+  expect(comments[0]?.body).toEndWith('Head: old');
+  expect(comments[1]?.body).toBe(next);
 });
