@@ -184,7 +184,7 @@ export async function stopRun(
   const record = JSON.parse(readFileSync(file, 'utf-8')) as RunRecord;
   const ours = (pid: number, marker: string) => identify(pid).includes(marker);
   const runner = !record.identities && ours(record.pid, `${root}/tools/dev.ts`);
-  const tracked = { ...record.descendants };
+  let tracked = { ...record.descendants };
   const servers = () => {
     const supervisors = record.children.filter((pid) => {
       const saved = record.identities?.[String(pid)];
@@ -193,7 +193,7 @@ export async function stopRun(
     const verified = Object.entries(tracked)
       .filter(([pid, saved]) => matches(Number(pid), saved))
       .map(([pid]) => Number(pid));
-    Object.assign(tracked, descendants([...supervisors, ...verified]));
+    tracked = { ...tracked, ...descendants([...supervisors, ...verified]) };
     return [
       ...new Set([
         ...supervisors,
