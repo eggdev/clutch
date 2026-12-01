@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 
 import { expect } from '@playwright/test';
-import type { Browser, Page } from '@playwright/test';
+import type { Browser, BrowserContext, Page, WebSocketRoute } from '@playwright/test';
 import { accessible } from '@repo/journeys/testing/a11y';
 import { coreOf } from '@repo/journeys/testing/measure';
 import { ownOrganization } from '@repo/journeys/testing/organization';
@@ -79,7 +79,11 @@ async function serverValues(
 }
 
 /** Runs one step on its page. */
-async function runStep(step: Step, pageOf: (device: Device) => Promise<Page>): Promise<void> {
+async function runStep(
+  step: Step,
+  pageOf: (device: Device) => Promise<Page>,
+  setOffline: (page: Page, value: boolean) => Promise<void>,
+): Promise<void> {
   const page = await pageOf(step.on ?? 'first');
   if (step.do === 'open') {
     await page.goto(step.path);
@@ -96,7 +100,7 @@ async function runStep(step: Step, pageOf: (device: Device) => Promise<Page>): P
   } else if (step.do === 'gone') {
     await expect(locate(page, step.target)).toHaveCount(0);
   } else if (step.do === 'offline') {
-    await page.context().setOffline(step.offline);
+    await setOffline(page, step.offline);
   } else if (step.do === 'advance') {
     await page.context().clock.fastForward(step.ms);
   } else if (step.do === 'tool') {
@@ -119,6 +123,29 @@ async function runStep(step: Step, pageOf: (device: Device) => Promise<Page>): P
   }
 }
 
+/** WebKit leaves existing WebSockets open when setOffline blocks HTTP. Close both transports. */
+async function offlineControl(context: BrowserContext) {
+  let offline = false;
+  const sockets = new Set<WebSocketRoute>();
+  await context.routeWebSocket('**', async (socket): Promise<void> => {
+    if (offline) {
+      await socket.close();
+      return;
+    }
+    sockets.add(socket);
+    sockets.add(socket.connectToServer());
+  });
+  const set = async (value: boolean) => {
+    offline = value;
+    await context.setOffline(value);
+    if (value) {
+      await Promise.all([...sockets].map((socket) => socket.close()));
+      sockets.clear();
+    }
+  };
+  return { set, close: () => set(true) };
+}
+
 /**
  * Runs the steps in order. The second device is made only when a step names
  * it, in the organization of the first device, and it is closed at the end.
@@ -129,6 +156,14 @@ export async function runSteps(steps: ReadonlyArray<Step>, devices: Devices): Pr
   // first page loads. Time still passes by itself, and `advance` moves it on.
   // Any other journey runs on real time: its network is real, and a clock that
   // jumps would fire the timers of a retry before the answer can come.
+  const networks = new Map<BrowserContext, Awaited<ReturnType<typeof offlineControl>>>();
+  const ownsNetwork = steps.some((step) => step.do === 'offline');
+  const prepareNetwork = async (context: BrowserContext) => {
+    if (ownsNetwork) {
+      networks.set(context, await offlineControl(context));
+    }
+  };
+  await prepareNetwork(first.context());
   const ownsClock = steps.some((step) => step.do === 'advance');
   if (ownsClock) {
     await first.context().clock.install();
@@ -141,6 +176,7 @@ export async function runSteps(steps: ReadonlyArray<Step>, devices: Devices): Pr
     }
     if (second === undefined) {
       const context = await browser.newContext();
+      await prepareNetwork(context);
       if (ownsClock) {
         await context.clock.install();
       }
@@ -154,9 +190,15 @@ export async function runSteps(steps: ReadonlyArray<Step>, devices: Devices): Pr
   };
   try {
     for (const step of steps) {
-      await runStep(step, pageOf);
+      await runStep(step, pageOf, async (page, value) => {
+        const control = networks.get(page.context());
+        if (control) {
+          await control.set(value);
+        }
+      });
     }
   } finally {
+    await Promise.all([...networks.values()].map((control) => control.close()));
     await second?.close();
   }
 }
