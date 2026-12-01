@@ -183,13 +183,20 @@ function sharedCoreProblems(journey: Journey, source: string, root: string): Arr
     return fail(declaration);
   }
   const { declarations, bindings } = declaration;
-  const call = declarations.length === 1 ? declarations[0]?.initializer : undefined;
+  const declared = declarations.length === 1 ? declarations[0] : undefined;
+  const call = declared && ts.isIdentifier(declared.name) ? declared.initializer : undefined;
   const called = (node: ts.Node): string | undefined =>
     ts.isCallExpression(node) && ts.isIdentifier(node.expression)
       ? bindings.get(node.expression.text)
       : undefined;
   const steps =
-    call && ts.isCallExpression(call) && called(call) === 'journey' ? call.arguments[1] : undefined;
+    call &&
+    ts.isCallExpression(call) &&
+    called(call) === 'journey' &&
+    call.arguments.length === 2 &&
+    ts.isStringLiteral(call.arguments[0] as ts.Node)
+      ? call.arguments[1]
+      : undefined;
   if (!steps || !ts.isArrayLiteralExpression(steps)) {
     return fail('Core journeys declare one journey with a literal step array.');
   }

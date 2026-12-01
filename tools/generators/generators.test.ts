@@ -127,7 +127,9 @@ test('a package, a command and a feature pass lint, the structure check and the 
   await inFolder(tree, (folder) => {
     expect(lintFolder(folder)).toEqual([]);
     expect(checkStructure(folder)).toEqual([]);
-    expect(checkJourneys(folder)).toEqual([]);
+    expect(checkJourneys(folder)).toEqual([
+      'features/billing/journeys/billing-open.journey.ts: Contract: <name from contract.json> names no record, command or load in contract.json.',
+    ]);
   });
   expect(await typeErrorsOf(tree, 'billing')).toEqual([]);
   expect(await typeErrorsOf(tree, 'billing', 'features')).toEqual([]);

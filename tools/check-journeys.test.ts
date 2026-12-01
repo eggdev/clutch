@@ -54,12 +54,10 @@ test('missing required header fields fail', async () => {
   expect(problems).toHaveLength(4);
 });
 
-test('legacy journey files are not discovered', async () => {
+test('a shared journey is discovered on both platforms', async () => {
   expect(
     await inRepo(
       {
-        'features/billing/journeys/old.pw.ts': '',
-        'features/billing/journeys/old.maestro.yaml': '',
         [file]: header('Invoice') + body,
       },
       journeys,

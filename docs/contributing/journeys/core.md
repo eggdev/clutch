@@ -28,9 +28,11 @@ core journey and no journey has its `Core:` line. `check-journeys` holds each
 Each outcome is a named assertion in a fixed form. The name stays the same
 when the screens change, so a check can compare two copies of a journey.
 
-Use `outcome(name, expected)` from `@repo/journeys/testing/steps`, such as
-`outcome('signed-in', { url: '/home', text: 'Welcome' })`. The native compiler
-emits the matching screen assertion with `label: outcome <name>`.
+- Web: `outcome(name, expected)` from `@repo/journeys/testing/outcome`.
+  `expected` has the path, a visible text or both:
+  `outcome('signed-in', { url: '/home', text: 'Welcome' })`.
+- Native: a Maestro assertion with `label: outcome <name>`, such as
+  `assertVisible: { text: Welcome, label: outcome signed-in }`.
 
 A `Core:` journey asserts only through outcomes. On web it has no `expect`.
 The names on this page are fixed. The path and the text come from the project.
@@ -47,13 +49,13 @@ check. A call in a comment, or one that never runs, proves nothing.
 Each outcome comes after a user step, such as a tap, a fill or a reload. An
 outcome cannot hold on the screen that the journey was already on.
 
-A `Core:` journey uses `.journey.ts`, with named imports from
-`@repo/journeys/testing/journey` and `@repo/journeys/testing/steps` only.
-It declares one literal step array, opens `/` first, then uses `tap`, `fill`
-and `submit` before each `outcome`. It has no tools, seed fixtures, scripts,
-conditional steps or other URL opens. The runner supplies no development
-identity cookie for a core journey. Production proof reads the same outcomes
-that held in the run, on every device.
+A web `Core:` journey imports only `@repo/journeys/testing`, takes `test`
+from `@repo/journeys/testing/test`, and names the helper `const outcome =
+outcomes(page)`. It runs no script in the page, mocks no route, and reaches
+no file or environment. A native one keeps every step in its own flow, with
+no `runFlow`. Its outcomes are `assertVisible` or `assertNotVisible`, never
+`optional`, and never inside `repeat` or `retry`. So each step is in the file
+that the checks read, and each outcome checks the screen.
 
 ### User
 

@@ -4,7 +4,7 @@ End-to-end tests drive the real app through its user-facing entry point:
 browser, native app or CLI. A journey is one end-to-end test. See
 [journeys](./setup/verification.md#journeys) for the files, the runner and the
 check. The locator guidance below applies to browser journeys. Native journeys
-compile the same `.journey.ts` steps to a generated Maestro flow.
+use the Maestro flow format.
 
 ## What to test
 
@@ -18,7 +18,7 @@ compile the same `.journey.ts` steps to a generated Maestro flow.
 
 ## Structure
 
-- One `.journey.ts` file calling `journey(title, steps)`. Keep its steps inline.
+- Flat `test(...)`. Inline the setup. No `describe` and no shared `beforeEach`.
 - Write each test like a manual tester's script: one setup, then each action
   and assertion of the journey.
 - Do not split one journey into small tests to isolate each assertion.
@@ -88,17 +88,22 @@ widths of [mobile first](../principles/mobile-first.md#three-widths).
 
 | Device  | Viewport   | Emulation                                     | Screenshot name |
 | ------- | ---------- | --------------------------------------------- | --------------- |
-| Phone   | 390 × 844  | WebKit, iPhone touch and a 3x screen          | `mobile`        |
+| Phone   | 390 × 844  | Touch, a 3x screen, a Chrome on Android agent | `mobile`        |
 | Tablet  | 820 × 1180 | Touch, a 2x screen, a Chrome on Android agent | `tablet`        |
 | Desktop | 1440 × 900 | Desktop Chrome                                | `desktop`       |
 
 `webDevices` in `tools/journeys/journeys.ts` names them. The Playwright config
-makes one project for each one. Install both engines locally with
-`mise exec -- bunx playwright install chromium webkit`. WebKit covers Safari's
-engine; it does not replace testing on a real iPhone.
+makes one project for each one. A journey takes `test` from
+`@repo/journeys/testing/test`, which measures each run:
 
-The shared journey runner uses `@repo/journeys/testing/test` internally to
-measure each run. See [data journeys](#data-journeys) for the step builders.
+```ts
+import { expect } from '@playwright/test';
+import { test } from '@repo/journeys/testing/test';
+```
+
+`check-journeys` fails a web journey that does not take `test` from
+`@repo/journeys/testing/test`. It also fails one that takes the `test` of
+`@playwright/test` by name, as its default export or through a namespace.
 
 ## Budgets
 
@@ -236,9 +241,9 @@ read `label="…" value="…"`. `device.wait`, `device.gone`, `device.fill` and
 
 The native flow does not prove what it leaves out. It runs the first device
 only. It does not run axe or check the object pool. Read the
-`Limits:` line of the journey header for the steps that it skips. A core journey uses the same format. Its literal steps start with `open('/')`,
-then user actions and named `outcome` checks. It receives no development
-organization cookie; it creates its account through the screens.
+`Limits:` line of the journey header for the steps that it skips. A core journey
+stays in the script form, and `tools/check-journeys.ts` rejects a `Core:` line in
+a `.journey.ts` file.
 
 A PR that loses a step other than a `tap`, `fill` or `submit`, or moves one
 into `webOnly`, waits for the owner. See [proof gates code](../principles/proof-gates-code.md#proof-decides-the-rest).
@@ -354,29 +359,3 @@ Android, in app.json. The template declares iOS only. A project that ships
 Android adds its package.
 
 <!-- kickoff: The end-to-end runner for each selected platform, the command to run the suite and one file, the health route, and the infrastructure failures that CI may retry. -->
-
-## Contract references and coverage
-
-`Contract:` lists comma-separated names from the root `contract.json`:
-records such as `Note`, commands such as `notes/create`, or loads such as
-`notes/of-space`. A doc path, a job name or an unknown name fails
-`check-journeys`. This resolves names; the journey's assertions must still
-prove the behavior.
-
-`journey --all` fails if any feature with web screens lacks a web journey,
-even when another feature has one. A repository without web screens and
-without web journeys passes with an explicit notice that nothing ran.
-Journey discovery supplies registration; `verification.json` can select a
-flow for retained evidence, but does not need to repeat every journey command.
-
-## First visual baseline
-
-A new project or screenshot has no baseline yet. Run the journey locally to
-inspect its shots in `test-results/visual/`. Push the PR: CI compares the
-shots and fails on a missing baseline, then uploads `visual-screenshots`.
-Run `mise exec -- bun run visual pull <pr>` to download those CI shots into
-`features/<feature>/journeys/__screenshots__/`. Inspect each PNG, commit it,
-and push again. CI confirms the baseline. Use this same process for the
-WebKit phone shots when switching engines. Baselines come from CI so the
-rendering environment stays consistent; the first failed comparison is an
-expected setup step. See [screenshots](./setup/verification.md#screenshots).

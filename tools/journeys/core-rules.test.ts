@@ -13,7 +13,7 @@ import {
 import { coreProblems } from '@tools/journeys/core-rules';
 import { coreFailureStates, coreOutcomes } from '@tools/journeys/journeys';
 
-/** The rules for `Core:` journeys, run through check-journeys. See core-rules.ts. */
+/** The rules for `Core:` journeys, tested directly against the source analyzers. See core-rules.ts. */
 
 test('a core journey that opens the entry, signs up first and asserts each catalog outcome passes', async () => {
   expect(

@@ -1,7 +1,7 @@
 # Journeys
 
-What web journeys share. A journey in `features/<feature>/journeys/*.journey.ts`
-calls `journey(title, steps)` from `@repo/journeys/testing/journey`. It runs on each
+What web journeys share. A journey in `features/<feature>/journeys/*.pw.ts`
+takes `test` from `@repo/journeys/testing/test`. It runs each journey on each
 device, and measures its layout shifts, clicks, keys, axe results and timings.
 A layout shift at the budget fails the run, and names the element that moved.
 A journey runs once on each device, with no retry, so any failure fails the
