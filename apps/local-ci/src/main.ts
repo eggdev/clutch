@@ -24,6 +24,16 @@ export function createPoller(stateDir = paths.state, overrides: Partial<typeof r
   const seen = new Map<string, Seen>(
     existsSync(stateFile) ? Object.entries(JSON.parse(readFileSync(stateFile, 'utf-8'))) : [],
   );
+  // Keep old target records readable; commit records own each job's result.
+  for (const [key, record] of seen) {
+    const repo = key.split('#')[0];
+    if (key.includes('#')) {
+      const execution = `${repo}@${record.sha}`;
+      const shared = seen.get(execution) ?? { ...record, done: {} };
+      Object.assign(shared.done, record.done);
+      seen.set(execution, shared);
+    }
+  }
   /** Aborts the jobs of a pull request when a newer commit replaces its head. */
   const heads = new Map<string, AbortController>();
   const running = new Set<string>();
@@ -67,7 +77,8 @@ export function createPoller(stateDir = paths.state, overrides: Partial<typeof r
     job: string,
   ) {
     const { key, sha } = target;
-    const signal = heads.get(key)?.signal ?? AbortSignal.abort();
+    const execution = `${repo}@${sha}`;
+    const signal = heads.get(execution)?.signal ?? AbortSignal.abort();
     const rc: RepoConfig = config.repos[repo] ?? { checks: [], authors: [] };
     const logFile = path.join(stateDir, 'logs', repo.replace('/', '__'), sha, `${job}.log`);
     async function post(state: Outcome['state'] | 'pending', description: string) {
@@ -78,7 +89,7 @@ export function createPoller(stateDir = paths.state, overrides: Partial<typeof r
         console.log(`${key} ${job}: the status ${state} was not posted: ${String(error)}`);
       }
     }
-    running.add(`${key}/${job}`);
+    running.add(`${execution}/${job}`);
     await post('pending', 'Waiting for a local CI slot');
     const at = await slot();
     const limits = { ...config.defaults, ...rc.limits?.[job] };
@@ -110,12 +121,12 @@ export function createPoller(stateDir = paths.state, overrides: Partial<typeof r
     wake(at);
     await post(result.state, result.description);
     console.log(`${key} ${sha.slice(0, 8)} ${job}: ${result.state}: ${result.description}`);
-    const record = seen.get(key);
-    if (record?.sha === sha && record.draft === target.draft && !result.cancelled) {
+    const record = seen.get(execution);
+    if (record && result.state !== 'error' && !result.cancelled) {
       record.done[job] = result.skipped ? 'skipped' : 'done';
       await save();
     }
-    running.delete(`${key}/${job}`);
+    running.delete(`${execution}/${job}`);
   }
 
   /** `local-ci rerun` leaves one file for each request. The service forgets those results. */
@@ -125,7 +136,11 @@ export function createPoller(stateDir = paths.state, overrides: Partial<typeof r
       const record = seen.get(key);
       if (record) {
         const kept = Object.entries(record.done).filter(([done]) => job && job !== done);
-        record.done = Object.fromEntries(kept);
+        for (const other of seen.values()) {
+          if (other.sha === record.sha) {
+            other.done = Object.fromEntries(kept);
+          }
+        }
       }
       await rm(path.join(reruns, name));
     }
@@ -149,27 +164,27 @@ export function createPoller(stateDir = paths.state, overrides: Partial<typeof r
         'GET',
         `/repos/${repo}/pulls?state=open&per_page=100`,
       )) as Array<Pull>;
+      const targets: Array<{ target: Target; checks: Array<string> }> = [];
       let fetched = false;
       const schedule = async (target: Target, checks: Array<string>) => {
         const { key } = target;
-        let record = seen.get(key);
-        if (record?.sha !== target.sha) {
-          heads.get(key)?.abort();
-          heads.delete(key);
-          record = { sha: target.sha, draft: target.draft, done: {} };
-          seen.set(key, record);
+        const execution = `${repo}@${target.sha}`;
+        const record = seen.get(execution) ?? { sha: target.sha, draft: target.draft, done: {} };
+        seen.set(execution, record);
+        seen.set(key, record);
+        if (!heads.has(execution)) {
+          heads.set(execution, new AbortController());
         }
-        if (!heads.has(key)) {
-          heads.set(key, new AbortController());
-        }
-        if (record.draft !== target.draft) {
+        if (record.draft && !target.draft) {
           // A job that its own condition skipped can run when the pull request leaves draft.
           record.draft = target.draft;
           record.done = Object.fromEntries(
             Object.entries(record.done).filter(([, how]) => how === 'done'),
           );
         }
-        const todo = checks.filter((job) => !record.done[job] && !running.has(`${key}/${job}`));
+        const todo = checks.filter(
+          (job) => !record.done[job] && !running.has(`${execution}/${job}`),
+        );
         if (todo.length > 0 && !fetched) {
           await io.fetchMirror(repo, token);
           fetched = true;
@@ -193,7 +208,7 @@ export function createPoller(stateDir = paths.state, overrides: Partial<typeof r
           }
           continue;
         }
-        await schedule(pullTarget(repo, pull), rc.checks);
+        targets.push({ target: pullTarget(repo, pull), checks: rc.checks });
       }
       if (rc.main) {
         const repository = (await io.api(token, 'GET', `/repos/${repo}`)) as {
@@ -204,16 +219,25 @@ export function createPoller(stateDir = paths.state, overrides: Partial<typeof r
         const commit = (await io.api(token, 'GET', `/repos/${repo}/commits/${branch}`)) as {
           sha: string;
         };
-        await schedule(pushTarget(repo, repository, commit.sha), rc.main.checks);
+        targets.push({ target: pushTarget(repo, repository, commit.sha), checks: rc.main.checks });
       }
 
+      const active = new Set(targets.map(({ target }) => `${repo}@${target.sha}`));
+      for (const [execution, controller] of heads) {
+        if (execution.startsWith(`${repo}@`) && !active.has(execution)) {
+          controller.abort();
+          heads.delete(execution);
+        }
+      }
+      for (const { target, checks } of targets) {
+        await schedule(target, checks);
+      }
       for (const key of seen.keys()) {
         if (
           key.startsWith(`${repo}#`) &&
           !(rc.main && key === `${repo}#main`) &&
           !pulls.some((pull) => key === `${repo}#${pull.number}`)
         ) {
-          heads.get(key)?.abort();
           seen.delete(key);
         }
       }

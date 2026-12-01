@@ -101,6 +101,15 @@ export async function fetchMirror(repo: string, token: string) {
   });
 }
 
+/** A branch can advance between polling and fetching the mirror. */
+export async function ensureCommit(mirror: string, sha: string, refresh: () => Promise<void>) {
+  const exists = await quiet(sh(['git', '-C', mirror, 'cat-file', '-e', `${sha}^{commit}`]));
+  if (exists === null) {
+    await refresh();
+    await sh(['git', '-C', mirror, 'cat-file', '-e', `${sha}^{commit}`]);
+  }
+}
+
 const fetching = new Map<string, Promise<string | null>>();
 const shallow =
   'rm -rf "$0" && git init -q "$0" && cd "$0" && git remote add origin "$1" && git fetch -q --depth=1 origin "$2" && git checkout -q --detach FETCH_HEAD && mv "$0" "$3"';
@@ -153,6 +162,7 @@ async function prepare(request: JobRequest, run: string, source: string) {
   const { repo, target, job } = request;
   await mkdir(path.join(run, 'lci'), { recursive: true });
   const mirror = path.join(paths.cache, 'mirrors', `${repo}.git`);
+  await ensureCommit(mirror, target.sha, () => fetchMirror(repo, request.token));
   await sh(['git', 'clone', '--quiet', '--no-checkout', mirror, source]);
   await sh(['git', '-C', source, 'remote', 'set-url', 'origin', `https://github.com/${repo}.git`]);
   await sh(['git', '-C', source, 'checkout', '--quiet', '--detach', target.sha]);

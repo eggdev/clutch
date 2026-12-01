@@ -67,7 +67,9 @@ Only workflows accepting `push` supply these jobs. PR checks continue to use
 `act pull_request`. Both modes share job limits, slots, secrets and logs.
 
 A newer default-branch head cancels the older run. Polling observes the latest
-head; it can coalesce merges between polls. Completed checks survive restarts.
+head; it can coalesce merges between polls. Completed checks survive restarts. A commit and job shared by PR and main
+run once, with one log and status; the first observed event supplies the job
+plan. Infrastructure errors retry on the next poll.
 Use `<owner>/<repo>#main` with `rerun` to retry default-branch checks, regardless
 of the actual branch name. Omit `main` from config to disable push checks.
 
