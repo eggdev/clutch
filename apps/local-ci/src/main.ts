@@ -4,6 +4,7 @@ import { mkdir, rename, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 
+import { addRepository } from '@/add';
 import type { Config, RepoConfig } from '@/config';
 import { loadConfig, paths, readPrivate, readSecrets } from '@/config';
 import { api, readToken } from '@/github';
@@ -12,7 +13,7 @@ import { distrust, pullTarget, pushTarget } from '@/plan';
 import { runReview } from '@/review';
 import { fetchMirror, prune, runJob, sweep } from '@/sandbox';
 
-const runtime = { api, fetchMirror, runJob, runReview, readSecrets, readPrivate };
+const runtime = { now: Date.now, api, fetchMirror, runJob, runReview, readSecrets, readPrivate };
 
 /** The scheduler owns its state directory and job execution boundary. */
 export function createPoller(stateDir = paths.state, overrides: Partial<typeof runtime> = {}) {
@@ -22,6 +23,7 @@ export function createPoller(stateDir = paths.state, overrides: Partial<typeof r
     sha: string;
     draft: boolean;
     done: Record<string, 'done' | 'skipped'>;
+    pending?: Record<string, { outcome: Outcome; attempts: number; retryAt: number }>;
     skippedDrafts?: Record<string, Array<boolean>>;
   };
 
@@ -83,6 +85,55 @@ export function createPoller(stateDir = paths.state, overrides: Partial<typeof r
           waiting.push(resolve);
         })
       : at;
+  }
+
+  async function deliver(token: string, repo: string, sha: string, job: string, record: Seen) {
+    const pending = record.pending?.[job];
+    if (!pending || pending.retryAt > io.now()) {
+      return;
+    }
+    try {
+      await io.api(token, 'POST', `/repos/${repo}/statuses/${sha}`, {
+        state: pending.outcome.state,
+        description: pending.outcome.description,
+        context: job,
+      });
+      delete record.pending?.[job];
+    } catch (error) {
+      pending.attempts += 1;
+      pending.retryAt = io.now() + Math.min(300_000, 1000 * 2 ** Math.min(pending.attempts, 9));
+      console.log(`${repo}@${sha} ${job}: status delivery will retry: ${String(error)}`);
+    }
+    await save();
+  }
+
+  function remember(record: Seen, result: Outcome, job: string, draft: boolean) {
+    if (result.cancelled) {
+      return;
+    }
+    record.pending ??= {};
+    record.pending[job] = { outcome: result, attempts: 0, retryAt: 0 };
+    if (result.state === 'error' && !result.terminal) {
+      return;
+    }
+    if (result.skipped) {
+      record.skippedDrafts ??= {};
+      record.skippedDrafts[job] = [...new Set([...(record.skippedDrafts[job] ?? []), draft])];
+    } else {
+      record.done[job] = 'done';
+    }
+  }
+
+  async function retryStatuses(token: string) {
+    for (const [execution, record] of seen) {
+      if (!execution.includes('@')) {
+        continue;
+      }
+      const repo = execution.split('@')[0] ?? '';
+      for (const job of Object.keys(record.pending ?? {})) {
+        await deliver(token, repo, record.sha, job, record);
+      }
+    }
   }
 
   async function runCheck(
@@ -147,20 +198,13 @@ export function createPoller(stateDir = paths.state, overrides: Partial<typeof r
     }
     const wake = waiting.shift() ?? ((slotNumber: number) => free.push(slotNumber));
     wake(at);
-    await post(result.state, result.description);
-    console.log(`${key} ${sha.slice(0, 8)} ${job}: ${result.state}: ${result.description}`);
     const record = seen.get(execution);
-    if (record && (result.state !== 'error' || result.terminal) && !result.cancelled) {
-      if (result.skipped) {
-        record.skippedDrafts ??= {};
-        record.skippedDrafts[job] = [
-          ...new Set([...(record.skippedDrafts[job] ?? []), target.draft]),
-        ];
-      } else {
-        record.done[job] = 'done';
-      }
+    if (record) {
+      remember(record, result, job, target.draft);
       await save();
+      await deliver(token, repo, sha, job, record);
     }
+    console.log(`${key} ${sha.slice(0, 8)} ${job}: ${result.state}: ${result.description}`);
     running.delete(`${execution}/${job}`);
   }
 
@@ -174,6 +218,9 @@ export function createPoller(stateDir = paths.state, overrides: Partial<typeof r
         for (const other of seen.values()) {
           if (other.sha === record.sha) {
             other.done = Object.fromEntries(kept);
+            other.pending = Object.fromEntries(
+              Object.entries(other.pending ?? {}).filter(([done]) => job && job !== done),
+            );
             other.skippedDrafts = Object.fromEntries(
               Object.entries(other.skippedDrafts ?? {}).filter(([done]) => job && job !== done),
             );
@@ -194,8 +241,18 @@ export function createPoller(stateDir = paths.state, overrides: Partial<typeof r
     }
   }
 
+  function shouldRun(record: Seen, target: Target, execution: string, job: string) {
+    return (
+      !record.done[job] &&
+      !record.pending?.[job] &&
+      !record.skippedDrafts?.[job]?.includes(target.draft) &&
+      !running.has(`${execution}/${job}`)
+    );
+  }
+
   async function poll(config: Config, token: string) {
     await takeReruns();
+    await retryStatuses(token);
     const live = new Set<string>();
     for (const [repo, rc] of Object.entries(config.repos)) {
       const pulls = (await io.api(
@@ -214,12 +271,7 @@ export function createPoller(stateDir = paths.state, overrides: Partial<typeof r
         if (!heads.has(execution)) {
           heads.set(execution, new AbortController());
         }
-        const todo = checks.filter(
-          (job) =>
-            !record.done[job] &&
-            !record.skippedDrafts?.[job]?.includes(target.draft) &&
-            !running.has(`${execution}/${job}`),
-        );
+        const todo = checks.filter((job) => shouldRun(record, target, execution, job));
         if (todo.length > 0 && !fetched) {
           await io.fetchMirror(repo, token);
           fetched = true;
@@ -276,10 +328,11 @@ export function createPoller(stateDir = paths.state, overrides: Partial<typeof r
         }
       }
     }
-    for (const key of seen.keys()) {
+    for (const [key, record] of seen) {
       if (
         key.includes('@') &&
         !live.has(key) &&
+        Object.keys(record.pending ?? {}).length === 0 &&
         ![...running].some((job) => job.startsWith(`${key}/`))
       ) {
         seen.delete(key);
@@ -321,12 +374,17 @@ async function serve() {
 const [command, key, job] = process.argv.slice(2);
 if (import.meta.main && command === 'serve') {
   await serve();
+} else if (import.meta.main && command === 'add' && key) {
+  console.log(addRepository(key));
+  console.log('Reload configuration: systemctl --user restart local-ci');
 } else if (import.meta.main && command === 'rerun' && key) {
   const reruns = path.join(paths.state, 'rerun');
   await mkdir(reruns, { recursive: true });
   await writeFile(path.join(reruns, `${Date.now()}`), [key, job].filter(Boolean).join(' '));
   console.log(`The service runs ${job ?? 'each check'} of ${key} again at its next poll.`);
 } else if (import.meta.main) {
-  console.log('Usage: local-ci serve | local-ci rerun <owner>/<repo>#<number|main> [job]');
+  console.log(
+    'Usage: local-ci add <owner>/<repo> | local-ci serve | local-ci rerun <owner>/<repo>#<number|main> [job]',
+  );
   process.exitCode = 1;
 }

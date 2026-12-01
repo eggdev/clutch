@@ -5,9 +5,9 @@ import { git, gitOrThrow } from '@/git';
 import { ownerPattern, phases } from '@/issues/parse';
 
 const issuesDir = '.clutch/issues';
-const fileId = /^(CL-(\d{3}))[a-z]?\.md$/u;
-const rangePattern = /^CL-(\d{3})\.\.CL-(\d{3})$/u;
-const idPattern = /^CL-\d{3}[a-z]?$/u;
+const fileId = /^(CL-(\d{3,}))[a-z]?\.md$/u;
+const rangePattern = /^CL-(\d{3,})\.\.CL-(\d{3,})$/u;
+const idPattern = /^CL-\d{3,}[a-z]?$/u;
 
 type Range = { low: number; high: number };
 

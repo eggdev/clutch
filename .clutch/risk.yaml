@@ -34,6 +34,9 @@ rules:
     paths:
       # Credentials: secret scanning, and the MCP servers that run with an
       # agent's credentials. See docs/contributing/setup/agent-tools.md.
+      # Kickoff's first pull request deletes Clutch's .gitleaksignore and drops
+      # its owner's login. On the template's starter, `clutch risk` lets those
+      # removals of the strip through: starterRemovals in tools/kickoff-removals.ts.
       - .gitleaks.toml
       - .gitleaksignore
       - .mcp.json

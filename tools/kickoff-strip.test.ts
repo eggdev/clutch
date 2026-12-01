@@ -4,6 +4,7 @@ import { mkdtemp, readdir, readFile, rm, symlink, writeFile } from 'node:fs/prom
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
+import { starterRemovals, strippedPath } from '@tools/kickoff-removals';
 import { nameOf, refusal, slug, starterAt, strip, ticketPrefix } from '@tools/kickoff-strip';
 import { inRepo } from '@tools/testing/in-repo';
 
@@ -116,6 +117,45 @@ capabilities:
       written: [],
       relinked: [],
     });
+  });
+});
+
+test('strip drops the primitive of a removed folder, and relinks a doc into it', async () => {
+  const registry = [
+    'primitives:',
+    '  - id: cli',
+    '    code:',
+    '      - apps/cli/',
+    '',
+    '  # The machine-wide service.',
+    '  - id: local-ci',
+    '    code:',
+    '      - apps/local-ci/',
+    '',
+  ].join('\n');
+  const files = {
+    ...template,
+    'clutch.files.yaml': filesList.replace(
+      '    - .clutch/PLAN.md',
+      '    - .clutch/PLAN.md\n    - apps/local-ci/',
+    ),
+    'apps/cli/main.ts': 'export {};\n',
+    'apps/local-ci/README.md': '# Local CI\n',
+    'docs/contributing/architecture/primitives.yaml': registry,
+    'docs/contributing/agent-review.md':
+      'See [local-ci](../../apps/local-ci/README.md#add-a-repository).\n',
+  };
+  await inRepo(files, async (root) => {
+    const result = await strip(root, 'shop');
+    expect(result.emptied).toContain('docs/contributing/architecture/primitives.yaml local-ci');
+    expect(
+      await readFile(path.join(root, 'docs/contributing/architecture/primitives.yaml'), 'utf-8'),
+    ).toBe('primitives:\n  - id: cli\n    code:\n      - apps/cli/\n');
+    expect(await readFile(path.join(root, 'docs/contributing/agent-review.md'), 'utf-8')).toBe(
+      'See [local-ci](https://github.com/eggdev/clutch/blob/main/apps/local-ci/README.md#add-a-repository).\n',
+    );
+    const again = await strip(root, 'shop');
+    expect(again.emptied).toEqual([]);
   });
 });
 
@@ -267,4 +307,44 @@ test('the strip changes nothing when a clutch.yaml key names a prototype', async
       },
     );
   }
+});
+
+test("the starter's removals are the strip's entries and the clutch.yaml lines it drops, read from the base", async () => {
+  await inRepo(template, async (root) => {
+    const git = (...args: Array<string>) =>
+      Bun.spawnSync(['git', '-C', root, '-c', 'user.name=t', '-c', 'user.email=t@t', ...args])
+        .stdout.toString()
+        .trim();
+    const run = (args: Array<string>) => {
+      const proc = Bun.spawnSync(['git', '-C', root, ...args]);
+      return Promise.resolve(proc.exitCode === 0 ? proc.stdout.toString() : null);
+    };
+    git('init', '--quiet');
+    git('add', '--all');
+    git('commit', '--quiet', '--message', 'The template copy');
+    const removals = await starterRemovals(run, 'HEAD');
+    expect(removals).toEqual({
+      paths: [
+        '.clutch/PLAN.md',
+        'factory/benchmarks/',
+        '.clutch/issues/',
+        '.clutch/friction.jsonl',
+        '.changeset/',
+      ],
+      configLines: ['fleet:', '  - repo: eggdev/clutch', '    ref: main', '  owner: eggdev'],
+    });
+    expect(
+      strippedPath(removals ?? { paths: [], configLines: [] }, '.clutch/issues/CL-001.md'),
+    ).toBe(true);
+    expect(strippedPath(removals ?? { paths: [], configLines: [] }, '.clutch/PLAN.md.bak')).toBe(
+      false,
+    );
+    // A later commit is not the starter, so the strip lets nothing through.
+    await writeFile(
+      path.join(root, 'clutch.files.yaml'),
+      filesList.replace('remove:', 'remove:\n    - .gitleaks.toml'),
+    );
+    git('commit', '--quiet', '--all', '--message', 'Later');
+    expect(await starterRemovals(run, 'HEAD')).toBeNull();
+  });
 });

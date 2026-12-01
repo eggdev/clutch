@@ -116,3 +116,14 @@ If Serve cleanup fails, `dev --stop` throws after saving only
 A foreign Serve rule stays in place. The retained endpoint can be inspected and cleanup retried after restoring Tailscale or checking its owner.
 
 Tailscale has no conditional CLI update, so an external writer can still race the final ownership read and CLI command.
+
+### Sweep deleted checkouts
+
+Run `mise exec -- bun run dev --sweep` from any checkout of the repository
+after deleting worktrees outside Clutch. New dev runs retain an ownership
+receipt in the common Git directory. The sweep removes matching Tailscale
+Serve rules and portless routes only when the recorded checkout is missing. Changed rules are kept with their receipt for inspection. Existing
+checkouts and foreign routes stay untouched. Runs made before retained
+receipts were introduced cannot be recovered automatically. This command
+does not start servers or restart services; nightly worktree prune does not
+invoke it.

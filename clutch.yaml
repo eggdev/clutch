@@ -99,6 +99,10 @@ pr_size:
       pr: 386
       max: 1200
       reason: Owner approved bundling wave 3 (CL-973, CL-985, CL-988) into one PR to free the local runners, 2026-12-01.
+    - repository: eggdev/clutch
+      pr: 388
+      max: 2800
+      reason: Owner approved bundling wave 4 (CL-995, CL-998, CL-1001) into one PR to free the local runners, 2026-12-01.
   exclude: []
 # clutch tickets ids are <prefix>-<number>, from 1000. See .clutch/README.md#tickets.
 tickets:
