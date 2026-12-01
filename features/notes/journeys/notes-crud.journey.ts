@@ -23,6 +23,7 @@ import {
   shot,
   submit,
   tap,
+  text,
 } from '@repo/journeys/testing/steps';
 import { notesOf } from '@repo/notes/contract/notes';
 
@@ -37,6 +38,7 @@ export const notesCrud = journey('a member creates, reads, edits and deletes a n
   fill(field('New note'), 'Keep note'),
   tap(button('Add')),
   see(fieldWith('Note title', 'Keep note')),
+  see(text('2 notes')),
   fill(fieldWith('Note title', 'CRUD note'), 'Edited note'),
   submit(fieldWith('Note title', 'Edited note')),
   see(fieldWith('Note title', 'Edited note')),
@@ -45,5 +47,6 @@ export const notesCrud = journey('a member creates, reads, edits and deletes a n
   gone(fieldWith('Note title', 'Edited note')),
   see(fieldWith('Note title', 'Keep note')),
   serverHolds(notesOf, 'general', 'title', ['Keep note']),
+  see(text('1 note')),
   shot('after-delete'),
 ]);
