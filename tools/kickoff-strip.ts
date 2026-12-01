@@ -177,7 +177,7 @@ async function guard(root: string, item: string) {
 async function markdown(root: string) {
   const files: Array<string> = [];
   for await (const file of new Bun.Glob('**/*.md').scan({ cwd: root, dot: true })) {
-    if (!file.split('/').some((part) => part === 'node_modules' || part === '.git')) {
+    if (!file.split('/').some((part) => /^(?:node_modules|\.git)$/u.test(part))) {
       files.push(file);
     }
   }
