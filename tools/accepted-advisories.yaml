@@ -21,3 +21,12 @@
     No release has a fix. Nx's tooling pulls it in. Only build tools on a
     developer machine or in CI run it, and it ships in no app and no server.
   revisit: A fixed minimatch ships.
+
+- id: GHSA-ghv9-86vm-4v8m
+  package: cross-spawn
+  reason: >-
+    The fixed 7.1.0 is newer than the 3-day minimum release age, so bun cannot
+    install it yet. Expo and React Native tooling pull it in. The flaw needs
+    Windows batch files, and only build tools on Linux and macOS run it. It
+    ships in no app and no server.
+  revisit: cross-spawn 7.1.x passes the minimum release age, from 2026-12-02.
