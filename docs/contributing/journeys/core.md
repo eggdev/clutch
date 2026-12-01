@@ -120,6 +120,7 @@ idempotent, including when signup failed before sending mail. Account cleanup
 remains the project's responsibility in its declared isolation strategy.
 
 For a screen with no contract behavior, declare `Contract: none (UI only)`.
+It cannot use `tool`, `holds` or `serverHolds` steps.
 Any other Contract value must name records, commands or loads in contract.json.
 
 ## Sign up (`sign-up`)

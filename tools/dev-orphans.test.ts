@@ -17,6 +17,8 @@ server.listen(Number(process.env.PORT), '127.0.0.1', () => console.log(JSON.stri
     async (root) => {
       const binary = path.join(root, 'node_modules/.bin/portless');
       symlinkSync(path.resolve(import.meta.dirname, '../node_modules/.bin/portless'), binary);
+      // Other Portless runs reap orphaned groups in their store. Give this fixture its own store.
+      const proxy = Bun.serve({ port: 0, fetch: () => new Response('unused proxy') });
       const supervisor = Bun.spawn(
         [
           binary,
@@ -28,7 +30,12 @@ server.listen(Number(process.env.PORT), '127.0.0.1', () => console.log(JSON.stri
         ],
         {
           cwd: root,
-          env: { ...process.env, ...portlessDefaults },
+          env: {
+            ...process.env,
+            ...portlessDefaults,
+            PORTLESS_PORT: String(proxy.port),
+            PORTLESS_STATE_DIR: path.join(root, '.data/portless'),
+          },
           stdout: 'pipe',
           stderr: 'inherit',
         },
@@ -70,6 +77,7 @@ server.listen(Number(process.env.PORT), '127.0.0.1', () => console.log(JSON.stri
         foreign.kill();
         await Promise.all([supervisor.exited, foreign.exited]);
         await stopRun(root, { timeoutMs: 10_000 });
+        await proxy.stop(true);
       }
     },
   );

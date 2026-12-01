@@ -257,6 +257,61 @@ function sharedCoreProblems(journey: Journey, source: string, root: string): Arr
     : fail(`Assert signed-up first and every required outcome; missing: ${missing.join(', ')}.`);
 }
 
+/** Find contract builders through import/local aliases, including calls nested in wrappers. */
+function hasContractSteps(source: ts.SourceFile): boolean {
+  const names = new Map<string, string>();
+  const aliases: Array<ts.VariableDeclaration> = [];
+  function collect(node: ts.Node) {
+    if (
+      ts.isImportDeclaration(node) &&
+      ts.isStringLiteral(node.moduleSpecifier) &&
+      node.moduleSpecifier.text === '@repo/journeys/testing/steps'
+    ) {
+      const bindings = node.importClause?.namedBindings;
+      if (bindings && ts.isNamedImports(bindings)) {
+        for (const item of bindings.elements) {
+          names.set(item.name.text, (item.propertyName ?? item.name).text);
+        }
+      } else if (bindings && ts.isNamespaceImport(bindings)) {
+        names.set(bindings.name.text, '*');
+      }
+    }
+    if (ts.isVariableDeclaration(node)) {
+      aliases.push(node);
+    }
+    ts.forEachChild(node, collect);
+  }
+  collect(source);
+  function nameOf(node: ts.Node): string | undefined {
+    if (ts.isIdentifier(node)) {
+      return names.get(node.text);
+    }
+    if (ts.isParenthesizedExpression(node)) {
+      return nameOf(node.expression);
+    }
+    return ts.isPropertyAccessExpression(node) && nameOf(node.expression) === '*'
+      ? node.name.text
+      : undefined;
+  }
+  for (let size = -1; size !== names.size;) {
+    ({ size } = names);
+    for (const item of aliases) {
+      const name = item.initializer && nameOf(item.initializer);
+      if (name && ts.isIdentifier(item.name) && !names.has(item.name.text)) {
+        names.set(item.name.text, name);
+      }
+    }
+  }
+  const contractBuilders = new Set(['tool', 'holds', 'serverHolds']);
+  function usesContract(node: ts.Node): boolean {
+    return (
+      (ts.isCallExpression(node) && contractBuilders.has(nameOf(node.expression) ?? '')) ||
+      (ts.forEachChild(node, usesContract) ?? false)
+    );
+  }
+  return usesContract(source);
+}
+
 function headerProblems(root: string, journey: Journey): Array<string> {
   const source = readFileSync(path.join(root, journey.file), 'utf-8');
   const header = headerOf(source);
@@ -311,6 +366,11 @@ function headerProblems(root: string, journey: Journey): Array<string> {
     );
   }
   const contract = fieldOf(header, 'Contract');
+  if (contract === 'none (UI only)' && hasContractSteps(syntax)) {
+    problems.push(
+      `${journey.file}: Contract: none (UI only) cannot use tool, holds or serverHolds steps. Name their records, commands or loads in contract.json.`,
+    );
+  }
   if (contract && contract !== 'none (UI only)') {
     const registry = readJson(path.join(root, 'contract.json'));
     const names = new Set<string>(
