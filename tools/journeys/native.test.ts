@@ -2,8 +2,10 @@ import { expect, test } from 'bun:test';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
+import { flowOf } from '@tools/journeys/flow-parts';
 import { nativeMain } from '@tools/journeys/native';
 import type { NativeOptions } from '@tools/journeys/native';
+import { runParts } from '@tools/journeys/native-parts';
 import { DeviceHostError, recordInstalled } from '@tools/native/device-host';
 import type { DeviceHost, Result } from '@tools/native/device-host';
 import { inRepo } from '@tools/testing/in-repo';
@@ -37,12 +39,14 @@ const app = (id: string | null = 'com.example') => ({
   ),
 });
 
+const evidence = 'test-results/journeys/native/sign-up';
+const dataFile = 'features/account/journeys/sign-up.journey.ts';
+
 const flowFile = 'features/account/journeys/sign-up.maestro.yaml';
 const maestro = (steps: string) => ({
   ...app(),
   [flowFile]: `# sign-up: A visitor signs up.\nappId: com.example\n---\n${steps}`,
 });
-const signUp = maestro('- launchApp\n- tapOn: Sign up\n');
 
 type Setup = {
   answer?: (args: ReadonlyArray<string>) => Result | null;
@@ -52,7 +56,7 @@ type Setup = {
   up?: boolean;
 };
 
-function run(files: Record<string, string>, setup: Setup = {}) {
+function run(files: Record<string, string>, setup: Setup = {}, raw = false) {
   return inRepo(files, async (root) => {
     const { fake, calls } = host(root, setup.answer ?? (() => null));
     const device: DeviceHost =
@@ -85,7 +89,21 @@ function run(files: Record<string, string>, setup: Setup = {}) {
         return Promise.resolve();
       },
     };
-    const exitCode = await nativeMain(root, 'android', options);
+    let exitCode: number;
+    // Raw flow error cases test the executor directly; discovery sees only shared declarations.
+    if (raw) {
+      try {
+        const flow = flowOf(files[flowFile] ?? '');
+        exitCode = runParts(device, flow, path.join(root, evidence), options.log ?? (() => {}))
+          ? 0
+          : 1;
+      } catch (error) {
+        lines.push(error instanceof Error ? error.message : String(error));
+        exitCode = 1;
+      }
+    } else {
+      exitCode = await nativeMain(root, 'android', options);
+    }
     // The files that the run wrote, read before the repository goes away.
     const written = existsSync(path.join(root, 'test-results'))
       ? [...new Bun.Glob('test-results/**/*').scanSync({ cwd: root })]
@@ -101,7 +119,25 @@ function run(files: Record<string, string>, setup: Setup = {}) {
   });
 }
 
-const evidence = 'test-results/journeys/native/sign-up';
+function journeyFile(body: string, header = '') {
+  const steps = path.join(import.meta.dir, '../../packages/journeys/testing/steps.ts');
+  const journeyKit = path.join(import.meta.dir, '../../packages/journeys/testing/journey.ts');
+  return [
+    `/**\n * sign-up: A visitor signs up.\n${header}*/`,
+    `import { journey } from ${JSON.stringify(journeyKit)};`,
+    `import { button, open, outcome, tap } from ${JSON.stringify(steps)};`,
+    `export const signUp = journey('a visitor signs up', [${body}]);`,
+    '',
+  ].join('\n');
+}
+
+const signUp = {
+  ...app(),
+  [dataFile]: journeyFile(
+    "open('/'), tap(button('Sign up')), outcome('signed-up', { text: 'Welcome' })",
+  ),
+};
+
 const replay = (first: string) => ['replay', `<root>/${evidence}/parts/${first}.maestro.yaml`];
 const screenshot = (name: string) => ['screenshot', `<root>/${evidence}/${name}.png`];
 
@@ -123,7 +159,7 @@ test('a flow with a script step and a screenshot runs its parts in order, and wr
     '- tapOn: Done',
     '',
   ].join('\n');
-  const result = await run(maestro(steps));
+  const result = await run(maestro(steps), {}, true);
   expect(result.exitCode).toBe(0);
   expect(result.calls).toEqual([
     replay('001'),
@@ -149,7 +185,7 @@ test('a check that is false fails the journey here, and the device gets no asser
     '- tapOn: Done',
     '',
   ].join('\n');
-  const result = await run(maestro(steps));
+  const result = await run(maestro(steps), {}, true);
   expect(result.exitCode).toBe(1);
   expect(result.calls).toEqual([replay('001'), screenshot('final-screen')]);
   expect(result.lines).toContain(
@@ -163,7 +199,7 @@ test('a check that is false fails the journey here, and the device gets no asser
 
 test('a device step with a `${` that the runner cannot read fails before the device gets it', async () => {
   const steps = `- launchApp\n- inputText: \${(function () { if (output.ok) { return 'a' } return 'b' })()}\n`;
-  const result = await run(maestro(steps));
+  const result = await run(maestro(steps), {}, true);
   expect(result.exitCode).toBe(1);
   expect(result.calls).toEqual([screenshot('final-screen')]);
   expect(result.lines).toContain(
@@ -172,14 +208,13 @@ test('a device step with a `${` that the runner cannot read fails before the dev
 });
 
 test('a device part that fails stops the journey, runs no retry, and still saves the final screen', async () => {
-  const steps = '- launchApp\n- takeScreenshot: middle\n- tapOn: Done\n';
-  const result = await run(maestro(steps), {
+  const result = await run(signUp, {
     answer: (args) => (args[0] === 'replay' ? { exitCode: 1, output: 'no Sign up' } : null),
   });
   expect(result.exitCode).toBe(1);
   expect(result.calls).toEqual([replay('001'), screenshot('final-screen')]);
   expect(result.lines).toContain(
-    `${flowFile} failed on pixel-7-api-35. See test-results/journeys/measures/sign-up.android.json.`,
+    `${dataFile} failed on pixel-7-api-35. See test-results/journeys/measures/sign-up.android.json.`,
   );
   expect(result.measures.runs[0]).toMatchObject({ platform: 'android', result: 'failed' });
   expect(result.read(`${evidence}/output.txt`)).toBe('no Sign up\n');
@@ -187,10 +222,14 @@ test('a device part that fails stops the journey, runs no retry, and still saves
 
 test('a device.wait that fails makes the journey fail with the output of the command', async () => {
   const steps = `- launchApp\n- evalScript: \${device.wait("label=\\"Title\\"", 500)}\n- tapOn: Done\n`;
-  const result = await run(maestro(steps), {
-    answer: (args) =>
-      args[0] === 'wait' ? { exitCode: 1, output: 'No element matched within 500 ms' } : null,
-  });
+  const result = await run(
+    maestro(steps),
+    {
+      answer: (args) =>
+        args[0] === 'wait' ? { exitCode: 1, output: 'No element matched within 500 ms' } : null,
+    },
+    true,
+  );
   expect(result.exitCode).toBe(1);
   expect(result.calls.map((call) => call[0])).toEqual(['replay', 'wait', 'screenshot']);
   expect(result.lines).toContain(
@@ -200,10 +239,10 @@ test('a device.wait that fails makes the journey fail with the output of the com
 
 test('a script step inside another step is refused before the device gets a step', async () => {
   const steps = `- runFlow:\n    commands:\n      - evalScript: \${output.a = 1}\n`;
-  const result = await run(maestro(steps));
+  const result = await run(maestro(steps), {}, true);
   expect([result.exitCode, result.calls]).toEqual([1, []]);
   expect(result.lines[0]).toStartWith(
-    `::error title=Flow cannot run in parts::${flowFile}: Step 1 holds a script, check or screenshot step inside another step`,
+    `Step 1 holds a script, check or screenshot step inside another step`,
   );
 });
 
@@ -244,21 +283,8 @@ test('with no native journey, the run fails, since it proves nothing', async () 
   ]);
 });
 
-const journeyFile = (body: string, header = '') => {
-  const steps = path.join(import.meta.dir, '../../packages/journeys/testing/steps.ts');
-  const journeyKit = path.join(import.meta.dir, '../../packages/journeys/testing/journey.ts');
-  return [
-    `/**\n * sign-up: A visitor signs up.\n${header}*/`,
-    `import { journey } from ${JSON.stringify(journeyKit)};`,
-    `import { button, open, outcome, tap } from ${JSON.stringify(steps)};`,
-    `export const signUp = journey('a visitor signs up', [${body}]);`,
-    '',
-  ].join('\n');
-};
-
 const welcome =
   "open('/'), tap(button('Sign up')), outcome('signed-up', { url: '/home', text: 'Welcome' })";
-const dataFile = 'features/account/journeys/sign-up.journey.ts';
 
 test('a data journey compiles to a flow, runs it, and records each outcome with its clicks', async () => {
   const result = await run({ ...app(), [dataFile]: journeyFile(welcome) });
@@ -296,7 +322,7 @@ test('a data journey with no app ID in app.json fails with a sentence, and does 
 
 test('submitting a value field focuses that field before pressing Return', async () => {
   const steps = `- launchApp\n- evalScript: \${device.submit("label=Title value=Draft")}\n`;
-  const result = await run(maestro(steps));
+  const result = await run(maestro(steps), {}, true);
   expect(result.exitCode).toBe(0);
   expect(result.calls.map((call) => call[0])).toEqual([
     'replay',
@@ -310,16 +336,20 @@ test('submitting a value field focuses that field before pressing Return', async
 
 test('a failed submit focus never presses Return in another field', async () => {
   const steps = `- launchApp\n- evalScript: \${device.submit("label=Title value=Draft")}\n`;
-  const result = await run(maestro(steps), {
-    answer: (args) => (args[0] === 'press' ? { exitCode: 1, output: 'No matching field' } : null),
-  });
+  const result = await run(
+    maestro(steps),
+    {
+      answer: (args) => (args[0] === 'press' ? { exitCode: 1, output: 'No matching field' } : null),
+    },
+    true,
+  );
   expect(result.exitCode).toBe(1);
   expect(result.calls.map((call) => call[0])).toEqual(['replay', 'press', 'screenshot']);
 });
 
 test('a value-field fill focuses its target before replacing the current text', async () => {
   const steps = `- launchApp\n- evalScript: \${device.fill("label=Title value=Draft", "Renamed")}\n`;
-  const result = await run(maestro(steps));
+  const result = await run(maestro(steps), {}, true);
   expect(result.exitCode).toBe(0);
   expect(result.calls.map((call) => call[0])).toEqual(['replay', 'press', 'fill', 'screenshot']);
   expect(result.calls[1]).toEqual(['press', 'label=Title value=Draft']);

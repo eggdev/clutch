@@ -1,9 +1,9 @@
 import { afterAll, beforeAll, expect, test } from 'bun:test';
 
-import { chromium } from '@playwright/test';
+import { chromium, webkit } from '@playwright/test';
 import type { Browser } from '@playwright/test';
 import { runSteps } from '@repo/journeys/testing/journey';
-import { advance, open, see, text } from '@repo/journeys/testing/steps';
+import { advance, button, offline, open, see, tap, text } from '@repo/journeys/testing/steps';
 
 /**
  * The clock step in a real Chromium. The page sets a timer of one minute, and
@@ -78,3 +78,54 @@ test('a core journey starts without the development identity cookie', async () =
     await context.close();
   }
 });
+
+test('offline closes an existing WebKit socket and online permits a new connection', async () => {
+  let connections = 0;
+  const echo = Bun.serve({
+    port: 0,
+    fetch: (request, serving) => {
+      if (serving.upgrade(request)) {
+        return;
+      }
+      return new Response(
+        `<p id="state">Waiting</p><button onclick="connect()">Reconnect</button>
+<script>function connect() {
+  const socket = new WebSocket(location.origin.replace('http', 'ws'));
+  socket.onmessage = () => document.getElementById('state').textContent = 'Connected';
+  socket.onclose = () => document.getElementById('state').textContent = 'Disconnected';
+} connect();</script>`,
+        { headers: { 'content-type': 'text/html' } },
+      );
+    },
+    websocket: {
+      open: (socket) => {
+        connections += 1;
+        socket.send('ready');
+      },
+      message: () => {},
+    },
+  });
+  const kit = await webkit.launch();
+  const baseURL = `http://127.0.0.1:${echo.port}`;
+  const context = await kit.newContext({ baseURL });
+  try {
+    const first = await context.newPage();
+    await runSteps(
+      [
+        open('/'),
+        see(text('Connected')),
+        offline(true),
+        see(text('Disconnected')),
+        offline(false),
+        tap(button('Reconnect')),
+        see(text('Connected')),
+      ],
+      { first, browser: kit, baseURL },
+    );
+    expect(connections).toBe(2);
+  } finally {
+    await context.close();
+    await kit.close();
+    await echo.stop(true);
+  }
+}, 30_000);

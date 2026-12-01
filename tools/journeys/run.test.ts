@@ -255,3 +255,15 @@ test('each selected device needs a successful execution record', async () => {
     });
   }
 });
+
+test('one successful device cannot stand in for the other selected devices', async () => {
+  await inRepo(
+    { 'runs/sign-in/phone.json': JSON.stringify({ device: 'Phone', retry: 0, status: 'passed' }) },
+    (root) => {
+      const result = collect(root, [signInJourney], path.join(root, 'runs'));
+      expect(result.failed).toHaveLength(2);
+      expect(result.failed.join('\n')).toContain('Tablet');
+      expect(result.failed.join('\n')).toContain('Desktop');
+    },
+  );
+});

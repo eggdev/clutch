@@ -1,9 +1,5 @@
 /** Supported journey formats and the hosts that execute them. */
-export const journeyKinds = [
-  ['.pw.ts', ['web']],
-  ['.maestro.yaml', ['native']],
-  ['.journey.ts', ['web', 'native']],
-] as const;
+export const journeyKinds = [['.journey.ts', ['web', 'native']]] as const;
 
 /** Journey IDs and core goals from source declarations; no host filesystem policy. */
 export function journeysPresent(sources: ReadonlyArray<{ file: string; source: string }>) {

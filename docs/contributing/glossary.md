@@ -117,7 +117,7 @@ These terms come from the
 | Validate           | The one command that runs every check: `mise exec -- bun run validate`.                                                                             | gate (for this command)                  |
 | Generator          | An Nx generator in `tools/generators/` that makes a package, feature, record, command or job in its one shape.                                      | scaffold script                          |
 | ---------------    | --------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
-| Journey            | A test that proves one user goal through the real app. It is a `.pw.ts`, a `.maestro.yaml` or a `.journey.ts` file in `features/<name>/journeys/`.  | end-to-end test (for one file), scenario |
+| Journey            | A test that proves one user goal through the real app. It is a `.journey.ts` file in `features/<name>/journeys/`.                                   | end-to-end test (for one file), scenario |
 | Verify flow        | A flow in `.agents/skills/verify/verification.json` that `verify.py` runs and keeps evidence for. Each journey is one.                              | test suite (for this)                    |
 | Agent hook         | A script in `.agents/hooks/` that Claude Code and Codex run before or after a tool call, or at the end of a turn.                                   | plugin (for this)                        |
 | Guardrail file     | A file that configures a check, a lint rule, a hook or a budget. `tools/guardrail-files.json` lists them.                                           | config (alone)                           |

@@ -28,6 +28,22 @@ Inputs are the repository, acceptance criteria and existing controls. Completion
 is committed, discoverable tooling with one executed journey and explicit gaps,
 or a precise prerequisite. No deployment, paid service or schedule is authorized.
 
+## Retained web and native journeys
+
+Write one `features/<feature>/journeys/<id>.journey.ts` declaration using
+`journey(title, steps)` and the shared step builders. Web runs it with
+Playwright; native compiles it to a generated flow. Do not create a second
+platform script. Discovery registers the declaration; a verify flow selects
+it when retained evidence is needed. `Contract:` names records, commands or
+loads in `contract.json`, never a doc path.
+
+Core templates are drafts. Replace their placeholders with the complete real
+UI sequence and literal inputs, including an unused account address and owned
+cleanup. Create the account through screens; do not seed or preauthenticate it.
+Keep `State: draft` until execution passes. The shared vocabulary has no inbox
+or payment-clock step. If the goal needs one, extend both drivers or report
+the missing prerequisite; a placeholder button does not prove that interaction.
+
 ## Discover from the repository
 
 Identify the real entry point: library API, CLI, service, web or native.

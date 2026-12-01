@@ -40,7 +40,7 @@ invariants:
 `;
 
 const projects = {
-  'features/billing/journeys/pay-first.pw.ts': '',
+  'features/billing/journeys/pay-first.journey.ts': '',
   'packages/billing/package.json': '{}',
   'apps/web/package.json': '{}',
   'apps/notes/README.md': '',
@@ -151,11 +151,11 @@ test('an invariant that names a journey with no file fails', async () => {
   ]);
 });
 
-test('a journey of each kind of journey file counts as written', async () => {
-  const { 'features/billing/journeys/pay-first.pw.ts': _web, ...rest } = projects;
-  for (const name of ['pay-first.maestro.yaml', 'pay-first.journey.ts']) {
+test('only the shared journey format counts as written', async () => {
+  const { 'features/billing/journeys/pay-first.journey.ts': _web, ...rest } = projects;
+  for (const name of ['pay-first.maestro.yaml', 'pay-first.pw.ts']) {
     const files = { ...rest, [file]: valid, [`features/billing/journeys/${name}`]: '' };
-    expect(await inRepo(files, checkPrimitives)).toEqual([]);
+    expect(await inRepo(files, checkPrimitives)).not.toEqual([]);
   }
 });
 

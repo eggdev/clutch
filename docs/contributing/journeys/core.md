@@ -28,11 +28,9 @@ core journey and no journey has its `Core:` line. `check-journeys` holds each
 Each outcome is a named assertion in a fixed form. The name stays the same
 when the screens change, so a check can compare two copies of a journey.
 
-- Web: `outcome(name, expected)` from `@repo/journeys/testing/outcome`.
-  `expected` has the path, a visible text or both:
-  `outcome('signed-in', { url: '/home', text: 'Welcome' })`.
-- Native: a Maestro assertion with `label: outcome <name>`, such as
-  `assertVisible: { text: Welcome, label: outcome signed-in }`.
+Use `outcome(name, expected)` from `@repo/journeys/testing/steps`, such as
+`outcome('signed-in', { url: '/home', text: 'Welcome' })`. The native compiler
+emits the matching screen assertion with `label: outcome <name>`.
 
 A `Core:` journey asserts only through outcomes. On web it has no `expect`.
 The names on this page are fixed. The path and the text come from the project.
@@ -42,20 +40,19 @@ The text must match the whole visible text, so `Pro` does not hold on
 A journey asserts every outcome and failure state that its section names,
 `signed-up` first, each name as a literal string. `check-journeys` reads the
 source for them. On web, the run is the proof. `outcome()` records each outcome that held,
-and `bun run journey` fails a core journey whose run did not record each one on each device. A native core journey runs on the device host, which
-does not record outcomes yet. Until it does, its source rules are its only
-check. A call in a comment, or one that never runs, proves nothing.
+and `bun run journey` fails a core journey whose run did not record each one on each device. A native core journey compiles its outcomes to screen assertions and
+records them after the flow passes on the device host. A call in a comment, or one that never runs, proves nothing.
 
 Each outcome comes after a user step, such as a tap, a fill or a reload. An
 outcome cannot hold on the screen that the journey was already on.
 
-A web `Core:` journey imports only `@repo/journeys/testing`, takes `test`
-from `@repo/journeys/testing/test`, and names the helper `const outcome =
-outcomes(page)`. It runs no script in the page, mocks no route, and reaches
-no file or environment. A native one keeps every step in its own flow, with
-no `runFlow`. Its outcomes are `assertVisible` or `assertNotVisible`, never
-`optional`, and never inside `repeat` or `retry`. So each step is in the file
-that the checks read, and each outcome checks the screen.
+A `Core:` journey uses `.journey.ts`, with named imports from
+`@repo/journeys/testing/journey` and `@repo/journeys/testing/steps` only.
+It declares one literal step array, opens `/` first, then uses `tap`, `fill`
+and `submit` before each `outcome`. It has no tools, seed fixtures, scripts,
+conditional steps or other URL opens. The runner supplies no development
+identity cookie for a core journey. Production proof reads the same outcomes
+that held in the run, on every device.
 
 ### User
 
@@ -106,15 +103,12 @@ A journey uses the test mode of each vendor that it touches, never a stand-in:
   The journey reads the email and opens its link.
 - The payment provider: its test cards and its test clocks.
 
-A web journey reads the inbox through the journey kit:
-`enterEmailCode(page, { to, into })` and `openEmailLink(page, { to })` from
-`@repo/journeys/testing/inbox`. `journeys.inbox` in `clutch.yaml` names the
-project's command, as a list such as `[bun, tools/inbox.ts]`. The kit runs it
-with the address as the last argument. It prints one JSON object with `code`,
-`link` or both, from the newest email to that address, and `{}` until the email
-arrives. When the auth vendor has no test inbox, the command reads the issued
-code from the vendor's test store. The journey's `Limits:` line then says that
-the run does not prove delivery.
+The kit has lower-level email helpers in `@repo/journeys/testing/inbox`, but
+the shared step vocabulary has no inbox or payment-clock step. A journey
+that needs those vendor interactions cannot yet prove them with shared steps.
+Extend the vocabulary and both drivers before claiming that proof; a static
+email code or a seeded session does not count. Do not mark an unproved
+interaction as verified.
 
 ## Sign up (`sign-up`)
 
