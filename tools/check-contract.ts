@@ -17,13 +17,16 @@ import {
 import type { Snapshot } from '@tools/contract-snapshot';
 import { formatFinding, writeFindings } from '@tools/findings';
 import type { Finding } from '@tools/findings';
+import { starterAt } from '@tools/kickoff-strip';
 
 /**
  * The contract check. It loads the contract of each package, builds the
  * manifest, and holds the committed `contract.json` to it, so a change to
  * what the app offers on the wire is a reviewed diff. A one-way change from
- * the base branch passes only when the snapshot names it under `breaks`. See
- * docs/contributing/architecture/contract.md.
+ * the base branch passes only when the snapshot names it under `breaks`. A
+ * base that is still the template's starter, in a template copy before
+ * kickoff closes, has nothing to compare with (see `starterAt` in
+ * tools/kickoff-strip.ts). See docs/contributing/architecture/contract.md.
  *
  * The engine is `packages/sync/contract/`. This file loads it at run time, and
  * takes its types from it, so the check reads the same code as the app and
@@ -252,7 +255,9 @@ async function inspect(root: string, options: Options) {
     options.baseCommit === undefined
       ? findBase(root, process.env['CHECK_BASE'])
       : options.baseCommit;
-  const base = baseCommit ? snapshotAt(root, baseCommit) : null;
+  // The template's starter is no product, so replacing its notes example breaks nothing.
+  const base =
+    baseCommit && !(await starterAt(root, baseCommit)) ? snapshotAt(root, baseCommit) : null;
   return {
     problems: [...unproven, ...(await appProblems(root, engine, contracts))],
     manifest,

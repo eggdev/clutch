@@ -4,7 +4,7 @@ import { mkdtemp, readdir, readFile, rm, symlink, writeFile } from 'node:fs/prom
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { refusal, slug, strip } from '@tools/kickoff-strip';
+import { isStarter, nameOf, refusal, slug, strip, ticketPrefix } from '@tools/kickoff-strip';
 import { inRepo } from '@tools/testing/in-repo';
 
 const filesList = `version: 1
@@ -18,11 +18,16 @@ strip:
     - .clutch/friction.jsonl
     - .changeset/
   config:
-    - fleet
-    - automerge.owner
+    drop:
+      - fleet
+      - automerge.owner
+    set:
+      project: '{name}'
+      tickets.prefix: '{prefix}'
 `;
 
 const clutchYaml = `# How this repository adopts Clutch.
+project: clutch
 template:
   repo: eggdev/clutch
 automerge:
@@ -30,6 +35,9 @@ automerge:
   # The owner's approval.
   owner: eggdev
 waiver: { status: waived, reason: Later. }
+# Ticket ids.
+tickets:
+  prefix: CL
 # The repositories that the digest reads.
 fleet:
   - repo: eggdev/clutch
@@ -55,7 +63,7 @@ const template = {
 
 test('strip removes, empties and relinks Clutch records, and a second run changes nothing', async () => {
   await inRepo(template, async (root) => {
-    const first = await strip(root);
+    const first = await strip(root, 'my-shop');
     expect(first.removed).toEqual([
       '.clutch/PLAN.md',
       'factory/benchmarks/',
@@ -76,14 +84,18 @@ test('strip removes, empties and relinks Clutch records, and a second run change
     );
     expect(await readFile(path.join(root, 'clutch.yaml'), 'utf-8'))
       .toBe(`# How this repository adopts Clutch.
+project: my-shop
 template:
   repo: eggdev/clutch
 automerge:
   mode: on
 waiver: { status: waived, reason: Later. }
+# Ticket ids.
+tickets:
+  prefix: MYSHOP
 `);
 
-    expect(await strip(root)).toEqual({ removed: [], emptied: [], relinked: [] });
+    expect(await strip(root, 'my-shop')).toEqual({ removed: [], emptied: [], relinked: [] });
   });
 });
 
@@ -131,7 +143,7 @@ test('the strip changes nothing when a path is a symlink, even one inside the ch
           link === '.clutch/friction.jsonl' ? path.join(outside, 'keep.md') : outside,
           path.join(root, link),
         );
-        await expect(strip(root)).rejects.toThrow('symlink');
+        await expect(strip(root, 'shop')).rejects.toThrow('symlink');
         expect(await readFile(path.join(outside, 'keep.md'), 'utf-8')).toBe('keep\n');
         expect(existsSync(path.join(root, 'factory/benchmarks/suite.yaml'))).toBe(true);
       });
@@ -153,7 +165,7 @@ test('the strip changes nothing when a listed path lies outside the checkout', a
     async (root) => {
       await writeFile(path.join(root, '../kickoff-strip-outside.md'), 'keep\n');
       try {
-        await expect(strip(root)).rejects.toThrow('outside the checkout');
+        await expect(strip(root, 'shop')).rejects.toThrow('outside the checkout');
         expect(existsSync(path.join(root, '.clutch/PLAN.md'))).toBe(true);
       } finally {
         await rm(path.join(root, '../kickoff-strip-outside.md'), { force: true });
@@ -169,4 +181,43 @@ test('slug reads owner and name from https and ssh remotes', () => {
   expect(slug('ssh://git@github.com:22/acme/shop.git')).toBe('acme/shop');
   expect(slug('acme/shop')).toBe('acme/shop');
   expect(slug('git@gitlab.com:acme/shop.git')).toBe('gitlab.com/acme/shop');
+});
+
+test('the strip changes nothing without a remote name', async () => {
+  await inRepo(template, async (root) => {
+    await expect(strip(root)).rejects.toThrow('no remote names the project');
+    expect(existsSync(path.join(root, '.clutch/PLAN.md'))).toBe(true);
+  });
+});
+
+test('the project name comes from origin, and the ticket prefix from the name', () => {
+  const remotes = [
+    { name: 'upstream', url: 'git@github.com:acme/other.git' },
+    { name: 'origin', url: 'https://github.com/example/shop.git' },
+  ];
+  expect(nameOf(remotes)).toBe('shop');
+  expect(nameOf(remotes.slice(0, 1))).toBe('other');
+  expect(nameOf([])).toBe('');
+  expect(ticketPrefix('shop')).toBe('SHOP');
+  expect(ticketPrefix('my-shop.app')).toBe('MYSHOPAPP');
+  expect(ticketPrefix('2048-game')).toBe('GAME');
+  expect(ticketPrefix('42')).toBe('T');
+});
+
+const read = (at: Record<string, string>) => (file: string) => Promise.resolve(at[file] ?? null);
+
+test('a base is the starter only in a template copy with kickoff open', async () => {
+  const files: Record<string, string> = {
+    'KICKOFF.md': '# Kickoff\n',
+    'clutch.yaml': 'template:\n  repo: eggdev/clutch\n',
+  };
+  const shop = ['https://github.com/example/shop.git'];
+  expect(await isStarter(read(files), shop)).toBe(true);
+  // Clutch itself, a checkout with no remote, an install and a project past kickoff.
+  expect(await isStarter(read(files), ['git@github.com:eggdev/clutch.git'])).toBe(false);
+  expect(await isStarter(read(files), [])).toBe(false);
+  expect(await isStarter(read({ ...files, '.template-install/manifest.json': '{}' }), shop)).toBe(
+    false,
+  );
+  expect(await isStarter(read({ 'clutch.yaml': files['clutch.yaml'] ?? '' }), shop)).toBe(false);
 });

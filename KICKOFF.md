@@ -1,7 +1,7 @@
 # Kickoff
 
 This repository comes from Clutch. It has the principles, the
-checks and the doc structure. It does not have a product yet.
+checks, the doc structure and a notes example. It does not have a product yet.
 
 Open the project in any agent and run the kickoff skill with the owner:
 `$kickoff`, `/kickoff`, or "follow `.agents/skills/kickoff/SKILL.md`". For an
@@ -10,17 +10,18 @@ existing project, the installer puts the checkout on the branch
 from the stage it finds there.
 
 In a repository made from the GitHub template, kickoff first removes Clutch's
-own records with `tools/kickoff-strip.ts`.
+own records and the owner's state with `tools/kickoff-strip.ts`.
 
-Kickoff starts with a setup checklist: app access, sign-in and its provider,
-multi-tenancy, MCP and the other capabilities. The owner accepts or edits it
-in one reply. In an existing project, the code fills in the first draft.
-Kickoff then applies the template defaults and asks product questions one at
-a time.
+Kickoff asks only the product decisions: intent, users, access and sign-in,
+tenancy, storage, platforms, hosting and the factory. It replaces the notes
+example with the first feature, generated and proven by a web journey. Until
+this file is gone, the contract and journey checks treat that replacement as
+no break.
 
-It writes the project intent, the architecture pages, decision records and the
-primitives registry. Each open question is a `<!-- kickoff: … -->` slot in a
-doc. `mise exec -- bun tools/check-kickoff-slots.ts` lists the slots that are
-left.
+Each open question is a `<!-- kickoff: … -->` slot in a doc.
+`mise exec -- bun tools/check-kickoff-slots.ts --list` lists them. A slot that
+is not a product decision becomes a tracker issue at close, and
+`--defer <id> <file>` marks it. The slot check accepts a deferred slot while
+its issue is open.
 
-Kickoff deletes this file when it ends.
+Kickoff deletes this file when the first feature's web journey passes.

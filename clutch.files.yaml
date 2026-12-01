@@ -165,10 +165,10 @@ exclude:
   - tools/github/project.test.ts
   - tools/release/binaries.test.ts
   - tools/release/fresh-project.test.ts
-# Clutch's own records. A project made with `gh repo create --template` copies the whole
-# repository, so kickoff runs tools/kickoff-strip.ts first. The installer copies none of these.
-# The CLI, local CI and the verify skill stay: the project's checks run them until kickoff
-# replaces them.
+# Clutch's own records and the owner's state. A project made with `gh repo create --template`
+# copies the whole repository, so kickoff runs tools/kickoff-strip.ts first. The installer
+# copies none of these. The CLI, local CI and the verify skill stay: the project's checks run
+# them until kickoff replaces them.
 strip:
   # Removed.
   remove:
@@ -180,6 +180,15 @@ strip:
     - factory/benchmarks/
     # It installs from Clutch's release tags, which a template copy does not have.
     - tools/release/fresh-project.test.ts
+    # Clutch's delivery metrics for eggdev/clutch. `clutch metrics` writes the project's own.
+    - .clutch/metrics-baseline.json
+    # Clutch's capability baseline. `clutch doctor --write-baseline` records the project's own,
+    # and doctor checks no baseline until then. Its test holds the baseline to the template.
+    - .clutch/doctor-baseline.json
+    - apps/cli/src/doctor/seed.test.ts
+    # The owner's machine: its T3 environment and its SSH alias. Kickoff asks whether the
+    # project runs the factory, and adds its own runner when it does.
+    - factory/runners/spark.yaml
   # Emptied. A folder keeps its README.md, or a .gitkeep when nothing is left. A file stays, empty.
   empty:
     # The CLI reads this folder, so it stays.
@@ -188,8 +197,15 @@ strip:
     - .clutch/friction.jsonl
     # Clutch's pending changesets. The project's first release is its own.
     - .changeset/
-  # Keys removed from clutch.yaml: Clutch's fleet, its owner handle and its size exceptions.
   config:
-    - fleet
-    - automerge.owner
-    - pr_size.exceptions
+    # Keys removed from clutch.yaml: Clutch's fleet, its owner handle and its size exceptions.
+    drop:
+      - fleet
+      - automerge.owner
+      - pr_size.exceptions
+    # Keys set in clutch.yaml. {name} is the repository name of the origin, and {prefix} is
+    # the ticket prefix made from it: shop gives SHOP, so tickets are SHOP-1000 and on.
+    set:
+      project: '{name}'
+      tickets.prefix: '{prefix}'
+      worktree.root: '../{name}.worktrees'

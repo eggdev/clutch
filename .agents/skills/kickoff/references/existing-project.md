@@ -3,8 +3,9 @@
 Read this page when `.template-install/manifest.json` exists. The project
 existed before the template. The survey stage drafted the slots, annotated the
 manifest and wrote `.template-install/findings.md`. The rules of the interview
-in [SKILL.md](../SKILL.md) apply. This page changes phase 0, adds a Reconcile
-phase after phase 4 and changes phase 5.
+in [SKILL.md](../SKILL.md) apply. This page changes phase 0, replaces phase 2
+(the first feature) with a Reconcile phase and changes phase 3. The project's
+features already exist, so no notes example is removed.
 
 [Keep what works](../SKILL.md#rules-of-the-interview) matters most on this
 page. Use a template default only where the project has no choice of its own.
@@ -20,7 +21,7 @@ Otherwise tell them to run the kickoff skill again when they are ready.
 
 ## Phase 0: Read
 
-This replaces steps 4 and 5 of phase 0 in SKILL.md:
+This replaces steps 5 and 6 of phase 0 in SKILL.md:
 
 1. Read the manifest, the findings and each draft. A draft is a slot whose
    text starts with `draft.`.
@@ -34,7 +35,7 @@ This replaces steps 4 and 5 of phase 0 in SKILL.md:
    Reconcile phase.
 4. Start phase 1 with the first unresolved product draft.
 
-## Phases 1 to 4
+## Phase 1
 
 Write verified facts and defaults that fit the project directly, and delete
 their slot comments. For an open product decision, show the draft and ask
@@ -72,21 +73,25 @@ Rules for the common entries:
   or less. Move each rule from the old instruction files to the page that owns
   it, or drop it with the owner's agreement. Then delete each old instruction
   file that the template does not have.
-- **CI.** Keep a project job that the template does not have as an Nx target,
-  so that `validate` runs it. Keep deploy workflows unless the owner moves
-  them to the template's model.
+- **CI.** CI runs `validate` on local runners. Keep a project job that the
+  template does not have as an Nx target, so that `validate` runs it. Register
+  the repository with local CI, as
+  [add a repository](../../../../apps/local-ci/README.md#add-a-repository)
+  says. Keep deploy pipelines unless the owner moves them to the template's
+  model.
 - **Violations.** Show the list from the findings, and ask once if you may
   file them. File each one as the audit skill does, in
   [its format](../../audit-codebase/SKILL.md#record-each-finding).
 
 ## Close
 
-This replaces phase 5 in SKILL.md:
+This replaces phase 3 in SKILL.md:
 
 1. Fill the slots in `AGENTS.md` and `docs/contributing/index.md`. Keep the
    project's `README.md`, and add a link to the contributor docs.
 2. Delete `KICKOFF.md` and its line in `AGENTS.md`.
-3. Run `mise exec -- bun tools/check-kickoff-slots.ts`. No slots may remain.
+3. Run `mise exec -- bun tools/check-kickoff-slots.ts`. A slot may remain only
+   when it is deferred to an open issue, as phase 3 in SKILL.md files them.
 4. Do not run `validate`. The migration makes it pass.
 5. Set `stage` in the manifest to `migrate`. Commit:
    `Define <project>: intent and architecture`.

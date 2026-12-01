@@ -259,3 +259,34 @@ test('a changed data journey is compared with its base copy', async () => {
     `${notes}: it loses the step \`settled()\`.`,
   ]);
 });
+
+test("replacing the template's starter holds only a change to the journey kit, and only before kickoff closes", async () => {
+  const diff = `D\t${notes}\nD\tfeatures/notes/screens/notes.tsx\nM\tclutch.yaml\nM\ttools/journeys/x.ts\n`;
+  const answers = (origin: string, manifest: boolean): Parameters<typeof fake>[0] => [
+    ['git merge-base', { out: 'b4se\n' }],
+    ['git diff --name-status', { out: diff }],
+    ['git config --get-regexp', { out: `remote.origin.url ${origin}\n` }],
+    ['git show b4se:KICKOFF.md', { out: '# Kickoff\n' }],
+    ['git show b4se:.template-install/manifest.json', manifest ? { out: '{}' } : { ok: false }],
+    [
+      'git show b4se:clutch.yaml',
+      { out: 'template:\n  repo: eggdev/clutch\nbudgets:\n  clicks: 3\n' },
+    ],
+    ['git show h3ad:clutch.yaml', { out: 'template:\n  repo: eggdev/clutch\n' }],
+  ];
+  const kit = 'tools/journeys/x.ts: the PR changes the journey kit that proves every journey.';
+  const copy = fake(answers('https://github.com/example/shop.git', false));
+  expect(await weakerJourneys(copy.run, 'main', 'h3ad')).toEqual([kit]);
+  // The template itself, and an installed project, keep every hold.
+  for (const gh of [
+    fake(answers('git@github.com:eggdev/clutch.git', false)),
+    fake(answers('https://github.com/example/shop.git', true)),
+  ]) {
+    expect(await weakerJourneys(gh.run, 'main', 'h3ad')).toEqual([
+      `${notes}: the PR deletes this journey.`,
+      'features/notes/screens/notes.tsx: the PR removes this screen, with no rename.',
+      'clutch.yaml: the budget `budgets.clicks` is gone.',
+      kit,
+    ]);
+  }
+});
