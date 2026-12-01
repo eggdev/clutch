@@ -1,9 +1,8 @@
 import { existsSync } from 'node:fs';
-import { lstat, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { lstat, mkdir, readdir, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import { collectReferences } from '@tools/check-docs-file-refs';
-import { listDocs, readDoc } from '@tools/docs-files';
 import { parse, parseDocument } from 'yaml';
 
 /**
@@ -13,8 +12,10 @@ import { parse, parseDocument } from 'yaml';
  * and drops each `config` key from clutch.yaml. A doc link to a file that it
  * removed then points at Clutch's copy on GitHub, so the doc still resolves.
  *
- * It refuses in Clutch itself, in a project that the installer set up, and
- * after kickoff. A second run changes nothing.
+ * It refuses in Clutch itself (any remote that names the template), in a
+ * checkout with no remote, in a project that the installer set up, and after
+ * kickoff. It touches no path that is a symlink or lies outside the checkout.
+ * A second run changes nothing.
  */
 type Strip = { remove: Array<string>; empty: Array<string>; config: Array<string> };
 
@@ -24,10 +25,12 @@ export type StripResult = {
   relinked: Array<string>;
 };
 
-/** `owner/name` of a GitHub remote URL. */
+/** `owner/name` of a GitHub remote URL, in lower case. */
 export const slug = (url: string) =>
   url
     .trim()
+    .toLowerCase()
+    .replace(/\/+$/u, '')
     .replace(/\.git$/u, '')
     .replace(/^.*github\.com[:/]/u, '');
 
@@ -38,23 +41,59 @@ const templateRepo = async (root: string) =>
     }
   ).template?.repo;
 
-/** Why the script must not run in `root`, or null when it may. `origin` is the remote URL. */
-export async function refusal(root: string, origin: string | null) {
+/** Why the script must not run in `root`, or null when it may. `remotes` are the URLs of every remote. */
+export async function refusal(root: string, remotes: Array<string>) {
   if (!existsSync(path.join(root, 'KICKOFF.md'))) {
     return 'KICKOFF.md is gone, so kickoff is done.';
   }
   if (existsSync(path.join(root, '.template-install/manifest.json'))) {
     return 'The installer set up this project, and it copies no Clutch records.';
   }
-  const template = await templateRepo(root);
-  if (template && origin && slug(origin) === template) {
-    return `This is ${template} itself. Run the strip in a project made from it.`;
+  if (remotes.length === 0) {
+    return "This checkout has no remote. Add your project's origin first: git remote add origin <url>.";
+  }
+  const template = slug((await templateRepo(root)) ?? 'eggdev/clutch');
+  if (remotes.some((url) => slug(url) === template)) {
+    return `A remote names ${template}, the template itself. Run the strip in a project made from it, with no remote to the template.`;
   }
   return null;
 }
 
 /** lstat, so a symlink whose target is gone still counts. */
 const exists = async (file: string) => Boolean(await lstat(file).catch(() => null));
+
+/**
+ * Throws when `item`, or a folder on its way from `root`, is a symlink, or
+ * when it resolves outside `root`. A missing part is fine: nothing follows it.
+ */
+async function guard(root: string, item: string) {
+  const base = await realpath(root);
+  const full = path.resolve(base, item);
+  if (path.relative(base, full).startsWith('..') || path.isAbsolute(path.relative(base, full))) {
+    throw new Error(`kickoff-strip: ${item} is outside the checkout.`);
+  }
+  let at = base;
+  for (const part of path.relative(base, full).split(path.sep).filter(Boolean)) {
+    at = path.join(at, part);
+    const stat = await lstat(at).catch(() => null);
+    if (stat?.isSymbolicLink()) {
+      throw new Error(
+        `kickoff-strip: ${path.relative(base, at)} is a symlink. Strip touches no symlink.`,
+      );
+    }
+  }
+}
+
+/** Every Markdown file in `root`, outside node_modules and .git. */
+async function markdown(root: string) {
+  const files: Array<string> = [];
+  for await (const file of new Bun.Glob('**/*.md').scan({ cwd: root, dot: true })) {
+    if (!file.split('/').some((part) => part === 'node_modules' || part === '.git')) {
+      files.push(file);
+    }
+  }
+  return files.toSorted();
+}
 
 /** Empties a file, or a folder but its README.md. Returns the paths it removed, and whether it changed. */
 async function empty(root: string, item: string) {
@@ -105,8 +144,8 @@ async function dropKeys(root: string, keys: Array<string>) {
 /** Points each relative doc link to a path in `gone` at `repo` on GitHub. Returns the docs it changed. */
 async function relink(root: string, gone: Array<string>, repo: string) {
   const changed: Array<string> = [];
-  for (const file of await listDocs(root)) {
-    const content = await readDoc(root, file);
+  for (const file of await markdown(root)) {
+    const content = await readFile(path.join(root, file), 'utf-8');
     const lines = content.split('\n');
     const stale = collectReferences(file, content).filter(
       (reference) => reference.kind === 'link' && gone.includes(reference.path),
@@ -122,6 +161,7 @@ async function relink(root: string, gone: Array<string>, repo: string) {
     }
     const next = lines.join('\n');
     if (next !== content) {
+      await guard(root, file);
       await writeFile(path.join(root, file), next);
       changed.push(file);
     }
@@ -134,6 +174,10 @@ export async function strip(root: string): Promise<StripResult> {
   const list = parse(await readFile(path.join(root, 'clutch.files.yaml'), 'utf-8')) as {
     strip: Strip;
   };
+  // Check every path before the first change, so a refusal changes nothing.
+  for (const item of [...list.strip.remove, ...list.strip.empty, 'clutch.yaml']) {
+    await guard(root, item);
+  }
   const removed: Array<string> = [];
   for (const item of list.strip.remove) {
     if (await exists(path.join(root, item))) {
@@ -157,8 +201,15 @@ export async function strip(root: string): Promise<StripResult> {
 
 if (import.meta.main) {
   const root = process.cwd();
-  const remote = Bun.spawnSync(['git', 'remote', 'get-url', 'origin'], { cwd: root });
-  const why = await refusal(root, remote.exitCode === 0 ? `${remote.stdout}` : null);
+  const config = Bun.spawnSync(['git', 'config', '--get-regexp', String.raw`^remote\..*\.url$`], {
+    cwd: root,
+  });
+  // Each line is `remote.<name>.url <url>`.
+  const remotes = `${config.stdout}`
+    .split('\n')
+    .map((line) => line.split(' ').slice(1).join(' '))
+    .filter(Boolean);
+  const why = await refusal(root, remotes);
   if (why) {
     console.error(`kickoff-strip: ${why}`);
     process.exit(1);

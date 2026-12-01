@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test';
 import { existsSync } from 'node:fs';
-import { readdir, readFile } from 'node:fs/promises';
+import { mkdtemp, readdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 
 import { refusal, slug, strip } from '@tools/kickoff-strip';
@@ -40,7 +41,7 @@ const template = {
   'clutch.files.yaml': filesList,
   'clutch.yaml': clutchYaml,
   '.clutch/PLAN.md': '# Plan\n',
-  '.clutch/README.md': '# Tracker\n',
+  '.clutch/README.md': '[The plan](./PLAN.md) orders the issues.\n',
   '.clutch/friction.jsonl': '{"what":"slow"}\n',
   '.clutch/issues/CL-001.md': '# CL-001\n',
   '.clutch/issues/CL-002.md': '# CL-002\n',
@@ -62,7 +63,10 @@ test('strip removes, empties and relinks Clutch records, and a second run change
       '.clutch/issues/CL-002.md',
       '.changeset/clutch-cl-001.md',
     ]);
-    expect(first.relinked).toEqual(['docs/contributing/review.md']);
+    expect(first.relinked).toEqual(['.clutch/README.md', 'docs/contributing/review.md']);
+    expect(await readFile(path.join(root, '.clutch/README.md'), 'utf-8')).toBe(
+      '[The plan](https://github.com/eggdev/clutch/blob/main/.clutch/PLAN.md) orders the issues.\n',
+    );
     expect(await readdir(path.join(root, '.clutch/issues'))).toEqual(['.gitkeep']);
     expect(await readdir(path.join(root, '.changeset'))).toEqual(['README.md']);
     expect(await readFile(path.join(root, '.clutch/friction.jsonl'), 'utf-8')).toBe('');
@@ -83,23 +87,79 @@ waiver: { status: waived, reason: Later. }
   });
 });
 
-test('the strip refuses in Clutch itself, after an install and after kickoff', async () => {
+test('the strip refuses when any remote names the template, and with no remote', async () => {
   await inRepo(template, async (root) => {
-    expect(await refusal(root, 'git@github.com:eggdev/clutch.git\n')).toContain('eggdev/clutch');
-    expect(await refusal(root, 'https://github.com/eggdev/clutch')).toContain('eggdev/clutch');
-    expect(await refusal(root, 'https://github.com/acme/shop.git')).toBeNull();
-    expect(await refusal(root, null)).toBeNull();
+    const shop = 'https://github.com/acme/shop.git';
+    for (const remote of [
+      'git@github.com:eggdev/clutch.git\n',
+      'https://github.com/eggdev/clutch',
+      'https://github.com/EggDev/Clutch.git',
+      'ssh://git@github.com/eggdev/clutch.git/',
+    ]) {
+      expect(await refusal(root, [remote])).toContain('eggdev/clutch');
+    }
+    // A renamed template remote, or a fork whose upstream is the template.
+    expect(await refusal(root, [shop, 'git@github.com:EGGDEV/clutch'])).toContain('eggdev/clutch');
+    expect(await refusal(root, [])).toContain('git remote add origin');
+    expect(await refusal(root, [shop])).toBeNull();
   });
+});
+
+test('the strip refuses after an install and after kickoff', async () => {
+  const shop = ['https://github.com/acme/shop.git'];
   await inRepo({ ...template, '.template-install/manifest.json': '{}' }, async (root) => {
-    expect(await refusal(root, null)).toContain('installer');
+    expect(await refusal(root, shop)).toContain('installer');
   });
   const { 'KICKOFF.md': _, ...done } = template;
   await inRepo(done, async (root) => {
-    expect(await refusal(root, null)).toContain('kickoff is done');
+    expect(await refusal(root, shop)).toContain('kickoff is done');
   });
+});
+
+test('the strip changes nothing when a path is a symlink, even one inside the checkout', async () => {
+  for (const link of ['.clutch/issues', '.clutch/friction.jsonl', '.clutch']) {
+    const outside = await mkdtemp(path.join(tmpdir(), 'strip-outside-'));
+    try {
+      await writeFile(path.join(outside, 'keep.md'), 'keep\n');
+      await inRepo(template, async (root) => {
+        await rm(path.join(root, link), { recursive: true });
+        await symlink(
+          link === '.clutch/friction.jsonl' ? path.join(outside, 'keep.md') : outside,
+          path.join(root, link),
+        );
+        await expect(strip(root)).rejects.toThrow('symlink');
+        expect(await readFile(path.join(outside, 'keep.md'), 'utf-8')).toBe('keep\n');
+        expect(existsSync(path.join(root, 'factory/benchmarks/suite.yaml'))).toBe(true);
+      });
+    } finally {
+      await rm(outside, { recursive: true, force: true });
+    }
+  }
+});
+
+test('the strip changes nothing when a listed path lies outside the checkout', async () => {
+  await inRepo(
+    {
+      ...template,
+      'clutch.files.yaml': filesList.replace(
+        '- factory/benchmarks/',
+        '- ../kickoff-strip-outside.md',
+      ),
+    },
+    async (root) => {
+      await writeFile(path.join(root, '../kickoff-strip-outside.md'), 'keep\n');
+      try {
+        await expect(strip(root)).rejects.toThrow('outside the checkout');
+        expect(existsSync(path.join(root, '.clutch/PLAN.md'))).toBe(true);
+      } finally {
+        await rm(path.join(root, '../kickoff-strip-outside.md'), { force: true });
+      }
+    },
+  );
 });
 
 test('slug reads owner and name from https and ssh remotes', () => {
   expect(slug('https://github.com/acme/shop.git\n')).toBe('acme/shop');
   expect(slug('git@github.com:acme/shop.git')).toBe('acme/shop');
+  expect(slug('ssh://git@github.com/Acme/Shop.git/')).toBe('acme/shop');
 });
