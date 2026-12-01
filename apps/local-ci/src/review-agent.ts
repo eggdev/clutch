@@ -35,12 +35,11 @@ export function agentEnvironment(source: NodeJS.ProcessEnv = process.env): NodeJ
   };
 }
 
-/** Configuration can select a provider/model, never weaken the fixed isolation flags. */
+/** Configuration can select a Claude model, never weaken the fixed isolation flags. */
 export function agentCommand(configured: Array<string> | undefined, schema: string) {
   const [binary = 'claude', ...options] = configured ?? [];
-  const provider = path.basename(binary);
-  if (!['claude', 'codex'].includes(provider)) {
-    throw new ReviewFailureError('Agent review requires the claude or codex CLI');
+  if (path.basename(binary) !== 'claude') {
+    throw new ReviewFailureError('Agent review requires the isolated Claude CLI');
   }
   const model: Array<string> = [];
   for (let at = 0; at < options.length; at += 1) {
@@ -52,51 +51,11 @@ export function agentCommand(configured: Array<string> | undefined, schema: stri
       }
       model.push('--model', value);
       at += 1;
-    } else if (provider === 'claude' && option === '-p') {
+    } else if (option === '-p') {
       continue;
-    } else if (
-      provider === 'codex' &&
-      ['exec', '-', '--skip-git-repo-check'].includes(option ?? '')
-    ) {
-      continue;
-    } else if (provider === 'codex' && option === '--sandbox' && options[at + 1] === 'read-only') {
-      at += 1;
     } else {
       throw new ReviewFailureError('Agent review command has unsupported arguments');
     }
-  }
-  if (provider === 'codex') {
-    // Codex receives all input on stdin; command tools are disabled as well as sandboxed.
-    return [
-      binary,
-      'exec',
-      ...model,
-      '--ignore-user-config',
-      '--ignore-rules',
-      '--sandbox',
-      'read-only',
-      '--skip-git-repo-check',
-      '--ephemeral',
-      '--disable',
-      'hooks',
-      '--disable',
-      'plugins',
-      '--disable',
-      'shell_tool',
-      '--disable',
-      'unified_exec',
-      '--disable',
-      'multi_agent',
-      '--disable',
-      'multi_agent_v2',
-      '-c',
-      'mcp_servers={}',
-      '-c',
-      'web_search="disabled"',
-      '-c',
-      'project_doc_max_bytes=0',
-      '-',
-    ];
   }
   return [
     binary,

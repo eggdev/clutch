@@ -119,35 +119,7 @@ test('agent argv and environment are fixed independently of user settings and se
     '--json-schema',
     '{}',
   ]);
-  expect(agentCommand(['codex', 'exec'], '{}')).toEqual([
-    'codex',
-    'exec',
-    '--ignore-user-config',
-    '--ignore-rules',
-    '--sandbox',
-    'read-only',
-    '--skip-git-repo-check',
-    '--ephemeral',
-    '--disable',
-    'hooks',
-    '--disable',
-    'plugins',
-    '--disable',
-    'shell_tool',
-    '--disable',
-    'unified_exec',
-    '--disable',
-    'multi_agent',
-    '--disable',
-    'multi_agent_v2',
-    '-c',
-    'mcp_servers={}',
-    '-c',
-    'web_search="disabled"',
-    '-c',
-    'project_doc_max_bytes=0',
-    '-',
-  ]);
+  expect(() => agentCommand(['codex', 'exec'], '{}')).toThrow('isolated Claude');
   expect(() => agentCommand(['claude', '--dangerously-skip-permissions'], '{}')).toThrow(
     'unsupported',
   );
