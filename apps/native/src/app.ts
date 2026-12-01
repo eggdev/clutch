@@ -53,7 +53,11 @@ const Navigation = Native.component({
     },
     view: (h) =>
       Header(h).children(
-        h.props.alert !== undefined && Text(h).prop('role', 'alert').children(h.props.alert),
+        h.props.alert !== undefined &&
+          Text(h)
+            .prop('role', 'alert')
+            .style({ paddingHorizontal: nativeMetrics.spacing * 4 })
+            .children(h.props.alert),
         h.view
           .style({
             minHeight: nativeMetrics.controlHeight + nativeMetrics.spacing * 4,
