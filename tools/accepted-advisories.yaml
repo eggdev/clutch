@@ -15,13 +15,6 @@
 #     runs the flawed code, and it never ships.
 #   revisit: A fixed some-package ships.
 
-- id: GHSA-g3hv-75wg-m249
-  package: minimatch
-  reason: >-
-    No release has a fix. Nx's tooling pulls it in. Only build tools on a
-    developer machine or in CI run it, and it ships in no app and no server.
-  revisit: A fixed minimatch ships.
-
 - id: GHSA-ghv9-86vm-4v8m
   package: cross-spawn
   reason: >-
