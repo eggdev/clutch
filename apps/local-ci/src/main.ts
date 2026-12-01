@@ -17,7 +17,12 @@ const runtime = { api, fetchMirror, runJob, readSecrets, readPrivate };
 export function createPoller(stateDir = paths.state, overrides: Partial<typeof runtime> = {}) {
   const io = { ...runtime, ...overrides };
   /** One watched pull request: its head commit and the checks that ended for it. */
-  type Seen = { sha: string; draft: boolean; done: Record<string, 'done' | 'skipped'> };
+  type Seen = {
+    sha: string;
+    draft: boolean;
+    done: Record<string, 'done' | 'skipped'>;
+    skippedDrafts?: Record<string, Array<boolean>>;
+  };
 
   const stateFile = path.join(stateDir, 'state.json');
   const reruns = path.join(stateDir, 'rerun');
@@ -30,9 +35,19 @@ export function createPoller(stateDir = paths.state, overrides: Partial<typeof r
     if (key.includes('#')) {
       const execution = `${repo}@${record.sha}`;
       const shared = seen.get(execution) ?? { ...record, done: {} };
-      Object.assign(shared.done, record.done);
+      shared.done = { ...shared.done, ...record.done };
       seen.set(execution, shared);
     }
+  }
+  for (const record of seen.values()) {
+    const skipped = Object.entries(record.done).filter(([, how]) => how === 'skipped');
+    for (const [job] of skipped) {
+      record.skippedDrafts ??= {};
+      record.skippedDrafts[job] = [record.draft];
+    }
+    record.done = Object.fromEntries(
+      Object.entries(record.done).filter(([, how]) => how === 'done'),
+    );
   }
   /** Aborts the jobs of a pull request when a newer commit replaces its head. */
   const heads = new Map<string, AbortController>();
@@ -122,13 +137,15 @@ export function createPoller(stateDir = paths.state, overrides: Partial<typeof r
     await post(result.state, result.description);
     console.log(`${key} ${sha.slice(0, 8)} ${job}: ${result.state}: ${result.description}`);
     const record = seen.get(execution);
-    if (
-      record &&
-      (result.state !== 'error' || result.terminal) &&
-      !result.cancelled &&
-      !result.skipped
-    ) {
-      record.done[job] = 'done';
+    if (record && (result.state !== 'error' || result.terminal) && !result.cancelled) {
+      if (result.skipped) {
+        record.skippedDrafts ??= {};
+        record.skippedDrafts[job] = [
+          ...new Set([...(record.skippedDrafts[job] ?? []), target.draft]),
+        ];
+      } else {
+        record.done[job] = 'done';
+      }
       await save();
     }
     running.delete(`${execution}/${job}`);
@@ -144,6 +161,9 @@ export function createPoller(stateDir = paths.state, overrides: Partial<typeof r
         for (const other of seen.values()) {
           if (other.sha === record.sha) {
             other.done = Object.fromEntries(kept);
+            other.skippedDrafts = Object.fromEntries(
+              Object.entries(other.skippedDrafts ?? {}).filter(([done]) => job && job !== done),
+            );
           }
         }
       }
@@ -163,6 +183,7 @@ export function createPoller(stateDir = paths.state, overrides: Partial<typeof r
 
   async function poll(config: Config, token: string) {
     await takeReruns();
+    const live = new Set<string>();
     for (const [repo, rc] of Object.entries(config.repos)) {
       const pulls = (await io.api(
         token,
@@ -180,15 +201,11 @@ export function createPoller(stateDir = paths.state, overrides: Partial<typeof r
         if (!heads.has(execution)) {
           heads.set(execution, new AbortController());
         }
-        if (record.draft && !target.draft) {
-          // A job that its own condition skipped can run when the pull request leaves draft.
-          record.draft = target.draft;
-          record.done = Object.fromEntries(
-            Object.entries(record.done).filter(([, how]) => how === 'done'),
-          );
-        }
         const todo = checks.filter(
-          (job) => !record.done[job] && !running.has(`${execution}/${job}`),
+          (job) =>
+            !record.done[job] &&
+            !record.skippedDrafts?.[job]?.includes(target.draft) &&
+            !running.has(`${execution}/${job}`),
         );
         if (todo.length > 0 && !fetched) {
           await io.fetchMirror(repo, token);
@@ -228,6 +245,9 @@ export function createPoller(stateDir = paths.state, overrides: Partial<typeof r
       }
 
       const active = new Set(targets.map(({ target }) => `${repo}@${target.sha}`));
+      for (const execution of active) {
+        live.add(execution);
+      }
       for (const [execution, controller] of heads) {
         if (execution.startsWith(`${repo}@`) && !active.has(execution)) {
           controller.abort();
@@ -238,13 +258,18 @@ export function createPoller(stateDir = paths.state, overrides: Partial<typeof r
         await schedule(target, checks);
       }
       for (const key of seen.keys()) {
-        if (
-          key.startsWith(`${repo}#`) &&
-          !(rc.main && key === `${repo}#main`) &&
-          !pulls.some((pull) => key === `${repo}#${pull.number}`)
-        ) {
+        if (key.startsWith(`${repo}#`) && !targets.some(({ target }) => key === target.key)) {
           seen.delete(key);
         }
+      }
+    }
+    for (const key of seen.keys()) {
+      if (
+        key.includes('@') &&
+        !live.has(key) &&
+        ![...running].some((job) => job.startsWith(`${key}/`))
+      ) {
+        seen.delete(key);
       }
     }
     await save();

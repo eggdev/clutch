@@ -11,6 +11,7 @@ const temp = mkdtempSync(path.join(os.tmpdir(), 'local-ci-'));
 const state = path.join(temp, 'state.json');
 const priorSha = 'c'.repeat(40);
 let pullSha = priorSha;
+let pullOpen = true;
 let failNext = false;
 const oldSha = 'a'.repeat(40);
 const newSha = 'b'.repeat(40);
@@ -35,6 +36,9 @@ const { initializeSlots, poll, idle } = createPoller(temp, {
       return Promise.resolve({});
     }
     if (route.includes('/pulls?')) {
+      if (!pullOpen) {
+        return Promise.resolve([]);
+      }
       return Promise.resolve([
         {
           number: 7,
@@ -96,11 +100,16 @@ test('poll runs main once, cancels superseded heads, posts statuses and preserve
     sha = newSha;
     await poll(config, 'test');
     expect(jobs[0]?.signal.aborted).toBe(true);
+    expect(JSON.parse(readFileSync(state, 'utf-8'))[`eggdev/clutch@${oldSha}`]).toBeDefined();
     finish?.();
     await idle();
     await poll(config, 'test');
     await idle();
     expect(jobs).toHaveLength(2);
+    const stored = JSON.parse(readFileSync(state, 'utf-8'));
+    expect(stored[`eggdev/clutch@${oldSha}`]).toBeUndefined();
+    expect(stored[`eggdev/clutch@${priorSha}`]).toBeDefined();
+    expect(stored[`eggdev/clutch@${newSha}`]).toBeDefined();
     expect(jobs[1]?.target.sha).toBe(newSha);
     expect(posts).toContainEqual({
       route: `/repos/eggdev/clutch/statuses/${newSha}`,
@@ -133,6 +142,10 @@ test('poll runs main once, cancels superseded heads, posts statuses and preserve
     delete config.repos['eggdev/clutch']?.main;
     await poll(config, 'test');
     expect(JSON.parse(readFileSync(state, 'utf-8'))['eggdev/clutch#main']).toBeUndefined();
+    expect(JSON.parse(readFileSync(state, 'utf-8'))[`eggdev/clutch@${sha}`]).toBeDefined();
+    pullOpen = false;
+    await poll(config, 'test');
+    expect(Object.keys(JSON.parse(readFileSync(state, 'utf-8')))).toEqual([]);
   } finally {
     rmSync(temp, { recursive: true, force: true });
   }
@@ -188,7 +201,7 @@ test('a skipped draft sharing main head reruns when ready, but missing jobs are 
       'eggdev/clutch': {
         checks: ['validate', 'missing'],
         authors: ['eggdev'],
-        main: { checks: ['validate'] },
+        main: { checks: [] },
       },
     },
   };
@@ -196,6 +209,13 @@ test('a skipped draft sharing main head reruns when ready, but missing jobs are 
     local.initializeSlots(1);
     await local.poll(settings, 'test');
     await local.idle();
+    for (let count = 0; count < 4; count += 1) {
+      await local.poll(settings, 'test');
+      await local.idle();
+    }
+    expect(runs.filter((run) => run.job === 'validate')).toEqual([
+      { draft: true, job: 'validate' },
+    ]);
     draft = false;
     await local.poll(settings, 'test');
     await local.idle();
