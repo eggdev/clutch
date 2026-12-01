@@ -178,7 +178,9 @@ test('the ask names what the owner must do', () => {
   const base = { repo: 'a/b', number: '7', stuck: false, left: false, now: [] };
   expect(ownerAsk(base)).toBeNull();
   expect(ownerAsk({ ...base, stuck: true })).toContain('fixed form');
-  expect(ownerAsk({ ...base, left: true })).toContain('https://github.com/a/b/pull/7/files');
+  expect(ownerAsk({ ...base, left: true })).toContain(
+    'https://github.com/a/b/pull/7. Once they agree, run `bun run pr merge 7 --owner`.',
+  );
   expect(ownerAsk({ ...base, now: [{ ref: 'deploy' }] })).toContain('deploy need the owner now');
 });
 

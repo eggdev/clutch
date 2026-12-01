@@ -149,15 +149,16 @@ Four kinds of PR wait for the owner without a GitHub approval rule:
 Do not merge any of these kinds with `pr merge` until the owner says so. A model
 finding holds neither `pr status` nor `pr merge`. The session still answers it.
 
-The owner's approval is the last step. When `automerge.owner` in `clutch.yaml`
-approves the head commit, the judge in `pr merge` passes an agent PR at any
-tier, and lifts a weaker journey, a contract break and a major change. The bot rule still holds a bot
-PR, and a person's PR from a branch that is not an agent branch is still refused. The required checks, a
-native journey job that failed or still runs, a draft, the base branch and a
-red `main` still hold any PR (`tools/github/auto-merge-rules.ts`). The
-session that watches the PR sees the approval and runs `bun run pr merge`
-again. A later push needs a new approval, and a later "Request changes" from
-the owner cancels it.
+The owner's word is the last step. Each PR opens with the owner's own login,
+and GitHub forbids an author to approve their own PR, so a GitHub approval
+cannot lift a hold. The session asks the owner in its thread. Once the owner
+agrees, the session or the coordinator runs `bun run pr merge <number>
+--owner`, which lifts the tier, a weaker journey, a contract break and a major
+change. It is still pinned to the head, and the clean checkout, the checks,
+the trusted statuses and the readiness gates still apply. A later push needs
+the owner's word again. The judge still lifts the holds for an approval from
+`automerge.owner` on a PR that another login opened, such as a bot's
+(`tools/github/auto-merge-rules.ts`).
 
 ## Follow a pull request to green
 
@@ -257,8 +258,8 @@ stale reviews. So the owner approves a batch once:
 1. Before you ask the owner for approval, put your finished PRs in one stack
    with `open --base`, so `gh stack` links them bottom to top. Each PR is green,
    with 0 blocking findings and its head already marks the issue `done`.
-2. Ask the owner in this session's thread to approve every PR in the stack in
-   one sitting, with each approve link.
+2. Ask the owner in this session's thread to agree to every PR in the stack in
+   one sitting, with each PR's link.
 3. Run `bun run pr merge <top> --owner`. It merges the whole stack, bottom
    up, in one step.
 4. After the approval, push only a sync with the base or a blocking fix.
@@ -290,9 +291,9 @@ through, `merge` merges it as the user, with `gh pr merge --merge`, pinned to
 the judged head. When the judge holds the PR, `merge` prints the verdict and
 exits 3. The PR then waits for the owner: finish the work that does not
 depend on the answer, then ask in this session's thread, in the
-[fixed form](../SKILL.md#ask-the-owner), with the approve link that `merge`
+[fixed form](../SKILL.md#ask-the-owner), with the PR link that `merge`
 prints. Nothing merges the PR while the session is gone. Once the owner
-approves the head, run `merge` again.
+agrees, run `bun run pr merge <number> --owner`, as the hold message says.
 
 Add `--owner` only when the owner told this session to merge this PR. `merge`
 then merges with the session's own login, and skips the judge. It still needs
@@ -340,7 +341,7 @@ The exit code of `merge` says what comes next:
 | ---- | --------------------------------------- | ------------------------------------------------------------------------------- |
 | 0    | Merged. The output ends with local CI's status of `main`. | Report the task done. When `main` is red at the merge, revert or fix forward. |
 | 1    | `merge` refused before it merged: the checkout is not the default branch, a check failed, or the PR is not ready. | Read the output, fix what it names, and run `merge` again.                      |
-| 3    | The judge holds the PR for the owner.   | Finish the work that does not depend on the answer. Ask in this session's thread, in the fixed form, with the approve link. After the owner approves the head, run `merge` again. |
+| 3    | The judge holds the PR for the owner.   | Finish the work that does not depend on the answer. Ask in this session's thread, in the fixed form, with the PR link. After the owner agrees, run `merge <number> --owner`. |
 
 The default branch takes no direct pushes, so a task cannot become `done`
 after its merge. The PR head makes it so: `open` commits the task as `done`
