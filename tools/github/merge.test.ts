@@ -236,8 +236,20 @@ test('merge refuses a PR in the middle of a stack, or one GitHub refuses for its
   ).rejects.toThrow('not mergeable');
 });
 
+/**
+ * The checkout at main's tip before the merge, and main's tip after it: the
+ * release commit, or a newer merge, sits on top of the merge commit m3rge.
+ */
+const tipMoves: Array<[string, Partial<Result> | Array<Partial<Result>>]> = [
+  ['git rev-parse HEAD', { out: 'mainbase\n' }],
+  ['git rev-parse origin/main', [{ out: 'mainbase\n' }, { out: 't1p\n' }]],
+];
+
 /** A green, low-risk agent PR 7, judged in the session, with the default branch's clutch.yaml `config`. */
-const inSession = (config: string, answers: Array<[string, Partial<Result>]> = []) =>
+const inSession = (
+  config: string,
+  answers: Array<[string, Partial<Result> | Array<Partial<Result>>]> = [],
+) =>
   judged([
     ...answers,
     ['git show origin/main:clutch.yaml', { out: config }],
@@ -256,14 +268,14 @@ const inSession = (config: string, answers: Array<[string, Partial<Result>]> = [
   ]);
 
 test('merge judges the PR in the session with the default branch settings, merges it, and reports main', async () => {
-  const gh = inSession('automerge:\n  mode: on\n  step: medium\n');
+  const gh = inSession('automerge:\n  mode: on\n  step: medium\n', tipMoves);
   const ship = fakeShip({ outcome: 'released' });
   const { code, printed } = await printing(() =>
     runPr(['merge', '7'], gh.run, noWrite, fakeClock(), ship.after),
   );
   expect(code).toBe(0);
-  // The release, then the deploy of the merge commit, between the merge and the report of main.
-  expect(ship.calls).toEqual(['release', 'deploy m3rge']);
+  // The release, then the deploy of main's tip after it, never the older merge commit.
+  expect(ship.calls).toEqual(['release', 'deploy t1p']);
   const merged = printed.indexOf('Merged #7 as m3rge.');
   expect(printed.slice(merged + 1, merged + 3)).toEqual(['release: released', 'deploy: 0']);
   expect(gh.calls).toContain('git show origin/main:clutch.yaml');
@@ -299,7 +311,7 @@ test('merge holds a PR that the default branch settings do not let through, and 
   }
 });
 
-test('merge of a PR that is already merged reports main, and a failed read of main is only a note', async () => {
+test('merge refuses a PR that is already merged, and never releases or deploys outside its own merge', async () => {
   const merged: [string, Partial<Result>] = [
     'gh pr view 17',
     {
@@ -312,43 +324,54 @@ test('merge of a PR that is already merged reports main, and a failed read of ma
       }),
     },
   ];
-  const gh = fake([
-    trunk,
-    merged,
-    ['gh api repos/{owner}/{repo}/commits/main', { ok: false, err: 'HTTP 502' }],
-  ]);
+  const gh = fake([trunk, merged]);
   const ship = fakeShip();
   const { code, printed } = await printing(() =>
     runPr(['merge', '17'], gh.run, noWrite, fakeClock(), ship.after),
   );
+  expect(code).toBe(1);
+  expect(printed).toEqual([
+    '#17 is already merged. To publish, run `bun run release`; to deploy main, run `bun tools/deploy.ts deploy`.',
+  ]);
+  expect(ship.calls).toEqual([]);
+  expect(gh.calls.some((call) => call.startsWith('gh pr merge') || call.startsWith('git'))).toBe(
+    false,
+  );
+});
+
+test('a failed read of main after the merge is only a note', async () => {
+  const gh = mergingWithFinding(
+    [],
+    [['gh api repos/acme/shop/commits/main', { ok: false, err: 'HTTP 502' }]],
+  );
+  const { code, printed } = await printing(() =>
+    runPr(['merge', '17', '--owner'], gh.run, noWrite, fakeClock(), fakeShip().after),
+  );
   expect(code).toBe(0);
-  expect(gh.calls.some((call) => call.startsWith('gh pr merge'))).toBe(false);
-  // A run after the merge releases and deploys again, so a failed release or deploy can be retried.
-  expect(ship.calls).toEqual(['release', 'deploy m3rge']);
   expect(printed.at(-1)).toStartWith('Could not read local CI on main:');
 });
 
-test('a failed release or deploy after the merge exits 1, still runs the other step, and says how to retry', async () => {
+test('a failed release or deploy after the merge exits 1, still runs the other step, and says what to run by hand', async () => {
   for (const options of [
     { throws: 'release' },
     { outcome: 'raced' },
     { throws: 'deploy' },
     { code: 1 },
   ] as Array<Parameters<typeof fakeShip>[0]>) {
-    const gh = inSession('automerge:\n  mode: on\n  step: medium\n');
+    const gh = inSession('automerge:\n  mode: on\n  step: medium\n', tipMoves);
     const ship = fakeShip(options);
     const { code, printed } = await printing(() =>
       runPr(['merge', '7'], gh.run, noWrite, fakeClock(), ship.after),
     );
     expect(code).toBe(1);
     expect(gh.calls).toContain(`gh pr merge 7 --merge --match-head-commit ${head}`);
-    expect(ship.calls).toEqual(['release', 'deploy m3rge']);
+    expect(ship.calls).toEqual(['release', 'deploy t1p']);
     const text = printed.join('\n');
     if (options?.throws) {
       expect(text).toContain(`The ${options.throws} failed: the`);
     }
     expect(text).toContain(
-      '#7 is merged. Fix what the lines above name, then run `bun run pr merge 7` again',
+      'The PR is merged. Fix what the lines above name. To publish, run `bun run release`; to deploy main, run `bun tools/deploy.ts deploy`.',
     );
     // main is still reported after a failed step.
     expect(printed.at(-1)).toStartWith('Local CI on main at mainsha:');

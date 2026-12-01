@@ -14,7 +14,8 @@ import { parse } from 'yaml';
  * `deploy:` in clutch.yaml names the command, the production URL and, when
  * production can report it, the URL of its deployed revision:
  *
- * - `deploy` checks that the commit is on the remote default branch, checks it
+ * - `deploy` deploys the tip of the remote default branch, and refuses any
+ *   other commit, so it never rolls back newer work. It checks the tip
  *   out in a temporary worktree, runs the command there, and runs the core
  *   journeys on production, once more on a failure. One deploy runs at a time
  *   on the machine. It posts the result as the `deploy` commit status, for
@@ -188,11 +189,17 @@ async function shipAndProve(
 }
 
 /**
- * Deploys the commit `sha` of the remote default branch, with the clutch.yaml
- * of the checkout at `root`, and proves it. Returns the exit code. With no
- * `deploy:` it does nothing and posts no status.
+ * Deploys the tip of the remote default branch, with the clutch.yaml of the
+ * checkout at `root`, and proves it. Returns the exit code. A given `sha` must
+ * be that tip: a deploy of an older commit would roll back newer work, so it
+ * is refused. With no `deploy:` it does nothing and posts no status.
  */
-export async function deploy(root: string, run: Run, sha: string, log: (line: string) => void) {
+export async function deploy(
+  root: string,
+  run: Run,
+  sha: string | undefined,
+  log: (line: string) => void,
+) {
   const config = deployOf(root);
   if (!config) {
     log('clutch.yaml names no `deploy:`. Nothing deployed.');
@@ -222,10 +229,15 @@ export async function deploy(root: string, run: Run, sha: string, log: (line: st
       'origin',
       `+refs/heads/${branch}:${main}`,
     ]);
-    const commit = await must(run, ['git', '-C', root, 'rev-parse', '--verify', `${sha}^{commit}`]);
-    const onMain = await run(['git', '-C', root, 'merge-base', '--is-ancestor', commit, main]);
-    if (!onMain.ok) {
-      log(`${sha} is not on origin/${branch}, so it is not deployed.`);
+    const tip = await must(run, ['git', '-C', root, 'rev-parse', '--verify', `${main}^{commit}`]);
+    const commit =
+      sha === undefined
+        ? tip
+        : await must(run, ['git', '-C', root, 'rev-parse', '--verify', `${sha}^{commit}`]);
+    if (commit !== tip) {
+      log(
+        `${sha} is not the tip of origin/${branch} (${tip.slice(0, 7)}), so it is not deployed: it would roll back newer work. Deploy the tip with \`bun tools/deploy.ts deploy\`.`,
+      );
       return 1;
     }
     // Exactly the commit: no uncommitted change of the checkout ships.
@@ -262,8 +274,7 @@ if (import.meta.main) {
   const [action, sha] = process.argv.slice(2);
   const root = process.cwd();
   if (action === 'deploy') {
-    const head = sha ?? Bun.spawnSync(['git', 'rev-parse', 'HEAD']).stdout.toString().trim();
-    process.exitCode = await deploy(root, spawnRun, head, console.log);
+    process.exitCode = await deploy(root, spawnRun, sha, console.log);
   } else if (action === 'check') {
     const problem = deployProblem(root);
     if (problem) {

@@ -5,13 +5,14 @@ also gets a preview deploy depends on the hosting that kickoff chooses. The slot
 below records it.
 
 No GitHub Actions workflow deploys. Run
-`mise exec -- bun tools/deploy.ts deploy [<sha>]` from a clone. `bun run pr merge`
-calls its `deploy()` with the merge commit after each merge, once the release
-ran. `deploy:` in `clutch.yaml` names the
+`mise exec -- bun tools/deploy.ts deploy` from a clone. `bun run pr merge`
+calls its `deploy()` after each merge, once the release ran, with the tip of
+`origin/main` at that moment. `deploy:` in `clutch.yaml` names the
 command and the production URL, and a project that names none deploys nothing.
 
-- It deploys only a commit on `origin/main`. It checks the commit out in a
-  temporary worktree and runs the command there, so no uncommitted change of
+- It deploys only the tip of `origin/main`. A given `<sha>` must be that tip,
+  and any older commit is refused, so a deploy never rolls back newer work. It
+  checks the tip out in a temporary worktree and runs the command there, so no uncommitted change of
   the clone ships.
 - One deploy of a repository runs at a time on the machine. Each one holds a
   lock in `$XDG_STATE_HOME/clutch/<owner>/<repo>/`, by default under

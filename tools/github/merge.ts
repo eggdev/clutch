@@ -254,18 +254,24 @@ async function reportMain(run: Run, repo: string, trunk: string) {
 export type AfterMerge = {
   /** Releases the default branch: its pending changesets and its tracker. */
   release: () => Promise<Released>;
-  /** Deploys the merge commit `sha` and proves it. Returns the exit code. */
+  /** Deploys `sha`, the tip of the default branch, and proves it. Returns the exit code. */
   deploy: (sha: string) => Promise<number>;
 };
 
 const reason = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
+/** What to run by hand when the release or the deploy after a merge did not finish. */
+const publishByHand =
+  'To publish, run `bun run release`; to deploy main, run `bun tools/deploy.ts deploy`.';
+
 /**
- * Releases the default branch, then deploys the merge commit. Each runs even
- * when the other failed, and each prints its own result. Returns 1 when either
- * failed. Running `pr merge` again skips the merge and runs both again.
+ * Releases the default branch, then deploys the tip of the default branch.
+ * The tip, not the merge commit: the release commit, or a newer merge, may
+ * already sit on it, and a deploy of an older commit would roll that back.
+ * Each step runs even when the other failed, and each prints its own result.
+ * Returns 1 when either failed.
  */
-async function ship(after: AfterMerge, number: string, sha: string) {
+async function ship(run: Run, after: AfterMerge, trunk: string) {
   let code = 0;
   try {
     // The release prints its result, and a lost push race says to run it again.
@@ -278,7 +284,9 @@ async function ship(after: AfterMerge, number: string, sha: string) {
     code = 1;
   }
   try {
-    if ((await after.deploy(sha)) !== 0) {
+    await must(run, ['git', 'fetch', '--quiet', 'origin', trunk]);
+    const tip = await must(run, ['git', 'rev-parse', `origin/${trunk}`]);
+    if ((await after.deploy(tip)) !== 0) {
       code = 1;
     }
   } catch (error) {
@@ -286,9 +294,7 @@ async function ship(after: AfterMerge, number: string, sha: string) {
     code = 1;
   }
   if (code !== 0) {
-    console.log(
-      `#${number} is merged. Fix what the lines above name, then run \`bun run pr merge ${number}\` again from a clean checkout at the default branch: it skips the merge, and releases and deploys again.`,
-    );
+    console.log(`The PR is merged. Fix what the lines above name. ${publishByHand}`);
   }
   return code;
 }
@@ -301,10 +307,12 @@ async function ship(after: AfterMerge, number: string, sha: string) {
  * returns `heldCode`. With `owner`, because the owner told the session to
  * merge, it merges without the judge. Either way it makes only a plain merge
  * pinned to the checked head, and refuses a PR in the middle of a stack.
- * After the merge it releases the default branch and deploys the merge
- * commit, through `after`, then reports local CI's latest result on the
- * default branch, without waiting for it. It returns 1 when the release or
- * the deploy failed. It runs only from a clean checkout of the default
+ * After the merge it releases the default branch and deploys its tip,
+ * through `after`, then reports local CI's latest result on the default
+ * branch, without waiting for it. It returns 1 when the release or the
+ * deploy failed. A PR that is already merged is refused with what to run by
+ * hand, so `merge` never releases or deploys outside its own merge. It runs
+ * only from a clean checkout of the default
  * branch, and refuses a PR that is not ready, that GitHub says needs a
  * review, that has a failed check, or that has an agent review finding with
  * no disposition.
@@ -322,27 +330,22 @@ export async function merge(
     'view',
     number,
     '--json',
-    'baseRefName,headRefName,headRefOid,reviewDecision,mergeStateStatus,reviewRequests,latestReviews,state,mergeCommit,url',
+    'baseRefName,headRefName,headRefOid,reviewDecision,mergeStateStatus,reviewRequests,latestReviews,state,url',
   ]);
-  const pr = JSON.parse(out) as OpenPr & {
-    state?: string;
-    mergeCommit?: { oid: string } | null;
-  };
-  await onTrunk(run, await defaultBranch(run));
-  // The owner can merge the PR by hand after `merge` exited 3. Run again, and
-  // `merge` goes on to the steps after the merge.
-  const merged = pr.state === 'MERGED' && pr.mergeCommit ? pr.mergeCommit.oid : undefined;
-  if (merged) {
-    console.log(`#${number} is already merged.`);
+  const pr = JSON.parse(out) as OpenPr & { state?: string };
+  if (pr.state === 'MERGED') {
+    console.log(`#${number} is already merged. ${publishByHand}`);
+    return 1;
   }
-  const sha = merged ?? (await mergeOpen(run, number, pr, clock, timing, options));
+  await onTrunk(run, await defaultBranch(run));
+  const sha = await mergeOpen(run, number, pr, clock, timing, options);
   if (sha === heldCode) {
     return heldCode;
   }
   const trunk = await defaultBranch(run);
   await must(run, ['git', 'fetch', '--prune', 'origin']);
   console.log(`Merged #${number} as ${sha.slice(0, 7)}.`);
-  const shipped = await ship(options.after, number, sha);
+  const shipped = await ship(run, options.after, trunk);
   const repo = await must(run, [
     'gh',
     'repo',

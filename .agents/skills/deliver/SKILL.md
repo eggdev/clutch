@@ -161,7 +161,8 @@ or schedule finishes it later:
    auto-merge rules. `--owner` needs the owner's word.
 4. After the merge, `pr merge` runs the release and the deploy, then prints
    local CI's status of `main`. When the release or the deploy fails, it exits
-   1: fix the cause and run it again. When `main` goes red, revert with
+   1: fix the cause, then run `bun run release` or
+   `bun tools/deploy.ts deploy`. When `main` goes red, revert with
    `bun run pr revert <number>`, and this session drives the revert PR to the
    merge too.
 

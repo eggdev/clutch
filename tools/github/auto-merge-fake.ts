@@ -51,10 +51,11 @@ const statuses = (state: string, creator = ciUser) =>
 
 /** A fake runner for a green, low-risk agent PR on a green main. `answers` override by prefix. */
 export function fake(
-  answers: Array<[string, Partial<Result>]> = [],
+  answers: Array<[string, Partial<Result> | Array<Partial<Result>>]> = [],
   pr: Partial<Facts['pr']> = {},
 ) {
   const calls: Array<string> = [];
+  const used = new Map<string, number>();
   const defaults: Array<[string, Partial<Result>]> = [
     ['gh repo view --json nameWithOwner', { out: 'eggdev/clutch\n' }],
     ['gh repo view --json defaultBranchRef', { out: 'main\n' }],
@@ -77,7 +78,15 @@ export function fake(
   const run: Run = (command) => {
     const line = command.join(' ');
     calls.push(line);
-    const answer = [...answers, ...defaults].find(([prefix]) => line.startsWith(prefix))?.[1];
+    const found = [...answers, ...defaults].find(([prefix]) => line.startsWith(prefix));
+    // A list of answers is used in turn, and its last answer repeats.
+    let answer: Partial<Result> | undefined;
+    if (found) {
+      const [prefix, value] = found;
+      const index = used.get(prefix) ?? 0;
+      used.set(prefix, index + 1);
+      answer = Array.isArray(value) ? value[Math.min(index, value.length - 1)] : value;
+    }
     return Promise.resolve({ ok: true, out: '', err: '', ...answer });
   };
   return { run, calls };

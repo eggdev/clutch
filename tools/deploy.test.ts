@@ -89,12 +89,17 @@ test('a proven deploy posts a green deploy status and asks no one', async () => 
   expect(questions(gh)).toEqual([]);
 });
 
-test('a commit that is not on origin/main is not deployed', async () => {
+test('a commit that is not the tip of origin/main is not deployed', async () => {
   await writeFile(path.join(root, 'clutch.yaml'), configured);
   const lines: Array<string> = [];
-  const gh = fake([[`git -C ${root} merge-base`, { ok: false }], ...repo]);
+  const gh = fake([
+    [`git -C ${root} rev-parse --verify refs/remotes/origin/main`, { out: 'def5678\n' }],
+    ...repo,
+  ]);
   expect(await deploy(root, gh.run, 'abc1234', (l) => lines.push(l))).toBe(1);
-  expect(lines.at(-1)).toBe('abc1234 is not on origin/main, so it is not deployed.');
+  expect(lines.at(-1)).toBe(
+    'abc1234 is not the tip of origin/main (def5678), so it is not deployed: it would roll back newer work. Deploy the tip with `bun tools/deploy.ts deploy`.',
+  );
   expect(gh.calls).not.toContain('bun ship');
   expect(statuses(gh)).toEqual([]);
 });
@@ -225,9 +230,32 @@ test('deploy refuses a commit that is not on origin/main', async () => {
   const lines: Array<string> = [];
   const host = machine();
   expect(await deploy(checkout, host.run, 'HEAD', (l) => lines.push(l))).toBe(1);
-  expect(lines.at(-1)).toBe('HEAD is not on origin/main, so it is not deployed.');
+  expect(lines.at(-1)).toStartWith('HEAD is not the tip of origin/main');
   expect(await Bun.file(shipped).exists()).toBe(false);
   expect(host.calls.some((c) => c.includes('/statuses/'))).toBe(false);
+});
+
+test('A merges, B merges, and a deploy of A is refused, so it never rolls back B', async () => {
+  const { checkout, shipped } = await clone();
+  const merged = async (text: string) => {
+    await writeFile(path.join(checkout, 'app.txt'), `${text}\n`);
+    git(checkout, 'commit', '--quiet', '--no-verify', '--all', '-m', `feat: ${text}`);
+    git(checkout, 'push', '--quiet', '--no-verify', 'origin', 'HEAD:main');
+    return git(checkout, 'rev-parse', 'HEAD');
+  };
+  const a = await merged('A');
+  const b = await merged('B');
+  const lines: Array<string> = [];
+  const host = machine();
+  expect(await deploy(checkout, host.run, a, (l) => lines.push(l))).toBe(1);
+  expect(lines.at(-1)).toBe(
+    `${a} is not the tip of origin/main (${b.slice(0, 7)}), so it is not deployed: it would roll back newer work. Deploy the tip with \`bun tools/deploy.ts deploy\`.`,
+  );
+  expect(await Bun.file(shipped).exists()).toBe(false);
+  expect(host.calls.some((c) => c.includes('/statuses/'))).toBe(false);
+  // With no commit named, the deploy ships the tip: B.
+  expect(await deploy(checkout, host.run, undefined, () => {})).toBe(0);
+  expect(await readFile(shipped, 'utf-8')).toBe(`${b}\nB\n`);
 });
 
 test('production must report the deployed commit before the journeys prove it', async () => {

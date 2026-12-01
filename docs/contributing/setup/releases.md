@@ -85,7 +85,7 @@ already passed, and the pre-push hook would run every test and journey again.
 
 `bun run pr merge` runs the release after each merge, through `release()` in
 `tools/release/publish.ts`, then deploys. When the release fails, `pr merge`
-exits 1; run it again, or run `mise exec -- bun run release` by hand. The
+exits 1; run `mise exec -- bun run release` by hand. The
 release tests push to a local bare remote, in `tools/release/publish.test.ts`.
 
 ## The release bot
