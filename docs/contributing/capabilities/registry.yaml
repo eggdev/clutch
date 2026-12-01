@@ -487,15 +487,23 @@ capabilities:
     doc: docs/contributing/capabilities/ai-review-bot.md
     detect:
       - any:
-          - file: .cursor/BUGBOT.md
-          - workflow:
-              uses: anthropics/claude-code-action
-          - file: .coderabbit.y*ml
-      # Proof that a reviewer runs: the credential that the Claude action needs, or
-      # a review app that commented on a recent pull request.
-      - any:
-          - remote: actions_secret:ANTHROPIC_API_KEY|CLAUDE_CODE_OAUTH_TOKEN
-          - remote: bot_review:cursor|coderabbitai
+          - all:
+              - file: apps/local-ci/src/review.ts
+              - grep:
+                  files: apps/local-ci/src/config.ts
+                  pattern: 'agent_review\?:'
+              - grep:
+                  files: apps/local-ci/src/main.ts
+                  pattern: 'io\.runReview'
+          - all:
+              - any:
+                  - file: .cursor/BUGBOT.md
+                  - workflow:
+                      uses: anthropics/claude-code-action
+                  - file: .coderabbit.y*ml
+              - any:
+                  - remote: actions_secret:ANTHROPIC_API_KEY|CLAUDE_CODE_OAUTH_TOKEN
+                  - remote: bot_review:cursor|coderabbitai
   - id: ai_review_blocking
     name: AI review findings gate merge (severity / triage)
     category: Review & merge
@@ -508,9 +516,20 @@ capabilities:
       adoption_top: 0.15
     doc: docs/contributing/capabilities/ai-review-blocking.md
     detect:
-      - grep:
-          files: .github/workflows/*review*.y*ml
-          pattern: '\.blocking'
+      - any:
+          - all:
+              - grep:
+                  files: apps/local-ci/src/review.ts
+                  pattern: "state: blocking \\? 'failure'"
+              - grep:
+                  files: apps/local-ci/src/config.ts
+                  pattern: 'agent_review\?:'
+              - grep:
+                  files: apps/local-ci/src/main.ts
+                  pattern: 'io\.runReview'
+          - grep:
+              files: .github/workflows/*review*.y*ml
+              pattern: '\.blocking'
   - id: ci_failure_explainer
     name: CI failure explainer / investigation agent
     category: Review & merge

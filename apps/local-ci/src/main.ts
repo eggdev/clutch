@@ -9,9 +9,10 @@ import { loadConfig, paths, readPrivate, readSecrets } from '@/config';
 import { api, readToken } from '@/github';
 import type { Outcome, Pull, Target } from '@/plan';
 import { distrust, pullTarget, pushTarget } from '@/plan';
+import { runReview } from '@/review';
 import { fetchMirror, prune, runJob, sweep } from '@/sandbox';
 
-const runtime = { api, fetchMirror, runJob, readSecrets, readPrivate };
+const runtime = { api, fetchMirror, runJob, runReview, readSecrets, readPrivate };
 
 /** The scheduler owns its state directory and job execution boundary. */
 export function createPoller(stateDir = paths.state, overrides: Partial<typeof runtime> = {}) {
@@ -112,22 +113,34 @@ export function createPoller(stateDir = paths.state, overrides: Partial<typeof r
     const width = Math.floor(os.availableParallelism() / config.max_jobs);
     let result: Outcome;
     try {
-      result = await io.runJob({
-        repo,
-        target,
-        job,
-        limits,
-        cpuset: `${at * width}-${at * width + Math.min(limits.cpus, width) - 1}`,
-        overrides: config.action_overrides ?? {},
-        image: config.image,
-        token: config.job_token_file ? io.readPrivate(config.job_token_file).trim() : token,
-        secrets: io.readSecrets(repo),
-        ...(rc.op_environment === undefined ? {} : { environment: rc.op_environment }),
-        vars: rc.vars ?? {},
-        logFile,
-        signal,
-        onStart: () => post('pending', 'Running on local CI'),
-      });
+      if (job === 'agent-review') {
+        await post('pending', 'Running agent review on the host');
+        result = await io.runReview({
+          repo,
+          target,
+          token,
+          config: rc.agent_review ?? {},
+          signal,
+          logFile,
+        });
+      } else {
+        result = await io.runJob({
+          repo,
+          target,
+          job,
+          limits,
+          cpuset: `${at * width}-${at * width + Math.min(limits.cpus, width) - 1}`,
+          overrides: config.action_overrides ?? {},
+          image: config.image,
+          token: config.job_token_file ? io.readPrivate(config.job_token_file).trim() : token,
+          secrets: io.readSecrets(repo),
+          ...(rc.op_environment === undefined ? {} : { environment: rc.op_environment }),
+          vars: rc.vars ?? {},
+          logFile,
+          signal,
+          onStart: () => post('pending', 'Running on local CI'),
+        });
+      }
     } catch (error) {
       console.log(`${key} ${job}: ${String(error)}`);
       result = { state: 'error', description: 'Local CI could not run the job. Read its log.' };
