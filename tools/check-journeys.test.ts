@@ -206,3 +206,26 @@ test('an import without an exported journey call proves no feature coverage', as
     ),
   ).toEqual([]);
 });
+
+for (const name of coreJourneys) {
+  test(`${name} template declares shared steps with valid contract references`, async () => {
+    const template = readFileSync(
+      path.join(
+        import.meta.dir,
+        `../.agents/skills/setup-verification/references/core-journeys/${name}.md`,
+      ),
+      'utf-8',
+    );
+    const source = (template.split('```ts\n')[1]?.split('```')[0] ?? '').replace(
+      '<name from contract.json>',
+      'Invoice',
+    );
+    expect(template).not.toMatch(/\.pw\.ts|\.maestro\.yaml/u);
+    expect(
+      await inRepo(
+        { [`features/account/journeys/${name}.journey.ts`]: source, 'contract.json': contract },
+        checkJourneys,
+      ),
+    ).toEqual([]);
+  });
+}
