@@ -4,7 +4,7 @@ import path from 'node:path';
 import { missingJourneys } from '@tools/check-journeys';
 import { devApps, isUp, urlOf } from '@tools/dev';
 import type { DevApp } from '@tools/dev';
-import { isCore, unprovenCore } from '@tools/journeys/core-proof';
+import { unprovenCore } from '@tools/journeys/core-proof';
 import { hunt } from '@tools/journeys/hunt';
 import { budgetOf, inboxCommandOf, journeys, webDevices } from '@tools/journeys/journeys';
 import type { Journey } from '@tools/journeys/journeys';
@@ -17,6 +17,7 @@ import {
 } from '@tools/journeys/measures';
 import type { DeviceRun } from '@tools/journeys/measures';
 import { nativeMain } from '@tools/journeys/native';
+import { productionJourneys } from '@tools/journeys/production-proof';
 import { webAppOf } from '@tools/journeys/web-app';
 import type { Platform } from '@tools/native/device-host';
 
@@ -218,10 +219,7 @@ export function collect(root: string, selected: ReadonlyArray<Journey>, dir: str
 
 /** The journeys that `id` selects: one by its ID, or each web journey for `--all` and `--hunt`. */
 function select(all: ReadonlyArray<Journey>, id: string | undefined): Array<Journey> | string {
-  if (id === '--production' || id === '--hunt') {
-    return all.filter((item) => item.platform === 'web');
-  }
-  if (id === '--all') {
+  if (id === '--production' || id === '--hunt' || id === '--all') {
     return all.filter((item) => item.platform === 'web');
   }
   const journey = all.find((item) => item.id === id);
@@ -278,18 +276,16 @@ async function runJourneys(
   return unproven.length > 0 ? 1 : 0;
 }
 
-/** Runs only the core journeys against a deployed URL. No core journey means no proof. */
-function runProduction(root: string, found: ReadonlyArray<Journey>, url: string, sink: Sink) {
-  const selected = found.filter((journey) => isCore(root, journey));
+/** Runs the journeys that prove production against a deployed URL. */
+async function runProduction(root: string, found: ReadonlyArray<Journey>, url: string, sink: Sink) {
   const budgets = budgetsOf(root);
   if (typeof budgets === 'string') {
     sink.error(budgets);
     return 1;
   }
-  if (selected.length === 0) {
-    sink.error(
-      'No core journey exists, so production has no proof. Add a journey with a `Core:` line.',
-    );
+  const selected = await productionJourneys(root, found, sink.env, url);
+  if (typeof selected === 'string') {
+    sink.error(selected);
     return 1;
   }
   return runJourneys(root, selected, url, budgets, sink);

@@ -7,10 +7,11 @@ import { defineContract } from '@repo/sync/contract/define';
 import { organizationGroup } from '@repo/sync/contract/engine-groups';
 import { defineGroup } from '@repo/sync/contract/groups';
 import { load, record } from '@repo/sync/contract/record';
-import { mcpRoute } from '@repo/sync/runtime/mcp.server';
+import { mcpRoute, signInCode } from '@repo/sync/runtime/mcp.server';
 import { EventLog, eventLog } from '@repo/sync/service/event-log';
 import { SyncGroups } from '@repo/sync/service/sync-groups';
 import { DatabaseTest } from '@repo/sync/testing/database';
+import { SessionEnded, sessionEndedCode } from '@repo/sync/types/session-ended';
 import { Effect, Layer } from 'effect';
 import { HttpServerRequest, HttpServerResponse } from 'effect/http';
 
@@ -95,20 +96,26 @@ const fileServer = serverChange(fileCard, {
 const reads = mcpRoute([fileServer], [filing]);
 
 /** The actor of every connection in these tests. */
-const signedIn = Layer.succeed(Actors)({ fromHeaders: () => Effect.succeed(actor) });
+const signedIn = Layer.succeed(Actors)({
+  access: 'sign-in',
+  fromHeaders: () => Effect.succeed(actor),
+});
 
 const groups = Layer.succeed(SyncGroups)({
   groupsFor: () => Effect.succeed({ eager: [], lazy: ['space:open'] }),
   canUse: () => Effect.succeed(true),
 });
 
-/** Runs a program with the route's services over a fresh database. */
-function run<A>(program: Effect.Effect<A, unknown, EventLog | Actors | SyncGroups>) {
+/** Runs a program with the route's services over a fresh database, as the actors of `actors`. */
+function run<A>(
+  program: Effect.Effect<A, unknown, EventLog | Actors | SyncGroups>,
+  actors: Layer.Layer<Actors> = signedIn,
+) {
   return Effect.runPromise(
     program.pipe(
       Effect.provide(
         Layer.provideMerge(
-          Layer.mergeAll(eventLog([cards, filing]), groups, signedIn),
+          Layer.mergeAll(eventLog([cards, filing]), groups, actors),
           DatabaseTest(),
         ),
       ),
@@ -270,6 +277,35 @@ test('a call of an unknown tool is a result with isError and the code unknown-co
       structuredContent: { code: 'unknown-command' },
     },
   });
+}, 30_000);
+
+test('a call with no session is HTTP 401 with a JSON-RPC error, and it commits nothing', async () => {
+  // A visitor in public mode: the Layer finds no session.
+  const visitor = Layer.succeed(Actors)({
+    access: 'public',
+    fromHeaders: () => Effect.die(new SessionEnded({ code: sessionEndedCode })),
+  });
+  const call = JSON.stringify({
+    jsonrpc: '2.0',
+    id: 8,
+    method: 'tools/call',
+    params: { name: 'cards_add', arguments: { title: 'Visit' } },
+  });
+  const result = await run(
+    Effect.gen(function* () {
+      const answer = yield* post(call);
+      const log = yield* EventLog;
+      return { answer, head: yield* log.head(actor.organizationId) };
+    }),
+    visitor,
+  );
+  expect(result.answer.status).toBe(401);
+  expect(JSON.parse(result.answer.text)).toEqual({
+    jsonrpc: '2.0',
+    id: 8,
+    error: { code: signInCode, message: 'Sign in to call a tool.' },
+  });
+  expect(result.head).toBe(0);
 }, 30_000);
 
 test('an unknown method is a JSON-RPC error with code -32601', async () => {

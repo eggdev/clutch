@@ -3,9 +3,8 @@ import { Option } from 'effect';
 
 /**
  * The rules of auto-merge, without any GitHub call: the steps, the kinds of
- * pull request, the reasons a PR may not merge, and the comments the
- * Auto-merge workflow posts. tools/github/auto-merge.ts gathers the facts and
- * acts on them.
+ * pull request, the reasons a PR may not merge, and the comments the judge
+ * posts. tools/github/auto-merge.ts gathers the facts and acts on them.
  */
 
 /** An agent's branch starts with this prefix. A person can open a PR from such a branch, so the author counts too. */
@@ -40,6 +39,8 @@ export type Pr = {
 /** The facts a verdict needs. */
 export type Facts = {
   pr: Pr;
+  /** The local CI login, which opens revert PRs in the session. */
+  trusted?: string;
   defaultBranch: string;
   tier: string;
   /** Each required check, with the conclusion of its latest run, `pending` or `missing`. */
@@ -76,8 +77,8 @@ export type Facts = {
 
 /**
  * Whether the PR is an agent's: its head branch starts with `clutch/cl-`, or a
- * bot opened it. The release bot opens each agent PR, so the author is a bot.
- * A PR on a known bot's branch is never an agent's.
+ * bot opened it. A session opens each agent PR as the user, so the branch
+ * decides. A PR on a known bot's branch is never an agent's.
  */
 export function isAgentPr(pr: Pick<Pr, 'headRefName' | 'author'>) {
   return (
@@ -85,15 +86,22 @@ export function isAgentPr(pr: Pick<Pr, 'headRefName' | 'author'>) {
   );
 }
 
-/** Why the PR is neither an agent's nor a bot's, or nothing. */
-export function kindProblem(pr: Pr) {
+/**
+ * Why the PR is neither an agent's nor a bot's, or nothing. A revert PR opens
+ * in the session with the local CI login, `trusted`, so that login may author
+ * one. That proof is only as strong as the login's own credentials.
+ */
+export function kindProblem(pr: Pr, trusted?: string) {
   const bot = botKind(pr.headRefName);
+  if (bot === 'revert' && trusted !== undefined && pr.author.login === trusted) {
+    return null;
+  }
   if (bot) {
     return pr.author.is_bot ? null : `The author of the ${bot} branch is not a bot.`;
   }
   return isAgentPr(pr)
     ? null
-    : 'A person opened this pull request. Open it with `bun run pr open`, so the release bot opens it.';
+    : 'A person opened this pull request from a branch that is not an agent branch. Open it from a `clutch/cl-NNN-<slug>` branch with `bun run pr open`.';
 }
 
 /**
@@ -149,7 +157,7 @@ export function blockers(facts: Facts, step: Step): Array<string> {
   if (pr.baseRefName !== defaultBranch) {
     reasons.push(`The base is ${pr.baseRefName}, not ${defaultBranch}. A stacked PR waits.`);
   }
-  const kind = kindProblem(pr);
+  const kind = kindProblem(pr, facts.trusted);
   if (kind) {
     reasons.push(kind);
   } else {

@@ -6,7 +6,7 @@ import path from 'node:path';
  * The platforms of the release binary. Each archive name carries the platform,
  * so mise's `github:eggdev/clutch` backend picks the right one.
  */
-export const targets = ['linux-x64', 'linux-arm64', 'darwin-x64', 'darwin-arm64'] as const;
+const targets = ['linux-x64', 'linux-arm64', 'darwin-x64', 'darwin-arm64'] as const;
 
 async function exec(cmd: Array<string>, cwd?: string) {
   const proc = Bun.spawn(cmd, {

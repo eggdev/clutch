@@ -9,7 +9,7 @@ import {
   roundsPerTrigger,
   stuckLabel,
 } from '@tools/github/babysit';
-import { actionOf, afterApproval, resolves } from '@tools/github/babysit-answer';
+import { actionOf, afterApproval, localCi, resolves } from '@tools/github/babysit-answer';
 import type { Answer } from '@tools/github/babysit-answer';
 import { apply, outcomeOf } from '@tools/github/babysit-apply';
 import { emptyLog, roundsToday } from '@tools/github/babysit-log';
@@ -303,7 +303,7 @@ test('apply replies in each thread, resolves the answered ones, reruns a flaky c
     .map((c) => /threadId: "(\w+)"/u.exec(c)?.[1]);
   expect(resolved).toEqual(['T1', 'T2']);
   expect(calls.filter((c) => c.includes('/replies')).length).toBe(3);
-  expect(calls.some((c) => c.startsWith('gh run rerun 99 --failed'))).toBe(true);
+  expect(calls.some((c) => c.startsWith(`${localCi()} rerun acme/shop#7 `))).toBe(true);
   expect(
     calls.some((c) => c.startsWith('gh pr comment 7') && c.includes('Babysitter replies')),
   ).toBe(true);

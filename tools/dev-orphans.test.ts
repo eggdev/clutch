@@ -17,6 +17,8 @@ server.listen(Number(process.env.PORT), '127.0.0.1', () => console.log(JSON.stri
     async (root) => {
       const binary = path.join(root, 'node_modules/.bin/portless');
       symlinkSync(path.resolve(import.meta.dirname, '../node_modules/.bin/portless'), binary);
+      // Other Portless runs reap orphaned groups in their store. Give this fixture its own store.
+      const proxy = Bun.serve({ port: 0, fetch: () => new Response('unused proxy') });
       const supervisor = Bun.spawn(
         [
           binary,
@@ -28,12 +30,17 @@ server.listen(Number(process.env.PORT), '127.0.0.1', () => console.log(JSON.stri
         ],
         {
           cwd: root,
-          env: { ...process.env, ...portlessDefaults },
+          env: {
+            ...process.env,
+            ...portlessDefaults,
+            PORTLESS_PORT: String(proxy.port),
+            PORTLESS_STATE_DIR: path.join(root, '.data/portless'),
+          },
           stdout: 'pipe',
           stderr: 'inherit',
         },
       );
-      const foreign = Bun.spawn(['sleep', '30']);
+      const foreign = Bun.spawn(['sleep', '60']);
       try {
         const reader = supervisor.stdout.getReader();
         let output = '';
@@ -44,7 +51,6 @@ server.listen(Number(process.env.PORT), '127.0.0.1', () => console.log(JSON.stri
           }
           output += new TextDecoder().decode(value);
         }
-        reader.releaseLock();
         const app: { pid: number; port: number } = JSON.parse(output.slice(output.indexOf('{')));
         writeRunRecord(root, [supervisor]);
         const saved = JSON.parse(readFileSync(runRecordPath(root), 'utf-8'));
@@ -55,7 +61,14 @@ server.listen(Number(process.env.PORT), '127.0.0.1', () => console.log(JSON.stri
         expect(existsSync(runRecordPath(root))).toBe(true);
         const response = await fetch(`http://127.0.0.1:${app.port}`);
         expect(await response.text()).toBe('app');
-        expect(await stopRun(root, { timeoutMs: 1000 })).toBe(true);
+        expect(await stopRun(root, { timeoutMs: 10_000 })).toBe(true);
+        // The detached app inherited this pipe; EOF means it closed its process output.
+        let closed = false;
+        while (!closed) {
+          const next = await reader.read();
+          closed = next.done;
+        }
+        reader.releaseLock();
         await expect(fetch(`http://127.0.0.1:${app.port}`)).rejects.toThrow();
         expect(existsSync(runRecordPath(root))).toBe(false);
         expect(process.kill(foreign.pid, 0)).toBe(true);
@@ -63,8 +76,9 @@ server.listen(Number(process.env.PORT), '127.0.0.1', () => console.log(JSON.stri
         supervisor.kill();
         foreign.kill();
         await Promise.all([supervisor.exited, foreign.exited]);
-        await stopRun(root, { timeoutMs: 1000 });
+        await stopRun(root, { timeoutMs: 10_000 });
+        await proxy.stop(true);
       }
     },
   );
-}, 15_000);
+}, 30_000);

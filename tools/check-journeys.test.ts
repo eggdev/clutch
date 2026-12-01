@@ -229,3 +229,75 @@ for (const name of coreJourneys) {
     ).toEqual([]);
   });
 }
+
+test('UI-only journeys explicitly opt out of registry references', async () => {
+  expect(await inRepo({ [file]: header('none (UI only)') + body }, checkJourneys)).toEqual([]);
+  expect(
+    await inRepo({ [file]: header('none (UI only), Unknown') + body }, checkJourneys),
+  ).not.toEqual([]);
+});
+
+test('core passwordless sign-in accepts runtime email and inbox actions', async () => {
+  const passwordless = body
+    .replace('open, tap, button, outcome', 'open, tap, button, outcome, email, inboxCode, field')
+    .replace(
+      "tap(button('Next')), outcome('signed-up'",
+      "email(field('Email')), tap(button('Next')), inboxCode(field('Code')), outcome('signed-up'",
+    );
+  expect(
+    await inRepo(
+      { [file]: header('none (UI only)', ' * Core: sign-in\n') + passwordless },
+      checkJourneys,
+    ),
+  ).toEqual([]);
+});
+
+for (const [imports, aliases, action] of [
+  ['tool', '', 'tool(command, {})'],
+  ['tool as invoke', '', 'invoke(command, {})'],
+  ['tool as invoke, webOnly, onSecond', '', "webOnly(onSecond(invoke(command, {})), 'web only')"],
+  ['holds as poolHolds, webOnly', '', "webOnly(poolHolds(record, 'title', []), 'pool')"],
+  ['serverHolds as server', '', "server(load, 'id', 'title', [])"],
+  ['tool as invoke', 'const alias = invoke; const another = alias;', 'another(command, {})'],
+]) {
+  test(`UI-only rejects contract step ${action}`, async () => {
+    const source = `import { journey } from '@repo/journeys/testing/journey';
+import { open, ${imports} } from '@repo/journeys/testing/steps';
+${aliases}
+export const pay = journey('pays', [open('/'), ${action}]);`;
+    const problems = await inRepo({ [file]: header('none (UI only)') + source }, checkJourneys);
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toContain('cannot use tool, holds or serverHolds');
+    expect(
+      await inRepo(
+        { [file]: header('Invoice') + source, 'contract.json': contract },
+        checkJourneys,
+      ),
+    ).toEqual([]);
+  });
+}
+
+test('UI-only rejects a namespaced contract step inside a wrapper', async () => {
+  const source = `import { journey } from '@repo/journeys/testing/journey';
+import * as steps from '@repo/journeys/testing/steps';
+export const pay = journey('pays', [steps.open('/'), steps.webOnly(steps.tool(command, {}), 'web')]);`;
+  expect(await inRepo({ [file]: header('none (UI only)') + source }, checkJourneys)).toHaveLength(
+    1,
+  );
+});
+
+test('notes-sync cannot opt out of its contract references', async () => {
+  const source = readFileSync(
+    path.join(import.meta.dir, '../features/notes/journeys/notes-sync.journey.ts'),
+    'utf-8',
+  ).replace(
+    'Contract: Note, notes/create, notes/rename, notes/of-space',
+    'Contract: none (UI only)',
+  );
+  const problems = await inRepo(
+    { 'features/notes/journeys/notes-sync.journey.ts': source },
+    checkJourneys,
+  );
+  expect(problems).toHaveLength(1);
+  expect(problems[0]).toContain('cannot use tool, holds or serverHolds');
+});

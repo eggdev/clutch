@@ -1,5 +1,12 @@
 {
   "extends": "../../tsconfig.base.json",
-  "compilerOptions": { "noEmit": true, "types": ["bun"], "paths": { "@/*": ["./src/*"] } },
-  "include": ["src/**/*.ts"]
+  "compilerOptions": {
+    "noEmit": true,
+    "types": ["bun"],
+    "paths": {
+      "@/*": ["./src/*"],
+      "@tools/*": ["../../tools/*"]
+    }
+  },
+  "include": ["src/**/*.ts", "../../tools/github/review-rules.ts"]
 }

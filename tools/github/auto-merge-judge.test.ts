@@ -1,13 +1,22 @@
 import { expect, test } from 'bun:test';
 
-import { app, comments, decide, facts, fake, head, merges } from '@tools/github/auto-merge-fake';
+import {
+  app,
+  ciUser,
+  comments,
+  decide,
+  facts,
+  fake,
+  head,
+  merges,
+} from '@tools/github/auto-merge-fake';
 import { blockers, dryRunComment, steps } from '@tools/github/auto-merge-rules';
 import type { Result } from '@tools/github/stack';
 
 test('a person-opened PR on a feature branch is refused and never commented', async () => {
   const person = fake([], { headRefName: 'feature/x' });
   expect(await decide(person, { mode: 'dry-run', step: 'medium' })).toEqual([
-    'Not judged: A person opened this pull request. Open it with `bun run pr open`, so the release bot opens it.',
+    'Not judged: A person opened this pull request from a branch that is not an agent branch. Open it from a `clutch/cl-NNN-<slug>` branch with `bun run pr open`.',
   ]);
   expect([...merges(person.calls), ...comments(person.calls)]).toEqual([]);
 });
@@ -15,9 +24,9 @@ test('a person-opened PR on a feature branch is refused and never commented', as
 test('a bot-authored PR on a feature branch merges at the step low like an agent PR', async () => {
   const gh = fake([], { headRefName: 'feature/x', author: app });
   expect(await decide(gh, { mode: 'on', step: 'low' })).toEqual([
-    'Would auto-merge at the step low.\nQueued the merge.',
+    'Would auto-merge at the step low.\nMerged.',
   ]);
-  expect(merges(gh.calls)).toEqual([`gh pr merge 7 --auto --merge --match-head-commit ${head}`]);
+  expect(merges(gh.calls)).toEqual([`gh pr merge 7 --merge --match-head-commit ${head}`]);
 });
 
 /** A check run that fails validate on the default branch's head, `mainsha`. */
@@ -26,10 +35,9 @@ const redMain: [string, Partial<Result>] = [
   {
     out: JSON.stringify({
       id: 9,
-      name: 'validate',
-      status: 'completed',
-      conclusion: 'failure',
-      app: 'github-actions',
+      context: 'validate',
+      state: 'failure',
+      creator: 'eggdev',
     }),
   },
 ];
@@ -40,9 +48,23 @@ test('a revert of an auto-merged PR merges at every step while main is red', asy
     { headRefName: 'revert/5', author: app },
   );
   expect(await decide(gh, { mode: 'on', step: 'bots' })).toEqual([
-    'Would auto-merge at the step bots.\nQueued the merge.',
+    'Would auto-merge at the step bots.\nMerged.',
   ]);
-  expect(merges(gh.calls)).toEqual([`gh pr merge 7 --auto --merge --match-head-commit ${head}`]);
+  expect(merges(gh.calls)).toEqual([`gh pr merge 7 --merge --match-head-commit ${head}`]);
+});
+
+test('a revert PR that the local CI login opened is judged as a revert, and one from another person is not', async () => {
+  const mine = fake(
+    [['gh api --paginate repos/eggdev/clutch/issues/5/comments', { out: '901\n' }]],
+    { headRefName: 'revert/5', author: { login: ciUser, is_bot: false } },
+  );
+  expect(await decide(mine, { mode: 'on', step: 'medium' })).toEqual([
+    'Would auto-merge at the step medium.\nMerged.',
+  ]);
+  const other = fake([], { headRefName: 'revert/5', author: { login: 'mallory', is_bot: false } });
+  expect(await decide(other, { mode: 'on', step: 'medium' })).toEqual([
+    'Not judged: The author of the revert branch is not a bot.',
+  ]);
 });
 
 test('a revert of a PR that a person merged waits for a person', async () => {
@@ -97,7 +119,7 @@ test('a medium gardening PR may merge at the step bots', async () => {
     author: app,
   });
   expect(await decide(gh, { mode: 'on', step: 'bots' })).toEqual([
-    'Would auto-merge at the step bots.\nQueued the merge.',
+    'Would auto-merge at the step bots.\nMerged.',
   ]);
   expect(merges(gh.calls)).toHaveLength(1);
 });
@@ -158,9 +180,9 @@ test('a medium PR that changes a check script merges with no guardrail hold', as
     { headRefName: 'clutch/cl-123-check-scope', author: app },
   );
   expect(await decide(gh, { mode: 'on', step: 'medium' })).toEqual([
-    'Would auto-merge at the step medium.\nQueued the merge.',
+    'Would auto-merge at the step medium.\nMerged.',
   ]);
-  expect(merges(gh.calls)).toEqual([`gh pr merge 7 --auto --merge --match-head-commit ${head}`]);
+  expect(merges(gh.calls)).toEqual([`gh pr merge 7 --merge --match-head-commit ${head}`]);
 });
 
 test('a failed or running native journey holds, and a skipped one does not', () => {

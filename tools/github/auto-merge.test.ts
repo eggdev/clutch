@@ -1,10 +1,8 @@
 import { expect, test } from 'bun:test';
 
-import { runAutoMerge } from '@tools/github/auto-merge';
 import {
   agent,
   app,
-  args,
   comments,
   decide,
   facts,
@@ -82,7 +80,7 @@ test('a bot-authored PR on any branch is an agent PR, and a clutch/cl- branch st
 test('a person-opened PR is refused, whatever its branch', () => {
   const person = blockers(facts({}, { headRefName: 'feature/x' }), 'medium');
   expect(person).toEqual([
-    'A person opened this pull request. Open it with `bun run pr open`, so the release bot opens it.',
+    'A person opened this pull request from a branch that is not an agent branch. Open it from a `clutch/cl-NNN-<slug>` branch with `bun run pr open`.',
   ]);
   expect(isAgentPr(facts({}, { headRefName: 'feature/x' }).pr)).toBe(false);
 });
@@ -143,9 +141,9 @@ test('on at the step bots queues a Renovate PR with a version-only diff, and say
   const renovate = { headRefName: 'renovate/all-minor', author: app };
   const gh = fake([['bun tools/clutch.ts risk', { out: '{"tier":"one-way-door"}' }]], renovate);
   expect(await decide(gh, { mode: 'on', step: 'bots' })).toEqual([
-    'Would auto-merge at the step bots.\nQueued the merge.',
+    'Would auto-merge at the step bots.\nMerged.',
   ]);
-  expect(merges(gh.calls)).toEqual([`gh pr merge 7 --auto --merge --match-head-commit ${head}`]);
+  expect(merges(gh.calls)).toEqual([`gh pr merge 7 --merge --match-head-commit ${head}`]);
   expect(comments(gh.calls)).toHaveLength(1);
   expect(comments(gh.calls)[0]).toContain(enabledMarker('bots', head));
   const again = fake(
@@ -186,10 +184,9 @@ test('on never queues while a required check is red on main', async () => {
         {
           out: JSON.stringify({
             id: 9,
-            name: 'validate',
-            status: 'completed',
-            conclusion: 'failure',
-            app: 'github-actions',
+            context: 'validate',
+            state: 'failure',
+            creator: 'eggdev',
           }),
         },
       ],
@@ -214,14 +211,12 @@ test('on at the step bots leaves an agent PR to a person, and comments the low v
 test('on at the step low queues a low-risk agent PR, and medium takes a medium one', async () => {
   const low = fake();
   await decide(low, { mode: 'on', step: 'low' });
-  expect(merges(low.calls)).toEqual([`gh pr merge 7 --auto --merge --match-head-commit ${head}`]);
+  expect(merges(low.calls)).toEqual([`gh pr merge 7 --merge --match-head-commit ${head}`]);
   const medium = fake([['bun tools/clutch.ts risk', { out: '{"tier":"medium"}' }]]);
   await decide(medium, { mode: 'on', step: 'low' });
   expect(merges(medium.calls)).toEqual([]);
   await decide(medium, { mode: 'on', step: 'medium' });
-  expect(merges(medium.calls)).toEqual([
-    `gh pr merge 7 --auto --merge --match-head-commit ${head}`,
-  ]);
+  expect(merges(medium.calls)).toEqual([`gh pr merge 7 --merge --match-head-commit ${head}`]);
 });
 
 test('a deleted journey holds a green PR, and a model finding does not', async () => {
@@ -233,7 +228,16 @@ test('a deleted journey holds a green PR, and a model finding does not', async (
   expect(merges(held.calls)).toEqual([]);
   expect(lines[0]).toContain('A journey gets weaker, so the owner decides');
   const flagged = fake([
-    ['gh api repos/eggdev/clutch/check-runs/9/annotations', { out: 'It lowers a budget.\n' }],
+    [
+      'gh api --paginate repos/eggdev/clutch/issues/7/comments',
+      {
+        out: JSON.stringify({
+          id: 9,
+          url: 'https://github.com/eggdev/clutch/pull/7#issuecomment-9',
+          body: `## Agent review\n<!-- clutch-agent-review -->\nHead: ${head}\n- owner \`tools/file-size-budgets.json:3\`: Owner findings: weaker check: It lowers a budget.`,
+        }),
+      },
+    ],
   ]);
   await decide(flagged, { mode: 'on', step: 'medium' });
   expect(merges(flagged.calls)).toHaveLength(1);
@@ -256,7 +260,7 @@ test('dry-run comments the verdict at its step, once per head, and merges nothin
 test('a moved head or off mode acts on nothing', async () => {
   const moved = fake([], { headRefOid: 'ffff' });
   expect(await decide(moved, { mode: 'on', step: 'medium' })).toEqual([
-    `The head moved from ${head} to ffff. The run for the new head decides.`,
+    `The head moved from ${head} to ffff. Judge the new head.`,
   ]);
   expect(moved.calls.some((call) => call.startsWith('bun tools/clutch.ts risk'))).toBe(false);
   const off = fake();
@@ -264,28 +268,6 @@ test('a moved head or off mode acts on nothing', async () => {
     'Would auto-merge at the step medium.',
   ]);
   expect([...merges(off.calls), ...comments(off.calls)]).toEqual([]);
-});
-
-test('with a handoff, on passes the step to the merge job and merges nothing itself', async () => {
-  const gh = fake([], { headRefName: 'renovate/all-minor', author: app });
-  const handed: Array<string> = [];
-  const lines: Array<string> = [];
-  const handoff = (step: string) => {
-    handed.push(step);
-    return Promise.resolve();
-  };
-  expect(
-    await runAutoMerge(
-      args,
-      gh.run,
-      { mode: 'on', step: 'bots' },
-      (line) => lines.push(line),
-      handoff,
-    ),
-  ).toBe(0);
-  expect(handed).toEqual(['bots']);
-  expect(lines).toEqual(['Would auto-merge at the step bots.\nHanded the merge to the merge job.']);
-  expect([...merges(gh.calls), ...comments(gh.calls)]).toEqual([]);
 });
 
 test('the enabled marker keeps the form that clutch metrics reads', () => {
@@ -304,10 +286,9 @@ test('no dry-run comment while a required check is still running', async () => {
       {
         out: JSON.stringify({
           id: 1,
-          name: 'validate',
-          status: 'in_progress',
-          conclusion: null,
-          app: 'github-actions',
+          context: 'validate',
+          state: 'pending',
+          creator: 'eggdev',
         }),
       },
     ],
@@ -318,7 +299,7 @@ test('no dry-run comment while a required check is still running', async () => {
   expect([...merges(running.calls), ...comments(running.calls)]).toEqual([]);
 });
 
-test('a same-named check from another app is no proof, so the Actions run decides', async () => {
+test('a same-named status from another login is no proof, so local CI decides', async () => {
   const spoofed = fake([
     [
       'gh api --paginate repos/eggdev/clutch/commits/a1b2',
@@ -326,18 +307,16 @@ test('a same-named check from another app is no proof, so the Actions run decide
         out: [
           {
             id: 1,
-            name: 'validate',
-            status: 'completed',
-            conclusion: 'failure',
-            app: 'github-actions',
+            context: 'validate',
+            state: 'failure',
+            creator: 'eggdev',
           },
-          { id: 9, name: 'validate', status: 'completed', conclusion: 'success', app: 'other-app' },
+          { id: 9, context: 'validate', state: 'success', creator: 'someone-else' },
           {
             id: 3,
-            name: 'agent-review',
-            status: 'completed',
-            conclusion: 'success',
-            app: 'github-actions',
+            context: 'agent-review',
+            state: 'success',
+            creator: 'eggdev',
           },
         ]
           .map((line) => JSON.stringify(line))

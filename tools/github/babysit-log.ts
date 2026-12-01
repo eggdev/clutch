@@ -1,8 +1,7 @@
 /**
  * The babysitter's trace: one living `## Babysit log` comment on each PR. Its
  * hidden JSON block holds every round, so the next round reads its own
- * history from the PR and needs no other store. The same JSON goes to a
- * workflow artifact for `clutch metrics` and the weekly digest. See
+ * history from the PR and needs no other store. See
  * .agents/skills/babysit-pr/SKILL.md#the-log.
  */
 
@@ -41,7 +40,7 @@ export type Item = {
 
 export type Round = {
   at: string;
-  /** The workflow run, as a URL. */
+  /** The run of the round, as a URL. */
   run: string;
   /** The event that dispatched the round, such as `issue_comment` or `schedule`. */
   event: string;

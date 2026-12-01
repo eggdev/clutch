@@ -69,7 +69,7 @@ export type Plan = {
   ownerNow: Array<OwnerCheck>;
   /** Why no round runs, when none does. */
   skip: string | null;
-  /** True when the caps stop a round that has work. The workflow marks the PR stuck. */
+  /** True when the caps stop a round that has work. The session marks the PR stuck. */
   stuck: boolean;
 };
 

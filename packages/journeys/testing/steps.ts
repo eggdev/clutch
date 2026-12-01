@@ -184,3 +184,21 @@ export function webOnly<S extends Step>(
 ): S & { readonly only: 'web'; readonly why: string } {
   return { ...step, only: 'web', why };
 }
+
+/** Fills the run's unique email address. Repeated calls reuse it. Web only. */
+export function email(target: Target, domain = 'example.test'): Step {
+  if (!/^[a-z0-9.-]+$/iu.test(domain)) {
+    throw new Error('Email needs a valid inbox domain.');
+  }
+  return { do: 'email', target, domain, only: 'web', why: 'The inbox driver supports web only' };
+}
+
+/** Fills the code from the latest email to this run's address. Web only. */
+export function inboxCode(target: Target): Step {
+  return { do: 'inbox-code', target, only: 'web', why: 'The inbox driver supports web only' };
+}
+
+/** Opens the link from the latest email to this run's address. Web only. */
+export function inboxLink(): Step {
+  return { do: 'inbox-link', only: 'web', why: 'The inbox driver supports web only' };
+}

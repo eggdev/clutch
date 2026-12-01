@@ -16,46 +16,27 @@ export async function hasMarker(run: Run, repo: string, pr: string, text: string
   return out.includes(text);
 }
 
-/** What GitHub answers when a PR is in a stack, which only the asynchronous merge API merges. */
+/** What GitHub answers when it will not merge a PR on its own because of its stack. */
 const stackRefusal = /part of a stack/u;
 
 /**
- * Enables GitHub's auto-merge for `sha`, the commit that was judged, and says
- * so once in a comment with the step. `--match-head-commit` makes GitHub
- * refuse when the head moved since the decision. GitHub queues no auto-merge
- * for a PR in a stack, and merges a stack only through the asynchronous merge
- * API, which merges at once. The verdict already found every required check
- * green, so such a PR merges through that API, still only at `sha`.
+ * Merges PR `pr` with a merge commit at `sha`, the commit that was judged, as
+ * the session's `gh` user, and says so once in a comment with the step.
+ * `--match-head-commit` makes GitHub refuse when the head moved since the
+ * decision. A stack merge would not keep that pin, so a PR that GitHub
+ * refuses for its stack is refused here too.
  */
-export async function enableAutoMerge(run: Run, repo: string, pr: string, sha: string, step: Step) {
-  const queued = await run([
-    'gh',
-    'pr',
-    'merge',
-    pr,
-    '--auto',
-    '--merge',
-    '--match-head-commit',
-    sha,
-  ]);
-  if (!queued.ok) {
-    if (!stackRefusal.test(queued.err || queued.out)) {
-      throw new Error(`gh pr merge ${pr} failed: ${queued.err || queued.out}`);
-    }
-    await gh(
-      run,
-      'api',
-      '--method',
-      'PUT',
-      `repos/${repo}/pulls/${pr}/merge-async`,
-      '-f',
-      'merge_method=merge',
-      '-f',
-      `sha=${sha}`,
+export async function mergeJudged(run: Run, repo: string, pr: string, sha: string, step: Step) {
+  const merged = await run(['gh', 'pr', 'merge', pr, '--merge', '--match-head-commit', sha]);
+  if (!merged.ok) {
+    throw new Error(
+      stackRefusal.test(merged.err || merged.out)
+        ? `GitHub refuses #${pr} as part of a stack. Merge the bottom PR of the stack first; GitHub retargets the next one to the default branch.`
+        : `gh pr merge ${pr} failed: ${merged.err || merged.out}`,
     );
   }
   if (!(await hasMarker(run, repo, pr, enabledMarker(step, sha)))) {
-    const body = `${enabledMarker(step, sha)}\n**Auto-merge:** queued at ${sha.slice(0, 7)}, at the step \`${step}\`. GitHub merges it with a merge commit once the required checks pass. To stop it, run \`gh pr merge --disable-auto ${pr}\`.`;
+    const body = `${enabledMarker(step, sha)}\n**Auto-merge:** merged at ${sha.slice(0, 7)}, at the step \`${step}\`, with every required check green.`;
     await gh(run, 'pr', 'comment', pr, '--body', body);
   }
 }

@@ -56,8 +56,8 @@ the merge, itself.
 | `bun run pr babysit <number> --answers <file>`           | You decided, fixed, validated and pushed. It replies, resolves, reruns flaky checks, logs and says when to ask the owner in the session's thread. | Replying and resolving each thread by hand. |
 | `bun run pr sync <number>`                               | The base moved, or the tracker conflicts.            | A manual rebase, tracker fix, validate and push. |
 | `bun run pr ready <id> <number>`                         | Optional, once the PR exists: it adds the PR link to the issue. | `clutch issues set ... done`, commit and push.  |
-| `bun run pr merge <number> [--owner]`                    | The PR is ready. It dispatches the auto-merge judge, waits for the merge, the release and CI on `main`, and starts the revert when `main` goes red. `--owner` only on the owner's word. | `gh pr merge`, `gh stack merge` and watching `main` by hand. |
-| `bun run pr revert <number>`                             | A merged PR must come out. It starts the Revert workflow and names the revert PR. | A hand-made `git revert` and PR.                |
+| `bun run pr merge <number> [--owner]`                    | The PR is ready. It runs the auto-merge judge in the session with the default branch's settings, merges as the user, runs the release and the deploy, and prints local CI's status of `main`. `--owner` only on the owner's word. | `gh pr merge`, `gh stack merge`, `bun run release` and checking `main` by hand. |
+| `bun run pr revert <number>`                             | A merged PR must come out. It opens the revert PR in a temporary worktree, as the user, and names it. | A hand-made `git revert` and PR.                |
 | `bun run pr ask --title TEXT --body-file FILE` | The owner must decide and no T3 thread can reach them. It opens one `needs-owner` issue in the fixed question form. | A PR comment or a review request. |
 
 ## Measure
@@ -72,17 +72,18 @@ reactions for the owner.
 ## Release
 
 Each merge to the default branch is a release. `pr open` writes the
-changeset from the PR title, and the release workflow does the rest. See
-[releases](../../../../docs/contributing/setup/releases.md).
+changeset from the PR title, and `pr merge` runs the release after the merge.
+See [releases](../../../../docs/contributing/setup/releases.md).
 
 | Command                                | Use it when                                  | It replaces                          |
 | -------------------------------------- | -------------------------------------------- | ------------------------------------ |
-| `bun run pr revert <number>`, or the `revert` label on a merged PR | A merged PR must come out. | A hand-made `git revert` and PR. |
+| `bun run release` | `pr merge` could not release, or changesets wait on the default branch. It releases `origin`'s default branch from a temporary worktree. | Bumping the version, the changelog and the tag by hand. |
+| `bun run pr revert <number>` | A merged PR must come out. | A hand-made `git revert` and PR. |
 
 ## Do not hand-roll
 
 - A loop of `gh pr checks` or `sleep`. Use `pr wait`.
-- Digging in `gh run view --log`. Use `pr failures`.
+- Digging in local CI's log folder. Use `pr failures`.
 - `gh pr merge` or `gh stack merge`. Use `pr merge`, which handles stacks.
 - Committing `TRACKER.md` in a PR. The release writes it on `main`.
 - `gh api` writes to a ruleset. Use `clutch ruleset --apply`.

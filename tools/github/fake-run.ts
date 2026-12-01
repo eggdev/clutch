@@ -1,6 +1,12 @@
+import { mkdir, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+
 import type { Clock } from '@tools/github/github';
+import { logOf } from '@tools/github/local-ci';
+import type { AfterMerge } from '@tools/github/merge';
 import type { Result, Run } from '@tools/github/stack';
 import { ownerLogin } from '@tools/github/status';
+import type { Released } from '@tools/release/publish';
 
 /**
  * A fake runner for `gh` and `git`. Each answer matches a command by prefix,
@@ -42,16 +48,112 @@ export function fakeClock(): Clock & { slept: number } {
 }
 
 export const noWrite = () => Promise.resolve();
+
+/**
+ * The release and the deploy after `pr merge`, recorded in order. Each says
+ * what `outcome` and `code` give, or throws `throws`.
+ */
+export function fakeShip(
+  options: {
+    outcome?: Released['outcome'];
+    code?: number;
+    throws?: 'release' | 'deploy';
+  } = {},
+) {
+  const calls: Array<string> = [];
+  const after: AfterMerge = {
+    release: () => {
+      calls.push('release');
+      if (options.throws === 'release') {
+        return Promise.reject(new Error('the release push failed'));
+      }
+      const outcome = options.outcome ?? 'nothing';
+      console.log(`release: ${outcome}`);
+      const released: Record<Released['outcome'], Released> = {
+        released: { outcome: 'released', version: '1.2.0', notes: '' },
+        raced: { outcome: 'raced', message: 'main moved' },
+        tracker: { outcome: 'tracker' },
+        nothing: { outcome: 'nothing' },
+      };
+      return Promise.resolve(released[outcome]);
+    },
+    deploy: (sha) => {
+      calls.push(`deploy ${sha}`);
+      if (options.throws === 'deploy') {
+        return Promise.reject(new Error('the deploy lock is held'));
+      }
+      console.log(`deploy: ${options.code ?? 0}`);
+      return Promise.resolve(options.code ?? 0);
+    },
+  };
+  return { after, calls };
+}
 export const trunk: [string, Partial<Result>] = ['gh repo view', { out: 'main\n' }];
 
-/** The "Owner review needed" annotations of the latest agent-review run on `sha`, as auto-merge reads them. */
-export const findingsOn = (
-  sha: string,
-  messages: Array<string>,
-): Array<[string, Partial<Result>]> => [
-  [`gh api repos/{owner}/{repo}/commits/${sha}/check-runs`, { out: messages.length ? '42' : '' }],
-  ['gh api repos/{owner}/{repo}/check-runs/42/annotations', { out: messages.join('\n') }],
+/**
+ * An agent review comment, as the local agent review posts it. See
+ * docs/contributing/agent-review.md. With no findings it says `No findings.`
+ */
+export const agentReview = (head: string, findings: Array<string> = []) =>
+  [
+    '## Agent review',
+    '<!-- clutch-agent-review -->',
+    `Head: ${head}`,
+    ...(findings.length > 0 ? findings : ['No findings.']),
+  ].join('\n');
+
+/** A sample review: one finding at each level, in the exact format. */
+export const sampleFindings = [
+  '- blocking `tools/github/merge.ts:42`: Docs move with the behavior: the merge page still names the workflow.',
+  '- owner `tools/file-size-budgets.json:7`: Owner findings: weaker check: the budget of merge.ts rises.',
+  '- note `tools/github/status.ts:3`: One door for each decision: the owner login is read twice.',
 ];
+
+/** The login that local CI, and so agent review, posts with in these tests. */
+const ciUser = 'eggdev';
+
+/** The link of comment `index` of PR `number`, as `commentsOf` lists it. */
+export const commentUrl = (number: string, index: number) =>
+  `https://github.com/acme/shop/pull/${number}#issuecomment-${index}`;
+
+/** The comments of PR `number` with `bodies`, as the issues comments API lists them. */
+export const commentsOf = (number: string, ...bodies: Array<string>): [string, Partial<Result>] => [
+  `gh api --paginate repos/{owner}/{repo}/issues/${number}/comments`,
+  {
+    out: bodies
+      .map((body, index) =>
+        JSON.stringify({ id: index + 1, url: commentUrl(number, index + 1), body, login: ciUser }),
+      )
+      .join('\n'),
+  },
+];
+
+/**
+ * The records that make comment `index` of PR `number` the trusted review of
+ * `head`: the `agent-review` status from the local CI login, and local CI's
+ * log under `root`, which this writes.
+ */
+export async function trustReview(
+  root: string,
+  review: { number: string; head: string; index?: number; blocking?: number },
+): Promise<Array<[string, Partial<Result>]>> {
+  const { number, head, index = 1, blocking = 0 } = review;
+  const log = logOf(root, 'acme/shop', head, 'agent-review');
+  await mkdir(path.dirname(log), { recursive: true });
+  await writeFile(log, 'Agent review CLI completed\n');
+  const status = {
+    id: 1,
+    context: 'agent-review',
+    state: blocking > 0 ? 'failure' : 'success',
+    description: `${blocking} blocking findings; ${commentUrl(number, index)}`,
+    creator: ciUser,
+  };
+  return [
+    ['gh repo view --json nameWithOwner', { out: 'acme/shop\n' }],
+    ['gh api user', { out: `${ciUser}\n` }],
+    [`gh api --paginate repos/acme/shop/commits/${head}/statuses`, { out: JSON.stringify(status) }],
+  ];
+}
 
 /** A review as `merge` and `status` read it from the pulls reviews API. */
 export type Reviewed = { login: string; state: string; commit: string };

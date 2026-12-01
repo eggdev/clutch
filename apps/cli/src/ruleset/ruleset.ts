@@ -13,7 +13,7 @@ function isMap(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-/** An `actor_id` such as `vars.CLUTCH_APP_ID` names a repository variable that holds the id. */
+/** An `actor_id` such as `vars.APP_ID` names a repository variable that holds the id. */
 const variableRef = /^vars\.([A-Z][A-Z0-9_]*)$/u;
 
 /** Each ruleset file in `root`, by file name. A repository without the folder has none. */
@@ -73,7 +73,7 @@ export async function resolveRuleset(ruleset: Ruleset, repo: string, gh: Gh) {
       actors.push({ ...actor, actor_id: Number(value) });
     } else {
       notes.push(
-        `${ref[1]} is not set, so the ruleset leaves out the ${actor.actor_type} bypass actor. See docs/contributing/setup/releases.md#the-release-bot.`,
+        `${ref[1]} is not set, so the ruleset leaves out the ${actor.actor_type} bypass actor.`,
       );
     }
   }

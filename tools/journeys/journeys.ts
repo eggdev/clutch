@@ -3,6 +3,7 @@ import path from 'node:path';
 
 import { journeyKinds } from '@repo/journeys/types/catalog';
 import type { coreJourneys } from '@repo/journeys/types/catalog';
+import ts from 'typescript';
 import { parse } from 'yaml';
 
 /**
@@ -161,16 +162,6 @@ export function headerOf(source: string): Array<string> {
     .map((line) => line.replace(/^# ?/u, '').trimEnd());
 }
 
-/** The lines of a journey after its header: the code that runs. */
-export function bodyOf(source: string): string {
-  const lines = source.split('\n');
-  if (lines[0]?.trim() === '/**') {
-    return lines.slice(lines.findIndex((line) => line.trim() === '*/') + 1).join('\n');
-  }
-  const comments = lines.findIndex((line) => !line.startsWith('#'));
-  return comments === -1 ? '' : lines.slice(comments).join('\n');
-}
-
 /** The value of a `Name: value` line in a journey header. */
 export function fieldOf(header: ReadonlyArray<string>, name: string): string | undefined {
   const line = header.find((item) => item.startsWith(`${name}:`));
@@ -182,4 +173,59 @@ export function budgetOf(root: string, journey: Journey): number {
   const value = fieldOf(headerOf(readFileSync(path.join(root, journey.file), 'utf-8')), 'Budget');
   const seconds = Number(value?.replace(/\s*s$/u, ''));
   return Number.isInteger(seconds) && seconds > 0 ? seconds : defaultBudgetSeconds;
+}
+
+/** Find contract builders through import/local aliases, including calls nested in wrappers. */
+export function hasContractSteps(source: ts.SourceFile): boolean {
+  const names = new Map<string, string>();
+  const aliases: Array<ts.VariableDeclaration> = [];
+  function collect(node: ts.Node) {
+    if (
+      ts.isImportDeclaration(node) &&
+      ts.isStringLiteral(node.moduleSpecifier) &&
+      node.moduleSpecifier.text === '@repo/journeys/testing/steps'
+    ) {
+      const bindings = node.importClause?.namedBindings;
+      if (bindings && ts.isNamedImports(bindings)) {
+        for (const item of bindings.elements) {
+          names.set(item.name.text, (item.propertyName ?? item.name).text);
+        }
+      } else if (bindings && ts.isNamespaceImport(bindings)) {
+        names.set(bindings.name.text, '*');
+      }
+    }
+    if (ts.isVariableDeclaration(node)) {
+      aliases.push(node);
+    }
+    ts.forEachChild(node, collect);
+  }
+  collect(source);
+  function nameOf(node: ts.Node): string | undefined {
+    if (ts.isIdentifier(node)) {
+      return names.get(node.text);
+    }
+    if (ts.isParenthesizedExpression(node)) {
+      return nameOf(node.expression);
+    }
+    return ts.isPropertyAccessExpression(node) && nameOf(node.expression) === '*'
+      ? node.name.text
+      : undefined;
+  }
+  for (let size = -1; size !== names.size;) {
+    ({ size } = names);
+    for (const item of aliases) {
+      const name = item.initializer && nameOf(item.initializer);
+      if (name && ts.isIdentifier(item.name) && !names.has(item.name.text)) {
+        names.set(item.name.text, name);
+      }
+    }
+  }
+  const contractBuilders = new Set(['tool', 'holds', 'serverHolds']);
+  function usesContract(node: ts.Node): boolean {
+    return (
+      (ts.isCallExpression(node) && contractBuilders.has(nameOf(node.expression) ?? '')) ||
+      (ts.forEachChild(node, usesContract) ?? false)
+    );
+  }
+  return usesContract(source);
 }

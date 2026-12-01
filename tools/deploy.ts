@@ -1,37 +1,43 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { writeFile } from 'node:fs/promises';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import {
-  mergedPr,
-  pullOf,
-  revertStarted,
-  revertable,
-  startRevert,
-} from '@tools/github/auto-revert';
-import type { Pull } from '@tools/github/auto-revert';
-import { botKind } from '@tools/github/bot-rule';
-import { must } from '@tools/github/github';
+import { lock, stateDir } from '@tools/deploy-lock';
+import { defaultBranch, must } from '@tools/github/github';
 import { ask } from '@tools/github/needs-owner';
-import type { Run } from '@tools/github/stack';
+import type { Result, Run as GitHubRun } from '@tools/github/stack';
 import { parse } from 'yaml';
 
 /**
- * Deploys a green `main` and proves it, from `.github/workflows/deploy.yml`.
- * `deploy:` in clutch.yaml names the command and the production URL:
+ * Deploys a green commit of `main` and proves it, from this machine.
+ * `deploy:` in clutch.yaml names the command, the production URL and, when
+ * production can report it, the URL of its deployed revision:
  *
- * - `run` deploys. A project that names a deploy and fails it is red, so a
- *   skipped deploy cannot look green.
- * - `prove` runs the core journeys on production, and runs them once more on
- *   a failure. A second failure marks the deploy red. It reverts the PR of the
- *   commit when auto-merge merged it, as a red CI run does. When no revert is
- *   possible, it opens one question for the owner that names the commit.
+ * - `deploy` deploys the tip of the remote default branch, and refuses any
+ *   other commit, so it never rolls back newer work. It checks the tip
+ *   out in a temporary worktree, runs the command there, and runs the core
+ *   journeys on production, once more on a failure. One deploy runs at a time
+ *   on the machine. It posts the result as the `deploy` commit status, for
+ *   people to read. When the deploy or its proof fails, it opens one question
+ *   for the owner that names the commit. It reverts nothing: the owner
+ *   reverts with `bun run pr revert <number>`.
  * - `check` fails a project past kickoff with a shippable app and no deploy.
  *
  * See docs/principles/proof-gates-code.md#a-gate-with-no-proof-fails.
  */
-export type Deploy = { command: Array<string>; url: string };
+export type Deploy = {
+  command: Array<string>;
+  url: string;
+  /** A URL whose body is the commit that production runs. */
+  revision?: string;
+};
+
+/** The GitHub helpers' runner, which can also run a command in `cwd`. */
+type Run = (
+  command: Array<string>,
+  options?: Parameters<GitHubRun>[1] & { cwd?: string },
+) => Promise<Result>;
 
 export function deployOf(root: string) {
   const file = path.join(root, 'clutch.yaml');
@@ -64,34 +70,43 @@ export function deployProblem(root: string) {
     : null;
 }
 
-/** Deploys. Returns the exit code. */
-export async function runDeploy(root: string, run: Run, log: (line: string) => void) {
-  const deploy = deployOf(root);
-  if (!deploy) {
-    log('::notice title=No deploy::clutch.yaml names no `deploy:`. Nothing deployed.');
-    return 0;
-  }
-  const result = await run(deploy.command);
-  if (!result.ok) {
-    log(`::error title=Deploy failed::${result.err || result.out}`);
-    return 1;
-  }
-  return 0;
+/** The commit status that shows the result of each deploy. It is for people to read and decides nothing. */
+export const deployContext = 'deploy';
+
+/** Posts the `deploy` commit status of `sha`. */
+async function postStatus(
+  run: Run,
+  repo: string,
+  sha: string,
+  state: 'success' | 'failure',
+  description: string,
+) {
+  await must(run, [
+    'gh',
+    'api',
+    '--method',
+    'POST',
+    `repos/${repo}/statuses/${sha}`,
+    '-f',
+    `state=${state}`,
+    '-f',
+    `context=${deployContext}`,
+    '-f',
+    `description=${description}`,
+  ]);
 }
 
-const body = (sha: string, url: string, why: string, output: string) => `## Goal
+const body = (sha: string, url: string, failure: string, output: string) => `## Goal
 
-Production at ${url} fails its core journeys after deploying ${sha}.
-
-No automatic revert started: ${why}
+Production at ${url} failed after the deploy of ${sha}: ${failure}
 
 ## Options
 
-A. Revert the merge. B. Fix forward on a new PR.
+A. Revert the PR of the merge with \`bun run pr revert <number>\`. B. Fix forward on a new PR.
 
 ## What each option changes for users
 
-A restores the last good build now. B leaves the failure live until the fix ships.
+A restores the last good build. B leaves the failure live until the fix ships.
 
 ## My pick
 
@@ -101,141 +116,152 @@ ${output.slice(-1500)}
 `;
 
 /**
- * Whether `pull` is itself a revert: a `revert/<number>` PR of the Revert
- * workflow, or a PR whose title starts with "revert". Its revert would undo the
- * fix, and a second failure would revert again, so a person decides instead.
+ * Whether production reports `sha` at the revision URL. With no revision URL,
+ * the journeys alone prove the deploy.
  */
-function isRevert(pull: Pull) {
-  return botKind(pull.headRefName) === 'revert' || /^revert\b/iu.test(pull.title ?? '');
-}
-
-/**
- * Whether production was proven before the Deploy run `runId`: the last
- * finished Deploy run before it passed. A cancelled or skipped run says
- * nothing, so it is passed over. Deploy runs one at a time, so run ids keep
- * their order.
- */
-async function provenBefore(run: Run, repo: string, runId: string) {
-  const runs = JSON.parse(
-    await must(run, [
-      'gh',
-      'run',
-      'list',
-      '--repo',
-      repo,
-      '--workflow',
-      'deploy.yml',
-      '--limit',
-      '20',
-      '--json',
-      'databaseId,conclusion,status',
-    ]),
-  ) as Array<{ databaseId: number; conclusion: string; status: string }>;
-  const previous = runs.find(
-    (deploy) =>
-      deploy.databaseId < Number(runId) &&
-      deploy.status === 'completed' &&
-      ['success', 'failure'].includes(deploy.conclusion),
-  );
-  return previous?.conclusion === 'success';
-}
-
-/**
- * After production failed its core journeys twice on the deploy of `sha`,
- * starts the same revert as a red CI run: of the PR that auto-merge merged,
- * or of an agent's PR. Returns null when the revert started, or already had.
- * Otherwise it returns why not, and the caller asks the owner: a person merged
- * the PR, the PR is a revert, the commit has no PR, production was not proven
- * before, or the revert could not start. The caller already ran the journeys
- * twice, so one flaky run reverts nothing. See
- * docs/contributing/operations/rollback.md#auto-revert.
- */
-async function revertAfterProof(
-  run: Run,
-  options: {
-    sha: string;
-    log: (text: string) => void;
-    env: Record<string, string | undefined>;
-  },
-): Promise<string | null> {
-  const { sha, log, env } = options;
-  const repo = env['GITHUB_REPOSITORY'];
-  const runId = env['GITHUB_RUN_ID'];
-  const branch = env['GITHUB_REF_NAME'];
-  if (!repo || !runId || !branch) {
-    return 'this run is not a Deploy run on GitHub Actions.';
+async function reportsRevision(config: Deploy, sha: string) {
+  if (!config.revision) {
+    return null;
   }
   try {
-    const { merge, pr } = await mergedPr(run, repo, sha);
-    if (!pr) {
-      return `${merge.slice(0, 7)} is not the merge of a pull request.`;
-    }
-    const pull = await pullOf(run, repo, pr);
-    if (isRevert(pull)) {
-      return `#${pr} is itself a revert, so a second revert would loop.`;
-    }
-    if (await revertStarted(run, repo, pr)) {
-      log(`The revert of #${pr} already started. Drive its revert PR, revert/${pr}, to the merge.`);
-      return null;
-    }
-    if (!(await revertable(run, repo, pr, pull))) {
-      return `a person merged #${pr}, so it gets no automatic revert.`;
-    }
-    if (!(await provenBefore(run, repo, runId))) {
-      return `the deploy before ${sha.slice(0, 7)} was not proven, so no single PR broke production.`;
-    }
-    await startRevert(run, {
-      repo,
-      pr,
-      branch,
-      comment: `Production failed its core journeys twice after the deploy of ${sha.slice(0, 7)}, and it was proven before. The Revert workflow opens the revert PR. Run: https://github.com/${repo}/actions/runs/${runId}`,
-      started: `Production failed its core journeys after #${pr}. Started its revert.`,
-      log,
-    });
-    return null;
+    const response = await fetch(config.revision);
+    const text = await response.text();
+    const reported = text.trim();
+    return response.ok && reported.length >= 7 && sha.startsWith(reported)
+      ? null
+      : `${config.revision} reports ${JSON.stringify(reported.slice(0, 80))}, not ${sha}.`;
   } catch (error) {
-    return `the revert could not start: ${error instanceof Error ? error.message : String(error)}`;
+    return `${config.revision} could not be read: ${error instanceof Error ? error.message : String(error)}`;
   }
 }
 
-/** Proves production. Returns the exit code. */
-export async function prove(
+/** Runs the deploy command in the worktree `dir`, then proves production. Returns the exit code. */
+async function shipAndProve(
+  run: Run,
+  options: {
+    config: Deploy;
+    dir: string;
+    repo: string;
+    sha: string;
+    log: (line: string) => void;
+  },
+) {
+  const { config, dir, repo, sha, log } = options;
+  /** Posts the red `status`, then asks the owner once about `failure`. Returns the exit code. */
+  const failed = async (status: string, failure: string, output: string) => {
+    log(failure);
+    await postStatus(run, repo, sha, 'failure', status);
+    const file = path.join(tmpdir(), `deploy-${sha}.md`);
+    await writeFile(file, body(sha, config.url, failure, output));
+    await ask(run, `Production failed after the deploy of ${sha.slice(0, 7)}`, file);
+    return 1;
+  };
+  const shipped = await run(config.command, { cwd: dir });
+  if (!shipped.ok) {
+    const output = shipped.err || shipped.out;
+    return failed('The deploy command failed.', `The deploy failed: ${output}`, output);
+  }
+  const wrong = await reportsRevision(config, sha);
+  if (wrong) {
+    return failed(
+      'Production does not report the deployed commit.',
+      `Production does not run the deployed commit: ${wrong}`,
+      '',
+    );
+  }
+  const journeys = ['bun', 'tools/journeys/run.ts', '--production', config.url];
+  const first = await run(journeys, { cwd: dir });
+  if (first.ok) {
+    await postStatus(run, repo, sha, 'success', `Proven on ${config.url}.`);
+    return 0;
+  }
+  const again = await run(journeys, { cwd: dir });
+  if (again.ok) {
+    log('Production journey flake: it failed once and passed on the rerun.');
+    await postStatus(run, repo, sha, 'success', `Proven on ${config.url} after one rerun.`);
+    return 0;
+  }
+  return failed(
+    'The core journeys failed twice on production.',
+    `The production proof failed: ${config.url} failed its core journeys twice.`,
+    again.err || again.out,
+  );
+}
+
+/**
+ * Deploys the tip of the remote default branch, with the clutch.yaml of the
+ * checkout at `root`, and proves it. Returns the exit code. A given `sha` must
+ * be that tip: a deploy of an older commit would roll back newer work, so it
+ * is refused. With no `deploy:` it does nothing and posts no status.
+ */
+export async function deploy(
   root: string,
   run: Run,
-  sha: string,
+  sha: string | undefined,
   log: (line: string) => void,
-  env: Record<string, string | undefined> = process.env,
 ) {
-  const deploy = deployOf(root);
-  if (!deploy) {
-    log('::notice title=No deploy::clutch.yaml names no `deploy:`. Nothing to prove.');
+  const config = deployOf(root);
+  if (!config) {
+    log('clutch.yaml names no `deploy:`. Nothing deployed.');
     return 0;
   }
-  const journeys = ['bun', 'tools/journeys/run.ts', '--production', deploy.url];
-  const first = await run(journeys);
-  if (first.ok) {
-    return 0;
+  const repo = await must(run, [
+    'gh',
+    'repo',
+    'view',
+    '--json',
+    'nameWithOwner',
+    '--jq',
+    '.nameWithOwner',
+  ]);
+  const state = stateDir(repo);
+  const unlock = await lock(state, log);
+  const dir = await mkdtemp(path.join(tmpdir(), 'clutch-deploy-'));
+  try {
+    const branch = await defaultBranch(run);
+    const main = `refs/remotes/origin/${branch}`;
+    await must(run, [
+      'git',
+      '-C',
+      root,
+      'fetch',
+      '--quiet',
+      'origin',
+      `+refs/heads/${branch}:${main}`,
+    ]);
+    const tip = await must(run, ['git', '-C', root, 'rev-parse', '--verify', `${main}^{commit}`]);
+    const commit =
+      sha === undefined
+        ? tip
+        : await must(run, ['git', '-C', root, 'rev-parse', '--verify', `${sha}^{commit}`]);
+    if (commit !== tip) {
+      log(
+        `${sha} is not the tip of origin/${branch} (${tip.slice(0, 7)}), so it is not deployed: it would roll back newer work. Deploy the tip with \`bun tools/deploy.ts deploy\`.`,
+      );
+      return 1;
+    }
+    // Exactly the commit: no uncommitted change of the checkout ships.
+    await must(run, ['git', '-C', root, 'worktree', 'add', '--quiet', '--detach', dir, commit]);
+    const installed = await run(['bun', 'install', '--frozen-lockfile', '--ignore-scripts'], {
+      cwd: dir,
+    });
+    if (!installed.ok) {
+      throw new Error(
+        `bun install failed in the deploy worktree: ${installed.err || installed.out}`,
+      );
+    }
+    return await shipAndProve(run, { config, dir, repo, sha: commit, log });
+  } finally {
+    await run(['git', '-C', root, 'worktree', 'remove', '--force', dir]);
+    await rm(dir, { recursive: true, force: true });
+    await unlock();
   }
-  const again = await run(journeys);
-  if (again.ok) {
-    log('::warning title=Production journey flake::It failed once and passed on the rerun.');
-    return 0;
-  }
-  log(`::error title=Production proof failed::${deploy.url} failed its core journeys twice.`);
-  // A revert can be paid back, so the owner is asked only when none can start.
-  const why = await revertAfterProof(run, { sha, log, env });
-  if (why === null) {
-    return 1;
-  }
-  log(`No automatic revert: ${why}`);
-  const file = path.join(tmpdir(), `deploy-${sha}.md`);
-  await writeFile(file, body(sha, deploy.url, why, again.err || again.out));
-  await ask(run, `Production failed its core journeys after ${sha.slice(0, 7)}`, file);
-  return 1;
 }
 
-const spawnRun: Run = async (command) => {
-  const child = Bun.spawn(command, { stdout: 'pipe', stderr: 'pipe' });
+/** Runs a command, in `cwd` when given. */
+export const spawnRun: Run = async (command, options) => {
+  const cwd = options?.cwd === undefined ? {} : { cwd: options.cwd };
+  const child = Bun.spawn(command, { ...cwd, stdout: 'pipe', stderr: 'pipe' });
   const [out, err, code] = await Promise.all([
     new Response(child.stdout).text(),
     new Response(child.stderr).text(),
@@ -245,12 +271,10 @@ const spawnRun: Run = async (command) => {
 };
 
 if (import.meta.main) {
-  const [action, sha = ''] = process.argv.slice(2);
+  const [action, sha] = process.argv.slice(2);
   const root = process.cwd();
-  if (action === 'run') {
-    process.exitCode = await runDeploy(root, spawnRun, console.log);
-  } else if (action === 'prove') {
-    process.exitCode = await prove(root, spawnRun, sha, console.log);
+  if (action === 'deploy') {
+    process.exitCode = await deploy(root, spawnRun, sha, console.log);
   } else if (action === 'check') {
     const problem = deployProblem(root);
     if (problem) {
@@ -258,7 +282,7 @@ if (import.meta.main) {
       process.exitCode = 1;
     }
   } else {
-    console.error('Usage: bun tools/deploy.ts run | prove <sha> | check');
+    console.error('Usage: bun tools/deploy.ts deploy [<sha>] | check');
     process.exitCode = 2;
   }
 }

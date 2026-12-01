@@ -1,13 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  chmodSync,
-  existsSync,
-  mkdtempSync,
-  mkdirSync,
-  readFileSync,
-  writeFileSync,
-} from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
 import {
@@ -191,88 +183,4 @@ describe('the widened triggers', () => {
       });
     }
   }
-});
-
-/** The run script of a step of agent-review.yml: the indented block under its `run: |`. */
-const stepScript = (name: string) => {
-  const lines = read('.github/workflows/agent-review.yml').split('\n');
-  const start = lines.findIndex(
-    (line, at) =>
-      line.trim() === 'run: |' && lines.slice(0, at).some((l) => l.includes(`name: ${name}`)),
-  );
-  const body = lines.slice(start + 1);
-  const indent = /^ */u.exec(body[0] ?? '')?.[0] ?? '';
-  const end = body.findIndex((line) => line.trim() && !line.startsWith(indent));
-  return body
-    .slice(0, end)
-    .map((line) => line.slice(indent.length))
-    .join('\n');
-};
-
-/**
- * A checkout whose bunfig.toml preload writes a marker, the tool folder that the
- * step before prepares, and a `mise` that only runs its command.
- */
-const setUp = (withPage: boolean) => {
-  const base = mkdtempSync(path.join(tmpdir(), 'review-rules-'));
-  const at = (...parts: Array<string>) => path.join(base, ...parts);
-  for (const dir of ['checkout/docs/contributing', 'checkout/tools', 'tools', 'bin']) {
-    mkdirSync(at(dir), { recursive: true });
-  }
-  const files: Record<string, string> = {
-    'checkout/bunfig.toml': 'preload = ["./pr-code.ts"]\n',
-    'checkout/pr-code.ts': `require('node:fs').writeFileSync(${JSON.stringify(at('ran'))}, '');\n`,
-    'checkout/tools/guardrail-files.json': read('tools/guardrail-files.json'),
-    'tools/review-rules.ts': read('tools/github/review-rules.ts'),
-    'tools/bunfig.toml': '',
-    'bin/mise': '#!/bin/sh\n[ "$1" = exec ] && shift && [ "$1" = -- ] && shift\nexec "$@"\n',
-    'pr.diff': diffOf([{ file: 'oxlint.config.ts' }]),
-    ...(withPage ? { [`checkout/${reviewPage}`]: realPage } : {}),
-  };
-  for (const [file, content] of Object.entries(files)) {
-    writeFileSync(at(file), content);
-  }
-  chmodSync(at('bin/mise'), 0o755);
-  const env = {
-    PATH: `${at('bin')}:${path.dirname(process.execPath)}:/usr/bin:/bin`,
-    HOME: base,
-    RUNNER_TEMP: base,
-    TOOLS: at('tools'),
-  };
-  const script = stepScript('Select the review rules');
-  return {
-    at,
-    step: () =>
-      Bun.spawnSync(['bash', '--noprofile', '--norc', '-eo', 'pipefail', '-c', script], {
-        cwd: at('checkout'),
-        env,
-      }),
-    inCheckout: () =>
-      Bun.spawnSync(['bun', at('tools/review-rules.ts'), at('pr.diff')], {
-        cwd: at('checkout'),
-        env,
-      }),
-    output: () => readFileSync(at('review-rules.md'), 'utf-8'),
-  };
-};
-
-describe('the workflow step that selects the rules', () => {
-  test('runs the tool outside the checkout, so the PR bunfig.toml preload does not run', () => {
-    const { at, step, inCheckout, output } = setUp(true);
-    expect(step().exitCode).toBe(0);
-    expect(output()).toContain('rules of docs/contributing/review.md match this diff');
-    expect(output()).toContain('- **A changed guardrail file.**');
-    expect(existsSync(at('ran'))).toBe(false);
-    // The control: with the checkout as the current folder, Bun runs the preload.
-    inCheckout();
-    expect(existsSync(at('ran'))).toBe(true);
-  });
-
-  test('falls back to every rule when the page cannot be read', () => {
-    const { step, output } = setUp(false);
-    const run = step();
-    expect(run.exitCode).toBe(0);
-    expect(run.stdout.toString()).toContain('::notice title=Every review rule applies::');
-    expect(output()).toBe('Apply every rule of docs/contributing/review.md.\n');
-  });
 });

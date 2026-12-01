@@ -1,93 +1,97 @@
 # Agent review
 
-This page says how the agent review job runs and which labels each PR carries.
-The rules that agent review applies, and the levels it gives, are in
-[review](./review.md). That page is part of the merge gate. A change to it
-merges as any other change, and agent review gives a weaker rule an `owner`
-finding. This page only describes the job, so a PR that changes how the job
-runs updates this page and needs no approval for it.
+Local-ci runs `agent-review` on the host using its logged-in agent CLI. There is
+no GitHub Actions job and no API token to configure. The review rules live in
+[review](./review.md); the base branch's rules and AGENTS.md govern each review.
 
-## How it runs
+## Run and configure
 
-`.github/workflows/agent-review.yml` runs on each pull request that is not a
-draft. It runs the Claude Code GitHub Action with [review](./review.md) as its rules, under the base branch's `CLAUDE.md`, `AGENTS.md` and `.claude/`.
-Agent review is the one reviewer of this template. A person tunes it by changing the review page.
+Add `agent-review` to a repository's PR `checks` in
+`~/.config/local-ci/config.yaml`, then restart `local-ci`. See
+[local-ci](../../apps/local-ci/README.md#add-a-repository) for repository setup.
 
-1. `tools/github/review-rules.ts` reads the review page and the full diff. It
-   writes the finding levels and each rule whose `Trigger:` line matches the diff.
-2. The agent applies only those rules. It reads the diff and the pages that the diff touches.
-3. It reads the threads that the babysitter already answered and resolved. It
-   does not raise a `note` finding again on the same path for the same rule,
-   unless the diff changed its cause. It raises a `blocking` finding whenever
-   its cause is in the diff.
-4. It posts an inline comment for each finding.
-5. It posts one summary comment that lists each finding and its level.
-6. It returns the number of blocking findings and each `owner` finding to the
-   workflow.
+The default command uses `claude -p` with read tools and structured JSON output.
+`agent_review.command` selects the Claude executable, optionally with
+`--model <id>`. Other providers and options are rejected, so repository
+configuration cannot override isolation flags.
+`agent_review.timeout_minutes` defaults to 30. The CLI must already be logged in
+as the service user; login stays in the agent's own account storage.
 
-Each inline comment opens a review thread. An open thread does not hold a merge. The
-[babysitter](../../.agents/skills/babysit-pr/SKILL.md) answers each one: it
-fixes it, or replies with the reason and resolves it, or leaves it open for
-the owner. The owner's approval of the head resolves the owner's threads.
-The [weekly digest](./capabilities/factory-observability.md#weekly-digest) lists each `owner` finding of a merged pull request.
+Only allowlisted authors on same-repository branches run. Draft PRs skip review.
+The service reads Git objects without checking out the repository. Each review
+gets a fresh directory containing `AGENTS.md`, `review-rules.md`, `pr.diff`,
+`tools/guardrail-files.json`, `.clutch/risk.yaml`, `matched-rules.md`,
+`docs/contributing/project-intent.md`, `docs/contributing/harness-engineering.md`
+and `docs/principles/index.md`.
+Instructions, rules, guardrail paths and risk tiers come from the base commit.
+The service uses the pure deterministic trigger selector on the full diff and
+base guardrail context; its matched rules are both written and passed to the
+prompt. Unreadable triggers apply rather than hiding a rule. The diff is inert
+input. No repository hooks, settings, source checkout or Git directory is copied.
 
-The agent reads the full diff from the checkout, not from the API, so a large
-PR is reviewed whole. The rule tool and the Bun version come from the base commit.
-Bun runs outside the checkout, so no PR code runs in this step.
-The rules page still comes from the PR, so a PR can change its own rules.
-The tool applies a trigger that it cannot read to each PR. When the tool cannot run, the agent applies every rule. The job also counts every inline `owner` comment, so a
-short structured answer alone cannot let a PR through. A failed listing of
-this head's comments is reported as a warning. A failed listing of the earlier
-heads' comments fails the job, so a re-run lists them again.
+Claude runs with `--restricted`, `--safe-mode`, empty `--setting-sources`, hooks
+disabled through `--settings`, and `--strict-mcp-config` with an empty MCP config.
+Skills, commands and Chrome are disabled. Its only tools are Read, Glob and Grep,
+confined to the fresh directory. User/project settings and pre-approved tool
+permissions are ignored. Flags match installed Claude CLI help; no fallback runs.
 
-Model findings are advisory. The job reports each finding, and no finding holds
-the merge. The job warns when the agent returns no result. The session
-still answers each finding. `tools/github/weaker-journeys.ts` holds a PR that
-weakens a journey or a budget, or removes a screen or route, by comparing the two copies. See
-[auto-merge](../../.agents/skills/deliver/references/pull-requests.md#auto-merge).
+The child environment is an allowlist of PATH, HOME, locale, terminal and TLS
+certificate paths, plus NO_COLOR. GitHub, provider, 1Password and arbitrary
+local-ci secrets are never forwarded. The service bounds the CLI with a timeout,
+cancels superseded heads, removes its process group and deletes the directory.
+Missing CLI, login failure or malformed output gives a sanitized reason in both
+the status and `agent-review.log`. Raw model output and stderr are not logged.
+The service checks that the PR head still matches before publishing.
 
-The agent runs on the cheapest Claude model, `claude-haiku-5-5`. To choose
-another model, set the `CLUTCH_AGENT_MODEL` repository variable to its id. The
-gardening workflow reads the same variable.
+## Output contract
 
-When the repository has no `ANTHROPIC_API_KEY` secret and no
-`CLAUDE_CODE_OAUTH_TOKEN` secret, the job writes a notice and passes. A pull
-request from a fork gets no secrets, so the same notice applies.
+The agent returns an object with `summary` (a string) and `findings` (an array).
+Each finding has `level` (`blocking`, `owner` or `note`), `path` (a repository
+path), `line` (a positive integer), `rule` and `message`. An owner message starts
+with exactly `hard core: ` or `weaker check: `, as the review rules define.
+Claude's `structured_output` envelope and plain JSON are accepted. Invalid
+responses fail; they never become an empty successful review.
 
-Agent review is advice, so no ruleset requires it. A project with no credential
-gets a notice, and the check passes.
+The service posts one marked comment for each head of a PR, so the reviews of
+earlier heads stay readable. A rerun of the same head updates that head's
+comment. It never edits another account's marker. Its shape is:
 
-## Visual review
+```text
+## Agent review
+<!-- clutch-agent-review -->
+Head: 0123456789abcdef0123456789abcdef01234567
 
-The same job reviews the pixels too. When a PR adds, changes or removes a
-screenshot baseline (a PNG in a `__screenshots__/` folder, see
-[screenshots](./setup/verification.md#screenshots)), these steps run:
+A short summary&#46;
 
-1. The default branch's copy of `tools/journeys/visual-review.ts` writes each
-   before and after PNG, and a prompt with the PR title and body.
-2. `claude-haiku-5-5` reads each pair and returns one verdict for it. A pair
-   is `explained` when the PR says what changed on that screen. It is `broken`
-   when the after image shows a defect. A defect is clipped or overlapping text,
-   missing content, poor contrast, a scheme mix-up or an unstyled element. Set
-   the `CLUTCH_VISUAL_MODEL` repository variable to use another model.
-3. The script posts one comment with the before and after pictures and the
-   verdicts. A new head edits that comment. The job warns when a pair is
-   unexplained or broken, or has no verdict, and it holds no merge.
+- blocking `apps/example.ts:12`: Rule name: Concrete defect and evidence&#46;
+- owner `rules.json:4`: Rule name: weaker check&#58; What stops being caught&#46;
+- note `docs/example.md:8`: Rule name: Concrete concern&#46;
+```
 
-A PR that changes no baseline skips these steps, with no install and no API
-call. A PR that changes a baseline on purpose and says why in its body passes,
-so it can still merge with no person. To clear a warning, fix the screen, or say
-what changed and why in the PR body. Then re-run the `agent-review` job.
+The first line, marker, `Head:` line and finding prefixes are stable reader
+interfaces. Findings are listed in the summary instead of inline review threads.
+A review with no findings ends with `No findings.`. The marker identifies local
+reviews independently of the account that posts them; the head associates a
+comment with its commit. Generated summary, rule and message punctuation is
+encoded as numeric HTML entities; unsafe path characters are escaped too.
+Generated fields cannot introduce markers, Head lines, links, comments or mentions.
+The service alone writes the marker and Head line.
 
-The job runs the default branch's copy of the script, so a PR cannot change
-the code that judges it. It copies the rule pages from the default branch too. The prompt fences the PR title
-and body as data, and says that `broken` comes from the image alone. The model
-still reads that text in the same prompt, so a body written to sway it can. The
-weekly digest shows the owner each change that passed.
-While the default branch has no `tools/journeys/visual-review.ts`, the steps
-write a "Visual review off" notice and skip, and a baseline change passes
-unreviewed. That lasts until the PR that adds the script merges. A review of 2 pairs measured $0.006 to $0.008 on
-`claude-haiku-5-5`, most of it the Claude Code prompt, which is cached.
+[agent-review.ts](../../tools/github/agent-review.ts) parses this comment and
+decodes its escaped fields for the
+[findings reader](../../tools/github/findings.ts) and the
+[status reader](../../tools/github/status.ts). The findings reader's
+disposition tracking keeps owner findings from earlier heads visible, and
+`pr merge` refuses a finding with no disposition.
+
+The status succeeds with no blocking findings and fails otherwise. Owner and
+note findings stay visible for the author to answer. The status and journal link
+to the summary; the deterministic weaker-journey gate still applies.
+
+Retry with `local-ci rerun <owner>/<repo>#<number> agent-review`; new heads run
+automatically. Visual screenshot review remains a known gap: the former separate
+visual-model stages are outside this source-diff check.
+[CL-962](../../.clutch/issues/CL-962.md) tracks restoring that coverage.
 
 <!-- kickoff: Whether the agent-review job is a required status check on the main branch, and who reviews when the agent finds a blocking problem. -->
 
@@ -97,19 +101,20 @@ Each PR carries labels that tools and people route on:
 
 | Label            | Set by                                                     | From                                                                                                                  |
 | ---------------- | ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `kind/<type>`    | The [Labels workflow](../../.github/workflows/labels.yml)  | The conventional type of the PR title, such as `kind/fix`.                                                            |
-| `area/<part>`    | The Labels workflow                                        | Each workspace package or top folder the PR touches, such as `area/cli`.                                              |
-| `size/<S to XL>` | The Labels workflow                                        | The changed lines. Above `pr_size.warn` the run warns, and it never fails.                                            |
-| `risk/<tier>`    | The [Labels workflow](../../.github/workflows/labels.yml)  | The paths in `.clutch/risk.yaml`. See [risk](../../apps/cli/README.md#risk).                                          |
+| `kind/<type>`    | `clutch labels`                                            | The conventional type of the PR title, such as `kind/fix`.                                                            |
+| `area/<part>`    | `clutch labels`                                            | Each workspace package or top folder the PR touches, such as `area/cli`.                                              |
+| `size/<S to XL>` | `clutch labels`                                            | The changed lines. Above `pr_size.warn` the run warns, and it never fails.                                            |
+| `risk/<tier>`    | `clutch labels`                                            | The paths in `.clutch/risk.yaml`. See [risk](../../apps/cli/README.md#risk).                                          |
 | `one-way-door`   | A person                                                   | The change is one-way. See [two-way and one-way doors](../principles/two-way-doors.md).                               |
-| `revert`         | A person, or auto-revert                                   | Adding it to a merged PR starts its [revert](./operations/rollback.md#revert-a-merged-pull-request).                  |
-| `drill`          | A person                                                   | Add it to a merged PR before `revert` to rehearse a revert. The revert does not count toward the revert metric.       |
+| `revert`         | `bun run pr revert`                                        | The merged PR's [revert](./operations/rollback.md#revert-a-merged-pull-request) started.                              |
+| `drill`          | A person                                                   | Add it to a merged PR before `pr revert` to rehearse a revert. The revert does not count toward the revert metric.    |
 | `needs-owner`    | `bun run pr ask`                                           | An issue waits for the owner, when no T3 thread can reach them. The issue holds the question in the fixed form.       |
 | `babysit:stuck`  | The [babysitter](../../.agents/skills/babysit-pr/SKILL.md) | A cap or a conflict stopped it. Its `## Babysit log` comment says why, and the session tells the owner in its thread. |
 | `babysit:off`    | A person                                                   | The babysitter leaves the PR alone.                                                                                   |
 
-The workflows replace a stale `kind/`, `area/`, `size/` or `risk/` label on each push.
-The Labels workflow also creates `one-way-door`, `revert`, `drill`, `needs-owner` and the `babysit:` labels, so a person can always add
-them. `risk/one-way-door` comes from paths. `one-way-door` is a person's call
+`clutch labels` prints the `kind/`, `area/` and `size/` labels, and `clutch risk`
+gives the tier. No job applies them on each push. No job creates the other
+labels either: `bun run pr ask`, the babysitter and `pr revert` create the
+label that they add. `risk/one-way-door` comes from paths. `one-way-door` is a person's call
 about a change that the paths do not show, such as one that breaks a hard
 invariant.

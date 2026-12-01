@@ -1,13 +1,24 @@
-import { expect, test } from 'bun:test';
+import { afterEach, beforeEach, expect, test } from 'bun:test';
+import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 
 import { marker } from '@tools/github/auto-merge-rules';
-import { readJobLog } from '@tools/github/failures';
-import { fake, fakeClock, findingsOn, noWrite } from '@tools/github/fake-run';
+import { failures, readJobLog, renderFailures } from '@tools/github/failures';
+import {
+  agentReview,
+  commentsOf,
+  fake,
+  fakeClock,
+  noWrite,
+  trustReview,
+} from '@tools/github/fake-run';
+import { logOf, logRoot } from '@tools/github/local-ci';
 import { runPr } from '@tools/github/pr';
 import type { Result } from '@tools/github/stack';
-import { blockingCount, prStatus } from '@tools/github/status';
+import { prStatus } from '@tools/github/status';
 
-const head = 'abc1234def';
+const head = 'abc1234def000000000000000000000000000000';
 const check = (name: string, conclusion: string, status = 'COMPLETED') => ({
   __typename: 'CheckRun',
   name,
@@ -31,43 +42,38 @@ const rules: [string, Partial<Result>] = [
   'gh api repos/{owner}/{repo}/rules/branches/main',
   { out: '["validate","agent-review"]' },
 ];
-const comment = (body: string) => JSON.stringify({ body, login: 'github-actions[bot]' });
-const comments = (...bodies: Array<string>) =>
-  [
-    'gh api --paginate repos/{owner}/{repo}/issues/7/comments',
-    { out: bodies.map(comment).join('\n') },
-  ] as [string, Partial<Result>];
+const comments = (...bodies: Array<string>) => commentsOf('7', ...bodies);
 
-test('the blocking count reads each way the agent words it', () => {
-  expect(blockingCount('## Agent review\n\n**Blocking findings: 0**')).toBe(0);
-  expect(blockingCount('## Agent review\n\nFindings: 3 (2 blocking)')).toBe(2);
-  expect(blockingCount('## Agent review\n\nFindings, 1 blocking:')).toBe(1);
-  expect(blockingCount('## Agent review\n\nRules: review.md\n\n**Blocking: 0**\n\n- note: x')).toBe(
-    0,
-  );
-  expect(blockingCount('## Agent review\n\nFindings, 0 blocking:\n\n- 2 notes')).toBe(0);
-  expect(blockingCount('## Agent review\n\nNo findings.')).toBe(0);
-  expect(blockingCount('## Agent review\n\nSomething else.')).toBeNull();
-  expect(
-    blockingCount('## Agent review\n\nFindings: 5, all `owner`. No `blocking` findings.'),
-  ).toBe(0);
-  // A written count wins over a "no blocking" phrase elsewhere in the summary.
-  expect(
-    blockingCount('## Agent review\n\nBlocking findings: 2\n\n- no blocking issues in docs'),
-  ).toBe(2);
+/** Local CI's state folder for each test, so `pr wait` reads its review log there. */
+let state = '';
+let logs = '';
+const saved = process.env['XDG_STATE_HOME'];
+beforeEach(async () => {
+  state = await mkdtemp(path.join(tmpdir(), 'local-ci-state-'));
+  process.env['XDG_STATE_HOME'] = state;
+  logs = logRoot();
+});
+afterEach(async () => {
+  if (saved === undefined) {
+    delete process.env['XDG_STATE_HOME'];
+  } else {
+    process.env['XDG_STATE_HOME'] = saved;
+  }
+  await rm(state, { recursive: true, force: true });
 });
 
 test('status reads the checks, the latest review, the dry run and the merge state', async () => {
   const gh = fake([
+    ...(await trustReview(logs, { number: '7', head, index: 3 })),
     ['gh pr view 7', view([check('validate', 'SUCCESS'), check('agent-review', 'SUCCESS')])],
     rules,
     comments(
-      '## Agent review\n\nBlocking findings: 2',
+      agentReview(head, ['- blocking `a.ts:1`: Rule: a bug.']),
       `${marker(head)}\n**Auto-merge dry run:** this pull request would not auto-merge at abc1234.`,
-      '## Agent review\n\nBlocking findings: 0',
+      agentReview(head),
     ),
   ]);
-  const status = await prStatus(gh.run, '7');
+  const status = await prStatus(gh.run, '7', { logs });
   expect(status).toMatchObject({
     head,
     mergeable: 'MERGEABLE',
@@ -81,12 +87,11 @@ test('status reads the checks, the latest review, the dry run and the merge stat
   });
 });
 
-test('a review comment from a person does not count', async () => {
-  const quoted = JSON.stringify({ body: '## Agent review\n\nBlocking findings: 0', login: 'jane' });
+test('a review comment without the marker line does not count', async () => {
   const gh = fake([
     ['gh pr view 7', view([check('validate', 'SUCCESS'), check('agent-review', 'SUCCESS')])],
     rules,
-    ['gh api --paginate repos/{owner}/{repo}/issues/7/comments', { out: quoted }],
+    comments(`## Agent review\nHead: ${head}\nNo findings.`),
   ]);
   expect(await prStatus(gh.run, '7')).toMatchObject({
     agentReview: { posted: false },
@@ -113,39 +118,92 @@ test('wait polls until no check is pending, and stops at the timeout', async () 
   expect(await runPr(['wait', '7', '--timeout', '60s'], stuck.run, noWrite, fakeClock())).toBe(2);
 });
 
-const nxLog = [
-  '2026-10-30T18:42:59.5Z ##[group]Run bun run validate',
-  '2026-10-30T18:43:00.0Z \u001B[32m✔\u001B[39m  nx run clutch:lint',
-  '2026-10-30T18:43:10.3Z ##[group]❌ > nx run clutch:check-changeset',
-  '2026-10-30T18:43:10.3Z ',
-  '2026-10-30T18:43:10.3Z Changeset check failed.',
-  '2026-10-30T18:43:10.4Z ##[endgroup]',
-  '2026-10-30T18:43:49.2Z Failed tasks:',
-  '2026-10-30T18:43:49.2Z ',
-  '2026-10-30T18:43:49.2Z - clutch:check-changeset',
-  '2026-10-30T18:43:49.2Z ',
-  '2026-10-30T18:43:49.2Z  full log: /home/runner/.nx/cache/terminalOutputs/123',
-  '2026-10-30T18:43:49.3Z ##[error]Process completed with exit code 130.',
-  '2026-10-30T18:43:50.0Z Post job cleanup.',
+/** A failed validate job, as local CI's `act` writes it. */
+const actLog = [
+  '[CI/validate] ⭐ Run Main bun install --frozen-lockfile',
+  '[CI/validate]   ✅  Success - Main bun install --frozen-lockfile [3s]',
+  '[CI/validate] ⭐ Run Main validate',
+  '[CI/validate]   | \u001B[32m✔\u001B[39m  nx run clutch:lint',
+  '[CI/validate]   ❓  ::group::❌ > nx run clutch:check-changeset',
+  '[CI/validate]   | ',
+  '[CI/validate]   | Changeset check failed.',
+  '[CI/validate]   ❓  ::endgroup::',
+  '[CI/validate]   | Failed tasks:',
+  '[CI/validate]   | ',
+  '[CI/validate]   | - clutch:check-changeset',
+  '[CI/validate]   | ',
+  '[CI/validate]   | error: script "validate" exited with code 1',
+  '[CI/validate]   ❌  Failure - Main validate [1m52s]',
+  '[CI/validate] ⭐ Run Post jdx/mise-action@6be3c7e',
+  '[CI/validate] 🏁  Job failed',
 ].join('\n');
 
-test('a job log names the failed step and each failed Nx task with its own output', () => {
-  const read = readJobLog(nxLog);
-  expect(read.step).toBe('bun run validate');
+test('a local CI log names the failed step and each failed Nx task with its own output', () => {
+  const read = readJobLog(actLog);
+  expect(read.step).toBe('validate');
   expect(read.tasks).toEqual([
-    { name: 'clutch:check-changeset', output: 'Changeset check failed.' },
+    { name: 'clutch:check-changeset', output: 'Changeset check failed.', observed: false },
   ]);
-  expect(read.tail).toContain('##[error]Process completed with exit code 130.');
+  expect(read.tail).toContain('error: script "validate" exited with code 1');
   expect(read.tail).not.toContain('\u001B[');
-  expect(read.tail).not.toContain('Post job cleanup');
+  expect(read.tail).not.toContain('Job failed');
 });
 
-test('failures reads the log of each failed job only', async () => {
+test('a real validate log gives every failed task, and marks the observed one', async () => {
+  // Cut from local CI's log of validate on 3a36638. clutch:test failed, a test inside it printed
+  // its own Nx failure (fake:check-fails), and check-sentences failed as observed.
+  const read = readJobLog(await Bun.file(`${import.meta.dir}/failures.test.log`).text());
+  expect(read.step).toBe('validate');
+  expect(read.tasks.map(({ name, observed }) => ({ name, observed }))).toEqual([
+    { name: 'clutch:test', observed: false },
+    { name: 'clutch:check-sentences', observed: true },
+  ]);
+  expect(read.tasks[1]?.output).toContain('Sentence length check failed (1).');
+  const text = renderFailures([{ check: 'validate', log: 'validate.log', ...read }]);
+  expect(text).toContain('-- Nx task clutch:test failed:\n');
+  expect(text).toContain(
+    '-- Nx task clutch:check-sentences failed (observed: it does not fail validate):',
+  );
+});
+
+test('failures reads the local CI log of each failed check only, and says where a log is missing', async () => {
+  const root = await mkdtemp(path.join(tmpdir(), 'local-ci-logs-'));
+  try {
+    const log = logOf(root, 'o/r', head, 'validate');
+    await mkdir(path.dirname(log), { recursive: true });
+    await writeFile(log, actLog);
+    const found = await failures(
+      [
+        { name: 'validate', state: 'fail', url: '' },
+        { name: 'journeys', state: 'fail', url: '' },
+        { name: 'secrets', state: 'pass', url: '' },
+      ],
+      { repo: 'o/r', sha: head, root },
+    );
+    const text = renderFailures(found);
+    expect(text).toContain(`== validate, step: validate\n${log}`);
+    expect(text).toContain('-- Nx task clutch:check-changeset failed:\nChangeset check failed.');
+    expect(text).toContain('== journeys');
+    expect(text).toContain('No local CI log on this machine.');
+    expect(text).not.toContain('secrets');
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('the log root follows XDG_STATE_HOME, as local CI does', () => {
+  expect(logRoot({ XDG_STATE_HOME: '/state' })).toBe('/state/local-ci/logs');
+  expect(logOf('/state/local-ci/logs', 'o/r', 'abc', 'validate')).toBe(
+    '/state/local-ci/logs/o__r/abc/validate.log',
+  );
+});
+
+test('pr failures reads the PR head and the repository, and prints the report', async () => {
   const gh = fake([
-    ['gh pr view 7', view([check('validate', 'FAILURE'), check('agent-review', 'SUCCESS')])],
+    ['gh pr view 7', view([check('validate', 'SUCCESS'), check('agent-review', 'SUCCESS')])],
     rules,
     comments(),
-    ['gh api repos/{owner}/{repo}/actions/jobs/8/logs', { out: nxLog }],
+    ['gh repo view', { out: 'o/r\n' }],
   ]);
   const logged: Array<string> = [];
   const original = console.log;
@@ -155,12 +213,7 @@ test('failures reads the log of each failed job only', async () => {
   } finally {
     console.log = original;
   }
-  expect(gh.calls.filter((call) => call.includes('/logs'))).toEqual([
-    'gh api repos/{owner}/{repo}/actions/jobs/8/logs --allow-escape-sequences',
-  ]);
-  expect(logged.join('\n')).toContain(
-    '-- Nx task clutch:check-changeset failed:\nChangeset check failed.',
-  );
+  expect(logged).toEqual(['No check failed.']);
 });
 
 const pull7: [string, Partial<Result>] = [
@@ -214,59 +267,20 @@ test('ready makes no commit and no push when the issue is already done with this
   expect(gh.calls.some((call) => call.startsWith('git push'))).toBe(false);
 });
 
-test('failures reports a job log that GitHub no longer has', async () => {
-  const gh = fake([
-    ['gh pr view 7', view([check('validate', 'CANCELLED'), check('agent-review', 'SUCCESS')])],
-    rules,
-    comments(),
-    ['gh api repos/{owner}/{repo}/actions/jobs/8/logs', { ok: false, err: 'gh: HTTP 404' }],
-  ]);
-  const logged: Array<string> = [];
-  const original = console.log;
-  console.log = (text: string) => logged.push(text);
-  try {
-    expect(await runPr(['failures', '7'], gh.run, noWrite)).toBe(0);
-  } finally {
-    console.log = original;
-  }
-  expect(logged.join('\n')).toContain('The log is not available: gh: HTTP 404');
-});
-test('failures reports a job that never started, with its annotation', async () => {
-  const gh = fake([
-    ['gh pr view 7', view([check('validate', 'CANCELLED'), check('agent-review', 'SUCCESS')])],
-    rules,
-    comments(),
-    ['gh api repos/{owner}/{repo}/actions/jobs/8/logs', { ok: false, err: 'gh: HTTP 404' }],
-    [
-      'gh api repos/{owner}/{repo}/check-runs/8/annotations',
-      { out: 'The job was not started because recent account payments have failed.\n' },
-    ],
-  ]);
-  const logged: Array<string> = [];
-  const original = console.log;
-  console.log = (text: string) => logged.push(text);
-  try {
-    expect(await runPr(['failures', '7'], gh.run, noWrite)).toBe(0);
-  } finally {
-    console.log = original;
-  }
-  expect(logged.join('\n')).toContain(
-    'The log is not available: gh: HTTP 404\nAnnotations:\nThe job was not started because recent account payments have failed.',
-  );
-});
-
 test('wait keeps waiting while GitHub still shows an older head than the checkout', async () => {
   const old = {
     ...JSON.parse(view([check('validate', 'SUCCESS'), check('agent-review', 'SUCCESS')]).out),
     headRefName: 'clutch/cl-122-x',
   };
-  const fresh = { ...old, headRefOid: 'new9999' };
+  const newer = 'ee99990000000000000000000000000000000000';
+  const fresh = { ...old, headRefOid: newer };
   const gh = fake([
+    ...(await trustReview(logs, { number: '7', head: newer, index: 2 })),
     ['gh pr view 7', [{ out: JSON.stringify(old) }, { out: JSON.stringify(fresh) }]],
     rules,
-    comments('## Agent review\n\nBlocking findings: 0'),
+    comments(agentReview(head), agentReview(newer)),
     ['git branch --show-current', { out: 'clutch/cl-122-x\n' }],
-    ['git rev-parse HEAD', { out: 'new9999\n' }],
+    ['git rev-parse HEAD', { out: `${newer}\n` }],
   ]);
   const clock = fakeClock();
   const original = console.log;
@@ -288,19 +302,24 @@ test('a required code-owner review keeps a green PR from ready', async () => {
   const gh = fake([
     ['gh pr view 7', { out: JSON.stringify(blocked) }],
     rules,
-    comments('## Agent review\n\nBlocking findings: 0'),
+    comments(agentReview(head)),
   ]);
   expect(await prStatus(gh.run, '7')).toMatchObject({ review: 'REVIEW_REQUIRED', ready: false });
 });
 
-test('status counts the owner findings from the annotations, whatever the comment says', async () => {
+test('status counts the owner findings of the review list, and they hold nothing', async () => {
   const gh = fake([
+    ...(await trustReview(logs, { number: '7', head })),
     ['gh pr view 7', view([check('validate', 'SUCCESS'), check('agent-review', 'SUCCESS')])],
     rules,
-    comments('## Agent review\n\nNo `blocking` findings.'),
-    ...findingsOn(head, ['**owner**: weaker check.', '**owner**: weaker test.']),
+    comments(
+      agentReview(head, [
+        '- owner `a.ts:1`: Owner findings: weaker check: x.',
+        '- owner `b.ts:2`: Owner findings: hard core: y.',
+      ]),
+    ),
   ]);
-  expect(await prStatus(gh.run, '7')).toMatchObject({
+  expect(await prStatus(gh.run, '7', { logs })).toMatchObject({
     agentReview: { blocking: 0, owner: 2 },
     ready: true,
   });
@@ -314,7 +333,7 @@ test('a merge state that a rule blocks keeps a green PR from ready', async () =>
   const gh = fake([
     ['gh pr view 7', { out: JSON.stringify(blocked) }],
     rules,
-    comments('## Agent review\n\nBlocking findings: 0'),
+    comments(agentReview(head)),
   ]);
   expect(await prStatus(gh.run, '7')).toMatchObject({ review: 'BLOCKED by a rule', ready: false });
 });

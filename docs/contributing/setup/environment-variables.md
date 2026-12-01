@@ -46,6 +46,7 @@ startup with an error that names the variable.
 | Name                  | Required | Secret | Purpose                                                    |
 | --------------------- | -------- | ------ | ---------------------------------------------------------- |
 | `APP_ENV`             | Local    | No     | `development` or `production`. The default is production   |
+| `APP_ACCESS`          | No       | No     | `public` runs the API with no sign-in. See below           |
 | `DATABASE_URL`        | Deployed | Yes    | A Postgres server. In development without it, PGlite runs  |
 | `PGLITE_DIR`          | No       | No     | The PGlite data folder. The default is `.data/pglite`      |
 | `PORT`                | No       | No     | The API port. The default is 4000                          |
@@ -65,6 +66,14 @@ also refuses to start until the project provides its Live `Actors` Layer, so
 production never trusts the development actor headers. See
 [request context](../architecture/request-context.md#sources). An unknown
 `APP_ENV` value stops startup too.
+
+A product with no sign-in sets `APP_ACCESS=public` instead of writing a Live
+Layer. Every request is then an anonymous visitor, and each tenant-scoped sync
+load and command refuses it. Only the exact value `public` selects it, and an
+unknown value stops startup. The production proof reads the same variable, so
+set it in the deploy environment. The API reports its mode in `GET /health`,
+and the proof in public mode fails unless the deployment reports `public`. See
+[public mode](../architecture/request-context.md#public-mode).
 
 The API's `dev` target in `apps/api/package.json` sets `APP_ENV=development`,
 so `bun run dev` and the journeys run as development. A test of the API

@@ -94,7 +94,7 @@ export function ownerAsk(input: {
     return `${askInThread}.`;
   }
   if (input.left) {
-    return `Only the owner is left. ${askInThread}, with this approve link: https://github.com/${input.repo}/pull/${input.number}/files`;
+    return `Only the owner is left. ${askInThread}, with this link: https://github.com/${input.repo}/pull/${input.number}. Once they agree, run \`bun run pr merge ${input.number} --owner\`.`;
   }
   if (input.now.length > 0) {
     return `${input.now.map((item) => item.ref).join(', ')} need the owner now. ${askInThread}.`;

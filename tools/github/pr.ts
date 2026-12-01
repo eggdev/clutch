@@ -2,7 +2,6 @@ import path from 'node:path';
 import { parseArgs } from 'node:util';
 
 import { babysit } from '@tools/github/babysit-session';
-import { openAsBot } from '@tools/github/bot-open';
 import { markBranchDone, ready, recordForkPoint, sync } from '@tools/github/branch';
 import { runCommand } from '@tools/github/command';
 import { failures, renderFailures } from '@tools/github/failures';
@@ -17,9 +16,10 @@ import {
 } from '@tools/github/github';
 import type { Clock } from '@tools/github/github';
 import { merge } from '@tools/github/merge';
+import type { AfterMerge } from '@tools/github/merge';
 import { ask } from '@tools/github/needs-owner';
 import { prDoctor } from '@tools/github/pr-doctor';
-import { revert } from '@tools/github/revert-start';
+import { revert } from '@tools/github/revert-pr';
 import { stackAbove, stackChain } from '@tools/github/stack';
 import type { Run } from '@tools/github/stack';
 import { prStatus, renderStatus, waitForChecks } from '@tools/github/status';
@@ -29,6 +29,7 @@ import { recordBody, recordVerification } from '@tools/github/verification-recor
 import type { OpenOptions } from '@tools/github/verification-record';
 import { conventionalProblem } from '@tools/hooks/commit-msg';
 import { bumpOf, changesetDir, changesetText, packageName } from '@tools/release/changeset';
+import { release } from '@tools/release/publish';
 import { Option } from 'effect';
 
 /**
@@ -48,7 +49,7 @@ export const usage = [
   '       bun run pr sync <number | branch | issue or ticket id>',
   '       bun run pr ready <CL-id> <number>',
   '       bun run pr merge <number> [--owner] [--timeout 30m]',
-  '       bun run pr revert <number> [--timeout 15m]',
+  '       bun run pr revert <number>',
   '       bun run pr ask --title TEXT --body-file FILE',
 ].join('\n');
 
@@ -66,6 +67,25 @@ async function setBody(run: Run, pr: string, file: string) {
     '--silent',
   ]);
 }
+
+/**
+ * The release of the default branch and the deploy of the merge commit, from
+ * the checkout at `dir`. The deploy loads only when a merge reaches it, so the
+ * other commands need none of its dependencies.
+ */
+const shipFrom = (dir: string): AfterMerge => ({
+  release: () => release({ root: dir }),
+  deploy: async (sha) => {
+    const { deploy, spawnRun } = await import('@tools/deploy');
+    return deploy(dir, spawnRun, sha, console.log);
+  },
+});
+
+/** No release and no deploy, so a test that merges never publishes. Such a test passes its own steps. */
+const noShip: AfterMerge = {
+  release: () => Promise.reject(new Error('this run of pr merge has no release step')),
+  deploy: () => Promise.reject(new Error('this run of pr merge has no deploy step')),
+};
 
 /** Writes a file at a path inside the repository. Tests pass a fake. */
 export type Write = (file: string, text: string) => Promise<void>;
@@ -115,24 +135,13 @@ async function ensureChangeset(
   ]);
 }
 
-/**
- * Opens a new PR. The release bot opens it when it is set up, so the owner can
- * approve it, and the owner sets the body. Otherwise the user opens it.
- */
+/** Opens a new PR as the user, with their `gh` login. */
 async function createPr(
   run: Run,
-  clock: Clock,
-  pr: { trunk: string; branch: string; base: string; title: string; bodyFile: string },
+  pr: { branch: string; base: string; title: string; bodyFile: string },
 ) {
   const { branch, base, title, bodyFile } = pr;
-  if (await openAsBot(run, clock, pr)) {
-    const opened = await prWithHead(run, branch);
-    if (opened) {
-      await setBody(run, String(opened.number), bodyFile);
-    }
-    return opened;
-  }
-  const created = await run([
+  await must(run, [
     'gh',
     'pr',
     'create',
@@ -145,17 +154,10 @@ async function createPr(
     '--body-file',
     bodyFile,
   ]);
-  const opened = await prWithHead(run, branch);
-  // A late bot run can open the PR first. Then only the body is left to set.
-  if (!created.ok && opened) {
-    await setBody(run, String(opened.number), bodyFile);
-  } else if (!created.ok) {
-    throw new Error(`gh pr create failed: ${created.err || created.out}`);
-  }
-  return opened;
+  return prWithHead(run, branch);
 }
 
-async function open(run: Run, options: OpenOptions, write: Write, clock: Clock) {
+async function open(run: Run, options: OpenOptions, write: Write) {
   const { title, 'body-file': bodyFile } = options;
   if (!title || !bodyFile) {
     throw new Error(`open needs --title and --body-file.\n${usage}`);
@@ -205,7 +207,7 @@ async function open(run: Run, options: OpenOptions, write: Write, clock: Clock) 
   if (existing) {
     await setBody(run, String(existing.number), bodyFile);
   } else {
-    opened = await createPr(run, clock, { trunk, branch, base, title, bodyFile });
+    opened = await createPr(run, { branch, base, title, bodyFile });
   }
   if (!opened) {
     throw new Error(`GitHub has no open PR for ${branch} after the create.`);
@@ -241,6 +243,7 @@ export async function runPr(
   run: Run,
   write: Write = writeInRepo,
   clock: Clock = realClock,
+  after: AfterMerge = noShip,
 ): Promise<number> {
   const { values, positionals } = parseArgs({
     args,
@@ -274,7 +277,7 @@ export async function runPr(
   /** Each command, with the count of arguments it takes. */
   const commands: Record<string, [number, (rest: Array<string>) => Promise<number>]> = {
     doctor: [0, () => prDoctor(run, root, values.fix === true)],
-    open: [0, () => open(run, values, write, clock)],
+    open: [0, () => open(run, values, write)],
     body: [
       2,
       async (commandArgs) => {
@@ -327,7 +330,16 @@ export async function runPr(
       async (commandArgs) => {
         const number = argument(commandArgs, 0);
         const status = await prStatus(run, number);
-        console.log(renderFailures(await failures(run, status.checks)));
+        const repo = await must(run, [
+          'gh',
+          'repo',
+          'view',
+          '--json',
+          'nameWithOwner',
+          '--jq',
+          '.nameWithOwner',
+        ]);
+        console.log(renderFailures(await failures(status.checks, { repo, sha: status.head })));
         return 0;
       },
     ],
@@ -351,7 +363,7 @@ export async function runPr(
     sync: [
       1,
       (commandArgs) =>
-        sync(run, root, argument(commandArgs, 0), (options) => open(run, options, write, clock)),
+        sync(run, root, argument(commandArgs, 0), (options) => open(run, options, write)),
     ],
     ready: [
       2,
@@ -360,9 +372,12 @@ export async function runPr(
     merge: [
       1,
       (commandArgs) =>
-        merge(run, argument(commandArgs, 0), clock, waits('30m'), { owner: values.owner === true }),
+        merge(run, argument(commandArgs, 0), clock, waits('30m'), {
+          owner: values.owner === true,
+          after,
+        }),
     ],
-    revert: [1, (commandArgs) => revert(run, argument(commandArgs, 0), clock, waits('15m'))],
+    revert: [1, (commandArgs) => revert(run, argument(commandArgs, 0))],
     ask: [0, () => ask(run, values.title, values['body-file'])],
   };
   const [command = '', ...rest] = positionals;
@@ -375,7 +390,9 @@ export async function runPr(
 
 if (import.meta.main) {
   try {
-    process.exit(await runPr(process.argv.slice(2), runCommand));
+    process.exit(
+      await runPr(process.argv.slice(2), runCommand, writeInRepo, realClock, shipFrom(root)),
+    );
   } catch (error) {
     console.error(error instanceof Error ? error.message : String(error));
     process.exit(1);

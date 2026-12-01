@@ -9,6 +9,7 @@ import {
   coreFailureStates,
   fieldOf,
   headerOf,
+  hasContractSteps,
   isDataJourney,
   journeys,
   verificationFile,
@@ -164,7 +165,10 @@ function coreSeen(
       }
       seen.push(outcome.text);
       acted = false;
-    } else if (action && ['tap', 'fill', 'submit', 'open'].includes(action)) {
+    } else if (
+      action &&
+      ['tap', 'fill', 'submit', 'open', 'email', 'inboxCode', 'inboxLink'].includes(action)
+    ) {
       acted = true;
     } else {
       return 'Core journeys assert only through outcomes.';
@@ -207,7 +211,9 @@ function sharedCoreProblems(journey: Journey, source: string, root: string): Arr
     return fail('Core journeys declare one journey with a literal step array.');
   }
   const allowed = new Set(
-    'open tap fill submit outcome button heading field text fieldWith'.split(' '),
+    'open tap fill submit outcome button heading field text fieldWith email inboxCode inboxLink'.split(
+      ' ',
+    ),
   );
   function literal(node: ts.Node): boolean {
     if (ts.isStringLiteral(node) || ts.isNumericLiteral(node)) {
@@ -306,7 +312,12 @@ function headerProblems(root: string, journey: Journey): Array<string> {
     );
   }
   const contract = fieldOf(header, 'Contract');
-  if (contract) {
+  if (contract === 'none (UI only)' && hasContractSteps(syntax)) {
+    problems.push(
+      `${journey.file}: Contract: none (UI only) cannot use tool, holds or serverHolds steps. Name their records, commands or loads in contract.json.`,
+    );
+  }
+  if (contract && contract !== 'none (UI only)') {
     const registry = readJson(path.join(root, 'contract.json'));
     const names = new Set<string>(
       ['records', 'commands', 'loads'].flatMap((kind) =>

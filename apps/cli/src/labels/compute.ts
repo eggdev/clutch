@@ -29,14 +29,14 @@ const oneWayDoor: Label = {
 };
 
 /**
- * The label that a person adds to a merged PR to revert it. The Revert workflow
- * then opens the revert PR. Auto-revert adds it too, with the same color and
- * description in tools/github/auto-revert.ts, so each creates it the same way.
+ * The label on a merged PR whose revert started. `bun run pr revert` adds it,
+ * with the same color and description in tools/github/revert-pr.ts, so each
+ * creates it the same way.
  */
 const revertLabel: Label = {
   name: 'revert',
   color: 'e99695',
-  description: 'Revert this merged PR: the Revert workflow opens the revert PR',
+  description: 'Revert this merged PR: bun run pr revert opens the revert PR',
 };
 
 /**

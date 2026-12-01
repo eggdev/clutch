@@ -54,13 +54,16 @@ mise install && mise exec -- bun install
 ```
 
 The template copies Clutch's own records too: its tracker, friction log,
-changelog and fleet. Kickoff strips them first, with `tools/kickoff-strip.ts`.
+changelog, fleet, baselines and the owner's factory runner. Kickoff strips them
+first, with `tools/kickoff-strip.ts`, and names the project and its ticket
+prefix after the new repository.
 
-Kickoff opens with a setup checklist: access, the sign-in provider, tenancy,
-MCP and the other capabilities. It applies the engineering defaults without
-asking, and spends the interview on product decisions. The choices go into
-project intent. In an existing project, the survey fills the checklist from
-the code and leaves unknowns open.
+Kickoff asks only the product decisions: intent, users, access and sign-in
+(public with no sign-in is one choice), tenancy, storage, platforms and
+hosting. It replaces the notes example with the first feature, and closes
+when that feature's web journey passes. Every other setup task becomes a
+tracker issue. In an existing project, the survey fills the checklist from the
+code and leaves unknowns open.
 
 ## Adopt tooling and upgrade deliberately
 

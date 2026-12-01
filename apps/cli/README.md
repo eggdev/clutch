@@ -88,14 +88,14 @@ mise exec -- bun run clutch issues --check
   states. With `--stack`, a dependency in review also counts, up to 3 stacked
   PRs. A `later` issue never comes next.
 - `set` changes the frontmatter of one issue. It leaves `.clutch/TRACKER.md`
-  alone: the release workflow regenerates it on the default branch, so a pull
-  request never commits it.
+  alone: each release, `bun run release`, regenerates it on the default branch,
+  so a pull request never commits it.
 - `new` fetches origin and writes a `todo` issue with the next free id. That
   id is one above the highest id in the phase's range, or in `--range`, across
   the working tree, each local branch and each `origin/*` branch. See
   `.clutch/README.md#commands`.
 - `--write` renders `.clutch/TRACKER.md` in the format that `format-check`
-  expects. The release workflow runs it on the default branch. Never edit that
+  expects. Each release, `bun run release`, runs it on the default branch. Never edit that
   file by hand, and never commit it in a pull request.
 - `--check` exits 1 when an issue file has a bad value. The message names the
   file and the field. `--check --fresh` also exits 2 when
@@ -448,10 +448,9 @@ mise exec -- bun run clutch risk --base origin/main --head HEAD --json
 - A rule with `lines` matches a file only when one of its added or removed
   lines matches one of those regular expressions, in upper or lower case. `tools/codeowners.ts` leaves
   such a rule out of CODEOWNERS, which cannot express it.
-- The rules and the CLI come from the working tree. The
-  [Labels workflow](../../.github/workflows/labels.yml) checks out the base
-  branch first, so a pull request cannot lower its own tier. It labels the
-  pull request `risk/<tier>` and removes any other `risk/` label.
+- The rules and the CLI come from the working tree, so run it from the base
+  branch when a pull request must not lower its own tier. No job writes the
+  tier to the pull request as a `risk/` label.
 - `--json` prints the tier and each file with its tier and the pattern that
   set it. Text output prints the tier and the files at that tier.
 
@@ -512,7 +511,7 @@ deploy: # optional: the production deploy and the URL that proves it
   command: [bun, run, deploy]
   url: https://example.com
 autoRevert: # optional
-  watch: [production] # checks or jobs that also count as required for auto-revert only
+  watch: [production] # unused: the Auto-revert workflow is gone
 pr: # optional
   branchPrefix: clutch/cl- # the default: how bun run pr finds an agent's branch
 tickets: # optional: clutch tickets add needs it
@@ -564,11 +563,11 @@ prints that the gate would block it, `enforce` refuses it, and `off` only writes
 the record. `clutch doctor` prints the gate. See
 [verification record](../../.agents/skills/deliver/references/pull-requests.md#verification-record).
 
-`autoRevert.watch` lists checks or job names that count as required for the
-Auto-revert workflow only. A project with a live deploy lists its deploy job, so
-a failed health check still reverts the PR that broke it. The default is an
-empty list. Auto-merge and the red-main metric judge main by the required checks
-alone. See [rollback](../../docs/contributing/operations/rollback.md#auto-revert).
+`autoRevert.watch` listed checks or job names for the Auto-revert workflow,
+which is gone: nothing reverts a PR on its own. The key stays valid so older
+files still pass, and no tool reads it. Auto-merge and the red-main metric judge
+main by the required checks alone. See
+[rollback](../../docs/contributing/operations/rollback.md#auto-revert).
 
 `journeys.webApp` names the app that `bun run journey` drives in a browser. Set
 it when a repository has more than one app with a web entry, which is an Nx
@@ -709,9 +708,9 @@ mise exec -- bun run clutch ruleset --apply
 - Only the keys that the file names count, because GitHub adds defaults. A
   list, such as the required checks, must hold the same items in any order.
 - A bypass actor whose `actor_id` is `vars.NAME` gets the value of the
-  repository variable `NAME`. The release bot uses `vars.CLUTCH_APP_ID`, so one
-  file fits each project. When the variable is not set, the actor is left out
-  with a note.
+  repository variable `NAME`, so one file fits each project. When the variable
+  is not set, the actor is left out with a note. The `main` ruleset names no
+  variable: its one bypass actor is the repository admin role.
 - It exits 0 when every ruleset matches, 2 when one differs or is missing, and
   1 when `gh` fails. Applying needs a token with admin rights on the repository.
 

@@ -3,6 +3,10 @@
 These questions did the most work in past kickoffs. Each one asks for a
 decision. Show a draft answer with each question.
 
+Kickoff asks sections 1 and 3: the intent, and the tenancy, storage and
+sign-in decisions of the checklist. Sections 2, 4 and 5 prompt the follow-up
+issues that kickoff files at close, and the first feature's walk.
+
 Read the [setup checklist](./setup-checklist.md) first. Skip a question it
 answers, and each question about an off or later capability. Ask a follow-up
 only for a missing product detail or a conflict with a journey. When the

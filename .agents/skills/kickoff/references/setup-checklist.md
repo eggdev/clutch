@@ -30,43 +30,38 @@ when the host has one. Otherwise use a Markdown table that the owner can edit
 in one reply. Close with: "Accept these choices or list changes. Undecided is
 fine."
 
-Each capability has four choices:
-
-- **On:** in scope. Ask only for design details that are missing.
-- **Off:** out of scope. Skip its vendor research and its questions.
-- **Later:** out of scope now. Add it to "Later, not now".
-- **Undecided:** decide it when a journey needs it, before a design that
-  depends on it.
-
 A choice the owner does not answer stays undecided, unless the owner accepts
-the whole checklist. Silence is not acceptance.
+the whole checklist. Silence is not acceptance. Kickoff closes only when each
+choice that the first feature needs is decided.
 
 ## Choices
 
+Kickoff asks these decisions. Each one is a one-way door or decides what the
+first feature looks like.
+
 | Choice | Options | New-project proposal |
 | --- | --- | --- |
-| App access | Public without sign-in / private / mixed public and private | Undecided |
-| Authentication | On / off / later / undecided; when on, name a provider or "recommend one" and known sign-in methods | Undecided |
-| Multi-tenancy | On / off / later / undecided; when on, personal accounts, organizations or both | Off |
-| MCP server | On / off / later / undecided | Off |
-| Third-party API and API tokens | On / off / later / undecided | Off |
-| Billing and usage metering | On / off / later / undecided | Off |
-| AI features | On / off / later / undecided | Off |
-| File uploads and object storage | On / off / later / undecided | Off |
-| Email, push or SMS notifications | On / off / later / undecided; name channels when known | Off |
-| Background jobs and schedules | On / off / later / undecided | Off |
-| Search beyond ordinary filters | On / off / later / undecided | Off |
-| Product analytics and feature flags | Choose each separately: on / off / later / undecided | Off for each |
-| Inbound webhooks | On / off / later / undecided | Off |
-| Platforms | Web (Effect UI on Vite) / iOS (Effect UI on Expo) / Android / a combination / no client | Web and iOS |
-| Repository access | Private / public; outside contributions yes / no | Private; no outside contributions |
-| Static analysis (SAST) | Auto / CodeQL / Semgrep. CodeQL is free on a public repository. On a private one it needs GitHub Code Security, about $30 per active committer per month, sold to organizations. Semgrep Community Edition is free everywhere; its findings show in the check log, with no Security tab. | Auto: CodeQL where code scanning takes results, Semgrep elsewhere |
+| Intent and users | The core idea, each user group and its goal, who pays | Drafted from the owner's first answer |
+| App access and authentication | Public, no sign-in / private with sign-in / mixed public and private; with sign-in, name a provider or "recommend one" and the sign-in methods | Undecided |
+| Multi-tenancy | Off / personal accounts / organizations / both | Off |
+| Storage | One Postgres for all tenants / one for each tenant; the region when data residency matters | One Postgres, in the hosting region |
+| Platforms | Web (Effect UI on Vite) / iOS (Effect UI on Expo) / Android / a combination | Web and iOS |
+| Hosting | The host of the API and the web app, its price at the owner's scale, and its deploy command and URL | Researched: two or three hosts, one proposed |
+| Factory | The stage agents in `factory/` run on a machine of the owner's / not now | Not now |
 
-Add a capability when the owner's brief calls for it. Validation,
-accessibility, authorization and performance are quality rules. They are never
-optional capabilities. Shared realtime updates and offline editing are not a
-row: every client app uses the template's sync engine. Do not add a sync
-vendor, an ORM or a data-fetching library.
+"Public, no sign-in" is a supported choice: the API runs in public mode (see
+[request-context.md](../../../../docs/contributing/architecture/request-context.md)).
+
+Every other capability starts off. Name it in the table only when the owner's
+brief calls for it, or, in an existing project, when the code already has it, and record it as a "Later, not now" item or a follow-up
+issue: MCP server, third-party API and API tokens, billing and metering, AI
+features, file uploads, notifications, background jobs, search, product
+analytics, feature flags, inbound webhooks. The repository stays private with
+no outside contributions, and `sast` stays `auto`, unless the owner says
+otherwise. Validation, accessibility, authorization and performance are
+quality rules, never optional capabilities. Shared realtime updates and
+offline editing are not a row: every client app uses the template's sync
+engine. Do not add a sync vendor, an ORM or a data-fetching library.
 
 ## Apply automatic defaults
 
@@ -84,11 +79,10 @@ Apply these in the phase that owns the work:
   [client architecture](../../../../docs/contributing/architecture/client.md#profiles)
   describes. In an existing project, keep a framework and test runners that work, and record
   each departure from the template stack as a decision record.
-- In a new project, set up PR previews where the host supports them, and a
-  production deploy on merge. Name its command and URL in `deploy:` of
-  `clutch.yaml`, and add `deploy` to `autoRevert.watch`. In an existing project,
-  keep the deploy pipeline.
-  Ask about staging only when a release requirement needs it.
+- In a new project, name the production deploy of the hosting choice in
+  `deploy:` of `clutch.yaml`, and add `deploy` to `autoRevert.watch`. PR
+  previews belong to the Harness issue. In an existing project, keep the
+  deploy pipeline. Ask about staging only when a release requirement needs it.
 - Apply the standard API error shape, request context and authorization to the
   chosen surfaces. Fit them to the real access model.
 - Derive seed fixtures from the journeys and roles, environment variable
@@ -130,9 +124,7 @@ Examples:
 
 Write the reviewed choices under **Setup choices** in
 `docs/contributing/project-intent.md`: one row for each choice, with the
-selection and any provider or constraint. Write the SAST choice as `sast:
-auto`, `codeql` or `semgrep` in `clutch.yaml` too, because `sast.yml` reads it,
-and fill its slot in `docs/contributing/capabilities/codeql-sast.md`. Provider details live in the owning
+selection and any provider or constraint. Provider details live in the owning
 architecture page or decision record. The row links to it. The table records
 scope. It is not a list of what is built. Keep a kickoff slot for each open
 decision, so that a later session can resume. Do not copy the table into the
@@ -177,6 +169,6 @@ phase. The checklist alone never permits you to delete a feature, migrate
 data or claim that the code matches the new scope. The migration still does
 not change behavior without an owner decision.
 
-Before close, decide each undecided choice that a current journey needs. Move
+Before close, decide each undecided choice that the first feature needs. Move
 each deferral to "Later, not now". Do not turn a deferral into off. When
 kickoff resumes, use the saved answers and ask only what is still open.

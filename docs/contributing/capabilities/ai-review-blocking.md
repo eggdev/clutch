@@ -8,16 +8,18 @@ Rank 62 of the researched practices. About one in seven of the leading repositor
 
 ## Detection
 
-`clutch doctor` reports this capability as present when one rule passes: a workflow file with `review` in its name reads the `.blocking` result of the review. See the `ai_review_blocking` entry in [the registry](./registry.yaml).
+`clutch doctor` recognizes a configured host review whose blocking count selects
+a failure status, or an existing review workflow that reads `.blocking`. See
+`ai_review_blocking` in [the registry](./registry.yaml). Files prove integration;
+a live blocking finding and its failed status prove execution.
 
 ## Adopt
 
 1. Define the finding levels in the review rules. See [finding levels](../review.md#finding-levels).
-2. Make the review job report each finding. No finding fails it. See [`.github/workflows/agent-review.yml`](../../../.github/workflows/agent-review.yml).
-3. Confirm that the review passed on several recent pull requests.
-4. Keep `agent-review` out of the required status checks, so a model outage holds no merge.
-5. Run `mise exec -- bun run clutch doctor --remote` to confirm the result.
-6. Set `ai_review_blocking` to `adopted` in `clutch.yaml`.
+2. Enable the host check in [local-ci](../../../apps/local-ci/README.md).
+3. Confirm the review posts its findings and fails for a blocking finding.
+4. Read and answer findings before merging. See [the review format](../agent-review.md#output-contract).
+5. Set `ai_review_blocking` to `adopted` in `clutch.yaml`.
 
 ## Waive
 

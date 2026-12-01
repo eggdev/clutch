@@ -1,28 +1,57 @@
 import { afterEach, beforeEach, expect, test } from 'bun:test';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { deployProblem, prove, runDeploy } from '@tools/deploy';
+import { deploy, deployProblem } from '@tools/deploy';
 import { fake } from '@tools/github/fake-run';
 import type { Result } from '@tools/github/stack';
 
 let root = '';
 const configured = 'deploy:\n  command: [bun, ship]\n  url: https://x.test\n';
 
-/** The environment of the Deploy run 500 on main. */
-const actions = { GITHUB_REPOSITORY: 'acme/shop', GITHUB_RUN_ID: '500', GITHUB_REF_NAME: 'main' };
+/**
+ * The repository and default branch that `gh` sees from the checkout, and git:
+ * abc1234 is a commit on origin/main.
+ */
+const repo: Array<[string, Partial<Result>]> = [
+  ['gh repo view --json nameWithOwner', { out: 'acme/shop\n' }],
+  ['gh repo view --json defaultBranchRef', { out: 'main\n' }],
+  ['git -C', { out: 'abc1234\n' }],
+  ['gh issue list', { out: '[]' }],
+  ['gh issue create', { out: 'https://github.com/acme/shop/issues/9\n' }],
+];
 
-/** How many questions the run opened for the owner. A failed proof opens one at most. */
+/** The questions that the run opened for the owner. A failure opens one. */
 const questions = (gh: ReturnType<typeof fake>) =>
-  gh.calls.filter((c) => c.startsWith('gh issue create')).length;
-const revertStarted = (gh: ReturnType<typeof fake>) =>
-  gh.calls.some((c) => c.startsWith('gh workflow run revert.yml'));
+  gh.calls.filter((c) => c.startsWith('gh issue create'));
+/** Whether the run looked for a PR to blame or started a revert. It never does. */
+const reverted = (gh: ReturnType<typeof fake>) =>
+  gh.calls.some((c) => /\/pulls|revert|labels/u.test(c));
+/** The `deploy` statuses that the run posted, as `<sha> <state>`. */
+const statuses = (gh: ReturnType<typeof fake>) =>
+  gh.calls
+    .filter((c) => c.startsWith('gh api --method POST repos/acme/shop/statuses/'))
+    .map((c) => {
+      const [, sha] = /statuses\/(\w+)/u.exec(c) ?? [];
+      const [, state] = /state=(\w+)/u.exec(c) ?? [];
+      expect(c).toContain('context=deploy');
+      return `${sha} ${state}`;
+    });
 
+const realState = process.env['XDG_STATE_HOME'];
 beforeEach(async () => {
   root = await mkdtemp(path.join(tmpdir(), 'deploy-'));
+  process.env['XDG_STATE_HOME'] = path.join(root, 'state');
 });
-afterEach(() => rm(root, { recursive: true, force: true }));
+afterEach(async () => {
+  if (realState === undefined) {
+    delete process.env['XDG_STATE_HOME'];
+  } else {
+    process.env['XDG_STATE_HOME'] = realState;
+  }
+  await rm(root, { recursive: true, force: true });
+});
 
 async function app(tags: Array<string>) {
   await mkdir(path.join(root, 'apps/web'), { recursive: true });
@@ -43,159 +72,213 @@ test('the template, before kickoff, needs no deploy', async () => {
   expect(deployProblem(root)).toBeNull();
 });
 
-test('no deploy is a notice, and a failed deploy is red', async () => {
+test('with no deploy, nothing runs and no status is posted', async () => {
   const lines: Array<string> = [];
-  expect(await runDeploy(root, fake([]).run, (l) => lines.push(l))).toBe(0);
-  expect(lines[0]).toContain('No deploy');
+  const gh = fake([]);
+  expect(await deploy(root, gh.run, 'abc1234', (l) => lines.push(l))).toBe(0);
+  expect(lines[0]).toContain('names no `deploy:`');
+  expect(gh.calls).toEqual([]);
+});
+
+test('a proven deploy posts a green deploy status and asks no one', async () => {
   await writeFile(path.join(root, 'clutch.yaml'), configured);
-  const failed = fake([['bun ship', { ok: false, err: 'host down' }]]);
-  expect(await runDeploy(root, failed.run, (l) => lines.push(l))).toBe(1);
-  expect(lines.at(-1)).toContain('host down');
+  const gh = fake(repo);
+  expect(await deploy(root, gh.run, 'abc1234', () => {})).toBe(0);
+  expect(gh.calls).toContain('bun ship');
+  expect(statuses(gh)).toEqual(['abc1234 success']);
+  expect(questions(gh)).toEqual([]);
+});
+
+test('a commit that is not the tip of origin/main is not deployed', async () => {
+  await writeFile(path.join(root, 'clutch.yaml'), configured);
+  const lines: Array<string> = [];
+  const gh = fake([
+    [`git -C ${root} rev-parse --verify refs/remotes/origin/main`, { out: 'def5678\n' }],
+    ...repo,
+  ]);
+  expect(await deploy(root, gh.run, 'abc1234', (l) => lines.push(l))).toBe(1);
+  expect(lines.at(-1)).toBe(
+    'abc1234 is not the tip of origin/main (def5678), so it is not deployed: it would roll back newer work. Deploy the tip with `bun tools/deploy.ts deploy`.',
+  );
+  expect(gh.calls).not.toContain('bun ship');
+  expect(statuses(gh)).toEqual([]);
+});
+
+test('a failed deploy command posts a red deploy status, proves nothing and asks the owner', async () => {
+  await writeFile(path.join(root, 'clutch.yaml'), configured);
+  const lines: Array<string> = [];
+  const gh = fake([['bun ship', { ok: false, err: 'host down' }], ...repo]);
+  expect(await deploy(root, gh.run, 'abc1234', (l) => lines.push(l))).toBe(1);
+  expect(lines).toContain('The deploy failed: host down');
+  expect(statuses(gh)).toEqual(['abc1234 failure']);
+  expect(questions(gh)).toHaveLength(1);
+  expect(gh.calls.some((c) => c.startsWith('bun tools/journeys/run.ts'))).toBe(false);
 });
 
 test('a production journey that fails once and then passes is green', async () => {
   await writeFile(path.join(root, 'clutch.yaml'), configured);
-  const gh = fake([['bun tools/journeys/run.ts', [{ ok: false }, { ok: true }]]]);
-  expect(await prove(root, gh.run, 'abc1234', () => {}, actions)).toBe(0);
-  // One flaky run starts no revert and asks no one.
-  expect(gh.calls.filter((c) => c.startsWith('gh '))).toEqual([]);
+  const gh = fake([...repo, ['bun tools/journeys/run.ts', [{ ok: false }, { ok: true }]]]);
+  expect(await deploy(root, gh.run, 'abc1234', () => {})).toBe(0);
+  // One flaky run asks no one.
+  expect(statuses(gh)).toEqual(['abc1234 success']);
+  expect(questions(gh)).toEqual([]);
 });
 
-test('two production failures outside a Deploy run mark it red and ask the owner', async () => {
+test('a status that cannot be posted fails the deploy', async () => {
   await writeFile(path.join(root, 'clutch.yaml'), configured);
-  const gh = fake([
-    ['bun tools/journeys/run.ts', { ok: false, err: 'sign-in failed' }],
-    ['gh issue list', { out: '[]' }],
-    ['gh issue create', { out: 'https://github.com/a/b/issues/9\n' }],
-  ]);
-  expect(await prove(root, gh.run, 'abc1234', () => {}, {})).toBe(1);
-  expect(questions(gh)).toBe(1);
-  expect(revertStarted(gh)).toBe(false);
+  const gh = fake([...repo, ['gh api --method POST', { ok: false, err: 'HTTP 403' }]]);
+  await expect(deploy(root, gh.run, 'abc1234', () => {})).rejects.toThrow('HTTP 403');
 });
 
-/**
- * Production fails twice after the deploy of abc1234, the merge of #42 on a
- * branch that a PR names. The deploy before, run 499, was proven. Auto-merge
- * merged #42, unless `answers`, which come first, say otherwise.
- */
-function failedTwice(answers: Array<[string, Partial<Result>]> = []) {
-  return fake([
-    ...answers,
-    ['bun tools/journeys/run.ts', { ok: false, err: 'sign-in failed' }],
-    [
-      'gh api repos/acme/shop/commits/abc1234 ',
-      { out: JSON.stringify({ message: 'Merge pull request #42', parents: ['a', 'b'] }) },
-    ],
-    ['gh api repos/acme/shop/commits/abc1234/pulls', { out: '42\n' }],
-    [
-      'gh api repos/acme/shop/pulls/42',
-      {
-        out: JSON.stringify({
-          headRefName: 'fix/sign-in',
-          title: 'fix(auth): keep the session',
-          author: { login: 'eggdev', is_bot: false },
-        }),
-      },
-    ],
-    ['gh api repos/acme/shop/issues/42/labels', { out: 'risk/low\n' }],
-    ['gh api --paginate repos/acme/shop/issues/42/comments', { out: '901\n' }],
-    [
-      'gh run list',
-      {
-        out: JSON.stringify([
-          { databaseId: 501, status: 'queued', conclusion: '' },
-          { databaseId: 500, status: 'in_progress', conclusion: '' },
-          { databaseId: 498, status: 'completed', conclusion: 'cancelled' },
-          { databaseId: 497, status: 'completed', conclusion: 'success' },
-        ]),
-      },
-    ],
-    ['gh issue list', { out: '[]' }],
-    ['gh issue create', { out: 'https://github.com/acme/shop/issues/9\n' }],
-  ]);
-}
-
-async function proveFailed(gh: ReturnType<typeof fake>) {
+test('two production failures post a red status and ask the owner, and revert nothing', async () => {
   await writeFile(path.join(root, 'clutch.yaml'), configured);
   const lines: Array<string> = [];
-  const code = await prove(root, gh.run, 'abc1234', (l) => lines.push(l), actions);
-  return { code, lines };
+  const gh = fake([['bun tools/journeys/run.ts', { ok: false, err: 'sign-in failed' }], ...repo]);
+  expect(await deploy(root, gh.run, 'abc1234', (l) => lines.push(l))).toBe(1);
+  expect(lines.at(-1)).toBe(
+    'The production proof failed: https://x.test failed its core journeys twice.',
+  );
+  expect(statuses(gh)).toEqual(['abc1234 failure']);
+  const [question] = questions(gh);
+  expect(question).toContain('Production failed after the deploy of abc1234');
+  const body = await readFile(path.join(tmpdir(), 'deploy-abc1234.md'), 'utf-8');
+  expect(body).toContain('bun run pr revert <number>');
+  expect(body).toContain('sign-in failed');
+  // No automatic revert: the owner picks the PR to revert.
+  expect(reverted(gh)).toBe(false);
+});
+
+/** A runner that runs git and the deploy command for real, and answers `gh`, `bun` and the journeys. */
+function machine(answers: Array<[string, Partial<Result>]> = []) {
+  const github = fake([...answers, ...repo.filter(([prefix]) => prefix.startsWith('gh '))]);
+  const run: Parameters<typeof deploy>[1] = async (command, options) => {
+    if (command[0] === 'gh' || command[0] === 'bun') {
+      return github.run(command);
+    }
+    github.calls.push(command.join(' '));
+    const child = Bun.spawn(command, {
+      ...(options?.cwd === undefined ? {} : { cwd: options.cwd }),
+      stdout: 'pipe',
+      stderr: 'pipe',
+    });
+    const [out, err, code] = await Promise.all([
+      new Response(child.stdout).text(),
+      new Response(child.stderr).text(),
+      child.exited,
+    ]);
+    return { ok: code === 0, out, err };
+  };
+  return { run, calls: github.calls };
 }
 
-test('two production failures after an auto-merged PR revert it and ask no one', async () => {
-  const gh = failedTwice();
-  const { code, lines } = await proveFailed(gh);
-  expect(code).toBe(1);
-  expect(gh.calls).toContain(
-    'gh api --method POST repos/acme/shop/issues/42/labels -f labels[]=revert',
+function git(cwd: string, ...args: Array<string>) {
+  const run = Bun.spawnSync(['git', '-C', cwd, ...args]);
+  if (run.exitCode !== 0) {
+    throw new Error(`git ${args.join(' ')}: ${run.stderr.toString()}`);
+  }
+  return run.stdout.toString().trim();
+}
+
+/**
+ * A clone of a local bare remote whose main holds app.txt "v1" and a deploy
+ * command that writes the commit, the status and app.txt of where it runs.
+ */
+async function clone() {
+  const remote = path.join(root, 'remote.git');
+  const checkout = path.join(root, 'checkout');
+  const shipped = path.join(root, 'shipped.txt');
+  git(root, 'init', '--quiet', '--bare', '--initial-branch=main', remote);
+  git(root, 'clone', '--quiet', remote, checkout);
+  for (const [key, value] of [
+    ['user.email', 'owner@example.com'],
+    ['user.name', 'Owner'],
+    ['commit.gpgsign', 'false'],
+  ]) {
+    git(checkout, 'config', key ?? '', value ?? '');
+  }
+  const command = `git rev-parse HEAD > ${shipped}; git status --porcelain >> ${shipped}; cat app.txt >> ${shipped}`;
+  await writeFile(
+    path.join(checkout, 'clutch.yaml'),
+    `deploy:\n  command: [sh, -c, ${JSON.stringify(command)}]\n  url: https://x.test\n`,
   );
-  expect(gh.calls).toContain('gh workflow run revert.yml --repo acme/shop --ref main -f pr=42');
-  const comment = gh.calls.find((c) => c.startsWith('gh pr comment 42'));
-  expect(comment).toContain('Production failed its core journeys twice');
-  expect(comment).toContain('actions/runs/500');
-  expect(questions(gh)).toBe(0);
-  expect(lines.at(-1)).toContain('Started its revert');
-});
+  await writeFile(path.join(checkout, 'app.txt'), 'v1\n');
+  git(checkout, 'add', '--all');
+  git(checkout, 'commit', '--quiet', '--no-verify', '-m', 'feat: v1');
+  git(checkout, 'push', '--quiet', '--no-verify', 'origin', 'HEAD:main');
+  return { checkout, shipped };
+}
 
-test('two production failures after a PR that a person merged ask the owner, and revert nothing', async () => {
-  const gh = failedTwice([['gh api --paginate repos/acme/shop/issues/42/comments', { out: '' }]]);
-  const { code, lines } = await proveFailed(gh);
-  expect(code).toBe(1);
-  expect(revertStarted(gh)).toBe(false);
-  expect(questions(gh)).toBe(1);
-  expect(lines).toContain(
-    'No automatic revert: a person merged #42, so it gets no automatic revert.',
+test('deploy ships exactly the commit from a clean worktree, never the checkout', async () => {
+  const { checkout, shipped } = await clone();
+  const sha = git(checkout, 'rev-parse', 'HEAD');
+  // An uncommitted change in the checkout must not ship.
+  await writeFile(path.join(checkout, 'app.txt'), 'dirty\n');
+  const host = machine();
+  expect(await deploy(checkout, host.run, 'HEAD', () => {})).toBe(0);
+  expect(await readFile(shipped, 'utf-8')).toBe(`${sha}\nv1\n`);
+  // The status names the full commit that shipped.
+  expect(host.calls).toContain(
+    `gh api --method POST repos/acme/shop/statuses/${sha} -f state=success -f context=deploy -f description=Proven on https://x.test.`,
   );
+  expect(git(checkout, 'worktree', 'list').split('\n')).toHaveLength(1);
 });
 
-test('two production failures after a revert ask the owner, and start no second revert', async () => {
-  const gh = failedTwice([
-    [
-      'gh api repos/acme/shop/pulls/42',
-      {
-        out: JSON.stringify({
-          headRefName: 'revert/41',
-          title: 'revert: fix(auth): keep the session',
-          author: { login: 'clutch-release[bot]', is_bot: true },
-        }),
-      },
-    ],
-  ]);
-  const { code, lines } = await proveFailed(gh);
-  expect(code).toBe(1);
-  expect(revertStarted(gh)).toBe(false);
-  expect(gh.calls.some((c) => c.includes('labels[]=revert'))).toBe(false);
-  expect(questions(gh)).toBe(1);
-  expect(lines.at(-1)).toContain('#42 is itself a revert');
+test('deploy refuses a commit that is not on origin/main', async () => {
+  const { checkout, shipped } = await clone();
+  await writeFile(path.join(checkout, 'app.txt'), 'local\n');
+  git(checkout, 'commit', '--quiet', '--no-verify', '--all', '-m', 'feat: local only');
+  const lines: Array<string> = [];
+  const host = machine();
+  expect(await deploy(checkout, host.run, 'HEAD', (l) => lines.push(l))).toBe(1);
+  expect(lines.at(-1)).toStartWith('HEAD is not the tip of origin/main');
+  expect(await Bun.file(shipped).exists()).toBe(false);
+  expect(host.calls.some((c) => c.includes('/statuses/'))).toBe(false);
 });
 
-test('when the deploy before was not proven, or the revert cannot start, the owner is asked', async () => {
-  const unproven = failedTwice([
-    [
-      'gh run list',
-      {
-        out: JSON.stringify([
-          { databaseId: 500, status: 'in_progress', conclusion: '' },
-          { databaseId: 499, status: 'completed', conclusion: 'failure' },
-        ]),
-      },
-    ],
-  ]);
-  const before = await proveFailed(unproven);
-  expect(before.lines.at(-1)).toContain('was not proven');
-  expect(revertStarted(unproven)).toBe(false);
-  expect(questions(unproven)).toBe(1);
-  const refused = failedTwice([['gh workflow run', { ok: false, err: 'HTTP 403' }]]);
-  const failed = await proveFailed(refused);
-  expect(failed.lines.at(-1)).toContain('the revert could not start');
-  expect(questions(refused)).toBe(1);
+test('A merges, B merges, and a deploy of A is refused, so it never rolls back B', async () => {
+  const { checkout, shipped } = await clone();
+  const merged = async (text: string) => {
+    await writeFile(path.join(checkout, 'app.txt'), `${text}\n`);
+    git(checkout, 'commit', '--quiet', '--no-verify', '--all', '-m', `feat: ${text}`);
+    git(checkout, 'push', '--quiet', '--no-verify', 'origin', 'HEAD:main');
+    return git(checkout, 'rev-parse', 'HEAD');
+  };
+  const a = await merged('A');
+  const b = await merged('B');
+  const lines: Array<string> = [];
+  const host = machine();
+  expect(await deploy(checkout, host.run, a, (l) => lines.push(l))).toBe(1);
+  expect(lines.at(-1)).toBe(
+    `${a} is not the tip of origin/main (${b.slice(0, 7)}), so it is not deployed: it would roll back newer work. Deploy the tip with \`bun tools/deploy.ts deploy\`.`,
+  );
+  expect(await Bun.file(shipped).exists()).toBe(false);
+  expect(host.calls.some((c) => c.includes('/statuses/'))).toBe(false);
+  // With no commit named, the deploy ships the tip: B.
+  expect(await deploy(checkout, host.run, undefined, () => {})).toBe(0);
+  expect(await readFile(shipped, 'utf-8')).toBe(`${b}\nB\n`);
 });
 
-test('a revert that already started for the PR asks no one again', async () => {
-  // The release commit after the merge deploys too, and blames the same PR.
-  const gh = failedTwice([['gh api repos/acme/shop/issues/42/labels', { out: 'revert\n' }]]);
-  const { lines } = await proveFailed(gh);
-  expect(revertStarted(gh)).toBe(false);
-  expect(questions(gh)).toBe(0);
-  expect(lines.at(-1)).toContain('The revert of #42 already started');
+test('production must report the deployed commit before the journeys prove it', async () => {
+  let reported = 'abc1234';
+  const server = Bun.serve({ port: 0, fetch: () => new Response(`${reported}\n`) });
+  try {
+    await writeFile(
+      path.join(root, 'clutch.yaml'),
+      `${configured}  revision: http://127.0.0.1:${server.port}/revision\n`,
+    );
+    const right = fake(repo);
+    expect(await deploy(root, right.run, 'abc1234', () => {})).toBe(0);
+    expect(statuses(right)).toEqual(['abc1234 success']);
+
+    reported = 'def5678';
+    const lines: Array<string> = [];
+    const stale = fake(repo);
+    expect(await deploy(root, stale.run, 'abc1234', (l) => lines.push(l))).toBe(1);
+    expect(lines.at(-1)).toContain('reports "def5678", not abc1234');
+    expect(statuses(stale)).toEqual(['abc1234 failure']);
+    expect(questions(stale)).toHaveLength(1);
+    expect(stale.calls.some((c) => c.startsWith('bun tools/journeys/run.ts'))).toBe(false);
+  } finally {
+    await server.stop(true);
+  }
 });

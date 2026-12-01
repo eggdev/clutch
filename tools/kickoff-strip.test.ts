@@ -4,7 +4,7 @@ import { mkdtemp, readdir, readFile, rm, symlink, writeFile } from 'node:fs/prom
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { refusal, slug, strip } from '@tools/kickoff-strip';
+import { nameOf, refusal, slug, starterAt, strip, ticketPrefix } from '@tools/kickoff-strip';
 import { inRepo } from '@tools/testing/in-repo';
 
 const filesList = `version: 1
@@ -17,12 +17,23 @@ strip:
     - .clutch/issues/
     - .clutch/friction.jsonl
     - .changeset/
+  write:
+    factory/runners/spark.yaml: |
+      machine: localhost
   config:
-    - fleet
-    - automerge.owner
+    drop:
+      - fleet
+      - automerge.owner
+    set:
+      project: '{name}'
+      tickets.prefix: '{prefix}'
+      capabilities.metrics:
+        status: waived
+        reason: Later.
 `;
 
 const clutchYaml = `# How this repository adopts Clutch.
+project: clutch
 template:
   repo: eggdev/clutch
 automerge:
@@ -30,6 +41,9 @@ automerge:
   # The owner's approval.
   owner: eggdev
 waiver: { status: waived, reason: Later. }
+# Ticket ids.
+tickets:
+  prefix: CL
 # The repositories that the digest reads.
 fleet:
   - repo: eggdev/clutch
@@ -49,13 +63,14 @@ const template = {
   '.changeset/clutch-cl-001.md': "---\n'clutch': patch\n---\n",
   'factory/benchmarks/suite.yaml': 'commit: abc\n',
   'factory/models.yaml': 'models: []\n',
+  'factory/runners/spark.yaml': 'machine: spark\nssh: agent-dgx\n',
   'docs/contributing/review.md':
     'Because: [CL-001](../../.clutch/issues/CL-001.md#goal) and [tracker](../../.clutch/README.md).\n',
 };
 
 test('strip removes, empties and relinks Clutch records, and a second run changes nothing', async () => {
   await inRepo(template, async (root) => {
-    const first = await strip(root);
+    const first = await strip(root, 'my-shop');
     expect(first.removed).toEqual([
       '.clutch/PLAN.md',
       'factory/benchmarks/',
@@ -76,14 +91,31 @@ test('strip removes, empties and relinks Clutch records, and a second run change
     );
     expect(await readFile(path.join(root, 'clutch.yaml'), 'utf-8'))
       .toBe(`# How this repository adopts Clutch.
+project: my-shop
 template:
   repo: eggdev/clutch
 automerge:
   mode: on
 waiver: { status: waived, reason: Later. }
+# Ticket ids.
+tickets:
+  prefix: MYSHOP
+capabilities:
+  metrics:
+    status: waived
+    reason: Later.
 `);
+    expect(first.written).toEqual(['factory/runners/spark.yaml']);
+    expect(await readFile(path.join(root, 'factory/runners/spark.yaml'), 'utf-8')).toBe(
+      'machine: localhost\n',
+    );
 
-    expect(await strip(root)).toEqual({ removed: [], emptied: [], relinked: [] });
+    expect(await strip(root, 'my-shop')).toEqual({
+      removed: [],
+      emptied: [],
+      written: [],
+      relinked: [],
+    });
   });
 });
 
@@ -131,7 +163,7 @@ test('the strip changes nothing when a path is a symlink, even one inside the ch
           link === '.clutch/friction.jsonl' ? path.join(outside, 'keep.md') : outside,
           path.join(root, link),
         );
-        await expect(strip(root)).rejects.toThrow('symlink');
+        await expect(strip(root, 'shop')).rejects.toThrow('symlink');
         expect(await readFile(path.join(outside, 'keep.md'), 'utf-8')).toBe('keep\n');
         expect(existsSync(path.join(root, 'factory/benchmarks/suite.yaml'))).toBe(true);
       });
@@ -153,7 +185,7 @@ test('the strip changes nothing when a listed path lies outside the checkout', a
     async (root) => {
       await writeFile(path.join(root, '../kickoff-strip-outside.md'), 'keep\n');
       try {
-        await expect(strip(root)).rejects.toThrow('outside the checkout');
+        await expect(strip(root, 'shop')).rejects.toThrow('outside the checkout');
         expect(existsSync(path.join(root, '.clutch/PLAN.md'))).toBe(true);
       } finally {
         await rm(path.join(root, '../kickoff-strip-outside.md'), { force: true });
@@ -169,4 +201,70 @@ test('slug reads owner and name from https and ssh remotes', () => {
   expect(slug('ssh://git@github.com:22/acme/shop.git')).toBe('acme/shop');
   expect(slug('acme/shop')).toBe('acme/shop');
   expect(slug('git@gitlab.com:acme/shop.git')).toBe('gitlab.com/acme/shop');
+});
+
+test('the strip changes nothing without a remote name', async () => {
+  await inRepo(template, async (root) => {
+    await expect(strip(root)).rejects.toThrow('no remote names the project');
+    expect(existsSync(path.join(root, '.clutch/PLAN.md'))).toBe(true);
+  });
+});
+
+test('the project name comes from origin, and the ticket prefix from the name', () => {
+  const remotes = [
+    { name: 'upstream', url: 'git@github.com:acme/other.git' },
+    { name: 'origin', url: 'https://github.com/example/shop.git' },
+  ];
+  expect(nameOf(remotes)).toBe('shop');
+  expect(nameOf(remotes.slice(0, 1))).toBe('other');
+  expect(nameOf([])).toBe('');
+  expect(ticketPrefix('shop')).toBe('SHOP');
+  expect(ticketPrefix('my-shop.app')).toBe('MYSHOPAPP');
+  expect(ticketPrefix('2048-game')).toBe('GAME');
+  expect(ticketPrefix('42')).toBe('T');
+});
+
+test('a commit is the starter only as the root commit of a full clone, with KICKOFF.md', async () => {
+  await inRepo({ 'KICKOFF.md': '# Kickoff\n' }, async (root) => {
+    const git = (...args: Array<string>) =>
+      Bun.spawnSync(['git', '-C', root, '-c', 'user.name=t', '-c', 'user.email=t@t', ...args])
+        .stdout.toString()
+        .trim();
+    git('init', '--quiet');
+    git('add', '--all');
+    git('commit', '--quiet', '--message', 'The template copy');
+    const first = git('rev-parse', 'HEAD');
+    expect(await starterAt(root, first)).toBe(true);
+    // A commit with a parent that has KICKOFF.md: a product that added it back, an installed
+    // project that lost its manifest, or Clutch and its forks.
+    git('commit', '--quiet', '--allow-empty', '--message', 'Later');
+    expect(await starterAt(root, 'HEAD')).toBe(false);
+    // In a shallow clone the boundary commit has no parent either, and it proves nothing.
+    const clone = `${root}-shallow`;
+    git('clone', '--quiet', '--depth', '1', `file://${root}`, clone);
+    expect(await starterAt(clone, 'HEAD')).toBe(false);
+    await rm(clone, { recursive: true, force: true });
+    // A root commit with an install manifest.
+    git('checkout', '--quiet', '--orphan', 'installed');
+    await Bun.write(path.join(root, '.template-install/manifest.json'), '{}');
+    git('add', '--all');
+    git('commit', '--quiet', '--message', 'An install');
+    expect(await starterAt(root, 'HEAD')).toBe(false);
+  });
+});
+
+test('the strip changes nothing when a clutch.yaml key names a prototype', async () => {
+  for (const key of ['__proto__.polluted', 'tickets.constructor', 'a.prototype.b']) {
+    await inRepo(
+      {
+        ...template,
+        'clutch.files.yaml': filesList.replace("      project: '{name}'", `      ${key}: 'x'`),
+      },
+      async (root) => {
+        await expect(strip(root, 'shop')).rejects.toThrow('names a prototype');
+        expect(existsSync(path.join(root, '.clutch/PLAN.md'))).toBe(true);
+        expect(({} as Record<string, unknown>)['polluted']).toBeUndefined();
+      },
+    );
+  }
 });

@@ -8,7 +8,7 @@ Record any friction that cost you more than 5 minutes: `mise exec -- bun run clu
 
 This file is a map, not the docs. Open the page that owns the task:
 
-- Not defined yet: read [KICKOFF.md](./KICKOFF.md) first. In the template repository, work on the starter and tooling is allowed. In a project, run kickoff first, and ask the owner before product work while `KICKOFF.md` exists.
+- Not defined yet: read [KICKOFF.md](./KICKOFF.md) first. In the template repository, work on the starter and tooling is allowed. In a project, run kickoff first: it ends with the first feature. Ask the owner before other product work while `KICKOFF.md` exists.
 - Project intent: [docs/contributing/project-intent.md](./docs/contributing/project-intent.md)
 - Contributor documentation map: [docs/contributing/index.md](./docs/contributing/index.md)
 - Engineering principles: [docs/principles/](./docs/principles/index.md)
