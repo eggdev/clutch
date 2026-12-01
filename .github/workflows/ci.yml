@@ -160,7 +160,7 @@ jobs:
         id: browsers
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-chromium-webkit-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+          key: playwright-chromium-webkit-${{ runner.os }}-${{ runner.arch }}-${{ steps.playwright.outputs.version }}
       - name: Install Chromium and WebKit
         if: steps.browsers.outputs.cache-hit != 'true'
         run: bunx playwright install --with-deps chromium webkit
