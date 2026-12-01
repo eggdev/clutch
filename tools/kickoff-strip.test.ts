@@ -96,6 +96,7 @@ test('the strip refuses when any remote names the template, and with no remote',
       'https://github.com/EggDev/Clutch.git',
       'ssh://git@github.com/eggdev/clutch.git/',
       'ssh://git@github.com:22/eggdev/clutch.git',
+      'ssh://git@ssh.github.com:443/eggdev/clutch.git',
       'https://user@GitHub.com:443/eggdev/clutch',
       'github.com:eggdev/clutch.git',
     ]) {

@@ -47,7 +47,9 @@ export function slug(url: string) {
     name = scp[2] ?? '';
   }
   name = name.replaceAll(/^\/+|\/+$/gu, '').replace(/\.git$/u, '');
-  return ['github.com', 'www.github.com'].includes(host) ? name : `${host}/${name}`;
+  return ['github.com', 'www.github.com', 'ssh.github.com'].includes(host)
+    ? name
+    : `${host}/${name}`;
 }
 
 const templateRepo = async (root: string) =>
