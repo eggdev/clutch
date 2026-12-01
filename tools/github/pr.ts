@@ -1,7 +1,6 @@
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 
-import { deploy, spawnRun } from '@tools/deploy';
 import { babysit } from '@tools/github/babysit-session';
 import { markBranchDone, ready, recordForkPoint, sync } from '@tools/github/branch';
 import { runCommand } from '@tools/github/command';
@@ -69,10 +68,17 @@ async function setBody(run: Run, pr: string, file: string) {
   ]);
 }
 
-/** The release of the default branch and the deploy of the merge commit, from the checkout at `root`. */
+/**
+ * The release of the default branch and the deploy of the merge commit, from
+ * the checkout at `dir`. The deploy loads only when a merge reaches it, so the
+ * other commands need none of its dependencies.
+ */
 const shipFrom = (dir: string): AfterMerge => ({
   release: () => release({ root: dir }),
-  deploy: (sha) => deploy(dir, spawnRun, sha, console.log),
+  deploy: async (sha) => {
+    const { deploy, spawnRun } = await import('@tools/deploy');
+    return deploy(dir, spawnRun, sha, console.log);
+  },
 });
 
 /** No release and no deploy, so a test that merges never publishes. Such a test passes its own steps. */
