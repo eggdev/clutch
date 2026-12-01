@@ -17,6 +17,8 @@ test('a full range is an error that names it', () => {
 
 test('a range reads CL-NNN..CL-NNN, low to high', () => {
   expect(parseRange('CL-118..CL-120')).toEqual({ low: 118, high: 120 });
+  expect(parseRange('CL-1001..CL-1003')).toEqual({ low: 1001, high: 1003 });
+  expect(nextId(new Set([999, 1001]), { low: 1001, high: 1003 })).toBe('CL-1002');
   expect(() => parseRange('CL-120..CL-118')).toThrow('--range takes CL-NNN..CL-NNN');
   expect(() => parseRange('118-120')).toThrow('--range takes CL-NNN..CL-NNN');
 });

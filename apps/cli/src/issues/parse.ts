@@ -24,7 +24,7 @@ export type Issue = {
 
 export type IssueError = { file: string; field?: string; message: string };
 
-const idPattern = /^CL-\d{3}[a-z]?$/u;
+const idPattern = /^CL-\d{3,}[a-z]?$/u;
 export const ownerPattern = /^[a-z][a-z0-9-]*$/u;
 const prPattern = /^https:\/\/github\.com\/[^/\s]+\/[^/\s]+\/pull\/\d+$/u;
 function oneOf<T extends string>(values: ReadonlyArray<T>, value: unknown): value is T {
@@ -38,7 +38,7 @@ const checks: Record<string, (value: unknown) => string | undefined> = {
   id: (value) =>
     typeof value === 'string' && idPattern.test(value)
       ? undefined
-      : `Expected CL- and 3 digits, with an optional letter. Got ${show(value)}.`,
+      : `Expected CL- and 3 or more digits, with an optional letter. Got ${show(value)}.`,
   title: (value) =>
     typeof value === 'string' && value.trim() ? undefined : 'Expected a non-empty string.',
   phase: (value) =>
@@ -187,6 +187,6 @@ export async function readIssues(root: string) {
       issues.push(result.issue);
     }
   }
-  issues.sort((a, b) => a.id.localeCompare(b.id));
+  issues.sort((a, b) => a.id.localeCompare(b.id, 'en', { numeric: true }));
   return { issues, errors: [...errors, ...checkGraph(issues)] };
 }
