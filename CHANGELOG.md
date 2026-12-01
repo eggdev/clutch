@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.0.1 (2026-12-01)
+
+### Fixes and maintenance
+
+- Make the path from the template to the first generated feature work without patches.
+- Move maintenance to T3 schedules, read local CI evidence, and block production audits only on high and critical advisories.
+- Native Back and the iOS edge swipe return from the notes page to Home again.
+
 ## 2.0.0 (2026-12-01)
 
 ### Breaking changes
