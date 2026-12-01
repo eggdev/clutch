@@ -1,18 +1,12 @@
 import type { Gh } from '@/doctor/remote';
-import type {
-  CheckRun,
-  DryRunVerdict,
-  MainCommit,
-  MergedPull,
-  WorkflowRun,
-} from '@/metrics/compute';
+import type { CheckRun, DryRunVerdict, MainCommit, MergedPull } from '@/metrics/compute';
 import { verdictReasons } from '@/metrics/compute';
 import type { FactoryPull } from '@/metrics/factory';
 import { factoryReader, toPullCommit } from '@/metrics/factory-reader';
 import type { ApiPullCommit } from '@/metrics/factory-reader';
-import { loopReader } from '@/metrics/loop-reader';
 import { enabledMarker } from '@/metrics/pulls';
 import type { PullShape } from '@/metrics/pulls';
+import { statusReader } from '@/metrics/status-reader';
 
 /** The marker that starts each dry-run comment of `tools/github/auto-merge.ts`. */
 const dryRunMarker = '<!-- automerge-dry-run:';
@@ -33,12 +27,6 @@ type TimelineEvent = {
   state?: string;
   body?: string;
   submitted_at?: string;
-};
-type ApiCheckRun = {
-  name: string;
-  status: string;
-  conclusion: string | null;
-  completed_at: string | null;
 };
 type ApiCommit = { sha: string; parents: Array<{ sha: string }>; commit: { message: string } };
 
@@ -87,6 +75,14 @@ export function githubReader(gh: Gh, repo: string, concurrency = 8) {
     return items;
   }
 
+  let ciLogin: string | undefined = process.env['CLUTCH_CI_LOGIN'];
+  const login = async () => {
+    if (!ciLogin) {
+      const user = await get<{ login: string }>('user');
+      ciLogin = user.login;
+    }
+  };
+
   let running = 0;
   const waiting: Array<() => void> = [];
   /** Runs `task` once fewer than `concurrency` tasks run. */
@@ -105,16 +101,13 @@ export function githubReader(gh: Gh, repo: string, concurrency = 8) {
     }
   }
 
-  function checkRuns(sha: string, filter: 'latest' | 'all') {
-    return list<ApiCheckRun>(
-      `repos/${repo}/commits/${sha}/check-runs?filter=${filter}`,
-      'check_runs',
-    );
-  }
+  const { checkRuns, ciRuns } = statusReader(repo, list, limit);
 
   const factory = factoryReader(repo, get, list);
 
-  async function mergedPull(number: number): Promise<MergedPull & PullShape & FactoryPull> {
+  async function mergedPull(
+    number: number,
+  ): Promise<MergedPull & PullShape & FactoryPull & { headSha: string }> {
     const [pull, timeline, apiCommits, files] = await Promise.all([
       get<{
         title: string;
@@ -133,6 +126,7 @@ export function githubReader(gh: Gh, repo: string, concurrency = 8) {
         `repos/${repo}/pulls/${number}/files`,
       ),
     ]);
+    await login();
     const commits = apiCommits.map(toPullCommit);
     const [runs, started] = await Promise.all([
       checkRuns(pull.head.sha, 'latest'),
@@ -157,11 +151,15 @@ export function githubReader(gh: Gh, repo: string, concurrency = 8) {
       );
     const lastGreenAt = green.at(-1);
     const markedStep = timeline
-      .filter((event) => event.event === 'commented' && !isPerson(event.user))
+      .filter(
+        (event) =>
+          event.event === 'commented' && (!isPerson(event.user) || event.user?.login === ciLogin),
+      )
       .map((event) => enabledMarker.exec(event.body ?? '')?.[1])
       .findLast(Boolean);
     return {
       number,
+      headSha: pull.head.sha,
       title: pull.title,
       createdAt: pull.created_at,
       mergedAt: pull.merged_at,
@@ -332,20 +330,6 @@ export function githubReader(gh: Gh, repo: string, concurrency = 8) {
       );
     },
 
-    ...loopReader(repo, get, list, limit),
-
-    /** The workflow runs created on or after `since`, a date. */
-    async workflowRuns(since: string): Promise<Array<WorkflowRun>> {
-      const runs = await list<{
-        conclusion: string | null;
-        run_started_at: string;
-        updated_at: string;
-      }>(`repos/${repo}/actions/runs?created=${encodeURIComponent(`>=${since}`)}`, 'workflow_runs');
-      return runs.map((run) => ({
-        conclusion: run.conclusion,
-        runStartedAt: run.run_started_at,
-        updatedAt: run.updated_at,
-      }));
-    },
+    ciRuns,
   };
 }

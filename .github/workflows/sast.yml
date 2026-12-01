@@ -1,5 +1,4 @@
-# Static analysis (SAST) on each PR, on each push to main, and weekly, so a new
-# rule finds old code too. One `sast` job picks the engine, scans and is the
+# Static analysis (SAST) on each PR, on each push to main, through local CI. One `sast` job picks the engine, scans and is the
 # required check, so one ruleset fits every repository and a private
 # repository pays for one runner. A pull request that changes only Markdown,
 # images or the friction log skips the scan, since no scanned file changed. See https://github.com/eggdev/clutch/blob/main/docs/contributing/capabilities/codeql-sast.md.
@@ -17,15 +16,6 @@ on:
   push:
     branches: [main]
   pull_request:
-  schedule:
-    - cron: '23 4 * * 1'
-  workflow_dispatch:
-    inputs:
-      engine:
-        description: The engine to run. clutch.yaml runs the sast setting in clutch.yaml.
-        type: choice
-        options: [clutch.yaml, auto, codeql, semgrep]
-        default: clutch.yaml
 
 permissions:
   contents: read
@@ -55,17 +45,17 @@ jobs:
         id: pick
         env:
           GH_TOKEN: ${{ github.token }}
-          CHOICE: ${{ inputs.engine }}
+          CHOICE: clutch.yaml
           PRIVATE: ${{ github.event.repository.private }}
         run: |
-          # sast in clutch.yaml, unless a manual run picked an engine. Kickoff sets it.
+          # sast in clutch.yaml. Kickoff sets it.
           if [ -z "$CHOICE" ] || [ "$CHOICE" = clutch.yaml ]; then
             CHOICE=auto
             if [ -f clutch.yaml ]; then
               CHOICE="$(yq -r '.sast // "auto"' clutch.yaml)"
             fi
           fi
-          # A schedule event carries no repository, so only a known public one
+          # Only a known public repository
           # skips the probe. The alerts list answers 200, or 404 before the first
           # analysis, when code scanning is on. A 403 means a private repository
           # without Code Security.

@@ -92,8 +92,8 @@ test('what cannot be paid back is a one-way door, and the merge gate and policy 
     'tools/github/auto-merge-rules.ts',
     'tools/github/bot-rule.ts',
     'tools/github/weaker-journeys.ts',
-    '.github/workflows/auto-merge.yml',
-    '.github/workflows/agent-review.yml',
+    '.github/workflows/ci.yml',
+    '.github/workflows/sast.yml',
     'apps/cli/src/risk/tiers.ts',
     'apps/cli/src/risk-command.ts',
   ];

@@ -242,7 +242,7 @@ run and the input.
 `validate` and CI on a PR keep seed 532 and 40 runs. A PR must fail only for
 its own change. A new seed there could fail a PR for an old defect.
 
-The `claims` job of the nightly [flake hunt](../../../.github/workflows/flake-hunt.yml)
+The claims command of the nightly T3 flake hunt task
 picks a new seed each night. It runs `bun tools/claims-hunt.ts`, which runs
 each package's proof file with that seed and 20000 runs of each command.
 `proofFiles` in `tools/contract-claims.ts` finds the files, so a new package

@@ -149,7 +149,6 @@ files:
     rule: seed
 exclude:
   # Clutch's test of its own reusable doctor workflow.
-  - .github/workflows/clutch-self-test.yml
   # Clutch's own approved false positives, by commit. A project keeps its own.
   - .gitleaksignore
   # Clutch's release history. A project starts its own changelog.
@@ -176,7 +175,6 @@ strip:
     - .clutch/TRACKER.md
     - CHANGELOG.md
     - .gitleaksignore
-    - .github/workflows/clutch-self-test.yml
     - factory/benchmarks/
     # It installs from Clutch's release tags, which a template copy does not have.
     - tools/release/fresh-project.test.ts

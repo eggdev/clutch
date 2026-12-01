@@ -416,12 +416,10 @@ capabilities:
     effort: M
     doc: docs/contributing/capabilities/security-agent-loop.md
     detect:
-      # A workflow that runs the agent on the security pass.
+      # Legacy repository detection; T3 host execution requires an explicit waiver.
       - grep:
           files: .github/workflows/*.y*ml
           pattern: references/security-agent\.md
-      # Proof that the agent can run: the credential that the Claude action needs.
-      - remote: actions_secret:ANTHROPIC_API_KEY|CLAUDE_CODE_OAUTH_TOKEN
   - id: worktree_parallel
     name: Worktree / parallel-agent workspace setup
     category: Parallel work
@@ -502,7 +500,6 @@ capabilities:
                       uses: anthropics/claude-code-action
                   - file: .coderabbit.y*ml
               - any:
-                  - remote: actions_secret:ANTHROPIC_API_KEY|CLAUDE_CODE_OAUTH_TOKEN
                   - remote: bot_review:cursor|coderabbitai
   - id: ai_review_blocking
     name: AI review findings gate merge (severity / triage)
@@ -590,7 +587,7 @@ capabilities:
       adoption_top: 0.33
     doc: docs/contributing/capabilities/flake-hunter.md
     detect:
-      # One scheduled workflow that reruns tests. A schedule alone is gardening, not a flake hunt.
+      # Legacy repository detection; T3 host execution requires an explicit waiver.
       - workflow:
           'on': schedule
           run: rerun-each|repeat-each|flake
@@ -625,6 +622,7 @@ capabilities:
       adoption_top: 0.48
     doc: docs/contributing/capabilities/merge-queue.md
     detect:
+      # Legacy repository detection; T3 host execution requires an explicit waiver.
       - workflow:
           'on': merge_group
       - remote: merge_queue
@@ -657,13 +655,10 @@ capabilities:
       adoption_top: 0.33
     doc: docs/contributing/capabilities/gardener-bots.md
     detect:
-      - any:
-          - file: .github/workflows/gardening.y*ml
-          - workflow:
-              'on': schedule
-              uses: anthropics/claude-code-action
-      # Proof that the agent can run: the credential that the Claude action needs.
-      - remote: actions_secret:ANTHROPIC_API_KEY|CLAUDE_CODE_OAUTH_TOKEN
+      # Legacy repository detection; T3 host execution requires an explicit waiver.
+      - workflow:
+          'on': schedule
+          uses: anthropics/claude-code-action
   - id: factory_observability
     name: Factory telemetry (agent spend, CI timing, quality signals)
     category: Scale loops

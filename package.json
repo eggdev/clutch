@@ -11,6 +11,7 @@
   ],
   "type": "module",
   "scripts": {
+    "flake-hunt": "bun tools/flake-hunt.ts",
     "prepare": "bun tools/hooks/install.ts",
     "hooks:pre-commit": "lint-staged --concurrent false --config tools/hooks/paths.mjs",
     "hooks:pre-push": "bun tools/hooks/pre-push.ts",

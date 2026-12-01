@@ -12,12 +12,6 @@ export type ApiPullCommit = {
   commit: { message: string; author?: { name?: string; date?: string } | null };
 };
 
-/** The workflow file of agent review, copied into each project at installation. */
-const agentReviewWorkflow = 'agent-review.yml';
-
-/** The conclusions of an agent review that ran to its end. */
-const reviewedConclusions = new Set(['success', 'failure', 'neutral']);
-
 const inProgressLine = /^\+status: ['"]?in_progress['"]?\s*$/mu;
 
 /**
@@ -49,31 +43,23 @@ export const toPullCommit = (commit: ApiPullCommit): PullCommit => ({
 /** The reads that the factory numbers add for each merged pull request. */
 export function factoryReader(repo: string, get: Get, list: List) {
   return {
-    /**
-     * The earliest completion of the Agent review workflow on each head
-     * commit, for the runs created on or after `since`, a date. One list
-     * covers every PR, so the report makes no call for each commit. A
-     * cancelled run, which a newer push replaced, does not count.
-     */
-    async agentReviewRuns(since: string) {
-      const runs = await list<{
-        head_sha: string;
-        status: string;
-        conclusion: string | null;
-        updated_at: string;
-      }>(
-        `repos/${repo}/actions/workflows/${agentReviewWorkflow}/runs?created=${encodeURIComponent(`>=${since}`)}`,
-        'workflow_runs',
-      );
+    /** Earliest completed agent-review status on each PR commit. */
+    async agentReviewRuns(shas: Array<string>) {
       const bySha = new Map<string, string>();
-      for (const run of runs) {
-        const earlier = bySha.get(run.head_sha);
-        if (
-          run.status === 'completed' &&
-          reviewedConclusions.has(run.conclusion ?? '') &&
-          (!earlier || run.updated_at < earlier)
-        ) {
-          bySha.set(run.head_sha, run.updated_at);
+      for (const sha of new Set(shas)) {
+        const statuses = await list<{ context: string; state: string; created_at: string }>(
+          `repos/${repo}/commits/${sha}/statuses`,
+        );
+        const first = statuses
+          .filter(
+            (status) =>
+              status.context === 'agent-review' &&
+              ['success', 'failure', 'error'].includes(status.state),
+          )
+          .map((status) => status.created_at)
+          .toSorted()[0];
+        if (first) {
+          bySha.set(sha, first);
         }
       }
       return bySha;

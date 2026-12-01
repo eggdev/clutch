@@ -202,18 +202,10 @@ never the only record of a leftover. Report a bug with the
 
 ## Weekly gardening
 
-Once a week, `.github/workflows/gardening.yml` runs an agent for one short
-pass. The agent edits files only. The workflow commits the edits to a
-`gardening/<date>` branch and opens one pull request. It never pushes to the
-default branch, and it skips the week while a gardening PR is open. The
-workflow commits and pushes with the Git hooks off, because the job has no
-browser for the journeys of the `pre-push` hook. It runs `validate` before the
-commit, and CI runs the journeys on the PR. The PR
-opens with the release bot's token when the `CLUTCH_APP_ID` variable is set. A PR that the default token opens starts no
-CI or agent review. See [the release bot](./setup/releases.md#the-release-bot).
-The agent runs on the model that the `CLUTCH_AGENT_MODEL` repository variable
-names, or on `claude-haiku-5-5` when it is unset. The workflow adds a
-changeset from the PR title, and agent review reviews the PR like any other.
+A T3 scheduled task runs each Monday at 14:00 UTC. Skip while a gardening PR
+is open. Work on a `gardening/<date>` branch, add a changeset, run validation,
+and open one PR through the normal delivery commands. Local CI and host agent
+review check the result. Never push maintenance directly to the default branch.
 `clutch metrics --verdicts` lists each auto-merge dry-run verdict that the
 owner has not graded. See
 [grade the verdicts](../../.agents/skills/deliver/references/pull-requests.md#grade-the-verdicts).
@@ -282,7 +274,7 @@ merge with no person. See
 
 Many small cleanups cost less than one large rewrite.
 
-<!-- kickoff: The day of the gardening pass, as the cron line in .github/workflows/gardening.yml, and the person who reviews its pull requests, as the GARDENING_REVIEWER repository variable. -->
+<!-- kickoff: The day of the gardening pass, as a T3 scheduled task, and the person who reviews its pull requests. -->
 
 ## References
 

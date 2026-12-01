@@ -142,45 +142,6 @@ export async function answerThreads({ run, repo, plan, answers, pushed }: Contex
   return items;
 }
 
-/** Resolves each thread left for the owner, once the owner approves the head. */
-export async function closeApproved({ run, repo, plan }: Context) {
-  const items: Array<Item> = [];
-  for (const thread of plan.approvedThreads ?? []) {
-    const first = thread.comments[0];
-    const body = `The owner approved \`${plan.head.slice(0, 7)}\`, which answers this.\n\n${replyMarker}`;
-    await must(run, [
-      'gh',
-      'api',
-      '--method',
-      'POST',
-      `repos/${repo}/pulls/${plan.number}/comments/${thread.commentId}/replies`,
-      '-f',
-      `body=${body}`,
-    ]);
-    await must(run, [
-      'gh',
-      'api',
-      'graphql',
-      '-f',
-      `query=mutation { resolveReviewThread(input: {threadId: "${thread.id}"}) { thread { isResolved } } }`,
-    ]);
-    items.push({
-      kind: 'thread',
-      ref: thread.id,
-      url: first?.url ?? '',
-      author: first?.author ?? '',
-      commentId: thread.commentId,
-      path: thread.path,
-      finding: firstLine(first?.body),
-      decision: 'owner',
-      reason: 'the owner approved the head',
-      action: 'resolved by the approval',
-      resolved: true,
-    });
-  }
-  return items;
-}
-
 /** Answers every other comment in one PR comment, with a line for each. */
 export async function answerComments({ run, repo, plan, answers, pushed }: Context) {
   const items: Array<Item> = [];
