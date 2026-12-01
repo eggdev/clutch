@@ -319,11 +319,12 @@ The owner is `automerge.owner` in `clutch.yaml`, else the
 default owner in `.github/CODEOWNERS`. A dismissed approval, or one on an older
 commit, does not count, and neither does another login's approval.
 
-With `--owner`, for a PR in a stack, `merge` merges every PR from the bottom up
-to that one, with merge commits. When one merge fails, none of them merge. For
-a PR that is not in a stack, it merges that PR with a merge commit. GitHub can
-still count a PR as stacked after the PRs below it merged. When GitHub refuses
-the plain merge for that reason, `merge` merges through the stack.
+With `--owner`, a PR whose base is the default branch merges plainly with a
+merge commit, pinned to its head, even at the bottom of a stack. GitHub then
+moves the PR above it onto the default branch. Only when GitHub refuses the
+plain merge for its stack does `merge` use `gh stack merge`. A PR whose base
+is another PR merges through `gh stack merge`, which merges every PR from the
+bottom up to that one, with merge commits.
 
 Each merge to the default branch is a release. `merge` then waits for the run of
 `release.yml` on the merge commit, and prints the released version or the

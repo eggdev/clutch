@@ -42,31 +42,22 @@ function reviewProblem(number: string, pr: Review) {
 }
 
 /**
- * Merges PR `number` with the session's own token, on the owner's word. A PR
- * in a stack merges through `gh stack merge`. Returns the merge commit.
+ * Merges PR `number` with the session's own login, on the owner's word. A PR
+ * on the trunk merges plainly, pinned to `head`, even at the bottom of a
+ * stack, and falls back to `gh stack merge` only when GitHub refuses it for
+ * its stack. A PR on another PR merges through `gh stack merge`. Returns the
+ * merge commit.
  */
 async function mergeAsOwner(
   run: Run,
   number: string,
-  pr: { baseRefName: string; headRefName: string; trunk: string; head: string },
+  pr: { baseRefName: string; trunk: string; head: string },
 ) {
-  const { baseRefName, headRefName, trunk, head } = pr;
-  const above = await must(run, [
-    'gh',
-    'pr',
-    'list',
-    '--state',
-    'open',
-    '--base',
-    headRefName,
-    '--json',
-    'number',
-  ]);
+  const { baseRefName, trunk, head } = pr;
   const viaStack = () =>
     must(run, ['gh', 'stack', 'merge', number, '--merge', '--yes'], { inherit: true });
-  if (baseRefName !== trunk || (JSON.parse(above || '[]') as Array<unknown>).length > 0) {
-    await viaStack();
-  } else {
+  if (baseRefName === trunk) {
+    // The bottom of a stack merges plainly too, and GitHub moves the PR above onto the trunk.
     const plain = await run(['gh', 'pr', 'merge', number, '--merge', '--match-head-commit', head]);
     if (!plain.ok && /stack/iu.test(`${plain.err}${plain.out}`)) {
       console.log(`GitHub counts #${number} as part of a stack. Merging through gh stack.`);
@@ -74,6 +65,9 @@ async function mergeAsOwner(
     } else if (!plain.ok) {
       throw new Error(`gh pr merge ${number} failed: ${plain.err || plain.out}`);
     }
+  } else {
+    // A PR on another PR merges into that branch, so only the stack merge takes it to the trunk.
+    await viaStack();
   }
   return must(run, [
     'gh',
@@ -186,7 +180,7 @@ async function mergeOpen(
   timing: { timeout: number; interval: number },
   options: { owner?: boolean },
 ): Promise<string | typeof heldCode> {
-  const { baseRefName, headRefName } = pr;
+  const { baseRefName } = pr;
   const problem = reviewProblem(number, {
     // gh prints an empty reviewDecision as an empty string.
     reviewDecision: pr.reviewDecision || null,
@@ -227,7 +221,7 @@ async function mergeOpen(
   }
   if (options.owner) {
     await trustedGreen(run, number, trunk, pr.headRefOid);
-    return mergeAsOwner(run, number, { baseRefName, headRefName, trunk, head: pr.headRefOid });
+    return mergeAsOwner(run, number, { baseRefName, trunk, head: pr.headRefOid });
   }
   // The judge reads its settings from the default branch, so this PR cannot change them.
   const merged = await judge(
