@@ -6,3 +6,9 @@ machine: spark
 t3_environment: a3789960-af7f-4761-ae81-b7f6fc8968d2
 ssh: agent-dgx
 workspace: worktree
+native_build:
+  strategy: local-mac
+  min_free_gb: 10
+device_host:
+  kind: t3-code
+  min_free_gb: 6

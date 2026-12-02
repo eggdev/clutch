@@ -1,9 +1,11 @@
 import { availableParallelism } from 'node:os';
+import path from 'node:path';
 
 import { changedFiles, findBase } from '@tools/check-base';
 import { clearFindings, findingChecks, readFindings } from '@tools/findings';
 import type { Finding } from '@tools/findings';
 import { isDocsOnly } from '@tools/hooks/paths.mjs';
+import { cleanStaleOutTsc } from '@tools/out-tsc';
 
 /**
  * Runs Nx targets for `validate`, `check` and the pre-push hook, so each one
@@ -63,6 +65,18 @@ export const runManyArgs = (targets: Array<string>) => [
   ...targets,
 ];
 
+/**
+ * Builds the child environment for Nx runs. Drops `NO_COLOR` so Nx's forced
+ * color setting does not trigger Node color-warning noise on stderr.
+ */
+export function validateEnv(
+  base: Record<string, string | undefined> = process.env,
+  extra: Record<string, string | undefined> = {},
+): Record<string, string | undefined> {
+  const { NO_COLOR: _ignored, ...rest } = base;
+  return { ...rest, ...extra };
+}
+
 /** Runs Nx. `stdout` is `inherit`, or 2 to send its output to standard error. */
 function runNx(
   args: Array<string>,
@@ -70,7 +84,7 @@ function runNx(
   stdout: 'inherit' | 2 = 'inherit',
 ) {
   return Bun.spawnSync([process.execPath, 'x', 'nx', ...args], {
-    env,
+    env: validateEnv(env),
     stdout,
     stderr: 'inherit',
   }).exitCode;
@@ -215,10 +229,21 @@ export function findingsDocument(
  * docs/contributing/setup/checks.md#findings.
  */
 function validateJson(root: string, env: Record<string, string | undefined>) {
-  clearFindings(root);
-  const exitCode = runNx(runManyArgs(validateTargets), env, 2);
-  console.log(JSON.stringify(findingsDocument(exitCode, readFindings(root)), null, 2));
-  return exitCode;
+  const runFindings = path.join(root, 'tmp/check-findings', `run-${process.pid}-${Date.now()}`);
+  clearFindings(root, runFindings);
+  try {
+    const exitCode = runNx(
+      runManyArgs(validateTargets),
+      validateEnv(env, { CLUTCH_FINDINGS_DIR: runFindings }),
+      2,
+    );
+    console.log(
+      JSON.stringify(findingsDocument(exitCode, readFindings(root, runFindings)), null, 2),
+    );
+    return exitCode;
+  } finally {
+    clearFindings(root, runFindings);
+  }
 }
 
 /**
@@ -260,7 +285,7 @@ async function validateChanged(root: string, explicitBase: string | undefined) {
   }[plan.kind];
   console.log(`validate --changed: ${why}.`);
   const started = performance.now();
-  const env = { ...process.env, CI: '1' };
+  const env = validateEnv(process.env, { CI: '1' });
   // Each step runs to the end, so one report shows each failure. On a machine
   // with many cores the steps run at once. On a small CI runner they would
   // starve each other, and a timed test fails, so they run in turn.
@@ -293,12 +318,17 @@ async function validateChanged(root: string, explicitBase: string | undefined) {
 
 if (import.meta.main) {
   const args = process.argv.slice(2);
+  const cleaned = cleanStaleOutTsc(process.cwd());
+  if (cleaned.length > 0) {
+    const log = args.includes('--json') ? console.error : console.log;
+    log(`Removed stale out-tsc output before validation: ${cleaned.join(', ')}`);
+  }
   if (args.includes('--json')) {
     if (args.includes('--changed') || args.includes('--quick')) {
       console.error('validate --json runs every target. Run it without --changed and --quick.');
       process.exit(2);
     }
-    process.exit(validateJson(process.cwd(), { ...process.env, CI: '1' }));
+    process.exit(validateJson(process.cwd(), validateEnv(process.env, { CI: '1' })));
   }
   if (args.includes('--changed')) {
     const at = args.indexOf('--base');
@@ -306,7 +336,7 @@ if (import.meta.main) {
   }
   const quick = args.includes('--quick');
   // CI=1 for validate, so its Nx cache keys match CI's. See docs/contributing/setup/nx.md#cache-keys.
-  const env = quick ? process.env : { ...process.env, CI: '1' };
+  const env = quick ? validateEnv(process.env) : validateEnv(process.env, { CI: '1' });
   if (quick) {
     process.exit(runTargets(checkTargets, env));
   }

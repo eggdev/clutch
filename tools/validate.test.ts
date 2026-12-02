@@ -1,8 +1,10 @@
 import { expect, test } from 'bun:test';
-import { mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
+import { cleanStaleOutTsc } from '@tools/out-tsc';
 import {
   changedPlan,
   checkTargets,
@@ -12,6 +14,7 @@ import {
   observedTargets,
   runManyArgs,
   runObserved,
+  validateEnv,
   validateTargets,
 } from '@tools/validate';
 
@@ -174,5 +177,61 @@ test('prose checks are observed and absent from the blocking root checks', async
   for (const target of ['check-sentences', 'check-terms', 'check-docs-temporal']) {
     expect(observedTargets).toContain(target);
     expect(manifest.nx.targets.checks.dependsOn).not.toContain(target);
+  }
+});
+
+test('validateEnv strips NO_COLOR while keeping other variables and overrides', () => {
+  const env = validateEnv({ NO_COLOR: '1', PATH: '/bin' }, { CI: '1' });
+  expect(env['NO_COLOR']).toBeUndefined();
+  expect(env['PATH']).toBe('/bin');
+  expect(env['CI']).toBe('1');
+});
+
+test('cleanStaleOutTsc removes only out-tsc directories with missing sources or corrupt buildinfo', async () => {
+  const root = await mkdtemp(path.join(tmpdir(), 'out-tsc-'));
+  try {
+    // Fresh package: tsbuildinfo and d.ts.map both point to existing source.
+    await mkdir(path.join(root, 'packages/fresh/out-tsc/lib'), { recursive: true });
+    await writeFile(path.join(root, 'packages/fresh/index.ts'), 'export const a = 1;\n');
+    await writeFile(
+      path.join(root, 'packages/fresh/out-tsc/lib/tsconfig.lib.tsbuildinfo'),
+      JSON.stringify({ program: { fileNames: ['../../index.ts'] } }),
+    );
+    await writeFile(
+      path.join(root, 'packages/fresh/out-tsc/lib/index.d.ts.map'),
+      JSON.stringify({ sources: ['../../index.ts'] }),
+    );
+
+    // Stale tsbuildinfo: points to deleted file.
+    await mkdir(path.join(root, 'packages/stale-info/out-tsc/lib'), { recursive: true });
+    await writeFile(
+      path.join(root, 'packages/stale-info/out-tsc/lib/tsconfig.lib.tsbuildinfo'),
+      JSON.stringify({ program: { fileNames: ['../../deleted.ts'] } }),
+    );
+
+    // Stale declaration map: orphaned .d.ts.map for removed source.
+    await mkdir(path.join(root, 'apps/stale-map/out-tsc/app'), { recursive: true });
+    await writeFile(
+      path.join(root, 'apps/stale-map/out-tsc/app/old.d.ts.map'),
+      JSON.stringify({ sources: ['../../removed.ts'] }),
+    );
+
+    // Corrupt tsbuildinfo: invalid JSON.
+    await mkdir(path.join(root, 'features/corrupt/out-tsc/lib'), { recursive: true });
+    await writeFile(path.join(root, 'features/corrupt/out-tsc/lib/tsconfig.tsbuildinfo'), '{bad');
+
+    const cleaned = cleanStaleOutTsc(root);
+    expect(cleaned).toEqual([
+      'apps/stale-map/out-tsc',
+      'features/corrupt/out-tsc',
+      'packages/stale-info/out-tsc',
+    ]);
+    expect(existsSync(path.join(root, 'packages/fresh/out-tsc'))).toBe(true);
+    expect(existsSync(path.join(root, 'packages/stale-info/out-tsc'))).toBe(false);
+    expect(existsSync(path.join(root, 'apps/stale-map/out-tsc'))).toBe(false);
+    expect(existsSync(path.join(root, 'features/corrupt/out-tsc'))).toBe(false);
+    expect(cleanStaleOutTsc(root)).toEqual([]);
+  } finally {
+    await rm(root, { recursive: true, force: true });
   }
 });

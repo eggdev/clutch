@@ -123,6 +123,8 @@ workspace: worktree
 | `workspace`      | Yes      | `worktree`: each lane gets its own git worktree. `main_checkout`: one agent at a time works in the main checkout |
 | `ssh`            | No       | The SSH host alias that reaches the machine                                                                      |
 | `setup`          | No       | A list of shell commands that the machine needs before the project's own setup, in order                         |
+| `native_build`   | No       | Native build routing: `strategy` (`eas` or `local-mac`), optional `profile`, `build_volume`, and `min_free_gb`   |
+| `device_host`    | No       | Simulator lease host: `kind` (`simlock`, `t3-code`, or `local`) and optional `min_free_gb`                       |
 
 Each command has one source. The project states its setup and its check in
 the `worktree` block of `clutch.yaml`: `worktree.setup` and `worktree.check`.

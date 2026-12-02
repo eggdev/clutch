@@ -79,6 +79,39 @@ test('an empty folder has no files and no problems', async () => {
   expect(Object.values(result.counts).every((count) => count === 0)).toBe(true);
 });
 
+test('a runner accepts valid native_build and device_host settings and rejects bad values', async () => {
+  const validRunner = [
+    runner,
+    'native_build:',
+    '  strategy: eas',
+    '  profile: development-simulator',
+    '  build_volume: /Volumes/Dev',
+    '  min_free_gb: 12',
+    'device_host:',
+    '  kind: simlock',
+    '  min_free_gb: 6',
+    '',
+  ].join('\n');
+  await using good = await tree({ ...base, 'runners/box.yaml': validRunner });
+  expect(await keys(good.root)).toEqual([]);
+
+  const badRunner = [
+    runner,
+    'native_build:',
+    '  strategy: unknown',
+    '  min_free_gb: 0',
+    'device_host:',
+    '  kind: phone-farm',
+    '',
+  ].join('\n');
+  await using bad = await tree({ ...base, 'runners/box.yaml': badRunner });
+  expect(await keys(bad.root)).toEqual([
+    'runners/box.yaml native_build.strategy',
+    'runners/box.yaml native_build.min_free_gb',
+    'runners/box.yaml device_host.kind',
+  ]);
+});
+
 test('a tree has at most 1 foreman', async () => {
   await using one = await tree({ ...base, 'agents/lead/agent.md': agent('foreman') });
   expect(await keys(one.root)).toEqual([]);

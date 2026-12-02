@@ -141,6 +141,26 @@ Node version of `mise.toml`, the script stops. Ask the owner to install it.
 
 ## Native builds
 
+Before launching a native build or device journey, run preflight to catch host
+and environment problems fast:
+
+```sh
+mise exec -- bun run native:preflight --platform ios [--configuration Debug|Release] [--require-metro] [--device] [--json]
+```
+
+[`tools/native/preflight.ts`](../../../tools/native/preflight.ts) reads optional
+`native_build` and `device_host` settings from `factory/runners/<name>.yaml` and
+verifies:
+
+- Build host readiness (`eas` CLI and `eas.json` for `strategy: eas`, or SSH
+  reachability and free disk space on `build_volume` against `min_free_gb` for
+  `strategy: local-mac`).
+- Freshness of `apps/<app>/native-fingerprint.json` against current native
+  inputs.
+- Metro status (must be stopped for `Release`, optionally required for `Debug`).
+- SimLock or T3 Code `AGENT_DEVICE` lease health and daemon RPC compatibility
+  when `--device` or `AGENT_DEVICE` is present.
+
 The native fingerprint is a hash of each input that goes into the native
 binary: the native folders, the config plugins and the native dependencies.
 A JavaScript-only change keeps the same fingerprint. The dev build on the

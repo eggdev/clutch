@@ -40,9 +40,18 @@ export async function acquireLock(file: string, timeoutMs = 120_000): Promise<()
         }
       };
     } catch {
-      const holder = Number(readFileSync(file, 'utf-8'));
-      if (!isAlive(holder)) {
-        unlinkSync(file);
+      let holder = Number.NaN;
+      try {
+        holder = Number(readFileSync(file, 'utf-8'));
+      } catch {
+        continue;
+      }
+      if (!Number.isInteger(holder) || holder <= 0 || !isAlive(holder)) {
+        try {
+          unlinkSync(file);
+        } catch {
+          // Another process already removed the stale lock.
+        }
       } else if (Date.now() > until) {
         throw new Error(`Another dev run (PID ${holder}) holds ${file}. Wait for it, or stop it.`);
       } else {
@@ -141,8 +150,20 @@ export function sweepRuns(root: string): Array<string> {
 }
 
 function identity(pid: number): string {
-  const run = Bun.spawnSync(['ps', '-p', String(pid), '-o', 'lstart=']);
-  return run.exitCode === 0 ? run.stdout.toString().trim() : '';
+  const run = Bun.spawnSync(['ps', '-p', String(pid), '-o', 'stat=,lstart=']);
+  if (run.exitCode !== 0) {
+    return '';
+  }
+  const text = run.stdout.toString().trim();
+  const split = text.search(/\s/u);
+  if (split === -1) {
+    return '';
+  }
+  const stat = text.slice(0, split);
+  if (stat.startsWith('Z')) {
+    return '';
+  }
+  return text.slice(split).trim();
 }
 
 /** The command line of `pid`, or an empty string when no process has it. */
@@ -186,9 +207,13 @@ function matches(pid: number, saved: OwnedProcess) {
   );
 }
 
-function ownedRoutes(pids: Array<number>, previous: RunRecord['routes']) {
+function ownedRoutes(
+  pids: Array<number>,
+  previous: RunRecord['routes'],
+  portlessStateDir?: string,
+) {
   const file = path.join(
-    process.env['PORTLESS_STATE_DIR'] || path.join(os.homedir(), '.portless'),
+    portlessStateDir ?? (process.env['PORTLESS_STATE_DIR'] || path.join(os.homedir(), '.portless')),
     'routes.json',
   );
   const routes: Array<Route> = existsSync(file) ? JSON.parse(readFileSync(file, 'utf-8')) : [];
@@ -201,7 +226,11 @@ function ownedRoutes(pids: Array<number>, previous: RunRecord['routes']) {
   };
 }
 
-export function writeRunRecord(root: string, children: ReadonlyArray<Bun.Subprocess>) {
+export function writeRunRecord(
+  root: string,
+  children: ReadonlyArray<Bun.Subprocess>,
+  options: { readonly portlessStateDir?: string } = {},
+) {
   const previous = readRunRecord(root);
   const active = children.filter((child) => child.exitCode === null);
   saveRunRecord(root, {
@@ -209,6 +238,7 @@ export function writeRunRecord(root: string, children: ReadonlyArray<Bun.Subproc
     routes: ownedRoutes(
       active.map((child) => child.pid),
       previous.routes,
+      options.portlessStateDir,
     ),
     descendants: { ...previous.descendants, ...descendants(active.map((child) => child.pid)) },
     children: [...new Set([...previous.children, ...active.map((child) => child.pid)])],
@@ -266,6 +296,21 @@ function signal(pid: number, value: NodeJS.Signals) {
   }
 }
 
+/** Sends SIGKILL to any remaining owned servers and waits briefly for them to exit. */
+async function killSurvivors(servers: () => Array<number>, timeoutMs: number) {
+  const survivors = servers();
+  if (survivors.length === 0) {
+    return;
+  }
+  for (const pid of survivors) {
+    signal(pid, 'SIGKILL');
+  }
+  const killUntil = Date.now() + Math.min(timeoutMs, 2000);
+  while (Date.now() < killUntil && servers().length > 0) {
+    await Bun.sleep(50);
+  }
+}
+
 /**
  * Stops every owned server in the merged record, then kills any survivor after
  * `timeoutMs`. Both the checkout path and recorded process start time must
@@ -320,9 +365,7 @@ export async function stopRun(
   ) {
     await Bun.sleep(100);
   }
-  for (const pid of servers()) {
-    signal(pid, 'SIGKILL');
-  }
+  await killSurvivors(servers, timeoutMs);
   if (record.tailnet) {
     try {
       stopTailnet(record.tailnet);
