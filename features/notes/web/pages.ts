@@ -1,5 +1,3 @@
-import { Component } from '@effect/ui';
-import { Html } from '@effect/ui/html';
 import { OpenNotes } from '@features/notes/gate';
 import {
   HomeMessage,
@@ -10,6 +8,8 @@ import {
 } from '@features/notes/model/home';
 import { landingPage } from '@features/notes/model/landing-page';
 import { Button, Screen, Text } from '@repo/design-system/ui/web';
+import { Component } from 'effect/ui';
+import { Html } from 'effect/ui/html';
 
 const landing = landingPage();
 

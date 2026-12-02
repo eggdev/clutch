@@ -1,5 +1,6 @@
-import { Component, UiSchema } from '@effect/ui';
+import type { Update } from '@repo/application/ui/update';
 import { Schema } from 'effect';
+import { Component, UiSchema } from 'effect/ui';
 
 export const StartFailureMessage = UiSchema.TaggedEnum({ ClickedRetry: {} });
 const StartFailureEvents = UiSchema.TaggedEnum({ RequestedRetry: {} });
@@ -16,9 +17,7 @@ const Definition = Component.define(startFailureDefinition);
 export const startFailureLogic = {
   init: Definition.init(() => null),
   update: {
-    ClickedRetry: Definition.update('ClickedRetry', ($) =>
-      $.emit(StartFailureEvents.RequestedRetry()),
-    ),
+    ClickedRetry: ($: Update<typeof Definition>) => $.emit(StartFailureEvents.RequestedRetry()),
   },
 };
 

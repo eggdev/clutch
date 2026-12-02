@@ -1,6 +1,3 @@
-import { Component } from '@effect/ui';
-import { VirtualList } from '@effect/ui-kit';
-import { Html } from '@effect/ui/html';
 import { NoteDrafts } from '@features/notes/model/note-drafts';
 import {
   notesDefinition,
@@ -21,6 +18,9 @@ import {
   TextField,
 } from '@repo/design-system/ui/web';
 import { maxTitleLength } from '@repo/notes/contract/notes';
+import { Component } from 'effect/ui';
+import { Html } from 'effect/ui/html';
+import { VirtualList } from 'effect/ui/kit';
 
 export const NotesScreen = Html.component(notesDefinition)
   .make({

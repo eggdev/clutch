@@ -1,6 +1,6 @@
-import { Button as UiButton, Input } from '@effect/ui-kit';
-import type { Html } from '@effect/ui/html';
 import type { ButtonOptions, TextFieldOptions } from '@repo/design-system/ui/options';
+import type { Html } from 'effect/ui/html';
+import { Button as UiButton, Input } from 'effect/ui/kit';
 
 export function Button<M>(h: Html.H<M>, options: ButtonOptions<M>) {
   return UiButton(h, {

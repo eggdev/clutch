@@ -1,9 +1,5 @@
 import { expect, test } from 'bun:test';
 
-import { Route, Router } from '@effect/ui';
-import { Html } from '@effect/ui/html';
-import { HtmlLocator, HtmlPlay } from '@effect/ui/html/testing';
-import { Locator, TestHost } from '@effect/ui/testing';
 import { NotesScreen } from '@features/notes/web/notes-screen';
 import { accessClient } from '@repo/access/runtime/client';
 import { createNote, noteRecord, renameNote } from '@repo/notes/contract/notes';
@@ -14,14 +10,17 @@ import { poolState, testStamps } from '@repo/sync/testing/pool-state';
 import { withoutNetwork } from '@repo/sync/testing/without-network';
 import { ClientSync } from '@repo/sync/ui/client';
 import { Effect, Layer } from 'effect';
+import { Route, Router } from 'effect/ui';
+import { Html } from 'effect/ui/html';
+import { HtmlLocator, HtmlPlay } from 'effect/ui/html/testing';
+import { Locator, TestHost } from 'effect/ui/testing';
 
-const fieldWithValue = (value: string): Locator.Locator => ({
-  description: `Note title ${value}`,
-  all: (root) =>
+const fieldWithValue = (value: string): Locator.Locator =>
+  Locator.make(`Note title ${value}`, (root) =>
     Locator.elements(root).filter(
       (node) => node.attrs?.['aria-label'] === 'Note title' && node.props?.['value'] === value,
     ),
-});
+  );
 const unsupported = () => {
   throw new Error('Unexpected HTML host operation');
 };

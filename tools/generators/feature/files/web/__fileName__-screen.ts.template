@@ -1,4 +1,4 @@
-import { Html } from '@effect/ui/html';
+import { Html } from 'effect/ui/html';
 import { Screen } from '@repo/design-system/ui/web';
 import { <%= propertyName %>Definition, <%= propertyName %>Logic } from '@features/<%= fileName %>/model/<%= fileName %>';
 

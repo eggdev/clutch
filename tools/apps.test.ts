@@ -16,7 +16,7 @@ const expo = { dependencies: { expo: '~57.0.30' }, devDependencies: { react: '19
 const server = { dependencies: { effect: '4.0.7' }, nx: { tags: ['platform:server'] } };
 const commandLine = { dependencies: { yaml: '2.0.0' } };
 
-test('a client app is no server app, and has the native tag or depends on React, React Native or Expo', () => {
+test('a client app is no server app, and has a native or web tag or depends on React, React Native or Expo', () => {
   expect([react, reactNative, expo, server, commandLine].map(isClientApp)).toEqual([
     true,
     true,
@@ -26,6 +26,11 @@ test('a client app is no server app, and has the native tag or depends on React,
   ]);
   expect(isClientApp({ devDependencies: { react: '19.2.3' } })).toBe(false);
   expect(isClientApp({ nx: { tags: ['platform:native'] } })).toBe(true);
+  expect(isClientApp({ dependencies: { effect: '4.2.0' }, nx: { tags: ['platform:web'] } })).toBe(
+    true,
+  );
+  // Effect ships Effect UI, so an Effect dependency alone makes no client app.
+  expect(isClientApp({ dependencies: { effect: '4.2.0' } })).toBe(false);
   // A server app that renders with React is still a server app.
   expect(
     isClientApp({ dependencies: { react: '19.2.3' }, nx: { tags: ['platform:server'] } }),

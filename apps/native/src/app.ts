@@ -1,5 +1,4 @@
-import { Command, Component, Router, UiSchema } from '@effect/ui';
-import { Stack, StackSlide, StackSwipe } from '@effect/ui-native/kit';
+import { Stack, StackSwipe, StackTransition } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import * as NativeRouter from '@effect/ui-native/NativeRouter';
 import { Home, notesPage } from '@features/notes/native/pages';
@@ -17,6 +16,7 @@ import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
 import { Reports } from '@repo/sync/ui/reports';
 import { Effect, Schema } from 'effect';
 import { AsyncResult } from 'effect/reactivity';
+import { Command, Component, Router, RouterStack, UiSchema } from 'effect/ui';
 
 const NavigationMessage = UiSchema.TaggedEnum({ ClickedBack: {} });
 class GoBack extends Command.Service<GoBack>()('GoBack', {}) {
@@ -78,24 +78,24 @@ const NotFound = Native.component({
 });
 
 const Message = UiSchema.TaggedEnum({
-  Navigated: { navigation: NativeRouter.Navigation(AppRoute) },
+  Navigated: { navigation: RouterStack.Navigation(AppRoute) },
 });
 export const App = Native.component({
   name: 'App',
   queries: { reports: { query: Reports, args: () => ({}) } },
   props: Schema.Struct({
-    stack: NativeRouter.Stack(AppRoute),
+    stack: RouterStack.Stack(AppRoute),
   }),
-  model: NativeRouter.Stack(AppRoute),
+  model: RouterStack.Stack(AppRoute),
   message: Message,
 })
   .make({
     init: ($) => $.props.stack,
     update: {
-      Navigated: ($, { navigation }) => $.set(NativeRouter.follow(AppRoute, $.model, navigation)),
+      Navigated: ($, { navigation }) => $.set(RouterStack.follow(AppRoute, $.model, navigation)),
     },
     subscriptions: ({ model }) => [
-      NativeRouter.subscription(AppRoute, model, (navigation) => Message.Navigated({ navigation })),
+      RouterStack.subscription(AppRoute, model, (navigation) => Message.Navigated({ navigation })),
     ],
     view: (h, stack) =>
       NativeThemeProvider(h, {
@@ -112,7 +112,7 @@ export const App = Native.component({
             }),
             Stack(h, {
               entries: stack,
-              transition: StackSlide.slide({ swipeBack: StackSwipe.swipeBack() }),
+              transition: StackTransition.slide({ swipeBack: StackSwipe.swipeBack() }),
               screen: (s, { route }) =>
                 AppRoute.match(route, {
                   Home: () => Home(s, {}),

@@ -6,7 +6,7 @@ const memberName = (node) => (node.computed ? node.property?.value : node.proper
 
 function serviceImport(source, imported, specifierType, presentation) {
   return (
-    (source === '@effect/ui' &&
+    (source === 'effect/ui' &&
       (['Command', 'Query', 'Subscription'].includes(imported) ||
         specifierType !== 'ImportSpecifier' ||
         (!presentation && imported === 'UiSchema'))) ||
@@ -14,9 +14,9 @@ function serviceImport(source, imported, specifierType, presentation) {
       (['Effect', 'Context', 'Layer'].includes(imported) ||
         specifierType !== 'ImportSpecifier' ||
         (!presentation && imported === 'Schema'))) ||
-    /^@effect\/ui\/(?:Command|Query|Subscription)$/u.test(source) ||
+    /^effect\/ui\/(?:Command|Query|Subscription)$/u.test(source) ||
     /^effect\/(?:Effect|Context|Layer)$/u.test(source) ||
-    (!presentation && ['effect/Schema', '@effect/ui/UiSchema'].includes(source)) ||
+    (!presentation && ['effect/Schema', 'effect/ui/UiSchema'].includes(source)) ||
     /^@repo\/[^/]+\/commands\//u.test(source) ||
     source === '@repo/sync/ui/client'
   );
@@ -55,13 +55,13 @@ export default {
             const source = node.source.value;
             for (const specifier of node.specifiers) {
               const imported = specifier.imported?.name ?? specifier.imported?.value;
-              if (source === '@effect/ui' && imported === 'Route') {
+              if (source === 'effect/ui' && imported === 'Route') {
                 routes.add(specifier.local.name);
               }
-              if (source === '@effect/ui' && specifier.type === 'ImportNamespaceSpecifier') {
+              if (source === 'effect/ui' && specifier.type === 'ImportNamespaceSpecifier') {
                 namespaces.add(specifier.local.name);
               }
-              if (source === '@effect/ui/Route') {
+              if (source === 'effect/ui/Route') {
                 if (imported === 'union') {
                   factories.add(specifier.local.name);
                 } else {
@@ -167,7 +167,7 @@ export default {
                 shared.add(specifier.local.name);
               }
               if (
-                (source === '@effect/ui/html' && imported === 'Html') ||
+                (source === 'effect/ui/html' && imported === 'Html') ||
                 (source === '@effect/ui-native/Native' &&
                   specifier.type === 'ImportNamespaceSpecifier')
               ) {
@@ -176,7 +176,7 @@ export default {
               if (source === '@effect/ui-native/Native' && imported === 'component') {
                 factories.add(specifier.local.name);
               }
-              if (source === '@effect/ui' && imported === 'Component') {
+              if (source === 'effect/ui' && imported === 'Component') {
                 importedCore.set(specifier.local.name, imported);
               }
               if (serviceImport(source, imported, specifier.type, presentation)) {

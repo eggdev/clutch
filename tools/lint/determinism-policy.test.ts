@@ -19,6 +19,7 @@ const agreeing: Array<Manifest> = [
   { dependencies: { 'react-native': '0.86.3' } },
   { dependencies: { expo: '~57.0.30', react: '19.2.3' } },
   { dependencies: { effect: '4.0.7' } },
+  { dependencies: { effect: '4.2.0' }, nx: { tags: ['platform:web'] } },
   { devDependencies: { react: '19.2.3' } },
   {},
   { dependencies: { expo: '~57.0.30' } },

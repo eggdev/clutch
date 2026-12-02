@@ -1,4 +1,4 @@
-import { Command, Router } from '@effect/ui';
+import { Command, Router } from 'effect/ui';
 import { AppRoute } from '@repo/application/ui/routes';
 import { Effect } from 'effect';
 

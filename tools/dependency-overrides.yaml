@@ -20,13 +20,6 @@
     pins undici to exactly 7.29.0, so `bun audit fix` cannot move it.
   revisit: Nx depends on undici 7.30.1 or later.
 
-- package: '@effect/ui'
-  reason: >-
-    Effect UI is available only as commit snapshots. Bun otherwise tries to
-    resolve ui-kit's @effect/ui peer on npm, where it is not published.
-    All UI packages use snapshot 1b89db4f3f99ea4996fc6b5065a0c3a25c728fad.
-  revisit: Effect UI publishes a versioned npm release with matching peer ranges.
-
 - package: minimatch
   reason: >-
     Pins 11.0.9, above GHSA-c859-jr93-m5j4 (minimatch.escape() matches the

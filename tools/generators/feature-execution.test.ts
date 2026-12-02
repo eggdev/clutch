@@ -5,7 +5,7 @@ import path from 'node:path';
 import { addFeature } from '@tools/generators/feature/generator';
 import { inFolder, root, workspace } from '@tools/generators/testing/workspace';
 
-const model = `import { Command, Component, Query, UiSchema } from '@effect/ui';
+const model = `import { Command, Component, Query, UiSchema } from 'effect/ui';
 import { Effect, Layer, Schema, Stream } from 'effect';
 export const ProofMessage = UiSchema.TaggedEnum({ Clicked: {}, Completed: { value: Schema.Number } });
 class Change extends Command.Service<Change>()('proof/Change', { args: {}, success: ProofMessage }) {
@@ -23,10 +23,10 @@ export const proofLogic = { init: Definition.init(() => ({ value: 0 })), update:
 } };
 export const proofLayers = Layer.merge(Info.layer, Change.layer);`;
 
-const proof = `import { HtmlLocator, HtmlPlay } from '@effect/ui/html/testing';
+const proof = `import { HtmlLocator, HtmlPlay } from 'effect/ui/html/testing';
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
-import { Locator, Play, TestHost } from '@effect/ui/testing';
+import { Locator, Play, TestHost } from 'effect/ui/testing';
 import { NativeThemeProvider } from '@repo/design-system/ui/native';
 import { Effect, Layer, Schema } from 'effect';
 import { expect, test } from 'vitest';
@@ -62,7 +62,7 @@ test('a generated feature extends its shared behavior once and executes on both 
   for (const platform of ['web', 'native']) {
     const file = `features/proof/${platform}/proof-screen.ts`;
     const source = tree.read(file, 'utf-8') ?? '';
-    const imports = `import { Component } from '@effect/ui';\nimport { AsyncResult } from 'effect/reactivity';\nimport { ProofMessage, proofLayers } from '@features/proof/model/proof';\nimport { Button } from '@repo/design-system/ui/${platform}';\n`;
+    const imports = `import { Component } from 'effect/ui';\nimport { AsyncResult } from 'effect/reactivity';\nimport { ProofMessage, proofLayers } from '@features/proof/model/proof';\nimport { Button } from '@repo/design-system/ui/${platform}';\n`;
     const additions =
       platform === 'web'
         ? `Button(h, { label: 'Increment', onPress: ProofMessage.Clicked() }), h.p.children(String(model.value)), AsyncResult.match(h.queries.info, { onInitial: () => null, onFailure: () => null, onSuccess: ({ value }) => h.p.children(value) })`

@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test';
 
-import { Component, Router, UiSchema } from '@effect/ui';
-import { TestHost } from '@effect/ui/testing';
 import { OpenNotes } from '@features/notes/gate';
 import { AppRoute } from '@repo/application/ui/routes';
 import { createPool } from '@repo/sync/runtime/pool';
 import { ClientSync } from '@repo/sync/ui/client';
 import { Deferred, Effect, Layer, Schema } from 'effect';
+import { Component, Router, UiSchema } from 'effect/ui';
+import { TestHost } from 'effect/ui/testing';
 
 const Message = UiSchema.TaggedEnum({ Open: { spaceId: Schema.String } });
 const Entry = Component.define({ name: 'GateTest', model: Schema.Null, message: Message })

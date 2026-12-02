@@ -1,7 +1,5 @@
-import { Route, Router } from '@effect/ui';
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
-import { Locator, Play, TestHost } from '@effect/ui/testing';
 import { NotesScreen } from '@features/notes/native/notes-screen';
 import { accessClient } from '@repo/access/runtime/client';
 import { NativeThemeProvider } from '@repo/design-system/ui/native';
@@ -13,20 +11,20 @@ import { createPool } from '@repo/sync/runtime/pool';
 import { poolState, testStamps } from '@repo/sync/testing/pool-state';
 import { ClientSync } from '@repo/sync/ui/client';
 import { Effect, Layer, Schema } from 'effect';
+import { Route, Router } from 'effect/ui';
+import { Locator, Play, TestHost } from 'effect/ui/testing';
 import { expect, test } from 'vitest';
 
-const field = (label: string): Locator.Locator => ({
-  description: `field ${label}`,
-  all: (root) =>
+const field = (label: string): Locator.Locator =>
+  Locator.make(`field ${label}`, (root) =>
     Locator.elements(root).filter((node) => node.props?.['accessibilityLabel'] === label),
-});
-const valueField = (value: unknown): Locator.Locator => ({
-  description: `Note field ${String(value)}`,
-  all: (root) =>
+  );
+const valueField = (value: unknown): Locator.Locator =>
+  Locator.make(`Note field ${String(value)}`, (root) =>
     field('Note title')
       .all(root)
       .filter((node) => node.props?.['value'] === value),
-});
+  );
 
 const routes = Route.union({ Notes: Route.make('/notes') });
 const Root = Native.component({
@@ -105,10 +103,9 @@ test('native controls create, read, edit and delete through the same pool', asyn
         expect(play.root.all(title).length).toBeLessThanOrEqual(10);
         const first = play.root.all(title)[0]?.props?.['value'];
         yield* play.fire(valueField(first), 'input', { value: 'Draft kept across scrolling' });
-        const scroll: Locator.Locator = {
-          description: 'Notes viewport',
-          all: (root) => Locator.elements(root).filter((node) => node.tag === 'scroll'),
-        };
+        const scroll: Locator.Locator = Locator.make('Notes viewport', (root) =>
+          Locator.elements(root).filter((node) => node.tag === 'scroll'),
+        );
         const viewport = {
           x: 0,
           width: 400,

@@ -1,9 +1,9 @@
-import { Command, Router } from '@effect/ui';
 import { generalSpaceId } from '@repo/access/contract/access';
 import { AppRoute } from '@repo/application/ui/routes';
 import { notesOf } from '@repo/notes/contract/notes';
 import { ClientSync, loadGroup } from '@repo/sync/ui/client';
 import { Effect, Schema } from 'effect';
+import { Command, Router } from 'effect/ui';
 
 /** The feature gate loads the chosen group before the router draws its screen. */
 export class OpenNotes extends Command.Service<OpenNotes>()('notes/OpenNotes', {

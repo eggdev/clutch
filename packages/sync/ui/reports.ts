@@ -1,7 +1,7 @@
-import { Query } from '@effect/ui';
 import { watchSnapshot } from '@repo/sync/ui/client';
 import { ReportLog } from '@repo/sync/ui/report-log';
 import { Effect, Schema } from 'effect';
+import { Query } from 'effect/ui';
 
 export class Reports extends Query.StreamService<Reports>()('sync/Reports', {
   success: Schema.Array(Schema.String),

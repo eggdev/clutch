@@ -80,7 +80,7 @@
       // The client helpers of spaces and memberships, and `accessTables`,
       // which a feature's tests seed. Kickoff removes notes, their only
       // caller, so they wait for the first feature. Its dependency
-      // `@effect/ui` serves these files.
+      // `effect` (Effect UI) serves these files.
       "entry": [
         "contract/*.ts",
         "ui/membership-ids.ts",

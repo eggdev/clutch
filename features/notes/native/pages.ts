@@ -1,4 +1,3 @@
-import { Component } from '@effect/ui';
 import * as Native from '@effect/ui-native/Native';
 import { OpenNotes } from '@features/notes/gate';
 import {
@@ -11,6 +10,7 @@ import {
 import { landingPage } from '@features/notes/model/landing-page';
 import { NotesScreen } from '@features/notes/native/notes-screen';
 import { Button, Heading, nativeThemeReads, Screen, Text } from '@repo/design-system/ui/native';
+import { Component } from 'effect/ui';
 
 const landing = landingPage();
 

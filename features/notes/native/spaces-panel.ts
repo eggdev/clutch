@@ -1,4 +1,3 @@
-import { Component } from '@effect/ui';
 import * as Native from '@effect/ui-native/Native';
 import {
   CreateSpace,
@@ -20,6 +19,7 @@ import {
   TextField,
 } from '@repo/design-system/ui/native';
 import { AsyncResult } from 'effect/reactivity';
+import { Component } from 'effect/ui';
 
 export const SpacesPanel = Native.component({ ...spacesDefinition, reads: nativeThemeReads })
   .make({

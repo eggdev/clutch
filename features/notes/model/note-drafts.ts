@@ -1,5 +1,5 @@
-import { Component, UiSchema } from '@effect/ui';
 import { Record, Schema } from 'effect';
+import { Component, UiSchema } from 'effect/ui';
 
 const Draft = Schema.Struct({ draft: Schema.String, saved: Schema.String });
 export const DraftMessage = UiSchema.TaggedEnum({

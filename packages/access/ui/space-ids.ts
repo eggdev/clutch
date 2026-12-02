@@ -1,7 +1,7 @@
-import { Query } from '@effect/ui';
 import { spaceRecord } from '@repo/access/contract/access';
 import { clientQuery, recordIds } from '@repo/sync/ui/client';
 import { Schema } from 'effect';
+import { Query } from 'effect/ui';
 
 export class SpaceIds extends Query.StreamService<SpaceIds>()('access/SpaceIds', {
   success: Schema.Array(Schema.String),

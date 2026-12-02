@@ -52,16 +52,6 @@ function addJourneyFlow(tree: Tree, id: string, directory: string, hasNative: bo
   tree.write(verificationFile, `${JSON.stringify(config, null, 2)}\n`);
 }
 
-function uiVersion(tree: Tree, name: string): string {
-  for (const app of clientAppDirectories(tree)) {
-    const version = readJson(tree, `${app}/package.json`).dependencies?.[name];
-    if (typeof version === 'string') {
-      return version;
-    }
-  }
-  throw new Error(`No client app declares ${name}. Install its pinned snapshot first.`);
-}
-
 /** Reject a route key or URL collision before the generator writes any file. */
 function featureRoutes(tree: Tree, name: ReturnType<typeof names>) {
   const file = 'packages/application/ui/routes.ts';
@@ -131,8 +121,7 @@ export function addFeature(tree: Tree, options: FeatureOptions) {
       '@repo/design-system': 'workspace:*',
       '@repo/application': 'workspace:*',
       effect: versionOf(tree, 'effect'),
-      '@effect/ui': uiVersion(tree, '@effect/ui'),
-      ...(hasNative ? { '@effect/ui-native': uiVersion(tree, '@effect/ui-native') } : {}),
+      ...(hasNative ? { '@effect/ui-native': versionOf(tree, '@effect/ui-native') } : {}),
     },
     // The journey imports the accessibility check from @repo/journeys.
     devDependencies: {

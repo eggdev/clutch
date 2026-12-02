@@ -1,6 +1,5 @@
 import { expect, test } from 'bun:test';
 
-import { Query } from '@effect/ui';
 import { createNote, noteRecord, renameNote } from '@repo/notes/contract/notes';
 import { notesClient } from '@repo/notes/runtime/client';
 import { Note } from '@repo/notes/ui/note';
@@ -9,6 +8,7 @@ import { createPool } from '@repo/sync/runtime/pool';
 import { testStamps } from '@repo/sync/testing/pool-state';
 import { ClientSync } from '@repo/sync/ui/client';
 import { Deferred, Effect, Fiber, Layer, Stream } from 'effect';
+import { Query } from 'effect/ui';
 
 test('Effect UI stream queries follow optimistic creates, renames and rejection rollback', async () => {
   const pool = createPool(notesClient.localChanges, notesClient.contract, { stamps: testStamps() });

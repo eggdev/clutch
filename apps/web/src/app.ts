@@ -1,11 +1,11 @@
-import { Command, Component, Head, Router, UiSchema } from '@effect/ui';
-import { Html } from '@effect/ui/html';
 import { Home, notesPage } from '@features/notes/web/pages';
 import { AppRoute } from '@repo/application/ui/routes';
 import { Button, Screen } from '@repo/design-system/ui/web';
 import { Reports } from '@repo/sync/ui/reports';
 import { Schema } from 'effect';
 import { AsyncResult } from 'effect/reactivity';
+import { Command, Component, Head, Router, UiSchema } from 'effect/ui';
+import { Html } from 'effect/ui/html';
 
 const appName = 'Clutch';
 
