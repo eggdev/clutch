@@ -38,6 +38,17 @@ Services are supplied with Layers. Only composition roots and tests run an
 Effect. Read the guide shipped with the installed Effect release before
 changing a component; preview APIs can change between releases.
 
+A feature's `model/` exports its definition and its `init` and `update` as
+one logic object, and each host spreads that object into its own `make`. Write
+each update handler as a function whose `$` has the type
+`Update<typeof Def>` from `packages/application/ui/update.ts`. Read the
+message type from the schema, as in `typeof NotesMessage.cases.UpdatedTitle.Type`.
+Do not export a handler made with `Def.update(...)`. Its type names an Effect
+UI interface that is not exported, so the declaration build fails. The purity
+lint treats any function with an `Update` first parameter as an update handler.
+`Def.logic(...)` cannot replace this pattern, because a host cannot add
+`reads`, and native views read `nativeThemeReads`.
+
 The Model holds interaction state. Fetched records stay in queries, and
 durable records and queued changes stay in the object pool. Do not copy
 query results into a Model or use the query cache as persistent storage.
