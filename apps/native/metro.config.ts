@@ -27,8 +27,6 @@ const config: typeof base = {
     },
   },
 };
-const metro: Promise<ReturnType<typeof ExpoMetro.getDefaultConfig>> = NativeMetro.withEffectUi(
-  config,
-  { external: ['@op-engineering/op-sqlite'] },
-);
+const metro: Promise<ReturnType<typeof ExpoMetro.getDefaultConfig>> =
+  NativeMetro.withEffectUi(config);
 export default metro;

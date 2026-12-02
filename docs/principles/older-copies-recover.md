@@ -43,7 +43,7 @@ the app.
   comes back after the update.
 - Each drop and each refusal is reported in one sentence that names the record
   or the command. `packages/sync/runtime/pool.test.ts` and
-  `packages/sync/runtime/pool-doors.test.ts` check each door.
+  `packages/sync/runtime/cache.test.ts` check each door.
 - There is no migration of the records or commands in a local copy. An older
   copy is dropped or refused, and its content is never rewritten. A new
   layout of the local database moves each row of the old layout as it is,
@@ -70,7 +70,7 @@ next.nameBuild('new');
 expect(next.lastSyncId()).toBe(0);
 ```
 
-`packages/sync/runtime/pool-doors.test.ts` holds this case.
+`packages/sync/runtime/pool.test.ts` holds these recovery checks.
 
 ## Related
 

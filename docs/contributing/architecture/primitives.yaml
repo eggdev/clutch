@@ -104,16 +104,12 @@ primitives:
     group: product
     name: Sync engine
     kind: package
-    summary: The object pool, the local database, the event log and the socket that keep each client in step.
+    summary: Live Effect RPC sync store, KeyValueStore warm cache, SQLite event log and outbox jobs.
     code:
       - packages/sync/
     docs:
       - docs/contributing/architecture/local-first-sync.md
     vendors:
-      - vendor: IndexedDB through idb
-        imports: ^idb(?:/|$)
-      - vendor: SQLite through op-sqlite
-        imports: ^@op-engineering/op-sqlite(?:/|$)
       - vendor: SQLite through Bun
         imports: ^@effect/sql-sqlite-bun(?:/|$)
     transactionSafe:
@@ -224,10 +220,9 @@ languages:
     files:
       - /apps/native/
   - imports: ^expo(?:-[a-z-]+)?(?:/|$)
-    where: 'Native composition and sync platform adapters'
+    where: 'Native platform integrations only'
     files:
       - /apps/native/
-      - /packages/sync/runtime/local-database.native.ts$
   - imports: ^effect(?:/|$)
     where: '`types/`, `config/`, `repo/`, `service/`, `jobs/`, `runtime/`, `testing/`, `.server` files, tests, `packages/sync` Effect application hosts and tooling'
     primitives:

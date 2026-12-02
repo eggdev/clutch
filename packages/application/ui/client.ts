@@ -38,7 +38,7 @@ export function clientLifetime<E, R, RHost>(
   application: Layer.Layer<ClientApplication | ClientSync | ReportLog, E, R>,
   mount: Effect.Effect<never, never, ClientSync | ReportLog | RHost>,
   showFailure: ShowFailure<RHost>,
-): Effect.Effect<'ended' | 'lost', never, Exclude<R | RHost, Scope.Scope>> {
+): Effect.Effect<'ended', never, Exclude<R | RHost, Scope.Scope>> {
   const failure = (reason: string) =>
     Effect.scoped(
       Effect.gen(function* () {

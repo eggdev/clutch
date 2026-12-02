@@ -4,8 +4,8 @@ import { organizationGroup } from '@repo/sync/contract/engine-groups';
 import type { Fields, Stamps } from '@repo/sync/contract/fields';
 import { record } from '@repo/sync/contract/record';
 import type { RecordDeclaration, RecordFields, RecordRow } from '@repo/sync/contract/record';
-import type { PoolState } from '@repo/sync/types/local-database';
 import type { Transaction } from '@repo/sync/types/protocol';
+import type { PoolState } from '@repo/sync/types/records';
 
 /** The one sync group of test records, unless a test names others: the group of the organization `test`. */
 export const testGroup = organizationGroup.of('test');

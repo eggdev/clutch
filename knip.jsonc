@@ -46,7 +46,7 @@
       "project": ["**/*.{ts,js,cjs}"],
       "expo": false,
       // Expo peers, linked native modules and app.json config plugins are loaded by tooling.
-      "ignoreDependencies": ["@op-engineering/op-sqlite", "@expo/fingerprint", "expo-font"],
+      "ignoreDependencies": ["@expo/fingerprint", "expo-font"],
     },
     "tools/generators": {
       // Nx loads each generator through generators.json.
@@ -103,7 +103,6 @@
       // none of them before the first feature.
       "entry": [
         "contract/*.ts",
-        "runtime/*.native.{ts,tsx}",
         "ui/client.ts",
         "ui/last-rejection.ts",
         "ui/pending-transaction.ts",

@@ -1,4 +1,8 @@
 import type { Model, RecordRow } from '@repo/sync/contract/record';
+import type { SyncActor, Transaction } from '@repo/sync/types/protocol';
+
+/** Storage key for the warm client sync read cache in `KeyValueStore`. */
+export const syncCacheKey = 'clutch:sync:cache';
 
 /** How a list of IDs is sorted: by one field, then by ID so the order is stable. */
 export type Order<Row extends RecordRow> = {
@@ -12,9 +16,27 @@ export type Where<Row extends RecordRow> = {
   readonly equals: string;
 };
 
+/** Which sync groups hold a record and the sync ID of its last confirmed change. */
+export type RecordMeta = {
+  readonly groups: ReadonlyArray<string>;
+  readonly syncId: number;
+};
+
+/** Serializable snapshot of a client sync store for warm KeyValueStore caching and tests. */
+export type PoolState = {
+  readonly contract?: string | undefined;
+  readonly actor?: SyncActor | undefined;
+  readonly lastSyncId: number;
+  readonly groups: ReadonlyArray<string>;
+  readonly tables: Readonly<Record<string, ReadonlyArray<RecordRow>>>;
+  readonly meta: Readonly<Record<string, RecordMeta>>;
+  readonly pending: ReadonlyArray<Transaction>;
+};
+
 /**
- * The pool that screens see. It has no way to write. Each watch wakes only
- * for its own part of the pool: a model, one record, or the last rejection.
+ * The live sync store that screens see. It has no way to write directly. Each
+ * watch wakes only for its own part of the store: a model, one record, or the
+ * last rejection.
  */
 export type ReadablePool = {
   /** One record. The same object comes back until one of its fields changes. */
