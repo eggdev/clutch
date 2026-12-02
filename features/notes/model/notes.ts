@@ -1,7 +1,7 @@
 import { generalSpaceId } from '@repo/access/contract/access';
 import { MembershipIds } from '@repo/access/ui/membership-ids';
 import { Space } from '@repo/access/ui/space';
-import type { Message, Update } from '@repo/application/ui/update';
+import type { Update } from '@repo/application/ui/update';
 import { createNote } from '@repo/notes/contract/notes';
 import { NoteIds } from '@repo/notes/ui/note-ids';
 import { SpaceNoteCount } from '@repo/notes/ui/space-note-count';
@@ -75,7 +75,7 @@ export const notesLogic = {
   update: {
     UpdatedTitle: (
       $: Update<typeof NotesDef>,
-      { title }: Message<typeof NotesDef, 'UpdatedTitle'>,
+      { title }: typeof NotesMessage.cases.UpdatedTitle.Type,
     ) => $.evolve({ title }),
     SubmittedNote: ($: Update<typeof NotesDef>) => {
       const title = $.model.title.trim();

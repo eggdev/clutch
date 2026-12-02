@@ -1,7 +1,7 @@
 import { OpenNotes } from '@features/notes/gate';
 import { createSpace } from '@repo/access/contract/access';
 import { SpaceIds } from '@repo/access/ui/space-ids';
-import type { Message, Update } from '@repo/application/ui/update';
+import type { Update } from '@repo/application/ui/update';
 import { ClientSync } from '@repo/sync/ui/client';
 import { PendingTransaction } from '@repo/sync/ui/pending-transaction';
 import { Effect, Layer, Schema } from 'effect';
@@ -57,12 +57,12 @@ export const spacesLogic = {
   update: {
     ClickedOpen: (
       $: Update<typeof SpacesDef>,
-      { spaceId }: Message<typeof SpacesDef, 'ClickedOpen'>,
+      { spaceId }: typeof SpacesMessage.cases.ClickedOpen.Type,
     ) => $.run(OpenNotes.make({ spaceId })),
     ClickedNewSpace: ($: Update<typeof SpacesDef>) => $.evolve({ naming: true }),
     UpdatedName: (
       $: Update<typeof SpacesDef>,
-      { name }: Message<typeof SpacesDef, 'UpdatedName'>,
+      { name }: typeof SpacesMessage.cases.UpdatedName.Type,
     ) => $.evolve({ name }),
     CancelledNaming: ($: Update<typeof SpacesDef>) => $.evolve({ naming: false, name: '' }),
     SubmittedSpace: ($: Update<typeof SpacesDef>) => {
@@ -71,7 +71,7 @@ export const spacesLogic = {
     },
     CompletedCreate: (
       $: Update<typeof SpacesDef>,
-      { transactionId }: Message<typeof SpacesDef, 'CompletedCreate'>,
+      { transactionId }: typeof SpacesMessage.cases.CompletedCreate.Type,
     ) => $.evolve({ transactionId }),
   },
 };

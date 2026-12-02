@@ -2,7 +2,7 @@ import { OpenNotes } from '@features/notes/gate';
 import { joinSpace, leaveSpace } from '@repo/access/contract/access';
 import { MembershipIds } from '@repo/access/ui/membership-ids';
 import { Space } from '@repo/access/ui/space';
-import type { Message, Update } from '@repo/application/ui/update';
+import type { Update } from '@repo/application/ui/update';
 import { ClientSync } from '@repo/sync/ui/client';
 import { PendingTransaction } from '@repo/sync/ui/pending-transaction';
 import { Effect, Layer, Schema } from 'effect';
@@ -65,7 +65,7 @@ export const spaceRowLogic = {
       $.run(ChangeMembership.make({ spaceId: $.props.id, joining: false })),
     CompletedChange: (
       $: Update<typeof SpaceRowDef>,
-      { transactionId }: Message<typeof SpaceRowDef, 'CompletedChange'>,
+      { transactionId }: typeof SpaceRowMessage.cases.CompletedChange.Type,
     ) => $.evolve({ transactionId }),
   },
 };

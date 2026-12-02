@@ -1,6 +1,6 @@
 import { DeleteNote } from '@features/notes/model/delete-note';
 import { DraftMessage, NoteDrafts } from '@features/notes/model/note-drafts';
-import type { Message, Update } from '@repo/application/ui/update';
+import type { Update } from '@repo/application/ui/update';
 import { renameNote } from '@repo/notes/contract/notes';
 import { Note } from '@repo/notes/ui/note';
 import { ClientSync } from '@repo/sync/ui/client';
@@ -54,7 +54,7 @@ export const editorLogic = {
     ClickedDelete: ($: Update<typeof EditorDef>) => $.run(DeleteNote.make({ id: $.props.id })),
     ReceivedTitle: (
       $: Update<typeof EditorDef>,
-      { title }: Message<typeof EditorDef, 'ReceivedTitle'>,
+      { title }: typeof NoteEditorMessage.cases.ReceivedTitle.Type,
     ) => {
       if (title === null) {
         return $.model;
@@ -67,7 +67,7 @@ export const editorLogic = {
     },
     UpdatedTitle: (
       $: Update<typeof EditorDef>,
-      { title }: Message<typeof EditorDef, 'UpdatedTitle'>,
+      { title }: typeof NoteEditorMessage.cases.UpdatedTitle.Type,
     ) =>
       $.evolve({ draft: title }).send(
         NoteDrafts,
