@@ -25,6 +25,16 @@
       "schema": "./job/schema.json",
       "description": "A job in jobs/, registered in the package and in the server app."
     },
+    "workflow": {
+      "factory": "./workflow/generator.ts#workflowGenerator",
+      "schema": "./workflow/schema.json",
+      "description": "A LemmaScript-verified factory workflow in factory/workflows/ with Dafny proofs."
+    },
+    "workflow-step": {
+      "factory": "./workflow-step/generator.ts#workflowStepGenerator",
+      "schema": "./workflow-step/schema.json",
+      "description": "Adds a step to an existing verified factory workflow and regenerates its Dafny proofs."
+    },
     "packages": {
       "factory": "./packages/generator.ts#packagesGenerator",
       "schema": "./packages/schema.json",
