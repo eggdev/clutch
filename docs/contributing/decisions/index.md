@@ -68,6 +68,14 @@ A record amended more than once lists each amending record:
 
 - [0010](./0010-ci-runs-on-local-runners.md): no GitHub Actions execution; local-ci runs PR and main checks, pr merge releases and deploys, and T3 runs scheduled tasks.
 
+- [0011](./0011-verified-workflows-with-lemmascript.md): use LemmaScript only on pure `*.machine.ts` workflow kernels across two separate workflow systems (factory and application); no redundant state specs or trivial CRUD proofs.
+
+- [0012](./0012-sqlite-and-better-auth-starter.md): drop PGlite from the starter and default to SQLite with BetterAuth baked into `packages/identity`; keep `repo/` private for future Postgres upgrades.
+
+- [0013](./0013-effectcn-adapter-design-system.md): build a curated `effectcn` core design system on official Effect `4.2.0` behind shared web and native adapters; restrict kit imports to `packages/design-system` and enforce adapter parity.
+
+- [0014](./0014-project-owned-identity-and-opt-in-addons.md): keep the `clutch` CLI as credited tooling while generated projects own their own branch and ticket identity with no upstream sync; defer optional SaaS vendors to an opt-in `addons/` catalog.
+
 ## Historical
 
 - [0003](./0003-a-pure-clutch-sync-takes-owner-findings-as-approved-upstream.md): a pure Clutch sync's owner findings held no PR. Record 0005 supersedes it, and no model finding holds a merge.
