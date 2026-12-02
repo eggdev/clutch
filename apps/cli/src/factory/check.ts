@@ -8,7 +8,7 @@ import { readTree } from '@/factory/tree';
  * each kind. `project` is the project root, where an agent's `reads` paths start.
  */
 export async function checkFactoryTree(root: string, project: string) {
-  const tree = await readTree(root);
+  const tree = await readTree(root, project);
   checkReferences(tree);
   await checkReads(tree, root, project);
   return {
@@ -18,6 +18,7 @@ export async function checkFactoryTree(root: string, project: string) {
       runners: tree.runners.length,
       scorers: tree.scorers.length,
       benchmarks: tree.benchmarks.length,
+      workflows: tree.workflows.length,
       models: tree.models ? 1 : 0,
     },
     problems: sortProblems(tree.problems),

@@ -37,7 +37,15 @@ const automation = (trigger: string) =>
 
 test('the good tree passes and counts each kind', async () => {
   expect(await checkFactoryTree(path.join(fixtures, 'good'), fixtures)).toEqual({
-    counts: { agents: 3, automations: 1, runners: 1, scorers: 1, benchmarks: 1, models: 1 },
+    counts: {
+      agents: 3,
+      automations: 1,
+      runners: 1,
+      scorers: 1,
+      benchmarks: 1,
+      workflows: 0,
+      models: 1,
+    },
     problems: [],
   });
 });

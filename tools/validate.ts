@@ -34,6 +34,7 @@ export const validateTargets = [
  */
 export const observedTargets: Array<string> = [
   'check-design-tokens',
+  'check-proofs',
   'check-sentences',
   'check-terms',
   'check-docs-temporal',

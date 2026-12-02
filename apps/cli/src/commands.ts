@@ -15,6 +15,7 @@ import { rulesetCommand } from '@/ruleset-command';
 import { scoreCommand } from '@/score-command';
 import { ticketsCommand, ticketsUsage } from '@/tickets-command';
 import { verifyCommand } from '@/verify-command';
+import { workflowCommand } from '@/workflow-command';
 import { worktreeCommand } from '@/worktree-command';
 
 type Command = {
@@ -77,6 +78,13 @@ export const commands: Record<string, Command> = {
     summary:
       'Commit the screenshots of a verify run to the verify-shots branch, and post or edit the one verify comment on the PR.',
     run: (args, cwd) => verifyCommand(args, cwd),
+  },
+  workflow: {
+    usage:
+      'clutch workflow list [--root DIR] [--json]\nclutch workflow run <name> [--issue CL-NNN] [--pr <number>] [--execution parallel|sequential] [--dry-run] [--root DIR] [--repo OWNER/NAME] [--json]',
+    summary:
+      'List verified factory workflows in factory/workflows/, or run one locally through the LemmaScript-verified state machine and Effect runner.',
+    run: (args, cwd) => workflowCommand(args, cwd),
   },
   init: {
     usage: 'clutch init [--root DIR] [--yes]',

@@ -18,9 +18,8 @@
         "tools/release/renovate-changeset.mjs",
       ],
       "project": ["tools/**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}"],
-      // tools/dev.ts runs node_modules/.bin/portless as a child process, which
-      // knip cannot read.
-      "ignoreDependencies": ["portless"],
+      // tools/dev.ts runs node_modules/.bin/portless and tools/check-proofs.ts runs lsc as child processes.
+      "ignoreDependencies": ["portless", "lemmascript"],
       // Unlisted binaries: mise.toml installs these, so no package lists them. check-workflow-lint runs them.
       "ignoreBinaries": ["actionlint", "zizmor"],
     },

@@ -16,6 +16,7 @@ as `check-factory`, so `pre-push` and CI run it too.
 | `scorers/<name>/scorer.md`         | A judge that grades the runs of some agents    | The judge prompt |
 | `models.yaml`                      | Each model that an agent or a scorer may name  | None             |
 | `benchmarks/<name>/benchmark.md`   | A suite that compares models on pinned tasks   | What it measures |
+| `workflows/<name>.machine.ts`      | A LemmaScript-verified factory workflow graph  | None             |
 
 - The paths start at the tree root. The tree root is `factory/` at the project
   root. Set `factory.root` in `clutch.yaml` to move it. `root: .` puts the
@@ -258,6 +259,10 @@ these rules:
 - A benchmark's `agent` names a folder in `agents/`, and each config's `model`
   is an `id` in `models.yaml`. No 2 configs have the same `name` or `model`,
   and no 2 tasks have the same `name`.
+- Each workflow in `workflows/<name>.machine.ts` exports a valid acyclic
+  `workflowConfig`, lists itself in `LemmaScript-files.txt`, carries sibling
+  `.machine.dfy` and `.machine.dfy.gen` proofs, and references only declared
+  agents in `agents/`.
 
 ## Ready for the factory
 

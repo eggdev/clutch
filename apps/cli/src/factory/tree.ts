@@ -13,6 +13,8 @@ import { modelsKind } from '@/factory/models';
 import { runnerKind } from '@/factory/runner';
 import { scorerKind } from '@/factory/scorer';
 import { check } from '@/factory/validate';
+import { readWorkflows } from '@/factory/workflows';
+import type { WorkflowEntry } from '@/factory/workflows';
 import { frontmatter } from '@/issues/parse';
 
 /** A problem in one file of the tree. `file` is from the tree root. An empty `key` is the whole file. */
@@ -31,6 +33,7 @@ export type Tree = {
   runners: Array<Entry>;
   scorers: Array<Entry>;
   benchmarks: Array<Entry>;
+  workflows: Array<WorkflowEntry>;
   models?: Entry;
   problems: Array<Problem>;
 };
@@ -181,13 +184,14 @@ async function readRunners(root: string, problems: Array<Problem>) {
 }
 
 /** Reads each file of the tree at `root` and checks it against its kind's schema. */
-export async function readTree(root: string): Promise<Tree> {
+export async function readTree(root: string, project = root): Promise<Tree> {
   const problems: Array<Problem> = [];
   const agents = await readKindFolders(root, agentKind, problems);
   const automations = await readKindFolders(root, automationKind, problems);
   const runners = await readRunners(root, problems);
   const scorers = await readKindFolders(root, scorerKind, problems);
   const benchmarks = await readKindFolders(root, benchmarkKind, problems);
+  const workflows = await readWorkflows(root, project, problems);
   const modelsText = await readText(path.join(root, modelsKind.path));
   const models =
     modelsText === null
@@ -203,6 +207,7 @@ export async function readTree(root: string): Promise<Tree> {
     runners,
     scorers,
     benchmarks,
+    workflows,
     ...(models === undefined ? {} : { models }),
     problems,
   };
