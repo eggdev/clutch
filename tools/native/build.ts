@@ -14,6 +14,8 @@ import {
   recordInstalled,
 } from '@tools/native/device-host';
 import type { DeviceHost, Platform } from '@tools/native/device-host';
+import { runNativePreflight } from '@tools/native/preflight';
+import type { PreflightCheck, PreflightOptions } from '@tools/native/preflight-checks';
 
 /**
  * `mise exec -- bun run native:build` finds or makes the native build of a
@@ -129,17 +131,23 @@ export type BuildOptions = {
   readonly tool?: (appRoot: string) => Promise<FingerprintTool>;
   /** Finds or makes the build, and returns the path of the app on this machine. */
   readonly build?: (request: BuildRequest) => Promise<string>;
+  /** Optional preflight override used when `--preflight` is passed. */
+  readonly preflight?: (
+    options: PreflightOptions,
+  ) => Promise<{ readonly ok: boolean; readonly checks: ReadonlyArray<PreflightCheck> }>;
   readonly log?: (line: string) => void;
 };
 
 const usage =
-  'Usage: mise exec -- bun run native:build [app] --platform <ios|android> [--configuration Debug|Release] [--api-origin <origin>] [--install | --record]';
+  'Usage: mise exec -- bun run native:build [app] --platform <ios|android> [--configuration Debug|Release] [--api-origin <origin>] [--runner <name>] [--preflight] [--install | --record]';
 
 type Target = {
   app: string;
   platforms: Array<Platform>;
   record: boolean;
   install: boolean;
+  preflight: boolean;
+  runnerName?: string;
   configuration: BuildConfiguration;
   apiOrigin?: string;
 };
@@ -155,6 +163,8 @@ function targetOf(root: string, args: Array<string>): Target | string {
         platform: { type: 'string' },
         configuration: { type: 'string', default: 'Debug' },
         'api-origin': { type: 'string' },
+        runner: { type: 'string' },
+        preflight: { type: 'boolean', default: false },
         record: { type: 'boolean', default: false },
         install: { type: 'boolean', default: false },
       },
@@ -186,6 +196,8 @@ function targetOf(root: string, args: Array<string>): Target | string {
     platforms: chosen,
     record: values.record,
     install: values.install,
+    preflight: values.preflight,
+    ...(values.runner === undefined ? {} : { runnerName: values.runner }),
     configuration: values.configuration as BuildConfiguration,
     ...(values['api-origin'] ? { apiOrigin: values['api-origin'] } : {}),
   };
@@ -213,6 +225,37 @@ async function record(run: Run): Promise<number> {
   return 0;
 }
 
+async function runBuildPreflight(
+  run: Run,
+  platform: Platform,
+  options: BuildOptions,
+): Promise<boolean> {
+  const explicitHost = options.host;
+  const preflight = await (options.preflight ?? runNativePreflight)({
+    root: options.root,
+    app: run.target.app,
+    platform,
+    configuration: run.target.configuration,
+    ...(run.target.runnerName ? { runnerName: run.target.runnerName } : {}),
+    requireDevice: run.target.install,
+    ...(options.tool ? { fingerprintTool: options.tool } : {}),
+    ...(explicitHost ? { host: () => explicitHost } : {}),
+    log: run.log,
+  });
+  if (preflight.ok) {
+    return true;
+  }
+  for (const check of preflight.checks) {
+    if (check.status === 'fail') {
+      run.log(`[fail] ${check.id}: ${check.detail}`);
+      if (check.fix) {
+        run.log(`  Fix: ${check.fix}`);
+      }
+    }
+  }
+  return false;
+}
+
 async function buildAndInstall(
   run: Run,
   options: BuildOptions,
@@ -222,6 +265,9 @@ async function buildAndInstall(
   const [platform] = run.target.platforms;
   if (platform === undefined) {
     throw new DeviceHostError('A build needs a platform.');
+  }
+  if (run.target.preflight && !(await runBuildPreflight(run, platform, options))) {
+    return 1;
   }
   // A missing device refuses before the build, which can take minutes.
   const device = run.target.install ? host() : undefined;

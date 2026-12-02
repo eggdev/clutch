@@ -79,7 +79,7 @@
               "anyOf": [
                 {
                   "type": "string",
-                  "pattern": "\\S",
+                  "pattern": "^\\/[A-Za-z0-9._/@-]+$",
                   "description": "Volume or path checked for free disk space before a native build."
                 },
                 {

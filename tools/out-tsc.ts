@@ -2,12 +2,23 @@ import { existsSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import path from 'node:path';
 
 /** Workspace parent folders whose child directories can hold TypeScript project `out-tsc/` folders. */
-const workspaceGroups = ['apps', 'features', 'packages'] as const;
+const workspaceGroups = ['apps', 'features', 'packages', 'addons'] as const;
 
-/** Recursively collects files matching `suffix` inside `folder`. */
-function filesEndingWith(folder: string, suffix: string): Array<string> {
+const isMissing = (error: unknown) => (error as NodeJS.ErrnoException)?.code === 'ENOENT';
+
+/** Recursively collects files matching `suffix` inside `folder`, skipping folders deleted concurrently. */
+export function filesEndingWith(folder: string, suffix: string): Array<string> {
+  let entries;
+  try {
+    entries = readdirSync(folder, { withFileTypes: true });
+  } catch (error) {
+    if (isMissing(error)) {
+      return [];
+    }
+    throw error;
+  }
   const found: Array<string> = [];
-  for (const entry of readdirSync(folder, { withFileTypes: true })) {
+  for (const entry of entries) {
     const full = path.join(folder, entry.name);
     if (entry.isDirectory()) {
       found.push(...filesEndingWith(full, suffix));
@@ -29,10 +40,19 @@ function isWorkspaceSource(root: string, resolved: string): boolean {
 }
 
 /** Whether a `.tsbuildinfo` file is unreadable or points at a workspace source file that no longer exists. */
-function isBuildInfoStale(root: string, file: string): boolean {
+export function isBuildInfoStale(root: string, file: string): boolean {
+  let text: string;
+  try {
+    text = readFileSync(file, 'utf-8');
+  } catch (error) {
+    if (isMissing(error)) {
+      return false;
+    }
+    return true;
+  }
   let parsed: { program?: { fileNames?: unknown }; fileNames?: unknown };
   try {
-    parsed = JSON.parse(readFileSync(file, 'utf-8'));
+    parsed = JSON.parse(text);
   } catch {
     return true;
   }
@@ -54,10 +74,19 @@ function isBuildInfoStale(root: string, file: string): boolean {
 }
 
 /** Whether a `.d.ts.map` file is unreadable or points at a workspace source file that no longer exists. */
-function isDeclarationMapStale(root: string, file: string): boolean {
+export function isDeclarationMapStale(root: string, file: string): boolean {
+  let text: string;
+  try {
+    text = readFileSync(file, 'utf-8');
+  } catch (error) {
+    if (isMissing(error)) {
+      return false;
+    }
+    return true;
+  }
   let parsed: { sources?: unknown };
   try {
-    parsed = JSON.parse(readFileSync(file, 'utf-8'));
+    parsed = JSON.parse(text);
   } catch {
     return true;
   }
@@ -86,10 +115,16 @@ function outTscDirs(root: string): Array<string> {
   }
   for (const group of workspaceGroups) {
     const parent = path.join(root, group);
-    if (!existsSync(parent)) {
-      continue;
+    let entries;
+    try {
+      entries = readdirSync(parent, { withFileTypes: true });
+    } catch (error) {
+      if (isMissing(error)) {
+        continue;
+      }
+      throw error;
     }
-    for (const entry of readdirSync(parent, { withFileTypes: true })) {
+    for (const entry of entries) {
       if (!entry.isDirectory()) {
         continue;
       }
@@ -111,14 +146,21 @@ function outTscDirs(root: string): Array<string> {
 export function cleanStaleOutTsc(root: string): Array<string> {
   const cleaned: Array<string> = [];
   for (const dir of outTscDirs(root)) {
-    const buildInfos = filesEndingWith(dir, '.tsbuildinfo');
-    const maps = filesEndingWith(dir, '.d.ts.map');
-    const stale =
-      buildInfos.some((file) => isBuildInfoStale(root, file)) ||
-      maps.some((file) => isDeclarationMapStale(root, file));
-    if (stale) {
-      rmSync(dir, { recursive: true, force: true });
-      cleaned.push(path.relative(root, dir));
+    try {
+      const buildInfos = filesEndingWith(dir, '.tsbuildinfo');
+      const maps = filesEndingWith(dir, '.d.ts.map');
+      const stale =
+        buildInfos.some((file) => isBuildInfoStale(root, file)) ||
+        maps.some((file) => isDeclarationMapStale(root, file));
+      if (stale) {
+        rmSync(dir, { recursive: true, force: true });
+        cleaned.push(path.relative(root, dir));
+      }
+    } catch (error) {
+      if (isMissing(error)) {
+        continue;
+      }
+      throw error;
     }
   }
   return cleaned;

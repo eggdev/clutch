@@ -3,6 +3,7 @@ import { Schema } from 'effect';
 import type { Kind } from '@/factory/common';
 
 const nonEmpty = Schema.String.check(Schema.isPattern(/\S/u));
+const safeAbsolutePath = Schema.String.check(Schema.isPattern(/^\/[A-Za-z0-9._/@-]+$/u));
 const positiveInt = Schema.Int.check(Schema.isGreaterThanOrEqualTo(1));
 
 export const runnerKind = {
@@ -47,7 +48,7 @@ export const runnerKind = {
           }),
         ),
         build_volume: Schema.optional(
-          nonEmpty.annotate({
+          safeAbsolutePath.annotate({
             description: 'Volume or path checked for free disk space before a native build.',
           }),
         ),

@@ -10,6 +10,18 @@ import { runnerKind } from '@/factory/runner';
 import { check } from '@/factory/validate';
 import type { SchemaProblem } from '@/factory/validate';
 
+type RunnerNativeBuild = {
+  readonly strategy: 'eas' | 'local-mac';
+  readonly profile?: string;
+  readonly buildVolume?: string;
+  readonly minFreeGb?: number;
+};
+
+type RunnerDeviceHost = {
+  readonly kind: 'simlock' | 't3-code' | 'local';
+  readonly minFreeGb?: number;
+};
+
 /** The settings of one `runners/<name>.yaml`, after the schema check. */
 export type Runner = {
   readonly name: string;
@@ -18,6 +30,8 @@ export type Runner = {
   readonly workspace: 'worktree' | 'main_checkout';
   /** The commands the machine needs before the project's own setup. Empty when the file has none. */
   readonly setup: ReadonlyArray<string>;
+  readonly nativeBuild?: RunnerNativeBuild;
+  readonly deviceHost?: RunnerDeviceHost;
 };
 
 /**
@@ -60,12 +74,46 @@ export async function loadRunner(projectRoot: string, name: string): Promise<Run
     t3_environment: string;
     workspace: Runner['workspace'];
     setup?: Array<string>;
+    native_build?: {
+      strategy: RunnerNativeBuild['strategy'];
+      profile?: string;
+      build_volume?: string;
+      min_free_gb?: number;
+    };
+    device_host?: {
+      kind: RunnerDeviceHost['kind'];
+      min_free_gb?: number;
+    };
   };
+  const nativeBuild = fields.native_build
+    ? {
+        strategy: fields.native_build.strategy,
+        ...(fields.native_build.profile === undefined
+          ? {}
+          : { profile: fields.native_build.profile }),
+        ...(fields.native_build.build_volume === undefined
+          ? {}
+          : { buildVolume: fields.native_build.build_volume }),
+        ...(fields.native_build.min_free_gb === undefined
+          ? {}
+          : { minFreeGb: fields.native_build.min_free_gb }),
+      }
+    : undefined;
+  const deviceHost = fields.device_host
+    ? {
+        kind: fields.device_host.kind,
+        ...(fields.device_host.min_free_gb === undefined
+          ? {}
+          : { minFreeGb: fields.device_host.min_free_gb }),
+      }
+    : undefined;
   return {
     name,
     machine: fields.machine,
     t3Environment: fields.t3_environment,
     workspace: fields.workspace,
     setup: fields.setup ?? [],
+    ...(nativeBuild ? { nativeBuild } : {}),
+    ...(deviceHost ? { deviceHost } : {}),
   };
 }

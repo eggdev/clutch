@@ -1,13 +1,19 @@
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
-import { expoFingerprint, recordName } from '@tools/native/build';
-import type { Fingerprint, FingerprintTool } from '@tools/native/build';
 import type { BuildConfiguration } from '@tools/native/build-identity';
 import { buildMachineOf, remote, spawnRunner } from '@tools/native/build-machine';
 import type { BuildMachine, Runner } from '@tools/native/build-machine';
-import { agentDeviceOf, poolHost } from '@tools/native/device-host';
+import { agentDeviceOf, DeviceHostError, poolHost } from '@tools/native/device-host';
 import type { DeviceHost, Platform } from '@tools/native/device-host';
+
+/** Strict absolute path pattern safe to interpolate into remote shell commands. */
+export const safeAbsolutePathPattern = /^\/[A-Za-z0-9._/@-]+$/u;
+const recordName = 'native-fingerprint.json';
+
+type PreflightFingerprintTool = {
+  readonly create: (appRoot: string, platform: Platform) => Promise<{ readonly hash: string }>;
+};
 
 /** One check performed during native preflight. */
 export type PreflightCheck = {
@@ -17,13 +23,14 @@ export type PreflightCheck = {
   readonly fix?: string;
 };
 
-/** Declarative native routing read from `factory/runners/<name>.yaml`. */
+/** Declarative native routing read from `<factory.root>/runners/<name>.yaml`. */
 export type RunnerNativeConfig = {
   readonly strategy: 'eas' | 'local-mac';
   readonly profile?: string;
   readonly buildVolume?: string;
   readonly minFreeGb: number;
   readonly deviceHostKind: 'simlock' | 't3-code' | 'local';
+  readonly deviceHostMinFreeGb?: number;
 };
 
 export type PreflightOptions = {
@@ -39,34 +46,159 @@ export type PreflightOptions = {
   readonly env?: NodeJS.ProcessEnv;
   readonly runner?: Pick<Runner, 'capture'>;
   readonly machine?: () => BuildMachine;
-  readonly fingerprintTool?: (appRoot: string) => Promise<FingerprintTool>;
+  readonly fingerprintTool?: (appRoot: string) => Promise<PreflightFingerprintTool>;
   readonly probeMetro?: (url: string) => Promise<string | null>;
   readonly host?: () => DeviceHost;
   readonly log?: (line: string) => void;
 };
 
-const defaultMetroPort = 8081;
+const result = (
+  id: PreflightCheck['id'],
+  status: PreflightCheck['status'],
+  detail: string,
+  fix?: string,
+): PreflightCheck => ({ id, status, detail, ...(fix ? { fix } : {}) });
+
+const messageOf = (error: unknown) => (error instanceof Error ? error.message : String(error));
+
+async function defaultFingerprint(appRoot: string): Promise<PreflightFingerprintTool> {
+  let entry: string;
+  try {
+    entry = Bun.resolveSync('@expo/fingerprint', appRoot);
+  } catch (error) {
+    throw new DeviceHostError(
+      `${appRoot} cannot load @expo/fingerprint. Add it to the app's devDependencies at an exact version.`,
+      { cause: error },
+    );
+  }
+  const mod = await import(entry);
+  return {
+    create: (root, platform) => mod.createFingerprintAsync(root, { platforms: [platform] }),
+  };
+}
 
 /** Parses POSIX `df -kP <path>` output into available GiB, or null when unparseable. */
 export function parseDfAvailableGb(stdout: string): number | null {
-  const lines = stdout
+  const data = stdout
     .trim()
     .split('\n')
-    .map((line) => line.trim())
-    .filter(Boolean);
-  const data = lines.at(-1);
-  if (!data) {
-    return null;
-  }
-  const columns = data.split(/\s+/u);
-  const availableKb = Number(columns[3]);
-  if (!Number.isFinite(availableKb) || availableKb < 0) {
-    return null;
-  }
-  return Math.round((availableKb / (1024 * 1024)) * 10) / 10;
+    .findLast((line) => line.trim() !== '')
+    ?.trim();
+  const availableKb = data ? Number(data.split(/\s+/u)[3]) : Number.NaN;
+  return Number.isFinite(availableKb) && availableKb >= 0
+    ? Math.round((availableKb / (1024 * 1024)) * 10) / 10
+    : null;
 }
 
-/** Checks EAS or local-mac build host reachability and build-volume disk space. */
+function diskSpaceCheck(
+  label: string,
+  freeGb: number | null,
+  minFreeGb: number,
+  fix: string,
+): PreflightCheck {
+  if (freeGb === null) {
+    return result('disk-space', 'warn', `Could not parse free disk space for ${label}.`);
+  }
+  const detail = `${label} has ${freeGb} GiB free (minimum ${minFreeGb} GiB).`;
+  return freeGb < minFreeGb
+    ? result('disk-space', 'fail', detail, fix)
+    : result('disk-space', 'pass', detail);
+}
+
+async function checkLocalDiskSpace(
+  root: string,
+  minFreeGb: number,
+  runner: Pick<Runner, 'capture'>,
+): Promise<PreflightCheck> {
+  let probe: { code: number; stdout: string; stderr: string };
+  try {
+    probe = await runner.capture(['df', '-kP', root], { cwd: root });
+  } catch (error) {
+    return result(
+      'disk-space',
+      'fail',
+      `Could not probe local disk space for ${root}: ${messageOf(error)}.`,
+      'Ensure `df` is available and the workspace path exists.',
+    );
+  }
+  if (probe.code !== 0) {
+    const why = probe.stderr.trim() || `exit ${probe.code}`;
+    const fix = 'Verify workspace volume health and run `df -kP .` locally.';
+    return result('disk-space', 'fail', `Local disk check failed for ${root}: ${why}.`, fix);
+  }
+  return diskSpaceCheck(
+    `Local device host (${root})`,
+    parseDfAvailableGb(probe.stdout),
+    minFreeGb,
+    'Free local disk space before booting a simulator or emulator.',
+  );
+}
+
+async function checkRemoteDiskSpace(
+  root: string,
+  machine: BuildMachine,
+  volume: string,
+  minFreeGb: number,
+  runner: Pick<Runner, 'capture'>,
+): Promise<Array<PreflightCheck>> {
+  if (!safeAbsolutePathPattern.test(volume)) {
+    const fix =
+      'Set native_build.build_volume to an absolute path using only letters, digits, ".", "_", "/", "@" and "-".';
+    return [result('build-host', 'fail', `Unsafe build volume path "${volume}".`, fix)];
+  }
+  const probe = await runner.capture(remote(machine.ssh, `df -kP "${volume}"`), { cwd: root });
+  if (probe.code !== 0) {
+    const why = probe.stderr.trim() || `exit ${probe.code}`;
+    const detail = `Build host ${machine.ssh} could not be reached or ${volume} does not exist: ${why}.`;
+    const fix = `Verify \`ssh ${machine.ssh} true\` and ensure ${volume} is mounted on the build machine.`;
+    return [result('build-host', 'fail', detail, fix)];
+  }
+  return [
+    result('build-host', 'pass', `Build host ${machine.ssh} reachable.`),
+    diskSpaceCheck(
+      `Build volume ${volume} on ${machine.ssh}`,
+      parseDfAvailableGb(probe.stdout),
+      minFreeGb,
+      `Free space under ${machine.root} (prune stale work/ or old artifacts/) or point build-machine.json root to an external volume.`,
+    ),
+  ];
+}
+
+async function checkEasBuildHost(
+  root: string,
+  appRoot: string,
+  config: RunnerNativeConfig,
+  runner: Pick<Runner, 'capture'>,
+): Promise<PreflightCheck> {
+  const easConfig = path.join(appRoot, 'eas.json');
+  const rel = path.relative(root, easConfig);
+  if (existsSync(easConfig)) {
+    const cli = await runner.capture(['eas', '--version'], { cwd: appRoot });
+    if (cli.code === 0) {
+      return result(
+        'build-host',
+        'pass',
+        `EAS ready (${cli.stdout.trim() || 'installed'}, ${rel} present).`,
+      );
+    }
+    const why = cli.stderr.trim() || `exit ${cli.code}`;
+    return result(
+      'build-host',
+      'fail',
+      `EAS CLI is not available on PATH (${why}).`,
+      'Install eas-cli (`bun add -g eas-cli`) or switch runner native_build.strategy to local-mac.',
+    );
+  }
+  const profile = config.profile ?? 'development-simulator';
+  return result(
+    'build-host',
+    'fail',
+    `EAS build strategy is configured, but ${rel} is missing.`,
+    `Create ${rel} with your EAS build profile (for example ${profile}).`,
+  );
+}
+
+/** Checks EAS or local-mac build host reachability and build/device disk space. */
 export async function checkBuildHost(
   root: string,
   appRoot: string,
@@ -74,93 +206,37 @@ export async function checkBuildHost(
   options: PreflightOptions,
 ): Promise<Array<PreflightCheck>> {
   const runner = options.runner ?? spawnRunner;
-  const minFreeGb = options.minFreeGb ?? config.minFreeGb;
+  const localDisk = config.deviceHostKind === 'local' ? config.deviceHostMinFreeGb : undefined;
   if (config.strategy === 'eas') {
-    const easConfig = path.join(appRoot, 'eas.json');
-    if (!existsSync(easConfig)) {
-      return [
-        {
-          id: 'build-host',
-          status: 'fail',
-          detail: `EAS build strategy is configured, but ${path.relative(root, easConfig)} is missing.`,
-          fix: `Create ${path.relative(root, easConfig)} with your EAS build profile (for example ${config.profile ?? 'development-simulator'}).`,
-        },
-      ];
+    const checks = [await checkEasBuildHost(root, appRoot, config, runner)];
+    if (localDisk !== undefined) {
+      checks.push(await checkLocalDiskSpace(root, localDisk, runner));
     }
-    const cli = await runner.capture(['eas', '--version'], { cwd: appRoot });
-    if (cli.code !== 0) {
-      return [
-        {
-          id: 'build-host',
-          status: 'fail',
-          detail: `EAS CLI is not available on PATH (${cli.stderr.trim() || `exit ${cli.code}`}).`,
-          fix: 'Install eas-cli (`bun add -g eas-cli`) or switch runner native_build.strategy to local-mac.',
-        },
-      ];
-    }
-    return [
-      {
-        id: 'build-host',
-        status: 'pass',
-        detail: `EAS ready (${cli.stdout.trim() || 'installed'}, ${path.relative(root, easConfig)} present).`,
-      },
-    ];
+    return checks;
   }
   let machine: BuildMachine;
   try {
     machine = (options.machine ?? buildMachineOf)(options.env);
   } catch (error) {
-    return [
-      {
-        id: 'build-host',
-        status: 'fail',
-        detail: error instanceof Error ? error.message : String(error),
-        fix: 'Write ~/.config/clutch/build-machine.json with { "ssh": "<host>", "root": "<absolute folder>" }.',
-      },
-    ];
+    const fix =
+      'Write ~/.config/clutch/build-machine.json with { "ssh": "<host>", "root": "<absolute folder>" }.';
+    return [result('build-host', 'fail', messageOf(error), fix)];
   }
-  const volume = config.buildVolume ?? machine.root;
-  const probe = await runner.capture(remote(machine.ssh, `df -kP "${volume}"`), { cwd: root });
-  if (probe.code !== 0) {
-    return [
-      {
-        id: 'build-host',
-        status: 'fail',
-        detail: `Build host ${machine.ssh} could not be reached or ${volume} does not exist: ${probe.stderr.trim() || `exit ${probe.code}`}.`,
-        fix: `Verify \`ssh ${machine.ssh} true\` and ensure ${volume} is mounted on the build machine.`,
-      },
-    ];
+  const sharedMinFreeGb =
+    config.deviceHostKind !== 'local' && config.deviceHostMinFreeGb !== undefined
+      ? Math.max(config.minFreeGb, config.deviceHostMinFreeGb)
+      : config.minFreeGb;
+  const checks = await checkRemoteDiskSpace(
+    root,
+    machine,
+    config.buildVolume ?? machine.root,
+    options.minFreeGb ?? sharedMinFreeGb,
+    runner,
+  );
+  if (localDisk !== undefined) {
+    checks.push(await checkLocalDiskSpace(root, localDisk, runner));
   }
-  const freeGb = parseDfAvailableGb(probe.stdout);
-  if (freeGb === null) {
-    return [
-      { id: 'build-host', status: 'pass', detail: `Build host ${machine.ssh} reachable.` },
-      {
-        id: 'disk-space',
-        status: 'warn',
-        detail: `Could not parse free disk space from df output on ${volume}.`,
-      },
-    ];
-  }
-  if (freeGb < minFreeGb) {
-    return [
-      { id: 'build-host', status: 'pass', detail: `Build host ${machine.ssh} reachable.` },
-      {
-        id: 'disk-space',
-        status: 'fail',
-        detail: `Build volume ${volume} on ${machine.ssh} has ${freeGb} GiB free (minimum ${minFreeGb} GiB).`,
-        fix: `Free space under ${machine.root} (prune stale work/ or old artifacts/) or point build-machine.json root to an external volume.`,
-      },
-    ];
-  }
-  return [
-    { id: 'build-host', status: 'pass', detail: `Build host ${machine.ssh} reachable.` },
-    {
-      id: 'disk-space',
-      status: 'pass',
-      detail: `Build volume ${volume} has ${freeGb} GiB free (minimum ${minFreeGb} GiB).`,
-    },
-  ];
+  return checks;
 }
 
 /** Verifies committed `native-fingerprint.json` matches current native inputs. */
@@ -172,102 +248,123 @@ export async function checkFingerprint(
 ): Promise<PreflightCheck> {
   const file = path.join(appRoot, recordName);
   const rel = path.relative(root, file);
+  const recordFix = `Run \`mise exec -- bun run native:build --platform ${platform} --record\` and commit ${rel}.`;
   if (!existsSync(file)) {
-    return {
-      id: 'fingerprint',
-      status: 'fail',
-      detail: `${rel} is missing.`,
-      fix: `Run \`mise exec -- bun run native:build --platform ${platform} --record\` and commit ${rel}.`,
-    };
+    return result('fingerprint', 'fail', `${rel} is missing.`, recordFix);
   }
-  const recorded = JSON.parse(readFileSync(file, 'utf-8')) as Partial<
-    Record<Platform, Fingerprint>
-  >;
-  const saved = recorded[platform];
-  if (!saved) {
-    return {
-      id: 'fingerprint',
-      status: 'fail',
-      detail: `${rel} has no recorded ${platform} fingerprint.`,
-      fix: `Run \`mise exec -- bun run native:build --platform ${platform} --record\` and commit ${rel}.`,
-    };
-  }
-  const tool = await (options.fingerprintTool ?? expoFingerprint)(appRoot);
-  const current = await tool.create(appRoot, platform);
-  if (current.hash !== saved.hash) {
-    return {
-      id: 'fingerprint',
-      status: 'fail',
-      detail: `${rel} is stale for ${platform} (recorded ${saved.hash.slice(0, 8)}, current ${current.hash.slice(0, 8)}).`,
-      fix: `Commit native changes and run \`mise exec -- bun run native:build --platform ${platform} --record\` before launching a build.`,
-    };
-  }
-  return {
-    id: 'fingerprint',
-    status: 'pass',
-    detail: `${rel} matches current ${platform} fingerprint (${current.hash.slice(0, 8)}).`,
-  };
-}
-
-async function defaultProbeMetro(url: string): Promise<string | null> {
+  let recorded: Partial<Record<Platform, { readonly hash?: unknown }>>;
   try {
-    const response = await fetch(url, { signal: AbortSignal.timeout(1500) });
-    return await response.text();
-  } catch {
-    return null;
+    const parsed: unknown = JSON.parse(readFileSync(file, 'utf-8'));
+    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
+      throw new Error('expected a JSON object');
+    }
+    recorded = parsed as Partial<Record<Platform, { readonly hash?: unknown }>>;
+  } catch (error) {
+    return result(
+      'fingerprint',
+      'fail',
+      `${rel} is corrupt or malformed JSON (${messageOf(error)}).`,
+      `Regenerate ${rel} with \`mise exec -- bun run native:build --platform ${platform} --record\` and commit it.`,
+    );
   }
+  const savedHash = recorded[platform]?.hash;
+  if (typeof savedHash !== 'string' || !savedHash) {
+    return result(
+      'fingerprint',
+      'fail',
+      `${rel} has no recorded ${platform} fingerprint.`,
+      recordFix,
+    );
+  }
+  const tool = await (options.fingerprintTool ?? defaultFingerprint)(appRoot);
+  const current = await tool.create(appRoot, platform);
+  if (current.hash !== savedHash) {
+    const detail = `${rel} is stale for ${platform} (recorded ${savedHash.slice(0, 8)}, current ${current.hash.slice(0, 8)}).`;
+    const fix = `Commit native changes and run \`mise exec -- bun run native:build --platform ${platform} --record\` before launching a build.`;
+    return result('fingerprint', 'fail', detail, fix);
+  }
+  return result(
+    'fingerprint',
+    'pass',
+    `${rel} matches current ${platform} fingerprint (${current.hash.slice(0, 8)}).`,
+  );
 }
 
-/** Checks Metro packager state for Debug vs embedded Release runs. */
-export async function checkMetro(
-  configuration: BuildConfiguration,
+async function checkLocalDeviceHost(
+  platform: Platform,
   options: PreflightOptions,
 ): Promise<PreflightCheck> {
-  const port = options.metroPort ?? defaultMetroPort;
-  const url = `http://127.0.0.1:${port}/status`;
-  const body = await (options.probeMetro ?? defaultProbeMetro)(url);
-  const running = body !== null && body.includes('packager-status:running');
-  if (configuration === 'Release') {
-    if (running) {
-      return {
-        id: 'metro',
-        status: 'fail',
-        detail: `Metro is running on port ${port}, which invalidates embedded Release verification.`,
-        fix: 'Stop Metro (`mise exec -- bun run dev --stop`) before building or verifying a Release app.',
-      };
+  const runner = options.runner ?? spawnRunner;
+  const cmd =
+    platform === 'ios' ? ['xcrun', 'simctl', 'list', 'devices', 'available'] : ['adb', 'devices'];
+  const tool = platform === 'ios' ? 'Xcode command line tools' : 'Android platform-tools (adb)';
+  const fix = `Install ${tool} or switch device_host.kind to t3-code or simlock.`;
+  try {
+    const probe = await runner.capture(cmd, { cwd: options.root });
+    if (probe.code !== 0) {
+      const why = probe.stderr.trim() || probe.stdout.trim() || 'command failed';
+      return result(
+        'device-host',
+        'fail',
+        `Local ${platform} device check failed (exit ${probe.code}): ${why}.`,
+        fix,
+      );
     }
-    return {
-      id: 'metro',
-      status: 'pass',
-      detail: `Metro is stopped on port ${port} (required for embedded Release).`,
-    };
+    return result(
+      'device-host',
+      'pass',
+      `Local device host (${platform}) is ready (no AGENT_DEVICE pool lease required).`,
+    );
+  } catch (error) {
+    return result(
+      'device-host',
+      'fail',
+      `Local ${platform} device tooling (${cmd[0]}) is unavailable: ${messageOf(error)}.`,
+      fix,
+    );
   }
-  if (running) {
-    return { id: 'metro', status: 'pass', detail: `Metro is running on port ${port}.` };
-  }
-  if (options.requireMetro) {
-    return {
-      id: 'metro',
-      status: 'fail',
-      detail: `Metro is not running on port ${port}.`,
-      fix: 'Start dev servers with `mise exec -- bun run dev` before launching a Debug journey.',
-    };
-  }
-  return {
-    id: 'metro',
-    status: 'warn',
-    detail: `Metro is not running on port ${port} yet (start \`mise exec -- bun run dev\` before a Debug journey).`,
-  };
 }
 
-/** Checks SimLock / T3Code device lease and daemon RPC compatibility. */
+function classifyPoolFailure(
+  kind: RunnerNativeConfig['deviceHostKind'],
+  exitCode: number,
+  out: string,
+): PreflightCheck {
+  if (/protocol|rpc|version|daemon/iu.test(out)) {
+    return result(
+      'device-host',
+      'fail',
+      `Device daemon compatibility check failed (${kind}): ${out}`,
+      'Align the local agent-device client version with the host daemon, or re-open the lease through T3 Code device_open or SimLock.',
+    );
+  }
+  if (/no active|lease|closed/iu.test(out)) {
+    return result(
+      'device-host',
+      'fail',
+      `The leased device session is no longer active: ${out}`,
+      'Open a fresh lease with device_open (never stop an app with `agent-device close <app>`, which ends the lease).',
+    );
+  }
+  return result(
+    'device-host',
+    'fail',
+    `Device host probe failed (exit ${exitCode}): ${out}`,
+    'Check T3 Code device_list or SimLock status and re-open the device.',
+  );
+}
+
+/** Checks local simulator/emulator readiness or SimLock / T3 Code device lease health. */
 export function checkDeviceHost(
   config: RunnerNativeConfig,
+  platform: Platform,
   options: PreflightOptions,
-): PreflightCheck | null {
+): Promise<PreflightCheck | null> | PreflightCheck | null {
+  if (config.deviceHostKind === 'local') {
+    return options.requireDevice ? checkLocalDeviceHost(platform, options) : null;
+  }
   const env = options.env ?? process.env;
-  const hasEnv = Boolean(env['AGENT_DEVICE']?.trim());
-  if (!options.requireDevice && !hasEnv) {
+  if (!options.requireDevice && !env['AGENT_DEVICE']?.trim()) {
     return null;
   }
   let host: DeviceHost;
@@ -277,42 +374,16 @@ export function checkDeviceHost(
       agentDeviceOf(env);
     }
   } catch (error) {
-    return {
-      id: 'device-host',
-      status: 'fail',
-      detail: error instanceof Error ? error.message : String(error),
-      fix: `Open a device with ${config.deviceHostKind === 'simlock' ? 'SimLock' : 'T3 Code device_open'} and pass AGENT_DEVICE=<path>.`,
-    };
+    const provider = config.deviceHostKind === 'simlock' ? 'SimLock' : 'T3 Code device_open';
+    return result(
+      'device-host',
+      'fail',
+      messageOf(error),
+      `Open a device with ${provider} and pass AGENT_DEVICE=<path>.`,
+    );
   }
   const probe = host.device(['devices', '--json']);
-  if (probe.exitCode !== 0) {
-    const out = probe.output.trim();
-    if (/protocol|rpc|version|daemon/iu.test(out)) {
-      return {
-        id: 'device-host',
-        status: 'fail',
-        detail: `Device daemon compatibility check failed (${config.deviceHostKind}): ${out}`,
-        fix: 'Align the local agent-device client version with the host daemon, or re-open the lease via T3 Code device_open / SimLock.',
-      };
-    }
-    if (/no active|lease|closed/iu.test(out)) {
-      return {
-        id: 'device-host',
-        status: 'fail',
-        detail: `The leased device session is no longer active: ${out}`,
-        fix: 'Open a fresh lease with device_open (never stop an app with `agent-device close <app>`, which ends the lease).',
-      };
-    }
-    return {
-      id: 'device-host',
-      status: 'fail',
-      detail: `Device host probe failed (exit ${probe.exitCode}): ${out}`,
-      fix: 'Check T3 Code device_list / SimLock status and re-open the device.',
-    };
-  }
-  return {
-    id: 'device-host',
-    status: 'pass',
-    detail: `Device host (${config.deviceHostKind}) responded cleanly.`,
-  };
+  return probe.exitCode === 0
+    ? result('device-host', 'pass', `Device host (${config.deviceHostKind}) responded cleanly.`)
+    : classifyPoolFailure(config.deviceHostKind, probe.exitCode, probe.output.trim());
 }

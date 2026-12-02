@@ -4,7 +4,7 @@ import type { FingerprintTool } from '@tools/native/build';
 import type { BuildMachine, Runner } from '@tools/native/build-machine';
 import type { DeviceHost } from '@tools/native/device-host';
 import { nativePreflightCli, runNativePreflight } from '@tools/native/preflight';
-import { parseDfAvailableGb } from '@tools/native/preflight-checks';
+import { checkBuildHost, parseDfAvailableGb } from '@tools/native/preflight-checks';
 import { inRepo } from '@tools/testing/in-repo';
 
 const hashA = 'a'.repeat(40);
@@ -160,4 +160,203 @@ test('preflight supports EAS runner strategy and reports missing eas.json or exp
     expect(parsed.checks.find((c) => c.id === 'build-host')?.detail).toContain('eas.json');
     expect(parsed.checks.find((c) => c.id === 'device-host')?.fix).toContain('device_open');
   });
+});
+
+test('checkBuildHost blocks unsafe build_volume before running any ssh command', async () => {
+  await inRepo(nativeRepo, async (root) => {
+    const calls: Array<ReadonlyArray<string>> = [];
+    const checks = await checkBuildHost(
+      root,
+      `${root}/apps/native`,
+      {
+        strategy: 'local-mac',
+        buildVolume: '/Volumes/Dev; rm -rf /',
+        minFreeGb: 10,
+        deviceHostKind: 't3-code',
+      },
+      {
+        root,
+        machine,
+        runner: {
+          capture: (argv) => {
+            calls.push(argv);
+            return Promise.resolve({ code: 0, stdout: dfLine(20 * 1024 * 1024), stderr: '' });
+          },
+        },
+      },
+    );
+    expect(calls).toEqual([]);
+    expect(checks[0]?.status).toBe('fail');
+    expect(checks[0]?.detail).toContain('Unsafe build volume');
+  });
+});
+
+test('preflight respects factory.root and fails loudly on missing, ambiguous, or invalid runners', async () => {
+  const customRootRepo = {
+    'apps/native/package.json': nativeRepo['apps/native/package.json'],
+    'apps/native/app.json': nativeRepo['apps/native/app.json'],
+    'apps/native/native-fingerprint.json': nativeRepo['apps/native/native-fingerprint.json'],
+    'clutch.yaml': 'schemaVersion: 1\nfactory:\n  root: custom-factory\n',
+    'custom-factory/runners/alpha.yaml': [
+      'description: Alpha.',
+      'machine: alpha',
+      't3_environment: local',
+      'workspace: worktree',
+      'native_build:',
+      '  strategy: local-mac',
+      '  min_free_gb: 10',
+      'device_host:',
+      '  kind: t3-code',
+      '  min_free_gb: 18',
+      '',
+    ].join('\n'),
+    'custom-factory/runners/beta.yaml': [
+      'description: Beta.',
+      'machine: beta',
+      't3_environment: local',
+      'workspace: worktree',
+      'native_build:',
+      '  strategy: bogus',
+      'device_host:',
+      '  kind: phone-farm',
+      '',
+    ].join('\n'),
+  };
+  await inRepo(customRootRepo, async (root) => {
+    // Ambiguous when multiple runners exist without --runner.
+    await expect(
+      runNativePreflight({
+        root,
+        machine,
+        runner: fakeRunner(dfLine(25 * 1024 * 1024)),
+        fingerprintTool: fakeFingerprint(hashA),
+        probeMetro: () => Promise.resolve(null),
+      }),
+    ).rejects.toThrow('Multiple runner files exist');
+
+    // Missing named runner fails loudly.
+    await expect(
+      runNativePreflight({
+        root,
+        runnerName: 'missing',
+        machine,
+        runner: fakeRunner(dfLine(25 * 1024 * 1024)),
+        fingerprintTool: fakeFingerprint(hashA),
+        probeMetro: () => Promise.resolve(null),
+      }),
+    ).rejects.toThrow('No runner "missing"');
+
+    // Invalid native_build.strategy fails loudly.
+    await expect(
+      runNativePreflight({
+        root,
+        runnerName: 'beta',
+        machine,
+        runner: fakeRunner(dfLine(25 * 1024 * 1024)),
+        fingerprintTool: fakeFingerprint(hashA),
+        probeMetro: () => Promise.resolve(null),
+      }),
+    ).rejects.toThrow('invalid native_build.strategy');
+
+    // Shared build host takes Math.max(native_build.min_free_gb=10, device_host.min_free_gb=18) = 18.
+    const lowForDevice = await runNativePreflight({
+      root,
+      runnerName: 'alpha',
+      machine,
+      runner: fakeRunner(dfLine(15 * 1024 * 1024)),
+      fingerprintTool: fakeFingerprint(hashA),
+      probeMetro: () => Promise.resolve(null),
+    });
+    expect(lowForDevice.ok).toBe(false);
+    expect(lowForDevice.checks.find((c) => c.id === 'disk-space')?.detail).toContain(
+      '15 GiB free (minimum 18 GiB)',
+    );
+  });
+});
+
+test('local device_host checks local disk and local simulator readiness without AGENT_DEVICE', async () => {
+  const localRepo = {
+    ...nativeRepo,
+    'apps/native/eas.json': '{}',
+    'factory/runners/spark.yaml': [
+      'description: Local Mac.',
+      'machine: laptop',
+      't3_environment: local',
+      'workspace: worktree',
+      'native_build:',
+      '  strategy: eas',
+      'device_host:',
+      '  kind: local',
+      '  min_free_gb: 8',
+      '',
+    ].join('\n'),
+  };
+  await inRepo(localRepo, async (root) => {
+    const calls: Array<string> = [];
+    const runner: Pick<Runner, 'capture'> = {
+      capture: (argv) => {
+        calls.push(argv.join(' '));
+        if (argv[0] === 'df') {
+          return Promise.resolve({ code: 0, stdout: dfLine(12 * 1024 * 1024), stderr: '' });
+        }
+        return Promise.resolve({ code: 0, stdout: 'ok', stderr: '' });
+      },
+    };
+    const result = await runNativePreflight({
+      root,
+      platform: 'ios',
+      requireDevice: true,
+      env: {},
+      runner,
+      fingerprintTool: fakeFingerprint(hashA),
+      probeMetro: () => Promise.resolve('packager-status:running'),
+    });
+    expect(result.ok).toBe(true);
+    expect(result.checks.find((c) => c.id === 'disk-space')?.detail).toContain(
+      '12 GiB free (minimum 8 GiB)',
+    );
+    expect(result.checks.find((c) => c.id === 'device-host')?.status).toBe('pass');
+    expect(calls.some((cmd) => cmd.startsWith('xcrun simctl list'))).toBe(true);
+  });
+});
+
+test('corrupt native-fingerprint.json returns fail check and --json always prints valid JSON on errors', async () => {
+  await inRepo(
+    {
+      ...nativeRepo,
+      'apps/native/native-fingerprint.json': '{not valid json',
+    },
+    async (root) => {
+      const result = await runNativePreflight({
+        root,
+        machine,
+        runner: fakeRunner(dfLine(25 * 1024 * 1024)),
+        fingerprintTool: fakeFingerprint(hashA),
+        probeMetro: () => Promise.resolve(null),
+      });
+      expect(result.ok).toBe(false);
+      expect(result.checks.find((c) => c.id === 'fingerprint')?.status).toBe('fail');
+      expect(result.checks.find((c) => c.id === 'fingerprint')?.detail).toContain('malformed JSON');
+
+      for (const badArgs of [
+        ['--platform', 'windows', '--json'],
+        ['--runner', 'does-not-exist', '--json'],
+        ['--unknown-flag', '--json'],
+      ]) {
+        const lines: Array<string> = [];
+        const code = await nativePreflightCli(root, badArgs, {
+          log: (line) => lines.push(line),
+        });
+        expect(code).toBe(1);
+        const parsed = JSON.parse(lines[0] ?? '') as {
+          ok: boolean;
+          error?: string;
+          checks: Array<unknown>;
+        };
+        expect(parsed.ok).toBe(false);
+        expect(typeof parsed.error).toBe('string');
+        expect(parsed.checks).toEqual([]);
+      }
+    },
+  );
 });

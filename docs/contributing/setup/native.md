@@ -145,21 +145,16 @@ Before launching a native build or device journey, run preflight to catch host
 and environment problems fast:
 
 ```sh
-mise exec -- bun run native:preflight --platform ios [--configuration Debug|Release] [--require-metro] [--device] [--json]
+mise exec -- bun run native:preflight --platform ios [--configuration Debug|Release] [--runner <name>] [--require-metro] [--device] [--json]
 ```
 
-[`tools/native/preflight.ts`](../../../tools/native/preflight.ts) reads optional
-`native_build` and `device_host` settings from `factory/runners/<name>.yaml` and
-verifies:
+[`tools/native/preflight.ts`](../../../tools/native/preflight.ts) reads `native_build` and `device_host` from `<factory.root>/runners/<name>.yaml` (`factory.root` in `clutch.yaml`, default `factory`). It stops on a missing or invalid runner, or when several runners exist without `--runner`. It checks:
 
-- Build host readiness (`eas` CLI and `eas.json` for `strategy: eas`, or SSH
-  reachability and free disk space on `build_volume` against `min_free_gb` for
-  `strategy: local-mac`).
-- Freshness of `apps/<app>/native-fingerprint.json` against current native
-  inputs.
+- Build host readiness (`eas` CLI and `eas.json` for `strategy: eas`, or SSH reachability and free disk space on `build_volume` for `strategy: local-mac`).
+- Disk space against `device_host.min_free_gb` (the larger of both limits on a shared build host, or local disk when `device_host.kind` is `local`).
+- Freshness and valid JSON in `apps/<app>/native-fingerprint.json` against current native inputs.
 - Metro status (must be stopped for `Release`, optionally required for `Debug`).
-- SimLock or T3 Code `AGENT_DEVICE` lease health and daemon RPC compatibility
-  when `--device` or `AGENT_DEVICE` is present.
+- Local simulator or emulator tooling when `device_host.kind` is `local`, or `AGENT_DEVICE` lease health for `simlock` and `t3-code`.
 
 The native fingerprint is a hash of each input that goes into the native
 binary: the native folders, the config plugins and the native dependencies.
@@ -167,11 +162,10 @@ A JavaScript-only change keeps the same fingerprint. The dev build on the
 device loads the JavaScript of the dev server, so it needs no new native
 build.
 
-`mise exec -- bun run native:build` is the one way to get a native build. It
-has two forms:
+`mise exec -- bun run native:build` is the one way to get a native build. Pass `--preflight` to run preflight before building:
 
 ```sh
-mise exec -- bun run native:build --platform ios
+mise exec -- bun run native:build --platform ios [--preflight]
 AGENT_DEVICE=<path> mise exec -- bun run native:build --platform ios --install
 ```
 

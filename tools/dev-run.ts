@@ -1,11 +1,12 @@
 import { createHash } from 'node:crypto';
 import {
-  renameSync,
-  readdirSync,
-  rmdirSync,
   existsSync,
   mkdirSync,
+  readdirSync,
   readFileSync,
+  renameSync,
+  rmdirSync,
+  statSync,
   unlinkSync,
   writeFileSync,
 } from 'node:fs';
@@ -24,6 +25,19 @@ const isAlive = (pid: number) => {
   }
 };
 
+const staleLockGraceMs = 1000;
+const errorCode = (error: unknown) => (error as NodeJS.ErrnoException)?.code;
+
+function unlinkIfPresent(file: string) {
+  try {
+    unlinkSync(file);
+  } catch (error) {
+    if (errorCode(error) !== 'ENOENT') {
+      throw error;
+    }
+  }
+}
+
 /**
  * Takes the lock file. When a live process holds it, waits for that process to
  * finish its starts. A lock from a process that has ended is taken over.
@@ -34,28 +48,41 @@ export async function acquireLock(file: string, timeoutMs = 120_000): Promise<()
   for (;;) {
     try {
       writeFileSync(file, String(process.pid), { flag: 'wx' });
-      return () => {
-        if (existsSync(file)) {
-          unlinkSync(file);
-        }
-      };
-    } catch {
-      let holder = Number.NaN;
-      try {
-        holder = Number(readFileSync(file, 'utf-8'));
-      } catch {
-        continue;
+      return () => unlinkIfPresent(file);
+    } catch (error) {
+      if (errorCode(error) !== 'EEXIST') {
+        throw error;
       }
-      if (!Number.isInteger(holder) || holder <= 0 || !isAlive(holder)) {
-        try {
-          unlinkSync(file);
-        } catch {
-          // Another process already removed the stale lock.
+      let content: string;
+      let ageMs: number;
+      try {
+        content = readFileSync(file, 'utf-8').trim();
+        ageMs = Date.now() - statSync(file).mtimeMs;
+      } catch (readError) {
+        if (errorCode(readError) === 'ENOENT') {
+          continue;
         }
-      } else if (Date.now() > until) {
-        throw new Error(`Another dev run (PID ${holder}) holds ${file}. Wait for it, or stop it.`);
-      } else {
+        throw readError;
+      }
+      const holder = content === '' ? Number.NaN : Number(content);
+      const validPid = Number.isInteger(holder) && holder > 0;
+      if (validPid && isAlive(holder)) {
+        if (Date.now() > until) {
+          throw new Error(
+            `Another dev run (PID ${holder}) holds ${file}. Wait for it, or stop it.`,
+            { cause: error },
+          );
+        }
         await Bun.sleep(250);
+      } else if (!validPid && ageMs <= staleLockGraceMs) {
+        if (Date.now() > until) {
+          throw new Error(`Another dev run is initializing ${file}. Wait for it, or stop it.`, {
+            cause: error,
+          });
+        }
+        await Bun.sleep(50);
+      } else {
+        unlinkIfPresent(file);
       }
     }
   }
@@ -100,8 +127,9 @@ export function saveRunRecord(root: string, record: RunRecord) {
   writeFileSync(file, JSON.stringify(record));
   const retained = retainedPath(root);
   mkdirSync(path.dirname(retained), { recursive: true });
-  writeFileSync(`${retained}.tmp`, JSON.stringify({ root, record }));
-  renameSync(`${retained}.tmp`, retained);
+  const temp = `${retained}.${process.pid}.tmp`;
+  writeFileSync(temp, JSON.stringify({ root, record }));
+  renameSync(temp, retained);
 }
 
 /** Retained records live in the common Git directory, outside disposable worktrees. */
@@ -250,15 +278,8 @@ export function writeRunRecord(
 }
 
 function removeRunRecord(root: string) {
-  try {
-    unlinkSync(runRecordPath(root));
-    const retained = retainedPath(root);
-    if (existsSync(retained)) {
-      unlinkSync(retained);
-    }
-  } catch {
-    // Already gone.
-  }
+  unlinkIfPresent(runRecordPath(root));
+  unlinkIfPresent(retainedPath(root));
 }
 
 export async function finishRun(root: string, children: ReadonlyArray<Bun.Subprocess>) {

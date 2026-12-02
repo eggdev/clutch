@@ -4,7 +4,12 @@ import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { cleanStaleOutTsc } from '@tools/out-tsc';
+import {
+  cleanStaleOutTsc,
+  filesEndingWith,
+  isBuildInfoStale,
+  isDeclarationMapStale,
+} from '@tools/out-tsc';
 import {
   changedPlan,
   checkTargets,
@@ -220,17 +225,41 @@ test('cleanStaleOutTsc removes only out-tsc directories with missing sources or 
     await mkdir(path.join(root, 'features/corrupt/out-tsc/lib'), { recursive: true });
     await writeFile(path.join(root, 'features/corrupt/out-tsc/lib/tsconfig.tsbuildinfo'), '{bad');
 
+    // Addons workspace group: stale buildinfo in addons/ is also cleaned.
+    await mkdir(path.join(root, 'addons/demo/out-tsc/lib'), { recursive: true });
+    await writeFile(
+      path.join(root, 'addons/demo/out-tsc/lib/tsconfig.lib.tsbuildinfo'),
+      JSON.stringify({ program: { fileNames: ['../../gone.ts'] } }),
+    );
+
     const cleaned = cleanStaleOutTsc(root);
     expect(cleaned).toEqual([
+      'addons/demo/out-tsc',
       'apps/stale-map/out-tsc',
       'features/corrupt/out-tsc',
       'packages/stale-info/out-tsc',
     ]);
     expect(existsSync(path.join(root, 'packages/fresh/out-tsc'))).toBe(true);
+    expect(existsSync(path.join(root, 'addons/demo/out-tsc'))).toBe(false);
     expect(existsSync(path.join(root, 'packages/stale-info/out-tsc'))).toBe(false);
     expect(existsSync(path.join(root, 'apps/stale-map/out-tsc'))).toBe(false);
     expect(existsSync(path.join(root, 'features/corrupt/out-tsc'))).toBe(false);
     expect(cleanStaleOutTsc(root)).toEqual([]);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('out-tsc helpers ignore concurrent ENOENT when another run deletes files mid-scan', async () => {
+  const root = await mkdtemp(path.join(tmpdir(), 'out-tsc-enoent-'));
+  try {
+    expect(filesEndingWith(path.join(root, 'packages/gone/out-tsc'), '.tsbuildinfo')).toEqual([]);
+    expect(
+      isBuildInfoStale(root, path.join(root, 'packages/gone/out-tsc/tsconfig.tsbuildinfo')),
+    ).toBe(false);
+    expect(
+      isDeclarationMapStale(root, path.join(root, 'packages/gone/out-tsc/index.d.ts.map')),
+    ).toBe(false);
   } finally {
     await rm(root, { recursive: true, force: true });
   }
