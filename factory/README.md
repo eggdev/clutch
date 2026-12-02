@@ -19,7 +19,10 @@ tune each prompt to the project. No command syncs it later. To take a newer
 prompt, read Clutch's copy and port what applies in an ordinary pull request.
 
 The 5 stage agents are `triage`, `spec`, `implement`, `review` and `verify`.
-The foreman that hands work to them lives in C-Suite, so this tree has none.
+The verified factory workflows in `workflows/` are `plan`, `implement` and
+`review`. Run `mise exec -- bun run clutch workflow list` to inspect them, or
+add workflows and steps with `@tools/generators:workflow` and
+`@tools/generators:workflow-step`.
 
 The `acceptance-criteria` scorer grades an `implement` PR against the
 Acceptance criteria of its `.clutch/issues` file, on `qwen3.8-27b`.
