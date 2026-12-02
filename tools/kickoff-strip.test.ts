@@ -162,6 +162,32 @@ test('strip drops the primitive of a removed folder, and relinks a doc into it',
   });
 });
 
+test('strip drops the proofs of a removed folder from LemmaScript-files.txt, and keeps the rest', async () => {
+  const manifest = [
+    '# Verified workflow machines.',
+    'apps/cli/src/workflow/kernel.machine.ts',
+    'factory/workflows/plan.machine.ts',
+    'factory/workflows/review.machine.ts 120',
+    '',
+  ].join('\n');
+  const files = {
+    ...template,
+    'clutch.files.yaml': filesList.replace('    - factory/benchmarks/', '    - factory/'),
+    'LemmaScript-files.txt': manifest,
+    'factory/workflows/plan.machine.ts': 'export {};\n',
+  };
+  await inRepo(files, async (root) => {
+    const result = await strip(root, 'shop');
+    expect(result.emptied).toContain('LemmaScript-files.txt');
+    // apps/cli stays, so its kernel keeps its proof.
+    expect(await readFile(path.join(root, 'LemmaScript-files.txt'), 'utf-8')).toBe(
+      '# Verified workflow machines.\napps/cli/src/workflow/kernel.machine.ts\n',
+    );
+    const again = await strip(root, 'shop');
+    expect(again.emptied).toEqual([]);
+  });
+});
+
 test('the strip refuses when any remote names the template, and with no remote', async () => {
   await inRepo(template, async (root) => {
     const shop = 'https://github.com/acme/shop.git';

@@ -1,4 +1,5 @@
 import { botKind, revertedPr } from '@tools/github/bot-rule';
+import { defaultBranchPrefix } from '@tools/github/branch-prefix';
 import { Option } from 'effect';
 
 /**
@@ -7,11 +8,18 @@ import { Option } from 'effect';
  * posts. tools/github/auto-merge.ts gathers the facts and acts on them.
  */
 
-/** Default agent branch prefix when a project sets no `pr.branchPrefix` in clutch.yaml. */
-const defaultAgentBranch = 'clutch/cl-';
-
 /** Maintenance branch prefixes opened by scheduled security passes. */
 const maintenanceBranches = ['security/'];
+
+/** The branch of a scheduled pass: `security/YYYY-MM-DD` or `gardening/YYYY-MM-DD`, with an optional suffix. */
+const scheduledBranch = /^(?:security|gardening)\/\d{4}-\d{2}-\d{2}(?:[-/]|$)/u;
+
+/**
+ * Whether the branch is a scheduled maintenance pass's: `security/YYYY-MM-DD`
+ * or `gardening/YYYY-MM-DD`. The session that opened it babysits it. A
+ * gardening PR still merges only by the bot rule.
+ */
+export const isScheduledBranch = (headRefName: string) => scheduledBranch.test(headRefName);
 
 export const modes = ['off', 'dry-run', 'on'] as const;
 export type Mode = (typeof modes)[number];
@@ -88,7 +96,7 @@ export type Facts = {
  */
 export function isAgentPr(
   pr: Pick<Pr, 'headRefName' | 'author'>,
-  branchPrefix = defaultAgentBranch,
+  branchPrefix = defaultBranchPrefix,
 ) {
   return (
     botKind(pr.headRefName) === null &&
@@ -101,11 +109,17 @@ export function isAgentPr(
 /**
  * Why the PR is neither an agent's nor a bot's, or nothing. A revert PR opens
  * in the session with the local CI login, `trusted`, so that login may author
- * one. That proof is only as strong as the login's own credentials.
+ * one, and so may a scheduled gardening pass open its `gardening/YYYY-MM-DD`
+ * PR. Either still passes its bot rule. That proof is only as strong as the
+ * login's own credentials.
  */
-export function kindProblem(pr: Pr, trusted?: string, branchPrefix = defaultAgentBranch) {
+export function kindProblem(pr: Pr, trusted?: string, branchPrefix = defaultBranchPrefix) {
   const bot = botKind(pr.headRefName);
-  if (bot === 'revert' && trusted !== undefined && pr.author.login === trusted) {
+  const byTrusted = trusted !== undefined && pr.author.login === trusted;
+  if (
+    byTrusted &&
+    (bot === 'revert' || (bot === 'gardening' && isScheduledBranch(pr.headRefName)))
+  ) {
     return null;
   }
   if (bot) {

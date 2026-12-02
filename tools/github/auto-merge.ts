@@ -16,6 +16,7 @@ import {
 import type { Config, Facts, Mode, Pr, Step } from '@tools/github/auto-merge-rules';
 import { botKind, gardeningProblems, renovateProblems } from '@tools/github/bot-rule';
 import type { ChangedFile } from '@tools/github/bot-rule';
+import { configuredBranchPrefix } from '@tools/github/branch-prefix';
 import { contractBreaks } from '@tools/github/contract-breaks';
 import { gh, must } from '@tools/github/github';
 import { requiredChecks } from '@tools/github/main-checks';
@@ -50,22 +51,6 @@ async function onTrunk(run: Run, trunk: string, file: string) {
   return shown.ok ? shown.out : undefined;
 }
 
-function branchPrefixFromConfig(config: Record<string, unknown> | null): string | undefined {
-  const prConfig = config?.['pr'] as { branchPrefix?: unknown } | undefined;
-  const explicit = prConfig?.branchPrefix;
-  if (typeof explicit === 'string' && explicit) {
-    return explicit;
-  }
-  const project =
-    typeof config?.['project'] === 'string' && config['project'] ? config['project'] : undefined;
-  const ticketsConfig = config?.['tickets'] as { prefix?: unknown } | undefined;
-  const ticket =
-    typeof ticketsConfig?.prefix === 'string' && ticketsConfig.prefix
-      ? ticketsConfig.prefix
-      : undefined;
-  return project && ticket ? `${project}/${ticket.toLowerCase()}-` : undefined;
-}
-
 /** `automerge` in clutch.yaml. A project without it is `off`, and the step defaults to `bots`. */
 function parseConfig(text: string | undefined): Config {
   const config = (text ? Bun.YAML.parse(text) : {}) as Record<string, unknown> | null;
@@ -84,7 +69,7 @@ function parseConfig(text: string | undefined): Config {
   }
   const owner =
     typeof automerge.owner === 'string' && automerge.owner ? automerge.owner : undefined;
-  const branchPrefix = branchPrefixFromConfig(config);
+  const branchPrefix = configuredBranchPrefix(config);
   return {
     mode: mode as Mode,
     step: step as Step,

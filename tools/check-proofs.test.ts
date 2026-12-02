@@ -1,17 +1,28 @@
 import { afterEach, describe, expect, test } from 'bun:test';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { checkProofManifest, parseProofManifest } from '@tools/check-proofs';
+import {
+  checkProofManifest,
+  parseProofManifest,
+  pruneProofManifest,
+  skipsProofs,
+} from '@tools/check-proofs';
 
 const scratchDirs: Array<string> = [];
 
-function makeScratch() {
+function makeScratch(files: Record<string, string> = {}) {
   const dir = mkdtempSync(path.join(tmpdir(), 'clutch-proofs-'));
   scratchDirs.push(dir);
+  for (const [file, text] of Object.entries(files)) {
+    mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
+    writeFileSync(path.join(dir, file), text);
+  }
   return dir;
 }
+
+const script = path.join(import.meta.dir, 'check-proofs.ts');
 
 afterEach(() => {
   for (const dir of scratchDirs.splice(0)) {
@@ -56,5 +67,70 @@ describe('checkProofManifest', () => {
     expect(problems.some((line) => line.includes('does not end with .machine.ts'))).toBe(true);
     expect(problems.some((line) => line.includes('plan.machine.dfy'))).toBe(true);
     expect(problems.some((line) => line.includes('plan.machine.dfy.gen'))).toBe(true);
+  });
+});
+
+describe('a project with no proofs', () => {
+  test('a missing or comment-only manifest with no machine file skips the proofs and exits 0', () => {
+    for (const files of [{}, { 'LemmaScript-files.txt': '# Workflow machines.\n\n' }]) {
+      const root = makeScratch({ ...files, 'packages/notes/contract/crud.ts': 'export {};\n' });
+      expect(skipsProofs(root)).toBe(true);
+      expect(checkProofManifest(root)).toEqual([]);
+      const run = Bun.spawnSync([process.execPath, script], { cwd: root });
+      expect(run.exitCode).toBe(0);
+      expect(run.stdout.toString()).toContain(
+        'No LemmaScript machine files configured; skipping proofs.',
+      );
+    }
+  });
+
+  test('a machine file with no manifest, or a listed file that is gone, still fails', () => {
+    const unlisted = makeScratch({ 'factory/workflows/plan.machine.ts': 'export {};\n' });
+    expect(skipsProofs(unlisted)).toBe(false);
+    expect(checkProofManifest(unlisted)).toEqual([
+      'LemmaScript-files.txt: lists no proof, but factory/workflows/plan.machine.ts exists. Add each verified `*.machine.ts` workflow kernel to LemmaScript-files.txt, one path per line.',
+    ]);
+    const inPackage = makeScratch({
+      'LemmaScript-files.txt': '# none yet\n',
+      'packages/orders/service/order.machine.ts': 'export {};\n',
+    });
+    expect(checkProofManifest(inPackage)).toHaveLength(1);
+    const gone = makeScratch({ 'LemmaScript-files.txt': 'factory/workflows/plan.machine.ts\n' });
+    expect(skipsProofs(gone)).toBe(false);
+    expect(checkProofManifest(gone)).toEqual([
+      'LemmaScript-files.txt: factory/workflows/plan.machine.ts does not exist.',
+    ]);
+    const run = Bun.spawnSync([process.execPath, script, '--manifest-only'], { cwd: gone });
+    expect(run.exitCode).toBe(1);
+  });
+
+  test('pruning drops the entries under removed paths and keeps comments and the rest', () => {
+    const manifest = [
+      '# The verified workflow machines.',
+      'apps/cli/src/workflow/kernel.machine.ts',
+      '',
+      '# Factory workflows.',
+      'factory/workflows/plan.machine.ts 120',
+      'factory/workflows/review.machine.ts',
+      '',
+    ].join('\n');
+    const root = makeScratch({ 'LemmaScript-files.txt': manifest });
+    expect(pruneProofManifest(root, ['factory/', '.clutch/PLAN.md'])).toBe(true);
+    const kept = readFileSync(path.join(root, 'LemmaScript-files.txt'), 'utf-8');
+    expect(kept).toBe(
+      [
+        '# The verified workflow machines.',
+        'apps/cli/src/workflow/kernel.machine.ts',
+        '',
+        '# Factory workflows.',
+        '',
+      ].join('\n'),
+    );
+    expect(pruneProofManifest(root, ['factory/'])).toBe(false);
+    expect(pruneProofManifest(root, ['apps/cli/'])).toBe(true);
+    expect(
+      parseProofManifest(readFileSync(path.join(root, 'LemmaScript-files.txt'), 'utf-8')),
+    ).toEqual([]);
+    expect(pruneProofManifest(makeScratch(), ['factory/'])).toBe(false);
   });
 });

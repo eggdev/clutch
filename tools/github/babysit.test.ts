@@ -138,6 +138,19 @@ test('only agent PRs, never a fork, a draft or a PR labelled off', () => {
   expect(isAgentPr({ ...pr, headRef: 'shop/shop-101-cart' }, 'shop/shop-')).toBe(true);
   expect(isAgentPr({ ...pr, headRef: 'clutch/cl-1-x' }, 'shop/shop-')).toBe(false);
   expect(isAgentPr({ ...pr, headRef: 'security/2026-12-02' }, 'shop/shop-')).toBe(true);
+  // A scheduled gardening pass's PR is babysat too, whoever opened it. Its merge still meets the bot rule.
+  expect(isAgentPr({ ...pr, headRef: 'gardening/2026-12-02' }, 'shop/shop-')).toBe(true);
+  expect(
+    isAgentPr({
+      author: 'gardener[bot]',
+      authorIsBot: true,
+      headRef: 'gardening/2026-12-02',
+      fork: false,
+    }),
+  ).toBe(true);
+  expect(isAgentPr({ ...pr, headRef: 'gardening/tidy' })).toBe(false);
+  expect(isAgentPr({ ...pr, headRef: 'revert/12' })).toBe(false);
+  expect(isAgentPr({ ...pr, headRef: 'gardening/2026-12-02', fork: true })).toBe(false);
   expect(
     isAgentPr({ author: 'eggdev-clutch-bot', authorIsBot: true, headRef: 'x', fork: true }),
   ).toBe(false);

@@ -109,6 +109,7 @@ test('without a worktree block, checkouts go beside the repository and the setup
     setup: defaultSetup,
     check: defaultCheck,
     branchNamespace: 'clutch',
+    branchPrefix: 'clutch/cl-',
   });
 });
 
@@ -187,13 +188,24 @@ test('the commands work on any backend, so they do not call git themselves', asy
 });
 
 test('names, issue links and the porcelain format', () => {
+  const shop = { namespace: 'shop', prefix: 'shop/shop-' };
   expect(branchName('cart')).toBe('clutch/cart');
-  expect(branchName('cart', undefined, 'shop')).toBe('shop/cart');
+  expect(branchName('cart', undefined, shop)).toBe('shop/cart');
   expect(branchName('cart', 'CL-201b')).toBe('clutch/cl-201b-cart');
-  expect(branchName('cart', 'SHOP-201b', 'shop')).toBe('shop/shop-201b-cart');
+  expect(branchName('cart', 'SHOP-201b', shop)).toBe('shop/shop-201b-cart');
+  // An issue id from .clutch/issues takes the project's prefix, so auto-merge knows the branch.
+  expect(branchName('cart', 'CL-201', shop)).toBe('shop/shop-201-cart');
+  // Issue ids reach 4 digits, such as CL-1002.
+  expect(branchName('cart', 'CL-1002')).toBe('clutch/cl-1002-cart');
+  // A prefix with no namespace keeps an id branch out of the namespace.
+  expect(branchName('cart', 'SHOP-201', { namespace: 'shop', prefix: 'shop-' })).toBe(
+    'shop-201-cart',
+  );
   expect(() => branchName('cart', 'cl-1')).toThrow('--issue takes an id such as CL-201');
+  expect(() => branchName('cart', 'CL-20')).toThrow('--issue takes an id such as CL-201');
   expect(issueOf('clutch/cl-201b-cart')).toBe('CL-201b');
   expect(issueOf('shop/shop-201b-cart')).toBe('SHOP-201b');
+  expect(issueOf('shop-201-cart')).toBe('SHOP-201');
   expect(issueOf('feature/x')).toBeNull();
   // A ticket number has 4 digits, so a ticket branch names no issue.
   expect(issueOf('clutch/cl-1000-fix')).toBeNull();

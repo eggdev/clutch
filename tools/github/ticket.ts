@@ -3,12 +3,11 @@ import type { Run } from '@tools/github/stack';
 import { Option } from 'effect';
 
 /**
- * A ticket id, such as `CL-1000`. Ticket numbers start at 1000, and an issue
- * number has 3 digits, so the two never look alike.
+ * The ticket id that a branch names: `shop/shop-1000-fix` is SHOP-1000,
+ * `clutch/cl-1000-fix` is CL-1000. Ticket numbers start at 1000. An issue
+ * number may have 4 digits too, such as CL-1002, so `pr open` marks an issue
+ * done only when `.clutch/issues` has its file.
  */
-export const ticketPattern = /^[a-z][a-z\d]*-\d{4,}$/iu;
-
-/** The ticket id that a branch names: `shop/shop-1000-fix` is SHOP-1000, `clutch/cl-1000-fix` is CL-1000. */
 export function ticketOf(branch: string) {
   const match = /^(?:[a-z0-9._-]+\/)?([a-z][a-z\d]*-\d{4,})(?:-|$)/iu.exec(branch);
   return match ? Option.getOrThrow(Option.fromUndefinedOr(match[1])).toUpperCase() : undefined;

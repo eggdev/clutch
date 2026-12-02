@@ -24,7 +24,7 @@ import { checkMerged } from '@/tickets/finish';
 import { missingSkills, phaseFilePath, readPhaseFile } from '@/tickets/phases';
 import { openStore, phaseNames, phaseStatuses } from '@/tickets/store';
 import type { Event, TicketStore } from '@/tickets/store';
-import { branchNamespaceOf } from '@/worktree/settings';
+import { branchPrefixOf } from '@/worktree/branch-prefix';
 
 export const ticketsUsage = [
   'clutch tickets add <title> --description TEXT [--kind KIND] [--hold]',
@@ -126,7 +126,7 @@ async function driverOf(store: TicketStore, cwd: string, values: Values): Promis
     file,
     actor: actorOf(values),
     project: config?.project ?? path.basename(root),
-    branchNamespace: branchNamespaceOf(config),
+    branchPrefix: branchPrefixOf(config),
     // The store is `<git-common-dir>/clutch/tickets.sqlite`, in the main checkout.
     projectDir: path.dirname(path.dirname(path.dirname(store.file))),
     cwd: path.resolve(cwd),

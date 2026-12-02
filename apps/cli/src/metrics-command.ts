@@ -10,6 +10,7 @@ import { git } from '@/git';
 import { readIssues } from '@/issues/parse';
 import { verdictOwner } from '@/metrics/owner';
 import { metricsReport, renderMetrics, renderVerdicts, verdictReport } from '@/metrics/report';
+import { configuredBranchPrefix } from '@/worktree/branch-prefix';
 
 /** `14d`, or a number of days. */
 function windowDays(since: string) {
@@ -36,11 +37,7 @@ async function localIssues(root: string) {
 /** Local source and reporting settings apply only to the checkout's own repository. */
 async function localSettings(root: string, local: boolean, config: ClutchConfig | undefined) {
   const issues = local ? await localIssues(root) : undefined;
-  const branchPrefix =
-    config?.pr?.branchPrefix ??
-    (config?.project && config.tickets?.prefix
-      ? `${config.project}/${config.tickets.prefix.toLowerCase()}-`
-      : undefined);
+  const branchPrefix = configuredBranchPrefix(config);
   return {
     ...(issues === undefined ? {} : { issues }),
     ...(branchPrefix === undefined ? {} : { branchPrefix }),
