@@ -1,9 +1,16 @@
+import { stat } from 'node:fs/promises';
+import nodePath from 'node:path';
+
 import { git, gitOrThrow } from '@/git';
 import type { WorktreeBackend, WorktreeRecord } from '@/worktree/backend';
 
-/** True when the checkout at `path` has uncommitted or untracked changes. */
+/**
+ * True when the checkout at `path` has uncommitted or untracked changes. It
+ * takes no optional lock, so it never rewrites the index, whose time `state`
+ * reads as the last use.
+ */
 async function isDirty(path: string) {
-  const status = await git(path, 'status', '--porcelain');
+  const status = await git(path, '--no-optional-locks', 'status', '--porcelain');
   return status.ok && status.out.length > 0;
 }
 
@@ -65,11 +72,29 @@ export function gitBackend(root: string): WorktreeBackend {
         base,
         '--remotes',
       );
-      const merged = await git(root, 'merge-base', '--is-ancestor', branch, base);
-      return { unpushed: Number(ahead), merged: merged.ok };
+      const ancestor = branch ? await git(root, 'merge-base', '--is-ancestor', branch, base) : null;
+      const merged = ancestor?.ok ?? false;
+      // A merge that conflicts, or a git too old for --write-tree, counts as not landed.
+      const merge = await git(path, 'merge-tree', '--write-tree', base, 'HEAD');
+      const baseTree = await gitOrThrow(path, 'rev-parse', `${base}^{tree}`);
+      const gitDir = await gitOrThrow(path, 'rev-parse', '--absolute-git-dir');
+      const times = await Promise.all(
+        ['HEAD', 'index', 'logs/HEAD'].map((file) =>
+          stat(nodePath.join(gitDir, file)).then(
+            (info) => info.mtimeMs,
+            () => 0,
+          ),
+        ),
+      );
+      return {
+        unpushed: Number(ahead),
+        merged,
+        landed: merge.ok && merge.out.split('\n')[0] === baseTree,
+        lastUsed: new Date(Math.max(...times)),
+      };
     },
     async deleteBranch(branch) {
-      // The caller checked that the branch is merged into its base, which -D does not re-check.
+      // The caller checked that the base holds the branch or all its changes, which -D does not re-check.
       await gitOrThrow(root, 'branch', '-D', branch);
     },
   };

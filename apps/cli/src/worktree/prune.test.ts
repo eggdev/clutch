@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, utimes, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import { gitOrThrow } from '@/git';
@@ -9,6 +9,16 @@ import type { ListedWorktree } from '@/worktree/list';
 import { pruneWorktrees } from '@/worktree/prune';
 
 type Pr = NonNullable<ListedWorktree['pr']>;
+
+/** Makes the checkout at `where` look unused for two days, past prune's wait. */
+async function age(where: string) {
+  const gitDir = await gitOrThrow(where, 'rev-parse', '--absolute-git-dir');
+  const old = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000);
+  for (const file of ['HEAD', 'index', 'logs/HEAD']) {
+    // A checkout that never staged anything has no index file.
+    await utimes(path.join(gitDir, file), old, old).catch(() => null);
+  }
+}
 
 /**
  * A repository with a checkout per branch in `wt/<name>`. `commit` adds one
@@ -63,7 +73,7 @@ async function fixture() {
     const records = await backend.list();
     return records.map((record) => record.path);
   };
-  return { repo, at, add, commit, push, pr, finished, prune, log, stopped, branches, paths };
+  return { repo, at, add, commit, push, pr, finished, prune, log, stopped, branches, age, paths };
 }
 
 test('prune removes a squash-merged checkout and its branch, and a closed one but not its branch', async () => {
@@ -100,22 +110,86 @@ test('prune removes a checkout at its merged PR head after GitHub deleted the br
   expect(await f.branches()).toEqual(['main']);
 });
 
-test('prune keeps a checkout without a PR, with an open PR, or detached', async () => {
+test('prune keeps a new checkout without a PR, a new detached one, and one with an open PR', async () => {
   const f = await fixture();
   await using _repo = f.repo;
-  // A new branch has no commits of its own, so it is merged into main. That alone never prunes it.
+  // A new branch has no changes of its own, so its changes are all in main. The wait keeps it.
   await f.add('fresh');
   await f.finished('open', 'OPEN');
   const detached = path.join(f.repo.parent, 'wt', 'detached');
   await gitOrThrow(f.repo.root, 'worktree', 'add', '--quiet', '--detach', detached, 'main');
   const results = await f.prune();
   expect(results.map(({ action, reason }) => [action, reason])).toEqual([
-    ['kept', 'its HEAD is detached, so no PR finishes it'],
-    ['kept', 'its branch has no PR'],
+    ['kept', 'it was used in the last 24 hours'],
+    ['kept', 'it was used in the last 24 hours'],
     ['kept', 'PR #1 is open'],
   ]);
   expect(await f.paths()).toHaveLength(4);
   expect(f.stopped).toEqual([]);
+});
+
+test('prune removes an unused checkout without a PR whose changes are all in the base', async () => {
+  const f = await fixture();
+  await using _repo = f.repo;
+  // A lane that an integration PR merged: its branch never had a PR of its own.
+  await f.add('lane');
+  await f.commit('lane');
+  await gitOrThrow(f.repo.root, 'merge', '--quiet', '--no-ff', '--no-edit', 'lane');
+  // A review checkout of a commit that main now holds.
+  const review = path.join(f.repo.parent, 'wt', 'review');
+  await gitOrThrow(f.repo.root, 'worktree', 'add', '--quiet', '--detach', review, 'main');
+  await f.repo.write({ 'later.txt': 'later\n' });
+  await commitAll(f.repo.root, 'Later work');
+  await f.add('idle');
+  for (const name of ['lane', 'review', 'idle']) {
+    await f.age(f.at(name));
+  }
+  const results = await f.prune();
+  expect(results.map(({ path: where, action, reason }) => [where, action, reason])).toEqual([
+    [f.at('idle'), 'removed', 'its changes are all in main'],
+    [f.at('lane'), 'removed', 'its changes are all in main'],
+    [review, 'removed', 'its changes are all in main'],
+  ]);
+  expect(await f.paths()).toEqual([f.repo.root]);
+  expect(await f.branches()).toEqual(['main']);
+});
+
+test('prune keeps an unused checkout without a PR that holds changes the base lacks', async () => {
+  const f = await fixture();
+  await using _repo = f.repo;
+  await f.add('work');
+  await f.commit('work');
+  await f.push('work');
+  const detached = path.join(f.repo.parent, 'wt', 'detached');
+  await gitOrThrow(f.repo.root, 'worktree', 'add', '--quiet', '--detach', detached, 'main');
+  await writeFile(path.join(detached, 'spike.txt'), 'spike\n');
+  await commitAll(detached, 'Spike');
+  await f.age(f.at('work'));
+  await f.age(detached);
+  const results = await f.prune();
+  expect(results.map(({ action, reason }) => [action, reason])).toEqual([
+    ['kept', 'its HEAD is detached, and main lacks its changes'],
+    ['kept', 'its branch has no PR, and main lacks its changes'],
+  ]);
+  expect(await f.paths()).toHaveLength(3);
+});
+
+test('prune removes an unused checkout of a closed PR when main holds its changes another way', async () => {
+  const f = await fixture();
+  await using _repo = f.repo;
+  // The PR closed, its branch went on locally, and the same changes reached main in other commits.
+  await f.finished('rebased', 'CLOSED');
+  await f.commit('rebased', 'more.txt');
+  await f.repo.write({ 'rebased.txt': 'rebased.txt\n', 'more.txt': 'more.txt\n' });
+  await commitAll(f.repo.root, 'Integration merge');
+  const recent = await f.prune({ dryRun: true });
+  expect(recent.map(({ reason }) => reason)).toEqual(['it has 1 commit(s) that no remote holds']);
+  await f.age(f.at('rebased'));
+  const results = await f.prune();
+  expect(results.map(({ action, reason }) => [action, reason])).toEqual([
+    ['removed', 'its changes are all in main'],
+  ]);
+  expect(await f.branches()).toEqual(['main']);
 });
 
 test('prune keeps a finished checkout that would lose work, or that the command runs in', async () => {

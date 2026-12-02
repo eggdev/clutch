@@ -347,14 +347,20 @@ mise exec -- bun run clutch worktree prune --dry-run
   only when the branch is merged into the base.
 - `prune [--dry-run] [--base REF]` removes each checkout whose PR is merged
   or closed, wherever the checkout lives, so the checkouts that other tools
-  make go too. It asks `gh` for the PR, so a squash merge counts. It keeps the
-  main checkout, the one it runs in, a detached one, one whose branch has no
-  PR or an open PR, and one with uncommitted changes. It also keeps one whose
-  HEAD is not the PR's head and not merged into the base, since those commits
-  came after the PR. Like `rm`, it stops the dev servers first. It deletes the
-  branch of a merged PR and keeps the branch of a closed one. It prints a line
-  for each checkout and exits 1 when a removal fails. Run it on a schedule to
-  clear finished checkouts without anyone asking.
+  make go too. It asks `gh` for the PR, so a squash merge counts. It also
+  removes a checkout with no finished PR, a detached one included, when
+  merging its HEAD into the base would change nothing and its HEAD, index
+  and reflog have not changed for 24 hours. That covers a lane that an
+  integration PR merged, a review checkout of a merged PR, and a copy of a
+  branch from before a rebase. The wait keeps a checkout that a task just
+  started, which has no changes of its own yet. It keeps the main checkout,
+  the one it runs in, one with an open PR, and one with uncommitted changes.
+  It also keeps one with changes the base lacks and with commits its PR lacks.
+  Like `rm`, it stops the dev servers first. It deletes the branch of a
+  merged PR and of a checkout whose changes are all in the base, and keeps
+  the branch of a closed PR. It prints a line for each checkout and exits 1
+  when a removal fails. Run it on a schedule to clear finished checkouts
+  without anyone asking.
 - Run it from the main checkout or from a task checkout. Both use the main
   checkout's settings.
 - The commands call a backend interface (`worktree/backend.ts`). Git is the
