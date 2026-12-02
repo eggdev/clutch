@@ -1,6 +1,6 @@
 import { syncEvents, syncRecords, syncTransactions } from '@repo/sync/repo/schema';
 import type { DrizzleDatabase } from '@repo/sync/service/database';
-import { eq, min, sql } from 'drizzle-orm';
+import { and, eq, lt, lte, max, min, sql } from 'drizzle-orm';
 import { Effect } from 'effect';
 
 /** The oldest sync ID that the log of an organization still holds, or 0 when it holds none. */
@@ -13,48 +13,73 @@ export function oldestOf(db: DrizzleDatabase, organizationId: string) {
 }
 
 /**
- * Trims the log of each organization. It deletes each event up to the newest
- * one written before `before`, so the log keeps one run of sync IDs with no
- * gap. A cut by time alone could leave a gap, because an event gets its time
- * when its transaction starts, and its sync ID when it takes the lock. The
- * newest event of each organization stays, so its head stays right. The
- * same statement moves the transaction ID of each deleted event to
- * `sync_transactions`, so a transaction that a client sends again still
- * applies once. Then it
- * deletes each record marked deleted whose last change is older than the
- * oldest event kept. A client that missed that delete is behind the log, and
- * loads again from 0.
+ * Trims the log of each organization inside one SQLite transaction. It deletes
+ * each event up to the newest one written before `before`, keeping the newest
+ * event of each organization so its head stays right. Deleted transaction IDs
+ * move to `sync_transactions` in the same transaction so repeated client sends
+ * still apply once. Deleted records older than the oldest kept event are pruned.
  */
 export function trimLog(db: DrizzleDatabase, before: Date) {
-  return Effect.gen(function* () {
-    yield* db.execute(
-      sql`with bound as (
-          select organization_id,
-            max(sync_id) filter (where created_at < ${before.toISOString()}::timestamptz) as upto,
-            max(sync_id) as head
-          from ${syncEvents}
-          group by organization_id
-        ),
-        gone as (
-          delete from ${syncEvents} as event
-          using bound
-          where event.organization_id = bound.organization_id
-            and event.sync_id <= bound.upto
-            and event.sync_id < bound.head
-          returning event.organization_id, event.transaction_id, event.sync_id, event.created_at
-        )
-        insert into ${syncTransactions} (organization_id, transaction_id, sync_id, created_at)
-        select organization_id, transaction_id, sync_id, created_at from gone
-        where transaction_id is not null
-        on conflict do nothing`,
-    );
-    yield* db.execute(
-      sql`delete from ${syncRecords} as record
-        where record.deleted
-          and record.sync_id < (
-            select min(event.sync_id) from ${syncEvents} as event
-            where event.organization_id = record.organization_id
-          )`,
-    );
-  });
+  const cutoffMs = before.getTime();
+  return db.transaction((tx) =>
+    Effect.gen(function* () {
+      const bounds = yield* tx
+        .select({
+          organizationId: syncEvents.organizationId,
+          upto: sql<
+            number | null
+          >`max(case when ${syncEvents.createdAt} < ${cutoffMs} then ${syncEvents.syncId} end)`,
+          head: max(syncEvents.syncId),
+        })
+        .from(syncEvents)
+        .groupBy(syncEvents.organizationId);
+      for (const bound of bounds) {
+        if (bound.upto === null || bound.head === null) {
+          continue;
+        }
+        const gone = yield* tx
+          .delete(syncEvents)
+          .where(
+            and(
+              eq(syncEvents.organizationId, bound.organizationId),
+              lte(syncEvents.syncId, bound.upto),
+              lt(syncEvents.syncId, bound.head),
+            ),
+          )
+          .returning({
+            organizationId: syncEvents.organizationId,
+            transactionId: syncEvents.transactionId,
+            syncId: syncEvents.syncId,
+            createdAt: syncEvents.createdAt,
+          });
+        const receipts = gone.flatMap((row) =>
+          row.transactionId === null
+            ? []
+            : [
+                {
+                  organizationId: row.organizationId,
+                  transactionId: row.transactionId,
+                  syncId: row.syncId,
+                  createdAt: row.createdAt,
+                },
+              ],
+        );
+        if (receipts.length > 0) {
+          yield* tx.insert(syncTransactions).values(receipts).onConflictDoNothing();
+        }
+        const oldest = yield* oldestOf(tx, bound.organizationId);
+        if (oldest > 0) {
+          yield* tx
+            .delete(syncRecords)
+            .where(
+              and(
+                eq(syncRecords.organizationId, bound.organizationId),
+                eq(syncRecords.deleted, true),
+                lt(syncRecords.syncId, oldest),
+              ),
+            );
+        }
+      }
+    }),
+  );
 }

@@ -22,6 +22,7 @@ export function TextField<M>(h: Html.H<M>, options: TextFieldOptions<M>) {
     props: { value: options.value },
     onUpdate: ({ value }) => options.onUpdate(value),
   })
+    .attr('type', options.kind ?? 'text')
     .attr('value', options.value)
     .attr('aria-label', options.label)
     .attr('placeholder', options.label)

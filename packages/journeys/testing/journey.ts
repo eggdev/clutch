@@ -80,7 +80,12 @@ async function serverValues(
     .toSorted();
 }
 
-type RunIdentity = { email?: string; origin?: string };
+type RunIdentity = { email?: string; origin?: string; inboxUsed?: boolean };
+
+function hasInboxCommand(): boolean {
+  const command = JSON.parse(process.env['JOURNEY_INBOX'] ?? '[]') as ReadonlyArray<string>;
+  return command.length > 0;
+}
 
 type EmailStep = Extract<Step, { do: 'email' | 'inbox-code' | 'inbox-link' }>;
 
@@ -93,6 +98,7 @@ async function runEmail(step: EmailStep, page: Page, identity: RunIdentity, appU
     if (!identity.email) {
       throw new Error('Use email() before an inbox step.');
     }
+    identity.inboxUsed = true;
     const value = await arrived(identity.email, step.do === 'inbox-code' ? 'code' : 'link');
     await (step.do === 'inbox-code'
       ? locate(page, step.target).fill(value)
@@ -232,7 +238,7 @@ export async function runSteps(steps: ReadonlyArray<Step>, devices: Devices): Pr
       await Promise.all([...networks.values()].map((control) => control.close()));
       await second?.close();
     } finally {
-      if (identity.email) {
+      if (identity.email && (identity.inboxUsed || hasInboxCommand())) {
         cleanInbox(identity.email);
       }
     }

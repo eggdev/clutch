@@ -44,18 +44,8 @@ This page applies [one door for each decision](../../principles/one-door-for-eac
 The sync server asks the `Actors` service in `packages/identity` for the actor
 of each socket and each call. It passes the request headers of the socket.
 
-- In local development, `runtime/dev.server.ts` reads the `x-dev-user-id` and
-  `x-dev-organization-id` headers. A browser cannot set a header on its sync
-  socket, so the Layer also reads the cookies `dev-user-id` and
-  `dev-organization-id`. Without a header or a cookie, it uses `DEV_USER_ID` and
-  `DEV_ORGANIZATION_ID`.
-- Any client can claim any actor with the development Layer, so production
-  never runs it. The API runs as production unless `APP_ENV=development`. In
-  production, `apps/api/src/main.ts` provides `ActorsLive` instead. In the
-  template, `ActorsLive` refuses to start with a `ProductionSetupMissing` error
-  that names the missing Layer. A project writes its sign-in vendor's `Actors`
-  Layer in `packages/identity/runtime/` and provides it as `ActorsLive`. A
-  product with no sign-in runs in [public mode](#public-mode) instead.
+- In local development, `ActorsDevWithAuth` in `packages/identity/runtime/better-auth.server.ts` checks for a real BetterAuth session cookie first. When none is present, it falls back to `x-dev-user-id` and `x-dev-organization-id` headers, their cookies, or `DEV_USER_ID` and `DEV_ORGANIZATION_ID`.
+- Any client can claim any actor with development headers, so production never honors them. The API runs as production unless `APP_ENV=development`. In production, `apps/api/src/main.ts` provides `ActorsLive` backed by `ActorsBetterAuth` over the app's SQLite database and mounts BetterAuth at `/api/auth/*`. Any request without a valid BetterAuth session ends with `SessionEnded`, and `POST /api/auth/sign-out` closes active sync sockets with code `4401`. A product with no sign-in runs in [public mode](#public-mode) instead.
 
 <!-- kickoff: One row for each other entry point from the journeys, and the Live Layer that builds `Actors` from the sign-in vendor. -->
 
@@ -63,9 +53,8 @@ of each socket and each call. It passes the request headers of the socket.
 
 A product with no sign-in runs the API in public mode. `APP_ACCESS=public`
 selects it, in production and in development. Only that exact value selects
-it: a missing or misspelled variable leaves the API needing `ActorsLive` in
-production, so it still refuses to start. Production still needs
-`DATABASE_URL`.
+it: a missing or misspelled variable keeps sign-in mode (`ActorsLive` in
+production).
 
 In public mode, `apps/api/src/main.ts` provides `ActorsPublic`. Every request
 is an anonymous visitor, with no session, no user and no organization. The

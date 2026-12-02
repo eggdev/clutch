@@ -3,6 +3,7 @@ import { clientLifetime } from '@repo/application/ui/client';
 import '@/global.css';
 import { AppRoute } from '@repo/application/ui/routes';
 import { showStartFailure } from '@repo/application/ui/web';
+import { AuthClientWeb } from '@repo/identity/runtime/auth-client';
 import { Effect, Layer } from 'effect';
 import { Router } from 'effect/ui';
 import { BrowserHost, BrowserRouter } from 'effect/ui/html';
@@ -24,7 +25,10 @@ clientLifetime(
       App,
       Router.currentRoute(AppRoute).pipe(Effect.map((route) => ({ route }))),
       element,
-    ).pipe(Layer.provide(BrowserRouter.layer({ routes: AppRoute }))),
+    ).pipe(
+      Layer.provide(BrowserRouter.layer({ routes: AppRoute })),
+      Layer.provide(AuthClientWeb()),
+    ),
   ),
   showStartFailure(element),
 ).pipe(

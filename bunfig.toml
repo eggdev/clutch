@@ -8,8 +8,7 @@ minimumReleaseAge = 259200
 minimumReleaseAgeExcludes = [
   "effect",
   "@effect/ui-native",
-  "@effect/sql-pg",
-  "@effect/sql-pglite",
+  "@effect/sql-sqlite-bun",
   "@effect/platform-bun",
   "@effect/platform-node-shared",
 ]

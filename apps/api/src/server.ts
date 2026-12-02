@@ -1,5 +1,6 @@
 import { SyncGroupsFromAccess } from '@repo/access/service/access';
 import { Actors } from '@repo/identity/service/actors';
+import { Auth } from '@repo/identity/service/auth';
 import type { ServerChange, ServicesOf } from '@repo/sync/commands/server-change.server';
 import { HttpRoutes } from '@repo/sync/runtime/http-routes.server';
 import { JobRunner } from '@repo/sync/runtime/job-runner.server';
@@ -15,11 +16,11 @@ import type { Outbox, RunnableJob } from '@repo/sync/service/jobs';
 import type { Route, RouteServicesOf } from '@repo/sync/service/routes';
 import { serverOf } from '@repo/sync/service/server-package.server';
 import type { ServerPackage } from '@repo/sync/service/server-package.server';
-import { SessionsLive } from '@repo/sync/service/sessions';
+import { Sessions, SessionsLive } from '@repo/sync/service/sessions';
 import type { SyncGroups } from '@repo/sync/service/sync-groups';
 import type { Wake } from '@repo/sync/service/wake';
-import { Effect, Layer } from 'effect';
-import { HttpRouter, HttpServerResponse } from 'effect/http';
+import { Effect, Layer, Option } from 'effect';
+import { HttpRouter, HttpServerRequest, HttpServerResponse } from 'effect/http';
 import { RpcSerialization } from 'effect/rpc';
 
 import { healthResponse } from '@/health-response';
@@ -54,6 +55,41 @@ const health = Layer.effectDiscard(
         HttpServerResponse.jsonUnsafe(response.body, { status: response.status }),
       );
     });
+  }),
+);
+
+/**
+ * Mounts BetterAuth under `/api/auth/*` when `Auth` is provided and the server
+ * runs in sign-in mode. A successful sign-out ends every active sync socket of
+ * the signed-out user so live connections close with code 4401.
+ */
+const authRoutes = Layer.effectDiscard(
+  Effect.gen(function* () {
+    const router = yield* HttpRouter.HttpRouter;
+    const maybeAuth = yield* Effect.serviceOption(Auth);
+    const { access } = yield* Actors;
+    if (access === 'public' || Option.isNone(maybeAuth)) {
+      return;
+    }
+    const auth = maybeAuth.value;
+    const sessions = yield* Sessions;
+    yield* router.add('*', '/api/auth/*', (request) =>
+      Effect.gen(function* () {
+        const isSignOut =
+          request.method === 'POST' && request.url.split('?')[0] === '/api/auth/sign-out';
+        const signingOutActor = isSignOut
+          ? yield* auth
+              .sessionFromHeaders(request.headers)
+              .pipe(Effect.orElseSucceed(() => Option.none()))
+          : Option.none();
+        const webRequest = yield* HttpServerRequest.toWeb(request);
+        const webResponse = yield* auth.handleRequest(webRequest).pipe(Effect.orDie);
+        if (isSignOut && webResponse.ok && Option.isSome(signingOutActor)) {
+          yield* sessions.end(signingOutActor.value.userId).pipe(Effect.ignore);
+        }
+        return HttpServerResponse.fromWeb(webResponse);
+      }).pipe(Effect.orDie),
+    );
   }),
 );
 
@@ -96,6 +132,7 @@ export function api<E, R>(
       // without a common supertype among them.
       SyncServer<ServicesOf<typeof serverChanges>>(serverChanges, contracts),
       HttpRoutes<RouteServicesOf<typeof routes>>(routes, contracts),
+      authRoutes,
       health,
     ),
   ).pipe(

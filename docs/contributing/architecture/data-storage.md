@@ -59,7 +59,7 @@ The template's sync engine holds these frozen contracts:
 | The saved pool state, with `groups`, `meta` and `actor`                           | `packages/sync/types/local-database.ts`      |
 
 An event keeps its organization ID, so the log is scoped by tenant too. Its
-`groups` column holds the sync groups of all its changes, with a GIN index.
+`groups` column holds the JSON array of sync groups of all its changes.
 An event written before the column existed has no groups, so no client gets
 it. A saved pool state without `groups` and `meta` loads as an empty pool.
 A saved position without `actor` keeps its copy, and takes the actor that the
@@ -98,7 +98,7 @@ once. A row costs about 200 bytes with its index.
 
 ## What to read when changing it
 
-- `packages/sync/runtime/database.server.ts`: the PGlite and Postgres drivers
+- `packages/sync/runtime/database.server.ts`: the SQLite database driver and in-process wake
 - `repo/schema.ts` and `repo/migrations/` of each package
 - [Server](./server.md#database) and [migrations](../setup/migrations.md)
 

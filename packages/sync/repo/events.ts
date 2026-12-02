@@ -1,8 +1,21 @@
 import { syncCounters, syncEvents, syncRecords, syncTransactions } from '@repo/sync/repo/schema';
 import type { DrizzleDatabase } from '@repo/sync/service/database';
 import type { Change, Delta } from '@repo/sync/types/protocol';
-import { and, arrayOverlaps, asc, eq, gt, max, or, sql } from 'drizzle-orm';
+import { and, asc, eq, gt, max, or, sql } from 'drizzle-orm';
+import type { SQLWrapper } from 'drizzle-orm';
 import { Effect } from 'effect';
+
+/** SQLite JSON array overlap predicate: true when any element in `column` appears in `values`. */
+function groupsOverlap(column: SQLWrapper, values: ReadonlyArray<string>) {
+  if (values.length === 0) {
+    return sql`0 = 1`;
+  }
+  const list = sql.join(
+    values.map((value) => sql`${value}`),
+    sql`, `,
+  );
+  return sql`exists (select 1 from json_each(${column}) where value in (${list}))`;
+}
 
 /**
  * The sync ID of a transaction that the server applied, so a transaction that
@@ -131,13 +144,10 @@ function saveRecords(
 }
 
 /**
- * Appends one event. It locks the organization's counter row, so two writes
- * in one organization get sync IDs in commit order. Run it inside the
- * transaction that wrote the changes. After the lock, it reads the stored
- * state of each record, so each change names the groups that its record
- * leaves, and it writes the new state. The event's groups are the groups of
- * all its changes, with the groups that they leave, so the clients of an old
- * group find the event. It returns the changes as stored.
+ * Appends one event. Run it inside the write transaction that wrote the
+ * changes so two writes in one organization get sync IDs in commit order.
+ * It reads the stored state of each record, writes the new state, and stores
+ * the union of current and left groups on the event.
  */
 export function appendEvent(
   db: DrizzleDatabase,
@@ -150,8 +160,7 @@ export function appendEvent(
     const [counter] = yield* db
       .select()
       .from(syncCounters)
-      .where(eq(syncCounters.organizationId, organizationId))
-      .for('update');
+      .where(eq(syncCounters.organizationId, organizationId));
     const syncId = counter?.nextSyncId ?? 1;
     yield* db
       .update(syncCounters)
@@ -174,25 +183,50 @@ export function appendEvent(
  * record wins, and a later run finds rows and does nothing.
  */
 export function fillRecords(db: DrizzleDatabase) {
-  return db
-    .execute(
-      sql`insert into ${syncRecords} (organization_id, model, record_id, groups, sync_id, data, deleted)
-        select distinct on (event.organization_id, item.change->>'model', item.change->>'id')
-          event.organization_id,
-          item.change->>'model',
-          item.change->>'id',
-          array(select jsonb_array_elements_text(item.change->'groups')),
-          event.sync_id,
-          nullif(item.change->'data', 'null'::jsonb),
-          item.change->>'action' = 'delete'
-        from ${syncEvents} as event
-          cross join lateral jsonb_array_elements(event.changes) with ordinality as item(change, position)
-        where not exists (select 1 from ${syncRecords})
-        order by event.organization_id, item.change->>'model', item.change->>'id',
-          event.sync_id desc, item.position desc
-        on conflict do nothing`,
-    )
-    .pipe(Effect.asVoid);
+  return Effect.gen(function* () {
+    const existing = yield* db.select({ id: syncRecords.recordId }).from(syncRecords).limit(1);
+    if (existing.length > 0) {
+      return;
+    }
+    const events = yield* db
+      .select({
+        organizationId: syncEvents.organizationId,
+        syncId: syncEvents.syncId,
+        changes: syncEvents.changes,
+      })
+      .from(syncEvents)
+      .orderBy(asc(syncEvents.organizationId), asc(syncEvents.syncId));
+    const latest = new Map<
+      string,
+      {
+        organizationId: string;
+        model: string;
+        recordId: string;
+        groups: Array<string>;
+        syncId: number;
+        data: Readonly<Record<string, unknown>> | null;
+        deleted: boolean;
+      }
+    >();
+    for (const event of events) {
+      for (const change of event.changes) {
+        const key = `${event.organizationId}\u0000${change.model}\u0000${change.id}`;
+        latest.set(key, {
+          organizationId: event.organizationId,
+          model: change.model,
+          recordId: change.id,
+          groups: [...change.groups],
+          syncId: event.syncId,
+          data: change.data,
+          deleted: change.action === 'delete',
+        });
+      }
+    }
+    const rows = [...latest.values()];
+    if (rows.length > 0) {
+      yield* db.insert(syncRecords).values(rows).onConflictDoNothing();
+    }
+  });
 }
 
 /** The newest sync ID of an organization, or 0 when its log is empty. */
@@ -220,9 +254,9 @@ function deltasOf(
 }
 
 /**
- * Up to `limit` events after `lastSyncId` that touch `groups`, oldest first, with every change they store. `last` is
- * the sync ID of the last event read, so the next page starts after it. The
- * caller picks what a client sees.
+ * Up to `limit` events after `lastSyncId` that touch `groups`, oldest first,
+ * with every change they store. `last` is the sync ID of the last event read,
+ * so the next page starts after it. The caller picks what a client sees.
  */
 export function eventsAfter(
   db: DrizzleDatabase,
@@ -238,7 +272,7 @@ export function eventsAfter(
       and(
         eq(syncEvents.organizationId, organizationId),
         gt(syncEvents.syncId, lastSyncId),
-        arrayOverlaps(syncEvents.groups, [...groups]),
+        groupsOverlap(syncEvents.groups, [...groups]),
       ),
     )
     .orderBy(asc(syncEvents.syncId))

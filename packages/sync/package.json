@@ -3,9 +3,7 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "@effect/sql-pg": "4.2.0",
-    "@effect/sql-pglite": "4.2.0",
-    "@electric-sql/pglite": "0.5.13",
+    "@effect/sql-sqlite-bun": "4.2.0",
     "@op-engineering/op-sqlite": "19.0.2",
     "@repo/identity": "workspace:*",
     "drizzle-orm": "1.0.0-rc.5",

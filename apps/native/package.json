@@ -9,11 +9,13 @@
   },
   "dependencies": {
     "@effect/ui-native": "4.2.0",
+    "@features/auth": "workspace:*",
     "@features/notes": "workspace:*",
     "@op-engineering/op-sqlite": "19.0.2",
     "@repo/access": "workspace:*",
     "@repo/application": "workspace:*",
     "@repo/design-system": "workspace:*",
+    "@repo/identity": "workspace:*",
     "@repo/notes": "workspace:*",
     "@repo/sync": "workspace:*",
     "effect": "4.2.0",

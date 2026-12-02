@@ -114,10 +114,8 @@ primitives:
         imports: ^idb(?:/|$)
       - vendor: SQLite through op-sqlite
         imports: ^@op-engineering/op-sqlite(?:/|$)
-      - vendor: PGlite
-        imports: ^(?:@electric-sql/pglite|@effect/sql-pglite)(?:/|$)
-      - vendor: Postgres driver
-        imports: ^@effect/sql-pg(?:/|$)
+      - vendor: SQLite through Bun
+        imports: ^@effect/sql-sqlite-bun(?:/|$)
     transactionSafe:
       - sync/Outbox
 
@@ -130,6 +128,9 @@ primitives:
       - packages/identity/
     docs:
       - docs/contributing/architecture/request-context.md
+    vendors:
+      - vendor: BetterAuth
+        imports: ^better-auth(?:/|$)
 
   - id: notes
     group: product
@@ -150,6 +151,16 @@ primitives:
       - packages/design-system/
     docs:
       - docs/contributing/architecture/styling.md
+
+  - id: auth-feature
+    group: product
+    name: Auth feature
+    kind: feature
+    summary: Sign-up and sign-in screens backed by BetterAuth sessions.
+    code:
+      - features/auth/
+    docs:
+      - docs/contributing/architecture/request-context.md
 
   - id: notes-feature
     group: product

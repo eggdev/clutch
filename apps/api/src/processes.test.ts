@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 
-import { WakePglite } from '@repo/sync/runtime/wake.server';
+import { WakeSqlite } from '@repo/sync/runtime/wake.server';
 import { Sessions } from '@repo/sync/service/sessions';
 import { Wake } from '@repo/sync/service/wake';
 import { DatabaseTest } from '@repo/sync/testing/database';
@@ -80,7 +80,7 @@ test('a sign-out whose wake cannot send closes the sockets of its process, and s
     Effect.gen(function* () {
       return Wake.of({ ...(yield* Wake), send });
     }),
-  ).pipe(Layer.provide(Layer.fresh(WakePglite)));
+  ).pipe(Layer.provide(Layer.fresh(WakeSqlite)));
   const result = await Effect.runPromise(
     Effect.gen(function* () {
       const process = yield* Layer.build(apiProcess(failingSend));

@@ -59,8 +59,8 @@ const writeAged = (changes: ReadonlyArray<Change>, ages: ReadonlyArray<number>) 
       yield* log.commit('org-a', `t${index + 1}`, () => Effect.succeed([change]));
     }
     for (const [index, age] of ages.entries()) {
-      yield* db.execute(
-        sql`update ${syncEvents} set created_at = now() - make_interval(days => ${age})
+      yield* db.run(
+        sql`update ${syncEvents} set created_at = ${Date.now() - age * 86_400_000}
           where sync_id = ${index + 1}`,
       );
     }

@@ -62,29 +62,48 @@ type CheckOutput = {
   status?: string;
   warnings?: Array<{ kind?: string; message?: string }>;
   errors?: Array<{ message?: string }>;
+  statements?: Array<unknown>;
 };
 
-/** What `drizzle-kit check` says about one package, as problems. */
-export function drizzleProblems(root: string, folder: string): Array<string> {
-  const run = Bun.spawnSync(
-    [path.join(root, 'node_modules/.bin/drizzle-kit'), 'check', '--output', 'json'],
-    { cwd: path.join(root, folder) },
-  );
+function runDrizzleJson(root: string, folder: string, args: Array<string>): CheckOutput | string {
+  const run = Bun.spawnSync([path.join(root, 'node_modules/.bin/drizzle-kit'), ...args], {
+    cwd: path.join(root, folder),
+  });
   const text = run.stdout.toString().trim();
-  let output: CheckOutput;
   try {
-    output = JSON.parse(text.split('\n').at(-1) ?? '');
+    return JSON.parse(text.split('\n').at(-1) ?? '') as CheckOutput;
   } catch {
-    return [`${folder}: drizzle-kit check failed. ${run.stderr.toString().trim() || text}`];
+    return `${folder}: drizzle-kit ${args[0]} failed. ${run.stderr.toString().trim() || text}`;
   }
-  const notes = [...(output.warnings ?? []), ...(output.errors ?? [])].map(
-    (note) =>
-      `${folder}: ${note.message ?? 'drizzle-kit check found a problem.'} Run \`mise exec -- bun nx run @repo/${path.basename(folder)}:db-generate\`, and commit the migration.`,
+}
+
+/** What `drizzle-kit check` and `generate --explain` say about one package, as problems. */
+export function drizzleProblems(root: string, folder: string): Array<string> {
+  const fix = `Run \`mise exec -- bun nx run @repo/${path.basename(folder)}:db-generate\`, and commit the migration.`;
+  const checked = runDrizzleJson(root, folder, ['check', '--output', 'json']);
+  if (typeof checked === 'string') {
+    return [checked];
+  }
+  const notes = [...(checked.warnings ?? []), ...(checked.errors ?? [])].map(
+    (note) => `${folder}: ${note.message ?? 'drizzle-kit check found a problem.'} ${fix}`,
   );
-  if (output.status !== 'ok' && !notes.length) {
-    notes.push(`${folder}: drizzle-kit check returned \`${output.status}\`.`);
+  if (checked.status !== 'ok' && !notes.length) {
+    notes.push(`${folder}: drizzle-kit check returned \`${checked.status}\`.`);
   }
-  return notes;
+  if (notes.length > 0) {
+    return notes;
+  }
+  const explained = runDrizzleJson(root, folder, ['generate', '--explain', '--output', 'json']);
+  if (typeof explained === 'string') {
+    return [explained];
+  }
+  if (explained.status !== 'no_changes') {
+    const count = explained.statements?.length ?? 0;
+    return [
+      `${folder}: The schema differs from the migrations. ${count > 0 ? `${count} pending change(s). ` : ''}${fix}`,
+    ];
+  }
+  return [];
 }
 
 export function checkDb(root: string): Array<string> {

@@ -262,6 +262,72 @@
         ]
       ]
     },
+    "sign-up": {
+      "platform": "web",
+      "role": "visitor registering a new account through BetterAuth",
+      "paths": [
+        "features/auth/**",
+        "packages/identity/**",
+        "packages/sync/**",
+        "packages/access/**",
+        "packages/notes/**",
+        "packages/design-system/**",
+        "packages/application/**",
+        "packages/journeys/**",
+        "apps/web/**",
+        "apps/api/**"
+      ],
+      "ownsStack": true,
+      "timeoutSeconds": 300,
+      "artifactPaths": [
+        "test-results/journeys",
+        "test-results/visual"
+      ],
+      "commands": [
+        [
+          "mise",
+          "exec",
+          "--",
+          "bun",
+          "run",
+          "journey",
+          "sign-up"
+        ]
+      ]
+    },
+    "sign-in": {
+      "platform": "web",
+      "role": "registered user signing out, retrying invalid credentials, signing in, and reloading",
+      "paths": [
+        "features/auth/**",
+        "packages/identity/**",
+        "packages/sync/**",
+        "packages/access/**",
+        "packages/notes/**",
+        "packages/design-system/**",
+        "packages/application/**",
+        "packages/journeys/**",
+        "apps/web/**",
+        "apps/api/**"
+      ],
+      "ownsStack": true,
+      "timeoutSeconds": 300,
+      "artifactPaths": [
+        "test-results/journeys",
+        "test-results/visual"
+      ],
+      "commands": [
+        [
+          "mise",
+          "exec",
+          "--",
+          "bun",
+          "run",
+          "journey",
+          "sign-in"
+        ]
+      ]
+    },
     "app-open-native": {
       "platform": "native",
       "role": "visitor opening the landing page on the leased device with a matching installed build",

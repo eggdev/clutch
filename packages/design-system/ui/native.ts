@@ -68,6 +68,7 @@ export function TextField<M>(h: ThemedH<M>, options: TextFieldOptions<M>) {
     .value(options.value)
     .placeholder(options.label)
     .prop('accessibilityLabel', options.label)
+    .prop('secureTextEntry', options.kind === 'password')
     .prop('maxLength', options.maxLength ?? 200)
     .prop('placeholderTextColor', colors.fgMuted)
     .style({

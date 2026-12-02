@@ -3,16 +3,16 @@
 How server code is written. All server code uses Effect 4. The API app,
 `apps/api`, runs on Bun and serves the sync protocol over one WebSocket.
 
-| Question                             | Answer                                                                                            |
-| ------------------------------------ | ------------------------------------------------------------------------------------------------- |
-| Which language does server code use? | Effect, from the `effect` package, version 4.0.7                                                  |
-| How is a service declared?           | `Context.Service<Self, Shape>()('package/Name')`, in `service/`                                   |
-| How is a service built?              | A Layer: `Layer.succeed(Tag)(value)` or `Layer.effect(Tag)(effect)`                               |
-| Who selects each Layer?              | The composition root, `apps/api/src/main.ts`                                                      |
-| Who runs an Effect?                  | Only an edge: `runtime/`, an app or a test                                                        |
-| How does code fail?                  | With a tagged error, `Schema.TaggedError`                                                         |
-| How does code read configuration?    | Effect `Config`, in `config/`                                                                     |
-| Which database runs?                 | Postgres through Effect SQL and Drizzle. PGlite runs it in the process for development and tests. |
+| Question                             | Answer                                                                                          |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------- |
+| Which language does server code use? | Effect, from the `effect` package, version 4.0.7                                                |
+| How is a service declared?           | `Context.Service<Self, Shape>()('package/Name')`, in `service/`                                 |
+| How is a service built?              | A Layer: `Layer.succeed(Tag)(value)` or `Layer.effect(Tag)(effect)`                             |
+| Who selects each Layer?              | The composition root, `apps/api/src/main.ts`                                                    |
+| Who runs an Effect?                  | Only an edge: `runtime/`, an app or a test                                                      |
+| How does code fail?                  | With a tagged error, `Schema.TaggedError`                                                       |
+| How does code read configuration?    | Effect `Config`, in `config/`                                                                   |
+| Which database runs?                 | SQLite through Bun, Effect SQL and Drizzle (`DATABASE_PATH`, defaulting to `.data/app.sqlite`). |
 
 ## Services and Layers
 
@@ -92,13 +92,14 @@ Layer reads it when it builds. Use `Config.String`, `Config.Port`,
 | Migrations | `repo/migrations/` of each package, run in order at start |
 
 - Drizzle `1.0.0-rc.5` defines the tables and writes the queries. It runs
-  through the Effect drivers `drizzle-orm/effect-pglite` and
-  `drizzle-orm/effect-postgres`.
-- `DatabasePglite` keeps Postgres in the process, in `.data/pglite`. Local
-  development needs no database server.
-- `DatabasePostgres` connects to a Postgres server. The composition root uses
-  it when `DATABASE_URL` is set.
-- No repo knows which driver runs. Both give the same `Database` service.
+  through `@effect/sql-sqlite-bun` and `drizzle-orm/effect-sqlite-bun`.
+- `DatabaseSqlite` opens the SQLite database at `DATABASE_PATH` (default
+  `.data/app.sqlite`, or `:memory:` in tests), in WAL mode with a 5 s busy
+  timeout. Both local development and single-node deploys need no external
+  database server.
+- All table definitions and SQL queries stay inside private `repo/` folders, so
+  a project that later needs multi-instance Postgres swaps only `repo/`,
+  `database.server.ts` and `wake.server.ts`.
 - A repo maps each row to its public record. A record type comes from the
   contract, never from a table. A round-trip test proves the mapping.
 - A write returns the row that the database holds. It ends with
@@ -129,7 +130,7 @@ listed contract has no server change. `serverOf(packages)` gives both lists from
 
 A commit first looks for its transaction ID, so a transaction that a client sends again applies once. `findTransaction` in `packages/sync/repo/events.ts` reads the log and `sync_transactions` in one statement. The trim moves the transaction ID of each event that it deletes to `sync_transactions`, so the proof outlives the event. Those rows are never dropped; see [the size of the log](./local-first-sync.md#the-size-of-the-log). `packages/sync/jobs/trim-log.test.ts` and `apps/api/src/trimmed-log.test.ts` hold this.
 
-`settle` in `packages/sync/service/settle.ts` runs each transaction through its server change and the log. A failure of the database that passes runs the change again, up to 5 times, with a wait that grows from 20 ms. Such a failure is a serialization failure (`40001`), a deadlock (`40P01`), a lock that is not free (`55P03`), or a connection that dropped. Any other failure runs the change once more, and a defect runs it once. `passingFailure` reads the code through each layer. Drizzle wraps the `SqlError` of the driver in an Effect `Cause`. The reason of the `SqlError` holds the error of the server with its code. The Postgres driver and PGlite give the same reasons. A connection that drops in a database transaction often ends it as a defect, because its rollback fails too. So a defect that passes runs again as well. When the runs of a failure that passes are spent, the write is untried. The client keeps it and sends it again, and the server applies a transaction once. When the run of any other failure is spent, a database that answers makes the failure final. A database that does not answer leaves the write untried. `packages/sync/service/settle.test.ts`, `settle-errors.test.ts` and `settle.postgres.test.ts` hold this.
+`settle` in `packages/sync/service/settle.ts` runs each transaction through its server change and the log. A failure of the database that passes runs the change again, up to 5 times, with a wait that grows from 20 ms. Such a failure is a busy SQLite database (`SQLITE_BUSY`, `SQLITE_LOCKED`), a serialization failure (`40001`), a deadlock (`40P01`), a lock error (`55P03`), or a dropped connection. Any other failure runs the change once more, and a defect runs it once. `passingFailure` reads the code through each layer. Drizzle wraps the `SqlError` of the driver in an Effect `Cause`. The reason of the `SqlError` holds the database error with its code. When the runs of a failure that passes are spent, the write is untried. The client keeps it and sends it again, and the server applies a transaction once. When the run of any other failure is spent, a database that answers makes the failure final. A database that does not answer leaves the write untried. `packages/sync/service/settle.test.ts` and `settle-errors.test.ts` hold this.
 
 `Push` refuses a list of more than `transactionsPerPush` (100) transactions before it runs any of them. The client sends at most that many, so only a broken or hostile client meets the refusal. `apps/api/src/push-limit.test.ts` holds this.
 
@@ -139,29 +140,17 @@ The sync server keeps a queue of accepted sync IDs for the open `Pull` of each R
 
 A load reads the snapshot of a group from `sync_records`, not the history of the log. The snapshot holds the last change of each live record, in pages by the record key. See [the protocol](./local-first-sync.md).
 
-## More than one process
+## Wake and live signals
 
-A server can run as more than one process over one Postgres database, such as two API processes and a job runner. `Wake` in `packages/sync/service/wake.ts` connects them, and the database driver gives it.
+`Wake` in `packages/sync/service/wake.ts` carries commit and sign-out signals between event logs and active sync sessions.
 
-- The event log sends `commit` with the organization ID to the other processes inside the transaction of the commit, with `pg_notify`. Postgres delivers it when the transaction commits, and drops it on a rollback. So a commit that holds always wakes the others, and a failed one never does. After the commit, the event log wakes the reader of the organization in its own process.
-- The signals go on the channel `sync_wake`, and each process hears the others with `LISTEN`. A process drops its own signals.
-- Each process keeps one reader for each organization that a connection follows. A wake makes the reader read the events after its mark from the log, in sync ID order. So a client gets each delta in order, whichever process wrote it, and none is dropped.
-- A new reader reads the head of the log first, and its mark starts there. A connection gets the reader only after that read, so the head that the connection reads next is at or after the mark. Its backlog sends each event up to its own head. The reader sends each event after the mark. So no event falls between the two. A reader whose head read fails leaves the process, each connection that waited for it fails, and its client connects again. `packages/sync/service/live-start.test.ts` holds this.
-- `Sessions.end` closes the user's sockets in its own process, then sends `end` with the user ID. Each other process closes that user's sockets too. An end has no transaction to send with, so a failed send is tried three more times, 100 ms apart. When it still fails, `end` logs an error and returns `othersTold: false`, because other processes may still hold sockets of the user. The sockets of its own process close in each case.
-- When the listener loses its connection, it listens again after a second. Then each reader with a connection reads the log from its mark, because a signal sent in between is lost.
-- Each reader with a connection also reads the log every 30 seconds (`rereadInterval` in `packages/sync/service/event-log.ts`). So a lost signal leaves a connection behind for at most 30 seconds. When this timed read finds events that no wake announced, the server logs a warning before it sends them. The warning names the organization, the number of events, and the first and last sync ID. So each lost wake shows in the logs. A wake that comes while the timed read runs also counts as an announcement, so a late wake seldom makes a warning. The root fix is [CL-920](../../../.clutch/issues/CL-920.md): tests of `WakePostgres` on a real Postgres server, which run in CI. See below.
-- `DatabasePglite` runs in one process, so its wake reaches only that process. A server on PGlite runs as one process.
-
-`packages/sync/service/live.test.ts` runs two event logs over one database. `apps/api/src/processes.test.ts` runs two API processes over one database, for the live delta and for a sign-out. They also cover a signal lost while a process does not listen, and the read every 30 seconds with its warning. `packages/sync/runtime/wake.server.test.ts` shows that a signal sent in a transaction goes out on commit and not on rollback. These use PGlite, whose `LISTEN` reaches each listener of the same database.
-
-The same paths also run on a real Postgres server, with `DatabasePostgres` and `WakePostgres` as in production. Each process has its own pool of connections. Each file is a `*.postgres.test.ts` next to the code it tests:
-
-- `packages/sync/runtime/wake.postgres.test.ts`: a signal sent in a transaction reaches another process on commit, and not on rollback.
-- `packages/sync/service/event-log.postgres.test.ts`: 300 commits, 30 at a time, through one process reach a subscriber of another in sync ID order, each once. A `LISTEN` connection that `pg_terminate_backend` ends listens again. The event committed while it was down then reaches the subscriber. The timed read runs once an hour in that test, and no lost-wake warning shows, so the listener that listened again made the reader read.
-- `apps/api/src/processes.postgres.test.ts`: a sign-out on one API process closes the user's socket on another.
-- `packages/sync/repo/repo.postgres.test.ts`: the migrations, `fillRecords` and `trimLog` on the real server. Four processes that start at once each migrate a new database, and each migration applies once.
-
-CI runs them in the job `validate`, against a Postgres service. See [testing](../testing.md#real-postgres).
+- `WakeSqlite` shares one in-process `PubSub` per SQLite database handle. `withCommitWake` buffers each `sendOnCommit` call inside a transaction and publishes it only after SQLite commits, discarding it on rollback.
+- Each event log keeps one reader for each organization that a connection follows. A wake makes the reader read events after its mark in sync ID order. Each client receives every delta in order and drops none.
+- A new reader reads the head of the log first, and its mark starts there. A connection gets the reader only after that read, so no event falls between the backlog and the live feed. A reader whose head read fails leaves the process, each connection that waited for it fails, and its client connects again. `packages/sync/service/live-start.test.ts` holds this.
+- `Sessions.end` closes the user's sockets in its own process with code 4401. It then publishes `end` on `Wake` so sibling servers sharing the wake close them too.
+- Each reader with a connection also rereads the log every 30 seconds (`rereadInterval` in `packages/sync/service/event-log.ts`), logging a warning if it finds unannounced events.
+- `packages/sync/service/live.test.ts`, `apps/api/src/processes.test.ts` and `packages/sync/runtime/wake.server.test.ts` verify two event logs and two API instances sharing one SQLite database, commit-only delivery, lost signals and sign-out socket close.
+- Single-node SQLite runs in one process. A project that outgrows single-node SQLite replaces `DatabaseSqlite` and `WakeSqlite` with a Postgres driver and `LISTEN`/`NOTIFY` wake without changing contracts, commands or UI.
 
 One limit stays. `fillRecords` in `packages/sync/repo/events.ts` fills `sync_records` from the log only while the table is empty. During a rolling deploy from a build before that table, an older process can still write events without their record state. The fill then never sees those events. Deploy that change with every process stopped, or run the fill again by hand.
 
@@ -185,9 +174,7 @@ count over many rows. `packages/sync/service/jobs.ts` defines the parts.
   thing that the job is about, such as `notes/count:<note ID>`.
 - A failed job runs again after 1 s, 2 s, 4 s and so on, up to five minutes.
   After five attempts it stays `failed`, with its error in `last_error`.
-- The runner claims jobs with `FOR UPDATE SKIP LOCKED`, so two servers never
-  run one job at once. A claimed job stays locked for five minutes. A server
-  that stops frees its jobs when the lock ends.
+- The runner claims due jobs inside an atomic SQLite write transaction (`BEGIN IMMEDIATE` + `UPDATE ... RETURNING`), so two callers never claim the same job. A claimed job stays locked for five minutes. A server that stops frees its jobs when the lock ends.
 - `run` must be safe to repeat, because a job can run again after a failure.
 - `context.commit` writes records as the system actor, keyed by the job ID.
   Each client of their sync groups gets a delta.

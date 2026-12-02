@@ -281,6 +281,16 @@ export default defineConfig({
                 constructors: ['AppRoute.Notes'],
                 routes: ['apps/web/src/app.ts', 'apps/native/src/app.ts'],
               },
+              '/sign-in': {
+                gate: 'features/auth/gate.ts',
+                constructors: ['AppRoute.SignIn'],
+                routes: ['apps/web/src/app.ts', 'apps/native/src/app.ts'],
+              },
+              '/sign-up': {
+                gate: 'features/auth/gate.ts',
+                constructors: ['AppRoute.SignUp'],
+                routes: ['apps/web/src/app.ts', 'apps/native/src/app.ts'],
+              },
             },
           },
         ],

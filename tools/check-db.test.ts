@@ -9,14 +9,14 @@ const repoRoot = path.resolve(import.meta.dir, '..');
 const config = [
   "import { defineConfig } from 'drizzle-kit';",
   '',
-  "export default defineConfig({ dialect: 'postgresql', schema: './repo/schema.ts', out: './repo/migrations' });",
+  "export default defineConfig({ dialect: 'sqlite', schema: './repo/schema.ts', out: './repo/migrations' });",
   '',
 ].join('\n');
 const schema = (columns: string) =>
   [
-    "import { pgTable, text } from 'drizzle-orm/pg-core';",
+    "import { sqliteTable, text } from 'drizzle-orm/sqlite-core';",
     '',
-    `export const items = pgTable('items', { id: text('id').primaryKey()${columns} });`,
+    `export const items = sqliteTable('items', { id: text('id').primaryKey()${columns} });`,
     '',
   ].join('\n');
 

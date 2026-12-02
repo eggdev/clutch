@@ -13,4 +13,5 @@ export type TextFieldOptions<M> = {
   readonly value: string;
   readonly onUpdate: (value: string) => M;
   readonly maxLength?: number;
+  readonly kind?: 'text' | 'email' | 'password';
 };

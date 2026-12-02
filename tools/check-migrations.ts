@@ -1,3 +1,6 @@
+import { existsSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+
 import { findBase } from '@tools/check-base';
 import { starterAt } from '@tools/kickoff-strip';
 
@@ -17,10 +20,28 @@ import { starterAt } from '@tools/kickoff-strip';
  * push to `main`, whose base is the zero commit.
  */
 const migration = /^(?:apps|features|packages)\/(?:.+\/)?migrations\/.+\.sql$/u;
+const dialectPattern = /\bdialect\s*:\s*['"]([^'"]+)['"]/u;
 
 function git(root: string, ...args: Array<string>): string | null {
   const run = Bun.spawnSync(['git', '-C', root, ...args]);
   return run.exitCode === 0 ? run.stdout.toString().trim() : null;
+}
+
+/** Whether the package's `drizzle.config.ts` switched database dialect between `base` and the working tree. */
+function dialectChanged(root: string, base: string, migrationFile: string): boolean {
+  const pkgMatch = /^(packages\/[^/]+)\/repo\/migrations\//u.exec(migrationFile);
+  if (!pkgMatch?.[1]) {
+    return false;
+  }
+  const configPath = `${pkgMatch[1]}/drizzle.config.ts`;
+  const before = git(root, 'show', `${base}:${configPath}`);
+  const afterPath = path.join(root, configPath);
+  if (before === null || !existsSync(afterPath)) {
+    return false;
+  }
+  const beforeDialect = dialectPattern.exec(before)?.[1];
+  const afterDialect = dialectPattern.exec(readFileSync(afterPath, 'utf-8'))?.[1];
+  return Boolean(beforeDialect && afterDialect && beforeDialect !== afterDialect);
 }
 
 function describe(status: string, after: string | undefined): string {
@@ -47,7 +68,12 @@ export function checkMigrations(root: string, base: string | null, starter = fal
     if (status === undefined || before === undefined) {
       throw new Error(`git diff returned a malformed migration entry: ${line}`);
     }
-    if (status.startsWith('A') || (starter && status.startsWith('D')) || !migration.test(before)) {
+    if (
+      status.startsWith('A') ||
+      (starter && status.startsWith('D')) ||
+      !migration.test(before) ||
+      (status.startsWith('D') && dialectChanged(root, base, before))
+    ) {
       continue;
     }
     errors.push(`${before} ${describe(status, after)}. It reached main, so it never changes.`);

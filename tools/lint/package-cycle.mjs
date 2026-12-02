@@ -4,7 +4,12 @@ import path from 'node:path';
 /** Adds each `@repo/<name>` import under `directory` to `edges`. */
 function collectEdges(directory, edges) {
   for (const entry of readdirSync(directory, { withFileTypes: true })) {
-    if (entry.name === 'node_modules' || entry.name.startsWith('.')) {
+    if (
+      entry.name === 'node_modules' ||
+      entry.name === 'out-tsc' ||
+      entry.name === 'dist' ||
+      entry.name.startsWith('.')
+    ) {
       continue;
     }
     const entryPath = path.join(directory, entry.name);

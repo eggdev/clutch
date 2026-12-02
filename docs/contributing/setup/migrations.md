@@ -22,12 +22,10 @@ with a `snapshot.json`. Each package's `drizzle.config.ts` names both paths.
 | Register a package | The `package` generator writes its `migrate` in `runtime/server.server.ts`. `nx sync` lists the package in `apps/api/src/packages.ts` |
 
 The API runs the sync tables first, then each package's migrations, by package
-name. A package owns its tables: `repo/` is private to it, so no migration
-needs the table of another package.
-The same migrator runs on PGlite and on Postgres. Each package's run is one
-transaction that first takes a Postgres advisory lock. So two API processes
-that start at once do not both apply a migration. The second waits, then finds
-each migration applied.
+name (`packages/identity` runs its own SQLite migrations when `AuthBetterAuth`
+starts). A package owns its tables: `repo/` is private to it, so no migration
+needs the table of another package. Each package's run is one SQLite
+transaction (`BEGIN IMMEDIATE`), so concurrent starts apply each migration once.
 
 <!-- kickoff: The command that dry-runs a migration against a copy of production data. -->
 

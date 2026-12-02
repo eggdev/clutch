@@ -7,10 +7,12 @@
     "build:web": "vite build && bun ../../tools/web/service-worker.ts dist/client"
   },
   "dependencies": {
+    "@features/auth": "workspace:*",
     "@features/notes": "workspace:*",
     "@repo/access": "workspace:*",
     "@repo/application": "workspace:*",
     "@repo/design-system": "workspace:*",
+    "@repo/identity": "workspace:*",
     "@repo/notes": "workspace:*",
     "@repo/sync": "workspace:*",
     "effect": "4.2.0"

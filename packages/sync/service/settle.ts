@@ -13,11 +13,11 @@ function rejected(transaction: Transaction, code: string, reason: string): Outco
 }
 
 /**
- * The Postgres codes of a failure that passes: a serialization failure, a
- * deadlock and a lock that is not free. A code of the class `08`, or one of
- * `57P01` to `57P03`, is a connection that dropped or a server that stops.
+ * The database codes of a failure that passes: SQLite busy/locked contention,
+ * plus Postgres serialization, deadlock, lock-timeout and dropped-connection codes.
  */
-const passingCodes = /^(?:40001|40P01|55P03|08...|57P0[123])$/u;
+const passingCodes =
+  /^(?:40001|40P01|55P03|08...|57P0[123]|SQLITE_BUSY(?:_.*)?|SQLITE_LOCKED(?:_.*)?)$/u;
 
 /** The reasons of `SqlError` that both drivers give for those codes, and for a dropped connection. */
 const passingReasons = new Set([

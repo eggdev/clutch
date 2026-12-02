@@ -35,6 +35,10 @@ export default defineConfig({
         ws: true,
         headers: { host: api.host },
       },
+      '/api/auth': {
+        target: `http://127.0.0.1:${api.port || '80'}`,
+        headers: { host: api.host },
+      },
       '/mcp': { target: `http://127.0.0.1:${api.port || '80'}`, headers: { host: api.host } },
     },
   },

@@ -1,7 +1,7 @@
 import { syncRecords } from '@repo/sync/repo/schema';
 import type { DrizzleDatabase } from '@repo/sync/service/database';
 import type { Delta } from '@repo/sync/types/protocol';
-import { and, arrayContains, arrayOverlaps, asc, eq, not, sql } from 'drizzle-orm';
+import { and, asc, eq, sql } from 'drizzle-orm';
 import { Effect } from 'effect';
 
 /** The key of the last record of a page. The next page starts after it. */
@@ -23,6 +23,13 @@ export function liveRecords(
   after: RecordCursor | undefined,
   limit: number,
 ) {
+  const skipClause =
+    skip.size > 0
+      ? sql`not exists (select 1 from json_each(${syncRecords.groups}) where value in (${sql.join(
+          [...skip].map((item) => sql`${item}`),
+          sql`, `,
+        )}))`
+      : undefined;
   return db
     .select()
     .from(syncRecords)
@@ -30,8 +37,8 @@ export function liveRecords(
       and(
         eq(syncRecords.organizationId, organizationId),
         eq(syncRecords.deleted, false),
-        arrayContains(syncRecords.groups, [group]),
-        skip.size ? not(arrayOverlaps(syncRecords.groups, [...skip])) : undefined,
+        sql`exists (select 1 from json_each(${syncRecords.groups}) where value = ${group})`,
+        skipClause,
         after
           ? sql`(${syncRecords.model}, ${syncRecords.recordId}) > (${after.model}, ${after.recordId})`
           : undefined,

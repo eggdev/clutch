@@ -1,31 +1,28 @@
-import { PgClient } from '@effect/sql-pg';
-import { PgliteClient } from '@effect/sql-pglite';
-import { WakePglite, WakePostgres } from '@repo/sync/runtime/wake.server';
+import { SqliteClient } from '@effect/sql-sqlite-bun';
+import { WakeSqlite, withCommitWake } from '@repo/sync/runtime/wake.server';
 import { Database } from '@repo/sync/service/database';
-import * as PgliteDrizzle from 'drizzle-orm/effect-pglite';
-import * as PgDrizzle from 'drizzle-orm/effect-postgres';
-import { Layer, Redacted } from 'effect';
+import * as SqliteBunDrizzle from 'drizzle-orm/effect-sqlite-bun';
+import { Effect, Layer } from 'effect';
 
 /**
- * The two drivers of the authority database. Both give the same `Database`
- * service, so no repo knows which one runs, and a `Wake` over the same
- * client. The composition root of the server app selects one.
+ * Builds the `Database` service over the active `SqliteClient`, wrapping
+ * `transaction` so `WakeSqlite.sendOnCommit` flushes only on commit.
  */
+export const DatabaseFromSqlite = Layer.effect(Database)(
+  Effect.gen(function* () {
+    const client = yield* SqliteClient.SqliteClient;
+    const db = yield* SqliteBunDrizzle.makeWithDefaults();
+    return withCommitWake(db, client);
+  }),
+);
 
 /**
- * Postgres in the process, for local development and tests. No server to
- * install. Its wake reaches only this process, so a PGlite server runs as one
- * process.
+ * SQLite in the process using `bun:sqlite`, for local development, tests and
+ * single-node production. WAL mode and a 5-second busy timeout are enabled
+ * automatically by `@effect/sql-sqlite-bun`.
  */
-export function DatabasePglite(dataDir?: string) {
-  return Layer.merge(Layer.effect(Database)(PgliteDrizzle.makeWithDefaults()), WakePglite).pipe(
-    Layer.provide(PgliteClient.layer(dataDir ? { dataDir } : {})),
-  );
-}
-
-/** A Postgres server, for production. Its wake reaches each process of the server. */
-export function DatabasePostgres(url: string) {
-  return Layer.merge(Layer.effect(Database)(PgDrizzle.makeWithDefaults()), WakePostgres).pipe(
-    Layer.provide(PgClient.layer({ url: Redacted.make(url) })),
+export function DatabaseSqlite(filename = ':memory:') {
+  return Layer.merge(DatabaseFromSqlite, WakeSqlite).pipe(
+    Layer.provide(SqliteClient.layer({ filename })),
   );
 }

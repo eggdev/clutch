@@ -3,14 +3,14 @@ import { expect, test } from 'bun:test';
 import { defineContract } from '@repo/sync/contract/define';
 import { organizationGroup } from '@repo/sync/contract/engine-groups';
 import { record } from '@repo/sync/contract/record';
-import { WakePglite } from '@repo/sync/runtime/wake.server';
+import { WakeSqlite } from '@repo/sync/runtime/wake.server';
 import { Database } from '@repo/sync/service/database';
 import { EventLog, eventLog } from '@repo/sync/service/event-log';
 import { feed } from '@repo/sync/service/feed';
 import type { LoadRequest } from '@repo/sync/service/feed';
 import { DatabaseTest } from '@repo/sync/testing/database';
 import type { SyncMessage } from '@repo/sync/types/protocol';
-import * as PgliteDrizzle from 'drizzle-orm/effect-pglite';
+import * as SqliteBunDrizzle from 'drizzle-orm/effect-sqlite-bun';
 import { Context, Deferred, Effect, Fiber, Layer, Queue, Stream } from 'effect';
 
 const cardRecord = record('Card', {
@@ -33,7 +33,7 @@ const heldHead = (
   Layer.effect(Database)(
     Effect.gen(function* () {
       let held = false;
-      const logger = PgliteDrizzle.EffectLogger.of({
+      const logger = SqliteBunDrizzle.EffectLogger.of({
         logQuery: (query) => {
           if (held || !query.includes('max(')) {
             return Effect.void;
@@ -45,21 +45,21 @@ const heldHead = (
           );
         },
       });
-      return yield* PgliteDrizzle.make().pipe(
-        Effect.provideService(PgliteDrizzle.EffectLogger, logger),
-        Effect.provide(PgliteDrizzle.DefaultServices),
+      return yield* SqliteBunDrizzle.make().pipe(
+        Effect.provideService(SqliteBunDrizzle.EffectLogger, logger),
+        Effect.provide(SqliteBunDrizzle.DefaultServices),
       );
     }),
   );
 
 /** One server process with its own wake, over the database of the test. */
 const serverProcess = () =>
-  Layer.fresh(eventLog([cards]).pipe(Layer.provide(Layer.fresh(WakePglite))));
+  Layer.fresh(eventLog([cards]).pipe(Layer.provide(Layer.fresh(WakeSqlite))));
 
 /** One server process whose first head read waits, as `heldHead` says. */
 const heldProcess = (...held: Parameters<typeof heldHead>) =>
   Layer.fresh(
-    eventLog([cards]).pipe(Layer.provide(Layer.merge(heldHead(...held), Layer.fresh(WakePglite)))),
+    eventLog([cards]).pipe(Layer.provide(Layer.merge(heldHead(...held), Layer.fresh(WakeSqlite)))),
   );
 
 const commit = (log: Context.Service.Shape<typeof EventLog>, id: string) =>

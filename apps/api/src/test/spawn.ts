@@ -8,7 +8,7 @@ import { generalSpaceId } from '@repo/access/contract/access';
 export const apiFolder = path.join(import.meta.dir, '..', '..');
 
 /** Starts the API's own composition root with the probe package added, so it offers the probe's tools. */
-const probeCommand = ['bun', 'src/test/probe-main.ts'];
+export const probeCommand = ['bun', 'src/test/probe-main.ts'];
 
 const folders: Array<string> = [];
 
@@ -32,20 +32,27 @@ function freePort() {
 
 /**
  * Starts the real API with `command`, in the API's folder, with only these
- * API variables, over a PGlite folder of its own.
+ * API variables, over a SQLite file of its own.
  */
 export function start(variables: Record<string, string>, command = ['bun', 'src/main.ts']) {
   const folder = mkdtempSync(path.join(tmpdir(), 'clutch-main-'));
   folders.push(folder);
   // The API reads only the variables that the test names.
-  const { APP_ENV: _env, APP_ACCESS: _access, DATABASE_URL: _url, ...env } = process.env;
+  const {
+    APP_ENV: _env,
+    APP_ACCESS: _access,
+    DATABASE_PATH: _databasePath,
+    BETTER_AUTH_SECRET: _secret,
+    BETTER_AUTH_URL: _authUrl,
+    ...env
+  } = process.env;
   const port = freePort();
   const child = Bun.spawn(command, {
     cwd: apiFolder,
     env: {
       ...env,
       PORT: String(port),
-      PGLITE_DIR: path.join(folder, 'pglite'),
+      DATABASE_PATH: path.join(folder, 'app.sqlite'),
       ...variables,
     },
     stdout: 'pipe',
@@ -89,11 +96,16 @@ const claim = {
 /** The ID of the item that a visitor's tool call asks to add, in the general space. */
 const itemId = 'visitor-item';
 
-/** Sends one MCP `tools/call` request to the API at `port`, as the development actor. */
-function callTool(port: number, name: string, input: Record<string, string>) {
+/** Sends one MCP `tools/call` request to the API at `port`, with optional extra headers. */
+export function callTool(
+  port: number,
+  name: string,
+  input: Record<string, string>,
+  headers: Record<string, string> = claim,
+) {
   return fetch(`http://127.0.0.1:${port}/mcp`, {
     method: 'POST',
-    headers: { ...claim, 'content-type': 'application/json' },
+    headers: { ...headers, 'content-type': 'application/json' },
     body: JSON.stringify({
       jsonrpc: '2.0',
       id: 1,
@@ -147,7 +159,7 @@ async function itemAdded(port: number) {
 }
 
 /** Runs `use` on the API that `start` started, once it listens, and stops it after. */
-async function whileRunning<A>(
+export async function whileRunning<A>(
   started: ReturnType<typeof start>,
   use: (port: number) => Promise<A>,
 ) {
@@ -163,19 +175,17 @@ async function whileRunning<A>(
 /**
  * What a visitor meets on an API that runs with `variables` and the probe
  * package, and whether its tool call wrote the item. A second API in
- * development mode, over the same database, reads the item after the first
- * one stops, so a visitor who may not read still shows that nothing was
+ * development mode, over the same SQLite database, reads the item after the
+ * first one stops, so a visitor who may not read still shows that nothing was
  * written.
  */
 export async function visitThenRead(variables: Record<string, string>) {
   const visit = start(variables, probeCommand);
   const view = await whileRunning(visit, visitorView);
-  const { DATABASE_URL: url } = variables;
   const reader = start(
     {
       APP_ENV: 'development',
-      PGLITE_DIR: path.join(visit.folder, 'pglite'),
-      ...(url === undefined ? {} : { DATABASE_URL: url }),
+      DATABASE_PATH: path.join(visit.folder, 'app.sqlite'),
     },
     probeCommand,
   );
