@@ -1,5 +1,4 @@
-import type { DrizzleDatabase } from '@repo/sync/service/database';
-import { sql } from 'drizzle-orm';
+import type { SqlDatabase } from '@repo/sync/service/database';
 import { Effect } from 'effect';
 
 /**
@@ -7,12 +6,10 @@ import { Effect } from 'effect';
  * with `RAISE(IGNORE)`. The statement succeeds and `RETURNING` yields no row,
  * so a test can prove that a repo fails instead of returning its input.
  */
-export function skipWrites(db: DrizzleDatabase, table: string) {
+export function skipWrites(db: SqlDatabase, table: string) {
   return db
-    .run(
-      sql.raw(
-        `create trigger skip_${table} before insert on ${table} begin select raise(ignore); end`,
-      ),
+    .unsafe(
+      `CREATE TRIGGER skip_${table} BEFORE INSERT ON ${table} BEGIN SELECT RAISE(IGNORE); END`,
     )
     .pipe(Effect.asVoid);
 }

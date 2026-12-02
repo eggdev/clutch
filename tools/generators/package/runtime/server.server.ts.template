@@ -1,10 +1,10 @@
 import { <%= propertyName %>Contract } from '@repo/<%= fileName %>/contract/<%= fileName %>';
-<% if (repo) { %>import type { DrizzleDatabase } from '@repo/sync/service/database';
+<% if (repo) { %>import type { SqlDatabase } from '@repo/sync/service/database';
 import { migratePackage } from '@repo/sync/service/migrations';
 <% } %>import { serverPackage } from '@repo/sync/service/server-package.server';
 <% if (repo) { %>
-/** Runs the migrations of the <%= title %> tables. drizzle-kit writes them. */
-export function migrate<%= className %>(db: DrizzleDatabase) {
+/** Runs the SQL migrations of the <%= title %> tables. */
+export function migrate<%= className %>(db: SqlDatabase) {
   return migratePackage(db, '<%= fileName %>', new URL('../repo/migrations', import.meta.url));
 }
 <% } %>

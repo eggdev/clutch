@@ -4,15 +4,12 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
 import { devActor } from '@repo/identity/config/dev';
-import { migrateIdentity } from '@repo/identity/repo/migrate.server';
-import * as schema from '@repo/identity/repo/schema';
 import { Actors } from '@repo/identity/service/actors';
 import type { RequestHeaders } from '@repo/identity/service/actors';
 import { Auth } from '@repo/identity/service/auth';
 import type { Actor } from '@repo/identity/types/actor';
 import { betterAuth } from 'better-auth';
-import { drizzleAdapter } from 'better-auth/adapters/drizzle';
-import { drizzle } from 'drizzle-orm/bun-sqlite';
+import { getMigrations } from 'better-auth/db/migration';
 import { Effect, Layer, Option } from 'effect';
 
 export type AuthConfig = {
@@ -92,8 +89,9 @@ function defaultTrustedOrigins(baseURL?: string): Array<string> {
 }
 
 /**
- * Live `Auth` Layer backed by BetterAuth over the project's SQLite database.
- * Runs identity migrations on start and closes the SQLite connection on scope exit.
+ * Live `Auth` Layer backed by BetterAuth over the project's SQLite database
+ * using BetterAuth's native `bun:sqlite` adapter. Runs BetterAuth migrations on
+ * start and closes the SQLite connection on scope exit.
  */
 export function AuthBetterAuth(config: AuthConfig) {
   return Layer.effect(Auth)(
@@ -109,17 +107,13 @@ export function AuthBetterAuth(config: AuthConfig) {
           }
           db.run('PRAGMA busy_timeout = 5000');
           db.run('PRAGMA foreign_keys = ON');
-          migrateIdentity(db);
           return db;
         }),
         (db) => Effect.sync(() => db.close()),
       );
 
       const auth = betterAuth({
-        database: drizzleAdapter(drizzle({ client: sqlite }), {
-          provider: 'sqlite',
-          schema,
-        }),
+        database: sqlite,
         secret: config.secret,
         ...(config.baseURL ? { baseURL: config.baseURL } : {}),
         basePath: '/api/auth',
@@ -155,6 +149,9 @@ export function AuthBetterAuth(config: AuthConfig) {
           },
         },
       });
+
+      const migrations = yield* Effect.tryPromise(() => getMigrations(auth.options));
+      yield* Effect.tryPromise(() => migrations.runMigrations());
 
       const sessionFromHeaders = (headers: RequestHeaders) =>
         Effect.tryPromise(() => auth.api.getSession({ headers: toWebHeaders(headers) })).pipe(

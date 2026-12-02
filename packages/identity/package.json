@@ -4,11 +4,7 @@
   "type": "module",
   "dependencies": {
     "better-auth": "1.7.29",
-    "drizzle-orm": "1.0.0-rc.5",
     "effect": "4.2.0"
-  },
-  "devDependencies": {
-    "drizzle-kit": "1.0.0-rc.5"
   },
   "nx": {
     "tags": [
@@ -19,13 +15,6 @@
         "executor": "nx:run-commands",
         "options": {
           "command": "bun tools/test-budget.ts 60 -- bun test packages/identity"
-        }
-      },
-      "db-generate": {
-        "executor": "nx:run-commands",
-        "options": {
-          "command": "drizzle-kit generate",
-          "cwd": "packages/identity"
         }
       }
     }

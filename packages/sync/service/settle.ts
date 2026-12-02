@@ -29,12 +29,10 @@ const passingReasons = new Set([
 
 /**
  * Whether a failure of a server change passes, so the same change can work a
- * moment later. It takes a failure, a defect or a whole `Cause`. Drizzle wraps the error of the driver in a query error whose
- * `cause` is an Effect `Cause`. The `SqlError` of the driver holds a reason,
- * and the reason holds the error of the server with its `code`. The Postgres
- * driver and PGlite both give the same reasons, and the code stays on the
- * error of the server, so the check reads the reason and the code at each
- * step of the chain.
+ * moment later. It takes a failure, a defect or a whole `Cause`. Effect's
+ * `SqlError` holds a typed `reason` (which holds the underlying driver error
+ * and its `code`), so the check reads the reason and code at each step of
+ * the chain.
  */
 export function passingFailure(failure: unknown, depth = 0): boolean {
   if (depth > 8 || typeof failure !== 'object' || failure === null) {
@@ -46,6 +44,9 @@ export function passingFailure(failure: unknown, depth = 0): boolean {
         (Cause.isFailReason(reason) && passingFailure(reason.error, depth + 1)) ||
         (Cause.isDieReason(reason) && passingFailure(reason.defect, depth + 1)),
     );
+  }
+  if (SqlError.isSqlError(failure)) {
+    return passingFailure(failure.reason, depth + 1);
   }
   if (SqlError.isSqlErrorReason(failure) && passingReasons.has(failure._tag)) {
     return true;

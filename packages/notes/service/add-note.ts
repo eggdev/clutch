@@ -1,7 +1,7 @@
 import { createdNote } from '@repo/notes/contract/crud';
 import { countNotes } from '@repo/notes/jobs/count-notes';
 import { insertNote, toChange, toRow } from '@repo/notes/repo/notes';
-import type { DrizzleDatabase } from '@repo/sync/service/database';
+import type { SqlDatabase } from '@repo/sync/service/database';
 import { Outbox } from '@repo/sync/service/jobs';
 import { Clock, Effect } from 'effect';
 
@@ -13,7 +13,7 @@ import { Clock, Effect } from 'effect';
  * through its access rule, and a webhook through its signature.
  */
 export function addNote(
-  db: DrizzleDatabase,
+  db: SqlDatabase,
   note: {
     readonly id: string;
     readonly organizationId: string;

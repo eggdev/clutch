@@ -1,21 +1,26 @@
-import { existsSync, readdirSync } from 'node:fs';
+import { Database } from 'bun:sqlite';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
 /**
- * Only drizzle-kit writes migrations. For each package with a
- * `drizzle.config.ts`, this check rejects:
+ * Checks every package with a `repo/migrations/` folder:
  *
- * - a schema change with no migration, from `drizzle-kit check`
- * - an entry in `repo/migrations/` that drizzle-kit did not write: each one is
- *   a `<14-digit timestamp>_<name>/` folder with `migration.sql` and
- *   `snapshot.json`, and nothing else
+ * - each entry (other than `.gitkeep`) is a numbered `<NNNN>_<name>.sql` file
+ *   with a unique 4-digit prefix and non-empty SQL statements
+ * - every migration applies cleanly to a fresh in-memory SQLite database
  *
  * See docs/contributing/setup/migrations.md.
  */
-const folderName = /^\d{14}_[a-z0-9_]+$/u;
-const generatedFiles = ['migration.sql', 'snapshot.json'];
+const sqlFileName = /^(\d{4})_([a-z0-9][a-z0-9_-]*)\.sql$/u;
 
-/** Each `packages/*` folder with a drizzle-kit config. */
+function splitSqlStatements(source: string): Array<string> {
+  return source
+    .split(/;\s*(?:\r?\n|$)/u)
+    .map((chunk) => chunk.replaceAll(/--[^\n]*$/gmu, '').trim())
+    .filter((chunk) => chunk.length > 0);
+}
+
+/** Each `packages/*` folder with a `repo/migrations/` directory. */
 export function databasePackages(root: string): Array<string> {
   const packages = path.join(root, 'packages');
   if (!existsSync(packages)) {
@@ -24,17 +29,18 @@ export function databasePackages(root: string): Array<string> {
   return readdirSync(packages, { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
     .map((entry) => `packages/${entry.name}`)
-    .filter((folder) => existsSync(path.join(root, folder, 'drizzle.config.ts')))
+    .filter((folder) => existsSync(path.join(root, folder, 'repo', 'migrations')))
     .toSorted();
 }
 
-/** The entries in one package's migrations folder that drizzle-kit did not write. */
+/** Layout and numbering problems in one package's `repo/migrations/` folder. */
 export function layoutProblems(root: string, folder: string): Array<string> {
   const migrations = path.join(root, folder, 'repo', 'migrations');
   if (!existsSync(migrations)) {
     return [`${folder}/repo/migrations/ is missing. Restore it with a \`.gitkeep\`.`];
   }
   const problems: Array<string> = [];
+  const seenNumbers = new Map<number, string>();
   for (const entry of readdirSync(migrations, { withFileTypes: true }).toSorted((a, b) =>
     a.name.localeCompare(b.name),
   )) {
@@ -42,74 +48,69 @@ export function layoutProblems(root: string, folder: string): Array<string> {
     if (entry.name === '.gitkeep') {
       continue;
     }
-    if (!entry.isDirectory() || !folderName.test(entry.name)) {
+    if (!entry.isFile() || !sqlFileName.test(entry.name)) {
       problems.push(
-        `${where}: drizzle-kit did not write this. Delete it, change \`repo/schema.ts\`, and run \`mise exec -- bun nx run @repo/<package>:db-generate\`.`,
+        `${where}: expected a numbered SQL migration file like \`0001_init.sql\`. Rename or remove this entry.`,
       );
       continue;
     }
-    const files = readdirSync(path.join(migrations, entry.name)).toSorted();
-    if (files.join(',') !== generatedFiles.join(',')) {
+    const match = sqlFileName.exec(entry.name);
+    const id = Number(match?.[1] ?? '0');
+    const previous = seenNumbers.get(id);
+    if (previous) {
       problems.push(
-        `${where}: holds ${files.join(', ') || 'nothing'}, but drizzle-kit writes only ${generatedFiles.join(' and ')}. Restore the folder from main, or generate a new migration.`,
+        `${where}: shares migration number ${match?.[1]} with \`${previous}\`. Give each migration a unique 4-digit prefix.`,
       );
+    } else {
+      seenNumbers.set(id, entry.name);
     }
   }
   return problems;
 }
 
-type CheckOutput = {
-  status?: string;
-  warnings?: Array<{ kind?: string; message?: string }>;
-  errors?: Array<{ message?: string }>;
-  statements?: Array<unknown>;
-};
-
-function runDrizzleJson(root: string, folder: string, args: Array<string>): CheckOutput | string {
-  const run = Bun.spawnSync([path.join(root, 'node_modules/.bin/drizzle-kit'), ...args], {
-    cwd: path.join(root, folder),
-  });
-  const text = run.stdout.toString().trim();
+/** Verifies every migration in one package applies cleanly on a fresh SQLite database. */
+export function applyProblems(root: string, folder: string): Array<string> {
+  const migrationsDir = path.join(root, folder, 'repo', 'migrations');
+  const files = readdirSync(migrationsDir)
+    .filter((name) => sqlFileName.test(name))
+    .toSorted((a, b) => a.localeCompare(b));
+  if (files.length === 0) {
+    return [];
+  }
+  const db = new Database(':memory:');
   try {
-    return JSON.parse(text.split('\n').at(-1) ?? '') as CheckOutput;
-  } catch {
-    return `${folder}: drizzle-kit ${args[0]} failed. ${run.stderr.toString().trim() || text}`;
+    for (const file of files) {
+      const fullPath = path.join(migrationsDir, file);
+      const statements = splitSqlStatements(readFileSync(fullPath, 'utf-8'));
+      if (statements.length === 0) {
+        return [`${folder}/repo/migrations/${file}: contains no SQL statements.`];
+      }
+      try {
+        db.exec('BEGIN IMMEDIATE');
+        for (const statement of statements) {
+          db.exec(statement);
+        }
+        db.exec('COMMIT');
+      } catch (error) {
+        try {
+          db.exec('ROLLBACK');
+        } catch {
+          // Ignore rollback failure when transaction is already inactive.
+        }
+        const message = error instanceof Error ? error.message : String(error);
+        return [`${folder}/repo/migrations/${file}: SQLite rejected this migration (${message}).`];
+      }
+    }
+    return [];
+  } finally {
+    db.close();
   }
-}
-
-/** What `drizzle-kit check` and `generate --explain` say about one package, as problems. */
-export function drizzleProblems(root: string, folder: string): Array<string> {
-  const fix = `Run \`mise exec -- bun nx run @repo/${path.basename(folder)}:db-generate\`, and commit the migration.`;
-  const checked = runDrizzleJson(root, folder, ['check', '--output', 'json']);
-  if (typeof checked === 'string') {
-    return [checked];
-  }
-  const notes = [...(checked.warnings ?? []), ...(checked.errors ?? [])].map(
-    (note) => `${folder}: ${note.message ?? 'drizzle-kit check found a problem.'} ${fix}`,
-  );
-  if (checked.status !== 'ok' && !notes.length) {
-    notes.push(`${folder}: drizzle-kit check returned \`${checked.status}\`.`);
-  }
-  if (notes.length > 0) {
-    return notes;
-  }
-  const explained = runDrizzleJson(root, folder, ['generate', '--explain', '--output', 'json']);
-  if (typeof explained === 'string') {
-    return [explained];
-  }
-  if (explained.status !== 'no_changes') {
-    const count = explained.statements?.length ?? 0;
-    return [
-      `${folder}: The schema differs from the migrations. ${count > 0 ? `${count} pending change(s). ` : ''}${fix}`,
-    ];
-  }
-  return [];
 }
 
 export function checkDb(root: string): Array<string> {
   return databasePackages(root).flatMap((folder) => {
     const layout = layoutProblems(root, folder);
-    return layout.length ? layout : drizzleProblems(root, folder);
+    return layout.length ? layout : applyProblems(root, folder);
   });
 }
 
@@ -119,13 +120,13 @@ if (import.meta.main) {
     console.error(
       [
         `Database check failed (${problems.length}).`,
-        'Only drizzle-kit writes migrations. See docs/contributing/setup/migrations.md.',
+        'See docs/contributing/setup/migrations.md.',
         '',
         ...problems,
       ].join('\n'),
     );
     process.exitCode = 1;
   } else {
-    console.log('Each schema matches its migrations, and drizzle-kit wrote each migration.');
+    console.log('Each SQL migration is numbered cleanly and applies on SQLite.');
   }
 }

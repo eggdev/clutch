@@ -1,19 +1,12 @@
-import type {
-  EffectSQLiteBunQueryEffectHKT,
-  EffectSQLiteBunRunResult,
-} from 'drizzle-orm/effect-sqlite-bun';
-import type { SQLiteEffectDatabase } from 'drizzle-orm/sqlite-core/effect';
 import { Context } from 'effect';
+import type { SqlClient } from 'effect/sql';
 
 /**
- * The authority database, as Drizzle sees it. Development, tests and single-node
- * production share one SQLite driver, so each repo is written once. A transaction
- * has the same type.
+ * The authority database, backed directly by Effect's `SqlClient`.
+ * Development, tests and single-node production share one SQLite driver,
+ * and `withTransaction` + `afterCommit` run inside Effect SQL natively.
  */
-export type DrizzleDatabase = SQLiteEffectDatabase<
-  EffectSQLiteBunQueryEffectHKT,
-  EffectSQLiteBunRunResult
->;
+export type SqlDatabase = SqlClient.SqlClient;
 
 /** The authority database. The composition root of the server app selects the file path. */
-export class Database extends Context.Service<Database, DrizzleDatabase>()('sync/Database') {}
+export class Database extends Context.Service<Database, SqlDatabase>()('sync/Database') {}

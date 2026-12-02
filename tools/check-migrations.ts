@@ -27,17 +27,23 @@ function git(root: string, ...args: Array<string>): string | null {
   return run.exitCode === 0 ? run.stdout.toString().trim() : null;
 }
 
-/** Whether the package's `drizzle.config.ts` switched database dialect between `base` and the working tree. */
-function dialectChanged(root: string, base: string, migrationFile: string): boolean {
+/**
+ * Whether the package switched database dialect or dropped `drizzle.config.ts`
+ * (moving from Drizzle to Effect SQL migrations) between `base` and the working tree.
+ */
+function migrationToolChanged(root: string, base: string, migrationFile: string): boolean {
   const pkgMatch = /^(packages\/[^/]+)\/repo\/migrations\//u.exec(migrationFile);
   if (!pkgMatch?.[1]) {
     return false;
   }
   const configPath = `${pkgMatch[1]}/drizzle.config.ts`;
   const before = git(root, 'show', `${base}:${configPath}`);
-  const afterPath = path.join(root, configPath);
-  if (before === null || !existsSync(afterPath)) {
+  if (before === null) {
     return false;
+  }
+  const afterPath = path.join(root, configPath);
+  if (!existsSync(afterPath)) {
+    return true;
   }
   const beforeDialect = dialectPattern.exec(before)?.[1];
   const afterDialect = dialectPattern.exec(readFileSync(afterPath, 'utf-8'))?.[1];
@@ -72,7 +78,7 @@ export function checkMigrations(root: string, base: string | null, starter = fal
       status.startsWith('A') ||
       (starter && status.startsWith('D')) ||
       !migration.test(before) ||
-      (status.startsWith('D') && dialectChanged(root, base, before))
+      (status.startsWith('D') && migrationToolChanged(root, base, before))
     ) {
       continue;
     }

@@ -1,26 +1,39 @@
-import { integer, primaryKey, sqliteTable, text } from 'drizzle-orm/sqlite-core';
+import { Schema } from 'effect';
 
-/** The owner records of spaces. Each space belongs to one organization. */
-export const spaces = sqliteTable('spaces', {
-  id: text('id').primaryKey(),
-  organizationId: text('organization_id').notNull(),
-  name: text('name').notNull(),
-  createdAt: integer('created_at', { mode: 'timestamp_ms' }).notNull(),
-  updatedAt: integer('updated_at', { mode: 'timestamp_ms' }).notNull(),
+/** Raw SQLite row shape for `spaces`. */
+export const SpaceDbRow = Schema.Struct({
+  id: Schema.String,
+  organization_id: Schema.String,
+  name: Schema.String,
+  created_at: Schema.Number,
+  updated_at: Schema.Number,
 });
 
-export type SpaceRow = typeof spaces.$inferSelect;
+export type SpaceDbRow = typeof SpaceDbRow.Type;
+
+/** The owner record of a space. Each space belongs to one organization. */
+export type SpaceRow = {
+  readonly id: string;
+  readonly organizationId: string;
+  readonly name: string;
+  readonly createdAt: Date;
+  readonly updatedAt: Date;
+};
+
+/** Raw SQLite row shape for `space_memberships`. */
+export const MembershipDbRow = Schema.Struct({
+  organization_id: Schema.String,
+  space_id: Schema.String,
+  user_id: Schema.String,
+  joined_at: Schema.Number,
+});
+
+export type MembershipDbRow = typeof MembershipDbRow.Type;
 
 /** Who is in which space. The general space has no rows: every actor is in it. */
-export const memberships = sqliteTable(
-  'space_memberships',
-  {
-    organizationId: text('organization_id').notNull(),
-    spaceId: text('space_id').notNull(),
-    userId: text('user_id').notNull(),
-    joinedAt: integer('joined_at', { mode: 'timestamp_ms' }).notNull(),
-  },
-  (table) => [primaryKey({ columns: [table.organizationId, table.spaceId, table.userId] })],
-);
-
-export type MembershipRow = typeof memberships.$inferSelect;
+export type MembershipRow = {
+  readonly organizationId: string;
+  readonly spaceId: string;
+  readonly userId: string;
+  readonly joinedAt: Date;
+};

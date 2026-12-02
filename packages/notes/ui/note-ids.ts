@@ -1,6 +1,8 @@
 import { noteRecord } from '@repo/notes/contract/notes';
 import { clientQuery, recordIds } from '@repo/sync/ui/client';
+import type { ClientSync } from '@repo/sync/ui/client';
 import { Schema } from 'effect';
+import type { Layer } from 'effect';
 import { Query } from 'effect/ui';
 
 export class NoteIds extends Query.StreamService<NoteIds>()('notes/NoteIds', {
@@ -8,7 +10,7 @@ export class NoteIds extends Query.StreamService<NoteIds>()('notes/NoteIds', {
   success: Schema.Array(Schema.String),
   idleTimeToLive: '0 seconds',
 }) {
-  static readonly layer = this.toLayer(
+  static readonly layer: Layer.Layer<NoteIds, never, ClientSync> = this.toLayer(
     clientQuery(({ spaceId }: { spaceId: string }) =>
       recordIds(
         noteRecord,

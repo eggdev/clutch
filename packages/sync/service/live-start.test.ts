@@ -10,7 +10,6 @@ import { feed } from '@repo/sync/service/feed';
 import type { LoadRequest } from '@repo/sync/service/feed';
 import { DatabaseTest } from '@repo/sync/testing/database';
 import type { SyncMessage } from '@repo/sync/types/protocol';
-import * as SqliteBunDrizzle from 'drizzle-orm/effect-sqlite-bun';
 import { Context, Deferred, Effect, Fiber, Layer, Queue, Stream } from 'effect';
 
 const cardRecord = record('Card', {
@@ -20,10 +19,9 @@ const cardRecord = record('Card', {
 const cards = defineContract('cards', { records: [cardRecord], commands: [], loads: [] });
 
 /**
- * The database of the test, as Drizzle sees it, with one change: the first
- * read of the head of a log tells `reading`, then waits for `release`. Drizzle
- * logs each query before it runs it, so the logger holds that read. With
- * `fails`, that read then dies, as when the database goes away.
+ * The database of the test with one change: the first read of the head of a
+ * log tells `reading`, then waits for `release`. With `fails`, that read then
+ * dies, as when the database goes away.
  */
 const heldHead = (
   reading: Deferred.Deferred<true>,
@@ -32,23 +30,23 @@ const heldHead = (
 ) =>
   Layer.effect(Database)(
     Effect.gen(function* () {
+      const db = yield* Database;
       let held = false;
-      const logger = SqliteBunDrizzle.EffectLogger.of({
-        logQuery: (query) => {
-          if (held || !query.includes('max(')) {
-            return Effect.void;
+      return new Proxy(db, {
+        apply(target, thisArg, argArray: ReadonlyArray<unknown>) {
+          const result = Reflect.apply(target, thisArg, argArray);
+          const strings = argArray[0];
+          const sqlText = Array.isArray(strings) ? strings.join('').toLowerCase() : '';
+          if (held || !sqlText.includes('max(')) {
+            return result;
           }
           held = true;
           return Deferred.succeed(reading, true).pipe(
             Effect.andThen(Deferred.await(release)),
-            Effect.andThen(fails ? Effect.die(new Error('The database went away.')) : Effect.void),
+            Effect.andThen(fails ? Effect.die(new Error('The database went away.')) : result),
           );
         },
       });
-      return yield* SqliteBunDrizzle.make().pipe(
-        Effect.provideService(SqliteBunDrizzle.EffectLogger, logger),
-        Effect.provide(SqliteBunDrizzle.DefaultServices),
-      );
     }),
   );
 

@@ -84,10 +84,13 @@ test('a package, a command and a feature pass lint, the structure check and the 
   expect(tree.listChanges().map((change) => change.path)).not.toContain('apps/api/src/packages.ts');
   expect(tree.listChanges().map((change) => change.path)).not.toContain('apps/web/lib/packages.ts');
   expect(tree.read('packages/billing/repo/schema.ts', 'utf-8')).toContain(
-    "export const invoiceRecords = sqliteTable('invoice', {",
+    'export const InvoiceDbRow = Schema.Struct({',
   );
   expect(tree.exists('packages/billing/repo/invoice.test.ts')).toBe(true);
-  expect(tree.children('packages/billing/repo/migrations')).toEqual(['.gitkeep']);
+  expect(tree.children('packages/billing/repo/migrations').toSorted()).toEqual([
+    '.gitkeep',
+    '0001_invoice.sql',
+  ]);
   expect(tree.read('packages/application/ui/routes.ts', 'utf-8')).toContain(
     "Billing: Route.make('/billing')",
   );
@@ -260,7 +263,7 @@ test('a package owns no record until --record names one, and repo/ needs runtime
   await inFolder(tree, (folder) => expect(checkStructure(folder)).toEqual([]));
 });
 
-test('a record gets a table only in a package with repo/, and only drizzle-kit writes migrations', async () => {
+test('a record gets a table and SQL migration only in a package with repo/', async () => {
   const tree = await workspace();
   addPackage(tree, {
     name: 'ledger',
@@ -272,20 +275,17 @@ test('a record gets a table only in a package with repo/, and only drizzle-kit w
   recordGenerator(tree, { package: 'ledger', name: 'account', group: 'org' });
   recordGenerator(tree, { package: 'drafts', name: 'draft', group: 'org' });
   expect(tree.read('packages/ledger/repo/schema.ts', 'utf-8')).toContain(
-    "export const accountRecords = sqliteTable('account', {",
+    'export const AccountDbRow = Schema.Struct({',
   );
   expect(tree.exists('packages/ledger/repo/account.ts')).toBe(true);
+  expect(tree.exists('packages/ledger/repo/migrations/0001_entry.sql')).toBe(true);
+  expect(tree.exists('packages/ledger/repo/migrations/0002_account.sql')).toBe(true);
   expect(tree.exists('packages/drafts/repo')).toBe(false);
   expect(await typeErrorsOf(tree, 'ledger')).toEqual([]);
-  await inFolder(tree, async (folder) => {
+  await inFolder(tree, (folder) => {
     expect(lintFolder(folder)).toEqual([]);
     expect(checkStructure(folder)).toEqual([]);
-    await symlink(path.join(root, 'node_modules'), path.join(folder, 'node_modules'));
-    const problems = checkDb(folder);
-    expect(problems).toHaveLength(1);
-    expect(problems[0]).toEndWith(
-      'Run `mise exec -- bun nx run @repo/ledger:db-generate`, and commit the migration.',
-    );
+    expect(checkDb(folder)).toEqual([]);
   });
 }, 120_000);
 

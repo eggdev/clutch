@@ -1,21 +1,32 @@
-import { syncCounters, syncEvents, syncRecords, syncTransactions } from '@repo/sync/repo/schema';
-import type { DrizzleDatabase } from '@repo/sync/service/database';
-import type { Change, Delta } from '@repo/sync/types/protocol';
-import { and, asc, eq, gt, max, or, sql } from 'drizzle-orm';
-import type { SQLWrapper } from 'drizzle-orm';
-import { Effect } from 'effect';
+import type { SqlDatabase } from '@repo/sync/service/database';
+import { Change } from '@repo/sync/types/protocol';
+import type { Delta } from '@repo/sync/types/protocol';
+import { Effect, Schema } from 'effect';
 
-/** SQLite JSON array overlap predicate: true when any element in `column` appears in `values`. */
-function groupsOverlap(column: SQLWrapper, values: ReadonlyArray<string>) {
-  if (values.length === 0) {
-    return sql`0 = 1`;
-  }
-  const list = sql.join(
-    values.map((value) => sql`${value}`),
-    sql`, `,
-  );
-  return sql`exists (select 1 from json_each(${column}) where value in (${list}))`;
-}
+const ChangesCodec = Schema.fromJsonString(Schema.Array(Change));
+const GroupsCodec = Schema.fromJsonString(Schema.Array(Schema.String));
+
+const SyncIdRow = Schema.Struct({ sync_id: Schema.Number });
+const HeadRow = Schema.Struct({ head: Schema.NullOr(Schema.Number) });
+const CounterRow = Schema.Struct({ next_sync_id: Schema.Number });
+const GroupBeforeRow = Schema.Struct({
+  model: Schema.String,
+  record_id: Schema.String,
+  groups: GroupsCodec,
+  deleted: Schema.Number,
+});
+const EventQueryRow = Schema.Struct({
+  organization_id: Schema.String,
+  sync_id: Schema.Number,
+  transaction_id: Schema.NullOr(Schema.String),
+  changes: ChangesCodec,
+});
+
+const decodeSyncIds = Schema.decodeUnknownEffect(Schema.Array(SyncIdRow));
+const decodeHeads = Schema.decodeUnknownEffect(Schema.Array(HeadRow));
+const decodeCounters = Schema.decodeUnknownEffect(Schema.Array(CounterRow));
+const decodeGroupsBefore = Schema.decodeUnknownEffect(Schema.Array(GroupBeforeRow));
+const decodeEventRows = Schema.decodeUnknownEffect(Schema.Array(EventQueryRow));
 
 /**
  * The sync ID of a transaction that the server applied, so a transaction that
@@ -24,31 +35,21 @@ function groupsOverlap(column: SQLWrapper, values: ReadonlyArray<string>) {
  * a trim that runs at the same time cannot hide it.
  */
 export function findTransaction(
-  db: DrizzleDatabase,
+  db: SqlDatabase,
   organizationId: string,
   transactionId: string,
-) {
-  return db
-    .select({ syncId: syncEvents.syncId })
-    .from(syncEvents)
-    .where(
-      and(
-        eq(syncEvents.organizationId, organizationId),
-        eq(syncEvents.transactionId, transactionId),
-      ),
-    )
-    .unionAll(
-      db
-        .select({ syncId: syncTransactions.syncId })
-        .from(syncTransactions)
-        .where(
-          and(
-            eq(syncTransactions.organizationId, organizationId),
-            eq(syncTransactions.transactionId, transactionId),
-          ),
-        ),
-    )
-    .pipe(Effect.map((rows) => rows[0]?.syncId));
+): Effect.Effect<number | undefined, unknown> {
+  return db`
+    SELECT sync_id FROM sync_events
+    WHERE organization_id = ${organizationId} AND transaction_id = ${transactionId}
+    UNION ALL
+    SELECT sync_id FROM sync_transactions
+    WHERE organization_id = ${organizationId} AND transaction_id = ${transactionId}
+    LIMIT 1
+  `.pipe(
+    Effect.flatMap(decodeSyncIds),
+    Effect.map((rows) => rows[0]?.sync_id),
+  );
 }
 
 /** One key for each record of an organization. */
@@ -56,47 +57,37 @@ const recordKey = (change: { readonly model: string; readonly id: string }) =>
   `${change.model}\u0000${change.id}`;
 
 /** The groups of each record before this event, from its stored state. A deleted record had none. */
-function groupsBefore(db: DrizzleDatabase, organizationId: string, changes: ReadonlyArray<Change>) {
+function groupsBefore(db: SqlDatabase, organizationId: string, changes: ReadonlyArray<Change>) {
   const keys = [...new Map(changes.map((change) => [recordKey(change), change])).values()];
   if (keys.length === 0) {
     return Effect.succeed(new Map<string, ReadonlyArray<string>>());
   }
-  return db
-    .select({
-      model: syncRecords.model,
-      recordId: syncRecords.recordId,
-      groups: syncRecords.groups,
-      deleted: syncRecords.deleted,
-    })
-    .from(syncRecords)
-    .where(
-      and(
-        eq(syncRecords.organizationId, organizationId),
-        or(
-          ...keys.map((change) =>
-            and(eq(syncRecords.model, change.model), eq(syncRecords.recordId, change.id)),
-          ),
-        ),
-      ),
-    )
-    .pipe(
-      Effect.map(
-        (rows) =>
-          new Map(
-            rows.map((row) => [
-              recordKey({ model: row.model, id: row.recordId }),
-              row.deleted ? [] : row.groups,
-            ]),
-          ),
-      ),
-    );
+  return Effect.gen(function* () {
+    const result = new Map<string, ReadonlyArray<string>>();
+    for (const change of keys) {
+      const raw = yield* db`
+        SELECT model, record_id, groups, deleted
+        FROM sync_records
+        WHERE organization_id = ${organizationId}
+          AND model = ${change.model}
+          AND record_id = ${change.id}
+      `;
+      const rows = yield* decodeGroupsBefore(raw);
+      const row = rows[0];
+      if (row) {
+        result.set(
+          recordKey({ model: row.model, id: row.record_id }),
+          row.deleted === 0 ? row.groups : [],
+        );
+      }
+    }
+    return result;
+  });
 }
 
 /**
  * Each change with the groups that its record leaves: the groups it was in
- * before, and is not in after. The changes of one event apply in order, so a
- * second change of a record leaves the groups of the first. The map ends with
- * the groups of each record after the event.
+ * before, and is not in after.
  */
 function withLeft(changes: ReadonlyArray<Change>, groups: Map<string, ReadonlyArray<string>>) {
   return changes.map((change): Change => {
@@ -110,99 +101,102 @@ function withLeft(changes: ReadonlyArray<Change>, groups: Map<string, ReadonlyAr
 
 /** Writes the last state of each record that the changes touch. The last change of a record wins. */
 function saveRecords(
-  db: DrizzleDatabase,
+  db: SqlDatabase,
   organizationId: string,
   syncId: number,
   changes: ReadonlyArray<Change>,
 ) {
   const last = new Map(changes.map((change) => [recordKey(change), change]));
-  const rows = [...last.values()].map((change) => ({
-    organizationId,
-    model: change.model,
-    recordId: change.id,
-    groups: [...change.groups],
-    syncId,
-    data: change.data,
-    deleted: change.action === 'delete',
-  }));
-  if (rows.length === 0) {
-    return Effect.void;
-  }
-  return db
-    .insert(syncRecords)
-    .values(rows)
-    .onConflictDoUpdate({
-      target: [syncRecords.organizationId, syncRecords.model, syncRecords.recordId],
-      set: {
-        groups: sql`excluded.groups`,
-        syncId: sql`excluded.sync_id`,
-        data: sql`excluded.data`,
-        deleted: sql`excluded.deleted`,
-      },
-    })
-    .pipe(Effect.asVoid);
+  return Effect.forEach(
+    [...last.values()],
+    (change) =>
+      db`
+        INSERT INTO sync_records (organization_id, model, record_id, groups, sync_id, data, deleted)
+        VALUES (
+          ${organizationId},
+          ${change.model},
+          ${change.id},
+          ${JSON.stringify(change.groups)},
+          ${syncId},
+          ${change.data === null ? null : JSON.stringify(change.data)},
+          ${change.action === 'delete' ? 1 : 0}
+        )
+        ON CONFLICT (organization_id, model, record_id) DO UPDATE SET
+          groups = excluded.groups,
+          sync_id = excluded.sync_id,
+          data = excluded.data,
+          deleted = excluded.deleted
+      `,
+    { discard: true },
+  );
 }
 
 /**
  * Appends one event. Run it inside the write transaction that wrote the
  * changes so two writes in one organization get sync IDs in commit order.
- * It reads the stored state of each record, writes the new state, and stores
- * the union of current and left groups on the event.
  */
 export function appendEvent(
-  db: DrizzleDatabase,
+  db: SqlDatabase,
   organizationId: string,
   transactionId: string | null,
   given: ReadonlyArray<Change>,
 ) {
   return Effect.gen(function* () {
-    yield* db.insert(syncCounters).values({ organizationId, nextSyncId: 1 }).onConflictDoNothing();
-    const [counter] = yield* db
-      .select()
-      .from(syncCounters)
-      .where(eq(syncCounters.organizationId, organizationId));
-    const syncId = counter?.nextSyncId ?? 1;
-    yield* db
-      .update(syncCounters)
-      .set({ nextSyncId: syncId + 1 })
-      .where(eq(syncCounters.organizationId, organizationId));
+    yield* db`
+      INSERT INTO sync_counters (organization_id, next_sync_id)
+      VALUES (${organizationId}, 1)
+      ON CONFLICT (organization_id) DO NOTHING
+    `;
+    const counters = yield* db`
+      SELECT next_sync_id FROM sync_counters WHERE organization_id = ${organizationId}
+    `.pipe(Effect.flatMap(decodeCounters));
+    const syncId = counters[0]?.next_sync_id ?? 1;
+    yield* db`
+      UPDATE sync_counters SET next_sync_id = ${syncId + 1}
+      WHERE organization_id = ${organizationId}
+    `;
     const changes = withLeft(given, yield* groupsBefore(db, organizationId, given));
     yield* saveRecords(db, organizationId, syncId, changes);
     const groups = [
       ...new Set(changes.flatMap((change) => [...change.groups, ...(change.left ?? [])])),
     ];
-    yield* db.insert(syncEvents).values({ organizationId, syncId, transactionId, changes, groups });
+    yield* db`
+      INSERT INTO sync_events (organization_id, sync_id, transaction_id, changes, groups, created_at)
+      VALUES (
+        ${organizationId},
+        ${syncId},
+        ${transactionId},
+        ${JSON.stringify(changes)},
+        ${JSON.stringify(groups)},
+        ${Date.now()}
+      )
+    `;
     return { syncId, changes };
   });
 }
 
 /**
  * Builds the state of each record from the events of the log, when the log
- * has events and no state yet. A server before the state table kept none, so
- * this runs once after the migration that adds it. The last change of each
- * record wins, and a later run finds rows and does nothing.
+ * has events and no state yet.
  */
-export function fillRecords(db: DrizzleDatabase) {
+export function fillRecords(db: SqlDatabase) {
   return Effect.gen(function* () {
-    const existing = yield* db.select({ id: syncRecords.recordId }).from(syncRecords).limit(1);
+    const existing = yield* db`SELECT record_id FROM sync_records LIMIT 1`;
     if (existing.length > 0) {
       return;
     }
-    const events = yield* db
-      .select({
-        organizationId: syncEvents.organizationId,
-        syncId: syncEvents.syncId,
-        changes: syncEvents.changes,
-      })
-      .from(syncEvents)
-      .orderBy(asc(syncEvents.organizationId), asc(syncEvents.syncId));
+    const events = yield* db`
+      SELECT organization_id, sync_id, transaction_id, changes
+      FROM sync_events
+      ORDER BY organization_id ASC, sync_id ASC
+    `.pipe(Effect.flatMap(decodeEventRows));
     const latest = new Map<
       string,
       {
         organizationId: string;
         model: string;
         recordId: string;
-        groups: Array<string>;
+        groups: ReadonlyArray<string>;
         syncId: number;
         data: Readonly<Record<string, unknown>> | null;
         deleted: boolean;
@@ -210,104 +204,117 @@ export function fillRecords(db: DrizzleDatabase) {
     >();
     for (const event of events) {
       for (const change of event.changes) {
-        const key = `${event.organizationId}\u0000${change.model}\u0000${change.id}`;
+        const key = `${event.organization_id}\u0000${change.model}\u0000${change.id}`;
         latest.set(key, {
-          organizationId: event.organizationId,
+          organizationId: event.organization_id,
           model: change.model,
           recordId: change.id,
-          groups: [...change.groups],
-          syncId: event.syncId,
+          groups: change.groups,
+          syncId: event.sync_id,
           data: change.data,
           deleted: change.action === 'delete',
         });
       }
     }
-    const rows = [...latest.values()];
-    if (rows.length > 0) {
-      yield* db.insert(syncRecords).values(rows).onConflictDoNothing();
-    }
+    yield* Effect.forEach(
+      [...latest.values()],
+      (row) =>
+        db`
+          INSERT INTO sync_records (organization_id, model, record_id, groups, sync_id, data, deleted)
+          VALUES (
+            ${row.organizationId},
+            ${row.model},
+            ${row.recordId},
+            ${JSON.stringify(row.groups)},
+            ${row.syncId},
+            ${row.data === null ? null : JSON.stringify(row.data)},
+            ${row.deleted ? 1 : 0}
+          )
+          ON CONFLICT (organization_id, model, record_id) DO NOTHING
+        `,
+      { discard: true },
+    );
   });
 }
 
 /** The newest sync ID of an organization, or 0 when its log is empty. */
-export function headOf(db: DrizzleDatabase, organizationId: string) {
-  return db
-    .select({ head: max(syncEvents.syncId) })
-    .from(syncEvents)
-    .where(eq(syncEvents.organizationId, organizationId))
-    .pipe(Effect.map((rows) => rows[0]?.head ?? 0));
+export function headOf(db: SqlDatabase, organizationId: string): Effect.Effect<number, unknown> {
+  return db`
+    SELECT max(sync_id) AS head FROM sync_events WHERE organization_id = ${organizationId}
+  `.pipe(
+    Effect.flatMap(decodeHeads),
+    Effect.map((rows) => rows[0]?.head ?? 0),
+  );
 }
 
-/** The delta of each event row, with every change it stores. */
-function deltasOf(
-  rows: ReadonlyArray<{
-    syncId: number;
-    transactionId: string | null;
-    changes: ReadonlyArray<Change>;
-  }>,
-): ReadonlyArray<Delta> {
+function toDeltas(rows: ReadonlyArray<typeof EventQueryRow.Type>): ReadonlyArray<Delta> {
   return rows.map((row) => ({
-    syncId: row.syncId,
-    transactionId: row.transactionId,
+    syncId: row.sync_id,
+    transactionId: row.transaction_id,
     changes: row.changes,
   }));
 }
 
 /**
  * Up to `limit` events after `lastSyncId` that touch `groups`, oldest first,
- * with every change they store. `last` is the sync ID of the last event read,
- * so the next page starts after it. The caller picks what a client sees.
+ * with every change they store.
  */
 export function eventsAfter(
-  db: DrizzleDatabase,
+  db: SqlDatabase,
   organizationId: string,
   lastSyncId: number,
   groups: ReadonlySet<string>,
   limit: number,
 ) {
-  return db
-    .select()
-    .from(syncEvents)
-    .where(
-      and(
-        eq(syncEvents.organizationId, organizationId),
-        gt(syncEvents.syncId, lastSyncId),
-        groupsOverlap(syncEvents.groups, [...groups]),
-      ),
-    )
-    .orderBy(asc(syncEvents.syncId))
-    .limit(limit)
-    .pipe(
-      Effect.map((rows) => ({
-        deltas: deltasOf(rows),
-        last: rows.at(-1)?.syncId,
-        full: rows.length === limit,
-      })),
-    );
+  const groupList = [...groups];
+  if (groupList.length === 0) {
+    const empty: ReadonlyArray<Delta> = [];
+    return Effect.succeed({ deltas: empty, last: undefined, full: false });
+  }
+  return db`
+    SELECT organization_id, sync_id, transaction_id, changes
+    FROM sync_events
+    WHERE organization_id = ${organizationId}
+      AND sync_id > ${lastSyncId}
+      AND EXISTS (
+        SELECT 1 FROM json_each(sync_events.groups)
+        WHERE ${db.in('value', groupList)}
+      )
+    ORDER BY sync_id ASC
+    LIMIT ${limit}
+  `.pipe(
+    Effect.flatMap(decodeEventRows),
+    Effect.map((rows) => ({
+      deltas: toDeltas(rows),
+      last: rows.at(-1)?.sync_id,
+      full: rows.length === limit,
+    })),
+  );
 }
 
 /**
  * Up to `limit` events of an organization after `lastSyncId`, oldest first,
- * whatever their groups. The live reader of each process reads the new events
- * with it. `last` is the sync ID of the last event read.
+ * whatever their groups.
  */
 export function eventsSince(
-  db: DrizzleDatabase,
+  db: SqlDatabase,
   organizationId: string,
   lastSyncId: number,
   limit: number,
 ) {
-  return db
-    .select()
-    .from(syncEvents)
-    .where(and(eq(syncEvents.organizationId, organizationId), gt(syncEvents.syncId, lastSyncId)))
-    .orderBy(asc(syncEvents.syncId))
-    .limit(limit)
-    .pipe(
-      Effect.map((rows) => ({
-        deltas: deltasOf(rows),
-        last: rows.at(-1)?.syncId,
-        full: rows.length === limit,
-      })),
-    );
+  return db`
+    SELECT organization_id, sync_id, transaction_id, changes
+    FROM sync_events
+    WHERE organization_id = ${organizationId}
+      AND sync_id > ${lastSyncId}
+    ORDER BY sync_id ASC
+    LIMIT ${limit}
+  `.pipe(
+    Effect.flatMap(decodeEventRows),
+    Effect.map((rows) => ({
+      deltas: toDeltas(rows),
+      last: rows.at(-1)?.sync_id,
+      full: rows.length === limit,
+    })),
+  );
 }

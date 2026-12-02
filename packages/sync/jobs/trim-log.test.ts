@@ -4,13 +4,11 @@ import { defineContract } from '@repo/sync/contract/define';
 import { organizationGroup } from '@repo/sync/contract/engine-groups';
 import { record } from '@repo/sync/contract/record';
 import { trimLogJob } from '@repo/sync/jobs/trim-log';
-import { syncEvents, syncRecords } from '@repo/sync/repo/schema';
 import { oldestOf, trimLog } from '@repo/sync/repo/trim';
 import { Database } from '@repo/sync/service/database';
 import { EventLog, eventLog } from '@repo/sync/service/event-log';
 import { DatabaseTest } from '@repo/sync/testing/database';
 import type { Change } from '@repo/sync/types/protocol';
-import { asc, sql } from 'drizzle-orm';
 import { ConfigProvider, Effect, Layer } from 'effect';
 
 const cardRecord = record('Card', {
@@ -59,25 +57,24 @@ const writeAged = (changes: ReadonlyArray<Change>, ages: ReadonlyArray<number>) 
       yield* log.commit('org-a', `t${index + 1}`, () => Effect.succeed([change]));
     }
     for (const [index, age] of ages.entries()) {
-      yield* db.run(
-        sql`update ${syncEvents} set created_at = ${Date.now() - age * 86_400_000}
-          where sync_id = ${index + 1}`,
-      );
+      yield* db`
+        UPDATE sync_events
+        SET created_at = ${Date.now() - age * 86_400_000}
+        WHERE sync_id = ${index + 1}
+      `;
     }
   });
 
 /** The sync IDs that the log holds, and the records that the record table holds. */
 const kept = Effect.gen(function* () {
   const db = yield* Database;
-  const events = yield* db
-    .select({ syncId: syncEvents.syncId })
-    .from(syncEvents)
-    .orderBy(asc(syncEvents.syncId));
-  const records = yield* db
-    .select({ id: syncRecords.recordId })
-    .from(syncRecords)
-    .orderBy(asc(syncRecords.recordId));
-  return { events: events.map((row) => row.syncId), records: records.map((row) => row.id) };
+  const events = yield* db<{ readonly sync_id: number }>`
+    SELECT sync_id FROM sync_events ORDER BY sync_id ASC
+  `;
+  const records = yield* db<{ readonly record_id: string }>`
+    SELECT record_id FROM sync_records ORDER BY record_id ASC
+  `;
+  return { events: events.map((row) => row.sync_id), records: records.map((row) => row.record_id) };
 });
 
 test('a trim deletes one run of events from the first, up to the newest one before the cut', async () => {
@@ -159,15 +156,16 @@ test('a transaction sent again after the trim deleted its event applies once, wi
       const syncId = yield* (yield* EventLog).commit('org-a', 't1', () =>
         Effect.succeed([{ ...upsert('a'), data: { id: 'a', title: 'again' } }]),
       );
-      const titles = yield* db
-        .select({ data: syncRecords.data })
-        .from(syncRecords)
-        .orderBy(asc(syncRecords.recordId));
+      const titles = yield* db<{ readonly data: string | null }>`
+        SELECT data FROM sync_records ORDER BY record_id ASC
+      `;
       return {
         before,
         after: yield* kept,
         syncId,
-        titles: titles.map((row) => row.data?.['title']),
+        titles: titles.map((row) =>
+          row.data ? (JSON.parse(row.data) as Record<string, unknown>)['title'] : undefined,
+        ),
       };
     }),
   );

@@ -3,16 +3,16 @@
 How server code is written. All server code uses Effect 4. The API app,
 `apps/api`, runs on Bun and serves the sync protocol over one WebSocket.
 
-| Question                             | Answer                                                                                          |
-| ------------------------------------ | ----------------------------------------------------------------------------------------------- |
-| Which language does server code use? | Effect, from the `effect` package, version 4.0.7                                                |
-| How is a service declared?           | `Context.Service<Self, Shape>()('package/Name')`, in `service/`                                 |
-| How is a service built?              | A Layer: `Layer.succeed(Tag)(value)` or `Layer.effect(Tag)(effect)`                             |
-| Who selects each Layer?              | The composition root, `apps/api/src/main.ts`                                                    |
-| Who runs an Effect?                  | Only an edge: `runtime/`, an app or a test                                                      |
-| How does code fail?                  | With a tagged error, `Schema.TaggedError`                                                       |
-| How does code read configuration?    | Effect `Config`, in `config/`                                                                   |
-| Which database runs?                 | SQLite through Bun, Effect SQL and Drizzle (`DATABASE_PATH`, defaulting to `.data/app.sqlite`). |
+| Question                             | Answer                                                                                 |
+| ------------------------------------ | -------------------------------------------------------------------------------------- |
+| Which language does server code use? | Effect, from the `effect` package, version 4.2.0                                       |
+| How is a service declared?           | `Context.Service<Self, Shape>()('package/Name')`, in `service/`                        |
+| How is a service built?              | A Layer: `Layer.succeed(Tag)(value)` or `Layer.effect(Tag)(effect)`                    |
+| Who selects each Layer?              | The composition root, `apps/api/src/main.ts`                                           |
+| Who runs an Effect?                  | Only an edge: `runtime/`, an app or a test                                             |
+| How does code fail?                  | With a tagged error, `Schema.TaggedError`                                              |
+| How does code read configuration?    | Effect `Config`, in `config/`                                                          |
+| Which database runs?                 | SQLite through Bun and Effect SQL (`DATABASE_PATH`, defaulting to `.data/app.sqlite`). |
 
 ## Services and Layers
 
@@ -91,8 +91,9 @@ Layer reads it when it builds. Use `Config.String`, `Config.Port`,
 | Queries    | `repo/` of each package                                   |
 | Migrations | `repo/migrations/` of each package, run in order at start |
 
-- Drizzle `1.0.0-rc.5` defines the tables and writes the queries. It runs
-  through `@effect/sql-sqlite-bun` and `drizzle-orm/effect-sqlite-bun`.
+- Effect SQL (`effect/sql` and `@effect/sql-sqlite-bun`) runs every query and
+  migration. `repo/schema.ts` defines the typed row `Schema` decoders, and
+  `repo/migrations/<NNNN>_<name>.sql` holds the numbered SQLite migrations.
 - `DatabaseSqlite` opens the SQLite database at `DATABASE_PATH` (default
   `.data/app.sqlite`, or `:memory:` in tests), in WAL mode with a 5 s busy
   timeout. Both local development and single-node deploys need no external
@@ -103,7 +104,7 @@ Layer reads it when it builds. Use `Config.String`, `Config.Port`,
 - A repo maps each row to its public record. A record type comes from the
   contract, never from a table. A round-trip test proves the mapping.
 - A write returns the row that the database holds. It ends with
-  `.returning()` and `storedRow` from `packages/sync/service/stored-row.ts`.
+  `RETURNING` and `storedRow` from `packages/sync/service/stored-row.ts`.
   When no row comes back, it fails with `RowNotStored`. It never returns its
   input. The `no-made-up-rows` ratchet fails a new `?? row` in a repo.
 - `apps/api/src/server.ts` runs each package's migrations before the server
@@ -130,7 +131,7 @@ listed contract has no server change. `serverOf(packages)` gives both lists from
 
 A commit first looks for its transaction ID, so a transaction that a client sends again applies once. `findTransaction` in `packages/sync/repo/events.ts` reads the log and `sync_transactions` in one statement. The trim moves the transaction ID of each event that it deletes to `sync_transactions`, so the proof outlives the event. Those rows are never dropped; see [the size of the log](./local-first-sync.md#the-size-of-the-log). `packages/sync/jobs/trim-log.test.ts` and `apps/api/src/trimmed-log.test.ts` hold this.
 
-`settle` in `packages/sync/service/settle.ts` runs each transaction through its server change and the log. A failure of the database that passes runs the change again, up to 5 times, with a wait that grows from 20 ms. Such a failure is a busy SQLite database (`SQLITE_BUSY`, `SQLITE_LOCKED`), a serialization failure (`40001`), a deadlock (`40P01`), a lock error (`55P03`), or a dropped connection. Any other failure runs the change once more, and a defect runs it once. `passingFailure` reads the code through each layer. Drizzle wraps the `SqlError` of the driver in an Effect `Cause`. The reason of the `SqlError` holds the database error with its code. When the runs of a failure that passes are spent, the write is untried. The client keeps it and sends it again, and the server applies a transaction once. When the run of any other failure is spent, a database that answers makes the failure final. A database that does not answer leaves the write untried. `packages/sync/service/settle.test.ts` and `settle-errors.test.ts` hold this.
+`settle` in `packages/sync/service/settle.ts` runs each transaction through its server change and the log. A failure of the database that passes runs the change again, up to 5 times, with a wait that grows from 20 ms. Such a failure is a busy SQLite database (`SQLITE_BUSY`, `SQLITE_LOCKED`), a serialization failure (`40001`), a deadlock (`40P01`), a lock error (`55P03`), or a dropped connection. Any other failure runs the change once more, and a defect runs it once. `passingFailure` reads the reason and error code on Effect's `SqlError` through each layer. When the runs of a failure that passes are spent, the write is untried. The client keeps it and sends it again, and the server applies a transaction once. When the run of any other failure is spent, a database that answers makes the failure final. A database that does not answer leaves the write untried. `packages/sync/service/settle.test.ts` and `settle-errors.test.ts` hold this.
 
 `Push` refuses a list of more than `transactionsPerPush` (100) transactions before it runs any of them. The client sends at most that many, so only a broken or hostile client meets the refusal. `apps/api/src/push-limit.test.ts` holds this.
 
@@ -144,7 +145,7 @@ A load reads the snapshot of a group from `sync_records`, not the history of the
 
 `Wake` in `packages/sync/service/wake.ts` carries commit and sign-out signals between event logs and active sync sessions.
 
-- `WakeSqlite` shares one in-process `PubSub` per SQLite database handle. `withCommitWake` buffers each `sendOnCommit` call inside a transaction and publishes it only after SQLite commits, discarding it on rollback.
+- `WakeSqlite` shares one in-process `PubSub` per SQLite database handle. `sendOnCommit` registers the publish with Effect SQL's `tx.afterCommit`, so signals go out only after SQLite commits and drop on rollback.
 - Each event log keeps one reader for each organization that a connection follows. A wake makes the reader read events after its mark in sync ID order. Each client receives every delta in order and drops none.
 - A new reader reads the head of the log first, and its mark starts there. A connection gets the reader only after that read, so no event falls between the backlog and the live feed. A reader whose head read fails leaves the process, each connection that waited for it fails, and its client connects again. `packages/sync/service/live-start.test.ts` holds this.
 - `Sessions.end` closes the user's sockets in its own process with code 4401. It then publishes `end` on `Wake` so sibling servers sharing the wake close them too.
@@ -228,9 +229,8 @@ them in the note import route.
    [contract page](./contract.md#change-a-contract).
    Add a job with `mise exec -- bun nx g @tools/generators:job <name> <job>`.
    It registers the job in the package's `runtime/server.server.ts`.
-3. Run `mise exec -- bun nx run @repo/<name>:db-generate` after each table
-   change.
-   Only drizzle-kit writes migrations.
+3. Add a numbered `<NNNN>_<name>.sql` migration under `repo/migrations/` after
+   each table change, and update the `Schema` decoders in `repo/schema.ts`.
 
 ## Tests of the whole API
 

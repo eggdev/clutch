@@ -69,7 +69,7 @@ on those pages; this list only points at them.
 
 **Add a migration**
 
-1. [Migrations](./setup/migrations.md): only drizzle-kit writes one.
+1. [Migrations](./setup/migrations.md): numbered SQL migrations in `repo/migrations/`.
 2. [Two-way and one-way doors](../principles/two-way-doors.md).
 
 **Build or run a native app**

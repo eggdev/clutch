@@ -35,12 +35,12 @@ afterAll(removeTypeFixtures);
 test('a job with a wrong payload does not compile', async () => {
   const errors = await typeErrors(`import { job } from '@repo/sync/contract/job';
 import { Outbox, defineJob } from '@repo/sync/service/jobs';
-import type { DrizzleDatabase } from '@repo/sync/service/database';
+import type { SqlDatabase } from '@repo/sync/service/database';
 import { Effect } from 'effect';
 
 const countDeclaration = job('notes/count', { payload: { spaceId: 'string' } });
 const count = defineJob(countDeclaration, () => Effect.void);
-export const wrongPayload = (db: DrizzleDatabase) =>
+export const wrongPayload = (db: SqlDatabase) =>
   Effect.gen(function* () {
     const outbox = yield* Outbox;
     yield* outbox.enqueue(db, count, { spaceId: 1 }, { id: 'j1', organizationId: null });

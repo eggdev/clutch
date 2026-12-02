@@ -3,7 +3,6 @@ import { expect, test } from 'bun:test';
 import { defineContract } from '@repo/sync/contract/define';
 import { organizationGroup } from '@repo/sync/contract/engine-groups';
 import { record } from '@repo/sync/contract/record';
-import { syncEvents } from '@repo/sync/repo/schema';
 import { Database } from '@repo/sync/service/database';
 import { EventLog, eventLog } from '@repo/sync/service/event-log';
 import { DatabaseTest } from '@repo/sync/testing/database';
@@ -96,8 +95,10 @@ test('an event stores the groups of its changes, and backlog queries match them'
       yield* log.commit('org-a', 't1', () =>
         Effect.succeed([change('a', ['space:x']), change('b', ['space:x', 'user:u'])]),
       );
-      const events = yield* db.select({ groups: syncEvents.groups }).from(syncEvents);
-      return { events };
+      const events = yield* db<{ readonly groups: string }>`SELECT groups FROM sync_events`;
+      return {
+        events: events.map((row) => ({ groups: JSON.parse(row.groups) as Array<string> })),
+      };
     }).pipe(Effect.provide(Layer.provideMerge(eventLog([cards]), DatabaseTest()))),
   );
   expect(result.events[0]?.groups.toSorted()).toEqual(['space:x', 'user:u']);

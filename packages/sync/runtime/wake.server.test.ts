@@ -13,8 +13,8 @@ test('a signal sent in a transaction goes out when it commits, and not when it r
       const sender = Context.get(yield* Layer.build(Layer.fresh(WakeSqlite)), Wake);
       const hearer = Context.get(yield* Layer.build(Layer.fresh(WakeSqlite)), Wake);
       const send = (organizationId: string, after: Effect.Effect<void, string>) =>
-        db.transaction((tx) =>
-          sender.sendOnCommit(tx, { kind: 'commit', organizationId }).pipe(Effect.andThen(after)),
+        db.withTransaction(
+          sender.sendOnCommit(db, { kind: 'commit', organizationId }).pipe(Effect.andThen(after)),
         );
       const listening = yield* Deferred.make<true>();
       const reading = yield* hearer.signals.pipe(

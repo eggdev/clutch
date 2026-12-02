@@ -6,7 +6,7 @@ import { liveRecords } from '@repo/sync/repo/records';
 import type { RecordCursor } from '@repo/sync/repo/records';
 import { oldestOf } from '@repo/sync/repo/trim';
 import { Database } from '@repo/sync/service/database';
-import type { DrizzleDatabase } from '@repo/sync/service/database';
+import type { SqlDatabase } from '@repo/sync/service/database';
 import { liveDeltas } from '@repo/sync/service/live';
 import { seenDelta } from '@repo/sync/service/visible';
 import { Wake } from '@repo/sync/service/wake';
@@ -32,7 +32,7 @@ const rereadInterval = '30 seconds';
 type Commit = <E, R>(
   organizationId: string,
   transactionId: string,
-  write: (db: DrizzleDatabase) => Effect.Effect<ReadonlyArray<Change>, E, R>,
+  write: (db: SqlDatabase) => Effect.Effect<ReadonlyArray<Change>, E, R>,
 ) => Effect.Effect<number, unknown, R>;
 
 /** One page of the backlog: the visible deltas, and the sync ID of the last event read. */
@@ -177,17 +177,17 @@ export function eventLog(
 
       const commit: Commit = (organizationId, transactionId, write) =>
         Effect.gen(function* () {
-          const result = yield* db.transaction((tx) =>
+          const result = yield* db.withTransaction(
             Effect.gen(function* () {
-              const known = yield* findTransaction(tx, organizationId, transactionId);
+              const known = yield* findTransaction(db, organizationId, transactionId);
               if (known !== undefined) {
                 return { syncId: known, appended: false };
               }
-              const changes = yield* write(tx);
+              const changes = yield* write(db);
               yield* checkGroups(changes);
               yield* checkRecords(declared, changes);
-              const stored = yield* appendEvent(tx, organizationId, transactionId, changes);
-              yield* wake.sendOnCommit(tx, { kind: 'commit', organizationId });
+              const stored = yield* appendEvent(db, organizationId, transactionId, changes);
+              yield* wake.sendOnCommit(db, { kind: 'commit', organizationId });
               return { syncId: stored.syncId, appended: true };
             }),
           );
