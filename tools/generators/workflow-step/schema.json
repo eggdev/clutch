@@ -28,6 +28,12 @@
       "description": "Whether this step must pass before the workflow can complete.",
       "x-prompt": "Must this step pass for the workflow to complete?"
     },
+    "command": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 1,
+      "description": "Command argv, including the executable. Required if no agent is provided."
+    },
     "agent": {
       "type": "string",
       "default": "",

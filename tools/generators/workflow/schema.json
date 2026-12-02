@@ -31,6 +31,12 @@
       "default": "run",
       "description": "Initial step name in lowercase kebab case."
     },
+    "command": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 1,
+      "description": "Command argv, including the executable. Required if no agent is provided."
+    },
     "agent": {
       "type": "string",
       "description": "Optional agent folder name under factory/agents/ for the initial step."

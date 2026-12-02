@@ -1,9 +1,13 @@
+import path from 'node:path';
+
 import type { Tree } from '@nx/devkit';
 import {
   afterWorkflowWrite,
   assertKebab,
   ensureInProofManifest,
   renderWorkflowMachine,
+  runnableBinding,
+  workflowFactoryRoot,
 } from '@tools/generators/workflow/render.ts';
 import type { WorkflowConfigInput } from '@tools/generators/workflow/render.ts';
 
@@ -14,6 +18,7 @@ export type WorkflowOptions = {
   readonly maxRounds?: number;
   readonly step?: string;
   readonly agent?: string;
+  readonly command?: ReadonlyArray<string>;
 };
 
 /** Writes a new LemmaScript-verified `factory/workflows/<name>.machine.ts` and registers it in `LemmaScript-files.txt`. */
@@ -27,17 +32,12 @@ export function addWorkflow(tree: Tree, options: WorkflowOptions): string {
   if (!Number.isInteger(maxRounds) || maxRounds < 1) {
     throw new Error(`maxRounds must be an integer >= 1. Got ${maxRounds}.`);
   }
-  const machinePath = `factory/workflows/${workflowName}.machine.ts`;
+  const root = workflowFactoryRoot(tree);
+  const machinePath = path.posix.join(root, 'workflows', `${workflowName}.machine.ts`);
   if (tree.exists(machinePath)) {
     throw new Error(`${machinePath} already exists. Choose another name or use workflow-step.`);
   }
-  if (options.agent !== undefined && options.agent.trim() !== '') {
-    const agent = options.agent.trim();
-    assertKebab(agent, 'Agent name');
-    if (tree.exists('factory/agents') && !tree.exists(`factory/agents/${agent}/agent.md`)) {
-      throw new Error(`No file factory/agents/${agent}/agent.md.`);
-    }
-  }
+  const binding = runnableBinding(tree, root, options.agent, options.command);
   const config: WorkflowConfigInput = {
     name: workflowName,
     description: options.description?.trim() || `Verified factory workflow for ${workflowName}.`,
@@ -48,13 +48,14 @@ export function addWorkflow(tree: Tree, options: WorkflowOptions): string {
         id: initialStep,
         dependsOn: [],
         required: true,
-        ...(options.agent?.trim() ? { agent: options.agent.trim() } : {}),
+        ...binding,
         prompt: `Execute step ${initialStep} for ${workflowName}. Return WORKFLOW_OUTCOME: pass, fail or cancel.`,
       },
     ],
   };
-  tree.write(machinePath, renderWorkflowMachine(config));
-  ensureInProofManifest(tree, machinePath);
+  const source = renderWorkflowMachine(config);
+  ensureInProofManifest(tree, machinePath, true);
+  tree.write(machinePath, source);
   return machinePath;
 }
 

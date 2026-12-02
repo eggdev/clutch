@@ -35,7 +35,7 @@ export async function listWorkflowFiles(factoryRoot: string): Promise<Array<Disc
     }));
 }
 
-/** Imports one workflow machine file and validates its exported `workflowConfig`. */
+/** Imports one workflow machine file and validates its verified graph and runtime bindings. */
 export async function loadWorkflowModule(
   file: string,
   expectedName?: string,
@@ -56,17 +56,21 @@ export async function loadWorkflowModule(
       ],
     };
   }
-  if (!('workflowConfig' in loaded)) {
+  const spec = loaded['workflowSpec'];
+  if (typeof spec !== 'function') {
+    return {
+      problems: [{ key: 'workflowSpec', reason: 'Workflow machine must export workflowSpec().' }],
+    };
+  }
+  try {
+    return validateWorkflowConfig(spec(), loaded['workflowBindings'], expectedName);
+  } catch (error) {
     return {
       problems: [
-        {
-          key: 'workflowConfig',
-          reason: 'Workflow machine must export `workflowConfig`.',
-        },
+        { key: 'workflowSpec', reason: error instanceof Error ? error.message : String(error) },
       ],
     };
   }
-  return validateWorkflowConfig(loaded['workflowConfig'], expectedName);
 }
 
 /** Loads a named workflow from `<factoryRoot>/workflows/<name>.machine.ts`. */

@@ -37,8 +37,8 @@ function parse(args: Array<string>) {
   if (values.pr !== undefined && (!/^\d+$/u.test(values.pr) || Number(values.pr) < 1)) {
     throw new Error('--pr takes the number of a pull request.');
   }
-  if (values.issue !== undefined && !/^CL-\d{3}[a-z]?$/u.test(values.issue)) {
-    throw new Error(`--issue takes an issue id such as CL-314, not ${values.issue}.`);
+  if (values.issue !== undefined && !/^[A-Z][A-Z0-9]*-\d{3,}[a-z]?$/u.test(values.issue)) {
+    throw new Error(`--issue takes an issue id such as CL-1002, not ${values.issue}.`);
   }
   if (values.note !== undefined && values['note-file'] !== undefined) {
     throw new Error('Pass --note or --note-file, not both.');
@@ -61,8 +61,8 @@ async function repoFor(cwd: string, flag: string | undefined) {
 async function preparePrompt(name: string, options: ReturnType<typeof parse>, cwd: string, gh: Gh) {
   const { values, pr } = options;
   const root = await treeRoot(cwd, values.root);
-  const agent = await loadAgent(root.dir, name);
-  const project = await repositoryRoot(cwd);
+  const { project } = root;
+  const agent = await loadAgent(root.dir, project, name);
   const issue = values.issue ? await readIssueFile(project, values.issue) : undefined;
   const pull =
     pr === undefined ? undefined : await readPull(gh, await repoFor(cwd, values.repo), pr);
@@ -111,7 +111,8 @@ async function run(args: Array<string>, cwd: string, deps: AgentDeps) {
   if (sub === 'run') {
     const { agent, project, prompt } = await preparePrompt(name, options, cwd, gh);
     console.error(`Running ${agent.name} (${agent.role}) on ${agent.harness} ${agent.model}.`);
-    return runAgent({ agent, prompt, root: project, env: deps.env ?? process.env });
+    const result = await runAgent({ agent, prompt, root: project, env: deps.env ?? process.env });
+    return result.exitCode;
   }
   const role = stages.find((stage) => stage === name);
   if (!role) {

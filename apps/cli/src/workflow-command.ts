@@ -7,7 +7,7 @@ import { originRepo, runGh } from '@/doctor/remote';
 import type { Gh } from '@/doctor/remote';
 import { treeRoot } from '@/factory-command';
 import { listWorkflowFiles, loadWorkflowByName, loadWorkflowModule } from '@/workflow/discover';
-import { buildDefaultHandlers } from '@/workflow/handlers';
+import { buildDefaultHandlers, buildWorkflowHooks } from '@/workflow/handlers';
 import type { ExecutionMode } from '@/workflow/kernel.machine';
 import { runWorkflow } from '@/workflow/runner';
 import type { StepHandlerMap } from '@/workflow/runner';
@@ -94,6 +94,17 @@ async function runList(cwd: string, rootFlag: string | undefined, json: boolean)
   return 0;
 }
 
+async function repoForPull(cwd: string, flag: string | undefined, pr: number | undefined) {
+  if (pr === undefined) {
+    return;
+  }
+  const repo = flag ?? (await originRepo(cwd));
+  if (!repo) {
+    throw new Error('No GitHub origin remote. Pass --repo OWNER/NAME.');
+  }
+  return repo;
+}
+
 async function runCommand(args: Array<string>, cwd: string, deps: WorkflowDeps) {
   const [sub, ...rest] = args;
   const options = parse(rest);
@@ -110,22 +121,22 @@ async function runCommand(args: Array<string>, cwd: string, deps: WorkflowDeps) 
   const root = await treeRoot(cwd, values.root);
   const definition = await loadWorkflowByName(root.dir, name);
   const gh = deps.gh ?? runGh;
-  const repo = pr === undefined ? undefined : (values.repo ?? (await originRepo(cwd)) ?? undefined);
-  const handlers =
-    deps.handlers ??
-    buildDefaultHandlers(definition, {
-      factoryRoot: root.dir,
-      projectRoot: root.project,
-      dryRun: values['dry-run'],
-      gh,
-      ...(repo === undefined ? {} : { repo }),
-      env: deps.env ?? process.env,
-    });
+  const repo = await repoForPull(cwd, values.repo, pr);
+  const handlerOptions = {
+    factoryRoot: root.dir,
+    projectRoot: root.project,
+    dryRun: values['dry-run'],
+    gh,
+    ...(repo === undefined ? {} : { repo }),
+    env: deps.env ?? process.env,
+  };
+  const handlers = deps.handlers ?? buildDefaultHandlers(definition, handlerOptions);
 
   const result = await Effect.runPromise(
     runWorkflow({
       definition,
       handlers,
+      ...buildWorkflowHooks(definition, handlerOptions),
       root: root.project,
       ...(execution === undefined ? {} : { execution }),
       ...(values.issue === undefined ? {} : { issue: values.issue }),

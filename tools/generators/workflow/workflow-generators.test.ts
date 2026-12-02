@@ -1,5 +1,13 @@
 import { afterEach, describe, expect, test } from 'bun:test';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  appendFileSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
@@ -7,6 +15,30 @@ import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import { addWorkflowStep } from '@tools/generators/workflow-step/generator.ts';
 import { addWorkflow } from '@tools/generators/workflow/generator.ts';
 import { parseWorkflowConfigSource } from '@tools/generators/workflow/render.ts';
+
+const miseDafny = [
+  'mise',
+  'exec',
+  'dotnet@8.0.415',
+  'dotnet:Dafny@4.11.0',
+  'github:Z3Prover/z3@4.14.1',
+  '--',
+];
+function hasDafny(prefix: Array<string>) {
+  const executable = prefix[0] ?? 'dafny';
+  return (
+    Bun.which(executable) !== null &&
+    Bun.spawnSync([...prefix, 'dafny', '--version'], { stdout: 'ignore', stderr: 'ignore' })
+      .exitCode === 0
+  );
+}
+function findDafny() {
+  if (hasDafny([])) {
+    return [];
+  }
+  return hasDafny(miseDafny) ? miseDafny : undefined;
+}
+const dafnyPrefix = findDafny();
 
 const scratchDirs: Array<string> = [];
 
@@ -26,7 +58,10 @@ describe('workflow and workflow-step generators', () => {
   test('addWorkflow scaffolds a verified machine and registers it in LemmaScript-files.txt', () => {
     const tree = createTreeWithEmptyWorkspace();
     tree.write('factory/agents/review/agent.md', '---\nrole: review\n---\nReview.\n');
-    tree.write('LemmaScript-files.txt', 'apps/cli/src/workflow/kernel.machine.ts\n');
+    tree.write(
+      'LemmaScript-files.txt',
+      '# Kernel proofs\napps/cli/src/workflow/kernel.machine.ts\n',
+    );
 
     const file = addWorkflow(tree, {
       name: 'release-gate',
@@ -43,7 +78,9 @@ describe('workflow and workflow-step generators', () => {
     expect(parsed.name).toBe('release-gate');
     expect(parsed.steps.map((s) => s.id)).toEqual(['checks']);
     expect(source).toContain('//@ verify');
-    expect(tree.read('LemmaScript-files.txt', 'utf-8')).toContain(file);
+    expect(tree.read('LemmaScript-files.txt', 'utf-8')).toBe(
+      `# Kernel proofs\napps/cli/src/workflow/kernel.machine.ts\n${file}\n`,
+    );
 
     // Duplicate workflow name fails loudly.
     expect(() => addWorkflow(tree, { name: 'release-gate' })).toThrow('already exists');
@@ -59,10 +96,13 @@ describe('workflow and workflow-step generators', () => {
       step: 'council',
       agent: 'review',
     });
+    const original = 'factory/workflows/ship-check.machine.ts';
+    const helper = 'export const customHelper = () => true;';
+    tree.write(original, `${tree.read(original, 'utf-8')}\n${helper}\n`);
     const file = addWorkflowStep(tree, {
       workflow: 'ship-check',
       step: 'security-audit',
-      dependsOn: 'council',
+      dependsOn: 'council,council',
       required: true,
       agent: 'verify',
       skill: 'audit-codebase',
@@ -73,8 +113,9 @@ describe('workflow and workflow-step generators', () => {
     const parsed = parseWorkflowConfigSource(source, file);
     expect(parsed.steps.map((s) => s.id)).toEqual(['council', 'security-audit']);
     expect(parsed.steps[1]?.dependsOn).toEqual(['council']);
-    expect(source).toContain("export type ShipCheckStepId = 'council' | 'security-audit';");
-    expect(source).toContain("\\result.council === 'pass' && \\result.securityAudit === 'pass'");
+    expect(source).toContain('export function workflowSpec(): WorkflowGraphSpec');
+    expect(source).toContain('\\result.steps[1].required === true');
+    expect(source).toContain(helper);
 
     // Duplicate step and unknown prerequisite fail loudly.
     expect(() => addWorkflowStep(tree, { workflow: 'ship-check', step: 'council' })).toThrow(
@@ -85,14 +126,39 @@ describe('workflow and workflow-step generators', () => {
     ).toThrow('does not exist');
   });
 
+  test('uses factory.root and rejects missing handlers and duplicate manifest entries', () => {
+    const tree = createTreeWithEmptyWorkspace();
+    tree.write('clutch.yaml', 'factory:\n  root: custom/factory\n');
+    expect(() => addWorkflow(tree, { name: 'gate' })).toThrow('requires an agent or a command');
+    const stale = 'custom/factory/workflows/stale.machine.ts';
+    tree.write('LemmaScript-files.txt', `# Existing entries\n${stale}\n`);
+    expect(() => addWorkflow(tree, { name: 'stale', command: ['true'] })).toThrow(
+      'duplicate entry',
+    );
+    expect(tree.exists(stale)).toBe(false);
+    const file = addWorkflow(tree, { name: 'gate', command: ['true'] });
+    expect(file).toBe('custom/factory/workflows/gate.machine.ts');
+    expect(
+      addWorkflowStep(tree, { workflow: 'gate', step: 'final', command: ['bun', 'test'] }),
+    ).toBe(file);
+    const parsed = parseWorkflowConfigSource(tree.read(file, 'utf-8') ?? '', file);
+    expect(parsed.steps[1]?.command).toEqual(['bun', 'test']);
+    expect(() =>
+      addWorkflowStep(tree, { workflow: 'gate', step: 'extra', prompt: 'Only a prompt' }),
+    ).toThrow('requires an agent or a command');
+  });
+
   test('generated and step-extended workflow verifies cleanly with LemmaScript and Dafny', () => {
     const tree = createTreeWithEmptyWorkspace();
-    addWorkflow(tree, { name: 'smoke-gate', step: 'build', maxRounds: 2 });
-    const rel = addWorkflowStep(tree, {
+    addWorkflow(tree, { name: 'smoke-gate', step: 'build', maxRounds: 2, command: ['true'] });
+    const rel = 'factory/workflows/smoke-gate.machine.ts';
+    const initial = tree.read(rel, 'utf-8') ?? '';
+    addWorkflowStep(tree, {
       workflow: 'smoke-gate',
       step: 'verify-smoke',
       dependsOn: 'build',
       required: true,
+      command: ['true'],
     });
     const source = tree.read(rel, 'utf-8') ?? '';
 
@@ -107,34 +173,47 @@ describe('workflow and workflow-step generators', () => {
       }),
     );
     const machineFile = path.join(scratch, rel);
-    writeFileSync(machineFile, source);
+    writeFileSync(machineFile, initial);
 
-    const hasDafny =
-      Bun.spawnSync(['dafny', '--version'], { stdout: 'ignore', stderr: 'ignore' }).exitCode === 0;
-    const prefix = hasDafny
-      ? []
-      : [
-          'mise',
-          'exec',
-          'dotnet@8.0.415',
-          'dotnet:Dafny@4.11.0',
-          'github:Z3Prover/z3@4.14.1',
-          '--',
-        ];
     const lscBin = path.resolve(import.meta.dir, '../../../node_modules/.bin/lsc');
-    const gen = Bun.spawnSync([...prefix, lscBin, 'gen', '--backend=dafny', machineFile], {
-      cwd: scratch,
-      stdout: 'pipe',
-      stderr: 'pipe',
-    });
+    const gen = Bun.spawnSync(
+      [...(dafnyPrefix ?? []), lscBin, 'gen', '--backend=dafny', machineFile],
+      {
+        cwd: scratch,
+        stdout: 'pipe',
+        stderr: 'pipe',
+      },
+    );
     expect(gen.exitCode).toBe(0);
+    const proofFile = machineFile.replace(/\.ts$/u, '.dfy');
+    const handEdit = '// This manual proof note survives workflow-step.';
+    appendFileSync(proofFile, `\n${handEdit}\n`);
+    expect(readFileSync(proofFile, 'utf-8')).toContain(handEdit);
+    if (!dafnyPrefix) {
+      return;
+    }
 
-    const check = Bun.spawnSync([...prefix, lscBin, 'check', '--backend=dafny', machineFile], {
+    writeFileSync(machineFile, source);
+    symlinkSync(path.dirname(path.dirname(lscBin)), path.join(scratch, 'node_modules'), 'dir');
+    const driver = path.join(scratch, 'refresh.ts');
+    const renderer = path.join(import.meta.dir, 'render.ts');
+    writeFileSync(
+      driver,
+      [
+        `import { afterWorkflowWrite } from ${JSON.stringify(renderer)};`,
+        `afterWorkflowWrite({ root: process.cwd() }, ${JSON.stringify(rel)})();`,
+      ].join('\n'),
+    );
+    const regen = Bun.spawnSync([...dafnyPrefix, process.execPath, driver], {
       cwd: scratch,
       stdout: 'pipe',
       stderr: 'pipe',
     });
-    expect(check.exitCode).toBe(0);
-    expect(`${check.stdout.toString()}${check.stderr.toString()}`).toContain('0 errors');
+    const output = `${regen.stdout.toString()}${regen.stderr.toString()}`;
+    expect(output).toContain('0 errors');
+    expect(regen.exitCode).toBe(0);
+    const proof = readFileSync(proofFile, 'utf-8');
+    expect(proof).toContain(handEdit);
+    expect(proof).toContain('"verify-smoke"');
   });
 });

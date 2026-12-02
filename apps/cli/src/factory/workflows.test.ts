@@ -39,17 +39,19 @@ describe('checkFactoryTree workflows validation', () => {
     const project = makeProject();
     writeFileSync(
       path.join(project, 'factory/workflows/review.machine.ts'),
-      `export const workflowConfig = {
-        name: 'review',
+      `export function workflowSpec() {
+        return { name: 'review', execution: 'parallel', maxRounds: 2, steps: [
+          { id: 'council', dependsOn: [], required: true },
+          { id: 'verify', dependsOn: [], required: true },
+        ] };
+      }
+      export const workflowBindings = {
         description: 'Review gate',
-        execution: 'parallel',
-        maxRounds: 2,
-        steps: [
-          { id: 'council', dependsOn: [], required: true, agent: 'review' },
-          { id: 'verify', dependsOn: [], required: true, agent: 'review' },
-        ],
-      } as const;\n`,
+        steps: { council: { agent: 'review', skill: 'audit' }, verify: { agent: 'review' } },
+      };`,
     );
+    mkdirSync(path.join(project, '.agents/skills/audit'), { recursive: true });
+    writeFileSync(path.join(project, '.agents/skills/audit/SKILL.md'), '# Audit');
     writeFileSync(path.join(project, 'factory/workflows/review.machine.dfy'), '// proof\n');
     writeFileSync(path.join(project, 'factory/workflows/review.machine.dfy.gen'), '// gen\n');
     writeFileSync(
@@ -66,13 +68,15 @@ describe('checkFactoryTree workflows validation', () => {
     const project = makeProject();
     writeFileSync(
       path.join(project, 'factory/workflows/bad.machine.ts'),
-      `export const workflowConfig = {
-        name: 'bad',
+      `export function workflowSpec() {
+        return { name: 'bad', execution: 'parallel', maxRounds: 1,
+          steps: [{ id: 'check', dependsOn: [], required: true }] };
+      }
+      export const workflowBindings = {
         description: 'Missing proofs and agent',
-        execution: 'parallel',
-        maxRounds: 1,
-        steps: [{ id: 'check', dependsOn: [], required: true, agent: 'ghost' }],
-      } as const;\n`,
+        onFailAgent: 'missing-rework',
+        steps: { check: { agent: 'ghost', skill: 'missing-skill' } },
+      };`,
     );
     writeFileSync(
       path.join(project, 'LemmaScript-files.txt'),
@@ -85,5 +89,11 @@ describe('checkFactoryTree workflows validation', () => {
       result.problems.some((p) => p.reason.includes('not listed in LemmaScript-files.txt')),
     ).toBe(true);
     expect(result.problems.some((p) => p.reason.includes('No folder agents/ghost/'))).toBe(true);
+    expect(result.problems.some((p) => p.reason.includes('No folder agents/missing-rework/'))).toBe(
+      true,
+    );
+    expect(
+      result.problems.some((p) => p.reason.includes('.agents/skills/missing-skill/SKILL.md')),
+    ).toBe(true);
   });
 });

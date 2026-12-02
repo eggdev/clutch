@@ -54,6 +54,26 @@ async function readProofManifest(project: string): Promise<Set<string> | null> {
   return entries;
 }
 
+function checkSkills(
+  config: WorkflowDefinition | undefined,
+  project: string,
+  file: string,
+  problems: Array<Problem>,
+) {
+  for (const step of config?.steps ?? []) {
+    if (
+      step.skill !== undefined &&
+      !existsSync(path.join(project, '.agents', 'skills', step.skill, 'SKILL.md'))
+    ) {
+      problems.push({
+        file,
+        key: `workflowBindings.steps.${step.id}.skill`,
+        reason: `No file .agents/skills/${step.skill}/SKILL.md.`,
+      });
+    }
+  }
+}
+
 /**
  * Reads `workflows/` inside the factory tree, validates each `<name>.machine.ts`
  * definition, checks sibling Dafny proof artifacts and verifies manifest registration
@@ -112,6 +132,7 @@ export async function readWorkflows(
     for (const problem of loadProblems) {
       problems.push({ file, key: problem.key, reason: problem.reason });
     }
+    checkSkills(config, project, file, problems);
     for (const suffix of proofSuffixes) {
       const proofFile = path.join(dir, `${base}${suffix}`);
       if (!existsSync(proofFile)) {

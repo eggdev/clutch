@@ -13,18 +13,29 @@ export class StepExecutionError extends Data.TaggedError('StepExecutionError')<{
   readonly message: string;
 }> {}
 
-/**
- * Parses a ternary outcome (`pass`, `fail`, `cancel`) from step stdout, falling back
- * to exit code (`0 => pass`, non-zero => `fail`).
- */
-export function parseStepOutcome(stdout: string, exitCode: number): StepOutcomeResult {
-  const marker = /^WORKFLOW_OUTCOME:\s*(pass|fail|cancel)(?:\s+(.+))?$/imu.exec(stdout);
+/** Commands may fall back to their exit code. Agents must report an explicit outcome. */
+export function parseStepOutcome(
+  stdout: string,
+  exitCode: number,
+  requireMarker = false,
+): StepOutcomeResult {
+  if (requireMarker && exitCode !== 0) {
+    return { outcome: 'fail' };
+  }
+  const markers = [
+    ...stdout.matchAll(
+      /^WORKFLOW_OUTCOME:[ \t]*(pass|fail|cancel)(?:[ \t]+([^\r\n]*))?[ \t]*$/gimu,
+    ),
+  ];
+  const marker = markers.at(-1);
   if (marker) {
     const outcome = marker[1]?.toLowerCase() as Outcome;
     const note = marker[2]?.trim();
     return note ? { outcome, note } : { outcome };
   }
-  return { outcome: exitCode === 0 ? 'pass' : 'fail' };
+  return requireMarker
+    ? { outcome: 'fail', note: 'Agent did not report WORKFLOW_OUTCOME.' }
+    : { outcome: exitCode === 0 ? 'pass' : 'fail' };
 }
 
 export type HandlerBuilderOptions = {
@@ -57,6 +68,7 @@ function commandHandler(
             CLUTCH_WORKFLOW_REVISION: String(context.revision),
             ...(context.issue === undefined ? {} : { CLUTCH_ISSUE: context.issue }),
             ...(context.pr === undefined ? {} : { CLUTCH_PR: String(context.pr) }),
+            ...(context.headSha === undefined ? {} : { CLUTCH_WORKFLOW_HEAD_SHA: context.headSha }),
           },
           stdout: 'pipe',
           stderr: 'inherit',
@@ -76,24 +88,22 @@ function commandHandler(
 }
 
 function agentHandler(
-  step: WorkflowStepDefinition,
+  step: Pick<WorkflowStepDefinition, 'agent' | 'skill' | 'prompt'>,
   options: HandlerBuilderOptions,
+  rework = false,
 ): StepHandler<StepExecutionError> {
   return (context) =>
     Effect.tryPromise({
       try: async () => {
         const agentName = step.agent;
         if (!agentName) {
-          throw new Error(`Step "${step.id}" has no agent configured.`);
+          throw new Error(`Step "${context.stepId}" has no agent configured.`);
         }
-        const agent = await loadAgent(options.factoryRoot, agentName);
+        const agent = await loadAgent(options.factoryRoot, options.projectRoot, agentName);
         const issue = context.issue
           ? await readIssueFile(options.projectRoot, context.issue)
           : undefined;
-        const pull =
-          context.pr !== undefined && options.gh && options.repo
-            ? await readPull(options.gh, options.repo, context.pr)
-            : undefined;
+        const { pull } = context;
         const basePrompt = buildPrompt(agent, {
           ...(issue === undefined ? {} : { issue }),
           ...(pull === undefined ? {} : { pull }),
@@ -102,22 +112,25 @@ function agentHandler(
           `## Workflow step: ${context.workflow}/${context.stepId} (round ${context.round}/${context.maxRounds}, revision ${context.revision})`,
           step.skill ? `Use skill: ${step.skill}` : '',
           step.prompt ?? '',
-          'Return exit code 0 for pass or non-zero for fail.',
+          context.headSha
+            ? `Use the pinned PR head \`${context.headSha}\` for this step. ${rework ? 'Use it as the starting point for rework.' : 'Use the exact commit for diffs, checks, and stage markers. Do not resolve the PR head again.'}`
+            : '',
+          'End your final response with one standalone line: WORKFLOW_OUTCOME: pass, WORKFLOW_OUTCOME: fail, or WORKFLOW_OUTCOME: cancel. You may add a short note on that line.',
         ]
           .filter(Boolean)
           .join('\n\n');
-        const exitCode = await runAgent({
+        const { stdout, exitCode } = await runAgent({
           agent,
           prompt: `${stepHeader}\n\n${basePrompt}`,
           root: context.root,
           env: options.env ?? process.env,
+          captureOutput: true,
         });
-        const outcome: Outcome = exitCode === 0 ? 'pass' : 'fail';
-        return { outcome };
+        return parseStepOutcome(stdout, exitCode, true);
       },
       catch: (error) =>
         new StepExecutionError({
-          stepId: step.id,
+          stepId: context.stepId,
           message: error instanceof Error ? error.message : String(error),
         }),
     });
@@ -150,4 +163,55 @@ export function buildDefaultHandlers(
     ];
   });
   return Object.fromEntries(entries);
+}
+
+export function buildWorkflowHooks(definition: WorkflowDefinition, options: HandlerBuilderOptions) {
+  const { gh, repo, dryRun } = options;
+  const { onFailAgent } = definition;
+  return {
+    ...(gh && repo
+      ? {
+          readRoundPull: (pr: number) =>
+            Effect.tryPromise({
+              try: () => readPull(gh, repo, pr),
+              catch: (error) =>
+                new StepExecutionError({
+                  stepId: 'read-pr',
+                  message: error instanceof Error ? error.message : String(error),
+                }),
+            }),
+        }
+      : {}),
+    ...(onFailAgent === undefined
+      ? {}
+      : {
+          onRoundReset: (
+            context: Parameters<StepHandler>[0],
+            previousRound: ReadonlyArray<{
+              stepId: string;
+              outcome: Outcome;
+              note?: string;
+            }>,
+          ) => {
+            if (dryRun) {
+              return Effect.succeed({ outcome: 'pass' as const, note: 'dry-run' });
+            }
+            const feedback = previousRound
+              .filter((entry) => entry.outcome === 'fail')
+              .map((entry) => `- ${entry.stepId}: ${entry.note ?? 'failed without a note'}`)
+              .join('\n');
+            return agentHandler(
+              {
+                agent: onFailAgent,
+                prompt: [
+                  'Address the failed checks from this round. If reviewing a PR, deliver the fixes to its branch before the next round.',
+                  feedback,
+                ].join('\n'),
+              },
+              options,
+              true,
+            )(context);
+          },
+        }),
+  };
 }

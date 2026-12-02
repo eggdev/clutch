@@ -201,16 +201,17 @@ describe('clutch workflow CLI command', () => {
     mkdirSync(path.join(root, 'factory/workflows'), { recursive: true });
     writeFileSync(
       path.join(root, 'factory/workflows/sample.machine.ts'),
-      `export const workflowConfig = {
-        name: 'sample',
+      `export function workflowSpec() {
+        return { name: 'sample', execution: 'parallel', maxRounds: 2,
+          steps: [
+            { id: 'zeta', dependsOn: [], required: true },
+            { id: 'alpha', dependsOn: [], required: true },
+          ] };
+      }
+      export const workflowBindings = {
         description: 'Sample factory workflow',
-        execution: 'parallel',
-        maxRounds: 2,
-        steps: [
-          { id: 'zeta', dependsOn: [], required: true },
-          { id: 'alpha', dependsOn: [], required: true },
-        ],
-      } as const;\n`,
+        steps: { zeta: { command: ['true'] }, alpha: { command: ['true'] } },
+      };`,
     );
 
     const logs: Array<string> = [];

@@ -35,6 +35,16 @@ describe('workflow kernel machine', () => {
     expect(eligibleStepIds(reviewSpecs, state, 'sequential')).toEqual(['council']);
   });
 
+  test('sorts by UTF-16 code units rather than locale or Unicode code point', () => {
+    const specs = ['a', 'Z', '😀', '\uE000', 'a-1'].map((id) => ({
+      id,
+      dependsOn: [],
+      required: true,
+    }));
+    const state = initialWorkflowState(specs, 1);
+    expect(eligibleStepIds(specs, state, 'parallel')).toEqual(['Z', 'a', 'a-1', '😀', '\uE000']);
+  });
+
   test('gates completion until every required step passes on the current revision', () => {
     let state = initialWorkflowState(reviewSpecs, 2);
     state = applyStepOutcome(reviewSpecs, state, 'council', 'pass');
@@ -84,7 +94,15 @@ describe('workflow kernel machine', () => {
       expect(isStepEligible(simplify, state)).toBe(false);
     }
 
+    expect(applyStepOutcome(implementSpecs, state, 'simplify', 'pass')).toBe(state);
+    expect(applyStepOutcome(implementSpecs, state, 'unknown', 'pass')).toBe(state);
     state = applyStepOutcome(implementSpecs, state, 'general', 'pass');
+    expect(state.steps).toEqual([
+      { id: 'general', status: 'pass', revision: 1 },
+      { id: 'simplify', status: 'pending', revision: 1 },
+      { id: 'prep-for-prod', status: 'pending', revision: 1 },
+    ]);
+    expect(applyStepOutcome(implementSpecs, state, 'general', 'pass')).toBe(state);
     expect(eligibleStepIds(implementSpecs, state, 'parallel')).toEqual(['simplify']);
 
     state = applyStepOutcome(implementSpecs, state, 'simplify', 'cancel');
@@ -99,14 +117,21 @@ describe('workflow schema validation', () => {
     const result = validateWorkflowConfig(
       {
         name: 'implement',
-        description: 'General pass, simplify pass and prep-for-prod.',
         execution: 'parallel',
         maxRounds: 2,
         steps: [
-          { id: 'general', dependsOn: [], required: true, agent: 'implement' },
-          { id: 'simplify', dependsOn: ['general'], required: true, agent: 'implement' },
-          { id: 'prep-for-prod', dependsOn: ['simplify'], required: true, agent: 'implement' },
+          { id: 'general', dependsOn: [], required: true },
+          { id: 'simplify', dependsOn: ['general'], required: true },
+          { id: 'prep-for-prod', dependsOn: ['simplify'], required: true },
         ],
+      },
+      {
+        description: 'General pass, simplify pass and prep-for-prod.',
+        steps: {
+          general: { agent: 'implement' },
+          simplify: { agent: 'implement' },
+          'prep-for-prod': { agent: 'implement' },
+        },
       },
       'implement',
     );
@@ -118,13 +143,17 @@ describe('workflow schema validation', () => {
     const cyclic = validateWorkflowConfig(
       {
         name: 'other',
-        description: 'Broken cycle',
         execution: 'parallel',
         maxRounds: 1,
         steps: [
           { id: 'alpha', dependsOn: ['beta'], required: true },
           { id: 'beta', dependsOn: ['alpha', 'missing'], required: false },
+          { id: 'beta', dependsOn: ['alpha'], required: false },
         ],
+      },
+      {
+        description: 'Broken cycle',
+        steps: { alpha: { agent: 'review' }, beta: { agent: 'review' } },
       },
       'review',
     );
@@ -132,5 +161,34 @@ describe('workflow schema validation', () => {
     expect(cyclic.problems.some((p) => p.key === 'name')).toBe(true);
     expect(cyclic.problems.some((p) => p.reason.includes('Unknown prerequisite'))).toBe(true);
     expect(cyclic.problems.some((p) => p.reason.includes('cycle'))).toBe(true);
+    expect(cyclic.problems.some((p) => p.reason.includes('more than once'))).toBe(true);
+  });
+  test('rejects missing, extra, non-runnable, and topology-changing bindings', () => {
+    const graph = {
+      name: 'audit',
+      execution: 'sequential',
+      maxRounds: 1,
+      steps: [{ id: 'audit', dependsOn: [], required: true }],
+    };
+    const mismatch = validateWorkflowConfig(graph, {
+      description: 'Audit.',
+      steps: { extra: { agent: 'review' } },
+    });
+    expect(mismatch.problems.map((problem) => problem.key)).toEqual([
+      'workflowBindings.steps.audit',
+      'workflowBindings.steps.extra',
+    ]);
+    for (const binding of [
+      { prompt: 'Only a prompt.' },
+      { command: [] },
+      { agent: 'review', required: false },
+    ]) {
+      expect(
+        validateWorkflowConfig(graph, {
+          description: 'Audit.',
+          steps: { audit: binding },
+        }).config,
+      ).toBeUndefined();
+    }
   });
 });

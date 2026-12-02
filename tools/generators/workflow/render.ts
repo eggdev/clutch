@@ -1,15 +1,12 @@
 import { execFileSync } from 'node:child_process';
-import { existsSync, unlinkSync } from 'node:fs';
+import { copyFileSync, existsSync, readFileSync, rmSync } from 'node:fs';
 import path from 'node:path';
 
 import type { Tree } from '@nx/devkit';
-import { names } from '@nx/devkit';
 import ts from 'typescript';
+import { parse } from 'yaml';
 
-export type WorkflowStepInput = {
-  readonly id: string;
-  readonly dependsOn: ReadonlyArray<string>;
-  readonly required: boolean;
+type StepBinding = {
   readonly description?: string;
   readonly agent?: string;
   readonly skill?: string;
@@ -17,11 +14,24 @@ export type WorkflowStepInput = {
   readonly prompt?: string;
 };
 
-export type WorkflowConfigInput = {
+type StepSpec = {
+  readonly id: string;
+  readonly dependsOn: ReadonlyArray<string>;
+  readonly required: boolean;
+};
+
+export type WorkflowStepInput = StepSpec & StepBinding;
+
+type WorkflowGraph = {
   readonly name: string;
-  readonly description: string;
   readonly execution: 'parallel' | 'sequential';
   readonly maxRounds: number;
+  readonly steps: ReadonlyArray<StepSpec>;
+};
+
+export type WorkflowConfigInput = Omit<WorkflowGraph, 'steps'> & {
+  readonly description: string;
+  readonly onFailAgent?: string;
   readonly steps: ReadonlyArray<WorkflowStepInput>;
 };
 
@@ -35,181 +45,119 @@ export function assertKebab(value: string, label: string) {
   }
 }
 
-const fieldName = (stepId: string) => names(stepId).propertyName;
-
-function escapeSingle(text: string) {
-  return text.replaceAll('\\', '\\\\').replaceAll("'", "\\'").replaceAll('\n', '\\n');
+export function workflowFactoryRoot(tree: Tree) {
+  const text = tree.read('clutch.yaml', 'utf-8');
+  const config = text === null ? null : (parse(text) as { factory?: { root?: unknown } } | null);
+  const root = config?.factory?.root ?? 'factory';
+  if (typeof root !== 'string' || !root.trim() || path.isAbsolute(root) || root.includes('\\')) {
+    throw new Error('factory.root must be a repository-relative path.');
+  }
+  const normalized = path.posix.normalize(root);
+  if (normalized === '..' || normalized.startsWith('../')) {
+    throw new Error('factory.root must stay inside the repository.');
+  }
+  return normalized;
 }
 
-function renderStepConfig(step: WorkflowStepInput): string {
-  const fields: Array<string> = [
-    `id: '${escapeSingle(step.id)}'`,
-    `dependsOn: [${step.dependsOn.map((dep) => `'${escapeSingle(dep)}'`).join(', ')}]`,
-    `required: ${step.required ? 'true' : 'false'}`,
+export function runnableBinding(
+  tree: Tree,
+  root: string,
+  agent: string | undefined,
+  command: ReadonlyArray<string> | undefined,
+): StepBinding {
+  const name = agent?.trim();
+  if (name) {
+    assertKebab(name, 'Agent name');
+    if (!tree.exists(path.posix.join(root, 'agents', name, 'agent.md'))) {
+      throw new Error(`No file ${path.posix.join(root, 'agents', name, 'agent.md')}.`);
+    }
+  }
+  if (command?.some((part) => !part.trim())) {
+    throw new Error('A command must not contain empty arguments.');
+  }
+  if (!name && !command?.length) {
+    throw new Error('A workflow step requires an agent or a command.');
+  }
+  return {
+    ...(name ? { agent: name } : {}),
+    ...(command?.length ? { command } : {}),
+  };
+}
+
+const graphTypes = `type WorkflowStepSpec = {
+  readonly id: string;
+  readonly dependsOn: ReadonlyArray<string>;
+  readonly required: boolean;
+};
+
+type WorkflowGraphSpec = {
+  readonly name: string;
+  readonly execution: 'parallel' | 'sequential';
+  readonly maxRounds: number;
+  readonly steps: ReadonlyArray<WorkflowStepSpec>;
+};`;
+
+function workflowParts(config: WorkflowConfigInput) {
+  const ids = new Set<string>();
+  const steps: Array<StepSpec> = [];
+  const bindings: Record<string, StepBinding> = {};
+  for (const { id, dependsOn, required, ...binding } of config.steps) {
+    assertKebab(id, 'Step name');
+    if (ids.has(id)) {
+      throw new Error(`Workflow "${config.name}" already declares step "${id}".`);
+    }
+    if (!binding.agent && !binding.command?.length) {
+      throw new Error(`Step "${id}" requires an agent or a command.`);
+    }
+    ids.add(id);
+    steps.push({ id, dependsOn: [...new Set(dependsOn)], required });
+    Object.defineProperty(bindings, id, { value: binding, enumerable: true });
+  }
+  return { steps, bindings };
+}
+
+function renderRegions(config: WorkflowConfigInput) {
+  const { steps, bindings } = workflowParts(config);
+  const { name, execution, maxRounds, description, onFailAgent } = config;
+  const contracts = [
+    `\\result.name === ${JSON.stringify(name)}`,
+    `\\result.execution === ${JSON.stringify(execution)}`,
+    `\\result.maxRounds === ${maxRounds} && \\result.maxRounds >= 1`,
+    `\\result.steps.length === ${steps.length}`,
+    ...steps.flatMap((step, i) => {
+      const at = `\\result.steps[${i}]`;
+      return [
+        `${at}.id === ${JSON.stringify(step.id)} && ${at}.required === ${step.required}`,
+        `${at}.dependsOn.length === ${step.dependsOn.length}`,
+        ...step.dependsOn.map((dep, j) => `${at}.dependsOn[${j}] === ${JSON.stringify(dep)}`),
+      ];
+    }),
   ];
-  if (step.description) {
-    fields.push(`description: '${escapeSingle(step.description)}'`);
-  }
-  if (step.agent) {
-    fields.push(`agent: '${escapeSingle(step.agent)}'`);
-  }
-  if (step.skill) {
-    fields.push(`skill: '${escapeSingle(step.skill)}'`);
-  }
-  if (step.command && step.command.length > 0) {
-    fields.push(`command: [${step.command.map((part) => `'${escapeSingle(part)}'`).join(', ')}]`);
-  }
-  if (step.prompt) {
-    fields.push(`prompt: '${escapeSingle(step.prompt)}'`);
-  }
-  return `    {\n      ${fields.join(',\n      ')},\n    }`;
+  return {
+    graph: [
+      'export function workflowSpec(): WorkflowGraphSpec {',
+      '  //@ verify',
+      '  //@ pure',
+      ...contracts.map((contract) => `  //@ ensures ${contract}`),
+      `  return ${JSON.stringify({ name, execution, maxRounds, steps }, null, 2).replaceAll('\n', '\n  ')};`,
+      '}',
+    ].join('\n'),
+    bindings: `export const workflowBindings = ${JSON.stringify({ description, onFailAgent, steps: bindings }, null, 2)} as const;`,
+  };
 }
 
-/**
- * Renders one canonical, self-contained LemmaScript-verified factory workflow file.
- * Both `@tools/generators:workflow` and `@tools/generators:workflow-step` use this
- * single renderer so there is never a redundant YAML/JSON workflow spec.
- */
 export function renderWorkflowMachine(config: WorkflowConfigInput): string {
-  const wf = names(config.name);
-  const P = wf.className;
-  const stepUnion = config.steps.map((s) => `'${escapeSingle(s.id)}'`).join(' | ');
-  const stateFields = config.steps
-    .map((s) => `  readonly ${fieldName(s.id)}: ${P}StepStatus;`)
-    .join('\n');
-  const pendingFields = config.steps.map((s) => `    ${fieldName(s.id)}: 'pending',`).join('\n');
-  const pendingEnsures = config.steps
-    .map((s) => `\\result.${fieldName(s.id)} === 'pending'`)
-    .join(' && ');
-  const requiredSteps = config.steps.filter((s) => s.required);
-  const requiredResultExpr = requiredSteps
-    .map((s) => `\\result.${fieldName(s.id)} === 'pass'`)
-    .join(' && ');
-  const setStepFields = config.steps
-    .map(
-      (s) =>
-        `    ${fieldName(s.id)}: step === '${escapeSingle(s.id)}' ? value : state.${fieldName(s.id)},`,
-    )
-    .join('\n');
-  const prereqChecks = config.steps
-    .filter((s) => s.dependsOn.length > 0)
-    .map((s) => {
-      const checks = s.dependsOn.map((dep) => `state.${fieldName(dep)} !== 'pass'`).join(' || ');
-      return `  if (step === '${escapeSingle(s.id)}' && (${checks})) {\n    return false;\n  }`;
-    })
-    .join('\n');
-  const completeExpr = requiredSteps.map((s) => `next.${fieldName(s.id)} === 'pass'`).join(' && ');
-
-  const configSteps = config.steps.map(renderStepConfig).join(',\n');
-
-  return [
-    '/** Ternary outcome returned by every workflow step. */',
-    `export type ${P}Outcome = 'pass' | 'fail' | 'cancel';`,
-    `export type ${P}StepStatus = 'pending' | 'pass' | 'fail' | 'cancel';`,
-    `export type ${P}StepId = ${stepUnion};`,
-    `export type ${P}Status = 'running' | 'passed' | 'failed' | 'cancelled';`,
-    '',
-    `export type ${P}State = {`,
-    `  readonly status: ${P}Status;`,
-    '  readonly revision: number;',
-    '  readonly round: number;',
-    '  readonly maxRounds: number;',
-    stateFields,
-    '};',
-    '',
-    '//@ skip',
-    'export const workflowConfig = {',
-    `  name: '${escapeSingle(config.name)}',`,
-    `  description: '${escapeSingle(config.description)}',`,
-    `  execution: '${config.execution}',`,
-    `  maxRounds: ${config.maxRounds},`,
-    '  steps: [',
-    `${configSteps},`,
-    '  ],',
-    '} as const;',
-    '',
-    `/** Updates one step field on \`state\` without altering other steps. */`,
-    `function set${P}Step(state: ${P}State, step: ${P}StepId, value: ${P}StepStatus): ${P}State {`,
-    '  //@ verify',
-    '  //@ pure',
-    '  return {',
-    '    ...state,',
-    setStepFields,
-    '  };',
-    '}',
-    '',
-    ...(prereqChecks
-      ? [
-          `/** Whether every prerequisite of \`step\` has passed on the current revision. */`,
-          `function canPass${P}Step(state: ${P}State, step: ${P}StepId): boolean {`,
-          '  //@ verify',
-          '  //@ pure',
-          prereqChecks,
-          '  return true;',
-          '}',
-          '',
-        ]
-      : []),
-    `/** Creates the initial ${config.name} workflow state. */`,
-    `export function initial${P}State(maxRounds: number): ${P}State {`,
-    '  //@ verify',
-    '  //@ pure',
-    '  //@ requires maxRounds >= 1',
-    "  //@ ensures \\result.status === 'running' && \\result.revision === 1 && \\result.round === 1 && \\result.round <= \\result.maxRounds",
-    `  //@ ensures ${pendingEnsures}`,
-    '  return {',
-    "    status: 'running',",
-    '    revision: 1,',
-    '    round: 1,',
-    '    maxRounds,',
-    pendingFields,
-    '  };',
-    '}',
-    '',
-    `/** Transitions the \`${config.name}\` workflow on one step outcome. */`,
-    `export function transition${P}(`,
-    `  state: ${P}State,`,
-    `  step: ${P}StepId,`,
-    `  outcome: ${P}Outcome,`,
-    `): ${P}State {`,
-    '  //@ verify',
-    '  //@ pure',
-    '  //@ requires state.round >= 1 && state.round <= state.maxRounds',
-    "  //@ ensures state.status !== 'running' ==> \\result === state",
-    "  //@ ensures state.status === 'running' && outcome === 'cancel' ==> \\result.status === 'cancelled'",
-    `  //@ ensures state.status === 'running' && \\result.status === 'passed' ==> (${requiredResultExpr})`,
-    `  //@ ensures state.status === 'running' && outcome === 'fail' && state.round < state.maxRounds ==> (\\result.status === 'running' && \\result.round === state.round + 1 && \\result.revision === state.revision + 1 && ${pendingEnsures})`,
-    "  //@ ensures state.status === 'running' && outcome === 'fail' && state.round >= state.maxRounds ==> \\result.status === 'failed'",
-    "  if (state.status !== 'running') {",
-    '    return state;',
-    '  }',
-    "  if (outcome === 'cancel') {",
-    `    return { ...set${P}Step(state, step, 'cancel'), status: 'cancelled' };`,
-    '  }',
-    "  if (outcome === 'fail') {",
-    '    if (state.round < state.maxRounds) {',
-    '      return {',
-    "        status: 'running',",
-    '        revision: state.revision + 1,',
-    '        round: state.round + 1,',
-    '        maxRounds: state.maxRounds,',
-    pendingFields.replaceAll(/^ {4}/gmu, '        '),
-    '      };',
-    '    }',
-    `    return { ...set${P}Step(state, step, 'fail'), status: 'failed' };`,
-    '  }',
-    ...(prereqChecks ? [`  if (!canPass${P}Step(state, step)) {\n    return state;\n  }`] : []),
-    `  const next = set${P}Step(state, step, 'pass');`,
-    `  const nextStatus: ${P}Status = ${completeExpr} ? 'passed' : 'running';`,
-    '  return { ...next, status: nextStatus };',
-    '}',
-    '',
-  ].join('\n');
+  const { graph, bindings } = renderRegions(config);
+  return `${graphTypes}\n\n${graph}\n\n//@ skip\n${bindings}\n`;
 }
 
-/** Evaluates a TypeScript AST literal expression (string, number, boolean, array, plain object). */
+/** Reads literal declarations without executing project code in Nx. */
 function evalLiteral(node: ts.Expression): unknown {
-  if (ts.isAsExpression(node) || ts.isParenthesizedExpression(node)) {
+  if (
+    ts.isAsExpression(node) ||
+    ts.isParenthesizedExpression(node) ||
+    ts.isSatisfiesExpression(node)
+  ) {
     return evalLiteral(node.expression);
   }
   if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) {
@@ -218,77 +166,149 @@ function evalLiteral(node: ts.Expression): unknown {
   if (ts.isNumericLiteral(node)) {
     return Number(node.text);
   }
-  if (node.kind === ts.SyntaxKind.TrueKeyword) {
-    return true;
-  }
-  if (node.kind === ts.SyntaxKind.FalseKeyword) {
-    return false;
+  if (node.kind === ts.SyntaxKind.TrueKeyword || node.kind === ts.SyntaxKind.FalseKeyword) {
+    return node.kind === ts.SyntaxKind.TrueKeyword;
   }
   if (ts.isArrayLiteralExpression(node)) {
     return node.elements.map((el) => evalLiteral(el));
   }
   if (ts.isObjectLiteralExpression(node)) {
-    const out: Record<string, unknown> = {};
-    for (const prop of node.properties) {
-      if (ts.isPropertyAssignment(prop)) {
-        const key =
-          ts.isIdentifier(prop.name) || ts.isStringLiteral(prop.name) ? prop.name.text : '';
-        if (key) {
-          out[key] = evalLiteral(prop.initializer);
-        }
+    const fields = node.properties.map((prop) => {
+      if (
+        !ts.isPropertyAssignment(prop) ||
+        !(ts.isIdentifier(prop.name) || ts.isStringLiteral(prop.name))
+      ) {
+        throw new Error(`Unsupported workflow property: ${prop.getText()}`);
       }
+      return [prop.name.text, evalLiteral(prop.initializer)] as const;
+    });
+    if (new Set(fields.map(([key]) => key)).size !== fields.length) {
+      throw new Error('Duplicate workflow object property.');
     }
-    return out;
+    return Object.fromEntries(fields);
   }
-  throw new Error(`Unsupported expression in workflowConfig: ${node.getText()}`);
+  throw new Error(`Unsupported workflow expression: ${node.getText()}`);
 }
 
-/** Extracts `workflowConfig` from an existing `<name>.machine.ts` source string using the TS AST. */
-export function parseWorkflowConfigSource(source: string, file: string): WorkflowConfigInput {
+function workflowSource(source: string, file: string) {
   const sf = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true);
-  for (const stmt of sf.statements) {
-    if (!ts.isVariableStatement(stmt)) {
-      continue;
-    }
-    for (const decl of stmt.declarationList.declarations) {
-      if (ts.isIdentifier(decl.name) && decl.name.text === 'workflowConfig' && decl.initializer) {
-        return evalLiteral(decl.initializer) as WorkflowConfigInput;
-      }
-    }
+  const graph = sf.statements.find(
+    (stmt) => ts.isFunctionDeclaration(stmt) && stmt.name?.text === 'workflowSpec',
+  );
+  if (!graph || !ts.isFunctionDeclaration(graph) || graph.body?.statements.length !== 1) {
+    throw new Error(`${file} must export a literal workflowSpec() graph to use workflow-step.`);
   }
-  throw new Error(`${file} does not export \`workflowConfig\`.`);
+  const ret = graph.body.statements[0];
+  if (!ret || !ts.isReturnStatement(ret) || !ret.expression) {
+    throw new Error(`${file} must return a literal workflowSpec() graph to use workflow-step.`);
+  }
+  const bindings = sf.statements.find((stmt) => {
+    if (!ts.isVariableStatement(stmt) || stmt.declarationList.declarations.length !== 1) {
+      return false;
+    }
+    const decl = stmt.declarationList.declarations[0];
+    return decl && ts.isIdentifier(decl.name) && decl.name.text === 'workflowBindings';
+  });
+  const initializer =
+    bindings && ts.isVariableStatement(bindings)
+      ? bindings.declarationList.declarations[0]?.initializer
+      : undefined;
+  if (!bindings || !initializer) {
+    throw new Error(`${file} must declare a standalone workflowBindings constant.`);
+  }
+  const spec = evalLiteral(ret.expression) as WorkflowGraph;
+  const metadata = evalLiteral(initializer) as {
+    description: string;
+    onFailAgent?: string;
+    steps: Record<string, StepBinding>;
+  };
+  const ids = new Set(spec.steps.map((step) => step.id));
+  if (ids.size !== spec.steps.length) {
+    throw new Error(`${file} has duplicate step IDs.`);
+  }
+  if (
+    Object.keys(metadata.steps).length !== ids.size ||
+    [...ids].some((id) => !Object.hasOwn(metadata.steps, id))
+  ) {
+    throw new Error(`${file} has missing or extra workflow step bindings.`);
+  }
+  const { description, onFailAgent, steps } = metadata;
+  const config: WorkflowConfigInput = {
+    name: spec.name,
+    execution: spec.execution,
+    maxRounds: spec.maxRounds,
+    description,
+    ...(onFailAgent === undefined ? {} : { onFailAgent }),
+    steps: spec.steps.map((step) => ({ ...steps[step.id], ...step })),
+  };
+  return { config, graph, bindings };
 }
 
-/** Ensures `entryPath` is listed once (sorted) in `LemmaScript-files.txt`. */
-export function ensureInProofManifest(tree: Tree, entryPath: string) {
+export function parseWorkflowConfigSource(source: string, file: string): WorkflowConfigInput {
+  return workflowSource(source, file).config;
+}
+
+/** Replaces only the graph and bindings, leaving other exports and helpers intact. */
+export function extendWorkflowSource(source: string, file: string, step: WorkflowStepInput) {
+  const { config, graph, bindings } = workflowSource(source, file);
+  const regions = renderRegions({ ...config, steps: [...config.steps, step] });
+  return [
+    { node: graph, replacement: regions.graph },
+    { node: bindings, replacement: regions.bindings },
+  ]
+    .toSorted((a, b) => b.node.getStart() - a.node.getStart())
+    .reduce(
+      (text, { node, replacement }) =>
+        text.slice(0, node.getStart()) + replacement + text.slice(node.getEnd()),
+      source,
+    );
+}
+
+/** Appends a manifest entry without moving or removing its existing comments. */
+export function ensureInProofManifest(tree: Tree, entryPath: string, creating = false) {
   const manifest = 'LemmaScript-files.txt';
   const existing = tree.read(manifest, 'utf-8') ?? '';
-  const lines = existing
-    .split('\n')
-    .map((line) => line.trim())
-    .filter(Boolean);
-  if (!lines.includes(entryPath)) {
-    lines.push(entryPath);
+  const seen = new Set<string>();
+  for (const line of existing.split('\n').map((raw) => raw.trim())) {
+    if (!line || line.startsWith('#')) {
+      continue;
+    }
+    const entry = line.split(/\s+/u)[0]?.replaceAll('\\', '/');
+    if (!entry) {
+      continue;
+    }
+    if (seen.has(entry) || (creating && entry === entryPath)) {
+      throw new Error(`${manifest}: duplicate entry ${entry}.`);
+    }
+    seen.add(entry);
   }
-  lines.sort((a, b) => a.localeCompare(b, 'en'));
-  tree.write(manifest, `${lines.join('\n')}\n`);
+  if (!seen.has(entryPath)) {
+    const separator = existing && !existing.endsWith('\n') ? '\n' : '';
+    tree.write(manifest, `${existing}${separator}${entryPath}\n`);
+  }
 }
 
-/** Formats the workflow file and regenerates its Dafny `.dfy` and `.dfy.gen` proofs. */
+/** Regenerates proof artifacts, using LemmaScript's merge for hand-edited Dafny. */
 export function afterWorkflowWrite(tree: Tree, machinePath: string) {
   return () => {
     const abs = path.join(tree.root, machinePath);
     execFileSync('bun', ['x', 'oxfmt', machinePath], { cwd: tree.root, stdio: 'inherit' });
-    const stem = abs.slice(0, -'.ts'.length);
-    for (const suffix of ['.dfy', '.dfy.gen']) {
-      const artifact = `${stem}${suffix}`;
-      if (existsSync(artifact)) {
-        unlinkSync(artifact);
-      }
+    const dfy = `${abs.slice(0, -'.ts'.length)}.dfy`;
+    const gen = `${dfy}.gen`;
+    const proofExists = existsSync(dfy);
+    if (proofExists && !existsSync(gen)) {
+      throw new Error(
+        `Cannot regenerate ${machinePath} safely without its existing .dfy.gen merge base.`,
+      );
     }
-    execFileSync('bun', ['x', 'lsc', 'gen', '--backend=dafny', machinePath], {
+    const edited = proofExists && !readFileSync(dfy).equals(readFileSync(gen));
+    execFileSync('bun', ['x', 'lsc', edited ? 'regen' : 'gen', '--backend=dafny', machinePath], {
       cwd: tree.root,
       stdio: 'inherit',
     });
+    if (proofExists && !edited) {
+      copyFileSync(gen, dfy);
+      rmSync(`${dfy}.base`, { force: true });
+    }
   };
 }

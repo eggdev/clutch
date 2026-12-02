@@ -18,13 +18,13 @@ export type Agent = {
 
 /** The facts of a pull request that a stage reads. */
 export type Pull = {
-  number: number;
-  title: string;
-  url: string;
-  head: string;
-  headRef: string;
-  baseRef: string;
-  body: string;
+  readonly number: number;
+  readonly title: string;
+  readonly url: string;
+  readonly head: string;
+  readonly headRef: string;
+  readonly baseRef: string;
+  readonly body: string;
 };
 
 /**
@@ -32,8 +32,8 @@ export type Pull = {
  * is missing, or when the factory check finds a problem in its file or in
  * models.yaml, so a run never starts with a model that the tree does not allow.
  */
-export async function loadAgent(root: string, name: string): Promise<Agent> {
-  const tree = await readTree(root);
+export async function loadAgent(root: string, projectRoot: string, name: string): Promise<Agent> {
+  const tree = await readTree(root, projectRoot);
   checkReferences(tree);
   const entry = tree.agents.find((agent) => agent.name === name);
   if (!entry) {
@@ -62,8 +62,8 @@ export async function loadAgent(root: string, name: string): Promise<Agent> {
 
 /** The issue file `.clutch/issues/<id>.md` under the project root. */
 export async function readIssueFile(project: string, id: string) {
-  if (!/^CL-\d{3}[a-z]?$/u.test(id)) {
-    throw new Error(`--issue takes an issue id such as CL-314, not ${id}.`);
+  if (!/^[A-Z][A-Z0-9]*-\d{3,}[a-z]?$/u.test(id)) {
+    throw new Error(`--issue takes an issue id such as CL-1002, not ${id}.`);
   }
   const file = path.join('.clutch', 'issues', `${id}.md`);
   try {

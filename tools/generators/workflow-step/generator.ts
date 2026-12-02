@@ -1,10 +1,14 @@
+import path from 'node:path';
+
 import type { Tree } from '@nx/devkit';
 import {
   afterWorkflowWrite,
   assertKebab,
   ensureInProofManifest,
   parseWorkflowConfigSource,
-  renderWorkflowMachine,
+  extendWorkflowSource,
+  runnableBinding,
+  workflowFactoryRoot,
 } from '@tools/generators/workflow/render.ts';
 import type { WorkflowStepInput } from '@tools/generators/workflow/render.ts';
 
@@ -14,6 +18,7 @@ export type WorkflowStepOptions = {
   readonly dependsOn?: string;
   readonly required?: boolean;
   readonly agent?: string;
+  readonly command?: ReadonlyArray<string>;
   readonly skill?: string;
   readonly prompt?: string;
 };
@@ -29,7 +34,8 @@ export function addWorkflowStep(tree: Tree, options: WorkflowStepOptions): strin
   assertKebab(workflowName, 'Workflow name');
   assertKebab(stepId, 'Step name');
 
-  const machinePath = `factory/workflows/${workflowName}.machine.ts`;
+  const root = workflowFactoryRoot(tree);
+  const machinePath = path.posix.join(root, 'workflows', `${workflowName}.machine.ts`);
   const source = tree.read(machinePath, 'utf-8');
   if (source === null) {
     throw new Error(
@@ -41,10 +47,14 @@ export function addWorkflowStep(tree: Tree, options: WorkflowStepOptions): strin
   if (existingIds.has(stepId)) {
     throw new Error(`Workflow "${workflowName}" already declares step "${stepId}".`);
   }
-  const dependsOn = (options.dependsOn ?? '')
-    .split(',')
-    .map((part) => part.trim())
-    .filter(Boolean);
+  const dependsOn = [
+    ...new Set(
+      (options.dependsOn ?? '')
+        .split(',')
+        .map((part) => part.trim())
+        .filter(Boolean),
+    ),
+  ];
   for (const dep of dependsOn) {
     assertKebab(dep, 'Prerequisite step');
     if (dep === stepId) {
@@ -56,13 +66,7 @@ export function addWorkflowStep(tree: Tree, options: WorkflowStepOptions): strin
       );
     }
   }
-  const agent = options.agent?.trim();
-  if (agent) {
-    assertKebab(agent, 'Agent name');
-    if (tree.exists('factory/agents') && !tree.exists(`factory/agents/${agent}/agent.md`)) {
-      throw new Error(`No file factory/agents/${agent}/agent.md.`);
-    }
-  }
+  const binding = runnableBinding(tree, root, options.agent, options.command);
   const skill = options.skill?.trim();
   if (skill) {
     assertKebab(skill, 'Skill name');
@@ -72,7 +76,7 @@ export function addWorkflowStep(tree: Tree, options: WorkflowStepOptions): strin
     id: stepId,
     dependsOn,
     required: options.required ?? true,
-    ...(agent ? { agent } : {}),
+    ...binding,
     ...(skill ? { skill } : {}),
     ...(prompt
       ? { prompt }
@@ -81,14 +85,9 @@ export function addWorkflowStep(tree: Tree, options: WorkflowStepOptions): strin
         }),
   };
 
-  tree.write(
-    machinePath,
-    renderWorkflowMachine({
-      ...config,
-      steps: [...config.steps, newStep],
-    }),
-  );
+  const updated = extendWorkflowSource(source, machinePath, newStep);
   ensureInProofManifest(tree, machinePath);
+  tree.write(machinePath, updated);
   return machinePath;
 }
 

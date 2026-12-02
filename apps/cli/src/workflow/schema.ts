@@ -5,25 +5,35 @@ import type { ExecutionMode, StepSpec } from '@/workflow/kernel.machine';
 
 const kebab = new RegExp(namePattern, 'u');
 
-const WorkflowStepSchema = Schema.Struct({
+const StepSpecSchema = Schema.Struct({
   id: Schema.String.check(Schema.isPattern(kebab)),
   dependsOn: Schema.Array(Schema.String.check(Schema.isPattern(kebab))),
   required: Schema.Boolean,
+});
+
+const StepBindingSchema = Schema.Struct({
   description: Schema.optional(Schema.String.check(Schema.isMinLength(1))),
   agent: Schema.optional(Schema.String.check(Schema.isPattern(kebab))),
   skill: Schema.optional(Schema.String.check(Schema.isPattern(kebab))),
-  command: Schema.optional(Schema.Array(Schema.String.check(Schema.isMinLength(1)))),
+  command: Schema.optional(
+    Schema.Array(Schema.String.check(Schema.isMinLength(1))).check(Schema.isMinLength(1)),
+  ),
   prompt: Schema.optional(Schema.String.check(Schema.isMinLength(1))),
 });
 
-export type WorkflowStepDefinition = typeof WorkflowStepSchema.Type;
+export type WorkflowStepDefinition = StepSpec & typeof StepBindingSchema.Type;
 
-const WorkflowConfigSchema = Schema.Struct({
+const WorkflowGraphSchema = Schema.Struct({
   name: Schema.String.check(Schema.isPattern(kebab)),
-  description: Schema.String.check(Schema.isMinLength(1)),
   execution: Schema.Literals(['parallel', 'sequential']),
   maxRounds: Schema.Number.check(Schema.isInt(), Schema.isGreaterThanOrEqualTo(1)),
-  steps: Schema.Array(WorkflowStepSchema),
+  steps: Schema.Array(StepSpecSchema),
+});
+
+const WorkflowBindingsSchema = Schema.Struct({
+  description: Schema.String.check(Schema.isMinLength(1)),
+  onFailAgent: Schema.optional(Schema.String.check(Schema.isPattern(kebab))),
+  steps: Schema.Record(Schema.String, StepBindingSchema),
 });
 
 export type WorkflowDefinition<StepIds extends string = string> = {
@@ -31,6 +41,7 @@ export type WorkflowDefinition<StepIds extends string = string> = {
   readonly description: string;
   readonly execution: ExecutionMode;
   readonly maxRounds: number;
+  readonly onFailAgent?: string | undefined;
   readonly steps: ReadonlyArray<WorkflowStepDefinition & StepSpec & { readonly id: StepIds }>;
 };
 
@@ -78,28 +89,53 @@ function findCycle(steps: ReadonlyArray<StepSpec>): Array<string> {
   return [];
 }
 
+function checkBindings(
+  seen: Set<string>,
+  bindings: typeof WorkflowBindingsSchema.Type.steps,
+  problems: Array<WorkflowValidationProblem>,
+) {
+  for (const id of seen) {
+    const binding = Object.hasOwn(bindings, id) ? bindings[id] : undefined;
+    if (!binding) {
+      problems.push({ key: `workflowBindings.steps.${id}`, reason: 'Missing step binding.' });
+    } else if (binding.agent === undefined && binding.command === undefined) {
+      problems.push({
+        key: `workflowBindings.steps.${id}`,
+        reason: 'A step binding must declare an agent or a command.',
+      });
+    }
+  }
+  for (const id of Object.keys(bindings)) {
+    if (!seen.has(id)) {
+      problems.push({
+        key: `workflowBindings.steps.${id}`,
+        reason: 'No matching step in workflowSpec().',
+      });
+    }
+  }
+}
+
 /**
  * Decodes and validates a workflow's single canonical configuration.
  * Checks schema shape, optional filename match, unique IDs, valid prerequisites,
  * at least one required step and acyclicity.
  */
 export function validateWorkflowConfig(
-  raw: unknown,
+  graph: unknown,
+  bindings: unknown,
   expectedName?: string,
 ): { readonly config?: WorkflowDefinition; readonly problems: Array<WorkflowValidationProblem> } {
-  let decoded: typeof WorkflowConfigSchema.Type;
-  try {
-    decoded = Schema.decodeUnknownSync(WorkflowConfigSchema)(raw);
-  } catch (error) {
-    return {
-      problems: [
-        {
-          key: 'workflowConfig',
-          reason: error instanceof Error ? error.message : String(error),
-        },
-      ],
-    };
+  const strict = { onExcessProperty: 'error' } as const;
+  const graphResult = Schema.decodeUnknownResult(WorkflowGraphSchema, strict)(graph);
+  if (graphResult._tag === 'Failure') {
+    return { problems: [{ key: 'workflowSpec', reason: String(graphResult.failure) }] };
   }
+  const bindingResult = Schema.decodeUnknownResult(WorkflowBindingsSchema, strict)(bindings);
+  if (bindingResult._tag === 'Failure') {
+    return { problems: [{ key: 'workflowBindings', reason: String(bindingResult.failure) }] };
+  }
+  const decoded = graphResult.success;
+  const metadata = bindingResult.success;
   const problems: Array<WorkflowValidationProblem> = [];
   if (expectedName !== undefined && decoded.name !== expectedName) {
     problems.push({
@@ -137,6 +173,7 @@ export function validateWorkflowConfig(
       }
     }
   }
+  checkBindings(seen, metadata.steps, problems);
   const cycle = findCycle(decoded.steps);
   if (cycle.length > 0) {
     problems.push({
@@ -147,5 +184,13 @@ export function validateWorkflowConfig(
   if (problems.length > 0) {
     return { problems };
   }
-  return { config: decoded, problems: [] };
+  return {
+    config: {
+      ...decoded,
+      description: metadata.description,
+      onFailAgent: metadata.onFailAgent,
+      steps: decoded.steps.map((step) => ({ ...metadata.steps[step.id], ...step })),
+    },
+    problems: [],
+  };
 }

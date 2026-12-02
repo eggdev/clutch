@@ -1,6 +1,12 @@
 import { Data, Effect } from 'effect';
 
-import { applyStepOutcome, eligibleStepIds, initialWorkflowState } from '@/workflow/kernel.machine';
+import type { Pull } from '@/agent/prompt';
+import {
+  applyStepOutcome,
+  eligibleStepIds,
+  initialWorkflowState,
+  stopAfterRework,
+} from '@/workflow/kernel.machine';
 import type {
   ExecutionMode,
   Outcome,
@@ -26,6 +32,8 @@ type StepContext = {
   readonly root: string;
   readonly issue?: string;
   readonly pr?: number;
+  readonly headSha?: string;
+  readonly pull?: Pull;
 };
 
 /** Effect handler that executes one workflow step and returns a ternary outcome. */
@@ -45,6 +53,7 @@ type WorkflowTraceEntry = {
   readonly round: number;
   readonly outcome: Outcome;
   readonly note?: string;
+  readonly headSha?: string;
 };
 
 /** Complete structured result returned after a workflow terminates. */
@@ -55,13 +64,14 @@ export type WorkflowRunResult = {
   readonly revision: number;
   readonly round: number;
   readonly maxRounds: number;
+  readonly headSha?: string;
   readonly steps: ReadonlyArray<StepRecord>;
   readonly trace: ReadonlyArray<WorkflowTraceEntry>;
 };
 
 /** Raised when the workflow runtime stalls or lacks a registered step handler. */
 export class WorkflowRunError extends Data.TaggedError('WorkflowRunError')<{
-  readonly kind: 'stalled' | 'missing-handler';
+  readonly kind: 'stalled' | 'missing-handler' | 'missing-pull-reader';
   readonly workflow: string;
   readonly stepId?: string;
   readonly revision: number;
@@ -83,8 +93,38 @@ export type RunWorkflowOptions<StepIds extends string, E = never, R = never> = {
   readonly execution?: ExecutionMode;
   readonly issue?: string;
   readonly pr?: number;
+  readonly readRoundPull?: (pr: number) => Effect.Effect<Pull, E, R>;
+  readonly onRoundReset?: (
+    context: StepContext,
+    previousRound: ReadonlyArray<WorkflowTraceEntry>,
+  ) => Effect.Effect<StepOutcomeResult, E, R>;
   readonly onStep?: (entry: WorkflowTraceEntry) => Effect.Effect<void>;
 };
+
+function roundContext(
+  options: Pick<RunWorkflowOptions<string>, 'definition' | 'root' | 'issue' | 'pr'>,
+  state: WorkflowState,
+  pull: Pull | undefined,
+): Omit<StepContext, 'stepId'> {
+  const { definition, root, issue, pr } = options;
+  return {
+    workflow: definition.name,
+    revision: state.revision,
+    round: state.round,
+    maxRounds: state.maxRounds,
+    root,
+    ...(issue === undefined ? {} : { issue }),
+    ...(pr === undefined ? {} : { pr }),
+    ...(pull === undefined ? {} : { pull, headSha: pull.head }),
+  };
+}
+
+function codeUnitOrder(a: string, b: string) {
+  if (a < b) {
+    return -1;
+  }
+  return a > b ? 1 : 0;
+}
 
 /**
  * Executes a verified workflow definition using Effect.
@@ -99,12 +139,29 @@ export function runWorkflow<StepIds extends string, E = never, R = never>(
   options: RunWorkflowOptions<StepIds, E, R>,
 ): Effect.Effect<WorkflowRunResult, E | WorkflowRunError, R> {
   return Effect.gen(function* () {
-    const { definition, handlers, root, issue, pr, onStep } = options;
+    const { definition, handlers, pr, onStep, onRoundReset, readRoundPull } = options;
     const execution = options.execution ?? definition.execution;
     let state: WorkflowState = initialWorkflowState(definition.steps, definition.maxRounds);
     const trace: Array<WorkflowTraceEntry> = [];
 
+    if (pr !== undefined && !readRoundPull) {
+      return yield* new WorkflowRunError({
+        kind: 'missing-pull-reader',
+        workflow: definition.name,
+        revision: state.revision,
+        round: state.round,
+        message: 'A PR workflow needs a PR reader to pin each round to a commit.',
+      });
+    }
+
+    let pull: Pull | undefined;
+    let pinnedRound = 0;
     while (state.status === 'running') {
+      if (pr !== undefined && readRoundPull && pinnedRound !== state.round) {
+        // The kernel already advanced the revision and cleared prior results on reset.
+        pull = yield* readRoundPull(pr);
+        pinnedRound = state.round;
+      }
       const eligible = eligibleStepIds(definition.steps, state, execution);
       if (eligible.length === 0) {
         return yield* new WorkflowRunError({
@@ -119,6 +176,18 @@ export function runWorkflow<StepIds extends string, E = never, R = never>(
       const currentRevision = state.revision;
       const currentRound = state.round;
       const concurrency = execution === 'parallel' ? 'unbounded' : 1;
+
+      const baseContext = roundContext(options, state, pull);
+      const record = (stepId: string, result: StepOutcomeResult) => {
+        const entry: WorkflowTraceEntry = {
+          stepId,
+          revision: currentRevision,
+          round: currentRound,
+          ...result,
+          ...(baseContext.headSha === undefined ? {} : { headSha: baseContext.headSha }),
+        };
+        return onStep ? Effect.as(onStep(entry), entry) : Effect.succeed(entry);
+      };
 
       const batch = yield* Effect.forEach(
         eligible,
@@ -135,27 +204,8 @@ export function runWorkflow<StepIds extends string, E = never, R = never>(
                 message: `No handler registered for step "${stepId}" in workflow "${definition.name}".`,
               });
             }
-            const result = yield* handler({
-              workflow: definition.name,
-              stepId,
-              revision: currentRevision,
-              round: currentRound,
-              maxRounds: definition.maxRounds,
-              root,
-              ...(issue === undefined ? {} : { issue }),
-              ...(pr === undefined ? {} : { pr }),
-            });
-            const entry: WorkflowTraceEntry = {
-              stepId,
-              revision: currentRevision,
-              round: currentRound,
-              outcome: result.outcome,
-              ...(result.note === undefined ? {} : { note: result.note }),
-            };
-            if (onStep) {
-              yield* onStep(entry);
-            }
-            return entry;
+            const result = yield* handler({ ...baseContext, stepId });
+            return yield* record(stepId, result);
           }),
         { concurrency },
       );
@@ -165,13 +215,31 @@ export function runWorkflow<StepIds extends string, E = never, R = never>(
       // Apply batch results deterministically: cancel > fail > pass, then alphabetical by stepId.
       const ordered = batch.toSorted(
         (a, b) =>
-          outcomeOrder[a.outcome] - outcomeOrder[b.outcome] ||
-          a.stepId.localeCompare(b.stepId, 'en'),
+          outcomeOrder[a.outcome] - outcomeOrder[b.outcome] || codeUnitOrder(a.stepId, b.stepId),
       );
       for (const entry of ordered) {
         state = applyStepOutcome(definition.steps, state, entry.stepId, entry.outcome);
         if (state.status !== 'running' || state.revision !== currentRevision) {
           break;
+        }
+      }
+      if (state.status === 'running' && state.round > currentRound && definition.onFailAgent) {
+        const stepId = 'round-rework';
+        if (!onRoundReset) {
+          return yield* new WorkflowRunError({
+            kind: 'missing-handler',
+            workflow: definition.name,
+            stepId,
+            revision: currentRevision,
+            round: currentRound,
+            message: `No rework handler registered for agent "${definition.onFailAgent}".`,
+          });
+        }
+        const previousRound = trace.filter((entry) => entry.round === currentRound);
+        const rework = yield* onRoundReset({ ...baseContext, stepId }, previousRound);
+        trace.push(yield* record(stepId, rework));
+        if (rework.outcome !== 'pass') {
+          state = stopAfterRework(state, rework.outcome);
         }
       }
     }
@@ -183,6 +251,7 @@ export function runWorkflow<StepIds extends string, E = never, R = never>(
       revision: state.revision,
       round: state.round,
       maxRounds: state.maxRounds,
+      ...(pull === undefined ? {} : { headSha: pull.head }),
       steps: state.steps,
       trace,
     };

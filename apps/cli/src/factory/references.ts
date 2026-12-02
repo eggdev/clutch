@@ -174,11 +174,19 @@ function checkBenchmarks(tree: Tree, agents: Set<string>, models: Map<string, Mo
 
 function checkWorkflows(tree: Tree, agents: Set<string>) {
   for (const workflow of tree.workflows) {
-    for (const [index, step] of (workflow.config?.steps ?? []).entries()) {
+    const rework = workflow.config?.onFailAgent;
+    if (rework !== undefined && !agents.has(rework)) {
+      tree.problems.push({
+        file: workflow.file,
+        key: 'workflowBindings.onFailAgent',
+        reason: `No folder agents/${rework}/ with an agent.md.`,
+      });
+    }
+    for (const step of workflow.config?.steps ?? []) {
       if (step.agent !== undefined && !agents.has(step.agent)) {
         tree.problems.push({
           file: workflow.file,
-          key: `steps[${index}].agent`,
+          key: `workflowBindings.steps.${step.id}.agent`,
           reason: `No folder agents/${step.agent}/ with an agent.md.`,
         });
       }

@@ -91,31 +91,74 @@ export function isStepEligible(spec: StepSpec, state: WorkflowState): boolean {
   );
 }
 
-/** Inserts `id` into an alphabetically sorted list while preserving sorted order. */
+/** The UTF-16 lexicographic order is total on distinct strings and transitive. */
+function stringOrder(a: string, b: string, c: string): boolean {
+  //@ verify
+  //@ ensures a !== b && !(a < b) ==> b < a
+  //@ ensures a < b && b < c ==> a < c
+  //@ decreases a.length
+  if (a.length > 0 && b.length > 0 && a[0] === b[0]) {
+    if (c.length > 0 && b[0] === c[0]) {
+      stringOrder(a.slice(1), b.slice(1), c.slice(1));
+    } else {
+      stringOrder(a.slice(1), b.slice(1), '');
+    }
+  }
+  return true;
+}
+
+/** Inserts a new ID into a strictly sorted list. */
 function insertSorted(sorted: ReadonlyArray<string>, id: string): Array<string> {
   //@ verify
+  //@ requires forall(i: int, forall(j: int, 0 <= i && i < j && j < sorted.length ==> sorted[i] < sorted[j]))
+  //@ requires !sorted.includes(id)
   //@ ensures \result.length === sorted.length + 1
-  const out: Array<string> = [];
-  let inserted = false;
+  //@ ensures forall(i: int, forall(j: int, 0 <= i && i < j && j < \result.length ==> \result[i] < \result[j]))
+  //@ ensures forall(value: string, \result.includes(value) === (sorted.includes(value) || value === id))
+  let position = 0;
   let i = 0;
   while (i < sorted.length) {
-    //@ invariant 0 <= i && i <= sorted.length
-    //@ invariant out.length === (inserted ? i + 1 : i)
+    //@ invariant 0 <= position && position <= i && i <= sorted.length
+    //@ invariant forall(j: int, 0 <= j && j < position ==> sorted[j] < id)
+    //@ invariant forall(j: int, position <= j && j < i ==> id < sorted[j])
     //@ decreases sorted.length - i
     const current = sorted[i];
     if (current !== undefined) {
-      if (!inserted && id < current) {
-        out.push(id);
-        inserted = true;
+      if (position < i) {
+        const firstAfter = sorted[position];
+        if (firstAfter !== undefined) {
+          //@ assert id < firstAfter && firstAfter < current
+          stringOrder(id, firstAfter, current);
+          //@ assert id < current
+        }
+      } else if (!(id < current)) {
+        //@ assert id !== current
+        stringOrder(id, current, '');
+        //@ assert current < id
+        position += 1;
       }
-      out.push(current);
     }
     i += 1;
   }
-  if (!inserted) {
-    out.push(id);
-  }
+  const out = [...sorted.slice(0, position), id, ...sorted.slice(position)];
+  //@ assert forall(j: int, 0 <= j && j < position ==> out[j] === sorted[j])
+  //@ assert out[position] === id
+  //@ assert forall(j: int, position < j && j < out.length ==> out[j] === sorted[j - 1])
   return out;
+}
+
+/** Whether an eligible spec for the given ID occurs within the scanned prefix. */
+function eligibleInPrefix(
+  specs: ReadonlyArray<StepSpec>,
+  state: WorkflowState,
+  id: string,
+  count: number,
+): boolean {
+  //@ verify
+  //@ pure
+  //@ requires 0 <= count && count <= specs.length
+  //@ ensures \result === exists(i: int, 0 <= i && i < count && specs[i].id === id && isStepEligible(specs[i], state))
+  return specs.slice(0, count).some((spec) => spec.id === id && isStepEligible(spec, state));
 }
 
 /** Returns eligible step IDs sorted alphabetically; sequential mode returns at most the first step. */
@@ -125,7 +168,10 @@ export function eligibleStepIds(
   mode: ExecutionMode,
 ): Array<string> {
   //@ verify
+  //@ requires forall(i: int, forall(j: int, 0 <= i && i < j && j < specs.length ==> specs[i].id !== specs[j].id))
   //@ ensures state.status !== 'running' ==> \result.length === 0
+  //@ ensures forall(id: string, \result.includes(id) ==> eligibleInPrefix(specs, state, id, specs.length))
+  //@ ensures forall(i: int, forall(j: int, 0 <= i && i < j && j < \result.length ==> \result[i] < \result[j]))
   //@ ensures mode === 'sequential' ==> \result.length <= 1
   if (state.status !== 'running') {
     return [];
@@ -134,9 +180,13 @@ export function eligibleStepIds(
   let i = 0;
   while (i < specs.length) {
     //@ invariant 0 <= i && i <= specs.length
+    //@ invariant forall(j: int, forall(k: int, 0 <= j && j < k && k < sorted.length ==> sorted[j] < sorted[k]))
+    //@ invariant forall(id: string, sorted.includes(id) ==> eligibleInPrefix(specs, state, id, i))
     //@ decreases specs.length - i
     const spec = specs[i];
     if (spec !== undefined && isStepEligible(spec, state)) {
+      //@ assert !eligibleInPrefix(specs, state, spec.id, i)
+      //@ assert eligibleInPrefix(specs, state, spec.id, i + 1)
       sorted = insertSorted(sorted, spec.id);
     }
     i += 1;
@@ -157,11 +207,13 @@ function setStepStatus(
 ): Array<StepRecord> {
   //@ verify
   //@ ensures \result.length === steps.length
+  //@ ensures forall(i: int, 0 <= i && i < steps.length && steps[i].id !== stepId ==> \result[i] === steps[i])
   const next: Array<StepRecord> = [];
   let i = 0;
   while (i < steps.length) {
     //@ invariant 0 <= i && i <= steps.length
     //@ invariant next.length === i
+    //@ invariant forall(j: int, 0 <= j && j < i && steps[j].id !== stepId ==> next[j] === steps[j])
     //@ decreases steps.length - i
     const record = steps[i];
     if (record !== undefined) {
@@ -265,6 +317,9 @@ export function applyStepOutcome(
   //@ ensures state.status !== 'running' ==> \result === state
   //@ ensures state.status === 'running' && outcome === 'cancel' ==> \result.status === 'cancelled'
   //@ ensures \result.round >= state.round && \result.round <= \result.maxRounds
+  //@ ensures \result.maxRounds === state.maxRounds
+  //@ ensures outcome === 'pass' && exists(i: int, 0 <= i && i < specs.length && specs[i].id === stepId && !isStepEligible(specs[i], state)) ==> \result === state
+  //@ ensures outcome === 'pass' && !exists(i: int, 0 <= i && i < specs.length && specs[i].id === stepId && isStepEligible(specs[i], state)) ==> \result === state
   //@ ensures \result.status === 'passed' && state.status === 'running' ==> allRequiredPassed(specs, \result)
   //@ ensures state.status === 'running' && outcome === 'fail' && state.round < state.maxRounds ==> \result.status === 'running' && \result.round === state.round + 1 && \result.revision === state.revision + 1 && forall(i: int, 0 <= i && i < \result.steps.length ==> \result.steps[i].status === 'pending' && \result.steps[i].revision === \result.revision)
   //@ ensures state.status === 'running' && outcome === 'fail' && state.round >= state.maxRounds ==> \result.status === 'failed'
@@ -299,6 +354,12 @@ export function applyStepOutcome(
       steps: setStepStatus(state.steps, stepId, 'fail', state.revision),
     };
   }
+  if (
+    !eligibleInPrefix(specs, state, stepId, specs.length) ||
+    specs.some((spec) => spec.id === stepId && !isStepEligible(spec, state))
+  ) {
+    return state;
+  }
   const updated: WorkflowState = {
     status: 'running',
     revision: state.revision,
@@ -316,4 +377,18 @@ export function applyStepOutcome(
     };
   }
   return updated;
+}
+
+/** Stops a running workflow when its rework handler cannot prepare the next round. */
+export function stopAfterRework(state: WorkflowState, outcome: 'fail' | 'cancel'): WorkflowState {
+  //@ verify
+  //@ pure
+  //@ requires state.round <= state.maxRounds
+  //@ ensures state.status !== 'running' ==> \result === state
+  //@ ensures state.status === 'running' ==> \result.status === (outcome === 'fail' ? 'failed' : 'cancelled')
+  //@ ensures \result.round <= \result.maxRounds
+  if (state.status !== 'running') {
+    return state;
+  }
+  return { ...state, status: outcome === 'fail' ? 'failed' : 'cancelled' };
 }

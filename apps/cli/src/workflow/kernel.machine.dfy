@@ -72,6 +72,20 @@ lemma isStepEligible_ensures(spec: StepSpec, state: WorkflowState)
 {
 }
 
+function eligibleInPrefix(specs: seq<StepSpec>, state: WorkflowState, id: string, count: int): bool
+  requires (0 <= count)
+  requires (count <= |specs|)
+{
+  (exists spec :: spec in specs[0..count] && ((spec.id == id) && isStepEligible(spec, state)))
+}
+
+lemma eligibleInPrefix_ensures(specs: seq<StepSpec>, state: WorkflowState, id: string, count: int)
+  requires (0 <= count)
+  requires (count <= |specs|)
+  ensures (eligibleInPrefix(specs, state, id, count) == exists i: int :: ((((0 <= i) && (i < count)) && (specs[i].id == id)) && isStepEligible(specs[i], state)))
+{
+}
+
 function remainingRounds(state: WorkflowState): int
   requires (state.round >= 1)
   requires (state.round <= state.maxRounds)
@@ -87,39 +101,95 @@ lemma remainingRounds_ensures(state: WorkflowState)
 {
 }
 
-method insertSorted(sorted: seq<string>, id: string) returns (res: seq<string>)
-  ensures (|res| == (|sorted| + 1))
+function stopAfterRework(state: WorkflowState, outcome: string): WorkflowState
+  requires (state.round <= state.maxRounds)
 {
-  var out: seq<string> := [];
-  var inserted := false;
+  if (!state.status.running?) then
+    state
+  else
+    state.(status := (if (outcome == "fail") then WorkflowStatus.failed else WorkflowStatus.cancelled))
+}
+
+lemma stopAfterRework_ensures(state: WorkflowState, outcome: string)
+  requires (state.round <= state.maxRounds)
+  ensures ((!state.status.running?) ==> (stopAfterRework(state, outcome) == state))
+  ensures (state.status.running? ==> (stopAfterRework(state, outcome).status == (if (outcome == "fail") then WorkflowStatus.failed else WorkflowStatus.cancelled)))
+  ensures (stopAfterRework(state, outcome).round <= stopAfterRework(state, outcome).maxRounds)
+{
+}
+
+method stringOrder(a: string, b: string, c: string) returns (res: bool)
+  ensures ((a != b) ==> !(JSStringLt(a, b)) ==> JSStringLt(b, a))
+  ensures (JSStringLt(a, b) ==> JSStringLt(b, c) ==> JSStringLt(a, c))
+  decreases |a|
+{
+  if (((|a| > 0) && (|b| > 0)) && ([a[0]] == [b[0]])) {
+    if ((|c| > 0) && ([b[0]] == [c[0]])) {
+      var i_t0 := stringOrder(a[1..], b[1..], c[1..]);
+      var _ := i_t0;
+    } else {
+      var i_t1 := stringOrder(a[1..], b[1..], "");
+      var _ := i_t1;
+    }
+  }
+  return true;
+}
+
+method insertSorted(sorted: seq<string>, id: string) returns (res: seq<string>)
+  requires forall i: int, j: int :: ((0 <= i) ==> (i < j) ==> (j < |sorted|) ==> JSStringLt(sorted[i], sorted[j]))
+  requires !((id in sorted))
+  ensures (|res| == (|sorted| + 1))
+  ensures forall i: int, j: int :: ((0 <= i) ==> (i < j) ==> (j < |res|) ==> JSStringLt(res[i], res[j]))
+  ensures forall value :: ((value in res) == ((value in sorted) || (value == id)))
+{
+  var position := 0;
   var i := 0;
   while (i < |sorted|)
-    invariant (0 <= i)
+    invariant (0 <= position)
+    invariant (position <= i)
     invariant (i <= |sorted|)
-    invariant (|out| == (if inserted then (i + 1) else i))
+    invariant forall j: int :: ((0 <= j) ==> (j < position) ==> JSStringLt(sorted[j], id))
+    invariant forall j: int :: ((position <= j) ==> (j < i) ==> JSStringLt(id, sorted[j]))
     decreases (|sorted| - i)
   {
     var current := (if ((0 <= i) && (i < |sorted|)) then Option.Some(sorted[i]) else Option.None);
     match current {
       case Some(i_current_val) =>
-        if (!(inserted) && JSStringLt(id, i_current_val)) {
-          out := (out + [id]);
-          inserted := true;
+        if (position < i) {
+          var firstAfter := (if ((0 <= position) && (position < |sorted|)) then Option.Some(sorted[position]) else Option.None);
+          match firstAfter {
+            case Some(i_firstAfter_val) =>
+              assert (JSStringLt(id, i_firstAfter_val) && JSStringLt(i_firstAfter_val, i_current_val));
+              var i_t2 := stringOrder(id, i_firstAfter_val, i_current_val);
+              var _ := i_t2;
+              assert JSStringLt(id, i_current_val);
+            case None =>
+
+          }
+        } else if !(JSStringLt(id, i_current_val)) {
+          assert (id != i_current_val);
+          var i_t3 := stringOrder(id, i_current_val, "");
+          var _ := i_t3;
+          assert JSStringLt(i_current_val, id);
+          position := (position + 1);
         }
-        out := (out + [i_current_val]);
       case None =>
 
     }
     i := (i + 1);
   }
-  if !(inserted) {
-    out := (out + [id]);
-  }
+  var out := ((sorted[0..position] + [id]) + sorted[position..]);
+  assert forall j: int :: ((0 <= j) ==> (j < position) ==> (out[j] == sorted[j]));
+  assert (out[position] == id);
+  assert forall j: int :: ((position < j) ==> (j < |out|) ==> (out[j] == sorted[(j - 1)]));
   return out;
 }
 
 method eligibleStepIds(specs: seq<StepSpec>, state: WorkflowState, mode: ExecutionMode) returns (res: seq<string>)
+  requires forall i: int, j: int :: ((0 <= i) ==> (i < j) ==> (j < |specs|) ==> (specs[i].id != specs[j].id))
   ensures ((!state.status.running?) ==> (|res| == 0))
+  ensures forall id :: ((id in res) ==> eligibleInPrefix(specs, state, id, |specs|))
+  ensures forall i: int, j: int :: ((0 <= i) ==> (i < j) ==> (j < |res|) ==> JSStringLt(res[i], res[j]))
   ensures (mode.sequential? ==> (|res| <= 1))
 {
   if (!state.status.running?) {
@@ -130,13 +200,17 @@ method eligibleStepIds(specs: seq<StepSpec>, state: WorkflowState, mode: Executi
   while (i < |specs|)
     invariant (0 <= i)
     invariant (i <= |specs|)
+    invariant forall j: int, k: int :: ((0 <= j) ==> (j < k) ==> (k < |sorted|) ==> JSStringLt(sorted[j], sorted[k]))
+    invariant forall id :: ((id in sorted) ==> eligibleInPrefix(specs, state, id, i))
     decreases (|specs| - i)
   {
     var spec := (if ((0 <= i) && (i < |specs|)) then Option.Some(specs[i]) else Option.None);
     match spec {
       case Some(i_spec_val) =>
-        var i_t0 := isStepEligible(i_spec_val, state);
-        if i_t0 {
+        var i_t4 := isStepEligible(i_spec_val, state);
+        if i_t4 {
+          assert !(eligibleInPrefix(specs, state, i_spec_val.id, i));
+          assert eligibleInPrefix(specs, state, i_spec_val.id, (i + 1));
           sorted := insertSorted(sorted, i_spec_val.id);
         }
       case None =>
@@ -153,6 +227,7 @@ method eligibleStepIds(specs: seq<StepSpec>, state: WorkflowState, mode: Executi
 
 method setStepStatus(steps: seq<StepRecord>, stepId: string, status: StepStatus, revision: int) returns (res: seq<StepRecord>)
   ensures (|res| == |steps|)
+  ensures forall i: int :: ((0 <= i) ==> (i < |steps|) ==> (steps[i].id != stepId) ==> (res[i] == steps[i]))
 {
   var next: seq<StepRecord> := [];
   var i := 0;
@@ -160,6 +235,7 @@ method setStepStatus(steps: seq<StepRecord>, stepId: string, status: StepStatus,
     invariant (0 <= i)
     invariant (i <= |steps|)
     invariant (|next| == i)
+    invariant forall j: int :: ((0 <= j) ==> (j < i) ==> (steps[j].id != stepId) ==> (next[j] == steps[j]))
     decreases (|steps| - i)
   {
     var record := (if ((0 <= i) && (i < |steps|)) then Option.Some(steps[i]) else Option.None);
@@ -239,6 +315,9 @@ method applyStepOutcome(specs: seq<StepSpec>, state: WorkflowState, stepId: stri
   ensures (state.status.running? ==> outcome.cancel? ==> res.status.cancelled?)
   ensures (res.round >= state.round)
   ensures (res.round <= res.maxRounds)
+  ensures (res.maxRounds == state.maxRounds)
+  ensures (outcome.pass? ==> (exists i: int :: ((((0 <= i) && (i < |specs|)) && (specs[i].id == stepId)) && !(isStepEligible(specs[i], state)))) ==> (res == state))
+  ensures (outcome.pass? ==> !(exists i: int :: ((((0 <= i) && (i < |specs|)) && (specs[i].id == stepId)) && isStepEligible(specs[i], state))) ==> (res == state))
   ensures (res.status.passed? ==> state.status.running? ==> allRequiredPassed(specs, res))
   ensures (state.status.running? ==> outcome.fail? ==> (state.round < state.maxRounds) ==> (((res.status.running? && (res.round == (state.round + 1))) && (res.revision == (state.revision + 1))) && forall i: int :: ((0 <= i) ==> (i < |res.steps|) ==> (res.steps[i].status.pending? && (res.steps[i].revision == res.revision)))))
   ensures (state.status.running? ==> outcome.fail? ==> (state.round >= state.maxRounds) ==> res.status.failed?)
@@ -247,22 +326,26 @@ method applyStepOutcome(specs: seq<StepSpec>, state: WorkflowState, stepId: stri
     return state;
   }
   if outcome.cancel? {
-    var i_t1 := setStepStatus(state.steps, stepId, StepStatus.cancel, state.revision);
-    return WorkflowState(WorkflowStatus.cancelled, state.revision, state.round, state.maxRounds, i_t1);
+    var i_t5 := setStepStatus(state.steps, stepId, StepStatus.cancel, state.revision);
+    return WorkflowState(WorkflowStatus.cancelled, state.revision, state.round, state.maxRounds, i_t5);
   }
   if outcome.fail? {
     if (state.round < state.maxRounds) {
       var nextRevision := (state.revision + 1);
-      var i_t2 := resetStepsForRevision(state.steps, nextRevision);
-      return WorkflowState(WorkflowStatus.running, nextRevision, (state.round + 1), state.maxRounds, i_t2);
+      var i_t6 := resetStepsForRevision(state.steps, nextRevision);
+      return WorkflowState(WorkflowStatus.running, nextRevision, (state.round + 1), state.maxRounds, i_t6);
     }
-    var i_t3 := setStepStatus(state.steps, stepId, StepStatus.fail, state.revision);
-    return WorkflowState(WorkflowStatus.failed, state.revision, state.round, state.maxRounds, i_t3);
+    var i_t7 := setStepStatus(state.steps, stepId, StepStatus.fail, state.revision);
+    return WorkflowState(WorkflowStatus.failed, state.revision, state.round, state.maxRounds, i_t7);
   }
-  var i_t4 := setStepStatus(state.steps, stepId, StepStatus.pass, state.revision);
-  var updated := WorkflowState(WorkflowStatus.running, state.revision, state.round, state.maxRounds, i_t4);
-  var i_t5 := allRequiredPassed(specs, updated);
-  if i_t5 {
+  var i_t8 := eligibleInPrefix(specs, state, stepId, |specs|);
+  if (!(i_t8) || (exists spec :: spec in specs && ((spec.id == stepId) && !(isStepEligible(spec, state))))) {
+    return state;
+  }
+  var i_t9 := setStepStatus(state.steps, stepId, StepStatus.pass, state.revision);
+  var updated := WorkflowState(WorkflowStatus.running, state.revision, state.round, state.maxRounds, i_t9);
+  var i_t10 := allRequiredPassed(specs, updated);
+  if i_t10 {
     return WorkflowState(WorkflowStatus.passed, updated.revision, updated.round, updated.maxRounds, updated.steps);
   }
   return updated;
