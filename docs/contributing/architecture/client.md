@@ -35,8 +35,8 @@ Web components take their colors from `theme.css`.
 Define props, Models and Messages with Schema. Keep `init`, `update` and
 `view` pure. Commands own writes; keyed Subscriptions own ongoing work.
 Services are supplied with Layers. Only composition roots and tests run an
-Effect. Read the guide shipped with the installed Effect UI snapshot before
-changing a component; preview APIs can change between commits.
+Effect. Read the guide shipped with the installed Effect release before
+changing a component; preview APIs can change between releases.
 
 The Model holds interaction state. Fetched records stay in queries, and
 durable records and queued changes stay in the object pool. Do not copy
@@ -329,10 +329,11 @@ virtual lists, animation, SSR/hydration, keep-alive children and development
 tools. Use these when a feature needs them. This starter keeps account data
 local-first and renders its web routes in the browser.
 
-Read documentation at the installed snapshot. The source for this migration is
-[Effect UI's guide](https://github.com/Effect-TS/ui/blob/1b89db4f3f99ea4996fc6b5065a0c3a25c728fad/LLMS.md),
-[the HTML kit](https://github.com/Effect-TS/ui/blob/1b89db4f3f99ea4996fc6b5065a0c3a25c728fad/packages/ui-kit/README.md)
-and [the native host](https://github.com/Effect-TS/ui/blob/1b89db4f3f99ea4996fc6b5065a0c3a25c728fad/packages/ui-native/README.md).
+Read documentation at the installed release. `effect` ships Effect UI as
+`effect/ui`, with the HTML host at `effect/ui/html` and the HTML kit at
+`effect/ui/kit`; its guide is `node_modules/effect/ai-docs/src/90_ui/`. The
+native host is `@effect/ui-native`, documented in
+`node_modules/@effect/ui-native/README.md`.
 The [Effect documentation](https://effect.website/docs/) covers service Layers,
 structured concurrency, resource safety, typed errors, streams and testing.
 Check APIs against the pinned Effect 4 types before adopting an example.

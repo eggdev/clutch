@@ -8,13 +8,13 @@ How the repository checks its npm dependencies. Both checks run in
 Each dependency is pinned to an exact version in its `package.json`. An
 upgrade is a reviewed change. These are the template's core pins:
 
-| Package                                                                  | Version    |
-| ------------------------------------------------------------------------ | ---------- |
-| `effect`, `@effect/platform-bun`, `@effect/sql-pg`, `@effect/sql-pglite` | 4.1.6      |
-| `drizzle-orm`, `drizzle-kit`                                             | 1.0.0-rc.5 |
-| `react` (native peer)                                                    | 19.3.1     |
-| `vite`                                                                   | 8.3.5      |
-| `tailwindcss`, `@tailwindcss/vite`                                       | 4.3.3      |
+| Package                                                                                       | Version    |
+| --------------------------------------------------------------------------------------------- | ---------- |
+| `effect`, `@effect/platform-bun`, `@effect/sql-pg`, `@effect/sql-pglite`, `@effect/ui-native` | 4.2.0      |
+| `drizzle-orm`, `drizzle-kit`                                                                  | 1.0.0-rc.5 |
+| `react` (native peer)                                                                         | 19.3.1     |
+| `vite`                                                                                        | 8.3.5      |
+| `tailwindcss`, `@tailwindcss/vite`                                                            | 4.3.3      |
 
 [Renovate](#renovate) opens the upgrade PRs.
 
@@ -114,10 +114,18 @@ present as the native platform's peer dependency. Application code uses
 Effect UI instead of React components. The web app has no React dependency.
 The One and vxrn patches and NativeWind overrides are removed.
 
-## Effect UI snapshots
+## Effect UI
 
-Effect UI is a public preview without an npm release. All UI packages use
-immutable pkg.pr.new URLs at one full commit SHA. This is an exception to
-the npm-version-only policy. Keep the snapshots aligned and verify both
-platforms on each upgrade. The npm dependencies retain the three-day
-minimum release age. The root UI override resolves snapshot peer ranges.
+The `effect` package ships Effect UI: `effect/ui`, the HTML host
+`effect/ui/html`, the HTML kit `effect/ui/kit` and their `testing` modules.
+The native host is `@effect/ui-native`, released with `effect` at the same
+version. Keep every `effect` and `@effect/*` package at one version, and
+verify both platforms on each upgrade.
+
+## Release-age exclusions
+
+`minimumReleaseAgeExcludes` in `bunfig.toml` lets the named packages install
+before they are 3 days old. Each exclusion needs the owner's approval, a
+comment with its reason and removal date, and a tracker issue that removes
+it on that date. The Effect 4.2.0 packages are excluded until 2026-12-05
+(CL-1001).
