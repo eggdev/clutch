@@ -27,6 +27,12 @@ const hostObjects = new Set([
 ]);
 const globals = new Set(['window', 'globalThis', 'self']);
 const functions = new Set(['ArrowFunctionExpression', 'FunctionExpression', 'FunctionDeclaration']);
+/**
+ * A shared logic module types `$` of each update handler with `Update` from
+ * this module, and a host spreads the handlers into its `make` from another
+ * file. A function whose first parameter has that type is an update handler.
+ */
+const updateModule = '@repo/application/ui/update';
 const member = (node) => (node?.computed ? node.property?.value : node?.property?.name);
 const key = (node) => (node?.computed ? node.key?.value : (node?.key?.name ?? node?.key?.value));
 
@@ -59,6 +65,7 @@ function componentImports(program) {
   const effect = new Set();
   const effectNamespaces = new Set();
   const directRunners = new Set();
+  const updateTypes = new Set();
   function record(specifier, source) {
     const local = specifier.local.name;
     const imported = specifier.imported?.name;
@@ -94,14 +101,19 @@ function componentImports(program) {
     }
   }
   for (const node of program.body) {
-    if (node.type !== 'ImportDeclaration' || node.importKind === 'type') {
+    if (node.type !== 'ImportDeclaration') {
       continue;
     }
     for (const specifier of node.specifiers) {
-      record(specifier, node.source.value);
+      if (node.source.value === updateModule && specifier.imported?.name === 'Update') {
+        updateTypes.add(specifier.local.name);
+      }
+      if (node.importKind !== 'type' && specifier.importKind !== 'type') {
+        record(specifier, node.source.value);
+      }
     }
   }
-  return { ui, uiNamespaces, hosts, effect, effectNamespaces, directRunners };
+  return { ui, uiNamespaces, hosts, effect, effectNamespaces, directRunners, updateTypes };
 }
 
 export function pureComponentCallbacks(context) {
@@ -114,8 +126,16 @@ export function pureComponentCallbacks(context) {
           .filter((variable) => variable.defs.length === 0)
           .flatMap((variable) => variable.references.map((reference) => reference.identifier)),
       ]);
-      const { ui, uiNamespaces, hosts, effect, effectNamespaces, directRunners } =
+      const { ui, uiNamespaces, hosts, effect, effectNamespaces, directRunners, updateTypes } =
         componentImports(program);
+      const updateHandler = (node) => {
+        const type = node.params?.[0]?.typeAnnotation?.typeAnnotation;
+        return (
+          type?.type === 'TSTypeReference' &&
+          type.typeName?.type === 'Identifier' &&
+          updateTypes.has(type.typeName.name)
+        );
+      };
       const bindingOf = (node) => {
         if (node?.type !== 'Identifier') {
           return null;
@@ -272,6 +292,9 @@ export function pureComponentCallbacks(context) {
         }
       };
       walk(program, (node) => {
+        if (functions.has(node.type) && updateHandler(node)) {
+          check(node);
+        }
         if (node.type !== 'CallExpression' || node.callee.type !== 'MemberExpression') {
           return;
         }

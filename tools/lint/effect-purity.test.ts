@@ -55,6 +55,26 @@ test('shared component frame helpers reject async callbacks, storage and timers'
   ).toEqual([diagnostic, diagnostic, diagnostic]);
 });
 
+test('shared logic handlers typed with Update reject async callbacks, storage and timers', async () => {
+  expect(
+    await check(
+      [
+        "import { Component } from 'effect/ui';",
+        "import type { Update } from '@repo/application/ui/update';",
+        'const Def = Component.define({});',
+        'export const logic = {',
+        '  update: {',
+        "    Saved: ($: Update<typeof Def>) => localStorage.setItem('saved', $.model),",
+        '    Waited: async ($: Update<typeof Def>) => $.model,',
+        '    Ticked: function ($: Update<typeof Def>) { setTimeout(() => {}, 1); return $.model; },',
+        '    Plain: ($: Update<typeof Def>) => $.model,',
+        '  },',
+        '};',
+      ].join('\n'),
+    ),
+  ).toEqual([diagnostic, diagnostic, diagnostic]);
+});
+
 test('named callbacks and native hosts retain the same purity boundary', async () => {
   expect(
     await check(
