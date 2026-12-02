@@ -62,7 +62,7 @@ function componentImports(program) {
   function record(specifier, source) {
     const local = specifier.local.name;
     const imported = specifier.imported?.name;
-    if (source === '@effect/ui') {
+    if (source === 'effect/ui') {
       if (imported === 'Component') {
         ui.add(local);
       }
@@ -70,11 +70,11 @@ function componentImports(program) {
         uiNamespaces.add(local);
       }
     }
-    if (source === '@effect/ui/Component') {
+    if (source === 'effect/ui/Component') {
       ui.add(local);
     }
     if (
-      (source === '@effect/ui/html' && imported === 'Html') ||
+      (source === 'effect/ui/html' && imported === 'Html') ||
       source === '@effect/ui-native/Native'
     ) {
       hosts.add(local);

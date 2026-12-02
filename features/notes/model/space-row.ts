@@ -1,11 +1,12 @@
-import { Command, Component, UiSchema } from '@effect/ui';
 import { OpenNotes } from '@features/notes/gate';
 import { joinSpace, leaveSpace } from '@repo/access/contract/access';
 import { MembershipIds } from '@repo/access/ui/membership-ids';
 import { Space } from '@repo/access/ui/space';
+import type { Message, Update } from '@repo/application/ui/update';
 import { ClientSync } from '@repo/sync/ui/client';
 import { PendingTransaction } from '@repo/sync/ui/pending-transaction';
 import { Effect, Layer, Schema } from 'effect';
+import { Command, Component, UiSchema } from 'effect/ui';
 
 export const SpaceRowMessage = UiSchema.TaggedEnum({
   ClickedOpen: {},
@@ -57,18 +58,15 @@ const SpaceRowDef = Component.define(spaceRowDefinition);
 export const spaceRowLogic = {
   init: SpaceRowDef.init(() => ({ transactionId: null })),
   update: {
-    ClickedOpen: SpaceRowDef.update('ClickedOpen', ($) =>
-      $.run(OpenNotes.make({ spaceId: $.props.id })),
-    ),
-    ClickedJoin: SpaceRowDef.update('ClickedJoin', ($) =>
+    ClickedOpen: ($: Update<typeof SpaceRowDef>) => $.run(OpenNotes.make({ spaceId: $.props.id })),
+    ClickedJoin: ($: Update<typeof SpaceRowDef>) =>
       $.run(ChangeMembership.make({ spaceId: $.props.id, joining: true })),
-    ),
-    ClickedLeave: SpaceRowDef.update('ClickedLeave', ($) =>
+    ClickedLeave: ($: Update<typeof SpaceRowDef>) =>
       $.run(ChangeMembership.make({ spaceId: $.props.id, joining: false })),
-    ),
-    CompletedChange: SpaceRowDef.update('CompletedChange', ($, { transactionId }) =>
-      $.evolve({ transactionId }),
-    ),
+    CompletedChange: (
+      $: Update<typeof SpaceRowDef>,
+      { transactionId }: Message<typeof SpaceRowDef, 'CompletedChange'>,
+    ) => $.evolve({ transactionId }),
   },
 };
 export const spaceRowLayers = Layer.mergeAll(

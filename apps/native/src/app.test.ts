@@ -1,6 +1,4 @@
-import * as NativeRouter from '@effect/ui-native/NativeRouter';
 import { TestDevice } from '@effect/ui-native/testing';
-import { Locator, Play, TestHost } from '@effect/ui/testing';
 import { generalSpaceId } from '@repo/access/contract/access';
 import { accessClient } from '@repo/access/runtime/client';
 import { AppRoute } from '@repo/application/ui/routes';
@@ -11,22 +9,23 @@ import { createPool } from '@repo/sync/runtime/pool';
 import { ClientSync } from '@repo/sync/ui/client';
 import { createReportLog, ReportLog } from '@repo/sync/ui/report-log';
 import { Deferred, Effect, Fiber, Layer } from 'effect';
+import { RouterStack } from 'effect/ui';
+import { Locator, Play, TestHost } from 'effect/ui/testing';
 import { expect, test } from 'vitest';
 
 import { App, routed } from '@/src/app';
 
-const mount = (props: Effect.Success<ReturnType<typeof NativeRouter.props<typeof AppRoute>>>) =>
+const mount = (props: Effect.Success<ReturnType<typeof RouterStack.props<typeof AppRoute>>>) =>
   Play.make(App, props);
 
-const button = (label: string): Locator.Locator => ({
-  description: `button ${label}`,
-  all: (root) =>
+const button = (label: string): Locator.Locator =>
+  Locator.make(`button ${label}`, (root) =>
     Locator.elements(root).filter(
       (node) =>
         node.props?.['accessibilityRole'] === 'button' &&
         node.props?.['accessibilityLabel'] === label,
     ),
-});
+  );
 
 // main.ts mounts the app through `routed`. The mount returns once the root is up, so this proves that the
 // Router still hears Back after that, as the iOS edge swipe needs too: both pop the Router's history.
@@ -49,7 +48,7 @@ test('Back returns from notes to Home after the mount returns', async () => {
         const mounted = yield* Deferred.make<Effect.Success<ReturnType<typeof mount>>>();
         const app = yield* Effect.forkScoped(
           routed(
-            NativeRouter.props(AppRoute).pipe(
+            RouterStack.props(AppRoute).pipe(
               Effect.flatMap(mount),
               Effect.flatMap((play) => Deferred.succeed(mounted, play)),
             ),

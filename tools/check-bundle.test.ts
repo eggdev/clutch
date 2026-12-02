@@ -42,9 +42,9 @@ const dist = (modules: Modules, later = ['node_modules/effect/dist/Effect.js']) 
 });
 
 const few: Modules = {
-  entry: ['apps/web/lib/start.ts', 'node_modules/@effect/ui/dist/Component.js'],
+  entry: ['apps/web/lib/start.ts', 'node_modules/effect/dist/ui/Component.js'],
   // The bundler can put one module in two chunks. It counts once.
-  vendor: ['node_modules/@effect/ui/dist/Component.js', 'node_modules/idb/build.js'],
+  vendor: ['node_modules/effect/dist/ui/Component.js', 'node_modules/idb/build.js'],
   notes: ['features/notes/web/notes-screen.ts'],
 };
 
@@ -172,7 +172,10 @@ test('a web app still requires a module budget', async () => {
   await inRepo(
     {
       'clutch.yaml': '{}',
-      'apps/web/package.json': JSON.stringify({ dependencies: { '@effect/ui': '*' } }),
+      'apps/web/package.json': JSON.stringify({
+        dependencies: { effect: '*' },
+        nx: { tags: ['platform:web'] },
+      }),
     },
     (root) => {
       expect(() => checkBundle(root)).toThrow('Set bundle.max_modules');

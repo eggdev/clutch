@@ -1,5 +1,6 @@
-import { Component } from '@effect/ui';
+import type { Update } from '@repo/application/ui/update';
 import { Schema } from 'effect';
+import { Component } from 'effect/ui';
 
 const <%= className %>Model = Schema.Null;
 const <%= className %>Message = Schema.Never;
@@ -11,5 +12,5 @@ export const <%= propertyName %>Definition = {
 const Definition = Component.define(<%= propertyName %>Definition);
 export const <%= propertyName %>Logic = {
   init: Definition.init(() => null),
-  update: Definition.update(($) => $.model),
+  update: ($: Update<typeof Definition>) => $.model,
 };

@@ -1,7 +1,7 @@
-import { Query } from '@effect/ui';
 import { noteRecord } from '@repo/notes/contract/notes';
 import { clientQuery, recordIds } from '@repo/sync/ui/client';
 import { Schema } from 'effect';
+import { Query } from 'effect/ui';
 
 export class NoteIds extends Query.StreamService<NoteIds>()('notes/NoteIds', {
   args: { spaceId: Schema.String },

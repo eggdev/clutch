@@ -28,6 +28,7 @@ export async function workspace(): Promise<Tree> {
   tree.write(verificationFile, JSON.stringify({ name: 'acme', flows: {} }));
   for (const name of [
     'effect',
+    '@effect/ui-native',
     'drizzle-orm',
     'drizzle-kit',
     'vitest',

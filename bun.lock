@@ -16,7 +16,7 @@
         "@types/bun": "1.4.3",
         "@types/node": "22.20.5",
         "@typescript/native-preview": "7.0.0-dev.20260707.2",
-        "effect": "4.1.6",
+        "effect": "4.2.0",
         "knip": "6.39.0",
         "lint-staged": "17.6.0",
         "nx": "23.3.0",
@@ -34,12 +34,12 @@
     "apps/api": {
       "name": "api",
       "dependencies": {
-        "@effect/platform-bun": "4.1.6",
+        "@effect/platform-bun": "4.2.0",
         "@repo/access": "workspace:*",
         "@repo/identity": "workspace:*",
         "@repo/notes": "workspace:*",
         "@repo/sync": "workspace:*",
-        "effect": "4.1.6",
+        "effect": "4.2.0",
       },
     },
     "apps/cli": {
@@ -50,7 +50,7 @@
       "dependencies": {
         "@clack/prompts": "1.8.1",
         "@repo/journeys": "workspace:*",
-        "effect": "4.1.6",
+        "effect": "4.2.0",
         "yaml": "2.9.1",
       },
     },
@@ -66,8 +66,7 @@
     "apps/native": {
       "name": "native",
       "dependencies": {
-        "@effect/ui": "https://pkg.pr.new/Effect-TS/ui/@effect/ui@1b89db4f3f99ea4996fc6b5065a0c3a25c728fad",
-        "@effect/ui-native": "https://pkg.pr.new/Effect-TS/ui/@effect/ui-native@1b89db4f3f99ea4996fc6b5065a0c3a25c728fad",
+        "@effect/ui-native": "4.2.0",
         "@features/notes": "workspace:*",
         "@op-engineering/op-sqlite": "19.0.2",
         "@repo/access": "workspace:*",
@@ -75,7 +74,7 @@
         "@repo/design-system": "workspace:*",
         "@repo/notes": "workspace:*",
         "@repo/sync": "workspace:*",
-        "effect": "4.1.6",
+        "effect": "4.2.0",
         "expo": "58.1.0",
         "expo-constants": "58.0.16",
         "expo-crypto": "58.0.4",
@@ -95,14 +94,13 @@
     "apps/web": {
       "name": "web",
       "dependencies": {
-        "@effect/ui": "https://pkg.pr.new/Effect-TS/ui/@effect/ui@1b89db4f3f99ea4996fc6b5065a0c3a25c728fad",
         "@features/notes": "workspace:*",
         "@repo/access": "workspace:*",
         "@repo/application": "workspace:*",
         "@repo/design-system": "workspace:*",
         "@repo/notes": "workspace:*",
         "@repo/sync": "workspace:*",
-        "effect": "4.1.6",
+        "effect": "4.2.0",
       },
       "devDependencies": {
         "@tailwindcss/vite": "4.3.3",
@@ -114,15 +112,13 @@
     "features/notes": {
       "name": "@features/notes",
       "dependencies": {
-        "@effect/ui": "https://pkg.pr.new/Effect-TS/ui/@effect/ui@1b89db4f3f99ea4996fc6b5065a0c3a25c728fad",
-        "@effect/ui-kit": "https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@1b89db4f3f99ea4996fc6b5065a0c3a25c728fad",
-        "@effect/ui-native": "https://pkg.pr.new/Effect-TS/ui/@effect/ui-native@1b89db4f3f99ea4996fc6b5065a0c3a25c728fad",
+        "@effect/ui-native": "4.2.0",
         "@repo/access": "workspace:*",
         "@repo/application": "workspace:*",
         "@repo/design-system": "workspace:*",
         "@repo/notes": "workspace:*",
         "@repo/sync": "workspace:*",
-        "effect": "4.1.6",
+        "effect": "4.2.0",
       },
       "devDependencies": {
         "@repo/journeys": "workspace:*",
@@ -134,11 +130,10 @@
     "packages/access": {
       "name": "@repo/access",
       "dependencies": {
-        "@effect/ui": "https://pkg.pr.new/Effect-TS/ui/@effect/ui@1b89db4f3f99ea4996fc6b5065a0c3a25c728fad",
         "@repo/identity": "workspace:*",
         "@repo/sync": "workspace:*",
         "drizzle-orm": "1.0.0-rc.5",
-        "effect": "4.1.6",
+        "effect": "4.2.0",
       },
       "devDependencies": {
         "drizzle-kit": "1.0.0-rc.5",
@@ -147,25 +142,23 @@
     "packages/application": {
       "name": "@repo/application",
       "dependencies": {
-        "@effect/ui": "https://pkg.pr.new/Effect-TS/ui/@effect/ui@1b89db4f3f99ea4996fc6b5065a0c3a25c728fad",
-        "@effect/ui-native": "https://pkg.pr.new/Effect-TS/ui/@effect/ui-native@1b89db4f3f99ea4996fc6b5065a0c3a25c728fad",
+        "@effect/ui-native": "4.2.0",
         "@repo/design-system": "workspace:*",
         "@repo/sync": "workspace:*",
-        "effect": "4.1.6",
+        "effect": "4.2.0",
       },
     },
     "packages/design-system": {
       "name": "@repo/design-system",
       "dependencies": {
-        "@effect/ui": "https://pkg.pr.new/Effect-TS/ui/@effect/ui@1b89db4f3f99ea4996fc6b5065a0c3a25c728fad",
-        "@effect/ui-kit": "https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@1b89db4f3f99ea4996fc6b5065a0c3a25c728fad",
-        "@effect/ui-native": "https://pkg.pr.new/Effect-TS/ui/@effect/ui-native@1b89db4f3f99ea4996fc6b5065a0c3a25c728fad",
+        "@effect/ui-native": "4.2.0",
+        "effect": "4.2.0",
       },
     },
     "packages/identity": {
       "name": "@repo/identity",
       "dependencies": {
-        "effect": "4.1.6",
+        "effect": "4.2.0",
       },
     },
     "packages/journeys": {
@@ -177,12 +170,11 @@
     "packages/notes": {
       "name": "@repo/notes",
       "dependencies": {
-        "@effect/ui": "https://pkg.pr.new/Effect-TS/ui/@effect/ui@1b89db4f3f99ea4996fc6b5065a0c3a25c728fad",
         "@repo/access": "workspace:*",
         "@repo/identity": "workspace:*",
         "@repo/sync": "workspace:*",
         "drizzle-orm": "1.0.0-rc.5",
-        "effect": "4.1.6",
+        "effect": "4.2.0",
       },
       "devDependencies": {
         "drizzle-kit": "1.0.0-rc.5",
@@ -194,14 +186,13 @@
     "packages/sync": {
       "name": "@repo/sync",
       "dependencies": {
-        "@effect/sql-pg": "4.1.6",
-        "@effect/sql-pglite": "4.1.6",
-        "@effect/ui": "https://pkg.pr.new/Effect-TS/ui/@effect/ui@1b89db4f3f99ea4996fc6b5065a0c3a25c728fad",
+        "@effect/sql-pg": "4.2.0",
+        "@effect/sql-pglite": "4.2.0",
         "@electric-sql/pglite": "0.5.13",
         "@op-engineering/op-sqlite": "19.0.2",
         "@repo/identity": "workspace:*",
         "drizzle-orm": "1.0.0-rc.5",
-        "effect": "4.1.6",
+        "effect": "4.2.0",
         "expo-crypto": "58.0.4",
         "idb": "8.0.4",
       },
@@ -219,7 +210,6 @@
     },
   },
   "overrides": {
-    "@effect/ui": "https://pkg.pr.new/Effect-TS/ui/@effect/ui@1b89db4f3f99ea4996fc6b5065a0c3a25c728fad",
     "minimatch": "11.0.9",
     "undici": "7.30.1",
   },
@@ -468,19 +458,15 @@
 
     "@csstools/selector-specificity": ["@csstools/selector-specificity@6.0.1", "", { "peerDependencies": { "postcss-selector-parser": "^7.1.1" } }, "sha512-MBuqFIIvqk4S593MGAskTkPpEUUzZNvGzh8mMxEwl3oHwjQlXmqHEDxNbN3Y0Tsh+xjmem4GZjeg7I0qkwBivg=="],
 
-    "@effect/platform-bun": ["@effect/platform-bun@4.1.6", "", { "dependencies": { "@effect/platform-node-shared": "4.1.6" }, "peerDependencies": { "effect": "^4.1.6" } }, "sha512-5CINIx/JuIO/VTXbfFtKV+eCzEwXGPcUJD1nnuTQDxx7oYHPcc+g3gJylBt1oKxXrAqhwR3Gxq4oTs4n21OCRQ=="],
+    "@effect/platform-bun": ["@effect/platform-bun@4.2.0", "", { "dependencies": { "@effect/platform-node-shared": "4.2.0" }, "peerDependencies": { "effect": "^4.2.0" } }, "sha512-cfkZD1TAMFbLqujyMjTrMKiawBS3I6Yaf8piaGXdZvGSyMXYjnGoQaqxi0RB8BG53MWnGnEgprWgQUm/8Rzd9w=="],
 
-    "@effect/platform-node-shared": ["@effect/platform-node-shared@4.1.6", "", { "dependencies": { "@types/ws": "^8.18.2", "ws": "^8.23.0" }, "peerDependencies": { "effect": "^4.1.6" } }, "sha512-RWKHX5TEZet2KC/NlBu5prBkZT30m6h8YTSWfJM0wIw0BNMkfEzCuH6N5HOw8mUudclWp5z1XTzsZ7xg0h+6Qw=="],
+    "@effect/platform-node-shared": ["@effect/platform-node-shared@4.2.0", "", { "dependencies": { "@types/ws": "^8.18.2", "ws": "^8.23.1" }, "peerDependencies": { "effect": "^4.2.0" } }, "sha512-jDUwIMXXv+K0cGVg/3P/rFeDNbmPZw1gMwLBXIl8YWo4tExNtE2BI6fSpiFG2ivF8vQ80ee9IZZ0D2YMoTXIEg=="],
 
-    "@effect/sql-pg": ["@effect/sql-pg@4.1.6", "", { "peerDependencies": { "effect": "^4.1.6" } }, "sha512-+mLjay2zQ73rQsD9uotTcbb6E/XRnWnCaP7MZvHtb7SRpHfkw9E5QzF6YPYVoTBvXpCUmuE42Oe0nXyLB/Iq4g=="],
+    "@effect/sql-pg": ["@effect/sql-pg@4.2.0", "", { "peerDependencies": { "effect": "^4.2.0" } }, "sha512-NDVY4mmoD3xU2QYH7lfafWYPRkAKwsIJWjEY1bEl0FybMqrjDBs+/P2jxbSpH9yoPu7Luq8/E9b+4sAefelTzQ=="],
 
-    "@effect/sql-pglite": ["@effect/sql-pglite@4.1.6", "", { "dependencies": { "@electric-sql/pglite": "^0.5.17" }, "peerDependencies": { "effect": "^4.1.6" } }, "sha512-aIWTiT5mXX0o1I5TH/SDZKwpcLm9+7LGyyFLbxme+HLrt/2QKAr5NS5BCqLZrN2uKIUMhlfn9N0sYi0XzxiDDw=="],
+    "@effect/sql-pglite": ["@effect/sql-pglite@4.2.0", "", { "dependencies": { "@electric-sql/pglite": "^0.5.17" }, "peerDependencies": { "effect": "^4.2.0" } }, "sha512-eiom/2vnlpUPazrCcjzPvJ5w8vyYegN2tQnQgHxddkK4IA/qd4S1dLiDIQrcSkrZrJ+n1i7kmQBP5oKXLZFFgg=="],
 
-    "@effect/ui": ["@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@1b89db4f3f99ea4996fc6b5065a0c3a25c728fad", { "peerDependencies": { "effect": "^4.1.4" } }, "sha512-HpNxFSE0KR1OJPRHcv/4KF2TcrkxW6c8GThRN5LbcZERwKtzebXWeCw3HP4BxfLT3gygkWdSHQld/z9gtJ0WwA=="],
-
-    "@effect/ui-kit": ["@effect/ui-kit@https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@1b89db4f3f99ea4996fc6b5065a0c3a25c728fad", { "peerDependencies": { "@effect/ui": "^0.0.0", "effect": "^4.1.6" } }, "sha512-jP/tg12PeqR0m7he8dSXLjkWUkwP79XCsCib7nEqF1W+ptg2QuhyD5xzizCyr3oVkSY8Mms0ab3TZZOyUQUGTQ=="],
-
-    "@effect/ui-native": ["@effect/ui-native@https://pkg.pr.new/Effect-TS/ui/@effect/ui-native@1b89db4f3f99ea4996fc6b5065a0c3a25c728fad", { "peerDependencies": { "@effect/ui": "^0.0.0", "effect": "^4.1.4", "flow-remove-types": "^2.343.0", "react-native": ">=0.88.0", "sucrase": "^3.35.1", "vite": "^8.0.0" }, "optionalPeers": ["flow-remove-types", "sucrase", "vite"] }, "sha512-jfjQ0nZjykHBKCEFk/f2c6dvxJY4rEwyvPvOIHYL9Z+E2IWgZD9kaPiGJjjVOvQWKyZnaILkYt5Y7/5AXKwsfw=="],
+    "@effect/ui-native": ["@effect/ui-native@4.2.0", "", { "peerDependencies": { "effect": "^4.2.0", "flow-remove-types": "^2.343.0", "react-native": ">=0.83.0", "react-native-macos": ">=0.83.0", "sucrase": "^3.35.1", "vite": "^8.0.0" }, "optionalPeers": ["flow-remove-types", "react-native-macos", "sucrase", "vite"] }, "sha512-wiOAtf3bZD/07VHk4cXv2t1CHg89urIlHypHp301iWYcOAQEcNOtp2iQK5pH1gNlQcYGI8StzMg/bvgWDPK8mw=="],
 
     "@electric-sql/pglite": ["@electric-sql/pglite@0.5.13", "", {}, "sha512-4rZuxK1k07w6sSpJzjMri0B9+HuXuC7V9pxVB51pR0T9KPqXg6TD0mdaEwBA9rkcL4jdht4tGDf/wYzAiGhT7g=="],
 
@@ -1336,7 +1322,7 @@
 
     "ee-first": ["ee-first@1.1.1", "", {}, "sha512-WMwm9LhRUo+WUaRN+vRuETqG89IgZphVSNkdFgeb6sS/E4OrDIN7t48CAewSHXc6C8lefD8KKfr5vY61brQlow=="],
 
-    "effect": ["effect@4.1.6", "", {}, "sha512-P3CxMsdcSCle/7/FnPILd9GJkNqGtduKam2LX9Xsb8LoOjmeQ9Kmsuh16JwtIthaxLyiTCOzUUt+PZsXIohl+A=="],
+    "effect": ["effect@4.2.0", "", {}, "sha512-F5lnrhVrAME4UWzeguo4Wi7PEKzWB9hLWa23FU1ZN5j3mY0EgJkLw0Oi+7Xu06IS+ek6Lyhop1lT3mN0+f6yvQ=="],
 
     "ejs": ["ejs@5.0.1", "", { "bin": { "ejs": "bin/cli.js" } }, "sha512-COqBPFMxuPTPspXl2DkVYaDS3HtrD1GpzOGkNTJ1IYkifq/r9h8SVEFrjA3D9/VJGOEoMQcrlhpntcSUrM8k6A=="],
 

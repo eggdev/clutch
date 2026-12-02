@@ -1,5 +1,3 @@
-import { Component } from '@effect/ui';
-import { Html } from '@effect/ui/html';
 import {
   CreateSpace,
   spacesDefinition,
@@ -11,6 +9,8 @@ import { SpaceRow } from '@features/notes/web/space-row';
 import { generalSpaceId, maxSpaceNameLength } from '@repo/access/contract/access';
 import { Button, List, ListHeader, ListItem, Text, TextField } from '@repo/design-system/ui/web';
 import { AsyncResult } from 'effect/reactivity';
+import { Component } from 'effect/ui';
+import { Html } from 'effect/ui/html';
 
 export const SpacesPanel = Html.component(spacesDefinition)
   .make({

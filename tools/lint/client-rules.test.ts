@@ -78,7 +78,7 @@ test('client services and portable contracts can use Effect and schemas', async 
     await lint(
       {
         'features/notes/web/note-row.ts':
-          "import { Component } from '@effect/ui'; export const x = Component;",
+          "import { Component } from 'effect/ui'; export const x = Component;",
         'packages/notes/ui/note.ts': "import { Schema } from 'effect'; export const x = Schema;",
         'packages/notes/contract/notes.ts':
           "import { Schema } from 'effect'; export const x = Schema;",

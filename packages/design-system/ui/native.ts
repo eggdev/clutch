@@ -1,10 +1,10 @@
-import { Component, UiSchema } from '@effect/ui';
 import { Appearance, Pressable, SafeArea } from '@effect/ui-native/kit';
 import type * as Native from '@effect/ui-native/Native';
 import { nativeMetrics, nativeTokens } from '@repo/design-system/ui/native-tokens';
 import type { NativePalette } from '@repo/design-system/ui/native-tokens';
 import type { ButtonOptions, TextFieldOptions } from '@repo/design-system/ui/options';
 import { Schema } from 'effect';
+import { Component, UiSchema } from 'effect/ui';
 
 const ThemeMessage = UiSchema.TaggedEnum({
   ChangedScheme: { scheme: Schema.Literals(['light', 'dark']) },

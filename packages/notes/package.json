@@ -3,12 +3,11 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "@effect/ui": "https://pkg.pr.new/Effect-TS/ui/@effect/ui@1b89db4f3f99ea4996fc6b5065a0c3a25c728fad",
     "@repo/access": "workspace:*",
     "@repo/identity": "workspace:*",
     "@repo/sync": "workspace:*",
     "drizzle-orm": "1.0.0-rc.5",
-    "effect": "4.1.6"
+    "effect": "4.2.0"
   },
   "devDependencies": {
     "drizzle-kit": "1.0.0-rc.5"

@@ -1,11 +1,11 @@
-import { Router } from '@effect/ui';
+import { clientLifetime } from '@repo/application/ui/client';
 
 import '@/global.css';
-import { BrowserHost, BrowserRouter } from '@effect/ui/html';
-import { clientLifetime } from '@repo/application/ui/client';
 import { AppRoute } from '@repo/application/ui/routes';
 import { showStartFailure } from '@repo/application/ui/web';
 import { Effect, Layer } from 'effect';
+import { Router } from 'effect/ui';
+import { BrowserHost, BrowserRouter } from 'effect/ui/html';
 
 import { registerServiceWorker } from '@/lib/service-worker';
 import { application } from '@/lib/start';

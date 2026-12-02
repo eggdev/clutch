@@ -1,6 +1,6 @@
-import { Query } from '@effect/ui';
 import { clientQuery, pendingTransaction } from '@repo/sync/ui/client';
 import { Schema } from 'effect';
+import { Query } from 'effect/ui';
 
 export class PendingTransaction extends Query.StreamService<PendingTransaction>()(
   'sync/PendingTransaction',

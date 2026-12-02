@@ -5,7 +5,7 @@ import { lint } from '@tools/testing/lint-imports';
 const diagnostic = 'apps/client/src/app.ts repo-effect/pure-component-callbacks';
 const check = (source: string) => lint({ 'apps/client/src/app.ts': source }, ['repo-effect']);
 
-const html = "import { Html } from '@effect/ui/html';";
+const html = "import { Html } from 'effect/ui/html';";
 
 test('Effect UI init, update, view and head cannot perform I/O', async () => {
   expect(
@@ -45,7 +45,7 @@ test('shared component frame helpers reject async callbacks, storage and timers'
   expect(
     await check(
       [
-        "import { Component } from '@effect/ui';",
+        "import { Component } from 'effect/ui';",
         'const Def = Component.define({});',
         'export const init = Def.init(async () => 0);',
         "export const update = Def.update('A', () => localStorage.getItem('saved'));",
@@ -73,7 +73,7 @@ test('declared Effects and subscriptions, command requests and mount execution a
       [
         html,
         "import { Effect, Layer } from 'effect';",
-        "import { Command, Subscription } from '@effect/ui';",
+        "import { Command, Subscription } from 'effect/ui';",
         'class Load extends Command.Service() {}',
         "export const layer = Layer.succeed(Load, Effect.tryPromise(() => fetch('/data')));",
         'const Def = Html.component({});',
@@ -110,7 +110,7 @@ test('Effect and component namespace imports preserve callback scope', async () 
   expect(
     await check(
       [
-        "import * as UI from '@effect/ui';",
+        "import * as UI from 'effect/ui';",
         "import * as E from 'effect/Effect';",
         "import * as Runtime from 'effect';",
         'const Def = UI.Component.define({});',
@@ -222,7 +222,7 @@ test('scoped function declarations keep callback identity in shared frame helper
   expect(
     await check(
       [
-        "import { Component } from '@effect/ui';",
+        "import { Component } from 'effect/ui';",
         'const Def = Component.define({});',
         'function view() { return fetch("/data"); }',
         'function other() { function view() { return 0; } return view; }',

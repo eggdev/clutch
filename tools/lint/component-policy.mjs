@@ -210,9 +210,7 @@ const useDesignSystem = {
       },
       ImportDeclaration(node) {
         if (
-          !['react-native', '@effect/ui-native/kit', '@effect/ui-kit'].includes(
-            node.source.value,
-          ) ||
+          !['react-native', '@effect/ui-native/kit', 'effect/ui/kit'].includes(node.source.value) ||
           node.importKind === 'type'
         ) {
           return;

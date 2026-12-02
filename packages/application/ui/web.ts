@@ -1,4 +1,3 @@
-import { BrowserHost, Html } from '@effect/ui/html';
 import type { ShowFailure } from '@repo/application/ui/client';
 import {
   startFailureDefinition,
@@ -8,6 +7,7 @@ import {
 } from '@repo/application/ui/start-failure';
 import { Button, Screen } from '@repo/design-system/ui/web';
 import { Effect, Layer } from 'effect';
+import { BrowserHost, Html } from 'effect/ui/html';
 
 const StartFailure = Html.component(startFailureDefinition).make({
   ...startFailureLogic,

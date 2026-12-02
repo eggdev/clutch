@@ -1,4 +1,3 @@
-import { Component } from '@effect/ui';
 import * as Native from '@effect/ui-native/Native';
 import {
   ChangeMembership,
@@ -9,6 +8,7 @@ import {
 } from '@features/notes/model/space-row';
 import { Button, ListItem, nativeThemeReads, Text } from '@repo/design-system/ui/native';
 import { AsyncResult } from 'effect/reactivity';
+import { Component } from 'effect/ui';
 
 export const SpaceRow = Native.component({ ...spaceRowDefinition, reads: nativeThemeReads })
   .make({

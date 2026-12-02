@@ -177,9 +177,9 @@ const edits: Record<string, (text: string, file: string) => string> = {
  * The native app's test drove the notes screens. Its replacement keeps the
  * native app suite: the app mounts Home at the root of its stack, with no Back.
  */
-const nativeAppTest = `import * as NativeRouter from '@effect/ui-native/NativeRouter';
-import { TestDevice } from '@effect/ui-native/testing';
-import { Locator, Play, TestHost } from '@effect/ui/testing';
+const nativeAppTest = `import { TestDevice } from '@effect/ui-native/testing';
+import { RouterStack } from 'effect/ui';
+import { Locator, Play, TestHost } from 'effect/ui/testing';
 import { accessClient } from '@repo/access/runtime/client';
 import { AppRoute } from '@repo/application/ui/routes';
 import { clientOf } from '@repo/sync/contract/define';
@@ -191,18 +191,16 @@ import { expect, test } from 'vitest';
 
 import { App, routed } from '@/src/app';
 
-const mount = (props: Effect.Success<ReturnType<typeof NativeRouter.props<typeof AppRoute>>>) =>
+const mount = (props: Effect.Success<ReturnType<typeof RouterStack.props<typeof AppRoute>>>) =>
   Play.make(App, props);
 
-const back: Locator.Locator = {
-  description: 'button Back',
-  all: (root) =>
-    Locator.elements(root).filter(
-      (node) =>
-        node.props?.['accessibilityRole'] === 'button' &&
-        node.props?.['accessibilityLabel'] === 'Back',
-    ),
-};
+const back = Locator.make('button Back', (root) =>
+  Locator.elements(root).filter(
+    (node) =>
+      node.props?.['accessibilityRole'] === 'button' &&
+      node.props?.['accessibilityLabel'] === 'Back',
+  ),
+);
 
 test('the app opens Home at the root of its stack, with no Back', async () => {
   const client = clientOf([accessClient]);
@@ -217,7 +215,7 @@ test('the app opens Home at the root of its stack, with no Back', async () => {
         const mounted = yield* Deferred.make<Effect.Success<ReturnType<typeof mount>>>();
         const app = yield* Effect.forkScoped(
           routed(
-            NativeRouter.props(AppRoute).pipe(
+            RouterStack.props(AppRoute).pipe(
               Effect.flatMap(mount),
               Effect.flatMap((play) => Deferred.succeed(mounted, play)),
             ),

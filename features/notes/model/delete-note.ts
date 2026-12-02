@@ -1,7 +1,7 @@
-import { Command } from '@effect/ui';
 import { deleteNote } from '@repo/notes/contract/notes';
 import { ClientSync } from '@repo/sync/ui/client';
 import { Effect, Schema } from 'effect';
+import { Command } from 'effect/ui';
 
 export class DeleteNote extends Command.Service<DeleteNote>()('notes/DeleteNote', {
   args: { id: Schema.String },

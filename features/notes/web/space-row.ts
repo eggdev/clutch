@@ -1,5 +1,3 @@
-import { Component } from '@effect/ui';
-import { Html } from '@effect/ui/html';
 import {
   ChangeMembership,
   spaceRowDefinition,
@@ -9,6 +7,8 @@ import {
 } from '@features/notes/model/space-row';
 import { Button, ListItem, Text } from '@repo/design-system/ui/web';
 import { AsyncResult } from 'effect/reactivity';
+import { Component } from 'effect/ui';
+import { Html } from 'effect/ui/html';
 
 export const SpaceRow = Html.component(spaceRowDefinition)
   .make({
@@ -41,14 +41,14 @@ export const SpaceRow = Html.component(spaceRowDefinition)
                     small: true,
                     disabled: pending,
                     onPress: SpaceRowMessage.ClickedLeave(),
-                  }).attr('aria-busy', String(pending)),
+                  }).attr('aria-busy', pending ? 'true' : 'false'),
                 ]
               : Button(h, {
                   label: pending ? 'Joining…' : 'Join',
                   small: true,
                   disabled: pending,
                   onPress: SpaceRowMessage.ClickedJoin(),
-                }).attr('aria-busy', String(pending)),
+                }).attr('aria-busy', pending ? 'true' : 'false'),
           ),
         );
     },

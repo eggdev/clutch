@@ -1,7 +1,7 @@
-import { Command, Component, UiSchema } from '@effect/ui';
 import { generalSpaceId } from '@repo/access/contract/access';
 import { MembershipIds } from '@repo/access/ui/membership-ids';
 import { Space } from '@repo/access/ui/space';
+import type { Message, Update } from '@repo/application/ui/update';
 import { createNote } from '@repo/notes/contract/notes';
 import { NoteIds } from '@repo/notes/ui/note-ids';
 import { SpaceNoteCount } from '@repo/notes/ui/space-note-count';
@@ -9,6 +9,7 @@ import { ClientSync } from '@repo/sync/ui/client';
 import { LastRejection } from '@repo/sync/ui/last-rejection';
 import { Effect, Layer, Schema } from 'effect';
 import { AsyncResult } from 'effect/reactivity';
+import { Command, Component, UiSchema } from 'effect/ui';
 
 export const NotesMessage = UiSchema.TaggedEnum({
   UpdatedTitle: { title: Schema.String },
@@ -72,13 +73,16 @@ export function notesContent(
 export const notesLogic = {
   init: NotesDef.init(() => ({ title: '' })),
   update: {
-    UpdatedTitle: NotesDef.update('UpdatedTitle', ($, { title }) => $.evolve({ title })),
-    SubmittedNote: NotesDef.update('SubmittedNote', ($) => {
+    UpdatedTitle: (
+      $: Update<typeof NotesDef>,
+      { title }: Message<typeof NotesDef, 'UpdatedTitle'>,
+    ) => $.evolve({ title }),
+    SubmittedNote: ($: Update<typeof NotesDef>) => {
       const title = $.model.title.trim();
       return title
         ? $.evolve({ title: '' }).run(AddNote.make({ spaceId: $.props.spaceId, title }))
         : $.model;
-    }),
+    },
   },
 };
 

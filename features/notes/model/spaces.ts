@@ -1,10 +1,11 @@
-import { Command, Component, UiSchema } from '@effect/ui';
 import { OpenNotes } from '@features/notes/gate';
 import { createSpace } from '@repo/access/contract/access';
 import { SpaceIds } from '@repo/access/ui/space-ids';
+import type { Message, Update } from '@repo/application/ui/update';
 import { ClientSync } from '@repo/sync/ui/client';
 import { PendingTransaction } from '@repo/sync/ui/pending-transaction';
 import { Effect, Layer, Schema } from 'effect';
+import { Command, Component, UiSchema } from 'effect/ui';
 
 export const SpacesMessage = UiSchema.TaggedEnum({
   ClickedOpen: { spaceId: Schema.String },
@@ -54,21 +55,24 @@ const SpacesDef = Component.define(spacesDefinition);
 export const spacesLogic = {
   init: SpacesDef.init(() => ({ naming: false, name: '', transactionId: null })),
   update: {
-    ClickedOpen: SpacesDef.update('ClickedOpen', ($, { spaceId }) =>
-      $.run(OpenNotes.make({ spaceId })),
-    ),
-    ClickedNewSpace: SpacesDef.update('ClickedNewSpace', ($) => $.evolve({ naming: true })),
-    UpdatedName: SpacesDef.update('UpdatedName', ($, { name }) => $.evolve({ name })),
-    CancelledNaming: SpacesDef.update('CancelledNaming', ($) =>
-      $.evolve({ naming: false, name: '' }),
-    ),
-    SubmittedSpace: SpacesDef.update('SubmittedSpace', ($) => {
+    ClickedOpen: (
+      $: Update<typeof SpacesDef>,
+      { spaceId }: Message<typeof SpacesDef, 'ClickedOpen'>,
+    ) => $.run(OpenNotes.make({ spaceId })),
+    ClickedNewSpace: ($: Update<typeof SpacesDef>) => $.evolve({ naming: true }),
+    UpdatedName: (
+      $: Update<typeof SpacesDef>,
+      { name }: Message<typeof SpacesDef, 'UpdatedName'>,
+    ) => $.evolve({ name }),
+    CancelledNaming: ($: Update<typeof SpacesDef>) => $.evolve({ naming: false, name: '' }),
+    SubmittedSpace: ($: Update<typeof SpacesDef>) => {
       const name = $.model.name.trim();
       return name ? $.evolve({ naming: false, name: '' }).run(CreateSpace.make({ name })) : $.model;
-    }),
-    CompletedCreate: SpacesDef.update('CompletedCreate', ($, { transactionId }) =>
-      $.evolve({ transactionId }),
-    ),
+    },
+    CompletedCreate: (
+      $: Update<typeof SpacesDef>,
+      { transactionId }: Message<typeof SpacesDef, 'CompletedCreate'>,
+    ) => $.evolve({ transactionId }),
   },
 };
 export const spacesLayers = Layer.mergeAll(

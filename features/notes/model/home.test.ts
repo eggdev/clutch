@@ -1,7 +1,5 @@
 import { expect, test } from 'bun:test';
 
-import { Component, Router } from '@effect/ui';
-import { TestHost } from '@effect/ui/testing';
 import { OpenNotes } from '@features/notes/gate';
 import {
   HomeMessage,
@@ -14,6 +12,8 @@ import { AppRoute } from '@repo/application/ui/routes';
 import { createPool } from '@repo/sync/runtime/pool';
 import { ClientSync } from '@repo/sync/ui/client';
 import { Deferred, Effect, Layer } from 'effect';
+import { Component, Router } from 'effect/ui';
+import { TestHost } from 'effect/ui/testing';
 
 const Home = Component.define(notesHomeDefinition)
   .make({

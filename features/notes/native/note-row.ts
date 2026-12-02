@@ -1,4 +1,3 @@
-import { Component } from '@effect/ui';
 import * as Native from '@effect/ui-native/Native';
 import { DeleteNote } from '@features/notes/model/delete-note';
 import {
@@ -10,6 +9,7 @@ import {
 import { Button, nativeThemeReads, TextField } from '@repo/design-system/ui/native';
 import { maxTitleLength } from '@repo/notes/contract/notes';
 import { Note } from '@repo/notes/ui/note';
+import { Component } from 'effect/ui';
 
 export const NoteRow = Native.component({
   ...editorDefinition,

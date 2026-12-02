@@ -1,7 +1,8 @@
-import { Component, UiSchema } from '@effect/ui';
 import { OpenNotes } from '@features/notes/gate';
 import { generalSpaceId } from '@repo/access/contract/access';
+import type { Update } from '@repo/application/ui/update';
 import { Schema } from 'effect';
+import { Component, UiSchema } from 'effect/ui';
 
 /** An omitted or empty space opens the starter's General space. */
 export const notesSpaceId = (space?: string) => space || generalSpaceId;
@@ -15,8 +16,7 @@ const Home = Component.define(notesHomeDefinition);
 export const notesHomeLogic = {
   init: Home.init(() => null),
   update: {
-    ClickedOpenNotes: Home.update('ClickedOpenNotes', ($) =>
+    ClickedOpenNotes: ($: Update<typeof Home>) =>
       $.run(OpenNotes.make({ spaceId: notesSpaceId() })),
-    ),
   },
 };

@@ -1,6 +1,6 @@
-import { Query } from '@effect/ui';
 import { clientQuery, lastRejection } from '@repo/sync/ui/client';
 import { Schema } from 'effect';
+import { Query } from 'effect/ui';
 
 export class LastRejection extends Query.StreamService<LastRejection>()('sync/LastRejection', {
   success: Schema.UndefinedOr(

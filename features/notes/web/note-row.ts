@@ -1,5 +1,3 @@
-import { Component } from '@effect/ui';
-import { Html, HtmlCommand } from '@effect/ui/html';
 import { DeleteNote } from '@features/notes/model/delete-note';
 import {
   editorDefinition,
@@ -10,6 +8,8 @@ import {
 import { Button, TextField } from '@repo/design-system/ui/web';
 import { maxTitleLength } from '@repo/notes/contract/notes';
 import { Note } from '@repo/notes/ui/note';
+import { Component } from 'effect/ui';
+import { Html, HtmlCommand } from 'effect/ui/html';
 
 const TitleField = Html.ref('NoteEditor.title', 'input');
 const EditorDef = Html.component(editorDefinition);

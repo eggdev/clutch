@@ -1,11 +1,12 @@
-import { Command, Component, UiSchema } from '@effect/ui';
 import { DeleteNote } from '@features/notes/model/delete-note';
 import { DraftMessage, NoteDrafts } from '@features/notes/model/note-drafts';
+import type { Message, Update } from '@repo/application/ui/update';
 import { renameNote } from '@repo/notes/contract/notes';
 import { Note } from '@repo/notes/ui/note';
 import { ClientSync } from '@repo/sync/ui/client';
 import { Effect, Schema } from 'effect';
 import { AsyncResult } from 'effect/reactivity';
+import { Command, Component, UiSchema } from 'effect/ui';
 
 export const NoteEditorMessage = UiSchema.TaggedEnum({
   ClickedDelete: {},
@@ -50,10 +51,11 @@ const EditorDef = Component.define(editorDefinition);
 export const editorLogic = {
   init: EditorDef.init(() => ({ draft: '', saved: '' })),
   update: {
-    ClickedDelete: EditorDef.update('ClickedDelete', ($) =>
-      $.run(DeleteNote.make({ id: $.props.id })),
-    ),
-    ReceivedTitle: EditorDef.update('ReceivedTitle', ($, { title }) => {
+    ClickedDelete: ($: Update<typeof EditorDef>) => $.run(DeleteNote.make({ id: $.props.id })),
+    ReceivedTitle: (
+      $: Update<typeof EditorDef>,
+      { title }: Message<typeof EditorDef, 'ReceivedTitle'>,
+    ) => {
       if (title === null) {
         return $.model;
       }
@@ -62,20 +64,21 @@ export const editorLogic = {
         saved: title,
         draft: current.draft === current.saved ? title : current.draft,
       });
-    }),
-    UpdatedTitle: EditorDef.update('UpdatedTitle', ($, { title }) =>
+    },
+    UpdatedTitle: (
+      $: Update<typeof EditorDef>,
+      { title }: Message<typeof EditorDef, 'UpdatedTitle'>,
+    ) =>
       $.evolve({ draft: title }).send(
         NoteDrafts,
         DraftMessage.KeptDraft({ id: $.props.id, draft: title, saved: $.model.saved }),
       ),
-    ),
-    PressedEscape: EditorDef.update('PressedEscape', ($) =>
+    PressedEscape: ($: Update<typeof EditorDef>) =>
       $.evolve({ draft: $.model.saved }).send(
         NoteDrafts,
         DraftMessage.KeptDraft({ id: $.props.id, draft: $.model.saved, saved: $.model.saved }),
       ),
-    ),
-    FinishedEditing: EditorDef.update('FinishedEditing', ($) => {
+    FinishedEditing: ($: Update<typeof EditorDef>) => {
       const title = $.model.draft.trim();
       const saved = title || $.model.saved;
       const next = $.evolve({ draft: saved, saved }).send(
@@ -85,7 +88,7 @@ export const editorLogic = {
       return title && title !== $.model.saved
         ? next.run(RenameNote.make({ id: $.props.id, title }))
         : next;
-    }),
+    },
   },
 };
 
@@ -95,12 +98,10 @@ export function editorLogicWith<R>(finished: Command.Command<Component.Noop, R>)
     ...editorLogic,
     update: {
       ...editorLogic.update,
-      PressedEscape: EditorDef.update('PressedEscape', ($) =>
+      PressedEscape: ($: Update<typeof EditorDef>) =>
         $.combine(editorLogic.update.PressedEscape).run(finished),
-      ),
-      FinishedEditing: EditorDef.update('FinishedEditing', ($) =>
+      FinishedEditing: ($: Update<typeof EditorDef>) =>
         $.combine(editorLogic.update.FinishedEditing).run(finished),
-      ),
     },
   };
 }

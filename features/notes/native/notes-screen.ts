@@ -1,5 +1,3 @@
-import type { Router } from '@effect/ui';
-import { Component } from '@effect/ui';
 import { VirtualList } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import { NoteDrafts } from '@features/notes/model/note-drafts';
@@ -28,6 +26,8 @@ import {
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
 import { maxTitleLength } from '@repo/notes/contract/notes';
 import type { ClientSync } from '@repo/sync/ui/client';
+import type { Router } from 'effect/ui';
+import { Component } from 'effect/ui';
 
 export const NotesScreen = Native.component({ ...notesDefinition, reads: nativeThemeReads })
   .make({
