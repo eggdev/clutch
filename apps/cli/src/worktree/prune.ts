@@ -26,27 +26,27 @@ export function holds(outer: string, inner: string) {
   return !relative.startsWith('..') && !path.isAbsolute(relative);
 }
 
+/** How long a checkout must sit unused before prune removes it without a finished PR. */
+const idleMs = 24 * 60 * 60 * 1000;
+
 /**
- * Why the checkout must stay, or null when nothing in it would be lost and its
- * PR is finished. Only a merged or closed PR finishes a checkout: a branch with
- * no PR yet may be new work, and a new branch is always merged into its base.
+ * Why the checkout must stay, or what finished it and whether its branch goes
+ * too. A merged or closed PR finishes a checkout. So does having every change
+ * already in the base, such as a lane merged through an integration PR or a
+ * review checkout of a merged PR, once it has sat unused for `idleMs`. A new
+ * checkout has no changes of its own, so the wait keeps one that a task just
+ * started.
  */
 async function keepReason(
   record: WorktreeRecord,
   options: { readonly base: string; readonly cwd: string },
   steps: PruneSteps,
-): Promise<{ readonly keep: string } | { readonly merged: boolean; readonly pr: number }> {
+): Promise<{ readonly keep: string } | { readonly done: string; readonly deleteBranch: boolean }> {
   if (holds(record.path, options.cwd)) {
     return { keep: 'this command runs inside it' };
   }
-  if (!record.branch) {
-    return { keep: 'its HEAD is detached, so no PR finishes it' };
-  }
-  const pr = await steps.findPr(record.branch);
-  if (!pr) {
-    return { keep: 'its branch has no PR' };
-  }
-  if (pr.state !== 'MERGED' && pr.state !== 'CLOSED') {
+  const pr = record.branch ? await steps.findPr(record.branch) : null;
+  if (pr && pr.state !== 'MERGED' && pr.state !== 'CLOSED') {
     return { keep: `PR #${pr.number} is ${pr.state.toLowerCase()}` };
   }
   if (record.dirty) {
@@ -57,26 +57,40 @@ async function keepReason(
     branch: record.branch,
     base: options.base,
   });
-  const finished = { merged: pr.state === 'MERGED' || state.merged, pr: pr.number };
-  // GitHub keeps a PR's head commit after it deletes the branch, so a checkout
-  // at that commit loses nothing, even when no remote branch holds it.
-  if (record.head === pr.head || state.merged) {
-    return finished;
+  if (pr) {
+    const merged = pr.state === 'MERGED' || state.merged;
+    // GitHub keeps a PR's head commit after it deletes the branch, so a checkout
+    // at that commit loses nothing, even when no remote branch holds it.
+    if (record.head === pr.head || state.merged) {
+      return { done: `PR #${pr.number} is ${merged ? 'merged' : 'closed'}`, deleteBranch: merged };
+    }
   }
-  if (state.unpushed > 0) {
-    return { keep: `it has ${state.unpushed} commit(s) that no remote holds` };
+  const idle = Date.now() - state.lastUsed.getTime() >= idleMs;
+  if (state.landed && idle) {
+    return { done: `its changes are all in ${options.base}`, deleteBranch: true };
   }
-  return { keep: `it has commits after PR #${pr.number}` };
+  if (pr) {
+    return state.unpushed > 0
+      ? { keep: `it has ${state.unpushed} commit(s) that no remote holds` }
+      : { keep: `it has commits after PR #${pr.number}` };
+  }
+  if (state.landed) {
+    return { keep: 'it was used in the last 24 hours' };
+  }
+  return record.branch
+    ? { keep: `its branch has no PR, and ${options.base} lacks its changes` }
+    : { keep: `its HEAD is detached, and ${options.base} lacks its changes` };
 }
 
 /**
  * `clutch worktree prune`: removes each task checkout whose PR is merged or
- * closed, when nothing in it would be lost. It keeps the main checkout, the
- * one it runs in, a detached one, one without a PR or with an open PR, one
- * with uncommitted changes or unpushed commits, and one with commits after its
- * PR. It covers every checkout of the repository, wherever it lives. It
- * deletes the branch of a merged PR, a squash merge included, and keeps the
- * branch of a closed one.
+ * closed, or whose changes are all in the base, when nothing in it would be
+ * lost. It keeps the main checkout, the one it runs in, one with an open PR,
+ * one with uncommitted changes, and one with commits or changes the base and
+ * its PR lack. It covers every checkout of the repository, wherever it lives.
+ * It deletes the branch of a merged PR, a squash merge included, and of a
+ * checkout whose changes are all in the base, and keeps the branch of a
+ * closed PR.
  */
 export async function pruneWorktrees(
   options: { readonly base: string; readonly cwd: string; readonly dryRun: boolean },
@@ -92,7 +106,7 @@ export async function pruneWorktrees(
       results.push({ path: where, branch, action: 'kept', reason: verdict.keep });
       continue;
     }
-    const done = `PR #${verdict.pr} is ${verdict.merged ? 'merged' : 'closed'}`;
+    const { done } = verdict;
     if (options.dryRun) {
       steps.log(`Would remove ${where}: ${done}.`);
       results.push({ path: where, branch, action: 'removed', reason: done });
@@ -116,10 +130,10 @@ export async function pruneWorktrees(
         steps.log(`Unresolved Serve endpoint ${saved.tailnet.url}: ${(error as Error).message}`);
       }
       await steps.backend.remove({ path: where, force: false });
-      if (branch && verdict.merged) {
+      if (branch && verdict.deleteBranch) {
         await steps.backend.deleteBranch(branch);
       }
-      const kept = branch && !verdict.merged ? `, kept ${branch}` : '';
+      const kept = branch && !verdict.deleteBranch ? `, kept ${branch}` : '';
       steps.log(`Removed ${where}: ${done}${kept}.`);
       results.push({ path: where, branch, action: 'removed', reason: done });
     } catch (error) {

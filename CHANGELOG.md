@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.1.1 (2026-12-02)
+
+### Fixes and maintenance
+
+- `clutch worktree prune` also removes a clean checkout whose changes are all in the base once it has gone unused for 24 hours, such as a lane merged through an integration PR or a review checkout, and deletes its branch.
+
 ## 2.1.0 (2026-12-01)
 
 ### Features
