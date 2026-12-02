@@ -1,8 +1,13 @@
 import { expect, test } from 'bun:test';
+import path from 'node:path';
 
+import { branchPrefix } from '@tools/github/branch';
 import { fake, noWrite, trunk } from '@tools/github/fake-run';
 import { runPr } from '@tools/github/pr';
 import type { Result, Run } from '@tools/github/stack';
+
+// pr open reads the prefix of this checkout, so a stripped project's prefix works too.
+const branch = `${await branchPrefix(path.resolve(import.meta.dir, '../..'))}123-x`;
 
 const issueRecord = (status: string, pr = ''): [string, Partial<Result>] => [
   'bun tools/clutch.ts issues --json',
@@ -13,7 +18,7 @@ const issueRecord = (status: string, pr = ''): [string, Partial<Result>] => [
   },
 ];
 const openPr = (url = 'https://github.com/o/r/pull/12'): [string, Partial<Result>] => [
-  'gh pr list --state open --head clutch/cl-123-x',
+  `gh pr list --state open --head ${branch}`,
   { out: JSON.stringify([{ number: 12, baseRefName: 'main', url, isDraft: false }]) },
 ];
 const marked =
@@ -23,7 +28,7 @@ test('open marks the branch issue done in its own commit, before the push', asyn
   let created = false;
   const gh = fake([
     trunk,
-    ['git branch --show-current', { out: 'clutch/cl-123-x\n' }],
+    ['git branch --show-current', { out: `${branch}\n` }],
     issueRecord('in_progress'),
   ]);
   const run: Run = (command, options) => {
@@ -31,7 +36,7 @@ test('open marks the branch issue done in its own commit, before the push', asyn
     if (line.startsWith('gh pr create')) {
       created = true;
     }
-    if (line.startsWith('gh pr list --state open --head clutch/cl-123-x')) {
+    if (line.startsWith(`gh pr list --state open --head ${branch}`)) {
       gh.calls.push(line);
       return Promise.resolve({
         ok: true,
@@ -58,7 +63,7 @@ test('open marks the branch issue done in its own commit, before the push', asyn
 test('open on an issue that is done with this PR link makes no tracker commit, and still pushes', async () => {
   const gh = fake([
     trunk,
-    ['git branch --show-current', { out: 'clutch/cl-123-x\n' }],
+    ['git branch --show-current', { out: `${branch}\n` }],
     issueRecord('done', 'https://github.com/o/r/pull/12'),
     openPr(),
   ]);
@@ -73,7 +78,7 @@ test('open on an issue that is done with this PR link makes no tracker commit, a
 test('open adds the PR link to an issue that is done without one', async () => {
   const gh = fake([
     trunk,
-    ['git branch --show-current', { out: 'clutch/cl-123-x\n' }],
+    ['git branch --show-current', { out: `${branch}\n` }],
     issueRecord('done'),
     openPr(),
   ]);

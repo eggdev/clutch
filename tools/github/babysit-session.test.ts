@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 
 import { babysit } from '@tools/github/babysit-session';
+import { branchPrefix } from '@tools/github/branch';
 import { fake } from '@tools/github/fake-run';
 
 test('the apply step refuses a round that the plan capped, and points to --stuck', async () => {
@@ -97,8 +98,9 @@ const prGraph = (number: number, head: string, base: string, work: 'red' | 'comm
 test('the plan covers each PR of the stack, so a red check on the bottom PR starts a round', async () => {
   const gitDir = await mkdtemp(path.join(tmpdir(), 'babysit-stack-'));
   try {
-    const bottom = 'clutch/cl-1000-fix';
-    const top = 'clutch/cl-1000-fix-2';
+    // The session reads the prefix of this checkout, so a stripped project's prefix works too.
+    const bottom = `${await branchPrefix(process.cwd())}1000-fix`;
+    const top = `${bottom}-2`;
     const gh = fake([
       ['gh repo view --json nameWithOwner', { out: 'acme/shop\n' }],
       ['gh repo view --json defaultBranchRef', { out: 'main\n' }],
