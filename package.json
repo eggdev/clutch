@@ -450,6 +450,13 @@
         },
         "cache": false
       },
+      "check-design-system": {
+        "executor": "nx:run-commands",
+        "options": {
+          "command": "bun tools/check-design-system.ts"
+        },
+        "cache": false
+      },
       "check-proofs": {
         "executor": "nx:run-commands",
         "options": {

@@ -94,7 +94,7 @@
       // The components of each host, such as `List`, `ListItem` and
       // `TextField`. The app shell calls only some of them before the first
       // feature calls the rest.
-      "entry": ["ui/native.ts", "ui/web.ts", "**/*.test.{ts,tsx}"],
+      "entry": ["ui/native.ts", "ui/web.ts", "ui/options.ts", "**/*.test.{ts,tsx}"],
       "project": ["**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}"],
     },
     "packages/sync": {

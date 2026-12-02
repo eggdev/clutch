@@ -21,6 +21,7 @@
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
   --color-danger: var(--danger);
+  --color-scrim: var(--scrim);
   --color-transparent: transparent;
 
   /* Web only. iOS draws a small shadow as dark arcs at rounded corners. */
@@ -113,6 +114,7 @@
   --accent-hover: #0055c1;
   /* oklch(0.54 0.2 27) */
   --danger: #c92324;
+  --scrim: rgb(0 0 0 / 40%);
 
   --elevation-raised: 0 0.0625rem 0.125rem 0 rgb(0 0 0 / 5%);
   --elevation-focus: 0 0 0 0.1875rem rgb(2 111 215 / 30%);
@@ -147,6 +149,7 @@
   --accent-hover: #499cff;
   /* oklch(0.68 0.18 27) */
   --danger: #f36358;
+  --scrim: rgb(0 0 0 / 60%);
 
   --elevation-raised: 0 0.0625rem 0.125rem 0 rgb(0 0 0 / 30%);
   --elevation-focus: 0 0 0 0.1875rem rgb(89 160 249 / 35%);

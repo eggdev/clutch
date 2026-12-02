@@ -167,6 +167,11 @@
         "@effect/ui-native": "4.2.0",
         "effect": "4.2.0",
       },
+      "devDependencies": {
+        "flow-remove-types": "2.343.0",
+        "sucrase": "3.35.1",
+        "vitest": "5.1.1",
+      },
     },
     "packages/identity": {
       "name": "@repo/identity",

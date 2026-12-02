@@ -223,6 +223,14 @@ languages:
     where: 'Native platform integrations only'
     files:
       - /apps/native/
+  - imports: ^effect/ui/kit(?:/|$)
+    where: '`packages/design-system` only; import shared controls from `@repo/design-system/ui/web`'
+    primitives:
+      - design-system
+  - imports: ^@effect/ui-native/kit(?:/|$)
+    where: '`packages/design-system` only; import shared controls from `@repo/design-system/ui/native`'
+    primitives:
+      - design-system
   - imports: ^effect(?:/|$)
     where: '`types/`, `config/`, `repo/`, `service/`, `jobs/`, `runtime/`, `testing/`, `.server` files, tests, `packages/sync` Effect application hosts and tooling'
     primitives:
@@ -250,3 +258,15 @@ exceptions:
     file: '/apps/web/vite\.config\.ts$'
     imports: '^\./lib/(?:boot-script|chunk-modules)\.ts$'
     reason: Vite loads its configuration before the application aliases exist.
+  - rule: languages
+    file: '/features/notes/web/notes-screen\.ts$'
+    imports: '^effect/ui/kit$'
+    reason: VirtualList is a screen virtualization primitive rather than a styled control.
+  - rule: languages
+    file: '/features/notes/native/notes-screen\.ts$'
+    imports: '^@effect/ui-native/kit$'
+    reason: VirtualList is a screen virtualization primitive rather than a styled control.
+  - rule: languages
+    file: '/apps/native/src/app\.ts$'
+    imports: '^@effect/ui-native/kit$'
+    reason: Stack, StackSwipe and StackTransition wire the root native navigation container.

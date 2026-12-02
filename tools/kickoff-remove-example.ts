@@ -157,6 +157,13 @@ const edits: Record<string, (text: string, file: string) => string> = {
         return !(isSeq(code) && code.items.some((entry) => inExample.test(String(entry))));
       });
     }
+    const exceptions = doc.get('exceptions', true);
+    if (isSeq(exceptions)) {
+      exceptions.items = exceptions.items.filter((item) => {
+        const file = isMap(item) ? item.get('file', true) : null;
+        return !(file !== null && inExample.test(String(file)));
+      });
+    }
     return doc.toString({ lineWidth: 0 });
   },
   '.agents/skills/verify/verification.json': (text) => {
