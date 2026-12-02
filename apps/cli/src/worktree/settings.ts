@@ -1,6 +1,7 @@
 import path from 'node:path';
 
 import { loadClutchConfig } from '@/clutch-config/load';
+import type { ClutchConfig } from '@/clutch-config/schema';
 
 /**
  * The setup that a new checkout runs when `clutch.yaml` has no `worktree`
@@ -19,7 +20,30 @@ export type WorktreeSettings = {
   readonly copy: ReadonlyArray<string>;
   readonly setup: ReadonlyArray<string>;
   readonly check: string;
+  /** The branch namespace before `/`, from `pr.branchPrefix` or `project` in `clutch.yaml`. */
+  readonly branchNamespace: string;
 };
+
+/**
+ * Derives the branch namespace for a project from `clutch.yaml`:
+ * `pr.branchPrefix` before its last `/`, else the sanitized `project` name, else `clutch`.
+ */
+export function branchNamespaceOf(
+  config: Pick<ClutchConfig, 'project' | 'pr'> | undefined,
+): string {
+  const explicit = config?.pr?.branchPrefix;
+  if (explicit) {
+    const slash = explicit.lastIndexOf('/');
+    if (slash > 0) {
+      return explicit.slice(0, slash);
+    }
+  }
+  const project = config?.project
+    .toLowerCase()
+    .replaceAll(/[^a-z0-9._-]+/gu, '-')
+    .replaceAll(/^-+|-+$/gu, '');
+  return project || 'clutch';
+}
 
 /**
  * The `worktree` block of `clutch.yaml` at `repoRoot`, with its paths resolved.
@@ -33,13 +57,16 @@ export async function worktreeSettings(repoRoot: string): Promise<WorktreeSettin
       `clutch.yaml is not valid: ${loaded.errors.map((error) => `${error.path}: ${error.message}`).join('; ')}`,
     );
   }
-  const block = loaded.kind === 'loaded' ? loaded.config.worktree : undefined;
+  const config = loaded.kind === 'loaded' ? loaded.config : undefined;
+  const branchNamespace = branchNamespaceOf(config);
+  const block = config?.worktree;
   if (!block) {
     return {
       root: path.resolve(repoRoot, '..', `${path.basename(repoRoot)}.worktrees`),
       copy: [],
       setup: defaultSetup,
       check: defaultCheck,
+      branchNamespace,
     };
   }
   return {
@@ -47,5 +74,6 @@ export async function worktreeSettings(repoRoot: string): Promise<WorktreeSettin
     copy: block.copy,
     setup: block.setup,
     check: block.check ?? defaultCheck,
+    branchNamespace,
   };
 }

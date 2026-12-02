@@ -195,7 +195,8 @@ go in one pull request, and nothing else reaches `main` before it.
    `mise exec -- bun tools/check-contract.ts --write`.
 6. File the feature as an issue with `goal:` set to a user goal of project
    intent, so `check-scope` can tie it to the intent. Rename the branch after
-   it: `git branch -m clutch/cl-<number>-<feature>`.
+   it using the `pr.branchPrefix` configured in `clutch.yaml`:
+   `git branch -m <branchPrefix><number>-<feature>`.
 
 A native platform waits for its follow-up issue. The web journey closes
 kickoff.

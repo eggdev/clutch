@@ -67,7 +67,8 @@ in your own git worktree. Do the work yourself.
 `.agents/skills/deliver/references/pull-requests.md`, `docs/contributing/review.md`.
 
 ## Rules (from <owner>, <date>)
-- One issue, one branch `clutch/cl-NNN-<slug>`, one PR opened with
+- One issue, one branch using the `pr.branchPrefix` from `clutch.yaml` (such as
+  `<project>/<prefix>-NNN-<slug>`), one PR opened with
   `mise exec -- bun run pr open --title "<conventional title> (CL-NNN)" --body-file <file>`.
   Fill every section of the PR template. Conventional commits. Never `--no-verify`.
 - Run `mise exec -- bun run validate` before each push.

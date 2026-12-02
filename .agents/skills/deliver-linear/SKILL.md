@@ -48,8 +48,9 @@ from the stable run ID. Read live model capabilities and preserve the requested
 model options. Do not create unrelated top-level conversations.
 If the current host project is wrong, stop and route through its configured
 webhook/project; a shell `cd` does not change a thread's workspace binding.
-Branch from the route's integration ref. The task branch is
-`clutch/cl-<linear key in lowercase>-<slug>`. Never touch the owner's checkout.
+Branch from the route's integration ref. The task branch uses the project's
+configured `pr.branchPrefix` in `clutch.yaml` (such as `<project>/<linear key in lowercase>-<slug>`).
+Never touch the owner's checkout.
 Confirm the verification skill exists on that base; otherwise block until its
 tooling PR lands.
 

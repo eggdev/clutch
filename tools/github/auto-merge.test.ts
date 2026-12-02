@@ -85,6 +85,24 @@ test('a person-opened PR is refused, whatever its branch', () => {
   expect(isAgentPr(facts({}, { headRefName: 'feature/x' }).pr)).toBe(false);
 });
 
+test('a project branchPrefix and security/ maintenance branches count as agent PRs without clutch/cl-', () => {
+  const shopPr = facts({ branchPrefix: 'shop/shop-' }, { headRefName: 'shop/shop-101-cart' });
+  expect(isAgentPr(shopPr.pr, 'shop/shop-')).toBe(true);
+  expect(blockers(shopPr, 'low')).toEqual([]);
+  expect(isAgentPr(facts({}, { headRefName: 'clutch/cl-101-cart' }).pr, 'shop/shop-')).toBe(false);
+  expect(
+    blockers(facts({ branchPrefix: 'shop/shop-' }, { headRefName: 'feature/x' }), 'medium'),
+  ).toEqual([
+    'A person opened this pull request from a branch that is not an agent branch. Open it from a `shop/shop-NNN-<slug>` branch with `bun run pr open`.',
+  ]);
+  const securityPr = facts(
+    { branchPrefix: 'shop/shop-' },
+    { headRefName: 'security/2026-12-02-deps' },
+  );
+  expect(isAgentPr(securityPr.pr, 'shop/shop-')).toBe(true);
+  expect(blockers(securityPr, 'low')).toEqual([]);
+});
+
 test('every failed condition gives its own reason, and a red main blocks everything', () => {
   expect(
     blockers(

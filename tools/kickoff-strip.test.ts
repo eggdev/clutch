@@ -28,6 +28,7 @@ strip:
     set:
       project: '{name}'
       tickets.prefix: '{prefix}'
+      pr.branchPrefix: '{name}/{prefix_lower}-'
       capabilities.metrics:
         status: waived
         reason: Later.
@@ -101,6 +102,8 @@ waiver: { status: waived, reason: Later. }
 # Ticket ids.
 tickets:
   prefix: MYSHOP
+pr:
+  branchPrefix: my-shop/myshop-
 capabilities:
   metrics:
     status: waived

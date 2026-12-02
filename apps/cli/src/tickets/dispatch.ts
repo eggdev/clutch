@@ -14,6 +14,8 @@ export type Driver = {
   actor: string;
   /** The name of the project in the path of the log. */
   project: string;
+  /** The branch namespace for new ticket worktree branches, such as `shop` or `clutch`. */
+  branchNamespace?: string;
   /** The main checkout of the project, which T3 Code knows as the project. */
   projectDir: string;
   /** The folder that the command runs in. Dispatch never removes the worktree that holds it. */
@@ -142,7 +144,8 @@ async function startThread(driver: Driver, row: { id: string; phase: string; tit
     return existing;
   }
   const model = entry.thread === 'work' ? driver.file.work_thread : entry;
-  const branch = `clutch/${row.id.toLowerCase()}-${slug(row.title)}`;
+  const namespace = driver.branchNamespace || driver.project || 'clutch';
+  const branch = `${namespace}/${row.id.toLowerCase()}-${slug(row.title)}`;
   const out = await t3(
     'thread',
     'start',

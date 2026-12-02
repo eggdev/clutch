@@ -8,9 +8,9 @@ import { Option } from 'effect';
  */
 export const ticketPattern = /^[a-z][a-z\d]*-\d{4,}$/iu;
 
-/** The ticket id that a branch names: `clutch/cl-1000-fix-the-total` is CL-1000. */
+/** The ticket id that a branch names: `shop/shop-1000-fix` is SHOP-1000, `clutch/cl-1000-fix` is CL-1000. */
 export function ticketOf(branch: string) {
-  const match = /^clutch\/([a-z][a-z\d]*-\d{4,})(?:-|$)/iu.exec(branch);
+  const match = /^(?:[a-z0-9._-]+\/)?([a-z][a-z\d]*-\d{4,})(?:-|$)/iu.exec(branch);
   return match ? Option.getOrThrow(Option.fromUndefinedOr(match[1])).toUpperCase() : undefined;
 }
 

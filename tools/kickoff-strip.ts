@@ -246,7 +246,7 @@ function format(file: string) {
 
 /**
  * Drops each dotted path of `config.drop` from clutch.yaml, and sets each of
- * `config.set`, with `{name}` and `{prefix}` filled from `name`. It keeps the
+ * `config.set`, with `{name}`, `{prefix}`, and `{prefix_lower}` filled from `name`. It keeps the
  * comments, and changes a key only when its value differs.
  */
 async function editConfig(root: string, config: Strip['config'], name: string) {
@@ -257,10 +257,14 @@ async function editConfig(root: string, config: Strip['config'], name: string) {
     doc.deleteIn(keyPath(key));
     changed.push(key);
   }
+  const prefix = ticketPrefix(name);
   for (const [key, template] of Object.entries(config.set)) {
     const value =
       typeof template === 'string'
-        ? template.replaceAll('{name}', name).replaceAll('{prefix}', ticketPrefix(name))
+        ? template
+            .replaceAll('{name}', name)
+            .replaceAll('{prefix}', prefix)
+            .replaceAll('{prefix_lower}', prefix.toLowerCase())
         : template;
     const at = keyPath(key);
     const node: unknown = doc.getIn(at);

@@ -38,12 +38,12 @@ test('with limits.threads 1, the second work phase starts after the first ticket
   const first = await routed(shop, 'First', 'build');
   expect(status(first.done, 'build')).toMatchObject({ status: 'in_progress', thread: 'thread-1' });
   expect(first.done.json.ticket.links).toEqual([
-    { kind: 'branch', value: 'clutch/sh-1000-first' },
+    { kind: 'branch', value: 'shop/sh-1000-first' },
     { kind: 'worktree', value: shop.root },
   ]);
   const calls = await shop.calls();
   expect(calls[0]).toContain('--worktree');
-  expect(defined(calls[0]).slice(-4, -1)).toEqual(['--branch', 'clutch/sh-1000-first', shop.root]);
+  expect(defined(calls[0]).slice(-4, -1)).toEqual(['--branch', 'shop/sh-1000-first', shop.root]);
   expect(calls[1]).toEqual(['thread', 'show', '--json', 'thread-1']);
 
   const second = await routed(shop, 'Second', 'build');
@@ -221,7 +221,7 @@ test('the default phase file passes the check, and triage of a full bug report s
     '--worktree',
     'origin/main',
     '--branch',
-    'clutch/sh-1000-fix-the-total',
+    'shop/sh-1000-fix-the-total',
   ]);
   expect(defined(build).slice(6, 9)).toEqual(['claudeAgent', '--model', 'claude-opus-5-5']);
 });
@@ -249,7 +249,7 @@ test('done looks the worktree up again from the work thread, and the check gets 
   await writeFile(path.join(later, 'here'), '');
   // T3 Code has no worktree path yet when the thread starts.
   const { id, done } = await routed(shop, 'Fix', 'build', { FAKE_WORKTREE: '' });
-  expect(done.json.ticket.links).toEqual([{ kind: 'branch', value: 'clutch/sh-1000-fix' }]);
+  expect(done.json.ticket.links).toEqual([{ kind: 'branch', value: 'shop/sh-1000-fix' }]);
   const built = await shop.tickets(['phase', id, 'build', 'done'], { FAKE_WORKTREE: later });
   expect(built.code).toBe(0);
   expect(built.json.ticket.links.at(-1)).toEqual({ kind: 'worktree', value: later });

@@ -213,10 +213,12 @@ strip:
       - automerge.owner
       - pr_size.exceptions
     # Keys set in clutch.yaml. {name} is the repository name of the origin, and {prefix} is
-    # the ticket prefix made from it: shop gives SHOP, so tickets are SHOP-1000 and on.
+    # the ticket prefix made from it: shop gives SHOP, so tickets are SHOP-1000 and on,
+    # and agent branches use pr.branchPrefix (shop/shop-).
     set:
       project: '{name}'
       tickets.prefix: '{prefix}'
+      pr.branchPrefix: '{name}/{prefix_lower}-'
       worktree.root: '../{name}.worktrees'
       # Clutch records its delivery metrics in .clutch/metrics-baseline.json. A new project
       # has none until it merges pull requests.

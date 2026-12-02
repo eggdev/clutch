@@ -49,7 +49,7 @@ mise exec -- bun run pr open --title "<sentence>" --body-file <file>
 - `bun run pr ready <id> <number>` is optional. It adds the PR link to the
   issue, once the PR exists. It makes no commit when the issue already says
   `done` with that link.
-- A ticket branch, such as `clutch/cl-1000-fix-the-total`, has no issue file.
+- A ticket branch, such as `<project>/<prefix>-1000-fix-the-total`, has no issue file.
   A ticket id has 4 or more digits, and an issue id has 3. On a ticket
   branch, `open` commits no file in `.clutch/issues`. It adds the acceptance
   criteria of the ticket to the body, unless the body has that section, and
@@ -183,10 +183,10 @@ PR, and each change to its checks or reviews starts the next round. Elsewhere,
 | `bun run pr ready <id> <number>`        | Optional, once the PR exists. It adds the PR link to the issue's `done` record, commits only the issue file as `chore(tracker): mark <id> done`, and pushes. It makes no commit when the issue already says `done` with that link. The release regenerates `.clutch/TRACKER.md` on `main`. |
 
 Each command reads the repository from the `origin` remote. `sync` takes an
-issue id, such as `CL-117`, and finds the branch with the prefix that
-`pr.branchPrefix` in `clutch.yaml` names. The default is `clutch/cl-`. For a
-ticket id, such as `CL-1000`, it finds the branch that starts with
-`clutch/cl-1000-`. `sync`
+issue id, such as `CL-117` or `SHOP-101`, and finds the branch with the prefix that
+`pr.branchPrefix` in `clutch.yaml` names (falling back to `<project>/<prefix>-`, or
+`clutch/cl-` when neither is configured). For a ticket id, such as `SHOP-1000`, it
+finds the branch under that namespace (`<namespace>/<ticket-id>-`). `sync`
 and `ready` change the tracker through `tools/clutch.ts`, so they run the
 release binary in a project.
 
@@ -370,8 +370,9 @@ merge, set its task back to `todo` in the next branch.
 The auto-merge judge (`tools/github/auto-merge.ts`) judges one pull request of
 this repository, never a fork's. `bun run pr merge` runs it in the session, as
 the user. No workflow and no schedule runs it, so a PR merges only while a
-session drives it. An agent PR is one on a `clutch/cl-NNN-<slug>` branch,
-which an agent makes, or one that a bot opened. A bot PR's branch starts with
+session drives it. An agent PR is one on a `<pr.branchPrefix><NNN>-<slug>` branch
+(configured in `clutch.yaml`, defaulting to `<project>/<prefix>-` or `clutch/cl-`),
+a `security/` maintenance branch, or one that a bot opened. A bot PR's branch starts with
 `renovate/`, `gardening/` or `revert/`, and its author is a bot. A `revert/`
 PR may also come from the local CI login, since `bun run pr revert` opens it
 as the user. Any other PR is a person's. The judge says that it is not

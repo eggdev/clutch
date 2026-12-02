@@ -36,9 +36,14 @@ async function localIssues(root: string) {
 /** Local source and reporting settings apply only to the checkout's own repository. */
 async function localSettings(root: string, local: boolean, config: ClutchConfig | undefined) {
   const issues = local ? await localIssues(root) : undefined;
+  const branchPrefix =
+    config?.pr?.branchPrefix ??
+    (config?.project && config.tickets?.prefix
+      ? `${config.project}/${config.tickets.prefix.toLowerCase()}-`
+      : undefined);
   return {
     ...(issues === undefined ? {} : { issues }),
-    ...(config?.pr?.branchPrefix === undefined ? {} : { branchPrefix: config.pr.branchPrefix }),
+    ...(branchPrefix === undefined ? {} : { branchPrefix }),
     ...(config?.pr_size?.exclude === undefined ? {} : { sizeExclude: config.pr_size.exclude }),
   };
 }

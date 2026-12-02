@@ -8,6 +8,7 @@ import { apply, writeLog } from '@tools/github/babysit-apply';
 import type { Round } from '@tools/github/babysit-log';
 import { decisionsNow, ownerAsk, ownerEvidence, ownerLeft } from '@tools/github/babysit-owner';
 import { readPr } from '@tools/github/babysit-read';
+import { branchPrefix } from '@tools/github/branch';
 import { defaultBranch, must, prWithBase, prWithHead } from '@tools/github/github';
 import { stackAbove, stackChain } from '@tools/github/stack';
 import type { Run } from '@tools/github/stack';
@@ -42,7 +43,8 @@ async function context(run: Run, number: string) {
 /** Plans the round for PR `number`, prints it, and keeps it for the apply step. */
 async function babysitPlan(run: Run, number: string, now: string) {
   const { repo, owner, file } = await context(run, number);
-  const next = plan(await readPr(run, repo, Number(number), owner), now);
+  const prefix = await branchPrefix(process.cwd());
+  const next = plan(await readPr(run, repo, Number(number), owner), now, prefix);
   await mkdir(path.dirname(file), { recursive: true });
   await writeFile(file, JSON.stringify(next, null, 1));
   console.log(JSON.stringify(next, null, 1));

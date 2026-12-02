@@ -27,7 +27,9 @@ export type NewWorktreeOptions = {
   readonly issue?: string;
   readonly base: string;
   /** Where the checkouts go and what to copy, from the main checkout, because the new one does not exist yet. */
-  readonly settings: Pick<WorktreeSettings, 'root' | 'copy'>;
+  readonly settings: Pick<WorktreeSettings, 'root' | 'copy'> & {
+    readonly branchNamespace?: string;
+  };
   /** A runner in the factory tree. Its `setup` runs before the project's setup. */
   readonly runner?: string;
   /** Runs `worktree.check` after the setup. */
@@ -80,7 +82,7 @@ async function copyFiles(from: string, to: string, files: ReadonlyArray<string>)
  */
 export async function newWorktree(options: NewWorktreeOptions, steps: NewWorktreeSteps) {
   const slug = checkSlug(options.slug);
-  const branch = branchName(slug, options.issue);
+  const branch = branchName(slug, options.issue, options.settings.branchNamespace);
   const target = path.join(options.settings.root, slug);
   if (await Bun.file(path.join(target, '.git')).exists()) {
     throw new Error(`${target} already holds a checkout. Pick another slug.`);

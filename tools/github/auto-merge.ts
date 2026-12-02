@@ -50,6 +50,22 @@ async function onTrunk(run: Run, trunk: string, file: string) {
   return shown.ok ? shown.out : undefined;
 }
 
+function branchPrefixFromConfig(config: Record<string, unknown> | null): string | undefined {
+  const prConfig = config?.['pr'] as { branchPrefix?: unknown } | undefined;
+  const explicit = prConfig?.branchPrefix;
+  if (typeof explicit === 'string' && explicit) {
+    return explicit;
+  }
+  const project =
+    typeof config?.['project'] === 'string' && config['project'] ? config['project'] : undefined;
+  const ticketsConfig = config?.['tickets'] as { prefix?: unknown } | undefined;
+  const ticket =
+    typeof ticketsConfig?.prefix === 'string' && ticketsConfig.prefix
+      ? ticketsConfig.prefix
+      : undefined;
+  return project && ticket ? `${project}/${ticket.toLowerCase()}-` : undefined;
+}
+
 /** `automerge` in clutch.yaml. A project without it is `off`, and the step defaults to `bots`. */
 function parseConfig(text: string | undefined): Config {
   const config = (text ? Bun.YAML.parse(text) : {}) as Record<string, unknown> | null;
@@ -68,7 +84,13 @@ function parseConfig(text: string | undefined): Config {
   }
   const owner =
     typeof automerge.owner === 'string' && automerge.owner ? automerge.owner : undefined;
-  return { mode: mode as Mode, step: step as Step, ...(owner === undefined ? {} : { owner }) };
+  const branchPrefix = branchPrefixFromConfig(config);
+  return {
+    mode: mode as Mode,
+    step: step as Step,
+    ...(owner === undefined ? {} : { owner }),
+    ...(branchPrefix === undefined ? {} : { branchPrefix }),
+  };
 }
 
 /** `automerge` in the default branch's clutch.yaml, after a fetch. */
@@ -208,7 +230,7 @@ export async function judge(
     return false;
   }
   const login = await ciLogin(run);
-  const kind = kindProblem(pr, login);
+  const kind = kindProblem(pr, login, config.branchPrefix);
   if (kind) {
     log(`Not judged: ${kind}`);
     return false;
@@ -250,6 +272,7 @@ export async function judge(
     botProblems,
     mainRed: await redOn(run, repo, defaultBranch, names, login),
     ownerApproved: approved,
+    ...(config.branchPrefix === undefined ? {} : { branchPrefix: config.branchPrefix }),
   };
   const reasons = blockers(facts, step);
   const verdict = verdictText(reasons, step, facts.ownerApproved);

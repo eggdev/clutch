@@ -135,6 +135,9 @@ test('only agent PRs, never a fork, a draft or a PR labelled off', () => {
   const pr = { author: 'eggdev', authorIsBot: false, fork: false };
   expect(isAgentPr({ ...pr, headRef: 'feature/x' })).toBe(false);
   expect(isAgentPr({ ...pr, headRef: 'clutch/cl-1-x' })).toBe(true);
+  expect(isAgentPr({ ...pr, headRef: 'shop/shop-101-cart' }, 'shop/shop-')).toBe(true);
+  expect(isAgentPr({ ...pr, headRef: 'clutch/cl-1-x' }, 'shop/shop-')).toBe(false);
+  expect(isAgentPr({ ...pr, headRef: 'security/2026-12-02' }, 'shop/shop-')).toBe(true);
   expect(
     isAgentPr({ author: 'eggdev-clutch-bot', authorIsBot: true, headRef: 'x', fork: true }),
   ).toBe(false);

@@ -16,13 +16,19 @@ async function baseOf(root: string) {
   return remote.ok ? remote.out : 'main';
 }
 
-/** The local branches of a ticket: its branch links, the branch of its worktree, and `clutch/<id>-*`. */
-async function branchesOf(root: string, id: string, links: Array<string>, own: string | null) {
+/** The local branches of a ticket: its branch links, the branch of its worktree, and `<namespace>/<id>-*`. */
+async function branchesOf(
+  root: string,
+  id: string,
+  links: Array<string>,
+  own: string | null,
+  branchNamespace = 'clutch',
+) {
   const listed = await git(
     root,
     'for-each-ref',
     '--format=%(refname:short)',
-    `refs/heads/clutch/${id.toLowerCase()}-*`,
+    `refs/heads/${branchNamespace}/${id.toLowerCase()}-*`,
   );
   const named = listed.ok ? listed.out.split('\n').filter(Boolean) : [];
   return [...new Set([...links, ...(own ? [own] : []), ...named])];
@@ -41,8 +47,9 @@ export async function removeFinished(input: {
   store: TicketStore;
   projectDir: string;
   cwd: string;
+  branchNamespace?: string;
 }): Promise<Array<Finished>> {
-  const { store, projectDir, cwd } = input;
+  const { store, projectDir, cwd, branchNamespace } = input;
   const lines: Array<Finished> = [];
   const backend = gitBackend(projectDir);
   let fetched = false;
@@ -83,6 +90,7 @@ export async function removeFinished(input: {
       id,
       links.filter((link) => link.kind === 'branch').map((link) => link.value),
       record.branch,
+      branchNamespace,
     );
     const removed = await backend
       .remove({ path: folder, force: false })

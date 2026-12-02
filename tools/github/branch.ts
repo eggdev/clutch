@@ -9,14 +9,35 @@ import { Option } from 'effect';
 
 const tracker = '.clutch/TRACKER.md';
 
-/** The prefix of an agent's branch: `pr.branchPrefix` in clutch.yaml, or `clutch/cl-`. */
-async function branchPrefix(root: string) {
+/** The prefix of an agent's branch: `pr.branchPrefix` in clutch.yaml, derived `<project>/<prefix>-`, or `clutch/cl-`. */
+export async function branchPrefix(root: string) {
   const file = Bun.file(path.join(root, 'clutch.yaml'));
   const config = (await file.exists())
-    ? (Bun.YAML.parse(await file.text()) as { pr?: { branchPrefix?: unknown } } | null)
+    ? (Bun.YAML.parse(await file.text()) as {
+        project?: unknown;
+        pr?: { branchPrefix?: unknown };
+        tickets?: { prefix?: unknown };
+      } | null)
     : null;
-  const prefix = config?.pr?.branchPrefix;
-  return typeof prefix === 'string' && prefix !== '' ? prefix : 'clutch/cl-';
+  const explicit = config?.pr?.branchPrefix;
+  if (typeof explicit === 'string' && explicit !== '') {
+    return explicit;
+  }
+  const project =
+    typeof config?.project === 'string' && config.project ? config.project : undefined;
+  const ticket =
+    typeof config?.tickets?.prefix === 'string' && config.tickets.prefix
+      ? config.tickets.prefix
+      : undefined;
+  if (project && ticket) {
+    return `${project}/${ticket.toLowerCase()}-`;
+  }
+  return 'clutch/cl-';
+}
+
+function namespaceOf(prefix: string) {
+  const slash = prefix.lastIndexOf('/');
+  return slash === -1 ? '' : prefix.slice(0, slash + 1);
 }
 
 type Pr = { number: number; url: string; title: string; body: string; head: string; base: string };
@@ -38,19 +59,21 @@ async function view(run: Run, number: string): Promise<Pr> {
 }
 
 /**
- * The PR that `target` names: a number, a branch, an issue id such as CL-117,
- * or a ticket id such as CL-1000. A ticket branch is `clutch/<id>-<title>`.
+ * The PR that `target` names: a number, a branch, an issue id such as CL-117
+ * or SHOP-101, or a ticket id such as CL-1000.
  */
 async function resolve(run: Run, root: string, target: string) {
   if (/^\d+$/u.test(target)) {
     return view(run, target);
   }
   let branch = target;
-  const issue = /^CL-\d{3}[a-z]?$/iu.test(target);
+  const issue = /^[A-Z][A-Z0-9]*-\d{3}[a-z]?$/iu.test(target);
   if (issue || ticketPattern.test(target)) {
+    const configured = await branchPrefix(root);
+    const dash = target.indexOf('-');
     const prefix = issue
-      ? `${await branchPrefix(root)}${target.slice(3).toLowerCase()}-`
-      : `clutch/${target.toLowerCase()}-`;
+      ? `${configured}${target.slice(dash + 1).toLowerCase()}-`
+      : `${namespaceOf(configured)}${target.toLowerCase()}-`;
     const out = await must(run, ['gh', 'pr', 'list', '--state', 'open', '--json', 'headRefName']);
     const heads = (JSON.parse(out || '[]') as Array<{ headRefName: string }>)
       .map((pr) => pr.headRefName)
@@ -219,9 +242,15 @@ async function trackedIssues(run: Run): Promise<Array<Tracked>> {
 function issueOf(branch: string, prefix: string) {
   const escaped = prefix.replaceAll(/[$()*+.?[\\\]^{|}]/gu, '\\$&');
   const match = new RegExp(`^${escaped}(\\d{3}[a-z]?)(?:-|$)`, 'iu').exec(branch);
-  return match
-    ? `CL-${Option.getOrThrow(Option.fromUndefinedOr(match[1])).toLowerCase()}`
-    : undefined;
+  if (!match) {
+    return;
+  }
+  const token =
+    prefix
+      .slice(prefix.lastIndexOf('/') + 1)
+      .replace(/-$/u, '')
+      .toUpperCase() || 'CL';
+  return `${token}-${Option.getOrThrow(Option.fromUndefinedOr(match[1])).toLowerCase()}`;
 }
 
 /**
@@ -276,7 +305,9 @@ export async function markBranchDone(run: Run, root: string, branch: string, url
  */
 export async function ready(run: Run, root: string, id: string, number: string) {
   const pr = await view(run, number);
-  const expected = `${await branchPrefix(root)}${id.slice(3).toLowerCase()}`;
+  const dash = id.indexOf('-');
+  const suffix = dash === -1 ? id : id.slice(dash + 1);
+  const expected = `${await branchPrefix(root)}${suffix.toLowerCase()}`;
   if (!pr.head.startsWith(expected)) {
     console.log(`Note: the branch ${pr.head} does not start with ${expected}.`);
   }
