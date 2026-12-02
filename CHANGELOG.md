@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.1.3 (2026-12-02)
+
+### Fixes and maintenance
+
+- Upgrade Effect to 4.2.0 and take Effect UI from `effect/ui`, `effect/ui/html` and `effect/ui/kit`, with `@effect/ui-native` 4.2.0 from npm. It drops the commit-snapshot pins and the `@effect/ui` override.
+
 ## 2.1.2 (2026-12-02)
 
 ### Fixes and maintenance
