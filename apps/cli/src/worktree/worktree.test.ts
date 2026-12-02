@@ -164,7 +164,8 @@ test('the commands work on any backend, so they do not call git themselves', asy
     },
     list: () => Promise.resolve(records),
     remove: () => Promise.resolve(),
-    state: () => Promise.resolve({ unpushed: 0, merged: false }),
+    state: () =>
+      Promise.resolve({ unpushed: 0, merged: false, landed: false, lastUsed: new Date() }),
     deleteBranch: () => Promise.resolve(),
   };
   await using folder = await gitRepo({}, { git: false });

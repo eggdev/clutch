@@ -24,13 +24,19 @@ export type WorktreeBackend = {
   readonly remove: (options: { readonly path: string; readonly force: boolean }) => Promise<void>;
   /**
    * The commits of the checkout at `path` that neither `base` nor a remote
-   * branch holds, and whether its branch is merged into `base`.
+   * branch holds, whether its branch is merged into `base`, whether merging
+   * its HEAD into `base` would change nothing, and when its HEAD last moved.
    */
   readonly state: (options: {
     readonly path: string;
-    readonly branch: string;
+    readonly branch: string | null;
     readonly base: string;
-  }) => Promise<{ readonly unpushed: number; readonly merged: boolean }>;
+  }) => Promise<{
+    readonly unpushed: number;
+    readonly merged: boolean;
+    readonly landed: boolean;
+    readonly lastUsed: Date;
+  }>;
   /** Deletes a merged branch once its checkout is gone. */
   readonly deleteBranch: (branch: string) => Promise<void>;
 };
