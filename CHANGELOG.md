@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.1.2 (2026-12-02)
+
+### Fixes and maintenance
+
+- Move `cross-spawn` to 7.1.2 and `node-forge` to 1.4.4 to clear their advisories, and drop the `cross-spawn` entry from the accepted advisories.
+
 ## 2.1.1 (2026-12-02)
 
 ### Fixes and maintenance
