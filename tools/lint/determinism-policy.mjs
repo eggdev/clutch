@@ -57,9 +57,8 @@ export function isClientManifest(manifest) {
   return (
     !tags.includes('platform:server') &&
     (tags.includes('platform:native') ||
-      dependencies.some((dependency) =>
-        ['@effect/ui', 'react', 'react-native', 'expo'].includes(dependency),
-      ))
+      tags.includes('platform:web') ||
+      dependencies.some((dependency) => ['react', 'react-native', 'expo'].includes(dependency)))
   );
 }
 

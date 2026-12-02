@@ -151,8 +151,9 @@ export function addDependencies(
 }
 
 /**
- * The client apps, as `apps/<name>`, sorted. A client app is one whose package.json
- * depends on an Effect UI host, the rule of `isClientApp` in `tools/apps.ts`.
+ * The client apps, as `apps/<name>`, sorted. A client app has a web or native
+ * platform tag or a client framework dependency, the rule of `isClientApp` in
+ * `tools/apps.ts`.
  */
 export function clientAppDirectories(tree: Tree): Array<string> {
   return tree
