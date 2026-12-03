@@ -146,9 +146,22 @@
         }
       },
       "lint-policy-test": {
+        "executor": "nx:noop",
+        "dependsOn": [
+          "lint-policy-test-rules",
+          "lint-policy-test-ui"
+        ]
+      },
+      "lint-policy-test-rules": {
         "executor": "nx:run-commands",
         "options": {
-          "command": "bun tools/test-budget.ts 60 -- bun test tools/lint"
+          "command": "bun tools/test-budget.ts 60 -- bun test ./tools/lint --path-ignore-patterns 'tools/lint/{import-policy,import-policy-registry,feature-policy,component-policy,layout-policy,client-rules}.test.ts'"
+        }
+      },
+      "lint-policy-test-ui": {
+        "executor": "nx:run-commands",
+        "options": {
+          "command": "bun tools/test-budget.ts 60 -- bun test ./tools/lint --path-ignore-patterns 'tools/lint/{check-manifests,class-policy,determinism-policy,effect-purity,gate-policy,stylelint-config,test-policy,type-assertions}.test.ts'"
         }
       },
       "check-docs-file-refs": {
@@ -156,14 +169,20 @@
         "options": {
           "command": "bun tools/check-docs-file-refs.ts"
         },
-        "cache": false
+        "cache": true,
+        "inputs": [
+          "{workspaceRoot}/**/*"
+        ]
       },
       "check-managed-links": {
         "executor": "nx:run-commands",
         "options": {
           "command": "bun tools/check-managed-links.ts"
         },
-        "cache": false
+        "cache": true,
+        "inputs": [
+          "{workspaceRoot}/**/*"
+        ]
       },
       "check-docs-temporal": {
         "executor": "nx:run-commands",
@@ -177,21 +196,32 @@
         "options": {
           "command": "bun tools/check-suppressions.ts"
         },
-        "cache": false
+        "cache": true,
+        "inputs": [
+          "{workspaceRoot}/**/*"
+        ]
       },
       "check-structure": {
         "executor": "nx:run-commands",
         "options": {
           "command": "bun tools/check-structure.ts"
         },
-        "cache": false
+        "cache": true,
+        "inputs": [
+          "{workspaceRoot}/**/*"
+        ]
       },
       "check-db": {
         "executor": "nx:run-commands",
         "options": {
           "command": "bun tools/check-db.ts"
         },
-        "cache": false
+        "cache": true,
+        "inputs": [
+          "{workspaceRoot}/packages/*/repo/migrations/**/*",
+          "{workspaceRoot}/packages/sync/service/migrations.ts",
+          "{workspaceRoot}/tools/check-db.ts"
+        ]
       },
       "check-terms": {
         "executor": "nx:run-commands",
@@ -225,14 +255,30 @@
             "target": "typecheck"
           }
         ],
-        "cache": false
+        "cache": true,
+        "inputs": [
+          "{workspaceRoot}/packages/**/*",
+          "{workspaceRoot}/docs/contributing/architecture/primitives.yaml",
+          "{workspaceRoot}/tools/check-vendor-leaks.ts",
+          "{workspaceRoot}/tools/lint/import-policy.mjs",
+          "{workspaceRoot}/tsconfig.base.json"
+        ]
       },
       "check-bundle": {
         "executor": "nx:run-commands",
         "options": {
           "command": "bun tools/check-bundle.ts"
         },
-        "cache": false
+        "cache": true,
+        "inputs": [
+          "{workspaceRoot}/apps/web/**/*",
+          "{workspaceRoot}/features/**/*",
+          "{workspaceRoot}/packages/**/*",
+          "{workspaceRoot}/tools/check-bundle.ts",
+          "{workspaceRoot}/tools/web/**/*",
+          "{workspaceRoot}/bun.lock",
+          "{workspaceRoot}/tsconfig.base.json"
+        ]
       },
       "check-sentences": {
         "executor": "nx:run-commands",
@@ -246,7 +292,14 @@
         "options": {
           "command": "bun tools/check-agent-hooks.ts"
         },
-        "cache": false
+        "cache": true,
+        "inputs": [
+          "{workspaceRoot}/.agents/hooks/**/*",
+          "{workspaceRoot}/.claude/settings.json",
+          "{workspaceRoot}/.codex/hooks.json",
+          "{workspaceRoot}/tools/agent-hooks/**/*",
+          "{workspaceRoot}/tools/check-agent-hooks.ts"
+        ]
       },
       "check-docs-claims": {
         "executor": "nx:run-commands",
@@ -260,14 +313,22 @@
         "options": {
           "command": "bun tools/check-decisions.ts"
         },
-        "cache": false
+        "cache": true,
+        "inputs": [
+          "{workspaceRoot}/docs/contributing/decisions/**/*",
+          "{workspaceRoot}/tools/check-decisions.ts"
+        ]
       },
       "check-proposals": {
         "executor": "nx:run-commands",
         "options": {
           "command": "bun tools/check-proposals.ts"
         },
-        "cache": false
+        "cache": true,
+        "inputs": [
+          "{workspaceRoot}/docs/proposals/**/*",
+          "{workspaceRoot}/tools/check-proposals.ts"
+        ]
       },
       "check-deploy": {
         "executor": "nx:run-commands",
@@ -295,28 +356,40 @@
         "options": {
           "command": "bun tools/check-primitives.ts"
         },
-        "cache": false
+        "cache": true,
+        "inputs": [
+          "{workspaceRoot}/**/*"
+        ]
       },
       "check-kickoff-slots": {
         "executor": "nx:run-commands",
         "options": {
           "command": "bun tools/check-kickoff-slots.ts"
         },
-        "cache": false
+        "cache": true,
+        "inputs": [
+          "{workspaceRoot}/**/*"
+        ]
       },
       "knip": {
         "executor": "nx:run-commands",
         "options": {
           "command": "knip"
         },
-        "cache": false
+        "cache": true,
+        "inputs": [
+          "{workspaceRoot}/**/*"
+        ]
       },
       "check-user-docs": {
         "executor": "nx:run-commands",
         "options": {
           "command": "bun tools/check-user-docs.ts"
         },
-        "cache": false
+        "cache": true,
+        "inputs": [
+          "{workspaceRoot}/**/*"
+        ]
       },
       "check-flaky-tests": {
         "executor": "nx:run-commands",
@@ -330,21 +403,35 @@
         "options": {
           "command": "bun tools/check-workflows.ts"
         },
-        "cache": false
+        "cache": true,
+        "inputs": [
+          "{workspaceRoot}/.github/workflows/**/*",
+          "{workspaceRoot}/tools/check-workflows.ts"
+        ]
       },
       "check-workflow-lint": {
         "executor": "nx:run-commands",
         "options": {
           "command": "actionlint && zizmor --min-severity medium .github/workflows"
         },
-        "cache": false
+        "cache": true,
+        "inputs": [
+          "{workspaceRoot}/.github/workflows/**/*",
+          "{workspaceRoot}/.github/actionlint.yaml",
+          "{workspaceRoot}/mise.toml"
+        ]
       },
       "check-dependency-overrides": {
         "executor": "nx:run-commands",
         "options": {
           "command": "bun tools/check-dependency-overrides.ts"
         },
-        "cache": false
+        "cache": true,
+        "inputs": [
+          "{workspaceRoot}/package.json",
+          "{workspaceRoot}/tools/dependency-overrides.yaml",
+          "{workspaceRoot}/tools/check-dependency-overrides.ts"
+        ]
       },
       "audit-prod": {
         "executor": "nx:run-commands",
@@ -398,7 +485,10 @@
         "options": {
           "command": "bun tools/check-journeys.ts"
         },
-        "cache": false
+        "cache": true,
+        "inputs": [
+          "{workspaceRoot}/**/*"
+        ]
       },
       "journeys": {
         "executor": "nx:run-commands",
@@ -412,14 +502,22 @@
         "options": {
           "command": "bun tools/check-guardrail-coverage.ts"
         },
-        "cache": false
+        "cache": true,
+        "inputs": [
+          "{workspaceRoot}/**/*"
+        ]
       },
       "check-transaction-safe": {
         "executor": "nx:run-commands",
         "options": {
           "command": "bun tools/check-transaction-safe.ts"
         },
-        "cache": false
+        "cache": true,
+        "inputs": [
+          "{workspaceRoot}/packages/**/*",
+          "{workspaceRoot}/docs/contributing/architecture/primitives.yaml",
+          "{workspaceRoot}/tools/check-transaction-safe.ts"
+        ]
       },
       "check-migrations": {
         "executor": "nx:run-commands",
@@ -433,21 +531,44 @@
         "options": {
           "command": "bun install --frozen-lockfile"
         },
-        "cache": false
+        "cache": true,
+        "inputs": [
+          "{workspaceRoot}/bun.lock",
+          "{workspaceRoot}/bunfig.toml",
+          "{workspaceRoot}/package.json",
+          "{workspaceRoot}/apps/*/package.json",
+          "{workspaceRoot}/features/*/package.json",
+          "{workspaceRoot}/packages/*/package.json",
+          "{workspaceRoot}/tools/generators/package.json"
+        ]
       },
       "skill-tests": {
         "executor": "nx:run-commands",
         "options": {
           "command": "bun tools/test-budget.ts 60 -- python3 tools/run-skill-tests.py"
         },
-        "cache": false
+        "cache": true,
+        "inputs": [
+          "{workspaceRoot}/tools/run-skill-tests.py",
+          "{workspaceRoot}/tools/verification/**/*",
+          "{workspaceRoot}/.agents/skills/deliver-linear/**/*",
+          "{workspaceRoot}/tools/test-budget.ts",
+          {
+            "env": "CI"
+          }
+        ]
       },
       "check-skills": {
         "executor": "nx:run-commands",
         "options": {
           "command": "bun tools/check-skills.ts"
         },
-        "cache": false
+        "cache": true,
+        "inputs": [
+          "{workspaceRoot}/.agents/skills/**/*",
+          "{workspaceRoot}/.claude/skills/**/*",
+          "{workspaceRoot}/tools/check-skills.ts"
+        ]
       },
       "check-clutch": {
         "executor": "nx:run-commands",

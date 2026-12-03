@@ -168,7 +168,7 @@ test('validate runs a real observed target with Nx, and stops one at its limit',
     const env = { ...process.env, NX_DAEMON: 'false', GITHUB_ACTIONS: '' };
     const lines: Array<string> = [];
     const options = { targets: ['check-fails', 'check-hangs'], cwd: root, limitSeconds: 3 };
-    expect(observe(0, env, options, (line) => lines.push(line))).toBe(0);
+    expect(await observe(0, env, options, (line) => lines.push(line))).toBe(0);
     expect(lines[1]).toContain('check-fails would block: it exited with code 1.');
     expect(lines[2]).toContain('check-hangs would block: it ran past the limit');
     expect(lines).toHaveLength(4);

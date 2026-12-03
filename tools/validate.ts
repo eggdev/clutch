@@ -78,9 +78,9 @@ export function validateEnv(
   return { ...rest, ...extra };
 }
 
-/** Scales Nx task parallelism to available cores (3..8) unless overridden by NX_PARALLEL. */
+/** Scales Nx task parallelism to available cores (3..14) unless overridden by NX_PARALLEL. */
 function defaultParallel(): string {
-  return String(Math.max(3, Math.min(8, availableParallelism())));
+  return String(Math.max(3, Math.min(14, availableParallelism())));
 }
 
 /** Runs Nx. `stdout` is `inherit`, or 2 to send its output to standard error. */
@@ -170,40 +170,86 @@ export function runObserved(
   return blocking;
 }
 
-/** Runs one observed target with Nx, inside its time limit. */
-export const runObservedTarget =
-  (env: Record<string, string | undefined>, cwd?: string, limitSeconds = observedLimitSeconds) =>
-  (target: string): ObservedEnd => {
-    const run = Bun.spawnSync([process.execPath, 'x', 'nx', ...runManyArgs([target])], {
-      env,
-      ...(cwd === undefined ? {} : { cwd }),
-      stdout: 'inherit',
-      stderr: 'inherit',
-      timeout: limitSeconds * 1000,
-    });
-    // Nx can catch the signal of the limit and exit with a code, so check the limit first.
-    if (run.exitedDueToTimeout) {
-      return { signal: String(run.signalCode ?? 'SIGTERM'), timedOut: true };
-    }
-    // Bun types exitCode as a number, but a signal leaves it null.
-    return run.signalCode ? { signal: String(run.signalCode) } : run.exitCode;
-  };
+/** Runs one observed target asynchronously with Nx inside its time limit, capturing output. */
+async function runObservedTargetAsync(
+  target: string,
+  env: Record<string, string | undefined>,
+  cwd: string | undefined,
+  limitSeconds: number,
+): Promise<{ end: ObservedEnd; stdout: string; stderr: string }> {
+  const child = Bun.spawn([process.execPath, 'x', 'nx', ...runManyArgs([target])], {
+    env,
+    ...(cwd === undefined ? {} : { cwd }),
+    stdout: 'pipe',
+    stderr: 'pipe',
+  });
+  let timedOut = false;
+  const timer = setTimeout(() => {
+    timedOut = true;
+    child.kill('SIGTERM');
+  }, limitSeconds * 1000);
+  const [stdout, stderr, exitCode] = await Promise.all([
+    new Response(child.stdout).text(),
+    new Response(child.stderr).text(),
+    child.exited,
+  ]);
+  clearTimeout(timer);
+  if (timedOut) {
+    return {
+      end: { signal: String(child.signalCode ?? 'SIGTERM'), timedOut: true },
+      stdout,
+      stderr,
+    };
+  }
+  const end: ObservedEnd = child.signalCode ? { signal: String(child.signalCode) } : exitCode;
+  return { end, stdout, stderr };
+}
 
 /**
  * The step that `validate` and `validate --changed` both run after the
- * blocking targets: each observed target with Nx. Returns `blocking`.
+ * blocking targets: each observed target in parallel with Nx, printing each
+ * target's output and warning in deterministic order. Returns `blocking`.
  */
-export function observe(
+export async function observe(
   blocking: number,
   env: Record<string, string | undefined>,
   options: { targets?: ReadonlyArray<string>; cwd?: string; limitSeconds?: number } = {},
   print: (line: string) => void = console.log,
+  ci = Boolean(process.env['GITHUB_ACTIONS']),
 ) {
+  const targets = options.targets ?? observedTargets;
+  if (targets.length === 0) {
+    return blocking;
+  }
+  const limitSeconds = options.limitSeconds ?? observedLimitSeconds;
+  const settled = await Promise.all(
+    targets.map((target) =>
+      runObservedTargetAsync(target, env, options.cwd, limitSeconds).catch((error: unknown) => ({
+        error,
+        stdout: '',
+        stderr: '',
+      })),
+    ),
+  );
+  const byTarget = new Map(targets.map((target, index) => [target, settled[index]]));
   return runObserved(
     blocking,
-    options.targets ?? observedTargets,
-    runObservedTarget(env, options.cwd, options.limitSeconds),
+    targets,
+    (target) => {
+      const result = byTarget.get(target);
+      if (result?.stdout) {
+        process.stdout.write(result.stdout);
+      }
+      if (result?.stderr) {
+        process.stderr.write(result.stderr);
+      }
+      if (result && 'error' in result) {
+        throw result.error;
+      }
+      return result ? result.end : 1;
+    },
     print,
+    ci,
   );
 }
 
@@ -309,7 +355,7 @@ async function validateChanged(root: string, explicitBase: string | undefined) {
       exits.push(await start(step).exited);
     }
   }
-  const code = observe(exits.find((exit) => exit !== 0) ?? 0, env, {
+  const code = await observe(exits.find((exit) => exit !== 0) ?? 0, env, {
     targets: plan.kind === 'none' ? [] : observedTargets,
   });
   const seconds = Math.round((performance.now() - started) / 1000);
@@ -346,5 +392,5 @@ if (import.meta.main) {
   if (quick) {
     process.exit(runTargets(checkTargets, env));
   }
-  process.exit(observe(runTargets(validateTargets, env), env));
+  process.exit(await observe(runTargets(validateTargets, env), env));
 }

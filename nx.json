@@ -82,6 +82,15 @@
         "{workspaceRoot}/tools/testing/**/*",
         { "env": "CI" }
       ]
+    },
+    "lint-policy-test-*": {
+      "cache": true,
+      "inputs": [
+        "default",
+        "{workspaceRoot}/bunfig.toml",
+        "{workspaceRoot}/tools/testing/**/*",
+        { "env": "CI" }
+      ]
     }
   }
 }
