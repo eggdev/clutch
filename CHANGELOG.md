@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.2.2 (2026-12-03)
+
+### Fixes and maintenance
+
+- Keep `factory/` (workflows, agents, scorers, models, and a clean local starter runner) during `kickoff-strip`, removing only `factory/benchmarks/` and keeping `factory_as_code: adopted`.
+
 ## 2.2.1 (2026-12-03)
 
 ### Fixes and maintenance
