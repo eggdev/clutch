@@ -262,9 +262,9 @@ these rules:
   is an `id` in `models.yaml`. No 2 configs have the same `name` or `model`,
   and no 2 tasks have the same `name`.
 - Each workflow in `workflows/<name>.machine.ts` exports a valid acyclic
-  `workflowConfig`, lists itself in `LemmaScript-files.txt`, carries sibling
-  `.machine.dfy` and `.machine.dfy.gen` proofs, and references only declared
-  agents in `agents/`.
+  `workflowSpec()` and `workflowBindings`. It lists itself in
+  `LemmaScript-files.txt`, carries sibling `.machine.dfy` and
+  `.machine.dfy.gen` proofs, and references only declared agents in `agents/`.
 
 ## Ready for the factory
 

@@ -148,8 +148,8 @@ const Showcase = Html.component({
           label: 'Actions',
           open: model.menuOpen,
           items: [
-            { value: 'duplicate', label: 'Duplicate' },
-            { value: 'archive', label: 'Archive', destructive: true },
+            { value: 'duplicate', label: 'Duplicate', shortcut: 'Mod+D' },
+            { value: 'archive', label: 'Archive', shortcut: 'E', destructive: true },
           ],
           onOpenChange: (open) => Message.SetMenuOpen({ open }),
           onSelect: (value) => Message.PickMenu({ value }),
@@ -201,6 +201,7 @@ test('web core components render and handle input, toggles, tabs, menus and dial
         yield* play.expect(Locator.text('Priority:high')).toExist();
 
         yield* play.click(HtmlLocator.role('button', { name: 'Actions' }));
+        yield* play.expect(Locator.text('Mod+D')).toExist();
         yield* play.click(HtmlLocator.role('menuitem', { name: 'Archive' }));
         yield* play.click(HtmlLocator.role('tab', { name: 'Details' }));
         yield* play.expect(Locator.text('Action: archive')).toExist();

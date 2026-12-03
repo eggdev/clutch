@@ -13,6 +13,8 @@ export type ButtonOptions<M> = {
   readonly variant?: ButtonVariant;
   /** A shorter control for a fine pointer. A touch screen keeps the full control height. */
   readonly small?: boolean;
+  /** Optional keyboard shortcut hint shown in the button tooltip and `aria-keyshortcuts`. */
+  readonly shortcut?: string;
 };
 
 export type TextFieldOptions<M> = {
@@ -115,6 +117,7 @@ export type AlertOptions = {
 export type MenuItemOption = {
   readonly value: string;
   readonly label: string;
+  readonly shortcut?: string;
   readonly disabled?: boolean;
   readonly destructive?: boolean;
 };

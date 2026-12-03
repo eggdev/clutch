@@ -112,7 +112,7 @@
       "test-tools-core": {
         "executor": "nx:run-commands",
         "options": {
-          "command": "bun tools/test-budget.ts 60 -- bun test ./tools --path-ignore-patterns 'tools/{lint,generators,github,journeys,native,release,hooks,agent-hooks,recap,web}/**' --path-ignore-patterns 'tools/dev*.test.ts' --path-ignore-patterns '**/*.browser.test.ts'"
+          "command": "bun tools/test-budget.ts 60 -- bun test ./tools --path-ignore-patterns 'tools/{lint,generators,github,journeys,native,release,hooks,agent-hooks,recap,web}/**' --path-ignore-patterns 'tools/{dev,dev-run,dev-lifecycle,dev-orphans}.test.ts' --path-ignore-patterns '**/*.browser.test.ts'"
         }
       },
       "test-tools-dev": {
@@ -274,6 +274,7 @@
           "{workspaceRoot}/apps/web/**/*",
           "{workspaceRoot}/features/**/*",
           "{workspaceRoot}/packages/**/*",
+          "{workspaceRoot}/clutch.yaml",
           "{workspaceRoot}/tools/check-bundle.ts",
           "{workspaceRoot}/tools/web/**/*",
           "{workspaceRoot}/bun.lock",
@@ -297,8 +298,12 @@
           "{workspaceRoot}/.agents/hooks/**/*",
           "{workspaceRoot}/.claude/settings.json",
           "{workspaceRoot}/.codex/hooks.json",
+          "{workspaceRoot}/.clutch/risk.yaml",
+          "{workspaceRoot}/.github/CODEOWNERS",
           "{workspaceRoot}/tools/agent-hooks/**/*",
-          "{workspaceRoot}/tools/check-agent-hooks.ts"
+          "{workspaceRoot}/tools/check-agent-hooks.ts",
+          "{workspaceRoot}/tools/codeowners.ts",
+          "{workspaceRoot}/tools/guardrail-files.json"
         ]
       },
       "check-docs-claims": {
@@ -326,7 +331,7 @@
         },
         "cache": true,
         "inputs": [
-          "{workspaceRoot}/docs/proposals/**/*",
+          "{workspaceRoot}/docs/design/proposals/**/*",
           "{workspaceRoot}/tools/check-proposals.ts"
         ]
       },

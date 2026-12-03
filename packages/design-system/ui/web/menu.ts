@@ -45,20 +45,31 @@ export function Menu<M>(h: Html.H<M>, options: MenuOptions<M>) {
                 )
                 .children(
                   parts.list(h.div.class('flex flex-col gap-0.5')).children(
-                    ...options.items.map((item) =>
-                      parts
+                    ...options.items.map((item) => {
+                      const row = h.div
+                        .key(item.value)
+                        .class(
+                          'flex min-h-control cursor-pointer items-center justify-between gap-4 rounded-control px-3 font-sans text-label outline-none hover:bg-hover',
+                          item.destructive ? 'text-danger' : 'text-fg',
+                          item.disabled ? 'opacity-50' : '',
+                        );
+                      return parts
                         .item({
-                          element: h.div
-                            .key(item.value)
-                            .class(
-                              'flex min-h-control cursor-pointer items-center rounded-control px-3 font-sans text-label outline-none hover:bg-hover',
-                              item.destructive ? 'text-danger' : 'text-fg',
-                              item.disabled ? 'opacity-50' : '',
-                            ),
+                          element: item.shortcut
+                            ? row.attr('aria-keyshortcuts', item.shortcut)
+                            : row,
                           value: item.value,
                         })
-                        .children(item.label),
-                    ),
+                        .children(
+                          h.span.children(item.label),
+                          item.shortcut
+                            ? h.kbd
+                                .attr('aria-hidden', 'true')
+                                .class('font-mono text-caption text-fg-muted')
+                                .children(item.shortcut)
+                            : false,
+                        );
+                    }),
                   ),
                 ),
             )

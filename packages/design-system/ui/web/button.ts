@@ -11,14 +11,18 @@ const variantClasses: Record<ButtonVariant, string> = {
 
 export function Button<M>(h: Html.H<M>, options: ButtonOptions<M>) {
   const variant: ButtonVariant = options.variant ?? (options.primary ? 'primary' : 'default');
-  return UiButton(h, {
+  const button = UiButton(h, {
     onPress: options.onPress,
     props: { disabled: options.disabled, focusableWhenDisabled: true },
-  })
-    .class(
-      'shrink-0 inline-flex items-center justify-center rounded-control font-sans text-label font-semibold outline-none transition-control focus-visible:shadow-focus disabled:opacity-50 aria-disabled:opacity-50',
-      options.small ? 'h-9 px-3 pointer-coarse:h-control' : 'h-control px-4',
-      variantClasses[variant],
-    )
-    .children(options.label);
+  }).class(
+    'shrink-0 inline-flex items-center justify-center rounded-control font-sans text-label font-semibold outline-none transition-control focus-visible:shadow-focus disabled:opacity-50 aria-disabled:opacity-50',
+    options.small ? 'h-9 px-3 pointer-coarse:h-control' : 'h-control px-4',
+    variantClasses[variant],
+  );
+  const described = options.shortcut
+    ? button
+        .attr('title', `${options.label} (${options.shortcut})`)
+        .attr('aria-keyshortcuts', options.shortcut)
+    : button;
+  return described.children(options.label);
 }

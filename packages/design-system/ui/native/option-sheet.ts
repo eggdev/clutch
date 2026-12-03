@@ -4,6 +4,26 @@ import { Button } from '@repo/design-system/ui/native/button';
 import { List } from '@repo/design-system/ui/native/list';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
+function trailingLabel<M>(
+  h: ThemedH<M>,
+  item: { readonly selected?: boolean; readonly shortcut?: string },
+) {
+  const colors = h.reads.theme;
+  if (item.selected) {
+    return h.text.style({ color: colors.accent, fontWeight: '600' }).children('✓');
+  }
+  if (item.shortcut) {
+    return h.text
+      .style({
+        color: colors.fgMuted,
+        fontFamily: nativeMetrics.fontFamily,
+        fontSize: nativeMetrics.textCaption,
+      })
+      .children(item.shortcut);
+  }
+  return false;
+}
+
 /** Modal action sheet shared by native Select and Menu, with an explicit iOS-accessible Cancel action. */
 export function optionSheet<M>(
   h: ThemedH<M>,
@@ -13,6 +33,7 @@ export function optionSheet<M>(
     readonly items: ReadonlyArray<{
       readonly value: string;
       readonly label: string;
+      readonly shortcut?: string;
       readonly disabled?: boolean;
       readonly destructive?: boolean;
       readonly selected?: boolean;
@@ -66,9 +87,7 @@ export function optionSheet<M>(
                       fontWeight: '500',
                     })
                     .children(item.label),
-                  item.selected
-                    ? h.text.style({ color: colors.accent, fontWeight: '600' }).children('✓')
-                    : false,
+                  trailingLabel(h, item),
                 ),
             ),
           ),

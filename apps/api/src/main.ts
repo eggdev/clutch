@@ -88,6 +88,7 @@ const app = (more: ReadonlyArray<TestPackage>) =>
         databasePath,
         secret: resolveAuthSecret(databasePath, Option.getOrUndefined(explicitSecret)),
         baseURL,
+        allowLocalhostOrigins: !production,
         ...(trustedOrigins.length > 0 ? { trustedOrigins } : {}),
       });
       const actors = (production ? ActorsLive : ActorsDevWithAuth).pipe(

@@ -105,7 +105,7 @@
         "executor": "nx:run-commands",
         "cache": true,
         "options": {
-          "command": "bun tools/test-budget.ts 60 -- bun test ./apps/cli/src --path-ignore-patterns 'apps/cli/src/{tickets,worktree,issues,bench,doctor,factory,workflow,metrics,risk,score,ratchet,labels,ruleset,friction,verify,clutch-config,install}/**' --path-ignore-patterns 'apps/cli/src/install-*.test.ts'"
+          "command": "bun tools/test-budget.ts 60 -- bun test ./apps/cli/src --path-ignore-patterns 'apps/cli/src/{tickets,worktree,issues,bench,doctor,factory,workflow,metrics,risk,score,ratchet,labels,ruleset,friction,verify,clutch-config,install}/**' --path-ignore-patterns 'apps/cli/src/{install-template,install-decisions}.test.ts'"
         },
         "inputs": [
           "default",

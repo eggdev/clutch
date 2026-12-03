@@ -8,9 +8,13 @@ import { Reports } from '@repo/sync/ui/reports';
 import { Layer, Schema } from 'effect';
 import { AsyncResult } from 'effect/reactivity';
 import { Command, Component, Head, Router, UiSchema } from 'effect/ui';
-import { Html } from 'effect/ui/html';
+import { Html, HtmlSubscription } from 'effect/ui/html';
 
 const appName = 'Clutch';
+const authShortcuts = {
+  signIn: { label: 'G I', keys: ['g', 'i'] as const },
+  signUp: { label: 'G U', keys: ['g', 'u'] as const },
+};
 
 const AppMessage = UiSchema.TaggedEnum({
   ChangedRoute: { route: AppRoute },
@@ -35,6 +39,10 @@ export const App = Html.component({
     },
     subscriptions: ({ model }) => [
       Router.subscription(AppRoute, model.route, (route) => AppMessage.ChangedRoute({ route })),
+      HtmlSubscription.keySequences([
+        { keys: authShortcuts.signIn.keys, message: AppMessage.ClickedSignIn() },
+        { keys: authShortcuts.signUp.keys, message: AppMessage.ClickedSignUp() },
+      ]),
     ],
     head: () => [Head.title(appName)],
     view: (h, { route }) =>
@@ -63,12 +71,14 @@ export const App = Html.component({
                 Button(h, {
                   label: 'Sign in',
                   small: true,
+                  shortcut: authShortcuts.signIn.label,
                   onPress: AppMessage.ClickedSignIn(),
                 }),
               route._tag !== 'SignUp' &&
                 Button(h, {
                   label: 'Sign up',
                   small: true,
+                  shortcut: authShortcuts.signUp.label,
                   onPress: AppMessage.ClickedSignUp(),
                 }),
             ),

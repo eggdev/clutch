@@ -21,6 +21,8 @@ export type AuthConfig = {
   readonly baseURL?: string;
   /** Additional trusted origins allowed to send credentialed auth requests. */
   readonly trustedOrigins?: ReadonlyArray<string>;
+  /** Allow loopback/localhost origins (for development and local tests only; false in production). */
+  readonly allowLocalhostOrigins?: boolean;
 };
 
 /**
@@ -75,13 +77,10 @@ function readOrganizationId(value: object): string | undefined {
   return typeof field === 'string' && field.length > 0 ? field : undefined;
 }
 
-function defaultTrustedOrigins(baseURL?: string): Array<string> {
-  const origins = [
-    'http://localhost:*',
-    'http://127.0.0.1:*',
-    'http://*.localhost:*',
-    'https://*.localhost:*',
-  ];
+function defaultTrustedOrigins(baseURL?: string, allowLocalhost = true): Array<string> {
+  const origins = allowLocalhost
+    ? ['http://localhost:*', 'http://127.0.0.1:*', 'http://*.localhost:*', 'https://*.localhost:*']
+    : [];
   if (baseURL && URL.canParse(baseURL)) {
     origins.push(new URL(baseURL).origin);
   }
@@ -118,7 +117,7 @@ export function AuthBetterAuth(config: AuthConfig) {
         ...(config.baseURL ? { baseURL: config.baseURL } : {}),
         basePath: '/api/auth',
         trustedOrigins: [
-          ...defaultTrustedOrigins(config.baseURL),
+          ...defaultTrustedOrigins(config.baseURL, config.allowLocalhostOrigins ?? true),
           ...(config.trustedOrigins ?? []),
         ],
         emailAndPassword: {

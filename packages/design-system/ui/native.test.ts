@@ -147,8 +147,8 @@ const Showcase = Native.component({
           label: 'Actions',
           open: model.menuOpen,
           items: [
-            { value: 'duplicate', label: 'Duplicate' },
-            { value: 'archive', label: 'Archive', destructive: true },
+            { value: 'duplicate', label: 'Duplicate', shortcut: 'Mod+D' },
+            { value: 'archive', label: 'Archive', shortcut: 'E', destructive: true },
           ],
           onOpenChange: (open) => Message.SetMenuOpen({ open }),
           onSelect: (value) => Message.PickMenu({ value }),
@@ -213,6 +213,7 @@ test('native core components render, respond to interaction and react to theme c
         yield* play.expect(Locator.text('Priority:high')).toExist();
 
         yield* play.fire(byLabel('Actions'), 'press', {});
+        yield* play.expect(Locator.text('Mod+D')).toExist();
         yield* play.fire(byLabel('Archive'), 'press', {});
         yield* play.fire(byLabel('Details'), 'press', {});
         yield* play.expect(Locator.text('Action: archive')).toExist();
