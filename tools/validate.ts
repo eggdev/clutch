@@ -1,4 +1,4 @@
-import { availableParallelism } from 'node:os';
+import { availableParallelism, totalmem } from 'node:os';
 import path from 'node:path';
 
 import { changedFiles, findBase } from '@tools/check-base';
@@ -52,9 +52,6 @@ export const observedTargets: Array<string> = [
  */
 export const changedBudgetSeconds = 60;
 
-/** The cores at which `validate --changed` runs its steps at once. */
-const parallelCores = 8;
-
 /** The quick subset that `check` runs. */
 export const checkTargets = ['typecheck', 'lint', 'format-check'];
 
@@ -66,38 +63,37 @@ export const runManyArgs = (targets: Array<string>) => [
   ...targets,
 ];
 
+type Env = Record<string, string | undefined>;
+
 /**
  * Builds the child environment for Nx runs. Drops `NO_COLOR` so Nx's forced
  * color setting does not trigger Node color-warning noise on stderr.
  */
-export function validateEnv(
-  base: Record<string, string | undefined> = process.env,
-  extra: Record<string, string | undefined> = {},
-): Record<string, string | undefined> {
+export function validateEnv(base: Env = process.env, extra: Env = {}): Env {
   const { NO_COLOR: _ignored, ...rest } = base;
   return { ...rest, ...extra };
 }
 
-/** Scales Nx task parallelism to available cores (3..14) unless overridden by NX_PARALLEL. */
-function defaultParallel(): string {
-  return String(Math.max(3, Math.min(14, availableParallelism())));
+const GiB = 1024 ** 3;
+
+/** Scales Nx task parallelism by CPU cores and total RAM (2..12). Override with NX_PARALLEL. */
+export function defaultParallelCount(cores = availableParallelism(), memoryBytes = totalmem()) {
+  const byCpu = Math.min(cores, Math.max(2, Math.floor(cores * 0.75)));
+  const byRam = Math.max(2, Math.floor(memoryBytes / (4 * GiB)));
+  return Math.max(2, Math.min(12, byCpu, byRam));
 }
 
 /** Runs Nx. `stdout` is `inherit`, or 2 to send its output to standard error. */
-function runNx(
-  args: Array<string>,
-  env: Record<string, string | undefined>,
-  stdout: 'inherit' | 2 = 'inherit',
-) {
+function runNx(args: Array<string>, env: Env, stdout: 'inherit' | 2 = 'inherit') {
   return Bun.spawnSync([process.execPath, 'x', 'nx', ...args], {
-    env: validateEnv({ NX_PARALLEL: defaultParallel(), ...env }),
+    env: validateEnv({ NX_PARALLEL: String(defaultParallelCount()), ...env }),
     stdout,
     stderr: 'inherit',
   }).exitCode;
 }
 
 /** Runs `targets` with Nx and returns its exit code. */
-export function runTargets(targets: Array<string>, env: Record<string, string | undefined>) {
+export function runTargets(targets: Array<string>, env: Env) {
   return runNx(runManyArgs(targets), env);
 }
 
@@ -170,13 +166,15 @@ export function runObserved(
   return blocking;
 }
 
+type ObservedResult = { end?: ObservedEnd; error?: unknown; stdout: string; stderr: string };
+
 /** Runs one observed target asynchronously with Nx inside its time limit, capturing output. */
 async function runObservedTargetAsync(
   target: string,
-  env: Record<string, string | undefined>,
+  env: Env,
   cwd: string | undefined,
   limitSeconds: number,
-): Promise<{ end: ObservedEnd; stdout: string; stderr: string }> {
+): Promise<ObservedResult> {
   const child = Bun.spawn([process.execPath, 'x', 'nx', ...runManyArgs([target])], {
     env,
     ...(cwd === undefined ? {} : { cwd }),
@@ -194,25 +192,22 @@ async function runObservedTargetAsync(
     child.exited,
   ]);
   clearTimeout(timer);
+  const signal = child.signalCode ? String(child.signalCode) : null;
+  let end: ObservedEnd = signal ? { signal } : exitCode;
   if (timedOut) {
-    return {
-      end: { signal: String(child.signalCode ?? 'SIGTERM'), timedOut: true },
-      stdout,
-      stderr,
-    };
+    end = { signal: signal ?? 'SIGTERM', timedOut: true };
   }
-  const end: ObservedEnd = child.signalCode ? { signal: String(child.signalCode) } : exitCode;
   return { end, stdout, stderr };
 }
 
 /**
  * The step that `validate` and `validate --changed` both run after the
- * blocking targets: each observed target in parallel with Nx, printing each
- * target's output and warning in deterministic order. Returns `blocking`.
+ * blocking targets: each observed target with bounded concurrency, printing
+ * each target's output and warning in deterministic order. Returns `blocking`.
  */
 export async function observe(
   blocking: number,
-  env: Record<string, string | undefined>,
+  env: Env,
   options: { targets?: ReadonlyArray<string>; cwd?: string; limitSeconds?: number } = {},
   print: (line: string) => void = console.log,
   ci = Boolean(process.env['GITHUB_ACTIONS']),
@@ -222,16 +217,23 @@ export async function observe(
     return blocking;
   }
   const limitSeconds = options.limitSeconds ?? observedLimitSeconds;
-  const settled = await Promise.all(
-    targets.map((target) =>
-      runObservedTargetAsync(target, env, options.cwd, limitSeconds).catch((error: unknown) => ({
-        error,
-        stdout: '',
-        stderr: '',
-      })),
-    ),
+  const parsed = Number(env['NX_PARALLEL']);
+  const parallel = Number.isInteger(parsed) && parsed >= 1 ? parsed : defaultParallelCount();
+  const byTarget = new Map<string, ObservedResult>();
+  const pending = targets[Symbol.iterator]();
+  await Promise.all(
+    Array.from({ length: Math.min(4, targets.length, parallel) }, async () => {
+      for (let item = pending.next(); !item.done; item = pending.next()) {
+        const target = item.value;
+        byTarget.set(
+          target,
+          await runObservedTargetAsync(target, env, options.cwd, limitSeconds).catch(
+            (error: unknown) => ({ error, stdout: '', stderr: '' }),
+          ),
+        );
+      }
+    }),
   );
-  const byTarget = new Map(targets.map((target, index) => [target, settled[index]]));
   return runObserved(
     blocking,
     targets,
@@ -246,7 +248,7 @@ export async function observe(
       if (result && 'error' in result) {
         throw result.error;
       }
-      return result ? result.end : 1;
+      return result?.end ?? 1;
     },
     print,
     ci,
@@ -337,10 +339,8 @@ async function validateChanged(root: string, explicitBase: string | undefined) {
   }[plan.kind];
   console.log(`validate --changed: ${why}.`);
   const started = performance.now();
-  const env = validateEnv(process.env, { CI: '1' });
-  // Each step runs to the end, so one report shows each failure. On a machine
-  // with many cores the steps run at once. On a small CI runner they would
-  // starve each other, and a timed test fails, so they run in turn.
+  const parallel = defaultParallelCount();
+  const env = validateEnv({ NX_PARALLEL: String(parallel), ...process.env }, { CI: '1' });
   const start = (step: Array<string>) =>
     Bun.spawn([process.execPath, 'x', 'nx', ...step], {
       env,
@@ -348,7 +348,7 @@ async function validateChanged(root: string, explicitBase: string | undefined) {
       stderr: 'inherit',
     });
   const exits: Array<number> = [];
-  if (availableParallelism() >= parallelCores) {
+  if (parallel >= 6) {
     exits.push(...(await Promise.all(plan.steps.map((step) => start(step).exited))));
   } else {
     for (const step of plan.steps) {

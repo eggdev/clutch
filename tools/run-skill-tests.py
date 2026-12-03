@@ -43,7 +43,10 @@ if __name__ == '__main__':
     if not cases:
         sys.exit('No skill-helper tests were selected.')
 
-    workers = max(1, min(len(cases), min(8, os.cpu_count() or 1)))
+    nx_parallel = int(os.environ.get('NX_PARALLEL', '0') or '0')
+    cpu_cap = max(2, (os.cpu_count() or 1) // 2)
+    cap = min(6, nx_parallel if nx_parallel >= 1 else cpu_cap)
+    workers = max(1, min(len(cases), cap))
     failures: list[tuple[str, str]] = []
     with ProcessPoolExecutor(max_workers=workers) as pool:
         futures = {pool.submit(run_case, entry): entry[1] for entry in cases}

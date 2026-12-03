@@ -1,4 +1,4 @@
-import { availableParallelism } from 'node:os';
+import { availableParallelism, totalmem } from 'node:os';
 import path from 'node:path';
 
 import { defineConfig, devices } from '@playwright/test';
@@ -45,7 +45,11 @@ function workerCount(): number {
   if (Number.isInteger(configured) && configured >= 1) {
     return configured;
   }
-  return availableParallelism() >= 4 ? webDevices.length : 1;
+  const totalGiB = totalmem() / 1024 ** 3;
+  if (availableParallelism() < 4 || totalGiB < 12) {
+    return 1;
+  }
+  return totalGiB < 20 ? Math.min(2, webDevices.length) : webDevices.length;
 }
 
 export default defineConfig({

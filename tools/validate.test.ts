@@ -13,6 +13,7 @@ import {
 import {
   changedPlan,
   checkTargets,
+  defaultParallelCount,
   escapeAnnotation,
   findingsDocument,
   observe,
@@ -190,6 +191,16 @@ test('validateEnv strips NO_COLOR while keeping other variables and overrides', 
   expect(env['NO_COLOR']).toBeUndefined();
   expect(env['PATH']).toBe('/bin');
   expect(env['CI']).toBe('1');
+});
+
+test('defaultParallelCount scales by both CPU cores and total RAM', () => {
+  const GiB = 1024 ** 3;
+  expect(defaultParallelCount(4, 16 * GiB)).toBe(3);
+  expect(defaultParallelCount(8, 8 * GiB)).toBe(2);
+  expect(defaultParallelCount(12, 16 * GiB)).toBe(4);
+  expect(defaultParallelCount(12, 24 * GiB)).toBe(6);
+  expect(defaultParallelCount(14, 36 * GiB)).toBe(9);
+  expect(defaultParallelCount(20, 128 * GiB)).toBe(12);
 });
 
 test('cleanStaleOutTsc removes only out-tsc directories with missing sources or corrupt buildinfo', async () => {
