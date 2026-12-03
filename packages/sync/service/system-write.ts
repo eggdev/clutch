@@ -1,4 +1,4 @@
-import type { DrizzleDatabase } from '@repo/sync/service/database';
+import type { SqlDatabase } from '@repo/sync/service/database';
 import { EventLog } from '@repo/sync/service/event-log';
 import type { Change } from '@repo/sync/types/protocol';
 import { Effect } from 'effect';
@@ -12,7 +12,7 @@ import { Effect } from 'effect';
 export function commitAsSystem<E, R>(
   organizationId: string,
   key: string,
-  write: (db: DrizzleDatabase) => Effect.Effect<ReadonlyArray<Change>, E, R>,
+  write: (db: SqlDatabase) => Effect.Effect<ReadonlyArray<Change>, E, R>,
 ) {
   return EventLog.pipe(Effect.flatMap((log) => log.commit(organizationId, `system:${key}`, write)));
 }

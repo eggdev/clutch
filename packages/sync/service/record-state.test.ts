@@ -4,7 +4,6 @@ import { defineContract } from '@repo/sync/contract/define';
 import { organizationGroup } from '@repo/sync/contract/engine-groups';
 import { record } from '@repo/sync/contract/record';
 import { fillRecords } from '@repo/sync/repo/events';
-import { syncCounters, syncEvents, syncRecords } from '@repo/sync/repo/schema';
 import { Database } from '@repo/sync/service/database';
 import { EventLog, eventLog } from '@repo/sync/service/event-log';
 import { DatabaseTest } from '@repo/sync/testing/database';
@@ -34,34 +33,38 @@ const change = (id: string, groups: ReadonlyArray<string>): Change => ({
 
 /** The stored state of each record, sorted by ID, without the organization. */
 const recordRows = (db: Context.Service.Shape<typeof Database>) =>
-  db
-    .select()
-    .from(syncRecords)
-    .pipe(
-      Effect.map((rows) =>
-        rows
-          .toSorted((a, b) => a.recordId.localeCompare(b.recordId))
-          .map(({ recordId, groups, syncId, data, deleted }) => ({
-            recordId,
-            groups: groups.toSorted(),
-            syncId,
-            data,
-            deleted,
-          })),
-      ),
-    );
+  db<{
+    readonly record_id: string;
+    readonly groups: string;
+    readonly sync_id: number;
+    readonly data: string | null;
+    readonly deleted: number;
+  }>`SELECT record_id, groups, sync_id, data, deleted FROM sync_records`.pipe(
+    Effect.map((rows) =>
+      rows
+        .toSorted((a, b) => a.record_id.localeCompare(b.record_id))
+        .map((row) => ({
+          recordId: row.record_id,
+          groups: (JSON.parse(row.groups) as Array<string>).toSorted(),
+          syncId: row.sync_id,
+          data: row.data ? (JSON.parse(row.data) as Record<string, unknown>) : null,
+          deleted: row.deleted !== 0,
+        })),
+    ),
+  );
 
 /** The groups that each change of each event left, and the groups of the event, in log order. */
 const eventRows = (db: Context.Service.Shape<typeof Database>) =>
-  db
-    .select({ changes: syncEvents.changes, groups: syncEvents.groups })
-    .from(syncEvents)
-    .orderBy(syncEvents.organizationId, syncEvents.syncId)
-    .pipe(
-      Effect.map((rows) =>
-        rows.map(({ changes, groups }) => ({ left: changes.map((item) => item.left), groups })),
-      ),
-    );
+  db<{ readonly changes: string; readonly groups: string }>`
+    SELECT changes, groups FROM sync_events ORDER BY organization_id ASC, sync_id ASC
+  `.pipe(
+    Effect.map((rows) =>
+      rows.map((row) => ({
+        left: (JSON.parse(row.changes) as Array<Change>).map((item) => item.left),
+        groups: JSON.parse(row.groups) as Array<string>,
+      })),
+    ),
+  );
 
 /** Runs a program with the log and the database itself. */
 function withDatabase<A, E>(program: Effect.Effect<A, E, EventLog | Database>) {
@@ -134,7 +137,7 @@ test('a log with events and no record state gets the state of each record from i
       const log = yield* EventLog;
       const db = yield* Database;
       // Events that an older server wrote: it kept no record state.
-      yield* db.insert(syncEvents).values([
+      const legacyEvents = [
         {
           organizationId: 'org-a',
           syncId: 1,
@@ -163,19 +166,45 @@ test('a log with events and no record state gets the state of each record from i
           changes: [change('a', ['org:b'])],
           groups: ['org:b'],
         },
-      ]);
-      yield* db.insert(syncCounters).values([
-        { organizationId: 'org-a', nextSyncId: 4 },
-        { organizationId: 'org-b', nextSyncId: 2 },
-      ]);
+      ];
+      for (const row of legacyEvents) {
+        yield* db`
+          INSERT INTO sync_events (organization_id, sync_id, transaction_id, changes, groups, created_at)
+          VALUES (
+            ${row.organizationId},
+            ${row.syncId},
+            ${row.transactionId},
+            ${JSON.stringify(row.changes)},
+            ${JSON.stringify(row.groups)},
+            ${Date.now()}
+          )
+        `;
+      }
+      yield* db`INSERT INTO sync_counters (organization_id, next_sync_id) VALUES ('org-a', 4), ('org-b', 2)`;
       yield* fillRecords(db);
-      const filled = yield* db
-        .select()
-        .from(syncRecords)
-        .orderBy(syncRecords.organizationId, syncRecords.recordId);
+      const filledRows = yield* db<{
+        readonly organization_id: string;
+        readonly record_id: string;
+        readonly groups: string;
+        readonly sync_id: number;
+        readonly data: string | null;
+        readonly deleted: number;
+      }>`
+        SELECT organization_id, record_id, groups, sync_id, data, deleted
+        FROM sync_records
+        ORDER BY organization_id ASC, record_id ASC
+      `;
+      const filled = filledRows.map((row) => ({
+        organizationId: row.organization_id,
+        recordId: row.record_id,
+        groups: JSON.parse(row.groups) as Array<string>,
+        syncId: row.sync_id,
+        data: row.data ? (JSON.parse(row.data) as Record<string, unknown>) : null,
+        deleted: row.deleted !== 0,
+      }));
       // A second run changes nothing, and the next move names the group that it left.
       yield* fillRecords(db);
-      const again = yield* db.select().from(syncRecords);
+      const again = yield* db`SELECT record_id FROM sync_records`;
       yield* log.commit('org-a', 't5', () => Effect.succeed([change('a', ['space:z'])]));
       const events = yield* eventRows(db);
       return { filled, again: again.length, left: events[3]?.left };

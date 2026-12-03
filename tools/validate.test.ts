@@ -1,17 +1,26 @@
 import { expect, test } from 'bun:test';
-import { mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
 import {
+  cleanStaleOutTsc,
+  filesEndingWith,
+  isBuildInfoStale,
+  isDeclarationMapStale,
+} from '@tools/out-tsc';
+import {
   changedPlan,
   checkTargets,
+  defaultParallelCount,
   escapeAnnotation,
   findingsDocument,
   observe,
   observedTargets,
   runManyArgs,
   runObserved,
+  validateEnv,
   validateTargets,
 } from '@tools/validate';
 
@@ -160,7 +169,7 @@ test('validate runs a real observed target with Nx, and stops one at its limit',
     const env = { ...process.env, NX_DAEMON: 'false', GITHUB_ACTIONS: '' };
     const lines: Array<string> = [];
     const options = { targets: ['check-fails', 'check-hangs'], cwd: root, limitSeconds: 3 };
-    expect(observe(0, env, options, (line) => lines.push(line))).toBe(0);
+    expect(await observe(0, env, options, (line) => lines.push(line))).toBe(0);
     expect(lines[1]).toContain('check-fails would block: it exited with code 1.');
     expect(lines[2]).toContain('check-hangs would block: it ran past the limit');
     expect(lines).toHaveLength(4);
@@ -174,5 +183,95 @@ test('prose checks are observed and absent from the blocking root checks', async
   for (const target of ['check-sentences', 'check-terms', 'check-docs-temporal']) {
     expect(observedTargets).toContain(target);
     expect(manifest.nx.targets.checks.dependsOn).not.toContain(target);
+  }
+});
+
+test('validateEnv strips NO_COLOR while keeping other variables and overrides', () => {
+  const env = validateEnv({ NO_COLOR: '1', PATH: '/bin' }, { CI: '1' });
+  expect(env['NO_COLOR']).toBeUndefined();
+  expect(env['PATH']).toBe('/bin');
+  expect(env['CI']).toBe('1');
+});
+
+test('defaultParallelCount scales by both CPU cores and total RAM', () => {
+  const GiB = 1024 ** 3;
+  expect(defaultParallelCount(4, 16 * GiB)).toBe(3);
+  expect(defaultParallelCount(8, 8 * GiB)).toBe(2);
+  expect(defaultParallelCount(12, 16 * GiB)).toBe(4);
+  expect(defaultParallelCount(12, 24 * GiB)).toBe(6);
+  expect(defaultParallelCount(14, 36 * GiB)).toBe(9);
+  expect(defaultParallelCount(20, 128 * GiB)).toBe(12);
+});
+
+test('cleanStaleOutTsc removes only out-tsc directories with missing sources or corrupt buildinfo', async () => {
+  const root = await mkdtemp(path.join(tmpdir(), 'out-tsc-'));
+  try {
+    // Fresh package: tsbuildinfo and d.ts.map both point to existing source.
+    await mkdir(path.join(root, 'packages/fresh/out-tsc/lib'), { recursive: true });
+    await writeFile(path.join(root, 'packages/fresh/index.ts'), 'export const a = 1;\n');
+    await writeFile(
+      path.join(root, 'packages/fresh/out-tsc/lib/tsconfig.lib.tsbuildinfo'),
+      JSON.stringify({ program: { fileNames: ['../../index.ts'] } }),
+    );
+    await writeFile(
+      path.join(root, 'packages/fresh/out-tsc/lib/index.d.ts.map'),
+      JSON.stringify({ sources: ['../../index.ts'] }),
+    );
+
+    // Stale tsbuildinfo: points to deleted file.
+    await mkdir(path.join(root, 'packages/stale-info/out-tsc/lib'), { recursive: true });
+    await writeFile(
+      path.join(root, 'packages/stale-info/out-tsc/lib/tsconfig.lib.tsbuildinfo'),
+      JSON.stringify({ program: { fileNames: ['../../deleted.ts'] } }),
+    );
+
+    // Stale declaration map: orphaned .d.ts.map for removed source.
+    await mkdir(path.join(root, 'apps/stale-map/out-tsc/app'), { recursive: true });
+    await writeFile(
+      path.join(root, 'apps/stale-map/out-tsc/app/old.d.ts.map'),
+      JSON.stringify({ sources: ['../../removed.ts'] }),
+    );
+
+    // Corrupt tsbuildinfo: invalid JSON.
+    await mkdir(path.join(root, 'features/corrupt/out-tsc/lib'), { recursive: true });
+    await writeFile(path.join(root, 'features/corrupt/out-tsc/lib/tsconfig.tsbuildinfo'), '{bad');
+
+    // Addons workspace group: stale buildinfo in addons/ is also cleaned.
+    await mkdir(path.join(root, 'addons/demo/out-tsc/lib'), { recursive: true });
+    await writeFile(
+      path.join(root, 'addons/demo/out-tsc/lib/tsconfig.lib.tsbuildinfo'),
+      JSON.stringify({ program: { fileNames: ['../../gone.ts'] } }),
+    );
+
+    const cleaned = cleanStaleOutTsc(root);
+    expect(cleaned).toEqual([
+      'addons/demo/out-tsc',
+      'apps/stale-map/out-tsc',
+      'features/corrupt/out-tsc',
+      'packages/stale-info/out-tsc',
+    ]);
+    expect(existsSync(path.join(root, 'packages/fresh/out-tsc'))).toBe(true);
+    expect(existsSync(path.join(root, 'addons/demo/out-tsc'))).toBe(false);
+    expect(existsSync(path.join(root, 'packages/stale-info/out-tsc'))).toBe(false);
+    expect(existsSync(path.join(root, 'apps/stale-map/out-tsc'))).toBe(false);
+    expect(existsSync(path.join(root, 'features/corrupt/out-tsc'))).toBe(false);
+    expect(cleanStaleOutTsc(root)).toEqual([]);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('out-tsc helpers ignore concurrent ENOENT when another run deletes files mid-scan', async () => {
+  const root = await mkdtemp(path.join(tmpdir(), 'out-tsc-enoent-'));
+  try {
+    expect(filesEndingWith(path.join(root, 'packages/gone/out-tsc'), '.tsbuildinfo')).toEqual([]);
+    expect(
+      isBuildInfoStale(root, path.join(root, 'packages/gone/out-tsc/tsconfig.tsbuildinfo')),
+    ).toBe(false);
+    expect(
+      isDeclarationMapStale(root, path.join(root, 'packages/gone/out-tsc/index.d.ts.map')),
+    ).toBe(false);
+  } finally {
+    await rm(root, { recursive: true, force: true });
   }
 });

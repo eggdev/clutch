@@ -23,7 +23,7 @@ const projectFiles = new Set([
   'CLAUDE.md',
   'vitest.config.ts',
 ]);
-const packageFiles = new Set([...projectFiles, 'drizzle.config.ts']);
+const packageFiles = new Set(projectFiles);
 const featureFolders = new Set(['model', 'web', 'native', 'journeys']);
 const skipped = new Set(['node_modules', 'out-tsc', 'dist']);
 

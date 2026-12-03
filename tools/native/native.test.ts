@@ -155,3 +155,54 @@ test('a missing platform is refused with the fix', async () => {
   expect(result.exitCode).toBe(1);
   expect(result.log).toContain('--platform ios');
 });
+
+test('--preflight blocks the build on failing checks and builds when preflight passes', async () => {
+  const failing = fakes();
+  const blocked = await runBuild(
+    { ...mobile, ...recorded(print('a')) },
+    ['--platform', 'ios', '--preflight', '--runner', 'spark'],
+    {
+      host: failing.host,
+      build: failing.build,
+      tool: tool(print('a')),
+      preflight: () =>
+        now({
+          ok: false,
+          checks: [
+            {
+              id: 'disk-space' as const,
+              status: 'fail' as const,
+              detail: 'Build volume has 2 GiB free (minimum 10 GiB).',
+              fix: 'Free space on the build host.',
+            },
+          ],
+        }),
+    },
+  );
+  expect(blocked.exitCode).toBe(1);
+  expect(blocked.log).toContain('[fail] disk-space: Build volume has 2 GiB free');
+  expect(blocked.log).toContain('Fix: Free space on the build host.');
+  expect(failing.calls).toEqual([]);
+
+  const passing = fakes();
+  let seenRunner: string | undefined;
+  let seenRequireDevice: boolean | undefined;
+  const built = await runBuild(
+    { ...mobile, ...recorded(print('a')) },
+    ['--platform', 'ios', '--preflight', '--runner', 'spark', '--install'],
+    {
+      host: passing.host,
+      build: passing.build,
+      tool: tool(print('a')),
+      preflight: (preflightOptions: { runnerName?: string; requireDevice?: boolean }) => {
+        seenRunner = preflightOptions.runnerName;
+        seenRequireDevice = preflightOptions.requireDevice;
+        return now({ ok: true, checks: [] });
+      },
+    },
+  );
+  expect(built.exitCode).toBe(0);
+  expect(seenRunner).toBe('spark');
+  expect(seenRequireDevice).toBe(true);
+  expect(passing.calls[0]).toBe('build mobile a');
+});

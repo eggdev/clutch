@@ -4,15 +4,18 @@ import path from 'node:path';
 import { parseArgs } from 'node:util';
 
 import { coreJourneys } from '@repo/journeys/types/catalog';
-import { parseDocument } from 'yaml';
+import { isAgentPr } from '@tools/github/auto-merge-rules';
+import { branchPrefix } from '@tools/github/branch';
+import { parse, parseDocument } from 'yaml';
 
 /**
  * Proves the path from a template copy to a product's first feature, end to
  * end, with no hand edit: in a scratch directory outside the repository, it
  * copies `git archive HEAD` as one root commit, pushes it to a local bare
  * origin named `example/shop`, runs the kickoff strip, removes the notes
- * example, generates a `catalog` feature, closes kickoff, and runs `bun
- * install`, `validate` and `journey --all`. It exits non-zero on the first
+ * example, generates a `catalog` feature, closes kickoff, checks that the
+ * project owns its branch and ticket prefix and that its proof list holds, and
+ * runs `bun install`, `validate` and `journey --all`. It exits non-zero on the first
  * failed step and names it, with the end of its output. It deletes the
  * scratch directory afterwards, unless `--keep`.
  *
@@ -88,6 +91,37 @@ async function recordDecisions(file: string) {
     ),
   );
   await writeFile(file, doc.toString());
+}
+
+/**
+ * Throws unless the stripped project at `shop` owns its identity: clutch.yaml
+ * sets `tickets.prefix: SHOP` and `pr.branchPrefix: shop/shop-`, and the rule
+ * that auto-merge and babysit share knows `shop/shop-1000-catalog` as an
+ * agent's branch, and `clutch/cl-1000-catalog` as no agent's.
+ */
+async function checkIdentity(shop: string) {
+  const config = parse(await readFile(path.join(shop, 'clutch.yaml'), 'utf-8')) as {
+    tickets?: { prefix?: unknown };
+    pr?: { branchPrefix?: unknown };
+  };
+  const found = { tickets: config.tickets?.prefix, branch: config.pr?.branchPrefix };
+  if (found.tickets !== 'SHOP' || found.branch !== 'shop/shop-') {
+    throw new Error(
+      `clutch.yaml has tickets.prefix ${String(found.tickets)} and pr.branchPrefix ${String(found.branch)}, not SHOP and shop/shop-.`,
+    );
+  }
+  const prefix = await branchPrefix(shop);
+  const author = { login: 'kickoff-proof', is_bot: false };
+  for (const [headRefName, agent] of [
+    ['shop/shop-1000-catalog', true],
+    ['clutch/cl-1000-catalog', false],
+  ] as const) {
+    if (isAgentPr({ headRefName, author }, prefix) !== agent) {
+      throw new Error(
+        `With the prefix ${prefix}, ${headRefName} ${agent ? 'is not' : 'is'} an agent's branch.`,
+      );
+    }
+  }
 }
 
 /** The steps of the proof in `scratch`. */
@@ -216,6 +250,13 @@ function steps(scratch: string, log: string): Array<Step> {
           `---\n'${name}': minor\n---\n\nOpen the catalog.\n`,
         );
         await commitAll('feat(catalog): open the catalog');
+      },
+    },
+    {
+      name: 'the project owns its prefixes, and its proof list holds',
+      run: async () => {
+        await checkIdentity(shop);
+        await exec(bun, 'tools/check-proofs.ts', '--manifest-only');
       },
     },
     { name: 'bun install after kickoff', run: () => exec(bun, 'install') },

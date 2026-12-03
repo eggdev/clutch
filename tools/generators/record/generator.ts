@@ -91,7 +91,7 @@ function chosenGroup(options: RecordOptions): GroupChoice {
   return parseGroup(options.group);
 }
 
-const tableImports = "import { pgTable, text, timestamp } from 'drizzle-orm/pg-core';\n";
+const tableImports = "import { Schema } from 'effect';\n";
 
 /** The declaration of a record in the contract: the record, and its type. */
 function recordDeclaration(
@@ -119,10 +119,9 @@ function recordDeclaration(
 }
 
 /**
- * Writes the table of a record in `repo/schema.ts`, and the mapping between a
- * row and the public record with its round-trip test. The schema is
- * hand-written, so the table shape never becomes the interface. drizzle-kit
- * writes the migration later, from `db-generate`.
+ * Writes the row schema of a record in `repo/schema.ts`, its numbered SQLite
+ * migration in `repo/migrations/`, and the mapping between a row and the
+ * public record with its round-trip test.
  */
 export function addTable(
   tree: Tree,
@@ -133,29 +132,52 @@ export function addTable(
   const directory = `packages/${packageName}`;
   const name = names(record);
   const values = groupValues(group);
-  const groupColumn = values.groupField
-    ? [
-        `  ${values.groupField}: text('${values.groupField.replaceAll(/[A-Z]/gu, (letter) => `_${letter.toLowerCase()}`)}').notNull(),`,
-      ]
-    : [];
+  const sqlTable = name.fileName.replaceAll('-', '_');
+  const groupColumnName = values.groupField
+    ? values.groupField.replaceAll(/[A-Z]/gu, (letter) => `_${letter.toLowerCase()}`)
+    : null;
   const title = name.fileName.replaceAll('-', ' ');
-  const tableName = `${name.propertyName}Records`;
   const schemaFile = `${directory}/repo/schema.ts`;
   const table = [
     '',
-    `/** The owner records of ${title}. Each one belongs to one organization. */`,
-    `export const ${tableName} = pgTable('${name.fileName.replaceAll('-', '_')}', {`,
-    "  id: text('id').primaryKey(),",
-    "  organizationId: text('organization_id').notNull(),",
-    ...groupColumn,
-    "  createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull(),",
-    "  updatedAt: timestamp('updated_at', { withTimezone: true, mode: 'date' }).notNull(),",
+    `/** Raw SQLite row shape for \`${sqlTable}\`. */`,
+    `export const ${name.className}DbRow = Schema.Struct({`,
+    '  id: Schema.String,',
+    '  organization_id: Schema.String,',
+    ...(groupColumnName ? [`  ${groupColumnName}: Schema.String,`] : []),
+    '  created_at: Schema.Number,',
+    '  updated_at: Schema.Number,',
     '});',
     '',
-    `export type ${name.className}Row = typeof ${tableName}.$inferSelect;`,
+    `export type ${name.className}DbRow = typeof ${name.className}DbRow.Type;`,
+    '',
+    `/** The owner records of ${title}. Each one belongs to one organization. */`,
+    `export type ${name.className}Row = {`,
+    '  readonly id: string;',
+    '  readonly organizationId: string;',
+    ...(values.groupField ? [`  readonly ${values.groupField}: string;`] : []),
+    '  readonly createdAt: Date;',
+    '  readonly updatedAt: Date;',
+    '};',
     '',
   ].join('\n');
   tree.write(schemaFile, `${tree.read(schemaFile, 'utf-8') ?? tableImports}${table}`);
+  const migrationsDir = `${directory}/repo/migrations`;
+  const existingSql = tree
+    .children(migrationsDir)
+    .filter((entry) => /^\d{4}_.*\.sql$/u.test(entry)).length;
+  const prefix = String(existingSql + 1).padStart(4, '0');
+  const migrationSql = [
+    `CREATE TABLE IF NOT EXISTS ${sqlTable} (`,
+    '  id TEXT PRIMARY KEY,',
+    '  organization_id TEXT NOT NULL,',
+    ...(groupColumnName ? [`  ${groupColumnName} TEXT NOT NULL,`] : []),
+    '  created_at INTEGER NOT NULL,',
+    '  updated_at INTEGER NOT NULL',
+    ');',
+    '',
+  ].join('\n');
+  tree.write(`${migrationsDir}/${prefix}_${sqlTable}.sql`, migrationSql);
   generateFiles(tree, path.join(import.meta.dirname, 'table'), `${directory}/repo`, {
     ...name,
     ...values,
@@ -201,7 +223,7 @@ export function addRecord(tree: Tree, options: RecordOptions): GroupChoice {
   next = addToArray(next, { property: 'records' }, property);
   tree.write(contractFile, next);
   addDependencies(tree, directory, { '@repo/sync': 'workspace:*' }, ['../sync']);
-  if (tree.exists(`${directory}/drizzle.config.ts`)) {
+  if (tree.exists(`${directory}/repo/migrations/.gitkeep`)) {
     addTable(tree, options.package, options.name, group);
   } else {
     logger.info(

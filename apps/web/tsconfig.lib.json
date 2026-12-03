@@ -15,6 +15,12 @@
       "path": "../../packages/design-system/tsconfig.lib.json"
     },
     {
+      "path": "../../packages/identity/tsconfig.lib.json"
+    },
+    {
+      "path": "../../features/auth/tsconfig.lib.json"
+    },
+    {
       "path": "../../features/notes/tsconfig.lib.json"
     },
     {

@@ -104,20 +104,14 @@ primitives:
     group: product
     name: Sync engine
     kind: package
-    summary: The object pool, the local database, the event log and the socket that keep each client in step.
+    summary: Live Effect RPC sync store, KeyValueStore warm cache, SQLite event log and outbox jobs.
     code:
       - packages/sync/
     docs:
       - docs/contributing/architecture/local-first-sync.md
     vendors:
-      - vendor: IndexedDB through idb
-        imports: ^idb(?:/|$)
-      - vendor: SQLite through op-sqlite
-        imports: ^@op-engineering/op-sqlite(?:/|$)
-      - vendor: PGlite
-        imports: ^(?:@electric-sql/pglite|@effect/sql-pglite)(?:/|$)
-      - vendor: Postgres driver
-        imports: ^@effect/sql-pg(?:/|$)
+      - vendor: SQLite through Bun
+        imports: ^@effect/sql-sqlite-bun(?:/|$)
     transactionSafe:
       - sync/Outbox
 
@@ -130,6 +124,9 @@ primitives:
       - packages/identity/
     docs:
       - docs/contributing/architecture/request-context.md
+    vendors:
+      - vendor: BetterAuth
+        imports: ^better-auth(?:/|$)
 
   - id: notes
     group: product
@@ -150,6 +147,16 @@ primitives:
       - packages/design-system/
     docs:
       - docs/contributing/architecture/styling.md
+
+  - id: auth-feature
+    group: product
+    name: Auth feature
+    kind: feature
+    summary: Sign-up and sign-in screens backed by BetterAuth sessions.
+    code:
+      - features/auth/
+    docs:
+      - docs/contributing/architecture/request-context.md
 
   - id: notes-feature
     group: product
@@ -213,10 +220,17 @@ languages:
     files:
       - /apps/native/
   - imports: ^expo(?:-[a-z-]+)?(?:/|$)
-    where: 'Native composition and sync platform adapters'
+    where: 'Native platform integrations only'
     files:
       - /apps/native/
-      - /packages/sync/runtime/local-database.native.ts$
+  - imports: ^effect/ui/kit(?:/|$)
+    where: '`packages/design-system` only; import shared controls from `@repo/design-system/ui/web/<component>`'
+    primitives:
+      - design-system
+  - imports: ^@effect/ui-native/kit(?:/|$)
+    where: '`packages/design-system` only; import shared controls from `@repo/design-system/ui/native/<component>`'
+    primitives:
+      - design-system
   - imports: ^effect(?:/|$)
     where: '`types/`, `config/`, `repo/`, `service/`, `jobs/`, `runtime/`, `testing/`, `.server` files, tests, `packages/sync` Effect application hosts and tooling'
     primitives:
@@ -236,20 +250,23 @@ languages:
       - /apps/
       - /tools/
       - /features/
-  - imports: ^drizzle-orm(?:/|$)
-    where: '`repo/`, `service/`, `.server` files and `packages/sync`'
-    primitives:
-      - sync
-    packagePaths:
-      - repo/
-      - service/
-    files:
-      - \.server\.[cm]?[jt]sx?$
 
 invariants: []
 
 exceptions:
   - rule: aliases-only
     file: '/apps/web/vite\.config\.ts$'
-    imports: '^\./lib/(?:boot-script|chunk-modules)\.ts$'
+    imports: '^\./lib/(?:boot-script|chunk-modules|tsrs-checker)\.ts$'
     reason: Vite loads its configuration before the application aliases exist.
+  - rule: languages
+    file: '/features/notes/web/notes-screen\.ts$'
+    imports: '^effect/ui/kit$'
+    reason: VirtualList is a screen virtualization primitive rather than a styled control.
+  - rule: languages
+    file: '/features/notes/native/notes-screen\.ts$'
+    imports: '^@effect/ui-native/kit$'
+    reason: VirtualList is a screen virtualization primitive rather than a styled control.
+  - rule: languages
+    file: '/apps/native/src/app\.ts$'
+    imports: '^@effect/ui-native/kit$'
+    reason: Stack, StackSwipe and StackTransition wire the root native navigation container.

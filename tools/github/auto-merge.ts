@@ -16,6 +16,7 @@ import {
 import type { Config, Facts, Mode, Pr, Step } from '@tools/github/auto-merge-rules';
 import { botKind, gardeningProblems, renovateProblems } from '@tools/github/bot-rule';
 import type { ChangedFile } from '@tools/github/bot-rule';
+import { configuredBranchPrefix } from '@tools/github/branch-prefix';
 import { contractBreaks } from '@tools/github/contract-breaks';
 import { gh, must } from '@tools/github/github';
 import { requiredChecks } from '@tools/github/main-checks';
@@ -68,7 +69,13 @@ function parseConfig(text: string | undefined): Config {
   }
   const owner =
     typeof automerge.owner === 'string' && automerge.owner ? automerge.owner : undefined;
-  return { mode: mode as Mode, step: step as Step, ...(owner === undefined ? {} : { owner }) };
+  const branchPrefix = configuredBranchPrefix(config);
+  return {
+    mode: mode as Mode,
+    step: step as Step,
+    ...(owner === undefined ? {} : { owner }),
+    ...(branchPrefix === undefined ? {} : { branchPrefix }),
+  };
 }
 
 /** `automerge` in the default branch's clutch.yaml, after a fetch. */
@@ -208,7 +215,7 @@ export async function judge(
     return false;
   }
   const login = await ciLogin(run);
-  const kind = kindProblem(pr, login);
+  const kind = kindProblem(pr, login, config.branchPrefix);
   if (kind) {
     log(`Not judged: ${kind}`);
     return false;
@@ -250,6 +257,7 @@ export async function judge(
     botProblems,
     mainRed: await redOn(run, repo, defaultBranch, names, login),
     ownerApproved: approved,
+    ...(config.branchPrefix === undefined ? {} : { branchPrefix: config.branchPrefix }),
   };
   const reasons = blockers(facts, step);
   const verdict = verdictText(reasons, step, facts.ownerApproved);

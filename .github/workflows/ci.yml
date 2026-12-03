@@ -16,24 +16,6 @@ env:
 jobs:
   validate:
     runs-on: ubuntu-26.04
-    # A real Postgres server for the tests of the sync engine that need one
-    # (CL-920). Its password guards a server that lives as long as the job.
-    # See docs/contributing/testing.md#real-postgres.
-    services:
-      postgres:
-        image: postgres:17.6@sha256:00bc86618629af00d2937fdc5a5d63db3ff8450acf52f0636ec813c7f4902929
-        env:
-          POSTGRES_PASSWORD: sync-test
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd pg_isready
-          --health-interval 2s
-          --health-start-period 30s
-    env:
-      SYNC_TEST_DATABASE_URL: postgres://postgres:sync-test@localhost:5432/postgres
-      # A missing server fails these tests here, and does not skip them.
-      SYNC_TEST_POSTGRES_REQUIRED: 1
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -43,9 +25,57 @@ jobs:
       - uses: jdx/mise-action@6be3c7ed4c21d4f76b208d351d95aac273ebb76d # v5.2.4
       - name: Check review-helper Python prerequisite
         run: python3 -c 'import sys; assert sys.version_info >= (3, 11), "Python 3.11+ is required"'
+      - name: Cache Bun packages and Nx outputs
+        if: env.ACT != 'true'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.bun/install/cache
+            .nx/cache
+            .data/proof-cache
+          key: validate-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('bun.lock') }}-${{ github.sha }}
+          restore-keys: |
+            validate-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('bun.lock') }}-
+            validate-${{ runner.os }}-${{ runner.arch }}-
       - run: bun install --frozen-lockfile
-      - name: Install Chromium and WebKit for service-worker lifecycle tests
-        run: bunx playwright install --with-deps chromium webkit
+      # A project that declined the factory lists no proof, so it installs no Dafny and
+      # verifies nothing. tools/check-proofs.ts says the same when it runs.
+      - name: Find workflow proofs
+        id: proofs
+        run: |
+          if [ -f LemmaScript-files.txt ] && grep -qE '^\s*[^#[:space:]]' LemmaScript-files.txt; then
+            echo "listed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "listed=false" >> "$GITHUB_OUTPUT"
+            echo "No LemmaScript machine files configured; skipping proofs."
+          fi
+      - name: Cache Dafny 4.11.0 toolchain
+        if: steps.proofs.outputs.listed == 'true' && env.ACT != 'true'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/dafny
+          key: dafny-4.11.0-${{ runner.os }}-${{ runner.arch }}
+      - name: Install Dafny 4.11.0
+        if: steps.proofs.outputs.listed == 'true'
+        run: |
+          DAFNY_DIR="${DAFNY_TOOLCHAIN_DIR:-$HOME/.cache/dafny}"
+          if ! command -v z3 >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends z3 libicu-dev
+          fi
+          if [ ! -x "$DAFNY_DIR/dafny" ]; then
+            mkdir -p "$DAFNY_DIR"
+            mise exec dotnet@8.0.415 -- dotnet tool install Dafny --version 4.11.0 --tool-path "$DAFNY_DIR"
+          fi
+          echo "$DAFNY_DIR" >> "$GITHUB_PATH"
+      - name: Verify workflow contracts
+        if: steps.proofs.outputs.listed == 'true'
+        run: |
+          mise exec dotnet@8.0.415 -- dafny --version
+          z3 --version
+          mise exec dotnet@8.0.415 -- bun run proof
+          git diff --exit-code -- '*.dfy' '*.dfy.gen'
+          test -z "$(git ls-files --others --exclude-standard -- '*.dfy' '*.dfy.gen')"
       # A PR checks only what it affects, against its target branch. A push to
       # main checks everything. validate --changed runs everything when the base
       # is all zeros. The job keeps the name validate, so the ruleset matches.
@@ -62,27 +92,6 @@ jobs:
             bun run validate --changed
           else
             bun run validate
-          fi
-      # Validate runs only the tests that a change affects. This step runs
-      # each test on the real Postgres server on every run. It fails when no
-      # such test is found, when none passes, or when one skips, so the proof
-      # cannot go quiet.
-      - name: sync tests on a real Postgres server
-        run: |
-          files="$(git ls-files -- '*.postgres.test.ts' | sed 's#^#./#')"
-          if [ -z "$files" ]; then
-            echo "::error title=No Postgres tests::No *.postgres.test.ts file was found."
-            exit 1
-          fi
-          # shellcheck disable=SC2086 # one argument for each file
-          bun test $files 2>&1 | tee "$RUNNER_TEMP/postgres-tests.log"
-          if grep -Eq '^ *[1-9][0-9]* (skip|todo)$' "$RUNNER_TEMP/postgres-tests.log"; then
-            echo "::error title=Postgres tests skipped::A test on the real Postgres server skipped. Each one must run here."
-            exit 1
-          fi
-          if ! grep -Eq '^ *[1-9][0-9]* pass$' "$RUNNER_TEMP/postgres-tests.log"; then
-            echo "::error title=No Postgres test passed::No test on the real Postgres server passed."
-            exit 1
           fi
       # The quarantined tests in tools/flaky-tests.json run here on their own,
       # up to 3 times each. The step never fails the job, so a flaky test
@@ -151,26 +160,37 @@ jobs:
         with:
           persist-credentials: false
       - uses: jdx/mise-action@6be3c7ed4c21d4f76b208d351d95aac273ebb76d # v5.2.4
+      - name: Cache Bun packages
+        if: env.ACT != 'true'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('bun.lock') }}
+          restore-keys: |
+            bun-${{ runner.os }}-${{ runner.arch }}-
       - run: bun install --frozen-lockfile
       # Cache both browsers for each Playwright version.
       - name: Read the Playwright version
         id: playwright
         run: echo "version=$(node -p "require('./node_modules/@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: env.ACT != 'true'
         id: browsers
         with:
           path: ~/.cache/ms-playwright
           key: playwright-chromium-webkit-${{ runner.os }}-${{ runner.arch }}-${{ steps.playwright.outputs.version }}
       - name: Install Chromium and WebKit
-        if: steps.browsers.outputs.cache-hit != 'true'
-        run: bunx playwright install --with-deps chromium webkit
-      - name: Install the Chromium and WebKit system libraries
-        if: steps.browsers.outputs.cache-hit == 'true'
-        run: bunx playwright install-deps chromium webkit
-      # Each test that needs a real Chromium: the page scripts of the journey kit, and each
-      # local database of the object pool that the project has. Validate has no browser.
+        run: |
+          PW_DIR="${PLAYWRIGHT_BROWSERS_PATH:-$HOME/.cache/ms-playwright}"
+          if ls "$PW_DIR"/chromium-* >/dev/null 2>&1 && ls "$PW_DIR"/webkit-* >/dev/null 2>&1; then
+            bunx playwright install-deps chromium webkit
+          else
+            bunx playwright install --with-deps chromium webkit
+          fi
+      # Each test that needs a real Chromium: the page scripts of the journey kit, the
+      # service-worker upgrade test and each local database of the object pool.
       - name: Run the browser tests
-        run: git ls-files -- 'packages/*.browser.test.ts' | sed 's#^#./#' | xargs bun test
+        run: git ls-files -- 'packages/*.browser.test.ts' 'tools/**/*.browser.test.ts' | sed 's#^#./#' | xargs -r bun test
       - run: bun tools/journeys/run.ts --all
       - name: Keep the traces of a failed journey
         if: failure()

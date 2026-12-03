@@ -2,7 +2,7 @@ import { createWriteStream, existsSync, lstatSync, readdirSync, readFileSync } f
 import { mkdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
-import type { Limits } from '@/config';
+import type { CacheMode, Limits } from '@/config';
 import { paths, readPrivate } from '@/config';
 import type { Action, Outcome, Plan, Target } from '@/plan';
 import { dotenv, outcomeOf, parseEnv, planJob, redact } from '@/plan';
@@ -15,6 +15,7 @@ export type JobRequest = {
   cpuset: string;
   overrides: Record<string, string>;
   image: string;
+  cacheMode?: CacheMode;
   /** The value of `github.token` inside the job. */
   token: string;
   secrets: Record<string, string>;
@@ -27,12 +28,81 @@ export type JobRequest = {
 
 const label = 'local-ci=1';
 const home = '/home/runner';
-/** Runs as root in the new container. It starts the container's own Docker daemon. */
-const setup = [
-  `mkfifo -m 600 ${home}/lci/secrets && chown -R runner:runner ${home}`,
-  'dockerd >/var/log/dockerd.log 2>&1 &',
-  'for i in $(seq 60); do docker info >/dev/null 2>&1 && exit 0; sleep 1; done; exit 1',
-].join('\n');
+
+/** Sticky cache slots persisted per repository on the host NVMe drive. */
+export const stickyCaches = [
+  { key: 'bun', containerPath: `${home}/.bun/install/cache`, env: 'BUN_INSTALL_CACHE_DIR' },
+  { key: 'mise', containerPath: `${home}/.local/share/mise`, env: 'MISE_DATA_DIR' },
+  {
+    key: 'playwright',
+    containerPath: `${home}/.cache/ms-playwright`,
+    env: 'PLAYWRIGHT_BROWSERS_PATH',
+  },
+  { key: 'nx', containerPath: `${home}/.cache/nx`, env: 'NX_CACHE_DIRECTORY' },
+  { key: 'dafny', containerPath: `${home}/.cache/dafny`, env: 'DAFNY_TOOLCHAIN_DIR' },
+  { key: 'proofs', containerPath: `${home}/.cache/proofs`, env: 'CLUTCH_PROOF_CACHE_DIR' },
+] as const;
+
+/** Host directory for one repository's sticky caches. */
+export function stickyRoot(repo: string, cacheBase = paths.cache): string {
+  return path.join(cacheBase, 'sticky', repo.replace('/', '__'));
+}
+
+/**
+ * Computes Docker `--mount` arguments, container env vars and setup script for
+ * a job sandbox. Non-Docker jobs run directly in the ephemeral container via
+ * `act --platform <label>=-self-hosted`, skipping DinD and `docker save|load`.
+ */
+export function sandboxOptions(options: {
+  readonly repo: string;
+  readonly event: Target['event'];
+  readonly needsDocker: boolean;
+  readonly cacheMode: CacheMode;
+  readonly cacheBase?: string;
+}) {
+  const { repo, event, needsDocker, cacheMode, cacheBase = paths.cache } = options;
+  const hostRoot = stickyRoot(repo, cacheBase);
+  const mounts: Array<string> = [];
+  const envs: Array<string> = [];
+  const hostDirs: Array<string> = [];
+  const setupLines = [`mkfifo -m 600 ${home}/lci/secrets && chown -R runner:runner ${home}`];
+
+  if (needsDocker) {
+    mounts.push('--privileged', '--mount', 'type=volume,dst=/var/lib/docker');
+    setupLines.push(
+      'dockerd >/var/log/dockerd.log 2>&1 &',
+      'for i in $(seq 60); do docker info >/dev/null 2>&1 && exit 0; sleep 1; done; exit 1',
+    );
+  }
+
+  if (cacheMode !== 'off') {
+    const readOnly = cacheMode === 'read-only-pr' && event === 'pull_request';
+    for (const slot of stickyCaches) {
+      const hostDir = path.join(hostRoot, slot.key);
+      hostDirs.push(hostDir);
+      if (readOnly) {
+        const roPath = `${home}/.sticky-ro/${slot.key}`;
+        mounts.push('--mount', `type=bind,src=${hostDir},dst=${roPath},readonly`);
+        setupLines.push(
+          `mkdir -p ${slot.containerPath} && cp -a ${roPath}/. ${slot.containerPath}/ 2>/dev/null || true`,
+          `chown -R runner:runner ${slot.containerPath}`,
+        );
+      } else {
+        mounts.push('--mount', `type=bind,src=${hostDir},dst=${slot.containerPath}`);
+        setupLines.push(`chown -R runner:runner ${slot.containerPath}`);
+      }
+      envs.push('--env', `${slot.env}=${slot.containerPath}`);
+    }
+  }
+
+  return {
+    mounts,
+    envs,
+    hostDirs,
+    setupScript: setupLines.join('\n'),
+    platformTarget: (image: string) => (needsDocker ? image : '-self-hosted'),
+  };
+}
 let counter = 0;
 
 type Ready = { plan: Plan; secrets: Record<string, string> };
@@ -195,8 +265,19 @@ async function runAct(request: JobRequest, id: string, run: string, ready: Ready
   await request.onStart();
   const work = `${home}/work/${path.basename(request.repo)}`;
   const size = `--cpuset-cpus ${request.cpuset} --memory ${limits.memory} --memory-swap ${limits.memory}`;
-  const own = '--privileged --pids-limit 16384 --mount type=volume,dst=/var/lib/docker';
-  const create = `run --detach --name ${name} --label ${label} ${size} ${own}`.split(' ');
+  const sandbox = sandboxOptions({
+    repo: request.repo,
+    event: target.event,
+    needsDocker: plan.needsDocker,
+    cacheMode: request.cacheMode ?? 'read-write',
+  });
+  for (const dir of sandbox.hostDirs) {
+    await mkdir(dir, { recursive: true });
+  }
+  const create = [
+    ...`run --detach --name ${name} --label ${label} ${size} --pids-limit 16384`.split(' '),
+    ...sandbox.mounts,
+  ];
   await docker(...create, image);
   await docker('exec', name, 'mkdir', '-p', `${home}/.cache/act`);
   await docker('cp', '--quiet', `${run}/.`, `${name}:${home}`);
@@ -211,8 +292,10 @@ async function runAct(request: JobRequest, id: string, run: string, ready: Ready
       local.push('--local-repository', `${action.repo}@${action.ref}=${folder}`);
     }
   }
-  await docker('exec', '--user', '0', name, 'sh', '-c', setup);
-  await sh(['sh', '-c', 'docker save "$0" | docker exec -i "$1" docker load', image, name]);
+  await docker('exec', '--user', '0', name, 'sh', '-c', sandbox.setupScript);
+  if (plan.needsDocker) {
+    await sh(['sh', '-c', 'docker save "$0" | docker exec -i "$1" docker load', image, name]);
+  }
   // act reads the secrets from a FIFO, so no file in the container holds them.
   const fill = ['docker', 'exec', '-i', name, 'sh', '-c', `cat > ${home}/lci/secrets`];
   const feed = quiet(sh(fill, dotenv({ GITHUB_TOKEN: request.token, ...secrets })));
@@ -227,13 +310,15 @@ async function runAct(request: JobRequest, id: string, run: string, ready: Ready
   if (request.signal.aborted) {
     stop('cancelled');
   }
+  const platform = sandbox.platformTarget(image);
   const args = [
     ['--workflows', `.github/workflows/${plan.file}`, '--job', job, '--actor', target.actor],
     ['--eventpath', `${home}/lci/event.json`, '--secret-file', `${home}/lci/secrets`],
     ['--var-file', `${home}/lci/vars`, '--artifact-server-path', `${home}/artifacts`],
     ['--action-offline-mode', '--pull=false', '--bind'],
     ['--env', `GITHUB_RUN_ID=${id}`, '--env', 'GITHUB_RUN_ATTEMPT=1'],
-    plan.labels.flatMap((runsOn) => ['--platform', `${runsOn}=${image}`]),
+    sandbox.envs,
+    plan.labels.flatMap((runsOn) => ['--platform', `${runsOn}=${platform}`]),
     local,
   ].flat();
   const merged = ['sh', '-c', 'exec "$@" 2>&1', 'sh', 'act', target.event, ...args];

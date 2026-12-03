@@ -34,10 +34,10 @@ gives each app a stable name in place of a port:
 The name comes from the root `package.json` name. Each app gets `<app>.<name>`. In a linked Git worktree,
 portless puts the branch name in front, so two checkouts never collide.
 
-The API keeps Postgres in the process with PGlite, in `apps/api/.data/pglite`,
-so it needs no database server. It runs the migrations before it takes a
-request. The web app sends `/sync` to the API, so the browser has one origin.
-Delete `apps/api/.data/` to start from an empty database.
+The API stores its SQLite database in `apps/api/.data/app.sqlite`, so it needs
+no external database server. It runs the migrations before it takes a request.
+The web app proxies `/sync`, `/mcp` and `/api/auth` to the API, so the browser
+has one origin. Delete `apps/api/.data/` to start from an empty database.
 
 ## One copy of each server
 

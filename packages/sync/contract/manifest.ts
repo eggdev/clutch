@@ -70,10 +70,30 @@ export type ManifestRoute = {
   readonly says: string;
 };
 
+/** One legal transition of an application workflow in the manifest. */
+export type ManifestWorkflowTransition = {
+  readonly from: string;
+  readonly event: string;
+  readonly to: string;
+  readonly effects: ReadonlyArray<string>;
+};
+
+/** An application workflow as the manifest lists it, derived from its `*.machine.ts` kernel. */
+export type ManifestWorkflow = {
+  readonly name: string;
+  readonly contract: string;
+  readonly initial: string;
+  readonly states: ReadonlyArray<string>;
+  readonly terminal: ReadonlyArray<string>;
+  readonly events: ReadonlyArray<string>;
+  readonly effects: ReadonlyArray<string>;
+  readonly transitions: ReadonlyArray<ManifestWorkflowTransition>;
+};
+
 /**
  * The manifest. Its `digest` covers only the records, commands and load
- * functions. A client sends the digest and never calls a job or a route, so
- * a change to `jobs` or `routes` leaves the digest as it was.
+ * functions. A client sends the digest and never calls a job, route or
+ * workflow kernel directly, so changes there leave the digest as it was.
  */
 export type Manifest = {
   readonly version: 1;
@@ -83,6 +103,7 @@ export type Manifest = {
   readonly loads: ReadonlyArray<ManifestLoad>;
   readonly jobs: ReadonlyArray<ManifestJob>;
   readonly routes: ReadonlyArray<ManifestRoute>;
+  readonly workflows: ReadonlyArray<ManifestWorkflow>;
 };
 
 /** One kind in its manifest form, so two ways to write one kind give the same manifest. */
@@ -243,18 +264,43 @@ export function manifestOf(contracts: ReadonlyArray<Contract>): Manifest {
     ),
     byName,
   );
+  const workflows = sorted(
+    contracts.flatMap((contract) =>
+      contract.workflows.map((declared) => ({
+        name: declared.name,
+        contract: contract.name,
+        initial: declared.initial,
+        states: sorted(declared.states),
+        terminal: sorted(declared.terminal),
+        events: sorted(declared.events),
+        effects: sorted(declared.effects),
+        transitions: sorted(
+          declared.transitions.map((edge) => ({
+            from: edge.from,
+            event: edge.event,
+            to: edge.to,
+            effects: [...edge.effects],
+          })),
+          (left, right) =>
+            left.from.localeCompare(right.from) || left.event.localeCompare(right.event),
+        ),
+      })),
+    ),
+    byName,
+  );
   const twice =
     repeated(records) ??
     repeated(commands) ??
     repeated(loads) ??
     repeated(jobs) ??
-    repeated(routes);
+    repeated(routes) ??
+    repeated(workflows);
   if (twice) {
     throw new Error(
       `Two contracts declare ${twice}. A name is one thing on the wire, so rename one of them.`,
     );
   }
-  // The digest names what a client sends and reads, so jobs and routes stay out of it.
+  // The digest names what a client sends and reads, so jobs, routes and workflows stay out of it.
   const body = { records, commands, loads };
-  return { version: 1, digest: digestOf(JSON.stringify(body)), ...body, jobs, routes };
+  return { version: 1, digest: digestOf(JSON.stringify(body)), ...body, jobs, routes, workflows };
 }

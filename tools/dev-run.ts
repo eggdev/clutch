@@ -1,11 +1,12 @@
 import { createHash } from 'node:crypto';
 import {
-  renameSync,
-  readdirSync,
-  rmdirSync,
   existsSync,
   mkdirSync,
+  readdirSync,
   readFileSync,
+  renameSync,
+  rmdirSync,
+  statSync,
   unlinkSync,
   writeFileSync,
 } from 'node:fs';
@@ -24,6 +25,19 @@ const isAlive = (pid: number) => {
   }
 };
 
+const staleLockGraceMs = 1000;
+const errorCode = (error: unknown) => (error as NodeJS.ErrnoException)?.code;
+
+function unlinkIfPresent(file: string) {
+  try {
+    unlinkSync(file);
+  } catch (error) {
+    if (errorCode(error) !== 'ENOENT') {
+      throw error;
+    }
+  }
+}
+
 /**
  * Takes the lock file. When a live process holds it, waits for that process to
  * finish its starts. A lock from a process that has ended is taken over.
@@ -34,19 +48,41 @@ export async function acquireLock(file: string, timeoutMs = 120_000): Promise<()
   for (;;) {
     try {
       writeFileSync(file, String(process.pid), { flag: 'wx' });
-      return () => {
-        if (existsSync(file)) {
-          unlinkSync(file);
+      return () => unlinkIfPresent(file);
+    } catch (error) {
+      if (errorCode(error) !== 'EEXIST') {
+        throw error;
+      }
+      let content: string;
+      let ageMs: number;
+      try {
+        content = readFileSync(file, 'utf-8').trim();
+        ageMs = Date.now() - statSync(file).mtimeMs;
+      } catch (readError) {
+        if (errorCode(readError) === 'ENOENT') {
+          continue;
         }
-      };
-    } catch {
-      const holder = Number(readFileSync(file, 'utf-8'));
-      if (!isAlive(holder)) {
-        unlinkSync(file);
-      } else if (Date.now() > until) {
-        throw new Error(`Another dev run (PID ${holder}) holds ${file}. Wait for it, or stop it.`);
-      } else {
+        throw readError;
+      }
+      const holder = content === '' ? Number.NaN : Number(content);
+      const validPid = Number.isInteger(holder) && holder > 0;
+      if (validPid && isAlive(holder)) {
+        if (Date.now() > until) {
+          throw new Error(
+            `Another dev run (PID ${holder}) holds ${file}. Wait for it, or stop it.`,
+            { cause: error },
+          );
+        }
         await Bun.sleep(250);
+      } else if (!validPid && ageMs <= staleLockGraceMs) {
+        if (Date.now() > until) {
+          throw new Error(`Another dev run is initializing ${file}. Wait for it, or stop it.`, {
+            cause: error,
+          });
+        }
+        await Bun.sleep(50);
+      } else {
+        unlinkIfPresent(file);
       }
     }
   }
@@ -91,8 +127,9 @@ export function saveRunRecord(root: string, record: RunRecord) {
   writeFileSync(file, JSON.stringify(record));
   const retained = retainedPath(root);
   mkdirSync(path.dirname(retained), { recursive: true });
-  writeFileSync(`${retained}.tmp`, JSON.stringify({ root, record }));
-  renameSync(`${retained}.tmp`, retained);
+  const temp = `${retained}.${process.pid}.tmp`;
+  writeFileSync(temp, JSON.stringify({ root, record }));
+  renameSync(temp, retained);
 }
 
 /** Retained records live in the common Git directory, outside disposable worktrees. */
@@ -141,8 +178,20 @@ export function sweepRuns(root: string): Array<string> {
 }
 
 function identity(pid: number): string {
-  const run = Bun.spawnSync(['ps', '-p', String(pid), '-o', 'lstart=']);
-  return run.exitCode === 0 ? run.stdout.toString().trim() : '';
+  const run = Bun.spawnSync(['ps', '-p', String(pid), '-o', 'stat=,lstart=']);
+  if (run.exitCode !== 0) {
+    return '';
+  }
+  const text = run.stdout.toString().trim();
+  const split = text.search(/\s/u);
+  if (split === -1) {
+    return '';
+  }
+  const stat = text.slice(0, split);
+  if (stat.startsWith('Z')) {
+    return '';
+  }
+  return text.slice(split).trim();
 }
 
 /** The command line of `pid`, or an empty string when no process has it. */
@@ -186,9 +235,13 @@ function matches(pid: number, saved: OwnedProcess) {
   );
 }
 
-function ownedRoutes(pids: Array<number>, previous: RunRecord['routes']) {
+function ownedRoutes(
+  pids: Array<number>,
+  previous: RunRecord['routes'],
+  portlessStateDir?: string,
+) {
   const file = path.join(
-    process.env['PORTLESS_STATE_DIR'] || path.join(os.homedir(), '.portless'),
+    portlessStateDir ?? (process.env['PORTLESS_STATE_DIR'] || path.join(os.homedir(), '.portless')),
     'routes.json',
   );
   const routes: Array<Route> = existsSync(file) ? JSON.parse(readFileSync(file, 'utf-8')) : [];
@@ -201,7 +254,11 @@ function ownedRoutes(pids: Array<number>, previous: RunRecord['routes']) {
   };
 }
 
-export function writeRunRecord(root: string, children: ReadonlyArray<Bun.Subprocess>) {
+export function writeRunRecord(
+  root: string,
+  children: ReadonlyArray<Bun.Subprocess>,
+  options: { readonly portlessStateDir?: string } = {},
+) {
   const previous = readRunRecord(root);
   const active = children.filter((child) => child.exitCode === null);
   saveRunRecord(root, {
@@ -209,6 +266,7 @@ export function writeRunRecord(root: string, children: ReadonlyArray<Bun.Subproc
     routes: ownedRoutes(
       active.map((child) => child.pid),
       previous.routes,
+      options.portlessStateDir,
     ),
     descendants: { ...previous.descendants, ...descendants(active.map((child) => child.pid)) },
     children: [...new Set([...previous.children, ...active.map((child) => child.pid)])],
@@ -220,15 +278,8 @@ export function writeRunRecord(root: string, children: ReadonlyArray<Bun.Subproc
 }
 
 function removeRunRecord(root: string) {
-  try {
-    unlinkSync(runRecordPath(root));
-    const retained = retainedPath(root);
-    if (existsSync(retained)) {
-      unlinkSync(retained);
-    }
-  } catch {
-    // Already gone.
-  }
+  unlinkIfPresent(runRecordPath(root));
+  unlinkIfPresent(retainedPath(root));
 }
 
 export async function finishRun(root: string, children: ReadonlyArray<Bun.Subprocess>) {
@@ -263,6 +314,21 @@ function signal(pid: number, value: NodeJS.Signals) {
     if ((error as NodeJS.ErrnoException).code !== 'ESRCH') {
       throw error;
     }
+  }
+}
+
+/** Sends SIGKILL to any remaining owned servers and waits briefly for them to exit. */
+async function killSurvivors(servers: () => Array<number>, timeoutMs: number) {
+  const survivors = servers();
+  if (survivors.length === 0) {
+    return;
+  }
+  for (const pid of survivors) {
+    signal(pid, 'SIGKILL');
+  }
+  const killUntil = Date.now() + Math.min(timeoutMs, 2000);
+  while (Date.now() < killUntil && servers().length > 0) {
+    await Bun.sleep(50);
   }
 }
 
@@ -320,9 +386,7 @@ export async function stopRun(
   ) {
     await Bun.sleep(100);
   }
-  for (const pid of servers()) {
-    signal(pid, 'SIGKILL');
-  }
+  await killSurvivors(servers, timeoutMs);
   if (record.tailnet) {
     try {
       stopTailnet(record.tailnet);

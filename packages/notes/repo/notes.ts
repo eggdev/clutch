@@ -1,13 +1,25 @@
 import { editedNote } from '@repo/notes/contract/crud';
 import { noteRecord } from '@repo/notes/contract/notes';
 import type { Note } from '@repo/notes/contract/notes';
-import { notes } from '@repo/notes/repo/schema';
+import { NoteDbRow } from '@repo/notes/repo/schema';
 import type { NoteRow } from '@repo/notes/repo/schema';
 import { upsertChange } from '@repo/sync/contract/change';
-import type { DrizzleDatabase } from '@repo/sync/service/database';
+import type { SqlDatabase } from '@repo/sync/service/database';
 import { storedRow } from '@repo/sync/service/stored-row';
-import { and, desc, eq, getTableName } from 'drizzle-orm';
-import { Effect } from 'effect';
+import { Effect, Schema } from 'effect';
+
+const decodeNoteRows = Schema.decodeUnknownEffect(Schema.Array(NoteDbRow));
+
+function fromDbRow(row: NoteDbRow): NoteRow {
+  return {
+    id: row.id,
+    organizationId: row.organization_id,
+    spaceId: row.space_id,
+    title: row.title,
+    createdAt: new Date(row.created_at),
+    updatedAt: new Date(row.updated_at),
+  };
+}
 
 /** The public record of a row. The table shape stays inside this package. */
 export function toRecord(row: NoteRow): Note {
@@ -36,47 +48,74 @@ export function toChange(row: NoteRow) {
   return upsertChange(noteRecord, toRecord(row), { organizationId: row.organizationId });
 }
 
-export function findNote(db: DrizzleDatabase, organizationId: string, id: string) {
-  return db
-    .select()
-    .from(notes)
-    .where(and(eq(notes.id, id), eq(notes.organizationId, organizationId)))
-    .pipe(Effect.map((rows) => rows[0]));
+export function findNote(db: SqlDatabase, organizationId: string, id: string) {
+  return db`
+    SELECT id, organization_id, space_id, title, created_at, updated_at
+    FROM notes
+    WHERE id = ${id} AND organization_id = ${organizationId}
+    LIMIT 1
+  `.pipe(
+    Effect.flatMap(decodeNoteRows),
+    Effect.map((rows) => (rows[0] ? fromDbRow(rows[0]) : undefined)),
+  );
 }
 
 /** The notes of an organization, newest first. */
-export function listNotes(db: DrizzleDatabase, organizationId: string) {
-  return db
-    .select()
-    .from(notes)
-    .where(eq(notes.organizationId, organizationId))
-    .orderBy(desc(notes.createdAt));
+export function listNotes(db: SqlDatabase, organizationId: string) {
+  return db`
+    SELECT id, organization_id, space_id, title, created_at, updated_at
+    FROM notes
+    WHERE organization_id = ${organizationId}
+    ORDER BY created_at DESC
+  `.pipe(
+    Effect.flatMap(decodeNoteRows),
+    Effect.map((rows) => rows.map(fromDbRow)),
+  );
 }
 
-export function insertNote(db: DrizzleDatabase, row: NoteRow) {
-  return db
-    .insert(notes)
-    .values(row)
-    .returning()
-    .pipe(Effect.flatMap(storedRow(getTableName(notes))));
+export function insertNote(db: SqlDatabase, row: NoteRow) {
+  return db`
+    INSERT INTO notes (id, organization_id, space_id, title, created_at, updated_at)
+    VALUES (
+      ${row.id},
+      ${row.organizationId},
+      ${row.spaceId},
+      ${row.title},
+      ${row.createdAt.getTime()},
+      ${row.updatedAt.getTime()}
+    )
+    RETURNING id, organization_id, space_id, title, created_at, updated_at
+  `.pipe(
+    Effect.flatMap(decodeNoteRows),
+    Effect.map((rows) => rows.map(fromDbRow)),
+    Effect.flatMap(storedRow('notes')),
+  );
 }
 
 /** Fails with `RowNotStored` when the note is no longer in the database. */
-export function updateTitle(db: DrizzleDatabase, row: NoteRow, title: string, at: Date) {
+export function updateTitle(db: SqlDatabase, row: NoteRow, title: string, at: Date) {
   const edited = editedNote(toRecord(row), title, at.toISOString());
-  return db
-    .update(notes)
-    .set({ title: edited.title, updatedAt: new Date(edited.updatedAt) })
-    .where(and(eq(notes.id, row.id), eq(notes.organizationId, row.organizationId)))
-    .returning()
-    .pipe(Effect.flatMap(storedRow(getTableName(notes))));
+  return db`
+    UPDATE notes
+    SET title = ${edited.title}, updated_at = ${new Date(edited.updatedAt).getTime()}
+    WHERE id = ${row.id} AND organization_id = ${row.organizationId}
+    RETURNING id, organization_id, space_id, title, created_at, updated_at
+  `.pipe(
+    Effect.flatMap(decodeNoteRows),
+    Effect.map((rows) => rows.map(fromDbRow)),
+    Effect.flatMap(storedRow('notes')),
+  );
 }
 
 /** Delete exactly one organization-scoped row, retaining it for the sync tombstone. */
-export function removeNote(db: DrizzleDatabase, row: NoteRow) {
-  return db
-    .delete(notes)
-    .where(and(eq(notes.id, row.id), eq(notes.organizationId, row.organizationId)))
-    .returning()
-    .pipe(Effect.flatMap(storedRow(getTableName(notes))));
+export function removeNote(db: SqlDatabase, row: NoteRow) {
+  return db`
+    DELETE FROM notes
+    WHERE id = ${row.id} AND organization_id = ${row.organizationId}
+    RETURNING id, organization_id, space_id, title, created_at, updated_at
+  `.pipe(
+    Effect.flatMap(decodeNoteRows),
+    Effect.map((rows) => rows.map(fromDbRow)),
+    Effect.flatMap(storedRow('notes')),
+  );
 }

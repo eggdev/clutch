@@ -52,6 +52,96 @@
           "type": "null"
         }
       ]
+    },
+    "native_build": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "strategy": {
+              "type": "string",
+              "enum": ["eas", "local-mac"],
+              "description": "eas: build with EAS. local-mac: build on an SSH Mac build host with Xcode."
+            },
+            "profile": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "\\S",
+                  "description": "EAS build profile name, such as development-simulator."
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "build_volume": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^\\/[A-Za-z0-9._/@-]+$",
+                  "description": "Volume or path checked for free disk space before a native build."
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "min_free_gb": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991,
+                  "description": "Minimum free GiB required on the build volume before building."
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": ["strategy"],
+          "additionalProperties": false,
+          "description": "Declarative native build routing and disk-space budget for this runner."
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "device_host": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": ["simlock", "t3-code", "local"],
+              "description": "simlock: shared SimLock simulator pool. t3-code: T3 Code device tools over a device host. local: local simulator or emulator."
+            },
+            "min_free_gb": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991,
+                  "description": "Minimum free GiB required on the device host to boot a simulator."
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": ["kind"],
+          "additionalProperties": false,
+          "description": "Declarative simulator and emulator lease host for this runner."
+        },
+        {
+          "type": "null"
+        }
+      ]
     }
   },
   "required": ["description", "machine", "t3_environment", "workspace"],

@@ -183,6 +183,7 @@ export function createPoller(stateDir = paths.state, overrides: Partial<typeof r
           cpuset: `${at * width}-${at * width + Math.min(limits.cpus, width) - 1}`,
           overrides: config.action_overrides ?? {},
           image: config.image,
+          cacheMode: rc.cache_mode ?? config.cache_mode ?? 'read-write',
           token: config.job_token_file ? io.readPrivate(config.job_token_file).trim() : token,
           secrets: io.readSecrets(repo),
           ...(rc.op_environment === undefined ? {} : { environment: rc.op_environment }),

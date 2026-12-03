@@ -1,7 +1,7 @@
 {
   "version": 1,
   "digest": "ff9f7e8126ffa335",
-  "since": "115f72547d0c4430",
+  "since": "ff9f7e8126ffa335",
   "breaks": [],
   "records": [
     {
@@ -206,5 +206,6 @@
       },
       "says": "An outside system posts one note to import it, signed with the webhook secret."
     }
-  ]
+  ],
+  "workflows": []
 }

@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 
-import { WakePglite } from '@repo/sync/runtime/wake.server';
+import { WakeSqlite } from '@repo/sync/runtime/wake.server';
 import { Database } from '@repo/sync/service/database';
 import { Wake } from '@repo/sync/service/wake';
 import { DatabaseTest } from '@repo/sync/testing/database';
@@ -10,11 +10,11 @@ test('a signal sent in a transaction goes out when it commits, and not when it r
   const heard = await Effect.runPromise(
     Effect.gen(function* () {
       const db = yield* Database;
-      const sender = Context.get(yield* Layer.build(Layer.fresh(WakePglite)), Wake);
-      const hearer = Context.get(yield* Layer.build(Layer.fresh(WakePglite)), Wake);
+      const sender = Context.get(yield* Layer.build(Layer.fresh(WakeSqlite)), Wake);
+      const hearer = Context.get(yield* Layer.build(Layer.fresh(WakeSqlite)), Wake);
       const send = (organizationId: string, after: Effect.Effect<void, string>) =>
-        db.transaction((tx) =>
-          sender.sendOnCommit(tx, { kind: 'commit', organizationId }).pipe(Effect.andThen(after)),
+        db.withTransaction(
+          sender.sendOnCommit(db, { kind: 'commit', organizationId }).pipe(Effect.andThen(after)),
         );
       const listening = yield* Deferred.make<true>();
       const reading = yield* hearer.signals.pipe(

@@ -17,7 +17,7 @@ test('deploy done exits 1 while a linked pull request is open, and the worktree 
   await using shop = await project(phaseFile('{ threads: 6, device: 2 }', phases));
   // T3 Code makes the worktree of a thread under ~/.t3/worktrees.
   const worktree = path.join(shop.home, '.t3', 'worktrees', 'shop', 'sh-1000');
-  const branch = 'clutch/sh-1000-fix';
+  const branch = 'shop/sh-1000-fix';
   await gitOrThrow(shop.root, 'worktree', 'add', '--quiet', '-b', branch, worktree, 'main');
   const env = { FAKE_WORKTREE: worktree };
   const { id } = await routed(shop, 'Fix', 'build,deploy', env);

@@ -1,7 +1,18 @@
 import { expect, test } from 'bun:test';
-import { readFileSync, chmodSync, unlinkSync, symlinkSync } from 'node:fs';
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  symlinkSync,
+  unlinkSync,
+  utimesSync,
+  writeFileSync,
+} from 'node:fs';
+import path from 'node:path';
 
-import { runRecordPath, saveRunRecord, writeRunRecord } from '@tools/dev-run';
+import { acquireLock, runRecordPath, saveRunRecord, writeRunRecord } from '@tools/dev-run';
 import { inRepo } from '@tools/testing/in-repo';
 
 for (const failure of ['missing tailscale', 'foreign endpoint']) {
@@ -144,3 +155,51 @@ if (args.includes('off')) {
     );
   });
 }
+
+test('acquireLock waits on fresh empty lock, reclaims stale empty lock, and rethrows non-EEXIST errors', async () => {
+  await inRepo({}, async (root) => {
+    const lockFile = path.join(root, '.data/dev.lock');
+    mkdirSync(path.dirname(lockFile), { recursive: true });
+
+    // Fresh empty lock file: creator has not flushed PID yet, so acquireLock must not unlink it.
+    writeFileSync(lockFile, '');
+    await expect(acquireLock(lockFile, 80)).rejects.toThrow('initializing');
+    expect(existsSync(lockFile)).toBe(true);
+
+    // Backdated empty lock (>1000ms old): treated as stale and reclaimed cleanly.
+    const old = new Date(Date.now() - 5000);
+    utimesSync(lockFile, old, old);
+    const release = await acquireLock(lockFile, 500);
+    expect(readFileSync(lockFile, 'utf-8')).toBe(String(process.pid));
+    release();
+    expect(existsSync(lockFile)).toBe(false);
+
+    // Dead PID lock: reclaimed immediately even with fresh mtime.
+    writeFileSync(lockFile, '99999999');
+    const releaseDead = await acquireLock(lockFile, 500);
+    expect(readFileSync(lockFile, 'utf-8')).toBe(String(process.pid));
+    releaseDead();
+
+    // Non-EEXIST filesystem error (read-only directory -> EACCES): rethrown immediately without spinning.
+    const readonlyDir = path.join(root, 'readonly');
+    mkdirSync(readonlyDir, { recursive: true });
+    chmodSync(readonlyDir, 0o555);
+    try {
+      await expect(acquireLock(path.join(readonlyDir, 'dev.lock'), 5000)).rejects.toThrow();
+    } finally {
+      chmodSync(readonlyDir, 0o755);
+    }
+  });
+});
+
+test('saveRunRecord uses a PID-qualified temp file and leaves no stray temp files', async () => {
+  await inRepo({}, (root) => {
+    expect(Bun.spawnSync(['git', 'init', root]).exitCode).toBe(0);
+    saveRunRecord(root, { pid: process.pid, children: [] });
+    const dir = path.join(root, '.git/dev-runs');
+    const files = readdirSync(dir);
+    expect(files).toHaveLength(1);
+    expect(files[0]?.endsWith('.json')).toBe(true);
+    expect(files.some((name) => name.endsWith('.tmp'))).toBe(false);
+  });
+});

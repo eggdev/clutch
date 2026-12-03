@@ -3,14 +3,13 @@ import { expect, test } from 'bun:test';
 import { defineContract } from '@repo/sync/contract/define';
 import { organizationGroup } from '@repo/sync/contract/engine-groups';
 import { record } from '@repo/sync/contract/record';
-import { WakePglite } from '@repo/sync/runtime/wake.server';
+import { WakeSqlite } from '@repo/sync/runtime/wake.server';
 import { Database } from '@repo/sync/service/database';
 import { EventLog, eventLog } from '@repo/sync/service/event-log';
 import { feed } from '@repo/sync/service/feed';
 import type { LoadRequest } from '@repo/sync/service/feed';
 import { DatabaseTest } from '@repo/sync/testing/database';
 import type { SyncMessage } from '@repo/sync/types/protocol';
-import * as PgliteDrizzle from 'drizzle-orm/effect-pglite';
 import { Context, Deferred, Effect, Fiber, Layer, Queue, Stream } from 'effect';
 
 const cardRecord = record('Card', {
@@ -20,10 +19,9 @@ const cardRecord = record('Card', {
 const cards = defineContract('cards', { records: [cardRecord], commands: [], loads: [] });
 
 /**
- * The database of the test, as Drizzle sees it, with one change: the first
- * read of the head of a log tells `reading`, then waits for `release`. Drizzle
- * logs each query before it runs it, so the logger holds that read. With
- * `fails`, that read then dies, as when the database goes away.
+ * The database of the test with one change: the first read of the head of a
+ * log tells `reading`, then waits for `release`. With `fails`, that read then
+ * dies, as when the database goes away.
  */
 const heldHead = (
   reading: Deferred.Deferred<true>,
@@ -32,34 +30,34 @@ const heldHead = (
 ) =>
   Layer.effect(Database)(
     Effect.gen(function* () {
+      const db = yield* Database;
       let held = false;
-      const logger = PgliteDrizzle.EffectLogger.of({
-        logQuery: (query) => {
-          if (held || !query.includes('max(')) {
-            return Effect.void;
+      return new Proxy(db, {
+        apply(target, thisArg, argArray: ReadonlyArray<unknown>) {
+          const result = Reflect.apply(target, thisArg, argArray);
+          const strings = argArray[0];
+          const sqlText = Array.isArray(strings) ? strings.join('').toLowerCase() : '';
+          if (held || !sqlText.includes('max(')) {
+            return result;
           }
           held = true;
           return Deferred.succeed(reading, true).pipe(
             Effect.andThen(Deferred.await(release)),
-            Effect.andThen(fails ? Effect.die(new Error('The database went away.')) : Effect.void),
+            Effect.andThen(fails ? Effect.die(new Error('The database went away.')) : result),
           );
         },
       });
-      return yield* PgliteDrizzle.make().pipe(
-        Effect.provideService(PgliteDrizzle.EffectLogger, logger),
-        Effect.provide(PgliteDrizzle.DefaultServices),
-      );
     }),
   );
 
 /** One server process with its own wake, over the database of the test. */
 const serverProcess = () =>
-  Layer.fresh(eventLog([cards]).pipe(Layer.provide(Layer.fresh(WakePglite))));
+  Layer.fresh(eventLog([cards]).pipe(Layer.provide(Layer.fresh(WakeSqlite))));
 
 /** One server process whose first head read waits, as `heldHead` says. */
 const heldProcess = (...held: Parameters<typeof heldHead>) =>
   Layer.fresh(
-    eventLog([cards]).pipe(Layer.provide(Layer.merge(heldHead(...held), Layer.fresh(WakePglite)))),
+    eventLog([cards]).pipe(Layer.provide(Layer.merge(heldHead(...held), Layer.fresh(WakeSqlite)))),
   );
 
 const commit = (log: Context.Service.Shape<typeof EventLog>, id: string) =>

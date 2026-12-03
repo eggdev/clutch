@@ -1,35 +1,117 @@
 import { afterEach, expect, test } from 'bun:test';
 import path from 'node:path';
 
-import { apiFolder, listening, refusal, removeFolders, start, visitThenRead } from '@/test/spawn';
+import { generalSpaceId } from '@repo/access/contract/access';
+
+import {
+  apiFolder,
+  callTool,
+  listening,
+  probeCommand,
+  refusal,
+  removeFolders,
+  start,
+  visitThenRead,
+  whileRunning,
+} from '@/test/spawn';
 
 afterEach(removeFolders);
 
-test('without APP_ENV the API is production, so it refuses to start without DATABASE_URL', async () => {
-  const { code, output } = await refusal({});
-  expect(code).not.toBe(0);
-  expect(output).toContain('ProductionSetupMissing');
-  expect(output).toContain('production needs DATABASE_URL');
-}, 20_000);
+function cookieFromResponse(response: Response): string {
+  return response.headers
+    .getSetCookie()
+    .map((entry) => entry.split(';')[0] ?? '')
+    .filter((entry) => entry.length > 0)
+    .join('; ');
+}
 
-test('production refuses to start without the Live Actors Layer or public mode, so it never runs ActorsDev', async () => {
-  // Nothing listens on port 1. The refusal comes before the API connects.
-  const database = { DATABASE_URL: 'postgres://127.0.0.1:1/none' };
-  for (const variables of [
-    { APP_ENV: 'production' },
+test('without APP_ENV or with misspelled env vars the API starts in production on SQLite and refuses spoofed dev headers', async () => {
+  for (const env of [
     {},
-    // A misspelled name leaves APP_ENV unset, and NODE_ENV selects nothing.
-    { APP_EN: 'production', NODE_ENV: 'production' },
-    // Only the exact APP_ACCESS=public selects public mode.
-    { APP_ACCESS: 'sign-in' },
+    { APP_EN: 'development', NODE_ENV: 'development' },
     { APP_ACESS: 'public' },
+    { APP_ACCESS: 'sign-in' },
   ]) {
-    const { code, output } = await refusal({ ...database, ...variables });
-    expect(code).not.toBe(0);
-    expect(output).toContain('ProductionSetupMissing');
-    expect(output).toContain('production needs the Live Actors Layer');
+    expect(await visitThenRead(env)).toEqual({
+      health: 200,
+      access: 'sign-in',
+      socket: 4401,
+      tool: 401,
+      added: false,
+    });
   }
-}, 40_000);
+}, 60_000);
+
+test('production BetterAuth supports sign-up, authenticated sync and tools, sign-out socket close, and sign-in', async () => {
+  const started = start({ APP_ENV: 'production' }, probeCommand);
+  await whileRunning(started, async (port) => {
+    const origin = `http://127.0.0.1:${port}`;
+    const signUp = await fetch(`${origin}/api/auth/sign-up/email`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', origin },
+      body: JSON.stringify({
+        name: 'Ada Lovelace',
+        email: 'ada@clutch.test',
+        password: 'correct-horse-battery-staple',
+      }),
+    });
+    expect(signUp.status).toBe(200);
+    const cookie = cookieFromResponse(signUp);
+    expect(cookie).toContain('better-auth.session_token=');
+
+    const toolCall = await callTool(
+      port,
+      'probe_add_item',
+      { id: 'auth-item', spaceId: generalSpaceId, title: 'Signed-in item' },
+      { cookie },
+    );
+    expect(toolCall.status).toBe(200);
+
+    const socket = new WebSocket(`ws://127.0.0.1:${port}/sync`, { headers: { cookie } });
+    const opened = await new Promise<string>((resolve) => {
+      socket.addEventListener('open', () => resolve('open'));
+      socket.addEventListener('close', (event) => resolve(`closed:${event.code}`));
+    });
+    expect(opened).toBe('open');
+
+    const closeCode = new Promise<number>((resolve) => {
+      socket.addEventListener('close', (event) => resolve(event.code));
+    });
+    const signOut = await fetch(`${origin}/api/auth/sign-out`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', origin, cookie },
+      body: '{}',
+    });
+    expect(signOut.status).toBe(200);
+    expect(await closeCode).toBe(4401);
+
+    const afterSignOut = await callTool(
+      port,
+      'probe_add_item',
+      { id: 'revoked-item', spaceId: generalSpaceId, title: 'Should fail' },
+      { cookie },
+    );
+    expect(afterSignOut.status).toBe(401);
+
+    const signIn = await fetch(`${origin}/api/auth/sign-in/email`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', origin },
+      body: JSON.stringify({
+        email: 'ada@clutch.test',
+        password: 'correct-horse-battery-staple',
+      }),
+    });
+    expect(signIn.status).toBe(200);
+    const freshCookie = cookieFromResponse(signIn);
+    const afterSignIn = await callTool(
+      port,
+      'probe_items_of_space_get',
+      { id: generalSpaceId, record: 'auth-item' },
+      { cookie: freshCookie },
+    );
+    expect(afterSignIn.status).toBe(200);
+  });
+}, 30_000);
 
 test('an unknown APP_ENV refuses to start', async () => {
   const { code, output } = await refusal({ APP_ENV: 'prod' });
@@ -47,8 +129,7 @@ test('an unknown APP_ACCESS refuses to start', async () => {
 }, 20_000);
 
 test('public mode serves a visitor, and refuses each tenant-scoped load, command and tool call', async () => {
-  // Development, so it runs on PGlite. main.postgres.test.ts proves production public mode.
-  // The control: the development actor's tool call writes the item.
+  // Control: the development actor's tool call writes the item.
   expect(await visitThenRead({ APP_ENV: 'development' })).toEqual({
     health: 200,
     access: 'sign-in',
@@ -56,8 +137,8 @@ test('public mode serves a visitor, and refuses each tenant-scoped load, command
     tool: 200,
     added: true,
   });
-  // The visitor's same call gets 401, and writes nothing.
-  expect(await visitThenRead({ APP_ENV: 'development', APP_ACCESS: 'public' })).toEqual({
+  // Production public mode: visitor gets 401 and writes nothing.
+  expect(await visitThenRead({ APP_ENV: 'production', APP_ACCESS: 'public' })).toEqual({
     health: 200,
     access: 'public',
     socket: 4401,
@@ -66,7 +147,7 @@ test('public mode serves a visitor, and refuses each tenant-scoped load, command
   });
 }, 60_000);
 
-test('the dev target starts development on PGlite, which answers GET /health', async () => {
+test('the dev target starts development on SQLite, which answers GET /health', async () => {
   // tools/dev.ts runs the `dev` target's command, split on whitespace, with no shell.
   const manifest = await Bun.file(path.join(apiFolder, 'package.json')).json();
   const command: string = manifest.nx.targets.dev.options.command;

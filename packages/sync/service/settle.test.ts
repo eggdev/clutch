@@ -3,8 +3,7 @@ import { expect, test } from 'bun:test';
 import type { ServerChange } from '@repo/sync/commands/server-change.server';
 import { EventLog } from '@repo/sync/service/event-log';
 import { settle } from '@repo/sync/service/settle';
-import { EffectDrizzleQueryError } from 'drizzle-orm/effect-core/errors';
-import { Cause, Effect, Layer, Stream } from 'effect';
+import { Effect, Layer, Stream } from 'effect';
 import { SqlError } from 'effect/sql';
 
 const actor = { userId: 'u1', organizationId: 'org-a' };
@@ -71,23 +70,13 @@ test('a database that does not answer gives no outcome, so the client keeps the 
   expect(await settled(log)).toBe('not tried');
 });
 
-/**
- * A deadlock, as Drizzle gives it for a query: the query error holds the
- * `SqlError` of the driver, whose reason holds the error of the server with
- * its code.
- */
-const deadlock = new EffectDrizzleQueryError({
-  query: 'insert into cards values ($1)',
-  params: undefined,
-  cause: Cause.fail(
-    new SqlError.SqlError({
-      reason: new SqlError.DeadlockError({
-        cause: Object.assign(new Error('deadlock detected'), { code: '40P01' }),
-        message: 'PgConnection: Query failed',
-        operation: 'query',
-      }),
-    }),
-  ),
+/** A deadlock, as Effect SQL gives it for a query. */
+const deadlock = new SqlError.SqlError({
+  reason: new SqlError.DeadlockError({
+    cause: Object.assign(new Error('deadlock detected'), { code: '40P01' }),
+    message: 'SqlClient: Query failed',
+    operation: 'query',
+  }),
 });
 
 /** A connection that dropped, as the Postgres driver gives it. */

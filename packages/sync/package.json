@@ -3,18 +3,10 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "@effect/sql-pg": "4.2.0",
-    "@effect/sql-pglite": "4.2.0",
-    "@electric-sql/pglite": "0.5.13",
-    "@op-engineering/op-sqlite": "19.0.2",
+    "@effect/platform-bun": "4.2.0",
+    "@effect/sql-sqlite-bun": "4.2.0",
     "@repo/identity": "workspace:*",
-    "drizzle-orm": "1.0.0-rc.5",
-    "effect": "4.2.0",
-    "expo-crypto": "58.0.4",
-    "idb": "8.0.4"
-  },
-  "devDependencies": {
-    "drizzle-kit": "1.0.0-rc.5"
+    "effect": "4.2.0"
   },
   "nx": {
     "tags": [
@@ -24,14 +16,7 @@
       "test": {
         "executor": "nx:run-commands",
         "options": {
-          "command": "bun tools/test-budget.ts 60 -- bun test packages/sync --path-ignore-patterns '**/*.browser.test.ts'"
-        }
-      },
-      "db-generate": {
-        "executor": "nx:run-commands",
-        "options": {
-          "command": "drizzle-kit generate",
-          "cwd": "packages/sync"
+          "command": "bun tools/test-budget.ts 60 -- bun test packages/sync"
         }
       }
     }

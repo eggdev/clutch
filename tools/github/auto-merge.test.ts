@@ -15,6 +15,7 @@ import {
   dryRunComment,
   enabledMarker,
   isAgentPr,
+  isScheduledBranch,
   marker,
   nextStep,
   noVerdictYet,
@@ -83,6 +84,55 @@ test('a person-opened PR is refused, whatever its branch', () => {
     'A person opened this pull request from a branch that is not an agent branch. Open it from a `clutch/cl-NNN-<slug>` branch with `bun run pr open`.',
   ]);
   expect(isAgentPr(facts({}, { headRefName: 'feature/x' }).pr)).toBe(false);
+});
+
+test('a project branchPrefix and security/ maintenance branches count as agent PRs without clutch/cl-', () => {
+  const shopPr = facts({ branchPrefix: 'shop/shop-' }, { headRefName: 'shop/shop-101-cart' });
+  expect(isAgentPr(shopPr.pr, 'shop/shop-')).toBe(true);
+  expect(blockers(shopPr, 'low')).toEqual([]);
+  expect(isAgentPr(facts({}, { headRefName: 'clutch/cl-101-cart' }).pr, 'shop/shop-')).toBe(false);
+  expect(
+    blockers(facts({ branchPrefix: 'shop/shop-' }, { headRefName: 'feature/x' }), 'medium'),
+  ).toEqual([
+    'A person opened this pull request from a branch that is not an agent branch. Open it from a `shop/shop-NNN-<slug>` branch with `bun run pr open`.',
+  ]);
+  const securityPr = facts(
+    { branchPrefix: 'shop/shop-' },
+    { headRefName: 'security/2026-12-02-deps' },
+  );
+  expect(isAgentPr(securityPr.pr, 'shop/shop-')).toBe(true);
+  expect(blockers(securityPr, 'low')).toEqual([]);
+});
+
+test('a scheduled security or gardening PR is recognized, and a gardening PR still meets the bot rule', () => {
+  const session = { login: 'clutch-ci', is_bot: false };
+  const gardening = { headRefName: 'gardening/2026-12-02', author: session };
+  // The local CI login of a scheduled session may open a gardening PR, as it may a revert.
+  expect(blockers(facts({ trusted: 'clutch-ci' }, gardening), 'bots')).toEqual([]);
+  expect(
+    blockers(
+      facts({ trusted: 'clutch-ci', botProblems: ['It adds a review rule.'] }, gardening),
+      'medium',
+    ),
+  ).toEqual(['It adds a review rule.']);
+  // Any other person, or an undated gardening branch, is still held.
+  expect(
+    blockers(facts({ trusted: 'clutch-ci' }, { ...gardening, author: agent }), 'bots'),
+  ).toEqual(['The author of the gardening branch is not a bot.']);
+  expect(
+    blockers(
+      facts({ trusted: 'clutch-ci' }, { headRefName: 'gardening/tidy', author: session }),
+      'bots',
+    ),
+  ).toEqual(['The author of the gardening branch is not a bot.']);
+  // A bot's gardening PR passes as before.
+  expect(blockers(facts({}, { headRefName: 'gardening/2026-12-02', author: app }), 'bots')).toEqual(
+    [],
+  );
+  expect(isScheduledBranch('security/2026-12-02')).toBe(true);
+  expect(isScheduledBranch('gardening/2026-12-02-docs')).toBe(true);
+  expect(isScheduledBranch('gardening/tidy')).toBe(false);
+  expect(isScheduledBranch('security/20261202')).toBe(false);
 });
 
 test('every failed condition gives its own reason, and a red main blocks everything', () => {

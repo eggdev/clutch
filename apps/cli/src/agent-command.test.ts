@@ -241,11 +241,23 @@ test('a bad argument exits 1 with the reason', async () => {
     'The stage is one of triage, spec, implement, review, verify, not deploy.',
     'Pass --pr, or --issue for a stage that runs before the PR exists.',
     '--pr takes the number of a pull request.',
-    '--issue takes an issue id such as CL-314, not CL-1.',
+    '--issue takes an issue id such as CL-1002, not CL-1.',
     '--head takes a full 40-character commit SHA.',
     'Pass --note or --note-file, not both.',
     'No GitHub origin remote. Pass --repo OWNER/NAME.',
   ]);
   expect(await agentCommand(['mark', 'review', '--json'], repo.root, { gh })).toBe(1);
   expect(JSON.parse(printed())).toMatchObject({ status: 'error' });
+});
+
+test('clutch agent prompt accepts four-digit and downstream issue IDs', async () => {
+  await using repo = await project();
+  for (const id of ['CL-1002', 'SHOP-101']) {
+    const issuePath = `.clutch/issues/${id}.md`;
+    await writeFile(path.join(repo.root, issuePath), `# Issue ${id}\n`);
+    write.mockClear();
+    expect(await agentCommand(['prompt', 'implement', '--issue', id], repo.root)).toBe(0);
+    expect(stdout()).toContain(issuePath);
+    expect(stdout()).toContain(`# Issue ${id}`);
+  }
 });

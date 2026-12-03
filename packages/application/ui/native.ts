@@ -7,7 +7,9 @@ import {
   startFailureText,
   StartFailureMessage,
 } from '@repo/application/ui/start-failure';
-import { Button, NativeThemeProvider, nativeThemeReads, Text } from '@repo/design-system/ui/native';
+import { Button } from '@repo/design-system/ui/native/button';
+import { Text } from '@repo/design-system/ui/native/text';
+import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
 
 const StartFailureScreen = Native.component({
   ...startFailureDefinition,

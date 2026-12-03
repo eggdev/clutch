@@ -1,6 +1,7 @@
 import path from 'node:path';
 
 import { loadClutchConfig } from '@/clutch-config/load';
+import { branchNamespaceOf, branchPrefixOf } from '@/worktree/branch-prefix';
 
 /**
  * The setup that a new checkout runs when `clutch.yaml` has no `worktree`
@@ -19,6 +20,10 @@ export type WorktreeSettings = {
   readonly copy: ReadonlyArray<string>;
   readonly setup: ReadonlyArray<string>;
   readonly check: string;
+  /** The namespace of a branch with no issue, such as `shop` for `shop/cart`. See `branchNamespaceOf`. */
+  readonly branchNamespace: string;
+  /** The prefix of a branch with an issue, such as `shop/shop-`. See `branchPrefixOf`. */
+  readonly branchPrefix: string;
 };
 
 /**
@@ -33,13 +38,18 @@ export async function worktreeSettings(repoRoot: string): Promise<WorktreeSettin
       `clutch.yaml is not valid: ${loaded.errors.map((error) => `${error.path}: ${error.message}`).join('; ')}`,
     );
   }
-  const block = loaded.kind === 'loaded' ? loaded.config.worktree : undefined;
+  const config = loaded.kind === 'loaded' ? loaded.config : undefined;
+  const branchNamespace = branchNamespaceOf(config);
+  const branchPrefix = branchPrefixOf(config);
+  const block = config?.worktree;
   if (!block) {
     return {
       root: path.resolve(repoRoot, '..', `${path.basename(repoRoot)}.worktrees`),
       copy: [],
       setup: defaultSetup,
       check: defaultCheck,
+      branchNamespace,
+      branchPrefix,
     };
   }
   return {
@@ -47,5 +57,7 @@ export async function worktreeSettings(repoRoot: string): Promise<WorktreeSettin
     copy: block.copy,
     setup: block.setup,
     check: block.check ?? defaultCheck,
+    branchNamespace,
+    branchPrefix,
   };
 }

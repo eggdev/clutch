@@ -1,5 +1,7 @@
 import { clientQuery, pendingTransaction } from '@repo/sync/ui/client';
+import type { ClientSync } from '@repo/sync/ui/client';
 import { Schema } from 'effect';
+import type { Layer } from 'effect';
 import { Query } from 'effect/ui';
 
 export class PendingTransaction extends Query.StreamService<PendingTransaction>()(
@@ -10,7 +12,7 @@ export class PendingTransaction extends Query.StreamService<PendingTransaction>(
     idleTimeToLive: '0 seconds',
   },
 ) {
-  static readonly layer = this.toLayer(
+  static readonly layer: Layer.Layer<PendingTransaction, never, ClientSync> = this.toLayer(
     clientQuery(({ transactionId }: { transactionId: string }) =>
       pendingTransaction(transactionId),
     ),

@@ -157,14 +157,26 @@ const edits: Record<string, (text: string, file: string) => string> = {
         return !(isSeq(code) && code.items.some((entry) => inExample.test(String(entry))));
       });
     }
+    const exceptions = doc.get('exceptions', true);
+    if (isSeq(exceptions)) {
+      exceptions.items = exceptions.items.filter((item) => {
+        const file = isMap(item) ? item.get('file', true) : null;
+        return !(file !== null && inExample.test(String(file)));
+      });
+    }
     return doc.toString({ lineWidth: 0 });
   },
   '.agents/skills/verify/verification.json': (text) => {
     const config = json(text) as { flows: Record<string, { paths?: Array<string> }> };
     config.flows = Object.fromEntries(
-      Object.entries(config.flows).filter(
-        ([, flow]) => !flow.paths?.some((entry) => inExample.test(entry)),
-      ),
+      Object.entries(config.flows)
+        .filter(([, flow]) => !flow.paths?.some((entry) => /^features\/notes(?:\/|$)/u.test(entry)))
+        .map(([name, flow]) => [
+          name,
+          flow.paths
+            ? { ...flow, paths: flow.paths.filter((entry) => !inExample.test(entry)) }
+            : flow,
+        ]),
     );
     return jsonText(config);
   },

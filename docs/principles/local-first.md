@@ -39,9 +39,10 @@ Only `packages/sync` uses the network or device storage on the client. The
 `fetch`, `WebSocket`, `localStorage` and the other network and storage calls
 everywhere else.
 
-The device keeps the pool in IndexedDB on the web and in SQLite on iOS and
-Android. `openLocalDatabase` opens the one for each platform. Both pass the same
-cases in `packages/sync/testing/local-database-conformance.ts`.
+The device caches confirmed records in Effect's `KeyValueStore` (Web Storage on
+web, memory on native) for fast warm startup, and clears the cache on sign-out.
+Products that need offline write queuing across reloads adopt the opt-in
+`effect/eventlog` addon. See [decision 0015](../contributing/decisions/0015-pure-effect-sql-and-stream-sync.md).
 
 ## Boot
 

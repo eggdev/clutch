@@ -93,9 +93,10 @@ widths of [mobile first](../principles/mobile-first.md#three-widths).
 | Desktop | 1440 × 900 | Desktop Chrome                                | `desktop`       |
 
 `webDevices` in `tools/journeys/journeys.ts` names them. The Playwright config
-makes one project for each one. Install both engines locally with
-`mise exec -- bunx playwright install chromium webkit`. WebKit covers Safari's
-engine; it does not replace testing on a real iPhone.
+makes one project per device. It runs 1 to 3 workers in parallel, scaled by CPU
+cores and RAM (override with `JOURNEY_WORKERS`). Install both engines locally
+with `mise exec -- bunx playwright install chromium webkit`. WebKit covers
+Safari's engine; it does not replace testing on a real iPhone.
 
 The shared journey runner uses `@repo/journeys/testing/test` internally to
 measure each run. See [data journeys](#data-journeys) for the step builders.
@@ -168,14 +169,13 @@ iframe, such as a payment or captcha frame, is not counted. A native try has onl
 A journey reads what the app stores and calls what the app serves. It adds no hook to the app.
 Four helpers in `@repo/journeys/testing` do that:
 
-- `poolState(page)` reads the object pool that the page keeps in IndexedDB. It returns `undefined` when the pool is missing, and it never creates one.
+- `poolState(page)` reads the cached sync snapshot that the page stores under `clutch:sync:cache` in `localStorage`. It returns `undefined` when the cache is missing, and it never creates one.
 - `records(page, 'Note')` returns the records of one model in that pool.
 - `settled(page)` waits until each command that the page ran has its answer from the server.
 - `callTool(page, 'notes_create', input)` calls an agent tool as the organization of the page. It posts a JSON-RPC `tools/call` to `/mcp`, and it throws with the code and the reason when the tool refuses.
 
-A journey does not need the name of the page's database. `poolState` reads the
-one database that has the stores `records` and `transactions`. See
-[the pool helper](../../packages/journeys/testing/pool.ts).
+`poolState` reads the client's `clutch:sync:cache` snapshot directly from
+`localStorage`. See [the pool helper](../../packages/journeys/testing/pool.ts).
 
 The template's [notes journey](https://github.com/eggdev/clutch/blob/main/features/notes/journeys/notes-sync.journey.ts) uses all four.
 

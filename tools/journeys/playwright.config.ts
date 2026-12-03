@@ -1,3 +1,4 @@
+import { availableParallelism, totalmem } from 'node:os';
 import path from 'node:path';
 
 import { defineConfig, devices } from '@playwright/test';
@@ -39,12 +40,24 @@ const use = (device: Device) => ({
  * `--repeat-each` on the command line, and names a JSON report in
  * `JOURNEY_REPORT`. See docs/contributing/end-to-end-testing.md#devices.
  */
+function workerCount(): number {
+  const configured = Number(process.env['JOURNEY_WORKERS']);
+  if (Number.isInteger(configured) && configured >= 1) {
+    return configured;
+  }
+  const totalGiB = totalmem() / 1024 ** 3;
+  if (availableParallelism() < 4 || totalGiB < 12) {
+    return 1;
+  }
+  return totalGiB < 20 ? Math.min(2, webDevices.length) : webDevices.length;
+}
+
 export default defineConfig({
   testDir: path.resolve(import.meta.dirname, '../../features'),
   testMatch: ['*/journeys/*.journey.ts'],
   outputDir: path.resolve(import.meta.dirname, '../../test-results/journeys'),
   fullyParallel: false,
-  workers: 1,
+  workers: workerCount(),
   retries: 0,
   forbidOnly: true,
   // `snap` in @repo/journeys/testing/visual compares with these baselines in

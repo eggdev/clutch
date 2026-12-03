@@ -272,7 +272,8 @@ const isEmpty = (manifest: Manifest) =>
     manifest.commands.length +
     manifest.loads.length +
     manifest.jobs.length +
-    manifest.routes.length ===
+    manifest.routes.length +
+    manifest.workflows.length ===
   0;
 
 /**
@@ -320,7 +321,7 @@ export async function writeSnapshot(
       `  Keep the old shape, or add the new one beside it. When the owner agreed to the break, run \`${write} --accept-breaks\`.`,
     ];
   }
-  const { version, digest, records, commands, loads, jobs, routes } = found.manifest;
+  const { version, digest, records, commands, loads, jobs, routes, workflows } = found.manifest;
   const snapshot: Snapshot = {
     version,
     digest,
@@ -331,6 +332,7 @@ export async function writeSnapshot(
     loads,
     jobs,
     routes,
+    workflows,
   };
   const file = path.join(root, snapshotFile);
   writeFileSync(file, `${JSON.stringify(snapshot, null, 2)}\n`);

@@ -9,7 +9,11 @@ import {
 } from '@features/notes/model/home';
 import { landingPage } from '@features/notes/model/landing-page';
 import { NotesScreen } from '@features/notes/native/notes-screen';
-import { Button, Heading, nativeThemeReads, Screen, Text } from '@repo/design-system/ui/native';
+import { Button } from '@repo/design-system/ui/native/button';
+import { Heading } from '@repo/design-system/ui/native/heading';
+import { Screen } from '@repo/design-system/ui/native/screen';
+import { Text } from '@repo/design-system/ui/native/text';
+import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import { Component } from 'effect/ui';
 
 const landing = landingPage();

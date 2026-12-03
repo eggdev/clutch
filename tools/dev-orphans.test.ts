@@ -18,6 +18,7 @@ server.listen(Number(process.env.PORT), '127.0.0.1', () => console.log(JSON.stri
       const binary = path.join(root, 'node_modules/.bin/portless');
       symlinkSync(path.resolve(import.meta.dirname, '../node_modules/.bin/portless'), binary);
       // Other Portless runs reap orphaned groups in their store. Give this fixture its own store.
+      const portlessStateDir = path.join(root, '.data/portless');
       const proxy = Bun.serve({ port: 0, fetch: () => new Response('unused proxy') });
       const supervisor = Bun.spawn(
         [
@@ -34,25 +35,28 @@ server.listen(Number(process.env.PORT), '127.0.0.1', () => console.log(JSON.stri
             ...process.env,
             ...portlessDefaults,
             PORTLESS_PORT: String(proxy.port),
-            PORTLESS_STATE_DIR: path.join(root, '.data/portless'),
+            PORTLESS_STATE_DIR: portlessStateDir,
           },
           stdout: 'pipe',
-          stderr: 'inherit',
+          stderr: 'pipe',
         },
       );
+      const stderrPromise = new Response(supervisor.stderr).text();
       const foreign = Bun.spawn(['sleep', '60']);
+      const reader = supervisor.stdout.getReader();
       try {
-        const reader = supervisor.stdout.getReader();
         let output = '';
         while (!/\{"pid":\d+,"port":\d+\}/u.test(output)) {
           const { value, done } = await reader.read();
           if (done) {
-            throw new Error(`Portless exited before its app started: ${output}`);
+            throw new Error(
+              `Portless exited before its app started: stdout=${output} stderr=${await stderrPromise}`,
+            );
           }
           output += new TextDecoder().decode(value);
         }
         const app: { pid: number; port: number } = JSON.parse(output.slice(output.indexOf('{')));
-        writeRunRecord(root, [supervisor]);
+        writeRunRecord(root, [supervisor], { portlessStateDir });
         const saved = JSON.parse(readFileSync(runRecordPath(root), 'utf-8'));
         expect(saved.descendants[String(app.pid)].command).toContain('app.ts');
         supervisor.kill('SIGKILL');
@@ -68,11 +72,12 @@ server.listen(Number(process.env.PORT), '127.0.0.1', () => console.log(JSON.stri
           const next = await reader.read();
           closed = next.done;
         }
-        reader.releaseLock();
         await expect(fetch(`http://127.0.0.1:${app.port}`)).rejects.toThrow();
         expect(existsSync(runRecordPath(root))).toBe(false);
         expect(process.kill(foreign.pid, 0)).toBe(true);
       } finally {
+        await reader.cancel().catch(() => {});
+        reader.releaseLock();
         supervisor.kill();
         foreign.kill();
         await Promise.all([supervisor.exited, foreign.exited]);

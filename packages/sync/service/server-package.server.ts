@@ -1,13 +1,13 @@
 import type { ServerChange } from '@repo/sync/commands/server-change.server';
 import type { Complete, Contract, Undeclared } from '@repo/sync/contract/define';
 import { checkHalves } from '@repo/sync/contract/halves';
-import type { DrizzleDatabase } from '@repo/sync/service/database';
+import type { SqlDatabase } from '@repo/sync/service/database';
 import type { RunnableJob } from '@repo/sync/service/jobs';
 import type { Route } from '@repo/sync/service/routes';
 import type { Effect } from 'effect';
 
 /** The migration of one package's tables. The server app runs each one at its start. */
-export type Migration = (db: DrizzleDatabase) => Effect.Effect<void, unknown>;
+export type Migration = (db: SqlDatabase) => Effect.Effect<void, unknown>;
 
 /**
  * The server half of one package: its contract, and the server change, job and

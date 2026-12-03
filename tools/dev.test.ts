@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
-import { devApps, isUp } from '@tools/dev';
+import { devApps, isUp, onlyFolders } from '@tools/dev';
 import { acquireLock, runRecordPath, stopRun } from '@tools/dev-run';
 import { inRepo } from '@tools/testing/in-repo';
 
@@ -30,6 +30,22 @@ test('the apps with a dev target get portless names and a health path', async ()
     },
     { folder: 'apps/web', name: 'acme', command: ['vite'], health: '/' },
   ]);
+});
+
+test('--only filters devApps to the requested folders', async () => {
+  expect(onlyFolders(['bun', 'tools/dev.ts'])).toBeNull();
+  const filter = onlyFolders(['bun', 'tools/dev.ts', '--only', 'apps/web,apps/api']);
+  expect(filter).toEqual(new Set(['apps/web', 'apps/api']));
+  const apps = await inRepo(
+    {
+      'package.json': JSON.stringify({ name: 'acme' }),
+      'apps/web/package.json': app('vite'),
+      'apps/api/package.json': app('bun --watch src/main.ts', ['platform:server']),
+      'apps/native/package.json': app('bun run dev'),
+    },
+    (root) => devApps(root, filter),
+  );
+  expect(apps.map((entry) => entry.folder).toSorted()).toEqual(['apps/api', 'apps/web']);
 });
 
 test('a server counts as up only when it answers its health path for its host name', async () => {

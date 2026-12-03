@@ -16,6 +16,7 @@ as `check-factory`, so `pre-push` and CI run it too.
 | `scorers/<name>/scorer.md`         | A judge that grades the runs of some agents    | The judge prompt |
 | `models.yaml`                      | Each model that an agent or a scorer may name  | None             |
 | `benchmarks/<name>/benchmark.md`   | A suite that compares models on pinned tasks   | What it measures |
+| `workflows/<name>.machine.ts`      | A LemmaScript-verified factory workflow graph  | None             |
 
 - The paths start at the tree root. The tree root is `factory/` at the project
   root. Set `factory.root` in `clutch.yaml` to move it. `root: .` puts the
@@ -122,6 +123,8 @@ workspace: worktree
 | `workspace`      | Yes      | `worktree`: each lane gets its own git worktree. `main_checkout`: one agent at a time works in the main checkout |
 | `ssh`            | No       | The SSH host alias that reaches the machine                                                                      |
 | `setup`          | No       | A list of shell commands that the machine needs before the project's own setup, in order                         |
+| `native_build`   | No       | Native build routing: `strategy` (`eas` or `local-mac`), optional `profile`, `build_volume`, and `min_free_gb`   |
+| `device_host`    | No       | Simulator lease host: `kind` (`simlock`, `t3-code`, or `local`) and optional `min_free_gb`                       |
 
 Each command has one source. The project states its setup and its check in
 the `worktree` block of `clutch.yaml`: `worktree.setup` and `worktree.check`.
@@ -258,6 +261,10 @@ these rules:
 - A benchmark's `agent` names a folder in `agents/`, and each config's `model`
   is an `id` in `models.yaml`. No 2 configs have the same `name` or `model`,
   and no 2 tasks have the same `name`.
+- Each workflow in `workflows/<name>.machine.ts` exports a valid acyclic
+  `workflowSpec()` and `workflowBindings`. It lists itself in
+  `LemmaScript-files.txt`, carries sibling `.machine.dfy` and
+  `.machine.dfy.gen` proofs, and references only declared agents in `agents/`.
 
 ## Ready for the factory
 

@@ -35,12 +35,26 @@ export type DevApp = {
 /** Plain HTTP on port 1355 needs no sudo and no trusted certificate. */
 export const portlessDefaults = { PORTLESS_PORT: '1355', PORTLESS_HTTPS: '0' };
 
+/** Reads `--only <folder,...>` when present, or null to select every dev app. */
+export function onlyFolders(argv: ReadonlyArray<string>): ReadonlySet<string> | null {
+  const index = argv.indexOf('--only');
+  const raw = index === -1 ? undefined : argv[index + 1];
+  if (!raw) {
+    return null;
+  }
+  const entries = raw
+    .split(',')
+    .map((entry) => entry.trim())
+    .filter(Boolean);
+  return entries.length > 0 ? new Set(entries) : null;
+}
+
 /**
  * The apps under `apps/` with an Nx `dev` target. The `web` app gets the bare
  * project name. Any other app gets `<app>.<project>`. A server app, tagged
  * `platform:server`, answers `/health`. Any other app answers `/`.
  */
-export function devApps(root: string): Array<DevApp> {
+export function devApps(root: string, only: ReadonlySet<string> | null = null): Array<DevApp> {
   const project = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf-8')).name;
   const apps = path.join(root, 'apps');
   if (!existsSync(apps)) {
@@ -58,10 +72,14 @@ export function devApps(root: string): Array<DevApp> {
       if (!command) {
         return [];
       }
+      const folder = `apps/${entry.name}`;
+      if (only && !only.has(folder)) {
+        return [];
+      }
       const server = isServerApp(manifest);
       return [
         {
-          folder: `apps/${entry.name}`,
+          folder,
           name: entry.name === 'web' ? project : `${entry.name}.${project}`,
           command: command.split(/\s+/u),
           health: server ? '/health' : '/',
@@ -204,7 +222,7 @@ async function main(root: string, check: boolean): Promise<number> {
   if (process.argv.includes('--tailnet') && !Bun.which('tailscale')) {
     throw new Error('tailscale is not installed; install it before using --tailnet.');
   }
-  const apps = devApps(root);
+  const apps = devApps(root, onlyFolders(process.argv));
   const urls = new Map(apps.map((app) => [app.name, urlOf(root, app.name)]));
   const state = () =>
     Promise.all(

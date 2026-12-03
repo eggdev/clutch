@@ -2,8 +2,8 @@ import { BunHttpServer } from '@effect/platform-bun';
 import type { Actors } from '@repo/identity/service/actors';
 import { ActorsTest } from '@repo/identity/testing/actor';
 import { WebhookSignatureTest } from '@repo/notes/testing/webhook';
-import { DatabasePglite } from '@repo/sync/runtime/database.server';
-import { WakePglite } from '@repo/sync/runtime/wake.server';
+import { DatabaseSqlite } from '@repo/sync/runtime/database.server';
+import { WakeSqlite } from '@repo/sync/runtime/wake.server';
 import { Database } from '@repo/sync/service/database';
 import type { Wake } from '@repo/sync/service/wake';
 import type { SyncMessage } from '@repo/sync/types/protocol';
@@ -19,7 +19,7 @@ import { probeServer } from '@/test/probe';
  * The whole API and the probe package on a test HTTP server, over `database`,
  * with these actors. Each package's service gets its test version.
  */
-export function testApi<E, R>(
+function testApi<E, R>(
   database: Layer.Layer<Database | Wake, E, R>,
   actors: Layer.Layer<Actors> = ActorsTest(),
 ) {
@@ -31,7 +31,7 @@ export function testApi<E, R>(
 }
 
 /** The whole API on a test HTTP server, over a fresh in-memory database, with these actors. */
-export const testServerWith = (actors: Layer.Layer<Actors>) => testApi(DatabasePglite(), actors);
+export const testServerWith = (actors: Layer.Layer<Actors>) => testApi(DatabaseSqlite(), actors);
 
 /** The whole API on a test HTTP server, over a fresh in-memory database. */
 export const testServer = testServerWith(ActorsTest());
@@ -42,7 +42,7 @@ export const testServer = testServerWith(ActorsTest());
  * test can run two processes over one database, and reach the database too.
  * A test can give a wake of its own, such as one that cannot send.
  */
-export const apiProcess = (wake = WakePglite) =>
+export const apiProcess = (wake = WakeSqlite) =>
   testApi(
     Layer.merge(
       Layer.effect(Database)(

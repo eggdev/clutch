@@ -1,5 +1,7 @@
 import { clientQuery, lastRejection } from '@repo/sync/ui/client';
+import type { ClientSync } from '@repo/sync/ui/client';
 import { Schema } from 'effect';
+import type { Layer } from 'effect';
 import { Query } from 'effect/ui';
 
 export class LastRejection extends Query.StreamService<LastRejection>()('sync/LastRejection', {
@@ -13,5 +15,7 @@ export class LastRejection extends Query.StreamService<LastRejection>()('sync/La
   ),
   idleTimeToLive: '0 seconds',
 }) {
-  static readonly layer = this.toLayer(clientQuery(() => lastRejection));
+  static readonly layer: Layer.Layer<LastRejection, never, ClientSync> = this.toLayer(
+    clientQuery(() => lastRejection),
+  );
 }

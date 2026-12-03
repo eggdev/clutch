@@ -2,6 +2,7 @@ import type { CommandDeclaration, Replayable } from '@repo/sync/contract/command
 import type { JobDeclaration } from '@repo/sync/contract/job';
 import type { Load, RecordDeclaration } from '@repo/sync/contract/record';
 import type { RouteDeclaration } from '@repo/sync/contract/route';
+import type { WorkflowMetadata } from '@repo/sync/contract/workflow';
 
 type AnyCommand = CommandDeclaration;
 
@@ -18,6 +19,7 @@ export type Contract<
   Loads extends ReadonlyArray<Load> = ReadonlyArray<Load>,
   Jobs extends ReadonlyArray<JobDeclaration> = ReadonlyArray<JobDeclaration>,
   Routes extends ReadonlyArray<RouteDeclaration> = ReadonlyArray<RouteDeclaration>,
+  Workflows extends ReadonlyArray<WorkflowMetadata> = ReadonlyArray<WorkflowMetadata>,
 > = {
   readonly kind: 'contract';
   readonly name: Name;
@@ -26,6 +28,7 @@ export type Contract<
   readonly loads: Loads;
   readonly jobs: Jobs;
   readonly routes: Routes;
+  readonly workflows: Workflows;
 };
 
 const contractName = /^[a-z][a-z0-9-]*$/u;
@@ -51,6 +54,7 @@ export function defineContract<
   const Loads extends ReadonlyArray<Load>,
   const Jobs extends ReadonlyArray<JobDeclaration> = readonly [],
   const Routes extends ReadonlyArray<RouteDeclaration> = readonly [],
+  const Workflows extends ReadonlyArray<WorkflowMetadata> = readonly [],
 >(
   name: Name,
   parts: {
@@ -59,25 +63,36 @@ export function defineContract<
     readonly loads: Loads;
     readonly jobs?: Jobs;
     readonly routes?: Routes;
+    readonly workflows?: Workflows;
   },
-): Contract<Name, Records, Commands, Loads, Jobs | readonly [], Routes | readonly []> {
+): Contract<
+  Name,
+  Records,
+  Commands,
+  Loads,
+  Jobs | readonly [],
+  Routes | readonly [],
+  Workflows | readonly []
+> {
   const problems: Array<string> = [];
   if (!contractName.test(name)) {
     problems.push(`The contract name "${name}" is not kebab case, such as \`notes\`.`);
   }
   const jobs: ReadonlyArray<JobDeclaration> = parts.jobs ?? [];
   const routes: ReadonlyArray<RouteDeclaration> = parts.routes ?? [];
+  const workflows: ReadonlyArray<WorkflowMetadata> = parts.workflows ?? [];
   const named = [
     ...parts.commands.map((declared) => ({ noun: 'command', name: declared.name })),
     ...jobs.map((declared) => ({ noun: 'job', name: declared.name })),
     ...routes.map((declared) => ({ noun: 'route', name: declared.name })),
+    ...workflows.map((declared) => ({ noun: 'workflow', name: declared.name })),
   ];
   for (const outside of named.filter((declared) => !declared.name.startsWith(`${name}/`))) {
     problems.push(
       `The ${outside.noun} ${outside.name} is in the contract ${name}, so its name starts with \`${name}/\`.`,
     );
   }
-  const lists = [parts.commands, parts.records, parts.loads, jobs, routes];
+  const lists = [parts.commands, parts.records, parts.loads, jobs, routes, workflows];
   for (const twice of lists.flatMap((list) => repeated(list.map((declared) => declared.name)))) {
     problems.push(`The contract ${name} declares ${twice} twice. Each name is declared once.`);
   }
@@ -108,6 +123,7 @@ export function defineContract<
     ...parts,
     jobs: parts.jobs ?? noParts,
     routes: parts.routes ?? noParts,
+    workflows: parts.workflows ?? noParts,
   };
 }
 
@@ -123,6 +139,7 @@ const listOf = {
   load: 'loads',
   job: 'jobs',
   route: 'routes',
+  workflow: 'workflows',
 } as const;
 
 type PartKind = keyof typeof listOf;
@@ -158,6 +175,7 @@ export function unlistedParts(
           ...contract.loads,
           ...contract.jobs,
           ...contract.routes,
+          ...contract.workflows,
         ]
       : [],
   );

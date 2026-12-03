@@ -1,7 +1,7 @@
 import path from 'node:path';
 
 import type { Tree } from '@nx/devkit';
-import { generateFiles, names, updateJson } from '@nx/devkit';
+import { generateFiles, names } from '@nx/devkit';
 import { addRecord, parseGroup } from '@tools/generators/record/generator.ts';
 import {
   addAppDependency,
@@ -21,6 +21,7 @@ export const sections = [
   'repo',
   'service',
   'jobs',
+  'workflows',
   'runtime',
   'ui',
   'testing',
@@ -54,35 +55,16 @@ export function parseSections(list: string): ReadonlyArray<string> {
 }
 
 /**
- * The repo section: drizzle-kit config, an empty migrations folder and the
- * `db-generate` target. The server half in `runtime/server.server.ts` runs the
- * migrations at start. Only drizzle-kit writes a migration.
+ * The repo section: an empty `repo/migrations/` folder for numbered SQLite
+ * migrations. The server half in `runtime/server.server.ts` runs them at start
+ * through Effect's SQL `Migrator`.
  */
 function addRepo(tree: Tree, directory: string, name: ReturnType<typeof names>) {
   generateFiles(tree, path.join(import.meta.dirname, 'repo'), directory, {
     ...name,
     title: name.fileName.replaceAll('-', ' '),
   });
-  addDependencies(
-    tree,
-    directory,
-    { '@repo/sync': 'workspace:*', 'drizzle-orm': versionOf(tree, 'drizzle-orm') },
-    ['../sync'],
-  );
-  updateJson(tree, `${directory}/package.json`, (manifest) => ({
-    ...manifest,
-    devDependencies: { ...manifest.devDependencies, 'drizzle-kit': versionOf(tree, 'drizzle-kit') },
-    nx: {
-      ...manifest.nx,
-      targets: {
-        ...manifest.nx.targets,
-        'db-generate': {
-          executor: 'nx:run-commands',
-          options: { command: 'drizzle-kit generate', cwd: directory },
-        },
-      },
-    },
-  }));
+  addDependencies(tree, directory, { '@repo/sync': 'workspace:*' }, ['../sync']);
   addAppDependency(tree, 'apps/api/package.json', `@repo/${name.fileName}`);
 }
 
@@ -107,6 +89,7 @@ function addContract(tree: Tree, directory: string, name: ReturnType<typeof name
       '  loads: [],',
       '  jobs: [],',
       '  routes: [],',
+      '  workflows: [],',
       '});',
       '',
     ].join('\n'),

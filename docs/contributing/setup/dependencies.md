@@ -8,19 +8,17 @@ How the repository checks its npm dependencies. Both checks run in
 Each dependency is pinned to an exact version in its `package.json`. An
 upgrade is a reviewed change. These are the template's core pins:
 
-| Package                                                                                       | Version    |
-| --------------------------------------------------------------------------------------------- | ---------- |
-| `effect`, `@effect/platform-bun`, `@effect/sql-pg`, `@effect/sql-pglite`, `@effect/ui-native` | 4.2.0      |
-| `drizzle-orm`, `drizzle-kit`                                                                  | 1.0.0-rc.5 |
-| `react` (native peer)                                                                         | 19.3.1     |
-| `vite`                                                                                        | 8.3.5      |
-| `tailwindcss`, `@tailwindcss/vite`                                                            | 4.3.3      |
+| Package                                                                         | Version |
+| ------------------------------------------------------------------------------- | ------- |
+| `effect`, `@effect/platform-bun`, `@effect/sql-sqlite-bun`, `@effect/ui-native` | 4.2.0   |
+| `better-auth`                                                                   | 1.7.29  |
+| `react` (native peer)                                                           | 19.3.1  |
+| `vite`                                                                          | 8.3.5   |
+| `tailwindcss`, `@tailwindcss/vite`                                              | 4.3.3   |
 
 [Renovate](#renovate) opens the upgrade PRs.
 
-Drizzle 1.0 is a release candidate. Its Effect drivers need Effect 4, and the
-older `@effect/sql-drizzle` package works only with Effect 3. An Effect major
-version is a planned upgrade for every package at once.
+An Effect major version is a planned upgrade for every package at once.
 
 ## Renovate
 

@@ -6,6 +6,7 @@ import { claimPhase, linkTicket, readyPhases, setPhase, setThread } from '@/tick
 import { removeFinished } from '@/tickets/finish';
 import type { PhaseEntry, PhaseFile } from '@/tickets/phases';
 import type { TicketStore } from '@/tickets/store';
+import { defaultBranchPrefix, idBranch } from '@/worktree/branch-prefix';
 
 /** What the driver needs: the store, the phase file and where the project is. */
 export type Driver = {
@@ -14,6 +15,8 @@ export type Driver = {
   actor: string;
   /** The name of the project in the path of the log. */
   project: string;
+  /** The prefix of a ticket's branch, such as `shop/shop-`, from `branchPrefixOf`. */
+  branchPrefix?: string;
   /** The main checkout of the project, which T3 Code knows as the project. */
   projectDir: string;
   /** The folder that the command runs in. Dispatch never removes the worktree that holds it. */
@@ -142,7 +145,7 @@ async function startThread(driver: Driver, row: { id: string; phase: string; tit
     return existing;
   }
   const model = entry.thread === 'work' ? driver.file.work_thread : entry;
-  const branch = `clutch/${row.id.toLowerCase()}-${slug(row.title)}`;
+  const branch = idBranch(driver.branchPrefix ?? defaultBranchPrefix, row.id, slug(row.title));
   const out = await t3(
     'thread',
     'start',

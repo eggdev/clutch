@@ -1,37 +1,28 @@
 import { mkdirSync } from 'node:fs';
+import path from 'node:path';
 
 import { BunHttpServer, BunRuntime } from '@effect/platform-bun';
-import { ActorsDev } from '@repo/identity/runtime/dev.server';
+import {
+  ActorsBetterAuth,
+  ActorsDevWithAuth,
+  AuthBetterAuth,
+  resolveAuthSecret,
+} from '@repo/identity/runtime/better-auth.server';
 import { Actors } from '@repo/identity/service/actors';
 import { WebhookSignatureLive } from '@repo/notes/service/webhook-signature';
-import { DatabasePglite, DatabasePostgres } from '@repo/sync/runtime/database.server';
+import { DatabaseSqlite } from '@repo/sync/runtime/database.server';
 import { SessionEnded, sessionEndedCode } from '@repo/sync/types/session-ended';
-import { Config, Data, Effect, Layer, Option } from 'effect';
+import { Config, Effect, Layer, Option } from 'effect';
 
 import { api } from '@/server';
 import type { TestPackage } from '@/server';
 
-/** A production API that lacks a fact it needs. The message names the fact and where it comes from. */
-class ProductionSetupMissing extends Data.TaggedError('ProductionSetupMissing')<{
-  readonly message: string;
-}> {}
-
 /**
- * The actors of production: the project's sign-in vendor behind `Actors`. A
- * project replaces this refusal with its vendor's Layer. Production never
- * runs `ActorsDev`, because any client can claim any actor with it.
+ * The actors of production: BetterAuth sessions over the app's SQLite database.
+ * Production never trusts development actor headers or cookies; any request
+ * without a valid session ends with `SessionEnded`.
  */
-const ActorsLive: Layer.Layer<Actors, ProductionSetupMissing> = Layer.effect(Actors)(
-  Effect.fail(
-    new ProductionSetupMissing({
-      message:
-        'The API runs as production unless APP_ENV=development, and production needs the Live Actors Layer ' +
-        'of the sign-in vendor. The template has none. Write it in packages/identity/runtime/ and provide it ' +
-        'as ActorsLive in apps/api/src/main.ts. A product with no sign-in sets APP_ACCESS=public instead. ' +
-        'See docs/contributing/architecture/request-context.md.',
-    }),
-  ),
-);
+const ActorsLive = ActorsBetterAuth(() => Effect.die(new SessionEnded({ code: sessionEndedCode })));
 
 /**
  * The actors of public mode, which `APP_ACCESS=public` selects: every
@@ -47,15 +38,15 @@ const ActorsPublic: Layer.Layer<Actors> = Layer.succeed(Actors)({
 });
 
 /**
- * The composition root of the API. It runs as production unless
- * `APP_ENV=development`, so a deploy that forgets the variable, or misspells
- * its name, still fails closed. Production needs `DATABASE_URL` and runs
- * `ActorsLive`. Development runs Postgres when `DATABASE_URL` is set,
- * otherwise PGlite in `.data/pglite`, so it needs no database server, and runs
- * `ActorsDev`. The API's `dev` target sets `APP_ENV=development`.
- * `APP_ACCESS=public` runs `ActorsPublic` in either environment, for a product
- * with no sign-in. Only that exact value selects it, so a missing or
- * misspelled variable still needs the Live Layer in production.
+ * The composition root of the API. Both development and production run on
+ * SQLite (`DATABASE_PATH`, defaulting to `.data/app.sqlite`) with BetterAuth
+ * mounted at `/api/auth/*`. Production (`APP_ENV=production`, the default)
+ * runs `ActorsLive` and never honors development headers. Development
+ * (`APP_ENV=development`, set by the API's `dev` target) runs
+ * `ActorsDevWithAuth`, which honors real BetterAuth cookies first and falls
+ * back to development headers or cookies when none is present.
+ * `APP_ACCESS=public` runs `ActorsPublic` in either environment for a product
+ * with no sign-in.
  */
 const app = (more: ReadonlyArray<TestPackage>) =>
   Layer.unwrap(
@@ -67,27 +58,43 @@ const app = (more: ReadonlyArray<TestPackage>) =>
       const access = yield* Config.Literals(['sign-in', 'public'], 'APP_ACCESS').pipe(
         Config.withDefault('sign-in'),
       );
-      const url = yield* Config.option(Config.String('DATABASE_URL'));
-      if (production && Option.isNone(url)) {
-        return yield* Effect.fail(
-          new ProductionSetupMissing({
-            message:
-              'The API runs as production unless APP_ENV=development, and production needs DATABASE_URL, ' +
-              'the Postgres connection string from the database host. Production never falls back to PGlite.',
-          }),
-        );
+      const databasePath = yield* Config.String('DATABASE_PATH').pipe(
+        Config.withDefault('.data/app.sqlite'),
+      );
+      if (databasePath !== ':memory:') {
+        mkdirSync(path.dirname(databasePath), { recursive: true });
       }
-      const signIn: Layer.Layer<Actors, Config.ConfigError | ProductionSetupMissing> = production
-        ? ActorsLive
-        : ActorsDev;
-      const actors = access === 'public' ? ActorsPublic : signIn;
-      if (Option.isSome(url)) {
-        return api(DatabasePostgres(url.value), more).pipe(Layer.provide(actors));
+      if (access === 'public') {
+        return api(DatabaseSqlite(databasePath), more).pipe(Layer.provide(ActorsPublic));
       }
-      const dataDir = yield* Config.String('PGLITE_DIR').pipe(Config.withDefault('.data/pglite'));
-      // PGlite creates its folder but not the folders above it.
-      mkdirSync(dataDir, { recursive: true });
-      return api(DatabasePglite(dataDir), more).pipe(Layer.provide(actors));
+      const explicitSecret = yield* Config.option(Config.String('BETTER_AUTH_SECRET'));
+      const explicitBaseURL = yield* Config.option(Config.String('BETTER_AUTH_URL'));
+      const portlessURL = yield* Config.option(Config.String('PORTLESS_URL'));
+      const port = yield* Config.Port('PORT').pipe(Config.withDefault(4000));
+      const baseURL = Option.getOrElse(
+        Option.orElse(explicitBaseURL, () => portlessURL),
+        () => `http://127.0.0.1:${port}`,
+      );
+      const syncOrigins = yield* Config.option(Config.String('SYNC_ORIGINS'));
+      const trustedOrigins = Option.match(syncOrigins, {
+        onNone: () => [],
+        onSome: (value) =>
+          value
+            .split(',')
+            .map((entry) => entry.trim())
+            .filter((entry) => entry.length > 0),
+      });
+      const authLayer = AuthBetterAuth({
+        databasePath,
+        secret: resolveAuthSecret(databasePath, Option.getOrUndefined(explicitSecret)),
+        baseURL,
+        allowLocalhostOrigins: !production,
+        ...(trustedOrigins.length > 0 ? { trustedOrigins } : {}),
+      });
+      const actors = (production ? ActorsLive : ActorsDevWithAuth).pipe(
+        Layer.provideMerge(authLayer),
+      );
+      return api(DatabaseSqlite(databasePath), more).pipe(Layer.provide(actors));
     }),
   );
 

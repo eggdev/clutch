@@ -43,17 +43,18 @@ startup with an error that names the variable.
 
 ## Variables
 
-| Name                  | Required | Secret | Purpose                                                    |
-| --------------------- | -------- | ------ | ---------------------------------------------------------- |
-| `APP_ENV`             | Local    | No     | `development` or `production`. The default is production   |
-| `APP_ACCESS`          | No       | No     | `public` runs the API with no sign-in. See below           |
-| `DATABASE_URL`        | Deployed | Yes    | A Postgres server. In development without it, PGlite runs  |
-| `PGLITE_DIR`          | No       | No     | The PGlite data folder. The default is `.data/pglite`      |
-| `PORT`                | No       | No     | The API port. The default is 4000                          |
-| `DEV_USER_ID`         | No       | No     | The development actor's user ID                            |
-| `DEV_ORGANIZATION_ID` | No       | No     | The development actor's organization ID                    |
-| `SYNC_ORIGINS`        | Deployed | No     | Origins that may open the sync socket, comma-separated     |
-| `SYNC_LOG_KEEP_DAYS`  | No       | No     | Days of sync events to keep. Without it, the log keeps all |
+| Name                  | Required | Secret | Purpose                                                              |
+| --------------------- | -------- | ------ | -------------------------------------------------------------------- |
+| `APP_ENV`             | Local    | No     | `development` or `production`. The default is production             |
+| `APP_ACCESS`          | No       | No     | `public` runs the API with no sign-in. See below                     |
+| `DATABASE_PATH`       | No       | No     | SQLite database file path. The default is `.data/app.sqlite`         |
+| `BETTER_AUTH_SECRET`  | No       | Yes    | Signing secret for BetterAuth cookies (auto-generated beside SQLite) |
+| `BETTER_AUTH_URL`     | No       | No     | Public origin for BetterAuth callbacks and cookies                   |
+| `PORT`                | No       | No     | The API port. The default is 4000                                    |
+| `DEV_USER_ID`         | No       | No     | The development actor's user ID                                      |
+| `DEV_ORGANIZATION_ID` | No       | No     | The development actor's organization ID                              |
+| `SYNC_ORIGINS`        | Deployed | No     | Origins that may open the sync socket, comma-separated               |
+| `SYNC_LOG_KEEP_DAYS`  | No       | No     | Days of sync events to keep. Without it, the log keeps all           |
 
 <!-- kickoff: One row for each other variable that exists at kickoff. -->
 
@@ -61,9 +62,8 @@ startup with an error that names the variable.
 
 The API runs as production unless `APP_ENV=development`. A deploy that leaves
 `APP_ENV` unset, or misspells its name, still runs as production. Production
-refuses to start without `DATABASE_URL`, and it never falls back to PGlite. It
-also refuses to start until the project provides its Live `Actors` Layer, so
-production never trusts the development actor headers. See
+runs on SQLite (`DATABASE_PATH`, default `.data/app.sqlite`) with BetterAuth
+as `ActorsLive`, and never trusts development actor headers. See
 [request context](../architecture/request-context.md#sources). An unknown
 `APP_ENV` value stops startup too.
 

@@ -80,6 +80,7 @@ test('the manifest writes each part as sorted plain data', () => {
     ],
     jobs: [],
     routes: [],
+    workflows: [],
   });
 });
 

@@ -1,4 +1,6 @@
 import { expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 
 import { mockCall, notAnAlias, parseRegistry, registryFile } from '@tools/lint/import-policy.mjs';
 import { fixtureRegistry, fixtureRegistryYaml, lint } from '@tools/testing/lint-imports';
@@ -173,4 +175,26 @@ test('an exception lets one file import one specifier past one rule, and needs a
   expect(() => parseRegistry({ exceptions: [{ ...exception, rule: 'vendor' }] })).toThrow(
     '`rule` must be one of aliases-only',
   );
+});
+
+test('effect/ui/kit and @effect/ui-native/kit are restricted to packages/design-system in the repository registry', async () => {
+  const realRegistry = readFileSync(path.resolve(import.meta.dir, '../..', registryFile), 'utf-8');
+  expect(
+    await lint({
+      [registryFile]: realRegistry,
+      'features/billing/web/screen.ts': 'import { Button } from "effect/ui/kit";',
+      'features/billing/native/screen.ts': 'import { Pressable } from "@effect/ui-native/kit";',
+    }),
+  ).toEqual([
+    'features/billing/native/screen.ts languages',
+    'features/billing/web/screen.ts languages',
+  ]);
+  expect(
+    await lint({
+      [registryFile]: realRegistry,
+      'packages/design-system/ui/web/button.ts': 'import { Button } from "effect/ui/kit";',
+      'packages/design-system/ui/native/button.ts':
+        'import { Pressable } from "@effect/ui-native/kit";',
+    }),
+  ).toEqual([]);
 });

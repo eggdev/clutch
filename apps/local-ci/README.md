@@ -15,8 +15,11 @@ The status `context` is the job name. A newer commit cancels the jobs of the old
 The service calls GitHub with its user's `gh` login. A job gets that token, or the one in `job_token_file`.
 
 Each job runs in a new container of [`image/Dockerfile`](./image/Dockerfile).
-The container mounts nothing from the host and holds its own Docker daemon. Its
-cores and memory bind everything the job starts. The job reads a new clone of
+Jobs that use `services:`, `container:`, `docker://` actions or `docker` commands run with their own inner Docker daemon.
+Other jobs (`validate`, `journeys`, `commits`, `secrets`) run directly inside the ephemeral container without `--privileged`, skipping DinD startup and image streaming.
+Per-repository sticky caches under `~/.cache/local-ci/sticky/<owner>__<repo>/` persist Bun, Mise, Playwright, Nx, Dafny and proof receipts across runs.
+Set `cache_mode` to `read-write` (default), `read-only-pr` (only default-branch pushes write host caches; PRs copy from read-only mounts) or `off`.
+Its cores and memory bind everything the job starts. The job reads a new clone of
 the exact commit. It gets only the secrets that its definition names. A secret
 that the service cannot read gives an `error` status that names it. The
 container, its volume and the clone go away when the job ends.

@@ -44,7 +44,7 @@ const dist = (modules: Modules, later = ['node_modules/effect/dist/Effect.js']) 
 const few: Modules = {
   entry: ['apps/web/lib/start.ts', 'node_modules/effect/dist/ui/Component.js'],
   // The bundler can put one module in two chunks. It counts once.
-  vendor: ['node_modules/effect/dist/ui/Component.js', 'node_modules/idb/build.js'],
+  vendor: ['node_modules/effect/dist/ui/Component.js', 'node_modules/effect/dist/Stream.js'],
   notes: ['features/notes/web/notes-screen.ts'],
 };
 

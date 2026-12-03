@@ -7,10 +7,12 @@
     "build:web": "vite build && bun ../../tools/web/service-worker.ts dist/client"
   },
   "dependencies": {
+    "@features/auth": "workspace:*",
     "@features/notes": "workspace:*",
     "@repo/access": "workspace:*",
     "@repo/application": "workspace:*",
     "@repo/design-system": "workspace:*",
+    "@repo/identity": "workspace:*",
     "@repo/notes": "workspace:*",
     "@repo/sync": "workspace:*",
     "effect": "4.2.0"
@@ -18,8 +20,7 @@
   "devDependencies": {
     "@tailwindcss/vite": "4.3.3",
     "tailwindcss": "4.3.3",
-    "vite": "8.3.5",
-    "vite-plugin-checker": "1.1.0"
+    "vite": "8.3.5"
   },
   "nx": {
     "tags": [
@@ -39,7 +40,7 @@
       "typecheck": {
         "executor": "nx:run-commands",
         "options": {
-          "command": "tsgo --build apps/web/tsconfig.json"
+          "command": "tsrs --build apps/web/tsconfig.json"
         }
       },
       "test": {

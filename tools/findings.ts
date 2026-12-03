@@ -35,21 +35,35 @@ export function formatFinding({ file, line, problem, fix }: Finding): string {
  */
 const findingsFolder = 'tmp/check-findings';
 
+/** Resolves the findings folder, respecting `CLUTCH_FINDINGS_DIR` so parallel runs never overlap. */
+function findingsDir(root: string, explicit?: string): string {
+  const configured = explicit ?? process.env['CLUTCH_FINDINGS_DIR'];
+  if (!configured) {
+    return path.join(root, findingsFolder);
+  }
+  return path.isAbsolute(configured) ? configured : path.join(root, configured);
+}
+
 /**
- * Writes the findings of `check` to `<root>/tmp/check-findings/<check>.json`.
+ * Writes the findings of `check` to `<findingsDir>/<check>.json`.
  * A check writes the file on each run, also with no findings, so the file
  * says that the check ran. A cached Nx target must list the file in its
  * `outputs`, so a cache hit restores it.
  */
-export function writeFindings(root: string, check: string, findings: ReadonlyArray<Finding>) {
-  const folder = path.join(root, findingsFolder);
-  mkdirSync(folder, { recursive: true });
-  writeFileSync(path.join(folder, `${check}.json`), `${JSON.stringify(findings, null, 2)}\n`);
+export function writeFindings(
+  root: string,
+  check: string,
+  findings: ReadonlyArray<Finding>,
+  folder?: string,
+) {
+  const dir = findingsDir(root, folder);
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(path.join(dir, `${check}.json`), `${JSON.stringify(findings, null, 2)}\n`);
 }
 
 /** Deletes the findings of an earlier run, so a collection reads only this run. */
-export function clearFindings(root: string) {
-  rmSync(path.join(root, findingsFolder), { recursive: true, force: true });
+export function clearFindings(root: string, folder?: string) {
+  rmSync(findingsDir(root, folder), { recursive: true, force: true });
 }
 
 /**
@@ -73,17 +87,17 @@ function parseFindings(file: string): Array<Finding> | undefined {
  * The findings of each check that wrote a file, by check name, in name order.
  * A file that does not parse is left out, so its check reads as missing.
  */
-export function readFindings(root: string): Record<string, Array<Finding>> {
-  const folder = path.join(root, findingsFolder);
+export function readFindings(root: string, folder?: string): Record<string, Array<Finding>> {
+  const dir = findingsDir(root, folder);
   let files: Array<string>;
   try {
-    files = readdirSync(folder).filter((file) => file.endsWith('.json'));
+    files = readdirSync(dir).filter((file) => file.endsWith('.json'));
   } catch {
     return {};
   }
   const byCheck: Record<string, Array<Finding>> = {};
   for (const file of files.toSorted()) {
-    const findings = parseFindings(path.join(folder, file));
+    const findings = parseFindings(path.join(dir, file));
     if (findings) {
       byCheck[file.slice(0, -'.json'.length)] = findings;
     }

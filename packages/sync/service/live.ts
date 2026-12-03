@@ -1,5 +1,5 @@
 import { eventsSince, headOf } from '@repo/sync/repo/events';
-import type { DrizzleDatabase } from '@repo/sync/service/database';
+import type { SqlDatabase } from '@repo/sync/service/database';
 import type { Delta } from '@repo/sync/types/protocol';
 import { Deferred, Effect, PubSub, Queue, Schedule } from 'effect';
 import type { Scope } from 'effect';
@@ -42,7 +42,7 @@ function logLostWake(organizationId: string, deltas: ReadonlyArray<Delta>) {
  * announce the same events.
  */
 function readFrom(
-  db: DrizzleDatabase,
+  db: SqlDatabase,
   pageSize: number,
   organizationId: string,
   reader: Reader,
@@ -73,7 +73,7 @@ function readFrom(
  * at its next read, because it reads from its mark. `reread` is the read of
  * the timer: when it finds events that no wake announced, it logs a warning.
  */
-export function liveDeltas(db: DrizzleDatabase, pageSize: number) {
+export function liveDeltas(db: SqlDatabase, pageSize: number) {
   return Effect.gen(function* () {
     const scope = yield* Effect.scope;
     const readers = new Map<string, Reader>();

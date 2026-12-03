@@ -14,6 +14,7 @@ package declares its contract in the `contract/` section of its own folder.
 | What does a load function declare?                   | Its record, its group, and the `tool` that an agent reads it through, or `'none'`                           |
 | What does a job declare?                             | Its name and the fields of its payload                                                                      |
 | What does an HTTP route declare?                     | Its name, its method and path, the fields of its body or `'none'`, and what calls it (`says`)               |
+| What does a workflow declare?                        | Its name, states, terminal states, events, effects and transitions from one `*.machine.ts` kernel           |
 | Where is the code of a command?                      | The local change in `commands/<name>.ts`, the server change in `commands/<name>.server.ts`                  |
 | What does a build send to the server?                | The digest of its manifest, in each `Pull`                                                                  |
 | What names a change that strands an installed build? | The snapshot `contract.json`, which `check-contract` holds to the contracts                                 |
@@ -357,6 +358,17 @@ export const importNote = route('notes/import-note', {
 - A job and a route are not in the digest. A client sends the digest and never
   calls a job or a route.
 
+## Application workflows
+
+`workflow()` in `packages/sync/contract/workflow.ts` declares an application workflow from one pure `*.machine.ts` kernel.
+`workflowStateRecord()` derives its synced state record directly from that machine, so no duplicate state list exists.
+`workflowEffectJob()` derives its outbox effect job payload from the same machine.
+
+- A workflow name is `<contract>/<name>` in kebab case, and its `*.machine.ts` file lives in `packages/<pkg>/workflows/`.
+- Every `*.machine.ts` file under `packages/` or `factory/workflows/` must appear in `LemmaScript-files.txt` with sibling `.dfy` and `.dfy.gen` proofs. `check-proofs` enforces this.
+- Workflows appear in `contract.json` outside the client digest. Adding states, events, effects or transitions is two-way. Removing a workflow, state, event, effect or legal transition is one-way.
+- `packages/sync/contract/workflow.test.ts` tests workflow declarations, manifest output and compatibility rules.
+
 ## Refusal codes
 
 A server half refuses a transaction with `refuse(code, reason)` from its run
@@ -451,6 +463,8 @@ A two-way change is safe for an installed build. A one-way change is not.
 | One-way | A route body gains a required field, loses a field, narrows one, or starts to read a body | A request that an outside system sends with the old body is refused      |
 | Two-way | A route body gains an optional field, widens one, or stops reading a body                 | A request that an outside system sends still fits                        |
 | Two-way | A route's `says` changes                                                                  | It keeps working                                                         |
+| Two-way | A workflow, state, event, effect or transition is added                                   | Existing workflow instances keep working                                 |
+| One-way | A workflow, state, event, effect or transition is removed or redirected                   | Persisted workflow rows or queued jobs may still refer to the old graph  |
 
 A command input kind widens when each old value still fits the new kind. A
 longer `max`, a shorter `min` and more values in `oneOf` all widen. So do

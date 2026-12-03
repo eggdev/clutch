@@ -15,6 +15,7 @@ export const nativeTokens = {
     accent: '#0065d2',
     accentHover: '#0055c1',
     danger: '#c92324',
+    scrim: 'rgb(0 0 0 / 40%)',
   },
   dark: {
     bg: '#0f0f0f',
@@ -31,6 +32,7 @@ export const nativeTokens = {
     accent: '#388cf0',
     accentHover: '#499cff',
     danger: '#f36358',
+    scrim: 'rgb(0 0 0 / 60%)',
   },
 };
 export type NativePalette = typeof nativeTokens.light;
@@ -41,10 +43,13 @@ export const nativeMetrics = {
   rowHeight: 56,
   radiusControl: 8,
   radiusSurface: 12,
+  radiusPill: 9999,
+  textCaption: 13,
   textBody: 16,
   textLabel: 15,
   textTitle: 20,
   textHeading: 28,
+  captionLineHeight: 18,
   bodyLineHeight: 24,
   titleLineHeight: 28,
   headingLineHeight: 34,

@@ -26,7 +26,7 @@ async function check(source: string) {
     );
     const run = Bun.spawnSync(
       [
-        path.join(root, 'node_modules/.bin/tsgo'),
+        path.join(root, 'node_modules/.bin/tsrs'),
         '--project',
         path.join(folder, 'tsconfig.json'),
         '--pretty',
@@ -50,7 +50,7 @@ test('the shared baseline rejects unchecked data and ambiguous optional properti
     export function unused(value: string) { return 1; }
     export function unreachable() { return 1; return 2; }
   `);
-  expect(result.code).toBe(1);
+  expect(result.code).toBe(2);
   for (const diagnostic of ['TS2322', 'TS4111', 'TS2375', 'TS6133', 'TS7027']) {
     expect(result.output).toContain(diagnostic);
   }

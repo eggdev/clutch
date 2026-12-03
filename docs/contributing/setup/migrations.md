@@ -8,45 +8,41 @@ To change the shape again, write a new migration. See
 
 Migration `.sql` files live in a folder named `migrations` under `apps/`,
 `features/` or `packages/`. The check below finds them by that name, so the
-folder needs no configuration. Other files in the folder, such as snapshots,
-can change.
+folder needs no configuration.
 
-Drizzle Kit `1.0.0-rc.5` writes each package's migrations. It reads
-`repo/schema.ts` and writes `repo/migrations/<timestamp>_<name>/migration.sql`
-with a `snapshot.json`. Each package's `drizzle.config.ts` names both paths.
+Effect's SQL `Migrator` (`effect/sql/Migrator`, called by `migratePackage` in
+`packages/sync/service/migrations.ts`) runs each package's migrations. Each
+migration is a numbered `<NNNN>_<name>.sql` file in `repo/migrations/`, and
+`repo/schema.ts` holds the `Schema` row decoders for those tables.
 
 | Task               | Command                                                                                                                               |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
-| Make a migration   | `mise exec -- bun nx run @repo/<package>:db-generate`                                                                                 |
+| Make a migration   | Add the next `<NNNN>_<name>.sql` file in `packages/<package>/repo/migrations/` and update `repo/schema.ts`.                           |
 | Apply migrations   | Start the API. `apps/api/src/server.ts` runs them first.                                                                              |
 | Register a package | The `package` generator writes its `migrate` in `runtime/server.server.ts`. `nx sync` lists the package in `apps/api/src/packages.ts` |
 
 The API runs the sync tables first, then each package's migrations, by package
-name. A package owns its tables: `repo/` is private to it, so no migration
-needs the table of another package.
-The same migrator runs on PGlite and on Postgres. Each package's run is one
-transaction that first takes a Postgres advisory lock. So two API processes
-that start at once do not both apply a migration. The second waits, then finds
-each migration applied.
+name (`packages/identity` runs BetterAuth's native SQLite migrations when
+`AuthBetterAuth` starts). A package owns its tables: `repo/` is private to it,
+so no migration needs the table of another package. Each package tracks applied
+migrations in `__migrations_<package>` inside a SQLite transaction, so
+concurrent starts apply each migration once.
 
 <!-- kickoff: The command that dry-runs a migration against a copy of production data. -->
 
-## Only drizzle-kit writes migrations
+## Numbered SQL migrations
 
-Never write a migration by hand, and never edit one. Change `repo/schema.ts`,
-then run `db-generate`. No generator writes a migration either.
+Write each new schema change as a new `<NNNN>_<name>.sql` file in
+`repo/migrations/` with the next 4-digit prefix. The `record` generator writes
+the initial table migration when adding a record to a package with `repo/`.
 
-`check-db` runs in `validate`, in the pre-push hook and in CI. It takes about
-one second. For each package with a `drizzle.config.ts`, it rejects:
+`check-db` runs in `validate`, in the pre-push hook and in CI. For each package
+with a `repo/migrations/` directory, it rejects:
 
-- A schema change with no migration. It runs `drizzle-kit check`, which
-  compares `repo/schema.ts` with the newest snapshot.
-- An entry in `repo/migrations/` that drizzle-kit did not write. Each entry is
-  a `<timestamp>_<name>/` folder that holds only `migration.sql` and
-  `snapshot.json`.
-
-To see a change before you write it, run
-`mise exec -- bun x drizzle-kit generate --explain` in the package folder.
+- An entry in `repo/migrations/` (other than `.gitkeep`) that is not a
+  `<NNNN>_<name>.sql` file, or two files sharing the same 4-digit prefix.
+- An empty migration file or SQL that SQLite rejects on a fresh in-memory
+  database.
 
 ## The check of merged migrations
 
@@ -61,6 +57,10 @@ migration passes. It runs in `validate`, in the pre-push hook and in CI.
 | CI, `main` | The commit before the push                                 |
 
 When `check-migrations` fails, restore the merged migration and write a new one.
+The check allows deleting merged migrations only when a package drops
+`drizzle.config.ts` or switches its migration dialect. `migrationToolChanged` in
+`tools/check-migrations.ts` implements this escape hatch for the
+Drizzle-to-Effect SQL move.
 
 ## One-way migrations
 

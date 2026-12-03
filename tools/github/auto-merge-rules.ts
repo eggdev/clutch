@@ -1,4 +1,5 @@
 import { botKind, revertedPr } from '@tools/github/bot-rule';
+import { defaultBranchPrefix } from '@tools/github/branch-prefix';
 import { Option } from 'effect';
 
 /**
@@ -7,8 +8,18 @@ import { Option } from 'effect';
  * posts. tools/github/auto-merge.ts gathers the facts and acts on them.
  */
 
-/** An agent's branch starts with this prefix. A person can open a PR from such a branch, so the author counts too. */
-const agentBranch = 'clutch/cl-';
+/** Maintenance branch prefixes opened by scheduled security passes. */
+const maintenanceBranches = ['security/'];
+
+/** The branch of a scheduled pass: `security/YYYY-MM-DD` or `gardening/YYYY-MM-DD`, with an optional suffix. */
+const scheduledBranch = /^(?:security|gardening)\/\d{4}-\d{2}-\d{2}(?:[-/]|$)/u;
+
+/**
+ * Whether the branch is a scheduled maintenance pass's: `security/YYYY-MM-DD`
+ * or `gardening/YYYY-MM-DD`. The session that opened it babysits it. A
+ * gardening PR still merges only by the bot rule.
+ */
+export const isScheduledBranch = (headRefName: string) => scheduledBranch.test(headRefName);
 
 export const modes = ['off', 'dry-run', 'on'] as const;
 export type Mode = (typeof modes)[number];
@@ -25,7 +36,7 @@ export const nextStep = (step: Step): Step =>
 export const lastStepOn = (mode: Mode, step: Step) => mode === 'on' && nextStep(step) === step;
 
 /** `owner` is the login whose approval of a head lets it merge at any tier. */
-export type Config = { mode: Mode; step: Step; owner?: string };
+export type Config = { mode: Mode; step: Step; owner?: string; branchPrefix?: string };
 
 export type Pr = {
   state: string;
@@ -73,35 +84,50 @@ export type Facts = {
    * The checks, a draft, the base and a red main still hold the PR.
    */
   ownerApproved: boolean;
+  /** The repository's configured agent branch prefix (e.g. `shop/shop-`), defaulting to `clutch/cl-`. */
+  branchPrefix?: string;
 };
 
 /**
- * Whether the PR is an agent's: its head branch starts with `clutch/cl-`, or a
- * bot opened it. A session opens each agent PR as the user, so the branch
- * decides. A PR on a known bot's branch is never an agent's.
+ * Whether the PR is an agent's: its head branch starts with `branchPrefix`
+ * (or a maintenance prefix such as `security/`), or a bot opened it. A session
+ * opens each agent PR as the user, so the branch decides. A PR on a known
+ * bot's branch is never an agent's.
  */
-export function isAgentPr(pr: Pick<Pr, 'headRefName' | 'author'>) {
+export function isAgentPr(
+  pr: Pick<Pr, 'headRefName' | 'author'>,
+  branchPrefix = defaultBranchPrefix,
+) {
   return (
-    botKind(pr.headRefName) === null && (pr.headRefName.startsWith(agentBranch) || pr.author.is_bot)
+    botKind(pr.headRefName) === null &&
+    (pr.headRefName.startsWith(branchPrefix) ||
+      maintenanceBranches.some((prefix) => pr.headRefName.startsWith(prefix)) ||
+      pr.author.is_bot)
   );
 }
 
 /**
  * Why the PR is neither an agent's nor a bot's, or nothing. A revert PR opens
  * in the session with the local CI login, `trusted`, so that login may author
- * one. That proof is only as strong as the login's own credentials.
+ * one, and so may a scheduled gardening pass open its `gardening/YYYY-MM-DD`
+ * PR. Either still passes its bot rule. That proof is only as strong as the
+ * login's own credentials.
  */
-export function kindProblem(pr: Pr, trusted?: string) {
+export function kindProblem(pr: Pr, trusted?: string, branchPrefix = defaultBranchPrefix) {
   const bot = botKind(pr.headRefName);
-  if (bot === 'revert' && trusted !== undefined && pr.author.login === trusted) {
+  const byTrusted = trusted !== undefined && pr.author.login === trusted;
+  if (
+    byTrusted &&
+    (bot === 'revert' || (bot === 'gardening' && isScheduledBranch(pr.headRefName)))
+  ) {
     return null;
   }
   if (bot) {
     return pr.author.is_bot ? null : `The author of the ${bot} branch is not a bot.`;
   }
-  return isAgentPr(pr)
+  return isAgentPr(pr, branchPrefix)
     ? null
-    : 'A person opened this pull request from a branch that is not an agent branch. Open it from a `clutch/cl-NNN-<slug>` branch with `bun run pr open`.';
+    : `A person opened this pull request from a branch that is not an agent branch. Open it from a \`${branchPrefix}NNN-<slug>\` branch with \`bun run pr open\`.`;
 }
 
 /**
@@ -131,7 +157,7 @@ export async function revertProblems(
 /** Why the PR's kind and tier are not in reach at `step`. */
 function stepProblems(facts: Facts, step: Step): Array<string> {
   const { pr, tier, botProblems } = facts;
-  if (!isAgentPr(pr)) {
+  if (!isAgentPr(pr, facts.branchPrefix)) {
     return botProblems;
   }
   if (facts.ownerApproved) {
@@ -157,7 +183,7 @@ export function blockers(facts: Facts, step: Step): Array<string> {
   if (pr.baseRefName !== defaultBranch) {
     reasons.push(`The base is ${pr.baseRefName}, not ${defaultBranch}. A stacked PR waits.`);
   }
-  const kind = kindProblem(pr, facts.trusted);
+  const kind = kindProblem(pr, facts.trusted, facts.branchPrefix);
   if (kind) {
     reasons.push(kind);
   } else {
@@ -263,8 +289,8 @@ export function dryRunComment(facts: Facts, reasons: Array<string>, step: Step) 
  * verdict needs an open, ready agent PR whose required checks have all
  * finished, since the marker allows one verdict for each head commit.
  */
-export function noVerdictYet({ pr, checks }: Facts) {
-  if (pr.state !== 'OPEN' || pr.isDraft || !isAgentPr(pr)) {
+export function noVerdictYet({ pr, checks, branchPrefix }: Facts) {
+  if (pr.state !== 'OPEN' || pr.isDraft || !isAgentPr(pr, branchPrefix)) {
     return 'The pull request is not an open, ready agent PR.';
   }
   const waiting = Object.entries(checks)

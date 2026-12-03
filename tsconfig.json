@@ -19,6 +19,9 @@
       "path": "./packages/identity"
     },
     {
+      "path": "./features/auth"
+    },
+    {
       "path": "./features/notes"
     },
     {

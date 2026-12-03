@@ -1,18 +1,16 @@
 import { Stack, StackSwipe, StackTransition } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import * as NativeRouter from '@effect/ui-native/NativeRouter';
+import { AuthScreen } from '@features/auth/native/pages';
 import { Home, notesPage } from '@features/notes/native/pages';
 import { AppRoute } from '@repo/application/ui/routes';
-import {
-  Button,
-  Header,
-  Heading,
-  NativeThemeProvider,
-  nativeThemeReads,
-  Screen,
-  Text,
-} from '@repo/design-system/ui/native';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import { Button } from '@repo/design-system/ui/native/button';
+import { Heading } from '@repo/design-system/ui/native/heading';
+import { Screen } from '@repo/design-system/ui/native/screen';
+import { Text } from '@repo/design-system/ui/native/text';
+import { Header, NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import { AuthClientNoop } from '@repo/identity/ui/auth';
 import { Reports } from '@repo/sync/ui/reports';
 import { Effect, Schema } from 'effect';
 import { AsyncResult } from 'effect/reactivity';
@@ -62,6 +60,8 @@ const Navigation = Native.component({
       ),
   })
   .pipe(Component.provide(GoBack.layer));
+
+const NativeAuthScreen = AuthScreen.pipe(Component.provide(AuthClientNoop));
 
 const NotFound = Native.component({
   name: 'NotFound',
@@ -117,6 +117,8 @@ export const App = Native.component({
                 AppRoute.match(route, {
                   Home: () => Home(s, {}),
                   Notes: ({ search }) => notesPage(s, search.space),
+                  SignIn: () => NativeAuthScreen(s, { key: 'sign-in', props: { mode: 'sign-in' } }),
+                  SignUp: () => NativeAuthScreen(s, { key: 'sign-up', props: { mode: 'sign-up' } }),
                   NotFound: () => NotFound(s, {}),
                 }),
             }),

@@ -2,6 +2,7 @@ import { lstat, mkdir, readdir, readFile, realpath, rm, writeFile } from 'node:f
 import path from 'node:path';
 
 import { collectReferences } from '@tools/check-docs-file-refs';
+import { manifestFile, pruneProofManifest } from '@tools/check-proofs';
 import { dropPrimitives, isGone, registryFile } from '@tools/kickoff-primitives';
 import { isNode, parse, parseDocument } from 'yaml';
 
@@ -10,7 +11,8 @@ import { isNode, parse, parseDocument } from 'yaml';
  * That copy carries Clutch's own records. This script applies `strip:` in
  * clutch.files.yaml: it removes each `remove` path, empties each `empty` path,
  * writes each `write` path with its text, drops each `config.drop` key from
- * clutch.yaml and sets each `config.set` key. A text value of `config.set`
+ * clutch.yaml and sets each `config.set` key. It drops each proof of
+ * LemmaScript-files.txt under a removed path. A text value of `config.set`
  * may name `{name}`, the repository name of the origin, and `{prefix}`, the
  * ticket prefix made from it. It drops each primitive of the registry whose
  * code it removed. A doc link to a file that it removed, or to a file in a
@@ -246,7 +248,7 @@ function format(file: string) {
 
 /**
  * Drops each dotted path of `config.drop` from clutch.yaml, and sets each of
- * `config.set`, with `{name}` and `{prefix}` filled from `name`. It keeps the
+ * `config.set`, with `{name}`, `{prefix}`, and `{prefix_lower}` filled from `name`. It keeps the
  * comments, and changes a key only when its value differs.
  */
 async function editConfig(root: string, config: Strip['config'], name: string) {
@@ -257,10 +259,14 @@ async function editConfig(root: string, config: Strip['config'], name: string) {
     doc.deleteIn(keyPath(key));
     changed.push(key);
   }
+  const prefix = ticketPrefix(name);
   for (const [key, template] of Object.entries(config.set)) {
     const value =
       typeof template === 'string'
-        ? template.replaceAll('{name}', name).replaceAll('{prefix}', ticketPrefix(name))
+        ? template
+            .replaceAll('{name}', name)
+            .replaceAll('{prefix}', prefix)
+            .replaceAll('{prefix_lower}', prefix.toLowerCase())
         : template;
     const at = keyPath(key);
     const node: unknown = doc.getIn(at);
@@ -327,6 +333,7 @@ export async function strip(root: string, name = ''): Promise<StripResult> {
     ...Object.keys(write),
     'clutch.yaml',
     registryFile,
+    manifestFile,
   ]) {
     await guard(root, item);
   }
@@ -353,6 +360,9 @@ export async function strip(root: string, name = ''): Promise<StripResult> {
       await writeFile(full, text);
       written.push(item);
     }
+  }
+  if (pruneProofManifest(root, removed)) {
+    emptied.push(manifestFile);
   }
   emptied.push(
     ...(await editConfig(root, list.strip.config, name)),

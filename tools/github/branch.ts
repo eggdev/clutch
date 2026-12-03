@@ -1,22 +1,18 @@
-import { mkdtemp, writeFile } from 'node:fs/promises';
+import { mkdtemp, readdir, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
+import { branchPrefixOf } from '@tools/github/branch-prefix';
 import { clutch, must, prWithHead } from '@tools/github/github';
 import type { Run } from '@tools/github/stack';
-import { ticketPattern } from '@tools/github/ticket';
 import { Option } from 'effect';
 
 const tracker = '.clutch/TRACKER.md';
 
-/** The prefix of an agent's branch: `pr.branchPrefix` in clutch.yaml, or `clutch/cl-`. */
-async function branchPrefix(root: string) {
+/** The prefix of an agent's branch, from clutch.yaml at `root`. See `branchPrefixOf`. */
+export async function branchPrefix(root: string) {
   const file = Bun.file(path.join(root, 'clutch.yaml'));
-  const config = (await file.exists())
-    ? (Bun.YAML.parse(await file.text()) as { pr?: { branchPrefix?: unknown } } | null)
-    : null;
-  const prefix = config?.pr?.branchPrefix;
-  return typeof prefix === 'string' && prefix !== '' ? prefix : 'clutch/cl-';
+  return branchPrefixOf((await file.exists()) ? Bun.YAML.parse(await file.text()) : null);
 }
 
 type Pr = { number: number; url: string; title: string; body: string; head: string; base: string };
@@ -37,20 +33,37 @@ async function view(run: Run, number: string): Promise<Pr> {
   return { ...pr, head: pr.headRefName, base: pr.baseRefName };
 }
 
+/** An issue id of `.clutch/issues`, such as CL-117 or CL-1002, or a ticket id such as SHOP-1000. */
+const idPattern = /^[A-Z][A-Z0-9]*-\d{3,}[a-z]?$/iu;
+
+/** The number of an id, after its letters: 1002 for CL-1002. */
+const numberOf = (id: string) => id.slice(id.indexOf('-') + 1).toLowerCase();
+
+/**
+ * Whether the number names an issue of `.clutch/issues` at `root`. A number of
+ * 3 digits always does. An issue number may have 4 digits too, so 1002 may be
+ * the issue CL-1002 or a ticket: the issue files decide.
+ */
+async function isIssue(root: string, number: string) {
+  if (/^\d{3}[a-z]?$/u.test(number)) {
+    return true;
+  }
+  const names = await readdir(path.join(root, '.clutch/issues')).catch(() => []);
+  return names.some((name) => name.toLowerCase().endsWith(`-${number}.md`));
+}
+
 /**
  * The PR that `target` names: a number, a branch, an issue id such as CL-117,
- * or a ticket id such as CL-1000. A ticket branch is `clutch/<id>-<title>`.
+ * SHOP-101 or CL-1002, or a ticket id such as CL-1000. An id's branch is the
+ * prefix and the id's number, as `idBranch` makes it.
  */
 async function resolve(run: Run, root: string, target: string) {
   if (/^\d+$/u.test(target)) {
     return view(run, target);
   }
   let branch = target;
-  const issue = /^CL-\d{3}[a-z]?$/iu.test(target);
-  if (issue || ticketPattern.test(target)) {
-    const prefix = issue
-      ? `${await branchPrefix(root)}${target.slice(3).toLowerCase()}-`
-      : `clutch/${target.toLowerCase()}-`;
+  if (idPattern.test(target)) {
+    const prefix = `${await branchPrefix(root)}${numberOf(target)}-`;
     const out = await must(run, ['gh', 'pr', 'list', '--state', 'open', '--json', 'headRefName']);
     const heads = (JSON.parse(out || '[]') as Array<{ headRefName: string }>)
       .map((pr) => pr.headRefName)
@@ -212,16 +225,13 @@ async function trackedIssues(run: Run): Promise<Array<Tracked>> {
 }
 
 /**
- * The issue that a branch works on, by the branch prefix: `clutch/cl-123-x` is
- * CL-123. An issue number has 3 digits, so a ticket branch such as
- * `clutch/cl-1000-x` names no issue. Undefined when the name carries no id.
+ * The number of the issue that a branch works on, by the branch prefix:
+ * `clutch/cl-123-x` gives 123 and `shop/shop-1002-x` gives 1002. Undefined
+ * when the name carries no number of 3 digits or more.
  */
-function issueOf(branch: string, prefix: string) {
+function issueNumberOf(branch: string, prefix: string) {
   const escaped = prefix.replaceAll(/[$()*+.?[\\\]^{|}]/gu, '\\$&');
-  const match = new RegExp(`^${escaped}(\\d{3}[a-z]?)(?:-|$)`, 'iu').exec(branch);
-  return match
-    ? `CL-${Option.getOrThrow(Option.fromUndefinedOr(match[1])).toLowerCase()}`
-    : undefined;
+  return new RegExp(`^${escaped}(\\d{3,}[a-z]?)(?:-|$)`, 'iu').exec(branch)?.[1]?.toLowerCase();
 }
 
 /**
@@ -251,18 +261,20 @@ async function commitDone(run: Run, issue: Tracked, url?: string) {
 /**
  * `pr open` marks the branch's issue done in the PR head before it pushes. A
  * merge can come as soon as the checks pass, so the merged default branch then
- * says `done` too. A branch without an issue id, such as the branch of a
- * ticket, is left alone: it commits no issue file.
+ * says `done` too. The prefix stands for the issue's letters, so
+ * `shop/shop-201-x` works on CL-201. A number of 4 digits with no file in
+ * `.clutch/issues`, such as the 1000 of a ticket branch, is left alone: it
+ * commits no issue file.
  */
 export async function markBranchDone(run: Run, root: string, branch: string, url?: string) {
-  const id = issueOf(branch, await branchPrefix(root));
-  if (!id) {
+  const number = issueNumberOf(branch, await branchPrefix(root));
+  if (!number || !(await isIssue(root, number))) {
     return;
   }
   const tracked = await trackedIssues(run);
-  const issue = tracked.find((candidate) => candidate.id === id);
+  const issue = tracked.find((candidate) => numberOf(candidate.id) === number);
   if (!issue) {
-    console.log(`Note: ${id} is not in .clutch/issues, so it is not marked done.`);
+    console.log(`Note: no issue numbered ${number} is in .clutch/issues, so none is marked done.`);
     return;
   }
   await commitDone(run, issue, url);
@@ -276,7 +288,7 @@ export async function markBranchDone(run: Run, root: string, branch: string, url
  */
 export async function ready(run: Run, root: string, id: string, number: string) {
   const pr = await view(run, number);
-  const expected = `${await branchPrefix(root)}${id.slice(3).toLowerCase()}`;
+  const expected = `${await branchPrefix(root)}${numberOf(id)}`;
   if (!pr.head.startsWith(expected)) {
     console.log(`Note: the branch ${pr.head} does not start with ${expected}.`);
   }

@@ -7,7 +7,7 @@ import { text } from '@repo/sync/contract/fields';
 import { job } from '@repo/sync/contract/job';
 import { load, record } from '@repo/sync/contract/record';
 import { route } from '@repo/sync/contract/route';
-import type { DrizzleDatabase } from '@repo/sync/service/database';
+import type { SqlDatabase } from '@repo/sync/service/database';
 import { defineJob, Outbox } from '@repo/sync/service/jobs';
 import { bodyOf, defineRoute } from '@repo/sync/service/routes';
 import { serverPackage } from '@repo/sync/service/server-package.server';
@@ -93,7 +93,7 @@ const markItem = defineJob(markItemJob, ({ id, spaceId }, { organizationId, comm
 
 /** Writes an item, and asks for the job that marks it after the commit. */
 function writeItem(
-  db: DrizzleDatabase,
+  db: SqlDatabase,
   item: { readonly id: string; readonly spaceId: string; readonly title: string },
   organizationId: string,
 ) {

@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test';
 import path from 'node:path';
 
 import { checkFactoryTree } from '@/factory/check';
+import { loadRunner } from '@/factory/runner-file';
 import { defined } from '@/testing/defined';
 import { gitRepo } from '@/testing/git-repo';
 
@@ -37,7 +38,15 @@ const automation = (trigger: string) =>
 
 test('the good tree passes and counts each kind', async () => {
   expect(await checkFactoryTree(path.join(fixtures, 'good'), fixtures)).toEqual({
-    counts: { agents: 3, automations: 1, runners: 1, scorers: 1, benchmarks: 1, models: 1 },
+    counts: {
+      agents: 3,
+      automations: 1,
+      runners: 1,
+      scorers: 1,
+      benchmarks: 1,
+      workflows: 0,
+      models: 1,
+    },
     problems: [],
   });
 });
@@ -69,6 +78,99 @@ test('an empty folder has no files and no problems', async () => {
   const result = await checkFactoryTree(dir.root, dir.root);
   expect(result.problems).toEqual([]);
   expect(Object.values(result.counts).every((count) => count === 0)).toBe(true);
+});
+
+test('a runner accepts valid native_build and device_host settings and rejects bad values', async () => {
+  const validRunner = [
+    runner,
+    'native_build:',
+    '  strategy: eas',
+    '  profile: development-simulator',
+    '  build_volume: /Volumes/Dev',
+    '  min_free_gb: 12',
+    'device_host:',
+    '  kind: simlock',
+    '  min_free_gb: 6',
+    '',
+  ].join('\n');
+  await using good = await tree({ ...base, 'runners/box.yaml': validRunner });
+  expect(await keys(good.root)).toEqual([]);
+
+  const badRunner = [
+    runner,
+    'native_build:',
+    '  strategy: unknown',
+    '  min_free_gb: 0',
+    'device_host:',
+    '  kind: phone-farm',
+    '',
+  ].join('\n');
+  await using bad = await tree({ ...base, 'runners/box.yaml': badRunner });
+  expect(await keys(bad.root)).toEqual([
+    'runners/box.yaml native_build.strategy',
+    'runners/box.yaml native_build.min_free_gb',
+    'runners/box.yaml device_host.kind',
+  ]);
+});
+
+test('a runner rejects unsafe native_build.build_volume values and loadRunner exposes native settings', async () => {
+  for (const unsafe of [
+    '"/Volumes/Dev; rm -rf /"',
+    '"$(whoami)"',
+    '"relative/path"',
+    '"/Volumes/My Drive"',
+  ]) {
+    const injected = [
+      runner,
+      'native_build:',
+      '  strategy: local-mac',
+      `  build_volume: ${unsafe}`,
+      '',
+    ].join('\n');
+    await using dir = await tree({ ...base, 'runners/box.yaml': injected });
+    expect(await keys(dir.root)).toEqual(['runners/box.yaml native_build.build_volume']);
+  }
+
+  const fullRunner = [
+    runner,
+    'native_build:',
+    '  strategy: eas',
+    '  profile: development-simulator',
+    '  build_volume: /Volumes/Dev',
+    '  min_free_gb: 12',
+    'device_host:',
+    '  kind: simlock',
+    '  min_free_gb: 6',
+    '',
+  ].join('\n');
+  await using project = await tree({
+    'factory/runners/box.yaml': fullRunner,
+    'factory/runners/plain.yaml': runner,
+  });
+  expect(await loadRunner(project.root, 'box')).toEqual({
+    name: 'box',
+    machine: 'box',
+    t3Environment: 'local',
+    workspace: 'worktree',
+    setup: [],
+    nativeBuild: {
+      strategy: 'eas',
+      profile: 'development-simulator',
+      buildVolume: '/Volumes/Dev',
+      minFreeGb: 12,
+    },
+    deviceHost: {
+      kind: 'simlock',
+      minFreeGb: 6,
+    },
+  });
+  expect(await loadRunner(project.root, 'plain')).toEqual({
+    name: 'plain',
+    machine: 'box',
+    t3Environment: 'local',
+    workspace: 'worktree',
+    setup: [],
+  });
 });
 
 test('a tree has at most 1 foreman', async () => {

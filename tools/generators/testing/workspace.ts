@@ -26,15 +26,7 @@ export async function workspace(): Promise<Tree> {
     tree.write(file, await readFile(path.join(root, file), 'utf-8'));
   }
   tree.write(verificationFile, JSON.stringify({ name: 'acme', flows: {} }));
-  for (const name of [
-    'effect',
-    '@effect/ui-native',
-    'drizzle-orm',
-    'drizzle-kit',
-    'vitest',
-    'flow-remove-types',
-    'sucrase',
-  ]) {
+  for (const name of ['effect', '@effect/ui-native', 'vitest', 'flow-remove-types', 'sucrase']) {
     tree.write(`node_modules/${name}/package.json`, JSON.stringify({ version: '1.0.0' }));
   }
   return tree;
@@ -139,7 +131,7 @@ export async function typeErrorsOf(
       }),
     );
     const run = Bun.spawnSync([
-      path.join(root, 'node_modules/.bin/tsgo'),
+      path.join(root, 'node_modules/.bin/tsrs'),
       '-p',
       path.join(folder, 'tsconfig.json'),
       // Plain output: colors would split the `error TS` text that this helper reads.

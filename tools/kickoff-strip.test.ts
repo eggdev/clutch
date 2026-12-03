@@ -28,6 +28,7 @@ strip:
     set:
       project: '{name}'
       tickets.prefix: '{prefix}'
+      pr.branchPrefix: '{name}/{prefix_lower}-'
       capabilities.metrics:
         status: waived
         reason: Later.
@@ -101,6 +102,8 @@ waiver: { status: waived, reason: Later. }
 # Ticket ids.
 tickets:
   prefix: MYSHOP
+pr:
+  branchPrefix: my-shop/myshop-
 capabilities:
   metrics:
     status: waived
@@ -153,6 +156,32 @@ test('strip drops the primitive of a removed folder, and relinks a doc into it',
     ).toBe('primitives:\n  - id: cli\n    code:\n      - apps/cli/\n');
     expect(await readFile(path.join(root, 'docs/contributing/agent-review.md'), 'utf-8')).toBe(
       'See [local-ci](https://github.com/eggdev/clutch/blob/main/apps/local-ci/README.md#add-a-repository).\n',
+    );
+    const again = await strip(root, 'shop');
+    expect(again.emptied).toEqual([]);
+  });
+});
+
+test('strip drops the proofs of a removed folder from LemmaScript-files.txt, and keeps the rest', async () => {
+  const manifest = [
+    '# Verified workflow machines.',
+    'apps/cli/src/workflow/kernel.machine.ts',
+    'factory/workflows/plan.machine.ts',
+    'factory/workflows/review.machine.ts 120',
+    '',
+  ].join('\n');
+  const files = {
+    ...template,
+    'clutch.files.yaml': filesList.replace('    - factory/benchmarks/', '    - factory/'),
+    'LemmaScript-files.txt': manifest,
+    'factory/workflows/plan.machine.ts': 'export {};\n',
+  };
+  await inRepo(files, async (root) => {
+    const result = await strip(root, 'shop');
+    expect(result.emptied).toContain('LemmaScript-files.txt');
+    // apps/cli stays, so its kernel keeps its proof.
+    expect(await readFile(path.join(root, 'LemmaScript-files.txt'), 'utf-8')).toBe(
+      '# Verified workflow machines.\napps/cli/src/workflow/kernel.machine.ts\n',
     );
     const again = await strip(root, 'shop');
     expect(again.emptied).toEqual([]);

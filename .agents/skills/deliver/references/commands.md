@@ -17,6 +17,7 @@ its options, and so does `bun run pr --help`.
 | `bun run clutch worktree list [--json]`                                           | You want each checkout's branch, issue, PR and dirty state. | `git worktree list` and matching branches to PRs by hand. |
 | `bun run clutch worktree rm <slug> [--force]`                                     | A task's checkout is done, or abandoned.            | Stopping its servers and `git worktree remove` by hand. |
 | `bun run clutch worktree prune [--dry-run]`                                       | Finished checkouts pile up.                         | Matching each checkout to its PR and removing it by hand. |
+| `bun run clutch workflow <list\|plan\|run> <name>`                                | You want to inspect or execute a verified factory workflow. | Running plan, implement or review steps ad hoc. |
 | `bun run clutch friction add "<text>" [--issue <id>] [--kind <kind>]`           | Something cost you more than 5 minutes.             | A note in a chat that the next session never reads. |
 
 ## Check
@@ -25,6 +26,8 @@ its options, and so does `bun run pr --help`.
 | ---------------------------------------- | ---------------------------------------------- | -------------------------------------------- |
 | `bun run validate`                       | Before each push and before you say "done".    | Running checks one by one.                   |
 | `bun run validate --changed`             | While you work, to check only what the change affects. | Waiting for the full `validate` after each edit. |
+| `bun run proof`                          | You changed a `*.machine.ts` workflow file.    | Running `lsc` and `dafny` by hand.           |
+| `bun run native:preflight --platform ios` | Before a native build or device journey.       | Hitting disk-full, stale fingerprint or daemon errors mid-build. |
 | `bun run clutch doctor [--remote]`       | You want each capability's state, or GitHub's. | Reading workflows and settings by hand.      |
 | `bun run clutch doctor --check`          | You changed `clutch.yaml` or a capability.     | Guessing whether a waiver still holds.       |
 | `bun run clutch ratchet check` / `update`  | A ratchet count went up or down.               | Counting old violations by hand.             |

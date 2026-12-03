@@ -153,7 +153,7 @@ test('a missing, broken or main-checkout runner removes the new checkout and its
       newWorktree({ repoRoot: repo.root, slug, base: 'main', settings, runner: name }, value),
     ).rejects.toThrow(reason);
     expect(await Bun.file(path.join(settings.root, slug, '.git')).exists()).toBe(false);
-    expect(await gitOrThrow(repo.root, 'branch', '--list', `clutch/${slug}`)).toBe('');
+    expect(await gitOrThrow(repo.root, 'branch', '--list', `shop/${slug}`)).toBe('');
   }
 });
 
@@ -178,7 +178,7 @@ test('new --json prints one line on stdout and exits with the check result', asy
   expect(output).toHaveLength(1);
   expect(JSON.parse(defined(output[0]))).toEqual({
     path: path.join(repo.parent, 'shop.worktrees/lane'),
-    branch: 'clutch/lane',
+    branch: 'shop/lane',
     runner: 'box',
     check: { command: 'exit 5', exitCode: 5, passed: false },
   });

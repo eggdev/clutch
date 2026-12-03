@@ -3,13 +3,13 @@ linker = "hoisted"
 # Install no package version until it is 3 days old, so a hijacked release has time to be caught.
 minimumReleaseAge = 259200
 # The owner approved Effect 4.2.0 (published 2026-12-02) before it is 3 days old:
-# it is the first npm release that ships Effect UI, which replaces the
-# Effect UI commit snapshots. CL-1001 removes this list on or after 2026-12-05.
+# it is the first npm release that ships Effect UI and `@effect/sql-sqlite-bun`
+# for CL-1007, replacing Effect UI commit snapshots and Drizzle. CL-1001 removes
+# this entire exclusion list on or after 2026-12-05.
 minimumReleaseAgeExcludes = [
   "effect",
   "@effect/ui-native",
-  "@effect/sql-pg",
-  "@effect/sql-pglite",
+  "@effect/sql-sqlite-bun",
   "@effect/platform-bun",
   "@effect/platform-node-shared",
 ]

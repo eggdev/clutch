@@ -1,10 +1,9 @@
 import * as Native from '@effect/ui-native/Native';
 import { ClientApplication } from '@repo/application/ui/client';
 import { ClientConfigurationError } from '@repo/application/ui/client-error';
-import { openLocalDatabase } from '@repo/sync/runtime/local-database.native';
-import { deviceStamps } from '@repo/sync/runtime/pool-doors';
-import { ClientDatabase } from '@repo/sync/ui/client-database';
+import { deviceStamps } from '@repo/sync/runtime/pool';
 import { Effect, Layer } from 'effect';
+import { KeyValueStore } from 'effect/persistence';
 import Constants from 'expo-constants';
 import { randomUUID } from 'expo-crypto';
 
@@ -42,7 +41,7 @@ const devSettings = Native.Device.useSync((device) => {
   };
 });
 
-/** Native supplies its endpoint, actor headers, entropy and SQLite adapter. */
+/** Native supplies its endpoint, actor headers, entropy and KeyValueStore cache. */
 export const application = Layer.unwrap(
   devSettings.pipe(
     Effect.flatMap(({ headers, origin: override }) =>
@@ -54,7 +53,7 @@ export const application = Layer.unwrap(
             headers,
             connectionReady,
             stamps: { newId: randomUUID, now: deviceStamps.now },
-          }).pipe(Layer.provide(ClientDatabase.layer(openLocalDatabase('app'))));
+          }).pipe(Layer.provide(KeyValueStore.layerMemory));
         },
         catch: (cause) => new ClientConfigurationError({ cause }),
       }),

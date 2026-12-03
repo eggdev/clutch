@@ -20,6 +20,7 @@ const roles = [
   'accent',
   'accent-hover',
   'danger',
+  'scrim',
 ];
 const palette = (selector: string) => {
   const block = Option.getOrThrow(
@@ -40,7 +41,10 @@ const value = (name: string) => {
   if (!raw) {
     throw new Error(`Missing --${name}.`);
   }
-  return raw.endsWith('rem') ? Number(raw.slice(0, -3)) * 16 : Number(raw);
+  if (raw.endsWith('rem')) {
+    return Number(raw.slice(0, -3)) * 16;
+  }
+  return raw.endsWith('px') ? Number(raw.slice(0, -2)) : Number(raw);
 };
 const lineHeight = (name: string) => Math.round(value(name) * value(`${name}--line-height`));
 const fontFamily = source.match(/--font-sans:\s*'([^']+)'/u)?.[1];
@@ -54,10 +58,13 @@ const nativeMetrics = {
   rowHeight: value('spacing-row'),
   radiusControl: value('radius-control'),
   radiusSurface: value('radius-surface'),
+  radiusPill: value('radius-pill'),
+  textCaption: value('text-caption'),
   textBody: value('text-body'),
   textLabel: value('text-label'),
   textTitle: value('text-title'),
   textHeading: value('text-heading'),
+  captionLineHeight: lineHeight('text-caption'),
   bodyLineHeight: lineHeight('text-body'),
   titleLineHeight: lineHeight('text-title'),
   headingLineHeight: lineHeight('text-heading'),

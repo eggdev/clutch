@@ -6,10 +6,22 @@
     "@effect/ui-native": "4.2.0",
     "effect": "4.2.0"
   },
-  "devDependencies": {},
+  "devDependencies": {
+    "flow-remove-types": "2.343.0",
+    "sucrase": "3.35.1",
+    "vitest": "5.1.1"
+  },
   "nx": {
     "tags": [
       "type:package"
-    ]
+    ],
+    "targets": {
+      "test": {
+        "executor": "nx:run-commands",
+        "options": {
+          "command": "bun tools/test-budget.ts 60 -- bun test packages/design-system --path-ignore-patterns '**/native.test.ts' && bun tools/test-budget.ts 60 -- bun x vitest run --config packages/design-system/vitest.config.ts"
+        }
+      }
+    }
   }
 }

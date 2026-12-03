@@ -5,7 +5,6 @@ import { organizationGroup } from '@repo/sync/contract/engine-groups';
 import { job as declareJob } from '@repo/sync/contract/job';
 import { record } from '@repo/sync/contract/record';
 import { jobsNamed } from '@repo/sync/repo/jobs';
-import { syncEvents } from '@repo/sync/repo/schema';
 import {
   askForScheduledJobs,
   JobRunner,
@@ -17,7 +16,6 @@ import { EventLog, eventLog } from '@repo/sync/service/event-log';
 import { defineJob, defineSchedule, Outbox, OutboxLive } from '@repo/sync/service/jobs';
 import { DatabaseTest } from '@repo/sync/testing/database';
 import type { Change } from '@repo/sync/types/protocol';
-import { eq } from 'drizzle-orm';
 import { Cause, Effect, Exit, Layer } from 'effect';
 
 /** A card of the organization, which the job writes. */
@@ -106,10 +104,9 @@ test('a job runs once, its ID ignores a repeat, and its commit reaches the event
       const first = yield* runDueJobs([card]);
       const second = yield* runDueJobs([card]);
       const [job] = yield* jobsNamed(db, 'test/card');
-      const events = yield* db
-        .select()
-        .from(syncEvents)
-        .where(eq(syncEvents.transactionId, 'job:card-1'));
+      const events = yield* db`
+        SELECT sync_id FROM sync_events WHERE transaction_id = ${'job:card-1'}
+      `;
       return { first, second, status: job?.status, events: events.length };
     }),
   );
@@ -127,7 +124,7 @@ test('a failed job waits longer each time, then stays failed with its error', as
       const [retried] = yield* jobsNamed(db, 'test/broken');
       // Make the job due at once, four more times, to reach the last attempt.
       for (let attempt = 0; attempt < 4; attempt += 1) {
-        yield* db.execute("update sync_jobs set run_at = now() - interval '1 second'");
+        yield* db`UPDATE sync_jobs SET run_at = ${Date.now() - 1000}`;
         yield* runDueJobs([broken]);
       }
       const [failed] = yield* jobsNamed(db, 'test/broken');

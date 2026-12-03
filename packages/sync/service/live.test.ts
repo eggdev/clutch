@@ -3,7 +3,7 @@ import { expect, test } from 'bun:test';
 import { defineContract } from '@repo/sync/contract/define';
 import { organizationGroup } from '@repo/sync/contract/engine-groups';
 import { record } from '@repo/sync/contract/record';
-import { WakePglite } from '@repo/sync/runtime/wake.server';
+import { WakeSqlite } from '@repo/sync/runtime/wake.server';
 import { EventLog, eventLog } from '@repo/sync/service/event-log';
 import { feed } from '@repo/sync/service/feed';
 import type { LoadRequest } from '@repo/sync/service/feed';
@@ -29,7 +29,7 @@ const upsert = (id: string): Change => ({
 });
 
 /** One server process: an event log with its own wake, over the database of the test. */
-const serverProcess = (wake = WakePglite) =>
+const serverProcess = (wake = WakeSqlite) =>
   Layer.fresh(eventLog([cards]).pipe(Layer.provide(Layer.fresh(wake))));
 
 /** A warning that the program logged, with its annotations. */
@@ -57,7 +57,7 @@ const failingSend = Layer.effect(Wake)(
   Effect.gen(function* () {
     return Wake.of({ ...(yield* Wake), send: () => Effect.fail('down') });
   }),
-).pipe(Layer.provide(Layer.fresh(WakePglite)));
+).pipe(Layer.provide(Layer.fresh(WakeSqlite)));
 
 /** A process whose wake hears only `heard`, as when its listener is down. */
 const deafProcess = (heard: Stream.Stream<WakeSignal>, rereadEvery?: Duration.Input) =>

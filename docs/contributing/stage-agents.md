@@ -49,6 +49,11 @@ the PR holds the work of the first 3 stages.
 `clutch agent prompt` prints the same prompt, so a T3 lane can paste it into a
 thread on a model that the session picks.
 
+Verified multi-step workflows in `factory/workflows/<name>.machine.ts` run
+locally with `mise exec -- bun run clutch workflow run <name> --issue CL-NNN`.
+Eligible steps run in parallel by default. Pass `--execution sequential` to run
+eligible steps alphabetically one at a time.
+
 The prompt is the agent's body, then the issue file and the PR's title, URL,
 branches, head and body. The stage reads the diff and the comments itself.
 

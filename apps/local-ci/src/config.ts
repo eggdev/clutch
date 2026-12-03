@@ -11,6 +11,14 @@ export type Limits = { cpus: number; memory: string; timeout_minutes: number };
 
 export type AgentReviewConfig = { command?: Array<string>; timeout_minutes?: number };
 
+/**
+ * Sticky NVMe cache mode for local-ci jobs:
+ * - `read-write`: share per-repo host caches across runs (fastest; safe for trusted allowlisted authors).
+ * - `read-only-pr`: default-branch pushes warm caches; PRs mount read-only so branches cannot poison caches.
+ * - `off`: disable host sticky caches completely.
+ */
+export type CacheMode = 'read-write' | 'read-only-pr' | 'off';
+
 export type RepoConfig = {
   agent_review?: AgentReviewConfig;
   /** The job names to run. Each one is the `context` of its commit status. */
@@ -19,6 +27,7 @@ export type RepoConfig = {
   /** Jobs to run when the default branch moves. Omit to watch only PRs. */
   main?: { checks: Array<string> };
   limits?: Record<string, Partial<Limits>>;
+  cache_mode?: CacheMode;
   op_environment?: string;
   vars?: Record<string, string>;
 };
@@ -28,6 +37,7 @@ export type Config = {
   max_jobs: number;
   log_days: number;
   image: string;
+  cache_mode?: CacheMode;
   /** An action that `act` cannot run as pinned: its repository, and the commit to run in its place. */
   action_overrides?: Record<string, string>;
   job_token_file?: string;

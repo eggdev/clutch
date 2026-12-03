@@ -16,7 +16,7 @@ async function ledger(): Promise<Tree> {
   for (const file of ['docs/contributing/architecture/primitives.yaml', 'apps/api/package.json']) {
     tree.write(file, await readFile(path.join(root, file), 'utf-8'));
   }
-  for (const name of ['effect', 'drizzle-orm', 'drizzle-kit']) {
+  for (const name of ['effect']) {
     tree.write(`node_modules/${name}/package.json`, JSON.stringify({ version: '1.0.0' }));
   }
   addPackage(tree, {
@@ -88,7 +88,10 @@ test('a kind group adds its record to the contract, its field, and its table and
   expect(contract).toContain('export type Account = RowOf<typeof accountRecord>;');
   expect(contract).toContain('records: [entryRecord, accountRecord],');
   expect(tree.read('packages/ledger/repo/schema.ts', 'utf-8')).toContain(
-    "spaceId: text('space_id').notNull(),",
+    'space_id: Schema.String,',
+  );
+  expect(tree.read('packages/ledger/repo/migrations/0002_account.sql', 'utf-8')).toContain(
+    'space_id TEXT NOT NULL,',
   );
   const mapping = tree.read('packages/ledger/repo/account.ts', 'utf-8') ?? '';
   expect(mapping).toContain('spaceId: row.spaceId,');

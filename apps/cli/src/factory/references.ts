@@ -172,6 +172,28 @@ function checkBenchmarks(tree: Tree, agents: Set<string>, models: Map<string, Mo
   }
 }
 
+function checkWorkflows(tree: Tree, agents: Set<string>) {
+  for (const workflow of tree.workflows) {
+    const rework = workflow.config?.onFailAgent;
+    if (rework !== undefined && !agents.has(rework)) {
+      tree.problems.push({
+        file: workflow.file,
+        key: 'workflowBindings.onFailAgent',
+        reason: `No folder agents/${rework}/ with an agent.md.`,
+      });
+    }
+    for (const step of workflow.config?.steps ?? []) {
+      if (step.agent !== undefined && !agents.has(step.agent)) {
+        tree.problems.push({
+          file: workflow.file,
+          key: `workflowBindings.steps.${step.id}.agent`,
+          reason: `No folder agents/${step.agent}/ with an agent.md.`,
+        });
+      }
+    }
+  }
+}
+
 /** Adds a problem to `tree.problems` for each broken rule across files. */
 export function checkReferences(tree: Tree) {
   const flagged = new Set(tree.problems.map((problem) => `${problem.file}\0${problem.key}`));
@@ -187,6 +209,7 @@ export function checkReferences(tree: Tree) {
   checkAutomations(tree, agents, add);
   checkScorers(tree, agents, models, add);
   checkBenchmarks(tree, agents, models, add);
+  checkWorkflows(tree, agents);
 }
 
 /** The problems sorted by file, in the order each file reported them. */

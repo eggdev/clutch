@@ -20,7 +20,13 @@ test('each edit of the notes removal finds its text in this tree, or the example
   expect(files).toEqual(expect.arrayContaining(editedFiles));
   for (const edit of planned) {
     expect(edit.next).not.toMatch(/@(?:repo|features)\/notes\//u);
+    expect(edit.file.startsWith('packages/design-system/')).toBe(false);
   }
+  const primitivesEdit = planned.find(
+    (edit) => edit.file === 'docs/contributing/architecture/primitives.yaml',
+  );
+  expect(primitivesEdit?.next).not.toContain('features/notes/');
+  expect(primitivesEdit?.next).toContain('design-system');
 });
 
 function git(cwd: string, ...args: Array<string>) {

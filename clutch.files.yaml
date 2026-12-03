@@ -94,6 +94,9 @@ files:
     rule: managed
   - path: .gitleaks.toml
     rule: managed
+  # LemmaScript's settings for tools/check-proofs.ts and `bun run proof`.
+  - path: lemmascript.json
+    rule: managed
   # Universal docs. Every other docs page belongs to the project.
   - path: docs/principles/
     rule: managed
@@ -160,6 +163,10 @@ exclude:
   - docs/contributing/capabilities/registry.yaml
   # Clutch's benchmark suites pin Clutch's own commits, so they cannot run in a project.
   - factory/benchmarks/
+  # Clutch's proof list names apps/cli/src/workflow/kernel.machine.ts, which a project does not
+  # get. A project lists its own workflow machines. With no list and no machine under
+  # factory/workflows/ or packages/, `bun run proof` and CI skip the proofs.
+  - LemmaScript-files.txt
   # Tests that compile apps/cli, which only Clutch has, so they cannot pass in a project.
   - tools/github/project.test.ts
   - tools/release/binaries.test.ts
@@ -182,6 +189,9 @@ strip:
     # factory restores the tree in kickoff: `git checkout <root commit> -- factory/`, then
     # deletes factory/benchmarks/, which pins Clutch's own commits.
     - factory/
+    # It loads the workflows of factory/, which the line above removes. The strip also drops
+    # the factory/ entries of LemmaScript-files.txt.
+    - apps/cli/src/workflow/builtin-workflows.test.ts
     # It installs from Clutch's release tags, which a template copy does not have.
     - tools/release/fresh-project.test.ts
     # Clutch's delivery metrics for eggdev/clutch. `clutch metrics` writes the project's own.
@@ -213,10 +223,12 @@ strip:
       - automerge.owner
       - pr_size.exceptions
     # Keys set in clutch.yaml. {name} is the repository name of the origin, and {prefix} is
-    # the ticket prefix made from it: shop gives SHOP, so tickets are SHOP-1000 and on.
+    # the ticket prefix made from it: shop gives SHOP, so tickets are SHOP-1000 and on,
+    # and agent branches use pr.branchPrefix (shop/shop-).
     set:
       project: '{name}'
       tickets.prefix: '{prefix}'
+      pr.branchPrefix: '{name}/{prefix_lower}-'
       worktree.root: '../{name}.worktrees'
       # Clutch records its delivery metrics in .clutch/metrics-baseline.json. A new project
       # has none until it merges pull requests.

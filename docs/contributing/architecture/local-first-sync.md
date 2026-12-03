@@ -22,21 +22,21 @@ whole engine.
 
 The engine is our own code, not a vendor.
 
-| Part               | File                                                                              | Runs on                       |
-| ------------------ | --------------------------------------------------------------------------------- | ----------------------------- |
-| Object pool        | `packages/sync/runtime/pool.ts`, `runtime/confirmed.ts` (the confirmed records)   | Client                        |
-| Local database     | `packages/sync/types/local-database.ts` (the seam), `runtime/indexed-db.ts` (web) | Client                        |
-| Boot               | `packages/sync/runtime/boot.ts`                                                   | Client                        |
-| Transport          | `packages/sync/runtime/transport.ts`                                              | Client, after the first paint |
-| Effect UI bindings | `packages/sync/ui/client.ts`                                                      | Client                        |
-| Protocol           | `packages/sync/types/protocol.ts`                                                 | Both                          |
-| Contract           | `packages/sync/contract/`: the fields, groups, records, commands and manifest     | Both                          |
-| Event log          | `packages/sync/service/event-log.ts`, `packages/sync/repo/events.ts`              | Server                        |
-| Feed               | `packages/sync/service/feed.ts`: the messages of one connection                   | Server                        |
-| Group seam         | `packages/sync/service/sync-groups.ts`, filled by `packages/access`               | Server                        |
-| RPC server         | `packages/sync/runtime/server.server.ts`                                          | Server                        |
-| Sessions           | `packages/sync/service/sessions.ts`                                               | Server                        |
-| Wake               | `packages/sync/service/wake.ts`, `packages/sync/runtime/wake.server.ts`           | Server                        |
+| Part               | File                                                                          | Runs on                       |
+| ------------------ | ----------------------------------------------------------------------------- | ----------------------------- |
+| Live sync store    | `packages/sync/runtime/pool.ts`, `runtime/draft.ts`                           | Client                        |
+| Warm read cache    | `packages/sync/runtime/cache.ts` over Effect `KeyValueStore`                  | Client                        |
+| Client runtime     | `packages/sync/ui/client-runtime.ts`                                          | Client                        |
+| Transport          | `packages/sync/runtime/transport.ts`                                          | Client, after the first paint |
+| Effect UI bindings | `packages/sync/ui/client.ts`                                                  | Client                        |
+| Protocol           | `packages/sync/types/protocol.ts`                                             | Both                          |
+| Contract           | `packages/sync/contract/`: the fields, groups, records, commands and manifest | Both                          |
+| Event log          | `packages/sync/service/event-log.ts`, `packages/sync/repo/events.ts`          | Server                        |
+| Feed               | `packages/sync/service/feed.ts`: the messages of one connection               | Server                        |
+| Group seam         | `packages/sync/service/sync-groups.ts`, filled by `packages/access`           | Server                        |
+| RPC server         | `packages/sync/runtime/server.server.ts`                                      | Server                        |
+| Sessions           | `packages/sync/service/sessions.ts`                                           | Server                        |
+| Wake               | `packages/sync/service/wake.ts`, `packages/sync/runtime/wake.server.ts`       | Server                        |
 
 The protocol has three calls over one WebSocket for each organization, through
 `effect/rpc`:
@@ -110,12 +110,9 @@ the same, so loading the local database needs no decode.
 
 1. A screen calls a command with its input, and no ID or time. The pool fills
    each stamp, then runs the local change at once.
-2. The transaction goes to the transaction queue. The pool saves the row of
-   the transaction to the local database. See
-   [the local database](./client.md#local-database). A device that cannot
-   save gives up its copy of the confirmed records first, and keeps the
-   waiting transactions. See
-   [a device that cannot save](./client.md#a-device-that-cannot-save).
+2. The transaction enters the in-memory in-flight queue and the warm cache updates
+   in the background through Effect's `KeyValueStore`. See
+   [the local cache](./client.md#local-database).
 3. The transport sends the unsent transactions with `Push`. A failed push or
    pull tries again after 200 ms, then twice as long each time, up to 3
    seconds. Each wait moves by a random part of up to a fifth. So the clients
@@ -226,83 +223,24 @@ client did not get.
 
 ## The end of a session
 
-One person never sees or sends the saved work of another person on the same
-device. Eight rules hold this.
+One person never sees or sends the cached data of another person on the same
+device:
 
-- The saved copy holds its actor. The position row of the local database
-  holds the user and the organization that the copy belongs to. A copy from
-  before this rule has none, and takes the actor of the first `Groups`
-  message that names one. The local database keeps the name `app`: a browser
-  cannot know its user before the server answers.
-- Each saved waiting transaction holds the actor that ran it, once the pool
-  knows its actor. A row of another actor than the saved position, or than
-  the actor that the server confirms, is dropped and never sent. The pool
-  reports one sentence, and the next save deletes the row. A pool that loads
-  a saved actor gives it to each new row at once, also offline. A row with
-  no actor is from before this rule, or the pool made it before it knew its
-  actor. It takes the actor that the server confirms next, as the copy does,
-  and the next save writes the row again with that actor.
-  `packages/sync/runtime/pool-waiting-actor.test.ts` holds this.
-- A session end leaves a mark in the local database. The clear writes it in
-  the same database transaction. The mark does its work once. At the first
-  start after the session end, the pool drops each waiting row with no
-  actor that it loads, and never sends it. Such a row may be the work of
-  the person who left. The first save of that start spends the mark. So a
-  later start keeps the rows with no actor, such as the work of the next
-  person while offline. The first `Groups` message of the next session removes the
-  mark, also from a server of an older build, which names no actor. When
-  the save of that message names an actor, it also deletes each waiting row
-  with no actor that it does not write itself. A copy with no mark and no
-  actor is an older copy, and its rows with no actor stay.
-  `packages/sync/runtime/boot-session.test.ts` holds the order of the race.
-  One tab ends the session, another tab that heard nothing saves a row, and
-  the next person signs in.
-- The engine sends no `Push` on a connection before the first `Groups`
-  message of its pull confirmed the actor. When that message names another
-  actor, the pool drops the confirmed records, the loaded groups, the
-  position and each waiting transaction. It reports one sentence, and the
-  engine pulls again from 0 as the new actor. The same user in another
-  organization is another actor, because sync IDs belong to one
-  organization. A server that names no actor opens the gate too, and the
-  copy stays. `packages/sync/runtime/transport-actor.test.ts` and
-  `pool-actor.test.ts` hold this.
-- A client that was offline when its session ended learns it when it
-  connects. An `Actors` layer that finds no session dies with `SessionEnded`.
-  The sync server then accepts the upgrade of the socket and closes it at
-  once with code 4401. A browser cannot read the status of a refused
-  upgrade, but it reads the close code. Each other failure of `Actors` stays a server fault, and the
-  client keeps its local database. `apps/api/src/sessions.test.ts` holds
-  this.
-- A session that ends while its socket is open ends at the next call.
-  `Pull`, `Push` and `Load` each ask `Actors` for the actor again. When
-  `Actors` dies with `SessionEnded`, the server closes the socket of that
-  call with code 4401 and the call stops. `SocketEnds` in
-  `packages/sync/runtime/socket-ends.server.ts` ties each RPC client to its
-  socket. Each other defect stays a server fault, and the socket stays open.
-  `apps/api/src/sessions.test.ts` holds this for each call.
-- An ended session stops the saves before the local database clears.
-  `endSession` in `packages/sync/runtime/boot.ts` stops the engine, stops the
-  saves of the pool and lets a save that runs finish, then clears the
-  database. It needs no server. After it, no change of the old pool reaches
-  the database, also on native, where no page loads again.
-  `packages/sync/runtime/boot-session.test.ts` holds this.
-- A session end reaches each other tab of the device. Before the clear
-  starts, the web adapter posts a message on a `BroadcastChannel` with the
-  name of the database. A tab that hears it stops its engine and the saves of
-  its pool at once, so it writes nothing back. Then it starts again with an
-  empty pool. `followLostDatabase` in `packages/sync/runtime/boot.ts` does
-  this. The message can reach the tab after a save of that tab started. The generation of the local database stops that save. Each clear writes a new one. A save of a handle that read an older one writes nothing. Then
-  the tab stops and starts again, as when it hears the message.
-  `packages/sync/runtime/boot-session.test.ts` holds both orders: the tab
-  that writes the confirmed records, and a tab that writes only its waiting
-  rows. Native has one process, so it has no other tab. A tab of an older
-  build does not hear the message. The actor of each waiting row then keeps
-  its work from going out as the next person.
-
-`endSessionOnDevice` in `apps/web/lib/start.ts` calls `endSession`, then starts
-the app again with an empty pool. The app calls it on a 4401 close and on a
-`Pull` that fails with `SessionEnded`. A project's sign-out screen calls it
-after its identity vendor signs out, also offline.
+- The cached snapshot stores its `actor` and build contract digest. On warm
+  startup, `hydrateCache` drops prior-session pending writes and skips any
+  cache entry from another contract digest.
+- The engine sends no `Push` on a connection before the first `Groups` message
+  of its pull confirms the actor. When that message names another actor, the
+  store drops the confirmed records, loaded groups, position and pending writes,
+  reports one sentence, and pulls again from sync ID 0.
+  `packages/sync/runtime/transport-actor.test.ts` holds this.
+- An `Actors` layer that finds no session dies with `SessionEnded`, closing the
+  socket with code `4401` at upgrade or on any active RPC call (`SocketEnds` in
+  `packages/sync/runtime/socket-ends.server.ts`). `apps/api/src/sessions.test.ts`
+  holds this.
+- On `SessionEnded`, `acquireClient` in `packages/sync/ui/client-runtime.ts`
+  clears the in-memory store and deletes `clutch:sync:cache` from
+  `KeyValueStore` before `clientLifetime` restarts the app.
 
 ## Sync groups
 
@@ -386,32 +324,12 @@ open.navigate(`/notes?space=${encodeURIComponent(spaceId)}`);
   until its `Groups` message. No purge deletes the records of a group whose
   pages have come, until it loads, the server refuses it, or the pull ends.
 - A record of a group that did not finish loading does not outlive that
-  load. When a pull ends, such as when the socket drops between two pages,
-  each group whose pages came stops loading. The engine calls `endPull` of
-  the pool at the end of each pull, however it ended. The socket dropped,
-  the server was behind, the actor changed, the session ended, or a defect
-  ended it.
-  `packages/sync/runtime/transport-pull-end.test.ts` holds that rule. The
-  pool drops each confirmed record that is in no loaded group. The next
-  `Pull` does not name the group, and the gate asks for the whole group
-  again. So a record that the server deleted, or that moved to a group the
-  person cannot see, between the two loads does not stay. A record that is
-  also in a loaded group stays, and live deltas keep it right.
-- A save never writes a confirmed record that is in no loaded group. It
-  removes the row of such a record, and writes the record once its group
-  loads. So a tab that closes in the middle of a load saves none of its records.
-- A pull from sync ID 0 sends the snapshot of every loaded group. The first
-  `Groups` message of that pull ends it, and the pool then drops each
-  confirmed record that the pull did not send. A copy at sync ID 0 holds
-  only part of a first load, such as a page that an older build saved. So a
-  record that the server deleted since then goes.
-  `packages/sync/runtime/pool-cut-off.test.ts` holds these rules.
+  load. `applyPage` stages pages per loading group and promotes them only when
+  `Groups` confirms the group. When a pull ends early, `endPull` drops staged
+  pages so partial loads never enter confirmed state.
+  `packages/sync/runtime/transport-pull-end.test.ts` holds that rule.
 - A record that already holds a later change keeps it. The snapshot never
   undoes a later change.
-- A deleted record stays deleted. The pool keeps the sync ID of the delete,
-  and saves it, so an older upsert in a backfill does not bring the record
-  back. The pool forgets these sync IDs only when it drops its confirmed
-  records. `packages/sync/runtime/pool-groups.test.ts` holds this.
 - After 3 seconds, or offline, the gate stops waiting and opens the screen
   with what the pool has.
 - When the server refuses the group, the gate stops waiting at once. The pool
@@ -463,8 +381,8 @@ screen shows nothing in its place.
 
 ## What to read when changing it
 
-- `packages/sync/runtime/pool.ts`, `packages/sync/runtime/confirmed.ts`,
-  `packages/sync/service/event-log.ts` and
+- `packages/sync/runtime/pool.ts`, `packages/sync/runtime/draft.ts`,
+  `packages/sync/runtime/cache.ts`, `packages/sync/service/event-log.ts` and
   `packages/sync/service/feed.ts`
 - [Server](./server.md) and [client](./client.md)
 - [Normalized source of truth](../../principles/normalized-source-of-truth.md#client-copies)

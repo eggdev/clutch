@@ -10,7 +10,7 @@ import { Option } from 'effect';
  * declaration. This check builds each product package's declarations and
  * reads the public ones. See docs/principles/generic-platform.md.
  */
-export const publicSections = ['types', 'contract', 'commands', 'service', 'ui'];
+export const publicSections = ['types', 'contract', 'commands', 'service', 'workflows', 'ui'];
 const specifier = /(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)['"]([^'"]+)['"]/gu;
 
 /** The folders under `packages/` with the Nx tag `type:package`. */
@@ -60,11 +60,11 @@ export async function checkVendorLeaks(root: string): Promise<Array<string>> {
   const projects = names.map((name) => `packages/${name}/tsconfig.lib.json`);
   if (projects.length) {
     const build = Bun.spawnSync(
-      [path.join(root, 'node_modules/.bin/tsgo'), '--build', ...projects],
+      [path.join(root, 'node_modules/.bin/tsrs'), '--build', ...projects],
       { cwd: root },
     );
     if (build.exitCode !== 0) {
-      return [`tsgo --build failed. Run \`mise exec -- bun run check\` for the type errors.`];
+      return [`tsrs --build failed. Run \`mise exec -- bun run check\` for the type errors.`];
     }
   }
   return findVendorLeaks(root);

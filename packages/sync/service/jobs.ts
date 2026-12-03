@@ -2,7 +2,7 @@ import { matches } from '@repo/sync/contract/fields';
 import type { TypeOf } from '@repo/sync/contract/fields';
 import type { JobDeclaration, PayloadFields } from '@repo/sync/contract/job';
 import { insertJob } from '@repo/sync/repo/jobs';
-import type { DrizzleDatabase } from '@repo/sync/service/database';
+import type { SqlDatabase } from '@repo/sync/service/database';
 import { transactionSafe } from '@repo/sync/service/transaction-safe';
 import { JobPayloadMismatch } from '@repo/sync/types/job-payload-mismatch';
 import type { Change } from '@repo/sync/types/protocol';
@@ -18,7 +18,7 @@ export type JobContext = {
    * their sync groups gets a delta. The job ID makes a retry commit once.
    */
   readonly commit: (
-    write: (db: DrizzleDatabase) => Effect.Effect<ReadonlyArray<Change>, unknown>,
+    write: (db: SqlDatabase) => Effect.Effect<ReadonlyArray<Change>, unknown>,
   ) => Effect.Effect<number, unknown>;
 };
 
@@ -76,7 +76,7 @@ export class Outbox extends Context.Service<
   {
     readonly [transactionSafe]: true;
     readonly enqueue: <Payload, R>(
-      db: DrizzleDatabase,
+      db: SqlDatabase,
       job: Job<Payload, R>,
       payload: Payload,
       options: JobOptions,

@@ -56,12 +56,12 @@ test('new makes a branch from the base in its own folder, copies the files and r
     value,
   );
   const target = path.join(repo.parent, 'shop.worktrees/cart-total');
-  expect(made).toMatchObject({ path: target, branch: 'clutch/cart-total', copied: ['.env.local'] });
-  expect(await gitOrThrow(target, 'branch', '--show-current')).toBe('clutch/cart-total');
+  expect(made).toMatchObject({ path: target, branch: 'shop/cart-total', copied: ['.env.local'] });
+  expect(await gitOrThrow(target, 'branch', '--show-current')).toBe('shop/cart-total');
   expect(await readFile(path.join(target, '.env.local'), 'utf-8')).toBe('SECRET=1\n');
   expect(await Bun.file(path.join(target, 'setup-ran')).exists()).toBe(true);
   expect(log).toContain(`Path: ${target}`);
-  expect(log).toContain('Branch: clutch/cart-total (from main)');
+  expect(log).toContain('Branch: shop/cart-total (from main)');
   expect(started).toEqual([]);
   await expect(
     newWorktree({ repoRoot: repo.root, slug: 'cart-total', base: 'main', settings }, value),
@@ -81,7 +81,7 @@ test('--issue names the branch after the issue and starts the issue in the new c
     },
     value,
   );
-  expect(made.branch).toBe('clutch/cl-201-worktree');
+  expect(made.branch).toBe('shop/cl-201-worktree');
   expect(started).toEqual([['CL-201', made.path]]);
 });
 
@@ -108,6 +108,8 @@ test('without a worktree block, checkouts go beside the repository and the setup
     copy: [],
     setup: defaultSetup,
     check: defaultCheck,
+    branchNamespace: 'clutch',
+    branchPrefix: 'clutch/cl-',
   });
 });
 
@@ -124,7 +126,7 @@ test('list shows each checkout with its branch, dirty state, issue and PR', asyn
   await commitAll(a.path, 'Setup');
   const listed = await listWorktrees(gitBackend(repo.root), (branch) =>
     Promise.resolve(
-      branch === 'clutch/cl-201-a'
+      branch === 'shop/cl-201-a'
         ? { number: 7, url: 'https://example.test/7', state: 'OPEN', head: 'c'.repeat(40) }
         : null,
     ),
@@ -139,11 +141,11 @@ test('list shows each checkout with its branch, dirty state, issue and PR', asyn
     })),
   ).toEqual([
     { branch: 'main', dirty: false, main: true, issue: null, pr: null },
-    { branch: 'clutch/cl-201-a', dirty: false, main: false, issue: 'CL-201', pr: 7 },
-    { branch: 'clutch/b', dirty: true, main: false, issue: null, pr: null },
+    { branch: 'shop/cl-201-a', dirty: false, main: false, issue: 'CL-201', pr: 7 },
+    { branch: 'shop/b', dirty: true, main: false, issue: null, pr: null },
   ]);
   expect(formatWorktrees(listed).split('\n')[1]).toContain(
-    'clutch/cl-201-a  clean  CL-201  PR #7 open',
+    'shop/cl-201-a  clean  CL-201  PR #7 open',
   );
 });
 
@@ -186,13 +188,28 @@ test('the commands work on any backend, so they do not call git themselves', asy
 });
 
 test('names, issue links and the porcelain format', () => {
+  const shop = { namespace: 'shop', prefix: 'shop/shop-' };
   expect(branchName('cart')).toBe('clutch/cart');
+  expect(branchName('cart', undefined, shop)).toBe('shop/cart');
   expect(branchName('cart', 'CL-201b')).toBe('clutch/cl-201b-cart');
+  expect(branchName('cart', 'SHOP-201b', shop)).toBe('shop/shop-201b-cart');
+  // An issue id from .clutch/issues takes the project's prefix, so auto-merge knows the branch.
+  expect(branchName('cart', 'CL-201', shop)).toBe('shop/shop-201-cart');
+  // Issue ids reach 4 digits, such as CL-1002.
+  expect(branchName('cart', 'CL-1002')).toBe('clutch/cl-1002-cart');
+  // A prefix with no namespace keeps an id branch out of the namespace.
+  expect(branchName('cart', 'SHOP-201', { namespace: 'shop', prefix: 'shop-' })).toBe(
+    'shop-201-cart',
+  );
   expect(() => branchName('cart', 'cl-1')).toThrow('--issue takes an id such as CL-201');
+  expect(() => branchName('cart', 'CL-20')).toThrow('--issue takes an id such as CL-201');
   expect(issueOf('clutch/cl-201b-cart')).toBe('CL-201b');
+  expect(issueOf('shop/shop-201b-cart')).toBe('SHOP-201b');
+  expect(issueOf('shop-201-cart')).toBe('SHOP-201');
   expect(issueOf('feature/x')).toBeNull();
   // A ticket number has 4 digits, so a ticket branch names no issue.
   expect(issueOf('clutch/cl-1000-fix')).toBeNull();
+  expect(issueOf('shop/shop-1000-fix')).toBeNull();
   expect(
     parsePorcelain(
       'worktree /r\nHEAD abc\nbranch refs/heads/main\n\nworktree /r2\nHEAD def\ndetached\n\nworktree /bare\nbare\n',
@@ -250,7 +267,7 @@ async function withTask() {
         log: (line) => log.push(line),
       },
     );
-  const branches = () => gitOrThrow(repo.root, 'branch', '--list', 'clutch/task');
+  const branches = () => gitOrThrow(repo.root, 'branch', '--list', 'shop/task');
   return { repo, made, rm, stopped, log, branches };
 }
 
@@ -268,12 +285,12 @@ test('rm refuses commits that no remote holds, and --force removes the checkout 
   await using _repo = repo;
   await writeFile(path.join(made.path, 'work.txt'), 'work\n');
   await commitAll(made.path, 'Work');
-  await expect(rm()).rejects.toThrow('clutch/task has 1 commit(s) that no remote holds');
+  await expect(rm()).rejects.toThrow('shop/task has 1 commit(s) that no remote holds');
   await rm(true);
   expect(stopped).toEqual([made.path]);
   expect(await Bun.file(path.join(made.path, 'work.txt')).exists()).toBe(false);
-  expect(await branches()).toContain('clutch/task');
-  expect(log).toContain('Kept clutch/task, which is not merged into main.');
+  expect(await branches()).toContain('shop/task');
+  expect(log).toContain('Kept shop/task, which is not merged into main.');
 });
 
 test('rm stops the servers, removes a clean checkout, and deletes a merged branch', async () => {
@@ -281,10 +298,10 @@ test('rm stops the servers, removes a clean checkout, and deletes a merged branc
   await using _repo = repo;
   await writeFile(path.join(made.path, 'done.txt'), 'done\n');
   await commitAll(made.path, 'Done');
-  await gitOrThrow(repo.root, 'merge', '--quiet', '--ff-only', 'clutch/task');
+  await gitOrThrow(repo.root, 'merge', '--quiet', '--ff-only', 'shop/task');
   await rm();
   expect(stopped).toEqual([made.path]);
   expect(await branches()).toBe('');
-  expect(log).toContain('Deleted clutch/task, which is merged into main.');
+  expect(log).toContain('Deleted shop/task, which is merged into main.');
   await expect(rm()).rejects.toThrow('No checkout at');
 });

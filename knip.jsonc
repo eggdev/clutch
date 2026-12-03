@@ -18,9 +18,8 @@
         "tools/release/renovate-changeset.mjs",
       ],
       "project": ["tools/**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}"],
-      // tools/dev.ts runs node_modules/.bin/portless as a child process, which
-      // knip cannot read.
-      "ignoreDependencies": ["portless"],
+      // tools/dev.ts runs node_modules/.bin/portless and tools/check-proofs.ts runs lsc as child processes.
+      "ignoreDependencies": ["portless", "lemmascript"],
       // Unlisted binaries: mise.toml installs these, so no package lists them. check-workflow-lint runs them.
       "ignoreBinaries": ["actionlint", "zizmor"],
     },
@@ -47,7 +46,7 @@
       "project": ["**/*.{ts,js,cjs}"],
       "expo": false,
       // Expo peers, linked native modules and app.json config plugins are loaded by tooling.
-      "ignoreDependencies": ["@op-engineering/op-sqlite", "@expo/fingerprint", "expo-font"],
+      "ignoreDependencies": ["@expo/fingerprint", "expo-font"],
     },
     "tools/generators": {
       // Nx loads each generator through generators.json.
@@ -95,7 +94,7 @@
       // The components of each host, such as `List`, `ListItem` and
       // `TextField`. The app shell calls only some of them before the first
       // feature calls the rest.
-      "entry": ["ui/native.ts", "ui/web.ts", "**/*.test.{ts,tsx}"],
+      "entry": ["ui/native/*.ts", "ui/web/*.ts", "ui/options.ts", "**/*.test.{ts,tsx}"],
       "project": ["**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}"],
     },
     "packages/sync": {
@@ -104,10 +103,12 @@
       // none of them before the first feature.
       "entry": [
         "contract/*.ts",
-        "runtime/*.native.{ts,tsx}",
+        "service/workflow-effects.ts",
+        "service/workflows.ts",
         "ui/client.ts",
         "ui/last-rejection.ts",
         "ui/pending-transaction.ts",
+        "ui/workflows.ts",
         "**/*.test.{ts,tsx}",
       ],
       "project": ["**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}"],

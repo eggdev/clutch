@@ -10,8 +10,10 @@ import { ticketOf, withAcceptance } from '@tools/github/ticket';
 
 test('a ticket branch has an id of 4 or more digits, and an issue branch names no ticket', () => {
   expect(ticketOf('clutch/cl-1000-fix-the-total')).toBe('CL-1000');
+  expect(ticketOf('shop/shop-1000-fix-the-total')).toBe('SHOP-1000');
   expect(ticketOf('clutch/sh-12345')).toBe('SH-12345');
   expect(ticketOf('clutch/cl-319-first-phases')).toBeUndefined();
+  expect(ticketOf('shop/shop-319-first-phases')).toBeUndefined();
   expect(ticketOf('clutch/cl-319a-ticket-phases')).toBeUndefined();
   const ticket = { id: 'CL-1000', acceptance: ['The total is right.'] };
   expect(withAcceptance('Fixes it.\n', ticket)).toBe(

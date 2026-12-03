@@ -1,4 +1,4 @@
-import { isAgentPr as agentRule } from '@tools/github/auto-merge-rules';
+import { isAgentPr as agentRule, isScheduledBranch } from '@tools/github/auto-merge-rules';
 import { roundsToday } from '@tools/github/babysit-log';
 import type { Comment, FailedCheck, PrState, Thread } from '@tools/github/babysit-read';
 
@@ -64,14 +64,25 @@ export type Plan = {
   stuck: boolean;
 };
 
-/** An agent PR, by the rule auto-merge uses, and never a fork. A Renovate or other bot branch is not one. */
-export function isAgentPr(state: Pick<PrState, 'author' | 'authorIsBot' | 'headRef' | 'fork'>) {
+/**
+ * An agent PR, by the rule auto-merge uses, or a scheduled pass's
+ * `security/YYYY-MM-DD` or `gardening/YYYY-MM-DD` PR, and never a fork. A
+ * Renovate, revert or other bot branch is not one.
+ */
+export function isAgentPr(
+  state: Pick<PrState, 'author' | 'authorIsBot' | 'headRef' | 'fork'>,
+  branchPrefix?: string,
+) {
   return (
     !state.fork &&
-    agentRule({
-      headRefName: state.headRef,
-      author: { login: state.author, is_bot: state.authorIsBot },
-    })
+    (isScheduledBranch(state.headRef) ||
+      agentRule(
+        {
+          headRefName: state.headRef,
+          author: { login: state.author, is_bot: state.authorIsBot },
+        },
+        branchPrefix,
+      ))
   );
 }
 
@@ -130,7 +141,7 @@ function checksForOwner(state: PrState): Array<OwnerCheck> {
 }
 
 /** The work on a PR now, and whether the caps let a round run. `now` is an ISO time. */
-export function plan(state: PrState, now: string): Plan {
+export function plan(state: PrState, now: string, branchPrefix?: string): Plan {
   const answered = new Set(state.log.answered);
   // A thread is open work until the babysitter has the last word in it.
   const threads = state.threads.filter((t) => !answeredByBabysitter(t.comments.at(-1)?.body ?? ''));
@@ -168,7 +179,7 @@ export function plan(state: PrState, now: string): Plan {
   if (!state.open || state.draft) {
     return skip('closed or draft');
   }
-  if (!isAgentPr(state)) {
+  if (!isAgentPr(state, branchPrefix)) {
     return skip('not an agent PR');
   }
   if (state.labels.includes(offLabel)) {

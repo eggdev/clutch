@@ -40,14 +40,14 @@ async function commandFor(agent: Agent, root: string): Promise<[string, ...Array
 
 /**
  * Runs one stage agent in the project at `root` with its harness and model,
- * and returns the exit code of the harness. The harness gets the terminal for
- * its output.
+ * and returns the harness exit code. Stdout goes to the terminal unless captured.
  */
 export async function runAgent(options: {
   agent: Agent;
   prompt: string;
   root: string;
   env: Record<string, string | undefined>;
+  captureOutput?: boolean;
 }) {
   const { agent, prompt, root, env } = options;
   const [name, ...args] = await commandFor(agent, root);
@@ -61,8 +61,12 @@ export async function runAgent(options: {
     cwd: root,
     env,
     stdin: new Blob([prompt]),
-    stdout: 'inherit',
+    stdout: options.captureOutput ? 'pipe' : 'inherit',
     stderr: 'inherit',
   });
-  return proc.exited;
+  const [exitCode, stdout] = await Promise.all([
+    proc.exited,
+    proc.stdout ? new Response(proc.stdout).text() : '',
+  ]);
+  return { exitCode, stdout };
 }
