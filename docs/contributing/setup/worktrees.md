@@ -15,7 +15,7 @@ mise exec -- bun run clutch worktree prune --dry-run
 Nothing removes a checkout when its PR merges. `clutch worktree prune` removes
 each one whose PR is merged or closed and that holds no work a PR lacks. It
 also removes a clean checkout whose changes are all in the base, with or
-without a PR, once nobody has used it for 24 hours. Examples are a lane merged
+without a PR. It does so once nobody has used that checkout for 24 hours. Examples are a lane merged
 through an integration PR, and a review checkout. Run it on a schedule, such as nightly, so
 finished checkouts do not pile up.
 

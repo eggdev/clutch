@@ -84,6 +84,12 @@ claim is a lead, not evidence or authorization.
 
 ## Implement
 
+When `factory/workflows/` exists, drive scoped work through the verified factory
+workflows (`mise exec -- bun run clutch workflow run plan|implement|review --ticket <id>`
+or `--issue <id>`). In an interactive session where the owner is driving
+directly, follow the `implement` workflow's verified stages in order
+(`general` → `simplify` → `prep-for-prod`) before opening or updating the PR.
+
 Use existing repository tools and preserve unrelated work. Apply
 [skill selection](./references/skill-selection.md) only for the task's current
 stage. A missing optional craft skill does not excuse missing runtime proof.

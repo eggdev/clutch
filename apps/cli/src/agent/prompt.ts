@@ -5,6 +5,8 @@ import type { Gh } from '@/doctor/remote';
 import { checkReferences } from '@/factory/references';
 import { readTree } from '@/factory/tree';
 import { frontmatter } from '@/issues/parse';
+import { openStore } from '@/tickets/store';
+import type { Ticket } from '@/tickets/store';
 
 /** The settings and prompt of one agent in the factory tree. */
 export type Agent = {
@@ -100,18 +102,57 @@ export async function readPull(gh: Gh, repo: string, pr: number): Promise<Pull> 
   };
 }
 
+/** Reads one ticket record from the project's shared SQLite ticket store. */
+export async function readTicketRecord(project: string, id: string): Promise<Ticket> {
+  using store = await openStore(project);
+  return store.ticket(id);
+}
+
+function formatTicket(ticket: Ticket): string {
+  const lines = [`- Title: ${ticket.title}`];
+  if (ticket.kind) {
+    lines.push(`- Kind: ${ticket.kind}`);
+  }
+  if (ticket.description) {
+    lines.push(`- Description: ${ticket.description}`);
+  }
+  if (ticket.now) {
+    lines.push(`- Now: ${ticket.now}`);
+  }
+  if (ticket.expected) {
+    lines.push(`- Expected: ${ticket.expected}`);
+  }
+  if (ticket.location) {
+    lines.push(`- Location: ${ticket.location}`);
+  }
+  if (ticket.acceptance.length > 0) {
+    lines.push('- Acceptance:', ...ticket.acceptance.map((item) => `  - ${item}`));
+  }
+  if (ticket.links.length > 0) {
+    lines.push('- Links:', ...ticket.links.map((link) => `  - ${link.kind}: ${link.value}`));
+  }
+  if (ticket.body.trim()) {
+    lines.push('', ticket.body.trim());
+  }
+  return lines.join('\n');
+}
+
 /**
  * The full prompt of a stage: the agent's body, then its input. The input is
- * the issue file, the pull request, or both. A stage reads nothing else from
- * the lane, so the prompt plus the repository is all that it knows.
+ * the issue file, the ticket record, the pull request, or a combination. A
+ * stage reads nothing else from the lane, so the prompt plus the repository is
+ * all that it knows.
  */
 export function buildPrompt(
   agent: Agent,
-  input: { issue?: { file: string; text: string }; pull?: Pull },
+  input: { issue?: { file: string; text: string }; ticket?: Ticket; pull?: Pull },
 ) {
   const parts = [agent.body, '## Your input'];
   if (input.issue) {
     parts.push(`### Issue \`${input.issue.file}\``, input.issue.text.trim());
+  }
+  if (input.ticket) {
+    parts.push(`### Ticket \`${input.ticket.id}\``, formatTicket(input.ticket));
   }
   if (input.pull) {
     const { pull } = input;
@@ -126,8 +167,8 @@ export function buildPrompt(
       pull.body.trim() || '(The PR has no body.)',
     );
   }
-  if (!input.issue && !input.pull) {
-    parts.push('No issue and no pull request. Stop, and report that the stage has no input.');
+  if (!input.issue && !input.ticket && !input.pull) {
+    parts.push('No issue, ticket, or pull request. Stop, and report that the stage has no input.');
   }
   return `${parts.join('\n\n')}\n`;
 }

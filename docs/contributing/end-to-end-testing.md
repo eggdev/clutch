@@ -381,8 +381,8 @@ flow for retained evidence, but does not need to repeat every journey command.
 ## First visual baseline
 
 A new project or screenshot has no baseline yet. Run the journey locally to
-inspect its shots in `test-results/visual/`. Push the PR: CI compares the
-shots and fails on a missing baseline, then keeps `visual-screenshots` in the
+inspect its shots in `test-results/visual/`. Push the PR. CI compares the
+shots and fails on a missing baseline. It then keeps `visual-screenshots` in the
 local CI logs of the PR's head commit. Run `mise exec -- bun run visual pull <pr>`
 on the machine that runs local CI to unzip those CI shots into
 `features/<feature>/journeys/__screenshots__/`. Inspect each PNG, commit it,

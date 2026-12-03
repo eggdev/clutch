@@ -21,7 +21,7 @@ import type { Edit } from '@/tickets/change';
 import { checkDone, dispatch, sendStatusPrompt } from '@/tickets/dispatch';
 import type { Driver } from '@/tickets/dispatch';
 import { checkMerged } from '@/tickets/finish';
-import { missingSkills, phaseFilePath, readPhaseFile } from '@/tickets/phases';
+import { missingSkills, missingWorkflows, phaseFilePath, readPhaseFile } from '@/tickets/phases';
 import { openStore, phaseNames, phaseStatuses } from '@/tickets/store';
 import type { Event, TicketStore } from '@/tickets/store';
 import { branchPrefixOf } from '@/worktree/branch-prefix';
@@ -151,6 +151,14 @@ async function phasesCommand(values: Values, cwd: string) {
   const missing = missingSkills(file, root);
   if (missing.length > 0) {
     throw new Error(missing.map((skill) => `The skill ${skill} is not installed.`).join('\n'));
+  }
+  const absentWorkflows = missingWorkflows(file, root);
+  if (absentWorkflows.length > 0) {
+    throw new Error(
+      absentWorkflows
+        .map((name) => `The workflow ${name} has no factory/workflows/${name}.machine.ts.`)
+        .join('\n'),
+    );
   }
   return { status: 'ok', file: phaseFilePath(root) };
 }

@@ -40,6 +40,20 @@ rule. Review it in each change that adds a table.
 
 <!-- kickoff: The file that holds the inventory, and a table: Store, What it holds, Retention, Exported. -->
 
+## SQLite files
+
+The API stores sync and domain tables in `DATABASE_PATH` (default `.data/app.sqlite`).
+BetterAuth uses a sibling file, `<name>-auth<ext>` (defaulting to `.sqlite` when
+`DATABASE_PATH` has no extension, such as `.data/app-auth.sqlite`). Separate
+files keep auth transactions and sync writes from colliding on `SQLITE_BUSY_SNAPSHOT`.
+In-memory runs keep `':memory:'` for both. Sync and access code reads actors
+from `Actors`, never directly from BetterAuth tables in `DATABASE_PATH`. A fresh
+template start creates both files automatically; reset local `.data/` if
+switching from an older checkout. Any downstream project adopting this split
+after launch copies `user`, `session`, `account`, and `verification` into
+`<name>-auth<ext>` once. Backups and persistent volumes must cover the directory
+holding `DATABASE_PATH`, `<name>-auth<ext>`, and `auth-secret`.
+
 ## Frozen storage contracts
 
 Some identifiers and stored shapes outlive any deploy: key formats, object
@@ -61,7 +75,7 @@ An event keeps its organization ID, so the log is scoped by tenant too. Its
 `groups` column holds the JSON array of sync groups of all its changes.
 An event written before the column existed has no groups, so no client gets
 it. A cached client snapshot is keyed by the build's contract digest and
-validated against its schema before hydrating; an unreadable or mismatched
+validated against its schema before hydrating. An unreadable or mismatched
 cache entry is skipped, and the client loads cleanly from the server. On
 sign-out or actor change, the client clears the `KeyValueStore` cache key.
 

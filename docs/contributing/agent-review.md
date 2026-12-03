@@ -25,7 +25,7 @@ gets a fresh directory containing `AGENTS.md`, `review-rules.md`, `pr.diff`,
 and `docs/principles/index.md`.
 Instructions, rules, guardrail paths and risk tiers come from the base commit.
 The service uses the pure deterministic trigger selector on the full diff and
-base guardrail context; its matched rules are both written and passed to the
+base guardrail context. Its matched rules are both written and passed to the
 prompt. Unreadable triggers apply rather than hiding a rule. The diff is inert
 input. No repository hooks, settings, source checkout or Git directory is copied.
 

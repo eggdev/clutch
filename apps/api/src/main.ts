@@ -14,6 +14,7 @@ import { DatabaseSqlite } from '@repo/sync/runtime/database.server';
 import { SessionEnded, sessionEndedCode } from '@repo/sync/types/session-ended';
 import { Config, Effect, Layer, Option } from 'effect';
 
+import { authDatabasePath } from '@/auth-db';
 import { api } from '@/server';
 import type { TestPackage } from '@/server';
 
@@ -39,14 +40,15 @@ const ActorsPublic: Layer.Layer<Actors> = Layer.succeed(Actors)({
 
 /**
  * The composition root of the API. Both development and production run on
- * SQLite (`DATABASE_PATH`, defaulting to `.data/app.sqlite`) with BetterAuth
- * mounted at `/api/auth/*`. Production (`APP_ENV=production`, the default)
- * runs `ActorsLive` and never honors development headers. Development
- * (`APP_ENV=development`, set by the API's `dev` target) runs
- * `ActorsDevWithAuth`, which honors real BetterAuth cookies first and falls
- * back to development headers or cookies when none is present.
- * `APP_ACCESS=public` runs `ActorsPublic` in either environment for a product
- * with no sign-in.
+ * SQLite (`DATABASE_PATH`, defaulting to `.data/app.sqlite`) for sync and
+ * domain tables, with BetterAuth mounted at `/api/auth/*` on its sibling
+ * `<name>-auth<ext>` file (`.sqlite` when `DATABASE_PATH` has no extension).
+ * Production (`APP_ENV=production`, the default) runs `ActorsLive` and never
+ * honors development headers. Development (`APP_ENV=development`, set by the
+ * API's `dev` target) runs `ActorsDevWithAuth`, which honors real BetterAuth
+ * cookies first and falls back to development headers or cookies when none is
+ * present. `APP_ACCESS=public` runs `ActorsPublic` in either environment for a
+ * product with no sign-in.
  */
 const app = (more: ReadonlyArray<TestPackage>) =>
   Layer.unwrap(
@@ -85,7 +87,7 @@ const app = (more: ReadonlyArray<TestPackage>) =>
             .filter((entry) => entry.length > 0),
       });
       const authLayer = AuthBetterAuth({
-        databasePath,
+        databasePath: authDatabasePath(databasePath),
         secret: resolveAuthSecret(databasePath, Option.getOrUndefined(explicitSecret)),
         baseURL,
         allowLocalhostOrigins: !production,

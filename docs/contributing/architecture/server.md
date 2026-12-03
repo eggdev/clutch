@@ -256,7 +256,7 @@ them in the note import route.
 The tests in `apps/api/src` run the whole API on a test HTTP server. `testApi`
 in `apps/api/src/test/socket.ts` builds it. They drive the engine through
 access and through the probe package in `apps/api/src/test/probe.ts`, which
-only tests use. The probe has what access lacks: a record in a
+only tests use. The probe has what access lacks. It has a record in a
 space group, a command that shows at once, a write and a read tool, a route
 and a job. `api(database, [probeServer])` adds it to the API's own packages.
 The public-mode tests spawn `apps/api/src/test/probe-main.ts`, which runs

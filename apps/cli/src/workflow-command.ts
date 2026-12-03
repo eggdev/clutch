@@ -20,7 +20,7 @@ export type WorkflowDeps = {
 
 const usageText = [
   'clutch workflow list [--root DIR] [--json]',
-  'clutch workflow run <name> [--issue CL-NNN] [--pr <number>] [--execution parallel|sequential] [--dry-run] [--root DIR] [--repo OWNER/NAME] [--json]',
+  'clutch workflow run <name> [--issue CL-NNN] [--ticket CL-1000] [--pr <number>] [--execution parallel|sequential] [--dry-run] [--root DIR] [--repo OWNER/NAME] [--json]',
 ].join('\n');
 
 function parse(args: Array<string>) {
@@ -29,6 +29,7 @@ function parse(args: Array<string>) {
     allowPositionals: true,
     options: {
       issue: { type: 'string' },
+      ticket: { type: 'string' },
       pr: { type: 'string' },
       execution: { type: 'string' },
       'dry-run': { type: 'boolean', default: false },
@@ -42,6 +43,9 @@ function parse(args: Array<string>) {
   }
   if (values.issue !== undefined && !/^[A-Z][A-Z0-9]*-\d{3,}[a-z]?$/u.test(values.issue)) {
     throw new Error(`--issue takes an issue id such as CL-1002, not ${values.issue}.`);
+  }
+  if (values.ticket !== undefined && !/^[A-Z][A-Z0-9]*-\d+$/u.test(values.ticket)) {
+    throw new Error(`--ticket takes a ticket id such as CL-1000, not ${values.ticket}.`);
   }
   if (
     values.execution !== undefined &&
@@ -140,6 +144,7 @@ async function runCommand(args: Array<string>, cwd: string, deps: WorkflowDeps) 
       root: root.project,
       ...(execution === undefined ? {} : { execution }),
       ...(values.issue === undefined ? {} : { issue: values.issue }),
+      ...(values.ticket === undefined ? {} : { ticket: values.ticket }),
       ...(pr === undefined ? {} : { pr }),
       ...(values.json
         ? {}
