@@ -38,6 +38,19 @@ const ActorsPublic: Layer.Layer<Actors> = Layer.succeed(Actors)({
 });
 
 /**
+ * BetterAuth keeps its own SQLite file beside the app database so concurrent
+ * BetterAuth transactions and sync writes never collide on WAL snapshots
+ * (`SQLITE_BUSY_SNAPSHOT`).
+ */
+function authDatabasePath(databasePath: string): string {
+  if (databasePath === ':memory:') {
+    return ':memory:';
+  }
+  const parsed = path.parse(databasePath);
+  return path.join(parsed.dir, `${parsed.name}-auth${parsed.ext || '.sqlite'}`);
+}
+
+/**
  * The composition root of the API. Both development and production run on
  * SQLite (`DATABASE_PATH`, defaulting to `.data/app.sqlite`) with BetterAuth
  * mounted at `/api/auth/*`. Production (`APP_ENV=production`, the default)
@@ -85,7 +98,7 @@ const app = (more: ReadonlyArray<TestPackage>) =>
             .filter((entry) => entry.length > 0),
       });
       const authLayer = AuthBetterAuth({
-        databasePath,
+        databasePath: authDatabasePath(databasePath),
         secret: resolveAuthSecret(databasePath, Option.getOrUndefined(explicitSecret)),
         baseURL,
         allowLocalhostOrigins: !production,
