@@ -2,6 +2,7 @@
   "$schema": "./node_modules/nx/schemas/nx-schema.json",
   "analytics": false,
   "neverConnectToCloud": true,
+  "parallel": 6,
   "namedInputs": {
     "default": ["{projectRoot}/**/*", "sharedGlobals"],
     "production": ["default", "!{projectRoot}/**/?(*.)+(spec|test).[jt]s?(x)?(.snap)"],
@@ -56,6 +57,15 @@
       "inputs": ["{workspaceRoot}/**/*"]
     },
     "test": {
+      "cache": true,
+      "inputs": [
+        "default",
+        "{workspaceRoot}/bunfig.toml",
+        "{workspaceRoot}/tools/testing/**/*",
+        { "env": "CI" }
+      ]
+    },
+    "test-tools-*": {
       "cache": true,
       "inputs": [
         "default",

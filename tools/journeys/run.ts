@@ -92,7 +92,8 @@ async function startServers(
   apps: ReadonlyArray<DevApp>,
   urls: ReadonlyMap<string, string>,
 ): Promise<Bun.Subprocess> {
-  const dev = Bun.spawn([process.execPath, 'tools/dev.ts'], {
+  const only = apps.map((app) => app.folder).join(',');
+  const dev = Bun.spawn([process.execPath, 'tools/dev.ts', ...(only ? ['--only', only] : [])], {
     cwd: root,
     stdout: 'inherit',
     stderr: 'inherit',
@@ -337,7 +338,7 @@ export async function main(
     sink.error(web);
     return 1;
   }
-  const apps = devApps(root);
+  const apps = devApps(root).filter((app) => app.name === web.name || app.health === '/health');
   const urls = new Map(apps.map((app) => [app.name, urlOf(root, app.name)]));
   const started = (await allUp(apps, urls)) ? null : await startServers(root, apps, urls);
   try {

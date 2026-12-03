@@ -66,6 +66,8 @@ export type Plan = {
   secrets: Array<string>;
   actions: Array<Action>;
   labels: Array<string>;
+  /** Whether the job uses Docker containers/services and requires DinD inside its sandbox. */
+  needsDocker: boolean;
   timeout?: number;
 };
 
@@ -129,6 +131,12 @@ export function planJob(
     }
     const steps = Array.isArray(job['steps']) ? job['steps'] : [];
     const uses: Array<string> = steps.map((step) => String(step?.uses ?? ''));
+    const runs: Array<string> = steps.map((step) => String(step?.run ?? ''));
+    const needsDocker =
+      job['services'] !== undefined ||
+      job['container'] !== undefined ||
+      uses.some((use) => use.startsWith('docker://')) ||
+      runs.some((cmd) => /\bdocker(?:[\s-]|$)/u.test(cmd));
     const named = JSON.stringify([workflow.env, job]).matchAll(
       /\bsecrets(?:\.|\[\\?["'])([A-Za-z_]\w*)/gu,
     );
@@ -143,6 +151,7 @@ export function planJob(
         return repo ? [{ name: `${repo}${sub}@${ref}`.replaceAll('/', '-'), repo, ref }] : [];
       }),
       labels: labelsOf(job['runs-on']),
+      needsDocker,
       ...(typeof timeout === 'number' ? { timeout } : {}),
     };
   }

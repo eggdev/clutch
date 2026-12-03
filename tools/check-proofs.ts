@@ -1,4 +1,5 @@
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
 /**
@@ -133,16 +134,72 @@ export function pruneProofManifest(root: string, removed: ReadonlyArray<string>)
   return true;
 }
 
-function commandExists(command: Array<string>) {
-  const run = Bun.spawnSync(command, { stdout: 'ignore', stderr: 'ignore' });
-  return run.exitCode === 0;
+/** Computes a content-addressed SHA-256 fingerprint for all manifest machines, proofs and toolchain versions. */
+export function proofFingerprint(
+  root: string,
+  files: ReadonlyArray<string>,
+  toolchainSignature: string,
+): string {
+  const hash = createHash('sha256');
+  hash.update(`toolchain:${toolchainSignature}\n`);
+  const configPath = path.join(root, 'lemmascript.json');
+  if (existsSync(configPath)) {
+    hash.update('config:');
+    hash.update(readFileSync(configPath));
+    hash.update('\n');
+  }
+  for (const file of files.toSorted()) {
+    const stem = file.slice(0, -'.ts'.length);
+    for (const part of [file, `${stem}.dfy`, `${stem}.dfy.gen`]) {
+      hash.update(`file:${part}\n`);
+      hash.update(readFileSync(path.join(root, part)));
+      hash.update('\n');
+    }
+  }
+  return hash.digest('hex');
 }
 
-/** Resolves how to invoke `lsc check --backend=dafny --slow` with a working Dafny binary. */
-function lscCheckCommand(root: string): Array<string> {
+/** Resolves the proof receipt cache directory (host sticky cache in local-ci, or `.data/proof-cache`). */
+export function proofCacheDir(root: string, env: Record<string, string | undefined> = process.env) {
+  return env['CLUTCH_PROOF_CACHE_DIR']?.trim() || path.join(root, '.data', 'proof-cache');
+}
+
+/** Returns true when a verified receipt exists for `fingerprint`. */
+export function hasProofReceipt(cacheDir: string, fingerprint: string): boolean {
+  return existsSync(path.join(cacheDir, `${fingerprint}.json`));
+}
+
+/** Records a verified Dafny proof receipt for `fingerprint`. */
+export function writeProofReceipt(
+  cacheDir: string,
+  fingerprint: string,
+  files: ReadonlyArray<string>,
+): void {
+  mkdirSync(cacheDir, { recursive: true });
+  writeFileSync(
+    path.join(cacheDir, `${fingerprint}.json`),
+    `${JSON.stringify({ fingerprint, files: files.toSorted(), verifiedAt: new Date().toISOString() }, null, 2)}\n`,
+  );
+}
+
+function commandOutput(command: Array<string>): string | null {
+  const run = Bun.spawnSync(command, { stdout: 'pipe', stderr: 'ignore' });
+  return run.exitCode === 0 ? run.stdout.toString().trim() : null;
+}
+
+/** Resolves how to invoke `lsc check --backend=dafny --slow` and its toolchain version signature. */
+function resolveDafny(root: string): {
+  readonly command: Array<string>;
+  readonly signature: string;
+} {
+  const lscPkg = path.join(root, 'node_modules/lemmascript/package.json');
+  const lscVersion = existsSync(lscPkg)
+    ? String((JSON.parse(readFileSync(lscPkg, 'utf-8')) as { version?: unknown }).version ?? '')
+    : '';
   const lsc = [process.execPath, 'x', 'lsc', 'check', '--backend=dafny', '--slow'];
-  if (commandExists(['dafny', '--version'])) {
-    return lsc;
+  const direct = commandOutput(['dafny', '--version']);
+  if (direct !== null) {
+    return { command: lsc, signature: `lsc=${lscVersion};dafny=${direct}` };
   }
   const miseCommand = [
     'mise',
@@ -152,8 +209,9 @@ function lscCheckCommand(root: string): Array<string> {
     'github:Z3Prover/z3@4.14.1',
     '--',
   ];
-  if (commandExists([...miseCommand, 'dafny', '--version'])) {
-    return [...miseCommand, ...lsc];
+  const viaMise = commandOutput([...miseCommand, 'dafny', '--version']);
+  if (viaMise !== null) {
+    return { command: [...miseCommand, ...lsc], signature: `lsc=${lscVersion};dafny=${viaMise}` };
   }
   throw new Error(
     `dafny is not available in ${root}. Install Dafny 4.11.0 and Z3 (or enable mise dotnet@8.0.415, dotnet:Dafny@4.11.0 and github:Z3Prover/z3@4.14.1).`,
@@ -163,6 +221,7 @@ function lscCheckCommand(root: string): Array<string> {
 if (import.meta.main) {
   const root = process.cwd();
   const manifestOnly = process.argv.includes('--manifest-only');
+  const noCache = process.argv.includes('--no-cache');
   if (skipsProofs(root)) {
     console.log('No LemmaScript machine files configured; skipping proofs.');
     process.exit(0);
@@ -183,9 +242,19 @@ if (import.meta.main) {
     console.log('LemmaScript proof manifest is valid.');
     process.exit(0);
   }
-  const cmd = lscCheckCommand(root);
-  const run = Bun.spawnSync(cmd, { cwd: root, stdout: 'inherit', stderr: 'inherit' });
+  const files = proofEntries(root);
+  const { command, signature } = resolveDafny(root);
+  const cacheDir = proofCacheDir(root);
+  const fingerprint = proofFingerprint(root, files, signature);
+  if (!noCache && hasProofReceipt(cacheDir, fingerprint)) {
+    console.log(
+      `LemmaScript proofs verified from cache (${files.length} machines, ${fingerprint.slice(0, 12)}).`,
+    );
+    process.exit(0);
+  }
+  const run = Bun.spawnSync(command, { cwd: root, stdout: 'inherit', stderr: 'inherit' });
   if (run.exitCode !== 0) {
     process.exit(run.exitCode ?? 1);
   }
+  writeProofReceipt(cacheDir, fingerprint, files);
 }

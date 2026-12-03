@@ -78,6 +78,11 @@ export function validateEnv(
   return { ...rest, ...extra };
 }
 
+/** Scales Nx task parallelism to available cores (3..8) unless overridden by NX_PARALLEL. */
+function defaultParallel(): string {
+  return String(Math.max(3, Math.min(8, availableParallelism())));
+}
+
 /** Runs Nx. `stdout` is `inherit`, or 2 to send its output to standard error. */
 function runNx(
   args: Array<string>,
@@ -85,7 +90,7 @@ function runNx(
   stdout: 'inherit' | 2 = 'inherit',
 ) {
   return Bun.spawnSync([process.execPath, 'x', 'nx', ...args], {
-    env: validateEnv(env),
+    env: validateEnv({ NX_PARALLEL: defaultParallel(), ...env }),
     stdout,
     stderr: 'inherit',
   }).exitCode;

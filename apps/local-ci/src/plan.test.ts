@@ -53,9 +53,31 @@ test('a plan names the workflow file, the secrets, the pinned actions and the ti
       { name: `github-codeql-action-init@${sha}`, repo: 'github/codeql-action', ref: sha },
     ],
     labels: ['ubuntu-26.04'],
+    needsDocker: true,
     timeout: 30,
   });
   expect(planJob({ 'ci.yml': ci }, 'journeys')).toBeNull();
+  const plain = `
+on: pull_request
+jobs:
+  validate:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@${sha}
+      - run: bun run validate --changed
+`;
+  expect(planJob({ 'ci.yml': plain }, 'validate')?.needsDocker).toBe(false);
+  const withService = `
+on: pull_request
+jobs:
+  db:
+    runs-on: ubuntu-26.04
+    services:
+      pg: { image: postgres:16 }
+    steps:
+      - run: bun test
+`;
+  expect(planJob({ 'ci.yml': withService }, 'db')?.needsDocker).toBe(true);
 });
 
 test('the end of a run becomes one commit status', () => {

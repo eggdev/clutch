@@ -99,9 +99,50 @@
         }
       },
       "test": {
+        "executor": "nx:noop",
+        "dependsOn": [
+          "test-tools-core",
+          "test-tools-dev",
+          "test-tools-generators",
+          "test-tools-github",
+          "test-tools-journeys",
+          "test-tools-release"
+        ]
+      },
+      "test-tools-core": {
         "executor": "nx:run-commands",
         "options": {
-          "command": "bun tools/test-budget.ts 60 -- bun test tools --path-ignore-patterns 'tools/lint/**'"
+          "command": "bun tools/test-budget.ts 60 -- bun test ./tools --path-ignore-patterns 'tools/{lint,generators,github,journeys,native,release,hooks,agent-hooks,recap,web}/**' --path-ignore-patterns 'tools/dev*.test.ts' --path-ignore-patterns '**/*.browser.test.ts'"
+        }
+      },
+      "test-tools-dev": {
+        "executor": "nx:run-commands",
+        "options": {
+          "command": "bun tools/test-budget.ts 60 -- bun test ./tools/dev.test.ts ./tools/dev-run.test.ts ./tools/dev-lifecycle.test.ts ./tools/dev-orphans.test.ts"
+        }
+      },
+      "test-tools-generators": {
+        "executor": "nx:run-commands",
+        "options": {
+          "command": "bun tools/test-budget.ts 60 -- bun test ./tools/generators"
+        }
+      },
+      "test-tools-github": {
+        "executor": "nx:run-commands",
+        "options": {
+          "command": "bun tools/test-budget.ts 60 -- bun test ./tools/github"
+        }
+      },
+      "test-tools-journeys": {
+        "executor": "nx:run-commands",
+        "options": {
+          "command": "bun tools/test-budget.ts 60 -- bun test ./tools/journeys ./tools/native"
+        }
+      },
+      "test-tools-release": {
+        "executor": "nx:run-commands",
+        "options": {
+          "command": "bun tools/test-budget.ts 60 -- bun test ./tools/release ./tools/hooks ./tools/agent-hooks ./tools/recap ./tools/web --path-ignore-patterns '**/*.browser.test.ts'"
         }
       },
       "lint-policy-test": {

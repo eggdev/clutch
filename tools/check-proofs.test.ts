@@ -5,9 +5,13 @@ import path from 'node:path';
 
 import {
   checkProofManifest,
+  hasProofReceipt,
   parseProofManifest,
+  proofCacheDir,
+  proofFingerprint,
   pruneProofManifest,
   skipsProofs,
+  writeProofReceipt,
 } from '@tools/check-proofs';
 
 const scratchDirs: Array<string> = [];
@@ -146,5 +150,27 @@ describe('a project with no proofs', () => {
       parseProofManifest(readFileSync(path.join(root, 'LemmaScript-files.txt'), 'utf-8')),
     ).toEqual([]);
     expect(pruneProofManifest(makeScratch(), ['factory/'])).toBe(false);
+  });
+
+  test('proof fingerprint invalidates on any machine, proof or toolchain change and caches receipts', () => {
+    const root = makeScratch({
+      'lemmascript.json': '{"dafny-library":"local"}\n',
+      'factory/workflows/review.machine.ts': 'export const v = 1;\n',
+      'factory/workflows/review.machine.dfy': '// dfy 1\n',
+      'factory/workflows/review.machine.dfy.gen': '// gen 1\n',
+    });
+    const files = ['factory/workflows/review.machine.ts'];
+    const first = proofFingerprint(root, files, 'lsc=0.6.14;dafny=4.11.0');
+    const cacheDir = proofCacheDir(root, {});
+    expect(hasProofReceipt(cacheDir, first)).toBe(false);
+    writeProofReceipt(cacheDir, first, files);
+    expect(hasProofReceipt(cacheDir, first)).toBe(true);
+
+    // Changing the toolchain or any machine/proof byte invalidates the fingerprint.
+    expect(proofFingerprint(root, files, 'lsc=0.6.14;dafny=4.12.0')).not.toBe(first);
+    writeFileSync(path.join(root, 'factory/workflows/review.machine.ts'), 'export const v = 2;\n');
+    const changed = proofFingerprint(root, files, 'lsc=0.6.14;dafny=4.11.0');
+    expect(changed).not.toBe(first);
+    expect(hasProofReceipt(cacheDir, changed)).toBe(false);
   });
 });
