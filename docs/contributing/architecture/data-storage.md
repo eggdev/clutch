@@ -61,7 +61,7 @@ An event keeps its organization ID, so the log is scoped by tenant too. Its
 `groups` column holds the JSON array of sync groups of all its changes.
 An event written before the column existed has no groups, so no client gets
 it. A cached client snapshot is keyed by the build's contract digest and
-validated against its schema before hydrating; an unreadable or mismatched
+validated against its schema before hydrating. An unreadable or mismatched
 cache entry is skipped, and the client loads cleanly from the server. On
 sign-out or actor change, the client clears the `KeyValueStore` cache key.
 

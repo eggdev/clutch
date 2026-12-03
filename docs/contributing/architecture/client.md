@@ -103,7 +103,7 @@ The backend stays on Effect, with the same RPC contracts and storage format.
 
 ## Local database
 
-The client sync runtime uses Effect's native `KeyValueStore` (`effect/persistence/KeyValueStore`) as a lightweight warm read cache (`packages/sync/runtime/cache.ts`, keyed at `clutch:sync:cache`), with no custom IndexedDB or native SQLite database layer. See [decision 0015](../decisions/0015-pure-effect-sql-and-stream-sync.md).
+The client sync runtime uses Effect's native `KeyValueStore` (`effect/persistence/KeyValueStore`) as a lightweight warm read cache. The cache is `packages/sync/runtime/cache.ts`, keyed at `clutch:sync:cache`. There is no custom IndexedDB or native SQLite database layer. See [decision 0015](../decisions/0015-pure-effect-sql-and-stream-sync.md).
 
 - On web, `apps/web/lib/start.ts` provides `KeyValueStore.layerStorage(() => window.localStorage)`.
 - On native and in tests, `apps/native/lib/start.ts` provides `KeyValueStore.layerMemory`.
@@ -112,9 +112,9 @@ The client sync runtime uses Effect's native `KeyValueStore` (`effect/persistenc
 
 ### The end of a session
 
-When the server ends a session with close code `4401` or `Pull` fails with `SessionEnded`, `acquireClient` in `packages/sync/ui/client-runtime.ts` clears the in-memory store (`pool.clear()`) and removes `clutch:sync:cache` from `KeyValueStore`. `clientLifetime` unmounts writable views before clearing and restarts the app cleanly. If the first `Groups` message of a pull names a different actor, `pool.confirmActor` drops the prior account's records and pulls again from sync ID 0.
+The server can end a session with close code `4401`, or `Pull` can fail with `SessionEnded`. Then `acquireClient` in `packages/sync/ui/client-runtime.ts` clears the in-memory store (`pool.clear()`) and removes `clutch:sync:cache` from `KeyValueStore`. `clientLifetime` unmounts writable views before clearing and restarts the app cleanly. If the first `Groups` message of a pull names a different actor, `pool.confirmActor` drops the prior account's records and pulls again from sync ID 0.
 
-The live sync store has three focused modules: `packages/sync/runtime/pool.ts` (reactive store and command lifecycle), `packages/sync/runtime/draft.ts` (immutable view reconciliation, snapshots and sorted IDs), and `packages/sync/runtime/cache.ts` (`KeyValueStore` warm cache). Products that need durable offline write queuing across reloads adopt the opt-in `effect/eventlog` addon.
+The live sync store has three focused modules. `packages/sync/runtime/pool.ts` holds the reactive store and command lifecycle. `packages/sync/runtime/draft.ts` holds immutable view reconciliation, snapshots and sorted IDs. `packages/sync/runtime/cache.ts` holds the `KeyValueStore` warm cache. Products that need durable offline write queuing across reloads adopt the opt-in `effect/eventlog` addon.
 
 ## Design system
 

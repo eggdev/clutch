@@ -230,11 +230,11 @@ device:
   startup, `hydrateCache` drops prior-session pending writes and skips any
   cache entry from another contract digest.
 - The engine sends no `Push` on a connection before the first `Groups` message
-  of its pull confirms the actor. When that message names another actor, the
+  of its pull confirms the actor. That message can name another actor. Then the
   store drops the confirmed records, loaded groups, position and pending writes,
   reports one sentence, and pulls again from sync ID 0.
   `packages/sync/runtime/transport-actor.test.ts` holds this.
-- An `Actors` layer that finds no session dies with `SessionEnded`, closing the
+- An `Actors` layer that finds no session dies with `SessionEnded`. This closes the
   socket with code `4401` at upgrade or on any active RPC call (`SocketEnds` in
   `packages/sync/runtime/socket-ends.server.ts`). `apps/api/src/sessions.test.ts`
   holds this.
