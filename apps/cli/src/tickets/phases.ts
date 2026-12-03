@@ -16,6 +16,7 @@ export type PhaseEntry = {
   thread: 'work' | 'own';
   provider?: string;
   model?: string;
+  workflow?: string;
   skills?: Array<string>;
   prompt: string;
   check?: string;
@@ -51,6 +52,7 @@ const entryShape: Shape = {
   thread: isOneOf(['work', 'own']),
   provider: isText,
   model: isText,
+  workflow: isText,
   skills: isList(),
   prompt: isText,
   check: isText,
@@ -158,4 +160,17 @@ export function missingSkills(file: PhaseFile, root: string) {
     (skill) =>
       !skillFolders(root).some((folder) => existsSync(path.join(folder, skill, 'SKILL.md'))),
   );
+}
+
+/**
+ * Each workflow that the phase file names and that has no `<name>.machine.ts`
+ * under `factory/workflows/`. Returns empty when the project has no `factory/workflows/` folder.
+ */
+export function missingWorkflows(file: PhaseFile, root: string) {
+  const folder = path.join(root, 'factory', 'workflows');
+  if (!existsSync(folder)) {
+    return [];
+  }
+  const named = file.phases.flatMap((entry) => (entry.workflow ? [entry.workflow] : []));
+  return [...new Set(named)].filter((name) => !existsSync(path.join(folder, `${name}.machine.ts`)));
 }

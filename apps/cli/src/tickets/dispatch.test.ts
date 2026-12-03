@@ -254,3 +254,23 @@ test('done looks the worktree up again from the work thread, and the check gets 
   expect(built.code).toBe(0);
   expect(built.json.ticket.links.at(-1)).toEqual({ kind: 'worktree', value: later });
 });
+
+test('a phase with workflow directs the thread to run clutch workflow run --ticket and phases --check validates it', async () => {
+  const phases = [
+    '  - { id: build, thread: work, workflow: implement, prompt: Build. }',
+    '  - { id: review, thread: work, workflow: ghost, prompt: Review. }',
+    '',
+  ].join('\n');
+  await using shop = await project(phaseFile('{ threads: 6, device: 2 }', phases), {
+    'factory/workflows/implement.machine.ts': '// stub\n',
+  });
+  const checked = await shop.tickets(['phases', '--check']);
+  expect(checked.code).toBe(1);
+  expect(checked.json.message).toContain('factory/workflows/ghost.machine.ts');
+
+  const { id } = await routed(shop, 'Wire workflows', 'build');
+  const calls = await shop.calls();
+  expect(defined(calls[0]).at(-1)).toContain(
+    `Run the verified workflow \`clutch workflow run implement --ticket ${id}\``,
+  );
+});

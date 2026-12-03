@@ -1,6 +1,6 @@
 import { Data, Effect } from 'effect';
 
-import { buildPrompt, loadAgent, readIssueFile, readPull } from '@/agent/prompt';
+import { buildPrompt, loadAgent, readIssueFile, readPull, readTicketRecord } from '@/agent/prompt';
 import { runAgent } from '@/agent/run';
 import type { Gh } from '@/doctor/remote';
 import type { Outcome } from '@/workflow/kernel.machine';
@@ -67,6 +67,7 @@ function commandHandler(
             CLUTCH_WORKFLOW_ROUND: String(context.round),
             CLUTCH_WORKFLOW_REVISION: String(context.revision),
             ...(context.issue === undefined ? {} : { CLUTCH_ISSUE: context.issue }),
+            ...(context.ticket === undefined ? {} : { CLUTCH_TICKET: context.ticket }),
             ...(context.pr === undefined ? {} : { CLUTCH_PR: String(context.pr) }),
             ...(context.headSha === undefined ? {} : { CLUTCH_WORKFLOW_HEAD_SHA: context.headSha }),
           },
@@ -103,9 +104,13 @@ function agentHandler(
         const issue = context.issue
           ? await readIssueFile(options.projectRoot, context.issue)
           : undefined;
+        const ticket = context.ticket
+          ? await readTicketRecord(options.projectRoot, context.ticket)
+          : undefined;
         const { pull } = context;
         const basePrompt = buildPrompt(agent, {
           ...(issue === undefined ? {} : { issue }),
+          ...(ticket === undefined ? {} : { ticket }),
           ...(pull === undefined ? {} : { pull }),
         });
         const stepHeader = [

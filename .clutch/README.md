@@ -121,10 +121,11 @@ The default phase file has entries for Triage, Build and Deploy. Planning, Desig
 
 ### Phases
 
-`.clutch/phases.yaml` tells the driver how to start each phase. Clutch ships a default, and the project owns its copy after the first sync. The file has `command`, `limits`, `work_thread` and one entry for each phase in `phases`. `command` is how an agent runs Clutch in the project, such as `mise exec -- bun run clutch`. The default is `clutch`. `tickets phases --check` exits 1 on an unknown key, an unknown phase, or a skill with no `SKILL.md` in `.agents/skills/`, `~/.claude/skills/` or `~/.agents/skills/`.
+`.clutch/phases.yaml` tells the driver how to start each phase. Clutch ships a default, and the project owns its copy after the first sync. The file has `command`, `limits`, `work_thread` and one entry for each phase in `phases`. `command` is how an agent runs Clutch in the project, such as `mise exec -- bun run clutch`. The default is `clutch`. `tickets phases --check` exits 1 on an unknown key, an unknown phase, a missing workflow under `factory/workflows/`, or a skill with no `SKILL.md` in `.agents/skills/`, `~/.claude/skills/` or `~/.agents/skills/`.
 
 - `thread: own` starts a new thread with the `provider` and `model` of the entry.
 - `thread: work` uses the one work thread of the ticket. The first work phase starts it in a new worktree from `origin/main`, on the branch `clutch/<id>-<title>`, with the model of `work_thread`. Each later work phase sends its prompt to that thread.
+- `workflow` names a verified workflow under `factory/workflows/<name>.machine.ts` (such as `plan`, `implement` or `review`). When set, the dispatched prompt directs the phase to run `<command> workflow run <name> --ticket <id>`.
 - `prompt` and `skills` make the prompt. The prompt also tells the agent to read the ticket and to end with `<command> tickets phase <id> <phase> done`.
 - `statuses` holds a prompt for a status. When `tickets phase` sets that status, the driver sends the prompt to the thread of the phase.
 - `check` is a command. `done` runs it in the worktree of the ticket, with the ticket id in `CLUTCH_TICKET`, and exits 1 with no change when it fails. When the ticket has no `worktree` link yet, `done` asks the work thread for its worktree first, since T3 Code can report it after the start.

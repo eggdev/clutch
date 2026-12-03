@@ -31,6 +31,7 @@ type StepContext = {
   readonly maxRounds: number;
   readonly root: string;
   readonly issue?: string;
+  readonly ticket?: string;
   readonly pr?: number;
   readonly headSha?: string;
   readonly pull?: Pull;
@@ -92,6 +93,7 @@ export type RunWorkflowOptions<StepIds extends string, E = never, R = never> = {
   readonly root: string;
   readonly execution?: ExecutionMode;
   readonly issue?: string;
+  readonly ticket?: string;
   readonly pr?: number;
   readonly readRoundPull?: (pr: number) => Effect.Effect<Pull, E, R>;
   readonly onRoundReset?: (
@@ -102,11 +104,11 @@ export type RunWorkflowOptions<StepIds extends string, E = never, R = never> = {
 };
 
 function roundContext(
-  options: Pick<RunWorkflowOptions<string>, 'definition' | 'root' | 'issue' | 'pr'>,
+  options: Pick<RunWorkflowOptions<string>, 'definition' | 'root' | 'issue' | 'ticket' | 'pr'>,
   state: WorkflowState,
   pull: Pull | undefined,
 ): Omit<StepContext, 'stepId'> {
-  const { definition, root, issue, pr } = options;
+  const { definition, root, issue, ticket, pr } = options;
   return {
     workflow: definition.name,
     revision: state.revision,
@@ -114,6 +116,7 @@ function roundContext(
     maxRounds: state.maxRounds,
     root,
     ...(issue === undefined ? {} : { issue }),
+    ...(ticket === undefined ? {} : { ticket }),
     ...(pr === undefined ? {} : { pr }),
     ...(pull === undefined ? {} : { pull, headSha: pull.head }),
   };

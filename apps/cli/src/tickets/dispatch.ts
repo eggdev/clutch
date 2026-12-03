@@ -74,10 +74,13 @@ function promptOf(
   file: PhaseFile,
   id: string,
   phase: string,
-  { prompt, skills = [] }: { prompt?: string; skills?: Array<string> },
+  { prompt, skills = [], workflow }: { prompt?: string; skills?: Array<string>; workflow?: string },
 ) {
   const clutch = file.command ?? 'clutch';
   return [
+    workflow
+      ? `Run the verified workflow \`${clutch} workflow run ${workflow} --ticket ${id}\` in this worktree to drive this phase.`
+      : '',
     prompt,
     skills.length > 0 ? `Use these skills: ${skills.join(', ')}.` : '',
     `Read the ticket with \`${clutch} tickets show ${id}\`. When the phase is done, run \`${clutch} tickets phase ${id} ${phase} done\`.`,

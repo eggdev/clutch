@@ -6,6 +6,8 @@ import { Effect } from 'effect';
 
 import type { Gh } from '@/doctor/remote';
 import { gitRepo } from '@/testing/git-repo';
+import { addTicket } from '@/tickets/change';
+import { openStore } from '@/tickets/store';
 import { buildDefaultHandlers, buildWorkflowHooks } from '@/workflow/handlers';
 import type { WorkflowStatus } from '@/workflow/kernel.machine';
 import { runWorkflow } from '@/workflow/runner';
@@ -137,4 +139,61 @@ test('pins the PR once per round and hands failed findings to rework before read
   expect(rework).toContain('Make repairs.');
   expect(rework).toContain('review: repair needed');
   expect(rework).toContain(original);
+});
+
+test('workflow command and agent handlers receive ticket id and ticket record', async () => {
+  await using repo = await project();
+  using store = await openStore(repo.root);
+  const created = addTicket(store, 'tester', {
+    prefix: 'CL',
+    kind: 'chore',
+    hold: false,
+    source: null,
+    title: 'Dogfood workflow ticket',
+    description: 'Verify --ticket reaches agent prompts and command env.',
+  });
+  const ticketId = created.data.id;
+  await harness(
+    repo.parent,
+    'cat > ticket-prompt.txt\nprintf "WORKFLOW_OUTCOME: pass agent-saw-ticket\\n"',
+  );
+  const ticketWorkflow: WorkflowDefinition = {
+    name: 'ticket-check',
+    description: 'Verifies ticket propagation.',
+    execution: 'sequential',
+    maxRounds: 1,
+    steps: [
+      {
+        id: 'echo',
+        dependsOn: [],
+        required: true,
+        command: ['sh', '-c', 'printf "WORKFLOW_OUTCOME: pass ticket=%s\\n" "$CLUTCH_TICKET"'],
+      },
+      {
+        id: 'agent-step',
+        dependsOn: ['echo'],
+        required: true,
+        agent: 'implement',
+      },
+    ],
+  };
+  const options = {
+    factoryRoot: path.join(repo.root, 'factory'),
+    projectRoot: repo.root,
+    env: { ...process.env, PATH: `${repo.parent}:${process.env['PATH']}` },
+  };
+  const result = await Effect.runPromise(
+    runWorkflow({
+      definition: ticketWorkflow,
+      handlers: buildDefaultHandlers(ticketWorkflow, options),
+      root: repo.root,
+      ticket: ticketId,
+    }),
+  );
+  expect(result.status).toBe('passed');
+  expect(result.trace[0]?.note).toBe(`ticket=${ticketId}`);
+  expect(result.trace[1]?.note).toBe('agent-saw-ticket');
+  const prompt = await readFile(path.join(repo.root, 'ticket-prompt.txt'), 'utf-8');
+  expect(prompt).toContain(`### Ticket \`${ticketId}\``);
+  expect(prompt).toContain('Dogfood workflow ticket');
 });
