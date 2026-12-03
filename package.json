@@ -331,8 +331,7 @@
         },
         "cache": true,
         "inputs": [
-          "{workspaceRoot}/docs/design/proposals/**/*",
-          "{workspaceRoot}/tools/check-proposals.ts"
+          "{workspaceRoot}/**/*"
         ]
       },
       "check-deploy": {

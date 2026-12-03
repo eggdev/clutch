@@ -25,15 +25,22 @@ function cookieFromResponse(response: Response): string {
     .join('; ');
 }
 
-test('without APP_ENV the API starts in production on SQLite and refuses spoofed dev headers', async () => {
-  expect(await visitThenRead({})).toEqual({
-    health: 200,
-    access: 'sign-in',
-    socket: 4401,
-    tool: 401,
-    added: false,
-  });
-}, 30_000);
+test('without APP_ENV or with misspelled env vars the API starts in production on SQLite and refuses spoofed dev headers', async () => {
+  for (const env of [
+    {},
+    { APP_EN: 'development', NODE_ENV: 'development' },
+    { APP_ACESS: 'public' },
+    { APP_ACCESS: 'sign-in' },
+  ]) {
+    expect(await visitThenRead(env)).toEqual({
+      health: 200,
+      access: 'sign-in',
+      socket: 4401,
+      tool: 401,
+      added: false,
+    });
+  }
+}, 60_000);
 
 test('production BetterAuth supports sign-up, authenticated sync and tools, sign-out socket close, and sign-in', async () => {
   const started = start({ APP_ENV: 'production' }, probeCommand);

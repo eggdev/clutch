@@ -57,6 +57,10 @@ migration passes. It runs in `validate`, in the pre-push hook and in CI.
 | CI, `main` | The commit before the push                                 |
 
 When `check-migrations` fails, restore the merged migration and write a new one.
+The check allows deleting merged migrations only when a package drops
+`drizzle.config.ts` or switches its migration dialect. `migrationToolChanged` in
+`tools/check-migrations.ts` implements this escape hatch for the
+Drizzle-to-Effect SQL move.
 
 ## One-way migrations
 
