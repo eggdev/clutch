@@ -1,5 +1,5 @@
 import { Database as SqliteDatabase } from 'bun:sqlite';
-import { existsSync, mkdirSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, renameSync, rmSync } from 'node:fs';
 import path from 'node:path';
 
 const betterAuthTables = ['user', 'session', 'account', 'verification'] as const;
@@ -56,9 +56,12 @@ export function migrateLegacyAuthTables(appDatabasePath: string, authDbPath: str
   }
 
   mkdirSync(path.dirname(authDbPath), { recursive: true });
-  const target = new SqliteDatabase(authDbPath, { create: true });
+  const tempPath = `${authDbPath}.tmp-${process.pid}`;
+  rmSync(tempPath, { force: true });
+  const target = new SqliteDatabase(tempPath, { create: true });
+  let closed = false;
   try {
-    target.run('PRAGMA journal_mode = WAL');
+    target.run('PRAGMA journal_mode = DELETE');
     target.run('PRAGMA foreign_keys = OFF');
     target.query('ATTACH DATABASE ? AS legacy').run(appDatabasePath);
     target.run('BEGIN IMMEDIATE');
@@ -77,12 +80,15 @@ export function migrateLegacyAuthTables(appDatabasePath: string, authDbPath: str
     } finally {
       target.run('DETACH DATABASE legacy');
     }
+    target.close();
+    closed = true;
+    renameSync(tempPath, authDbPath);
     return true;
   } catch (error) {
-    target.close();
-    rmSync(authDbPath, { force: true });
+    if (!closed) {
+      target.close();
+    }
+    rmSync(tempPath, { force: true });
     throw error;
-  } finally {
-    target.close();
   }
 }

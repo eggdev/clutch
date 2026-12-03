@@ -257,20 +257,32 @@ test('done looks the worktree up again from the work thread, and the check gets 
 
 test('a phase with workflow directs the thread to run clutch workflow run --ticket and phases --check validates it', async () => {
   const phases = [
+    '  - { id: planning, thread: own, workflow: plan, prompt: Plan. }',
     '  - { id: build, thread: work, workflow: implement, prompt: Build. }',
     '  - { id: review, thread: work, workflow: ghost, prompt: Review. }',
     '',
   ].join('\n');
   await using shop = await project(phaseFile('{ threads: 6, device: 2 }', phases), {
+    'factory/workflows/plan.machine.ts': '// stub\n',
     'factory/workflows/implement.machine.ts': '// stub\n',
   });
   const checked = await shop.tickets(['phases', '--check']);
   expect(checked.code).toBe(1);
   expect(checked.json.message).toContain('factory/workflows/ghost.machine.ts');
 
-  const { id } = await routed(shop, 'Wire workflows', 'build');
+  const { id } = await routed(shop, 'Wire workflows', 'planning,build,review');
+  await shop.tickets(['phase', id, 'planning', 'done']);
+  await shop.tickets(['phase', id, 'build', 'done']);
   const calls = await shop.calls();
-  expect(defined(calls[0]).at(-1)).toContain(
-    `Run the verified workflow \`clutch workflow run implement --ticket ${id}\``,
+  const planPrompt = defined(calls[0]).at(-1);
+  const buildPrompt = defined(calls[1]).at(-1);
+  const reviewPrompt = defined(calls[3]).at(-1);
+  expect(planPrompt).toContain(
+    `Run the verified workflow \`clutch workflow run plan --ticket ${id}\` to drive this phase.`,
   );
+  expect(planPrompt).not.toContain('in this worktree');
+  expect(buildPrompt).toContain(
+    `Run the verified workflow \`clutch workflow run implement --ticket ${id}\` in this worktree to drive this phase.`,
+  );
+  expect(reviewPrompt).not.toContain('Run the verified workflow');
 });

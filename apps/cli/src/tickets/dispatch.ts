@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { appendFile, mkdir } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import path from 'node:path';
@@ -74,12 +75,22 @@ function promptOf(
   file: PhaseFile,
   id: string,
   phase: string,
-  { prompt, skills = [], workflow }: { prompt?: string; skills?: Array<string>; workflow?: string },
+  {
+    prompt,
+    skills = [],
+    workflow,
+    thread,
+  }: { prompt?: string; skills?: Array<string>; workflow?: string; thread?: PhaseEntry['thread'] },
+  projectDir: string,
 ) {
   const clutch = file.command ?? 'clutch';
+  const hasWorkflow = Boolean(
+    workflow && existsSync(path.join(projectDir, 'factory', 'workflows', `${workflow}.machine.ts`)),
+  );
+  const where = thread === 'work' ? ' in this worktree' : '';
   return [
-    workflow
-      ? `Run the verified workflow \`${clutch} workflow run ${workflow} --ticket ${id}\` in this worktree to drive this phase.`
+    hasWorkflow
+      ? `Run the verified workflow \`${clutch} workflow run ${workflow} --ticket ${id}\`${where} to drive this phase.`
       : '',
     prompt,
     skills.length > 0 ? `Use these skills: ${skills.join(', ')}.` : '',
@@ -141,7 +152,7 @@ async function linkWorktree(driver: Driver, id: string, thread: string) {
 /** Starts the thread of a claimed phase, or sends the prompt to the work thread. Returns the thread id. */
 async function startThread(driver: Driver, row: { id: string; phase: string; title: string }) {
   const entry = entryOf(driver.file, row.phase) as PhaseEntry;
-  const prompt = promptOf(driver.file, row.id, row.phase, entry);
+  const prompt = promptOf(driver.file, row.id, row.phase, entry, driver.projectDir);
   const existing = entry.thread === 'work' ? workThread(driver, row.id) : null;
   if (existing) {
     await t3('thread', 'send', existing, prompt);
@@ -249,7 +260,7 @@ export async function sendStatusPrompt(driver: Driver, id: string, phase: string
     return null;
   }
   try {
-    await t3('thread', 'send', thread, promptOf(driver.file, id, phase, prompt));
+    await t3('thread', 'send', thread, promptOf(driver.file, id, phase, prompt, driver.projectDir));
     return await log(driver, { kind: 'start', ticket: id, phase, thread, reason: status });
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
