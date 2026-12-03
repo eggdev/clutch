@@ -43,11 +43,16 @@ rule. Review it in each change that adds a table.
 ## SQLite files
 
 The API stores sync and domain tables in `DATABASE_PATH` (default `.data/app.sqlite`).
-BetterAuth uses a sibling file, `<name>-auth.sqlite` (such as `.data/app-auth.sqlite`).
-Separate files keep auth transactions and sync writes from colliding on `SQLITE_BUSY_SNAPSHOT`.
-In-memory runs keep `':memory:'` for both. Backups and persistent volumes must
-cover the directory holding `DATABASE_PATH`, `<name>-auth.sqlite`, and
-`auth-secret`.
+BetterAuth uses a sibling file, `<name>-auth<ext>` (defaulting to `.sqlite` when
+`DATABASE_PATH` has no extension, such as `.data/app-auth.sqlite`). Separate
+files keep auth transactions and sync writes from colliding on `SQLITE_BUSY_SNAPSHOT`.
+In-memory runs keep `':memory:'` for both. Sync and access code reads actors
+from `Actors`, never directly from BetterAuth tables in `DATABASE_PATH`. A fresh
+template start creates both files automatically; reset local `.data/` if
+switching from an older checkout. Any downstream project adopting this split
+after launch copies `user`, `session`, `account`, and `verification` into
+`<name>-auth<ext>` once. Backups and persistent volumes must cover the directory
+holding `DATABASE_PATH`, `<name>-auth<ext>`, and `auth-secret`.
 
 ## Frozen storage contracts
 

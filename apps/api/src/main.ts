@@ -42,7 +42,7 @@ const ActorsPublic: Layer.Layer<Actors> = Layer.succeed(Actors)({
  * The composition root of the API. Both development and production run on
  * SQLite (`DATABASE_PATH`, defaulting to `.data/app.sqlite`) for sync and
  * domain tables, with BetterAuth mounted at `/api/auth/*` on its sibling
- * `<name>-auth.sqlite` file.
+ * `<name>-auth<ext>` file (`.sqlite` when `DATABASE_PATH` has no extension).
  * Production (`APP_ENV=production`, the default) runs `ActorsLive` and never
  * honors development headers. Development (`APP_ENV=development`, set by the
  * API's `dev` target) runs `ActorsDevWithAuth`, which honors real BetterAuth
