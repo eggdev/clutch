@@ -10,23 +10,12 @@ import type { Result, Run as GitHubRun } from '@tools/github/stack';
 import { parse } from 'yaml';
 
 /**
- * Deploys a green commit of `main` and proves it, from this machine.
- * `deploy:` in clutch.yaml names the command, the production URL and, when
- * production can report it, the URL of its deployed revision:
- *
- * - `deploy` deploys the tip of the remote default branch, and refuses any
- *   other commit, so it never rolls back newer work. It checks the tip
- *   out in a temporary worktree, runs the command there, waits for `revision`
- *   when set, runs optional `verify` command, and runs the core journeys on
- *   production, once more on a failure. One deploy runs at a time on the
- *   machine. It posts the result as the `deploy` commit status, for people to
- *   read. When the deploy or its proof fails, it opens one question for the
- *   owner that names the commit. It reverts nothing: the owner reverts with
- *   `bun run pr revert <number>`.
- * - `verify` runs only the post-deploy proof against the tip of the remote
- *   default branch, without re-running `deploy.command`.
- * - `check` fails a project past kickoff with a shippable app and no deploy.
- *
+ * Deploys or verifies the tip of `origin/main` from this machine. `deploy:` in
+ * clutch.yaml names `command`, `url`, and optional `revision`, `waitSeconds`,
+ * and `verify`. Refuses older commits, locks per repo, runs in a detached
+ * worktree, posts the `deploy` commit status, and asks the owner on failure.
+ * `verify` skips `command` and requires `revision`. `check` fails past kickoff
+ * with a shippable app and no `deploy:`.
  * See docs/principles/proof-gates-code.md#a-gate-with-no-proof-fails.
  */
 export type Deploy = {
@@ -94,12 +83,9 @@ async function postStatus(
   state: 'success' | 'failure',
   description: string,
 ) {
+  const args = ['gh', 'api', '--method', 'POST', `repos/${repo}/statuses/${sha}`];
   await must(run, [
-    'gh',
-    'api',
-    '--method',
-    'POST',
-    `repos/${repo}/statuses/${sha}`,
+    ...args,
     '-f',
     `state=${state}`,
     '-f',
@@ -109,9 +95,9 @@ async function postStatus(
   ]);
 }
 
-const body = (sha: string, url: string, failure: string, output: string) => `## Goal
+const body = (sha: string, url: string, failure: string, output: string, ship: boolean) => `## Goal
 
-Production at ${url} failed after the deploy of ${sha}: ${failure}
+Production at ${url} ${ship ? `failed after the deploy of ${sha}` : `failed verification for ${sha}`}: ${failure}
 
 ## Options
 
@@ -142,30 +128,24 @@ function extractRevision(text: string): string {
   }
 }
 
-/** One attempt to confirm that `url` reports `sha`. Returns null on match, else the reason. */
-async function checkRevisionOnce(url: string, sha: string) {
-  try {
-    const response = await fetch(url, { signal: AbortSignal.timeout(10_000) });
-    const reported = extractRevision(await response.text());
-    return response.ok && reported.length >= 7 && sha.startsWith(reported)
-      ? null
-      : `${url} reports ${JSON.stringify(reported.slice(0, 80))}, not ${sha}.`;
-  } catch (error) {
-    return `${url} could not be read: ${error instanceof Error ? error.message : String(error)}`;
-  }
-}
-
-/**
- * Whether production reports `sha` at the revision URL, polling up to
- * `waitSeconds` when set. With no revision URL, the journeys alone prove it.
- */
+/** Confirms production reports `sha` at `config.revision`, polling up to `waitSeconds`. */
 async function reportsRevision(config: Deploy, sha: string, pollMs = 3000) {
   if (!config.revision) {
     return null;
   }
   const deadline = Date.now() + Math.max(0, config.waitSeconds ?? 0) * 1000;
   for (;;) {
-    const problem = await checkRevisionOnce(config.revision, sha);
+    let problem: string | null;
+    try {
+      const response = await fetch(config.revision, { signal: AbortSignal.timeout(10_000) });
+      const reported = extractRevision(await response.text());
+      problem =
+        response.ok && reported.length >= 7 && sha.startsWith(reported)
+          ? null
+          : `${config.revision} reports ${JSON.stringify(reported.slice(0, 80))}, not ${sha}.`;
+    } catch (error) {
+      problem = `${config.revision} could not be read: ${error instanceof Error ? error.message : String(error)}`;
+    }
     if (problem === null || Date.now() >= deadline) {
       return problem;
     }
@@ -208,8 +188,11 @@ async function shipAndProve(
     log(failure);
     await postStatus(run, repo, sha, 'failure', status);
     const file = path.join(tmpdir(), `deploy-${sha}.md`);
-    await writeFile(file, body(sha, config.url, failure, output));
-    await ask(run, `Production failed after the deploy of ${sha.slice(0, 7)}`, file);
+    await writeFile(file, body(sha, config.url, failure, output, ship));
+    const title = ship
+      ? `Production failed after the deploy of ${sha.slice(0, 7)}`
+      : `Production verification failed for ${sha.slice(0, 7)}`;
+    await ask(run, title, file);
     return 1;
   };
   if (ship) {
@@ -239,6 +222,9 @@ async function shipAndProve(
         `The production verify command failed twice on ${config.url}.`,
         check.output,
       );
+    }
+    if (check.rerun) {
+      log('Production verify flake: it failed once and passed on the rerun.');
     }
     rerun ||= check.rerun;
   }
@@ -309,6 +295,12 @@ async function runTip(
     if (!config) {
       log('clutch.yaml names no `deploy:`. Nothing deployed.');
       return 0;
+    }
+    if (!ship && !config.revision) {
+      log(
+        'verify needs `deploy.revision` in clutch.yaml so production proves which commit is live.',
+      );
+      return 1;
     }
     const commit =
       sha === undefined

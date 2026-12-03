@@ -32,7 +32,8 @@ first pull request of a new project, deploys too.
   failure. It posts the result as the `deploy` commit status, for people to
   read.
 - Run `mise exec -- bun tools/deploy.ts verify` to prove an already-deployed
-  `origin/main` tip without re-running `deploy.command`.
+  `origin/main` tip without re-running `deploy.command`. It requires
+  `deploy.revision` so it never stamps an unverified build green.
 
 When the deploy or its proof fails, it posts a `failure` status and asks the
 owner one `needs-owner` question. It reverts nothing. The owner reverts the PR

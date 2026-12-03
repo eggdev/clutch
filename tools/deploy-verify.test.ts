@@ -78,7 +78,9 @@ test('deploy.verify runs with DEPLOY_URL and DEPLOY_SHA, retries once, and gates
     }
     return base.run(command, options);
   };
-  expect(await deploy(root, run, 'abc1234', () => {})).toBe(0);
+  const lines: Array<string> = [];
+  expect(await deploy(root, run, 'abc1234', (l) => lines.push(l))).toBe(0);
+  expect(lines).toContain('Production verify flake: it failed once and passed on the rerun.');
   expect(envs).toEqual([
     { DEPLOY_URL: 'https://x.test', DEPLOY_SHA: 'abc1234' },
     { DEPLOY_URL: 'https://x.test', DEPLOY_SHA: 'abc1234' },
@@ -94,14 +96,28 @@ test('deploy.verify runs with DEPLOY_URL and DEPLOY_SHA, retries once, and gates
   expect(broken.calls.some((c) => c.startsWith('bun tools/journeys/run.ts'))).toBe(false);
 });
 
-test('standalone verify proves production without running deploy.command', async () => {
-  const yaml = `${configured}  verify: [bun, scripts/smoke.ts]\n`;
-  const gh = fake(answers(yaml));
-  expect(await verify(root, gh.run, 'abc1234', () => {})).toBe(0);
-  expect(gh.calls).not.toContain('bun ship');
-  expect(gh.calls).toContain('bun scripts/smoke.ts');
-  expect(
-    gh.calls.some((c) => c.startsWith('bun tools/journeys/run.ts --production https://x.test')),
-  ).toBe(true);
-  expect(statuses(gh)).toEqual(['abc1234 success']);
+test('standalone verify requires deploy.revision and proves production without deploy.command', async () => {
+  const noRevLines: Array<string> = [];
+  const noRev = fake(answers(`${configured}  verify: [bun, scripts/smoke.ts]\n`));
+  expect(await verify(root, noRev.run, 'abc1234', (l) => noRevLines.push(l))).toBe(1);
+  expect(noRevLines.at(-1)).toContain('verify needs `deploy.revision`');
+  expect(statuses(noRev)).toEqual([]);
+
+  const server = Bun.serve({
+    port: 0,
+    fetch: () => Response.json({ status: 'ok', access: 'sign-in', revision: 'abc1234' }),
+  });
+  try {
+    const yaml = `${configured}  revision: http://127.0.0.1:${server.port}/health\n  verify: [bun, scripts/smoke.ts]\n`;
+    const gh = fake(answers(yaml));
+    expect(await verify(root, gh.run, 'abc1234', () => {})).toBe(0);
+    expect(gh.calls).not.toContain('bun ship');
+    expect(gh.calls).toContain('bun scripts/smoke.ts');
+    expect(
+      gh.calls.some((c) => c.startsWith('bun tools/journeys/run.ts --production https://x.test')),
+    ).toBe(true);
+    expect(statuses(gh)).toEqual(['abc1234 success']);
+  } finally {
+    await server.stop(true);
+  }
 });
