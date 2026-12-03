@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
 import { formatFinding } from '@tools/findings';
@@ -6,24 +6,23 @@ import type { Finding } from '@tools/findings';
 import ts from 'typescript';
 
 /**
- * Verifies cross-platform adapter parity between `packages/design-system/ui/web.ts`
- * and `packages/design-system/ui/native.ts`, and ensures shared component options
+ * Verifies cross-platform adapter parity between `packages/design-system/ui/web/`
+ * and `packages/design-system/ui/native/`, and ensures shared component options
  * come from one contract in `packages/design-system/ui/options.ts`.
  * See docs/contributing/decisions/0013-effectcn-adapter-design-system.md.
  */
-const webFile = 'packages/design-system/ui/web.ts';
-const nativeFile = 'packages/design-system/ui/native.ts';
+const webDir = 'packages/design-system/ui/web';
+const nativeDir = 'packages/design-system/ui/native';
 const optionsFile = 'packages/design-system/ui/options.ts';
 const optionsSpecifier = '@repo/design-system/ui/options';
 
-/** Documented platform-only value exports that do not need a counterpart on the other host. */
+/** Documented platform-only modules that do not need a counterpart on the other host. */
+export const webOnlyFiles = new Set<string>();
+export const nativeOnlyFiles = new Set<string>(['theme.ts', 'option-sheet.ts']);
+
+/** Documented platform-only value exports inside shared modules. */
 export const webOnlyExports = new Set<string>();
-export const nativeOnlyExports = new Set<string>([
-  'NativeThemeProvider',
-  'nativeThemeReads',
-  'Header',
-  'ListRow',
-]);
+export const nativeOnlyExports = new Set<string>(['ListRow']);
 
 type ParamInfo = {
   readonly optional: boolean;
@@ -164,8 +163,20 @@ function exportedOptionTypes(filePath: string): Set<string> {
   return names;
 }
 
+function componentFiles(dir: string): Array<string> {
+  return readdirSync(dir, { withFileTypes: true })
+    .filter(
+      (entry) =>
+        entry.isFile() && entry.name.endsWith('.ts') && !/\.(?:test|spec)\.ts$/u.test(entry.name),
+    )
+    .map((entry) => entry.name)
+    .toSorted();
+}
+
 function compareShared(
   name: string,
+  webFile: string,
+  nativeFile: string,
   web: ComponentExport,
   native: ComponentExport,
   declaredOptions: Set<string>,
@@ -260,13 +271,13 @@ export function checkDesignSystem(root: string): Array<Finding> {
     return [];
   }
   const findings: Array<Finding> = [];
-  for (const file of [webFile, nativeFile, optionsFile]) {
-    if (!existsSync(path.join(root, file))) {
+  for (const entry of [webDir, nativeDir, optionsFile]) {
+    if (!existsSync(path.join(root, entry))) {
       findings.push({
         id: 'design-system/missing-file',
-        file,
-        problem: `\`${file}\` is missing.`,
-        fix: `Keep \`${webFile}\`, \`${nativeFile}\` and \`${optionsFile}\` in \`packages/design-system/ui/\`.`,
+        file: entry,
+        problem: `\`${entry}\` is missing.`,
+        fix: `Keep \`${webDir}/\`, \`${nativeDir}/\` and \`${optionsFile}\` in \`packages/design-system/ui/\`.`,
       });
     }
   }
@@ -274,38 +285,68 @@ export function checkDesignSystem(root: string): Array<Finding> {
     return findings;
   }
 
-  const webExports = exportedComponents(path.join(root, webFile));
-  const nativeExports = exportedComponents(path.join(root, nativeFile));
+  const webFiles = new Set(componentFiles(path.join(root, webDir)));
+  const nativeFiles = new Set(componentFiles(path.join(root, nativeDir)));
   const declaredOptions = exportedOptionTypes(path.join(root, optionsFile));
 
-  for (const [name, web] of webExports) {
-    if (webOnlyExports.has(name)) {
+  for (const file of webFiles) {
+    if (webOnlyFiles.has(file)) {
       continue;
     }
-    const native = nativeExports.get(name);
-    if (!native) {
+    const webRel = `${webDir}/${file}`;
+    const nativeRel = `${nativeDir}/${file}`;
+    if (!nativeFiles.has(file)) {
       findings.push({
-        id: 'design-system/missing-native-export',
-        file: webFile,
-        line: web.line,
-        problem: `\`${name}\` is exported from \`${webFile}\` with no native counterpart in \`${nativeFile}\`.`,
-        fix: `Export \`${name}\` from \`${nativeFile}\` with the same options type from \`${optionsFile}\`.`,
+        id: 'design-system/missing-native-file',
+        file: webRel,
+        problem: `\`${webRel}\` has no native counterpart at \`${nativeRel}\`.`,
+        fix: `Add \`${nativeRel}\` implementing the same shared exports with options from \`${optionsFile}\`.`,
       });
       continue;
     }
-    findings.push(...compareShared(name, web, native, declaredOptions));
+    const webExports = exportedComponents(path.join(root, webRel));
+    const nativeExports = exportedComponents(path.join(root, nativeRel));
+    for (const [name, web] of webExports) {
+      if (webOnlyExports.has(name)) {
+        continue;
+      }
+      const native = nativeExports.get(name);
+      if (!native) {
+        findings.push({
+          id: 'design-system/missing-native-export',
+          file: webRel,
+          line: web.line,
+          problem: `\`${name}\` is exported from \`${webRel}\` with no native counterpart in \`${nativeRel}\`.`,
+          fix: `Export \`${name}\` from \`${nativeRel}\` with the same options type from \`${optionsFile}\`.`,
+        });
+        continue;
+      }
+      findings.push(...compareShared(name, webRel, nativeRel, web, native, declaredOptions));
+    }
+    for (const [name, native] of nativeExports) {
+      if (nativeOnlyExports.has(name) || webExports.has(name)) {
+        continue;
+      }
+      findings.push({
+        id: 'design-system/missing-web-export',
+        file: nativeRel,
+        line: native.line,
+        problem: `\`${name}\` is exported from \`${nativeRel}\` with no web counterpart in \`${webRel}\`.`,
+        fix: `Export \`${name}\` from \`${webRel}\`, or document it as native-only in \`tools/check-design-system.ts\`.`,
+      });
+    }
   }
 
-  for (const [name, native] of nativeExports) {
-    if (nativeOnlyExports.has(name) || webExports.has(name)) {
+  for (const file of nativeFiles) {
+    if (nativeOnlyFiles.has(file) || webFiles.has(file)) {
       continue;
     }
+    const nativeRel = `${nativeDir}/${file}`;
     findings.push({
-      id: 'design-system/missing-web-export',
-      file: nativeFile,
-      line: native.line,
-      problem: `\`${name}\` is exported from \`${nativeFile}\` with no web counterpart in \`${webFile}\`.`,
-      fix: `Export \`${name}\` from \`${webFile}\`, or document it as native-only in \`tools/check-design-system.ts\`.`,
+      id: 'design-system/missing-web-file',
+      file: nativeRel,
+      problem: `\`${nativeRel}\` has no web counterpart at \`${webDir}/${file}\`.`,
+      fix: `Add \`${webDir}/${file}\`, or document \`${file}\` as native-only in \`tools/check-design-system.ts\`.`,
     });
   }
 
@@ -326,7 +367,7 @@ if (import.meta.main) {
     process.exitCode = 1;
   } else {
     console.log(
-      'Web and native design-system adapters export matching shared components and options contracts.',
+      'Web and native design-system adapters export matching component files, exports and options contracts.',
     );
   }
 }

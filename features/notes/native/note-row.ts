@@ -6,7 +6,9 @@ import {
   NoteEditorMessage,
   RenameNote,
 } from '@features/notes/model/note-editor';
-import { Button, nativeThemeReads, TextField } from '@repo/design-system/ui/native';
+import { Button } from '@repo/design-system/ui/native/button';
+import { TextField } from '@repo/design-system/ui/native/text-field';
+import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import { maxTitleLength } from '@repo/notes/contract/notes';
 import { Note } from '@repo/notes/ui/note';
 import { Component } from 'effect/ui';

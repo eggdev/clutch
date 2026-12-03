@@ -7,7 +7,10 @@ import {
 } from '@features/notes/model/spaces';
 import { SpaceRow } from '@features/notes/web/space-row';
 import { generalSpaceId, maxSpaceNameLength } from '@repo/access/contract/access';
-import { Button, List, ListHeader, ListItem, Text, TextField } from '@repo/design-system/ui/web';
+import { Button } from '@repo/design-system/ui/web/button';
+import { List, ListHeader, ListItem } from '@repo/design-system/ui/web/list';
+import { Text } from '@repo/design-system/ui/web/text';
+import { TextField } from '@repo/design-system/ui/web/text-field';
 import { AsyncResult } from 'effect/reactivity';
 import { Component } from 'effect/ui';
 import { Html } from 'effect/ui/html';

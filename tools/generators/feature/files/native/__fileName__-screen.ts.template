@@ -1,5 +1,7 @@
 import * as Native from '@effect/ui-native/Native';
-import { nativeThemeReads, Screen, Text } from '@repo/design-system/ui/native';
+import { Screen } from '@repo/design-system/ui/native/screen';
+import { Text } from '@repo/design-system/ui/native/text';
+import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import { <%= propertyName %>Definition, <%= propertyName %>Logic } from '@features/<%= fileName %>/model/<%= fileName %>';
 
 export const <%= className %>Screen = Native.component({

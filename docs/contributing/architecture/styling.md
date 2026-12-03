@@ -34,29 +34,29 @@ are recorded in `packages/design-system/ui/fonts/README.md`.
 
 ## Views
 
-`web.ts` and `native.ts` expose a shared core component tier backed by one
+`ui/web/` and `ui/native/` expose per-component modules backed by one shared
 options contract in `packages/design-system/ui/options.ts`. Shared controls
 include `Button`, `TextField`, `TextArea`, `Checkbox`, `Switch`, `Select`,
 `Dialog`, `Tabs`, `Badge`, `Card`, `Alert`, `Menu`, `Spinner`, `Screen`,
 `List`, `ListItem`, `ListHeader`, `ListNote`, `Text` and `Heading`.
 
-`web.ts` wraps `effect/ui/kit` primitives with semantic `theme.css` tokens.
+`ui/web/` wraps `effect/ui/kit` primitives with semantic `theme.css` tokens.
 Fields have accessible names and 16px text. Buttons preserve keyboard focus
 while pending. Semantic HTML supplies lists, headings and landmarks.
 
-`native.ts` wraps `@effect/ui-native/kit` controls (`Pressable`, `SafeArea`,
+`ui/native/` wraps `@effect/ui-native/kit` controls (`Pressable`, `SafeArea`,
 `Switch`, `Modal`, `ActivityIndicator`) and native builders. Controls keep
 44-point touch targets and use generated style tokens. `NativeThemeProvider`
-follows `Appearance` changes and shares the active palette. Feature Models and
-commands are shared while platform views remain separate. NativeWind and
-CSS-to-native compilers are not used.
+in `ui/native/theme.ts` follows `Appearance` changes and shares the active
+palette. Feature Models and commands are shared while platform views remain
+separate. NativeWind and CSS-to-native compilers are not used.
 
 Only `packages/design-system` imports `effect/ui/kit` or `@effect/ui-native/kit`
 primitives, enforced by `repo-imports/languages` in
 `docs/contributing/architecture/primitives.yaml`. Documented exceptions cover
 screen virtualization (`VirtualList`) and the native navigation stack.
-`check-design-system` verifies export and option-type parity across `web.ts`
-and `native.ts`.
+`check-design-system` verifies file, export and option-type parity across
+`ui/web/` and `ui/native/`.
 
 Native owns the safe areas in two places. The app root draws the themed
 `Header`, which takes the top inset. Each page renders inside `Screen`,

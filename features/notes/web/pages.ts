@@ -7,7 +7,9 @@ import {
   notesSpaceId,
 } from '@features/notes/model/home';
 import { landingPage } from '@features/notes/model/landing-page';
-import { Button, Screen, Text } from '@repo/design-system/ui/web';
+import { Button } from '@repo/design-system/ui/web/button';
+import { Screen } from '@repo/design-system/ui/web/screen';
+import { Text } from '@repo/design-system/ui/web/text';
 import { Component } from 'effect/ui';
 import { Html } from 'effect/ui/html';
 

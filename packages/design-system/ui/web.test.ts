@@ -1,27 +1,22 @@
 import { expect, test } from 'bun:test';
 
-import {
-  Alert,
-  Badge,
-  Button,
-  Card,
-  Checkbox,
-  Dialog,
-  Heading,
-  List,
-  ListHeader,
-  ListItem,
-  ListNote,
-  Menu,
-  Screen,
-  Select,
-  Spinner,
-  Switch,
-  Tabs,
-  Text,
-  TextArea,
-  TextField,
-} from '@repo/design-system/ui/web';
+import { Alert } from '@repo/design-system/ui/web/alert';
+import { Badge } from '@repo/design-system/ui/web/badge';
+import { Button } from '@repo/design-system/ui/web/button';
+import { Card } from '@repo/design-system/ui/web/card';
+import { Checkbox } from '@repo/design-system/ui/web/checkbox';
+import { Dialog } from '@repo/design-system/ui/web/dialog';
+import { Heading } from '@repo/design-system/ui/web/heading';
+import { List, ListHeader, ListItem, ListNote } from '@repo/design-system/ui/web/list';
+import { Menu } from '@repo/design-system/ui/web/menu';
+import { Screen } from '@repo/design-system/ui/web/screen';
+import { Select } from '@repo/design-system/ui/web/select';
+import { Spinner } from '@repo/design-system/ui/web/spinner';
+import { Switch } from '@repo/design-system/ui/web/switch';
+import { Tabs } from '@repo/design-system/ui/web/tabs';
+import { Text } from '@repo/design-system/ui/web/text';
+import { TextArea } from '@repo/design-system/ui/web/text-area';
+import { TextField } from '@repo/design-system/ui/web/text-field';
 import { Effect, Layer, Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
 import { Html } from 'effect/ui/html';

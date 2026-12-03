@@ -110,6 +110,27 @@ test('designSystemExports maps each component to its module, platform files too'
   }
 });
 
+test('designSystemExports discovers per-component modules in ui/web/ and ui/native/', async () => {
+  const directory = await mkdtemp(path.join(tmpdir(), 'component-exports-hosts-'));
+  try {
+    await mkdir(path.join(directory, 'packages/design-system/ui/web'), { recursive: true });
+    await mkdir(path.join(directory, 'packages/design-system/ui/native'), { recursive: true });
+    await writeFile(
+      path.join(directory, 'packages/design-system/ui/web/button.ts'),
+      'export function Button() {}',
+    );
+    await writeFile(
+      path.join(directory, 'packages/design-system/ui/native/switch.ts'),
+      'export function Switch() {}',
+    );
+    const exports = designSystemExports(directory);
+    expect(exports.get('Button')).toBe('@repo/design-system/ui/web/button');
+    expect(exports.get('Switch')).toBe('@repo/design-system/ui/native/switch');
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
 test('replacement names the first component that the design system exports', () => {
   const exports = new Map([
     ['IconButton', '@repo/design-system/ui/icon-button'],

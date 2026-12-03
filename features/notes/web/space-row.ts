@@ -5,7 +5,9 @@ import {
   spaceRowLogic,
   SpaceRowMessage,
 } from '@features/notes/model/space-row';
-import { Button, ListItem, Text } from '@repo/design-system/ui/web';
+import { Button } from '@repo/design-system/ui/web/button';
+import { ListItem } from '@repo/design-system/ui/web/list';
+import { Text } from '@repo/design-system/ui/web/text';
 import { AsyncResult } from 'effect/reactivity';
 import { Component } from 'effect/ui';
 import { Html } from 'effect/ui/html';

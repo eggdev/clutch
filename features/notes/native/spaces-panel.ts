@@ -8,16 +8,12 @@ import {
 } from '@features/notes/model/spaces';
 import { SpaceRow } from '@features/notes/native/space-row';
 import { generalSpaceId, maxSpaceNameLength } from '@repo/access/contract/access';
-import {
-  Button,
-  Heading,
-  List,
-  ListHeader,
-  ListItem,
-  nativeThemeReads,
-  Text,
-  TextField,
-} from '@repo/design-system/ui/native';
+import { Button } from '@repo/design-system/ui/native/button';
+import { Heading } from '@repo/design-system/ui/native/heading';
+import { List, ListHeader, ListItem } from '@repo/design-system/ui/native/list';
+import { Text } from '@repo/design-system/ui/native/text';
+import { TextField } from '@repo/design-system/ui/native/text-field';
+import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import { AsyncResult } from 'effect/reactivity';
 import { Component } from 'effect/ui';
 

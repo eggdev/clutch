@@ -1,7 +1,7 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
 import { Locator, Play, TestHost } from 'effect/ui/testing';
-import { NativeThemeProvider } from '@repo/design-system/ui/native';
+import { NativeThemeProvider } from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import { expect, test } from 'vitest';
 

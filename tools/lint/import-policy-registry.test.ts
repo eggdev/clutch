@@ -192,8 +192,9 @@ test('effect/ui/kit and @effect/ui-native/kit are restricted to packages/design-
   expect(
     await lint({
       [registryFile]: realRegistry,
-      'packages/design-system/ui/web.ts': 'import { Button } from "effect/ui/kit";',
-      'packages/design-system/ui/native.ts': 'import { Pressable } from "@effect/ui-native/kit";',
+      'packages/design-system/ui/web/button.ts': 'import { Button } from "effect/ui/kit";',
+      'packages/design-system/ui/native/button.ts':
+        'import { Pressable } from "@effect/ui-native/kit";',
     }),
   ).toEqual([]);
 });

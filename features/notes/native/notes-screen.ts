@@ -10,20 +10,14 @@ import {
 } from '@features/notes/model/notes';
 import { NoteRow } from '@features/notes/native/note-row';
 import { SpacesPanel } from '@features/notes/native/spaces-panel';
-import {
-  Button,
-  Heading,
-  List,
-  ListHeader,
-  ListItem,
-  ListNote,
-  ListRow,
-  nativeThemeReads,
-  Screen,
-  Text,
-  TextField,
-} from '@repo/design-system/ui/native';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import { Button } from '@repo/design-system/ui/native/button';
+import { Heading } from '@repo/design-system/ui/native/heading';
+import { List, ListHeader, ListItem, ListNote, ListRow } from '@repo/design-system/ui/native/list';
+import { Screen } from '@repo/design-system/ui/native/screen';
+import { Text } from '@repo/design-system/ui/native/text';
+import { TextField } from '@repo/design-system/ui/native/text-field';
+import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import { maxTitleLength } from '@repo/notes/contract/notes';
 import type { ClientSync } from '@repo/sync/ui/client';
 import type { Router } from 'effect/ui';

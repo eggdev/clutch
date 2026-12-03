@@ -5,7 +5,8 @@ import {
   startFailureText,
   StartFailureMessage,
 } from '@repo/application/ui/start-failure';
-import { Button, Screen } from '@repo/design-system/ui/web';
+import { Button } from '@repo/design-system/ui/web/button';
+import { Screen } from '@repo/design-system/ui/web/screen';
 import { Effect, Layer } from 'effect';
 import { BrowserHost, Html } from 'effect/ui/html';
 

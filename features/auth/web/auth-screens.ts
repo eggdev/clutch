@@ -4,7 +4,11 @@ import {
   authScreenDefinition,
   authScreenLogic,
 } from '@features/auth/model/auth';
-import { Button, List, ListItem, Screen, Text, TextField } from '@repo/design-system/ui/web';
+import { Button } from '@repo/design-system/ui/web/button';
+import { List, ListItem } from '@repo/design-system/ui/web/list';
+import { Screen } from '@repo/design-system/ui/web/screen';
+import { Text } from '@repo/design-system/ui/web/text';
+import { TextField } from '@repo/design-system/ui/web/text-field';
 import { Component } from 'effect/ui';
 import { Html } from 'effect/ui/html';
 

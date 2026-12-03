@@ -1,32 +1,24 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
-import {
-  Alert,
-  Badge,
-  Button,
-  Card,
-  Checkbox,
-  Dialog,
-  Header,
-  Heading,
-  List,
-  ListHeader,
-  ListItem,
-  ListNote,
-  ListRow,
-  Menu,
-  NativeThemeProvider,
-  Screen,
-  Select,
-  Spinner,
-  Switch,
-  Tabs,
-  Text,
-  TextArea,
-  TextField,
-  nativeThemeReads,
-} from '@repo/design-system/ui/native';
 import { nativeTokens } from '@repo/design-system/ui/native-tokens';
+import { Alert } from '@repo/design-system/ui/native/alert';
+import { Badge } from '@repo/design-system/ui/native/badge';
+import { Button } from '@repo/design-system/ui/native/button';
+import { Card } from '@repo/design-system/ui/native/card';
+import { Checkbox } from '@repo/design-system/ui/native/checkbox';
+import { Dialog } from '@repo/design-system/ui/native/dialog';
+import { Heading } from '@repo/design-system/ui/native/heading';
+import { List, ListHeader, ListItem, ListNote, ListRow } from '@repo/design-system/ui/native/list';
+import { Menu } from '@repo/design-system/ui/native/menu';
+import { Screen } from '@repo/design-system/ui/native/screen';
+import { Select } from '@repo/design-system/ui/native/select';
+import { Spinner } from '@repo/design-system/ui/native/spinner';
+import { Switch } from '@repo/design-system/ui/native/switch';
+import { Tabs } from '@repo/design-system/ui/native/tabs';
+import { Text } from '@repo/design-system/ui/native/text';
+import { TextArea } from '@repo/design-system/ui/native/text-area';
+import { TextField } from '@repo/design-system/ui/native/text-field';
+import { Header, NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
 import { Locator, Play, TestHost } from 'effect/ui/testing';

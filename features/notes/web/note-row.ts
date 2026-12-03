@@ -5,7 +5,8 @@ import {
   NoteEditorMessage,
   RenameNote,
 } from '@features/notes/model/note-editor';
-import { Button, TextField } from '@repo/design-system/ui/web';
+import { Button } from '@repo/design-system/ui/web/button';
+import { TextField } from '@repo/design-system/ui/web/text-field';
 import { maxTitleLength } from '@repo/notes/contract/notes';
 import { Note } from '@repo/notes/ui/note';
 import { Component } from 'effect/ui';

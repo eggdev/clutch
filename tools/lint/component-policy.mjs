@@ -70,7 +70,8 @@ export function exportedNames(source) {
 
 /**
  * Each component that the design system exports, mapped to its import path.
- * A platform file such as `slider.native.tsx` shares the path of `slider.tsx`.
+ * A platform file such as `slider.native.tsx` shares the path of `slider.tsx`,
+ * and host folders (`web/`, `native/`) map to `@repo/design-system/ui/<host>/<name>`.
  */
 export function designSystemExports(repositoryRoot) {
   const folder = path.join(repositoryRoot, designSystemFolder);
@@ -78,17 +79,28 @@ export function designSystemExports(repositoryRoot) {
   if (!existsSync(folder)) {
     return found;
   }
-  const files = readdirSync(folder)
-    .filter((file) => /\.tsx?$/u.test(file) && !/\.(?:test|spec)\.tsx?$/u.test(file))
-    .toSorted();
-  for (const file of files) {
-    const module = file.replace(/(?:\.(?:native|web|ios|android))?\.tsx?$/u, '');
-    for (const name of exportedNames(readFileSync(path.join(folder, file), 'utf-8'))) {
-      if (!found.has(name)) {
-        found.set(name, `@repo/design-system/ui/${module}`);
+  const scan = (dir, prefix = '') => {
+    const entries = readdirSync(dir, { withFileTypes: true }).toSorted((a, b) =>
+      a.name.localeCompare(b.name),
+    );
+    for (const entry of entries) {
+      if (entry.isDirectory() && (entry.name === 'web' || entry.name === 'native')) {
+        scan(path.join(dir, entry.name), `${entry.name}/`);
+      } else if (
+        entry.isFile() &&
+        /\.tsx?$/u.test(entry.name) &&
+        !/\.(?:test|spec)\.tsx?$/u.test(entry.name)
+      ) {
+        const module = `${prefix}${entry.name.replace(/(?:\.(?:native|web|ios|android))?\.tsx?$/u, '')}`;
+        for (const name of exportedNames(readFileSync(path.join(dir, entry.name), 'utf-8'))) {
+          if (!found.has(name)) {
+            found.set(name, `@repo/design-system/ui/${module}`);
+          }
+        }
       }
     }
-  }
+  };
+  scan(folder);
   return found;
 }
 

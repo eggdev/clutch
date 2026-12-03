@@ -6,7 +6,10 @@ import {
   spaceRowLogic,
   SpaceRowMessage,
 } from '@features/notes/model/space-row';
-import { Button, ListItem, nativeThemeReads, Text } from '@repo/design-system/ui/native';
+import { Button } from '@repo/design-system/ui/native/button';
+import { ListItem } from '@repo/design-system/ui/native/list';
+import { Text } from '@repo/design-system/ui/native/text';
+import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import { AsyncResult } from 'effect/reactivity';
 import { Component } from 'effect/ui';
 

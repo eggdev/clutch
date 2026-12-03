@@ -8,15 +8,10 @@ import {
 } from '@features/notes/model/notes';
 import { NoteRow } from '@features/notes/web/note-row';
 import { SpacesPanel } from '@features/notes/web/spaces-panel';
-import {
-  Button,
-  List,
-  ListHeader,
-  ListItem,
-  ListNote,
-  Screen,
-  TextField,
-} from '@repo/design-system/ui/web';
+import { Button } from '@repo/design-system/ui/web/button';
+import { List, ListHeader, ListItem, ListNote } from '@repo/design-system/ui/web/list';
+import { Screen } from '@repo/design-system/ui/web/screen';
+import { TextField } from '@repo/design-system/ui/web/text-field';
 import { maxTitleLength } from '@repo/notes/contract/notes';
 import { Component } from 'effect/ui';
 import { Html } from 'effect/ui/html';

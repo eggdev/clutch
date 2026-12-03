@@ -224,11 +224,11 @@ languages:
     files:
       - /apps/native/
   - imports: ^effect/ui/kit(?:/|$)
-    where: '`packages/design-system` only; import shared controls from `@repo/design-system/ui/web`'
+    where: '`packages/design-system` only; import shared controls from `@repo/design-system/ui/web/<component>`'
     primitives:
       - design-system
   - imports: ^@effect/ui-native/kit(?:/|$)
-    where: '`packages/design-system` only; import shared controls from `@repo/design-system/ui/native`'
+    where: '`packages/design-system` only; import shared controls from `@repo/design-system/ui/native/<component>`'
     primitives:
       - design-system
   - imports: ^effect(?:/|$)

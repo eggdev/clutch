@@ -13,7 +13,7 @@ The [application owner](./application.md) composes one scoped runtime over those
 | Reads                | `Query.StreamService` watching the live sync store            |
 | Writes               | `Command.Service` calls the store through `ClientSync`        |
 | Warm read cache      | Effect `KeyValueStore` (Web Storage on web, memory on native) |
-| Reusable views       | `packages/design-system/ui/web.ts` and `native.ts`            |
+| Reusable views       | `packages/design-system/ui/web/` and `native/`                |
 
 ## One shape on both hosts
 

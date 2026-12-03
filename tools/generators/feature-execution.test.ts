@@ -27,7 +27,7 @@ const proof = `import { HtmlLocator, HtmlPlay } from 'effect/ui/html/testing';
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
 import { Locator, Play, TestHost } from 'effect/ui/testing';
-import { NativeThemeProvider } from '@repo/design-system/ui/native';
+import { NativeThemeProvider } from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import { expect, test } from 'vitest';
 import { ProofScreen as Web } from '@features/proof/web/proof-screen';
@@ -62,7 +62,7 @@ test('a generated feature extends its shared behavior once and executes on both 
   for (const platform of ['web', 'native']) {
     const file = `features/proof/${platform}/proof-screen.ts`;
     const source = tree.read(file, 'utf-8') ?? '';
-    const imports = `import { Component } from 'effect/ui';\nimport { AsyncResult } from 'effect/reactivity';\nimport { ProofMessage, proofLayers } from '@features/proof/model/proof';\nimport { Button } from '@repo/design-system/ui/${platform}';\n`;
+    const imports = `import { Component } from 'effect/ui';\nimport { AsyncResult } from 'effect/reactivity';\nimport { ProofMessage, proofLayers } from '@features/proof/model/proof';\nimport { Button } from '@repo/design-system/ui/${platform}/button';\n`;
     const additions =
       platform === 'web'
         ? `Button(h, { label: 'Increment', onPress: ProofMessage.Clicked() }), h.p.children(String(model.value)), AsyncResult.match(h.queries.info, { onInitial: () => null, onFailure: () => null, onSuccess: ({ value }) => h.p.children(value) })`

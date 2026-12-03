@@ -4,16 +4,12 @@ import * as NativeRouter from '@effect/ui-native/NativeRouter';
 import { AuthScreen } from '@features/auth/native/pages';
 import { Home, notesPage } from '@features/notes/native/pages';
 import { AppRoute } from '@repo/application/ui/routes';
-import {
-  Button,
-  Header,
-  Heading,
-  NativeThemeProvider,
-  nativeThemeReads,
-  Screen,
-  Text,
-} from '@repo/design-system/ui/native';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import { Button } from '@repo/design-system/ui/native/button';
+import { Heading } from '@repo/design-system/ui/native/heading';
+import { Screen } from '@repo/design-system/ui/native/screen';
+import { Text } from '@repo/design-system/ui/native/text';
+import { Header, NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import { AuthClientNoop } from '@repo/identity/ui/auth';
 import { Reports } from '@repo/sync/ui/reports';
 import { Effect, Schema } from 'effect';

@@ -5,17 +5,14 @@ import {
   authScreenDefinition,
   authScreenLogic,
 } from '@features/auth/model/auth';
-import {
-  Button,
-  Heading,
-  List,
-  ListItem,
-  nativeThemeReads,
-  Screen,
-  Text,
-  TextField,
-} from '@repo/design-system/ui/native';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import { Button } from '@repo/design-system/ui/native/button';
+import { Heading } from '@repo/design-system/ui/native/heading';
+import { List, ListItem } from '@repo/design-system/ui/native/list';
+import { Screen } from '@repo/design-system/ui/native/screen';
+import { Text } from '@repo/design-system/ui/native/text';
+import { TextField } from '@repo/design-system/ui/native/text-field';
+import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import { Component } from 'effect/ui';
 
 export const AuthScreen = Native.component({
