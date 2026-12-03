@@ -40,20 +40,20 @@ test('on a clash the template value wins, and each clash is recorded with both v
     packageManager: 'bun@1.4.2',
     scripts: { lint: 'nx run-many -t lint' },
     devDependencies: { typescript: '~6.0.3' },
-    nx: { targets: { build: { options: { command: 'tsgo -b' } } } },
+    nx: { targets: { build: { options: { command: 'tsrs -b' } } } },
   };
   expect(mergePackageJson(project, template)).toEqual({
     manifest: {
       packageManager: 'bun@1.4.2',
       scripts: { test: 'jest', lint: 'nx run-many -t lint' },
       devDependencies: { typescript: '~6.0.3' },
-      nx: { targets: { build: { executor: 'nx:run-commands', options: { command: 'tsgo -b' } } } },
+      nx: { targets: { build: { executor: 'nx:run-commands', options: { command: 'tsrs -b' } } } },
     },
     conflicts: [
       { path: 'packageManager', project: 'pnpm@10.4.0', template: 'bun@1.4.2' },
       { path: 'scripts.lint', project: 'eslint .', template: 'nx run-many -t lint' },
       { path: 'devDependencies.typescript', project: '~5.8.0', template: '~6.0.3' },
-      { path: 'nx.targets.build.options.command', project: 'vite build', template: 'tsgo -b' },
+      { path: 'nx.targets.build.options.command', project: 'vite build', template: 'tsrs -b' },
     ],
   });
 });

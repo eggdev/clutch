@@ -18,7 +18,7 @@
           "buildDepsName": "build-deps",
           "watchDepsName": "watch-deps"
         },
-        "compiler": "tsgo"
+        "compiler": "tsrs"
       }
     },
     {

@@ -43,7 +43,7 @@
       "typecheck": {
         "executor": "nx:run-commands",
         "options": {
-          "command": "tsgo --build apps/native/tsconfig.json"
+          "command": "tsrs --build apps/native/tsconfig.json"
         }
       },
       "dev": {

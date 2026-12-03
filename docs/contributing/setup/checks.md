@@ -364,8 +364,8 @@ count does not vary between runs, so it takes one sample. See
 
 ## Tools
 
-- Typechecks use TSGo (`@typescript/native-preview`). Keep `typescript` only for
-  tools that need its JavaScript compiler API.
+- Typechecks use `tsrs`. Keep `typescript` only for tools that need its
+  JavaScript compiler API.
 - Lint uses Oxlint for code and Stylelint for CSS. Formatting uses Oxfmt.
 - The lint rules and how each one is chosen are on
   [lint rules](./lint-rules.md).

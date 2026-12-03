@@ -131,7 +131,7 @@ export async function typeErrorsOf(
       }),
     );
     const run = Bun.spawnSync([
-      path.join(root, 'node_modules/.bin/tsgo'),
+      path.join(root, 'node_modules/.bin/tsrs'),
       '-p',
       path.join(folder, 'tsconfig.json'),
       // Plain output: colors would split the `error TS` text that this helper reads.

@@ -256,7 +256,7 @@ invariants: []
 exceptions:
   - rule: aliases-only
     file: '/apps/web/vite\.config\.ts$'
-    imports: '^\./lib/(?:boot-script|chunk-modules)\.ts$'
+    imports: '^\./lib/(?:boot-script|chunk-modules|tsrs-checker)\.ts$'
     reason: Vite loads its configuration before the application aliases exist.
   - rule: languages
     file: '/features/notes/web/notes-screen\.ts$'

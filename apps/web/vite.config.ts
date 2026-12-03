@@ -3,10 +3,10 @@ import path from 'node:path';
 
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'vite';
-import { checker } from 'vite-plugin-checker';
 
 import { bootScript } from './lib/boot-script.ts';
 import { chunkModules } from './lib/chunk-modules.ts';
+import { tsrsChecker } from './lib/tsrs-checker.ts';
 
 const root = path.resolve(import.meta.dirname, '../..');
 const project: string = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf-8')).name;
@@ -45,10 +45,7 @@ export default defineConfig({
   build: { outDir: 'dist/client', manifest: true },
   plugins: [
     tailwindcss(),
-    checker({
-      typescript: { buildMode: true, tsconfigPath: 'tsconfig.json' },
-      overlay: { initialIsOpen: 'error', badge: false },
-    }),
+    tsrsChecker(root),
     chunkModules(root),
     {
       name: 'clutch:boot-document',

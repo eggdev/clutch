@@ -60,11 +60,11 @@ export async function checkVendorLeaks(root: string): Promise<Array<string>> {
   const projects = names.map((name) => `packages/${name}/tsconfig.lib.json`);
   if (projects.length) {
     const build = Bun.spawnSync(
-      [path.join(root, 'node_modules/.bin/tsgo'), '--build', ...projects],
+      [path.join(root, 'node_modules/.bin/tsrs'), '--build', ...projects],
       { cwd: root },
     );
     if (build.exitCode !== 0) {
-      return [`tsgo --build failed. Run \`mise exec -- bun run check\` for the type errors.`];
+      return [`tsrs --build failed. Run \`mise exec -- bun run check\` for the type errors.`];
     }
   }
   return findVendorLeaks(root);
