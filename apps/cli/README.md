@@ -527,6 +527,9 @@ automerge: # optional
 deploy: # optional: the production deploy and the URL that proves it
   command: [bun, run, deploy]
   url: https://example.com
+  revision: https://example.com/health # optional: plain-text SHA or JSON { revision } (GET /health with APP_REVISION)
+  waitSeconds: 90 # optional: seconds to poll revision while a rollout warms up
+  verify: [bun, scripts/smoke.ts] # optional: extra post-deploy check with DEPLOY_URL and DEPLOY_SHA
 autoRevert: # optional
   watch: [production] # unused: the Auto-revert workflow is gone
 pr: # optional

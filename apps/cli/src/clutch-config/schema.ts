@@ -86,6 +86,9 @@ const Input = Schema.Struct({
     Schema.Struct({
       command: strings.check(Schema.isMinLength(1)),
       url: string.check(Schema.isPattern(/^https:\/\//u)),
+      revision: optional(string.check(Schema.isPattern(/^https:\/\//u))),
+      verify: optional(strings.check(Schema.isMinLength(1))),
+      waitSeconds: optional(positive),
     }),
   ),
   pr: optional(Schema.Struct({ branchPrefix: string.check(Schema.isPattern(/^[\w./-]+$/u)) })),
