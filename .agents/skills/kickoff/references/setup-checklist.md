@@ -47,7 +47,7 @@ first feature looks like.
 | Storage | One Postgres for all tenants / one for each tenant; the region when data residency matters | One Postgres, in the hosting region |
 | Platforms | Web (Effect UI on Vite) / iOS (Effect UI on Expo) / Android / a combination | Web and iOS |
 | Hosting | The host of the API and the web app, its price at the owner's scale, and its deploy command and URL | Researched: two or three hosts, one proposed |
-| Factory | The stage agents in `factory/` run on a machine of the owner's / not now | Not now |
+| Factory | Keep the stage agents and verified workflows in `factory/` (configure `factory/runners/`) / remove | Keep |
 
 "Public, no sign-in" is a supported choice: the API runs in public mode (see
 [request-context.md](../../../../docs/contributing/architecture/request-context.md)).

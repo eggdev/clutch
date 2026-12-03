@@ -185,13 +185,9 @@ strip:
     # A machine-wide service. A project uses the local CI of its Clutch checkout: see
     # "Add a repository" in apps/local-ci/README.md.
     - apps/local-ci/
-    # The stage agents, runners, models, scorers and benchmarks. A project that runs the
-    # factory restores the tree in kickoff: `git checkout <root commit> -- factory/`, then
-    # deletes factory/benchmarks/, which pins Clutch's own commits.
-    - factory/
-    # It loads the workflows of factory/, which the line above removes. The strip also drops
-    # the factory/ entries of LemmaScript-files.txt.
-    - apps/cli/src/workflow/builtin-workflows.test.ts
+    # Clutch's benchmark suites pin Clutch's own commits, so strip removes them while keeping
+    # factory/workflows/, factory/agents/, factory/scorers/, factory/models.yaml and runners.
+    - factory/benchmarks/
     # It installs from Clutch's release tags, which a template copy does not have.
     - tools/release/fresh-project.test.ts
     # Clutch's delivery metrics for eggdev/clutch. `clutch metrics` writes the project's own.
@@ -216,6 +212,15 @@ strip:
     - .clutch/friction.jsonl
     # Clutch's pending changesets. The project's first release is its own.
     - .changeset/
+  # Written with generic starter content by `tools/kickoff-strip.ts` (`list.strip.write`) after remove/empty.
+  write:
+    # Replace Clutch's DGX Spark runner with a clean local runner so every agent's
+    # `runner: spark` reference passes factory check out of the box without Clutch host IDs.
+    factory/runners/spark.yaml: |
+      description: Local development machine. Replace with the machine that runs stage agents.
+      machine: local
+      t3_environment: local
+      workspace: worktree
   config:
     # Keys removed from clutch.yaml: Clutch's fleet, its owner handle and its size exceptions.
     drop:
@@ -235,10 +240,6 @@ strip:
       capabilities.factory_observability:
         status: waived
         reason: The project records its own delivery metrics once it merges pull requests.
-      # The strip removes factory/. A project that restores it sets this back to adopted.
-      capabilities.factory_as_code:
-        status: waived
-        reason: The project has no factory tree until kickoff restores it for a project that runs the factory.
       # Local CI of the Clutch checkout runs and posts the agent review, outside this repository,
       # so doctor finds no review code here.
       capabilities.ai_review_bot:
