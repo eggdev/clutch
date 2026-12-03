@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
@@ -7,7 +7,7 @@ import { AuthBetterAuth, resolveAuthSecret } from '@repo/identity/runtime/better
 import { Auth } from '@repo/identity/service/auth';
 import { Effect, Option } from 'effect';
 
-import { authDatabasePath, migrateLegacyAuthTables } from '@/auth-db';
+import { authDatabasePath } from '@/auth-db';
 
 test('authDatabasePath places BetterAuth beside file databases and keeps :memory:', () => {
   expect(authDatabasePath(':memory:')).toBe(':memory:');
@@ -15,20 +15,19 @@ test('authDatabasePath places BetterAuth beside file databases and keeps :memory
   expect(authDatabasePath('/var/lib/clutch/prod.db')).toBe('/var/lib/clutch/prod-auth.db');
 });
 
-test('migrateLegacyAuthTables copies existing users and sessions into the sibling auth database', async () => {
-  const dir = mkdtempSync(path.join(tmpdir(), 'clutch-auth-migrate-'));
+test('BetterAuth runs fresh sign-up and session lookup in the sibling auth database', async () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'clutch-auth-db-'));
   try {
     const appDb = path.join(dir, 'app.sqlite');
     const authDb = authDatabasePath(appDb);
     const secret = resolveAuthSecret(appDb);
     const origin = 'http://127.0.0.1:4111';
 
-    // Seed a user and active session inside a legacy single-file app.sqlite.
-    const cookie = await Effect.runPromise(
+    await Effect.runPromise(
       Effect.scoped(
         Effect.gen(function* () {
           const auth = yield* Auth;
-          const res = yield* auth.handleRequest(
+          const signUp = yield* auth.handleRequest(
             new Request(`${origin}/api/auth/sign-up/email`, {
               method: 'POST',
               headers: { 'content-type': 'application/json', origin },
@@ -39,40 +38,19 @@ test('migrateLegacyAuthTables copies existing users and sessions into the siblin
               }),
             }),
           );
-          expect(res.status).toBe(200);
-          return res.headers
+          expect(signUp.status).toBe(200);
+          const cookie = signUp.headers
             .getSetCookie()
             .map((entry) => entry.split(';')[0] ?? '')
             .join('; ');
-        }).pipe(Effect.provide(AuthBetterAuth({ databasePath: appDb, secret, baseURL: origin }))),
-      ),
-    );
-
-    expect(migrateLegacyAuthTables(appDb, authDb)).toBe(true);
-    // Second call is a no-op once the sibling database exists.
-    expect(migrateLegacyAuthTables(appDb, authDb)).toBe(false);
-
-    // Existing session cookie and password sign-in both work against the migrated auth database.
-    await Effect.runPromise(
-      Effect.scoped(
-        Effect.gen(function* () {
-          const auth = yield* Auth;
           const actor = yield* auth.sessionFromHeaders({ cookie });
           expect(Option.isSome(actor)).toBe(true);
-          const signIn = yield* auth.handleRequest(
-            new Request(`${origin}/api/auth/sign-in/email`, {
-              method: 'POST',
-              headers: { 'content-type': 'application/json', origin },
-              body: JSON.stringify({
-                email: 'grace@clutch.test',
-                password: 'correct-horse-battery-staple',
-              }),
-            }),
-          );
-          expect(signIn.status).toBe(200);
         }).pipe(Effect.provide(AuthBetterAuth({ databasePath: authDb, secret, baseURL: origin }))),
       ),
     );
+
+    expect(existsSync(authDb)).toBe(true);
+    expect(existsSync(appDb)).toBe(false);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

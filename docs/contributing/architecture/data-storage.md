@@ -43,13 +43,11 @@ rule. Review it in each change that adds a table.
 ## SQLite files
 
 The API stores sync and domain tables in `DATABASE_PATH` (default `.data/app.sqlite`).
-BetterAuth uses a sibling SQLite file, `<name>-auth.sqlite` (for example `.data/app-auth.sqlite`),
-so auth transactions and sync writes never collide on WAL snapshots (`SQLITE_BUSY_SNAPSHOT`).
-In-memory runs keep `':memory:'` for both. On startup, `migrateLegacyAuthTables`
-in `apps/api/src/auth-db.ts` copies any legacy BetterAuth tables from
-`DATABASE_PATH` into `<name>-auth.sqlite` once. Backups and persistent volumes
-must cover the parent directory containing `DATABASE_PATH`, `<name>-auth.sqlite`,
-and `auth-secret`.
+BetterAuth uses a sibling file, `<name>-auth.sqlite` (such as `.data/app-auth.sqlite`).
+Separate files keep auth transactions and sync writes from colliding on `SQLITE_BUSY_SNAPSHOT`.
+In-memory runs keep `':memory:'` for both. Backups and persistent volumes must
+cover the directory holding `DATABASE_PATH`, `<name>-auth.sqlite`, and
+`auth-secret`.
 
 ## Frozen storage contracts
 

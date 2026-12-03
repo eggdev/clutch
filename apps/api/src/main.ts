@@ -14,7 +14,7 @@ import { DatabaseSqlite } from '@repo/sync/runtime/database.server';
 import { SessionEnded, sessionEndedCode } from '@repo/sync/types/session-ended';
 import { Config, Effect, Layer, Option } from 'effect';
 
-import { authDatabasePath, migrateLegacyAuthTables } from '@/auth-db';
+import { authDatabasePath } from '@/auth-db';
 import { api } from '@/server';
 import type { TestPackage } from '@/server';
 
@@ -42,7 +42,7 @@ const ActorsPublic: Layer.Layer<Actors> = Layer.succeed(Actors)({
  * The composition root of the API. Both development and production run on
  * SQLite (`DATABASE_PATH`, defaulting to `.data/app.sqlite`) for sync and
  * domain tables, with BetterAuth mounted at `/api/auth/*` on its sibling
- * `<name>-auth.sqlite` file (migrating any legacy auth tables on first start).
+ * `<name>-auth.sqlite` file.
  * Production (`APP_ENV=production`, the default) runs `ActorsLive` and never
  * honors development headers. Development (`APP_ENV=development`, set by the
  * API's `dev` target) runs `ActorsDevWithAuth`, which honors real BetterAuth
@@ -86,10 +86,8 @@ const app = (more: ReadonlyArray<TestPackage>) =>
             .map((entry) => entry.trim())
             .filter((entry) => entry.length > 0),
       });
-      const authDbPath = authDatabasePath(databasePath);
-      migrateLegacyAuthTables(databasePath, authDbPath);
       const authLayer = AuthBetterAuth({
-        databasePath: authDbPath,
+        databasePath: authDatabasePath(databasePath),
         secret: resolveAuthSecret(databasePath, Option.getOrUndefined(explicitSecret)),
         baseURL,
         allowLocalhostOrigins: !production,
