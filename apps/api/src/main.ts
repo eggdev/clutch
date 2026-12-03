@@ -14,6 +14,7 @@ import { DatabaseSqlite } from '@repo/sync/runtime/database.server';
 import { SessionEnded, sessionEndedCode } from '@repo/sync/types/session-ended';
 import { Config, Effect, Layer, Option } from 'effect';
 
+import { authDatabasePath, migrateLegacyAuthTables } from '@/auth-db';
 import { api } from '@/server';
 import type { TestPackage } from '@/server';
 
@@ -38,28 +39,16 @@ const ActorsPublic: Layer.Layer<Actors> = Layer.succeed(Actors)({
 });
 
 /**
- * BetterAuth keeps its own SQLite file beside the app database so concurrent
- * BetterAuth transactions and sync writes never collide on WAL snapshots
- * (`SQLITE_BUSY_SNAPSHOT`).
- */
-function authDatabasePath(databasePath: string): string {
-  if (databasePath === ':memory:') {
-    return ':memory:';
-  }
-  const parsed = path.parse(databasePath);
-  return path.join(parsed.dir, `${parsed.name}-auth${parsed.ext || '.sqlite'}`);
-}
-
-/**
  * The composition root of the API. Both development and production run on
- * SQLite (`DATABASE_PATH`, defaulting to `.data/app.sqlite`) with BetterAuth
- * mounted at `/api/auth/*`. Production (`APP_ENV=production`, the default)
- * runs `ActorsLive` and never honors development headers. Development
- * (`APP_ENV=development`, set by the API's `dev` target) runs
- * `ActorsDevWithAuth`, which honors real BetterAuth cookies first and falls
- * back to development headers or cookies when none is present.
- * `APP_ACCESS=public` runs `ActorsPublic` in either environment for a product
- * with no sign-in.
+ * SQLite (`DATABASE_PATH`, defaulting to `.data/app.sqlite`) for sync and
+ * domain tables, with BetterAuth mounted at `/api/auth/*` on its sibling
+ * `<name>-auth.sqlite` file (migrating any legacy auth tables on first start).
+ * Production (`APP_ENV=production`, the default) runs `ActorsLive` and never
+ * honors development headers. Development (`APP_ENV=development`, set by the
+ * API's `dev` target) runs `ActorsDevWithAuth`, which honors real BetterAuth
+ * cookies first and falls back to development headers or cookies when none is
+ * present. `APP_ACCESS=public` runs `ActorsPublic` in either environment for a
+ * product with no sign-in.
  */
 const app = (more: ReadonlyArray<TestPackage>) =>
   Layer.unwrap(
@@ -97,8 +86,10 @@ const app = (more: ReadonlyArray<TestPackage>) =>
             .map((entry) => entry.trim())
             .filter((entry) => entry.length > 0),
       });
+      const authDbPath = authDatabasePath(databasePath);
+      migrateLegacyAuthTables(databasePath, authDbPath);
       const authLayer = AuthBetterAuth({
-        databasePath: authDatabasePath(databasePath),
+        databasePath: authDbPath,
         secret: resolveAuthSecret(databasePath, Option.getOrUndefined(explicitSecret)),
         baseURL,
         allowLocalhostOrigins: !production,

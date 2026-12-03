@@ -113,10 +113,12 @@ When the owner says "log this" in any thread, the agent runs `clutch tickets add
 
 ### The first phases
 
-The default phase file has entries for Triage, Build and Deploy. Planning, Design and Review have none yet, so a ticket that needs one waits.
+The default phase file has entries for Triage, Planning, Build, Review and Deploy. Design has none yet, so a ticket that needs Design waits.
 
-- Triage runs in a short thread of its own and changes no code. It fills the requirements from the description and the code, and never guesses a part that needs the owner's judgment. It writes the route with `route`. A route with `planning` or `design` holds the ticket with a reason.
-- Build is the first phase of the work thread, in a new worktree. It follows the `deliver` skill through "Verify and finalize". Its check is `validate`. A change that passes the pull request size limit becomes more than one branch, in order.
+- Triage runs in a short thread of its own and changes no code. It fills the requirements from the description and the code, and never guesses a part that needs the owner's judgment. It writes the route with `route`. A route with `design` holds the ticket with a reason.
+- Planning runs in a thread of its own via the verified `plan` workflow (`clutch workflow run plan --ticket <id>`). It scopes requirements and writes acceptance criteria back to the ticket.
+- Build is the first phase of the work thread, in a new worktree, via the verified `implement` workflow (`clutch workflow run implement --ticket <id>`). It follows the `deliver` skill through "Verify and finalize". Its check is `validate`. A change that passes the pull request size limit becomes more than one branch, in order.
+- Review runs in the work thread via the verified `review` workflow (`clutch workflow run review --ticket <id>`). Its check is `validate`.
 - Deploy opens a pull request for each branch, as one stack, and links each one to the ticket. It babysits the stack and merges it from the bottom up with `pr merge`, with no `--owner`. When `pr merge` cannot merge, it sets the phase to `blocked`. Its check is `tickets merged`, so the ticket is done when its whole stack is on `main`.
 
 ### Phases
