@@ -114,9 +114,9 @@ full gate.
    and commit the result as `chore: strip Clutch records`. The strip reaches
    `main` with the first feature, in one pull request.
    `gh repo create --template` copies Clutch's tracker, friction log,
-   changelog, pending changesets, fleet, baselines, local CI and the factory
-   tree. The script applies `strip:` in
-   `clutch.files.yaml`. It names the project and its ticket prefix in
+   changelog, pending changesets, fleet, baselines, local CI and benchmarks.
+   The script applies `strip:` in `clutch.files.yaml` (keeping `factory/` minus
+   `factory/benchmarks/`, with a generic local `factory/runners/spark.yaml`). It names the project and its ticket prefix in
    `clutch.yaml` after the origin repository: `example/shop` gives `shop` and
    `SHOP`. It refuses in Clutch itself, after an install and after kickoff, so
    skip it when it refuses.
@@ -233,6 +233,6 @@ The follow-up groups. Each issue links the pages of its group, and the
 | User docs | `docs/users/` | Always |
 | Guardrails | `.github/CODEOWNERS` owner handle, Codex hook trust, the weekly gardening agent (`harness-engineering.md`) | Always |
 | Local CI | Register the repository and apply the ruleset, when phase 0 could not | No runner yet |
-| Factory | Restore the tree with `git checkout $(git rev-list --max-parents=0 HEAD) -- factory/`, delete `factory/benchmarks/`, replace the owner's runner in `factory/runners/` with the machine that runs the stage agents, check `factory/models.yaml`, and set `factory_as_code: adopted` in `clutch.yaml`. | The product uses the factory |
+| Factory | Configure the machine in `factory/runners/` and check `factory/models.yaml` (or delete `factory/` and waive `factory_as_code` in `clutch.yaml` if the product will not use the factory). | The product uses the factory |
 | Native | `@expo/fingerprint`, the first fingerprint, a native journey and the first device run. See [native builds and devices](../../../docs/contributing/setup/native.md) | iOS or Android is on |
 | Remove a host | Delete an unselected Effect UI host, its dependencies and registry entries. See [client architecture](../../../docs/contributing/architecture/client.md) | A platform is off |

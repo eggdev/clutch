@@ -103,6 +103,7 @@ async function checkIdentity(shop: string) {
   const config = parse(await readFile(path.join(shop, 'clutch.yaml'), 'utf-8')) as {
     tickets?: { prefix?: unknown };
     pr?: { branchPrefix?: unknown };
+    capabilities?: { factory_as_code?: unknown };
   };
   const found = { tickets: config.tickets?.prefix, branch: config.pr?.branchPrefix };
   if (found.tickets !== 'SHOP' || found.branch !== 'shop/shop-') {
@@ -110,6 +111,21 @@ async function checkIdentity(shop: string) {
       `clutch.yaml has tickets.prefix ${String(found.tickets)} and pr.branchPrefix ${String(found.branch)}, not SHOP and shop/shop-.`,
     );
   }
+  if (config.capabilities?.factory_as_code !== 'adopted') {
+    throw new Error(
+      `clutch.yaml has capabilities.factory_as_code=${JSON.stringify(config.capabilities?.factory_as_code)}, expected "adopted".`,
+    );
+  }
+  const runner = parse(await readFile(path.join(shop, 'factory/runners/spark.yaml'), 'utf-8')) as {
+    machine?: unknown;
+    t3_environment?: unknown;
+  };
+  if (runner.machine !== 'local' || runner.t3_environment !== 'local') {
+    throw new Error(
+      `factory/runners/spark.yaml was not reset to a local starter runner: ${JSON.stringify(runner)}.`,
+    );
+  }
+  await readFile(path.join(shop, 'factory/workflows/implement.machine.ts'), 'utf-8');
   const prefix = await branchPrefix(shop);
   const author = { login: 'kickoff-proof', is_bot: false };
   for (const [headRefName, agent] of [
