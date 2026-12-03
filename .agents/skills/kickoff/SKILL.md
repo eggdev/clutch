@@ -233,6 +233,6 @@ The follow-up groups. Each issue links the pages of its group, and the
 | User docs | `docs/users/` | Always |
 | Guardrails | `.github/CODEOWNERS` owner handle, Codex hook trust, the weekly gardening agent (`harness-engineering.md`) | Always |
 | Local CI | Register the repository and apply the ruleset, when phase 0 could not | No runner yet |
-| Factory | Configure the machine in `factory/runners/` and check `factory/models.yaml` (or delete `factory/` and waive `factory_as_code` in `clutch.yaml` if the product will not use the factory). | The product uses the factory |
+| Factory | Configure the machine in `factory/runners/` and check `factory/models.yaml` (or delete `factory/` and waive `factory_as_code` in `clutch.yaml` if the product will not use the factory). | Always |
 | Native | `@expo/fingerprint`, the first fingerprint, a native journey and the first device run. See [native builds and devices](../../../docs/contributing/setup/native.md) | iOS or Android is on |
 | Remove a host | Delete an unselected Effect UI host, its dependencies and registry entries. See [client architecture](../../../docs/contributing/architecture/client.md) | A platform is off |

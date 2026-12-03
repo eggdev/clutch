@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { appendFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -126,6 +127,13 @@ async function checkIdentity(shop: string) {
     );
   }
   await readFile(path.join(shop, 'factory/workflows/implement.machine.ts'), 'utf-8');
+  if (existsSync(path.join(shop, 'factory/benchmarks'))) {
+    throw new Error('factory/benchmarks/ was not removed by kickoff-strip.');
+  }
+  const manifest = await readFile(path.join(shop, 'LemmaScript-files.txt'), 'utf-8');
+  if (!manifest.includes('factory/workflows/implement.machine.ts')) {
+    throw new Error('LemmaScript-files.txt lost factory/workflows/implement.machine.ts.');
+  }
   const prefix = await branchPrefix(shop);
   const author = { login: 'kickoff-proof', is_bot: false };
   for (const [headRefName, agent] of [

@@ -212,7 +212,7 @@ strip:
     - .clutch/friction.jsonl
     # Clutch's pending changesets. The project's first release is its own.
     - .changeset/
-  # Written with generic starter content after remove/empty.
+  # Written with generic starter content by `tools/kickoff-strip.ts` (`list.strip.write`) after remove/empty.
   write:
     # Replace Clutch's DGX Spark runner with a clean local runner so every agent's
     # `runner: spark` reference passes factory check out of the box without Clutch host IDs.
