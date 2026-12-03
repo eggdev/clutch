@@ -60,10 +60,11 @@ names it. See [test the workflow](../principles/test-the-workflow.md).
 
 <!-- kickoff: Bullets for the wrong mental models an agent would bring. Each is a bold false belief, then the truth. -->
 
-- **This is not a prototype.** This app is the one that ships, and `main` is
-  production. The conclusion of a spike goes into a
-  [decision record](./decisions/index.md). The code of the spike does not stay
-  in the repository.
+- **This is not a prototype.** Once kickoff finishes, this app is the one that
+  ships, and `main` is production. While `KICKOFF.md` exists, this is the
+  starter template with no deployed user database. The conclusion of a spike
+  goes into a [decision record](./decisions/index.md). The code of the spike
+  does not stay in the repository.
 
 ## Agent guidance
 
