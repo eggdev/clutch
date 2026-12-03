@@ -16,12 +16,15 @@ import { parse } from 'yaml';
  *
  * - `deploy` deploys the tip of the remote default branch, and refuses any
  *   other commit, so it never rolls back newer work. It checks the tip
- *   out in a temporary worktree, runs the command there, and runs the core
- *   journeys on production, once more on a failure. One deploy runs at a time
- *   on the machine. It posts the result as the `deploy` commit status, for
- *   people to read. When the deploy or its proof fails, it opens one question
- *   for the owner that names the commit. It reverts nothing: the owner
- *   reverts with `bun run pr revert <number>`.
+ *   out in a temporary worktree, runs the command there, waits for `revision`
+ *   when set, runs optional `verify` command, and runs the core journeys on
+ *   production, once more on a failure. One deploy runs at a time on the
+ *   machine. It posts the result as the `deploy` commit status, for people to
+ *   read. When the deploy or its proof fails, it opens one question for the
+ *   owner that names the commit. It reverts nothing: the owner reverts with
+ *   `bun run pr revert <number>`.
+ * - `verify` runs only the post-deploy proof against the tip of the remote
+ *   default branch, without re-running `deploy.command`.
  * - `check` fails a project past kickoff with a shippable app and no deploy.
  *
  * See docs/principles/proof-gates-code.md#a-gate-with-no-proof-fails.
@@ -29,8 +32,18 @@ import { parse } from 'yaml';
 export type Deploy = {
   command: Array<string>;
   url: string;
-  /** A URL whose body is the commit that production runs. */
+  /** A URL whose body is the commit that production runs, or JSON `{ revision }`, such as `/health`. */
   revision?: string;
+  /** Optional custom post-deploy check run with `DEPLOY_URL` and `DEPLOY_SHA` before journeys. */
+  verify?: Array<string>;
+  /** Seconds to poll `revision` while a rollout warms up (default 0: check once). */
+  waitSeconds?: number;
+};
+
+/** Optional timing overrides for post-deploy polling (used in tests). */
+export type TimingOptions = {
+  /** Milliseconds between revision polls (default 3000). */
+  pollMs?: number;
 };
 
 /** The GitHub helpers' runner, which can also run a command in `cwd`. */
@@ -115,27 +128,68 @@ A, because users are on a broken build.
 ${output.slice(-1500)}
 `;
 
-/**
- * Whether production reports `sha` at the revision URL. With no revision URL,
- * the journeys alone prove the deploy.
- */
-async function reportsRevision(config: Deploy, sha: string) {
-  if (!config.revision) {
-    return null;
+/** Reads a commit SHA from plain text or JSON `{ revision }`, such as `GET /health`. */
+function extractRevision(text: string): string {
+  const trimmed = text.trim();
+  if (!trimmed.startsWith('{')) {
+    return trimmed;
   }
   try {
-    const response = await fetch(config.revision);
-    const text = await response.text();
-    const reported = text.trim();
-    return response.ok && reported.length >= 7 && sha.startsWith(reported)
-      ? null
-      : `${config.revision} reports ${JSON.stringify(reported.slice(0, 80))}, not ${sha}.`;
-  } catch (error) {
-    return `${config.revision} could not be read: ${error instanceof Error ? error.message : String(error)}`;
+    const parsed = JSON.parse(trimmed) as { revision?: unknown };
+    return typeof parsed?.revision === 'string' ? parsed.revision.trim() : trimmed;
+  } catch {
+    return trimmed;
   }
 }
 
-/** Runs the deploy command in the worktree `dir`, then proves production. Returns the exit code. */
+/** One attempt to confirm that `url` reports `sha`. Returns null on match, else the reason. */
+async function checkRevisionOnce(url: string, sha: string) {
+  try {
+    const response = await fetch(url, { signal: AbortSignal.timeout(10_000) });
+    const reported = extractRevision(await response.text());
+    return response.ok && reported.length >= 7 && sha.startsWith(reported)
+      ? null
+      : `${url} reports ${JSON.stringify(reported.slice(0, 80))}, not ${sha}.`;
+  } catch (error) {
+    return `${url} could not be read: ${error instanceof Error ? error.message : String(error)}`;
+  }
+}
+
+/**
+ * Whether production reports `sha` at the revision URL, polling up to
+ * `waitSeconds` when set. With no revision URL, the journeys alone prove it.
+ */
+async function reportsRevision(config: Deploy, sha: string, pollMs = 3000) {
+  if (!config.revision) {
+    return null;
+  }
+  const deadline = Date.now() + Math.max(0, config.waitSeconds ?? 0) * 1000;
+  for (;;) {
+    const problem = await checkRevisionOnce(config.revision, sha);
+    if (problem === null || Date.now() >= deadline) {
+      return problem;
+    }
+    await Bun.sleep(Math.min(pollMs, Math.max(1, deadline - Date.now())));
+  }
+}
+
+/** Runs `command` once, retrying once on failure. */
+async function runWithRetry(
+  run: Run,
+  command: Array<string>,
+  options: { cwd: string; env?: Record<string, string> },
+) {
+  const call =
+    options.env === undefined ? { cwd: options.cwd } : { cwd: options.cwd, env: options.env };
+  const first = await run(command, call);
+  if (first.ok) {
+    return { ok: true, rerun: false, output: '' };
+  }
+  const again = await run(command, call);
+  return { ok: again.ok, rerun: true, output: again.err || again.out };
+}
+
+/** Runs the optional deploy command in `dir`, then proves production. Returns the exit code. */
 async function shipAndProve(
   run: Run,
   options: {
@@ -143,10 +197,12 @@ async function shipAndProve(
     dir: string;
     repo: string;
     sha: string;
+    ship: boolean;
     log: (line: string) => void;
+    timing?: TimingOptions;
   },
 ) {
-  const { config, dir, repo, sha, log } = options;
+  const { config, dir, repo, sha, ship, log, timing } = options;
   /** Posts the red `status`, then asks the owner once about `failure`. Returns the exit code. */
   const failed = async (status: string, failure: string, output: string) => {
     log(failure);
@@ -156,12 +212,14 @@ async function shipAndProve(
     await ask(run, `Production failed after the deploy of ${sha.slice(0, 7)}`, file);
     return 1;
   };
-  const shipped = await run(config.command, { cwd: dir });
-  if (!shipped.ok) {
-    const output = shipped.err || shipped.out;
-    return failed('The deploy command failed.', `The deploy failed: ${output}`, output);
+  if (ship) {
+    const shipped = await run(config.command, { cwd: dir });
+    if (!shipped.ok) {
+      const output = shipped.err || shipped.out;
+      return failed('The deploy command failed.', `The deploy failed: ${output}`, output);
+    }
   }
-  const wrong = await reportsRevision(config, sha);
+  const wrong = await reportsRevision(config, sha, timing?.pollMs);
   if (wrong) {
     return failed(
       'Production does not report the deployed commit.',
@@ -169,23 +227,42 @@ async function shipAndProve(
       '',
     );
   }
+  let rerun = false;
+  if (config.verify && config.verify.length > 0) {
+    const check = await runWithRetry(run, config.verify, {
+      cwd: dir,
+      env: { DEPLOY_URL: config.url, DEPLOY_SHA: sha },
+    });
+    if (!check.ok) {
+      return failed(
+        'The post-deploy verify command failed twice.',
+        `The production verify command failed twice on ${config.url}.`,
+        check.output,
+      );
+    }
+    rerun ||= check.rerun;
+  }
   const journeys = ['bun', 'tools/journeys/run.ts', '--production', config.url];
-  const first = await run(journeys, { cwd: dir });
-  if (first.ok) {
-    await postStatus(run, repo, sha, 'success', `Proven on ${config.url}.`);
-    return 0;
+  const proved = await runWithRetry(run, journeys, { cwd: dir });
+  if (!proved.ok) {
+    return failed(
+      'The core journeys failed twice on production.',
+      `The production proof failed: ${config.url} failed its core journeys twice.`,
+      proved.output,
+    );
   }
-  const again = await run(journeys, { cwd: dir });
-  if (again.ok) {
+  if (proved.rerun) {
     log('Production journey flake: it failed once and passed on the rerun.');
-    await postStatus(run, repo, sha, 'success', `Proven on ${config.url} after one rerun.`);
-    return 0;
   }
-  return failed(
-    'The core journeys failed twice on production.',
-    `The production proof failed: ${config.url} failed its core journeys twice.`,
-    again.err || again.out,
+  rerun ||= proved.rerun;
+  await postStatus(
+    run,
+    repo,
+    sha,
+    'success',
+    rerun ? `Proven on ${config.url} after one rerun.` : `Proven on ${config.url}.`,
   );
+  return 0;
 }
 
 /** The `deploy:` that the clutch.yaml of `commit` names, or null. */
@@ -194,19 +271,14 @@ async function deployAt(run: Run, root: string, commit: string) {
   return file.ok ? ((parse(file.out) as { deploy?: Deploy } | null)?.deploy ?? null) : null;
 }
 
-/**
- * Deploys the tip of the remote default branch, with the clutch.yaml of that
- * tip, and proves it. Returns the exit code. The checkout at `root` only
- * fetches: `pr merge` passes its checkout from before the merge, and the merge
- * may be the one that adds `deploy:`. A given `sha` must be that tip: a deploy
- * of an older commit would roll back newer work, so it is refused. When the
- * tip names no `deploy:`, it does nothing and posts no status.
- */
-export async function deploy(
+/** Fetches `origin/<default>` and runs `shipAndProve` in a detached worktree at its tip. */
+async function runTip(
   root: string,
   run: Run,
   sha: string | undefined,
   log: (line: string) => void,
+  ship: boolean,
+  timing?: TimingOptions,
 ) {
   const repo = await must(run, [
     'gh',
@@ -258,7 +330,15 @@ export async function deploy(
         `bun install failed in the deploy worktree: ${installed.err || installed.out}`,
       );
     }
-    return await shipAndProve(run, { config, dir, repo, sha: commit, log });
+    return await shipAndProve(run, {
+      config,
+      dir,
+      repo,
+      sha: commit,
+      ship,
+      log,
+      ...(timing === undefined ? {} : { timing }),
+    });
   } finally {
     await run(['git', '-C', root, 'worktree', 'remove', '--force', dir]);
     await rm(dir, { recursive: true, force: true });
@@ -266,10 +346,32 @@ export async function deploy(
   }
 }
 
-/** Runs a command, in `cwd` when given. */
+export function deploy(
+  root: string,
+  run: Run,
+  sha: string | undefined,
+  log: (line: string) => void,
+  timing?: TimingOptions,
+) {
+  return runTip(root, run, sha, log, true, timing);
+}
+
+/** Proves an already-deployed `origin/main` tip without re-running `deploy.command`. */
+export function verify(
+  root: string,
+  run: Run,
+  sha: string | undefined,
+  log: (line: string) => void,
+  timing?: TimingOptions,
+) {
+  return runTip(root, run, sha, log, false, timing);
+}
+
+/** Runs a command, in `cwd` and with extra `env` when given. */
 export const spawnRun: Run = async (command, options) => {
   const cwd = options?.cwd === undefined ? {} : { cwd: options.cwd };
-  const child = Bun.spawn(command, { ...cwd, stdout: 'pipe', stderr: 'pipe' });
+  const env = options?.env === undefined ? {} : { env: { ...process.env, ...options.env } };
+  const child = Bun.spawn(command, { ...cwd, ...env, stdout: 'pipe', stderr: 'pipe' });
   const [out, err, code] = await Promise.all([
     new Response(child.stdout).text(),
     new Response(child.stderr).text(),
@@ -283,6 +385,8 @@ if (import.meta.main) {
   const root = process.cwd();
   if (action === 'deploy') {
     process.exitCode = await deploy(root, spawnRun, sha, console.log);
+  } else if (action === 'verify') {
+    process.exitCode = await verify(root, spawnRun, sha, console.log);
   } else if (action === 'check') {
     const problem = deployProblem(root);
     if (problem) {
@@ -290,7 +394,7 @@ if (import.meta.main) {
       process.exitCode = 1;
     }
   } else {
-    console.error('Usage: bun tools/deploy.ts deploy [<sha>] | check');
+    console.error('Usage: bun tools/deploy.ts deploy [<sha>] | verify [<sha>] | check');
     process.exitCode = 2;
   }
 }

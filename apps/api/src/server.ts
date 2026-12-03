@@ -19,7 +19,7 @@ import type { ServerPackage } from '@repo/sync/service/server-package.server';
 import { Sessions, SessionsLive } from '@repo/sync/service/sessions';
 import type { SyncGroups } from '@repo/sync/service/sync-groups';
 import type { Wake } from '@repo/sync/service/wake';
-import { Effect, Layer, Option } from 'effect';
+import { Config, Effect, Layer, Option } from 'effect';
 import { HttpRouter, HttpServerRequest, HttpServerResponse } from 'effect/http';
 import { RpcSerialization } from 'effect/rpc';
 
@@ -43,14 +43,20 @@ export type TestPackage = ServerPackage<
 
 /**
  * `GET /health` answers 200, so the dev command can see that the API runs. Its
- * JSON names the access mode of the `Actors` Layer, for the production proof.
+ * JSON names the access mode of the `Actors` Layer and, when `APP_REVISION` is
+ * set, the deployed commit SHA for the production proof.
  */
 const health = Layer.effectDiscard(
   Effect.gen(function* () {
     const router = yield* HttpRouter.HttpRouter;
     const { access } = yield* Actors;
+    const revision = Option.getOrUndefined(
+      yield* Config.option(Config.String('APP_REVISION')).pipe(
+        Effect.orElseSucceed(() => Option.none()),
+      ),
+    );
     yield* router.add('GET', '/health', () => {
-      const response = healthResponse(access);
+      const response = healthResponse(access, revision);
       return Effect.succeed(
         HttpServerResponse.jsonUnsafe(response.body, { status: response.status }),
       );

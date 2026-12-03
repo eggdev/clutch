@@ -22,11 +22,17 @@ first pull request of a new project, deploys too.
   `~/.local/state`, so a proof never runs against another deploy's code. Only
   the user can read the folder, and a deploy refuses a folder that others can
   open.
-- When `deploy.revision` names a URL whose body is the commit that production
-  runs, the deploy fails unless it reports the deployed commit.
+- `deploy.revision` names a URL whose body is the deployed SHA or JSON
+  `{ revision }` (such as `GET /health` when `APP_REVISION` is set). The
+  deploy fails unless it reports the deployed commit. Set `deploy.waitSeconds`
+  to poll while a container or PaaS rollout warms up.
+- When `deploy.verify` names a command, it runs after the revision check with
+  `DEPLOY_URL` and `DEPLOY_SHA`, retrying once on failure before journeys run.
 - It runs the core journeys on production, and runs them once more on a
   failure. It posts the result as the `deploy` commit status, for people to
   read.
+- Run `mise exec -- bun tools/deploy.ts verify` to prove an already-deployed
+  `origin/main` tip without re-running `deploy.command`.
 
 When the deploy or its proof fails, it posts a `failure` status and asks the
 owner one `needs-owner` question. It reverts nothing. The owner reverts the PR
