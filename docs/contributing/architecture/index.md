@@ -65,18 +65,19 @@ system, or the `ui/` of the package that owns the records.
 A package has no `src/` folder. It has only the sections that it needs. Each
 section is a folder, never a single file.
 
-| Section     | Access     | Holds                                                                      |
-| ----------- | ---------- | -------------------------------------------------------------------------- |
-| `contract/` | Public     | The contract of the package, and plain values that client and server share |
-| `types/`    | Public     | Effect Schemas, such as tagged errors and service results                  |
-| `config/`   | Private    | Environment keys, read through Effect `Config`                             |
-| `commands/` | Public     | Local changes (`<name>.ts`) and server changes (`<name>.server.ts`)        |
-| `repo/`     | Private    | Drizzle tables, queries and `migrations/`                                  |
-| `service/`  | Public     | Effect services: invariants, access checks and the event log               |
-| `jobs/`     | Public     | Jobs that run after a commit, for slow or outside work                     |
-| `runtime/`  | Apps only  | Live Layers, registrations and client boot code                            |
-| `ui/`       | Public     | Hooks and components                                                       |
-| `testing/`  | Tests only | Fakes and Test Layers                                                      |
+| Section      | Access     | Holds                                                                      |
+| ------------ | ---------- | -------------------------------------------------------------------------- |
+| `contract/`  | Public     | The contract of the package, and plain values that client and server share |
+| `types/`     | Public     | Effect Schemas, such as tagged errors and service results                  |
+| `config/`    | Private    | Environment keys, read through Effect `Config`                             |
+| `commands/`  | Public     | Local changes (`<name>.ts`) and server changes (`<name>.server.ts`)        |
+| `repo/`      | Private    | Effect SQL row schemas, queries and `migrations/`                          |
+| `service/`   | Public     | Effect services: invariants, access checks and the event log               |
+| `jobs/`      | Public     | Jobs that run after a commit, for slow or outside work                     |
+| `workflows/` | Public     | Pure LemmaScript `*.machine.ts` kernels and `.server.ts` Effect handlers   |
+| `runtime/`   | Apps only  | Live Layers, registrations and client boot code                            |
+| `ui/`        | Public     | Hooks and components                                                       |
+| `testing/`   | Tests only | Fakes and Test Layers                                                      |
 
 - **Public** sections are the interface of the package. Any code may import
   them, subject to the server rule below.

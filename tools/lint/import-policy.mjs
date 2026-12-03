@@ -72,6 +72,7 @@ export const sections = {
   repo: 'private',
   service: 'public',
   jobs: 'public',
+  workflows: 'public',
   runtime: 'apps',
   ui: 'public',
   testing: 'tests',

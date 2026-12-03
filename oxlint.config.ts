@@ -14,8 +14,12 @@ const client = [
   '**/features/**/*.{ts,tsx}',
   '**/packages/*/ui/**/*.{ts,tsx}',
 ];
-/** Client code that is plain TypeScript: the contract and the local change of each command. */
-const portable = ['**/packages/*/contract/**/*.ts', '**/packages/*/commands/**/*.ts'];
+/** Client code that is plain TypeScript: the contract, local changes and workflow kernels. */
+const portable = [
+  '**/packages/*/contract/**/*.ts',
+  '**/packages/*/commands/**/*.ts',
+  '**/packages/*/workflows/**/*.ts',
+];
 
 /** Application components use Effect UI. React remains a native platform peer. */
 const effectHooks = {
@@ -195,8 +199,12 @@ export default defineConfig({
       },
     },
     {
-      // The server half of a command runs on the server.
-      files: ['**/packages/*/commands/**/*.server.ts', '**/packages/*/contract/**/*.server.ts'],
+      // The server half of a command or workflow runs on the server.
+      files: [
+        '**/packages/*/commands/**/*.server.ts',
+        '**/packages/*/contract/**/*.server.ts',
+        '**/packages/*/workflows/**/*.server.ts',
+      ],
       rules: {
         'no-restricted-imports': ['error', { paths: [effectHooks] }],
         'no-restricted-globals': 'error',

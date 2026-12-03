@@ -35,6 +35,11 @@
       "schema": "./workflow-step/schema.json",
       "description": "Adds a step to an existing verified factory workflow and regenerates its Dafny proofs."
     },
+    "app-workflow": {
+      "factory": "./app-workflow/generator.ts#appWorkflowGenerator",
+      "schema": "./app-workflow/schema.json",
+      "description": "A LemmaScript-verified application workflow in packages/<pkg>/workflows/ with Dafny proofs, Effect handlers and a synced UI query."
+    },
     "packages": {
       "factory": "./packages/generator.ts#packagesGenerator",
       "schema": "./packages/schema.json",

@@ -8,6 +8,7 @@ import {
   widens,
 } from '@repo/sync/contract/change-doors';
 import { jobChanges, routeChanges } from '@repo/sync/contract/compatibility-jobs';
+import { workflowChanges } from '@repo/sync/contract/compatibility-workflows';
 import type {
   Manifest,
   ManifestCommand,
@@ -173,6 +174,7 @@ export function compareManifests(before: Manifest, after: Manifest): Array<Manif
     [
       ...jobChanges(before.jobs, after.jobs),
       ...routeChanges(before.routes, after.routes),
+      ...workflowChanges(before.workflows ?? [], after.workflows ?? []),
       ...records.removed.map(({ name }) =>
         oneWay(
           `record-removed:${name}`,

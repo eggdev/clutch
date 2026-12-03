@@ -143,9 +143,14 @@ test('client code never imports server code, and server code may', async () => {
       'apps/api/package.json': serverApp,
       'apps/api/src/main.ts': 'import "@repo/notes/service/notes";',
       'packages/notes/ui/title.tsx':
-        'import "@repo/notes/commands/rename"; import "@repo/notes/contract/notes";',
+        'import "@repo/notes/commands/rename"; import "@repo/notes/contract/notes"; import "@repo/notes/workflows/approval.machine";',
     }),
   ).toEqual([]);
+  expect(
+    await lint({
+      'packages/notes/ui/title.tsx': 'import "@repo/notes/workflows/approval.server";',
+    }),
+  ).toEqual(['packages/notes/ui/title.tsx server-only']);
 });
 
 test('an import that closes a package cycle fails at each end, and passes once the cycle is gone', async () => {

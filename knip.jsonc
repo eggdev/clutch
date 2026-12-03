@@ -103,9 +103,12 @@
       // none of them before the first feature.
       "entry": [
         "contract/*.ts",
+        "service/workflow-effects.ts",
+        "service/workflows.ts",
         "ui/client.ts",
         "ui/last-rejection.ts",
         "ui/pending-transaction.ts",
+        "ui/workflows.ts",
         "**/*.test.{ts,tsx}",
       ],
       "project": ["**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}"],

@@ -324,6 +324,7 @@ const manifest = (digest: string, commands: Array<string>): Manifest => ({
   loads: [],
   jobs: [],
   routes: [],
+  workflows: [],
 });
 const snapshot = (from: Manifest, since: string | null, breaks: Array<string> = []): Snapshot => ({
   ...from,

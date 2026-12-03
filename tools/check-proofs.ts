@@ -94,6 +94,13 @@ export function checkProofManifest(root: string): Array<string> {
       }
     }
   }
+  for (const machine of machineFiles(root)) {
+    if (!seen.has(machine)) {
+      problems.push(
+        `${manifestFile}: missing ${machine}. Add each verified \`*.machine.ts\` workflow kernel to ${manifestFile}, one path per line.`,
+      );
+    }
+  }
   return problems;
 }
 

@@ -194,6 +194,25 @@ count over many rows. `packages/sync/service/jobs.ts` defines the parts.
 asks for it in its transaction, and the job commits the note count of the
 space.
 
+## Application workflows
+
+Application workflows live in `packages/<pkg>/workflows/` and run on SQLite and `Outbox`.
+They remain decoupled from `factory/workflows/` while sharing the same LemmaScript `*.machine.ts` proof gate.
+
+| Part                        | What it does                                                                                    |
+| --------------------------- | ----------------------------------------------------------------------------------------------- |
+| `workflow`                  | Declares a workflow from one pure `*.machine.ts` kernel in `packages/sync/contract/workflow.ts` |
+| `defineWorkflowEffects`     | Binds exhaustive typed Effect handlers to the workflow's outbox job                             |
+| `stepWorkflowInTransaction` | Applies one idempotent transition inside an existing SQLite transaction                         |
+| `applyWorkflowEvent`        | Commits workflow state, deduplication, outbox jobs and synced state atomically                  |
+| `workflowStateStream`       | Streams live synced `WorkflowState` records in Effect UI from `packages/sync/ui/workflows.ts`   |
+
+- State persistence (`sync_workflow_states`), event deduplication (`sync_workflow_events`), outbox jobs and the synced `WorkflowState` commit share one SQLite transaction.
+- Replaying an already-processed `eventId` is a no-op with zero duplicate outbox jobs or sync events.
+- Illegal transitions and terminal exits fail with `IllegalWorkflowTransition` and roll back the transaction.
+- `mise exec -- bun nx g @tools/generators:app-workflow <pkg> <name>` scaffolds the machine, Dafny proofs, `.server.ts` handlers and synced UI query.
+- `packages/sync/service/workflows.test.ts` proves durable execution, idempotency, rollback, tenant isolation and live client sync.
+
 ## System writes, routes and webhooks
 
 Code that is not a command writes through `commitAsSystem` in

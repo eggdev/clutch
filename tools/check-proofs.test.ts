@@ -68,6 +68,20 @@ describe('checkProofManifest', () => {
     expect(problems.some((line) => line.includes('plan.machine.dfy'))).toBe(true);
     expect(problems.some((line) => line.includes('plan.machine.dfy.gen'))).toBe(true);
   });
+
+  test('rejects an unlisted package workflow machine even when the manifest lists other machines', () => {
+    const root = makeScratch({
+      'LemmaScript-files.txt': 'factory/workflows/review.machine.ts\n',
+      'factory/workflows/review.machine.ts': 'export const x = 1;\n',
+      'factory/workflows/review.machine.dfy': '// proof\n',
+      'factory/workflows/review.machine.dfy.gen': '// gen\n',
+      'packages/billing/workflows/approval.machine.ts': 'export const y = 2;\n',
+    });
+
+    expect(checkProofManifest(root)).toEqual([
+      'LemmaScript-files.txt: missing packages/billing/workflows/approval.machine.ts. Add each verified `*.machine.ts` workflow kernel to LemmaScript-files.txt, one path per line.',
+    ]);
+  });
 });
 
 describe('a project with no proofs', () => {
