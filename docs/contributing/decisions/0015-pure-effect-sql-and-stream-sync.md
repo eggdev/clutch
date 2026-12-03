@@ -5,13 +5,13 @@
 
 ## Context
 
-The starter previously layered Drizzle ORM (`1.0.0-rc.5`) over `@effect/sql-sqlite-bun` and maintained a ~20k-line custom local-first client pool with hand-rolled IndexedDB, `localStorage` rescue copies, and `op-sqlite` storage. Effect `4.2.0` now ships native SQL tooling (`SqlClient`, `SqlSchema`, `SqlModel`, `SqliteMigrator`, `afterCommit`), live UI data primitives (`Query.Service`, `Query.StreamService`, `QueryPersistence.layerKvs`, `Command.Service` optimistic patches and per-entity queueing), and `effect/eventlog` for apps that genuinely need offline write queuing.
+The starter previously layered Drizzle ORM (`1.0.0-rc.5`) over `@effect/sql-sqlite-bun` and maintained a custom local-first client storage stack with hand-rolled IndexedDB, `localStorage` rescue copies, and `@op-engineering/op-sqlite`. Effect `4.2.0` ships native SQL tooling (`SqlClient`, `SqliteMigrator`, `afterCommit`), `KeyValueStore` for warm cache persistence, and `effect/eventlog` for products that need durable offline write logs.
 
 ## Decision
 
-Drop Drizzle ORM and Drizzle Kit from the starter and standardize server data access and migrations on native `effect/sql` (`@effect/sql-sqlite-bun`, `SqlClient`, `SqlSchema`, and `SqliteMigrator`) with BetterAuth using its native `bun:sqlite` adapter directly.
+Drop Drizzle ORM and Drizzle Kit from the starter and standardize server data access and migrations on native `effect/sql` (`@effect/sql-sqlite-bun`, `SqlClient`, and `SqliteMigrator`) with BetterAuth using its native `bun:sqlite` adapter directly.
 
-Replace the custom client-side local-first pool, IndexedDB store, and `op-sqlite` storage with Effect UI's native server-first live-sync model: `effect/rpc` live streams feeding `Query.StreamService`, `QueryPersistence.layerKvs` for warm cached reads, and `Command.Service` with optimistic patches and per-record queueing. Move offline write queuing across reloads to an opt-in `effect/eventlog` addon for products that need it.
+Replace the custom client IndexedDB, rescue-copy, and `op-sqlite` storage layers with a slim in-memory reactive sync store fed by `effect/rpc` streams and backed by Effect's `KeyValueStore` warm cache (`KeyValueStore.layerStorage` on web and `KeyValueStore.layerMemory` on native). Move durable offline write queuing across restarts to an opt-in `effect/eventlog` addon for products that need it.
 
 ## Consequences
 

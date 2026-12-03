@@ -213,6 +213,10 @@ test('native core components render, respond to interaction and react to theme c
         yield* play.expect(Locator.text('Agreed:true Alerts:true')).toExist();
 
         yield* play.fire(byLabel('Priority'), 'press', {});
+        yield* play.fire(byLabel('Cancel'), 'press', {});
+        yield* play.expect(Locator.text('Priority:medium')).toExist();
+
+        yield* play.fire(byLabel('Priority'), 'press', {});
         yield* play.fire(byLabel('High'), 'press', {});
         yield* play.expect(Locator.text('Priority:high')).toExist();
 

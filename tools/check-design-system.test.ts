@@ -54,11 +54,13 @@ test('mismatched or unshared option types fail the parity check', async () => {
       "import type { ButtonOptions } from '@repo/design-system/ui/options';",
       'export function Button<M>(_h: unknown, _options: ButtonOptions<M>) { return null; }',
       'export function Inline(_h: unknown, _options: { label: string }) { return null; }',
+      'export function Arity(_h: unknown, _options: ButtonOptions<unknown>, _extra: string) { return null; }',
     ].join('\n'),
     'native.ts': [
-      "import type { BadgeOptions } from '@repo/design-system/ui/options';",
+      "import type { BadgeOptions, ButtonOptions } from '@repo/design-system/ui/options';",
       'export function Button<M>(_h: unknown, _options: BadgeOptions) { return null; }',
       'export function Inline(_h: unknown, _options: { label: string }) { return null; }',
+      'export function Arity(_h: unknown, _options: ButtonOptions<unknown>) { return null; }',
     ].join('\n'),
   });
   try {
@@ -66,6 +68,7 @@ test('mismatched or unshared option types fail the parity check', async () => {
       'design-system/options-type-mismatch',
       'design-system/unshared-options',
       'design-system/unshared-options',
+      'design-system/parameter-mismatch',
     ]);
   } finally {
     await rm(root, { recursive: true, force: true });

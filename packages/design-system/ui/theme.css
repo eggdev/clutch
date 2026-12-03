@@ -67,6 +67,7 @@
   --radius-pill: 9999px;
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --animate-spin: spin 1s linear infinite;
   --default-transition-duration: var(--speed-quick);
   --default-transition-timing-function: var(--ease-out);
 
@@ -163,6 +164,13 @@
     --speed-fade-out: 0s;
     --speed-regular: 0s;
     --speed-slow: 0s;
+    --animate-spin: none;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
   }
 }
 

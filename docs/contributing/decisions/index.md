@@ -76,7 +76,7 @@ A record amended more than once lists each amending record:
 
 - [0014](./0014-project-owned-identity-and-opt-in-addons.md): keep the `clutch` CLI as credited tooling while generated projects own their own branch and ticket identity with no upstream sync; defer optional SaaS vendors to an opt-in `addons/` catalog.
 
-- [0015](./0015-pure-effect-sql-and-stream-sync.md): drop Drizzle ORM and the custom client sync pool; standardize on native `effect/sql`, `SqliteMigrator`, and Effect UI live streams with optimistic commands and `QueryPersistence`, moving offline writes to an opt-in `effect/eventlog` addon.
+- [0015](./0015-pure-effect-sql-and-stream-sync.md): drop Drizzle ORM and the custom IndexedDB/op-sqlite storage stack; standardize on native `effect/sql`, `SqliteMigrator`, and a slim reactive store backed by Effect `KeyValueStore` warm cache and `effect/rpc` live streams.
 
 ## Historical
 

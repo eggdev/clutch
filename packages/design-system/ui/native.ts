@@ -86,9 +86,13 @@ export const Heading = <M>(h: ThemedH<M>, level: 1 | 2 = 1) =>
 export function Button<M>(h: ThemedH<M>, options: ButtonOptions<M>) {
   const colors = h.reads.theme;
   const style = buttonColors(colors, options);
+  const pressedStyle =
+    options.variant === 'danger'
+      ? { backgroundColor: style.pressed, opacity: 0.85 }
+      : { backgroundColor: style.pressed };
   return Pressable(h, {
     onPress: options.onPress,
-    props: { disabled: options.disabled, pressedStyle: { backgroundColor: style.pressed } },
+    props: { disabled: options.disabled, pressedStyle },
   })
     .prop('accessible', true)
     .prop('accessibilityRole', 'button')
@@ -173,6 +177,60 @@ export function Switch<M>(h: ThemedH<M>, options: SwitchOptions<M>) {
     );
 }
 
+function optionSheet<M>(
+  h: ThemedH<M>,
+  options: {
+    readonly onClose: M;
+    readonly role: 'button' | 'menuitem';
+    readonly items: ReadonlyArray<{
+      readonly value: string;
+      readonly label: string;
+      readonly disabled?: boolean;
+      readonly destructive?: boolean;
+      readonly selected?: boolean;
+    }>;
+    readonly onSelect: (value: string) => M;
+  },
+) {
+  const colors = h.reads.theme;
+  return Modal(h, {
+    onRequestClose: options.onClose,
+    animationType: 'fade',
+    transparent: true,
+  }).children(
+    h.view
+      .style({ ...nativeStyles.modalBackdrop(colors), gap: nativeMetrics.spacing * 2 })
+      .children(
+        List(h)
+          .style({ backgroundColor: colors.surfaceRaised })
+          .children(
+            ...options.items.map((item) =>
+              Pressable(h, {
+                onPress: options.onSelect(item.value),
+                props: { disabled: item.disabled, pressedStyle: { backgroundColor: colors.press } },
+              })
+                .key(item.value)
+                .prop('accessible', true)
+                .prop('accessibilityRole', options.role)
+                .prop('accessibilityLabel', item.label)
+                .style(nativeStyles.sheetRow(colors, item.disabled))
+                .children(
+                  h.text
+                    .style(
+                      nativeStyles.labelText(item.destructive ? colors.danger : colors.fg, '500'),
+                    )
+                    .children(item.label),
+                  item.selected
+                    ? h.text.style({ color: colors.accent, fontWeight: '600' }).children('✓')
+                    : false,
+                ),
+            ),
+          ),
+        Button(h, { label: 'Cancel', onPress: options.onClose }),
+      ),
+  );
+}
+
 export function Select<M>(h: ThemedH<M>, options: SelectOptions<M>) {
   const colors = h.reads.theme;
   const selected = options.options.find((item) => item.value === options.value);
@@ -193,38 +251,15 @@ export function Select<M>(h: ThemedH<M>, options: SelectOptions<M>) {
         h.text.style(nativeStyles.captionText(colors.fgMuted)).children('▾'),
       ),
     options.open
-      ? Modal(h, {
-          onRequestClose: options.onOpenChange(false),
-          animationType: 'fade',
-          transparent: true,
-        }).children(
-          h.view.style(nativeStyles.modalBackdrop(colors)).children(
-            List(h)
-              .style({ backgroundColor: colors.surfaceRaised })
-              .children(
-                ...options.options.map((item) =>
-                  Pressable(h, {
-                    onPress: options.onSelect(item.value),
-                    props: {
-                      disabled: item.disabled,
-                      pressedStyle: { backgroundColor: colors.press },
-                    },
-                  })
-                    .key(item.value)
-                    .prop('accessible', true)
-                    .prop('accessibilityRole', 'button')
-                    .prop('accessibilityLabel', item.label)
-                    .style(nativeStyles.sheetRow(colors, item.disabled))
-                    .children(
-                      Text(h).children(item.label),
-                      item.value === options.value
-                        ? h.text.style({ color: colors.accent, fontWeight: '600' }).children('✓')
-                        : false,
-                    ),
-                ),
-              ),
-          ),
-        )
+      ? optionSheet(h, {
+          onClose: options.onOpenChange(false),
+          role: 'button',
+          items: options.options.map((item) => ({
+            ...item,
+            selected: item.value === options.value,
+          })),
+          onSelect: options.onSelect,
+        })
       : false,
   );
 }
@@ -330,7 +365,6 @@ export function Alert<M>(h: ThemedH<M>, options: AlertOptions) {
 }
 
 export function Menu<M>(h: ThemedH<M>, options: MenuOptions<M>) {
-  const colors = h.reads.theme;
   return h.view.children(
     Button(h, {
       label: options.label,
@@ -338,42 +372,12 @@ export function Menu<M>(h: ThemedH<M>, options: MenuOptions<M>) {
       ...(options.disabled === undefined ? {} : { disabled: options.disabled }),
     }),
     options.open
-      ? Modal(h, {
-          onRequestClose: options.onOpenChange(false),
-          animationType: 'fade',
-          transparent: true,
-        }).children(
-          h.view.style(nativeStyles.modalBackdrop(colors)).children(
-            List(h)
-              .style({ backgroundColor: colors.surfaceRaised })
-              .children(
-                ...options.items.map((item) =>
-                  Pressable(h, {
-                    onPress: options.onSelect(item.value),
-                    props: {
-                      disabled: item.disabled,
-                      pressedStyle: { backgroundColor: colors.press },
-                    },
-                  })
-                    .key(item.value)
-                    .prop('accessible', true)
-                    .prop('accessibilityRole', 'menuitem')
-                    .prop('accessibilityLabel', item.label)
-                    .style(nativeStyles.sheetRow(colors, item.disabled))
-                    .children(
-                      h.text
-                        .style(
-                          nativeStyles.labelText(
-                            item.destructive ? colors.danger : colors.fg,
-                            '500',
-                          ),
-                        )
-                        .children(item.label),
-                    ),
-                ),
-              ),
-          ),
-        )
+      ? optionSheet(h, {
+          onClose: options.onOpenChange(false),
+          role: 'menuitem',
+          items: options.items,
+          onSelect: options.onSelect,
+        })
       : false,
   );
 }

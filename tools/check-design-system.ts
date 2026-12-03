@@ -35,6 +35,7 @@ type ParamInfo = {
 type ComponentExport = {
   readonly name: string;
   readonly line: number;
+  readonly paramCount: number;
   readonly secondParam: ParamInfo | null;
 };
 
@@ -114,6 +115,7 @@ function exportedComponents(filePath: string): Map<string, ComponentExport> {
     exports.set(name, {
       name,
       line: line + 1,
+      paramCount: parameters.length,
       secondParam: second ? readParam(second, source, importedOptions) : null,
     });
   };
@@ -137,6 +139,7 @@ function exportedComponents(filePath: string): Map<string, ComponentExport> {
           exports.set(declaration.name.text, {
             name: declaration.name.text,
             line: line + 1,
+            paramCount: 0,
             secondParam: null,
           });
         }
@@ -168,6 +171,16 @@ function compareShared(
   declaredOptions: Set<string>,
 ): Array<Finding> {
   const findings: Array<Finding> = [];
+  if (web.paramCount !== native.paramCount) {
+    findings.push({
+      id: 'design-system/parameter-mismatch',
+      file: nativeFile,
+      line: native.line,
+      problem: `\`${name}\` takes ${web.paramCount} parameters on web and ${native.paramCount} on native.`,
+      fix: `Give \`${name}\` the same parameter list on both hosts, backed by \`${optionsFile}\`.`,
+    });
+    return findings;
+  }
   const webParam = web.secondParam;
   const nativeParam = native.secondParam;
   if (webParam === null && nativeParam === null) {
