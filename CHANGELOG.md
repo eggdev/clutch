@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.2.3 (2026-12-03)
+
+### Fixes and maintenance
+
+- Expose `revision` on `GET /health` when `APP_REVISION` is set, and upgrade `tools/deploy.ts` and the `clutch.yaml` `deploy:` schema with JSON `/health` revision parsing, bounded rollout polling (`waitSeconds`), custom post-deploy `verify` commands (`DEPLOY_URL`, `DEPLOY_SHA`), and standalone `bun tools/deploy.ts verify`.
+
 ## 2.2.2 (2026-12-03)
 
 ### Fixes and maintenance
