@@ -2,20 +2,42 @@ import path from 'node:path';
 
 import { Option } from 'effect';
 
+const docPatterns = [
+  '**/AGENTS.md',
+  'KICKOFF.md',
+  'README.md',
+  'apps/*/README.md',
+  'features/*/README.md',
+  'packages/*/README.md',
+  'docs/**/*.md',
+  '.agents/skills/**/*.md',
+].map((pattern) => new Bun.Glob(pattern));
+
 /** Contributor docs, as docs/contributing/documentation.md lists them. Paths are repo-relative. */
 export async function listDocs(root: string): Promise<Array<string>> {
+  const listing = Bun.spawnSync(
+    ['git', 'ls-files', '--cached', '--others', '--exclude-standard', '-z'],
+    {
+      cwd: root,
+      stderr: 'ignore',
+    },
+  );
+  if (listing.exitCode === 0) {
+    const files = new Set<string>();
+    for (const file of listing.stdout.toString().split('\0')) {
+      if (
+        !file.split('/').includes('node_modules') &&
+        docPatterns.some((pattern) => pattern.match(file)) &&
+        (await Bun.file(path.join(root, file)).exists())
+      ) {
+        files.add(file);
+      }
+    }
+    return [...files].toSorted();
+  }
   const files = new Set<string>();
-  for (const pattern of [
-    '**/AGENTS.md',
-    'KICKOFF.md',
-    'README.md',
-    'apps/*/README.md',
-    'features/*/README.md',
-    'packages/*/README.md',
-    'docs/**/*.md',
-    '.agents/skills/**/*.md',
-  ]) {
-    for await (const file of new Bun.Glob(pattern).scan({ cwd: root, dot: true })) {
+  for (const pattern of docPatterns) {
+    for await (const file of pattern.scan({ cwd: root, dot: true })) {
       if (!file.split('/').includes('node_modules')) {
         files.add(file);
       }

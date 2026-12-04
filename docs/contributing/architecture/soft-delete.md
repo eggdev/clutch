@@ -1,15 +1,10 @@
 # Soft delete
 
+The starter does not supply a soft-delete helper or purge job. Apply this policy when the product introduces them. Unless kickoff sets another window, allow restore for 30 days.
+
 When a user deletes something, the product hides it first and removes it
 later. A user can restore it during the restore window. After the window, a
 purge removes it for good.
-
-| Question                          | Answer                                                    |
-| --------------------------------- | --------------------------------------------------------- |
-| What does delete do?              | It sets `deleted_at`. The record stays                    |
-| How long can a user restore it?   | 30 days, unless kickoff sets another window               |
-| Who can read a deleted record?    | Only the repo that owns the record, for restore and purge |
-| When does the record go for good? | When the purge runs after the window                      |
 
 <!-- kickoff: The restore window, and each kind of data that skips soft delete, with the reason (for example logs, or a legal duty to erase at once). -->
 

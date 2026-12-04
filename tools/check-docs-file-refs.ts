@@ -1,4 +1,4 @@
-import { existsSync, statSync } from 'node:fs';
+import { existsSync, realpathSync, statSync } from 'node:fs';
 import path from 'node:path';
 
 import { blankFences, listDocs, readDoc } from '@tools/docs-files';
@@ -14,22 +14,51 @@ import { Option } from 'effect';
 const roots = ['apps/', 'features/', 'packages/', 'docs/', 'tools/', '.agents/', '.github/'];
 const ignored = /(?:^|\/)\.env(?:\.(?!example$)[^/]+)?$|NNNN|\.\.\./u;
 
-export type Reference = { file: string; line: number; path: string; kind: 'code' | 'link' };
+export type Reference = {
+  file: string;
+  line: number;
+  path: string;
+  kind: 'code' | 'link' | 'directory';
+};
+
+function inCheckout(relative: string): boolean {
+  return relative !== '..' && !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative);
+}
+
+function directoryProblem(root: string, destination: string): string | null {
+  let target = root;
+  for (const segment of destination.split(path.sep)) {
+    try {
+      target = realpathSync(path.join(target, segment));
+    } catch {
+      return 'does not exist.';
+    }
+    if (!inCheckout(path.relative(root, target))) {
+      return null;
+    }
+  }
+  return statSync(target).isDirectory() ? null : 'is not a directory.';
+}
 
 export function collectReferences(file: string, content: string): Array<Reference> {
   const references: Array<Reference> = [];
-  const resolve = (token: string, bare: boolean) => {
+  const resolve = (token: string, kind: Reference['kind']) => {
     const value = token.replace(/[?#].*$/u, '').replace(/:\d+(?::\d+)?$/u, '');
-    if (!/\.[A-Za-z0-9]{1,10}$/u.test(value) || /^[a-z][a-z0-9+.-]*:/iu.test(value)) {
+    if (
+      /^[a-z][a-z0-9+.-]*:/iu.test(value) ||
+      value.startsWith('/') ||
+      !(kind === 'directory' ? value.endsWith('/') : /\.[A-Za-z0-9]{1,10}$/u.test(value))
+    ) {
       return null;
     }
-    let target: string | null = null;
-    if (value.startsWith('./') || value.startsWith('../') || (bare && !value.startsWith('/'))) {
-      target = path.normalize(path.join(path.dirname(file), value));
-    } else if (roots.some((root) => value.startsWith(root))) {
-      target = path.normalize(value);
+    const fromPage = kind !== 'code' || value.startsWith('./') || value.startsWith('../');
+    if (!fromPage && !roots.some((root) => value.startsWith(root))) {
+      return null;
     }
-    return target && !target.startsWith('../') && !target.startsWith('/') ? target : null;
+    const target = path
+      .normalize(fromPage ? path.join(path.dirname(file), value) : value)
+      .replace(/\/$/u, '');
+    return inCheckout(target) ? target : null;
   };
   for (const [index, line] of blankFences(content).split('\n').entries()) {
     for (const match of line.matchAll(/`([^`\s]+)`/gu)) {
@@ -42,7 +71,7 @@ export function collectReferences(file: string, content: string): Array<Referenc
       if (/[*?<>$|()[\]{}!]/u.test(Option.getOrThrow(Option.fromUndefinedOr(match[1])))) {
         continue;
       }
-      const target = resolve(Option.getOrThrow(Option.fromUndefinedOr(match[1])), false);
+      const target = resolve(Option.getOrThrow(Option.fromUndefinedOr(match[1])), 'code');
       if (target) {
         references.push({ file, line: index + 1, path: target, kind: 'code' });
       }
@@ -50,9 +79,14 @@ export function collectReferences(file: string, content: string): Array<Referenc
     for (const match of line
       .replaceAll(/`[^`]*`/gu, (span) => ' '.repeat(span.length))
       .matchAll(/!?\[[^\]]*\]\(([^)\s]+)\)/gu)) {
-      const target = resolve(Option.getOrThrow(Option.fromUndefinedOr(match[1])), true);
+      const token = Option.getOrThrow(Option.fromUndefinedOr(match[1]));
+      const kind =
+        !match[0].startsWith('!') && token.replace(/[?#].*$/u, '').endsWith('/')
+          ? 'directory'
+          : 'link';
+      const target = resolve(token, kind);
       if (target) {
-        references.push({ file, line: index + 1, path: target, kind: 'link' });
+        references.push({ file, line: index + 1, path: target, kind });
       }
     }
   }
@@ -61,6 +95,7 @@ export function collectReferences(file: string, content: string): Array<Referenc
 
 export async function checkDocsFileRefs(root: string): Promise<Array<string>> {
   const errors: Array<string> = [];
+  const checkout = realpathSync(root);
   const is = (target: string, kind: 'file' | 'directory') =>
     existsSync(path.join(root, target)) &&
     (kind === 'file'
@@ -68,7 +103,17 @@ export async function checkDocsFileRefs(root: string): Promise<Array<string>> {
       : statSync(path.join(root, target)).isDirectory());
   for (const file of await listDocs(root)) {
     for (const reference of collectReferences(file, await readDoc(root, file))) {
-      if (ignored.test(reference.path) || is(reference.path, 'file')) {
+      if (ignored.test(reference.path)) {
+        continue;
+      }
+      if (reference.kind === 'directory') {
+        const problem = directoryProblem(checkout, reference.path);
+        if (problem) {
+          errors.push(`${reference.file}:${reference.line}: \`${reference.path}\` ${problem}`);
+        }
+        continue;
+      }
+      if (is(reference.path, 'file')) {
         continue;
       }
       const parent = path.dirname(reference.path);
@@ -87,13 +132,13 @@ if (import.meta.main) {
     console.error(
       [
         `Docs file reference check failed (${errors.length}).`,
-        'Fix the path, or remove the reference to a file that is gone.',
+        'Fix the path, or remove the invalid reference.',
         '',
         ...errors,
       ].join('\n'),
     );
     process.exitCode = 1;
   } else {
-    console.log('Docs file references point at files that exist.');
+    console.log('Docs file and directory references resolve.');
   }
 }

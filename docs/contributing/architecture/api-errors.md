@@ -1,16 +1,11 @@
 # API errors
 
+This is the contract to adopt if the product introduces a shared HTTP error mapper. The sync refusal channel is separate.
+
 Every HTTP error from the product has one shape, so a client, an agent and a
 test read every failure the same way. This page applies
 [one door for each decision](../../principles/one-door-for-each-decision.md)
 and [fail loudly](../../principles/fail-loudly.md).
-
-| Question                        | Answer                                                       |
-| ------------------------------- | ------------------------------------------------------------ |
-| What does an error look like?   | `{ "error": { "code", "message", "details" } }`              |
-| Which status goes with a code?  | The table below. One function maps each code to its status   |
-| What does an unknown error get? | `500` with `internal_error`. The message hides the internals |
-| Which errors reach the tracker? | Server errors (`5xx`) only. A caller error is the caller's   |
 
 <!-- kickoff: The file that defines the error codes and the function that turns an error into a response. -->
 

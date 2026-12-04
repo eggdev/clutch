@@ -7,24 +7,14 @@ verify is excluded from distribution because it proves the template, not its con
 
 ## Ownership
 
-- deliver owns an authorized task through its destination.
-- setup-verification authors or maintains the project's single verify executor.
-- verify calls actual project commands, fixtures and assertions.
-- The receiving team owns installed files and applies upgrades through ordinary reviewed changes.
-- The central review runtime owns machine-wide resource admission and cleanup.
+The receiving team owns installed files and project-specific verification.
+[Runtime integration](../../../packages/runtime/README.md#integration-boundary)
+distinguishes queue guarantees from host enforcement. Passing a fixture does
+not prove driver-enforced admission or physical cleanup.
 
-The durable queue library lives in packages/runtime. It is not in either
-installer's exported paths: consumers do not receive independent schedulers.
-Its SQLite tests prove FIFO transactions, leases and cleanup quarantine. An
-installed machine service, CLI session driving, owned-resource cleanup and common
-T3/Appium/Maestro enforcement are still integration work. No advisory local lock
-is claimed to enforce those driver boundaries.
-
-The Python fallback under tools/verification runs existing project commands,
-retains receipts, bounds collection and cleans proven owned command groups.
-It refuses native-labelled execution until a managed driver path exists. It is
-not a sandbox or a resident machine supervisor. Source/build/fixture identity
-and visible product assertions remain project responsibilities.
+Use the [verification tool](../../../tools/verification/verify.py) for scoped
+local receipts and the [device host](../setup/native.md#the-device-pool) for
+native proof. The Python runner is not a sandbox or resident supervisor.
 
 ## Installation and updates
 

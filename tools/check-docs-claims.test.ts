@@ -52,6 +52,18 @@ test('decision records and kickoff slots are skipped', () => {
   expect(problems(`<!-- kickoff: ${claim} -->\n`)).toEqual([]);
 });
 
+test('agent instructions validate named checks without mistaking workflow steps for check claims', () => {
+  for (const file of ['packages/runtime/AGENTS.md', '.agents/skills/verify/SKILL.md']) {
+    expect(problems('`check-missing` rejects incomplete proof.\n', file)).toEqual([
+      '1: `check-missing` is not a check target, lint rule, test file or agent hook.',
+    ]);
+    expect(problems('`check-file-size` rejects oversized files.\n', file)).toEqual([]);
+    expect(
+      problems('Rerun a check that fails because of a transient network issue.\n', file),
+    ).toEqual([]);
+  }
+});
+
 test('the check reads targets, lint rules and hooks from the repository', async () => {
   expect(
     await inRepo(

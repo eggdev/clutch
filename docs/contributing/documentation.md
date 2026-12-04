@@ -52,15 +52,21 @@ one meaning and lists the writing rules.
 
 ## Checks
 
-| Check                  | Rejects                                                            |
-| ---------------------- | ------------------------------------------------------------------ |
-| Docs file references   | A link or inline path to a repository file that does not exist     |
-| Docs temporal language | Changelog phrases in durable docs                                  |
-| Decision numbers       | Duplicate record numbers, or an index that does not match          |
-| File size              | An `AGENTS.md` file over 20 lines, or a source file over its limit |
-| Kickoff slots          | A kickoff slot left in a doc after kickoff ends                    |
-| Glossary terms         | A word from the glossary's rejected words table, or an em dash     |
-| Enforcement claims     | A claim that a check enforces a rule, with no real check named     |
+The docs checks read tracked and unignored new contributor files. They skip
+deleted files and ignored scratch files.
+`check-docs-file-refs` checks directory links that end in `/`.
+`check-docs-claims` also checks explicit enforcer names in skills and
+`AGENTS.md`. Its unnamed-claim rule applies only to contributor docs.
+
+| Check                  | Rejects                                                                                    |
+| ---------------------- | ------------------------------------------------------------------------------------------ |
+| Docs file references   | A missing file reference or a relative directory link that does not resolve to a directory |
+| Docs temporal language | Changelog phrases in durable docs                                                          |
+| Decision numbers       | Duplicate record numbers, or an index that does not match                                  |
+| File size              | An `AGENTS.md` file over 20 lines, or a source file over its limit                         |
+| Kickoff slots          | A kickoff slot left in a doc after kickoff ends                                            |
+| Glossary terms         | A word from the glossary's rejected words table, or an em dash                             |
+| Enforcement claims     | A claim that a check enforces a rule, with no real check named                             |
 
 ## Related
 

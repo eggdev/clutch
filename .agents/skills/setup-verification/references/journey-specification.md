@@ -8,7 +8,7 @@ without assertions is not a journey.
 ## 1. Establish the goal
 
 Read the request, project intent, relevant feature contracts and the current
-feature map. Recover a relevant earlier decision when needed, then reconcile
+flow configuration. Recover a relevant earlier decision when needed, then reconcile
 it with the current contract and code. State who is acting, what they want,
 which platform matters and the result that would demonstrate success.
 
@@ -41,7 +41,7 @@ platforms; generated native flows are execution artifacts. `Contract:` names
 entries in `contract.json`.
 
 Fill these fields from the repository. Keep the draft in the existing task
-record until it is registered in the feature map; do not maintain two copies.
+record until it is registered in the flow configuration; do not maintain two copies.
 
 ```md
 # <stable journey ID>: <user goal>
