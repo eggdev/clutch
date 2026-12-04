@@ -5,19 +5,8 @@ commands and its load functions. The object pool, the server, the manifest
 and each tool read it. `packages/sync/contract/` holds the engine. Each
 package declares its contract in the `contract/` section of its own folder.
 
-| Question                                             | Answer                                                                                                      |
-| ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| Where does a contract live?                          | `contract/<name>.ts` in its package, built with `defineContract`                                            |
-| Which code may import it?                            | Any code. The shared vocabulary uses Effect Schema; declarations do not depend on storage or platform hosts |
-| What does a record declare?                          | Its fields, with the kind of each, and its sync groups                                                      |
-| What does a command declare?                         | Its name, its input, `waits`, `access`, `permission`, `refuses` and `tool`                                  |
-| What does a load function declare?                   | Its record, its group, and the `tool` that an agent reads it through, or `'none'`                           |
-| What does a job declare?                             | Its name and the fields of its payload                                                                      |
-| What does an HTTP route declare?                     | Its name, its method and path, the fields of its body or `'none'`, and what calls it (`says`)               |
-| What does a workflow declare?                        | Its name, states, terminal states, events, effects and transitions from one `*.machine.ts` kernel           |
-| Where is the code of a command?                      | The local change in `commands/<name>.ts`, the server change in `commands/<name>.server.ts`                  |
-| What does a build send to the server?                | The digest of its manifest, in each `Pull`                                                                  |
-| What names a change that strands an installed build? | The snapshot `contract.json`, which `check-contract` holds to the contracts                                 |
+See [the typed contract](../../../packages/sync/contract/define.ts) and
+[the notes example](https://github.com/eggdev/clutch/blob/main/packages/notes/contract/notes.ts).
 
 ## Field kinds
 
@@ -25,43 +14,9 @@ A record and a command input name each field with one kind. A record takes
 every kind except the stamps. `TypeOf` gives the TypeScript type of a record,
 and `CallOf` gives the type of a command input, with each stamp optional.
 
-| Kind                                | Holds                                                   | Manifest text                       |
-| ----------------------------------- | ------------------------------------------------------- | ----------------------------------- |
-| `'string'`                          | A string                                                | `string`                            |
-| `'number'`                          | A finite number                                         | `number`                            |
-| `'integer'`                         | A whole number                                          | `integer`                           |
-| `'boolean'`                         | `true` or `false`                                       | `boolean`                           |
-| `'array'`                           | An array, with any items                                | `array`                             |
-| `'object'`                          | A plain object, with any fields                         | `object`                            |
-| `'json'`                            | Any JSON value                                          | `json`                              |
-| `'string?'`, `'integer?'` and so on | The kind, `null`, or no value                           | `string?`                           |
-| `text({ max, min })`                | A string of at least `min` and at most `max` characters | `{ kind: 'string', min, max }`      |
-| `oneOf('draft', 'sent')`            | One of the values. Its type is the union of the values  | `{ kind: 'enum', values }`, sorted  |
-| `list(kind)`                        | An array whose items each have the kind                 | `{ kind: 'list', of }`              |
-| `shape({ ...fields })`              | A plain object with the fields, each with its kind      | `{ kind: 'shape', fields }`, sorted |
-| `optional(kind)`                    | The kind, `null`, or no value                           | `{ kind: 'optional', of }`          |
-| `'new-id'`                          | A stamp: a new ID                                       | `new-id`                            |
-| `'now'`                             | A stamp: the time of the run, as an ISO string          | `now`                               |
-
-A `text` field with no `min` has the minimum 0 in the manifest. So `text({ max: 5 })`
-and `text({ max: 5, min: 0 })` give one manifest, and one digest.
-
-`matches` in `packages/sync/contract/fields.ts` checks a value against its
-fields, nested kinds too, through a cached Effect Schema. Tool JSON Schema
-comes from the same schema rather than a second field interpreter. The plain
-field metadata remains the manifest format, so this does not rewrite saved
-records or queued inputs. The object pool validates before reading a record or
-replaying a saved input; the server validates each command input.
-
-Two checks hold a written record to its contract. `upsertChange` in
-`packages/sync/contract/change.ts` checks a record when a server change builds
-it, so the mistake shows where it is made. The event log checks each change
-again in `commit`, before any client gets it. A record that does not fit stops
-the commit. A record is a closed shape when it leaves the server. Both checks
-refuse a key that the record does not declare, such as a column from a spread
-of a table row. `packages/sync/service/event-log.test.ts` holds that rule. A
-client still takes a record with more fields, so a field that the server adds
-stays a two-way change. The [server page](./server.md) lists each rule of the event log.
+[Field constructors](../../../packages/sync/contract/fields.ts) define the supported
+kinds. [Field tests](../../../packages/sync/contract/fields.test.ts) show their
+validation and serialization.
 
 ## Stamps
 
@@ -440,37 +395,10 @@ prints each change as two-way or one-way. A one-way change needs
 
 A two-way change is safe for an installed build. A one-way change is not.
 
-| Door    | Change                                                                                    | Effect on an installed build                                             |
-| ------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| Two-way | A record, command or load function is added                                               | It keeps working                                                         |
-| Two-way | An optional field is added to a record or a command input                                 | It keeps working                                                         |
-| Two-way | A command input field is removed                                                          | The server ignores the field that an old build still sends               |
-| Two-way | A command input kind takes each old value, and more                                       | Each write that an old build sends still fits                            |
-| Two-way | A command's `waits` or `refuses` changes, or its `tool` changes                           | A code that the build does not know reads as `failed`                    |
-| Two-way | A load function loads another record or group, or its tool changes                        | The screen or the agent reads the new records                            |
-| One-way | A record or a command is removed                                                          | It still holds the records, or it still sends the writes                 |
-| One-way | A required field is added to a record or a command input                                  | A saved record or queued write without it reads as missing or is refused |
-| One-way | A record field is removed, or its kind changes                                            | A saved value of the old kind reads as missing                           |
-| One-way | A record moves to other sync groups, or a group condition changes                         | Other clients get it                                                     |
-| One-way | The `access` or the `permission` of a command changes                                     | Queued writes may be refused                                             |
-| One-way | A command or a load function stops being a tool, so `tool` becomes `'none'`               | An agent that calls it fails                                             |
-| Two-way | A job is added                                                                            | It keeps working                                                         |
-| One-way | A job is removed                                                                          | A queued job of that name cannot run                                     |
-| One-way | A job payload field is added as required, removed, or narrowed                            | A queued job holds the old payload                                       |
-| Two-way | A job payload field is added as optional, or widened                                      | A queued job still fits                                                  |
-| Two-way | A route is added                                                                          | It keeps working                                                         |
-| One-way | A route is removed, or its method or path changes                                         | An outside system that calls it fails                                    |
-| One-way | A route body gains a required field, loses a field, narrows one, or starts to read a body | A request that an outside system sends with the old body is refused      |
-| Two-way | A route body gains an optional field, widens one, or stops reading a body                 | A request that an outside system sends still fits                        |
-| Two-way | A route's `says` changes                                                                  | It keeps working                                                         |
-| Two-way | A workflow, state, event, effect or transition is added                                   | Existing workflow instances keep working                                 |
-| One-way | A workflow, state, event, effect or transition is removed or redirected                   | Persisted workflow rows or queued jobs may still refer to the old graph  |
-
-A command input kind widens when each old value still fits the new kind. A
-longer `max`, a shorter `min` and more values in `oneOf` all widen. So do
-`integer` to `number`, a kind to its `optional` form and any kind to `json`. A `list` or a
-`shape` widens when its parts widen, and a shape gains only optional fields.
-Any other change of an input kind narrows it, and it is one-way.
+Use the [compatibility tests](../../../packages/sync/contract/manifest-compatibility.test.ts)
+for concrete examples. Run the snapshot command below for the result of a real
+change. An installed build can still have queued work after a deploy, so the
+owner's acceptance of a break does not make migration or recovery unnecessary.
 
 ## Change a contract
 

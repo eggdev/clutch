@@ -10,8 +10,11 @@ import { Option } from 'effect';
  * a claim with nothing behind it is worse than no claim. Decision records are
  * point-in-time, and kickoff slots are HTML comments, so both are skipped.
  */
-const checked = (file: string) =>
+const contributorDoc = (file: string) =>
   file.startsWith('docs/') && !file.startsWith('docs/contributing/decisions/');
+
+const checked = (file: string) =>
+  contributorDoc(file) || file.startsWith('.agents/skills/') || path.basename(file) === 'AGENTS.md';
 
 const verb = String.raw`(?:rejects?|fails?|blocks?|catches|refuses?|flags)`;
 /** `check-x rejects`: a named subject. The code span before the verb must exist. */
@@ -123,7 +126,11 @@ export function findClaims(file: string, content: string, enforcers: Enforcers):
           });
         }
       }
-      if (!backed && unnamedClaims.some((pattern) => pattern.test(sentence))) {
+      if (
+        contributorDoc(file) &&
+        !backed &&
+        unnamedClaims.some((pattern) => pattern.test(sentence))
+      ) {
         const quoted = sentence.replaceAll(
           /\uE000(\d+)\uE000/gu,
           (_, index: string) => `\`${references[Number(index)]}\``,
@@ -253,8 +260,6 @@ if (import.meta.main) {
     );
     process.exitCode = 1;
   } else {
-    console.log(
-      'Each enforcement claim in docs/ names a check, lint rule, test or hook that exists.',
-    );
+    console.log('Docs claims and named enforcers in agent guidance passed the reference check.');
   }
 }

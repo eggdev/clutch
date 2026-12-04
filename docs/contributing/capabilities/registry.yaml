@@ -184,12 +184,10 @@ capabilities:
       adoption_top: 0.48
     doc: docs/contributing/capabilities/verification-cli.md
     detect:
-      # The verify skill, or a project skill with the same parts under its own name.
+      - file: .agents/skills/*/verification.json
       - any:
-          - file: .agents/skills/*/verification.json
           - file: tools/verification/verify.py
           - file: .agents/skills/*/scripts/verify.py
-      - file: .agents/skills/*/features/*.md
   - id: custom_lint_plugin
     name: In-repo custom lint plugin / rules
     category: Lint & guardrails

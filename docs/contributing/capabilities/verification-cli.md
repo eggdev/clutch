@@ -8,15 +8,15 @@ Rank 42 of the researched practices. About half of the leading repositories use 
 
 ## Detection
 
-`clutch doctor` reports this capability as present when two rules pass. Git tracks `.agents/skills/verify/verification.json` or `tools/verification/verify.py`. Git also tracks a Markdown file in `.agents/skills/verify/features/`. It is partial when only one rule passes. See the `verification_cli` entry in [the registry](./registry.yaml).
+[The registry](./registry.yaml) detects a tracked runner and a tracked
+verification configuration. Use the runner's `list` action to discover flows
+and their coverage from the configuration.
 
 ## Adopt
 
-1. Add a `verify` skill in `.agents/skills/verify/`. The [verify skill](../../../.agents/skills/verify/SKILL.md) of this repository is an example.
-2. Add the configuration in [`verification.json`](../../../.agents/skills/verify/verification.json) and the runner in [`tools/verification/verify.py`](../../../tools/verification/verify.py).
-3. Describe each feature in a Markdown file in `.agents/skills/verify/features/`. See the [features README](../../../.agents/skills/verify/features/README.md).
-4. Read [verification setup](../setup/verification.md).
-5. Set `verification_cli` to `adopted` in `clutch.yaml`.
+1. Use [setup-verification](../../../.agents/skills/setup-verification/SKILL.md)
+   to register executable verification flows.
+2. Set `verification_cli` to `adopted` in `clutch.yaml`.
 
 ## Waive
 

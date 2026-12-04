@@ -180,9 +180,6 @@ const edits: Record<string, (text: string, file: string) => string> = {
     );
     return jsonText(config);
   },
-  // Each bullet that links a notes journey, with its continuation lines and the blank line after it.
-  '.agents/skills/verify/features/README.md': (text) =>
-    text.replaceAll(/^- [^\n]*\b(?:features|packages)\/notes\/[^\n]*\n(?: {2}[^\n]*\n)*\n?/gmu, ''),
 };
 
 /**

@@ -1,14 +1,9 @@
 # Feature flags
 
+This is the design to apply when the product first adopts feature flags. The starter does not provide a flag registry or service.
+
 A flag turns a feature on for some users while the feature is being proven.
 This page applies [one door for each decision](../../principles/one-door-for-each-decision.md).
-
-| Question                    | Answer                                                        |
-| --------------------------- | ------------------------------------------------------------- |
-| Which flags exist?          | The registry in code. Nothing else creates a flag             |
-| Is a flag on for a request? | The flag service holds the state. The server evaluates it     |
-| What if the service fails?  | The flag is off, and the failure is reported                  |
-| When does a flag go away?   | When its removal condition is true. Its cleanup issue says so |
 
 <!-- kickoff: The flag service that holds the state (PostHog is the default), the package that owns it, and the file that holds the registry. -->
 

@@ -3,16 +3,9 @@
 How server code is written. All server code uses Effect 4. The API app,
 `apps/api`, runs on Bun and serves the sync protocol over one WebSocket.
 
-| Question                             | Answer                                                                                 |
-| ------------------------------------ | -------------------------------------------------------------------------------------- |
-| Which language does server code use? | Effect, from the `effect` package, version 4.2.0                                       |
-| How is a service declared?           | `Context.Service<Self, Shape>()('package/Name')`, in `service/`                        |
-| How is a service built?              | A Layer: `Layer.succeed(Tag)(value)` or `Layer.effect(Tag)(effect)`                    |
-| Who selects each Layer?              | The composition root, `apps/api/src/main.ts`                                           |
-| Who runs an Effect?                  | Only an edge: `runtime/`, an app or a test                                             |
-| How does code fail?                  | With a tagged error, `Schema.TaggedError`                                              |
-| How does code read configuration?    | Effect `Config`, in `config/`                                                          |
-| Which database runs?                 | SQLite through Bun and Effect SQL (`DATABASE_PATH`, defaulting to `.data/app.sqlite`). |
+The [API composition root](../../../apps/api/src/main.ts) selects the Layers.
+For examples, start at the service and its test adapter rather than copying a
+Layer from another package.
 
 ## Services and Layers
 
@@ -21,20 +14,9 @@ vendor, and its Test Layer uses a fake. Both satisfy the same service, so a
 change of vendor is a new Layer and one line in the composition root. See
 [generic platform](../../principles/generic-platform.md).
 
-```ts
-export class Actors extends Context.Service<
-  Actors,
-  { readonly fromHeaders: (headers: RequestHeaders) => Effect.Effect<Actor> }
->()('identity/Actors') {}
-```
-
-`packages/identity` shows the pattern. `service/actors.ts` declares the
-service. `runtime/dev.server.ts` builds it from `config/dev.ts`, and
-`testing/actor.ts` builds it for tests. The sync server asks it for the actor
-of each socket and each call. A Layer that finds no session dies with
-`SessionEnded`, from `packages/sync/types/session-ended.ts`. The sync server
-then closes the socket with code 4401, at the upgrade and at each later call
-on the open socket. Each other failure is a server fault.
+[Actor service](../../../packages/identity/service/actors.ts) and
+[test adapter](../../../packages/identity/testing/actor.ts) show the boundary.
+[Session tests](../../../apps/api/src/sessions.test.ts) cover socket behavior.
 
 ## Services in a server change
 
@@ -83,135 +65,65 @@ Layer reads it when it builds. Use `Config.String`, `Config.Port`,
 
 ## Database
 
-| Part       | Where                                                     |
-| ---------- | --------------------------------------------------------- |
-| Service    | `Database` in `packages/sync/service/database.ts`         |
-| Drivers    | `packages/sync/runtime/database.server.ts`                |
-| Tables     | `repo/schema.ts` of each package                          |
-| Queries    | `repo/` of each package                                   |
-| Migrations | `repo/migrations/` of each package, run in order at start |
-
-- Effect SQL (`effect/sql` and `@effect/sql-sqlite-bun`) runs every query and
-  migration. `repo/schema.ts` defines the typed row `Schema` decoders, and
-  `repo/migrations/<NNNN>_<name>.sql` holds the numbered SQLite migrations.
-- `DatabaseSqlite` opens the SQLite database at `DATABASE_PATH` (default
-  `.data/app.sqlite`, or `:memory:` in tests), in WAL mode with a 5 s busy
-  timeout. Both local development and single-node deploys need no external
-  database server.
-- All table definitions and SQL queries stay inside private `repo/` folders, so
-  a project that later needs multi-instance Postgres swaps only `repo/`,
-  `database.server.ts` and `wake.server.ts`.
-- A repo maps each row to its public record. A record type comes from the
-  contract, never from a table. A round-trip test proves the mapping.
-- A write returns the row that the database holds. It ends with
-  `RETURNING` and `storedRow` from `packages/sync/service/stored-row.ts`.
-  When no row comes back, it fails with `RowNotStored`. It never returns its
-  input. The `no-made-up-rows` ratchet fails a new `?? row` in a repo.
-- `apps/api/src/server.ts` runs each package's migrations before the server
-  takes a request. See [migrations](../setup/migrations.md).
+Use [the database service](../../../packages/sync/service/database.ts) and
+[SQLite driver](../../../packages/sync/runtime/database.server.ts). Keep queries
+and table definitions inside the owning repo. Map rows to public contract records,
+and prove the mapping by round trip. A write returns the stored row, not its input.
+See [storedRow](../../../packages/sync/service/stored-row.ts) and
+[migrations](../setup/migrations.md).
 
 ## Sync server
 
-`SyncServer` in `packages/sync/runtime/server.server.ts` serves `SyncRpcs`
-over a WebSocket at `/sync`. It uses `RpcServer.layerHttp` with the websocket
-protocol, inside `HttpRouter.serve`, with `RpcSerialization.layerJson`.
-`BunHttpServer.layer` gives the HTTP server, and `BunHttpServer.layerTest`
-gives one for tests.
-
-`SyncServer(serverChanges, contracts)` takes the server change of each command,
-and the contracts that the app serves. It stops at start when a command of a
-listed contract has no server change. `serverOf(packages)` gives both lists from
-`apps/api/src/packages.ts`. Each package lists its server changes in
-`runtime/server.server.ts`. The event log and the flow of a write are on the
-[local-first sync page](./local-first-sync.md).
+The [sync server](../../../packages/sync/runtime/server.server.ts) assembles the
+WebSocket protocol from [registered API packages](../../../apps/api/src/packages.ts).
+See [local-first sync](./local-first-sync.md) for the protocol decisions.
 
 ## The event log
 
-`eventLog(contracts)` in `packages/sync/service/event-log.ts` is the door that every change passes before a client gets it. Each commit checks its changes against the contracts that the server serves. A change of a model that no contract declares stops the commit. An upsert whose data does not fit its record also stops it, and the error names the fields that do not fit. A delete checks only its model. A failed check dies inside the transaction, so no event is appended. `packages/sync/service/event-log.test.ts` tests each rule.
+The event log is the boundary for changed records. Keep commits replay-safe even
+after trimming events. Prefer reading the saved group snapshot over reconstructing
+it from history. Refer to the [protocol](./local-first-sync.md) before changing
+backlog, acknowledgement or load behavior.
 
-A commit first looks for its transaction ID, so a transaction that a client sends again applies once. `findTransaction` in `packages/sync/repo/events.ts` reads the log and `sync_transactions` in one statement. The trim moves the transaction ID of each event that it deletes to `sync_transactions`, so the proof outlives the event. Those rows are never dropped; see [the size of the log](./local-first-sync.md#the-size-of-the-log). `packages/sync/jobs/trim-log.test.ts` and `apps/api/src/trimmed-log.test.ts` hold this.
-
-`settle` in `packages/sync/service/settle.ts` runs each transaction through its server change and the log. A failure of the database that passes runs the change again, up to 5 times, with a wait that grows from 20 ms. Such a failure is a busy SQLite database (`SQLITE_BUSY`, `SQLITE_LOCKED`), a serialization failure (`40001`), a deadlock (`40P01`), a lock error (`55P03`), or a dropped connection. Any other failure runs the change once more, and a defect runs it once. `passingFailure` reads the reason and error code on Effect's `SqlError` through each layer. When the runs of a failure that passes are spent, the write is untried. The client keeps it and sends it again, and the server applies a transaction once. When the run of any other failure is spent, a database that answers makes the failure final. A database that does not answer leaves the write untried. `packages/sync/service/settle.test.ts` and `settle-errors.test.ts` hold this.
-
-`Push` refuses a list of more than `transactionsPerPush` (100) transactions before it runs any of them. The client sends at most that many, so only a broken or hostile client meets the refusal. `apps/api/src/push-limit.test.ts` holds this.
-
-The sync server keeps a queue of accepted sync IDs for the open `Pull` of each RPC client. After a `Push`, each accepted transaction goes into the queue of the same client. The feed of that `Pull` then sends an empty delta at that sync ID, once it sent each event before it. Only the sender gets it. Each `Pull` past sync ID 0 also ends its backlog with an empty delta at the head of the log. It sends it after the check for a trim, and only when the client is not there already. So a transaction accepted while no `Pull` of its client was open stops waiting at the next `Pull`.
-
-`Load` asks the newest `Pull` of the same RPC client to load a group. A second `Pull` on one socket can start before the cleanup of the first one runs. The server does not wait for the cleanup of a pull that the client interrupts. So each `Pull` owns its entry in the map of `Load` queues and in the map of accepted sync IDs. Its cleanup removes only its own entries. `apps/api/src/second-pull.test.ts` holds this.
-
-A load reads the snapshot of a group from `sync_records`, not the history of the log. The snapshot holds the last change of each live record, in pages by the record key. See [the protocol](./local-first-sync.md).
+Executable examples cover [contract checks and deduplication](../../../packages/sync/service/event-log.test.ts),
+[trimmed transactions](../../../apps/api/src/trimmed-log.test.ts),
+[retry and final outcomes](../../../packages/sync/service/settle.test.ts),
+[push limits](../../../apps/api/src/push-limit.test.ts) and
+[overlapping pulls](../../../apps/api/src/second-pull.test.ts).
 
 ## Wake and live signals
 
-`Wake` in `packages/sync/service/wake.ts` carries commit and sign-out signals between event logs and active sync sessions.
-
-- `WakeSqlite` shares one in-process `PubSub` per SQLite database handle. `sendOnCommit` registers the publish with Effect SQL's `tx.afterCommit`, so signals go out only after SQLite commits and drop on rollback.
-- Each event log keeps one reader for each organization that a connection follows. A wake makes the reader read events after its mark in sync ID order. Each client receives every delta in order and drops none.
-- A new reader reads the head of the log first, and its mark starts there. A connection gets the reader only after that read, so no event falls between the backlog and the live feed. A reader whose head read fails leaves the process, each connection that waited for it fails, and its client connects again. `packages/sync/service/live-start.test.ts` holds this.
-- `Sessions.end` closes the user's sockets in its own process with code 4401. It then publishes `end` on `Wake` so sibling servers sharing the wake close them too.
-- Each reader with a connection also rereads the log every 30 seconds (`rereadInterval` in `packages/sync/service/event-log.ts`), logging a warning if it finds unannounced events.
-- `packages/sync/service/live.test.ts`, `apps/api/src/processes.test.ts` and `packages/sync/runtime/wake.server.test.ts` verify two event logs and two API instances sharing one SQLite database, commit-only delivery, lost signals and sign-out socket close.
-- Single-node SQLite runs in one process. A project that outgrows single-node SQLite replaces `DatabaseSqlite` and `WakeSqlite` with a Postgres driver and `LISTEN`/`NOTIFY` wake without changing contracts, commands or UI.
+Publish wake signals after commit only. Keep replay correct even if a wake is
+lost. See [live-start tests](../../../packages/sync/service/live-start.test.ts),
+[live feed tests](../../../packages/sync/service/live.test.ts), and
+[process-to-process tests](../../../apps/api/src/processes.test.ts). When moving
+away from single-process SQLite, use a driver and wake implementation that
+preserve those semantics without changing contracts, commands or UI.
 
 One limit stays. `fillRecords` in `packages/sync/repo/events.ts` fills `sync_records` from the log only while the table is empty. During a rolling deploy from a build before that table, an older process can still write events without their record state. The fill then never sees those events. Deploy that change with every process stopped, or run the fill again by hand.
 
 ## Jobs and the outbox
 
-A job does slow or outside work after a commit, such as a vendor call or a
-count over many rows. `packages/sync/service/jobs.ts` defines the parts.
+Use the outbox for work that cannot safely run inside the originating
+transaction. A job can run again after a failure, so choose an ID tied to the
+operation and make the handler safe to repeat.
 
-| Part             | What it does                                                                                   |
-| ---------------- | ---------------------------------------------------------------------------------------------- |
-| `job`            | Declares a job in the package contract: its name and the fields of its payload                 |
-| `defineJob`      | Gives the code of a declared job: its `run`, with the payload type of the declaration          |
-| `Outbox.enqueue` | Writes a job in the transaction it is given, so the job exists only if the transaction commits |
-| `JobRunner`      | Claims due jobs after the commit and runs them. The server app starts it                       |
-| `defineSchedule` | Asks for a job at each interval                                                                |
-
-- `Outbox` is transaction-safe, so a server change may use it.
-- A job may use any service, a vendor service too. It runs outside the
-  transaction of the change that asked for it.
-- The job ID makes a repeated request do nothing new. Choose an ID from the
-  thing that the job is about, such as `notes/count:<note ID>`.
-- A failed job runs again after 1 s, 2 s, 4 s and so on, up to five minutes.
-  After five attempts it stays `failed`, with its error in `last_error`.
-- The runner claims due jobs inside an atomic SQLite write transaction (`BEGIN IMMEDIATE` + `UPDATE ... RETURNING`), so two callers never claim the same job. A claimed job stays locked for five minutes. A server that stops frees its jobs when the lock ends.
-- `run` must be safe to repeat, because a job can run again after a failure.
-- `context.commit` writes records as the system actor, keyed by the job ID.
-  Each client of their sync groups gets a delta.
-- Each package declares its jobs in its contract, and lists their code in the
-  `jobs` of `runtime/server.server.ts`. `serverOf` gives the list to `JobRunner`,
-  with the contracts.
-- `JobRunner` stops at start when a contract declares a job that no list
-  lists. `packages/sync/runtime/job-runner.test.ts` tests it.
-- Each interval of a schedule has one job ID, so two servers run it once.
-  `sync/sweep-jobs` deletes done jobs after seven days, once an hour.
-  `sync/trim-log` trims the event log once an hour, when
-  `SYNC_LOG_KEEP_DAYS` is set. Without it, the job does nothing. See
-  [the size of the log](./local-first-sync.md#the-size-of-the-log).
-
-`packages/notes/jobs/count-notes.ts` shows the pattern. `create-note.server.ts`
-asks for it in its transaction, and the job commits the note count of the
-space.
+Use the [job contract](../../../packages/sync/contract/job.ts) and
+[runner tests](../../../packages/sync/runtime/job-runner.test.ts) for payload,
+registration, retry and scheduling behavior. The
+[count job](https://github.com/eggdev/clutch/blob/main/packages/notes/jobs/count-notes.ts)
+shows a command enqueueing work in its transaction.
 
 ## Application workflows
 
 Application workflows live in `packages/<pkg>/workflows/` and run on SQLite and `Outbox`.
 They remain decoupled from `factory/workflows/` while sharing the same LemmaScript `*.machine.ts` proof gate.
 
-| Part                        | What it does                                                                                    |
-| --------------------------- | ----------------------------------------------------------------------------------------------- |
-| `workflow`                  | Declares a workflow from one pure `*.machine.ts` kernel in `packages/sync/contract/workflow.ts` |
-| `defineWorkflowEffects`     | Binds exhaustive typed Effect handlers to the workflow's outbox job                             |
-| `stepWorkflowInTransaction` | Applies one idempotent transition inside an existing SQLite transaction                         |
-| `applyWorkflowEvent`        | Commits workflow state, deduplication, outbox jobs and synced state atomically                  |
-| `workflowStateStream`       | Streams live synced `WorkflowState` records in Effect UI from `packages/sync/ui/workflows.ts`   |
-
-- State persistence (`sync_workflow_states`), event deduplication (`sync_workflow_events`), outbox jobs and the synced `WorkflowState` commit share one SQLite transaction.
-- Replaying an already-processed `eventId` is a no-op with zero duplicate outbox jobs or sync events.
-- Illegal transitions and terminal exits fail with `IllegalWorkflowTransition` and roll back the transaction.
-- `mise exec -- bun nx g @tools/generators:app-workflow <pkg> <name>` scaffolds the machine, Dafny proofs, `.server.ts` handlers and synced UI query.
-- `packages/sync/service/workflows.test.ts` proves durable execution, idempotency, rollback, tenant isolation and live client sync.
+Use the [workflow contract](../../../packages/sync/contract/workflow.ts) and
+[workflow tests](../../../packages/sync/service/workflows.test.ts) for the
+transition, replay and rollback guarantees. The
+[application workflow generator](../../../tools/generators/app-workflow/generator.ts)
+prepares the machine, proof artifacts, server handlers and client query.
 
 ## System writes, routes and webhooks
 

@@ -5,20 +5,14 @@
 | Input to next paint for a local write | 50 ms at p75 | Journey trace                       |
 | Requests for a warm screen's records  | 0            | `withoutNetwork` and warm-view test |
 | Longest main-thread task              | 50 ms        | Journey trace                       |
-| First-screen modules                  | 391          | `tools/check-bundle.ts`             |
-| Removed UI stack in the web entry     | 0 modules    | `tools/check-bundle.ts`             |
 
 ## Build
 
-Effect UI is the renderer, so Effect belongs in the initial bundle. The
-previous ban on all Effect modules does not apply to this architecture.
-The module-count budget is `bundle.max_modules` in `clutch.yaml`. The notes screen uses
-`Component.lazy`; no manual vendor chunk pulls its query implementation
-back into the home page.
-
-`apps/web/lib/chunk-modules.ts` records the modules in each built chunk.
-The check follows the HTML entry and its static imports. It rejects a missing
-manifest, a page with no scripts, an excessive count, or the old React/One stack. Native has no web entry and is verified through its own build path.
+The [bundle budget](../../../clutch.yaml) is enforced by
+[check-bundle](../../../tools/check-bundle.ts). Its
+[tests](../../../tools/check-bundle.test.ts) show how the first screen
+and its static imports are counted. Review whether a lazy boundary
+keeps work off the first screen, even when the budget passes.
 
 ## Startup and cache
 

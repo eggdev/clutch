@@ -51,11 +51,21 @@ test('a project CLI in a root script and a verify skill under its own name are d
     }),
     '.agents/skills/control-shop/verification.json': '{}',
     '.agents/skills/control-shop/scripts/verify.py': '',
-    '.agents/skills/control-shop/features/README.md': '# Features\n',
   });
   const found = await detect(repo.root, wanted);
   expect(found.map((item) => [item.id, item.status])).toEqual([
     ['project_cli', 'present'],
     ['verification_cli', 'present'],
   ]);
+});
+
+test('a description of verification does not count as its executable runner or configuration', async () => {
+  const registry = await loadRegistry(root);
+  const wanted = (registry.capabilities ?? []).filter((entry) => entry.id === 'verification_cli');
+  await using repo = await gitRepo({
+    '.agents/skills/verify/verification.json': '{}',
+    '.agents/skills/verify/features/README.md': '# Features\n',
+  });
+  const found = await detect(repo.root, wanted);
+  expect(found.map((item) => item.status)).toEqual(['partial']);
 });

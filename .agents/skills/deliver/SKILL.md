@@ -5,9 +5,6 @@ description: Implement, review and verify one agreed task through its authorized
 
 # Deliver
 
-Own the task through its destination. Specialist review produces findings;
-return here to fix confirmed defects and verify the result.
-
 ## Recover and decide
 
 Read agent guidance, project intent, owning code and the existing task record.
@@ -72,23 +69,16 @@ approval, so give the approve link in the thread: the PR's URL plus `/files`. A 
 the diff drops the approval. When the owner approved as well, do not push the
 answer. Write it in a follow-up PR after the merge.
 
-For ambiguous reports, unfamiliar modules or relevant earlier work, follow
-[research and design](./references/research-and-design.md). Recover prior
-decisions, check them against current code and restate the problem before
-choosing a fix. Keep the compact findings in the task, with sources.
-
-For ambiguous mechanics or unfamiliar modules, trace the real entry point,
-recover bounded relevant prior evidence and run a discriminating experiment.
-Stop research once the next implementation step is justified; an old assistant
-claim is a lead, not evidence or authorization.
+For ambiguous reports or unfamiliar modules, follow
+[research and design](./references/research-and-design.md). Trace the entry point,
+test the competing explanations, and stop once the next step is justified.
 
 ## Implement
 
 When `factory/workflows/` exists, drive scoped work through the verified factory
 workflows (`mise exec -- bun run clutch workflow run plan|implement|review --ticket <id>`
-or `--issue <id>`). In an interactive session where the owner is driving
-directly, follow the `implement` workflow's verified stages in order
-(`general` → `simplify` → `prep-for-prod`) before opening or updating the PR.
+or `--issue <id>`). In an owner-driven session, follow the stages declared by the
+`implement` workflow before opening or updating the PR.
 
 Use existing repository tools and preserve unrelated work. Apply
 [skill selection](./references/skill-selection.md) only for the task's current
@@ -112,25 +102,17 @@ persisted state or installed clients, exercise supported older state as well as
 fresh fixtures. UI work needs action/result proof on the affected platform;
 browser emulation and compilation do not establish native interaction.
 
-When a consequential design choice remains open, use the research and design
-procedure to test a usage sketch or prototype before committing to it. A
-settled direction proceeds to implementation without another planning gate.
-
-Build your pick of a new visible feature. Do not wait for a design choice.
-State `hand_test:` in the issue, and the owner looks after it deploys. After
-kickoff, a new feature folder also needs a `goal:` in the issue that names a
-user goal of [project intent](../../../docs/contributing/project-intent.md). Use a
-[design proposal](../design-proposal/SKILL.md) only when the owner asks for options.
+Use [research and design](./references/research-and-design.md) to test an open
+design choice. Build your pick unless the owner asked to see
+[options](../design-proposal/SKILL.md). Check the
+[PR scope requirements](../../../docs/contributing/delivery.md) for new features.
 
 ## Verify and finalize
 
-Run verify's mapped proof and the required repository gate. Record criterion,
-revision, environment, expected/observed result and evidence. Changed relevant
-source, app build or backend invalidates previous proof. A test selection that
-runs nothing is not success. Run each flow that the change maps to before the
-commit, so its receipt matches the tree that `pr open` pushes. `pr open` writes
-the record from those receipts. See
-[verification record](./references/pull-requests.md#verification-record).
+Run the affected proof and the repository gate. Record the criterion, environment
+and observed result. A test selection that runs nothing proves nothing. Follow the
+[verification record](./references/pull-requests.md#verification-record) for when to
+run flows and what makes a receipt count.
 
 Classify failures as product defect, harness gap or prerequisite. Correct
 in-scope defects and rerun the affected path. Stop repeating an unchanged
@@ -146,31 +128,12 @@ policy. A working preview deployment is not permission to retain a local server.
 
 ## Complete the destination
 
-Continue through already authorized commit, PR, merge and release actions.
-Use the repeatable command for each step from [commands](./references/commands.md),
-never a hand-rolled `gh` or `git` sequence.
-Open, stack and merge PRs with the commands in
-[pull requests](./references/pull-requests.md): ready for review, never a draft,
-and in one linear stack when a PR builds on another open PR.
-Verify the actual destination, not only submission or a build job.
-
-A PR destination makes this session own the PR through its merge. No workflow
-or schedule finishes it later:
-
-1. `bun run pr open` opens the PR.
-2. [babysit-pr](../babysit-pr/SKILL.md) rounds take it to ready. In T3,
-   register the PR and watch it, so each change to its checks or reviews
-   starts the next round. Elsewhere, `bun run pr wait` blocks between rounds.
-3. `bun run pr merge <number>` runs the auto-merge judge in the session. The
-   judge decides whether the PR merges now or waits for the owner. An open PR
-   authorizes this step, because the judge applies the repository's
-   auto-merge rules. `--owner` needs the owner's word.
-4. After the merge, `pr merge` runs the release and the deploy, then prints
-   local CI's status of `main`. When the release or the deploy fails, it exits
-   1: fix the cause, then run `bun run release` or
-   `bun tools/deploy.ts deploy`. When `main` goes red, revert with
-   `bun run pr revert <number>`, and this session drives the revert PR to the
-   merge too.
+Continue only through authorized destinations. Use the
+[pull request workflow](./references/pull-requests.md) for opening, stacking,
+merging and recovering releases. The session that opens the PR follows
+[babysit-pr](../babysit-pr/SKILL.md) through merge or an owner decision.
+Never substitute a background schedule for this handoff. Verify the actual
+destination, not only submission or a build job.
 
 Delegated children return their result to the parent rather than watching
 independently.

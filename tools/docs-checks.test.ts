@@ -1,4 +1,6 @@
 import { expect, test } from 'bun:test';
+import { rm, symlink } from 'node:fs/promises';
+import path from 'node:path';
 
 import { checkDecisions } from '@tools/check-decisions';
 import { checkDocsFileRefs } from '@tools/check-docs-file-refs';
@@ -26,6 +28,74 @@ test('file refs reject a link or a root code path to a missing file, and skip fe
       checkDocsFileRefs,
     ),
   ).toEqual(['AGENTS.md:1: `docs/gone.md` does not exist.']);
+});
+
+test('file refs check directories named by relative Markdown links', async () => {
+  expect(
+    await inRepo(
+      {
+        'docs/guide/page.md': [
+          '[fixture](fixtures/) [parent](../) [root](../../)',
+          '[versioned](./fixtures.v1/#example) [plain](./unchanged)',
+          '[missing](./missing/?docs=1#example) [file](plain.md/)',
+          '[external](//example.invalid/dir/) [external](https://example.invalid/dir/)',
+          '[outside](../../../elsewhere/) [anchor](#directory/) [query](?q=/)',
+          '![image](./absent/)',
+          '`[example](./missing/)`',
+          '~~~markdown',
+          '[example](./missing/)',
+          '~~~',
+        ].join('\n'),
+        'docs/guide/fixtures/example.txt': '',
+        'docs/guide/fixtures.v1/example.txt': '',
+        'docs/guide/plain.md': '# An actual file',
+      },
+      checkDocsFileRefs,
+    ),
+  ).toEqual([
+    'docs/guide/page.md:3: `docs/guide/missing` does not exist.',
+    'docs/guide/page.md:3: `docs/guide/plain.md` is not a directory.',
+  ]);
+});
+
+test('directory links do not follow a symlink outside the checkout', async () => {
+  await inRepo({ 'outside/fixture.txt': '' }, async (elsewhere) => {
+    const errors = await inRepo(
+      {
+        'docs/page.md': '[external](./external/missing/)\n[internal](./internal/missing/)\n',
+        'docs/fixtures/fixture.txt': '',
+      },
+      async (root) => {
+        await symlink(path.join(elsewhere, 'outside'), path.join(root, 'docs/external'), 'dir');
+        await symlink('fixtures', path.join(root, 'docs/internal'), 'dir');
+        return checkDocsFileRefs(root);
+      },
+    );
+    expect(errors).toEqual(['docs/page.md:2: `docs/internal/missing` does not exist.']);
+  });
+});
+
+test('docs checks see new guidance, not ignored scratch files or staged deletions', async () => {
+  const errors = await inRepo(
+    {
+      '.gitignore': 'scratch/\n',
+      'scratch/job/AGENTS.md': '[scratch](./missing.md)\n',
+      'docs/deleted.md': '[deleted](./missing.md)\n',
+      'docs/new.md': '[new](./missing.md)\n',
+      'AGENTS.md': '[root](./missing.md)\n',
+    },
+    async (root) => {
+      const git = (args: Array<string>) => Bun.spawnSync(['git', ...args], { cwd: root }).exitCode;
+      expect(git(['init', '--quiet'])).toBe(0);
+      expect(git(['add', '--', 'docs/deleted.md'])).toBe(0);
+      await rm(path.join(root, 'docs/deleted.md'));
+      return checkDocsFileRefs(root);
+    },
+  );
+  expect(errors).toEqual([
+    'AGENTS.md:1: `missing.md` does not exist.',
+    'docs/new.md:1: `docs/missing.md` does not exist.',
+  ]);
 });
 
 test('temporal language flags changelog phrases, and skips decision records and inline code', () => {
