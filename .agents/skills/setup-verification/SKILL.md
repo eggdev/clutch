@@ -13,7 +13,7 @@ another verify-<app> directory.
 ## Choose the operation
 
 1. Read agent guidance, the requested outcome, existing verification commands and
-   feature map. Recover relevant prior decisions; source behavior is evidence,
+   configured flows. Recover relevant prior decisions; source behavior is evidence,
    not permission to redefine expected results.
 2. Existing verify covers the request: hand execution to it. Do not regenerate.
 3. Missing behavior: follow [journey authoring](./references/journey-authoring.md).
@@ -87,9 +87,10 @@ surfaces and triggers. Include:
   have a lifetime. Preserve evidence and quarantine uncertain cleanup.
 - Limits: unrun surfaces and prerequisites; tests and native proof remain distinct.
 
-Commit the executor, configuration, referenced helpers, feature index and journey
-pages with the implementation. Create the Claude symlink when the repo uses that
-discovery mechanism. Monorepos still have one verify entry point and named flows.
+Commit the executor, flow configuration, referenced helpers and retained journeys.
+Use the runner's flow list for discovery, not a separate Markdown feature index.
+Keep prose for proof limits and prerequisites. Create the Claude symlink when the
+repo uses that discovery mechanism. Monorepos still have one verify entry point.
 
 Reuse an existing maintained lifecycle tool. This repository's shared fallback is
 [tools/verification/verify.py](../../../tools/verification/verify.py); its
