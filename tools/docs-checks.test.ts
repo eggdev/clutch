@@ -82,6 +82,7 @@ test('docs checks see new guidance, not ignored scratch files or staged deletion
       'scratch/job/AGENTS.md': '[scratch](./missing.md)\n',
       'docs/deleted.md': '[deleted](./missing.md)\n',
       'docs/new.md': '[new](./missing.md)\n',
+      '.agents/skills/example/SKILL.md': '[skill](./missing.md)\n',
       'AGENTS.md': '[root](./missing.md)\n',
     },
     async (root) => {
@@ -93,6 +94,7 @@ test('docs checks see new guidance, not ignored scratch files or staged deletion
     },
   );
   expect(errors).toEqual([
+    '.agents/skills/example/SKILL.md:1: `.agents/skills/example/missing.md` does not exist.',
     'AGENTS.md:1: `missing.md` does not exist.',
     'docs/new.md:1: `docs/missing.md` does not exist.',
   ]);
