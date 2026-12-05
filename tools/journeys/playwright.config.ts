@@ -52,6 +52,13 @@ function workerCount(): number {
   return totalGiB < 20 ? Math.min(2, webDevices.length) : webDevices.length;
 }
 
+const baseURL = process.env['JOURNEY_BASE_URL'];
+const localDevTls =
+  !!baseURL &&
+  URL.canParse(baseURL) &&
+  new URL(baseURL).protocol === 'https:' &&
+  new URL(baseURL).hostname.endsWith('.localhost');
+
 export default defineConfig({
   testDir: path.resolve(import.meta.dirname, '../../features'),
   testMatch: ['*/journeys/*.journey.ts'],
@@ -70,7 +77,10 @@ export default defineConfig({
   timeout: Number(process.env['JOURNEY_BUDGET_MS'] ?? 60_000),
   expect: { timeout: 10_000 },
   use: {
-    baseURL: process.env['JOURNEY_BASE_URL'],
+    baseURL,
+    // Local dev uses a generated CA. This isolated browser context does not
+    // need system trust, and deployed journey URLs still require a valid certificate.
+    ignoreHTTPSErrors: localDevTls,
     trace: 'retain-on-failure',
     // The same text and dates on every machine, for the screenshots.
     locale: 'en-US',

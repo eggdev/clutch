@@ -79,7 +79,8 @@ test('a debug run reaches its dev servers at their names and the device port, an
   // The tool calls run on this machine, so they keep the dev proxy port.
   expect(api.port).not.toBe('11355');
   expect(debug.arguments).toMatchObject({
-    devApiOrigin: `http://${api.hostname}:11355`,
+    devApiOrigin: `${api.protocol}//${api.hostname}:11355`,
+    RCT_packager_scheme: api.protocol.slice(0, -1),
     devOrganization: expect.stringMatching(/^journey-/u),
   });
   // The dev servers take their names from the root manifest, which kickoff renames.

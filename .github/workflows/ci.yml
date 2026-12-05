@@ -192,6 +192,8 @@ jobs:
       - name: Run the browser tests
         run: git ls-files -- 'packages/*.browser.test.ts' 'tools/**/*.browser.test.ts' | sed 's#^#./#' | xargs -r bun test
       - run: bun tools/journeys/run.ts --all
+        env:
+          PORTLESS_STATE_DIR: ${{ runner.temp }}/clutch-portless
       - name: Keep the traces of a failed journey
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

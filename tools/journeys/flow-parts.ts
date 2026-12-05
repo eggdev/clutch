@@ -1,5 +1,6 @@
 import vm from 'node:vm';
 
+import { portlessCA } from '@tools/dev-proxy';
 import { parseAllDocuments, stringify } from 'yaml';
 
 /**
@@ -172,7 +173,15 @@ export function syncPost(
   options: { readonly headers?: Readonly<Record<string, string>>; readonly body?: string } = {},
 ): PostReply {
   const command = [process.execPath, '-e', postScript, url, JSON.stringify(options)];
-  const child = Bun.spawnSync(command, { timeout: 30_000 });
+  const target = new URL(url);
+  const ca =
+    target.protocol === 'https:' && target.hostname.endsWith('.localhost')
+      ? portlessCA()
+      : undefined;
+  const child = Bun.spawnSync(command, {
+    timeout: 30_000,
+    ...(ca ? { env: { ...process.env, NODE_EXTRA_CA_CERTS: ca } } : {}),
+  });
   if (!child.success) {
     throw new Error(`The post to ${url} failed: ${child.stderr.toString().trim()}`);
   }

@@ -2,6 +2,7 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import path from 'node:path';
 
 import { isServerApp } from '@tools/apps';
+import { isUp, proxyIsRunning, verifyProxyCA } from '@tools/dev-proxy';
 import {
   acquireLock,
   sweepRuns,
@@ -18,7 +19,7 @@ import { devicePortOf, deviceUrl } from '@tools/native/build-machine';
 /**
  * The one way to start the dev servers: `mise exec -- bun run dev`. Each app
  * with an Nx `dev` target runs through portless, at a stable name such as
- * `http://<project>.localhost:1355`. A server that already answers is used
+ * `https://<project>.localhost:1355`. A server that already answers is used
  * again, and only a missing one starts. A lock file stops two runs from
  * starting the same server. `--check` prints the state and exits 1 when a
  * server is down. `--stop` stops the servers that a run in this checkout
@@ -32,8 +33,7 @@ export type DevApp = {
   readonly health: string;
 };
 
-/** Plain HTTP on port 1355 needs no sudo and no trusted certificate. */
-export const portlessDefaults = { PORTLESS_PORT: '1355', PORTLESS_HTTPS: '0' };
+export const portlessDefaults = { PORTLESS_PORT: '1355', PORTLESS_HTTPS: '1' };
 
 /** Reads `--only <folder,...>` when present, or null to select every dev app. */
 export function onlyFolders(argv: ReadonlyArray<string>): ReadonlySet<string> | null {
@@ -88,24 +88,6 @@ export function devApps(root: string, only: ReadonlySet<string> | null = null): 
     });
 }
 
-/**
- * Whether the app at `url` answers its health path. The request goes to the
- * proxy on 127.0.0.1 with the app's host name, so no DNS lookup is needed.
- */
-export async function isUp(url: string, health: string): Promise<boolean> {
-  const target = new URL(url);
-  try {
-    const response = await fetch(`${target.protocol}//127.0.0.1:${target.port}${health}`, {
-      // A dev server such as Vite answers `/` only for a request that accepts HTML.
-      headers: { host: target.host, accept: 'text/html,application/json' },
-      signal: AbortSignal.timeout(2000),
-    });
-    return response.status >= 200 && response.status < 400;
-  } catch {
-    return false;
-  }
-}
-
 function pick(env: NodeJS.ProcessEnv, keys: ReadonlyArray<string>): Record<string, string> {
   return Object.fromEntries(keys.flatMap((key) => (env[key] ? [[key, env[key]]] : [])));
 }
@@ -141,6 +123,55 @@ async function waitUntilUp(url: string, health: string, child: Bun.Subprocess): 
     await Bun.sleep(500);
   }
   throw new Error(`${url} did not answer ${health} within 120 seconds.`);
+}
+
+async function ensureProxy(root: string) {
+  // Auto-start in portless run tries to install its CA even without a TTY.
+  // Start explicitly so system trust remains a separate human action.
+  const proxy = Bun.spawn([portless(root), 'proxy', 'start', '--skip-trust'], {
+    cwd: root,
+    env: { ...process.env, ...portlessEnv() },
+    stdout: 'inherit',
+    stderr: 'inherit',
+  });
+  if ((await proxy.exited) !== 0) {
+    throw new Error('Could not start the local portless proxy.');
+  }
+}
+
+async function prepareProxy(
+  root: string,
+  urls: Map<string, string>,
+  status: ReadonlyArray<{ app: DevApp; up: boolean }>,
+) {
+  const firstUrl = urls.values().next().value;
+  if (!firstUrl || status.every(({ up }) => up)) {
+    return;
+  }
+  const running = await proxyIsRunning(firstUrl);
+  if (
+    !running &&
+    firstUrl.startsWith('http:') &&
+    (await proxyIsRunning(firstUrl.replace(/^http:/u, 'https:')))
+  ) {
+    throw new Error(
+      'The running portless proxy uses HTTPS but the local state reports HTTP. Check PORTLESS_STATE_DIR.',
+    );
+  }
+  if (!running) {
+    await ensureProxy(root);
+    for (const { app } of status) {
+      urls.set(app.name, urlOf(root, app.name));
+    }
+  } else if (
+    new URL(firstUrl).protocol === 'http:' &&
+    !['0', 'false'].includes(portlessEnv().PORTLESS_HTTPS ?? '')
+  ) {
+    throw new Error(
+      'The shared portless proxy is using HTTP. Restart it with HTTPS when no other checkout needs it.',
+    );
+  }
+  await verifyProxyCA(urls.values().next().value ?? firstUrl);
 }
 
 async function configureTailnet(root: string, apps: ReadonlyArray<DevApp>) {
@@ -253,6 +284,7 @@ async function main(root: string, check: boolean): Promise<number> {
   process.on('SIGINT', stop);
   process.on('SIGTERM', stop);
   try {
+    await prepareProxy(root, urls, await state());
     for (const { app, up } of await state()) {
       const url = urls.get(app.name) ?? '';
       if (up) {

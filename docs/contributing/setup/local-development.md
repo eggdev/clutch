@@ -25,11 +25,11 @@ This is the only way to start the dev servers. It runs
 target through [portless](https://github.com/vercel-labs/portless). Portless
 gives each app a stable name in place of a port:
 
-| App           | Command                                           | URL                                   |
-| ------------- | ------------------------------------------------- | ------------------------------------- |
-| `apps/web`    | `vite`                                            | `http://clutch.localhost:1355`        |
-| `apps/native` | `bun lib/dev.mjs`                                 | `http://native.clutch.localhost:1355` |
-| `apps/api`    | `env APP_ENV=development bun --watch src/main.ts` | `http://api.clutch.localhost:1355`    |
+| App           | Command                                           | URL                                    |
+| ------------- | ------------------------------------------------- | -------------------------------------- |
+| `apps/web`    | `vite`                                            | `https://clutch.localhost:1355`        |
+| `apps/native` | `bun lib/dev.mjs`                                 | `https://native.clutch.localhost:1355` |
+| `apps/api`    | `env APP_ENV=development bun --watch src/main.ts` | `https://api.clutch.localhost:1355`    |
 
 The name comes from the root `package.json` name. Each app gets `<app>.<name>`. In a linked Git worktree,
 portless puts the branch name in front, so two checkouts never collide.
@@ -73,13 +73,17 @@ Its message points to the dev command. See
 commands that start a simulator or make a native build. See
 [native builds and devices](./native.md).
 
-## Plain HTTP by default
+## Local certificates
 
-Portless runs on port 1355 with plain HTTP. That port needs no `sudo`, and
-plain HTTP needs no trusted certificate. For HTTPS, run
-`mise exec -- bunx portless trust` once. Then set `PORTLESS_HTTPS=1` and
-`PORTLESS_PORT=443` before the dev command. Trust adds a local certificate
-authority to your system, so a person does it, never an agent.
+Portless serves HTTPS on port 1355 and generates a local CA. The dev command
+does not install it in the system trust store. To open local URLs without a
+browser warning, run `mise exec -- bunx portless trust` once as a person.
+Agents do not change system trust. To check a URL from a terminal without
+installing the CA, use `curl --cacert ~/.portless/ca.pem <local URL>`.
+
+If an older shared proxy is still running HTTP, dev does not restart it.
+When no checkout needs it, stop that proxy with
+`mise exec -- bunx portless proxy stop` and run dev again. Rebase older branches first. Their dev command probes over HTTP and times out against HTTPS.
 
 <!-- kickoff: How to start each other app and local service, with the command and the URL. -->
 

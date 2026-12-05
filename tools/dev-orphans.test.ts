@@ -35,6 +35,8 @@ server.listen(Number(process.env.PORT), '127.0.0.1', () => console.log(JSON.stri
             ...process.env,
             ...portlessDefaults,
             PORTLESS_PORT: String(proxy.port),
+            PORTLESS_HTTPS: '0',
+            PORTLESS_TAILSCALE: '0',
             PORTLESS_STATE_DIR: portlessStateDir,
           },
           stdout: 'pipe',

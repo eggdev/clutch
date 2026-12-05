@@ -234,7 +234,7 @@ export function runNetwork(
  * The settings of one run. `devOrganization` gives the run an organization of its own, as on
  * web, and a `tool` step calls the API as that organization. A core journey gets neither: it
  * starts as a visitor, as on web. A debug build reaches its dev servers at their names and the
- * device port of the build machine: `RCT_jsLocation` names its bundle server and `devApiOrigin`
+ * device port of the build machine: `RCT_jsLocation` names its bundle server, `RCT_packager_scheme` its protocol, and `devApiOrigin`
  * its API. A release build, with no `port`, holds its own bundle and API origin.
  */
 export function runSettings(root: string, port: number | undefined, core: boolean) {
@@ -251,7 +251,12 @@ export function runSettings(root: string, port: number | undefined, core: boolea
   return {
     arguments: {
       ...(core ? {} : { devOrganization: organization }),
-      ...(bundle ? { RCT_jsLocation: new URL(bundle).host } : {}),
+      ...(bundle
+        ? {
+            RCT_jsLocation: new URL(bundle).host,
+            RCT_packager_scheme: new URL(bundle).protocol.slice(0, -1),
+          }
+        : {}),
       ...(origin ? { devApiOrigin: origin } : {}),
     },
     ...(api

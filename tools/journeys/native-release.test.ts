@@ -14,7 +14,7 @@ test('the release build embeds the API at the device port, and the health check 
     up: (url) => {
       checked.push(url);
       // Metro is down and the API is up, as the verification needs.
-      return Promise.resolve(!url.includes('.native.') && !url.startsWith('http://native.'));
+      return Promise.resolve(!/(?:^|\.)native\./u.test(new URL(url).hostname));
     },
     build: ({ args }) => {
       builds.push(args);
@@ -29,6 +29,6 @@ test('the release build embeds the API at the device port, and the health check 
   const api = checked.find((url) => url.includes('api.'));
   expect(new URL(api ?? '').port).not.toBe('11355');
   const origin = builds[0]?.[builds[0].indexOf('--api-origin') + 1];
-  expect(origin).toBe(`http://${new URL(api ?? '').hostname}:11355`);
+  expect(origin).toBe(`${new URL(api ?? '').protocol}//${new URL(api ?? '').hostname}:11355`);
   expect(runs).toEqual(['notes-sync']);
 });

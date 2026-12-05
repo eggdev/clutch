@@ -1,7 +1,8 @@
 import path from 'node:path';
 
 import { isServerApp, manifestOf, nativeApps } from '@tools/apps';
-import { devApps, isUp, urlOf } from '@tools/dev';
+import { devApps, urlOf } from '@tools/dev';
+import { isUp } from '@tools/dev-proxy';
 import { nativeMain } from '@tools/journeys/native';
 import { nativeBuild } from '@tools/native/build';
 import { devicePortOf, deviceUrl } from '@tools/native/build-machine';
