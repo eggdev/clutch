@@ -30,15 +30,17 @@ export function operatorRefusal(
   return undefined;
 }
 
-function linuxOperator(executable: string, fromStatus: unknown): string | undefined {
+/** `prefs` reads `tailscale debug prefs` only when status names no operator. */
+export function linuxOperator(
+  fromStatus: unknown,
+  prefs: () => string | undefined,
+): string | undefined {
   if (process.platform !== 'linux' || process.getuid?.() === 0) {
     return undefined;
   }
   try {
     const operator =
-      typeof fromStatus === 'string'
-        ? fromStatus
-        : JSON.parse(tailscaleJson(executable, 'debug', 'prefs') ?? 'null')?.OperatorUser;
+      typeof fromStatus === 'string' ? fromStatus : JSON.parse(prefs() ?? 'null')?.OperatorUser;
     return operatorRefusal(operator);
   } catch {
     return undefined;
@@ -56,7 +58,8 @@ export function tailnetStatus(
   binary: () => string | null = () => Bun.which('tailscale'),
   status: (executable: string) => string | undefined = (executable) =>
     tailscaleJson(executable, 'status', '--json'),
-  operator = linuxOperator,
+  operator = (executable: string, fromStatus: unknown) =>
+    linuxOperator(fromStatus, () => tailscaleJson(executable, 'debug', 'prefs')),
 ): TailnetStatus {
   if (optOut === '0' || optOut === 'false') {
     return { reason: 'Tailscale sharing disabled' };

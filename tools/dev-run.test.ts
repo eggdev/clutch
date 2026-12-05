@@ -12,7 +12,14 @@ import {
 import path from 'node:path';
 
 import { acquireLock } from '@tools/dev-lock';
-import { finishOwnedRun, saveRunRecord, stopRun, sweepRuns } from '@tools/dev-run';
+import {
+  finishOwnedRun,
+  runRecordPath,
+  saveRunRecord,
+  stopRun,
+  sweepRuns,
+  writeRunRecord,
+} from '@tools/dev-run';
 import { inRepo } from '@tools/testing/in-repo';
 
 /** A `tailscale` on PATH that serves a Serve config from a file and turns ports off in it. */
@@ -46,6 +53,28 @@ const shared = (port: number, servePort: number) => ({
   tailscaleHttpsPort: servePort,
 });
 
+/** Run with process.env changed; Serve cleanup resolves tailscale from it at call time. */
+async function withEnv(vars: Record<string, string>, run: () => Promise<unknown>) {
+  const saved = Object.fromEntries(Object.keys(vars).map((key) => [key, process.env[key]]));
+  Object.assign(process.env, vars);
+  try {
+    await run();
+  } finally {
+    for (const [key, value] of Object.entries(saved)) {
+      if (value === undefined) {
+        Reflect.deleteProperty(process.env, key);
+      } else {
+        process.env[key] = value;
+      }
+    }
+  }
+}
+
+const routes = (repo: string, ...entries: Array<ReturnType<typeof shared>>) => ({
+  file: `${repo}/routes.json`,
+  entries,
+});
+
 test.each([
   ['stop', false, (root: string) => stopRun(root)],
   ['a finished run', false, (root: string) => finishOwnedRun(root, [])],
@@ -53,48 +82,49 @@ test.each([
 ])(
   '%s removes the Serve rule still on its app and keeps a replaced one',
   async (_, deleted, cleanUp) => {
-    await inRepo(
-      { 'bin/tailscale': fakeTailscale, 'serve.json': JSON.stringify(serve) },
-      async (repo) => {
-        chmodSync(path.join(repo, 'bin/tailscale'), 0o755);
-        expect(Bun.spawnSync(['git', 'init', repo]).exitCode).toBe(0);
-        const root = path.join(repo, 'checkout');
-        const saved = {
-          PATH: process.env['PATH'],
-          FAKE_SERVE_CONFIG: process.env['FAKE_SERVE_CONFIG'],
-        };
-        Object.assign(process.env, {
-          PATH: `${repo}/bin:${saved.PATH}`,
-          FAKE_SERVE_CONFIG: `${repo}/serve.json`,
+    const files = { 'bin/tailscale': fakeTailscale, 'serve.json': JSON.stringify(serve) };
+    await inRepo(files, async (repo) => {
+      chmodSync(path.join(repo, 'bin/tailscale'), 0o755);
+      expect(Bun.spawnSync(['git', 'init', repo]).exitCode).toBe(0);
+      const root = path.join(repo, 'checkout');
+      const env = {
+        PATH: `${repo}/bin:${process.env['PATH']}`,
+        FAKE_SERVE_CONFIG: `${repo}/serve.json`,
+      };
+      await withEnv(env, async () => {
+        saveRunRecord(root, {
+          pid: 0,
+          children: [],
+          routes: routes(repo, shared(3000, 8443), shared(4000, 8444)),
         });
-        try {
-          saveRunRecord(root, {
-            pid: 0,
-            children: [],
-            routes: {
-              file: `${repo}/routes.json`,
-              entries: [shared(3000, 8443), shared(4000, 8444)],
-            },
-          });
-          if (deleted) {
-            rmSync(root, { recursive: true });
-          }
-          await cleanUp(root);
-          const left = JSON.parse(readFileSync(`${repo}/serve.json`, 'utf-8')).Web;
-          expect(Object.keys(left)).toEqual([`${host}:8444`]);
-        } finally {
-          for (const [key, value] of Object.entries(saved)) {
-            if (value === undefined) {
-              Reflect.deleteProperty(process.env, key);
-            } else {
-              process.env[key] = value;
-            }
-          }
+        if (deleted) {
+          rmSync(root, { recursive: true });
         }
-      },
-    );
+        await cleanUp(root);
+      });
+      const left = JSON.parse(readFileSync(`${repo}/serve.json`, 'utf-8')).Web;
+      expect(Object.keys(left)).toEqual([`${host}:8444`]);
+    });
   },
 );
+
+test('stop kills its owned processes before a failed Serve cleanup and keeps the record', async () => {
+  await inRepo({ 'bin/.keep': '' }, async (repo) => {
+    expect(Bun.spawnSync(['git', 'init', repo]).exitCode).toBe(0);
+    const child = Bun.spawn(['sleep', '30']);
+    saveRunRecord(repo, { pid: 0, children: [], routes: routes(repo, shared(3000, 8443)) });
+    writeRunRecord(repo, [child], { portlessStateDir: repo });
+    const identify = () => `${repo}/node_modules/.bin/portless`;
+    await withEnv({ PATH: `${repo}/bin` }, async () => {
+      await expect(stopRun(repo, { timeoutMs: 100, identify })).rejects.toThrow(
+        'tailscale is unavailable',
+      );
+    });
+    await child.exited;
+    expect(child.signalCode).toBe('SIGTERM');
+    expect(existsSync(runRecordPath(repo))).toBe(true);
+  });
+});
 
 test('sweep ignores a legacy tailnet field and removes only recorded local routes', async () => {
   const entries = [

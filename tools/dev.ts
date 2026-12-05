@@ -294,10 +294,11 @@ async function startMissing(
       if (stopped()) {
         return;
       }
-      if (!('host' in sharing)) {
+      const reason = diagnostic?.() ?? '';
+      // Only a Tailscale or Serve error falls back to local; any other crash stops the run.
+      if (!('host' in sharing) || !/\b(?:tailscale|serve)\b/iu.test(reason)) {
         throw new Error(`${url} stopped while it started (exit ${child.exitCode}).`);
       }
-      const reason = diagnostic?.() || `exit ${child.exitCode ?? child.signalCode}`;
       children.pop();
       sharing = { reason: `Tailscale Serve refused (${reason})` };
       console.log(`Local only: ${sharing.reason}.`);
