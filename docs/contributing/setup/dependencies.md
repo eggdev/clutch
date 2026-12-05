@@ -34,6 +34,8 @@ The config keeps the PR count low:
 - No version younger than 3 days is proposed. A security fix waits 3 days too,
   but skips the weekly schedule. This matches `minimumReleaseAge` in
   `bunfig.toml`, so `bun install` accepts each update.
+  An early install needs the owner's approval, a config comment with the reason
+  and removal date, and a tracker issue to remove the exception.
 - `rangeStrategy: pin` keeps exact versions.
 - Each PR has the `dependencies` label and a `chore(deps):` commit, so the
   `commits` check passes.
@@ -119,11 +121,3 @@ The `effect` package ships Effect UI: `effect/ui`, the HTML host
 The native host is `@effect/ui-native`, released with `effect` at the same
 version. Keep every `effect` and `@effect/*` package at one version, and
 verify both platforms on each upgrade.
-
-## Release-age exclusions
-
-`minimumReleaseAgeExcludes` in `bunfig.toml` lets the named packages install
-before they are 3 days old. Each exclusion needs the owner's approval, a
-comment with its reason and removal date, and a tracker issue that removes
-it on that date. The Effect 4.2.0 packages are excluded until 2026-12-05
-(CL-1001).
