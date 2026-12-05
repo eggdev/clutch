@@ -88,6 +88,8 @@
     "apps/*/lib/packages.ts",
     "apps/web/lib/chunk-modules.ts",
     "tools/design-tokens.ts",
+    "tools/native-styles.ts",
+    "tools/style-tokens.ts",
     "packages/design-system/ui/theme.css",
     "lemmascript.json",
     "LemmaScript-files.txt"
