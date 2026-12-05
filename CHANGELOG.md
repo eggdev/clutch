@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.5.1 (2026-12-05)
+
+### Fixes and maintenance
+
+- Apply the three-day minimum release age to Effect packages again.
+- feat(design-system): style Button, List and TextField with StyleX, and generate their native styles
+
 ## 2.5.0 (2026-12-05)
 
 ### Features
