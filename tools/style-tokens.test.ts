@@ -33,6 +33,10 @@ test('token values, keywords, percentages and plain numbers pass', () => {
       display: 'inline-flex',
       transitionProperty: 'opacity, background-color',
       transitionDuration: 'var(--speed-quick)',
+      background: 'var(--accent)',
+      borderTop: 'var(--line) solid',
+      boxShadow: { default: 'none', ':focus-visible': 'inset var(--line)' },
+      textDecoration: 'underline dotted var(--accent)',
     }),
   ).toEqual([]);
 });
@@ -43,6 +47,17 @@ test.each([
   [
     { backgroundColor: { ':hover': 'white' } },
     'x.base.backgroundColor: `white` is not a color token.',
+  ],
+  [{ background: 'red' }, 'x.base.background: `red` is not a color token.'],
+  [{ fill: 'white' }, 'x.base.fill: `white` is not a color token.'],
+  [{ stroke: 'black' }, 'x.base.stroke: `black` is not a color token.'],
+  [
+    { borderTop: 'var(--line) solid red' },
+    'x.base.borderTop: `red` in `var(--line) solid red` is not a color token.',
+  ],
+  [
+    { boxShadow: 'inset var(--line) navy' },
+    'x.base.boxShadow: `navy` in `inset var(--line) navy` is not a color token.',
   ],
   [{ padding: '13px' }, 'x.base.padding: `13px` is a raw size or time; use a token.'],
   [{ gap: 12 }, 'x.base.gap: `12` is a raw size; use a token.'],

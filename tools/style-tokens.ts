@@ -9,8 +9,14 @@ import { Predicate } from 'effect';
  * override. See docs/principles/design-tokens.md.
  */
 
-/** Properties whose value is a color. */
-const colorProperty = /(?:^color|Color)$/u;
+/** Properties whose whole value is a color, such as `color`, `background`, `fill` or `borderTopColor`. */
+const colorProperty = /^(?:color|background|fill|stroke)$|Color$/u;
+/** Shorthands that hold a color among other words, such as `border: 'var(--line) solid'`. */
+const colorShorthand =
+  /^(?:border(?:Top|Right|Bottom|Left|Inline|Block)?(?:Start|End)?|outline|boxShadow|textShadow|textDecoration|columnRule)$/u;
+/** The words a color shorthand may hold besides tokens: line styles, shadow and decoration keywords. */
+const shorthandWord =
+  /^(?:solid|dashed|dotted|double|groove|ridge|inset|outset|none|hidden|underline|overline|line-through|wavy|auto|transparent|currentcolor|inherit|initial|unset)$/iu;
 /** Properties that take a plain number, as a Tailwind class such as `opacity-50` or `flex-1` writes it. */
 const numberProperty = /^(?:opacity|flex|flexGrow|flexShrink|order|zIndex|border\w*Width)$/u;
 /** Color keywords that name no value of their own. */
@@ -25,6 +31,24 @@ function leaves(value: unknown): Array<unknown> {
   return Predicate.isObject(value) && !Array.isArray(value)
     ? Object.values(value).flatMap(leaves)
     : [value];
+}
+
+/** The problem with the color in one value, or undefined when every color in it is a token. */
+function colorProblem(property: string, text: string): string | undefined {
+  if (rawColor.test(text)) {
+    return `\`${text}\` is a raw color; use a color token`;
+  }
+  if (colorProperty.test(property) && !text.startsWith('var(') && !colorKeyword.test(text)) {
+    return `\`${text}\` is not a color token`;
+  }
+  if (!colorShorthand.test(property)) {
+    return undefined;
+  }
+  const word = text
+    .replaceAll(/var\([^)]*\)|calc\([^)]*\)/gu, ' ')
+    .split(/[\s,]+/u)
+    .find((part) => /^[a-z-]+$/iu.test(part) && !shorthandWord.test(part));
+  return word ? `\`${word}\` in \`${text}\` is not a color token` : undefined;
 }
 
 /** The problem with one value of a property, or undefined when it keeps the token rules. */
@@ -61,11 +85,9 @@ function valueProblem(
   ) {
     return `\`${text}\` is not a speed token`;
   }
-  if (rawColor.test(text)) {
-    return `\`${text}\` is a raw color; use a color token`;
-  }
-  if (colorProperty.test(property) && !text.startsWith('var(') && !colorKeyword.test(text)) {
-    return `\`${text}\` is not a color token`;
+  const color = colorProblem(property, text);
+  if (color) {
+    return color;
   }
   if (rawLength.test(text.replaceAll(variable, ''))) {
     return `\`${text}\` is a raw size or time; use a token`;
