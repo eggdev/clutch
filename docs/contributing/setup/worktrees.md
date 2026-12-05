@@ -24,7 +24,7 @@ finished checkouts do not pile up.
 | State                      | Where it lives                                 | Why it does not collide                                                                                                                  |
 | -------------------------- | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | Dependencies and git hooks | `node_modules`, installed by the setup         | Each checkout runs `bun install`.                                                                                                        |
-| Dev servers                | `http://<branch>.<app>.localhost:1355`         | Portless runs one proxy on port 1355 and gives each server its own port. In a linked worktree it adds the branch name to each host name. |
+| Dev servers                | `https://<branch>.<app>.localhost:1355`        | Portless runs one proxy on port 1355 and gives each server its own port. In a linked worktree it adds the branch name to each host name. |
 | Dev run record and lock    | `.data/dev.lock`, `.data/dev-run.json`         | Both are in the checkout. `dev --stop` stops only the servers of its own checkout.                                                       |
 | Local database             | `apps/api/.data/app.sqlite`                    | SQLite keeps its file in the checkout. Tests use in-memory SQLite.                                                                       |
 | Journey output             | `test-results/journeys`, `test-results/visual` | Playwright writes in the checkout. Each journey runs against its own checkout's dev servers.                                             |
@@ -57,16 +57,12 @@ exits with its result.
 `clutch worktree rm <slug>` refuses a checkout with uncommitted changes, or
 with commits that neither the base nor a remote branch holds. Push the work,
 or pass `--force` to lose it. It stops that checkout's dev servers first,
-through `bun run dev --stop`, including its recorded Tailscale Serve endpoint,
-and leaves the other checkouts running. Prune uses the same cleanup before
-removing a checkout. It deletes the branch only when the branch is merged into the base.
-
-Cleanup stops verified owned processes before attempting Serve removal. If only
-an unresolved endpoint remains, prune logs `Unresolved Serve endpoint …` and
-removes the checkout anyway. The endpoint-only record has
-`{ pid: 0, children: [], tailnet }`; a foreign Serve rule is preserved.
-A failed stop that still records processes keeps the checkout. `worktree rm`
-continues to keep the checkout on any cleanup failure.
+through `bun run dev --stop` and leaves other checkouts running. Portless
+removes the Serve registrations of the apps it stops. If shutdown interrupts
+portless, Clutch removes only recorded Serve rules still pointing at those
+apps. Prune uses the same cleanup and deletes only merged branches.
+If stop fails, both commands keep the checkout. If an older checkout's stop
+fails on a legacy Serve rule, rebase that checkout or resolve the rule before pruning.
 
 ## An external database
 

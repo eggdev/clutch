@@ -1,4 +1,3 @@
-import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import type { WorktreeBackend, WorktreeRecord } from '@/worktree/backend';
@@ -113,21 +112,8 @@ export async function pruneWorktrees(
       continue;
     }
     try {
-      try {
-        if (await steps.stopServers(where)) {
-          steps.log(`Stopped the dev servers of ${where}.`);
-        }
-      } catch (error) {
-        const saved = JSON.parse(await readFile(path.join(where, '.data/dev-run.json'), 'utf-8'));
-        if (
-          saved.pid !== 0 ||
-          saved.children?.length !== 0 ||
-          !saved.tailnet ||
-          Object.keys(saved).some((key) => !['pid', 'children', 'tailnet'].includes(key))
-        ) {
-          throw error;
-        }
-        steps.log(`Unresolved Serve endpoint ${saved.tailnet.url}: ${(error as Error).message}`);
+      if (await steps.stopServers(where)) {
+        steps.log(`Stopped the dev servers of ${where}.`);
       }
       await steps.backend.remove({ path: where, force: false });
       if (branch && verdict.deleteBranch) {

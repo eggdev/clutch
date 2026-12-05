@@ -1,6 +1,10 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import { Agent } from 'node:https';
+import { homedir } from 'node:os';
 import path from 'node:path';
+import { getCACertificates } from 'node:tls';
 
+import { tailnetHost } from '@repo/sync/types/tailnet.ts';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'vite';
 
@@ -10,47 +14,73 @@ import { tsrsChecker } from './lib/tsrs-checker.ts';
 
 const root = path.resolve(import.meta.dirname, '../..');
 const project: string = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf-8')).name;
-const api = new URL(process.env['DEV_API_URL'] ?? `http://api.${project}.localhost:1355`);
+const api = new URL(process.env['DEV_API_URL'] ?? `https://api.${project}.localhost:1355`);
 
-export default defineConfig({
-  resolve: {
-    alias: {
-      '@': import.meta.dirname,
-      '@repo': path.join(root, 'packages'),
-      '@features': path.join(root, 'features'),
-      '@tools': path.join(root, 'tools'),
-    },
+export function apiProxyAgent(origin: URL, env = process.env): Agent {
+  const file = path.join(env['PORTLESS_STATE_DIR'] || path.join(homedir(), '.portless'), 'ca.pem');
+  // Explicit CA options replace Node's defaults. Keep its system, bundled and
+  // extra roots alongside the local CA, even when portless cannot inject it.
+  const ca =
+    origin.hostname.endsWith('.localhost') && existsSync(file)
+      ? [...getCACertificates('default'), readFileSync(file, 'utf-8')]
+      : undefined;
+  return new Agent({ servername: origin.hostname, ...(ca ? { ca } : {}) });
+}
+
+const proxyTls = api.protocol === 'https:';
+const localApi = api.hostname.endsWith('.localhost');
+const proxy = {
+  // Keep the target Host header and TLS server name, but dial the shared
+  // proxy on loopback. Node does not consistently resolve *.localhost.
+  target: {
+    hostname: localApi ? '127.0.0.1' : api.hostname,
+    host: api.host,
+    port: Number(api.port || (proxyTls ? 443 : 80)),
+    protocol: api.protocol,
   },
-  server: {
-    allowedHosts: (process.env['SYNC_ORIGINS'] ?? '')
-      .split(',')
-      .map((origin) => origin.trim())
-      .filter(Boolean)
-      .map((origin) => new URL(origin).hostname),
-    host: process.env['HOST'] ?? '127.0.0.1',
-    ...(process.env['PORT'] ? { port: Number(process.env['PORT']), strictPort: true } : {}),
-    proxy: {
-      '/sync': {
-        target: `ws://127.0.0.1:${api.port || '80'}`,
-        ws: true,
-        headers: { host: api.host },
+  changeOrigin: true,
+  ...(proxyTls ? { agent: apiProxyAgent(api) } : {}),
+};
+
+export default defineConfig(({ command, isPreview }) => {
+  const tailnet =
+    command === 'serve' && !isPreview ? tailnetHost(process.env['DEV_TAILNET_HOST']) : undefined;
+  return {
+    resolve: {
+      alias: {
+        '@': import.meta.dirname,
+        '@repo': path.join(root, 'packages'),
+        '@features': path.join(root, 'features'),
+        '@tools': path.join(root, 'tools'),
       },
-      '/api/auth': {
-        target: `http://127.0.0.1:${api.port || '80'}`,
-        headers: { host: api.host },
+    },
+    server: {
+      allowedHosts: [
+        ...(process.env['SYNC_ORIGINS'] ?? '')
+          .split(',')
+          .map((origin) => origin.trim())
+          .filter(Boolean)
+          .map((origin) => new URL(origin).hostname),
+        ...(tailnet ? [tailnet] : []),
+      ],
+      host: process.env['HOST'] ?? '127.0.0.1',
+      ...(process.env['PORT'] ? { port: Number(process.env['PORT']), strictPort: true } : {}),
+      proxy: {
+        '/sync': { ...proxy, ws: true },
+        '/api/auth': proxy,
+        '/mcp': proxy,
       },
-      '/mcp': { target: `http://127.0.0.1:${api.port || '80'}`, headers: { host: api.host } },
     },
-  },
-  build: { outDir: 'dist/client', manifest: true },
-  plugins: [
-    tailwindcss(),
-    tsrsChecker(root),
-    chunkModules(root),
-    {
-      name: 'clutch:boot-document',
-      transformIndexHtml: (html) =>
-        html.replace('<!-- boot-script -->', `<script>${bootScript}</script>`),
-    },
-  ],
+    build: { outDir: 'dist/client', manifest: true },
+    plugins: [
+      tailwindcss(),
+      tsrsChecker(root),
+      chunkModules(root),
+      {
+        name: 'clutch:boot-document',
+        transformIndexHtml: (html) =>
+          html.replace('<!-- boot-script -->', `<script>${bootScript}</script>`),
+      },
+    ],
+  };
 });

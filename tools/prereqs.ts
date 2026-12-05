@@ -2,6 +2,8 @@ import { readFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import path from 'node:path';
 
+import { tailnetStatus } from '@tools/dev-proxy';
+
 /**
  * The prerequisites screen. Kickoff runs it first. In one screen it says, for
  * each tool on this machine, whether it is there, its version, and what its
@@ -76,18 +78,16 @@ async function claude(probe: Probe): Promise<Prereq> {
 }
 
 async function tailscale(probe: Probe): Promise<Prereq> {
-  const blocks = 'tailnet previews: dev servers that a phone or a reviewer opens';
+  const blocks = 'sharing dev servers on the tailnet (local HTTPS still works)';
   const status = await probe(['tailscale', 'status', '--json']);
-  if (status === null) {
-    return { name: 'Tailscale', ok: false, detail: 'not installed', blocks };
-  }
-  let state = 'unknown';
-  try {
-    state = String((JSON.parse(status.out) as { BackendState?: unknown }).BackendState ?? state);
-  } catch {
-    state = 'unknown';
-  }
-  return { name: 'Tailscale', ok: state === 'Running', detail: state.toLowerCase(), blocks };
+  const share = tailnetStatus(
+    undefined,
+    () => status && 'tailscale',
+    () => (status?.code === 0 ? status.out : undefined),
+  );
+  return 'host' in share
+    ? { name: 'Tailscale', ok: true, detail: 'connected, HTTPS enabled', blocks }
+    : { name: 'Tailscale', ok: false, detail: share.reason.replace(/^Tailscale /u, ''), blocks };
 }
 
 async function gh(probe: Probe): Promise<Prereq> {

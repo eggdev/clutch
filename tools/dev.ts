@@ -2,23 +2,29 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import path from 'node:path';
 
 import { isServerApp } from '@tools/apps';
+import { acquireLock } from '@tools/dev-lock';
 import {
-  acquireLock,
+  isUp,
+  proxyIsRunning,
+  serveDiagnostics,
+  tailnetStatus,
+  verifyProxyCA,
+} from '@tools/dev-proxy';
+import type { TailnetStatus } from '@tools/dev-proxy';
+import {
   sweepRuns,
   stopRun,
-  readRunRecord,
-  saveRunRecord,
+  finishOwnedRun,
+  stopOwnedChild,
   writeRunRecord,
   finishRun,
 } from '@tools/dev-run';
-import { prepareTailnet, startTailnet } from '@tools/dev-tailnet';
-import type { Tailnet } from '@tools/dev-tailnet';
 import { devicePortOf, deviceUrl } from '@tools/native/build-machine';
 
 /**
  * The one way to start the dev servers: `mise exec -- bun run dev`. Each app
  * with an Nx `dev` target runs through portless, at a stable name such as
- * `http://<project>.localhost:1355`. A server that already answers is used
+ * `https://<project>.localhost:1355`. A server that already answers is used
  * again, and only a missing one starts. A lock file stops two runs from
  * starting the same server. `--check` prints the state and exits 1 when a
  * server is down. `--stop` stops the servers that a run in this checkout
@@ -32,8 +38,7 @@ export type DevApp = {
   readonly health: string;
 };
 
-/** Plain HTTP on port 1355 needs no sudo and no trusted certificate. */
-export const portlessDefaults = { PORTLESS_PORT: '1355', PORTLESS_HTTPS: '0' };
+export const portlessDefaults = { PORTLESS_PORT: '1355', PORTLESS_HTTPS: '1' };
 
 /** Reads `--only <folder,...>` when present, or null to select every dev app. */
 export function onlyFolders(argv: ReadonlyArray<string>): ReadonlySet<string> | null {
@@ -85,25 +90,12 @@ export function devApps(root: string, only: ReadonlySet<string> | null = null): 
           health: server ? '/health' : '/',
         },
       ];
-    });
-}
-
-/**
- * Whether the app at `url` answers its health path. The request goes to the
- * proxy on 127.0.0.1 with the app's host name, so no DNS lookup is needed.
- */
-export async function isUp(url: string, health: string): Promise<boolean> {
-  const target = new URL(url);
-  try {
-    const response = await fetch(`${target.protocol}//127.0.0.1:${target.port}${health}`, {
-      // A dev server such as Vite answers `/` only for a request that accepts HTML.
-      headers: { host: target.host, accept: 'text/html,application/json' },
-      signal: AbortSignal.timeout(2000),
-    });
-    return response.status >= 200 && response.status < 400;
-  } catch {
-    return false;
-  }
+    })
+    .toSorted(
+      (a, b) =>
+        Number(b.health === '/health') - Number(a.health === '/health') ||
+        a.folder.localeCompare(b.folder),
+    );
 }
 
 function pick(env: NodeJS.ProcessEnv, keys: ReadonlyArray<string>): Record<string, string> {
@@ -129,33 +121,96 @@ export function urlOf(root: string, name: string): string {
   return url;
 }
 
-async function waitUntilUp(url: string, health: string, child: Bun.Subprocess): Promise<void> {
+async function waitUntilUp(
+  url: string,
+  health: string,
+  child: Bun.Subprocess,
+  remember: () => void,
+): Promise<boolean> {
   const until = Date.now() + 120_000;
   while (Date.now() < until) {
-    if (child.exitCode !== null) {
-      throw new Error(`${url} stopped while it started (exit ${child.exitCode}).`);
+    if (child.exitCode !== null || child.signalCode !== null) {
+      return false;
     }
+    remember();
     if (await isUp(url, health)) {
-      return;
+      return true;
     }
     await Bun.sleep(500);
   }
   throw new Error(`${url} did not answer ${health} within 120 seconds.`);
 }
 
-async function configureTailnet(root: string, apps: ReadonlyArray<DevApp>) {
-  const previous = readRunRecord(root).tailnet;
-  if (!process.argv.includes('--tailnet') || previous) {
-    return previous;
+/** Portless get returns only the local URL. List associates Serve URLs with active routes. */
+function sharedUrls(root: string): Map<string, string> {
+  const { FORCE_COLOR: _forceColor, ...env } = process.env;
+  const result = Bun.spawnSync([portless(root), 'list'], {
+    cwd: root,
+    env: { ...env, ...portlessEnv(), NO_COLOR: '1' },
+  });
+  const urls = new Map<string, string>();
+  let local: string | undefined;
+  for (const line of result.stdout.toString().split('\n')) {
+    const route = /^\s*(https?:\/\/\S+)\s+->/u.exec(line)?.[1];
+    if (route) {
+      local = route;
+    } else {
+      const tailnet = /^\s*tailscale:\s+(https:\/\/\S+)/u.exec(line)?.[1];
+      if (local && tailnet) {
+        urls.set(local, tailnet);
+      }
+    }
   }
-  if (!apps.some((app) => app.folder === 'apps/web')) {
-    throw new Error('--tailnet needs apps/web.');
+  return urls;
+}
+
+async function ensureProxy(root: string) {
+  // Auto-start in portless run tries to install its CA even without a TTY.
+  // Start explicitly so system trust remains a separate human action.
+  const proxy = Bun.spawn([portless(root), 'proxy', 'start', '--skip-trust'], {
+    cwd: root,
+    env: { ...process.env, ...portlessEnv() },
+    stdout: 'inherit',
+    stderr: 'inherit',
+  });
+  if ((await proxy.exited) !== 0) {
+    throw new Error('Could not start the local portless proxy.');
   }
-  const endpoint = await prepareTailnet(root);
-  // Origins are startup configuration, so enabling a preview restarts owned servers.
-  await stopRun(root);
-  saveRunRecord(root, { ...readRunRecord(root), tailnet: endpoint });
-  return endpoint;
+}
+
+async function prepareProxy(
+  root: string,
+  urls: Map<string, string>,
+  status: ReadonlyArray<{ app: DevApp; up: boolean }>,
+) {
+  const firstUrl = urls.values().next().value;
+  if (!firstUrl || status.every(({ up }) => up)) {
+    return;
+  }
+  const running = await proxyIsRunning(firstUrl);
+  if (
+    !running &&
+    firstUrl.startsWith('http:') &&
+    (await proxyIsRunning(firstUrl.replace(/^http:/u, 'https:')))
+  ) {
+    throw new Error(
+      'The running portless proxy uses HTTPS but the local state reports HTTP. Check PORTLESS_STATE_DIR.',
+    );
+  }
+  if (!running) {
+    await ensureProxy(root);
+    for (const { app } of status) {
+      urls.set(app.name, urlOf(root, app.name));
+    }
+  } else if (
+    new URL(firstUrl).protocol === 'http:' &&
+    !['0', 'false'].includes(portlessEnv().PORTLESS_HTTPS ?? '')
+  ) {
+    throw new Error(
+      'The shared portless proxy is using HTTP. Restart it with HTTPS when no other checkout needs it.',
+    );
+  }
+  await verifyProxyCA(urls.values().next().value ?? firstUrl);
 }
 
 function startApp(
@@ -163,7 +218,7 @@ function startApp(
   app: DevApp,
   apps: ReadonlyArray<DevApp>,
   urls: Map<string, string>,
-  endpoint: Tailnet | undefined,
+  tailnet: TailnetStatus,
 ) {
   const urlFor = (folder: string) =>
     urls.get(apps.find((candidate) => candidate.folder === folder)?.name ?? '');
@@ -178,30 +233,76 @@ function startApp(
     api,
     ...(api ? [deviceUrl(api, devicePortOf())] : []),
     ...(process.env['SYNC_ORIGINS']?.split(',') ?? []),
-    ...(endpoint ? [endpoint.url] : []),
   ].join(',');
   const links = pick(
     { DEV_API_URL: urlFor('apps/api'), SYNC_ORIGINS: origins },
     app.folder === 'apps/api' ? ['SYNC_ORIGINS'] : ['DEV_API_URL', 'SYNC_ORIGINS'],
   );
-  return Bun.spawn(
-    [
-      portless(root),
-      'run',
-      '--name',
-      app.name,
-      ...(endpoint && app.folder === 'apps/web'
-        ? ['--app-port', new URL(endpoint.target).port]
-        : []),
-      ...app.command,
-    ],
-    {
-      cwd: path.join(root, app.folder),
-      env: { ...process.env, ...portlessEnv(), ...links },
-      stdout: 'inherit',
-      stderr: 'inherit',
+  return Bun.spawn([portless(root), 'run', '--name', app.name, ...app.command], {
+    cwd: path.join(root, app.folder),
+    env: {
+      ...process.env,
+      ...portlessEnv(),
+      ...links,
+      PORTLESS_TAILSCALE: 'host' in tailnet ? '1' : '0',
+      // Clutch uses private Serve, never public Funnel.
+      PORTLESS_FUNNEL: '0',
+      DEV_TAILNET_HOST: 'host' in tailnet ? tailnet.host : '',
     },
-  );
+    // A terminal Ctrl+C should reach only the launcher.
+    detached: true,
+    stdout: 'inherit',
+    stderr: 'host' in tailnet ? 'pipe' : 'inherit',
+  });
+}
+
+async function startMissing(
+  root: string,
+  status: ReadonlyArray<{ app: DevApp; up: boolean }>,
+  urls: Map<string, string>,
+  children: Array<Bun.Subprocess>,
+  stopped: () => boolean,
+  log: (status: string, app: DevApp, shared: ReadonlyMap<string, string>) => void,
+) {
+  let sharing: TailnetStatus | undefined;
+  const apps = status.map(({ app }) => app);
+  const remember = () => writeRunRecord(root, children);
+  for (const { app, up } of status) {
+    if (stopped()) {
+      return;
+    }
+    if (up) {
+      log('reused', app, sharedUrls(root));
+      continue;
+    }
+    if (!sharing) {
+      sharing = tailnetStatus(process.env['PORTLESS_TAILSCALE']);
+      if ('reason' in sharing) {
+        console.log(`Local only: ${sharing.reason}.`);
+      }
+    }
+    const url = urls.get(app.name) ?? '';
+    for (;;) {
+      const child = startApp(root, app, apps, urls, sharing);
+      children.push(child);
+      const diagnostic = child.stderr ? serveDiagnostics(child.stderr) : undefined;
+      if (await waitUntilUp(url, app.health, child, remember)) {
+        remember();
+        log('started', app, sharedUrls(root));
+        break;
+      }
+      if (stopped()) {
+        return;
+      }
+      if (!('host' in sharing)) {
+        throw new Error(`${url} stopped while it started (exit ${child.exitCode}).`);
+      }
+      const reason = diagnostic?.() || `exit ${child.exitCode ?? child.signalCode}`;
+      children.pop();
+      sharing = { reason: `Tailscale Serve refused (${reason})` };
+      console.log(`Local only: ${sharing.reason}.`);
+    }
+  }
 }
 
 async function main(root: string, check: boolean): Promise<number> {
@@ -218,72 +319,48 @@ async function main(root: string, check: boolean): Promise<number> {
       release();
     }
   }
-  // Fail before starting or stopping anything when Tailscale is unavailable.
-  if (process.argv.includes('--tailnet') && !Bun.which('tailscale')) {
-    throw new Error('tailscale is not installed; install it before using --tailnet.');
-  }
   const apps = devApps(root, onlyFolders(process.argv));
   const urls = new Map(apps.map((app) => [app.name, urlOf(root, app.name)]));
   const state = () =>
     Promise.all(
       apps.map(async (app) => ({ app, up: await isUp(urls.get(app.name) ?? '', app.health) })),
     );
+  const log = (status: string, app: DevApp, shared: ReadonlyMap<string, string>) => {
+    const local = urls.get(app.name) ?? '';
+    const remote = shared.get(local);
+    console.log(`${status.padEnd(7)}  ${local}${remote ? `  ${remote}` : ''}  (${app.folder})`);
+  };
   if (check) {
     const now = await state();
+    const shared = sharedUrls(root);
     for (const { app, up } of now) {
-      console.log(`${up ? 'up  ' : 'down'}  ${urls.get(app.name)}  (${app.folder})`);
+      log(up ? 'up' : 'down', app, shared);
     }
     return now.every(({ up }) => up) ? 0 : 1;
   }
   const release = await acquireLock(path.join(root, '.data/dev.lock'));
-  let endpoint: Tailnet | undefined;
-  try {
-    endpoint = await configureTailnet(root, apps);
-  } catch (error) {
-    release();
-    throw error;
-  }
   const children: Array<Bun.Subprocess> = [];
   // A stop signal reaches the servers that this run started, also while they start.
+  let stopping: Promise<void> | undefined;
   const stop = () => {
-    for (const child of children) {
-      child.kill('SIGINT');
-    }
+    stopping ??= (async () => {
+      // Serve updates replace a shared config. Let each supervisor exit before signaling the next.
+      for (const child of children) {
+        if (child.exitCode === null) {
+          await stopOwnedChild(child);
+        }
+      }
+    })();
+    return stopping;
   };
   process.on('SIGINT', stop);
   process.on('SIGTERM', stop);
   try {
-    for (const { app, up } of await state()) {
-      const url = urls.get(app.name) ?? '';
-      if (up) {
-        console.log(`reused   ${url}  (${app.folder})`);
-        continue;
-      }
-      const child = startApp(root, app, apps, urls, endpoint);
-      children.push(child);
-      writeRunRecord(root, children);
-      await waitUntilUp(url, app.health, child);
-      writeRunRecord(root, children);
-      console.log(`started  ${url}  (${app.folder})`);
-    }
-    if (endpoint) {
-      startTailnet(endpoint);
-      console.log(`tailnet  ${endpoint.url}`);
-    }
+    await prepareProxy(root, urls, await state());
+    await startMissing(root, await state(), urls, children, () => stopping !== undefined, log);
   } catch (error) {
-    for (const child of children) {
-      child.kill();
-    }
-    await Promise.all(children.map((child) => child.exited));
-    // Preserve ownership of servers reused from earlier runs.
-    const record = readRunRecord(root);
-    saveRunRecord(root, {
-      ...record,
-      children: record.children.filter((pid) => !children.some((child) => child.pid === pid)),
-    });
-    if (readRunRecord(root).children.length === 0) {
-      await stopRun(root);
-    }
+    await stop();
+    finishOwnedRun(root, children);
     throw error;
   } finally {
     release();

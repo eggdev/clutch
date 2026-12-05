@@ -1,10 +1,9 @@
+import { isTailnetOrigin, tailnetHost } from '@repo/sync/types/tailnet';
 import { Config, Option } from 'effect';
 
 /**
- * The origins that may open the sync socket. Set `SYNC_ORIGINS` to a list of
- * exact origins, separated by commas, in every deployed environment. When it
- * is not set, the server is in local development, and it accepts loopback
- * origins only.
+ * Set SYNC_ORIGINS to a comma-separated list of exact origins in deployed
+ * environments. With no list, sync accepts loopback origins only.
  */
 export const syncOrigins = Config.option(Config.String('SYNC_ORIGINS')).pipe(
   Config.map((value) =>
@@ -13,9 +12,18 @@ export const syncOrigins = Config.option(Config.String('SYNC_ORIGINS')).pipe(
         list
           .split(',')
           .map((origin) => origin.trim())
-          .filter((origin) => origin.length > 0),
+          .filter(Boolean),
       ),
     ),
+  ),
+);
+
+export const devTailnetHost = Config.all({
+  environment: Config.String('APP_ENV').pipe(Config.withDefault('production')),
+  host: Config.String('DEV_TAILNET_HOST').pipe(Config.withDefault('')),
+}).pipe(
+  Config.map(({ environment, host }) =>
+    environment === 'development' ? tailnetHost(host) : undefined,
   ),
 );
 
@@ -29,8 +37,9 @@ const loopbackHosts = new Set(['localhost', '127.0.0.1', '[::1]']);
 export function originAllowed(
   origin: string | undefined,
   allowed: Option.Option<ReadonlyArray<string>>,
+  tailnet?: string,
 ): boolean {
-  if (origin === undefined) {
+  if (origin === undefined || isTailnetOrigin(origin, tailnet)) {
     return true;
   }
   if (Option.isSome(allowed)) {

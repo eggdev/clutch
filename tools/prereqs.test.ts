@@ -20,7 +20,12 @@ const everything = {
   'act --version': { out: 'act version 0.2.80\n' },
   'claude --version': { out: '2.1.0 (Claude Code)\n' },
   'claude auth': { out: '{"loggedIn": true}\n' },
-  'tailscale status': { out: '{"BackendState": "Running"}\n' },
+  'tailscale status': {
+    out: JSON.stringify({
+      BackendState: 'Running',
+      Self: { DNSName: 'dev.example.ts.net.', Capabilities: ['https'] },
+    }),
+  },
   'gh --version': { out: 'gh version 2.63.0 (2026-01-01)\n' },
   'gh auth': { out: '' },
   'mise --version': { out: '2026.9.12 linux-arm64\n' },
@@ -72,7 +77,7 @@ test('each missing tool says what it blocks, and nothing it reads is printed', a
     expect(screen).toContain('missing  Docker       29.2.1, daemon down. Blocks local CI');
     expect(screen).toContain('missing  act          not installed. Blocks running a CI workflow');
     expect(screen).toContain('missing  Claude CLI   2.1.0, not logged in. Blocks agent review');
-    expect(screen).toContain('missing  Tailscale    stopped. Blocks tailnet previews');
+    expect(screen).toContain('missing  Tailscale    not connected. Blocks sharing dev servers');
     expect(screen).toContain('missing  gh           2.63.0, not logged in. Blocks pull requests');
     expect(screen).toContain('missing  Device pool  0 of 1 reachable. Blocks native journeys');
     expect(screen).toContain('ok       mise         2026.9.12');

@@ -3,6 +3,7 @@ import { expect, test } from 'bun:test';
 import { sshOptions } from '@tools/native/build-machine';
 import { cutDevLink, linkDevServers } from '@tools/native/dev-link';
 import type { DevServer } from '@tools/native/dev-link';
+import { inRepo } from '@tools/testing/in-repo';
 
 const servers: Array<DevServer> = [
   { url: 'http://clutch.localhost:1355', health: '/' },
@@ -74,7 +75,7 @@ const probe = (url: string) => [
   'ssh',
   ...sshOptions,
   'builder.test',
-  `zsh -lc 'curl -s -o /dev/null -w "%{http_code}" -m 5 "${url}"'`,
+  `zsh -lc 'curl -sS -o /dev/null -w "%{http_code}" -m 5 "${url}"'`,
 ];
 const probes = [
   probe('http://clutch.localhost:11355/'),
@@ -233,4 +234,28 @@ test('a probe that cannot run fails the cut, and never counts as offline', () =>
   expect(cut(fake({ running: [1], probe: { code: 3, error: 'bad URL' } })).run).toThrow(
     'The probe of http://clutch.localhost:11355/ failed with curl exit 3: bad URL',
   );
+});
+
+test('the HTTPS probe keeps the device hostname and uses the public proxy CA over ssh stdin', async () => {
+  await inRepo({ 'ca.pem': 'public test certificate' }, (root) => {
+    const runner = fake();
+    const inputs: Array<string | undefined> = [];
+    const https = [{ url: 'https://api.clutch.localhost:1355', health: '/health' }];
+    expect(
+      linkDevServers(https, {
+        machine,
+        log: quiet,
+        port: 11_355,
+        caFile: () => `${root}/ca.pem`,
+        capture: (argv, stdin) => {
+          inputs.push(stdin);
+          return runner.capture(argv);
+        },
+      }),
+    ).toBe(false);
+    expect(inputs).toEqual([undefined, 'public test certificate']);
+    expect(runner.calls[1]?.at(-1)).toContain(
+      '--cacert /dev/stdin "https://api.clutch.localhost:11355/health"',
+    );
+  });
 });

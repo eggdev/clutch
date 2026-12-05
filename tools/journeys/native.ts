@@ -5,7 +5,8 @@ import { budgetsFrom, clickBudgetAt, clickBudgetMessage } from '@repo/journeys/t
 import type { Budgets } from '@repo/journeys/types/budget';
 import type { JourneyData } from '@repo/journeys/types/steps';
 import { isServerApp, manifestOf, nativeApps } from '@tools/apps';
-import { devApps, isUp, urlOf } from '@tools/dev';
+import { devApps, urlOf } from '@tools/dev';
+import { isUp } from '@tools/dev-proxy';
 import { flowOf } from '@tools/journeys/flow-parts';
 import type { Flow } from '@tools/journeys/flow-parts';
 import { fieldOf, headerOf, isDataJourney, journeys } from '@tools/journeys/journeys';

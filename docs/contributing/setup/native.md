@@ -291,8 +291,9 @@ dev servers of a project on the build machine never block the link.
    `ssh -f -N -o ExitOnForwardFailure=yes -R <device port>:127.0.0.1:<dev proxy port> <build machine>`.
    When the forward fails, it stops and names the port.
 4. It probes each dev server from the build machine, at its name and the
-   device port, with `curl` over ssh. When a dev server does not answer, it
-   stops the forward that it started, and names the dev server.
+   device port, with `curl` over ssh. For HTTPS, it supplies the public
+   portless CA over ssh stdin. When a server does not answer, the runner
+   stops the forward it started and names the server.
 
 The probe comes after the forward, so an answer of another server on that
 port never counts. The forward runs in the background until the run that
@@ -301,13 +302,20 @@ machine. When another listener holds it, the forward fails, and the message
 names the setting that changes the port. A dev server URL that holds a quote,
 `$`, a backtick or `\` stops the probe.
 
-The app learns the device port at launch. A debug build gets two launch
-arguments: `RCT_jsLocation` names its bundle server, and `devApiOrigin` names
-its API, each at the device port. Only a debug build reads `devApiOrigin`.
-`mise exec -- bun run dev` lets the API accept its own origin at the device
-port too, since the socket of the app carries that origin. A release build
-embeds its API origin, so build it with that origin at the device port, such
-as `--api-origin http://api.clutch.localhost:11355`.
+The forward carries the HTTPS connection unchanged. It does not use the
+tailnet URLs. A person must install the dev machine's public portless CA
+on the Simulator before the first run from that machine. Copy only
+`~/.portless/ca.pem` to the build Mac (use `PORTLESS_STATE_DIR` if set).
+On the Mac, run `xcrun simctl keychain <device-id> add-root-cert <path-to-ca.pem>`
+for the chosen Simulator. Repeat for a new or erased Simulator or a new CA.
+The curl probe does not change trust on the Mac or Simulator.
+
+The runner passes the dev server's host and port in `RCT_jsLocation` and the
+protocol in `RCT_packager_scheme`. It passes the HTTPS API origin in
+`devApiOrigin`. Only a debug build reads `devApiOrigin`. The API accepts its
+own origin at the device port too, since the app's WebSocket carries that
+origin. A release build embeds its API origin, for example
+`--api-origin https://api.clutch.localhost:11355`.
 
 Hot reload does not reach the device. Each journey launches the app, and the
 launch loads the JavaScript of the dev server.
@@ -377,7 +385,7 @@ on a device of the shared pool. CL-596 adds a native check to local CI. See
 Use the upstream Release bundling path when checking launch without Metro:
 
 ```sh
-mise exec -- bun run native:build --platform ios --configuration Release --api-origin http://api.clutch.localhost:11355 --install
+mise exec -- bun run native:build --platform ios --configuration Release --api-origin https://api.clutch.localhost:11355 --install
 ```
 
 Commit application and tooling source before this command. The native fingerprint

@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+
+import { portlessCA } from '@tools/dev-proxy';
 import {
   buildMachineOf,
   devicePortOf,
@@ -22,14 +25,20 @@ import { DeviceHostError } from '@tools/native/device-host';
 export type DevServer = { readonly url: string; readonly health: string };
 
 /** Runs one command on this machine and waits for it. A test gives a fake. */
-type Capture = (argv: ReadonlyArray<string>) => {
+type Capture = (
+  argv: ReadonlyArray<string>,
+  stdin?: string,
+) => {
   code: number;
   stdout: string;
   stderr: string;
 };
 
-const spawnCapture: Capture = (argv) => {
-  const child = Bun.spawnSync([...argv], { stdin: 'ignore', stderr: 'pipe' });
+const spawnCapture: Capture = (argv, stdin) => {
+  const child = Bun.spawnSync([...argv], {
+    stdin: stdin === undefined ? 'ignore' : Buffer.from(stdin),
+    stderr: 'pipe',
+  });
   return { code: child.exitCode, stdout: `${child.stdout}`, stderr: `${child.stderr}` };
 };
 
@@ -41,6 +50,8 @@ export type LinkOptions = {
   readonly sleep?: (ms: number) => void;
   /** The device port of the build machine. It defaults to the setting. */
   readonly port?: number;
+  /** The local proxy's public root certificate, read only for HTTPS probes. */
+  readonly caFile?: () => string | undefined;
 };
 
 /** The one port of the dev proxy, which each dev server URL carries. */
@@ -85,8 +96,15 @@ const transportFailures = new Set([6, 7, 28, 52, 56]);
  * or `null` when no server answers at all. An ssh failure or another curl
  * failure throws, since it says nothing of the server.
  */
-function probe(target: string, ssh: string, capture: Capture): number | null {
-  const result = capture(remote(ssh, `curl -s -o /dev/null -w "%{http_code}" -m 5 "${target}"`));
+function probe(target: string, ssh: string, capture: Capture, ca?: string): number | null {
+  const cert = ca && target.startsWith('https:') ? ca : undefined;
+  const result = capture(
+    remote(
+      ssh,
+      `curl -sS -o /dev/null -w "%{http_code}" -m 5${cert ? ' --cacert /dev/stdin' : ''} "${target}"`,
+    ),
+    cert,
+  );
   if (result.code === 0) {
     return Number(result.stdout.trim());
   }
@@ -110,6 +128,9 @@ function linkOf(servers: ReadonlyArray<DevServer>, options: LinkOptions) {
     const at = deviceUrl(url, Number(device));
     return { url: at, target: targetOf({ url: at, health }) };
   });
+  const caPath = targets.some(({ url }) => url.startsWith('https:'))
+    ? (options.caFile ?? portlessCA)()
+    : undefined;
   const { ssh } = (options.machine ?? buildMachineOf)();
   return {
     local,
@@ -117,6 +138,7 @@ function linkOf(servers: ReadonlyArray<DevServer>, options: LinkOptions) {
     targets,
     ssh,
     capture: options.capture ?? spawnCapture,
+    ca: caPath ? readFileSync(caPath, 'utf-8') : undefined,
     // What names the forward in `pgrep -f` and `pkill -f`: its exact `-R` and machine.
     pattern: `-R ${device}:127\\.0\\.0\\.1:${local} ${ssh.replaceAll('.', '\\.')}$`,
   };
@@ -149,7 +171,7 @@ export function linkDevServers(servers: ReadonlyArray<DevServer>, options: LinkO
   if (servers.length === 0) {
     return false;
   }
-  const { local, device, targets, ssh, capture, pattern } = linkOf(servers, options);
+  const { local, device, targets, ssh, capture, ca, pattern } = linkOf(servers, options);
   // pgrep exits 0 when a process of this machine runs the exact forward command.
   const running = capture(['pgrep', '-f', '--', pattern]).code === 0;
   let linked = false;
@@ -174,7 +196,7 @@ export function linkDevServers(servers: ReadonlyArray<DevServer>, options: LinkO
       }
     }
     for (const { url, target } of targets) {
-      const status = probe(target, ssh, capture);
+      const status = probe(target, ssh, capture, ca);
       if (status === null || status >= 400) {
         throw new DeviceHostError(
           `The build machine cannot reach ${url}${status === null ? '' : ` (HTTP ${status})`}. Start the dev servers with \`mise exec -- bun run dev\`, then run the command again.`,
@@ -204,7 +226,7 @@ export function cutDevLink(servers: ReadonlyArray<DevServer>, options: LinkOptio
   if (servers.length === 0) {
     return;
   }
-  const { device: port, targets, ssh, capture, pattern } = linkOf(servers, options);
+  const { device: port, targets, ssh, capture, ca, pattern } = linkOf(servers, options);
   // pkill exits 1 when no process matched, which is the state it makes.
   const cut = capture(['pkill', '-f', '--', pattern]);
   if (cut.code > 1) {
@@ -219,7 +241,7 @@ export function cutDevLink(servers: ReadonlyArray<DevServer>, options: LinkOptio
     throw new DeviceHostError(`The forward of port ${port} still runs 5 seconds after its stop.`);
   }
   // Any HTTP answer, also an error status, means that the port still serves the device.
-  const up = targets.find(({ target }) => probe(target, ssh, capture) !== null);
+  const up = targets.find(({ target }) => probe(target, ssh, capture, ca) !== null);
   if (up !== undefined) {
     throw new DeviceHostError(
       `The build machine still reaches ${up.url} after the forward stopped, so the device is not offline.`,
