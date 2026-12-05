@@ -29,6 +29,10 @@ if (mode === 'list') {
 if (mode === 'run') {
   const name = process.argv[process.argv.indexOf('--name') + 1];
   const file = new URL('share-' + name, cwd);
+  if (process.env.FAKE_CRASH === '1') {
+    console.error('Error: listen EADDRINUSE');
+    process.exit(1);
+  }
   if (process.env.PORTLESS_TAILSCALE === '1') {
     if (process.env.FAKE_SERVE_REFUSAL === '1') {
       console.error('Error: serve config denied');
@@ -232,6 +236,17 @@ test('a Serve refusal retries locally once and disables sharing for later apps',
       output.match(/Local only: Tailscale Serve refused \(serve config denied\)/gu),
     ).toHaveLength(1);
     expect(stderr.match(/serve config denied/gu)).toHaveLength(1);
+  });
+}, 20_000);
+
+test('an unrelated crash while sharing stops the run instead of retrying locally', async () => {
+  await fixture(async (root, env) => {
+    delete env['PORTLESS_TAILSCALE'];
+    env['FAKE_CRASH'] = '1';
+    const [code, output, stderr] = await command(root, env);
+    expect(code).toBe(1);
+    expect(stderr).toContain('stopped while it started');
+    expect(output).not.toContain('Local only');
   });
 }, 20_000);
 

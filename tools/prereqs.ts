@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import path from 'node:path';
 
-import { tailnetStatus } from '@tools/dev-proxy';
+import { linuxOperator, tailnetStatus } from '@tools/dev-proxy';
 
 /**
  * The prerequisites screen. Kickoff runs it first. In one screen it says, for
@@ -80,10 +80,12 @@ async function claude(probe: Probe): Promise<Prereq> {
 async function tailscale(probe: Probe): Promise<Prereq> {
   const blocks = 'sharing dev servers on the tailnet (local HTTPS still works)';
   const status = await probe(['tailscale', 'status', '--json']);
+  const prefs = await probe(['tailscale', 'debug', 'prefs']);
   const share = tailnetStatus(
     undefined,
     () => status && 'tailscale',
     () => (status?.code === 0 ? status.out : undefined),
+    (_, fromStatus) => linuxOperator(fromStatus, () => (prefs?.code === 0 ? prefs.out : undefined)),
   );
   return 'host' in share
     ? { name: 'Tailscale', ok: true, detail: 'connected, HTTPS enabled', blocks }
