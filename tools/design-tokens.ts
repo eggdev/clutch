@@ -3,6 +3,7 @@ import path from 'node:path';
 
 import { emitNativeStyles } from '@tools/native-styles';
 import type { Namespaces, NativeValues, StyleModule } from '@tools/native-styles';
+import { styleTokenProblems } from '@tools/style-tokens';
 import { Option, Predicate } from 'effect';
 
 /**
@@ -236,7 +237,7 @@ const generated = new Map<string, string>([
       '',
       ...Object.entries(tokens).map(
         ([group, entries]) =>
-          `export const ${group} = stylex.defineConsts(${JSON.stringify(entries, null, 2)});`,
+          `/**\n * Every token group stays generated, so a style file can use any of them.\n * @public\n */\nexport const ${group} = stylex.defineConsts(${JSON.stringify(entries, null, 2)});`,
       ),
       '',
     ].join('\n'),
@@ -251,10 +252,31 @@ const styleFiles = existsSync(stylesDir)
       .toSorted()
   : [];
 const values = nativeValues();
+/** Each variable that theme.css declares, so a style file names only theme variables. */
+const themeVariables = new Set([...source.matchAll(/--([\w-]+):/gu)].map(([, name = '']) => name));
+const tokenProblems: Array<string> = [];
 for (const file of styleFiles) {
   const relative = path.relative(root, path.join(stylesDir, file));
   const loaded = await loadStyleModule(path.join(stylesDir, file));
+  tokenProblems.push(
+    ...styleTokenProblems(
+      relative,
+      [
+        ...loaded.styles,
+        ...Object.entries(loaded.overrides).map(([name, namespaces]) => ({
+          name: `${name}Native`,
+          namespaces,
+        })),
+      ],
+      themeVariables,
+    ),
+  );
   generated.set(path.join(nativeStylesDir, file), emitNativeStyles(relative, loaded, values));
+}
+if (tokenProblems.length > 0) {
+  throw new Error(
+    `Style files break the token rules (docs/principles/design-tokens.md):\n${tokenProblems.join('\n')}`,
+  );
 }
 
 const stale: Array<string> = [];

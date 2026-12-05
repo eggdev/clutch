@@ -27,10 +27,13 @@ export const textField = stylex.create({
   },
 });
 
-/*
+/**
  * A native field is at least the control height and fills its row through
  * `flex`. It draws no background and sets no line height, which a native
  * text input would clip.
+ *
+ * tools/design-tokens.ts reads this override by name to generate the native style.
+ * @public
  */
 export const textFieldNative = {
   field: {

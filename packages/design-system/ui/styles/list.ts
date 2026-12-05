@@ -47,9 +47,12 @@ export const list = stylex.create({
   },
 });
 
-/*
+/**
  * A native row draws the line under itself, where a web row draws it over
  * each row but the first. A native note uses body text in the foreground color.
+ *
+ * tools/design-tokens.ts reads this override by name to generate the native style.
+ * @public
  */
 export const listNative = {
   item: {

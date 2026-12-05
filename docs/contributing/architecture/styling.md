@@ -38,7 +38,11 @@ cannot sit inside one.
 `Button`, `List` and `TextField` take their style from StyleX, not from
 Tailwind classes. Each has one style file in
 [`ui/styles/`](../../../packages/design-system/ui/styles/), written with the
-tokens of `tokens.stylex.ts`. That file is generated from the theme. Each
+tokens of `tokens.stylex.ts`. That file is generated from the theme.
+`bun run tokens --check` holds style files to the token rules that the class
+lint holds Tailwind classes to. It fails on a raw color, size, radius or
+duration, on a variable that theme.css lacks, and on a transition of every
+property. Each
 token reads its theme variable, so a value still lives only in theme.css and
 a nested scheme still applies. The other components keep Tailwind.
 

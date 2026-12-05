@@ -77,11 +77,14 @@ export const button = stylex.create({
   },
 });
 
-/*
+/**
  * Native draws each button at least the control height, with a zero-width
  * border in the line color and a label with no line height. It lays out as
  * a native column, not a web row. A pressed danger button dims to 85% over
  * its own color.
+ *
+ * tools/design-tokens.ts reads this override by name to generate the native style.
+ * @public
  */
 export const buttonNative = {
   base: { display: null, lineHeight: null, borderWidth: 0, borderColor: color.line },
