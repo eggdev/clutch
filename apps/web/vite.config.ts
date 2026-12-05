@@ -88,6 +88,9 @@ export default defineConfig(({ command, isPreview }) => {
         '/mcp': proxy,
       },
     },
+    // The dev server bundles the StyleX runtime at start. Found later, on the
+    // first page that renders a Button, it would reload the open page.
+    optimizeDeps: { include: ['@stylexjs/stylex'] },
     build: { outDir: 'dist/client', manifest: true },
     plugins: [
       stylex(stylexOptions),
