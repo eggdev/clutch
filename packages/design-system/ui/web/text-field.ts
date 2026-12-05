@@ -1,4 +1,6 @@
 import type { TextFieldOptions } from '@repo/design-system/ui/options';
+import { textField } from '@repo/design-system/ui/styles/text-field';
+import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 import { Input } from 'effect/ui/kit';
 
@@ -12,7 +14,5 @@ export function TextField<M>(h: Html.H<M>, options: TextFieldOptions<M>) {
     .attr('aria-label', options.label)
     .attr('placeholder', options.label)
     .attr('maxlength', String(options.maxLength ?? 200))
-    .class(
-      'min-w-0 h-control w-full flex-1 rounded-control bg-transparent font-sans text-body text-fg placeholder:text-fg-muted outline-none focus-visible:shadow-focus disabled:opacity-50',
-    );
+    .class(stylex.props(textField.field).className);
 }

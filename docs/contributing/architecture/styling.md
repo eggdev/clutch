@@ -33,6 +33,30 @@ gutter. Headings, notes and row text sit 16 points inside it, at 32 points.
 rows. `ListRow` draws a virtual list's rows as one `List`, since those rows
 cannot sit inside one.
 
+## StyleX components
+
+`Button`, `List` and `TextField` take their style from StyleX, not from
+Tailwind classes. Each has one style file in
+[`ui/styles/`](../../../packages/design-system/ui/styles/), written with the
+tokens of `tokens.stylex.ts`. That file is generated from the theme. Each
+token reads its theme variable, so a value still lives only in theme.css and
+a nested scheme still applies. The other components keep Tailwind.
+
+On the web, StyleX compiles the style file into atomic classes. Its rules sit
+in cascade layers after Tailwind's preflight. Tailwind's utilities have no
+layer, so a class that a caller adds still wins over the component's style.
+Tests compile StyleX through the `tools/testing/stylex.ts` preload.
+
+On native, `mise exec -- bun run tokens` evaluates each style file and writes
+its native style to `ui/native/styles/`. It drops what native does not draw:
+hover, the focus ring, transitions, outlines, the cursor and shadows. It turns
+`:active` into the pressed style, `:disabled` and `aria-disabled` into the
+disabled style, and theme variables into the native palette and sizes. It
+fails on a layout native cannot draw, such as a grid or a fixed position.
+Where native draws a control differently on purpose, the style file exports a
+`<name>Native` override that only native reads. Keep overrides few: each one is
+a place where the two hosts differ.
+
 ## Verification
 
 Run the notes web and native flows after changing controls. The web flow
