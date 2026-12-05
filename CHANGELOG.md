@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.3.0 (2026-12-05)
+
+### Features
+
+- Serve local development apps over HTTPS by default.
+
 ## 2.2.4 (2026-12-05)
 
 ### Fixes and maintenance
