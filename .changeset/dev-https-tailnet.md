@@ -2,4 +2,4 @@
 'clutch': minor
 ---
 
-Use HTTPS for local dev and share each dev app privately when Tailscale is available.
+Share each dev app privately when Tailscale is available.
