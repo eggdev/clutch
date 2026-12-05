@@ -19,7 +19,7 @@
       "test": {
         "executor": "nx:run-commands",
         "options": {
-          "command": "bun tools/test-budget.ts 60 -- bun test packages/design-system --path-ignore-patterns '**/native.test.ts' && bun tools/test-budget.ts 60 -- bun x vitest run --config packages/design-system/vitest.config.ts"
+          "command": "bun tools/test-budget.ts 60 -- bun test packages/design-system --path-ignore-patterns '**/native.test.ts' --path-ignore-patterns '**/native-styles.test.ts' && bun tools/test-budget.ts 60 -- bun x vitest run --config packages/design-system/vitest.config.ts"
         }
       }
     }
