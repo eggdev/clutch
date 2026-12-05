@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.5.0 (2026-12-05)
+
+### Features
+
+- feat(design-system): add the native style emitter
+
+## 2.4.2 (2026-12-05)
+
+### Fixes and maintenance
+
+- test(design-system): pin native Button, List and TextField styles
+
 ## 2.4.1 (2026-12-05)
 
 ### Fixes and maintenance
