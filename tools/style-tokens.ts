@@ -105,15 +105,25 @@ export function styleTokenProblems(
   themeVariables: ReadonlySet<string>,
 ): Array<string> {
   const problems: Array<string> = [];
+  const inspect = (location: string, style: object) => {
+    for (const [property, value] of Object.entries(style)) {
+      const path = `${location}.${property}`;
+      if (/^[:@&]/u.test(property) && Predicate.isObject(value)) {
+        inspect(path, value);
+        continue;
+      }
+      for (const leaf of leaves(value)) {
+        const problem = valueProblem(property, leaf, themeVariables);
+        if (problem) {
+          problems.push(`${file}: ${path}: ${problem}.`);
+        }
+      }
+    }
+  };
   for (const { name, namespaces } of exports) {
     for (const [namespace, style] of Object.entries(namespaces)) {
-      for (const [property, value] of Object.entries(Predicate.isObject(style) ? style : {})) {
-        for (const leaf of leaves(value)) {
-          const problem = valueProblem(property, leaf, themeVariables);
-          if (problem) {
-            problems.push(`${file}: ${name}.${namespace}.${property}: ${problem}.`);
-          }
-        }
+      if (Predicate.isObject(style)) {
+        inspect(`${name}.${namespace}`, style);
       }
     }
   }

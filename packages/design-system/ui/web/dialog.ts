@@ -1,5 +1,10 @@
-import type { DialogOptions } from '@repo/design-system/ui/options';
+import type { DialogOptions } from '@repo/design-system/ui/disclosure-options';
+import type { SurfacePartOptions } from '@repo/design-system/ui/options';
+import { dialog } from '@repo/design-system/ui/styles/dialog';
 import { Button } from '@repo/design-system/ui/web/button';
+import type { Parts } from '@repo/design-system/ui/web/internal/overlay';
+import { renderOverlay, header, footer } from '@repo/design-system/ui/web/internal/overlay';
+import * as stylex from '@stylexjs/stylex';
 import type { View } from 'effect/ui';
 import type { Html } from 'effect/ui/html';
 import { Dialog as UiDialog } from 'effect/ui/kit';
@@ -8,7 +13,13 @@ function ignoreEvent(): undefined {
   // Kit events without a caller handler are ignored.
 }
 
-export function Dialog<M, R = never>(h: Html.H<M>, options: DialogOptions<M, View.Content<M, R>>) {
+export function Dialog<M, R = never>(
+  h: Html.H<M>,
+  options: DialogOptions<M, View.Content<M, R>, Parts<M>>,
+) {
+  if ('view' in options) {
+    return renderOverlay(h, 'dialog', options);
+  }
   return UiDialog(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: { open: options.open },
@@ -19,46 +30,41 @@ export function Dialog<M, R = never>(h: Html.H<M>, options: DialogOptions<M, Vie
     },
     view: (parts) =>
       h.div.children(
-        parts.portal(h.div.class('fixed inset-0 z-50'))?.children(
-          parts.backdrop(h.div.class('fixed inset-0 bg-scrim')),
-          parts
-            .viewport(h.div.class('fixed inset-0 flex items-center justify-center p-4'))
-            .children(
-              parts
-                .popup(
-                  h.div.class(
-                    'flex w-full max-w-md flex-col gap-4 rounded-surface border border-line bg-surface-raised p-6 shadow-raised outline-none',
-                  ),
-                )
-                .children(
-                  parts
-                    .title(h.h2.class('font-sans text-title font-semibold tracking-tight text-fg'))
-                    .children(options.title),
-                  options.description === undefined
-                    ? false
-                    : parts
-                        .description(h.p.class('font-sans text-body text-fg-muted'))
-                        .children(options.description),
-                  options.content,
-                  h.div.class('flex items-center justify-end gap-2').children(
-                    parts
-                      .close(
-                        h.button.class(
-                          'inline-flex h-control items-center justify-center rounded-control border border-line bg-surface px-4 font-sans text-label font-semibold text-fg outline-none transition-control hover:bg-hover active:bg-press focus-visible:shadow-focus',
-                        ),
-                      )
-                      .children(options.closeLabel ?? 'Close'),
-                    options.confirmLabel !== undefined && options.onConfirm !== undefined
-                      ? Button(h, {
-                          label: options.confirmLabel,
-                          onPress: options.onConfirm,
-                          variant: options.destructive ? 'danger' : 'primary',
-                        })
-                      : false,
-                  ),
-                ),
+        parts.portal(h.div.class(stylex.props(dialog.portal).className))?.children(
+          parts.backdrop(h.div.class(stylex.props(dialog.backdrop).className)),
+          parts.viewport(h.div.class(stylex.props(dialog.viewport).className)).children(
+            parts.popup(h.div.class(stylex.props(dialog.panel).className)).children(
+              parts.title(h.h2.class(stylex.props(dialog.title).className)).children(options.title),
+              options.description === undefined
+                ? false
+                : parts
+                    .description(h.p.class(stylex.props(dialog.description).className))
+                    .children(options.description),
+              options.content,
+              h.div.class(stylex.props(dialog.actions).className).children(
+                parts
+                  .close(h.button.class(stylex.props(dialog.close).className))
+                  .children(options.closeLabel ?? 'Close'),
+                options.confirmLabel !== undefined && options.onConfirm !== undefined
+                  ? Button(h, {
+                      label: options.confirmLabel,
+                      onPress: options.onConfirm,
+                      variant: options.destructive ? 'danger' : 'primary',
+                    })
+                  : false,
+              ),
             ),
+          ),
         ),
       ),
   });
+}
+export function DialogHeader<M>(h: Html.H<M>, options: SurfacePartOptions = {}) {
+  return header(h, options);
+}
+export function DialogFooter<M>(h: Html.H<M>, options: SurfacePartOptions = {}) {
+  return footer(h, options);
+}
+export function DialogPanel<M>(h: Html.H<M>, options: SurfacePartOptions = {}) {
+  return h.div.class(options.className).style({ minHeight: '0' });
 }

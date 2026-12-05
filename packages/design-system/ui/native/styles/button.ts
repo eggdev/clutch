@@ -7,50 +7,59 @@ export const button = (t: NativePalette) =>
   ({
     base: {
       view: {
+        position: 'relative',
         alignItems: 'center',
         justifyContent: 'center',
-        borderRadius: nativeMetrics.radiusControl,
-        borderWidth: 0,
-        borderColor: t.line,
-        opacity: 1,
+        gap: nativeMetrics.spacing * 2,
+        borderRadius: nativeMetrics.spacing * 1.6,
+        flexDirection: 'row',
       },
       text: {
         fontFamily: nativeMetrics.fontFamily,
-        fontSize: nativeMetrics.textLabel,
-        fontWeight: '600',
+        fontSize: nativeMetrics.spacing * 3.5,
+        lineHeight: nativeMetrics.spacing * 5,
+        fontWeight: '500',
       },
-      disabled: { opacity: 0.5 },
     },
     regular: {
+      view: { height: nativeMetrics.spacing * 9, paddingHorizontal: nativeMetrics.spacing * 4 },
+      text: {},
+    },
+    sm: {
+      view: { height: nativeMetrics.spacing * 8, paddingHorizontal: nativeMetrics.spacing * 3 },
+      text: { fontSize: nativeMetrics.spacing * 3, lineHeight: nativeMetrics.spacing * 4 },
+    },
+    lg: {
+      view: { height: nativeMetrics.spacing * 10, paddingHorizontal: nativeMetrics.spacing * 6 },
+      text: {},
+    },
+    icon: {
+      view: { height: nativeMetrics.spacing * 9, width: nativeMetrics.spacing * 9 },
+      text: {},
+    },
+    iconSmall: {
+      view: { height: nativeMetrics.spacing * 8, width: nativeMetrics.spacing * 8 },
+      text: {},
+    },
+    primary: { view: { backgroundColor: t.accent }, text: { color: t.onAccent } },
+    secondary: {
+      view: { backgroundColor: t.press, borderWidth: 1, borderColor: t.line, borderStyle: 'solid' },
+      text: { color: t.secondaryFg },
+    },
+    outline: {
       view: {
-        paddingHorizontal: nativeMetrics.spacing * 4,
-        minHeight: nativeMetrics.controlHeight,
+        backgroundColor: 'transparent',
+        borderStyle: 'solid',
+        borderWidth: 1,
+        borderColor: t.line,
       },
-      text: {},
+      text: { color: t.fg },
     },
-    small: {
-      view: { height: nativeMetrics.controlHeight, paddingHorizontal: nativeMetrics.spacing * 3 },
-      text: {},
-    },
-    primary: {
-      view: { backgroundColor: t.accent },
-      text: { color: t.onAccent },
-      pressed: { backgroundColor: t.accentHover },
-    },
-    danger: {
-      view: { backgroundColor: t.danger, opacity: 1 },
-      text: { color: t.onAccent },
-      pressed: { backgroundColor: t.danger, opacity: 0.85 },
-      disabled: { opacity: 0.5 },
-    },
-    ghost: {
+    ghost: { view: { backgroundColor: 'transparent' }, text: { color: t.fgMuted } },
+    destructive: { view: { backgroundColor: t.danger }, text: { color: t.cardFg } },
+    link: {
       view: { backgroundColor: 'transparent' },
-      text: { color: t.fg },
-      pressed: { backgroundColor: t.press },
+      text: { color: t.accentText, textDecorationLine: 'none' },
     },
-    default: {
-      view: { borderWidth: 1, borderColor: t.line, backgroundColor: t.surface },
-      text: { color: t.fg },
-      pressed: { backgroundColor: t.press },
-    },
+    disabled: { view: { opacity: 0.4 }, text: {} },
   }) as const;

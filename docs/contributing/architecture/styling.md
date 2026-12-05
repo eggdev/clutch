@@ -5,8 +5,16 @@ Web and native have separate host controls backed by the same design tokens.
 ## Tokens
 
 [The CSS theme](../../../packages/design-system/ui/theme.css) owns shared tokens.
-Preserve the meaning of each role across themes. Regenerate native tokens with
+Clutch uses the incoming Linear palette in both appearance modes on web and native. Regenerate native tokens with
 `mise exec -- bun run tokens`.
+
+The Effect gallery at commit `9f28e312` is the migration baseline. Some foregrounds intentionally differ for contrast. The link Button uses `--accent-text` in place of the
+primary fill color. The sidebar group label uses `--group-label` in place of muted
+text at 60% opacity. Against the page background (`#08090a`), the contrast ratios
+change from 4.24 to 5.63 and from 3.28 to 5.29 respectively. Onboarding uses the same accessible accent for active labels.
+Locked tags use the information foreground, and downward stat-card changes use
+the error foreground. Success and warning notifications retain their status hues
+with darker tinted backgrounds so the receipt action remains readable. Keep the source primary fill (`#5e6ad2`) on filled buttons.
 
 ## Typography
 
@@ -67,3 +75,7 @@ Run the notes web and native flows after changing controls. The web flow
 checks accessibility at each visible step. Test-host tests cover both
 vocabularies and the shared pool. Real device proof is still required for
 native keyboard, safe area, touch and navigation behavior.
+
+## Porting Effect controls
+
+Run `mise exec -- bun run port:styles source.css component.ts output-directory` against the incoming app's installed theme. The command converts static builder class calls and conditional class arguments into a StyleX module and component. It preserves caller class names, resolves Tailwind variables in cascade order within each utility, and reports unsupported selectors and dynamic expressions. Port class factories, DOM mounts, gestures, and accessibility behavior explicitly on each host. Compare the rendered gallery, including interaction states, before registering a component.

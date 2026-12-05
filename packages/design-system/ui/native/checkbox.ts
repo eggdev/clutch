@@ -1,60 +1,94 @@
-import { Pressable } from '@effect/ui-native/kit';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Text } from '@repo/design-system/ui/native/text';
+import { Pressable, Switch as NativeSwitch } from '@effect/ui-native/kit';
+import * as Native from '@effect/ui-native/Native';
+import {
+  checkOptions,
+  checkSpec,
+  checkState,
+  checkValue,
+  CheckMessage,
+} from '@repo/design-system/ui/checkbox-state';
+import type { CheckboxOptions } from '@repo/design-system/ui/choice-options';
+import { Icon } from '@repo/design-system/ui/native/icon';
+import { checks } from '@repo/design-system/ui/native/styles/checkbox';
+import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import type { CheckboxOptions } from '@repo/design-system/ui/options';
 
-function glyph(checked: boolean, indeterminate?: boolean): string {
-  if (indeterminate) {
-    return '-';
-  }
-  return checked ? '✓' : '';
-}
+export const CheckControl = Native.component({ ...checkSpec, reads: nativeThemeReads }).make({
+  ...checkState,
+  view: (h, model) => {
+    const { props } = h;
+    const value = checkValue(props, model.checked);
+    const checked = value === true;
+    const mixed = value === 'indeterminate';
+    const disabled = props.disabled === true;
+    const colors = h.reads.theme;
+    const styles = checks(colors);
+    const label = props.attrs?.['aria-label'] ?? props.label;
+    const id = props.id ?? props.attrs?.['id'];
+    const description = props.attrs?.['aria-description'];
+    const labelNode =
+      props.label === undefined ? null : h.text.style(styles.row.text).children(props.label);
+    if (props.kind === 'switch') {
+      const control = NativeSwitch(h, {
+        props: {
+          checked,
+          disabled,
+          trackColor: { false: colors.press, true: colors.accent },
+          thumbColor: colors.bg,
+          iosBackgroundColor: colors.press,
+        },
+        onToggle: ({ checked: next }) => CheckMessage.Changed({ checked: next }),
+      })
+        .prop('nativeID', id)
+        .prop('accessibilityLabel', label)
+        .prop('accessibilityHint', description);
+      return labelNode === null
+        ? control
+        : h.view.style(styles.row.view).children(
+            control,
+            Pressable(h, {
+              props: { disabled },
+              onPress: CheckMessage.Changed({ checked: !checked }),
+            })
+              .prop('accessible', false)
+              .children(labelNode),
+          );
+    }
+    return Pressable(h, {
+      props: { disabled, pressedStyle: { transform: [{ scale: 0.95 }] } },
+      onPress: CheckMessage.Changed({ checked: !checked }),
+    })
+      .prop('accessible', true)
+      .prop('accessibilityRole', 'checkbox')
+      .prop('accessibilityLabel', label)
+      .prop('accessibilityHint', description)
+      .prop('nativeID', id)
+      .prop('accessibilityState', { checked: mixed ? 'mixed' : checked, disabled })
+      .prop('hitSlop', { top: 8, right: 8, bottom: 8, left: 8 })
+      .style(styles.row.view)
+      .children(
+        h.view
+          .style({
+            ...styles.base.view,
+            ...styles.box.view,
+            ...(checked && styles.on.view),
+            ...(disabled && styles.disabled.view),
+          })
+          .children(
+            checked || mixed
+              ? Icon(h, {
+                  size: 16,
+                  strokeWidth: 24 / 7,
+                  icon: [['path', { d: 'M3.43 10.29l6.86 6.86 10.29-10.29' }]],
+                  color: checked ? colors.onAccent : colors.fg,
+                })
+              : null,
+          ),
+        labelNode,
+      );
+  },
+});
 
 export function Checkbox<M>(h: ThemedH<M>, options: CheckboxOptions<M>) {
-  const colors = h.reads.theme;
-  const active = options.checked || Boolean(options.indeterminate);
-  return Pressable(h, {
-    onPress: options.onToggle(!options.checked),
-    props: { disabled: options.disabled, pressedStyle: { opacity: 0.8 } },
-  })
-    .prop('accessible', true)
-    .prop('accessibilityRole', 'checkbox')
-    .prop('accessibilityLabel', options.label)
-    .prop('accessibilityState', {
-      checked: options.indeterminate ? 'mixed' : options.checked,
-      disabled: Boolean(options.disabled),
-    })
-    .style({
-      minHeight: nativeMetrics.controlHeight,
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: nativeMetrics.spacing * 3,
-      opacity: options.disabled ? 0.5 : 1,
-    })
-    .children(
-      h.view
-        .style({
-          width: nativeMetrics.spacing * 5,
-          height: nativeMetrics.spacing * 5,
-          alignItems: 'center',
-          justifyContent: 'center',
-          borderRadius: nativeMetrics.radiusControl,
-          borderWidth: 1,
-          borderColor: active ? colors.accent : colors.lineStrong,
-          backgroundColor: active ? colors.accent : colors.surface,
-        })
-        .children(
-          h.text
-            .style({
-              color: colors.onAccent,
-              fontFamily: nativeMetrics.fontFamily,
-              fontSize: nativeMetrics.textCaption,
-              lineHeight: nativeMetrics.captionLineHeight,
-              fontWeight: '600',
-            })
-            .children(glyph(options.checked, options.indeterminate)),
-        ),
-      Text(h).children(options.label),
-    );
+  return CheckControl(h, checkOptions('checkbox', options));
 }

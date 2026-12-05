@@ -11,6 +11,24 @@ import { AsyncResult } from 'effect/reactivity';
 import { Command, Component, Head, Router, UiSchema } from 'effect/ui';
 import { Html, HtmlSubscription } from 'effect/ui/html';
 
+const Gallery = Component.lazy('ComponentGallery', async () => {
+  const { Gallery: loaded } = await import('@/src/gallery');
+  return loaded;
+});
+function gallery<M>(h: Html.H<M>, name?: string) {
+  return Gallery(h, {
+    props: { name },
+    fallback: (result) =>
+      h.p
+        .attr('role', 'status')
+        .children(
+          result._tag === 'Failure'
+            ? 'Could not load the gallery. Reload to try again.'
+            : 'Loading gallery…',
+        ),
+  });
+}
+
 const appName = 'Clutch';
 
 const AppMessage = UiSchema.TaggedEnum({
@@ -65,31 +83,35 @@ export const App = Html.component({
                   .children(value.join(' '))
               : undefined,
         }),
-        h.header.class('border-b border-line bg-surface').children(
-          h.nav.class('mx-auto flex max-w-4xl items-center justify-between px-6 py-3').children(
-            h.a
-              .attr('href', '/')
-              .class('font-sans text-label font-semibold text-fg focus-visible:shadow-focus')
-              .children(appName),
-            h.div.class('flex items-center gap-2').children(
-              route._tag !== 'SignIn' &&
-                Button(h, {
-                  label: 'Sign in',
-                  small: true,
-                  shortcut: appShortcuts['auth.signIn'].display,
-                  onPress: AppMessage.ClickedSignIn(),
-                }),
-              route._tag !== 'SignUp' &&
-                Button(h, {
-                  label: 'Sign up',
-                  small: true,
-                  shortcut: appShortcuts['auth.signUp'].display,
-                  onPress: AppMessage.ClickedSignUp(),
-                }),
+        route._tag !== 'GalleryDemo' &&
+          h.header.class('border-b border-line bg-surface').children(
+            h.nav.class('mx-auto flex max-w-4xl items-center justify-between px-6 py-3').children(
+              h.a
+                .attr('href', '/')
+                .class('font-sans text-label font-semibold text-fg focus-visible:shadow-focus')
+                .children(appName),
+              h.div.class('flex items-center gap-2').children(
+                h.a.attr('href', AppRoute.Gallery.href()).children('Gallery'),
+                route._tag !== 'SignIn' &&
+                  Button(h, {
+                    label: 'Sign in',
+                    small: true,
+                    shortcut: appShortcuts['auth.signIn'].display,
+                    onPress: AppMessage.ClickedSignIn(),
+                  }),
+                route._tag !== 'SignUp' &&
+                  Button(h, {
+                    label: 'Sign up',
+                    small: true,
+                    shortcut: appShortcuts['auth.signUp'].display,
+                    onPress: AppMessage.ClickedSignUp(),
+                  }),
+              ),
             ),
           ),
-        ),
         AppRoute.match(route, {
+          Gallery: () => gallery(h),
+          GalleryDemo: ({ params }) => gallery(h, params.name),
           Home: () => Home(h, {}),
           Notes: ({ search }) => notesPage(h, search.space),
           SignIn: () => signInPage(h),

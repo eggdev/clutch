@@ -1,0 +1,321 @@
+import type { PieChartOptions } from '@repo/design-system/ui/chart-options';
+import {
+  labelAnchor,
+  monthOption,
+  monthOptions,
+  pieBehavior,
+  pieDescription,
+  PieMessage,
+  pieNote,
+  pieScene,
+  pieSpec,
+  pieTooltip,
+  pieTrend,
+} from '@repo/design-system/ui/pie-chart';
+import type { PieScene } from '@repo/design-system/ui/pie-chart';
+import { card } from '@repo/design-system/ui/styles/card';
+import { select } from '@repo/design-system/ui/styles/select';
+import {
+  Card,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@repo/design-system/ui/web/card';
+import { Icon } from '@repo/design-system/ui/web/icon';
+import * as stylex from '@stylexjs/stylex';
+import { Html } from 'effect/ui/html';
+import { Select } from 'effect/ui/kit';
+import { ChevronDown, TrendingUp } from 'lucide';
+
+const styles = stylex.create({
+  card: { width: 960, maxWidth: '100%', display: 'flex', flexDirection: 'column' },
+  header: { alignItems: 'center', paddingBottom: 0 },
+  interactiveHeader: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    paddingBottom: 0,
+  },
+  titles: { display: 'grid', gap: 4 },
+  content: { paddingBottom: 0 },
+  plot: {
+    position: 'relative',
+    width: 250,
+    aspectRatio: '1',
+    maxWidth: '100%',
+    marginInline: 'auto',
+    fontSize: 12,
+    lineHeight: '16px',
+  },
+  wide: { width: 300 },
+  svg: { width: '100%', height: '100%', overflow: 'visible', display: 'block' },
+  label: { pointerEvents: 'none', fill: 'var(--fg)' },
+  inside: { fill: 'var(--bg)' },
+  centerValue: { fontSize: 30, fontWeight: 700 },
+  muted: { fill: 'var(--fg-muted)' },
+  footer: { flexDirection: 'column', gap: 8, fontSize: 14, lineHeight: 1 },
+  trend: { display: 'flex', alignItems: 'center', gap: 8, fontWeight: 500 },
+  note: { color: 'var(--fg-muted)' },
+  legend: {
+    position: 'absolute',
+    bottom: 13,
+    insetInline: 5,
+    display: 'flex',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+    gap: 8,
+    color: 'var(--fg-muted)',
+  },
+  legendItem: {
+    flexBasis: '25%',
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: 6,
+  },
+  dot: { width: 8, height: 8, borderRadius: 2, flexShrink: 0 },
+  tooltip: {
+    position: 'absolute',
+    zIndex: 1,
+    pointerEvents: 'none',
+    whiteSpace: 'nowrap',
+    border: '1px solid var(--line)',
+    borderRadius: 10,
+    backgroundColor: 'var(--bg)',
+    paddingBlock: 8,
+    paddingInline: 12,
+    boxShadow: '0 4px 16px rgb(0 0 0 / 8%)',
+  },
+  tooltipRow: { display: 'flex', alignItems: 'center', gap: 12 },
+  indicator: { display: 'flex', alignItems: 'center', gap: 6, color: 'var(--fg-muted)' },
+  tooltipTitle: { marginBottom: 4, fontWeight: 500 },
+  value: { fontWeight: 500, fontVariantNumeric: 'tabular-nums' },
+  line: { height: 10, width: 2 },
+  select: {
+    width: 130,
+    height: 28,
+    minHeight: 28,
+    borderRadius: 8,
+    fontSize: 12,
+    paddingInline: 10,
+  },
+  swatch: { height: 12, width: 12, borderRadius: 2, flexShrink: 0 },
+  option: { display: 'flex', alignItems: 'center', gap: 8, fontSize: 12 },
+  popup: { zIndex: 2 },
+});
+
+function monthSelect<M>(
+  h: Html.H<M>,
+  value: string,
+  open: boolean,
+  change: (key: string) => M,
+  setOpen: (open: boolean) => M,
+) {
+  const inner = (item: (typeof monthOptions)[number]) =>
+    h.span
+      .class(stylex.props(styles.option).className)
+      .children(
+        h.span.class(stylex.props(styles.swatch).className).style({ backgroundColor: item.color }),
+        item.label,
+      );
+  return Select(h, {
+    key: 'month',
+    props: { value, open, items: monthOptions, placeholder: 'Select month' },
+    onEmit: {
+      Picked: ({ value: picked }) => (typeof picked === 'string' ? change(picked) : undefined),
+      RequestedOpen: () => setOpen(true),
+      RequestedClose: () => setOpen(false),
+      Settled: () => {
+        // The month selection is committed by Picked.
+      },
+    },
+    view: (s) =>
+      h.div.children(
+        s
+          .trigger(
+            h.button
+              .attr('aria-label', 'Select a value')
+              .class(stylex.props(select.trigger, styles.select).className),
+          )
+          .children(inner(monthOption(value)), Icon(h, { icon: ChevronDown, size: 14 })),
+        s.mounted &&
+          s
+            .positioner(h.div.class(stylex.props(select.positioner, styles.popup).className))
+            .children(
+              s.popup(h.div.class(stylex.props(select.popup).className)).children(
+                s.list(h.div).children(
+                  monthOptions.map((m) =>
+                    s
+                      .item({
+                        value: m.value,
+                        element: h.div.key(m.value).class(stylex.props(select.option).className),
+                      })
+                      .children(
+                        s.itemText(h.div).children(inner(m)),
+                        s.itemIndicator({ element: h.span, value: m.value })?.children('✓'),
+                      ),
+                  ),
+                ),
+              ),
+            ),
+      ),
+  });
+}
+
+function plot<M>(h: Html.H<M>, scene: PieScene, focus: (index: number) => M) {
+  const { size, center } = scene;
+  const tooltip = pieTooltip(scene);
+  return h.div.class(stylex.props(styles.plot, size === 300 && styles.wide).className).children(
+    h.svg
+      .class(stylex.props(styles.svg).className)
+      .attrs({ viewBox: `0 0 ${size} ${size}`, role: 'group', 'aria-label': scene.title })
+      .on('pointerleave', focus(-1))
+      .children(
+        scene.sectors.map((s, i) => {
+          const shape = (d: string) =>
+            h.path
+              .attrs({
+                d,
+                fill: s.color,
+                role: 'img',
+                'aria-label': `${s.name}: ${s.value}`,
+                tabindex: scene.legend ? undefined : '0',
+              })
+              .on('pointerenter', focus(i))
+              .on('pointerleave', focus(-1))
+              .on('focus', focus(i))
+              .on('blur', focus(-1))
+              .on('click', focus(i));
+          return h.g.key(s.series + s.name).children(shape(s.d), s.extra && shape(s.extra));
+        }),
+        scene.labelsVisible &&
+          scene.labelMode &&
+          scene.sectors.map((s) => {
+            const inside = scene.labelMode === 'inside';
+            const pos = inside ? s.anchor : s.tip;
+            return h.g
+              .key(`label${s.name}`)
+              .class(stylex.props(styles.label).className)
+              .children(
+                scene.labelMode === 'line' &&
+                  h.line.attrs({
+                    x1: String(s.edge.x),
+                    y1: String(s.edge.y),
+                    x2: String(pos.x),
+                    y2: String(pos.y),
+                    stroke: s.color,
+                  }),
+                h.svgText
+                  .class(stylex.props(styles.label, inside && styles.inside).className)
+                  .attrs({
+                    x: String(pos.x),
+                    y: String(pos.y),
+                    'text-anchor': labelAnchor(inside, pos.x, center.x),
+                    'alignment-baseline': scene.labelMode === 'line' ? 'middle' : undefined,
+                    dy: inside ? '0.355em' : undefined,
+                  })
+                  .children(inside ? s.name : String(s.value)),
+              );
+          }),
+        scene.centerValue !== undefined &&
+          h.svgText
+            .attrs({
+              x: String(center.x),
+              y: String(center.y),
+              'text-anchor': 'middle',
+              'dominant-baseline': 'middle',
+            })
+            .class(stylex.props(styles.label).className)
+            .children(
+              h.tspan
+                .class(stylex.props(styles.centerValue).className)
+                .attrs({ x: String(center.x), y: String(center.y) })
+                .children(scene.centerValue.toLocaleString('en-US')),
+              h.tspan
+                .class(stylex.props(styles.muted).className)
+                .attrs({ x: String(center.x), y: String(center.y + 24) })
+                .children('Visitors'),
+            ),
+      ),
+    scene.legend &&
+      h.div.class(stylex.props(styles.legend).className).children(
+        scene.sectors.map((s) =>
+          h.div
+            .key(s.name)
+            .class(stylex.props(styles.legendItem).className)
+            .children(
+              h.span.class(stylex.props(styles.dot).className).style({ backgroundColor: s.color }),
+              s.name,
+            ),
+        ),
+      ),
+    tooltip &&
+      h.div
+        .attr('role', 'tooltip')
+        .class(stylex.props(styles.tooltip).className)
+        .style({
+          [tooltip.right ? 'right' : 'left']:
+            `${(tooltip.right ? size - tooltip.x : tooltip.x) + 10}px`,
+          [tooltip.bottom ? 'bottom' : 'top']:
+            `${(tooltip.bottom ? size - tooltip.y : tooltip.y) + 10}px`,
+        })
+        .children(
+          tooltip.heading &&
+            h.div.class(stylex.props(styles.tooltipTitle).className).children(tooltip.heading),
+          h.div
+            .class(stylex.props(styles.tooltipRow).className)
+            .children(
+              h.span
+                .class(stylex.props(styles.indicator).className)
+                .children(
+                  h.span
+                    .class(stylex.props(styles.dot, scene.stacked && styles.line).className)
+                    .style({ backgroundColor: tooltip.color }),
+                  tooltip.label,
+                ),
+              h.span.class(stylex.props(styles.value).className).children(String(tooltip.value)),
+            ),
+        ),
+  );
+}
+
+const Chart = Html.component(pieSpec).make({
+  ...pieBehavior,
+  view: (h, model) => {
+    const scene = pieScene(h.props.name, model);
+    const title = CardTitle(h).children(scene.title);
+    const description = CardDescription(h).children(pieDescription);
+    return Card(h, { className: stylex.props(styles.card).className }).children(
+      CardHeader(h, {
+        className: stylex.props(scene.interactive ? styles.interactiveHeader : styles.header)
+          .className,
+      }).children(
+        scene.interactive
+          ? h.div.class(stylex.props(styles.titles).className).children(title, description)
+          : [title, description],
+        scene.interactive &&
+          monthSelect(
+            h,
+            model.month,
+            model.open,
+            (month) => PieMessage.Select({ month }),
+            (open) => PieMessage.Open({ open }),
+          ),
+      ),
+      h.div
+        .class(stylex.props(card.content, styles.content).className)
+        .children(plot(h, scene, (index) => PieMessage.Focus({ index }))),
+      scene.footer &&
+        CardFooter(h, { className: stylex.props(styles.footer).className }).children(
+          h.div
+            .class(stylex.props(styles.trend).className)
+            .children(pieTrend, scene.trendIcon && Icon(h, { icon: TrendingUp, size: 16 })),
+          h.div.class(stylex.props(styles.note).className).children(pieNote),
+        ),
+    );
+  },
+});
+export function PieChart<M>(h: Html.H<M>, { name }: PieChartOptions) {
+  return Chart(h, { key: name, props: { name } });
+}

@@ -81,3 +81,100 @@ test('mismatched or unshared option types and parameter arity fail the parity ch
     await rm(root, { recursive: true, force: true });
   }
 });
+
+test('split option contracts recognize aliased imports by their owning module and symbol', async () => {
+  const root = await makeTempDesignSystem({
+    'options.ts': '',
+    'button-options.ts': 'export type ButtonOptions<M> = { onPress: M };\n',
+    'web/button.ts': [
+      "import type { ButtonOptions as SharedButton } from '@repo/design-system/ui/button-options';",
+      'export function Button<M>(_h: unknown, _options: SharedButton<M>) { return null; }',
+    ].join('\n'),
+    'native/button.ts': [
+      "import type { ButtonOptions as NativeButtonOptions } from '@repo/design-system/ui/button-options';",
+      'export function Button<M>(_h: unknown, _options: NativeButtonOptions<M>) { return null; }',
+    ].join('\n'),
+  });
+  try {
+    expect(checkDesignSystem(root)).toEqual([]);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('legacy union helper types remain canonical by their exported owner and symbol', async () => {
+  const root = await makeTempDesignSystem({
+    'options.ts': '',
+    'select-options.ts': [
+      'export type LegacySelectOptions<M> = { onSelect: (value: string) => M };',
+      'export type CompoundSelectOptions<M> = { onChange: (value: string) => M };',
+      'export type SelectOptions<M> = LegacySelectOptions<M> | CompoundSelectOptions<M>;',
+    ].join('\n'),
+    'web/select.ts': [
+      "import type { LegacySelectOptions as WebLegacyOptions, SelectOptions as WebOptions } from '@repo/design-system/ui/select-options';",
+      'export function Select<M>(_h: unknown, _options: WebOptions<M>) { return null; }',
+      'export function LegacySelect<M>(_h: unknown, _options: WebLegacyOptions<M>) { return null; }',
+    ].join('\n'),
+    'native/select.ts': [
+      "import type { LegacySelectOptions as NativeLegacyOptions, SelectOptions as NativeOptions } from '@repo/design-system/ui/select-options';",
+      'export function Select<M>(_h: unknown, _options: NativeOptions<M>) { return null; }',
+      'export function LegacySelect<M>(_h: unknown, _options: NativeLegacyOptions<M>) { return null; }',
+    ].join('\n'),
+  });
+  try {
+    expect(checkDesignSystem(root)).toEqual([]);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('same-named option types from different owners do not count as one contract', async () => {
+  const root = await makeTempDesignSystem({
+    'options.ts': '',
+    'web-options.ts': 'export type Options<M> = { onWeb: M };\n',
+    'native-options.ts': 'export type Options<M> = { onNative: M };\n',
+    'web/button.ts': [
+      "import type { Options as Shared } from '@repo/design-system/ui/web-options';",
+      'export function Button<M>(_h: unknown, _options: Shared<M>) { return null; }',
+    ].join('\n'),
+    'native/button.ts': [
+      "import type { Options as Shared } from '@repo/design-system/ui/native-options';",
+      'export function Button<M>(_h: unknown, _options: Shared<M>) { return null; }',
+    ].join('\n'),
+  });
+  try {
+    expect(checkDesignSystem(root).map((finding) => finding.id)).toEqual([
+      'design-system/options-type-mismatch',
+    ]);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('every original options.ts export remains declared there', async () => {
+  const source = await Bun.file(path.join(repoRoot, 'packages/design-system/ui/options.ts')).text();
+  const originalExports = [
+    'Tone',
+    'ButtonVariant',
+    'ButtonOptions',
+    'TextFieldOptions',
+    'TextAreaOptions',
+    'CheckboxOptions',
+    'SwitchOptions',
+    'SelectOption',
+    'SelectOptions',
+    'DialogOptions',
+    'TabItem',
+    'TabsOptions',
+    'BadgeOptions',
+    'CardOptions',
+    'AlertOptions',
+    'MenuItemOption',
+    'MenuOptions',
+    'SpinnerOptions',
+  ];
+  for (const name of originalExports) {
+    expect(source).toMatch(new RegExp(`export type ${name}(?:<|\\s|=)`, 'u'));
+  }
+  expect(source).not.toContain('export type {');
+});

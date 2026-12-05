@@ -25,9 +25,11 @@ export default {
       // Durations come from the `--speed-*` tokens.
       '/^(?:transition|animation)(?:-duration|-delay)?$/': [time],
     },
-    // No token is longer than 350 ms.
+    // Drawer motion lasts 500 ms to track the full source drawer gesture.
+    // Keep that one source-specific token above the general duration cap.
     'declaration-property-value-allowed-list': {
-      '/^--speed-/': [atMost350ms],
+      '/^--speed-(?!drawer$)/': [atMost350ms],
+      '--speed-drawer': [/^500ms$/u],
     },
   },
 } satisfies Config;

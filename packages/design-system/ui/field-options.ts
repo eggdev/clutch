@@ -1,0 +1,56 @@
+import type { SurfacePartOptions } from '@repo/design-system/ui/options';
+
+export type LabelOptions = SurfacePartOptions & {
+  readonly htmlFor?: string | undefined;
+  readonly disabled?: boolean | undefined;
+};
+export type FieldOptions<Control> = LabelOptions & {
+  readonly label?: string;
+  readonly description?: string;
+  readonly error?: string;
+  readonly required?: boolean;
+  readonly optional?: boolean;
+  readonly attrs?: Readonly<Record<string, string | undefined>>;
+  readonly children: Control;
+};
+export type FormValues = Readonly<Record<string, unknown>>;
+export type FormErrors = Readonly<Record<string, string | undefined>>;
+export type FormOptions<M, V extends FormValues, Context, Content> = {
+  readonly key?: string;
+  readonly defaultValues: V;
+  readonly resolver?: (values: V) => FormErrors;
+  readonly onSubmit?: (values: V) => M | undefined;
+  readonly onInvalid?: (errors: FormErrors) => M | undefined;
+  readonly view: (form: Context) => Content;
+};
+
+export type InputAttributes = Readonly<Record<string, string | undefined>>;
+export type PasswordInputOptions = SurfacePartOptions & {
+  readonly key?: string;
+  readonly attrs?: InputAttributes;
+};
+export type SearchInputOptions<M> = SurfacePartOptions & {
+  readonly value?: string;
+  readonly onInput?: (value: string) => M | undefined;
+  readonly onClear?: () => M | undefined;
+  readonly attrs?: InputAttributes;
+};
+export type NumberInputOptions<M> = SurfacePartOptions & {
+  readonly value?: number;
+  readonly min?: number;
+  readonly max?: number;
+  readonly step?: number;
+  readonly variant?: 'default' | 'pill';
+  readonly disabled?: boolean;
+  readonly decrementLabel?: string;
+  readonly incrementLabel?: string;
+  readonly attrs?: InputAttributes;
+  readonly onChange?: (value: number) => M | undefined;
+};
+export type TagInputOptions<M> = PasswordInputOptions & {
+  readonly value?: ReadonlyArray<string>;
+  readonly onChange?: (tags: Array<string>) => M | undefined;
+  readonly placeholder?: string;
+  readonly maxTags?: number;
+  readonly disabled?: boolean;
+};

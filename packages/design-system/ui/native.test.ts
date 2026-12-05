@@ -2,6 +2,7 @@ import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
 import { nativeTokens } from '@repo/design-system/ui/native-tokens';
 import { Alert } from '@repo/design-system/ui/native/alert';
+import { Avatar } from '@repo/design-system/ui/native/avatar';
 import { Badge } from '@repo/design-system/ui/native/badge';
 import { Button } from '@repo/design-system/ui/native/button';
 import { Card } from '@repo/design-system/ui/native/card';
@@ -10,8 +11,10 @@ import { Dialog } from '@repo/design-system/ui/native/dialog';
 import { Heading } from '@repo/design-system/ui/native/heading';
 import { List, ListHeader, ListItem, ListNote, ListRow } from '@repo/design-system/ui/native/list';
 import { Menu } from '@repo/design-system/ui/native/menu';
+import { Notification } from '@repo/design-system/ui/native/notification';
 import { Screen } from '@repo/design-system/ui/native/screen';
 import { Select } from '@repo/design-system/ui/native/select';
+import { Skeleton } from '@repo/design-system/ui/native/skeleton';
 import { Spinner } from '@repo/design-system/ui/native/spinner';
 import { Switch } from '@repo/design-system/ui/native/switch';
 import { Tabs } from '@repo/design-system/ui/native/tabs';
@@ -185,6 +188,50 @@ const Root = Native.component({
   view: (h) => NativeThemeProvider(h, { view: () => Showcase(h, {}) }),
 });
 
+const SkeletonView = Native.component({
+  name: 'NativeSkeletonTest',
+  model: Schema.Null,
+  message: Schema.Never,
+  reads: nativeThemeReads,
+}).make({
+  init: () => null,
+  update: {},
+  view: (h) => Skeleton(h).style({ width: 40, height: 12 }),
+});
+const SkeletonRoot = Native.component({
+  name: 'NativeSkeletonRoot',
+  model: Schema.Null,
+  message: Schema.Never,
+}).make({
+  init: () => null,
+  update: {},
+  view: (h) => NativeThemeProvider(h, { view: () => SkeletonView(h, {}) }),
+});
+
+test('native skeleton pulses at rest, stops for reduced motion, and keeps caller styles chainable', async () => {
+  await Effect.runPromise(
+    Effect.scoped(
+      Effect.gen(function* () {
+        const device = yield* TestDevice.TestDevice;
+        const play = yield* Play.make(SkeletonRoot, {});
+        yield* TestHost.settle;
+        const skeleton = () =>
+          play.root.get(
+            Locator.make('skeleton', (root) =>
+              Locator.elements(root).filter((node) => node.props?.['width'] === 40),
+            ),
+          );
+        expect(skeleton().props?.['animation']).toMatchObject({ opacity: { value: 0.5 } });
+        expect(skeleton().props).toMatchObject({ width: 40, height: 12 });
+        device.setAccessibility('reduceMotion', true);
+        yield* TestHost.settle;
+        expect(skeleton().props?.['animation']).toBeUndefined();
+        expect(skeleton().props).toMatchObject({ width: 40, height: 12 });
+      }),
+    ).pipe(Effect.provide(Layer.mergeAll(TestHost.layer(), TestDevice.layer('ios')))),
+  );
+});
+
 test('native core components render, respond to interaction and react to theme changes', async () => {
   await Effect.runPromise(
     Effect.scoped(
@@ -229,5 +276,105 @@ test('native core components render, respond to interaction and react to theme c
         expect(play.root.get(byLabel('Title')).props?.['color']).toBe(nativeTokens.dark.fg);
       }),
     ).pipe(Effect.provide(Layer.mergeAll(TestHost.layer(), TestDevice.layer('ios')))),
+  );
+});
+
+const NotificationMessage = UiSchema.TaggedEnum({ Dismissed: { id: Schema.String } });
+const NotificationSample = Native.component({
+  name: 'NativeNotificationAdapterTest',
+  model: Schema.Struct({ dismissed: Schema.Boolean }),
+  message: NotificationMessage,
+  reads: nativeThemeReads,
+}).make({
+  init: () => ({ dismissed: false }),
+  update: { Dismissed: ($) => $.evolve({ dismissed: true }) },
+  view: (h, model) =>
+    model.dismissed
+      ? h.view.children()
+      : (Notification(h, {
+          id: 'payment',
+          title: 'Payment received',
+          description: 'March payment processed.',
+          onDismiss: () => NotificationMessage.Dismissed({ id: 'payment' }),
+        }) ?? h.view.children()),
+});
+const NotificationRoot = Native.component({
+  name: 'NativeNotificationAdapterRoot',
+  model: Schema.Null,
+  message: Schema.Never,
+}).make({
+  init: () => null,
+  update: {},
+  view: (h) => NativeThemeProvider(h, { view: () => NotificationSample(h, {}) }),
+});
+
+test('native notification dismiss dispatch removes it from source state', async () => {
+  await Effect.runPromise(
+    Effect.scoped(
+      Effect.gen(function* () {
+        const play = yield* Play.make(NotificationRoot, {});
+        yield* play.expect(Locator.text('Payment received')).toExist();
+        const dismiss = byLabel('Dismiss');
+        yield* play.fire(dismiss, 'press', {});
+        yield* TestHost.settle;
+        expect(
+          Locator.elements(play.root.container).filter((node) => node.text === 'Payment received'),
+        ).toHaveLength(0);
+      }).pipe(Effect.provide(Layer.mergeAll(TestHost.layer(), TestDevice.layer('ios')))),
+    ),
+  );
+});
+
+const AvatarSample = Native.component({
+  name: 'NativeAvatarSample',
+  model: Schema.Null,
+  message: Schema.Never,
+  reads: nativeThemeReads,
+}).make({
+  init: () => null,
+  update: {},
+  view: (h) =>
+    Avatar(h, {
+      key: 'avatar-test',
+      src: 'https://example.com/avatar.png',
+      view: (parts) =>
+        parts
+          .root()
+          .children(
+            parts.image({ alt: 'Profile photo' }),
+            parts.fallback()?.children(h.text.children('AB')),
+          ),
+    }),
+});
+const AvatarRoot = Native.component({
+  name: 'NativeAvatarRoot',
+  model: Schema.Null,
+  message: Schema.Never,
+}).make({
+  init: () => null,
+  update: {},
+  view: (h) => NativeThemeProvider(h, { view: () => AvatarSample(h, {}) }),
+});
+
+test('native avatar shows fallback after failure and image after successful load', async () => {
+  await Effect.runPromise(
+    Effect.gen(function* () {
+      const play = yield* Play.make(AvatarRoot, {});
+      const image = Locator.tag('image');
+      const fallback = Locator.text('AB');
+      expect(play.root.get(fallback)).toBeDefined();
+      yield* play.fire(image, 'error', { error: 'network error' });
+      yield* TestHost.settle;
+      expect(play.root.get(fallback)).toBeDefined();
+      yield* play.fire(image, 'load', {
+        source: { uri: 'https://example.com/avatar.png', width: 40, height: 40 },
+      });
+      yield* TestHost.settle;
+      expect(play.root.query(fallback)).toBeUndefined();
+      expect(play.root.get(image).props?.['accessible']).toBe(true);
+    }).pipe(
+      Effect.scoped,
+      Effect.provide(Layer.mergeAll(TestHost.layer(), TestDevice.layer('ios'))),
+    ),
   );
 });

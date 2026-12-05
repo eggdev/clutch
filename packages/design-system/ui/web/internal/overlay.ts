@@ -1,0 +1,132 @@
+import type {
+  OverlayOptions,
+  OverlayParts,
+  OverlaySide,
+} from '@repo/design-system/ui/disclosure-options';
+import type { SurfacePartOptions } from '@repo/design-system/ui/options';
+import { overlayEvent, overlayMessage, overlaySpec } from '@repo/design-system/ui/overlay-state';
+import type { OverlayKind } from '@repo/design-system/ui/overlay-state';
+import { button } from '@repo/design-system/ui/styles/button';
+import { overlay } from '@repo/design-system/ui/styles/overlay';
+import { Icon } from '@repo/design-system/ui/web/icon';
+import * as stylex from '@stylexjs/stylex';
+import type { View } from 'effect/ui';
+import { Html } from 'effect/ui/html';
+import { Dialog as KitDialog } from 'effect/ui/kit';
+import { X } from 'lucide';
+
+const Control = Html.component(overlaySpec).make({
+  init: ($) => ({ open: $.props.defaultOpen ?? false }),
+  update: {
+    Shown: ($) => $.model,
+    SetOpen: ($, { open }) =>
+      ($.props.open === undefined ? $.evolve({ open }) : $).emit(overlayEvent.Changed({ open })),
+  },
+  parts: (p, model) =>
+    p.child(KitDialog, {
+      props: {
+        open: p.props.open ?? model.open,
+        modal: p.props.modal ?? true,
+        disablePointerDismissal: p.props.kind === 'alert',
+        forceRenderBackdrop: true,
+      },
+      onEmit: {
+        RequestedOpen: () => overlayMessage.SetOpen({ open: true }),
+        RequestedClose: () => overlayMessage.SetOpen({ open: false }),
+        Settled: () => {
+          /* Open state already changed on the request. */
+        },
+      },
+      parts: (kit) => kit,
+    }),
+});
+type Element<M, T extends 'div' | 'button' | 'h2' | 'p'> = ReturnType<Html.H<M>[T]['attr']>;
+export type Parts<M> = OverlayParts<
+  Element<M, 'div'>,
+  Element<M, 'button'>,
+  Element<M, 'h2'>,
+  Element<M, 'p'>
+>;
+export function renderOverlay<M, R>(
+  h: Html.H<M>,
+  kind: OverlayKind,
+  options: OverlayOptions<M, Parts<M>, View.Content<M, R>>,
+) {
+  const props = {
+    open: options.open,
+    defaultOpen: options.defaultOpen,
+    kind,
+    modal: options.modal,
+  };
+  return Control(h, {
+    key: options.key,
+    props,
+    onEmit: { Changed: ({ open }) => options.onOpenChange?.(open) },
+    view: (kit) =>
+      options.view({
+        open: kit.open,
+        trigger: (el = h.button) => kit.trigger(el).attr('type', 'button'),
+        close: (el = h.button) => kit.close(el).attr('type', 'button'),
+        title: (o = {}) =>
+          kit.title(h.h2.class(stylex.props(overlay.title).className, o.className)),
+        description: (o = {}) =>
+          kit.description(h.p.class(stylex.props(overlay.description).className, o.className)),
+        cancel: (o = {}) =>
+          kit
+            .initialFocus(kit.close(h.button))
+            .attr('type', 'button')
+            .class(
+              stylex.props(button.base, button.outline, button.regular).className,
+              o.className,
+            ),
+        action: (o = {}) =>
+          kit
+            .close(h.button)
+            .attr('type', 'button')
+            .class(
+              stylex.props(button.base, button.primary, button.regular).className,
+              o.className,
+            ),
+        content: (o = {}) => {
+          const portal = kit.portal(h.div);
+          if (!portal) {
+            return;
+          }
+          const side: OverlaySide = o.side ?? 'right';
+          const sheet = kind === 'sheet' || kind === 'drawer';
+          const close = kind !== 'alert' && kind !== 'drawer' && o.showCloseButton !== false;
+          const popup = kit
+            .popup(
+              h.div.class(
+                stylex.props(overlay.panel, sheet && overlay.side, sheet && overlay[side])
+                  .className,
+                o.className,
+              ),
+            )
+            .attr('role', kind === 'alert' ? 'alertdialog' : 'dialog')
+            .attr('data-state', kit.open ? 'open' : 'closed');
+          return popup.forward((node) =>
+            portal.children(
+              kit.backdrop(h.div.class(stylex.props(overlay.backdrop).className)),
+              kit.viewport(h.div.class(stylex.props(overlay.viewport).className)).children(
+                node.children(
+                  close &&
+                    kit
+                      .close(h.button)
+                      .attrs({ type: 'button', 'aria-label': 'Close' })
+                      .class(stylex.props(overlay.close).className)
+                      .children(Icon(h, { icon: X, size: 16 })),
+                ),
+              ),
+            ),
+          );
+        },
+      }),
+  });
+}
+export function header<M>(h: Html.H<M>, options: SurfacePartOptions = {}) {
+  return h.div.class(stylex.props(overlay.header).className, options.className);
+}
+export function footer<M>(h: Html.H<M>, options: SurfacePartOptions = {}) {
+  return h.div.class(stylex.props(overlay.footer).className, options.className);
+}

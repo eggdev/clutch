@@ -10,5 +10,5 @@ export default defineConfig({
     alias: { '@repo': path.join(root, 'packages'), '@features': path.join(root, 'features') },
   },
   plugins: [NativeVitest.plugin()],
-  test: { include: ['ui/native.test.ts', 'ui/native-styles.test.ts'] },
+  test: { include: ['ui/native.test.ts', 'ui/native-styles.test.ts', 'ui/combobox.test.ts'] },
 });

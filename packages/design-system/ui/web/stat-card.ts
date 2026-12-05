@@ -1,0 +1,51 @@
+import type { StatCardOptions } from '@repo/design-system/ui/stat-card-options';
+import { statCard } from '@repo/design-system/ui/styles/stat-card';
+import { Icon } from '@repo/design-system/ui/web/icon';
+import * as stylex from '@stylexjs/stylex';
+import type { Html } from 'effect/ui/html';
+
+export function StatCard<M>(h: Html.H<M>, options: StatCardOptions) {
+  return h.div
+    .class(stylex.props(statCard.root).className, options.className)
+    .children(
+      h.div
+        .class(stylex.props(statCard.content).className)
+        .children(
+          h.div
+            .class(stylex.props(statCard.row).className)
+            .children(
+              h.div
+                .class(stylex.props(statCard.text).className)
+                .children(
+                  h.span.class(stylex.props(statCard.label).className).children(options.label),
+                  h.span
+                    .class(stylex.props(statCard.value).className)
+                    .children(String(options.value)),
+                ),
+              options.icon
+                ? h.div
+                    .class(stylex.props(statCard.icon).className)
+                    .children(Icon(h, { icon: options.icon, size: 16 }))
+                : null,
+            ),
+          options.change || options.description
+            ? h.div
+                .class(stylex.props(statCard.details).className)
+                .children(
+                  options.change
+                    ? h.span
+                        .class(
+                          stylex.props(statCard.change, statCard[options.change.trend]).className,
+                        )
+                        .children(String(options.change.value))
+                    : null,
+                  options.description
+                    ? h.span
+                        .class(stylex.props(statCard.description).className)
+                        .children(options.description)
+                    : null,
+                )
+            : null,
+        ),
+    );
+}

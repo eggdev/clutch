@@ -1,6 +1,18 @@
 {
   "limit": 400,
   "files": {
+    "apps/native/src/gallery-samples.ts": {
+      "lines": 410,
+      "reason": "This is the native gallery's exhaustive sample registry, with each GalleryName mapped to its example beside the component imports. Keeping the typed map together makes omissions visible at its satisfies check."
+    },
+    "packages/design-system/ui/native/internal/onboarding-markers.ts": {
+      "lines": 423,
+      "reason": "The nine onboarding layouts share local theme, label, circle and pressable helpers inside one renderer. Splitting the switch would require threading that render context through a second module without isolating an independent behavior."
+    },
+    "packages/design-system/ui/native/internal/cartesian-chart.ts": {
+      "lines": 405,
+      "reason": "This native chart renderer keeps the interactive series header, area range header, plot and summary footer in one Card tree. They share scene state and responsive sizing; extracting a fragment would only relocate pieces of the same view."
+    },
     "tools/lint/import-policy.mjs": {
       "lines": 660,
       "reason": "One oxlint plugin. Its rules share the path model (tier, project, section), the package graph and the registry loader, so a split would pass them between files."

@@ -1,53 +1,88 @@
 import type { TabsOptions } from '@repo/design-system/ui/options';
+import { tabs } from '@repo/design-system/ui/styles/tabs';
+import type { TabParts } from '@repo/design-system/ui/tabs-options';
+import {
+  tabBindings,
+  tabMessage,
+  tabSpec,
+  tabState,
+  tabValue,
+} from '@repo/design-system/ui/tabs-state';
+import * as stylex from '@stylexjs/stylex';
 import type { View } from 'effect/ui';
-import type { Html } from 'effect/ui/html';
-import { Tabs as UiTabs } from 'effect/ui/kit';
+import { Html } from 'effect/ui/html';
+import { Tabs as Kit } from 'effect/ui/kit';
 
-export function Tabs<M, R = never>(h: Html.H<M>, options: TabsOptions<M, View.Content<M, R>>) {
-  return UiTabs(h, {
-    ...(options.key === undefined ? {} : { key: options.key }),
-    props: {
-      value: options.value,
-      tabs: options.tabs.map(({ value, disabled }) => ({
-        value,
-        ...(disabled === undefined ? {} : { disabled }),
-      })),
-    },
-    onEmit: { Selected: ({ value }) => options.onSelect(value) },
-    view: (parts) =>
-      parts.root(h.div.class('flex flex-col gap-4')).children(
-        parts
-          .list(
-            h.div.class(
-              'inline-flex items-center gap-1 rounded-surface border border-line bg-surface p-1',
-            ),
-          )
-          .children(
-            ...options.tabs.map((tab) =>
-              parts
-                .tab({
-                  element: h.button
-                    .key(tab.value)
-                    .class(
-                      'inline-flex min-h-control flex-1 items-center justify-center rounded-control px-3 font-sans text-label font-semibold outline-none transition-control focus-visible:shadow-focus',
-                      parts.value === tab.value
-                        ? 'bg-accent text-on-accent'
-                        : 'text-fg hover:bg-hover',
-                      tab.disabled ? 'opacity-50' : '',
-                    ),
-                  value: tab.value,
-                })
-                .children(tab.label),
-            ),
-          ),
-        ...options.tabs.map((tab) =>
-          parts
-            .panel({
-              element: h.div.key(`panel-${tab.value}`).class('outline-none'),
-              value: tab.value,
+const Control = Html.component(tabSpec).make({
+  ...tabState,
+  parts: (p, m) =>
+    p.child(Kit, {
+      props: {
+        value: tabValue(p.props.value, m.value),
+        tabs: p.props.tabs,
+        orientation: p.props.orientation,
+        activateOnFocus: p.props.automatic,
+      },
+      onEmit: { Selected: ({ value }) => tabMessage.Pick({ value }) },
+      parts: (kit) => kit,
+    }),
+});
+type Parts<M> = TabParts<
+  ReturnType<Html.H<M>['div']['attr']>,
+  ReturnType<Html.H<M>['button']['attr']>
+>;
+export function Tabs<M, R = never>(
+  h: Html.H<M>,
+  options: TabsOptions<M, View.Content<M, R>, Parts<M>, View.Content<M, R>>,
+) {
+  const change = 'view' in options ? options.onValueChange : options.onSelect;
+  const disabled = new Set(
+    options.tabs.flatMap((t) => (typeof t !== 'string' && t.disabled ? [t.value] : [])),
+  );
+  return Control(h, {
+    ...tabBindings(options, change),
+    view: (p) => {
+      const parts: Parts<M> = {
+        value: p.value,
+        root: (o = {}) =>
+          p.root(h.div.class(stylex.props(tabs.root).className, o.className)).attr('dir', 'ltr'),
+        list: (o = {}) =>
+          p
+            .list(h.div.class(stylex.props(tabs.list).className, o.className))
+            .attr('aria-orientation', p.orientation),
+        trigger: (value, o = {}) =>
+          p
+            .tab({
+              value,
+              element: h.button
+                .key(value)
+                .class(
+                  stylex.props(
+                    tabs.tab,
+                    p.value === value ? tabs.selected : tabs.idle,
+                    disabled.has(value) && tabs.disabled,
+                  ).className,
+                  o.className,
+                ),
             })
-            ?.children(tab.content),
-        ),
-      ),
+            .disabled(disabled.has(value))
+            .attr('data-state', p.value === value ? 'active' : 'inactive'),
+        content: (value, o = {}) =>
+          p.panel({
+            value,
+            element: h.div
+              .key(`panel-${value}`)
+              .class(stylex.props(tabs.panel).className, o.className),
+          }),
+      };
+      return 'view' in options
+        ? options.view(parts)
+        : parts.root().children(
+            parts
+              .list()
+              .children(options.tabs.map((t) => parts.trigger(t.value).children(t.label))),
+            options.tabs.map((t) => parts.content(t.value)?.children(t.content)),
+          );
+    },
   });
 }

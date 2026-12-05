@@ -1,64 +1,201 @@
-import { Pressable } from '@effect/ui-native/kit';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { optionSheet } from '@repo/design-system/ui/native/option-sheet';
-import { Text } from '@repo/design-system/ui/native/text';
+import { Modal, Pressable } from '@effect/ui-native/kit';
+import * as Native from '@effect/ui-native/Native';
+import { Icon } from '@repo/design-system/ui/native/icon';
+import { selectInput } from '@repo/design-system/ui/native/styles/select-input';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import type { SelectOptions } from '@repo/design-system/ui/options';
+import type {
+  CompoundSelectOptions,
+  SelectOptions,
+  SelectParts,
+} from '@repo/design-system/ui/select-options';
+import {
+  selectBindings,
+  selectCheck,
+  selectChevron,
+  SelectMessage,
+  selectSpec,
+  selectState,
+} from '@repo/design-system/ui/select-state';
+import { constUndefined } from 'effect/Function';
+import { View } from 'effect/ui';
 
-export function Select<M>(h: ThemedH<M>, options: SelectOptions<M>) {
-  const colors = h.reads.theme;
-  const selected = options.options.find((item) => item.value === options.value);
-  return h.view.style({ gap: nativeMetrics.spacing }).children(
-    h.text
-      .style({
-        color: colors.fg,
-        fontFamily: nativeMetrics.fontFamily,
-        fontSize: nativeMetrics.textLabel,
-        fontWeight: '500',
-      })
-      .children(options.label),
-    Pressable(h, {
-      onPress: options.onOpenChange(!options.open),
-      props: { disabled: options.disabled, pressedStyle: { backgroundColor: colors.press } },
-    })
-      .prop('accessible', true)
-      .prop('accessibilityRole', 'combobox')
-      .prop('accessibilityLabel', options.label)
-      .style({
-        minHeight: nativeMetrics.controlHeight,
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        paddingHorizontal: nativeMetrics.spacing * 3,
-        borderWidth: 1,
-        borderColor: colors.lineStrong,
-        borderRadius: nativeMetrics.radiusControl,
-        backgroundColor: colors.surface,
-        opacity: options.disabled ? 0.5 : 1,
-      })
-      .children(
-        Text(h)
-          .style({ color: selected ? colors.fg : colors.fgMuted })
-          .children(selected?.label ?? options.placeholder ?? options.label),
-        h.text
-          .style({
-            color: colors.fgMuted,
-            fontFamily: nativeMetrics.fontFamily,
-            fontSize: nativeMetrics.textCaption,
-            lineHeight: nativeMetrics.captionLineHeight,
-          })
-          .children('▾'),
+type Box<M> = ReturnType<Native.H<M>['view']['attr']>;
+type Text<M> = ReturnType<Native.H<M>['text']['attr']>;
+type Parts<M, R> = SelectParts<
+  M,
+  View.WithRequirements<Box<M>, R>,
+  View.WithRequirements<Text<M>, R>,
+  View.WithRequirements<Box<M>, R>,
+  R
+>;
+type Options<M, R> = CompoundSelectOptions<M, Parts<M, R>, View.Input<M, R>>;
+function elements<M, R>(h: ThemedH<M>, ...inputs: Array<View.Input<M, R>>) {
+  const result: Array<Exclude<View.Node<M, R>, View.Text>> = [];
+  const list = (input: View.Input<M, R>): input is View.Children<M, R> => Array.isArray(input);
+  for (const input of inputs) {
+    if (list(input)) {
+      result.push(...elements(h, ...input));
+      continue;
+    }
+    if (!input) {
+      continue;
+    }
+    const node =
+      typeof input === 'string' ? View.toNode(h.text.children(input)) : View.toNode(input);
+    if (node._tag === 'Text') {
+      const text = View.toNode(h.text.children(node.text));
+      if (text._tag === 'Element') {
+        result.push(text);
+      }
+    } else {
+      result.push(node);
+    }
+  }
+  return result;
+}
+const Control = Native.component(selectSpec).make({
+  ...selectState,
+  parts: (p, m) => ({
+    open: p.props.open ?? m.open,
+    value: p.props.value ?? m.value,
+    press: p.part('view', (element, disabled: boolean, message: typeof SelectMessage.Type) =>
+      Pressable({ view: element }, { props: { disabled }, onPress: message }),
+    ),
+    portal: p.part((view) => view.on('requestClose', SelectMessage.SetOpen({ open: false }))),
+  }),
+});
+function compound<M, R>(h: ThemedH<M>, options: Options<M, R>) {
+  const s = selectInput(h.reads.theme);
+  const items = new Map(options.items.map((item) => [item.value, item]));
+  const close = SelectMessage.SetOpen({ open: false });
+  return Control(h, {
+    ...selectBindings(options),
+    view: (p) => {
+      const current = p.value === null ? undefined : items.get(p.value);
+      return h.view.children(
+        elements(
+          h,
+          options.view({
+            open: p.open,
+            selected: p.value,
+            trigger: (o = {}, ...children) =>
+              p
+                .press(h.view, !!options.disabled, SelectMessage.SetOpen({ open: !p.open }))
+                .prop('nativeID', options.id)
+                .prop('accessible', true)
+                .prop('accessibilityRole', 'combobox')
+                .prop(
+                  'accessibilityLabel',
+                  o.attrs?.['aria-label'] ?? current?.label ?? options.placeholder,
+                )
+                .prop('accessibilityHint', o.attrs?.['accessibilityHint'])
+                .prop('accessibilityState', { disabled: !!options.disabled, expanded: p.open })
+                .style({
+                  ...s.trigger.view,
+                  ...(o.size === 'sm' && s.small.view),
+                  ...(o.attrs?.['aria-invalid'] === 'true' && s.error.view),
+                  ...(options.disabled && s.dim.view),
+                })
+                .children(
+                  elements(h, ...children),
+                  Icon(h, { icon: selectChevron, size: 16, color: h.reads.theme.fgMuted }),
+                ),
+            value: () =>
+              h.text
+                .style({ ...s.trigger.text, ...(!current && s.muted.text) })
+                .children(current?.label ?? options.placeholder ?? ''),
+            content: (_o = {}, ...children) =>
+              p.open
+                ? h.view
+                    .forward((node) =>
+                      p
+                        .portal(
+                          Modal(h, {
+                            onRequestClose: constUndefined,
+                            animationType: 'fade',
+                            transparent: true,
+                          }),
+                        )
+                        .children(node),
+                    )
+                    .prop('accessibilityViewIsModal', true)
+                    .style(s.modalBackdrop.view)
+                    .children(
+                      p
+                        .press(h.view, false, close)
+                        .prop('accessible', false)
+                        .style(s.backdrop.view),
+                      h.view
+                        .style(s.popup.view)
+                        .children(
+                          h.scroll.style(s.list.view).children(elements(h, ...children)),
+                          p
+                            .press(h.view, false, close)
+                            .prop('accessible', true)
+                            .prop('accessibilityRole', 'button')
+                            .prop('accessibilityLabel', 'Cancel')
+                            .style(s.cancel.view)
+                            .children(h.text.style(s.cancel.text).children('Cancel')),
+                        ),
+                    )
+                : undefined,
+            group: (id, ...children) =>
+              h.view.prop('nativeID', id).children(elements(h, ...children)),
+            label: (id, _o = {}, ...children) =>
+              h.view
+                .prop('nativeID', `${id}-label`)
+                .children(h.text.style({ ...s.label.text, ...s.label.view }).children(...children)),
+            item: (o, ...children) => {
+              const item = items.get(o.value);
+              const selected = p.value === o.value;
+              return p
+                .press(h.view, !!item?.disabled, SelectMessage.PickAndClose({ value: o.value }))
+                .key(o.value)
+                .prop('accessible', true)
+                .prop('accessibilityRole', 'button')
+                .prop('accessibilityLabel', item?.label)
+                .prop('accessibilityState', { selected, disabled: !!item?.disabled })
+                .style({ ...s.item.view, ...(item?.disabled && s.dim.view) })
+                .children(
+                  selected
+                    ? h.view
+                        .style(s.itemMark.view)
+                        .children(Icon(h, { icon: selectCheck, size: 16 }))
+                    : null,
+                  h.text
+                    .style(s.item.text)
+                    .children(...(children.length ? children : [item?.label ?? o.value])),
+                );
+            },
+            separator: () => h.view.style(s.line.view),
+          }),
+        ),
+      );
+    },
+  });
+}
+export function Select<M, R = never>(
+  h: ThemedH<M>,
+  options: SelectOptions<M, Parts<M, R>, View.Input<M, R>>,
+) {
+  if ('items' in options) {
+    return compound(h, options);
+  }
+  const s = selectInput(h.reads.theme);
+  return compound<M, never>(h, {
+    key: options.key,
+    open: options.open,
+    disabled: options.disabled,
+    value: options.value ?? '',
+    items: options.options,
+    placeholder: options.placeholder ?? options.label,
+    onOpenChange: options.onOpenChange,
+    onValueChange: options.onSelect,
+    view: (p) =>
+      h.view.children(
+        h.text.style(s.label.text).children(options.label),
+        p.trigger({ attrs: { 'aria-label': options.label } }, p.value()),
+        p.content({}, ...options.options.map((item) => p.item({ value: item.value }))),
       ),
-    options.open
-      ? optionSheet(h, {
-          onClose: options.onOpenChange(false),
-          role: 'button',
-          items: options.options.map((item) => ({
-            ...item,
-            selected: item.value === options.value,
-          })),
-          onSelect: options.onSelect,
-        })
-      : false,
-  );
+  });
 }

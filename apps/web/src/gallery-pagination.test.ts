@@ -1,0 +1,110 @@
+import { expect, test } from 'bun:test';
+
+import {
+  Pagination,
+  PaginationContent,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from '@repo/design-system/ui/web/pagination';
+import { Effect, Layer, Schema } from 'effect';
+import { UiSchema } from 'effect/ui';
+import { Html } from 'effect/ui/html';
+import { HtmlLocator, HtmlPlay } from 'effect/ui/html/testing';
+import { TestHost } from 'effect/ui/testing';
+
+import { galleryPagination } from '@/src/gallery-pagination';
+
+const Message = UiSchema.TaggedEnum({ Go: { page: Schema.Number } });
+const Root = Html.component({
+  name: 'PaginationTest',
+  model: Schema.Struct({ page: Schema.Number }),
+  message: Message,
+}).make({
+  init: () => ({ page: 1 }),
+  update: { Go: ($, { page }) => $.evolve({ page }) },
+  view: (h, { page }) =>
+    h.div.children(
+      Pagination(h).children(
+        PaginationContent(h).children(
+          PaginationItem(h).children(
+            PaginationPrevious(h, {
+              href: '#',
+              disabled: page === 1,
+              onPress: Message.Go({ page: page - 1 }),
+            }),
+          ),
+          ...[1, 2, 3].map((value) =>
+            PaginationItem(h).children(
+              PaginationLink(h, {
+                href: '#',
+                label: String(value),
+                isActive: page === value,
+                onPress: Message.Go({ page: value }),
+              }).children(String(value)),
+            ),
+          ),
+          PaginationItem(h).children(
+            PaginationNext(h, {
+              href: '#',
+              disabled: page === 3,
+              onPress: Message.Go({ page: page + 1 }),
+            }),
+          ),
+        ),
+      ),
+      h.p.children(`Page ${page}`),
+    ),
+});
+const Gallery = Html.component({
+  name: 'PaginationGalleryTest',
+  model: Schema.Null,
+  message: Schema.Never,
+}).make({
+  init: () => null,
+  update: {},
+  view: (h) => galleryPagination(h).pagination(),
+});
+
+test('web pagination gallery has semantic page links and current-page state', async () => {
+  await Effect.runPromise(
+    Effect.scoped(
+      Effect.gen(function* () {
+        const play = yield* HtmlPlay.make(Gallery, {});
+        yield* play.expect(HtmlLocator.role('navigation', { name: 'pagination' })).toExist();
+        yield* play.expect(HtmlLocator.role('link', { name: '2' })).toExist();
+        expect(play.root.text()).toContain('Page 2 of 5');
+        expect(play.root.get(HtmlLocator.role('link', { name: '2' })).attrs?.['aria-current']).toBe(
+          'page',
+        );
+        expect(play.root.get(HtmlLocator.role('link', { name: '3' })).attrs?.['href']).toBe(
+          '?page=3',
+        );
+      }).pipe(Effect.provide(Layer.mergeAll(TestHost.layer()))),
+    ),
+  );
+});
+
+test('web pagination changes pages and disables the previous link at the first page', async () => {
+  await Effect.runPromise(
+    Effect.scoped(
+      Effect.gen(function* () {
+        const play = yield* HtmlPlay.make(Root, {});
+        yield* play.click(HtmlLocator.role('link', { name: '2' }));
+        expect(play.root.text()).toContain('Page 2');
+        yield* play.click(HtmlLocator.role('link', { name: 'Go to previous page' }));
+        expect(play.root.text()).toContain('Page 1');
+        const previous = play.root.get(HtmlLocator.role('link', { name: 'Go to previous page' }));
+        expect(previous.attrs?.['aria-disabled']).toBe('true');
+        expect(previous.attrs?.['href']).toBeUndefined();
+        yield* play.click(HtmlLocator.role('link', { name: '2' }));
+        yield* play.click(HtmlLocator.role('link', { name: '3' }));
+        expect(play.root.text()).toContain('Page 3');
+        const next = play.root.get(HtmlLocator.role('link', { name: 'Go to next page' }));
+        expect(next.attrs?.['aria-disabled']).toBe('true');
+        expect(next.attrs?.['href']).toBeUndefined();
+      }).pipe(Effect.provide(Layer.mergeAll(TestHost.layer()))),
+    ) as Effect.Effect<void, unknown, never>,
+  );
+});

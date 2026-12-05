@@ -1,23 +1,38 @@
 import { Pressable } from '@effect/ui-native/kit';
+import { Spinner } from '@repo/design-system/ui/native/spinner';
 import { button } from '@repo/design-system/ui/native/styles/button';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import type { ButtonOptions, ButtonVariant } from '@repo/design-system/ui/options';
+import { buttonParts } from '@repo/design-system/ui/options';
+import type { ButtonOptions } from '@repo/design-system/ui/options';
 
-/** `small` has no effect on native: a touch screen keeps the full control height. */
-export function Button<M>(h: ThemedH<M>, options: ButtonOptions<M>) {
+type Target<M> = ReturnType<ThemedH<M>['view']['style']>;
+export function Button<M>(h: ThemedH<M>, options: ButtonOptions<M, Target<M>> = {}) {
+  const { variant, size } = buttonParts(options);
   const styles = button(h.reads.theme);
-  const variant: ButtonVariant = options.variant ?? (options.primary ? 'primary' : 'default');
-  const style = styles[variant];
-  const disabled = options.disabled
-    ? { ...styles.base.disabled, ...('disabled' in style ? style.disabled : {}) }
-    : {};
-  return Pressable(h, {
-    onPress: options.onPress,
-    props: { disabled: options.disabled, pressedStyle: style.pressed },
-  })
+  const disabled = options.loading === true || options.disabled === true;
+  const target = options.element ?? h.view;
+  const control = (
+    disabled
+      ? target
+      : Pressable(h, {
+          element: target,
+          onPress: options.onPress,
+          props: { pressedStyle: { opacity: 0.95 } },
+        })
+  )
     .prop('accessible', true)
     .prop('accessibilityRole', 'button')
     .prop('accessibilityLabel', options.label)
-    .style({ ...styles.base.view, ...styles.regular.view, ...style.view, ...disabled })
-    .children(h.text.style({ ...styles.base.text, ...style.text }).children(options.label));
+
+    .style({
+      ...styles.base.view,
+      ...styles[variant].view,
+      ...styles[size].view,
+      ...(disabled && styles.disabled.view),
+    })
+    .prop('accessibilityState', { disabled, busy: options.loading === true });
+  const label = h.text
+    .style({ ...styles.base.text, ...styles[variant].text, ...styles[size].text })
+    .forward((text) => control.children(options.loading && Spinner(h, { size: 'sm' }), text));
+  return options.label === undefined ? label : label.children(options.label);
 }

@@ -8,13 +8,14 @@ import ts from 'typescript';
 /**
  * Verifies cross-platform adapter parity between `packages/design-system/ui/web/`
  * and `packages/design-system/ui/native/`, and ensures shared component options
- * come from one contract in `packages/design-system/ui/options.ts`.
+ * come from shared contracts in `packages/design-system/ui/*-options.ts`.
  * See docs/contributing/decisions/0013-effectcn-adapter-design-system.md.
  */
 const webDir = 'packages/design-system/ui/web';
 const nativeDir = 'packages/design-system/ui/native';
 const optionsFile = 'packages/design-system/ui/options.ts';
-const optionsSpecifier = '@repo/design-system/ui/options';
+const optionsSpecifierPrefix = '@repo/design-system/ui/';
+const optionsSpecifier = '@repo/design-system/ui/*-options';
 
 /** Documented platform-only modules that do not need a counterpart on the other host. */
 export const webOnlyFiles = new Set<string>();
@@ -59,21 +60,26 @@ function isPrimitiveType(typeNode: ts.TypeNode): boolean {
   return false;
 }
 
-/** Collects local alias -> original exported type name for imports from `@repo/design-system/ui/options`. */
-function optionsImports(source: ts.SourceFile): Map<string, string> {
-  const imported = new Map<string, string>();
+/** Collects local alias -> owning module and exported symbol for shared option imports. */
+type OptionIdentity = { readonly module: string; readonly symbol: string };
+
+function optionsImports(source: ts.SourceFile): Map<string, OptionIdentity> {
+  const imported = new Map<string, OptionIdentity>();
   for (const statement of source.statements) {
     if (
       !ts.isImportDeclaration(statement) ||
       !ts.isStringLiteral(statement.moduleSpecifier) ||
-      statement.moduleSpecifier.text !== optionsSpecifier
+      !statement.moduleSpecifier.text.startsWith(optionsSpecifierPrefix)
     ) {
       continue;
     }
     const bindings = statement.importClause?.namedBindings;
     if (bindings && ts.isNamedImports(bindings)) {
       for (const element of bindings.elements) {
-        imported.set(element.name.text, element.propertyName?.text ?? element.name.text);
+        imported.set(element.name.text, {
+          module: statement.moduleSpecifier.text.slice(optionsSpecifierPrefix.length),
+          symbol: element.propertyName?.text ?? element.name.text,
+        });
       }
     }
   }
@@ -83,7 +89,7 @@ function optionsImports(source: ts.SourceFile): Map<string, string> {
 function readParam(
   parameter: ts.ParameterDeclaration,
   source: ts.SourceFile,
-  importedOptions: Map<string, string>,
+  importedOptions: Map<string, OptionIdentity>,
 ): ParamInfo {
   const optional = parameter.questionToken !== undefined || parameter.initializer !== undefined;
   const typeNode = parameter.type;
@@ -91,10 +97,11 @@ function readParam(
     return { optional, typeText: '', optionsType: null, isPrimitive: false };
   }
   const typeText = typeNode.getText(source).replaceAll(/\s+/gu, ' ').trim();
-  const optionsType =
+  const identity =
     ts.isTypeReferenceNode(typeNode) && ts.isIdentifier(typeNode.typeName)
       ? (importedOptions.get(typeNode.typeName.text) ?? null)
       : null;
+  const optionsType = identity ? `${identity.module}#${identity.symbol}` : null;
   return { optional, typeText, optionsType, isPrimitive: isPrimitiveType(typeNode) };
 }
 
@@ -148,16 +155,24 @@ function exportedComponents(filePath: string): Map<string, ComponentExport> {
   return exports;
 }
 
-function exportedOptionTypes(filePath: string): Set<string> {
-  const text = readFileSync(filePath, 'utf-8');
-  const source = ts.createSourceFile(filePath, text, ts.ScriptTarget.Latest, true);
+function exportedOptionTypes(uiDir: string): Set<string> {
+  const files = [
+    path.join(uiDir, 'options.ts'),
+    ...readdirSync(uiDir)
+      .filter((name) => name.endsWith('-options.ts'))
+      .map((name) => path.join(uiDir, name)),
+  ];
   const names = new Set<string>();
-  for (const statement of source.statements) {
-    if (
-      isExported(statement) &&
-      (ts.isTypeAliasDeclaration(statement) || ts.isInterfaceDeclaration(statement))
-    ) {
-      names.add(statement.name.text);
+  for (const filePath of files) {
+    const text = readFileSync(filePath, 'utf-8');
+    const source = ts.createSourceFile(filePath, text, ts.ScriptTarget.Latest, true);
+    for (const statement of source.statements) {
+      if (
+        isExported(statement) &&
+        (ts.isTypeAliasDeclaration(statement) || ts.isInterfaceDeclaration(statement))
+      ) {
+        names.add(`${path.basename(filePath, '.ts')}#${statement.name.text}`);
+      }
     }
   }
   return names;
@@ -188,7 +203,7 @@ function compareShared(
       file: nativeFile,
       line: native.line,
       problem: `\`${name}\` takes ${web.paramCount} parameters on web and ${native.paramCount} on native.`,
-      fix: `Give \`${name}\` the same parameter list on both hosts, backed by \`${optionsFile}\`.`,
+      fix: `Give \`${name}\` the same parameter list on both hosts, backed by a shared type from \`${optionsSpecifier}\`.`,
     });
     return findings;
   }
@@ -205,7 +220,7 @@ function compareShared(
       file: missingFile,
       line,
       problem: `\`${name}\` takes different parameters on web and native.`,
-      fix: `Give \`${name}\` the same second parameter on both hosts, backed by \`${optionsFile}\`.`,
+      fix: `Give \`${name}\` the same second parameter on both hosts, backed by a shared type from \`${optionsSpecifier}\`.`,
     });
     return findings;
   }
@@ -236,7 +251,7 @@ function compareShared(
       file: webFile,
       line: web.line,
       problem: `\`${name}\` does not type its options with a shared type from \`${optionsSpecifier}\`.`,
-      fix: `Declare the options type in \`${optionsFile}\` and import it in both \`${webFile}\` and \`${nativeFile}\`.`,
+      fix: `Declare the options type in its owning \`${optionsSpecifier}\` module and import it directly in both adapters.`,
     });
   }
   if (nativeParam.optionsType === null || !declaredOptions.has(nativeParam.optionsType)) {
@@ -245,7 +260,7 @@ function compareShared(
       file: nativeFile,
       line: native.line,
       problem: `\`${name}\` does not type its options with a shared type from \`${optionsSpecifier}\`.`,
-      fix: `Declare the options type in \`${optionsFile}\` and import it in both \`${webFile}\` and \`${nativeFile}\`.`,
+      fix: `Declare the options type in its owning \`${optionsSpecifier}\` module and import it directly in both adapters.`,
     });
   }
   if (
@@ -258,7 +273,7 @@ function compareShared(
       file: nativeFile,
       line: native.line,
       problem: `\`${name}\` uses \`${webParam.optionsType}\` on web and \`${nativeParam.optionsType}\` on native.`,
-      fix: `Use the same shared options type from \`${optionsFile}\` on both hosts.`,
+      fix: `Use the same exported type from the same owning \`${optionsSpecifier}\` module on both hosts.`,
     });
   }
   return findings;
@@ -287,7 +302,7 @@ export function checkDesignSystem(root: string): Array<Finding> {
 
   const webFiles = new Set(componentFiles(path.join(root, webDir)));
   const nativeFiles = new Set(componentFiles(path.join(root, nativeDir)));
-  const declaredOptions = exportedOptionTypes(path.join(root, optionsFile));
+  const declaredOptions = exportedOptionTypes(path.join(root, 'packages/design-system/ui'));
 
   for (const file of webFiles) {
     if (webOnlyFiles.has(file)) {
@@ -300,7 +315,7 @@ export function checkDesignSystem(root: string): Array<Finding> {
         id: 'design-system/missing-native-file',
         file: webRel,
         problem: `\`${webRel}\` has no native counterpart at \`${nativeRel}\`.`,
-        fix: `Add \`${nativeRel}\` implementing the same shared exports with options from \`${optionsFile}\`.`,
+        fix: `Add \`${nativeRel}\` implementing the same shared exports with types from their owning \`${optionsSpecifier}\` modules.`,
       });
       continue;
     }
@@ -317,7 +332,7 @@ export function checkDesignSystem(root: string): Array<Finding> {
           file: webRel,
           line: web.line,
           problem: `\`${name}\` is exported from \`${webRel}\` with no native counterpart in \`${nativeRel}\`.`,
-          fix: `Export \`${name}\` from \`${nativeRel}\` with the same options type from \`${optionsFile}\`.`,
+          fix: `Export \`${name}\` from \`${nativeRel}\` with the same type from its owning \`${optionsSpecifier}\` module.`,
         });
         continue;
       }

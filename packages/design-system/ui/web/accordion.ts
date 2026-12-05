@@ -1,0 +1,141 @@
+import type { AccordionOptions } from '@repo/design-system/ui/disclosure-options';
+import { disclosureChevron, valueArray } from '@repo/design-system/ui/disclosure-state';
+import { disclosure } from '@repo/design-system/ui/styles/disclosure';
+import { Icon } from '@repo/design-system/ui/web/icon';
+import type { Box, Trigger } from '@repo/design-system/ui/web/internal/disclosure-control';
+import { DisclosureControl, panel } from '@repo/design-system/ui/web/internal/disclosure-control';
+import * as stylex from '@stylexjs/stylex';
+import { Effect, Stream } from 'effect';
+import { Component, Mount } from 'effect/ui';
+import type { View } from 'effect/ui';
+import type { Html } from 'effect/ui/html';
+
+const keys = Mount.make('AccordionKeys', { args: {} }, (node: unknown, _, changes) =>
+  Effect.gen(function* () {
+    if (!(node instanceof HTMLElement)) {
+      return Component.noop;
+    }
+    const moveFocus = (event: KeyboardEvent) => {
+      if (
+        !(event.target instanceof HTMLButtonElement) ||
+        event.target.closest('[data-accordion]') !== node
+      ) {
+        return;
+      }
+      const horizontal = node.dataset['orientation'] === 'horizontal';
+      const rtl = node.dir === 'rtl';
+      const forward = rtl ? 'ArrowLeft' : 'ArrowRight';
+      const back = rtl ? 'ArrowRight' : 'ArrowLeft';
+      const next = horizontal ? forward : 'ArrowDown';
+      const prev = horizontal ? back : 'ArrowUp';
+      if (![next, prev, 'Home', 'End'].includes(event.key)) {
+        return;
+      }
+      const triggers = [
+        ...node.querySelectorAll<HTMLButtonElement>('[data-accordion-trigger]:enabled'),
+      ].filter((button) => button.closest('[data-accordion]') === node);
+      const at = triggers.indexOf(event.target);
+      if (at === -1) {
+        return;
+      }
+      event.preventDefault();
+      let index = (at + (event.key === next ? 1 : -1) + triggers.length) % triggers.length;
+      if (event.key === 'Home') {
+        index = 0;
+      }
+      if (event.key === 'End') {
+        index = triggers.length - 1;
+      }
+      triggers[index]?.focus();
+    };
+    node.addEventListener('keydown', moveFocus);
+    yield* Effect.addFinalizer(() =>
+      Effect.sync(() => node.removeEventListener('keydown', moveFocus)),
+    );
+    yield* Stream.runDrain(changes);
+    return Component.noop;
+  }).pipe(Effect.scoped),
+);
+
+export function Accordion<M, R = never>(
+  h: Html.H<M>,
+  options: AccordionOptions<M, Box<M>, Trigger<M>, View.Content<M, R>>,
+) {
+  const { key, disabled = false, orientation = 'vertical', dir, type } = options;
+  const multiple = type === 'multiple';
+  const collapsible = multiple || options.collapsible === true;
+  return DisclosureControl(h, {
+    key,
+    props: {
+      multiple,
+      collapsible,
+      disabled,
+      value: valueArray(options.value),
+      defaultValue: valueArray(options.defaultValue),
+    },
+    onEmit: { Change: ({ value }) => options.onValueChange?.(multiple ? value : (value[0] ?? '')) },
+    view: (p) =>
+      options.view({
+        value: p.value,
+        root: (element = h.div) =>
+          element
+            .attrs({ 'data-accordion': '', 'data-orientation': orientation, dir })
+            .onMount(keys({})),
+        item: (item) => {
+          const open = p.value.includes(item.value);
+          const blocked = disabled || item.disabled === true;
+          const attrs = {
+            'data-state': open ? 'open' : 'closed',
+            'data-orientation': orientation,
+            'data-disabled': blocked ? '' : undefined,
+          };
+          const id = p.triggerId(item.value);
+          const panelId = p.panelId(item.value);
+          return h.div
+            .attrs(attrs)
+            .class(stylex.props(disclosure.item).className, item.className)
+            .children(
+              item.view({
+                open,
+                disabled: blocked,
+                trigger: (opt = {}) =>
+                  p
+                    .press(opt.element ?? h.button, item.value)
+                    .id(id)
+                    .attrs({
+                      ...attrs,
+                      type: 'button',
+                      disabled: blocked ? '' : undefined,
+                      'aria-disabled': blocked || (open && !collapsible) ? 'true' : undefined,
+                      'aria-expanded': open ? 'true' : 'false',
+                      'aria-controls': panelId,
+                      'data-accordion-trigger': '',
+                    })
+                    .class(stylex.props(disclosure.trigger).className, opt.className)
+                    .forward((node) =>
+                      h.h3.class(stylex.props(disclosure.header).className).children(
+                        node.children(
+                          Icon(h, {
+                            icon: disclosureChevron,
+                            size: 16,
+                            strokeWidth: 1.5,
+                            className: stylex.props(disclosure.chevron, open && disclosure.rotated)
+                              .className,
+                          }),
+                        ),
+                      ),
+                    ),
+                content: (opt = {}) =>
+                  panel(
+                    h,
+                    h.div.class(stylex.props(disclosure.body).className, opt.className),
+                    open,
+                    panelId,
+                    id,
+                  ),
+              }),
+            );
+        },
+      }),
+  });
+}

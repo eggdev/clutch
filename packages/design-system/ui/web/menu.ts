@@ -1,4 +1,6 @@
 import type { MenuOptions } from '@repo/design-system/ui/options';
+import { menu } from '@repo/design-system/ui/styles/menu';
+import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 import { Menu as UiMenu } from 'effect/ui/kit';
 
@@ -27,51 +29,43 @@ export function Menu<M>(h: Html.H<M>, options: MenuOptions<M>) {
       Settled: ignoreEvent,
     },
     view: (parts) =>
-      h.div.class('relative inline-flex').children(
+      h.div.class(stylex.props(menu.root).className).children(
         parts
           .trigger({
-            element: h.button.class(
-              'inline-flex h-control items-center gap-2 rounded-control border border-line bg-surface px-4 font-sans text-label font-semibold text-fg outline-none transition-control hover:bg-hover active:bg-press focus-visible:shadow-focus disabled:opacity-50',
-            ),
+            element: h.button.class(stylex.props(menu.trigger).className),
           })
           .children(options.label),
         parts.mounted
-          ? parts.positioner(h.div.class('z-50')).children(
-              parts
-                .popup(
-                  h.div.class(
-                    'mt-1 min-w-44 overflow-hidden rounded-surface border border-line bg-surface-raised p-1 shadow-raised',
-                  ),
-                )
-                .children(
-                  parts.list(h.div.class('flex flex-col gap-0.5')).children(
-                    ...options.items.map((item) => {
-                      const row = h.div
-                        .key(item.value)
-                        .class(
-                          'flex min-h-control cursor-pointer items-center justify-between gap-4 rounded-control px-3 font-sans text-label outline-none hover:bg-hover',
-                          item.destructive ? 'text-danger' : 'text-fg',
-                          item.disabled ? 'opacity-50' : '',
-                        );
-                      return parts
-                        .item({
-                          element: item.shortcut
-                            ? row.attr('aria-keyshortcuts', item.shortcut)
-                            : row,
-                          value: item.value,
-                        })
-                        .children(
-                          h.span.children(item.label),
-                          item.shortcut
-                            ? h.kbd
-                                .attr('aria-hidden', 'true')
-                                .class('font-mono text-caption text-fg-muted')
-                                .children(item.shortcut)
-                            : false,
-                        );
-                    }),
-                  ),
+          ? parts.positioner(h.div.class(stylex.props(menu.positioner).className)).children(
+              parts.popup(h.div.class(stylex.props(menu.popup).className)).children(
+                parts.list(h.div.class(stylex.props(menu.list).className)).children(
+                  ...options.items.map((item) => {
+                    const row = h.div
+                      .key(item.value)
+                      .class(
+                        stylex.props(
+                          menu.item,
+                          item.destructive ? menu.destructive : menu.label,
+                          item.disabled ? menu.disabled : null,
+                        ).className,
+                      );
+                    return parts
+                      .item({
+                        element: item.shortcut ? row.attr('aria-keyshortcuts', item.shortcut) : row,
+                        value: item.value,
+                      })
+                      .children(
+                        h.span.children(item.label),
+                        item.shortcut
+                          ? h.kbd
+                              .attr('aria-hidden', 'true')
+                              .class(stylex.props(menu.shortcut).className)
+                              .children(item.shortcut)
+                          : false,
+                      );
+                  }),
                 ),
+              ),
             )
           : false,
       ),
