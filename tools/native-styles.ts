@@ -172,10 +172,7 @@ function nativeProperty(at: string, webProperty: string, value: unknown): string
   if (webOnly.test(webProperty)) {
     return null;
   }
-  if (
-    webProperty === 'float' ||
-    (webProperty === 'position' && /fixed|sticky/u.test(String(value)))
-  ) {
+  if (webProperty === 'float') {
     throw new StyleError(`${at}: native cannot lay out \`${String(value)}\`.`);
   }
   const property = logical[webProperty] ?? webProperty;
@@ -270,6 +267,10 @@ export function nativeStyle(
       continue;
     }
     for (const [state, chosen] of chooseBranches(at, value)) {
+      // Each branch that native takes is checked, so a fixed position behind a condition fails too.
+      if (property === 'position' && /fixed|sticky/u.test(String(chosen))) {
+        throw new StyleError(`${at}: native cannot lay out \`${String(chosen)}\`.`);
+      }
       if (property === 'display') {
         setDisplay(at, parts, state, chosen);
       } else if (!(property === 'flexShrink' && state === 'rest' && Number(chosen) === 0)) {

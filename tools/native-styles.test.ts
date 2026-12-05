@@ -171,6 +171,10 @@ describe('fails on what native cannot lay out', () => {
     ],
     [{ position: 'fixed' }, 'styles/x.ts: x.base.position: native cannot lay out `fixed`.'],
     [{ position: 'sticky' }, 'styles/x.ts: x.base.position: native cannot lay out `sticky`.'],
+    [
+      { position: { default: 'relative', ':active': 'fixed' } },
+      'styles/x.ts: x.base.position: native cannot lay out `fixed`.',
+    ],
     [{ float: 'left' }, 'styles/x.ts: x.base.float: native cannot lay out `left`.'],
     [
       { gridTemplateColumns: '1fr' },
