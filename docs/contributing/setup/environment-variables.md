@@ -43,18 +43,19 @@ startup with an error that names the variable.
 
 ## Variables
 
-| Name                  | Required | Secret | Purpose                                                              |
-| --------------------- | -------- | ------ | -------------------------------------------------------------------- |
-| `APP_ENV`             | Local    | No     | `development` or `production`. The default is production             |
-| `APP_ACCESS`          | No       | No     | `public` runs the API with no sign-in. See below                     |
-| `DATABASE_PATH`       | No       | No     | SQLite database file path. The default is `.data/app.sqlite`         |
-| `BETTER_AUTH_SECRET`  | No       | Yes    | Signing secret for BetterAuth cookies (auto-generated beside SQLite) |
-| `BETTER_AUTH_URL`     | No       | No     | Public origin for BetterAuth callbacks and cookies                   |
-| `PORT`                | No       | No     | The API port. The default is 4000                                    |
-| `DEV_USER_ID`         | No       | No     | The development actor's user ID                                      |
-| `DEV_ORGANIZATION_ID` | No       | No     | The development actor's organization ID                              |
-| `SYNC_ORIGINS`        | Deployed | No     | Origins that may open the sync socket, comma-separated               |
-| `SYNC_LOG_KEEP_DAYS`  | No       | No     | Days of sync events to keep. Without it, the log keeps all           |
+| Name                  | Required | Secret | Purpose                                                                 |
+| --------------------- | -------- | ------ | ----------------------------------------------------------------------- |
+| `APP_ENV`             | Local    | No     | `development` or `production`. The default is production                |
+| `APP_ACCESS`          | No       | No     | `public` runs the API with no sign-in. See below                        |
+| `DATABASE_PATH`       | No       | No     | SQLite database file path. The default is `.data/app.sqlite`            |
+| `BETTER_AUTH_SECRET`  | No       | Yes    | Signing secret for BetterAuth cookies (auto-generated beside SQLite)    |
+| `BETTER_AUTH_URL`     | No       | No     | Public origin for BetterAuth callbacks and cookies                      |
+| `PORT`                | No       | No     | The API port. The default is 4000                                       |
+| `DEV_USER_ID`         | No       | No     | The development actor's user ID                                         |
+| `DEV_ORGANIZATION_ID` | No       | No     | The development actor's organization ID                                 |
+| `SYNC_ORIGINS`        | Deployed | No     | Origins that may open the sync socket, comma-separated                  |
+| `DEV_TAILNET_HOST`    | Dev only | No     | Exact node hostname set by dev for trusted HTTPS origins and Vite hosts |
+| `SYNC_LOG_KEEP_DAYS`  | No       | No     | Days of sync events to keep. Without it, the log keeps all              |
 
 <!-- kickoff: One row for each other variable that exists at kickoff. -->
 

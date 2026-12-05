@@ -3,8 +3,15 @@ import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
 import { devApps, onlyFolders, portlessDefaults } from '@tools/dev';
-import { isUp, proxyIsRunning, verifyProxyCA } from '@tools/dev-proxy';
-import { acquireLock, runRecordPath, stopRun } from '@tools/dev-run';
+import { acquireLock } from '@tools/dev-lock';
+import {
+  isUp,
+  operatorRefusal,
+  proxyIsRunning,
+  tailnetStatus,
+  verifyProxyCA,
+} from '@tools/dev-proxy';
+import { runRecordPath, stopRun } from '@tools/dev-run';
 import { inRepo } from '@tools/testing/in-repo';
 
 const app = (dev: string | null, tags: Array<string> = []) =>
@@ -14,6 +21,52 @@ const app = (dev: string | null, tags: Array<string> = []) =>
 
 test('dev defaults to HTTPS on the unprivileged proxy port', () => {
   expect(portlessDefaults).toEqual({ PORTLESS_HTTPS: '1', PORTLESS_PORT: '1355' });
+});
+
+const cli = () => '/bin/tailscale';
+
+test('tailnet preflight requires a connected node with HTTPS capability', () => {
+  const self = { DNSName: 'DEVELOPER.example.ts.net.' };
+  const status =
+    (state: string, node: unknown = self) =>
+    () =>
+      JSON.stringify({ BackendState: state, Self: node });
+  expect(
+    tailnetStatus('0', () => {
+      throw new Error('must not probe');
+    }),
+  ).toEqual({
+    reason: 'Tailscale sharing disabled',
+  });
+  expect(tailnetStatus('false', cli)).toEqual({ reason: 'Tailscale sharing disabled' });
+  expect(operatorRefusal('my-user', 'my-user')).toBeUndefined();
+  expect(operatorRefusal(undefined, 'my-user')).toBeUndefined();
+  expect(operatorRefusal('other-user', 'my-user')).toBe(
+    'current user is not the Tailscale operator',
+  );
+  expect(operatorRefusal('', 'my-user')).toBe('no Tailscale operator is set');
+  expect(tailnetStatus(undefined, () => null)).toEqual({ reason: 'Tailscale not installed' });
+  expect(tailnetStatus(undefined, cli, status('Stopped'))).toEqual({
+    reason: 'Tailscale not connected',
+  });
+  expect(tailnetStatus(undefined, cli, status('Running'))).toEqual({
+    reason: 'Tailscale HTTPS certificates not enabled',
+  });
+  expect(tailnetStatus(undefined, cli, () => '{')).toEqual({
+    reason: 'could not read Tailscale status',
+  });
+  for (const capabilities of [
+    { Capabilities: ['https'] },
+    { CapMap: { 'https://tailscale.com/cap/https': [] } },
+  ]) {
+    expect(
+      tailnetStatus(undefined, cli, status('Running', { ...self, ...capabilities }), () =>
+        operatorRefusal(null),
+      ),
+    ).toEqual({
+      host: 'developer.example.ts.net',
+    });
+  }
 });
 
 test('the apps with a dev target get portless names and a health path', async () => {
@@ -175,9 +228,9 @@ const alive = (pid: number) => {
 };
 
 /** Writes the run record that a dev run leaves while its servers run. */
-function record(root: string, pid: number, children: Array<number>) {
+function record(root: string, pid: number, children: Array<number>, legacy = {}) {
   mkdirSync(path.dirname(runRecordPath(root)), { recursive: true });
-  writeFileSync(runRecordPath(root), JSON.stringify({ pid, children }));
+  writeFileSync(runRecordPath(root), JSON.stringify({ pid, children, ...legacy }));
 }
 
 test('--stop stops the run and the servers that its record names, then removes the record', async () => {
@@ -213,11 +266,11 @@ test('--stop never signals a PID that another program reuses, and a checkout wit
   });
 });
 
-test('--stop kills a server that outlived a killed dev run', async () => {
+test('--stop kills an orphaned server even with a legacy tailnet record', async () => {
   await inRepo({}, async (root) => {
     const server = sleeper();
     // PID 2 to the power 22 is above the macOS and Linux limits, so the run is gone.
-    record(root, 2 ** 22, [server.pid]);
+    record(root, 2 ** 22, [server.pid], { tailnet: { port: 12_345 } });
     const identify = (pid: number) =>
       pid === server.pid && alive(pid) ? `${root}/node_modules/.bin/portless run` : '';
     expect(await stopRun(root, { timeoutMs: 300, identify })).toBe(true);

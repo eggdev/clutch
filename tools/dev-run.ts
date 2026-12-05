@@ -6,105 +6,30 @@ import {
   readFileSync,
   renameSync,
   rmdirSync,
-  statSync,
   unlinkSync,
   writeFileSync,
 } from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 
-import { stopTailnet } from '@tools/dev-tailnet';
-import type { Tailnet } from '@tools/dev-tailnet';
-
-const isAlive = (pid: number) => {
-  try {
-    process.kill(pid, 0);
-    return true;
-  } catch {
-    return false;
-  }
-};
-
-const staleLockGraceMs = 1000;
-const errorCode = (error: unknown) => (error as NodeJS.ErrnoException)?.code;
-
-function unlinkIfPresent(file: string) {
-  try {
-    unlinkSync(file);
-  } catch (error) {
-    if (errorCode(error) !== 'ENOENT') {
-      throw error;
-    }
-  }
-}
-
-/**
- * Takes the lock file. When a live process holds it, waits for that process to
- * finish its starts. A lock from a process that has ended is taken over.
- */
-export async function acquireLock(file: string, timeoutMs = 120_000): Promise<() => void> {
-  mkdirSync(path.dirname(file), { recursive: true });
-  const until = Date.now() + timeoutMs;
-  for (;;) {
-    try {
-      writeFileSync(file, String(process.pid), { flag: 'wx' });
-      return () => unlinkIfPresent(file);
-    } catch (error) {
-      if (errorCode(error) !== 'EEXIST') {
-        throw error;
-      }
-      let content: string;
-      let ageMs: number;
-      try {
-        content = readFileSync(file, 'utf-8').trim();
-        ageMs = Date.now() - statSync(file).mtimeMs;
-      } catch (readError) {
-        if (errorCode(readError) === 'ENOENT') {
-          continue;
-        }
-        throw readError;
-      }
-      const holder = content === '' ? Number.NaN : Number(content);
-      const validPid = Number.isInteger(holder) && holder > 0;
-      if (validPid && isAlive(holder)) {
-        if (Date.now() > until) {
-          throw new Error(
-            `Another dev run (PID ${holder}) holds ${file}. Wait for it, or stop it.`,
-            { cause: error },
-          );
-        }
-        await Bun.sleep(250);
-      } else if (!validPid && ageMs <= staleLockGraceMs) {
-        if (Date.now() > until) {
-          throw new Error(`Another dev run is initializing ${file}. Wait for it, or stop it.`, {
-            cause: error,
-          });
-        }
-        await Bun.sleep(50);
-      } else {
-        unlinkIfPresent(file);
-      }
-    }
-  }
-}
+import { acquireLock, isAlive, unlinkIfPresent } from '@tools/dev-lock';
+import { portlessStateDir } from '@tools/dev-proxy';
+import { reconcileServe } from '@tools/dev-serve';
+import type { Route } from '@tools/dev-serve';
 
 /** The record of a run that started servers, so `--stop` finds that run and only that run. */
 export const runRecordPath = (root: string) => path.join(root, '.data/dev-run.json');
 
 type OwnedProcess = { readonly started: string; readonly command: string };
 
-type Route = { hostname: string; port: number; pid: number; registeredAt?: number };
-
 type RunRecord = {
   readonly routes?: { file: string; entries: Array<Route> };
   readonly pid: number;
   readonly children: ReadonlyArray<number>;
   readonly identities?: Record<string, string>;
-  readonly tailnet?: Tailnet;
   readonly descendants?: Record<string, OwnedProcess>;
 };
 
-export function readRunRecord(root: string): RunRecord {
+function readRunRecord(root: string): RunRecord {
   return existsSync(runRecordPath(root))
     ? JSON.parse(readFileSync(runRecordPath(root), 'utf-8'))
     : { pid: process.pid, children: [] };
@@ -145,10 +70,7 @@ export function sweepRuns(root: string): Array<string> {
     if (existsSync(saved.root)) {
       continue;
     }
-    // stopTailnet rechecks proxy, port and handler ownership before removing a rule.
-    if (saved.record.tailnet) {
-      stopTailnet(saved.record.tailnet);
-    }
+    reconcileServe(saved.record.routes?.entries ?? []);
     if (saved.record.routes && existsSync(saved.record.routes.file)) {
       const { file: routesFile, entries } = saved.record.routes;
       const lock = path.join(path.dirname(routesFile), 'routes.lock');
@@ -238,18 +160,19 @@ function matches(pid: number, saved: OwnedProcess) {
 function ownedRoutes(
   pids: Array<number>,
   previous: RunRecord['routes'],
-  portlessStateDir?: string,
+  stateDir = portlessStateDir(),
 ) {
-  const file = path.join(
-    portlessStateDir ?? (process.env['PORTLESS_STATE_DIR'] || path.join(os.homedir(), '.portless')),
-    'routes.json',
-  );
+  const file = path.join(stateDir, 'routes.json');
   const routes: Array<Route> = existsSync(file) ? JSON.parse(readFileSync(file, 'utf-8')) : [];
   return {
     file,
     entries: [
-      ...(previous?.file === file ? previous.entries : []),
-      ...routes.filter((route) => pids.includes(route.pid)),
+      ...new Map(
+        [
+          ...(previous?.file === file ? previous.entries : []),
+          ...routes.filter((route) => pids.includes(route.pid)),
+        ].map((route) => [`${route.hostname}:${route.pid}:${route.registeredAt}`, route]),
+      ).values(),
     ],
   };
 }
@@ -282,26 +205,38 @@ function removeRunRecord(root: string) {
   unlinkIfPresent(retainedPath(root));
 }
 
+/** Reconcile a finished run with the lock already held, including startup failures. */
+export function finishOwnedRun(root: string, children: ReadonlyArray<Bun.Subprocess>) {
+  const record = readRunRecord(root);
+  const finished = new Set(children.map((child) => child.pid));
+  const remaining = record.children.filter((pid) => !finished.has(pid) && isAlive(pid));
+  const survivors = Object.fromEntries(
+    Object.entries(record.descendants ?? {}).filter(([pid, saved]) => matches(Number(pid), saved)),
+  );
+  const entries = record.routes?.entries ?? [];
+  const remainingTree = remaining.length > 0 ? descendants(remaining) : {};
+  const hasOrphans = Object.keys(survivors).some((pid) => !(pid in remainingTree));
+  // Keep the routes of orphaned apps so --stop can recover them.
+  const done = (route: Route) => !hasOrphans && !remaining.includes(route.pid);
+  reconcileServe(entries.filter(done));
+  if (remaining.length > 0 || hasOrphans) {
+    saveRunRecord(root, {
+      ...record,
+      children: remaining,
+      descendants: survivors,
+      ...(record.routes
+        ? { routes: { ...record.routes, entries: entries.filter((route) => !done(route)) } }
+        : {}),
+    });
+  } else {
+    removeRunRecord(root);
+  }
+}
+
 export async function finishRun(root: string, children: ReadonlyArray<Bun.Subprocess>) {
   const release = await acquireLock(path.join(root, '.data/dev.lock'));
   try {
-    const record = readRunRecord(root);
-    const remaining = record.children.filter(
-      (pid) => !children.some((child) => child.pid === pid) && isAlive(pid),
-    );
-    const survivors = Object.fromEntries(
-      Object.entries(record.descendants ?? {}).filter(([pid, saved]) =>
-        matches(Number(pid), saved),
-      ),
-    );
-    if (remaining.length > 0 || Object.keys(survivors).length > 0) {
-      saveRunRecord(root, { ...record, children: remaining, descendants: survivors });
-    } else {
-      if (record.tailnet) {
-        stopTailnet(record.tailnet);
-      }
-      removeRunRecord(root);
-    }
+    finishOwnedRun(root, children);
   } finally {
     release();
   }
@@ -314,6 +249,27 @@ function signal(pid: number, value: NodeJS.Signals) {
     if ((error as NodeJS.ErrnoException).code !== 'ESRCH') {
       throw error;
     }
+  }
+}
+
+export async function stopOwnedChild(child: Bun.Subprocess, timeoutMs = 10_000) {
+  const tracked = descendants([child.pid]);
+  child.kill('SIGINT');
+  const timeout = Symbol('timeout');
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const limit = new Promise<typeof timeout>((resolve) => {
+    timer = setTimeout(() => resolve(timeout), timeoutMs);
+  });
+  const result = await Promise.race([child.exited, limit]);
+  clearTimeout(timer);
+  if (result === timeout) {
+    child.kill('SIGKILL');
+    for (const [pid, saved] of Object.entries(tracked)) {
+      if (matches(Number(pid), saved)) {
+        signal(Number(pid), 'SIGKILL');
+      }
+    }
+    await child.exited;
   }
 }
 
@@ -367,19 +323,23 @@ export async function stopRun(
       ]),
     ];
   };
-  if (!runner && servers().length === 0 && !record.tailnet) {
-    removeRunRecord(root);
-    return false;
-  }
+  const hadProcesses = runner || servers().length > 0;
   if (runner) {
     signal(record.pid, 'SIGTERM');
   }
   const targets = servers();
   saveRunRecord(root, { ...record, descendants: tracked });
-  for (const pid of targets) {
-    signal(pid, 'SIGTERM');
-  }
   const until = Date.now() + timeoutMs;
+  // Supervisors are first. Give each portless process time to remove its own
+  // Serve registration before another supervisor edits the same Serve config.
+  for (const pid of targets) {
+    if (servers().includes(pid)) {
+      signal(pid, 'SIGTERM');
+      while (Date.now() < until && servers().includes(pid)) {
+        await Bun.sleep(100);
+      }
+    }
+  }
   while (
     Date.now() < until &&
     ((!record.identities && ours(record.pid, `${root}/tools/dev.ts`)) || servers().length > 0)
@@ -387,14 +347,7 @@ export async function stopRun(
     await Bun.sleep(100);
   }
   await killSurvivors(servers, timeoutMs);
-  if (record.tailnet) {
-    try {
-      stopTailnet(record.tailnet);
-    } catch (error) {
-      saveRunRecord(root, { pid: 0, children: [], tailnet: record.tailnet });
-      throw error;
-    }
-  }
+  reconcileServe(record.routes?.entries ?? []);
   removeRunRecord(root);
-  return true;
+  return hadProcesses;
 }

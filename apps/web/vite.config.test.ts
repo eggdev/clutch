@@ -4,7 +4,27 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { getCACertificates } from 'node:tls';
 
-import { apiProxyAgent } from '@/vite.config';
+import config, { apiProxyAgent } from '@/vite.config';
+
+test('only the dev server adds the exact tailnet node to Vite allowed hosts', () => {
+  const previous = process.env['DEV_TAILNET_HOST'];
+  process.env['DEV_TAILNET_HOST'] = 'Review.example.ts.net.';
+  try {
+    const host = 'review.example.ts.net';
+    const dev = config({ command: 'serve', mode: 'development' });
+    expect(dev.server?.allowedHosts).toContain(host);
+    const preview = config({ command: 'serve', mode: 'production', isPreview: true });
+    expect(preview.server?.allowedHosts).not.toContain(host);
+    const build = config({ command: 'build', mode: 'production' });
+    expect(build.server?.allowedHosts).not.toContain(host);
+  } finally {
+    if (previous === undefined) {
+      delete process.env['DEV_TAILNET_HOST'];
+    } else {
+      process.env['DEV_TAILNET_HOST'] = previous;
+    }
+  }
+});
 
 test('the local HTTPS proxy appends the portless CA to Node trust when extra roots are configured', () => {
   const folder = mkdtempSync(path.join(tmpdir(), 'vite-proxy-ca-'));

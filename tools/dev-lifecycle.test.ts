@@ -12,35 +12,47 @@ const manifest = (name: string, dev = false) =>
     nx: { targets: dev ? { dev: { options: { command: 'fixture' } } } : {} },
   });
 const proxy = `#!${process.execPath}
-const name = process.argv[process.argv.indexOf('--name') + 1];
-const ports = JSON.parse(await Bun.file(new URL('../../ports.json', import.meta.url)).text());
-if (process.argv[2] === 'get') console.log('http://' + process.argv[3] + '.localhost:' + ports[process.argv[3]]);
-else if (process.argv[2] === 'run') {
-  const server = Bun.serve({ port: ports[name], fetch: () => new Response('ok') });
-  const stop = () => { server.stop(true); process.exit(0); };
+import { unlinkSync } from 'node:fs';
+const cwd = new URL('../../', import.meta.url);
+const ports = await Bun.file(new URL('ports.json', cwd)).json();
+const [mode, key] = process.argv.slice(2);
+const local = (name) => 'http://' + name + '.localhost:' + ports[name];
+if (mode === 'get') console.log(local(key));
+if (mode === 'list') {
+  for (const name of Object.keys(ports)) {
+    const file = Bun.file(new URL('share-' + name, cwd));
+    if (!await file.exists()) continue;
+    console.log('  ' + local(name) + '  ->  localhost:' + ports[name]);
+    console.log('    tailscale: ' + await file.text());
+  }
+}
+if (mode === 'run') {
+  const name = process.argv[process.argv.indexOf('--name') + 1];
+  const file = new URL('share-' + name, cwd);
+  if (process.env.PORTLESS_TAILSCALE === '1') {
+    if (process.env.FAKE_SERVE_REFUSAL === '1') {
+      console.error('Error: serve config denied');
+      process.exit(1);
+    }
+    await Bun.write(file, 'https://' + process.env.DEV_TAILNET_HOST + ':' + ports[name]);
+  }
+  const server = Bun.serve({
+    port: ports[name],
+    fetch: () => new Response('ok', { headers: { 'x-portless': '1' } }),
+  });
+  const stop = () => {
+    if (process.env.PORTLESS_TAILSCALE === '1') unlinkSync(file);
+    server.stop(true);
+    process.exit(0);
+  };
   process.on('SIGTERM', stop); process.on('SIGINT', stop);
 }
 `;
 const tailscale = `#!${process.execPath}
-const file = new URL('./serve.json', import.meta.url);
-const args = process.argv.slice(2);
-const state = await Bun.file(file).json();
-if (args[0] === 'status') console.log(JSON.stringify({ Self: { DNSName: 'fixture.ts.net.' } }));
-else if (args[1] === 'status') {
-  console.log(JSON.stringify(state));
-  if (state.replaceAfterRead) {
-    state.Web[state.replaceAfterRead.host].Handlers['/'].Proxy = state.replaceAfterRead.target;
-    delete state.replaceAfterRead;
-    await Bun.write(file, JSON.stringify(state));
-  }
-}
-else {
-  const port = args.find(arg => arg.startsWith('--https=')).split('=')[1];
-  const key = 'fixture.ts.net:' + port;
-  if (args.at(-1) === 'off') { delete state.Web[key]; delete state.TCP[port]; }
-  else { state.Web[key] = { Handlers: { '/': { Proxy: args.at(-1) } } }; state.TCP[port] = { HTTPS: true }; }
-  await Bun.write(file, JSON.stringify(state));
-}
+console.log(JSON.stringify({
+  BackendState: process.env.FAKE_TAILSCALE_STATE ?? 'Running',
+  Self: { DNSName: 'builder.example.ts.net.', Capabilities: ['https'] },
+}));
 `;
 
 function command(root: string, env: NodeJS.ProcessEnv, ...args: Array<string>) {
@@ -74,10 +86,6 @@ async function fixture(run: (root: string, env: NodeJS.ProcessEnv) => Promise<vo
       'ports.json': JSON.stringify(ports),
       'node_modules/.bin/portless': proxy,
       'bin/tailscale': tailscale,
-      'bin/serve.json': JSON.stringify({
-        Web: { 'fixture.ts.net:443': { Handlers: { '/': { Proxy: 'http://127.0.0.1:9999' } } } },
-        TCP: { '443': { HTTPS: true } },
-      }),
     },
     async (root) => {
       chmodSync(path.join(root, 'node_modules/.bin/portless'), 0o755);
@@ -85,7 +93,9 @@ async function fixture(run: (root: string, env: NodeJS.ProcessEnv) => Promise<vo
       const env: NodeJS.ProcessEnv = {
         ...process.env,
         FORCE_COLOR: '0',
+        PORTLESS_STATE_DIR: path.join(root, 'proxy-state'),
         PORTLESS_HTTPS: '0',
+        PORTLESS_TAILSCALE: '0',
         PATH: `${root}/bin:${process.env['PATH']}`,
       };
       delete env['NO_COLOR'];
@@ -109,8 +119,8 @@ async function ready(root: string, env: NodeJS.ProcessEnv) {
 }
 
 function record(root: string): {
+  pid: number;
   children: Array<number>;
-  tailnet?: { port: number; target: string; url: string };
 } {
   return JSON.parse(readFileSync(runRecordPath(root), 'utf-8'));
 }
@@ -152,66 +162,91 @@ test('partial restart keeps both runners servers; stop clears all and preserves 
   });
 }, 20_000);
 
-test('tailnet records its rule, survives reuse, and stop removes only that endpoint', async () => {
+test('sharing is on for each app and reports both URLs on start, reuse and check', async () => {
   await fixture(async (root, env) => {
-    const running = command(root, env, '--tailnet');
-    await ready(root, env);
-    const [, output] = await command(root, env, '--tailnet');
-    const endpoint = record(root).tailnet;
-    if (!endpoint) {
-      throw new Error('missing endpoint');
+    delete env['PORTLESS_TAILSCALE'];
+    const running = command(root, env);
+    try {
+      await ready(root, env);
+      for (const mode of ['reused', 'up']) {
+        const [code, output] = await command(root, env, ...(mode === 'up' ? ['--check'] : []));
+        expect(code).toBe(0);
+        for (const name of ['acme', 'api.acme']) {
+          expect(output).toContain(`${mode.padEnd(7)}  http://${name}.localhost:`);
+        }
+        expect(output.match(/https:\/\/builder\.example\.ts\.net:/gu)).toHaveLength(2);
+      }
+    } finally {
+      await command(root, env, '--stop');
     }
-    expect(output).toContain(endpoint.url);
-    const file = Bun.file(path.join(root, 'bin/serve.json'));
-    const before = await file.json();
-    expect(Object.keys(before.Web)).toHaveLength(2);
-    const result0 = await command(root, env, '--stop');
-    expect(result0[0]).toBe(0);
-    const after = await file.json();
-    expect(Object.keys(after.Web)).toEqual(['fixture.ts.net:443']);
-    await running;
+    const [code, started] = await running;
+    expect(code).toBe(0);
+    expect(
+      started.match(/started {2}http:\/\/\S+ {2}https:\/\/builder\.example\.ts\.net:/gu),
+    ).toHaveLength(2);
+    const [, down] = await command(root, env, '--check');
+    expect(down).not.toContain('ts.net');
   });
 }, 20_000);
 
-test('missing tailscale fails in one line before creating a run record', async () => {
+test('an unavailable tailnet falls back to local-only with one explanation', async () => {
   await fixture(async (root, env) => {
-    const [code, , error] = await command(root, { ...env, PATH: '' }, '--tailnet');
-    expect(code).toBe(1);
-    expect(error.trim()).toBe('tailscale is not installed; install it before using --tailnet.');
-    expect(existsSync(runRecordPath(root))).toBe(false);
-  });
-});
-
-test('a changed Serve target prevents stop and reuse from replacing its owner', async () => {
-  await fixture(async (root, env) => {
-    const running = command(root, env, '--tailnet');
-    await ready(root, env);
-    const endpoint = record(root).tailnet;
-    if (!endpoint) {
-      throw new Error('missing endpoint');
-    }
-    const file = Bun.file(path.join(root, 'bin/serve.json'));
-    const original = await file.text();
-    const changed = JSON.parse(original);
-    changed.Web[new URL(endpoint.url).host].Handlers['/'].Proxy = 'http://127.0.0.1:9998';
-    const racing = {
-      ...JSON.parse(original),
-      replaceAfterRead: { host: new URL(endpoint.url).host, target: 'http://127.0.0.1:9998' },
-    };
-    await Bun.write(file, JSON.stringify(racing));
+    delete env['PORTLESS_TAILSCALE'];
+    env['FAKE_TAILSCALE_STATE'] = 'Stopped';
+    const running = command(root, env);
     try {
-      const stopped = await command(root, env, '--stop');
-      expect(stopped[0]).toBe(1);
-      expect(stopped[2]).toContain('changed owner');
-      await Bun.write(file, JSON.stringify(racing));
-      const reused = await command(root, env, '--tailnet');
-      expect(reused[0]).toBe(1);
-      expect(await file.json()).toEqual(changed);
-      expect(existsSync(runRecordPath(root))).toBe(true);
+      await ready(root, env);
+      const [code, output] = await command(root, env, '--check');
+      expect(code).toBe(0);
+      expect(output).not.toContain('ts.net');
     } finally {
-      await Bun.write(file, original);
       await command(root, env, '--stop');
-      await running;
     }
+    const [code, output, stderr] = await running;
+    expect(code).toBe(0);
+    expect(stderr).toBe('');
+    expect(output.split('\n').filter((line) => line.startsWith('Local only'))).toEqual([
+      'Local only: Tailscale not connected.',
+    ]);
+  });
+}, 20_000);
+
+test('a Serve refusal retries locally once and disables sharing for later apps', async () => {
+  await fixture(async (root, env) => {
+    delete env['PORTLESS_TAILSCALE'];
+    env['FAKE_SERVE_REFUSAL'] = '1';
+    const running = command(root, env);
+    try {
+      await ready(root, env);
+      const [code, output] = await command(root, env);
+      expect(code).toBe(0);
+      expect(output).toContain('Every dev server already runs');
+      expect(output).not.toContain('Local only');
+      expect(output).not.toContain('ts.net');
+    } finally {
+      await command(root, env, '--stop');
+    }
+    const [code, output, stderr] = await running;
+    expect(code).toBe(0);
+    expect(
+      output.match(/Local only: Tailscale Serve refused \(serve config denied\)/gu),
+    ).toHaveLength(1);
+    expect(stderr.match(/serve config denied/gu)).toHaveLength(1);
+  });
+}, 20_000);
+
+test('stop recovers detached supervisors after their launcher is killed', async () => {
+  await fixture(async (root, env) => {
+    const running = command(root, env);
+    await ready(root, env);
+    process.kill(record(root).pid, 'SIGKILL');
+    const [orphaned] = await command(root, env, '--check');
+    expect(orphaned).toBe(0);
+    const [stopped] = await command(root, env, '--stop');
+    expect(stopped).toBe(0);
+    const [down] = await command(root, env, '--check');
+    expect(down).toBe(1);
+    const [exit] = await running;
+    expect(exit).not.toBe(0);
   });
 }, 20_000);

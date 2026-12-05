@@ -259,41 +259,6 @@ test('prune finds a worktree that T3 Code made under ~/.t3/worktrees', async () 
   expect(await f.branches()).toEqual(['main']);
 });
 
-test('prune reports an unresolved endpoint and removes a checkout after its processes stopped', async () => {
-  const f = await fixture();
-  await using _repo = f.repo;
-  await f.repo.write({ '.gitignore': '.data/\n' });
-  await commitAll(f.repo.root, 'Ignore runtime state');
-  await f.finished('endpoint', 'MERGED');
-  const where = f.at('endpoint');
-  await mkdir(path.join(where, '.data'), { recursive: true });
-  await writeFile(
-    path.join(where, '.data/dev-run.json'),
-    JSON.stringify({
-      pid: 0,
-      children: [],
-      tailnet: { url: 'https://foreign.test:12345', port: 12_345, target: 'http://127.0.0.1:1234' },
-    }),
-  );
-  const results = await pruneWorktrees(
-    { base: 'main', cwd: f.repo.root, dryRun: false },
-    {
-      backend: gitBackend(f.repo.root),
-      findPr: async () => ({
-        number: 1,
-        state: 'MERGED',
-        head: await gitOrThrow(where, 'rev-parse', 'HEAD'),
-        url: 'https://example.test',
-      }),
-      stopServers: () => Promise.reject(new Error('Serve rule changed owner')),
-      log: (line) => f.log.push(line),
-    },
-  );
-  expect(results[0]?.action).toBe('removed');
-  expect(f.log[0]).toContain('Unresolved Serve endpoint https://foreign.test:12345');
-  expect(await f.paths()).toEqual([f.repo.root]);
-});
-
 test('prune keeps a checkout when failed stop still records processes', async () => {
   const f = await fixture();
   await using _repo = f.repo;
@@ -307,7 +272,6 @@ test('prune keeps a checkout when failed stop still records processes', async ()
     JSON.stringify({
       pid: 0,
       children: [123],
-      tailnet: { url: 'https://foreign.test:12345' },
     }),
   );
   const results = await pruneWorktrees(

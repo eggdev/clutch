@@ -108,7 +108,8 @@ full gate.
 1. Run `mise exec -- bun tools/prereqs.ts`. It shows in one screen which of
    Docker, `act`, the Claude CLI and its login, Tailscale, the `gh` login,
    mise and the device pool this machine has, and what each missing one
-   blocks. Tell the owner what is missing and go on: it gates nothing.
+   blocks. Tailscale only affects sharing dev URLs on the tailnet. Local HTTPS
+   still works. Tell the owner what is missing and go on: it gates nothing.
 2. In a new project, start a branch with `git switch -c kickoff`. Run
    `mise exec -- bun tools/kickoff-strip.ts`, then `mise exec -- bun install`,
    and commit the result as `chore: strip Clutch records`. The strip reaches

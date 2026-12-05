@@ -4,6 +4,7 @@ import { homedir } from 'node:os';
 import path from 'node:path';
 import { getCACertificates } from 'node:tls';
 
+import { tailnetHost } from '@repo/sync/types/tailnet.ts';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'vite';
 
@@ -41,38 +42,45 @@ const proxy = {
   ...(proxyTls ? { agent: apiProxyAgent(api) } : {}),
 };
 
-export default defineConfig({
-  resolve: {
-    alias: {
-      '@': import.meta.dirname,
-      '@repo': path.join(root, 'packages'),
-      '@features': path.join(root, 'features'),
-      '@tools': path.join(root, 'tools'),
+export default defineConfig(({ command, isPreview }) => {
+  const tailnet =
+    command === 'serve' && !isPreview ? tailnetHost(process.env['DEV_TAILNET_HOST']) : undefined;
+  return {
+    resolve: {
+      alias: {
+        '@': import.meta.dirname,
+        '@repo': path.join(root, 'packages'),
+        '@features': path.join(root, 'features'),
+        '@tools': path.join(root, 'tools'),
+      },
     },
-  },
-  server: {
-    allowedHosts: (process.env['SYNC_ORIGINS'] ?? '')
-      .split(',')
-      .map((origin) => origin.trim())
-      .filter(Boolean)
-      .map((origin) => new URL(origin).hostname),
-    host: process.env['HOST'] ?? '127.0.0.1',
-    ...(process.env['PORT'] ? { port: Number(process.env['PORT']), strictPort: true } : {}),
-    proxy: {
-      '/sync': { ...proxy, ws: true },
-      '/api/auth': proxy,
-      '/mcp': proxy,
+    server: {
+      allowedHosts: [
+        ...(process.env['SYNC_ORIGINS'] ?? '')
+          .split(',')
+          .map((origin) => origin.trim())
+          .filter(Boolean)
+          .map((origin) => new URL(origin).hostname),
+        ...(tailnet ? [tailnet] : []),
+      ],
+      host: process.env['HOST'] ?? '127.0.0.1',
+      ...(process.env['PORT'] ? { port: Number(process.env['PORT']), strictPort: true } : {}),
+      proxy: {
+        '/sync': { ...proxy, ws: true },
+        '/api/auth': proxy,
+        '/mcp': proxy,
+      },
     },
-  },
-  build: { outDir: 'dist/client', manifest: true },
-  plugins: [
-    tailwindcss(),
-    tsrsChecker(root),
-    chunkModules(root),
-    {
-      name: 'clutch:boot-document',
-      transformIndexHtml: (html) =>
-        html.replace('<!-- boot-script -->', `<script>${bootScript}</script>`),
-    },
-  ],
+    build: { outDir: 'dist/client', manifest: true },
+    plugins: [
+      tailwindcss(),
+      tsrsChecker(root),
+      chunkModules(root),
+      {
+        name: 'clutch:boot-document',
+        transformIndexHtml: (html) =>
+          html.replace('<!-- boot-script -->', `<script>${bootScript}</script>`),
+      },
+    ],
+  };
 });

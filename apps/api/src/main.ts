@@ -12,6 +12,7 @@ import { Actors } from '@repo/identity/service/actors';
 import { WebhookSignatureLive } from '@repo/notes/service/webhook-signature';
 import { DatabaseSqlite } from '@repo/sync/runtime/database.server';
 import { SessionEnded, sessionEndedCode } from '@repo/sync/types/session-ended';
+import { tailnetHost } from '@repo/sync/types/tailnet';
 import { Config, Effect, Layer, Option } from 'effect';
 
 import { authDatabasePath } from '@/auth-db';
@@ -77,15 +78,17 @@ const app = (more: ReadonlyArray<TestPackage>) =>
         Option.orElse(explicitBaseURL, () => portlessURL),
         () => `http://127.0.0.1:${port}`,
       );
-      const syncOrigins = yield* Config.option(Config.String('SYNC_ORIGINS'));
-      const trustedOrigins = Option.match(syncOrigins, {
-        onNone: () => [],
-        onSome: (value) =>
-          value
-            .split(',')
-            .map((entry) => entry.trim())
-            .filter((entry) => entry.length > 0),
-      });
+      const syncOrigins = yield* Config.String('SYNC_ORIGINS').pipe(Config.withDefault(''));
+      const dnsName = yield* Config.String('DEV_TAILNET_HOST').pipe(Config.withDefault(''));
+      const tailnet = production ? undefined : tailnetHost(dnsName);
+      const trustedOrigins = [
+        ...syncOrigins
+          .split(',')
+          .map((origin) => origin.trim())
+          .filter(Boolean),
+        // BetterAuth matches the default HTTPS port separately from explicit ports.
+        ...(tailnet ? [`https://${tailnet}`, `https://${tailnet}:*`] : []),
+      ];
       const authLayer = AuthBetterAuth({
         databasePath: authDatabasePath(databasePath),
         secret: resolveAuthSecret(databasePath, Option.getOrUndefined(explicitSecret)),

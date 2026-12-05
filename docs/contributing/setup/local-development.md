@@ -104,30 +104,26 @@ for platform access and criterion evidence.
 
 ## Tailnet access
 
-```sh
-mise exec -- bun run dev --tailnet
-```
+When Tailscale is installed, connected and has HTTPS certificates enabled,
+portless shares each new dev server privately through Tailscale Serve. Dev prints
+each app's local URL and its tailnet URL. `dev --check` shows both too. Open
+the printed HTTPS URL (including its port) on a phone or another machine
+connected to the same tailnet. Tailnet URLs don't need the local portless CA.
+Every tailnet peer can reach Vite and the development API, which accepts
+development actor headers when there is no signed-in session.
 
-The command prints the checkout's HTTPS URL on the connected tailnet. Tailscale
-must be installed and HTTPS enabled. Each checkout uses its own Serve port;
-an occupied port fails without replacing its rule. Enabling access restarts
-this checkout's owned servers to configure the HTTPS origin.
-
-The endpoint is recorded in `.data/dev-run.json`. `dev --stop`, `clutch worktree rm`
-and `clutch worktree prune` clean up this endpoint after stopping verified owned processes.
-If Serve cleanup fails, `dev --stop` throws after saving only
-`{ pid: 0, children: [], tailnet }` in the run record. The servers are already stopped.
-A foreign Serve rule stays in place. The retained endpoint can be inspected and cleanup retried after restoring Tailscale or checking its owner.
-
-Tailscale has no conditional CLI update, so an external writer can still race the final ownership read and CLI command.
+When sharing is unavailable, dev says why and starts local servers only.
+Set `PORTLESS_TAILSCALE=0` before starting dev to opt out. A reused server
+keeps its existing sharing setting until it is stopped and started again.
+Portless removes its Serve rules on normal exit. If cleanup is interrupted,
+Clutch removes recorded rules only when they still point to the same local
+app port. A person can remove a stale rule from the old dev command after
+checking its owner.
 
 ### Sweep deleted checkouts
 
 Run `mise exec -- bun run dev --sweep` from any checkout of the repository
-after deleting worktrees outside Clutch. New dev runs retain an ownership
-receipt in the common Git directory. The sweep removes matching Tailscale
-Serve rules and portless routes only when the recorded checkout is missing. Changed rules are kept with their receipt for inspection. Existing
-checkouts and foreign routes stay untouched. Runs made before retained
-receipts were introduced cannot be recovered automatically. This command
-does not start servers or restart services; nightly worktree prune does not
-invoke it.
+after deleting worktrees outside Clutch. Dev runs retain an ownership receipt
+in the common Git directory. The sweep removes only matching portless routes
+and matching Serve rules for missing checkouts. It leaves existing checkouts
+and foreign routes alone and does not start servers.

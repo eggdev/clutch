@@ -1,7 +1,7 @@
 import { Actors } from '@repo/identity/service/actors';
 import type { Actor } from '@repo/identity/types/actor';
 import type { ServerChange } from '@repo/sync/commands/server-change.server';
-import { originAllowed, syncOrigins } from '@repo/sync/config/origins';
+import { devTailnetHost, originAllowed, syncOrigins } from '@repo/sync/config/origins';
 import type { Contract } from '@repo/sync/contract/define';
 import { route } from '@repo/sync/contract/route';
 import { agentTools } from '@repo/sync/runtime/tools.server';
@@ -171,7 +171,7 @@ export function mcpRoute<R>(
       // cookies: its origin is refused, and a body that is not sent as
       // JSON is refused, which a cross-site form or script cannot send
       // without a preflight.
-      if (!originAllowed(request.headers['origin'], yield* syncOrigins)) {
+      if (!originAllowed(request.headers['origin'], yield* syncOrigins, yield* devTailnetHost)) {
         return HttpServerResponse.text('This origin may not call the MCP endpoint.', {
           status: 403,
         });

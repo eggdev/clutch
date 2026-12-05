@@ -1,6 +1,6 @@
 import { Actors } from '@repo/identity/service/actors';
 import type { ServerChange } from '@repo/sync/commands/server-change.server';
-import { originAllowed, syncOrigins } from '@repo/sync/config/origins';
+import { devTailnetHost, originAllowed, syncOrigins } from '@repo/sync/config/origins';
 import type { Contract } from '@repo/sync/contract/define';
 import { manifestOf } from '@repo/sync/contract/manifest';
 import { closeAsEnded, SocketEnds, SocketEndsLive } from '@repo/sync/runtime/socket-ends.server';
@@ -60,8 +60,9 @@ const trackedWebsocket = Layer.effect(RpcServer.Protocol)(
     const ends = yield* SocketEnds;
     const actors = yield* Actors;
     const origins = yield* syncOrigins;
+    const tailnet = yield* devTailnetHost;
     yield* router.add('GET', syncPath, (request) => {
-      if (!originAllowed(request.headers['origin'], origins)) {
+      if (!originAllowed(request.headers['origin'], origins, tailnet)) {
         return Effect.succeed(
           HttpServerResponse.text('This origin may not open the sync socket.', { status: 403 }),
         );
