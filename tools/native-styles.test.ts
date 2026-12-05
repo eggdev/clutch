@@ -244,6 +244,22 @@ describe('emits a native style module', () => {
     expect(code).not.toContain('nativeMetrics');
   });
 
+  test('names the palette of each export from its own body', () => {
+    const code = emitNativeStyles(
+      'styles/x.ts',
+      {
+        styles: [
+          { name: 'colored', namespaces: { base: { color: 'var(--fg)' } } },
+          { name: 'plain', namespaces: { base: { flex: 1 } } },
+        ],
+        overrides: {},
+      },
+      values,
+    );
+    expect(code).toContain('export const colored = (t: NativePalette) =>');
+    expect(code).toContain('export const plain = (_t: NativePalette) =>');
+  });
+
   test('fails on an override of a missing namespace or export', () => {
     const namespaces: Namespaces = { base: { flex: 1 } };
     expect(() =>
