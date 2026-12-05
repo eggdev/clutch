@@ -1,6 +1,6 @@
 {
   "name": "clutch",
-  "version": "2.2.3",
+  "version": "2.2.4",
   "private": true,
   "license": "UNLICENSED",
   "workspaces": [
@@ -62,7 +62,7 @@
     "yaml": "2.9.1"
   },
   "overrides": {
-    "minimatch": "11.0.9",
+    "minimatch": "11.0.10",
     "undici": "7.30.1"
   },
   "packageManager": "bun@1.4.5",

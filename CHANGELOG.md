@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.2.4 (2026-12-05)
+
+### Fixes and maintenance
+
+- Discover verification flows from executable config and check Markdown directory links.
+- fix(deps): move the minimatch override to 11.0.10
+
 ## 2.2.3 (2026-12-03)
 
 ### Fixes and maintenance
