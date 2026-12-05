@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 
 import { emitNativeStyles, nativeStyle, StyleError } from '@tools/native-styles';
-import type { NativeValues } from '@tools/native-styles';
+import type { Namespaces, NativeValues } from '@tools/native-styles';
 
 const values: NativeValues = {
   variables: new Map([
@@ -241,7 +241,7 @@ describe('emits a native style module', () => {
   });
 
   test('fails on an override of a missing namespace or export', () => {
-    const namespaces = { base: { flex: 1 } };
+    const namespaces: Namespaces = { base: { flex: 1 } };
     expect(() =>
       emitNativeStyles(
         'styles/x.ts',
