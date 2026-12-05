@@ -23,7 +23,7 @@ Set the age in the package manager that the repository uses. Three days is a goo
 
 1. Add the setting from the table.
 2. Run a clean install with the lockfile, such as `bun install --frozen-lockfile`. A locked version younger than the age makes the install fail. Wait, or add an exception.
-3. To let one package through, use the exception setting of the package manager. Bun has `minimumReleaseAgeExcludes`. pnpm has `minimumReleaseAgeExclude`. Yarn has `npmPreapprovedPackages`.
+3. To let one package through, use the exception setting of the package manager. pnpm has `minimumReleaseAgeExclude`. Yarn has `npmPreapprovedPackages`.
 4. For an update bot, set a cooldown too. Renovate has `minimumReleaseAge` in `renovate.json`. Dependabot has `cooldown` in its configuration file.
 5. Set `dep_min_age` to `adopted` in `clutch.yaml`.
 
