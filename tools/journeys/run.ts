@@ -2,8 +2,9 @@ import { appendFileSync, existsSync, readdirSync, rmSync, statSync } from 'node:
 import path from 'node:path';
 
 import { missingJourneys } from '@tools/check-journeys';
-import { devApps, isUp, urlOf } from '@tools/dev';
+import { devApps, urlOf } from '@tools/dev';
 import type { DevApp } from '@tools/dev';
+import { isUp } from '@tools/dev-proxy';
 import { unprovenCore } from '@tools/journeys/core-proof';
 import { hunt } from '@tools/journeys/hunt';
 import { budgetOf, inboxCommandOf, journeys, webDevices } from '@tools/journeys/journeys';
@@ -90,7 +91,7 @@ async function allUp(apps: ReadonlyArray<DevApp>, urls: ReadonlyMap<string, stri
 async function startServers(
   root: string,
   apps: ReadonlyArray<DevApp>,
-  urls: ReadonlyMap<string, string>,
+  urls: Map<string, string>,
 ): Promise<Bun.Subprocess> {
   const only = apps.map((app) => app.folder).join(',');
   const dev = Bun.spawn([process.execPath, 'tools/dev.ts', ...(only ? ['--only', only] : [])], {
@@ -102,6 +103,10 @@ async function startServers(
   while (Date.now() < until) {
     if (dev.exitCode !== null) {
       throw new Error(`The dev command stopped (exit ${dev.exitCode}). Read its output above.`);
+    }
+    // On a fresh machine portless get does not report HTTPS until the proxy writes its TLS marker.
+    for (const app of apps) {
+      urls.set(app.name, urlOf(root, app.name));
     }
     if (await allUp(apps, urls)) {
       return dev;

@@ -17,7 +17,7 @@ export type AuthConfig = {
   readonly databasePath: string;
   /** Signing secret for BetterAuth cookies and tokens (at least 32 chars). */
   readonly secret: string;
-  /** Optional public base URL (for example `http://api.clutch.localhost:1355`). */
+  /** Optional public base URL (for example `https://api.clutch.localhost:1355`). */
   readonly baseURL?: string;
   /** Additional trusted origins allowed to send credentialed auth requests. */
   readonly trustedOrigins?: ReadonlyArray<string>;

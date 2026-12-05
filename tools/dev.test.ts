@@ -2,7 +2,8 @@ import { expect, test } from 'bun:test';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
-import { devApps, isUp, onlyFolders } from '@tools/dev';
+import { devApps, onlyFolders, portlessDefaults } from '@tools/dev';
+import { isUp, proxyIsRunning, verifyProxyCA } from '@tools/dev-proxy';
 import { acquireLock, runRecordPath, stopRun } from '@tools/dev-run';
 import { inRepo } from '@tools/testing/in-repo';
 
@@ -10,6 +11,10 @@ const app = (dev: string | null, tags: Array<string> = []) =>
   JSON.stringify({
     nx: { tags, targets: dev ? { dev: { options: { command: dev } } } : {} },
   });
+
+test('dev defaults to HTTPS on the unprivileged proxy port', () => {
+  expect(portlessDefaults).toEqual({ PORTLESS_HTTPS: '1', PORTLESS_PORT: '1355' });
+});
 
 test('the apps with a dev target get portless names and a health path', async () => {
   const apps = await inRepo(
@@ -78,6 +83,69 @@ test('a server counts as up only when it answers its health path for its host na
   } finally {
     server.stop(true);
   }
+});
+
+test('the TLS health probe trusts the proxy CA and verifies the route hostname', async () => {
+  await inRepo(
+    {
+      'openssl.cnf': [
+        '[req]',
+        'distinguished_name=dn',
+        'x509_extensions=ext',
+        'prompt=no',
+        '[dn]',
+        'CN=api.acme.localhost',
+        '[ext]',
+        'subjectAltName=DNS:api.acme.localhost',
+      ].join('\n'),
+    },
+    async (root) => {
+      const cert = path.join(root, 'ca.pem');
+      const key = path.join(root, 'key.pem');
+      const result = Bun.spawnSync(
+        [
+          'openssl',
+          'req',
+          '-x509',
+          '-newkey',
+          'rsa:2048',
+          '-nodes',
+          '-days',
+          '1',
+          '-config',
+          'openssl.cnf',
+          '-keyout',
+          key,
+          '-out',
+          cert,
+        ],
+        { cwd: root },
+      );
+      expect(result.exitCode).toBe(0);
+      const server = Bun.serve({
+        hostname: '127.0.0.1',
+        port: 0,
+        tls: { key: Bun.file(key), cert: Bun.file(cert) },
+        fetch: () => new Response('ok', { headers: { 'x-portless': '1' } }),
+      });
+      try {
+        const url = `https://api.acme.localhost:${server.port}`;
+        expect(await isUp(url, '/health', cert)).toBe(true);
+        expect(await proxyIsRunning(url, cert)).toBe(true);
+        // A CA that does not sign the proxy certificate still detects the proxy.
+        expect(await proxyIsRunning(url, key)).toBe(true);
+        await expect(verifyProxyCA(url, cert)).resolves.toBeUndefined();
+        await expect(verifyProxyCA(url, key)).rejects.toThrow('does not match the local CA');
+        expect(await isUp(url, '/health', key)).toBe(false);
+        expect(await isUp(`https://wrong.acme.localhost:${server.port}`, '/health', cert)).toBe(
+          false,
+        );
+      } finally {
+        server.stop(true);
+      }
+      expect(await proxyIsRunning(`https://api.acme.localhost:${server.port}`, cert)).toBe(false);
+    },
+  );
 });
 
 test('a second run waits for the lock, and a lock from an ended process is taken over', async () => {

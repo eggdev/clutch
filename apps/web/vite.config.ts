@@ -1,5 +1,8 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import { Agent } from 'node:https';
+import { homedir } from 'node:os';
 import path from 'node:path';
+import { getCACertificates } from 'node:tls';
 
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'vite';
@@ -10,7 +13,33 @@ import { tsrsChecker } from './lib/tsrs-checker.ts';
 
 const root = path.resolve(import.meta.dirname, '../..');
 const project: string = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf-8')).name;
-const api = new URL(process.env['DEV_API_URL'] ?? `http://api.${project}.localhost:1355`);
+const api = new URL(process.env['DEV_API_URL'] ?? `https://api.${project}.localhost:1355`);
+
+export function apiProxyAgent(origin: URL, env = process.env): Agent {
+  const file = path.join(env['PORTLESS_STATE_DIR'] || path.join(homedir(), '.portless'), 'ca.pem');
+  // Explicit CA options replace Node's defaults. Keep its system, bundled and
+  // extra roots alongside the local CA, even when portless cannot inject it.
+  const ca =
+    origin.hostname.endsWith('.localhost') && existsSync(file)
+      ? [...getCACertificates('default'), readFileSync(file, 'utf-8')]
+      : undefined;
+  return new Agent({ servername: origin.hostname, ...(ca ? { ca } : {}) });
+}
+
+const proxyTls = api.protocol === 'https:';
+const localApi = api.hostname.endsWith('.localhost');
+const proxy = {
+  // Keep the target Host header and TLS server name, but dial the shared
+  // proxy on loopback. Node does not consistently resolve *.localhost.
+  target: {
+    hostname: localApi ? '127.0.0.1' : api.hostname,
+    host: api.host,
+    port: Number(api.port || (proxyTls ? 443 : 80)),
+    protocol: api.protocol,
+  },
+  changeOrigin: true,
+  ...(proxyTls ? { agent: apiProxyAgent(api) } : {}),
+};
 
 export default defineConfig({
   resolve: {
@@ -30,16 +59,9 @@ export default defineConfig({
     host: process.env['HOST'] ?? '127.0.0.1',
     ...(process.env['PORT'] ? { port: Number(process.env['PORT']), strictPort: true } : {}),
     proxy: {
-      '/sync': {
-        target: `ws://127.0.0.1:${api.port || '80'}`,
-        ws: true,
-        headers: { host: api.host },
-      },
-      '/api/auth': {
-        target: `http://127.0.0.1:${api.port || '80'}`,
-        headers: { host: api.host },
-      },
-      '/mcp': { target: `http://127.0.0.1:${api.port || '80'}`, headers: { host: api.host } },
+      '/sync': { ...proxy, ws: true },
+      '/api/auth': proxy,
+      '/mcp': proxy,
     },
   },
   build: { outDir: 'dist/client', manifest: true },

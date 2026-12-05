@@ -15,7 +15,7 @@ const proxy = `#!${process.execPath}
 const name = process.argv[process.argv.indexOf('--name') + 1];
 const ports = JSON.parse(await Bun.file(new URL('../../ports.json', import.meta.url)).text());
 if (process.argv[2] === 'get') console.log('http://' + process.argv[3] + '.localhost:' + ports[process.argv[3]]);
-else {
+else if (process.argv[2] === 'run') {
   const server = Bun.serve({ port: ports[name], fetch: () => new Response('ok') });
   const stop = () => { server.stop(true); process.exit(0); };
   process.on('SIGTERM', stop); process.on('SIGINT', stop);
@@ -85,6 +85,7 @@ async function fixture(run: (root: string, env: NodeJS.ProcessEnv) => Promise<vo
       const env: NodeJS.ProcessEnv = {
         ...process.env,
         FORCE_COLOR: '0',
+        PORTLESS_HTTPS: '0',
         PATH: `${root}/bin:${process.env['PATH']}`,
       };
       delete env['NO_COLOR'];
