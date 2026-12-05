@@ -93,8 +93,17 @@
     "packages/design-system": {
       // The components of each host, such as `List`, `ListItem` and
       // `TextField`. The app shell calls only some of them before the first
-      // feature calls the rest.
-      "entry": ["ui/native/*.ts", "ui/web/*.ts", "ui/options.ts", "**/*.test.{ts,tsx}"],
+      // feature calls the rest. tools/design-tokens.ts reads each StyleX
+      // style file by path, with its `<name>Native` override, and generates
+      // tokens.stylex.ts with every token group of theme.css.
+      "entry": [
+        "ui/native/*.ts",
+        "ui/web/*.ts",
+        "ui/options.ts",
+        "ui/styles/*.ts",
+        "ui/tokens.stylex.ts",
+        "**/*.test.{ts,tsx}",
+      ],
       "project": ["**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}"],
     },
     "packages/sync": {
