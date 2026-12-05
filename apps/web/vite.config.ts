@@ -5,6 +5,7 @@ import path from 'node:path';
 import { getCACertificates } from 'node:tls';
 
 import { tailnetHost } from '@repo/sync/types/tailnet.ts';
+import stylex from '@stylexjs/unplugin/vite';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'vite';
 
@@ -42,6 +43,22 @@ const proxy = {
   ...(proxyTls ? { agent: apiProxyAgent(api) } : {}),
 };
 
+/**
+ * StyleX compiles the shared styles of the design system. Its rules sit in
+ * cascade layers after Tailwind's preflight, so a caller's unlayered Tailwind
+ * class still wins over them. The layer list names Tailwind's layers first,
+ * so the order holds when the dev server loads the StyleX CSS first. In dev
+ * the plugin serves that CSS and a runtime that keeps it current. See
+ * docs/contributing/architecture/styling.md.
+ */
+const stylexOptions = {
+  devMode: 'full',
+  useCSSLayers: { before: ['properties', 'theme', 'base'], prefix: 'stylex' },
+  unstable_moduleResolution: { type: 'commonJS', rootDir: root },
+  aliases: { '@repo/*': [path.join(root, 'packages/*')] },
+  lightningcssOptions: { minify: true },
+} as const;
+
 export default defineConfig(({ command, isPreview }) => {
   const tailnet =
     command === 'serve' && !isPreview ? tailnetHost(process.env['DEV_TAILNET_HOST']) : undefined;
@@ -71,8 +88,12 @@ export default defineConfig(({ command, isPreview }) => {
         '/mcp': proxy,
       },
     },
+    // The dev server bundles the StyleX runtime at start. Found later, on the
+    // first page that renders a Button, it would reload the open page.
+    optimizeDeps: { include: ['@stylexjs/stylex'] },
     build: { outDir: 'dist/client', manifest: true },
     plugins: [
+      stylex(stylexOptions),
       tailwindcss(),
       tsrsChecker(root),
       chunkModules(root),

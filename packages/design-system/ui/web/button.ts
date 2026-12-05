@@ -1,28 +1,22 @@
 import type { ButtonOptions, ButtonVariant } from '@repo/design-system/ui/options';
+import { button } from '@repo/design-system/ui/styles/button';
+import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 import { Button as UiButton } from 'effect/ui/kit';
 
-const variantClasses: Record<ButtonVariant, string> = {
-  primary: 'bg-accent text-on-accent hover:bg-accent-hover active:bg-accent-hover',
-  danger: 'bg-danger text-on-accent hover:opacity-90 active:opacity-80',
-  ghost: 'bg-transparent text-fg hover:bg-hover active:bg-press',
-  default: 'border border-line bg-surface text-fg hover:bg-hover active:bg-press',
-};
-
 export function Button<M>(h: Html.H<M>, options: ButtonOptions<M>) {
   const variant: ButtonVariant = options.variant ?? (options.primary ? 'primary' : 'default');
-  const button = UiButton(h, {
+  const element = UiButton(h, {
     onPress: options.onPress,
     props: { disabled: options.disabled, focusableWhenDisabled: true },
   }).class(
-    'shrink-0 inline-flex items-center justify-center rounded-control font-sans text-label font-semibold outline-none transition-control focus-visible:shadow-focus disabled:opacity-50 aria-disabled:opacity-50',
-    options.small ? 'h-9 px-3 pointer-coarse:h-control' : 'h-control px-4',
-    variantClasses[variant],
+    stylex.props(button.base, options.small ? button.small : button.regular, button[variant])
+      .className,
   );
   const described = options.shortcut
-    ? button
+    ? element
         .attr('title', `${options.label} (${options.shortcut})`)
         .attr('aria-keyshortcuts', options.shortcut)
-    : button;
+    : element;
   return described.children(options.label);
 }

@@ -4,6 +4,7 @@
   "type": "module",
   "dependencies": {
     "@effect/ui-native": "4.2.0",
+    "@stylexjs/stylex": "0.19.2",
     "effect": "4.2.0"
   },
   "devDependencies": {

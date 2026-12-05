@@ -29,7 +29,7 @@
   --shadow-focus: var(--elevation-focus);
 }
 
-@theme {
+@theme static {
   --spacing: 0.25rem;
   --spacing-control: 2.75rem;
   --spacing-row: 3.5rem;
