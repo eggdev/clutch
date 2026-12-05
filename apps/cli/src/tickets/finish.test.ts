@@ -5,7 +5,37 @@ import path from 'node:path';
 
 import { gitOrThrow } from '@/git';
 import { commitAll } from '@/testing/git-repo';
-import { main, phaseFile, project, routed } from '@/testing/ticket-project';
+import { main, phaseFile, project } from '@/testing/ticket-project';
+import { addTicket, editTicket, linkTicket, routeTicket, setPhase } from '@/tickets/change';
+import { openStore } from '@/tickets/store';
+
+/** Start at deployment with the ticket's merged-work cleanup still ahead. */
+async function deployment(root: string, worktree: string, branch: string) {
+  using store = await openStore(root);
+  const { id } = addTicket(store, 'owner', {
+    prefix: 'SH',
+    title: 'Fix',
+    description: 'x',
+    kind: null,
+    source: 'owner',
+    hold: false,
+  }).data;
+  editTicket(store, 'owner', id, {
+    now: 'a',
+    expected: 'b',
+    location: 'c',
+    acceptance: ['d'],
+    major: false,
+  });
+  routeTicket(store, 'owner', id, { phases: ['build', 'deploy'], reason: 'Clear.' });
+  for (const phase of ['triage', 'build']) {
+    setPhase(store, 'owner', id, { phase, status: 'done', reason: null });
+  }
+  setPhase(store, 'owner', id, { phase: 'deploy', status: 'in_progress', reason: null });
+  linkTicket(store, 'owner', id, { kind: 'worktree', value: worktree });
+  linkTicket(store, 'owner', id, { kind: 'branch', value: branch });
+  return id;
+}
 
 test('deploy done exits 1 while a linked pull request is open, and the worktree goes after the merge', async () => {
   const merged = `${process.execPath} ${main} tickets merged "$CLUTCH_TICKET"`;
@@ -19,23 +49,21 @@ test('deploy done exits 1 while a linked pull request is open, and the worktree 
   const worktree = path.join(shop.home, '.t3', 'worktrees', 'shop', 'sh-1000');
   const branch = 'shop/sh-1000-fix';
   await gitOrThrow(shop.root, 'worktree', 'add', '--quiet', '-b', branch, worktree, 'main');
-  const env = { FAKE_WORKTREE: worktree };
-  const { id } = await routed(shop, 'Fix', 'build,deploy', env);
-  await shop.tickets(['phase', id, 'build', 'done'], env);
+  const id = await deployment(shop.root, worktree, branch);
 
   expect(await shop.tickets(['merged', id])).toMatchObject({
     code: 1,
     json: { message: 'SH-1000 has no pull_request link.' },
   });
   await shop.tickets(['link', id, '--kind', 'pull_request', 'https://github.com/o/r/pull/7']);
-  const open = await shop.tickets(['phase', id, 'deploy', 'done'], env, worktree);
+  const open = await shop.tickets(['phase', id, 'deploy', 'done'], {}, worktree);
   expect(open.code).toBe(1);
   expect(open.json.message).toContain('https://github.com/o/r/pull/7 is OPEN');
 
   await writeFile(path.join(worktree, 'fix.txt'), 'fixed\n');
   await commitAll(worktree, 'Fix');
   await gitOrThrow(shop.root, 'merge', '--quiet', '--no-ff', '--no-edit', branch);
-  const mergedEnv = { ...env, FAKE_GH_STATE: 'MERGED' };
+  const mergedEnv = { FAKE_GH_STATE: 'MERGED' };
   // The agent ends the phase from inside the worktree, so that dispatch keeps it.
   const done = await shop.tickets(['phase', id, 'deploy', 'done'], mergedEnv, worktree);
   expect(done.code).toBe(0);

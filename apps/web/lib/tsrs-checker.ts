@@ -72,6 +72,9 @@ export function tsrsChecker(repoRoot: string, tsconfigPath = 'tsconfig.json'): P
       server.httpServer?.once('close', () => {
         active?.kill('SIGTERM');
       });
+      // Edits during the watcher's initial scan can become its baseline without
+      // a change event. Check again once it has registered the source files.
+      server.watcher.once('ready', runCheck);
       runCheck();
     },
     buildStart() {
