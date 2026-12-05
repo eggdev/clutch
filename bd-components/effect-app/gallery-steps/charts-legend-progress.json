@@ -1,0 +1,81 @@
+[
+  {
+    "action": "wait",
+    "ms": 1800
+  },
+  {
+    "action": "snap",
+    "label": "settled",
+    "ms": 300
+  },
+  {
+    "action": "hover",
+    "selector": ".legend-container > div",
+    "nth": 0
+  },
+  {
+    "action": "snap",
+    "label": "legend-0",
+    "ms": 1500
+  },
+  {
+    "action": "hover",
+    "selector": ".legend-container > div",
+    "nth": 1
+  },
+  {
+    "action": "snap",
+    "label": "legend-1",
+    "ms": 1500
+  },
+  {
+    "action": "hover",
+    "selector": ".legend-container > div",
+    "nth": 2
+  },
+  {
+    "action": "snap",
+    "label": "legend-2",
+    "ms": 1500
+  },
+  {
+    "action": "hover",
+    "selector": ".legend-container > div",
+    "nth": 3
+  },
+  {
+    "action": "snap",
+    "label": "legend-3",
+    "ms": 1500
+  },
+  {
+    "action": "hover",
+    "selector": ".legend-container > div",
+    "nth": 4
+  },
+  {
+    "action": "snap",
+    "label": "legend-4",
+    "ms": 1500
+  },
+  {
+    "action": "hover",
+    "selector": ".legend-container > div",
+    "nth": 5
+  },
+  {
+    "action": "snap",
+    "label": "legend-5",
+    "ms": 1500
+  },
+  {
+    "action": "mouse",
+    "x": 1200,
+    "y": 780
+  },
+  {
+    "action": "snap",
+    "label": "legend-left",
+    "ms": 1500
+  }
+]

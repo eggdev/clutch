@@ -1,0 +1,143 @@
+[
+  {
+    "action": "press",
+    "key": "Tab"
+  },
+  {
+    "action": "snap",
+    "label": "tab-focuses-first-ring"
+  },
+  {
+    "action": "press",
+    "key": "Space"
+  },
+  {
+    "action": "snap",
+    "label": "space-selects-apple-merges-background"
+  },
+  {
+    "action": "press",
+    "key": "Tab"
+  },
+  {
+    "action": "press",
+    "key": "Space"
+  },
+  {
+    "action": "snap",
+    "label": "space-deselects-banana"
+  },
+  {
+    "action": "press",
+    "key": "Tab"
+  },
+  {
+    "action": "press",
+    "key": "Space"
+  },
+  {
+    "action": "snap",
+    "label": "space-deselects-cherry"
+  },
+  {
+    "action": "press",
+    "key": "Tab"
+  },
+  {
+    "action": "snap",
+    "label": "tab-skips-disabled-into-horizontal"
+  },
+  {
+    "action": "press",
+    "key": "Space"
+  },
+  {
+    "action": "snap",
+    "label": "horizontal-space-selects-mon"
+  },
+  {
+    "action": "click",
+    "text": "Durian",
+    "force": true
+  },
+  {
+    "action": "snap",
+    "label": "click-disabled-ignored"
+  },
+  {
+    "action": "click",
+    "text": "Wed"
+  },
+  {
+    "action": "snap",
+    "label": "click-label-selects-wed"
+  },
+  {
+    "action": "click",
+    "text": "Tue"
+  },
+  {
+    "action": "snap",
+    "label": "click-tue-merges-with-neighbors"
+  },
+  {
+    "action": "click",
+    "text": "Wed"
+  },
+  {
+    "action": "snap",
+    "label": "click-wed-deselects"
+  },
+  {
+    "action": "click",
+    "text": "Apple"
+  },
+  {
+    "action": "snap",
+    "label": "click-apple-selects"
+  },
+  {
+    "action": "hover",
+    "text": "Cherry"
+  },
+  {
+    "action": "snap",
+    "label": "hover"
+  },
+  {
+    "action": "snap",
+    "label": "rich-labels-initial"
+  },
+  {
+    "action": "click",
+    "text": "Push"
+  },
+  {
+    "action": "snap",
+    "label": "click-rich-push-selects"
+  },
+  {
+    "action": "click",
+    "text": "Needs the app"
+  },
+  {
+    "action": "snap",
+    "label": "click-rich-description-deselects"
+  },
+  {
+    "action": "click",
+    "text": "SMS"
+  },
+  {
+    "action": "snap",
+    "label": "click-sms-no-description"
+  },
+  {
+    "action": "click",
+    "text": "daily"
+  },
+  {
+    "action": "snap",
+    "label": "click-inside-emphasis-deselects-email"
+  }
+]

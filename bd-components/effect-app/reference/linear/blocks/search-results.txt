@@ -1,0 +1,125 @@
+Search results
+
+Search a clinic workspace, narrow the results by type and team, and read the chosen result beside the list.
+
+Search Fernhill
+Type
+Documents
+1
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+People
+1
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+Files
+1
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+Team
+Front desk
+3
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+Clinical
+0
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+Billing
+0
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+Operations
+0
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+
+3
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+results
+
+Best match
+Newest
+A to Z
+Reminder texts: timing and wording
+Reminders go out 48 hours and 2 hours before each visit, with a link to rebook.
+Handbook / Patients. Ola Nwosu, 5 days ago
+reminder-text-results-october.csv
+Replies and rebookings for every reminder text sent in October.
+Files / Reports. Ola Nwosu, 3 days ago
+Ola Nwosu
+Front desk at Northgate. Writes the reminder texts and the booking page notes.
+People / Front desk. Grace Holm, 2 weeks ago
+Document in Handbook / Patients
+Reminder texts: timing and wording
+
+Two reminders per booking. The first goes 48 hours before and offers a rebook link. The second goes 2 hours before and gives the room and the practitioner.
+
+Front desk. Edited by Ola Nwosu 5 days ago.
+
+Open

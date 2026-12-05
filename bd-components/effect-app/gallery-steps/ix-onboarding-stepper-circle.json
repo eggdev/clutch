@@ -1,0 +1,91 @@
+[
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Next",
+  "exact": true
+ },
+ {
+  "action": "snap",
+  "label": "next-mid",
+  "ms": 20
+ },
+ {
+  "action": "snap",
+  "label": "step-2"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Next",
+  "exact": true
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Next",
+  "exact": true
+ },
+ {
+  "action": "snap",
+  "label": "step-4"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Back",
+  "exact": true
+ },
+ {
+  "action": "snap",
+  "label": "back-mid",
+  "ms": 30
+ },
+ {
+  "action": "snap",
+  "label": "back-settled"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Last",
+  "exact": true
+ },
+ {
+  "action": "snap",
+  "label": "last-mid",
+  "ms": 40
+ },
+ {
+  "action": "snap",
+  "label": "last"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Back",
+  "exact": true
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Back",
+  "exact": true
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Back",
+  "exact": true
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Back",
+  "exact": true
+ },
+ {
+  "action": "snap",
+  "label": "first"
+ }
+]

@@ -1,0 +1,60 @@
+Scheduled routines
+
+Turn scheduled agents on or off, change when they run, and start a run by hand.
+
+Routines
+
+3 of 4 on schedule
+
+New routine
+Morning no-show sweep
+
+Weekdays at 07:00, next run in 23 h 18 min
+
+Reads from Fernhill Diary and Front desk inbox, posts to
+to
+Team chat, front desk channel
+
+Run now
+
+Finished,
+Last run Tue 10 Nov, 07:00
+
+Weekly rota check
+
+Fridays at 16:00, next run in 3 d 8 h
+
+Reads from Staff rota and Fernhill Diary, posts to
+to
+Front desk inbox, practice manager
+
+Run now
+
+Finished,
+Last run Fri 6 Nov, 16:00
+
+Unpaid invoice nudge
+
+Every day at 18:00, next run in 10 h 18 min
+
+Reads from Ledger and Patient records, posts to
+to
+Front desk inbox, patients by email
+
+Run now
+
+Finished,
+Last run Mon 9 Nov, 18:00
+
+Room clash watch
+
+Every hour at :15, paused
+
+Reads from Fernhill Diary, posts to
+to
+Team chat, clinic leads
+
+Run now
+
+Finished,
+Last run Mon 9 Nov, 07:15

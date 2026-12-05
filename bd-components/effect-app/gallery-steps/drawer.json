@@ -1,0 +1,720 @@
+[
+  {
+    "action": "click",
+    "role": "button",
+    "name": "Open Drawer"
+  },
+  {
+    "action": "snap",
+    "label": "open"
+  },
+  {
+    "action": "mouse",
+    "x": 640,
+    "y": 600
+  },
+  {
+    "action": "down"
+  },
+  {
+    "action": "mouse",
+    "x": 640,
+    "y": 620,
+    "steps": 4
+  },
+  {
+    "action": "wait",
+    "ms": 250
+  },
+  {
+    "action": "mouse",
+    "x": 640,
+    "y": 650,
+    "steps": 4
+  },
+  {
+    "action": "wait",
+    "ms": 250
+  },
+  {
+    "action": "snap",
+    "label": "drag-partial",
+    "ms": 100
+  },
+  {
+    "action": "up"
+  },
+  {
+    "action": "snap",
+    "label": "sprung-back"
+  },
+  {
+    "action": "mouse",
+    "x": 640,
+    "y": 600
+  },
+  {
+    "action": "down"
+  },
+  {
+    "action": "mouse",
+    "x": 640,
+    "y": 560,
+    "steps": 4
+  },
+  {
+    "action": "wait",
+    "ms": 250
+  },
+  {
+    "action": "mouse",
+    "x": 640,
+    "y": 520,
+    "steps": 4
+  },
+  {
+    "action": "wait",
+    "ms": 250
+  },
+  {
+    "action": "snap",
+    "label": "drag-up-dampened",
+    "ms": 100
+  },
+  {
+    "action": "up"
+  },
+  {
+    "action": "snap",
+    "label": "sprung-back-2"
+  },
+  {
+    "action": "mouse",
+    "x": 640,
+    "y": 560
+  },
+  {
+    "action": "down"
+  },
+  {
+    "action": "mouse",
+    "x": 640,
+    "y": 620,
+    "steps": 6
+  },
+  {
+    "action": "wait",
+    "ms": 300
+  },
+  {
+    "action": "mouse",
+    "x": 640,
+    "y": 700,
+    "steps": 6
+  },
+  {
+    "action": "wait",
+    "ms": 300
+  },
+  {
+    "action": "mouse",
+    "x": 640,
+    "y": 760,
+    "steps": 6
+  },
+  {
+    "action": "wait",
+    "ms": 300
+  },
+  {
+    "action": "up"
+  },
+  {
+    "action": "snap",
+    "label": "dragged-closed",
+    "ms": 1000
+  },
+  {
+    "action": "click",
+    "role": "button",
+    "name": "Open Drawer"
+  },
+  {
+    "action": "snap",
+    "label": "reopen"
+  },
+  {
+    "action": "mouse",
+    "x": 640,
+    "y": 560
+  },
+  {
+    "action": "down"
+  },
+  {
+    "action": "mouse",
+    "x": 640,
+    "y": 580
+  },
+  {
+    "action": "up"
+  },
+  {
+    "action": "snap",
+    "label": "flick-closed",
+    "ms": 1000
+  },
+  {
+    "action": "click",
+    "role": "button",
+    "name": "Open Drawer"
+  },
+  {
+    "action": "snap",
+    "label": "reopen-2"
+  },
+  {
+    "action": "press",
+    "key": "Escape"
+  },
+  {
+    "action": "snap",
+    "label": "escape-closed",
+    "ms": 1000
+  },
+  {
+    "action": "click",
+    "role": "button",
+    "name": "Open Drawer"
+  },
+  {
+    "action": "snap",
+    "label": "reopen-3"
+  },
+  {
+    "action": "mouse",
+    "x": 100,
+    "y": 100
+  },
+  {
+    "action": "down"
+  },
+  {
+    "action": "up"
+  },
+  {
+    "action": "snap",
+    "label": "outside-closed",
+    "ms": 1000
+  },
+  {
+    "action": "click",
+    "role": "button",
+    "name": "Open Drawer"
+  },
+  {
+    "action": "snap",
+    "label": "reopen-4"
+  },
+  {
+    "action": "click",
+    "role": "button",
+    "name": "Cancel"
+  },
+  {
+    "action": "snap",
+    "label": "cancel-closed",
+    "ms": 1000
+  },
+  {
+    "action": "click",
+    "role": "button",
+    "name": "Open right"
+  },
+  {
+    "action": "snap",
+    "label": "right-open"
+  },
+  {
+    "action": "press",
+    "key": "Tab"
+  },
+  {
+    "action": "snap",
+    "label": "right-tab",
+    "ms": 200
+  },
+  {
+    "action": "mouse",
+    "x": 1100,
+    "y": 300
+  },
+  {
+    "action": "down"
+  },
+  {
+    "action": "mouse",
+    "x": 1130,
+    "y": 300,
+    "steps": 4
+  },
+  {
+    "action": "wait",
+    "ms": 300
+  },
+  {
+    "action": "mouse",
+    "x": 1160,
+    "y": 300,
+    "steps": 4
+  },
+  {
+    "action": "wait",
+    "ms": 300
+  },
+  {
+    "action": "snap",
+    "label": "right-drag",
+    "ms": 100
+  },
+  {
+    "action": "up"
+  },
+  {
+    "action": "snap",
+    "label": "right-sprung"
+  },
+  {
+    "action": "click",
+    "role": "button",
+    "name": "Close"
+  },
+  {
+    "action": "snap",
+    "label": "right-closed",
+    "ms": 1000
+  },
+  {
+    "action": "click",
+    "role": "button",
+    "name": "Open snap points"
+  },
+  {
+    "action": "snap",
+    "label": "snap-open",
+    "ms": 700
+  },
+  {
+    "action": "click",
+    "selector": "[data-vaul-handle]"
+  },
+  {
+    "action": "snap",
+    "label": "snap-handle-1",
+    "ms": 900
+  },
+  {
+    "action": "click",
+    "role": "button",
+    "name": "Full"
+  },
+  {
+    "action": "snap",
+    "label": "snap-full",
+    "ms": 900
+  },
+  {
+    "action": "mouse",
+    "x": 640,
+    "y": 300
+  },
+  {
+    "action": "down"
+  },
+  {
+    "action": "mouse",
+    "x": 640,
+    "y": 340,
+    "steps": 4
+  },
+  {
+    "action": "wait",
+    "ms": 250
+  },
+  {
+    "action": "mouse",
+    "x": 640,
+    "y": 420,
+    "steps": 4
+  },
+  {
+    "action": "wait",
+    "ms": 250
+  },
+  {
+    "action": "snap",
+    "label": "snap-drag-mid",
+    "ms": 100
+  },
+  {
+    "action": "up"
+  },
+  {
+    "action": "snap",
+    "label": "snap-release",
+    "ms": 900
+  },
+  {
+    "action": "click",
+    "role": "button",
+    "name": "Half"
+  },
+  {
+    "action": "snap",
+    "label": "snap-half-button",
+    "ms": 900
+  },
+  {
+    "action": "click",
+    "selector": "[data-vaul-handle]"
+  },
+  {
+    "action": "snap",
+    "label": "snap-handle-2",
+    "ms": 900
+  },
+  {
+    "action": "click",
+    "role": "button",
+    "name": "Half"
+  },
+  {
+    "action": "snap",
+    "label": "snap-half-button-2",
+    "ms": 900
+  },
+  {
+    "action": "mouse",
+    "x": 640,
+    "y": 420
+  },
+  {
+    "action": "down"
+  },
+  {
+    "action": "mouse",
+    "x": 640,
+    "y": 470
+  },
+  {
+    "action": "up"
+  },
+  {
+    "action": "snap",
+    "label": "snap-flick-closed",
+    "ms": 1000
+  },
+  {
+    "action": "click",
+    "role": "button",
+    "name": "Open snap points"
+  },
+  {
+    "action": "snap",
+    "label": "snap-reopen",
+    "ms": 900
+  },
+  {
+    "action": "press",
+    "key": "Escape"
+  },
+  {
+    "action": "snap",
+    "label": "snap-escape-closed",
+    "ms": 1000
+  },
+  {
+    "action": "click",
+    "role": "button",
+    "name": "Open parent"
+  },
+  {
+    "action": "snap",
+    "label": "parent-open",
+    "ms": 700
+  },
+  {
+    "action": "click",
+    "role": "button",
+    "name": "Open nested"
+  },
+  {
+    "action": "snap",
+    "label": "nested-open",
+    "ms": 900
+  },
+  {
+    "action": "mouse",
+    "x": 640,
+    "y": 600
+  },
+  {
+    "action": "down"
+  },
+  {
+    "action": "mouse",
+    "x": 640,
+    "y": 630,
+    "steps": 4
+  },
+  {
+    "action": "wait",
+    "ms": 250
+  },
+  {
+    "action": "mouse",
+    "x": 640,
+    "y": 650,
+    "steps": 4
+  },
+  {
+    "action": "wait",
+    "ms": 250
+  },
+  {
+    "action": "snap",
+    "label": "nested-drag-partial",
+    "ms": 100
+  },
+  {
+    "action": "up"
+  },
+  {
+    "action": "snap",
+    "label": "nested-sprung",
+    "ms": 900
+  },
+  {
+    "action": "mouse",
+    "x": 640,
+    "y": 600
+  },
+  {
+    "action": "down"
+  },
+  {
+    "action": "mouse",
+    "x": 640,
+    "y": 640,
+    "steps": 4
+  },
+  {
+    "action": "wait",
+    "ms": 250
+  },
+  {
+    "action": "mouse",
+    "x": 640,
+    "y": 700,
+    "steps": 4
+  },
+  {
+    "action": "wait",
+    "ms": 250
+  },
+  {
+    "action": "mouse",
+    "x": 640,
+    "y": 740,
+    "steps": 4
+  },
+  {
+    "action": "wait",
+    "ms": 250
+  },
+  {
+    "action": "snap",
+    "label": "nested-drag-far",
+    "ms": 100
+  },
+  {
+    "action": "up"
+  },
+  {
+    "action": "snap",
+    "label": "nested-dragged-closed",
+    "ms": 1000
+  },
+  {
+    "action": "click",
+    "role": "button",
+    "name": "Open nested"
+  },
+  {
+    "action": "snap",
+    "label": "nested-reopen",
+    "ms": 900
+  },
+  {
+    "action": "click",
+    "role": "button",
+    "name": "Done"
+  },
+  {
+    "action": "snap",
+    "label": "nested-done",
+    "ms": 1000
+  },
+  {
+    "action": "click",
+    "role": "button",
+    "name": "Open nested"
+  },
+  {
+    "action": "snap",
+    "label": "nested-reopen-2",
+    "ms": 900
+  },
+  {
+    "action": "press",
+    "key": "Escape"
+  },
+  {
+    "action": "snap",
+    "label": "nested-escape",
+    "ms": 1000
+  },
+  {
+    "action": "click",
+    "role": "button",
+    "name": "Close parent"
+  },
+  {
+    "action": "snap",
+    "label": "parent-closed",
+    "ms": 1000
+  },
+  {
+    "action": "click",
+    "role": "button",
+    "name": "Open handle only"
+  },
+  {
+    "action": "snap",
+    "label": "handle-only-open",
+    "ms": 700
+  },
+  {
+    "action": "mouse",
+    "x": 640,
+    "y": 720
+  },
+  {
+    "action": "down"
+  },
+  {
+    "action": "mouse",
+    "x": 640,
+    "y": 760,
+    "steps": 4
+  },
+  {
+    "action": "wait",
+    "ms": 250
+  },
+  {
+    "action": "mouse",
+    "x": 640,
+    "y": 790,
+    "steps": 4
+  },
+  {
+    "action": "wait",
+    "ms": 250
+  },
+  {
+    "action": "snap",
+    "label": "handle-only-content-drag",
+    "ms": 100
+  },
+  {
+    "action": "up"
+  },
+  {
+    "action": "snap",
+    "label": "handle-only-content-after",
+    "ms": 900
+  },
+  {
+    "action": "mouse",
+    "x": 640,
+    "y": 613
+  },
+  {
+    "action": "down"
+  },
+  {
+    "action": "mouse",
+    "x": 640,
+    "y": 635,
+    "steps": 4
+  },
+  {
+    "action": "wait",
+    "ms": 250
+  },
+  {
+    "action": "snap",
+    "label": "handle-only-handle-partial",
+    "ms": 100
+  },
+  {
+    "action": "up"
+  },
+  {
+    "action": "snap",
+    "label": "handle-only-sprung",
+    "ms": 900
+  },
+  {
+    "action": "mouse",
+    "x": 640,
+    "y": 613
+  },
+  {
+    "action": "down"
+  },
+  {
+    "action": "mouse",
+    "x": 640,
+    "y": 650,
+    "steps": 4
+  },
+  {
+    "action": "wait",
+    "ms": 250
+  },
+  {
+    "action": "mouse",
+    "x": 640,
+    "y": 690,
+    "steps": 4
+  },
+  {
+    "action": "wait",
+    "ms": 250
+  },
+  {
+    "action": "snap",
+    "label": "handle-only-handle-far",
+    "ms": 100
+  },
+  {
+    "action": "up"
+  },
+  {
+    "action": "snap",
+    "label": "handle-only-closed",
+    "ms": 1000
+  }
+]

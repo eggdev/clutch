@@ -1,0 +1,22 @@
+[
+  { "action": "wait", "ms": 2500 },
+  { "action": "snap", "label": "settled", "ms": 300 },
+  { "action": "mouse", "x": 257, "y": 450 },
+  { "action": "snap", "label": "hover-feb", "ms": 1500 },
+  { "action": "mouse", "x": 362, "y": 450 },
+  { "action": "snap", "label": "hover-zero", "ms": 1500 },
+  { "action": "mouse", "x": 677, "y": 450 },
+  { "action": "snap", "label": "hover-negative", "ms": 1500 },
+  { "action": "mouse", "x": 1200, "y": 780 },
+  { "action": "click", "role": "button", "name": "Stacked", "exact": true },
+  { "action": "snap", "label": "stacked-early", "ms": 150 },
+  { "action": "snap", "label": "stacked-settled", "ms": 2500 },
+  { "action": "mouse", "x": 467, "y": 450 },
+  { "action": "snap", "label": "stacked-hover", "ms": 1500 },
+  { "action": "mouse", "x": 1200, "y": 780 },
+  { "action": "click", "role": "button", "name": "Single", "exact": true },
+  { "action": "snap", "label": "single-again", "ms": 2500 },
+  { "action": "click", "role": "button", "name": "Replay", "exact": true },
+  { "action": "snap", "label": "replay-early", "ms": 150 },
+  { "action": "snap", "label": "replay-settled", "ms": 2500 }
+]

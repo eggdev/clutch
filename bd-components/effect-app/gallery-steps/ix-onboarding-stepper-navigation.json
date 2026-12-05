@@ -1,0 +1,14 @@
+[
+  { "action": "focus", "role": "button", "name": "Step 1 of 5" },
+  { "action": "snap", "label": "focus", "ms": 100 },
+  { "action": "press", "key": "ArrowRight" },
+  { "action": "snap", "label": "right" },
+  { "action": "press", "key": "ArrowRight" },
+  { "action": "press", "key": "ArrowRight" },
+  { "action": "snap", "label": "right-clamped" },
+  { "action": "focus", "role": "button", "name": "Step 2 of 5" },
+  { "action": "press", "key": "Enter" },
+  { "action": "snap", "label": "select-2" },
+  { "action": "press", "key": "ArrowLeft" },
+  { "action": "snap", "label": "left" }
+]

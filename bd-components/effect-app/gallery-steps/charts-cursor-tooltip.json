@@ -1,0 +1,14 @@
+[
+  { "action": "wait", "ms": 1000 },
+  { "action": "snap", "label": "idle", "ms": 300 },
+  { "action": "mouse", "x": 100, "y": 150 },
+  { "action": "snap", "label": "hover-north", "ms": 1500 },
+  { "action": "mouse", "x": 300, "y": 200, "steps": 6 },
+  { "action": "snap", "label": "hover-south", "ms": 1500 },
+  { "action": "mouse", "x": 660, "y": 120, "steps": 6 },
+  { "action": "snap", "label": "flipped-west", "ms": 1500 },
+  { "action": "mouse", "x": 450, "y": 260, "steps": 4 },
+  { "action": "snap", "label": "hover-east-low", "ms": 1500 },
+  { "action": "mouse", "x": 900, "y": 600, "steps": 3 },
+  { "action": "snap", "label": "left", "ms": 1500 }
+]

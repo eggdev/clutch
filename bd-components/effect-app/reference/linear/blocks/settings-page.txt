@@ -1,0 +1,32 @@
+Account settings
+
+Move between profile, notification, security and billing settings, edit fields, and save every pending change at once.
+
+Account settings
+
+Harbour Street Physio, on Fernhill
+
+Profile
+Notifications
+Security
+Billing
+Your profile
+
+Patients see your name and photo on booking pages and reminders.
+
+AO
+
+Square photos work best.
+
+Change photo
+Remove
+Full name
+Role
+Email
+
+Reminders and receipts come from this address.
+
+Time zone
+London (GMT)
+
+Your booking hours follow this zone.

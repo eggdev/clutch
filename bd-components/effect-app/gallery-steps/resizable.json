@@ -1,0 +1,359 @@
+[
+  {
+    "action": "hover",
+    "role": "separator",
+    "nth": 0
+  },
+  {
+    "action": "snap",
+    "label": "hover-handle"
+  },
+  {
+    "action": "focus",
+    "role": "separator",
+    "nth": 0
+  },
+  {
+    "action": "press",
+    "role": "separator",
+    "nth": 0,
+    "key": "ArrowRight"
+  },
+  {
+    "action": "snap",
+    "label": "right-10"
+  },
+  {
+    "action": "press",
+    "role": "separator",
+    "nth": 0,
+    "key": "ArrowLeft"
+  },
+  {
+    "action": "press",
+    "role": "separator",
+    "nth": 0,
+    "key": "ArrowLeft"
+  },
+  {
+    "action": "snap",
+    "label": "left-10"
+  },
+  {
+    "action": "press",
+    "role": "separator",
+    "nth": 0,
+    "key": "End"
+  },
+  {
+    "action": "snap",
+    "label": "end"
+  },
+  {
+    "action": "press",
+    "role": "separator",
+    "nth": 0,
+    "key": "Home"
+  },
+  {
+    "action": "snap",
+    "label": "home"
+  },
+  {
+    "action": "press",
+    "role": "separator",
+    "nth": 1,
+    "key": "ArrowDown"
+  },
+  {
+    "action": "snap",
+    "label": "nested-down"
+  },
+  {
+    "action": "press",
+    "role": "separator",
+    "nth": 1,
+    "key": "ArrowUp",
+    "shift": false
+  },
+  {
+    "action": "press",
+    "role": "separator",
+    "nth": 1,
+    "key": "Home"
+  },
+  {
+    "action": "snap",
+    "label": "nested-home"
+  },
+  {
+    "action": "press",
+    "role": "separator",
+    "nth": 2,
+    "key": "ArrowLeft"
+  },
+  {
+    "action": "press",
+    "role": "separator",
+    "nth": 2,
+    "key": "ArrowLeft"
+  },
+  {
+    "action": "snap",
+    "label": "min-size"
+  },
+  {
+    "action": "press",
+    "role": "separator",
+    "nth": 2,
+    "key": "Shift+ArrowRight"
+  },
+  {
+    "action": "snap",
+    "label": "shift-right"
+  },
+  {
+    "action": "click",
+    "role": "button",
+    "name": "Collapse sidebar"
+  },
+  {
+    "action": "snap",
+    "label": "api-collapse"
+  },
+  {
+    "action": "click",
+    "role": "button",
+    "name": "Expand sidebar"
+  },
+  {
+    "action": "snap",
+    "label": "api-expand"
+  },
+  {
+    "action": "click",
+    "role": "button",
+    "name": "Resize to 40"
+  },
+  {
+    "action": "snap",
+    "label": "api-resize"
+  },
+  {
+    "action": "click",
+    "role": "button",
+    "name": "Read size"
+  },
+  {
+    "action": "snap",
+    "label": "api-read"
+  },
+  {
+    "action": "focus",
+    "role": "separator",
+    "nth": 3
+  },
+  {
+    "action": "press",
+    "role": "separator",
+    "nth": 3,
+    "key": "Enter"
+  },
+  {
+    "action": "snap",
+    "label": "enter-collapse"
+  },
+  {
+    "action": "press",
+    "role": "separator",
+    "nth": 3,
+    "key": "Enter"
+  },
+  {
+    "action": "snap",
+    "label": "enter-expand"
+  },
+  {
+    "action": "click",
+    "role": "button",
+    "name": "Resize to 40"
+  },
+  {
+    "action": "snap",
+    "label": "api-resize-2"
+  },
+  {
+    "action": "mouse",
+    "x": 424,
+    "y": 377
+  },
+  {
+    "action": "snap",
+    "label": "drag-hover"
+  },
+  {
+    "action": "down"
+  },
+  {
+    "action": "mouse",
+    "x": 480,
+    "y": 377,
+    "steps": 4
+  },
+  {
+    "action": "wait",
+    "ms": 250
+  },
+  {
+    "action": "mouse",
+    "x": 520,
+    "y": 377,
+    "steps": 4
+  },
+  {
+    "action": "wait",
+    "ms": 250
+  },
+  {
+    "action": "snap",
+    "label": "drag-mid",
+    "ms": 100
+  },
+  {
+    "action": "up"
+  },
+  {
+    "action": "snap",
+    "label": "drag-end"
+  },
+  {
+    "action": "wait",
+    "ms": 400
+  },
+  {
+    "action": "click",
+    "role": "button",
+    "name": "Hide group"
+  },
+  {
+    "action": "snap",
+    "label": "group-hidden"
+  },
+  {
+    "action": "click",
+    "role": "button",
+    "name": "Show group"
+  },
+  {
+    "action": "snap",
+    "label": "group-restored"
+  },
+  {
+    "action": "mouse",
+    "x": 520,
+    "y": 377
+  },
+  {
+    "action": "down"
+  },
+  {
+    "action": "mouse",
+    "x": 400,
+    "y": 377,
+    "steps": 6
+  },
+  {
+    "action": "wait",
+    "ms": 250
+  },
+  {
+    "action": "mouse",
+    "x": 100,
+    "y": 377,
+    "steps": 6
+  },
+  {
+    "action": "wait",
+    "ms": 250
+  },
+  {
+    "action": "snap",
+    "label": "drag-collapsing",
+    "ms": 100
+  },
+  {
+    "action": "up"
+  },
+  {
+    "action": "snap",
+    "label": "drag-collapsed"
+  },
+  {
+    "action": "wait",
+    "ms": 400
+  },
+  {
+    "action": "click",
+    "role": "button",
+    "name": "Hide group"
+  },
+  {
+    "action": "click",
+    "role": "button",
+    "name": "Show group"
+  },
+  {
+    "action": "snap",
+    "label": "collapsed-restored"
+  },
+  {
+    "action": "click",
+    "role": "button",
+    "name": "Expand sidebar"
+  },
+  {
+    "action": "snap",
+    "label": "api-expand-2"
+  },
+  {
+    "action": "click",
+    "role": "button",
+    "name": "Show middle"
+  },
+  {
+    "action": "snap",
+    "label": "middle-shown"
+  },
+  {
+    "action": "press",
+    "role": "separator",
+    "nth": 4,
+    "key": "ArrowRight"
+  },
+  {
+    "action": "snap",
+    "label": "middle-arrow"
+  },
+  {
+    "action": "wait",
+    "ms": 400
+  },
+  {
+    "action": "click",
+    "role": "button",
+    "name": "Hide middle"
+  },
+  {
+    "action": "snap",
+    "label": "middle-hidden"
+  },
+  {
+    "action": "click",
+    "role": "button",
+    "name": "Show middle"
+  },
+  {
+    "action": "snap",
+    "label": "middle-restored"
+  }
+]

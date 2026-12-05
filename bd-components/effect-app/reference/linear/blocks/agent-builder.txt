@@ -1,0 +1,45 @@
+Agent builder
+
+Name an agent, write its instructions, pick its tools and files, then test it in a chat before you publish.
+
+Booking helper
+
+Front desk team, version 3
+
+Configure
+Test
+Model
+Careful answers, every conversation
+Larch 2
+Instructions
+290 of 2,000
+Tools
+3 of 5 on
+Fernhill Diary
+Find free slots and move bookings
+Patient records
+Read contact details and visit history
+Front desk inbox
+Read and draft replies to patients
+Ledger
+Look up deposits and refunds
+Team chat
+Hand a case to the front desk
+Knowledge
+Add file
+Cancellation policy.pdf
+184 KB
+Opening hours by clinic.csv
+12 KB
+
+Ask Booking helper what a patient would ask. It answers with the tools that are on.
+
+Can I move my visit to Thursday?
+Can I get my deposit back?
+Is Mill Lane open on Saturday?
+
+Message Booking helper
+
+Version 3 is live
+
+Publish

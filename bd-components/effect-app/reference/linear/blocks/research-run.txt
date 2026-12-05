@@ -1,0 +1,51 @@
+Research run
+
+Watch the assistant plan and run its searches, then read a cited answer and check each claim against its source.
+
+Why do Harbour Street and Mill Lane lose so many bookings to late cancellations?
+
+Researching for 0:05, 5 of 5 searches done
+
+Hide steps
+Stop
+Late cancellations by clinic, last 90 days
+, finished
+412 bookings
+Reasons patients gave when they cancelled
+, finished
+1,086 replies
+When reminder texts reached patients
+, finished
+2,240 texts
+Freed slots refilled from the waitlist
+, finished
+318 slots
+Cancellation fee rules at each clinic
+, finished
+4 pages
+
+6 sources read
+
+Booking log, Harbour Street
+1
+Booking log, Mill Lane
+2
+Replies to reminder texts
+3
+Front desk notes
+4
+Waitlist report, October
+5
+Clinic fee policy
+6
+
+Both clinics lose about one booking in nine to a late cancellation, against one in sixteen at the other clinics.
+1
+2
+ Most of them come on Monday mornings, when the reminder text reaches the patient less than a day before the visit.
+3
+ Mill Lane patients often say they could not get time off work, and the front desk notes show few evening slots there.
+4
+ Harbour Street refills only a third of 
+
+Enter sends. Shift and Enter adds a line. Escape stops the research.

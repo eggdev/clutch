@@ -1,0 +1,10 @@
+[
+  { "action": "wait", "ms": 1800 },
+  { "action": "snap", "label": "settled", "ms": 300 },
+  { "action": "mouse", "x": 400, "y": 200 },
+  { "action": "snap", "label": "hover-top", "ms": 1500 },
+  { "action": "mouse", "x": 700, "y": 560 },
+  { "action": "snap", "label": "hover-bottom", "ms": 1500 },
+  { "action": "mouse", "x": 1200, "y": 700 },
+  { "action": "snap", "label": "left", "ms": 1500 }
+]

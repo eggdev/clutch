@@ -1,0 +1,19 @@
+[
+  { "action": "click", "role": "button", "name": "Show more", "nth": 0 },
+  { "action": "snap", "label": "open-mid", "ms": 320 },
+  { "action": "snap", "label": "open-mid2", "ms": 400 },
+  { "action": "snap", "label": "open", "ms": 1500 },
+  { "action": "click", "role": "button", "name": "Show less", "nth": 0 },
+  { "action": "snap", "label": "close-mid", "ms": 320 },
+  { "action": "snap", "label": "closed", "ms": 1500 },
+  { "action": "click", "role": "button", "name": "Show more", "nth": 1 },
+  { "action": "snap", "label": "capped-mid", "ms": 220 },
+  { "action": "snap", "label": "capped", "ms": 1500 },
+  { "action": "focus", "role": "region", "name": "Full handbook" },
+  { "action": "press", "key": "End" },
+  { "action": "snap", "label": "capped-scrolled", "ms": 600 },
+  { "action": "press", "key": "Tab" },
+  { "action": "press", "key": "Enter" },
+  { "action": "snap", "label": "capped-closed-mid", "ms": 220 },
+  { "action": "snap", "label": "capped-closed", "ms": 1500 }
+]

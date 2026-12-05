@@ -1,0 +1,23 @@
+[
+  { "action": "wait", "ms": 1800 },
+  { "action": "snap", "label": "settled", "ms": 300 },
+  { "action": "mouse", "x": 300, "y": 250 },
+  { "action": "snap", "label": "hover-left", "ms": 1500 },
+  { "action": "mouse", "x": 620, "y": 280 },
+  { "action": "snap", "label": "hover-mid", "ms": 1500 },
+  { "action": "mouse", "x": 940, "y": 200 },
+  { "action": "snap", "label": "hover-right", "ms": 1500 },
+  { "action": "mouse", "x": 1200, "y": 700 },
+  { "action": "snap", "label": "chart-left", "ms": 1500 },
+  { "action": "hover", "selector": ".legend-container > div", "nth": 1 },
+  { "action": "snap", "label": "legend-beta", "ms": 1500 },
+  { "action": "hover", "selector": ".legend-container > div", "nth": 0 },
+  { "action": "snap", "label": "legend-alpha", "ms": 1500 },
+  { "action": "mouse", "x": 1200, "y": 700 },
+  { "action": "click", "role": "button", "name": "Shuffle", "exact": true },
+  { "action": "snap", "label": "shuffle-settled", "ms": 1500 },
+  { "action": "click", "role": "button", "name": "Rescale", "exact": true },
+  { "action": "snap", "label": "rescale-settled", "ms": 1500 },
+  { "action": "mouse", "x": 500, "y": 220 },
+  { "action": "snap", "label": "rescale-hover", "ms": 1500 }
+]

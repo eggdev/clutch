@@ -1,0 +1,117 @@
+[
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Like",
+  "exact": true
+ },
+ {
+  "action": "snap",
+  "label": "liked-mid",
+  "ms": 70
+ },
+ {
+  "action": "snap",
+  "label": "liked"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Like",
+  "exact": true
+ },
+ {
+  "action": "snap",
+  "label": "unliked-mid",
+  "ms": 70
+ },
+ {
+  "action": "snap",
+  "label": "unliked"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Like post"
+ },
+ {
+  "action": "snap",
+  "label": "saved-unliked-mid",
+  "ms": 70
+ },
+ {
+  "action": "snap",
+  "label": "saved-unliked",
+  "ms": 1200
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Like post"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Like post"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Like post"
+ },
+ {
+  "action": "snap",
+  "label": "rapid-mid",
+  "ms": 90
+ },
+ {
+  "action": "snap",
+  "label": "rapid",
+  "ms": 1500
+ },
+ {
+  "action": "focus",
+  "role": "button",
+  "name": "Like",
+  "exact": true
+ },
+ {
+  "action": "press",
+  "key": "Enter"
+ },
+ {
+  "action": "snap",
+  "label": "keyboard",
+  "ms": 1000
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Toggle saved"
+ },
+ {
+  "action": "snap",
+  "label": "handle-mid",
+  "ms": 70
+ },
+ {
+  "action": "snap",
+  "label": "handle",
+  "ms": 1200
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Toggle saved"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Toggle saved"
+ },
+ {
+  "action": "snap",
+  "label": "handle-rapid",
+  "ms": 1500
+ }
+]

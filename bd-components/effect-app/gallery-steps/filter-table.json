@@ -1,0 +1,14 @@
+[
+  { "action": "click", "role": "button", "name": "To do" },
+  { "action": "snap", "label": "todo-mid", "ms": 120 },
+  { "action": "snap", "label": "todo" },
+  { "action": "hover", "role": "button", "name": "In Progress" },
+  { "action": "snap", "label": "hover-progress" },
+  { "action": "click", "role": "button", "name": "In Progress" },
+  { "action": "snap", "label": "progress" },
+  { "action": "click", "role": "button", "name": "Completed" },
+  { "action": "snap", "label": "done-mid", "ms": 120 },
+  { "action": "snap", "label": "done" },
+  { "action": "click", "role": "button", "name": "All" },
+  { "action": "snap", "label": "all" }
+]

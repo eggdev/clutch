@@ -1,0 +1,496 @@
+[
+ {
+  "action": "snap",
+  "label": "idle",
+  "ms": 0
+ },
+ {
+  "action": "hover",
+  "text": "Getting started",
+  "exact": true
+ },
+ {
+  "action": "wait",
+  "ms": 600
+ },
+ {
+  "action": "snap",
+  "label": "hover-open",
+  "ms": 500
+ },
+ {
+  "action": "hover",
+  "text": "Introduction"
+ },
+ {
+  "action": "snap",
+  "label": "link-hover",
+  "ms": 300
+ },
+ {
+  "action": "hover",
+  "text": "Components",
+  "exact": true
+ },
+ {
+  "action": "snap",
+  "label": "switch-components",
+  "ms": 500
+ },
+ {
+  "action": "hover",
+  "text": "Hover Card"
+ },
+ {
+  "action": "snap",
+  "label": "components-link-hover",
+  "ms": 300
+ },
+ {
+  "action": "hover",
+  "text": "Getting started",
+  "exact": true
+ },
+ {
+  "action": "snap",
+  "label": "switch-back",
+  "ms": 500
+ },
+ {
+  "action": "hover",
+  "text": "Documentation",
+  "exact": true
+ },
+ {
+  "action": "wait",
+  "ms": 300
+ },
+ {
+  "action": "snap",
+  "label": "docs-hover-closing-mid",
+  "ms": 100
+ },
+ {
+  "action": "snap",
+  "label": "docs-hover-closed",
+  "ms": 500
+ },
+ {
+  "action": "mouse",
+  "x": 900,
+  "y": 500
+ },
+ {
+  "action": "wait",
+  "ms": 400
+ },
+ {
+  "action": "snap",
+  "label": "pointer-away",
+  "ms": 300
+ },
+ {
+  "action": "click",
+  "text": "Components",
+  "exact": true
+ },
+ {
+  "action": "snap",
+  "label": "click-open-immediately",
+  "ms": 500
+ },
+ {
+  "action": "click",
+  "text": "Components",
+  "exact": true
+ },
+ {
+  "action": "snap",
+  "label": "click-closes",
+  "ms": 600
+ },
+ {
+  "action": "mouse",
+  "x": 900,
+  "y": 500
+ },
+ {
+  "action": "wait",
+  "ms": 300
+ },
+ {
+  "action": "hover",
+  "text": "Components",
+  "exact": true
+ },
+ {
+  "action": "wait",
+  "ms": 400
+ },
+ {
+  "action": "snap",
+  "label": "click-closed-no-reopen-on-hover",
+  "ms": 400
+ },
+ {
+  "action": "mouse",
+  "x": 900,
+  "y": 500
+ },
+ {
+  "action": "wait",
+  "ms": 500
+ },
+ {
+  "action": "hover",
+  "text": "Getting started",
+  "exact": true
+ },
+ {
+  "action": "wait",
+  "ms": 600
+ },
+ {
+  "action": "snap",
+  "label": "reopen-hover",
+  "ms": 500
+ },
+ {
+  "action": "press",
+  "key": "Escape"
+ },
+ {
+  "action": "snap",
+  "label": "escape-closed",
+  "ms": 600
+ },
+ {
+  "action": "hover",
+  "text": "Components",
+  "exact": true
+ },
+ {
+  "action": "wait",
+  "ms": 100
+ },
+ {
+  "action": "snap",
+  "label": "after-escape-hover-no-reopen",
+  "ms": 200
+ },
+ {
+  "action": "mouse",
+  "x": 900,
+  "y": 500
+ },
+ {
+  "action": "wait",
+  "ms": 500
+ },
+ {
+  "action": "click",
+  "text": "Components",
+  "exact": true
+ },
+ {
+  "action": "snap",
+  "label": "open-for-outside",
+  "ms": 500
+ },
+ {
+  "action": "mouse",
+  "x": 900,
+  "y": 500
+ },
+ {
+  "action": "down"
+ },
+ {
+  "action": "up"
+ },
+ {
+  "action": "snap",
+  "label": "outside-closed",
+  "ms": 600
+ },
+ {
+  "action": "focus",
+  "text": "Getting started",
+  "exact": true
+ },
+ {
+  "action": "snap",
+  "label": "kb-focus",
+  "ms": 300
+ },
+ {
+  "action": "press",
+  "key": "ArrowRight"
+ },
+ {
+  "action": "snap",
+  "label": "kb-right-components",
+  "ms": 300
+ },
+ {
+  "action": "press",
+  "key": "ArrowRight"
+ },
+ {
+  "action": "snap",
+  "label": "kb-right-docs",
+  "ms": 300
+ },
+ {
+  "action": "press",
+  "key": "Home"
+ },
+ {
+  "action": "snap",
+  "label": "kb-home",
+  "ms": 300
+ },
+ {
+  "action": "press",
+  "key": "End"
+ },
+ {
+  "action": "snap",
+  "label": "kb-end",
+  "ms": 300
+ },
+ {
+  "action": "press",
+  "key": "ArrowLeft"
+ },
+ {
+  "action": "snap",
+  "label": "kb-left",
+  "ms": 300
+ },
+ {
+  "action": "press",
+  "key": "ArrowLeft"
+ },
+ {
+  "action": "snap",
+  "label": "kb-left-2",
+  "ms": 300
+ },
+ {
+  "action": "press",
+  "key": "Enter"
+ },
+ {
+  "action": "snap",
+  "label": "kb-enter-open",
+  "ms": 500
+ },
+ {
+  "action": "press",
+  "key": "ArrowDown"
+ },
+ {
+  "action": "snap",
+  "label": "kb-arrow-down-enters-content",
+  "ms": 300
+ },
+ {
+  "action": "press",
+  "key": "ArrowDown"
+ },
+ {
+  "action": "snap",
+  "label": "kb-content-next",
+  "ms": 300
+ },
+ {
+  "action": "press",
+  "key": "ArrowUp"
+ },
+ {
+  "action": "snap",
+  "label": "kb-content-prev",
+  "ms": 300
+ },
+ {
+  "action": "press",
+  "key": "Tab"
+ },
+ {
+  "action": "snap",
+  "label": "kb-content-tab",
+  "ms": 300
+ },
+ {
+  "action": "press",
+  "key": "Escape"
+ },
+ {
+  "action": "snap",
+  "label": "kb-escape-returns-focus",
+  "ms": 600
+ },
+ {
+  "action": "press",
+  "key": "Enter"
+ },
+ {
+  "action": "snap",
+  "label": "kb-reopen",
+  "ms": 500
+ },
+ {
+  "action": "press",
+  "key": "Tab"
+ },
+ {
+  "action": "snap",
+  "label": "kb-tab-proxy-into-content",
+  "ms": 300
+ },
+ {
+  "action": "press",
+  "key": "Tab"
+ },
+ {
+  "action": "snap",
+  "label": "kb-tab-next",
+  "ms": 300
+ },
+ {
+  "action": "press",
+  "key": "Escape"
+ },
+ {
+  "action": "snap",
+  "label": "kb-escape-2",
+  "ms": 600
+ },
+ {
+  "action": "mouse",
+  "x": 900,
+  "y": 500
+ },
+ {
+  "action": "wait",
+  "ms": 500
+ },
+ {
+  "action": "focus",
+  "text": "Getting started",
+  "exact": true
+ },
+ {
+  "action": "press",
+  "key": "Enter"
+ },
+ {
+  "action": "snap",
+  "label": "tab-open",
+  "ms": 500
+ },
+ {
+  "action": "press",
+  "key": "Tab"
+ },
+ {
+  "action": "snap",
+  "label": "tab-order-1",
+  "ms": 300
+ },
+ {
+  "action": "press",
+  "key": "Tab"
+ },
+ {
+  "action": "snap",
+  "label": "tab-order-2",
+  "ms": 300
+ },
+ {
+  "action": "press",
+  "key": "Tab"
+ },
+ {
+  "action": "snap",
+  "label": "tab-order-3",
+  "ms": 300
+ },
+ {
+  "action": "press",
+  "key": "Tab"
+ },
+ {
+  "action": "snap",
+  "label": "tab-order-4",
+  "ms": 300
+ },
+ {
+  "action": "press",
+  "key": "Tab"
+ },
+ {
+  "action": "snap",
+  "label": "tab-past-last",
+  "ms": 300
+ },
+ {
+  "action": "press",
+  "key": "Shift+Tab"
+ },
+ {
+  "action": "snap",
+  "label": "tab-back-1",
+  "ms": 300
+ },
+ {
+  "action": "press",
+  "key": "Shift+Tab"
+ },
+ {
+  "action": "snap",
+  "label": "tab-back-2",
+  "ms": 300
+ },
+ {
+  "action": "press",
+  "key": "Escape"
+ },
+ {
+  "action": "snap",
+  "label": "tab-escape",
+  "ms": 700
+ },
+ {
+  "action": "press",
+  "key": "Enter"
+ },
+ {
+  "action": "snap",
+  "label": "tab-reopen",
+  "ms": 500
+ },
+ {
+  "action": "press",
+  "key": "ArrowDown"
+ },
+ {
+  "action": "press",
+  "key": "Escape"
+ },
+ {
+  "action": "snap",
+  "label": "tab-escape-from-content",
+  "ms": 700
+ },
+ {
+  "action": "press",
+  "key": "Tab"
+ },
+ {
+  "action": "snap",
+  "label": "tab-after-escape",
+  "ms": 300
+ }
+]

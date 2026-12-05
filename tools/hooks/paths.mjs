@@ -30,7 +30,7 @@ export function stagedCommands(files, root = process.cwd()) {
   const css = files.filter((file) => styles.test(file));
   const format = files.filter((file) => formattable.test(file));
   if (lint.length) {
-    commands.push(`oxlint --fix ${quote(lint)}`);
+    commands.push(`oxlint --fix --no-error-on-unmatched-pattern ${quote(lint)}`);
   }
   if (css.length) {
     commands.push(`stylelint --fix ${quote(css)}`);

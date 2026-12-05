@@ -1,0 +1,21 @@
+[
+  { "action": "click", "role": "button", "name": "Are pets allowed?" },
+  { "action": "snap", "label": "pets-mid", "ms": 110 },
+  { "action": "snap", "label": "pets" },
+  { "action": "press", "key": "ArrowDown" },
+  { "action": "press", "key": "Enter" },
+  { "action": "snap", "label": "parking" },
+  { "action": "press", "key": "End" },
+  { "action": "press", "key": "Space" },
+  { "action": "snap", "label": "end-space" },
+  { "action": "press", "key": "Home" },
+  { "action": "snap", "label": "home-focus" },
+  { "action": "press", "key": "ArrowUp" },
+  { "action": "snap", "label": "wrap-up" },
+  { "action": "click", "role": "button", "name": "Fees" },
+  { "action": "snap", "label": "fees-closed" },
+  { "action": "click", "role": "button", "name": "Utilities" },
+  { "action": "snap", "label": "utilities-open" },
+  { "action": "click", "role": "button", "name": "Fees" },
+  { "action": "snap", "label": "fees-open" }
+]

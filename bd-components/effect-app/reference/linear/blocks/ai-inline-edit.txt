@@ -1,0 +1,17 @@
+Inline rewrite
+
+Select sentences in a document, ask for a rewrite, and accept or reject each streamed change.
+
+PN
+Late cancellation policy
+
+Priya Nair, Harbour Street, saved
+
+Rewrite
+Ctrl K
+
+Patients who cancel less than 24 hours before their visit will be charged a fee of $40. This fee is non-negotiable and applies in all circumstances whatsoever. Staff should inform the patient of the charge at the time of the cancellation.
+
+If a patient fails to attend without notice, the full cost of the visit will be billed. Repeated non-attendance may result in the patient being removed from the clinic's list. Exceptions can be made by the practice manager in cases of illness or emergency.
+
+In sentence 2 of 6

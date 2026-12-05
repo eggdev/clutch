@@ -1,0 +1,85 @@
+[
+ {
+  "action": "click",
+  "role": "button",
+  "name": "PM",
+  "nth": 0
+ },
+ {
+  "action": "snap",
+  "label": "toggle-am"
+ },
+ {
+  "action": "click",
+  "selector": "input[type=number]",
+  "nth": 0
+ },
+ {
+  "action": "snap",
+  "label": "focus-hours"
+ },
+ {
+  "action": "fill",
+  "selector": "input[type=number]",
+  "nth": 0,
+  "value": "7"
+ },
+ {
+  "action": "fill",
+  "selector": "input[type=number]",
+  "nth": 1,
+  "value": "45"
+ },
+ {
+  "action": "snap",
+  "label": "typed"
+ },
+ {
+  "action": "fill",
+  "selector": "input[type=number]",
+  "nth": 0,
+  "value": "99"
+ },
+ {
+  "action": "snap",
+  "label": "clamped-hours"
+ },
+ {
+  "action": "fill",
+  "selector": "input[type=number]",
+  "nth": 1,
+  "value": "-5"
+ },
+ {
+  "action": "snap",
+  "label": "clamped-minutes"
+ },
+ {
+  "action": "press",
+  "key": "ArrowUp"
+ },
+ {
+  "action": "snap",
+  "label": "arrow-up"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "AM",
+  "nth": 0
+ },
+ {
+  "action": "snap",
+  "label": "toggle-pm"
+ },
+ {
+  "action": "hover",
+  "role": "button",
+  "name": "PM",
+  "nth": 1
+ },
+ {
+  "action": "snap",
+  "label": "hover-period"
+ }
+]

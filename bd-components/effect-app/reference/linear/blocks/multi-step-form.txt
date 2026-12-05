@@ -1,0 +1,42 @@
+Clinic setup form
+
+Set up a clinic one decision at a time, with a stepper that keeps your progress.
+
+Set up your clinic
+
+Step 
+1
+1
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+ of 4
+
+1
+Your clinic
+2
+Opening hours
+3
+Rooms and team
+4
+Check and create
+Your clinic
+
+Patients see this name on the booking page and in reminders.
+
+Clinic name
+
+Kind of practice
+Physiotherapy
+Dental
+General practice
+Something else
+Back
+Continue

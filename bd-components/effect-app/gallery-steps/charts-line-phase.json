@@ -1,0 +1,8 @@
+[
+  { "action": "wait", "ms": 1800 },
+  { "action": "snap", "label": "settled", "ms": 300 },
+  { "action": "click", "role": "button", "name": "Load", "exact": true },
+  { "action": "snap", "label": "to-loading", "ms": 3600 },
+  { "action": "click", "role": "button", "name": "Finish", "exact": true },
+  { "action": "snap", "label": "to-ready", "ms": 3500 }
+]

@@ -1,0 +1,5 @@
+[
+  { "action": "snap", "label": "initial" },
+  { "action": "hover", "text": "INV002", "exact": true },
+  { "action": "snap", "label": "hover-row" }
+]

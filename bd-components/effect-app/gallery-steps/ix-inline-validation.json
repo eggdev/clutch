@@ -1,0 +1,23 @@
+[
+  { "action": "fill", "label": "Email", "value": "abc" },
+  { "action": "snap", "label": "typed-untouched", "ms": 700 },
+  { "action": "press", "key": "Tab" },
+  { "action": "snap", "label": "blur-mid", "ms": 60 },
+  { "action": "snap", "label": "blur-invalid" },
+  { "action": "click", "label": "Email" },
+  { "action": "press", "key": "End" },
+  { "action": "type", "value": "@x.io" },
+  { "action": "snap", "label": "valid-mid", "ms": 60 },
+  { "action": "snap", "label": "valid" },
+  { "action": "fill", "label": "Email", "value": "" },
+  { "action": "snap", "label": "cleared-pending", "ms": 120 },
+  { "action": "snap", "label": "cleared-invalid", "ms": 800 },
+  { "action": "click", "label": "Username" },
+  { "action": "type", "value": "ad" },
+  { "action": "press", "key": "Tab" },
+  { "action": "snap", "label": "username-invalid" },
+  { "action": "click", "label": "Username" },
+  { "action": "type", "value": "a" },
+  { "action": "snap", "label": "username-valid-mid", "ms": 60 },
+  { "action": "snap", "label": "username-valid" }
+]

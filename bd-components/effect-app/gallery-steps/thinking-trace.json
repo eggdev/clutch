@@ -1,0 +1,23 @@
+[
+  { "action": "snap", "label": "before-start", "ms": 100 },
+  { "action": "click", "role": "button", "name": "Start" },
+  { "action": "snap", "label": "t400-working-collapsed", "ms": 300 },
+  { "action": "snap", "label": "t1100-expanded-empty", "ms": 600 },
+  { "action": "snap", "label": "t2300-two-rows", "ms": 1100 },
+  { "action": "snap", "label": "t4200-all-rows-done", "ms": 1800 },
+  { "action": "snap", "label": "t6500-collapsed-settled", "ms": 2200 },
+  { "action": "click", "role": "button", "name": "Searched the web" },
+  { "action": "snap", "label": "search-open", "ms": 700 },
+  { "action": "hover", "role": "link", "name": "Joy Cone" },
+  { "action": "snap", "label": "hover-search-row", "ms": 400 },
+  { "action": "click", "role": "button", "name": "Ran 3 tools" },
+  { "action": "snap", "label": "coding-open", "ms": 700 },
+  { "action": "click", "role": "button", "name": "Edit ChurnSchedule.tsx" },
+  { "action": "snap", "label": "coding-edit-selected", "ms": 400 },
+  { "action": "click", "role": "button", "name": "Thought for 4 seconds", "nth": 0 },
+  { "action": "snap", "label": "steps-open", "ms": 700 },
+  { "action": "click", "role": "button", "name": "Thought for 4 seconds", "nth": 1 },
+  { "action": "snap", "label": "reasoning-open", "ms": 700 },
+  { "action": "click", "role": "button", "name": "Searched the web" },
+  { "action": "snap", "label": "search-closed", "ms": 700 }
+]

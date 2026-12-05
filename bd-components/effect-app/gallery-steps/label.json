@@ -1,0 +1,7 @@
+[
+  { "action": "snap", "label": "initial" },
+  { "action": "click", "label": "Email" },
+  { "action": "snap", "label": "focused-by-label" },
+  { "action": "dblclick", "label": "Email" },
+  { "action": "snap", "label": "double-click" }
+]

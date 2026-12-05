@@ -1,0 +1,13 @@
+[
+  {"action": "wait", "ms": 2000},
+  {"action": "mouse", "x": 585, "y": 226},
+  {"action": "wait", "ms": 600},
+  {"action": "snap", "label": "tooltip-active"},
+  {"action": "click", "role": "combobox", "name": "Select a value"},
+  {"action": "snap", "label": "select-open"},
+  {"action": "click", "role": "option", "name": "February"},
+  {"action": "snap", "label": "february", "ms": 2000},
+  {"action": "mouse", "x": 585, "y": 226},
+  {"action": "wait", "ms": 600},
+  {"action": "snap", "label": "february-tooltip"}
+]

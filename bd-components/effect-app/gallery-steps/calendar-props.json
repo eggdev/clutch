@@ -1,0 +1,563 @@
+[
+ {
+  "action": "focus",
+  "selector": "#cal-animate button[aria-label=\"Go to the Next Month\"]",
+  "nth": 0
+ },
+ {
+  "action": "press",
+  "selector": "#cal-animate button[aria-label=\"Go to the Next Month\"]",
+  "nth": 0,
+  "key": "Enter"
+ },
+ {
+  "action": "snap",
+  "label": "animate-next",
+  "ms": 400
+ },
+ {
+  "action": "focus",
+  "selector": "#cal-animate button[aria-label=\"Go to the Previous Month\"]",
+  "nth": 0
+ },
+ {
+  "action": "press",
+  "selector": "#cal-animate button[aria-label=\"Go to the Previous Month\"]",
+  "nth": 0,
+  "key": "Enter"
+ },
+ {
+  "action": "snap",
+  "label": "animate-prev",
+  "ms": 400
+ },
+ {
+  "action": "focus",
+  "selector": "#cal-animate button[aria-label=\"Go to the Previous Month\"]",
+  "nth": 0
+ },
+ {
+  "action": "press",
+  "selector": "#cal-animate button[aria-label=\"Go to the Previous Month\"]",
+  "nth": 0,
+  "key": "Enter"
+ },
+ {
+  "action": "snap",
+  "label": "animate-prev-2",
+  "ms": 400
+ },
+ {
+  "action": "click",
+  "selector": "#cal-animate [data-day=\"2026-11-10\"] button",
+  "nth": 0,
+  "force": true
+ },
+ {
+  "action": "press",
+  "key": "PageDown"
+ },
+ {
+  "action": "snap",
+  "label": "animate-focused-pagedown",
+  "ms": 400
+ },
+ {
+  "action": "focus",
+  "selector": "#cal-animate button[aria-label=\"Go to the Next Month\"]",
+  "nth": 0
+ },
+ {
+  "action": "press",
+  "selector": "#cal-animate button[aria-label=\"Go to the Next Month\"]",
+  "nth": 0,
+  "key": "Enter"
+ },
+ {
+  "action": "snap",
+  "label": "animate-next-2",
+  "ms": 400
+ },
+ {
+  "action": "focus",
+  "selector": "#cal-animate-two button[aria-label=\"Go to the Next Month\"]",
+  "nth": 0
+ },
+ {
+  "action": "press",
+  "selector": "#cal-animate-two button[aria-label=\"Go to the Next Month\"]",
+  "nth": 0,
+  "key": "Enter"
+ },
+ {
+  "action": "snap",
+  "label": "animate-two-next",
+  "ms": 400
+ },
+ {
+  "action": "focus",
+  "selector": "#cal-animate-two button[aria-label=\"Go to the Previous Month\"]",
+  "nth": 0
+ },
+ {
+  "action": "press",
+  "selector": "#cal-animate-two button[aria-label=\"Go to the Previous Month\"]",
+  "nth": 0,
+  "key": "Enter"
+ },
+ {
+  "action": "snap",
+  "label": "animate-two-prev",
+  "ms": 400
+ },
+ {
+  "action": "click",
+  "selector": "#cal-animate-two [data-day=\"2026-12-17\"] button",
+  "nth": 0,
+  "force": true
+ },
+ {
+  "action": "press",
+  "key": "Shift+PageUp"
+ },
+ {
+  "action": "snap",
+  "label": "animate-two-focused-year",
+  "ms": 400
+ },
+ {
+  "action": "click",
+  "selector": "#cal-tz-auckland [data-day=\"2026-12-20\"] button",
+  "nth": 0,
+  "force": true
+ },
+ {
+  "action": "snap",
+  "label": "tz-auckland-pick",
+  "ms": 300
+ },
+ {
+  "action": "press",
+  "key": "ArrowRight"
+ },
+ {
+  "action": "press",
+  "key": "Enter"
+ },
+ {
+  "action": "snap",
+  "label": "tz-auckland-arrow-enter",
+  "ms": 300
+ },
+ {
+  "action": "click",
+  "selector": "#cal-tz-auckland button[aria-label=\"Go to the Next Month\"]",
+  "nth": 0,
+  "force": true
+ },
+ {
+  "action": "snap",
+  "label": "tz-auckland-next",
+  "ms": 300
+ },
+ {
+  "action": "click",
+  "selector": "#cal-tz-auckland [data-day=\"2027-01-05\"] button",
+  "nth": 0,
+  "force": true
+ },
+ {
+  "action": "snap",
+  "label": "tz-auckland-pick-jan",
+  "ms": 300
+ },
+ {
+  "action": "click",
+  "selector": "#cal-tz-la [data-day=\"2026-12-10\"] button",
+  "nth": 0,
+  "force": true
+ },
+ {
+  "action": "press",
+  "key": "ArrowDown"
+ },
+ {
+  "action": "press",
+  "key": "Enter"
+ },
+ {
+  "action": "snap",
+  "label": "tz-la-pick",
+  "ms": 300
+ },
+ {
+  "action": "press",
+  "key": "PageUp"
+ },
+ {
+  "action": "snap",
+  "label": "tz-la-pageup",
+  "ms": 300
+ },
+ {
+  "action": "click",
+  "selector": "#cal-tz-la button[aria-label=\"Go to the Previous Month\"]",
+  "nth": 0,
+  "force": true
+ },
+ {
+  "action": "snap",
+  "label": "tz-la-prev",
+  "ms": 300
+ },
+ {
+  "action": "focus",
+  "selector": "#cal-numerals select.rdp-months_dropdown",
+  "nth": 0
+ },
+ {
+  "action": "type",
+  "selector": "#cal-numerals select.rdp-months_dropdown",
+  "nth": 0,
+  "value": "Nov"
+ },
+ {
+  "action": "snap",
+  "label": "numerals-nov",
+  "ms": 300
+ },
+ {
+  "action": "click",
+  "selector": "#cal-numerals [data-day=\"\u0662\u0660\u0662\u0666-\u0661\u0661-\u0661\u0662\"] button",
+  "nth": 0,
+  "force": true
+ },
+ {
+  "action": "snap",
+  "label": "numerals-pick",
+  "ms": 300
+ },
+ {
+  "action": "click",
+  "selector": "#cal-numerals button[aria-label=\"Go to the Next Month\"]",
+  "nth": 0,
+  "force": true
+ },
+ {
+  "action": "snap",
+  "label": "numerals-next",
+  "ms": 300
+ },
+ {
+  "action": "click",
+  "selector": "#cal-broadcast button[aria-label=\"Go to the Next Month\"]",
+  "nth": 0,
+  "force": true
+ },
+ {
+  "action": "snap",
+  "label": "broadcast-next",
+  "ms": 300
+ },
+ {
+  "action": "click",
+  "selector": "#cal-broadcast [data-day=\"2027-01-13\"] button",
+  "nth": 0,
+  "force": true
+ },
+ {
+  "action": "press",
+  "key": "End"
+ },
+ {
+  "action": "snap",
+  "label": "broadcast-end",
+  "ms": 300
+ },
+ {
+  "action": "press",
+  "key": "Home"
+ },
+ {
+  "action": "snap",
+  "label": "broadcast-home",
+  "ms": 300
+ },
+ {
+  "action": "click",
+  "selector": "#cal-broadcast-feb button[aria-label=\"Go to the Next Month\"]",
+  "nth": 0,
+  "force": true
+ },
+ {
+  "action": "snap",
+  "label": "broadcast-feb-next",
+  "ms": 300
+ },
+ {
+  "action": "click",
+  "selector": "#cal-broadcast-feb button[aria-label=\"Go to the Previous Month\"]",
+  "nth": 0,
+  "force": true
+ },
+ {
+  "action": "click",
+  "selector": "#cal-broadcast-feb button[aria-label=\"Go to the Previous Month\"]",
+  "nth": 0,
+  "force": true
+ },
+ {
+  "action": "snap",
+  "label": "broadcast-feb-prev",
+  "ms": 300
+ },
+ {
+  "action": "click",
+  "selector": "#cal-broadcast-feb [data-day=\"2027-01-01\"] button",
+  "nth": 0,
+  "force": true
+ },
+ {
+  "action": "snap",
+  "label": "broadcast-feb-pick",
+  "ms": 300
+ },
+ {
+  "action": "click",
+  "selector": "#cal-components [data-day=\"2026-12-10\"] button",
+  "nth": 0,
+  "force": true
+ },
+ {
+  "action": "snap",
+  "label": "components-pick",
+  "ms": 300
+ },
+ {
+  "action": "press",
+  "key": "ArrowRight"
+ },
+ {
+  "action": "press",
+  "key": "Enter"
+ },
+ {
+  "action": "snap",
+  "label": "components-arrow",
+  "ms": 300
+ },
+ {
+  "action": "click",
+  "selector": "#cal-components button[aria-label=\"Go to the Next Month\"]",
+  "nth": 0,
+  "force": true
+ },
+ {
+  "action": "snap",
+  "label": "components-next",
+  "ms": 300
+ },
+ {
+  "action": "focus",
+  "selector": "#cal-formatters select.rdp-months_dropdown",
+  "nth": 0
+ },
+ {
+  "action": "type",
+  "selector": "#cal-formatters select.rdp-months_dropdown",
+  "nth": 0,
+  "value": "Nov"
+ },
+ {
+  "action": "snap",
+  "label": "formatters-nov",
+  "ms": 300
+ },
+ {
+  "action": "focus",
+  "selector": "#cal-formatters select.rdp-years_dropdown",
+  "nth": 0
+ },
+ {
+  "action": "type",
+  "selector": "#cal-formatters select.rdp-years_dropdown",
+  "nth": 0,
+  "value": "'26"
+ },
+ {
+  "action": "snap",
+  "label": "formatters-year",
+  "ms": 300
+ },
+ {
+  "action": "click",
+  "selector": "#cal-formatters button[aria-label=\"Forward one month\"]",
+  "nth": 0,
+  "force": true
+ },
+ {
+  "action": "snap",
+  "label": "formatters-forward",
+  "ms": 300
+ },
+ {
+  "action": "click",
+  "selector": "#cal-formatters button[aria-label=\"Back one month\"]",
+  "nth": 0,
+  "force": true
+ },
+ {
+  "action": "click",
+  "selector": "#cal-formatters [data-day=\"2026-11-18\"] button[aria-label=\"Pick Nov 18, 2026\"]",
+  "nth": 0,
+  "force": true
+ },
+ {
+  "action": "snap",
+  "label": "formatters-pick",
+  "ms": 300
+ },
+ {
+  "action": "click",
+  "selector": "#cal-modifiers [data-day=\"2026-12-18\"] button",
+  "nth": 0,
+  "force": true
+ },
+ {
+  "action": "snap",
+  "label": "modifiers-pick-booked",
+  "ms": 300
+ },
+ {
+  "action": "click",
+  "selector": "#cal-modifiers [data-day=\"2026-12-25\"] button",
+  "nth": 0,
+  "force": true
+ },
+ {
+  "action": "snap",
+  "label": "modifiers-pick-plain",
+  "ms": 300
+ },
+ {
+  "action": "click",
+  "selector": "#cal-modifiers button[aria-label=\"Go to the Next Month\"]",
+  "nth": 0,
+  "force": true
+ },
+ {
+  "action": "snap",
+  "label": "modifiers-next",
+  "ms": 300
+ },
+ {
+  "action": "hover",
+  "selector": "#cal-events [data-day=\"2026-12-10\"] button",
+  "nth": 0
+ },
+ {
+  "action": "snap",
+  "label": "events-hover",
+  "ms": 300
+ },
+ {
+  "action": "hover",
+  "selector": "#cal-events [data-day=\"2026-12-11\"] button",
+  "nth": 0
+ },
+ {
+  "action": "snap",
+  "label": "events-hover-move",
+  "ms": 300
+ },
+ {
+  "action": "mouse",
+  "x": 1200,
+  "y": 20
+ },
+ {
+  "action": "snap",
+  "label": "events-mouse-away",
+  "ms": 300
+ },
+ {
+  "action": "focus",
+  "selector": "#cal-events [data-day=\"2026-12-12\"] button",
+  "nth": 0
+ },
+ {
+  "action": "snap",
+  "label": "events-focus",
+  "ms": 300
+ },
+ {
+  "action": "press",
+  "selector": "#cal-events [data-day=\"2026-12-12\"] button",
+  "nth": 0,
+  "key": "Enter"
+ },
+ {
+  "action": "snap",
+  "label": "events-enter-click",
+  "ms": 300
+ },
+ {
+  "action": "press",
+  "key": "ArrowRight"
+ },
+ {
+  "action": "snap",
+  "label": "events-arrow",
+  "ms": 300
+ },
+ {
+  "action": "press",
+  "key": "a"
+ },
+ {
+  "action": "snap",
+  "label": "events-key-a",
+  "ms": 300
+ },
+ {
+  "action": "press",
+  "key": "PageUp"
+ },
+ {
+  "action": "snap",
+  "label": "events-pageup",
+  "ms": 300
+ },
+ {
+  "action": "focus",
+  "selector": "#cal-events button[aria-label=\"Go to the Next Month\"]",
+  "nth": 0
+ },
+ {
+  "action": "press",
+  "selector": "#cal-events button[aria-label=\"Go to the Next Month\"]",
+  "nth": 0,
+  "key": "Enter"
+ },
+ {
+  "action": "snap",
+  "label": "events-next",
+  "ms": 300
+ },
+ {
+  "action": "focus",
+  "selector": "#cal-events button[aria-label=\"Go to the Previous Month\"]",
+  "nth": 0
+ },
+ {
+  "action": "press",
+  "selector": "#cal-events button[aria-label=\"Go to the Previous Month\"]",
+  "nth": 0,
+  "key": "Enter"
+ },
+ {
+  "action": "snap",
+  "label": "events-prev",
+  "ms": 300
+ }
+]

@@ -1,0 +1,107 @@
+[
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Next page",
+  "nth": 0
+ },
+ {
+  "action": "snap",
+  "label": "next-mid",
+  "ms": 40
+ },
+ {
+  "action": "snap",
+  "label": "next"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Page 5",
+  "nth": 0
+ },
+ {
+  "action": "snap",
+  "label": "jump-mid",
+  "ms": 60
+ },
+ {
+  "action": "snap",
+  "label": "jump"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Page 20",
+  "nth": 0
+ },
+ {
+  "action": "snap",
+  "label": "jump-end-mid",
+  "ms": 60
+ },
+ {
+  "action": "snap",
+  "label": "jump-end"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Previous page",
+  "nth": 0
+ },
+ {
+  "action": "snap",
+  "label": "prev-mid",
+  "ms": 50
+ },
+ {
+  "action": "snap",
+  "label": "prev"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Page 2",
+  "nth": 1
+ },
+ {
+  "action": "snap",
+  "label": "few-jump-mid",
+  "ms": 50
+ },
+ {
+  "action": "snap",
+  "label": "few-jump"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Next page",
+  "nth": 2
+ },
+ {
+  "action": "snap",
+  "label": "wide-next-mid",
+  "ms": 50
+ },
+ {
+  "action": "snap",
+  "label": "wide-next"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Page 63",
+  "nth": 0
+ },
+ {
+  "action": "snap",
+  "label": "wide-jump-mid",
+  "ms": 50
+ },
+ {
+  "action": "snap",
+  "label": "wide-jump"
+ }
+]

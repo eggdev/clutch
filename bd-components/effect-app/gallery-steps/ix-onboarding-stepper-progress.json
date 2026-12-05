@@ -1,0 +1,242 @@
+[
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Next",
+  "exact": true
+ },
+ {
+  "action": "snap",
+  "label": "segments-2",
+  "ms": 20
+ },
+ {
+  "action": "snap",
+  "label": "segments-2-settled"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "dots",
+  "exact": true
+ },
+ {
+  "action": "snap",
+  "label": "style-dots"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Next",
+  "exact": true
+ },
+ {
+  "action": "snap",
+  "label": "dots-next-mid",
+  "ms": 30
+ },
+ {
+  "action": "snap",
+  "label": "dots-next"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "numbers",
+  "exact": true
+ },
+ {
+  "action": "snap",
+  "label": "style-numbers"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Next",
+  "exact": true
+ },
+ {
+  "action": "snap",
+  "label": "numbers-next-mid",
+  "ms": 30
+ },
+ {
+  "action": "snap",
+  "label": "numbers-next"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "rail",
+  "exact": true
+ },
+ {
+  "action": "snap",
+  "label": "style-rail"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Next",
+  "exact": true
+ },
+ {
+  "action": "snap",
+  "label": "rail-next-mid",
+  "ms": 30
+ },
+ {
+  "action": "snap",
+  "label": "rail-next"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "path",
+  "exact": true
+ },
+ {
+  "action": "snap",
+  "label": "style-path"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Next",
+  "exact": true
+ },
+ {
+  "action": "snap",
+  "label": "path-next-mid",
+  "ms": 30
+ },
+ {
+  "action": "snap",
+  "label": "path-next"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "fraction",
+  "exact": true
+ },
+ {
+  "action": "snap",
+  "label": "style-fraction"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Next",
+  "exact": true
+ },
+ {
+  "action": "snap",
+  "label": "fraction-next-mid",
+  "ms": 30
+ },
+ {
+  "action": "snap",
+  "label": "fraction-next"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "circle",
+  "exact": true
+ },
+ {
+  "action": "snap",
+  "label": "style-circle"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Next",
+  "exact": true
+ },
+ {
+  "action": "snap",
+  "label": "circle-next-mid",
+  "ms": 30
+ },
+ {
+  "action": "snap",
+  "label": "circle-next"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "vertical",
+  "exact": true
+ },
+ {
+  "action": "snap",
+  "label": "style-vertical"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Next",
+  "exact": true
+ },
+ {
+  "action": "snap",
+  "label": "vertical-next-mid",
+  "ms": 30
+ },
+ {
+  "action": "snap",
+  "label": "vertical-next"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "underline",
+  "exact": true
+ },
+ {
+  "action": "snap",
+  "label": "style-underline"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Next",
+  "exact": true
+ },
+ {
+  "action": "snap",
+  "label": "underline-next-mid",
+  "ms": 30
+ },
+ {
+  "action": "snap",
+  "label": "underline-next"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "segments",
+  "exact": true
+ },
+ {
+  "action": "snap",
+  "label": "style-segments"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Next",
+  "exact": true
+ },
+ {
+  "action": "snap",
+  "label": "segments-next-mid",
+  "ms": 30
+ },
+ {
+  "action": "snap",
+  "label": "segments-next"
+ }
+]

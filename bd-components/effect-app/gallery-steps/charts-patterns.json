@@ -1,0 +1,6 @@
+[
+  { "action": "wait", "ms": 2500 },
+  { "action": "snap", "label": "settled", "ms": 300 },
+  { "action": "mouse", "x": 400, "y": 600 },
+  { "action": "snap", "label": "hover-area", "ms": 1500 }
+]

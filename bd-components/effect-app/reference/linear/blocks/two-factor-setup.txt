@@ -1,0 +1,3 @@
+Two-factor setup
+
+Scan a code into an authenticator, confirm six digits and save backup codes before it turns on.

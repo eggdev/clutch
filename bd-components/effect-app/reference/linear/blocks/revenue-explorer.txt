@@ -1,0 +1,173 @@
+Revenue explorer
+
+See recurring revenue split into new, expansion and churn, and zoom the range with a brush.
+
+Recurring revenue
+
+Nov 2025 to Oct 2026, 12 months
+
+3M
+6M
+12M
+24M
+Latest month
+$139,737
+$
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+,
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+Up
+54.1%
+since Nov 2025
+Added per month
++
+$4,087
+$
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+,
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+Up
+54.6%
+on the period before
+Lost per month
+2.0
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+.
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+%
+Down
+0.9%
+on the period before
+New
+Upgrades
+Lost
+Show earlier months
+
+Revenue grew from $90,696 to $139,737.
+
+−$5K
+$0
+$5K
+$10K
+Nov 2025
+Apr 2026
+Oct 2026
+
+Over 12 months, new accounts added $51,357, upgrades added $24,332, and $26,648 was lost.
+
+Nov 2024
+Oct 2026

@@ -1,0 +1,18 @@
+[
+  { "action": "click", "role": "button", "name": "Join" },
+  { "action": "snap", "label": "join-mid", "ms": 90 },
+  { "action": "snap", "label": "joined", "ms": 900 },
+  { "action": "click", "role": "button", "name": "Join" },
+  { "action": "snap", "label": "overflow-mid", "ms": 90 },
+  { "action": "snap", "label": "overflow", "ms": 900 },
+  { "action": "click", "role": "button", "name": "Join" },
+  { "action": "snap", "label": "overflow-two", "ms": 900 },
+  { "action": "click", "role": "button", "name": "Show 2 more" },
+  { "action": "snap", "label": "picked", "ms": 300 },
+  { "action": "click", "role": "button", "name": "Leave" },
+  { "action": "snap", "label": "leave-mid", "ms": 90 },
+  { "action": "snap", "label": "left", "ms": 900 },
+  { "action": "click", "role": "button", "name": "Leave" },
+  { "action": "click", "role": "button", "name": "Leave" },
+  { "action": "snap", "label": "left-more", "ms": 900 }
+]

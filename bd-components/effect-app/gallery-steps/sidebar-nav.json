@@ -1,0 +1,20 @@
+[
+  { "action": "hover", "role": "button", "name": "Inbox" },
+  { "action": "snap", "label": "hover-inbox-mid", "ms": 90 },
+  { "action": "snap", "label": "hover-inbox" },
+  { "action": "click", "role": "button", "name": "Inbox" },
+  { "action": "snap", "label": "inbox-active" },
+  { "action": "hover", "role": "button", "name": "Suppliers" },
+  { "action": "snap", "label": "hover-suppliers" },
+  { "action": "click", "role": "button", "name": "Inventory" },
+  { "action": "snap", "label": "inventory-active" },
+  { "action": "click", "role": "button", "name": "New task" },
+  { "action": "snap", "label": "new-task-pop", "ms": 80 },
+  { "action": "snap", "label": "new-task" },
+  { "action": "fill", "placeholder": "Quick search", "value": "mango" },
+  { "action": "snap", "label": "search" },
+  { "action": "press", "key": "Tab" },
+  { "action": "snap", "label": "tab-focus" },
+  { "action": "hover", "role": "button", "name": "Creamery Ops" },
+  { "action": "snap", "label": "hover-workspace" }
+]

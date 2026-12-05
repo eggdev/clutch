@@ -1,0 +1,14 @@
+Onboarding tour
+
+Step through four short screens whose drawing reshapes itself from a folder to a badge.
+
+Skip
+
+Step 1 of 4
+
+Bring your clinic in
+
+Import rooms, services and opening hours from the spreadsheet you already keep.
+
+Back
+Next

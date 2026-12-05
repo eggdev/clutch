@@ -1,0 +1,195 @@
+Activity terrain
+
+Turn and zoom a 3D terrain of a week's hourly activity, fly in to one hour, or flatten it into a heatmap.
+
+When the clinics are busy
+
+Week of 26 October 2026, every Fernhill clinic, hour by hour.
+
+Terrain
+Heatmap
+Bookings
+Check-ins
+Messages
+Fewer
+More
+Mon
+Tue
+Wed
+Thu
+Fri
+Sat
+Sun
+00:00
+06:00
+12:00
+18:00
+23:00
+
+Drag to turn, pinch to zoom, click a column to fly in.
+
+Showing the whole week of bookings.
+
+Bookings by day, 2,796 in total
+Day	Total	Busiest hour
+Monday	592	09:00, 78
+Tuesday	508	09:00, 62
+Wednesday	469	09:00, 53
+Thursday	493	15:00, 58
+Friday	461	09:00, 56
+Saturday	228	10:00, 47
+Sunday	45	10:00, 5
+Bookings this week
+2,796
+2
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+,
+7
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+9
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+6
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+Up
+7.5%
+Peak hour
+09:00 to 10:00
+0
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+9
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+:
+0
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+ 
+t
+o
+ 
+1
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+:
+0
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+Busiest day
+Monday
+M
+o
+n
+d
+a
+y
+592 bookings

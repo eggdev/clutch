@@ -1,0 +1,256 @@
+[
+ {
+  "action": "snap",
+  "label": "initial-idle"
+ },
+ {
+  "action": "click",
+  "selector": "[data-input-otp]",
+  "nth": 0
+ },
+ {
+  "action": "snap",
+  "label": "focused-empty",
+  "ms": 300
+ },
+ {
+  "action": "type",
+  "value": "123"
+ },
+ {
+  "action": "snap",
+  "label": "typed-3",
+  "ms": 300
+ },
+ {
+  "action": "press",
+  "key": "Backspace"
+ },
+ {
+  "action": "snap",
+  "label": "backspace",
+  "ms": 300
+ },
+ {
+  "action": "press",
+  "key": "ArrowLeft"
+ },
+ {
+  "action": "snap",
+  "label": "arrow-left",
+  "ms": 300
+ },
+ {
+  "action": "type",
+  "value": "9"
+ },
+ {
+  "action": "snap",
+  "label": "overtype",
+  "ms": 300
+ },
+ {
+  "action": "type",
+  "value": "4567"
+ },
+ {
+  "action": "snap",
+  "label": "complete",
+  "ms": 300
+ },
+ {
+  "action": "press",
+  "key": "Home"
+ },
+ {
+  "action": "snap",
+  "label": "home",
+  "ms": 300
+ },
+ {
+  "action": "press",
+  "key": "Meta+a"
+ },
+ {
+  "action": "type",
+  "value": "78"
+ },
+ {
+  "action": "snap",
+  "label": "select-all-replace",
+  "ms": 300
+ },
+ {
+  "action": "click",
+  "selector": "[data-input-otp]",
+  "nth": 1
+ },
+ {
+  "action": "type",
+  "value": "ab5"
+ },
+ {
+  "action": "snap",
+  "label": "pin-pattern",
+  "ms": 300
+ },
+ {
+  "action": "type",
+  "value": "99"
+ },
+ {
+  "action": "snap",
+  "label": "pin-full",
+  "ms": 300
+ },
+ {
+  "action": "click",
+  "selector": "[data-input-otp]",
+  "nth": 0
+ },
+ {
+  "action": "press",
+  "key": "Control+a"
+ },
+ {
+  "action": "press",
+  "key": "Backspace"
+ },
+ {
+  "action": "snap",
+  "label": "cleared",
+  "ms": 300
+ },
+ {
+  "action": "fill",
+  "selector": "[data-input-otp]",
+  "nth": 0,
+  "value": "246810"
+ },
+ {
+  "action": "snap",
+  "label": "pasted",
+  "ms": 300
+ },
+ {
+  "action": "snap",
+  "label": "blur-check"
+ },
+ {
+  "action": "click",
+  "selector": "[data-input-otp]",
+  "nth": 2
+ },
+ {
+  "action": "snap",
+  "label": "paste-field-focused",
+  "ms": 300
+ },
+ {
+  "action": "type",
+  "value": "4821"
+ },
+ {
+  "action": "snap",
+  "label": "paste-field-typed",
+  "ms": 300
+ },
+ {
+  "action": "click",
+  "selector": "[data-input-otp]",
+  "nth": 3
+ },
+ {
+  "action": "type",
+  "value": "73"
+ },
+ {
+  "action": "snap",
+  "label": "plain-field-typed",
+  "ms": 300
+ },
+ {
+  "action": "wait",
+  "ms": 300
+ },
+ {
+  "action": "snap",
+  "label": "plain-field-after-badge-check",
+  "ms": 100
+ },
+ {
+  "action": "click",
+  "selector": "[data-input-otp]",
+  "nth": 5
+ },
+ {
+  "action": "type",
+  "value": "12a3"
+ },
+ {
+  "action": "snap",
+  "label": "digits-typed",
+  "ms": 300
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Clear digits"
+ },
+ {
+  "action": "snap",
+  "label": "digits-cleared",
+  "ms": 300
+ },
+ {
+  "action": "click",
+  "selector": "[data-input-otp]",
+  "nth": 5
+ },
+ {
+  "action": "type",
+  "value": "9a"
+ },
+ {
+  "action": "snap",
+  "label": "digits-rejected-tail",
+  "ms": 300
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Fill digits"
+ },
+ {
+  "action": "snap",
+  "label": "digits-filled-after-rejection",
+  "ms": 300
+ },
+ {
+  "action": "click",
+  "selector": "[data-input-otp]",
+  "nth": 5
+ },
+ {
+  "action": "press",
+  "key": "Backspace"
+ },
+ {
+  "action": "type",
+  "value": "z"
+ },
+ {
+  "action": "snap",
+  "label": "digits-backspace-z",
+  "ms": 300
+ },
+ {
+  "action": "type",
+  "value": "8"
+ },
+ {
+  "action": "snap",
+  "label": "digits-8",
+  "ms": 300
+ }
+]

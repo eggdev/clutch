@@ -1,0 +1,75 @@
+Metric explorer
+
+Scrub a weekly chart and pin one week, so every other week reads as a difference from it.
+
+Compare two weeks
+
+Fernhill clinics, updated Oct 31
+
+12 weeks
+26 weeks
+52 weeks
+Bookings
+New patients
+No-shows
+No-show rate
+Bookings by week
+
+1,439
+1,309
+1,178
+1,048
+May 3
+Jul 26
+Oct 25
+Pinned
+None
+. Click a week on the chart, or press Enter on it, to pin it.
+This week
+, the latest
+1,388
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+,
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+Week of Oct 25
+Difference
+None
+. Pin a week to see how far the figure moved from it.

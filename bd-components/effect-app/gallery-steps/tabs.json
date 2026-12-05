@@ -1,0 +1,12 @@
+[
+  { "action": "click", "role": "tab", "name": "Password" },
+  { "action": "snap", "label": "password" },
+  { "action": "press", "key": "ArrowLeft" },
+  { "action": "snap", "label": "arrow-left" },
+  { "action": "click", "role": "tab", "name": "Billing", "force": true },
+  { "action": "snap", "label": "disabled-click" },
+  { "action": "click", "role": "tab", "name": "Month" },
+  { "action": "wait", "ms": 60 },
+  { "action": "snap", "label": "mid-slide", "ms": 60 },
+  { "action": "snap", "label": "month" }
+]

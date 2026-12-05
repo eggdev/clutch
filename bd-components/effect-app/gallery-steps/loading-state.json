@@ -1,0 +1,35 @@
+[
+ {
+  "action": "snap",
+  "label": "before-start",
+  "ms": 100
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Start"
+ },
+ {
+  "action": "snap",
+  "label": "running-a",
+  "ms": 350
+ },
+ {
+  "action": "wait",
+  "ms": 1000
+ },
+ {
+  "action": "snap",
+  "label": "running-b",
+  "ms": 0
+ },
+ {
+  "action": "wait",
+  "ms": 1500
+ },
+ {
+  "action": "snap",
+  "label": "running-c",
+  "ms": 0
+ }
+]

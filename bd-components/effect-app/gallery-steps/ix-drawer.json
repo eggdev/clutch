@@ -1,0 +1,206 @@
+[
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Open filters"
+ },
+ {
+  "action": "snap",
+  "label": "open-mid",
+  "ms": 520
+ },
+ {
+  "action": "snap",
+  "label": "open"
+ },
+ {
+  "action": "press",
+  "key": "Tab"
+ },
+ {
+  "action": "snap",
+  "label": "tab-1"
+ },
+ {
+  "action": "press",
+  "key": "Tab"
+ },
+ {
+  "action": "press",
+  "key": "Tab"
+ },
+ {
+  "action": "press",
+  "key": "Tab"
+ },
+ {
+  "action": "press",
+  "key": "Tab"
+ },
+ {
+  "action": "snap",
+  "label": "tab-wrapped"
+ },
+ {
+  "action": "press",
+  "key": "Shift+Tab"
+ },
+ {
+  "action": "snap",
+  "label": "shift-tab-wrapped"
+ },
+ {
+  "action": "press",
+  "key": "Escape"
+ },
+ {
+  "action": "snap",
+  "label": "escape-mid",
+  "ms": 520
+ },
+ {
+  "action": "snap",
+  "label": "escape-closed"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Open menu"
+ },
+ {
+  "action": "snap",
+  "label": "menu-open"
+ },
+ {
+  "action": "click",
+  "selector": ".bg-black\\/25",
+  "nth": 1,
+  "force": true
+ },
+ {
+  "action": "snap",
+  "label": "scrim-closed"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Open filters"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Apply"
+ },
+ {
+  "action": "snap",
+  "label": "apply-closed"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Open filters"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Close panel"
+ },
+ {
+  "action": "snap",
+  "label": "x-closed"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Open filters"
+ },
+ {
+  "action": "snap",
+  "label": "reopen"
+ },
+ {
+  "action": "mouse",
+  "x": 1000,
+  "y": 24
+ },
+ {
+  "action": "down"
+ },
+ {
+  "action": "mouse",
+  "x": 1010,
+  "y": 24
+ },
+ {
+  "action": "wait",
+  "ms": 150
+ },
+ {
+  "action": "mouse",
+  "x": 1040,
+  "y": 24
+ },
+ {
+  "action": "wait",
+  "ms": 150
+ },
+ {
+  "action": "snap",
+  "label": "drag-held",
+  "ms": 50
+ },
+ {
+  "action": "up"
+ },
+ {
+  "action": "snap",
+  "label": "drag-returned"
+ },
+ {
+  "action": "mouse",
+  "x": 1000,
+  "y": 24
+ },
+ {
+  "action": "down"
+ },
+ {
+  "action": "mouse",
+  "x": 1050,
+  "y": 24
+ },
+ {
+  "action": "wait",
+  "ms": 150
+ },
+ {
+  "action": "mouse",
+  "x": 1110,
+  "y": 24
+ },
+ {
+  "action": "wait",
+  "ms": 150
+ },
+ {
+  "action": "mouse",
+  "x": 1180,
+  "y": 24
+ },
+ {
+  "action": "wait",
+  "ms": 150
+ },
+ {
+  "action": "snap",
+  "label": "drag-far",
+  "ms": 50
+ },
+ {
+  "action": "up"
+ },
+ {
+  "action": "snap",
+  "label": "drag-closed"
+ }
+]

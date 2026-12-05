@@ -5,3 +5,10 @@ title = "Clutch gitleaks config"
 
 [extend]
 useDefault = true
+
+# bd-components/effect-app/gallery-steps/ holds keyboard steps for the design-system
+# compare, such as "key": "Shift+ArrowUp". The default generic-api-key rule reads the
+# key names as secrets. The owner approved this path on 2026-12-05.
+[[allowlists]]
+description = "bd-components compare steps: keyboard key names, no secrets"
+paths = ['''^bd-components/effect-app/gallery-steps/[^/]+\.json$''']

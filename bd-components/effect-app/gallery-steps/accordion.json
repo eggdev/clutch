@@ -1,0 +1,143 @@
+[
+  {
+    "action": "click",
+    "role": "button",
+    "name": "Is it styled?"
+  },
+  {
+    "action": "snap",
+    "label": "single-switch"
+  },
+  {
+    "action": "click",
+    "role": "button",
+    "name": "Is it styled?"
+  },
+  {
+    "action": "snap",
+    "label": "single-collapsed"
+  },
+  {
+    "action": "focus",
+    "role": "button",
+    "name": "Is it accessible?"
+  },
+  {
+    "action": "press",
+    "key": "ArrowDown"
+  },
+  {
+    "action": "snap",
+    "label": "arrow-down",
+    "ms": 200
+  },
+  {
+    "action": "press",
+    "key": "End"
+  },
+  {
+    "action": "snap",
+    "label": "end",
+    "ms": 200
+  },
+  {
+    "action": "press",
+    "key": "ArrowDown"
+  },
+  {
+    "action": "snap",
+    "label": "arrow-wrap",
+    "ms": 200
+  },
+  {
+    "action": "press",
+    "key": "ArrowUp"
+  },
+  {
+    "action": "snap",
+    "label": "arrow-up-wrap",
+    "ms": 200
+  },
+  {
+    "action": "press",
+    "key": "Home"
+  },
+  {
+    "action": "press",
+    "key": "Enter"
+  },
+  {
+    "action": "snap",
+    "label": "enter-open"
+  },
+  {
+    "action": "press",
+    "key": "Space"
+  },
+  {
+    "action": "snap",
+    "label": "space-closed"
+  },
+  {
+    "action": "click",
+    "role": "button",
+    "name": "Multiple one"
+  },
+  {
+    "action": "click",
+    "role": "button",
+    "name": "Multiple two"
+  },
+  {
+    "action": "snap",
+    "label": "multiple-both"
+  },
+  {
+    "action": "click",
+    "role": "button",
+    "name": "Multiple one"
+  },
+  {
+    "action": "snap",
+    "label": "multiple-one-closed"
+  },
+  {
+    "action": "click",
+    "role": "button",
+    "name": "Not collapsible",
+    "force": true
+  },
+  {
+    "action": "snap",
+    "label": "locked-stays-open"
+  },
+  {
+    "action": "click",
+    "role": "button",
+    "name": "Disabled item",
+    "force": true
+  },
+  {
+    "action": "click",
+    "role": "button",
+    "name": "Last item"
+  },
+  {
+    "action": "snap",
+    "label": "locked-switched"
+  },
+  {
+    "action": "focus",
+    "role": "button",
+    "name": "Not collapsible"
+  },
+  {
+    "action": "press",
+    "key": "ArrowDown"
+  },
+  {
+    "action": "snap",
+    "label": "skip-disabled",
+    "ms": 200
+  }
+]

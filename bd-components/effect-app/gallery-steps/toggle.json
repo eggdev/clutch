@@ -1,0 +1,23 @@
+[
+  { "action": "press", "key": "Tab" },
+  { "action": "snap", "label": "tab-first-ring" },
+  { "action": "press", "key": "Space" },
+  { "action": "snap", "label": "space-on" },
+  { "action": "press", "key": "Tab" },
+  { "action": "press", "key": "Enter" },
+  { "action": "snap", "label": "enter-on" },
+  { "action": "click", "role": "button", "name": "Toggle bold" },
+  { "action": "snap", "label": "click-off-no-ring" },
+  { "action": "click", "role": "button", "name": "Toggle small" },
+  { "action": "snap", "label": "click-small-off" },
+  { "action": "click", "role": "button", "name": "Toggle controlled" },
+  { "action": "snap", "label": "controlled-on" },
+  { "action": "press", "key": "Shift+Tab" },
+  { "action": "snap", "label": "shift-tab-ring" },
+  { "action": "click", "role": "button", "name": "Toggle disabled", "force": true },
+  { "action": "snap", "label": "disabled-click" },
+  { "action": "hover", "role": "button", "name": "Toggle large" },
+  { "action": "snap", "label": "hover" },
+  { "action": "hover", "role": "button", "name": "Toggle italic" },
+  { "action": "snap", "label": "hover-outline" }
+]

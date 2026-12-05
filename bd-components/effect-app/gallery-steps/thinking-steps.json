@@ -1,0 +1,9 @@
+[
+  { "action": "snap", "label": "enter", "ms": 700 },
+  { "action": "click", "role": "button", "name": "Advance" },
+  { "action": "snap", "label": "advance", "ms": 700 },
+  { "action": "click", "role": "button", "name": "Advance" },
+  { "action": "snap", "label": "advance-2", "ms": 700 },
+  { "action": "click", "role": "button", "name": "Reset" },
+  { "action": "snap", "label": "reset", "ms": 700 }
+]

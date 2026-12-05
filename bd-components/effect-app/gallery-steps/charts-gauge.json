@@ -1,0 +1,12 @@
+[
+  { "action": "wait", "ms": 3000 },
+  { "action": "snap", "label": "settled", "ms": 300 },
+  { "action": "click", "role": "button", "name": "Low", "exact": true },
+  { "action": "snap", "label": "low-early", "ms": 150 },
+  { "action": "snap", "label": "low-settled", "ms": 2500 },
+  { "action": "click", "role": "button", "name": "High", "exact": true },
+  { "action": "snap", "label": "high-early", "ms": 150 },
+  { "action": "snap", "label": "high-settled", "ms": 2500 },
+  { "action": "click", "role": "button", "name": "Base", "exact": true },
+  { "action": "snap", "label": "base", "ms": 2500 }
+]

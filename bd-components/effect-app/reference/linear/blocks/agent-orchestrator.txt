@@ -1,0 +1,114 @@
+Lead and workers
+
+Set how many workers run at once, start the plan, and follow each worker until the summary is ready.
+
+Prepare the winter flu clinic at all five Fernhill sites
+
+5 sub-tasks, up to 2 workers at once
+
+Workers
+1
+2
+3
+4
+Run
+Lead agent
+Larch 2
+Ready to plan
+0s
+0
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+ tokens
+$0.00
+
+Run the goal and the lead writes a plan, then hands each item to a worker.
+
+Check vaccine stock at each site
+, Waiting
+Waiting for a free worker
+Larch 2 mini
+0
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+ tokens, $0.00
+Open Saturday sessions in the diary
+, Waiting
+Waiting for a free worker
+Larch 2 mini
+0
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+ tokens, $0.00
+Assign nurses to each session
+, Waiting
+Waiting for a free worker
+Larch 2 mini
+0
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+ tokens, $0.00
+Invite eligible patients
+, Waiting
+Waiting for a free worker
+Larch 2 mini
+0
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+ tokens, $0.00
+Write the front desk briefing
+, Waiting
+Waiting for a free worker
+Larch 2 mini
+0
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+ tokens, $0.00

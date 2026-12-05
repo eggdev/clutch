@@ -1,0 +1,169 @@
+Roles and permissions
+
+Decide what each role may do in a grid of permissions, then review and save the changes.
+
+Roles and permissions
+
+Harbour Street, 13 members across 5 roles
+
+AO
+TL
+PR
+JW
+MT
++8
+Permission	
+Owner
+1 person
+	
+Admin
+2 people
+	
+Practitioner
+6 people
+	
+Front desk
+3 people
+	
+Billing
+1 person
+
+
+Bookings
+4
+	
+	
+	
+	
+	
+
+
+View the schedule
+	
+	
+	
+	
+	
+
+
+Create bookings
+	
+	
+	
+	
+	
+
+
+Move or cancel bookings
+	
+	
+	
+	
+	
+
+
+Edit opening hours
+	
+	
+	
+	
+	
+
+
+Patients
+3
+	
+	
+	
+	
+	
+
+
+View patient records
+	
+	
+	
+	
+	
+
+
+Write treatment notes
+	
+	
+	
+	
+	
+
+
+Export records
+	
+	
+	
+	
+	
+
+
+Team
+3
+	
+	
+	
+	
+	
+
+
+Invite people
+	
+	
+	
+	
+	
+
+
+Change roles
+	
+	
+	
+	
+	
+
+
+Remove people
+	
+	
+	
+	
+	
+
+
+Billing
+3
+	
+	
+	
+	
+	
+
+
+View invoices
+	
+	
+	
+	
+	
+
+
+Issue refunds
+	
+	
+	
+	
+	
+
+
+Manage the plan
+	
+	
+	
+	
+	

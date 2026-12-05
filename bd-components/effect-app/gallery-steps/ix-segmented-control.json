@@ -1,0 +1,20 @@
+[
+  { "action": "click", "role": "radio", "name": "Month" },
+  { "action": "wait", "ms": 60 },
+  { "action": "snap", "label": "month-mid", "ms": 40 },
+  { "action": "snap", "label": "month" },
+  { "action": "press", "key": "ArrowRight" },
+  { "action": "snap", "label": "year" },
+  { "action": "press", "key": "Home" },
+  { "action": "snap", "label": "home" },
+  { "action": "click", "role": "radio", "name": "Grid" },
+  { "action": "snap", "label": "grid" },
+  { "action": "click", "role": "radio", "name": "Board", "force": true },
+  { "action": "snap", "label": "disabled-click" },
+  { "action": "hover", "role": "radio", "name": "Map" },
+  { "action": "snap", "label": "hover-map" },
+  { "action": "press", "key": "ArrowRight" },
+  { "action": "snap", "label": "key-skip-disabled" },
+  { "action": "press", "key": "End" },
+  { "action": "snap", "label": "end" }
+]

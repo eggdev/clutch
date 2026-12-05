@@ -1,0 +1,14 @@
+Prompt box
+
+Write a request with commands, mentions and files, pick a model and effort, and send it.
+
+What should Fern help with today?
+Web search
+Extended thinking
+Juniper 3
+Medium
+
+Summarise Priya Nair's last three visits
+Find a Friday slot for a knee follow-up
+Draft a running-late text for Dr. Osei's patients
+Which rooms sit empty on Wednesday afternoons?

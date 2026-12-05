@@ -1,0 +1,5 @@
+[
+  { "action": "snap", "label": "initial" },
+  { "action": "hover", "role": "link", "name": "Components" },
+  { "action": "snap", "label": "hover-link" }
+]

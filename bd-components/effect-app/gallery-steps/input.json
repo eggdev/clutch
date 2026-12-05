@@ -1,0 +1,7 @@
+[
+  { "action": "snap", "label": "initial" },
+  { "action": "focus", "placeholder": "Email" },
+  { "action": "snap", "label": "focused" },
+  { "action": "type", "placeholder": "Email", "value": "ava@example.com" },
+  { "action": "snap", "label": "typed" }
+]

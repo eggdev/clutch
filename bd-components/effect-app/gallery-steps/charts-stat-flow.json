@@ -1,0 +1,11 @@
+[
+  { "action": "wait", "ms": 2000 },
+  { "action": "snap", "label": "settled", "ms": 300 },
+  { "action": "click", "role": "button", "name": "Shuffle", "exact": true },
+  { "action": "snap", "label": "shuffle-early", "ms": 150 },
+  { "action": "snap", "label": "shuffle-mid", "ms": 300 },
+  { "action": "snap", "label": "shuffle-settled", "ms": 2000 },
+  { "action": "click", "role": "button", "name": "Base", "exact": true },
+  { "action": "snap", "label": "base-early", "ms": 150 },
+  { "action": "snap", "label": "base", "ms": 2000 }
+]

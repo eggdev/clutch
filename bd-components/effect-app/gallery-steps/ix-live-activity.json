@@ -1,0 +1,144 @@
+[
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Start"
+ },
+ {
+  "action": "snap",
+  "label": "enter-mid",
+  "ms": 0
+ },
+ {
+  "action": "snap",
+  "label": "peek",
+  "ms": 500
+ },
+ {
+  "action": "snap",
+  "label": "compact",
+  "ms": 2800
+ },
+ {
+  "action": "hover",
+  "selector": "[role=region] > div"
+ },
+ {
+  "action": "snap",
+  "label": "hover",
+  "ms": 700
+ },
+ {
+  "action": "mouse",
+  "x": 700,
+  "y": 400
+ },
+ {
+  "action": "snap",
+  "label": "leave",
+  "ms": 900
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Progress"
+ },
+ {
+  "action": "snap",
+  "label": "progress-peek",
+  "ms": 800
+ },
+ {
+  "action": "snap",
+  "label": "progress-compact",
+  "ms": 2800
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Succeed"
+ },
+ {
+  "action": "snap",
+  "label": "success-mid",
+  "ms": 120
+ },
+ {
+  "action": "snap",
+  "label": "success-peek",
+  "ms": 800
+ },
+ {
+  "action": "snap",
+  "label": "success-compact",
+  "ms": 2800
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Fail"
+ },
+ {
+  "action": "snap",
+  "label": "error",
+  "ms": 900
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Retry"
+ },
+ {
+  "action": "snap",
+  "label": "retry",
+  "ms": 900
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Fail"
+ },
+ {
+  "action": "focus",
+  "selector": "button[aria-label='Dismiss activity']"
+ },
+ {
+  "action": "snap",
+  "label": "error-focus",
+  "ms": 500
+ },
+ {
+  "action": "press",
+  "key": "Escape"
+ },
+ {
+  "action": "snap",
+  "label": "exit-mid",
+  "ms": 60
+ },
+ {
+  "action": "snap",
+  "label": "gone",
+  "ms": 900
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Start"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Succeed"
+ },
+ {
+  "action": "snap",
+  "label": "linger-pending",
+  "ms": 1000
+ },
+ {
+  "action": "snap",
+  "label": "linger-gone",
+  "ms": 5400
+ }
+]

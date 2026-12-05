@@ -1,0 +1,347 @@
+[
+  {
+    "action": "hover",
+    "role": "button",
+    "name": "Top"
+  },
+  {
+    "action": "snap",
+    "label": "before-delay",
+    "ms": 400
+  },
+  {
+    "action": "snap",
+    "label": "top-open",
+    "ms": 600
+  },
+  {
+    "action": "hover",
+    "role": "button",
+    "name": "Right"
+  },
+  {
+    "action": "mouse",
+    "x": 463,
+    "y": 155
+  },
+  {
+    "action": "mouse",
+    "x": 465,
+    "y": 156
+  },
+  {
+    "action": "snap",
+    "label": "right-skip-delay",
+    "ms": 300
+  },
+  {
+    "action": "mouse",
+    "x": 900,
+    "y": 600
+  },
+  {
+    "action": "mouse",
+    "x": 905,
+    "y": 603
+  },
+  {
+    "action": "snap",
+    "label": "right-closed",
+    "ms": 700
+  },
+  {
+    "action": "hover",
+    "role": "button",
+    "name": "Bottom"
+  },
+  {
+    "action": "snap",
+    "label": "bottom-open",
+    "ms": 1000
+  },
+  {
+    "action": "hover",
+    "role": "button",
+    "name": "Left"
+  },
+  {
+    "action": "mouse",
+    "x": 690,
+    "y": 155
+  },
+  {
+    "action": "mouse",
+    "x": 692,
+    "y": 156
+  },
+  {
+    "action": "snap",
+    "label": "left-skip-delay",
+    "ms": 300
+  },
+  {
+    "action": "mouse",
+    "x": 900,
+    "y": 600
+  },
+  {
+    "action": "mouse",
+    "x": 905,
+    "y": 603
+  },
+  {
+    "action": "snap",
+    "label": "left-closed",
+    "ms": 700
+  },
+  {
+    "action": "hover",
+    "role": "button",
+    "name": "Align start"
+  },
+  {
+    "action": "snap",
+    "label": "align-start",
+    "ms": 1000
+  },
+  {
+    "action": "mouse",
+    "x": 900,
+    "y": 600
+  },
+  {
+    "action": "mouse",
+    "x": 905,
+    "y": 603
+  },
+  {
+    "action": "wait",
+    "ms": 700
+  },
+  {
+    "action": "hover",
+    "role": "button",
+    "name": "Align end"
+  },
+  {
+    "action": "mouse",
+    "x": 521,
+    "y": 287
+  },
+  {
+    "action": "mouse",
+    "x": 523,
+    "y": 288
+  },
+  {
+    "action": "snap",
+    "label": "align-end",
+    "ms": 1000
+  },
+  {
+    "action": "press",
+    "key": "Escape"
+  },
+  {
+    "action": "snap",
+    "label": "escape-closed",
+    "ms": 500
+  },
+  {
+    "action": "mouse",
+    "x": 900,
+    "y": 600
+  },
+  {
+    "action": "mouse",
+    "x": 905,
+    "y": 603
+  },
+  {
+    "action": "press",
+    "key": "Tab"
+  },
+  {
+    "action": "snap",
+    "label": "focus-open",
+    "ms": 400
+  },
+  {
+    "action": "press",
+    "key": "Tab"
+  },
+  {
+    "action": "snap",
+    "label": "focus-next",
+    "ms": 400
+  },
+  {
+    "action": "click",
+    "role": "button",
+    "name": "Right"
+  },
+  {
+    "action": "snap",
+    "label": "click-closed",
+    "ms": 500
+  },
+  {
+    "action": "hover",
+    "role": "button",
+    "name": "Slow exit",
+    "exact": true
+  },
+  {
+    "action": "snap",
+    "label": "slow-open",
+    "ms": 1000
+  },
+  {
+    "action": "mouse",
+    "x": 900,
+    "y": 600
+  },
+  {
+    "action": "mouse",
+    "x": 905,
+    "y": 603
+  },
+  {
+    "action": "snap",
+    "label": "slow-exit-mid",
+    "ms": 250
+  },
+  {
+    "action": "snap",
+    "label": "slow-closed",
+    "ms": 900
+  },
+  {
+    "action": "hover",
+    "role": "button",
+    "name": "State",
+    "exact": true
+  },
+  {
+    "action": "snap",
+    "label": "state-delayed-open",
+    "ms": 1000
+  },
+  {
+    "action": "mouse",
+    "x": 900,
+    "y": 600
+  },
+  {
+    "action": "mouse",
+    "x": 905,
+    "y": 603
+  },
+  {
+    "action": "mouse",
+    "x": 496,
+    "y": 418
+  },
+  {
+    "action": "snap",
+    "label": "rehover-during-exit-stays-closed",
+    "ms": 700
+  },
+  {
+    "action": "mouse",
+    "x": 900,
+    "y": 600
+  },
+  {
+    "action": "mouse",
+    "x": 905,
+    "y": 603
+  },
+  {
+    "action": "wait",
+    "ms": 900
+  },
+  {
+    "action": "hover",
+    "role": "button",
+    "name": "State",
+    "exact": true
+  },
+  {
+    "action": "snap",
+    "label": "state-reopens-delayed",
+    "ms": 1000
+  },
+  {
+    "action": "mouse",
+    "x": 900,
+    "y": 600
+  },
+  {
+    "action": "mouse",
+    "x": 905,
+    "y": 603
+  },
+  {
+    "action": "wait",
+    "ms": 300
+  },
+  {
+    "action": "hover",
+    "role": "button",
+    "name": "Slow exit",
+    "exact": true
+  },
+  {
+    "action": "mouse",
+    "x": 376,
+    "y": 419
+  },
+  {
+    "action": "snap",
+    "label": "skip-window-instant-open",
+    "ms": 400
+  },
+  {
+    "action": "mouse",
+    "x": 900,
+    "y": 600
+  },
+  {
+    "action": "mouse",
+    "x": 905,
+    "y": 603
+  },
+  {
+    "action": "wait",
+    "ms": 900
+  },
+  {
+    "action": "focus",
+    "role": "button",
+    "name": "Align end",
+    "exact": true
+  },
+  {
+    "action": "press",
+    "key": "Tab"
+  },
+  {
+    "action": "press",
+    "key": "Tab"
+  },
+  {
+    "action": "snap",
+    "label": "focus-instant-open",
+    "ms": 600
+  },
+  {
+    "action": "press",
+    "key": "Tab"
+  },
+  {
+    "action": "snap",
+    "label": "focus-left",
+    "ms": 600
+  }
+]

@@ -1,0 +1,52 @@
+Evaluation run
+
+Run the test cases on a new version, compare its score with the current one, and triage what got worse.
+
+Booking assistant
+
+v14 against v13, 96 test cases
+
+Larch 3 preview
+against
+Larch 2
+graded by
+Larch judge
+
+Run suite
+Score
+
+Not run yet
+
+Larch 2 scored 90.6%
+
+Last 6 runs
+
+v8
+v13
+
+Cost
+About $2.02
+Time
+About 2m 14s
+
+0 of 96 cases
+Passed
+Failed
+Rescheduling
+Not run
+Cancellations
+Not run
+Insurance questions
+Not run
+Opening hours
+Not run
+New patients
+Not run
+Tone and safety
+Not run
+Changes against Larch 2
+All 0
+Worse 0
+Fixed 0
+
+Run the suite to see which cases changed.

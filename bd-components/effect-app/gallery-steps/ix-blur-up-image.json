@@ -1,0 +1,7 @@
+[
+  { "action": "click", "text": "Reload first image" },
+  { "action": "snap", "label": "reloading", "ms": 200 },
+  { "action": "snap", "label": "reloaded" },
+  { "action": "click", "text": "Remount all" },
+  { "action": "snap", "label": "remounted" }
+]

@@ -23,7 +23,7 @@ test('pre-commit scans for secrets, lints, formats, then typechecks the staged t
     stagedCommands(['/repo/tools/a b.ts', '/repo/apps/web/app.css', '/repo/README.md'], '/repo'),
   ).toEqual([
     'gitleaks git --staged --redact --no-banner',
-    'oxlint --fix "/repo/tools/a b.ts"',
+    'oxlint --fix --no-error-on-unmatched-pattern "/repo/tools/a b.ts"',
     'stylelint --fix "/repo/apps/web/app.css"',
     'oxfmt --no-error-on-unmatched-pattern "/repo/tools/a b.ts" "/repo/apps/web/app.css" "/repo/README.md"',
     'bun install --frozen-lockfile',

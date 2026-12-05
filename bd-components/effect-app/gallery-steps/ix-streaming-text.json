@@ -1,0 +1,14 @@
+[
+  { "action": "snap", "label": "before-start", "ms": 100 },
+  { "action": "click", "role": "button", "name": "Start" },
+  { "action": "snap", "label": "stream-mid", "ms": 700 },
+  { "action": "snap", "label": "streamed", "ms": 2600 },
+  { "action": "click", "role": "button", "name": "Skip to the end" },
+  { "action": "snap", "label": "skip-mid", "ms": 220 },
+  { "action": "snap", "label": "skipped", "ms": 900 },
+  { "action": "click", "role": "button", "name": "Replay Checklist answer" },
+  { "action": "snap", "label": "replay-mid", "ms": 700 },
+  { "action": "click", "role": "button", "name": "Skip to the end" },
+  { "action": "snap", "label": "replay-skip-mid", "ms": 220 },
+  { "action": "snap", "label": "replay-done", "ms": 900 }
+]

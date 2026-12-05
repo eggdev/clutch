@@ -1,0 +1,20 @@
+[
+  { "action": "wait", "ms": 2500 },
+  { "action": "snap", "label": "settled", "ms": 300 },
+  { "action": "mouse", "x": 500, "y": 151 },
+  { "action": "snap", "label": "hover-top", "ms": 1500 },
+  { "action": "mouse", "x": 500, "y": 301 },
+  { "action": "snap", "label": "hover-mid", "ms": 1500 },
+  { "action": "mouse", "x": 800, "y": 501 },
+  { "action": "snap", "label": "hover-bottom", "ms": 1500 },
+  { "action": "mouse", "x": 1200, "y": 780 },
+  { "action": "snap", "label": "chart-left", "ms": 1500 },
+  { "action": "hover", "selector": ".legend-container > div", "nth": 1 },
+  { "action": "snap", "label": "legend-mobile", "ms": 1500 },
+  { "action": "mouse", "x": 1200, "y": 780 },
+  { "action": "click", "role": "button", "name": "Shuffle", "exact": true },
+  { "action": "snap", "label": "shuffle", "ms": 1500 },
+  { "action": "click", "role": "button", "name": "Replay", "exact": true },
+  { "action": "snap", "label": "replay-early", "ms": 150 },
+  { "action": "snap", "label": "replay-settled", "ms": 2500 }
+]

@@ -1,0 +1,145 @@
+[
+  {
+    "action": "press",
+    "key": "Tab"
+  },
+  {
+    "action": "snap",
+    "label": "tab-first-ring"
+  },
+  {
+    "action": "press",
+    "key": "Space"
+  },
+  {
+    "action": "snap",
+    "label": "space-on"
+  },
+  {
+    "action": "press",
+    "key": "Tab"
+  },
+  {
+    "action": "snap",
+    "label": "tab-second-ring"
+  },
+  {
+    "action": "press",
+    "key": "Enter"
+  },
+  {
+    "action": "snap",
+    "label": "enter-ignored"
+  },
+  {
+    "action": "click",
+    "role": "checkbox",
+    "name": "Accept terms"
+  },
+  {
+    "action": "snap",
+    "label": "click-off-no-ring"
+  },
+  {
+    "action": "click",
+    "text": "Newsletter"
+  },
+  {
+    "action": "snap",
+    "label": "label-click"
+  },
+  {
+    "action": "press",
+    "key": "Tab"
+  },
+  {
+    "action": "press",
+    "key": "Space"
+  },
+  {
+    "action": "snap",
+    "label": "controlled-on"
+  },
+  {
+    "action": "press",
+    "key": "Shift+Tab"
+  },
+  {
+    "action": "snap",
+    "label": "shift-tab-back"
+  },
+  {
+    "action": "click",
+    "role": "checkbox",
+    "name": "Disabled",
+    "force": true
+  },
+  {
+    "action": "snap",
+    "label": "disabled-click"
+  },
+  {
+    "action": "hover",
+    "role": "checkbox",
+    "name": "Newsletter"
+  },
+  {
+    "action": "snap",
+    "label": "hover"
+  },
+  {
+    "action": "click",
+    "role": "checkbox",
+    "name": "Indeterminate",
+    "exact": true
+  },
+  {
+    "action": "snap",
+    "label": "indeterminate-click-checks"
+  },
+  {
+    "action": "click",
+    "role": "checkbox",
+    "name": "Child A"
+  },
+  {
+    "action": "snap",
+    "label": "parent-mixed"
+  },
+  {
+    "action": "click",
+    "role": "checkbox",
+    "name": "Child B"
+  },
+  {
+    "action": "snap",
+    "label": "parent-all"
+  },
+  {
+    "action": "click",
+    "role": "checkbox",
+    "name": "Select all"
+  },
+  {
+    "action": "snap",
+    "label": "parent-clear"
+  },
+  {
+    "action": "click",
+    "role": "checkbox",
+    "name": "Select all"
+  },
+  {
+    "action": "snap",
+    "label": "parent-select-all"
+  },
+  {
+    "action": "click",
+    "role": "checkbox",
+    "name": "Child A"
+  },
+  {
+    "action": "snap",
+    "label": "child-a-off"
+  }
+]

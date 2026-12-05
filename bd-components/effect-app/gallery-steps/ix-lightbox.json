@@ -1,0 +1,285 @@
+[
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Open image"
+ },
+ {
+  "action": "snap",
+  "label": "open-mid",
+  "ms": 620
+ },
+ {
+  "action": "snap",
+  "label": "open"
+ },
+ {
+  "action": "press",
+  "key": "+"
+ },
+ {
+  "action": "snap",
+  "label": "zoom-key-mid",
+  "ms": 380
+ },
+ {
+  "action": "snap",
+  "label": "zoom-key"
+ },
+ {
+  "action": "press",
+  "key": "ArrowRight"
+ },
+ {
+  "action": "snap",
+  "label": "pan-right"
+ },
+ {
+  "action": "press",
+  "key": "ArrowDown"
+ },
+ {
+  "action": "snap",
+  "label": "pan-down"
+ },
+ {
+  "action": "press",
+  "key": "-"
+ },
+ {
+  "action": "snap",
+  "label": "zoom-out"
+ },
+ {
+  "action": "press",
+  "key": "+"
+ },
+ {
+  "action": "press",
+  "key": "0"
+ },
+ {
+  "action": "snap",
+  "label": "home-mid",
+  "ms": 520
+ },
+ {
+  "action": "snap",
+  "label": "home"
+ },
+ {
+  "action": "dblclick",
+  "selector": "[role=dialog] img"
+ },
+ {
+  "action": "snap",
+  "label": "dblclick-mid",
+  "ms": 120
+ },
+ {
+  "action": "snap",
+  "label": "dblclick-zoomed"
+ },
+ {
+  "action": "mouse",
+  "x": 640,
+  "y": 400
+ },
+ {
+  "action": "down"
+ },
+ {
+  "action": "mouse",
+  "x": 700,
+  "y": 440,
+  "steps": 5
+ },
+ {
+  "action": "snap",
+  "label": "dragging"
+ },
+ {
+  "action": "up"
+ },
+ {
+  "action": "snap",
+  "label": "dropped"
+ },
+ {
+  "action": "press",
+  "key": "Escape"
+ },
+ {
+  "action": "snap",
+  "label": "escape-home-mid",
+  "ms": 560
+ },
+ {
+  "action": "snap",
+  "label": "escape-home"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Zoom in"
+ },
+ {
+  "action": "snap",
+  "label": "button-zoomed"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Zoom out"
+ },
+ {
+  "action": "snap",
+  "label": "button-home"
+ },
+ {
+  "action": "press",
+  "key": "Escape"
+ },
+ {
+  "action": "snap",
+  "label": "closing-mid",
+  "ms": 620
+ },
+ {
+  "action": "snap",
+  "label": "closed"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Open image"
+ },
+ {
+  "action": "snap",
+  "label": "reopened"
+ },
+ {
+  "action": "press",
+  "key": "Tab"
+ },
+ {
+  "action": "snap",
+  "label": "tab-zoom-focus"
+ },
+ {
+  "action": "press",
+  "key": "Tab"
+ },
+ {
+  "action": "snap",
+  "label": "tab-close-focus"
+ },
+ {
+  "action": "press",
+  "key": "Enter"
+ },
+ {
+  "action": "snap",
+  "label": "closed-by-button"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Open image"
+ },
+ {
+  "action": "mouse",
+  "x": 40,
+  "y": 400
+ },
+ {
+  "action": "down"
+ },
+ {
+  "action": "up"
+ },
+ {
+  "action": "snap",
+  "label": "scrim-close-mid",
+  "ms": 620
+ },
+ {
+  "action": "snap",
+  "label": "scrim-closed"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Open image"
+ },
+ {
+  "action": "snap",
+  "label": "wheel-open",
+  "ms": 900
+ },
+ {
+  "action": "mouse",
+  "x": 760,
+  "y": 330
+ },
+ {
+  "action": "wheel",
+  "dy": -300
+ },
+ {
+  "action": "snap",
+  "label": "wheel-in-mid",
+  "ms": 120
+ },
+ {
+  "action": "snap",
+  "label": "wheel-in",
+  "ms": 700
+ },
+ {
+  "action": "wheel",
+  "dy": -300
+ },
+ {
+  "action": "snap",
+  "label": "wheel-in-more",
+  "ms": 700
+ },
+ {
+  "action": "mouse",
+  "x": 520,
+  "y": 460
+ },
+ {
+  "action": "wheel",
+  "dy": 500
+ },
+ {
+  "action": "snap",
+  "label": "wheel-out-mid",
+  "ms": 120
+ },
+ {
+  "action": "snap",
+  "label": "wheel-out",
+  "ms": 700
+ },
+ {
+  "action": "wheel",
+  "dy": 900
+ },
+ {
+  "action": "snap",
+  "label": "wheel-home",
+  "ms": 900
+ },
+ {
+  "action": "press",
+  "key": "Escape"
+ },
+ {
+  "action": "snap",
+  "label": "wheel-closed",
+  "ms": 900
+ }
+]

@@ -1,0 +1,114 @@
+Pivot builder
+
+Place fields in rows, columns, filters and values, and read the totals the table works out.
+
+Bookings pivot
+
+August to October, five clinics
+
+Swap
+rows and columns
+Clear
+the table
+Download
+data
+Group by
+Clinic
+rows
+Visit type
+rows
+Channel
+filters
+Month
+columns
+Figures
+Bookings
+values
+Revenue
+
+Drag a field into a box, or open its menu to place it.
+
+Filters
+Channel
+3 of 3
+Columns
+Month
+Rows
+Clinic
+Visit type
+Values
+Bookings
+
+5,398 bookings in total.
+
+Bookings by clinic, then visit type, with a column for each month. Grand total: 5,398 bookings.
+
+Shade cells
+Clinic, then Visit type	Aug	Sep	Oct	Total
+Bookings	Bookings	Bookings	Bookings
+
+Harbour Street
+subtotal
+	452	487	550	1,489
+
+First visit
+	125	152	167	444
+
+Follow-up
+	235	226	266	727
+
+Treatment
+	92	109	117	318
+
+Mill Lane
+subtotal
+	358	407	495	1,260
+
+First visit
+	97	122	149	368
+
+Follow-up
+	190	200	248	638
+
+Treatment
+	71	85	98	254
+
+Northgate
+subtotal
+	320	364	387	1,071
+
+First visit
+	89	111	123	323
+
+Follow-up
+	168	174	182	524
+
+Treatment
+	63	79	82	224
+
+Orchard Road
+subtotal
+	257	284	335	876
+
+First visit
+	77	84	92	253
+
+Follow-up
+	123	137	173	433
+
+Treatment
+	57	63	70	190
+
+The Quay
+subtotal
+	219	218	265	702
+
+First visit
+	64	66	74	204
+
+Follow-up
+	113	103	138	354
+
+Treatment
+	42	49	53	144
+Grand total	1,606	1,760	2,032	5,398

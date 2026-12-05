@@ -1,0 +1,19 @@
+[
+  { "action": "snap", "label": "idle" },
+  { "action": "hover", "role": "button", "name": "Products" },
+  { "action": "snap", "label": "products-enter", "ms": 90 },
+  { "action": "snap", "label": "products-open", "ms": 900 },
+  { "action": "hover", "role": "button", "name": "Solutions" },
+  { "action": "snap", "label": "to-solutions-mid", "ms": 230 },
+  { "action": "snap", "label": "solutions-open", "ms": 900 },
+  { "action": "hover", "role": "button", "name": "Products" },
+  { "action": "snap", "label": "to-products-mid", "ms": 230 },
+  { "action": "snap", "label": "products-again", "ms": 900 },
+  { "action": "hover", "text": "Hosting", "exact": true },
+  { "action": "snap", "label": "link-hover", "ms": 400 },
+  { "action": "mouse", "x": 1000, "y": 700 },
+  { "action": "snap", "label": "leave-mid", "ms": 70 },
+  { "action": "snap", "label": "closed", "ms": 900 },
+  { "action": "hover", "role": "button", "name": "Resources" },
+  { "action": "snap", "label": "resources-open", "ms": 900 }
+]

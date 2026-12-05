@@ -1,0 +1,18 @@
+[
+  { "action": "snap", "label": "before-start", "ms": 100 },
+  { "action": "click", "role": "button", "name": "Start" },
+  { "action": "snap", "label": "t300-entering", "ms": 200 },
+  { "action": "snap", "label": "t2600-index-open", "ms": 2000 },
+  { "action": "snap", "label": "t4600-draft-failed", "ms": 1900 },
+  { "action": "snap", "label": "t6500-draft-done", "ms": 1800 },
+  { "action": "click", "role": "button", "name": "Verified vendor records", "nth": 0 },
+  { "action": "snap", "label": "capsule-verified-open", "ms": 800 },
+  { "action": "hover", "role": "button", "name": "Draft supplier emails", "nth": 0 },
+  { "action": "snap", "label": "hover-draft-capsule", "ms": 400 },
+  { "action": "click", "role": "button", "name": "Build reorder task list", "nth": 0 },
+  { "action": "snap", "label": "capsule-index-closed", "ms": 800 },
+  { "action": "click", "role": "button", "name": "Draft supplier emails", "nth": 1 },
+  { "action": "snap", "label": "list-draft-open", "ms": 800 },
+  { "action": "click", "role": "button", "name": "Verified vendor records", "nth": 1 },
+  { "action": "snap", "label": "list-verified-open", "ms": 800 }
+]

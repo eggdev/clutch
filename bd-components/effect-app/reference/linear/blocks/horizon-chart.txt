@@ -1,0 +1,69 @@
+Horizon chart
+
+Scan twelve daily series at once, each folded into bands above and below its average.
+
+Bookings by appointment type
+
+Each day against its own average
+
+Sort
+Name
+Peak
+Latest
+Bands
+1
+2
+3
+4
+Above
+0–20%
+20–40%
+40%+
+Below
+0–20%
+20–40%
+40%+
+
+Oct 31: 5 of 12 types above their average. Highest: Eye test, 27 bookings, 22% above. Lowest: Physiotherapy, 19 bookings, 50% below.
+
+Type
+Aug 9
+Sep 19
+Oct 31
+Latest
+Blood test
++5%
+5% above
+Check-up
+−26%
+26% below
+Counselling
+−9%
+9% below
+Dental hygiene
++2%
+2% above
+Eye test
++22%
+22% above
+Follow-up
++4%
+4% above
+Hearing test
+−16%
+16% below
+Nutrition
+−23%
+23% below
+Physiotherapy
+−50%
+50% below
+Podiatry
++16%
+16% above
+Skin check
+−43%
+43% below
+Vaccination
+−48%
+48% below

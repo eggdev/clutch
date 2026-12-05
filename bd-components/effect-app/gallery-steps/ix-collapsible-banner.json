@@ -1,0 +1,23 @@
+[
+  { "action": "click", "role": "button", "name": "Scheduled maintenance on Friday" },
+  { "action": "snap", "label": "fold-mid", "ms": 420 },
+  { "action": "snap", "label": "folded" },
+  { "action": "click", "role": "button", "name": "Scheduled maintenance on Friday" },
+  { "action": "snap", "label": "expand-mid", "ms": 420 },
+  { "action": "snap", "label": "expanded" },
+  { "action": "press", "key": "Escape" },
+  { "action": "snap", "label": "escape-fold" },
+  { "action": "click", "role": "button", "name": "New guest parking policy" },
+  { "action": "snap", "label": "parking-open-mid", "ms": 420 },
+  { "action": "snap", "label": "parking-open" },
+  { "action": "hover", "role": "button", "name": "Dismiss notice", "nth": 1 },
+  { "action": "snap", "label": "dismiss-hover" },
+  { "action": "click", "role": "button", "name": "Dismiss notice", "nth": 1 },
+  { "action": "snap", "label": "dismiss-mid", "ms": 420 },
+  { "action": "snap", "label": "dismissed" },
+  { "action": "click", "role": "button", "name": "Dismiss notice", "nth": 0 },
+  { "action": "snap", "label": "all-dismissed" },
+  { "action": "click", "role": "button", "name": "Restore" },
+  { "action": "snap", "label": "restore-mid", "ms": 420 },
+  { "action": "snap", "label": "restored" }
+]

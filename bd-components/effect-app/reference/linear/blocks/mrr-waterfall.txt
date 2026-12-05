@@ -1,0 +1,194 @@
+Revenue bridge
+
+Follow revenue from the start of a period to its end, and open the accounts behind each move.
+
+Revenue bridge
+
+Recurring revenue, September 2026
+
+Jul
+Aug
+Sep
+Q3
+Dollars
+Percent
+Ending revenue
+$17,229
+$
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+,
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+Up
+1.9%
+Kept plus upgrades
+97.2
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+.
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+%
+Revenue kept
+94.1
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+.
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+%
+Gain to loss
+1.3
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+.
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+×
+
+Revenue rose from $16,901 to $17,229.
+
+Recurring revenue rose from $16,901 to $17,229 in September 2026. Accounts added $1,324 and removed $996.
+
+Start
+$16,901
+New
+4 accounts, Amount +$746, Percent of start +4.4%, Total after $17,647
++$746
+Upgrades
+3 accounts, Amount +$529, Percent of start +3.1%, Total after $18,176
++$529
+Returned
+1 account, Amount +$49, Percent of start +0.3%, Total after $18,225
++$49
+Downgrades
+2 accounts, Amount −$350, Percent of start −2.1%, Total after $17,875
+−$350
+Left
+4 accounts, Amount −$646, Percent of start −3.8%, Total after $17,229
+−$646
+End
+$17,229
+$16,000
+$18,000
+New accounts
+Account	Plan	Change
+Calder Physio	Group	+$399
+Dovecote Clinic	Practice	+$149
+Elmstead Eye Care	Practice	+$149
+Fenwick Road Practice	Solo	+$49

@@ -1,0 +1,10 @@
+[
+  { "action": "hover", "selector": "a[href$='1706.03762']", "nth": 0 },
+  { "action": "snap", "label": "tooltip-1", "ms": 500 },
+  { "action": "hover", "selector": "a[href$='2009.06732']", "nth": 0 },
+  { "action": "snap", "label": "tooltip-2", "ms": 500 },
+  { "action": "hover", "selector": "a[href$='1706.03762']", "nth": 1 },
+  { "action": "snap", "label": "footer-hover", "ms": 500 },
+  { "action": "mouse", "x": 900, "y": 600 },
+  { "action": "snap", "label": "idle", "ms": 500 }
+]

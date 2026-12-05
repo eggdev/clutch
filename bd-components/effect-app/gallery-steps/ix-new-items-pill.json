@@ -1,0 +1,143 @@
+[
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Add item"
+ },
+ {
+  "action": "snap",
+  "label": "added-at-top",
+  "ms": 600
+ },
+ {
+  "action": "focus",
+  "selector": "[tabindex='0']"
+ },
+ {
+  "action": "press",
+  "key": "PageDown"
+ },
+ {
+  "action": "wait",
+  "ms": 600
+ },
+ {
+  "action": "snap",
+  "label": "scrolled",
+  "ms": 300
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Add item"
+ },
+ {
+  "action": "snap",
+  "label": "pill-mid",
+  "ms": 40
+ },
+ {
+  "action": "snap",
+  "label": "pill",
+  "ms": 600
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Add item"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Add item"
+ },
+ {
+  "action": "snap",
+  "label": "pill-3",
+  "ms": 900
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "3 new items"
+ },
+ {
+  "action": "snap",
+  "label": "jump-late",
+  "ms": 500
+ },
+ {
+  "action": "snap",
+  "label": "jumped",
+  "ms": 1200
+ },
+ {
+  "action": "focus",
+  "selector": "[tabindex='0']"
+ },
+ {
+  "action": "press",
+  "key": "End"
+ },
+ {
+  "action": "wait",
+  "ms": 800
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Add item"
+ },
+ {
+  "action": "snap",
+  "label": "pill-again",
+  "ms": 900
+ },
+ {
+  "action": "hover",
+  "role": "button",
+  "name": "1 new item"
+ },
+ {
+  "action": "snap",
+  "label": "pill-hover",
+  "ms": 300
+ },
+ {
+  "action": "focus",
+  "selector": "[tabindex='0']"
+ },
+ {
+  "action": "press",
+  "key": "End"
+ },
+ {
+  "action": "wait",
+  "ms": 800
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Add item"
+ },
+ {
+  "action": "snap",
+  "label": "pill-before-jump",
+  "ms": 600
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Jump to top"
+ },
+ {
+  "action": "snap",
+  "label": "jump-api-mid",
+  "ms": 150
+ },
+ {
+  "action": "snap",
+  "label": "jump-api",
+  "ms": 1200
+ }
+]

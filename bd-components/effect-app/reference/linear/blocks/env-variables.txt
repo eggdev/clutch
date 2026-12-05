@@ -1,0 +1,63 @@
+Environment variables
+
+Set each key per environment, import a .env file, and compare environments.
+
+Environment variables
+
+booking-api, 6 keys in 3 environments
+
+Import .env
+Add variable
+Search keys
+Variables
+Compare
+DATABASE_URL
+, sensitive, write-only
+
+Priya Natarajan, 3 days ago
+
+Write-only value
+Dev
+Prev
+Prod
+BOOKING_PAGE_URL
+
+Tom Okafor, 2 weeks ago
+
+••••••••••••
+Dev
+Prev
+Prod
+REMINDER_HOURS_BEFORE
+
+Ana Ruiz, 1 month ago
+
+••••••••••••
+Dev
+Prev
+Prod
+SMS_SENDER_KEY
+, sensitive, write-only
+
+Priya Natarajan, 5 days ago
+
+Write-only value
+Dev
+Prev
+Prod
+SLOT_LENGTH_MINUTES
+
+Tom Okafor, yesterday
+
+••••••••••••
+Dev
+Prev
+Prod
+FEATURE_WAITLIST
+
+Ana Ruiz, 4 hours ago
+
+••••••••••••
+Dev
+Prev
+Prod

@@ -1,0 +1,415 @@
+[
+ {
+  "action": "snap",
+  "label": "initial",
+  "ms": 0
+ },
+ {
+  "action": "click",
+  "selector": "[data-mode=multiple] [data-day=\"2026-12-17\"] button",
+  "nth": 0,
+  "force": true
+ },
+ {
+  "action": "snap",
+  "label": "multiple-third",
+  "ms": 300
+ },
+ {
+  "action": "click",
+  "selector": "[data-mode=multiple] [data-day=\"2026-12-18\"] button",
+  "nth": 0,
+  "force": true
+ },
+ {
+  "action": "snap",
+  "label": "multiple-over-max-restarts",
+  "ms": 300
+ },
+ {
+  "action": "click",
+  "selector": "[data-mode=multiple] [data-day=\"2026-12-18\"] button",
+  "nth": 0,
+  "force": true
+ },
+ {
+  "action": "snap",
+  "label": "multiple-untoggle-last",
+  "ms": 300
+ },
+ {
+  "action": "click",
+  "selector": "[data-mode=multiple] [data-day=\"2026-12-13\"] button",
+  "nth": 0,
+  "force": true
+ },
+ {
+  "action": "snap",
+  "label": "multiple-sunday-disabled",
+  "ms": 300
+ },
+ {
+  "action": "click",
+  "selector": "[data-mode=range] [data-day=\"2026-12-10\"] button",
+  "nth": 0,
+  "force": true
+ },
+ {
+  "action": "snap",
+  "label": "range-first",
+  "ms": 300
+ },
+ {
+  "action": "click",
+  "selector": "[data-mode=range] [data-day=\"2026-12-11\"] button",
+  "nth": 0,
+  "force": true
+ },
+ {
+  "action": "snap",
+  "label": "range-under-min",
+  "ms": 300
+ },
+ {
+  "action": "click",
+  "selector": "[data-mode=range] [data-day=\"2026-12-14\"] button",
+  "nth": 0,
+  "force": true
+ },
+ {
+  "action": "snap",
+  "label": "range-ok",
+  "ms": 300
+ },
+ {
+  "action": "click",
+  "selector": "[data-mode=range] [data-day=\"2026-12-30\"] button",
+  "nth": 0,
+  "force": true
+ },
+ {
+  "action": "snap",
+  "label": "range-over-max",
+  "ms": 300
+ },
+ {
+  "action": "click",
+  "selector": "[data-required=\"true\"] [data-day=\"2026-12-05\"] button",
+  "nth": 0,
+  "force": true
+ },
+ {
+  "action": "snap",
+  "label": "bounded-pick",
+  "ms": 300
+ },
+ {
+  "action": "click",
+  "selector": "[data-required=\"true\"] [data-day=\"2026-12-05\"] button",
+  "nth": 0,
+  "force": true
+ },
+ {
+  "action": "snap",
+  "label": "bounded-required-stays",
+  "ms": 300
+ },
+ {
+  "action": "click",
+  "selector": "[data-required=\"true\"] button[aria-label=\"Go to the Previous Month\"]",
+  "nth": 0,
+  "force": true
+ },
+ {
+  "action": "snap",
+  "label": "bounded-nov",
+  "ms": 300
+ },
+ {
+  "action": "click",
+  "selector": "[data-required=\"true\"] button[aria-label=\"Go to the Previous Month\"]",
+  "nth": 0,
+  "force": true
+ },
+ {
+  "action": "snap",
+  "label": "bounded-prev-disabled",
+  "ms": 300
+ },
+ {
+  "action": "click",
+  "selector": "[data-required=\"true\"] button[aria-label=\"Go to the Next Month\"]",
+  "nth": 0,
+  "force": true
+ },
+ {
+  "action": "click",
+  "selector": "[data-required=\"true\"] button[aria-label=\"Go to the Next Month\"]",
+  "nth": 0,
+  "force": true
+ },
+ {
+  "action": "click",
+  "selector": "[data-required=\"true\"] button[aria-label=\"Go to the Next Month\"]",
+  "nth": 0,
+  "force": true
+ },
+ {
+  "action": "snap",
+  "label": "bounded-next-disabled",
+  "ms": 300
+ },
+ {
+  "action": "focus",
+  "selector": "select.rdp-months_dropdown",
+  "nth": 0
+ },
+ {
+  "action": "type",
+  "selector": "select.rdp-months_dropdown",
+  "nth": 0,
+  "value": "Nov"
+ },
+ {
+  "action": "snap",
+  "label": "dropdown-month-next",
+  "ms": 300
+ },
+ {
+  "action": "focus",
+  "selector": "select.rdp-years_dropdown",
+  "nth": 0
+ },
+ {
+  "action": "type",
+  "selector": "select.rdp-years_dropdown",
+  "nth": 0,
+  "value": "2025"
+ },
+ {
+  "action": "snap",
+  "label": "dropdown-year-next",
+  "ms": 300
+ },
+ {
+  "action": "focus",
+  "selector": "select.rdp-months_dropdown",
+  "nth": 1
+ },
+ {
+  "action": "type",
+  "selector": "select.rdp-months_dropdown",
+  "nth": 1,
+  "value": "Mar"
+ },
+ {
+  "action": "snap",
+  "label": "dropdown-months-up",
+  "ms": 300
+ },
+ {
+  "action": "wait",
+  "ms": 1100
+ },
+ {
+  "action": "type",
+  "selector": "select.rdp-months_dropdown",
+  "nth": 1,
+  "value": "Oct"
+ },
+ {
+  "action": "snap",
+  "label": "dropdown-months-up-2",
+  "ms": 300
+ },
+ {
+  "action": "focus",
+  "selector": "select.rdp-years_dropdown",
+  "nth": 1
+ },
+ {
+  "action": "type",
+  "selector": "select.rdp-years_dropdown",
+  "nth": 1,
+  "value": "2030"
+ },
+ {
+  "action": "snap",
+  "label": "dropdown-years-prev",
+  "ms": 300
+ },
+ {
+  "action": "focus",
+  "selector": "select.rdp-months_dropdown",
+  "nth": 2
+ },
+ {
+  "action": "type",
+  "selector": "select.rdp-months_dropdown",
+  "nth": 2,
+  "value": "3"
+ },
+ {
+  "action": "snap",
+  "label": "ja-month-next",
+  "ms": 300
+ },
+ {
+  "action": "click",
+  "selector": "[data-week-numbers=\"true\"]:not([lang=\"fr\"]):not([dir]) [data-day=\"2026-12-17\"] button",
+  "nth": 0,
+  "force": true
+ },
+ {
+  "action": "snap",
+  "label": "iso-pick",
+  "ms": 300
+ },
+ {
+  "action": "press",
+  "key": "Home"
+ },
+ {
+  "action": "snap",
+  "label": "iso-home",
+  "ms": 300
+ },
+ {
+  "action": "press",
+  "key": "End"
+ },
+ {
+  "action": "snap",
+  "label": "iso-end",
+  "ms": 300
+ },
+ {
+  "action": "press",
+  "key": "Shift+PageDown"
+ },
+ {
+  "action": "snap",
+  "label": "iso-year-next",
+  "ms": 300
+ },
+ {
+  "action": "hover",
+  "selector": "[lang=\"fr\"] [data-day=\"2026-12-17\"] button",
+  "nth": 0
+ },
+ {
+  "action": "snap",
+  "label": "fr-hover",
+  "ms": 300
+ },
+ {
+  "action": "click",
+  "selector": "[lang=\"fr\"] [data-day=\"2026-12-17\"] button",
+  "nth": 0,
+  "force": true
+ },
+ {
+  "action": "snap",
+  "label": "fr-pick",
+  "ms": 300
+ },
+ {
+  "action": "press",
+  "key": "PageUp"
+ },
+ {
+  "action": "snap",
+  "label": "fr-pageup",
+  "ms": 300
+ },
+ {
+  "action": "click",
+  "selector": "[data-multiple-months=\"true\"] [data-day=\"2026-12-24\"] button",
+  "nth": 0,
+  "force": true
+ },
+ {
+  "action": "snap",
+  "label": "matchers-disabled-click",
+  "ms": 300
+ },
+ {
+  "action": "click",
+  "selector": "[data-multiple-months=\"true\"] [data-day=\"2026-12-17\"] button",
+  "nth": 0,
+  "force": true
+ },
+ {
+  "action": "snap",
+  "label": "matchers-pick",
+  "ms": 300
+ },
+ {
+  "action": "press",
+  "key": "ArrowDown"
+ },
+ {
+  "action": "press",
+  "key": "ArrowDown"
+ },
+ {
+  "action": "snap",
+  "label": "matchers-skips-disabled",
+  "ms": 300
+ },
+ {
+  "action": "click",
+  "selector": "[data-multiple-months=\"true\"] button[aria-label=\"Go to the Next Month\"]",
+  "nth": 0,
+  "force": true
+ },
+ {
+  "action": "snap",
+  "label": "matchers-next",
+  "ms": 300
+ },
+ {
+  "action": "click",
+  "selector": "[dir=\"rtl\"] [data-day=\"2026-12-17\"] button",
+  "nth": 0,
+  "force": true
+ },
+ {
+  "action": "snap",
+  "label": "rtl-pick",
+  "ms": 300
+ },
+ {
+  "action": "press",
+  "key": "ArrowLeft"
+ },
+ {
+  "action": "snap",
+  "label": "rtl-left-is-after",
+  "ms": 300
+ },
+ {
+  "action": "press",
+  "key": "ArrowRight"
+ },
+ {
+  "action": "press",
+  "key": "ArrowRight"
+ },
+ {
+  "action": "snap",
+  "label": "rtl-right-is-before",
+  "ms": 300
+ },
+ {
+  "action": "click",
+  "selector": "[dir=\"rtl\"] button[aria-label=\"Go to the Next Month\"]",
+  "nth": 0,
+  "force": true
+ },
+ {
+  "action": "snap",
+  "label": "rtl-next",
+  "ms": 300
+ }
+]

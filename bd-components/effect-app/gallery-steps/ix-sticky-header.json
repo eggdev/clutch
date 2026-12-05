@@ -1,0 +1,11 @@
+[
+  { "action": "focus", "role": "region", "name": "Inspection notes" },
+  { "action": "press", "key": "PageDown" },
+  { "action": "snap", "label": "scroll-mid", "ms": 250 },
+  { "action": "snap", "label": "scrolled", "ms": 1500 },
+  { "action": "press", "key": "End" },
+  { "action": "snap", "label": "end", "ms": 1500 },
+  { "action": "press", "key": "Home" },
+  { "action": "snap", "label": "top-mid", "ms": 250 },
+  { "action": "snap", "label": "top", "ms": 1500 }
+]

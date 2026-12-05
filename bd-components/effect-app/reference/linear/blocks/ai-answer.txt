@@ -1,0 +1,47 @@
+Cited answer
+
+Read an answer laid out like an article, check each citation against its source, and regenerate, rate or share it.
+
+New thread
+Share
+How should a small clinic handle late cancellations?
+Thought for 1.2 s
+H
+C
+P
+F
+H
+C
+6 sources
+
+Set one clear cut-off, tell patients at booking, and refill the freed slot fast 1. Most clinics land on 24 hours, which balances fairness with time to rebook 2.
+
+Pick a cut-off and a fee
+Cut-off	Fee	Refill chance
+12 hours	$25	Low
+24 hours	$40	Good
+48 hours	$40	Best
+
+Patients accept a fee they heard about when they booked 3. Waive it for illness or a transport failure 6.
+
+Refill the slot
+Send a reminder 24 hours ahead with a one-tap cancel link 2.
+Offer each freed slot to the waitlist at once 5.
+Let the front desk log phone cancellations before 8 am in one place 4.
+
+In Fernhill this is one booking rule 1:
+
+Booking rule
+Copy
+Copied
+Copy failed
+cancellation:
+  cut_off_hours: 24
+  fee: 40
+  waive_for: [illness, transport]
+  refill_from: waitlist
+Regenerate
+Related
+How much should a late cancellation fee be?
+What should a reminder text say?
+How fast does a waitlist refill a slot?

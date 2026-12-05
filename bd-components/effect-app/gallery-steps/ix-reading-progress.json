@@ -1,0 +1,14 @@
+[
+  { "action": "focus", "role": "region", "name": "Article" },
+  { "action": "press", "key": "PageDown" },
+  { "action": "snap", "label": "page-down-mid", "ms": 450 },
+  { "action": "snap", "label": "page-down" },
+  { "action": "press", "key": "End" },
+  { "action": "snap", "label": "end-mid", "ms": 450 },
+  { "action": "snap", "label": "end" },
+  { "action": "press", "key": "PageUp" },
+  { "action": "snap", "label": "page-up-mid", "ms": 450 },
+  { "action": "snap", "label": "page-up" },
+  { "action": "press", "key": "Home" },
+  { "action": "snap", "label": "home" }
+]

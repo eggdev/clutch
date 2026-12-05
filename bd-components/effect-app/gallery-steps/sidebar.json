@@ -1,0 +1,14 @@
+[
+  { "action": "hover", "role": "button", "name": "Calendar" },
+  { "action": "snap", "label": "hover-item" },
+  { "action": "click", "role": "button", "name": "Calendar" },
+  { "action": "snap", "label": "calendar-active" },
+  { "action": "click", "role": "button", "name": "Collapse" },
+  { "action": "snap", "label": "collapsing", "ms": 90 },
+  { "action": "snap", "label": "collapsed" },
+  { "action": "click", "role": "button", "name": "Starred" },
+  { "action": "snap", "label": "collapsed-starred" },
+  { "action": "click", "role": "button", "name": "Expand" },
+  { "action": "snap", "label": "expanding", "ms": 90 },
+  { "action": "snap", "label": "expanded" }
+]

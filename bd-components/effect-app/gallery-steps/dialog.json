@@ -1,0 +1,94 @@
+[
+  {
+    "action": "click",
+    "role": "button",
+    "name": "Edit profile"
+  },
+  {
+    "action": "snap",
+    "label": "open"
+  },
+  {
+    "action": "press",
+    "key": "Tab"
+  },
+  {
+    "action": "press",
+    "key": "Tab"
+  },
+  {
+    "action": "press",
+    "key": "Tab"
+  },
+  {
+    "action": "snap",
+    "label": "tab-trap",
+    "ms": 200
+  },
+  {
+    "action": "press",
+    "key": "Tab"
+  },
+  {
+    "action": "press",
+    "key": "Tab"
+  },
+  {
+    "action": "snap",
+    "label": "tab-wrap",
+    "ms": 200
+  },
+  {
+    "action": "press",
+    "key": "Escape"
+  },
+  {
+    "action": "snap",
+    "label": "escape-closed"
+  },
+  {
+    "action": "click",
+    "role": "button",
+    "name": "Edit profile"
+  },
+  {
+    "action": "snap",
+    "label": "reopen"
+  },
+  {
+    "action": "click",
+    "role": "button",
+    "name": "Cancel"
+  },
+  {
+    "action": "snap",
+    "label": "exit",
+    "ms": 60
+  },
+  {
+    "action": "snap",
+    "label": "closed"
+  },
+  {
+    "action": "click",
+    "role": "button",
+    "name": "Edit profile"
+  },
+  {
+    "action": "snap",
+    "label": "reopen-2"
+  },
+  {
+    "action": "press",
+    "key": "Escape"
+  },
+  {
+    "action": "snap",
+    "label": "escape-exit-end",
+    "ms": 700
+  },
+  {
+    "action": "snap",
+    "label": "escape-closed-trigger-ring"
+  }
+]

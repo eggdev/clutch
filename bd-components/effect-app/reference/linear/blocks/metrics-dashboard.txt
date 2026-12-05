@@ -1,0 +1,210 @@
+Metrics dashboard
+
+Pick a range and a figure, read its trend against the period before, and see where it came from.
+
+Fernhill clinics
+
+Oct 2 to Oct 31
+
+7 days
+30 days
+90 days
+Download data
+Bookings
+5,661
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+,
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+Up
+8.1%
+New patients
+1,082
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+,
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+Up
+7.0%
+No-shows
+276
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+Down
+7.2%
+Average wait
+8.4
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+.
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+min
+Down
+6.4%
+Bookings by day
+Compare with the 30 days before
+
+Bookings peaked on Wednesday, Oct 28.
+
+222
+196
+171
+145
+Oct 2
+Oct 17
+Oct 31
+
+Busiest clinics
+
+Harbour Street
+Bookings:
+1,699
+Mill Lane
+Bookings:
+1,415
+Northgate
+Bookings:
+1,132
+Orchard Road
+Bookings:
+849
+The Quay
+Bookings:
+566
+
+How patients booked
+
+Booking page
+Bookings:
+2,944
+Phone
+Bookings:
+1,359
+Front desk
+Bookings:
+736
+Reminder link
+Bookings:
+396
+Sent by a doctor
+Bookings:
+226

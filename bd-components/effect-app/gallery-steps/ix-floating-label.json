@@ -1,0 +1,20 @@
+[
+  { "action": "click", "label": "Email" },
+  { "action": "snap", "label": "raising", "ms": 35 },
+  { "action": "snap", "label": "focused" },
+  { "action": "type", "value": "ada@example.com" },
+  { "action": "snap", "label": "typed" },
+  { "action": "press", "key": "Tab" },
+  { "action": "snap", "label": "second-focused" },
+  { "action": "press", "key": "Control+a" },
+  { "action": "press", "key": "Backspace" },
+  { "action": "type", "value": "Grace Hopper" },
+  { "action": "snap", "label": "counter" },
+  { "action": "press", "key": "Control+a" },
+  { "action": "press", "key": "Backspace" },
+  { "action": "press", "key": "Tab" },
+  { "action": "snap", "label": "lowering", "ms": 35 },
+  { "action": "snap", "label": "invalid-focused" },
+  { "action": "press", "key": "Tab" },
+  { "action": "snap", "label": "blurred" }
+]

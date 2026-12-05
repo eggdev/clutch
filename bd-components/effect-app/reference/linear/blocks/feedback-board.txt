@@ -1,0 +1,285 @@
+Request board
+
+Filter clinic requests by status, vote on them, read the comments and post a new one.
+
+Requests from clinics
+
+What front desks and practitioners asked for, and where each one stands.
+
+New request
+All
+6
+Under review
+2
+Planned
+2
+In progress
+1
+Complete
+1
+Top
+New
+418
+4
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+1
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+8
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+Two-way sync with the clinic's own calendar
+
+Changes made in either place show up in the other within a minute.
+
+Planned
+Calendar
+41
+comments
+Amara Osei, 2 months ago
+Read comments
+on Two-way sync with the clinic's own calendar
+
+353
+3
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+5
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+3
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+Let patients join a waitlist from the reminder text
+
+One tap on the reminder puts them in line for an earlier slot.
+
+In progress
+Reminders
+38
+comments
+Hana Sato, 4 weeks ago
+Read comments
+on Let patients join a waitlist from the reminder text
+
+287
+2
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+8
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+7
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+Split one invoice between two payers
+
+Insurer and patient each get their own share on the same visit.
+
+Shipped
+Billing
+19
+comments
+Tomás Reyes, 4 months ago
+Read comments
+on Split one invoice between two payers
+
+164
+1
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+6
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+4
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+Book a room and a practitioner in one step
+
+Pick a slot and Fernhill finds a free room that has the right equipment.
+
+Under review
+Rooms
+12
+comments
+Kofi Mensah, 9 days ago
+Read comments
+on Book a room and a practitioner in one step
+
+133
+1
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+3
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+3
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+Weekly no-show summary by email
+
+Every Monday, each clinic manager gets last week's no-shows by practitioner.
+
+Planned
+Reports
+8
+comments
+Ruth Adeyemi, 6 weeks ago
+Read comments
+on Weekly no-show summary by email
+
+97
+9
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+7
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+Patients upload a referral letter before the visit
+
+The letter lands in the patient's file, so nobody scans paper at the desk.
+
+Under review
+Patient app
+15
+comments
+Omar Haddad, 4 days ago
+Read comments
+on Patients upload a referral letter before the visit

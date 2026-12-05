@@ -1,0 +1,42 @@
+Feature launch card
+
+Take a short looping tour of a new assistant feature, then turn it on for your workspace or try it.
+
+Room 1
+Room 2
+Room 3
+9:00
+10:00
+Free
+11:00
+J
+...
+I
+...
+R
+...
+1 of 3
+Spots the gap
+
+A patient cancels and the slot shows up free on the calendar.
+
+Asks the waitlist
+
+Fernhill texts the patients who asked for an earlier visit.
+
+Fills the slot
+
+The first patient to reply gets it. Nobody rings round.
+
+Fill cancelled slots without a phone call
+
+Gap filler offers every freed slot to your waitlist, then books the first yes.
+
+Rooms stay booked after late cancellations
+Patients on the waitlist are seen sooner
+The front desk keeps its morning
+Turn on for my workspace
+Only admins see this switch
+
+Learn more
+Try it now

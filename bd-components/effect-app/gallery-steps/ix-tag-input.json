@@ -1,0 +1,221 @@
+[
+ {
+  "action": "snap",
+  "label": "initial",
+  "ms": 300
+ },
+ {
+  "action": "click",
+  "label": "Topics"
+ },
+ {
+  "action": "snap",
+  "label": "focused",
+  "ms": 300
+ },
+ {
+  "action": "type",
+  "value": "Research"
+ },
+ {
+  "action": "snap",
+  "label": "typed",
+  "ms": 300
+ },
+ {
+  "action": "press",
+  "key": "Enter"
+ },
+ {
+  "action": "snap",
+  "label": "added-mid",
+  "ms": 120
+ },
+ {
+  "action": "snap",
+  "label": "added",
+  "ms": 700
+ },
+ {
+  "action": "type",
+  "value": "design"
+ },
+ {
+  "action": "press",
+  "key": "Enter"
+ },
+ {
+  "action": "snap",
+  "label": "duplicate-flash",
+  "ms": 150
+ },
+ {
+  "action": "snap",
+  "label": "duplicate-message",
+  "ms": 900
+ },
+ {
+  "action": "snap",
+  "label": "message-gone",
+  "ms": 2100
+ },
+ {
+  "action": "fill",
+  "label": "Topics",
+  "value": ""
+ },
+ {
+  "action": "press",
+  "key": "Backspace"
+ },
+ {
+  "action": "snap",
+  "label": "armed",
+  "ms": 400
+ },
+ {
+  "action": "press",
+  "key": "ArrowLeft"
+ },
+ {
+  "action": "snap",
+  "label": "armed-earlier",
+  "ms": 400
+ },
+ {
+  "action": "press",
+  "key": "Escape"
+ },
+ {
+  "action": "snap",
+  "label": "disarmed",
+  "ms": 400
+ },
+ {
+  "action": "press",
+  "key": "Backspace"
+ },
+ {
+  "action": "press",
+  "key": "Backspace"
+ },
+ {
+  "action": "snap",
+  "label": "removed-mid",
+  "ms": 120
+ },
+ {
+  "action": "snap",
+  "label": "removed",
+  "ms": 700
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Remove Motion"
+ },
+ {
+  "action": "snap",
+  "label": "removed-by-button-mid",
+  "ms": 120
+ },
+ {
+  "action": "snap",
+  "label": "removed-by-button",
+  "ms": 700
+ },
+ {
+  "action": "click",
+  "label": "Limited"
+ },
+ {
+  "action": "type",
+  "value": "three,"
+ },
+ {
+  "action": "type",
+  "value": "four"
+ },
+ {
+  "action": "press",
+  "key": "Enter"
+ },
+ {
+  "action": "snap",
+  "label": "full",
+  "ms": 700
+ },
+ {
+  "action": "type",
+  "value": "five"
+ },
+ {
+  "action": "press",
+  "key": "Enter"
+ },
+ {
+  "action": "snap",
+  "label": "limit",
+  "ms": 700
+ },
+ {
+  "action": "hover",
+  "role": "button",
+  "name": "Remove four"
+ },
+ {
+  "action": "snap",
+  "label": "hover-remove",
+  "ms": 300
+ },
+ {
+  "action": "click",
+  "label": "Topics",
+  "exact": true
+ },
+ {
+  "action": "paste",
+  "value": "alpha, beta,gamma"
+ },
+ {
+  "action": "snap",
+  "label": "paste-split",
+  "ms": 700
+ },
+ {
+  "action": "paste",
+  "value": "Alpha, delta,\nMOTION"
+ },
+ {
+  "action": "snap",
+  "label": "paste-duplicates-mid",
+  "ms": 150
+ },
+ {
+  "action": "snap",
+  "label": "paste-duplicates",
+  "ms": 700
+ },
+ {
+  "action": "paste",
+  "value": "no separators here"
+ },
+ {
+  "action": "snap",
+  "label": "paste-plain",
+  "ms": 700
+ },
+ {
+  "action": "click",
+  "label": "Limited"
+ },
+ {
+  "action": "paste",
+  "value": "5, six, seven"
+ },
+ {
+  "action": "snap",
+  "label": "paste-limit",
+  "ms": 900
+ }
+]

@@ -1,0 +1,8 @@
+[
+  { "action": "wait", "ms": 3200 },
+  { "action": "snap", "label": "settled" },
+  { "action": "hover", "text": "Mint Chip" },
+  { "action": "snap", "label": "hover-row" },
+  { "action": "hover", "text": "Pistachio" },
+  { "action": "snap", "label": "hover-added" }
+]

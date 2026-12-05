@@ -1,0 +1,230 @@
+[
+  {
+    "action": "press",
+    "key": "Tab"
+  },
+  {
+    "action": "snap",
+    "label": "tab-enters-active-item"
+  },
+  {
+    "action": "press",
+    "key": "ArrowRight"
+  },
+  {
+    "action": "snap",
+    "label": "arrow-right-no-select"
+  },
+  {
+    "action": "press",
+    "key": "Space"
+  },
+  {
+    "action": "snap",
+    "label": "space-selects"
+  },
+  {
+    "action": "press",
+    "key": "End"
+  },
+  {
+    "action": "wait",
+    "ms": 120
+  },
+  {
+    "action": "press",
+    "key": "ArrowRight"
+  },
+  {
+    "action": "snap",
+    "label": "end-then-wrap-to-left"
+  },
+  {
+    "action": "press",
+    "key": "Enter"
+  },
+  {
+    "action": "snap",
+    "label": "enter-selects-left"
+  },
+  {
+    "action": "press",
+    "key": "Tab"
+  },
+  {
+    "action": "wait",
+    "ms": 120
+  },
+  {
+    "action": "press",
+    "key": "ArrowRight"
+  },
+  {
+    "action": "wait",
+    "ms": 120
+  },
+  {
+    "action": "press",
+    "key": "ArrowRight"
+  },
+  {
+    "action": "snap",
+    "label": "arrows-skip-disabled"
+  },
+  {
+    "action": "press",
+    "key": "Space"
+  },
+  {
+    "action": "snap",
+    "label": "space-toggles-bold-off"
+  },
+  {
+    "action": "press",
+    "key": "Shift+Tab"
+  },
+  {
+    "action": "snap",
+    "label": "shift-tab-back-out"
+  },
+  {
+    "action": "click",
+    "role": "button",
+    "name": "Underline",
+    "force": true
+  },
+  {
+    "action": "click",
+    "role": "button",
+    "name": "Italic"
+  },
+  {
+    "action": "snap",
+    "label": "click-italic-on-disabled-ignored"
+  },
+  {
+    "action": "click",
+    "role": "radio",
+    "name": "Day"
+  },
+  {
+    "action": "snap",
+    "label": "click-day"
+  },
+  {
+    "action": "click",
+    "role": "radio",
+    "name": "Day"
+  },
+  {
+    "action": "snap",
+    "label": "click-day-again-stays"
+  },
+  {
+    "action": "click",
+    "role": "radio",
+    "name": "Left"
+  },
+  {
+    "action": "click",
+    "role": "radio",
+    "name": "Left"
+  },
+  {
+    "action": "snap",
+    "label": "click-left-again-clears"
+  },
+  {
+    "action": "hover",
+    "role": "radio",
+    "name": "Center"
+  },
+  {
+    "action": "snap",
+    "label": "hover"
+  },
+  {
+    "action": "click",
+    "role": "radio",
+    "name": "Center"
+  },
+  {
+    "action": "snap",
+    "label": "center-on-mid",
+    "ms": 60
+  },
+  {
+    "action": "snap",
+    "label": "center-on-settled",
+    "ms": 700
+  },
+  {
+    "action": "click",
+    "role": "radio",
+    "name": "Right"
+  },
+  {
+    "action": "snap",
+    "label": "switch-mid-1",
+    "ms": 40
+  },
+  {
+    "action": "snap",
+    "label": "switch-mid-2",
+    "ms": 60
+  },
+  {
+    "action": "snap",
+    "label": "switch-settled",
+    "ms": 700
+  },
+  {
+    "action": "click",
+    "role": "radio",
+    "name": "Right"
+  },
+  {
+    "action": "snap",
+    "label": "clear-fade-1",
+    "ms": 30
+  },
+  {
+    "action": "snap",
+    "label": "clear-fade-2",
+    "ms": 50
+  },
+  {
+    "action": "snap",
+    "label": "clear-fade-3",
+    "ms": 80
+  },
+  {
+    "action": "snap",
+    "label": "clear-settled",
+    "ms": 700
+  },
+  {
+    "action": "click",
+    "role": "radio",
+    "name": "Month"
+  },
+  {
+    "action": "wait",
+    "ms": 900
+  },
+  {
+    "action": "click",
+    "role": "radio",
+    "name": "Week"
+  },
+  {
+    "action": "snap",
+    "label": "controlled-switch-mid",
+    "ms": 50
+  },
+  {
+    "action": "snap",
+    "label": "controlled-switch-settled",
+    "ms": 700
+  }
+]

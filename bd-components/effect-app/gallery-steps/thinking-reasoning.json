@@ -1,0 +1,14 @@
+[
+  { "action": "click", "role": "button", "name": "Start" },
+  { "action": "snap", "label": "one-sentence", "ms": 1100 },
+  { "action": "snap", "label": "two-sentences", "ms": 900 },
+  { "action": "snap", "label": "three-sentences", "ms": 800 },
+  { "action": "snap", "label": "four-sentences", "ms": 700 },
+  { "action": "snap", "label": "five-sentences", "ms": 700 },
+  { "action": "snap", "label": "thought", "ms": 1500 },
+  { "action": "hover", "role": "button", "name": "Toggle thought" },
+  { "action": "click", "role": "button", "name": "Toggle thought" },
+  { "action": "snap", "label": "open", "ms": 700 },
+  { "action": "click", "role": "button", "name": "Toggle thought" },
+  { "action": "snap", "label": "closed", "ms": 700 }
+]

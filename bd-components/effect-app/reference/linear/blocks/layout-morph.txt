@@ -1,0 +1,45 @@
+Layout morph
+
+Switch a gallery of rooms between six layouts and watch the cards fly into place, then open one into its detail.
+
+Rooms to book by the hour
+
+Twelve rooms across five Fernhill buildings. Pick a layout to see them another way.
+
+Grid
+Masonry
+List
+Stack
+Carousel
+Helix
+Treatment room 1
+$18 an hour, Harbour Street
+$14
+Quiet consult
+an hour, Mill Lane
+Movement studio
+$26 an hour, Northgate
+$6
+Hot desk
+an hour, Harbour Street
+Consult room 2
+$15 an hour, Orchard Road
+Waiting lounge
+$10 an hour, The Quay
+$32
+Dental bay
+an hour, Mill Lane
+Treatment room 3
+$18 an hour, Northgate
+$22
+Group room
+an hour, Orchard Road
+Recovery studio
+$24 an hour, The Quay
+$4
+Phone booth
+an hour, Harbour Street
+Family consult
+$16 an hour, Mill Lane
+
+On a card, left and right change the layout, up and down move between rooms.

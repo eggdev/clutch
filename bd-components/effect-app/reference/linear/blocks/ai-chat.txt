@@ -1,0 +1,22 @@
+Assistant chat
+
+Ask the clinic assistant a question, watch the reply stream in, then edit, retry, rate or stop it.
+
+Chat with Fern
+Monday no-shows
+, switch chat
+Juniper 3
+
+How do we cut Monday no-shows at Harbour Street?
+
+Thought for 4 s
+Read clinic records
+3 sources
+
+Most Monday no-shows at Harbour Street are early slots booked more than two weeks ahead 1. Patients forget them over the weekend 2.
+
+Turn on a second reminder 24 hours before each visit in the Reminders settings 1.
+Ask patients to confirm by text. Unconfirmed slots return to the waitlist at 6 pm on Sunday.
+Move the 8:00 physio block to Room 2, which opens earlier 3.
+
+In October these three changes would have touched 31 of the 44 missed visits 2.

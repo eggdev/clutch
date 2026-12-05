@@ -1,0 +1,176 @@
+[
+ {
+  "action": "snap",
+  "label": "idle"
+ },
+ {
+  "action": "click",
+  "text": "Open",
+  "exact": true
+ },
+ {
+  "action": "snap",
+  "label": "open",
+  "ms": 500
+ },
+ {
+  "action": "hover",
+  "text": "Billing"
+ },
+ {
+  "action": "snap",
+  "label": "highlight-billing",
+  "ms": 300
+ },
+ {
+  "action": "hover",
+  "text": "Invite users",
+  "exact": true
+ },
+ {
+  "action": "snap",
+  "label": "submenu-open",
+  "ms": 600
+ },
+ {
+  "action": "hover",
+  "text": "Message",
+  "exact": true
+ },
+ {
+  "action": "snap",
+  "label": "submenu-highlight",
+  "ms": 300
+ },
+ {
+  "action": "click",
+  "text": "Message",
+  "exact": true
+ },
+ {
+  "action": "snap",
+  "label": "mid-exit",
+  "ms": 90
+ },
+ {
+  "action": "snap",
+  "label": "selected-closed",
+  "ms": 600
+ },
+ {
+  "action": "click",
+  "text": "Open",
+  "exact": true
+ },
+ {
+  "action": "snap",
+  "label": "reopen",
+  "ms": 500
+ },
+ {
+  "action": "click",
+  "text": "Billing"
+ },
+ {
+  "action": "snap",
+  "label": "billing-mid-exit",
+  "ms": 90
+ },
+ {
+  "action": "snap",
+  "label": "billing-closed",
+  "ms": 600
+ },
+ {
+  "action": "click",
+  "text": "View",
+  "exact": true
+ },
+ {
+  "action": "snap",
+  "label": "view-open",
+  "ms": 500
+ },
+ {
+  "action": "hover",
+  "text": "Show full URLs"
+ },
+ {
+  "action": "snap",
+  "label": "checkbox-hover",
+  "ms": 300
+ },
+ {
+  "action": "click",
+  "text": "Show full URLs"
+ },
+ {
+  "action": "snap",
+  "label": "checkbox-toggled",
+  "ms": 600
+ },
+ {
+  "action": "click",
+  "text": "View",
+  "exact": true
+ },
+ {
+  "action": "snap",
+  "label": "view-reopen",
+  "ms": 500
+ },
+ {
+  "action": "click",
+  "text": "Colm Tuite"
+ },
+ {
+  "action": "snap",
+  "label": "radio-picked",
+  "ms": 600
+ },
+ {
+  "action": "click",
+  "text": "View",
+  "exact": true
+ },
+ {
+  "action": "snap",
+  "label": "view-radio",
+  "ms": 500
+ },
+ {
+  "action": "press",
+  "key": "Escape"
+ },
+ {
+  "action": "snap",
+  "label": "view-closed",
+  "ms": 600
+ },
+ {
+  "action": "click",
+  "text": "View",
+  "exact": true
+ },
+ {
+  "action": "snap",
+  "label": "view-reopen-2",
+  "ms": 500
+ },
+ {
+  "action": "mouse",
+  "x": 700,
+  "y": 400
+ },
+ {
+  "action": "down"
+ },
+ {
+  "action": "up"
+ },
+ {
+  "action": "snap",
+  "label": "outside-closed",
+  "ms": 600
+ }
+]

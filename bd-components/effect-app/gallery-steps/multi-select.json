@@ -1,0 +1,19 @@
+[
+  { "action": "snap", "label": "idle" },
+  { "action": "click", "text": "Vanilla", "exact": true, "nth": 0 },
+  { "action": "snap", "label": "open", "ms": 400 },
+  { "action": "click", "text": "Chocolate", "exact": true, "nth": 0 },
+  { "action": "snap", "label": "chocolate-added", "ms": 400 },
+  { "action": "click", "text": "Pistachio", "exact": true },
+  { "action": "snap", "label": "pistachio-added", "ms": 400 },
+  { "action": "click", "text": "Vanilla", "exact": true, "nth": 1 },
+  { "action": "snap", "label": "vanilla-removed", "ms": 400 },
+  { "action": "click", "selector": "main", "nth": 0 },
+  { "action": "snap", "label": "outside-closed", "ms": 400 },
+  { "action": "click", "selector": "svg.lucide-x", "nth": 0 },
+  { "action": "snap", "label": "chip-removed", "ms": 400 },
+  { "action": "click", "text": "Pick flavors" },
+  { "action": "snap", "label": "second-open", "ms": 400 },
+  { "action": "hover", "text": "Strawberry", "exact": true },
+  { "action": "snap", "label": "hover-option", "ms": 300 }
+]

@@ -1,0 +1,202 @@
+[
+  {
+    "action": "hover",
+    "role": "button",
+    "name": "Next slide",
+    "nth": 2
+  },
+  {
+    "action": "snap",
+    "label": "hover-next"
+  },
+  {
+    "action": "click",
+    "role": "button",
+    "name": "Next slide",
+    "nth": 2
+  },
+  {
+    "action": "snap",
+    "label": "next-1",
+    "ms": 1800
+  },
+  {
+    "action": "click",
+    "role": "button",
+    "name": "Next slide",
+    "nth": 2
+  },
+  {
+    "action": "click",
+    "role": "button",
+    "name": "Next slide",
+    "nth": 2
+  },
+  {
+    "action": "snap",
+    "label": "next-3",
+    "ms": 1800
+  },
+  {
+    "action": "click",
+    "role": "button",
+    "name": "Next slide",
+    "nth": 2
+  },
+  {
+    "action": "snap",
+    "label": "last",
+    "ms": 1800
+  },
+  {
+    "action": "click",
+    "role": "button",
+    "name": "Previous slide",
+    "nth": 2
+  },
+  {
+    "action": "snap",
+    "label": "prev-1",
+    "ms": 1800
+  },
+  {
+    "action": "focus",
+    "role": "button",
+    "name": "Previous slide",
+    "nth": 2
+  },
+  {
+    "action": "press",
+    "key": "ArrowLeft"
+  },
+  {
+    "action": "snap",
+    "label": "key-left",
+    "ms": 1800
+  },
+  {
+    "action": "press",
+    "key": "ArrowRight"
+  },
+  {
+    "action": "press",
+    "key": "ArrowRight"
+  },
+  {
+    "action": "snap",
+    "label": "key-right",
+    "ms": 1800
+  },
+  {
+    "action": "click",
+    "role": "button",
+    "name": "Next slide",
+    "nth": 3
+  },
+  {
+    "action": "snap",
+    "label": "vertical-next",
+    "ms": 1800
+  },
+  {
+    "action": "focus",
+    "role": "button",
+    "name": "Previous slide",
+    "nth": 3
+  },
+  {
+    "action": "press",
+    "key": "ArrowUp"
+  },
+  {
+    "action": "snap",
+    "label": "vertical-key-up",
+    "ms": 1800
+  },
+  {
+    "action": "click",
+    "role": "button",
+    "name": "Go to last"
+  },
+  {
+    "action": "snap",
+    "label": "api-go-to-last",
+    "ms": 1800
+  },
+  {
+    "action": "click",
+    "role": "button",
+    "name": "Go to first"
+  },
+  {
+    "action": "snap",
+    "label": "api-go-to-first",
+    "ms": 1800
+  },
+  {
+    "action": "click",
+    "role": "button",
+    "name": "Next slide",
+    "nth": 0
+  },
+  {
+    "action": "snap",
+    "label": "api-next-updates-count",
+    "ms": 1800
+  },
+  {
+    "action": "mouse",
+    "x": 600,
+    "y": 85
+  },
+  {
+    "action": "down"
+  },
+  {
+    "action": "mouse",
+    "x": 400,
+    "y": 85,
+    "steps": 8
+  },
+  {
+    "action": "up"
+  },
+  {
+    "action": "snap",
+    "label": "api-drag-moves",
+    "ms": 1800
+  },
+  {
+    "action": "mouse",
+    "x": 600,
+    "y": 300
+  },
+  {
+    "action": "down"
+  },
+  {
+    "action": "mouse",
+    "x": 400,
+    "y": 300,
+    "steps": 8
+  },
+  {
+    "action": "up"
+  },
+  {
+    "action": "snap",
+    "label": "watch-drag-false-no-move",
+    "ms": 1800
+  },
+  {
+    "action": "click",
+    "role": "button",
+    "name": "Next slide",
+    "nth": 1
+  },
+  {
+    "action": "snap",
+    "label": "watch-drag-false-button-moves",
+    "ms": 1800
+  }
+]

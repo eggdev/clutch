@@ -1,0 +1,25 @@
+Welcome survey
+
+Answer three quick questions after sign-up and watch the workspace set itself up from the answers.
+
+Welcome to Fernhill
+Step 1 of 3
+What kind of practice do you run?
+
+We set up visit types that fit your work. Press 1 to 4 to pick.
+
+1
+Physiotherapy
+Assessments, follow-ups, classes
+2
+Dental
+Check-ups, hygiene, treatment
+3
+Talking therapy
+Weekly sessions, intake calls
+4
+General practice
+Short visits, same-day slots
+Back
+Skip
+Continue

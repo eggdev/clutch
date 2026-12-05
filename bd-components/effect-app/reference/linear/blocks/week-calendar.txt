@@ -1,0 +1,81 @@
+Week calendar
+
+Draw, move and stretch clinic visits on a week grid, and switch between week, day and agenda views.
+
+Harbour Street clinic
+London time
+Today
+Nov 9 to Nov 15, 2026
+Week
+Work week
+Day
+Agenda
+Calendars
+New event
+
+Mon
+9
+Tue
+10
+Wed
+11
+Thu
+12
+Fri
+13
+Sat
+14
+Sun
+15
+All day
+Northgate audit
+, Nov 10 to Nov 12
+Dr. Reyes at the sports conference
+, Nov 13 to Nov 15
+
+Alt with an arrow key moves the event. Shift, Alt and up or down changes its length.
+
+8 am
+9 am
+10 am
+11 am
+12 pm
+1 pm
+2 pm
+3 pm
+4 pm
+5 pm
+6 pm
+Knee follow-up, R. Okafor
+9:30 AM to 10:15 AM
+New patient, J. Lindqvist
+10:00 AM to 11:00 AM
+Rehab session
+10:30 AM to 11:30 AM
+Rota planning
+1:30 PM to 2:30 PM
+Practice meeting
+9:00 AM to 9:45 AM
+Shoulder review, M. Duarte
+10:30 AM to 11:15 AM
+Hydrotherapy group
+2:30 PM to 4:00 PM
+Back pain, A. Nowak
+10:00 AM to 10:45 AM
+Sports injury, K. Ito
+10:30 AM to 11:30 AM
+Gait assessment
+10:45 AM to 12:00 PM
+Supplier call
+Post-op check, L. Moreau
+3:00 PM to 3:45 PM
+Ankle rehab, S. Brennan
+11:30 AM to 12:15 PM
+Home visit
+1:30 PM to 3:30 PM
+Weekly case review
+9:30 AM to 10:30 AM
+Hip follow-up, P. Haas
+11:00 AM to 11:45 AM
+Pilates class
+5:30 PM to 6:30 PM

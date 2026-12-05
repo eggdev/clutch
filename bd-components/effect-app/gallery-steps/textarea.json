@@ -1,0 +1,5 @@
+[
+  { "action": "snap", "label": "initial" },
+  { "action": "focus", "placeholder": "Type your message here." },
+  { "action": "snap", "label": "focused" }
+]

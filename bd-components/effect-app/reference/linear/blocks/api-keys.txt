@@ -1,0 +1,58 @@
+API keys
+
+Create a scoped key, copy its secret once, and revoke keys nobody uses.
+
+API keys
+
+Keys act as your clinic group. Keep them on your server, never in a browser or in source control.
+
+4
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+ active
+
+Create key
+Booking page widget
+Live
+fh_live_••••3f9a
+bookings:read
+bookings:write
+
+Used today
+Created 4 Aug 2026
+
+Reminder sender
+Live
+fh_live_••••b21e
+patients:read
+messages:send
+
+Used yesterday
+Created 12 May 2026
+
+Monthly report export
+Live
+Unused for 143 days
+fh_live_••••70cd
+reports:read
+
+Used 143 days ago
+Created 2 Jan 2026
+
+Staging checks
+Test
+fh_test_••••a71c
+bookings:read
+bookings:write
+patients:read
+
+Used 3 days ago
+Created 20 Sep 2026

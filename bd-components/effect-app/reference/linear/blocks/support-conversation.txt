@@ -1,0 +1,28 @@
+Support conversation
+
+Reply to a support agent, attach a picture, and resolve the thread once it is fixed.
+
+PN
+Wrong clinic on Tuesday sessions
+
+Priya Nair, Fernhill support. Usually replies in 4 minutes
+
+Resolve
+Today
+
+You 09:12
+
+Hi, since this morning our Tuesday sessions show Mill Lane instead of Harbour Street. Patients are getting the wrong address in their reminders.
+Seen by Priya
+PN
+
+Priya Nair 09:15
+
+Thanks Lena, I can see it. Last night the sessions were copied from the Mill Lane template, so they took its address.
+Priya Nair, 09:16
+I have moved all 14 Tuesday sessions back to Harbour Street, and reminders sent from now on carry the right address. Could you check that they look right?
+Open Tuesday sessions
+They look right now
+Two still show Mill Lane
+Can you resend the reminders?
+Reply to Fernhill support

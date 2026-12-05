@@ -1,0 +1,29 @@
+Catch up digest
+
+Pick a range, let the assistant read your tools, and work through the ranked updates it streams in.
+
+Welcome back, Priya
+
+Fernhill, Harbour Street clinic
+
+1 day
+3 days
+1 week
+
+The assistant reads your connected tools for the last 3 days and ranks what needs you first.
+
+C
+Calendar
+3 updates
+I
+Inbox
+1 updates
+L
+Ledger
+0 updates
+H
+Huddle
+3 updates
+Catch me up
+
+4 tools connected

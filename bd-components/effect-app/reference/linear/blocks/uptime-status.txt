@@ -1,0 +1,290 @@
+Uptime status
+
+Check each service over 90 days, its response time and the incidents behind every mark.
+
+All 5 services good
+
+Fernhill status, last 90 days
+
+Simulate incident
+Booking page
+Good
+99.96
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+.
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+%
+uptime over 90 days
+
+Clinic calendar
+Good
+99.95
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+.
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+%
+uptime over 90 days
+
+Reminders
+Good
+99.96
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+.
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+%
+uptime over 90 days
+
+Patient records
+Good
+99.98
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+.
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+%
+uptime over 90 days
+
+Sign-in
+Good
+99.97
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+.
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+%
+uptime over 90 days
+
+Good
+Watch
+At risk
+
+Aug 3
+Today
+
+Response time
+
+Booking page averaged 189 ms over 24 hours.
+
+220
+195
+171
+146
+Oct 30, 14:30
+02:30
+14:00
+Incidents
+Reminder texts sent late
+At risk
+
+Oct 24, Reminders
+
+47 min
+
+Booking page slow to load
+Watch
+
+Oct 12, Booking page
+
+12 min
+
+Calendar changes did not save
+At risk
+
+Oct 5, Clinic calendar
+
+64 min
+
+Sign-in codes arrived late
+Watch
+
+Sep 28, Sign-in
+
+8 min

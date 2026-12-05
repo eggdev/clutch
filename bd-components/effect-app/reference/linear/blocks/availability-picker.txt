@@ -1,0 +1,51 @@
+Meeting time picker
+
+Pick a day and a time slot that suits everyone invited, then confirm it.
+
+Treatment plan review
+
+45 minutes
+London time
+
+IV
+NH
+KM
+LB
+Mon
+16
+3 open
+Tue
+17
+0 open
+Wed
+18
+4 open
+Thu
+19
+1 open
+Fri
+20
+2 open
+Wednesday, Nov 18
+Free
+Busy
+9:00 AM to 9:45 AM
+Everyone free
+10:00 AM to 10:45 AM
+3 of 4 free
+11:00 AM to 11:45 AM
+Everyone free
+12:00 PM to 12:45 PM
+2 of 4 free
+1:30 PM to 2:15 PM
+3 of 4 free
+2:30 PM to 3:15 PM
+Everyone free
+3:30 PM to 4:15 PM
+3 of 4 free
+4:30 PM to 5:15 PM
+Everyone free
+
+Wednesday, Nov 18, 9:00 AM to 9:45 AM
+
+Confirm time

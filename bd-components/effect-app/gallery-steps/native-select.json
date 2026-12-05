@@ -1,0 +1,17 @@
+[
+  {"action": "press", "key": "Tab"},
+  {"action": "snap", "label": "tab-focus"},
+  {"action": "press", "key": "ArrowDown"},
+  {"action": "snap", "label": "arrow-down-picks-cherry"},
+  {"action": "press", "key": "ArrowUp"},
+  {"action": "press", "key": "ArrowUp"},
+  {"action": "snap", "label": "arrow-up-twice-picks-apple"},
+  {"action": "press", "key": "Tab"},
+  {"action": "snap", "label": "tab-to-error"},
+  {"action": "press", "key": "ArrowDown"},
+  {"action": "snap", "label": "error-picks-other"},
+  {"action": "press", "key": "Tab"},
+  {"action": "snap", "label": "tab-skips-disabled"},
+  {"action": "hover", "role": "combobox", "name": "Fruit"},
+  {"action": "snap", "label": "hover"}
+]

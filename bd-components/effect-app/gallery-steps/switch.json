@@ -1,0 +1,23 @@
+[
+  { "action": "press", "key": "Tab" },
+  { "action": "snap", "label": "tab-first-ring" },
+  { "action": "press", "key": "Space" },
+  { "action": "snap", "label": "space-on" },
+  { "action": "press", "key": "Tab" },
+  { "action": "snap", "label": "tab-second-ring" },
+  { "action": "press", "key": "Enter" },
+  { "action": "snap", "label": "enter-off" },
+  { "action": "click", "role": "switch", "name": "Airplane mode" },
+  { "action": "snap", "label": "click-off-no-ring" },
+  { "action": "click", "text": "Notifications" },
+  { "action": "snap", "label": "label-click" },
+  { "action": "press", "key": "Tab" },
+  { "action": "press", "key": "Space" },
+  { "action": "snap", "label": "controlled-on" },
+  { "action": "press", "key": "Shift+Tab" },
+  { "action": "snap", "label": "shift-tab-back" },
+  { "action": "click", "role": "switch", "name": "Disabled", "force": true },
+  { "action": "snap", "label": "disabled-click" },
+  { "action": "hover", "role": "switch", "name": "Notifications" },
+  { "action": "snap", "label": "hover" }
+]

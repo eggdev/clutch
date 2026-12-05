@@ -1,0 +1,143 @@
+[
+ {
+  "action": "snap",
+  "label": "initial"
+ },
+ {
+  "action": "click",
+  "label": "Email"
+ },
+ {
+  "action": "type",
+  "value": "x"
+ },
+ {
+  "action": "press",
+  "key": "Tab"
+ },
+ {
+  "action": "snap",
+  "label": "no-check-before-submit"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Submit"
+ },
+ {
+  "action": "snap",
+  "label": "submit-with-errors"
+ },
+ {
+  "action": "type",
+  "value": "a"
+ },
+ {
+  "action": "snap",
+  "label": "focus-on-first-error-typed-short"
+ },
+ {
+  "action": "type",
+  "value": "b"
+ },
+ {
+  "action": "snap",
+  "label": "username-fixed"
+ },
+ {
+  "action": "click",
+  "label": "Email"
+ },
+ {
+  "action": "snap",
+  "label": "email-focused"
+ },
+ {
+  "action": "fill",
+  "label": "Email",
+  "value": "me@lv"
+ },
+ {
+  "action": "snap",
+  "label": "email-still-invalid"
+ },
+ {
+  "action": "fill",
+  "label": "Email",
+  "value": "me@lv.co"
+ },
+ {
+  "action": "snap",
+  "label": "email-fixed"
+ },
+ {
+  "action": "fill",
+  "label": "Bio",
+  "value": "This bio is much longer than forty characters allow"
+ },
+ {
+  "action": "snap",
+  "label": "bio-too-long"
+ },
+ {
+  "action": "fill",
+  "label": "Bio",
+  "value": "Short bio"
+ },
+ {
+  "action": "snap",
+  "label": "bio-fixed"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Submit"
+ },
+ {
+  "action": "snap",
+  "label": "submitted"
+ },
+ {
+  "action": "fill",
+  "label": "Username",
+  "value": ""
+ },
+ {
+  "action": "snap",
+  "label": "cleared-username-shows-error"
+ },
+ {
+  "action": "press",
+  "key": "Tab"
+ },
+ {
+  "action": "snap",
+  "label": "blur-keeps-error"
+ },
+ {
+  "action": "press",
+  "key": "Enter"
+ },
+ {
+  "action": "snap",
+  "label": "enter-submits-invalid"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Reset"
+ },
+ {
+  "action": "snap",
+  "label": "reset"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Submit"
+ },
+ {
+  "action": "snap",
+  "label": "submit-after-reset"
+ }
+]

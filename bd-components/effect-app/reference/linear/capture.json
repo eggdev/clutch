@@ -1,0 +1,3288 @@
+[
+ {
+  "id": "sidebar",
+  "kind": "block",
+  "credit": [],
+  "height": 747
+ },
+ {
+  "id": "selection-toolbar",
+  "kind": "block",
+  "credit": [],
+  "height": 765
+ },
+ {
+  "id": "search-results",
+  "kind": "block",
+  "credit": [],
+  "height": 764
+ },
+ {
+  "id": "login",
+  "kind": "block",
+  "credit": [],
+  "height": 623
+ },
+ {
+  "id": "magic-link",
+  "kind": "block",
+  "credit": [],
+  "height": 602
+ },
+ {
+  "id": "two-factor-setup",
+  "kind": "block",
+  "credit": [],
+  "height": 627
+ },
+ {
+  "id": "onboarding-illustration",
+  "kind": "block",
+  "credit": [],
+  "height": 483
+ },
+ {
+  "id": "multi-step-form",
+  "kind": "block",
+  "credit": [],
+  "height": 604
+ },
+ {
+  "id": "onboarding-survey",
+  "kind": "block",
+  "credit": [],
+  "height": 478
+ },
+ {
+  "id": "settings-page",
+  "kind": "block",
+  "credit": [],
+  "height": 667
+ },
+ {
+  "id": "settings-command",
+  "kind": "block",
+  "credit": [],
+  "height": 603
+ },
+ {
+  "id": "security-settings",
+  "kind": "block",
+  "credit": [],
+  "height": 718
+ },
+ {
+  "id": "team-members",
+  "kind": "block",
+  "credit": [],
+  "height": 853
+ },
+ {
+  "id": "invite-people",
+  "kind": "block",
+  "credit": [],
+  "height": 518
+ },
+ {
+  "id": "team-directory",
+  "kind": "block",
+  "credit": [],
+  "height": 881
+ },
+ {
+  "id": "roles-permissions",
+  "kind": "block",
+  "credit": [],
+  "height": 918
+ },
+ {
+  "id": "profile-page",
+  "kind": "block",
+  "credit": [
+   "https://fernhill.clinic/amara"
+  ],
+  "height": 793
+ },
+ {
+  "id": "pricing-calculator",
+  "kind": "block",
+  "credit": [],
+  "height": 700
+ },
+ {
+  "id": "usage-pricing",
+  "kind": "block",
+  "credit": [],
+  "height": 650
+ },
+ {
+  "id": "checkout-summary",
+  "kind": "block",
+  "credit": [],
+  "height": 742
+ },
+ {
+  "id": "checkout-live",
+  "kind": "block",
+  "credit": [],
+  "height": 950
+ },
+ {
+  "id": "seat-manager",
+  "kind": "block",
+  "credit": [],
+  "height": 730
+ },
+ {
+  "id": "credit-topup",
+  "kind": "block",
+  "credit": [],
+  "height": 658
+ },
+ {
+  "id": "billing-overview",
+  "kind": "block",
+  "credit": [],
+  "height": 688
+ },
+ {
+  "id": "usage-billing",
+  "kind": "block",
+  "credit": [],
+  "height": 1151
+ },
+ {
+  "id": "spend-alert",
+  "kind": "block",
+  "credit": [],
+  "height": 814
+ },
+ {
+  "id": "cancel-flow",
+  "kind": "block",
+  "credit": [],
+  "height": 556
+ },
+ {
+  "id": "invoice-studio",
+  "kind": "block",
+  "credit": [],
+  "height": 729
+ },
+ {
+  "id": "wallet-card",
+  "kind": "block",
+  "credit": [],
+  "height": 891
+ },
+ {
+  "id": "product-listing",
+  "kind": "block",
+  "credit": [],
+  "height": 1322
+ },
+ {
+  "id": "product-detail",
+  "kind": "block",
+  "credit": [],
+  "height": 1061
+ },
+ {
+  "id": "cart-drawer",
+  "kind": "block",
+  "credit": [],
+  "height": 622
+ },
+ {
+  "id": "delivery-tracker",
+  "kind": "block",
+  "credit": [],
+  "height": 630
+ },
+ {
+  "id": "seat-map",
+  "kind": "block",
+  "credit": [],
+  "height": 678
+ },
+ {
+  "id": "metrics-dashboard",
+  "kind": "block",
+  "credit": [],
+  "height": 855
+ },
+ {
+  "id": "kpi-drilldown",
+  "kind": "block",
+  "credit": [],
+  "height": 932
+ },
+ {
+  "id": "metric-explorer",
+  "kind": "block",
+  "credit": [],
+  "height": 624
+ },
+ {
+  "id": "revenue-explorer",
+  "kind": "block",
+  "credit": [],
+  "height": 764
+ },
+ {
+  "id": "mrr-waterfall",
+  "kind": "block",
+  "credit": [],
+  "height": 668
+ },
+ {
+  "id": "cohort-retention",
+  "kind": "block",
+  "credit": [],
+  "height": 724
+ },
+ {
+  "id": "usage-forecast",
+  "kind": "block",
+  "credit": [],
+  "height": 621
+ },
+ {
+  "id": "journey-flow",
+  "kind": "block",
+  "credit": [],
+  "height": 700
+ },
+ {
+  "id": "uptime-status",
+  "kind": "block",
+  "credit": [],
+  "height": 856
+ },
+ {
+  "id": "pivot-builder",
+  "kind": "block",
+  "credit": [],
+  "height": 1524
+ },
+ {
+  "id": "choropleth-explorer",
+  "kind": "block",
+  "credit": [],
+  "height": 808
+ },
+ {
+  "id": "connected-scatter",
+  "kind": "block",
+  "credit": [],
+  "height": 723
+ },
+ {
+  "id": "horizon-chart",
+  "kind": "block",
+  "credit": [],
+  "height": 631
+ },
+ {
+  "id": "account-health",
+  "kind": "block",
+  "credit": [],
+  "height": 648
+ },
+ {
+  "id": "market-terminal",
+  "kind": "block",
+  "credit": [],
+  "height": 992
+ },
+ {
+  "id": "budget-variance",
+  "kind": "block",
+  "credit": [],
+  "height": 993
+ },
+ {
+  "id": "small-multiples",
+  "kind": "block",
+  "credit": [],
+  "height": 627
+ },
+ {
+  "id": "line-replay",
+  "kind": "block",
+  "credit": [],
+  "height": 612
+ },
+ {
+  "id": "activity-terrain",
+  "kind": "block",
+  "credit": [],
+  "height": 879
+ },
+ {
+  "id": "revenue-globe",
+  "kind": "block",
+  "credit": [],
+  "height": 750
+ },
+ {
+  "id": "customer-galaxy",
+  "kind": "block",
+  "credit": [],
+  "height": 614
+ },
+ {
+  "id": "ai-inline-edit",
+  "kind": "block",
+  "credit": [],
+  "height": 376
+ },
+ {
+  "id": "research-run",
+  "kind": "block",
+  "credit": [],
+  "height": 645
+ },
+ {
+  "id": "ai-insight-card",
+  "kind": "block",
+  "credit": [],
+  "height": 360
+ },
+ {
+  "id": "catch-up",
+  "kind": "block",
+  "credit": [],
+  "height": 648
+ },
+ {
+  "id": "ai-feature-launch",
+  "kind": "block",
+  "credit": [],
+  "height": 732
+ },
+ {
+  "id": "ai-search-bar",
+  "kind": "block",
+  "credit": [],
+  "height": 592
+ },
+ {
+  "id": "ai-setup-wizard",
+  "kind": "block",
+  "credit": [],
+  "height": 712
+ },
+ {
+  "id": "call-insights",
+  "kind": "block",
+  "credit": [],
+  "height": 710
+ },
+ {
+  "id": "lead-scoring",
+  "kind": "block",
+  "credit": [],
+  "height": 791
+ },
+ {
+  "id": "ai-chat",
+  "kind": "block",
+  "credit": [],
+  "height": 718
+ },
+ {
+  "id": "ai-composer",
+  "kind": "block",
+  "credit": [],
+  "height": 414
+ },
+ {
+  "id": "ai-answer",
+  "kind": "block",
+  "credit": [],
+  "height": 1311
+ },
+ {
+  "id": "model-picker",
+  "kind": "block",
+  "credit": [],
+  "height": 344
+ },
+ {
+  "id": "model-arena",
+  "kind": "block",
+  "credit": [],
+  "height": 502
+ },
+ {
+  "id": "prompt-studio",
+  "kind": "block",
+  "credit": [],
+  "height": 811
+ },
+ {
+  "id": "document-extract",
+  "kind": "block",
+  "credit": [],
+  "height": 1103
+ },
+ {
+  "id": "agent-memory",
+  "kind": "block",
+  "credit": [],
+  "height": 833
+ },
+ {
+  "id": "ai-side-panel",
+  "kind": "block",
+  "credit": [],
+  "height": 686
+ },
+ {
+  "id": "agent-run",
+  "kind": "block",
+  "credit": [],
+  "height": 381
+ },
+ {
+  "id": "agent-tasks",
+  "kind": "block",
+  "credit": [],
+  "height": 685
+ },
+ {
+  "id": "agent-approvals",
+  "kind": "block",
+  "credit": [],
+  "height": 847
+ },
+ {
+  "id": "agent-routines",
+  "kind": "block",
+  "credit": [],
+  "height": 638
+ },
+ {
+  "id": "agent-orchestrator",
+  "kind": "block",
+  "credit": [],
+  "height": 621
+ },
+ {
+  "id": "mcp-servers",
+  "kind": "block",
+  "credit": [],
+  "height": 851
+ },
+ {
+  "id": "knowledge-base",
+  "kind": "block",
+  "credit": [],
+  "height": 531
+ },
+ {
+  "id": "eval-suite",
+  "kind": "block",
+  "credit": [],
+  "height": 775
+ },
+ {
+  "id": "agent-builder",
+  "kind": "block",
+  "credit": [],
+  "height": 828
+ },
+ {
+  "id": "agent-gallery",
+  "kind": "block",
+  "credit": [],
+  "height": 805
+ },
+ {
+  "id": "api-keys",
+  "kind": "block",
+  "credit": [],
+  "height": 595
+ },
+ {
+  "id": "webhooks",
+  "kind": "block",
+  "credit": [],
+  "height": 1040
+ },
+ {
+  "id": "integrations",
+  "kind": "block",
+  "credit": [],
+  "height": 835
+ },
+ {
+  "id": "env-variables",
+  "kind": "block",
+  "credit": [],
+  "height": 615
+ },
+ {
+  "id": "domain-verify",
+  "kind": "block",
+  "credit": [],
+  "height": 576
+ },
+ {
+  "id": "webhook-tester",
+  "kind": "block",
+  "credit": [],
+  "height": 1031
+ },
+ {
+  "id": "activity-feed",
+  "kind": "block",
+  "credit": [],
+  "height": 710
+ },
+ {
+  "id": "inbox-triage",
+  "kind": "block",
+  "credit": [],
+  "height": 572
+ },
+ {
+  "id": "support-conversation",
+  "kind": "block",
+  "credit": [],
+  "height": 690
+ },
+ {
+  "id": "support-widget",
+  "kind": "block",
+  "credit": [],
+  "height": 654
+ },
+ {
+  "id": "help-center",
+  "kind": "block",
+  "credit": [],
+  "height": 679
+ },
+ {
+  "id": "feature-voting",
+  "kind": "block",
+  "credit": [],
+  "height": 777
+ },
+ {
+  "id": "release-readiness",
+  "kind": "block",
+  "credit": [],
+  "height": 588
+ },
+ {
+  "id": "goal-tracker",
+  "kind": "block",
+  "credit": [],
+  "height": 574
+ },
+ {
+  "id": "availability-picker",
+  "kind": "block",
+  "credit": [],
+  "height": 696
+ },
+ {
+  "id": "project-board",
+  "kind": "block",
+  "credit": [],
+  "height": 493
+ },
+ {
+  "id": "week-calendar",
+  "kind": "block",
+  "credit": [],
+  "height": 699
+ },
+ {
+  "id": "kanban-board",
+  "kind": "block",
+  "credit": [],
+  "height": 659
+ },
+ {
+  "id": "gantt-timeline",
+  "kind": "block",
+  "credit": [],
+  "height": 652
+ },
+ {
+  "id": "smart-scheduler",
+  "kind": "block",
+  "credit": [],
+  "height": 323
+ },
+ {
+  "id": "task-breakdown",
+  "kind": "block",
+  "credit": [],
+  "height": 283
+ },
+ {
+  "id": "feedback-board",
+  "kind": "block",
+  "credit": [],
+  "height": 876
+ },
+ {
+  "id": "media-player",
+  "kind": "block",
+  "credit": [],
+  "height": 711
+ },
+ {
+  "id": "layout-morph",
+  "kind": "block",
+  "credit": [],
+  "height": 1026
+ },
+ {
+  "id": "exploded-view",
+  "kind": "block",
+  "credit": [],
+  "height": 722
+ },
+ {
+  "id": "semantic-zoom",
+  "kind": "block",
+  "credit": [],
+  "height": 676
+ },
+ {
+  "id": "issue-tracker",
+  "name": "Issue Tracker",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "project-overview",
+  "name": "Project Overview",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "priority-badges",
+  "name": "Priority Badges",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "cycle-progress",
+  "name": "Cycle Progress",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "button",
+  "name": "Button",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "input",
+  "name": "Input",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "input-with-icons",
+  "name": "Input with Icons",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "expanding-search",
+  "name": "Expanding search",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "filter-grid",
+  "name": "Filter grid",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "floating-label",
+  "name": "Floating label",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "inline-validation",
+  "name": "Inline validation",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "password-strength",
+  "name": "Password strength",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "signature-pad",
+  "name": "Signature pad",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "tag-input",
+  "name": "Tag input",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "magnetic-drop-zone",
+  "name": "Magnetic drop zone",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "input-otp",
+  "name": "Input OTP",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "otp-input",
+  "name": "OTP input",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "checkbox",
+  "name": "Checkbox",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "checkbox-cards",
+  "name": "Checkbox Cards",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "radio-group",
+  "name": "Radio Group",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "radio-cards",
+  "name": "Radio Cards",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "select",
+  "name": "Select",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "advanced-model-selector",
+  "name": "Advanced model selector",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "gooey-dropdown",
+  "name": "Gooey Dropdown",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "slider",
+  "name": "Slider",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "slider-with-detents",
+  "name": "Slider with detents",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "switch",
+  "name": "Switch",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "textarea",
+  "name": "Textarea",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "calendar",
+  "name": "Calendar",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "date-picker",
+  "name": "Date Picker",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "combobox",
+  "name": "Combobox",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "wheel-picker",
+  "name": "Wheel Picker",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "slide-to-unlock",
+  "name": "Slide to Unlock",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "avatar",
+  "name": "Avatar",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "icon-tile",
+  "name": "Icon tile",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "presence-avatars",
+  "name": "Presence avatars",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "badge",
+  "name": "Badge",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "badge-with-dots",
+  "name": "Badge with Dots",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "new-items-pill",
+  "name": "New items pill",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "progress",
+  "name": "Progress",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "progress-sizes",
+  "name": "Progress Sizes",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "live-activity",
+  "name": "Live activity",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "poll-results",
+  "name": "Poll results",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "progress-bar",
+  "name": "Progress bar",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "reading-progress",
+  "name": "Reading progress",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "task-steps",
+  "name": "Task steps",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "skeleton",
+  "name": "Skeleton",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "blur-up-image",
+  "name": "Blur-up image",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "icon-stack",
+  "name": "Icon stack",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "skeleton-swap",
+  "name": "Skeleton swap",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "table",
+  "name": "Table",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "sortable-table",
+  "name": "Sortable table",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "filter-builder",
+  "name": "Filter builder",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "data-grid",
+  "name": "Data grid",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "event-calendar",
+  "name": "Event calendar",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "gantt-chart",
+  "name": "Gantt chart",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "kanban-board",
+  "name": "Kanban board",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "pipeline-board",
+  "name": "Pipeline Board",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "typography",
+  "name": "Typography",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "shimmering-text",
+  "name": "Shimmering Text",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "text-flip",
+  "name": "Text Flip",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "github-stars",
+  "name": "GitHub Stars",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "holo-sticker",
+  "name": "Holo Sticker",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "dialog",
+  "name": "Dialog",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "lightbox",
+  "name": "Lightbox",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "modal",
+  "name": "Modal",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "dropdown-menu",
+  "name": "Dropdown Menu",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "dropdown-with-sliding-highlight",
+  "name": "Dropdown with sliding highlight",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "popover",
+  "name": "Popover",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "popover-that-flips-to-fit",
+  "name": "Popover that flips to fit",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "sheet",
+  "name": "Sheet",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "hover-card",
+  "name": "Hover Card",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "tooltip",
+  "name": "Tooltip",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "tooltip-group",
+  "name": "Tooltip group",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "tabs",
+  "name": "Tabs",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "tabs-underline",
+  "name": "Tabs – Underline",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "scroll-spy",
+  "name": "Scroll spy",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "tabs-with-sliding-indicator",
+  "name": "Tabs with sliding indicator",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "code-tabs",
+  "name": "Code Tabs",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "breadcrumb",
+  "name": "Breadcrumb",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "onboarding-stepper",
+  "name": "Onboarding stepper",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "wizard-steps",
+  "name": "Wizard steps",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "menubar",
+  "name": "Menubar",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "mega-menu",
+  "name": "Mega Menu",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "hide-on-scroll",
+  "name": "Hide on scroll",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "sticky-header",
+  "name": "Sticky header",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "context-menu",
+  "name": "Context Menu",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "context-menu-with-long-press",
+  "name": "Context menu with long-press",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "pagination",
+  "name": "Pagination",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "load-more",
+  "name": "Load more",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "pagination-with-rolling-digits",
+  "name": "Pagination with rolling digits",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "drawer",
+  "name": "Drawer",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "drawer-with-drag-to-dismiss",
+  "name": "Drawer with drag to dismiss",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "command",
+  "name": "Command",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "command-palette",
+  "name": "Command palette",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "sidebar",
+  "name": "Sidebar",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "accordion",
+  "name": "Accordion",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "accordion-bordered",
+  "name": "Accordion – Bordered",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "accordion-flush",
+  "name": "Accordion – Flush",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "accordion-with-animated-height",
+  "name": "Accordion with animated height",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "tree-view",
+  "name": "Tree view",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "card",
+  "name": "Card",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "card-stats",
+  "name": "Card – Stats",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "card-horizontal",
+  "name": "Card – Horizontal",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "card-media",
+  "name": "Card – Media",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "carousel",
+  "name": "Carousel",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "logo-marquee",
+  "name": "Logo marquee",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "snap-carousel",
+  "name": "Snap carousel",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "swipe-deck",
+  "name": "Swipe deck",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "collapsible",
+  "name": "Collapsible",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "collapsible-banner",
+  "name": "Collapsible banner",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "show-more",
+  "name": "Show more",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "scroll-area",
+  "name": "Scroll Area",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "reorder-list",
+  "name": "Reorder list",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "scroll-fade-list",
+  "name": "Scroll fade list",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "separator",
+  "name": "Separator",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "resizable",
+  "name": "Resizable",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "alert",
+  "name": "Alert",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "alert-with-icons",
+  "name": "Alert with Icons",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "value-flash",
+  "name": "Value flash",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "alert-dialog",
+  "name": "Alert Dialog",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "thinking-indicator",
+  "name": "Thinking Indicator",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "thinking-steps",
+  "name": "Thinking Steps",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "typing-indicator",
+  "name": "Typing indicator",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "cursor",
+  "name": "Cursor",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "apple-hello",
+  "name": "Apple Hello",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "streaming-text",
+  "name": "Streaming text",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "text-reveal",
+  "name": "Text reveal",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "scramble-text",
+  "name": "Scramble text",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "animated-signature",
+  "name": "Animated signature",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "spinner",
+  "name": "Spinner",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "logo-trace-loader",
+  "name": "Logo trace loader",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "kbd",
+  "name": "Kbd",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "toggle",
+  "name": "Toggle",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "toggle-group",
+  "name": "Toggle Group",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "icon-morph",
+  "name": "Icon morph",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "like-burst",
+  "name": "Like burst",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "icon-toolbar",
+  "name": "Icon Toolbar",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "segmented-control",
+  "name": "Segmented control",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "loading-state",
+  "name": "Loading State",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "thinking-trace",
+  "name": "Thinking Trace",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "streaming-text",
+  "name": "Streaming Text",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "approval-card",
+  "name": "Approval Card",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "tool-chips",
+  "name": "Tool Chips",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "task-rows",
+  "name": "Task Rows",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "chat",
+  "name": "Chat",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "recommendation-card",
+  "name": "Recommendation Card",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "context-cards",
+  "name": "Context Cards",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "diff-table",
+  "name": "Diff Table",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "records-table",
+  "name": "Records Table",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "filter-table",
+  "name": "Filter Table",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "sidebar-nav",
+  "name": "Sidebar Nav",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "search",
+  "name": "Search",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "insight-cards",
+  "name": "Insight Cards",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "code-block",
+  "name": "Code Block",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "fine-tune-card",
+  "name": "Fine-tune Card",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "thinking-state",
+  "name": "Thinking State",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "thinking-reasoning",
+  "name": "Thinking Reasoning",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "orbs",
+  "name": "Orbs",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "web-search",
+  "name": "Web Search",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "file-diff",
+  "name": "File Diff",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "image-generation",
+  "name": "Image Generation",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "text-response",
+  "name": "Text Response",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "inline-citations",
+  "name": "Inline Citations",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "task-list",
+  "name": "Task List",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "data-table",
+  "name": "Data Table",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "comparison-table",
+  "name": "Comparison Table",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "ai-agent-input",
+  "name": "AI Agent Input",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "studio-member-chart",
+  "name": "Studio Member Chart",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "studio-plan-donut",
+  "name": "Studio Plan Donut",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "studio-payments-chart",
+  "name": "Studio Payments Chart",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "area",
+  "name": "Area",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "area-axes",
+  "name": "Area Axes",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "area-gradient",
+  "name": "Area Gradient",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "area-icons",
+  "name": "Area Icons",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "area-interactive",
+  "name": "Area Interactive",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "area-legend",
+  "name": "Area Legend",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "area-linear",
+  "name": "Area Linear",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "area-stacked-expand",
+  "name": "Area Stacked Expand",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "area-stacked",
+  "name": "Area Stacked",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "area-step",
+  "name": "Area Step",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "bar",
+  "name": "Bar",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "bar-active",
+  "name": "Bar Active",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "bar-horizontal",
+  "name": "Bar Horizontal",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "bar-interactive",
+  "name": "Bar Interactive",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "bar-label-custom",
+  "name": "Bar Label Custom",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "bar-label",
+  "name": "Bar Label",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "bar-mixed",
+  "name": "Bar Mixed",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "bar-multiple",
+  "name": "Bar Multiple",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "bar-negative",
+  "name": "Bar Negative",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "bar-stacked",
+  "name": "Bar Stacked",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "line",
+  "name": "Line",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "line-dots-colors",
+  "name": "Line Dots Colors",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "line-dots-custom",
+  "name": "Line Dots Custom",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "line-dots",
+  "name": "Line Dots",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "line-interactive",
+  "name": "Line Interactive",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "line-label-custom",
+  "name": "Line Label Custom",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "line-label",
+  "name": "Line Label",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "line-linear",
+  "name": "Line Linear",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "line-multiple",
+  "name": "Line Multiple",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "line-step",
+  "name": "Line Step",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "pie",
+  "name": "Pie",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "pie-donut-active",
+  "name": "Pie Donut Active",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "pie-donut-text",
+  "name": "Pie Donut Text",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "pie-interactive",
+  "name": "Pie Interactive",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "pie-label-custom",
+  "name": "Pie Label Custom",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "pie-label-list",
+  "name": "Pie Label List",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "pie-label",
+  "name": "Pie Label",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "pie-legend",
+  "name": "Pie Legend",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "pie-separator-none",
+  "name": "Pie Separator None",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "pie-simple",
+  "name": "Pie Simple",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "pie-stacked",
+  "name": "Pie Stacked",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "radar",
+  "name": "Radar",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "radar-dots",
+  "name": "Radar Dots",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "radar-grid-circle-fill",
+  "name": "Radar Grid Circle Fill",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "radar-grid-circle-no-lines",
+  "name": "Radar Grid Circle No Lines",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "radar-grid-circle",
+  "name": "Radar Grid Circle",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "radar-grid-custom",
+  "name": "Radar Grid Custom",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "radar-grid-fill",
+  "name": "Radar Grid Fill",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "radar-grid-none",
+  "name": "Radar Grid None",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "radar-icons",
+  "name": "Radar Icons",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "radar-label-custom",
+  "name": "Radar Label Custom",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "radar-legend",
+  "name": "Radar Legend",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "radar-lines-only",
+  "name": "Radar Lines Only",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "radar-multiple",
+  "name": "Radar Multiple",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "radar-radius",
+  "name": "Radar Radius",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "radial",
+  "name": "Radial",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "radial-grid",
+  "name": "Radial Grid",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "radial-label",
+  "name": "Radial Label",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "radial-shape",
+  "name": "Radial Shape",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "radial-simple",
+  "name": "Radial Simple",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "radial-stacked",
+  "name": "Radial Stacked",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "radial-text",
+  "name": "Radial Text",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "tooltip-advanced",
+  "name": "Tooltip Advanced",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "tooltip-default",
+  "name": "Tooltip Default",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "tooltip-formatter",
+  "name": "Tooltip Formatter",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "tooltip-icons",
+  "name": "Tooltip Icons",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "tooltip-indicator-line",
+  "name": "Tooltip Indicator Line",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "tooltip-indicator-none",
+  "name": "Tooltip Indicator None",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "tooltip-label-custom",
+  "name": "Tooltip Label Custom",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "tooltip-label-formatter",
+  "name": "Tooltip Label Formatter",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "tooltip-label-none",
+  "name": "Tooltip Label None",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "funnel-chart",
+  "name": "Funnel chart",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "calendar-heatmap",
+  "name": "Calendar heatmap",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "bump-chart",
+  "name": "Bump chart",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "composition-chart",
+  "name": "Composition chart",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "composed",
+  "name": "Composed",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "scatter",
+  "name": "Scatter",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "candlestick",
+  "name": "Candlestick",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "live-line",
+  "name": "Live line",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "ring",
+  "name": "Ring",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "gauge",
+  "name": "Gauge",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "sunburst",
+  "name": "Sunburst",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "funnel",
+  "name": "Funnel",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "sankey",
+  "name": "Sankey",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "heatmap",
+  "name": "Heatmap",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "choropleth",
+  "name": "Choropleth",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "sparklines",
+  "name": "Sparklines",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "sparklines-in-use",
+  "name": "Sparklines in use",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "dot-loader",
+  "name": "Dot loader",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "dot-loader-in-use",
+  "name": "Dot loader in use",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "refracting-glass",
+  "name": "Refracting glass",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ },
+ {
+  "id": "glow-pill",
+  "name": "Glow pill",
+  "kind": "component",
+  "credit": [
+   "https://github.com/ddoemonn/interior",
+   "https://github.com/keenthemes/reui",
+   "https://www.dqnamo.com/experiments/magnetic-drop-zone"
+  ]
+ }
+]

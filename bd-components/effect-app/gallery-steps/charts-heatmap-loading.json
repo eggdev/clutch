@@ -1,0 +1,13 @@
+[
+  { "action": "wait", "ms": 3000 },
+  { "action": "snap", "label": "loading", "ms": 300 },
+  { "action": "click", "role": "button", "name": "Ready", "exact": true },
+  { "action": "snap", "label": "ready", "ms": 3000 },
+  { "action": "mouse", "x": 262, "y": 172 },
+  { "action": "snap", "label": "hover-cell", "ms": 1500 },
+  { "action": "mouse", "x": 1200, "y": 600 },
+  { "action": "click", "role": "button", "name": "Loading", "exact": true },
+  { "action": "snap", "label": "loading-again", "ms": 3500 },
+  { "action": "click", "role": "button", "name": "Ready", "exact": true },
+  { "action": "snap", "label": "ready-again", "ms": 3000 }
+]

@@ -1,0 +1,160 @@
+[
+ {
+  "action": "snap",
+  "label": "initial"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Pick a date"
+ },
+ {
+  "action": "snap",
+  "label": "opening",
+  "ms": 60
+ },
+ {
+  "action": "snap",
+  "label": "open"
+ },
+ {
+  "action": "hover",
+  "selector": "[data-day$='-17'] button"
+ },
+ {
+  "action": "snap",
+  "label": "hover-day"
+ },
+ {
+  "action": "click",
+  "selector": "[data-day$='-15'] button"
+ },
+ {
+  "action": "snap",
+  "label": "picked-15"
+ },
+ {
+  "action": "press",
+  "key": "ArrowRight"
+ },
+ {
+  "action": "press",
+  "key": "ArrowDown"
+ },
+ {
+  "action": "snap",
+  "label": "arrows"
+ },
+ {
+  "action": "press",
+  "key": "Enter"
+ },
+ {
+  "action": "snap",
+  "label": "enter-picks"
+ },
+ {
+  "action": "press",
+  "key": "PageDown"
+ },
+ {
+  "action": "snap",
+  "label": "next-month"
+ },
+ {
+  "action": "press",
+  "key": "Home"
+ },
+ {
+  "action": "press",
+  "key": "Space"
+ },
+ {
+  "action": "snap",
+  "label": "space-picks"
+ },
+ {
+  "action": "press",
+  "key": "Escape"
+ },
+ {
+  "action": "snap",
+  "label": "closing",
+  "ms": 60
+ },
+ {
+  "action": "snap",
+  "label": "closed"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "June 21, 2026"
+ },
+ {
+  "action": "snap",
+  "label": "preset-open"
+ },
+ {
+  "action": "press",
+  "key": "Tab"
+ },
+ {
+  "action": "snap",
+  "label": "preset-tab"
+ },
+ {
+  "action": "click",
+  "selector": "[data-day$='-24']:not([data-outside]) button"
+ },
+ {
+  "action": "snap",
+  "label": "preset-picked"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Go to the Previous Month"
+ },
+ {
+  "action": "snap",
+  "label": "preset-previous-month"
+ },
+ {
+  "action": "press",
+  "key": "Escape"
+ },
+ {
+  "action": "snap",
+  "label": "preset-closed"
+ },
+ {
+  "action": "click",
+  "text": "Locked",
+  "exact": true,
+  "force": true
+ },
+ {
+  "action": "wait",
+  "ms": 300
+ },
+ {
+  "action": "snap",
+  "label": "locked-click-ignored",
+  "ms": 300
+ },
+ {
+  "action": "focus",
+  "text": "Locked",
+  "exact": true
+ },
+ {
+  "action": "press",
+  "key": "Enter"
+ },
+ {
+  "action": "snap",
+  "label": "locked-enter-ignored",
+  "ms": 300
+ }
+]

@@ -1,0 +1,17 @@
+[
+  { "action": "wait", "ms": 1800 },
+  { "action": "snap", "label": "settled", "ms": 300 },
+  { "action": "mouse", "x": 300, "y": 250 },
+  { "action": "snap", "label": "hover-left", "ms": 1500 },
+  { "action": "mouse", "x": 800, "y": 300 },
+  { "action": "snap", "label": "hover-mid", "ms": 1500 },
+  { "action": "mouse", "x": 1200, "y": 750 },
+  { "action": "click", "role": "button", "name": "Change data" },
+  { "action": "snap", "label": "morph-mid", "ms": 520 },
+  { "action": "snap", "label": "morph-settled", "ms": 1800 },
+  { "action": "mouse", "x": 500, "y": 250 },
+  { "action": "snap", "label": "hover-after", "ms": 1500 },
+  { "action": "mouse", "x": 1200, "y": 750 },
+  { "action": "click", "role": "button", "name": "Change data" },
+  { "action": "snap", "label": "back-settled", "ms": 2200 }
+]

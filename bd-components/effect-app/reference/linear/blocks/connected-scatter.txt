@@ -1,0 +1,208 @@
+Connected scatter
+
+Watch two measures move together month by month against a target zone.
+
+Cost of new clinics
+
+Target: under $1,500, back in 12 months
+
+All
+Referrals
+Search ads
+Events
+
+Months to earn back
+
+22
+17
+12
+7
+2
+Target zone
+Start
+Latest
+$300
+$900
+$1,500
+$2,100
+$2,700
+
+Cost per clinic
+
+Play
+Month
+Oct 2026
+Oct 2026
+
+Out of target
+
+Spend
+$65,520
+$
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+,
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+Clinics won
+43
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+Cost per clinic
+$1,524
+$
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+,
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+Months to earn back
+11.3
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+.
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+
+Oct 2026, all channels: $1,524 to win a clinic, earned back in 11.3 months at $135 a month. Out of target.
+
+Each month for all channels
+Month	Spend	Clinics won	Cost per clinic	Months to earn back	Target
+Nov 2025	$51,910	29	$1,790	14.2	Out of target
+Dec 2025	$54,170	28	$1,935	15.3	Out of target
+Jan 2026	$63,730	35	$1,821	14.7	Out of target
+Feb 2026	$57,010	32	$1,782	14.6	Out of target
+Mar 2026	$58,300	35	$1,666	13.9	Out of target
+Apr 2026	$59,530	38	$1,567	12.9	Out of target
+May 2026	$54,530	38	$1,435	11.8	In target
+Jun 2026	$51,970	37	$1,405	11.2	In target
+Jul 2026	$57,570	41	$1,404	10.8	In target
+Aug 2026	$58,780	39	$1,507	11.3	Out of target
+Sep 2026	$65,010	43	$1,512	11.2	Out of target
+Oct 2026	$65,520	43	$1,524	11.3	Out of target

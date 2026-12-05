@@ -1,0 +1,22 @@
+[
+  { "action": "click", "role": "button", "name": "Menu", "nth": 0 },
+  { "action": "snap", "label": "menu-mid", "ms": 50 },
+  { "action": "snap", "label": "menu-closed" },
+  { "action": "click", "role": "button", "name": "Play", "nth": 0 },
+  { "action": "snap", "label": "play-mid", "ms": 50 },
+  { "action": "snap", "label": "play-paused" },
+  { "action": "click", "role": "button", "name": "Add", "nth": 0 },
+  { "action": "snap", "label": "plus-mid", "ms": 60 },
+  { "action": "snap", "label": "plus-minus" },
+  { "action": "click", "role": "button", "name": "Confirm" },
+  { "action": "snap", "label": "check-mid", "ms": 60 },
+  { "action": "snap", "label": "check-cancel" },
+  { "action": "click", "role": "button", "name": "Menu" },
+  { "action": "snap", "label": "labelled-mid", "ms": 60 },
+  { "action": "snap", "label": "labelled-closed" },
+  { "action": "click", "role": "button", "name": "Pause" },
+  { "action": "snap", "label": "labelled-play-mid", "ms": 60 },
+  { "action": "snap", "label": "labelled-play" },
+  { "action": "click", "role": "button", "name": "Close", "nth": 0 },
+  { "action": "snap", "label": "menu-reopened" }
+]

@@ -1,0 +1,161 @@
+Journey flow
+
+Follow people from the booking page to the visit and see where each group leaves.
+
+Booking journey
+
+Oct 2 to Oct 31
+
+All
+Search
+Ads
+Referral
+8,000
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+,
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+Visited
+3,030
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+,
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+Attended
+37.9
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+.
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+%
+Attendance rate
+
+The biggest drop is at picking a time.
+
+Of 8,000 people who visited the booking page from any channel, 3,030 attended, 37.9%.
+
+Search
+4,200 52.5%
+Ads
+2,600 32.5%
+Referral
+1,200 15.0%
+Visited
+8,000
+Picked a time
+5,076 63.4%
+No time picked
+−2,924 36.6%
+Gave details
+3,966 49.6%
+No details
+−1,110 21.9%
+Confirmed
+3,498 43.7%
+Not confirmed
+−468 11.8%
+Attended
+3,030 37.9%
+Did not attend
+−468 13.4%

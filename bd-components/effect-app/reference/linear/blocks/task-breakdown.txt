@@ -1,0 +1,9 @@
+Goal planner
+
+Turn a goal into a streamed task plan, reorder it, and check the ship date against the deadline.
+
+Plan a goal
+Goal
+Break it down
+
+Write a goal and press Enter to draft the tasks.

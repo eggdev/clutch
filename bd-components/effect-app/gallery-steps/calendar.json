@@ -1,0 +1,234 @@
+[
+ {
+  "action": "snap",
+  "label": "initial"
+ },
+ {
+  "action": "hover",
+  "selector": "[data-mode=single] [data-day=\"2026-12-17\"] button"
+ },
+ {
+  "action": "snap",
+  "label": "hover-day"
+ },
+ {
+  "action": "click",
+  "selector": "[data-mode=single] [data-day=\"2026-12-12\"] button"
+ },
+ {
+  "action": "snap",
+  "label": "picked-12"
+ },
+ {
+  "action": "press",
+  "key": "ArrowRight"
+ },
+ {
+  "action": "press",
+  "key": "ArrowDown"
+ },
+ {
+  "action": "snap",
+  "label": "arrows-right-down"
+ },
+ {
+  "action": "press",
+  "key": "Home"
+ },
+ {
+  "action": "snap",
+  "label": "home"
+ },
+ {
+  "action": "press",
+  "key": "End"
+ },
+ {
+  "action": "snap",
+  "label": "end"
+ },
+ {
+  "action": "press",
+  "key": "Enter"
+ },
+ {
+  "action": "snap",
+  "label": "enter-picks"
+ },
+ {
+  "action": "press",
+  "key": "PageDown"
+ },
+ {
+  "action": "snap",
+  "label": "pagedown-next-month"
+ },
+ {
+  "action": "press",
+  "key": "ArrowUp"
+ },
+ {
+  "action": "snap",
+  "label": "arrow-up-jan"
+ },
+ {
+  "action": "press",
+  "key": "Shift+PageUp"
+ },
+ {
+  "action": "snap",
+  "label": "shift-pageup-year"
+ },
+ {
+  "action": "press",
+  "key": "PageDown"
+ },
+ {
+  "action": "press",
+  "key": "PageUp"
+ },
+ {
+  "action": "press",
+  "key": "PageUp"
+ },
+ {
+  "action": "snap",
+  "label": "pageup-twice"
+ },
+ {
+  "action": "press",
+  "key": "Space"
+ },
+ {
+  "action": "snap",
+  "label": "space-deselect-or-pick"
+ },
+ {
+  "action": "click",
+  "selector": "[data-mode=single] [data-day=\"2026-12-03\"] button"
+ },
+ {
+  "action": "press",
+  "key": "ArrowLeft"
+ },
+ {
+  "action": "snap",
+  "label": "disabled-stop-left"
+ },
+ {
+  "action": "click",
+  "selector": "[data-mode=single] [data-day=\"2026-12-10\"] button"
+ },
+ {
+  "action": "click",
+  "selector": "[data-mode=single] [data-day=\"2026-12-10\"] button"
+ },
+ {
+  "action": "snap",
+  "label": "toggle-off"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Go to the Next Month",
+  "nth": 0
+ },
+ {
+  "action": "snap",
+  "label": "next-month"
+ },
+ {
+  "action": "click",
+  "selector": "[data-mode=single] [data-day=\"2027-01-05\"] button"
+ },
+ {
+  "action": "snap",
+  "label": "picked-jan"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Go to the Previous Month",
+  "nth": 0
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Go to the Previous Month",
+  "nth": 0
+ },
+ {
+  "action": "snap",
+  "label": "back-to-november"
+ },
+ {
+  "action": "click",
+  "selector": "[data-mode=range] [data-day=\"2026-12-18\"] button"
+ },
+ {
+  "action": "snap",
+  "label": "range-start"
+ },
+ {
+  "action": "click",
+  "selector": "[data-mode=range] [data-day=\"2026-12-24\"] button"
+ },
+ {
+  "action": "snap",
+  "label": "range-complete"
+ },
+ {
+  "action": "click",
+  "selector": "[data-mode=range] [data-day=\"2027-01-05\"] button"
+ },
+ {
+  "action": "snap",
+  "label": "range-extend"
+ },
+ {
+  "action": "hover",
+  "selector": "[data-mode=range] [data-day=\"2026-12-20\"] button"
+ },
+ {
+  "action": "snap",
+  "label": "range-hover-middle"
+ },
+ {
+  "action": "press",
+  "key": "Tab"
+ },
+ {
+  "action": "snap",
+  "label": "tab-moves-on"
+ },
+ {
+  "action": "click",
+  "selector": "[data-mode=range] [data-day=\"2026-12-20\"] button"
+ },
+ {
+  "action": "snap",
+  "label": "range-shrink"
+ },
+ {
+  "action": "press",
+  "key": "ArrowRight"
+ },
+ {
+  "action": "press",
+  "key": "Enter"
+ },
+ {
+  "action": "snap",
+  "label": "range-keyboard"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Go to the Next Month",
+  "nth": 1
+ },
+ {
+  "action": "snap",
+  "label": "range-next-month"
+ }
+]

@@ -1,0 +1,7 @@
+[
+  { "action": "snap", "label": "initial" },
+  { "action": "hover", "role": "button", "name": "secondary lg", "exact": true },
+  { "action": "snap", "label": "hover-secondary-lg" },
+  { "action": "focus", "role": "button", "name": "outline default", "exact": true },
+  { "action": "snap", "label": "focus-outline-default" }
+]

@@ -1,0 +1,11 @@
+[
+  { "action": "click", "role": "button", "name": "Next", "exact": true },
+  { "action": "snap", "label": "step-3" },
+  { "action": "click", "role": "button", "name": "Last", "exact": true },
+  { "action": "snap", "label": "last" },
+  { "action": "click", "role": "button", "name": "Back", "exact": true },
+  { "action": "click", "role": "button", "name": "Back", "exact": true },
+  { "action": "click", "role": "button", "name": "Back", "exact": true },
+  { "action": "click", "role": "button", "name": "Back", "exact": true },
+  { "action": "snap", "label": "first" }
+]

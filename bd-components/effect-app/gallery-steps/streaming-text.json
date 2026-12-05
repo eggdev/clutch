@@ -1,0 +1,11 @@
+[
+  { "action": "snap", "label": "before-start", "ms": 100 },
+  { "action": "click", "role": "button", "name": "Start" },
+  { "action": "snap", "label": "t2900-streamed", "ms": 2800 },
+  { "action": "hover", "role": "button", "name": "Which flavors sell best in winter" },
+  { "action": "snap", "label": "hover-followup", "ms": 300 },
+  { "action": "click", "role": "button", "name": "sources", "nth": 0 },
+  { "action": "snap", "label": "sources-open", "ms": 600 },
+  { "action": "hover", "role": "button", "name": "Action", "nth": 2 },
+  { "action": "snap", "label": "hover-action", "ms": 300 }
+]

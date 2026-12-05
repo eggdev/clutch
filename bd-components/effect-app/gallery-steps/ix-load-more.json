@@ -1,0 +1,18 @@
+[
+  { "action": "click", "role": "button", "name": "Load more", "nth": 0 },
+  { "action": "snap", "label": "loading-mid", "ms": 80 },
+  { "action": "snap", "label": "loading", "ms": 200 },
+  { "action": "snap", "label": "error", "ms": 900 },
+  { "action": "click", "role": "button", "name": "Couldn’t load. Try again" },
+  { "action": "snap", "label": "retry-loading", "ms": 300 },
+  { "action": "snap", "label": "retried", "ms": 1000 },
+  { "action": "click", "role": "button", "name": "Load more", "nth": 0 },
+  { "action": "snap", "label": "last-loading", "ms": 300 },
+  { "action": "snap", "label": "end", "ms": 1200 },
+  { "action": "focus", "selector": "#feed" },
+  { "action": "press", "key": "End" },
+  { "action": "snap", "label": "feed-loading", "ms": 300 },
+  { "action": "snap", "label": "feed-loaded", "ms": 1200 },
+  { "action": "press", "key": "End" },
+  { "action": "snap", "label": "feed-end", "ms": 1500 }
+]

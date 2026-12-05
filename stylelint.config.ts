@@ -12,6 +12,8 @@ const atMost350ms = /^(?:0?\.(?:[0-2]\d*|3[0-5]?0*)s|0m?s|(?:\d{1,2}|[12]\d{2}|3
  * docs/contributing/setup/lint-rules.md#css.
  */
 export default {
+  // A separate design-system project with its own conventions and checks.
+  ignoreFiles: ['bd-components/**'],
   plugins: ['stylelint-high-performance-animation'],
   rules: {
     // Animate the compositor properties. The paint properties in this list

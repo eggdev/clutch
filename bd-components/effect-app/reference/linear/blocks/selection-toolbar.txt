@@ -1,0 +1,55 @@
+Selection toolbar
+
+Select requests on a waiting list and act on all of them at once from a bar that rises under the list.
+
+Waiting list
+
+8 requests for an earlier slot
+
+2 of 8
+Amara Okafor
+Physiotherapy follow-up with Dr Lena Brandt, Harbour Street
+Urgent
+9 days
+Tomasz Wiśniewski
+Hearing test with Priya Raman, Mill Lane
+6 days
+Hana Sato
+Child vaccination with Dr Owen Price, Northgate
+Urgent
+5 days
+Diego Alvarez
+Dental check with Dr Mia Laurent, The Quay
+4 days
+Freya Lindqvist
+Blood test with Nurse Sam Cole, Harbour Street
+3 days
+Kwame Mensah
+Knee review with Dr Lena Brandt, Orchard Road
+3 days
+Isla Mackenzie
+Skin check with Dr Ravi Shah, Mill Lane
+Urgent
+2 days
+Yusuf Demir
+Eye test with Priya Raman, Northgate
+1 day
+2
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+ request
+s
+ selected
+Offer slot
+Archive
+Delete
+
+2 requests selected.

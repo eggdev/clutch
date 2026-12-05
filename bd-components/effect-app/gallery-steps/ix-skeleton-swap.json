@@ -1,0 +1,7 @@
+[
+  { "action": "snap", "label": "before-start", "ms": 100 },
+  { "action": "click", "role": "button", "name": "Start" },
+  { "action": "snap", "label": "skeleton", "ms": 1150 },
+  { "action": "snap", "label": "swap-mid", "ms": 950 },
+  { "action": "snap", "label": "loaded", "ms": 2000 }
+]

@@ -1,0 +1,8 @@
+[
+  { "action": "snap", "label": "before-start", "ms": 100 },
+  { "action": "click", "role": "button", "name": "Start" },
+  { "action": "snap", "label": "t1500", "ms": 1350 },
+  { "action": "snap", "label": "t3200", "ms": 1300 },
+  { "action": "snap", "label": "t4700", "ms": 1100 },
+  { "action": "snap", "label": "t6200", "ms": 1100 }
+]

@@ -1,0 +1,16 @@
+[
+  { "action": "click", "role": "button", "name": "Advance" },
+  { "action": "snap", "label": "advance-mid", "ms": 40 },
+  { "action": "snap", "label": "advance" },
+  { "action": "click", "role": "button", "name": "Fail" },
+  { "action": "snap", "label": "fail-mid", "ms": 40 },
+  { "action": "snap", "label": "fail" },
+  { "action": "click", "role": "button", "name": "Advance" },
+  { "action": "click", "role": "button", "name": "Advance" },
+  { "action": "click", "role": "button", "name": "Advance" },
+  { "action": "click", "role": "button", "name": "Advance" },
+  { "action": "snap", "label": "complete-mid", "ms": 40 },
+  { "action": "snap", "label": "complete" },
+  { "action": "click", "role": "button", "name": "Reset" },
+  { "action": "snap", "label": "reset" }
+]

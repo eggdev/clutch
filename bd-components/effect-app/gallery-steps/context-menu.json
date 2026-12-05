@@ -1,0 +1,323 @@
+[
+ {
+  "action": "snap",
+  "label": "idle"
+ },
+ {
+  "action": "mouse",
+  "x": 140,
+  "y": 60
+ },
+ {
+  "action": "down",
+  "button": "right"
+ },
+ {
+  "action": "up",
+  "button": "right"
+ },
+ {
+  "action": "snap",
+  "label": "open",
+  "ms": 500
+ },
+ {
+  "action": "hover",
+  "text": "Reload"
+ },
+ {
+  "action": "snap",
+  "label": "highlight-reload",
+  "ms": 400
+ },
+ {
+  "action": "hover",
+  "text": "More Tools",
+  "exact": true
+ },
+ {
+  "action": "snap",
+  "label": "submenu-open",
+  "ms": 600
+ },
+ {
+  "action": "hover",
+  "text": "Name Window..."
+ },
+ {
+  "action": "snap",
+  "label": "submenu-highlight",
+  "ms": 400
+ },
+ {
+  "action": "click",
+  "text": "Name Window..."
+ },
+ {
+  "action": "snap",
+  "label": "item-mid-exit",
+  "ms": 60
+ },
+ {
+  "action": "snap",
+  "label": "item-closed",
+  "ms": 600
+ },
+ {
+  "action": "mouse",
+  "x": 200,
+  "y": 100
+ },
+ {
+  "action": "down",
+  "button": "right"
+ },
+ {
+  "action": "up",
+  "button": "right"
+ },
+ {
+  "action": "snap",
+  "label": "reopen-elsewhere",
+  "ms": 500
+ },
+ {
+  "action": "click",
+  "text": "Show Full URLs",
+  "exact": true
+ },
+ {
+  "action": "snap",
+  "label": "checkbox-mid-exit",
+  "ms": 60
+ },
+ {
+  "action": "snap",
+  "label": "checkbox-closed",
+  "ms": 600
+ },
+ {
+  "action": "mouse",
+  "x": 140,
+  "y": 60
+ },
+ {
+  "action": "down",
+  "button": "right"
+ },
+ {
+  "action": "up",
+  "button": "right"
+ },
+ {
+  "action": "snap",
+  "label": "reopen-checked",
+  "ms": 500
+ },
+ {
+  "action": "hover",
+  "text": "Colm Tuite"
+ },
+ {
+  "action": "snap",
+  "label": "radio-hover",
+  "ms": 400
+ },
+ {
+  "action": "click",
+  "text": "Colm Tuite"
+ },
+ {
+  "action": "snap",
+  "label": "radio-closed",
+  "ms": 600
+ },
+ {
+  "action": "mouse",
+  "x": 140,
+  "y": 60
+ },
+ {
+  "action": "down",
+  "button": "right"
+ },
+ {
+  "action": "up",
+  "button": "right"
+ },
+ {
+  "action": "snap",
+  "label": "reopen-radio",
+  "ms": 500
+ },
+ {
+  "action": "press",
+  "key": "Escape"
+ },
+ {
+  "action": "snap",
+  "label": "escape-mid-exit",
+  "ms": 60
+ },
+ {
+  "action": "snap",
+  "label": "escape-closed",
+  "ms": 600
+ },
+ {
+  "action": "mouse",
+  "x": 140,
+  "y": 60
+ },
+ {
+  "action": "down",
+  "button": "right"
+ },
+ {
+  "action": "up",
+  "button": "right"
+ },
+ {
+  "action": "snap",
+  "label": "reopen-3",
+  "ms": 500
+ },
+ {
+  "action": "mouse",
+  "x": 900,
+  "y": 500
+ },
+ {
+  "action": "down"
+ },
+ {
+  "action": "up"
+ },
+ {
+  "action": "snap",
+  "label": "outside-closed",
+  "ms": 600
+ },
+ {
+  "action": "mouse",
+  "x": 140,
+  "y": 60
+ },
+ {
+  "action": "down",
+  "button": "right"
+ },
+ {
+  "action": "up",
+  "button": "right"
+ },
+ {
+  "action": "snap",
+  "label": "kb-open",
+  "ms": 500
+ },
+ {
+  "action": "press",
+  "key": "ArrowDown"
+ },
+ {
+  "action": "snap",
+  "label": "kb-down-1",
+  "ms": 300
+ },
+ {
+  "action": "press",
+  "key": "ArrowDown"
+ },
+ {
+  "action": "snap",
+  "label": "kb-down-skips-disabled",
+  "ms": 300
+ },
+ {
+  "action": "press",
+  "key": "ArrowDown"
+ },
+ {
+  "action": "snap",
+  "label": "kb-down-3",
+  "ms": 300
+ },
+ {
+  "action": "press",
+  "key": "ArrowRight"
+ },
+ {
+  "action": "snap",
+  "label": "kb-sub-open",
+  "ms": 300
+ },
+ {
+  "action": "press",
+  "key": "ArrowDown"
+ },
+ {
+  "action": "snap",
+  "label": "kb-sub-down",
+  "ms": 300
+ },
+ {
+  "action": "press",
+  "key": "ArrowLeft"
+ },
+ {
+  "action": "snap",
+  "label": "kb-sub-closed",
+  "ms": 300
+ },
+ {
+  "action": "press",
+  "key": "End"
+ },
+ {
+  "action": "snap",
+  "label": "kb-end",
+  "ms": 300
+ },
+ {
+  "action": "press",
+  "key": "Home"
+ },
+ {
+  "action": "snap",
+  "label": "kb-home",
+  "ms": 300
+ },
+ {
+  "action": "press",
+  "key": "ArrowUp"
+ },
+ {
+  "action": "snap",
+  "label": "kb-up-at-top",
+  "ms": 300
+ },
+ {
+  "action": "press",
+  "key": "r"
+ },
+ {
+  "action": "snap",
+  "label": "kb-typeahead-reload",
+  "ms": 300
+ },
+ {
+  "action": "press",
+  "key": "Enter"
+ },
+ {
+  "action": "snap",
+  "label": "kb-enter-selected",
+  "ms": 300
+ },
+ {
+  "action": "snap",
+  "label": "kb-closed",
+  "ms": 600
+ }
+]

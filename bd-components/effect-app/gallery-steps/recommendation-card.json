@@ -1,0 +1,18 @@
+[
+  { "action": "hover", "role": "button", "name": "Alternatives", "nth": 0 },
+  { "action": "snap", "label": "hover-alternatives", "ms": 400 },
+  { "action": "click", "role": "button", "name": "Alternatives", "nth": 0 },
+  { "action": "snap", "label": "drawer-open", "ms": 700 },
+  { "action": "click", "role": "button", "name": "Switch to vanilla_madagascar" },
+  { "action": "snap", "label": "promoted-review", "ms": 700 },
+  { "action": "click", "role": "button", "name": "Configure" },
+  { "action": "snap", "label": "accepted", "ms": 500 },
+  { "action": "click", "role": "button", "name": "Alternatives", "nth": 0 },
+  { "action": "snap", "label": "drawer-open-again", "ms": 700 },
+  { "action": "click", "role": "button", "name": "Full restock across every SKU" },
+  { "action": "snap", "label": "promoted-none", "ms": 700 },
+  { "action": "click", "role": "button", "name": "Alternatives", "nth": 1 },
+  { "action": "snap", "label": "second-drawer", "ms": 700 },
+  { "action": "click", "role": "button", "name": "Staged rollout to 10%" },
+  { "action": "snap", "label": "second-promoted", "ms": 700 }
+]

@@ -1,0 +1,105 @@
+[
+  {
+    "action": "press",
+    "key": "Tab"
+  },
+  {
+    "action": "snap",
+    "label": "tab-focus-ring"
+  },
+  {
+    "action": "press",
+    "key": "Enter"
+  },
+  {
+    "action": "snap",
+    "label": "enter-copies"
+  },
+  {
+    "action": "wait",
+    "ms": 2400
+  },
+  {
+    "action": "snap",
+    "label": "reset-after-timeout"
+  },
+  {
+    "action": "click",
+    "role": "button",
+    "name": "Copy short"
+  },
+  {
+    "action": "snap",
+    "label": "click-short-timeout-shows-check"
+  },
+  {
+    "action": "wait",
+    "ms": 1600
+  },
+  {
+    "action": "snap",
+    "label": "short-reset"
+  },
+  {
+    "action": "click",
+    "role": "button",
+    "name": "Copy install command"
+  },
+  {
+    "action": "snap",
+    "label": "click-copies-no-ring"
+  },
+  {
+    "action": "wait",
+    "ms": 2400
+  },
+  {
+    "action": "hover",
+    "role": "button",
+    "name": "Copy install command"
+  },
+  {
+    "action": "snap",
+    "label": "hover"
+  },
+  {
+    "action": "click",
+    "role": "button",
+    "name": "Copy denied"
+  },
+  {
+    "action": "snap",
+    "label": "denied-click-stays-copy-icon",
+    "ms": 300
+  },
+  {
+    "action": "wait",
+    "ms": 2400
+  },
+  {
+    "action": "snap",
+    "label": "denied-still-copy-after-timeout"
+  },
+  {
+    "action": "focus",
+    "role": "button",
+    "name": "Copy denied"
+  },
+  {
+    "action": "press",
+    "key": "Enter"
+  },
+  {
+    "action": "snap",
+    "label": "denied-enter-no-check"
+  },
+  {
+    "action": "click",
+    "role": "button",
+    "name": "Copy short"
+  },
+  {
+    "action": "snap",
+    "label": "short-still-copies-after-failure"
+  }
+]

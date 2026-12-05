@@ -1,0 +1,107 @@
+[
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Next step"
+ },
+ {
+  "action": "snap",
+  "label": "next-mid",
+  "ms": 80
+ },
+ {
+  "action": "snap",
+  "label": "step-2"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Next step"
+ },
+ {
+  "action": "snap",
+  "label": "step-3"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Previous step"
+ },
+ {
+  "action": "snap",
+  "label": "back-mid",
+  "ms": 150
+ },
+ {
+  "action": "snap",
+  "label": "back-settled"
+ },
+ {
+  "action": "focus",
+  "role": "button",
+  "name": "Step 1 of 4"
+ },
+ {
+  "action": "snap",
+  "label": "nav-focus",
+  "ms": 100
+ },
+ {
+  "action": "press",
+  "key": "End"
+ },
+ {
+  "action": "snap",
+  "label": "nav-end"
+ },
+ {
+  "action": "press",
+  "key": "ArrowLeft"
+ },
+ {
+  "action": "snap",
+  "label": "nav-left"
+ },
+ {
+  "action": "press",
+  "key": "Home"
+ },
+ {
+  "action": "snap",
+  "label": "nav-home"
+ },
+ {
+  "action": "press",
+  "key": "End"
+ },
+ {
+  "action": "snap",
+  "label": "nav-end-again"
+ },
+ {
+  "action": "focus",
+  "role": "button",
+  "name": "Next step"
+ },
+ {
+  "action": "press",
+  "key": "Enter"
+ },
+ {
+  "action": "snap",
+  "label": "step-4"
+ },
+ {
+  "action": "focus",
+  "role": "button",
+  "name": "Finish"
+ },
+ {
+  "action": "press",
+  "key": "Enter"
+ },
+ {
+  "action": "snap",
+  "label": "complete"
+ }
+]

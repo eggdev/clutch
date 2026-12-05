@@ -1,0 +1,18 @@
+[
+  { "action": "click", "role": "button", "name": "Toggle", "exact": true },
+  { "action": "snap", "label": "open" },
+  { "action": "press", "key": "Tab" },
+  { "action": "snap", "label": "tab", "ms": 200 },
+  { "action": "click", "role": "button", "name": "Toggle", "exact": true },
+  { "action": "snap", "label": "exit", "ms": 60 },
+  { "action": "snap", "label": "closed" },
+  { "action": "focus", "role": "button", "name": "Toggle", "exact": true },
+  { "action": "press", "key": "Enter" },
+  { "action": "snap", "label": "keyboard-open" },
+  { "action": "press", "key": "Space" },
+  { "action": "snap", "label": "keyboard-closed" },
+  { "action": "click", "role": "button", "name": "Toggle open" },
+  { "action": "snap", "label": "default-open-closed" },
+  { "action": "click", "role": "button", "name": "Toggle disabled", "force": true },
+  { "action": "snap", "label": "disabled-stays-closed" }
+]

@@ -1,0 +1,15 @@
+[
+  { "action": "snap", "label": "settled", "ms": 1500 },
+  { "action": "mouse", "x": 260, "y": 200, "steps": 4 },
+  { "action": "snap", "label": "scrub", "ms": 900 },
+  { "action": "mouse", "x": 1200, "y": 700 },
+  { "action": "snap", "label": "scrub-left", "ms": 900 },
+  { "action": "click", "role": "button", "name": "Toggle loading" },
+  { "action": "snap", "label": "loading-on", "ms": 3300 },
+  { "action": "click", "role": "button", "name": "Toggle loading" },
+  { "action": "snap", "label": "loading-off", "ms": 3300 },
+  { "action": "click", "role": "button", "name": "Toggle empty" },
+  { "action": "snap", "label": "empty-on", "ms": 3300 },
+  { "action": "click", "role": "button", "name": "Toggle empty" },
+  { "action": "snap", "label": "empty-off", "ms": 3300 }
+]

@@ -1,0 +1,20 @@
+[
+  { "action": "snap", "label": "before-start", "ms": 100 },
+  { "action": "click", "role": "button", "name": "Start" },
+  { "action": "snap", "label": "t400-empty", "ms": 300 },
+  { "action": "snap", "label": "t1100-one-row", "ms": 600 },
+  { "action": "snap", "label": "t2450-three-rows", "ms": 1250 },
+  { "action": "snap", "label": "t4200-diffs", "ms": 1650 },
+  { "action": "click", "role": "button", "name": "Thinking" },
+  { "action": "snap", "label": "thinking-open", "ms": 700 },
+  { "action": "hover", "role": "button", "name": "Write 204 lines" },
+  { "action": "snap", "label": "hover-write-row", "ms": 400 },
+  { "action": "click", "role": "button", "name": "Write 204 lines" },
+  { "action": "snap", "label": "write-open", "ms": 700 },
+  { "action": "click", "role": "button", "name": "Search the docs" },
+  { "action": "snap", "label": "custom-row-open", "ms": 700 },
+  { "action": "click", "role": "button", "name": "4 tool calls, 2 messages" },
+  { "action": "snap", "label": "default-collapsed", "ms": 700 },
+  { "action": "click", "role": "button", "name": "4 tool calls, 2 messages" },
+  { "action": "snap", "label": "default-expanded", "ms": 700 }
+]

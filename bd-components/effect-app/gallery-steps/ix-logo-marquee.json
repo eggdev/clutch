@@ -1,0 +1,21 @@
+[
+  { "action": "hover", "selector": "section", "nth": 0 },
+  { "action": "snap", "label": "hover", "ms": 400 },
+  { "action": "click", "role": "button", "name": "Acme" },
+  { "action": "snap", "label": "selected", "ms": 700 },
+  { "action": "press", "key": "Tab" },
+  { "action": "press", "key": "Tab" },
+  { "action": "snap", "label": "tab-2", "ms": 700 },
+  { "action": "press", "key": "Tab" },
+  { "action": "press", "key": "Tab" },
+  { "action": "press", "key": "Tab" },
+  { "action": "press", "key": "Tab" },
+  { "action": "snap", "label": "tab-6-nudge", "ms": 900 },
+  { "action": "press", "key": "Tab" },
+  { "action": "press", "key": "Tab" },
+  { "action": "snap", "label": "tab-8", "ms": 900 },
+  { "action": "press", "key": "Tab" },
+  { "action": "snap", "label": "press-link", "ms": 900 },
+  { "action": "mouse", "x": 700, "y": 600 },
+  { "action": "snap", "label": "away", "ms": 600 }
+]

@@ -1,0 +1,19 @@
+[
+  { "action": "snap", "label": "idle" },
+  { "action": "click", "role": "link", "name": "Pricing" },
+  { "action": "snap", "label": "to-pricing-mid", "ms": 350 },
+  { "action": "snap", "label": "to-pricing", "ms": 1500 },
+  { "action": "click", "role": "link", "name": "FAQ" },
+  { "action": "snap", "label": "to-faq", "ms": 1500 },
+  { "action": "click", "role": "link", "name": "Overview" },
+  { "action": "snap", "label": "to-overview", "ms": 1500 },
+  { "action": "focus", "selector": "#spy-root" },
+  { "action": "press", "key": "PageDown" },
+  { "action": "snap", "label": "page-down-1", "ms": 1200 },
+  { "action": "press", "key": "End" },
+  { "action": "snap", "label": "scroll-end", "ms": 1200 },
+  { "action": "press", "key": "Home" },
+  { "action": "snap", "label": "scroll-home", "ms": 1200 },
+  { "action": "hover", "role": "link", "name": "Reviews" },
+  { "action": "snap", "label": "hover" }
+]

@@ -1,0 +1,10 @@
+[
+  { "action": "click", "role": "textbox", "name": "Ask AI Agent" },
+  { "action": "type", "value": "write a haiku about rent" },
+  { "action": "click", "role": "button", "name": "Enhance Prompt" },
+  { "action": "snap", "label": "failed", "ms": 900 },
+  { "action": "click", "role": "button", "name": "Try again" },
+  { "action": "snap", "label": "retry-failed", "ms": 900 },
+  { "action": "type", "value": " now" },
+  { "action": "snap", "label": "notice-cleared", "ms": 500 }
+]

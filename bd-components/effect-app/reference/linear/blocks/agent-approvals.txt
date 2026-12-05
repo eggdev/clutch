@@ -1,0 +1,62 @@
+Approval queue
+
+Read what an agent wants to do and why, edit its arguments, then approve or deny each request.
+
+Approvals
+
+5 waiting for a decision
+
+Allow rules
+2
+
+Reminder agent
+on Larch 2, 2 min ago
+
+Medium risk
+Send reminder texts to 42 patients
+
+Tool:
+messages.send_batch
+
+Why the agent asks:
+Tomorrow's 42 morning visits at Harbour Street have no confirmation yet. Last month, a reminder the evening before cut no-shows by a third.
+
+Arguments for messages.send_batch
+Clinic	
+Harbour Street
+
+Recipients	
+42 patients
+
+Send at	
+17:30 today
+Edit
+
+Message	
+Short visit reminder
+Edit
+Deny
+D
+Always allow
+Approve
+A
+Move Dr Okafor's Thursday visits
+Diary agent, 6 min ago
+High risk
+Refund a booking deposit
+Billing agent, 14 min ago
+High risk
+Offer an open Saturday shift
+Rota agent, 31 min ago
+Low risk
+Send reminder texts to 17 patients
+Reminder agent, 38 min ago
+Medium risk
+
+J
+K
+next and previous
+A
+approve
+D
+deny

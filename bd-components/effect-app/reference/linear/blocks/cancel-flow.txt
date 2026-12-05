@@ -1,0 +1,28 @@
+Cancel a plan
+
+Give a reason, weigh an option that answers it, and cancel with a hold once you are sure.
+
+Cancel your plan
+
+Clinic plan, 6 seats, $89 a month, renews Dec 1, 2026
+
+1
+Reason
+2
+Options
+3
+Confirm
+Why are you cancelling?
+It costs too much
+The plan is more than we can spend right now.
+We do not use it enough
+Bookings are slow, or the team has not settled in.
+Something is missing
+We need a feature Fernhill does not have yet.
+We are moving to another tool
+Our group picked a different system.
+
+Nothing changes until the last step.
+
+Back
+Continue

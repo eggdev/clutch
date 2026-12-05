@@ -1,0 +1,113 @@
+[
+  {
+    "action": "click",
+    "role": "button",
+    "name": "Open right"
+  },
+  {
+    "action": "snap",
+    "label": "right-open"
+  },
+  {
+    "action": "press",
+    "key": "Tab"
+  },
+  {
+    "action": "snap",
+    "label": "right-tab",
+    "ms": 200
+  },
+  {
+    "action": "press",
+    "key": "Escape"
+  },
+  {
+    "action": "snap",
+    "label": "right-escape-closed"
+  },
+  {
+    "action": "click",
+    "role": "button",
+    "name": "Open left"
+  },
+  {
+    "action": "snap",
+    "label": "left-open"
+  },
+  {
+    "action": "click",
+    "role": "button",
+    "name": "Close"
+  },
+  {
+    "action": "snap",
+    "label": "left-exit",
+    "ms": 60
+  },
+  {
+    "action": "snap",
+    "label": "left-closed"
+  },
+  {
+    "action": "click",
+    "role": "button",
+    "name": "Open top"
+  },
+  {
+    "action": "snap",
+    "label": "top-open"
+  },
+  {
+    "action": "click",
+    "role": "button",
+    "name": "Save changes"
+  },
+  {
+    "action": "snap",
+    "label": "top-closed"
+  },
+  {
+    "action": "click",
+    "role": "button",
+    "name": "Open bottom"
+  },
+  {
+    "action": "snap",
+    "label": "bottom-open"
+  },
+  {
+    "action": "press",
+    "key": "Escape"
+  },
+  {
+    "action": "snap",
+    "label": "bottom-escape-exit",
+    "ms": 700
+  },
+  {
+    "action": "snap",
+    "label": "bottom-closed"
+  },
+  {
+    "action": "click",
+    "role": "button",
+    "name": "Open right"
+  },
+  {
+    "action": "snap",
+    "label": "right-reopen"
+  },
+  {
+    "action": "press",
+    "key": "Escape"
+  },
+  {
+    "action": "snap",
+    "label": "right-escape-exit-end",
+    "ms": 700
+  },
+  {
+    "action": "snap",
+    "label": "right-escape-closed-trigger-ring"
+  }
+]

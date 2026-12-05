@@ -1,0 +1,5 @@
+[
+  { "action": "snap", "label": "initial" },
+  { "action": "hover", "text": "Files", "exact": true },
+  { "action": "snap", "label": "hover-files" }
+]

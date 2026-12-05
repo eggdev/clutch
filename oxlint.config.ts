@@ -66,6 +66,8 @@ export default defineConfig({
     '.claude/**',
     '.codex/**',
     '.cursor/**',
+    // A separate design-system project with its own conventions and checks.
+    'bd-components/**',
   ],
   jsPlugins: [
     // Only the rules turned on below. The rest of the anti-slop preset stays off.

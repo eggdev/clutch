@@ -1,0 +1,27 @@
+Help launcher
+
+Open help from the corner of an app page, search articles, read one or chat with the team.
+
+Fernhill
+Today
+Bookings
+Patients
+Exports
+Settings
+Scheduled exports
+
+Harbour Street sends these on their own. A failed run stays here until it runs again.
+
+Daily bookings to accounting
+Every day at 18:00. Last run Yesterday 18:00
+Ready
+Weekly no-show report
+Mondays at 07:00. Last run today 07:00
+Running
+Patient list for the insurer
+First of the month. Last run Nov 1, 06:00
+Failed
+Practitioner hours for payroll
+Every other Friday. Last run Oct 24, 17:00
+Paused
+1

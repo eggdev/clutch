@@ -1,0 +1,47 @@
+Invite people
+
+Pick colleagues or paste a list, check each address against your seats, and send the invites.
+
+Invite to Harbour Street
+
+New people get an email and join with the role you pick.
+
+AO
+TL
+PR
+JW
+MT
++3
+Name or email
+
+Separate addresses with a comma or a new line. Paste a sample list
+
+Clinic plan
+9
+9
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+ of 12 seats
+Members
+8
+Pending
+1
+New
+0
+Invite as
+Practitioner
+Reset
+Send invites
+Pending 1
+ED
+elif.demir@harbourstreet.clinic
+Admin, sent 3 days ago
+Resend

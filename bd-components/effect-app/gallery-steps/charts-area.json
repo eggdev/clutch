@@ -1,0 +1,81 @@
+[
+  {
+    "action": "wait",
+    "ms": 1800
+  },
+  {
+    "action": "snap",
+    "label": "settled",
+    "ms": 300
+  },
+  {
+    "action": "mouse",
+    "x": 300,
+    "y": 250
+  },
+  {
+    "action": "snap",
+    "label": "hover-left",
+    "ms": 1500
+  },
+  {
+    "action": "mouse",
+    "x": 620,
+    "y": 300
+  },
+  {
+    "action": "snap",
+    "label": "hover-mid",
+    "ms": 1500
+  },
+  {
+    "action": "mouse",
+    "x": 940,
+    "y": 200
+  },
+  {
+    "action": "snap",
+    "label": "hover-right",
+    "ms": 1500
+  },
+  {
+    "action": "mouse",
+    "x": 1200,
+    "y": 700
+  },
+  {
+    "action": "snap",
+    "label": "chart-left",
+    "ms": 1500
+  },
+  {
+    "action": "hover",
+    "selector": ".legend-container > div",
+    "nth": 1
+  },
+  {
+    "action": "snap",
+    "label": "legend-cost",
+    "ms": 1500
+  },
+  {
+    "action": "hover",
+    "selector": ".legend-container > div",
+    "nth": 0
+  },
+  {
+    "action": "snap",
+    "label": "legend-revenue",
+    "ms": 1500
+  },
+  {
+    "action": "mouse",
+    "x": 1200,
+    "y": 700
+  },
+  {
+    "action": "snap",
+    "label": "legend-left",
+    "ms": 1500
+  }
+]

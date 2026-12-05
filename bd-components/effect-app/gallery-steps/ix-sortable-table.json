@@ -1,0 +1,23 @@
+[
+  { "action": "click", "role": "button", "name": "Property", "nth": 0 },
+  { "action": "snap", "label": "sort-name-mid", "ms": 330 },
+  { "action": "snap", "label": "sort-name" },
+  { "action": "click", "role": "button", "name": "Units", "nth": 0 },
+  { "action": "click", "role": "button", "name": "Units", "nth": 0 },
+  { "action": "snap", "label": "units-desc-mid", "ms": 260 },
+  { "action": "snap", "label": "units-desc" },
+  { "action": "click", "role": "button", "name": "Avg rent", "nth": 0 },
+  { "action": "snap", "label": "rent-asc" },
+  { "action": "click", "role": "button", "name": "Avg rent", "nth": 0 },
+  { "action": "click", "role": "button", "name": "Avg rent", "nth": 0 },
+  { "action": "snap", "label": "restored" },
+  { "action": "click", "role": "button", "name": "Follow Harbor Row" },
+  { "action": "click", "role": "button", "name": "Follow Campus Edge" },
+  { "action": "snap", "label": "followed" },
+  { "action": "click", "role": "button", "name": "City", "nth": 0 },
+  { "action": "snap", "label": "followed-sorted" },
+  { "action": "press", "key": "Tab" },
+  { "action": "snap", "label": "focus" },
+  { "action": "click", "role": "button", "name": "Property", "nth": 1 },
+  { "action": "snap", "label": "second-sorted" }
+]

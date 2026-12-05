@@ -1,0 +1,20 @@
+[
+  { "action": "snap", "label": "initial" },
+  { "action": "hover", "selector": "#stage button", "nth": 1 },
+  { "action": "snap", "label": "hover-plus" },
+  { "action": "click", "selector": "#stage button", "nth": 1 },
+  { "action": "click", "selector": "#stage button", "nth": 1 },
+  { "action": "snap", "label": "incremented" },
+  { "action": "click", "selector": "#stage button", "nth": 0 },
+  { "action": "snap", "label": "decremented" },
+  { "action": "click", "selector": "#stage input", "nth": 0 },
+  { "action": "snap", "label": "input-focus-within" },
+  { "action": "fill", "selector": "#stage input", "value": "10", "nth": 0 },
+  { "action": "snap", "label": "max" },
+  { "action": "hover", "selector": "#stage button", "nth": 0 },
+  { "action": "snap", "label": "hover-minus-focused-input" },
+  { "action": "fill", "selector": "#stage input", "value": "0", "nth": 0 },
+  { "action": "snap", "label": "min" },
+  { "action": "press", "key": "Tab" },
+  { "action": "snap", "label": "tab-to-plus" }
+]

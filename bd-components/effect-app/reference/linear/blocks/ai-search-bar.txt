@@ -1,0 +1,14 @@
+Search with answers
+
+Search patients, bookings and guides as you type, and ask for a short cited answer above the results.
+
+Search Fernhill
+Recent
+Maya
+room 2
+Try
+Okafor
+late cancellation
+Mill Lane
+
+Arrows move, Enter opens, Escape clears

@@ -1,0 +1,21 @@
+[
+  { "action": "snap", "label": "before-start", "ms": 100 },
+  { "action": "click", "role": "button", "name": "Start" },
+  { "action": "snap", "label": "idle", "ms": 300 },
+  { "action": "click", "role": "button", "name": "Ada types" },
+  { "action": "snap", "label": "bubble-mid", "ms": 220 },
+  { "action": "snap", "label": "ada", "ms": 700 },
+  { "action": "click", "role": "button", "name": "Ben types" },
+  { "action": "snap", "label": "two-mid", "ms": 220 },
+  { "action": "snap", "label": "two", "ms": 700 },
+  { "action": "click", "role": "button", "name": "Ada sends" },
+  { "action": "snap", "label": "sending-mid", "ms": 150 },
+  { "action": "snap", "label": "after-send", "ms": 900 },
+  { "action": "click", "role": "button", "name": "Ben stops" },
+  { "action": "snap", "label": "exit-mid", "ms": 150 },
+  { "action": "snap", "label": "empty", "ms": 700 },
+  { "action": "click", "role": "button", "name": "Cleo types" },
+  { "action": "snap", "label": "cleo", "ms": 600 },
+  { "action": "snap", "label": "expired-mid", "ms": 2650 },
+  { "action": "snap", "label": "expired", "ms": 900 }
+]

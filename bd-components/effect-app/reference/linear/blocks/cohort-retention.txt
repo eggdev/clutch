@@ -1,0 +1,315 @@
+Cohort retention
+
+Read how many clinics still book each month after signup, as a shaded grid or as curves.
+
+Clinic retention
+
+Signups, Feb to Oct 2026
+
+All
+Self-serve
+Sales-led
+Heatmap
+Curves
+After 1 month
+80.9
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+.
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+%
+646 of 799
+After 3 months
+71.2
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+.
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+%
+398 of 559
+After 6 months
+59.3
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+.
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+%
+153 of 258
+
+May 2026 signups hold best: 73.5% still book after three months.
+
+Signed up	Clinics	
+Month
+0	
+Month
+1	
+Month
+2	
+Month
+3	
+Month
+4	
+Month
+5	
+Month
+6	
+Month
+7	
+Month
+8
+Feb 2026	86	
+100%
+	
+78%
+	
+74%
+	
+70%
+	
+66%
+	
+63%
+	
+59%
+	
+57%
+	
+53%
+
+Mar 2026	89	
+100%
+	
+80%
+	
+74%
+	
+70%
+	
+66%
+	
+64%
+	
+60%
+	
+56%
+	
+Not reached yet
+
+Apr 2026	83	
+100%
+	
+81%
+	
+76%
+	
+71%
+	
+66%
+	
+63%
+	
+59%
+	
+Not reached yet
+	
+Not reached yet
+
+May 2026	98	
+100%
+	
+82%
+	
+79%
+	
+73%
+	
+68%
+	
+64%
+	
+Not reached yet
+	
+Not reached yet
+	
+Not reached yet
+
+Jun 2026	110	
+100%
+	
+82%
+	
+76%
+	
+73%
+	
+69%
+	
+Not reached yet
+	
+Not reached yet
+	
+Not reached yet
+	
+Not reached yet
+
+Jul 2026	93	
+100%
+	
+80%
+	
+74%
+	
+70%
+	
+Not reached yet
+	
+Not reached yet
+	
+Not reached yet
+	
+Not reached yet
+	
+Not reached yet
+
+Aug 2026	118	
+100%
+	
+83%
+	
+78%
+	
+Not reached yet
+	
+Not reached yet
+	
+Not reached yet
+	
+Not reached yet
+	
+Not reached yet
+	
+Not reached yet
+
+Sep 2026	122	
+100%
+	
+81%
+	
+Not reached yet
+	
+Not reached yet
+	
+Not reached yet
+	
+Not reached yet
+	
+Not reached yet
+	
+Not reached yet
+	
+Not reached yet
+
+Oct 2026	135	
+100%
+	
+Not reached yet
+	
+Not reached yet
+	
+Not reached yet
+	
+Not reached yet
+	
+Not reached yet
+	
+Not reached yet
+	
+Not reached yet
+	
+Not reached yet
+<40%
+40%
+55%
+70%
+85%+

@@ -1,0 +1,16 @@
+[
+  { "action": "snap", "label": "before-start", "ms": 100 },
+  { "action": "click", "role": "button", "name": "Start" },
+  { "action": "snap", "label": "t400-pending", "ms": 300 },
+  { "action": "snap", "label": "t1100-first-loading", "ms": 600 },
+  { "action": "snap", "label": "t2000-two-loading", "ms": 800 },
+  { "action": "snap", "label": "t3400-first-done", "ms": 1300 },
+  { "action": "hover", "role": "link", "name": "JWT verification best practices" },
+  { "action": "snap", "label": "t4800-hover-done-link", "ms": 1000 },
+  { "action": "snap", "label": "t6000-all-done", "ms": 1000 },
+  { "action": "snap", "label": "t7200-label-settled", "ms": 1100 },
+  { "action": "click", "role": "button", "name": "Toggle results" },
+  { "action": "snap", "label": "collapsed", "ms": 600 },
+  { "action": "click", "role": "button", "name": "Toggle results" },
+  { "action": "snap", "label": "expanded-again", "ms": 500 }
+]

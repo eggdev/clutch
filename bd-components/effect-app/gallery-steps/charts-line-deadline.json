@@ -1,0 +1,41 @@
+[
+  {
+    "action": "wait",
+    "ms": 1800
+  },
+  {
+    "action": "snap",
+    "label": "settled",
+    "ms": 300
+  },
+  {
+    "action": "mouse",
+    "x": 300,
+    "y": 200
+  },
+  {
+    "action": "snap",
+    "label": "a-before",
+    "ms": 1500
+  },
+  {
+    "action": "mouse",
+    "x": 700,
+    "y": 220
+  },
+  {
+    "action": "snap",
+    "label": "a-after",
+    "ms": 1500
+  },
+  {
+    "action": "mouse",
+    "x": 500,
+    "y": 520
+  },
+  {
+    "action": "snap",
+    "label": "b-in",
+    "ms": 1500
+  }
+]

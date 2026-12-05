@@ -1,0 +1,19 @@
+[
+  {
+    "action": "hover",
+    "selector": ".recharts-wrapper"
+  },
+  {
+    "action": "snap",
+    "label": "tooltip"
+  },
+  {
+    "action": "mouse",
+    "x": 300,
+    "y": 160
+  },
+  {
+    "action": "snap",
+    "label": "tooltip-top"
+  }
+]

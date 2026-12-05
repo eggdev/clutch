@@ -1,0 +1,12 @@
+[
+  { "action": "click", "role": "link", "name": "3", "exact": true },
+  { "action": "snap", "label": "page-3" },
+  { "action": "click", "role": "link", "name": "Go to next page" },
+  { "action": "snap", "label": "next" },
+  { "action": "click", "role": "link", "name": "5", "exact": true },
+  { "action": "snap", "label": "page-5" },
+  { "action": "hover", "role": "link", "name": "Go to previous page" },
+  { "action": "snap", "label": "hover-previous" },
+  { "action": "click", "role": "link", "name": "Go to previous page" },
+  { "action": "snap", "label": "previous" }
+]

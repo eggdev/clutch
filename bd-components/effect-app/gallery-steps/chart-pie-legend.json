@@ -1,0 +1,4 @@
+[
+  {"action": "wait", "ms": 2200},
+  {"action": "snap", "label": "settled"}
+]

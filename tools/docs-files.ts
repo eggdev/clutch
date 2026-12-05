@@ -13,6 +13,13 @@ const docPatterns = [
   '.agents/skills/**/*.md',
 ].map((pattern) => new Bun.Glob(pattern));
 
+/**
+ * bd-components is a separate design-system project inside the repository. Its
+ * AGENTS.md is written by `next dev`, so Clutch's prose rules do not apply.
+ */
+const isContributorPath = (file: string) =>
+  !file.split('/').includes('node_modules') && !file.startsWith('bd-components/');
+
 /** Contributor docs, as docs/contributing/documentation.md lists them. Paths are repo-relative. */
 export async function listDocs(root: string): Promise<Array<string>> {
   const listing = Bun.spawnSync(
@@ -26,7 +33,7 @@ export async function listDocs(root: string): Promise<Array<string>> {
     const files = new Set<string>();
     for (const file of listing.stdout.toString().split('\0')) {
       if (
-        !file.split('/').includes('node_modules') &&
+        isContributorPath(file) &&
         docPatterns.some((pattern) => pattern.match(file)) &&
         (await Bun.file(path.join(root, file)).exists())
       ) {
@@ -38,7 +45,7 @@ export async function listDocs(root: string): Promise<Array<string>> {
   const files = new Set<string>();
   for (const pattern of docPatterns) {
     for await (const file of pattern.scan({ cwd: root, dot: true })) {
-      if (!file.split('/').includes('node_modules')) {
+      if (isContributorPath(file)) {
         files.add(file);
       }
     }

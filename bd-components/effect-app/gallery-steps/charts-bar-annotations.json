@@ -1,0 +1,12 @@
+[
+  { "action": "wait", "ms": 2800 },
+  { "action": "snap", "label": "settled", "ms": 300 },
+  { "action": "mouse", "x": 300, "y": 220 },
+  { "action": "snap", "label": "hover-vertical", "ms": 1500 },
+  { "action": "mouse", "x": 500, "y": 560 },
+  { "action": "snap", "label": "hover-horizontal", "ms": 1500 },
+  { "action": "mouse", "x": 1200, "y": 780 },
+  { "action": "click", "role": "button", "name": "Change data", "exact": true },
+  { "action": "snap", "label": "data-early", "ms": 150 },
+  { "action": "snap", "label": "data-settled", "ms": 2500 }
+]

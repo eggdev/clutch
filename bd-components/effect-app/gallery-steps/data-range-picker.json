@@ -1,0 +1,17 @@
+[
+  { "action": "snap", "label": "initial" },
+  { "action": "click", "role": "button", "name": "Pick a date" },
+  { "action": "snap", "label": "opening", "ms": 60 },
+  { "action": "snap", "label": "open" },
+  { "action": "click", "selector": "[data-day$='-10'] button" },
+  { "action": "snap", "label": "picked-10" },
+  { "action": "press", "key": "ArrowDown" },
+  { "action": "press", "key": "Enter" },
+  { "action": "snap", "label": "picked-17" },
+  { "action": "click", "role": "button", "name": "Go to the Next Month" },
+  { "action": "snap", "label": "next-month" },
+  { "action": "click", "selector": "[data-day$='-02']:not([data-outside]) button" },
+  { "action": "snap", "label": "picked-in-next-month" },
+  { "action": "press", "key": "Escape" },
+  { "action": "snap", "label": "closed" }
+]

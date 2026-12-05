@@ -1,0 +1,60 @@
+Searchable settings
+
+Search the workspace settings from the header and jump straight to the row you need.
+
+Workspace settings
+
+Fernhill Physio Group, 3 clinics
+
+Search settings
+/
+General
+Booking
+Reminders
+Team
+General
+Workspace name
+Shown at the top of every booking page.
+Main clinic
+New practitioners start here.
+Harbour Street
+Week starts on
+The first column of every calendar.
+Monday
+Sunday
+Booking
+Online booking
+Patients can book from your public page.
+Booking window
+How far ahead patients can book.
+6 weeks
+Minimum notice
+The latest a patient can book before a visit.
+1 hour
+4 hours
+1 day
+Gap between visits
+Minutes kept free to reset the room.
+Reminders
+First reminder
+When patients get their first reminder.
+24 h
+48 h
+72 h
+Reminder channel
+Texts reach more patients than email.
+Text message
+Sender name
+Up to 11 letters, as phones allow.
+No-show follow-up
+Send a rebooking link after a missed visit.
+Team
+Role for new members
+You can change it per person later.
+Practitioner
+Approved email domain
+Anyone with this domain can join.
+Who can edit rooms
+Rooms set which visits fit where.
+Admins
+Everyone

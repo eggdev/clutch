@@ -1,0 +1,11 @@
+[
+  { "action": "snap", "label": "before-start", "ms": 100 },
+  { "action": "click", "role": "button", "name": "Start" },
+  { "action": "snap", "label": "t2200-streamed", "ms": 2100 },
+  { "action": "hover", "role": "button", "name": "Copy code", "nth": 0 },
+  { "action": "snap", "label": "hover-copy", "ms": 300 },
+  { "action": "click", "role": "button", "name": "Copy code", "nth": 0 },
+  { "action": "snap", "label": "copied", "ms": 400 },
+  { "action": "click", "role": "button", "name": "Copy code", "nth": 1 },
+  { "action": "snap", "label": "second-copied", "ms": 300 }
+]

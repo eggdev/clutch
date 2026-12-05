@@ -1,0 +1,77 @@
+[
+ {
+  "action": "hover",
+  "role": "tab",
+  "name": "Members"
+ },
+ {
+  "action": "snap",
+  "label": "hover-members"
+ },
+ {
+  "action": "click",
+  "role": "tab",
+  "name": "Members"
+ },
+ {
+  "action": "snap",
+  "label": "members-mid-a",
+  "ms": 60
+ },
+ {
+  "action": "snap",
+  "label": "members-mid-b",
+  "ms": 100
+ },
+ {
+  "action": "snap",
+  "label": "members-mid-c",
+  "ms": 160
+ },
+ {
+  "action": "snap",
+  "label": "members"
+ },
+ {
+  "action": "click",
+  "role": "tab",
+  "name": "Settings"
+ },
+ {
+  "action": "snap",
+  "label": "settings-mid-a",
+  "ms": 70
+ },
+ {
+  "action": "snap",
+  "label": "settings-mid-b",
+  "ms": 120
+ },
+ {
+  "action": "snap",
+  "label": "settings"
+ },
+ {
+  "action": "click",
+  "role": "tab",
+  "name": "Overview"
+ },
+ {
+  "action": "snap",
+  "label": "overview-mid",
+  "ms": 90
+ },
+ {
+  "action": "snap",
+  "label": "overview"
+ },
+ {
+  "action": "focus",
+  "role": "tab",
+  "name": "Members"
+ },
+ {
+  "action": "snap",
+  "label": "focus-members"
+ }
+]

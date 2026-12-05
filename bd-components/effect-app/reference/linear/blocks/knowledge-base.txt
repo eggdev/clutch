@@ -1,0 +1,45 @@
+Knowledge base
+
+Check how each source file is indexed, then ask a question and see which passages come back.
+
+Clinic handbook
+
+5 sources, 247 passages searchable, Fern embed 2
+
+Add source
+Sources 5
+Test a question
+
+1 indexing, 1 failed
+
+Cancellation and no-show policy.pdf
+
+9 pages, 34 passages, 14.2K tokens, added Oct 14
+
+Ready to search
+
+Practitioner handbook 2026.pdf
+
+48 pages, 162 passages, 71.8K tokens, added Oct 9
+
+Ready to search
+
+Room setup guide.docx
+
+14 pages, 51 passages, 19.4K tokens, added Oct 2
+
+Ready to search
+
+Billing and insurance notes.pdf
+
+Embedding stopped after 54 of 88 passages
+
+Embedding stopped after 54 of 88 passages
+Retry
+
+help.fernhill.app/front-desk
+
+31 pages, 77 passages, 28.9K tokens, syncing
+
+Indexing, 89%
+89%

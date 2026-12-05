@@ -1,0 +1,92 @@
+Kanban board
+
+Drag cards between columns with live limits, or lift and move them with the keyboard.
+
+Clinic app board
+8
+8
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+cards
+Status
+Swimlanes
+To do
+3
+Doing
+2 of 3
+Checking
+1 of 2
+Shipped
+2
+FH-214
+Patient app
+Patients can cancel from the reminder text
+Nov 18
+0/4
+3 pt
+NH
+FH-219
+Rooms
+Print the day sheet for each room
+Nov 24
+0/2
+2 pt
+KM
+FH-221
+Reports
+Weekly no-show report by clinic
+Nov 27
+1/3
+3 pt
+AP
+Add card
+to To do
+FH-203
+Front desk
+Check in a patient with their date of birth
+Nov 13
+2/3
+2 pt
+IV
+FH-207
+Rooms
+Block a room for cleaning between visits
+Nov 16
+1/4
+5 pt
+TR
+Add card
+to Doing
+FH-198
+Patient app
+Show the next free slot on the clinic page
+Nov 12
+3/3
+3 pt
+LB
+Add card
+to Checking
+FH-190
+Reports
+Export visits as a spreadsheet
+Nov 6
+2/2
+2 pt
+AP
+FH-187
+Patient app
+Waitlist offers a slot by text
+Nov 4
+4/4
+5 pt
+NH
+Add card
+to Shipped

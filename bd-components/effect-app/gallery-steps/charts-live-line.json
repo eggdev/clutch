@@ -1,0 +1,22 @@
+[
+  { "action": "wait", "ms": 3500 },
+  { "action": "snap", "label": "settled", "ms": 300 },
+  { "action": "mouse", "x": 500, "y": 230 },
+  { "action": "snap", "label": "hover-mid", "ms": 1500 },
+  { "action": "mouse", "x": 200, "y": 200 },
+  { "action": "snap", "label": "hover-left", "ms": 1500 },
+  { "action": "mouse", "x": 1200, "y": 700 },
+  { "action": "snap", "label": "left", "ms": 1500 },
+  { "action": "click", "role": "button", "name": "Tick", "exact": true },
+  { "action": "snap", "label": "tick-settled", "ms": 3000 },
+  { "action": "click", "role": "button", "name": "Burst", "exact": true },
+  { "action": "snap", "label": "burst-settled", "ms": 3500 },
+  { "action": "mouse", "x": 800, "y": 250 },
+  { "action": "snap", "label": "hover-after-burst", "ms": 1500 },
+  { "action": "mouse", "x": 1200, "y": 700 },
+  { "action": "click", "role": "button", "name": "Pause", "exact": true },
+  { "action": "click", "role": "button", "name": "Tick", "exact": true },
+  { "action": "snap", "label": "paused-tick", "ms": 3000 },
+  { "action": "click", "role": "button", "name": "Resume", "exact": true },
+  { "action": "snap", "label": "resumed", "ms": 3000 }
+]

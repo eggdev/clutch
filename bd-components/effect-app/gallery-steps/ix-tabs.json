@@ -1,0 +1,22 @@
+[
+  { "action": "click", "role": "tab", "name": "Activity", "nth": 0 },
+  { "action": "snap", "label": "activity-mid", "ms": 60 },
+  { "action": "snap", "label": "activity" },
+  { "action": "press", "key": "ArrowRight" },
+  { "action": "snap", "label": "skip-disabled" },
+  { "action": "press", "key": "Home" },
+  { "action": "snap", "label": "home" },
+  { "action": "press", "key": "End" },
+  { "action": "snap", "label": "end" },
+  { "action": "click", "role": "tab", "name": "Billing", "nth": 0, "force": true },
+  { "action": "snap", "label": "disabled-click" },
+  { "action": "click", "role": "tab", "name": "Activity", "nth": 1 },
+  { "action": "snap", "label": "manual-click" },
+  { "action": "press", "key": "ArrowRight" },
+  { "action": "snap", "label": "manual-arrow-focus" },
+  { "action": "press", "key": "Enter" },
+  { "action": "snap", "label": "manual-enter" },
+  { "action": "press", "key": "Home" },
+  { "action": "press", "key": " " },
+  { "action": "snap", "label": "manual-space" }
+]

@@ -1,0 +1,11 @@
+[
+  { "action": "snap", "label": "initial" },
+  { "action": "hover", "role": "radio", "name": "4 stars", "nth": 0 },
+  { "action": "snap", "label": "hover-4" },
+  { "action": "click", "role": "radio", "name": "5 stars", "nth": 0 },
+  { "action": "snap", "label": "rated-5" },
+  { "action": "mouse", "x": 5, "y": 780 },
+  { "action": "snap", "label": "left" },
+  { "action": "click", "role": "radio", "name": "1 star", "nth": 0 },
+  { "action": "snap", "label": "rated-1" }
+]

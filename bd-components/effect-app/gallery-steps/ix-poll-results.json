@@ -1,0 +1,11 @@
+[
+  { "action": "hover", "role": "button", "name": "Lobby" },
+  { "action": "snap", "label": "hover", "ms": 300 },
+  { "action": "click", "role": "button", "name": "Lobby" },
+  { "action": "snap", "label": "voted-mid", "ms": 120 },
+  { "action": "snap", "label": "voted-mid2", "ms": 250 },
+  { "action": "snap", "label": "voted-late", "ms": 500 },
+  { "action": "snap", "label": "voted", "ms": 1800 },
+  { "action": "click", "selector": "button[aria-disabled=true]", "nth": 1, "force": true },
+  { "action": "snap", "label": "second-click", "ms": 600 }
+]

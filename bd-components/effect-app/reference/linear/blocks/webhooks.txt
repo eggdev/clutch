@@ -1,0 +1,194 @@
+Webhooks
+
+Watch each endpoint's deliveries, inspect a payload, and retry a failed one.
+
+Webhooks
+
+Fernhill signs every post with the endpoint secret. A failed post is retried 3 times over the next hour, or you can retry it now.
+
+3 endpoints, 2 with failed deliveries
+
+Add endpoint
+Front desk board
+98.2%
+9
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+8
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+.
+2
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+%
+delivered
+desk.harbour-clinic.example/hooks/fernhill
+2 failing
+Billing sync
+100.0%
+1
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+.
+0
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+%
+delivered
+ledger.millane-health.example/v2/events
+Healthy
+Text reminders
+97.8%
+9
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+7
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+.
+8
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+%
+delivered
+notify.northgate-care.test/fernhill
+1 failing
+Front desk board
+Added by Priya Nair on 4 March 2026
+Secret
+whsec_test_••••3f9a
+API version 2026-09-01
+216 delivered
+4 failed
+
+00:00
+12:00
+23:00
+
+Delivery history
+200
+booking.created
+16:42
+182 ms
+500
+visit.checked_in
+15:18
+1204 ms
+200
+booking.cancelled
+15:03
+164 ms
+Timed out
+booking.created
+14:51
+10 s
+200
+patient.updated
+13:27
+97 ms
+Payload
+Headers
+Retry
+
+Attempt 3 of 3, posted at 15:18
+
+{
+  "id": "evt_test_d2fro",
+  "type": "visit.checked_in",
+  "created": "2026-10-31T15:18:00Z",
+  "api_version": "2026-09-01",
+  "data": {
+    "booking_id": "bk_test_d24821",
+    "clinic": "Harbour Street",
+    "practitioner": "Dr Lena Moss",
+    "room": "Room 3",
+    "starts_at": "2026-11-02T09:30:00Z"
+  }
+}

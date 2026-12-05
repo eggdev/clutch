@@ -1,0 +1,10 @@
+[
+  {"action": "hover", "text": "Click to upload or drag and drop", "nth": 0},
+  {"action": "snap", "label": "hover-zone"},
+  {"action": "click", "text": "Click to upload or drag and drop", "nth": 1},
+  {"action": "snap", "label": "click-opens-chooser-no-visual-change"},
+  {"action": "hover", "text": "Click to upload or drag and drop", "nth": 2},
+  {"action": "snap", "label": "hover-disabled"},
+  {"action": "click", "text": "Click to upload or drag and drop", "nth": 2, "force": true},
+  {"action": "snap", "label": "click-disabled-ignored"}
+]

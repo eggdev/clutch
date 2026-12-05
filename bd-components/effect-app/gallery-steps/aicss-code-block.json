@@ -1,0 +1,8 @@
+[
+  { "action": "hover", "role": "button", "name": "Copy code" },
+  { "action": "snap", "label": "hover", "ms": 400 },
+  { "action": "click", "role": "button", "name": "Copy code" },
+  { "action": "snap", "label": "copied", "ms": 300 },
+  { "action": "wait", "ms": 1500 },
+  { "action": "snap", "label": "reset", "ms": 100 }
+]

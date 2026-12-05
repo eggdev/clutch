@@ -1,0 +1,17 @@
+[
+  { "action": "click", "role": "button", "name": "65%" },
+  { "action": "snap", "label": "to-65-mid", "ms": 40 },
+  { "action": "snap", "label": "to-65" },
+  { "action": "click", "role": "button", "name": "100%" },
+  { "action": "snap", "label": "to-100-mid", "ms": 60 },
+  { "action": "snap", "label": "to-100" },
+  { "action": "click", "role": "button", "name": "0%", "exact": true },
+  { "action": "snap", "label": "to-0-mid", "ms": 60 },
+  { "action": "snap", "label": "to-0" },
+  { "action": "click", "role": "button", "name": "65%" },
+  { "action": "click", "role": "button", "name": "Indeterminate" },
+  { "action": "snap", "label": "indeterminate-mid", "ms": 60 },
+  { "action": "click", "role": "button", "name": "100%" },
+  { "action": "snap", "label": "back-to-100-mid", "ms": 60 },
+  { "action": "snap", "label": "back-to-100" }
+]

@@ -1,0 +1,138 @@
+[
+ {
+  "action": "snap",
+  "label": "idle",
+  "ms": 0
+ },
+ {
+  "action": "focus",
+  "text": "Edit",
+  "exact": true
+ },
+ {
+  "action": "press",
+  "key": "ArrowUp"
+ },
+ {
+  "action": "snap",
+  "label": "trigger-up-does-not-open",
+  "ms": 400
+ },
+ {
+  "action": "press",
+  "key": "ArrowDown"
+ },
+ {
+  "action": "snap",
+  "label": "open-first-enabled",
+  "ms": 600
+ },
+ {
+  "action": "press",
+  "key": "ArrowDown"
+ },
+ {
+  "action": "snap",
+  "label": "down-paste",
+  "ms": 300
+ },
+ {
+  "action": "press",
+  "key": "ArrowDown"
+ },
+ {
+  "action": "snap",
+  "label": "down-stays-on-paste",
+  "ms": 300
+ },
+ {
+  "action": "press",
+  "key": "ArrowUp"
+ },
+ {
+  "action": "snap",
+  "label": "up-copy",
+  "ms": 300
+ },
+ {
+  "action": "press",
+  "key": "ArrowUp"
+ },
+ {
+  "action": "snap",
+  "label": "up-stays-on-copy",
+  "ms": 300
+ },
+ {
+  "action": "press",
+  "key": "End"
+ },
+ {
+  "action": "snap",
+  "label": "end-last-enabled",
+  "ms": 300
+ },
+ {
+  "action": "press",
+  "key": "Home"
+ },
+ {
+  "action": "snap",
+  "label": "home-first-enabled",
+  "ms": 300
+ },
+ {
+  "action": "press",
+  "key": "ArrowDown"
+ },
+ {
+  "action": "snap",
+  "label": "down-2",
+  "ms": 300
+ },
+ {
+  "action": "press",
+  "key": "ArrowDown"
+ },
+ {
+  "action": "snap",
+  "label": "down-3",
+  "ms": 300
+ },
+ {
+  "action": "press",
+  "key": "Enter"
+ },
+ {
+  "action": "snap",
+  "label": "enter-picks-paste",
+  "ms": 700
+ },
+ {
+  "action": "press",
+  "key": "ArrowUp"
+ },
+ {
+  "action": "snap",
+  "label": "reopen-up-stays-closed",
+  "ms": 600
+ },
+ {
+  "action": "press",
+  "key": "ArrowDown"
+ },
+ {
+  "action": "snap",
+  "label": "reopen-down",
+  "ms": 600
+ },
+ {
+  "action": "press",
+  "key": "Escape"
+ },
+ {
+  "action": "snap",
+  "label": "escape",
+  "ms": 700
+ }
+]

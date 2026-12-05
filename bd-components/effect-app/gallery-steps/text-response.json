@@ -1,0 +1,10 @@
+[
+  { "action": "hover", "role": "button", "name": "Not helpful", "exact": true },
+  { "action": "snap", "label": "hover-not-helpful", "ms": 400 },
+  { "action": "click", "role": "button", "name": "Helpful", "exact": true },
+  { "action": "snap", "label": "rated" },
+  { "action": "hover", "role": "button", "name": "Try again" },
+  { "action": "snap", "label": "hover-retry", "ms": 400 },
+  { "action": "click", "role": "button", "name": "Try again" },
+  { "action": "snap", "label": "retried" }
+]

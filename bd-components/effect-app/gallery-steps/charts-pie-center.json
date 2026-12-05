@@ -1,0 +1,18 @@
+[
+  { "action": "wait", "ms": 2800 },
+  { "action": "snap", "label": "settled", "ms": 300 },
+  { "action": "mouse", "x": 129, "y": 119 },
+  { "action": "snap", "label": "hover-rent", "ms": 1500 },
+  { "action": "mouse", "x": 204, "y": 304 },
+  { "action": "snap", "label": "hover-fees", "ms": 1500 },
+  { "action": "mouse", "x": 1200, "y": 700 },
+  { "action": "click", "role": "button", "name": "Shuffle", "exact": true },
+  { "action": "snap", "label": "shuffle-early", "ms": 150 },
+  { "action": "snap", "label": "shuffle-mid", "ms": 400 },
+  { "action": "snap", "label": "shuffle-settled", "ms": 2000 },
+  { "action": "mouse", "x": 204, "y": 304 },
+  { "action": "snap", "label": "shuffle-hover", "ms": 1500 },
+  { "action": "mouse", "x": 1200, "y": 700 },
+  { "action": "click", "role": "button", "name": "Base", "exact": true },
+  { "action": "snap", "label": "base", "ms": 2000 }
+]

@@ -1,0 +1,174 @@
+[
+ {
+  "action": "hover",
+  "role": "slider",
+  "name": "W",
+  "exact": true
+ },
+ {
+  "action": "snap",
+  "label": "hover-scrub",
+  "ms": 400
+ },
+ {
+  "action": "click",
+  "role": "tab",
+  "name": "col layout"
+ },
+ {
+  "action": "snap",
+  "label": "col",
+  "ms": 900
+ },
+ {
+  "action": "click",
+  "role": "tab",
+  "name": "grid layout"
+ },
+ {
+  "action": "snap",
+  "label": "grid",
+  "ms": 900
+ },
+ {
+  "action": "press",
+  "role": "slider",
+  "name": "W",
+  "exact": true,
+  "key": "ArrowUp"
+ },
+ {
+  "action": "press",
+  "role": "slider",
+  "name": "W",
+  "exact": true,
+  "key": "ArrowRight"
+ },
+ {
+  "action": "press",
+  "role": "slider",
+  "name": "W",
+  "exact": true,
+  "key": "Shift+ArrowUp"
+ },
+ {
+  "action": "snap",
+  "label": "arrow-keys",
+  "ms": 500
+ },
+ {
+  "action": "press",
+  "role": "slider",
+  "name": "H",
+  "exact": true,
+  "key": "ArrowDown"
+ },
+ {
+  "action": "press",
+  "role": "slider",
+  "name": "H",
+  "exact": true,
+  "key": "Shift+ArrowDown"
+ },
+ {
+  "action": "snap",
+  "label": "height-keys",
+  "ms": 500
+ },
+ {
+  "action": "fill",
+  "role": "textbox",
+  "name": "Radius value",
+  "value": "40"
+ },
+ {
+  "action": "snap",
+  "label": "typed-radius",
+  "ms": 500
+ },
+ {
+  "action": "fill",
+  "role": "textbox",
+  "name": "Opacity value",
+  "value": "250"
+ },
+ {
+  "action": "snap",
+  "label": "typed-opacity-clamped",
+  "ms": 500
+ },
+ {
+  "action": "fill",
+  "role": "textbox",
+  "name": "W value",
+  "value": "12ab"
+ },
+ {
+  "action": "snap",
+  "label": "typed-letters",
+  "ms": 500
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Select type"
+ },
+ {
+  "action": "snap",
+  "label": "menu-open",
+  "ms": 600
+ },
+ {
+  "action": "hover",
+  "role": "button",
+  "name": "Classic"
+ },
+ {
+  "action": "snap",
+  "label": "menu-hover",
+  "ms": 400
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Classic"
+ },
+ {
+  "action": "snap",
+  "label": "type-picked",
+  "ms": 600
+ },
+ {
+  "action": "focus",
+  "role": "textbox",
+  "name": "Opacity value"
+ },
+ {
+  "action": "press",
+  "role": "textbox",
+  "name": "Opacity value",
+  "key": "Home"
+ },
+ {
+  "action": "press",
+  "role": "textbox",
+  "name": "Opacity value",
+  "key": "5"
+ },
+ {
+  "action": "snap",
+  "label": "rejected-caret",
+  "ms": 400
+ },
+ {
+  "action": "press",
+  "role": "textbox",
+  "name": "Opacity value",
+  "key": "Backspace"
+ },
+ {
+  "action": "snap",
+  "label": "caret-at-end-backspace",
+  "ms": 500
+ }
+]

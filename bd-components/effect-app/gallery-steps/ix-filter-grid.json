@@ -1,0 +1,13 @@
+[
+  { "action": "click", "role": "radio", "name": "Active" },
+  { "action": "snap", "label": "active-mid", "ms": 110 },
+  { "action": "snap", "label": "active" },
+  { "action": "click", "role": "radio", "name": "Done" },
+  { "action": "snap", "label": "done-mid", "ms": 110 },
+  { "action": "snap", "label": "done" },
+  { "action": "press", "key": "ArrowRight" },
+  { "action": "snap", "label": "drafts-empty" },
+  { "action": "press", "key": "Home" },
+  { "action": "snap", "label": "all-mid", "ms": 110 },
+  { "action": "snap", "label": "all" }
+]

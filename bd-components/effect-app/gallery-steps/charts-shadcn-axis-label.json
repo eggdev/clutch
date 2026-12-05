@@ -1,0 +1,12 @@
+[
+  { "action": "wait", "ms": 1500 },
+  { "action": "snap", "label": "settled", "ms": 300 },
+  { "action": "hover", "selector": ".recharts-wrapper", "nth": 0 },
+  { "action": "snap", "label": "line-tooltip" },
+  { "action": "hover", "selector": ".recharts-wrapper", "nth": 1 },
+  { "action": "snap", "label": "bar-tooltip" },
+  { "action": "hover", "selector": ".recharts-wrapper", "nth": 2 },
+  { "action": "snap", "label": "vertical-tooltip" },
+  { "action": "hover", "selector": ".recharts-wrapper", "nth": 3 },
+  { "action": "snap", "label": "top-right-tooltip" }
+]

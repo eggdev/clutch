@@ -1,0 +1,61 @@
+Assistant setup
+
+Connect sources, choose how the assistant behaves, and test it with a patient question before you publish it.
+
+Front desk assistant
+
+Answers patient questions for Harbour Street
+
+Draft
+1
+Connect data
+2
+Choose behaviour
+3
+Test it
+C
+Clinic handbook
+42 pages
+Synced
+B
+Booking rules
+18 rules
+Synced
+P
+Practitioner profiles
+12 profiles
+Connect
+P
+Price list
+36 items
+Connect
+
+The assistant only reads these sources. It never books, moves or cancels a visit.
+
+Model
+Quick
+Replies in about a second. Best for simple questions.
+Balanced
+A good answer in a few seconds. Right for most clinics.
+Careful
+Checks each answer against two sources. Slower.
+Tone
+Warm
+Plain
+Brief
+Pass medical questions to staff
+The assistant never gives clinical advice.
+Quote prices only from the price list
+No estimates or discounts.
+Show sources under every answer
+Patients see where an answer came from.
+Can I bring my child to my physio visit?
+What happens if I am late?
+Who can see me on Saturday mornings?
+
+Ask a question a patient might send. The answer uses only your connected sources.
+
+2 of 4 sources ready
+
+Back
+Continue

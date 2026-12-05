@@ -1,0 +1,19 @@
+[
+  {"action": "press", "key": "Tab"},
+  {"action": "snap", "label": "tab-focus-within-border"},
+  {"action": "type", "value": "my-site"},
+  {"action": "snap", "label": "typed"},
+  {"action": "press", "key": "Tab"},
+  {"action": "type", "value": "12.50"},
+  {"action": "snap", "label": "second-typed"},
+  {"action": "click", "label": "Weight"},
+  {"action": "snap", "label": "click-small-input-focuses"},
+  {"action": "click", "label": "Handle"},
+  {"action": "snap", "label": "focus-error-group"},
+  {"action": "click", "text": "https://"},
+  {"action": "snap", "label": "click-prefix-addon"},
+  {"action": "click", "label": "Disabled", "force": true},
+  {"action": "snap", "label": "click-disabled"},
+  {"action": "hover", "label": "Amount"},
+  {"action": "snap", "label": "hover"}
+]

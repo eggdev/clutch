@@ -1,0 +1,13 @@
+[
+  { "action": "snap", "label": "before", "ms": 100 },
+  { "action": "focus", "selector": "#words" },
+  { "action": "press", "key": "End" },
+  { "action": "snap", "label": "words-mid", "ms": 500 },
+  { "action": "snap", "label": "words", "ms": 2200 },
+  { "action": "focus", "selector": "#chars" },
+  { "action": "press", "key": "End" },
+  { "action": "snap", "label": "chars-mid", "ms": 450 },
+  { "action": "snap", "label": "chars", "ms": 2200 },
+  { "action": "press", "key": "Home" },
+  { "action": "snap", "label": "scrolled-back", "ms": 500 }
+]

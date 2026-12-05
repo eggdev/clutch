@@ -1,0 +1,136 @@
+[
+ {
+  "action": "snap",
+  "label": "idle"
+ },
+ {
+  "action": "click",
+  "selector": "[aria-label='Fruit']"
+ },
+ {
+  "action": "snap",
+  "label": "open",
+  "ms": 400
+ },
+ {
+  "action": "hover",
+  "text": "Banana",
+  "exact": true
+ },
+ {
+  "action": "snap",
+  "label": "hover-banana",
+  "ms": 300
+ },
+ {
+  "action": "press",
+  "key": "ArrowDown"
+ },
+ {
+  "action": "snap",
+  "label": "arrow-down",
+  "ms": 300
+ },
+ {
+  "action": "press",
+  "key": "c"
+ },
+ {
+  "action": "snap",
+  "label": "typeahead-c",
+  "ms": 300
+ },
+ {
+  "action": "click",
+  "text": "Blueberry",
+  "exact": true
+ },
+ {
+  "action": "snap",
+  "label": "selected-blueberry",
+  "ms": 400
+ },
+ {
+  "action": "click",
+  "selector": "[aria-label='Fruit']"
+ },
+ {
+  "action": "snap",
+  "label": "reopen-selected",
+  "ms": 400
+ },
+ {
+  "action": "press",
+  "key": "Escape"
+ },
+ {
+  "action": "snap",
+  "label": "escape-closed",
+  "ms": 400
+ },
+ {
+  "action": "focus",
+  "selector": "[aria-label='Priority']"
+ },
+ {
+  "action": "press",
+  "key": "Enter"
+ },
+ {
+  "action": "snap",
+  "label": "keyboard-open",
+  "ms": 400
+ },
+ {
+  "action": "press",
+  "key": "ArrowDown"
+ },
+ {
+  "action": "press",
+  "key": "Enter"
+ },
+ {
+  "action": "snap",
+  "label": "keyboard-selected",
+  "ms": 400
+ },
+ {
+  "action": "click",
+  "selector": "[aria-label='Size']"
+ },
+ {
+  "action": "snap",
+  "label": "size-open",
+  "ms": 400
+ },
+ {
+  "action": "click",
+  "text": "Extra large",
+  "exact": true
+ },
+ {
+  "action": "snap",
+  "label": "size-selected",
+  "ms": 400
+ },
+ {
+  "action": "click",
+  "selector": "[aria-label='Fruit']"
+ },
+ {
+  "action": "mouse",
+  "x": 1100,
+  "y": 700
+ },
+ {
+  "action": "down"
+ },
+ {
+  "action": "up"
+ },
+ {
+  "action": "snap",
+  "label": "outside-closed",
+  "ms": 400
+ }
+]

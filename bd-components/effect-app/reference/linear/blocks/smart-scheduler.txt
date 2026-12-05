@@ -1,0 +1,9 @@
+Meeting finder
+
+Describe a meeting in one sentence, compare three ranked times, and send the invite.
+
+Find a time
+Describe the meeting
+Find times
+
+Say who, how long and roughly when. Press Enter to find times.

@@ -1,0 +1,524 @@
+[
+ {
+  "action": "snap",
+  "label": "idle",
+  "ms": 0
+ },
+ {
+  "action": "hover",
+  "role": "button",
+  "name": "Open guides",
+  "exact": true
+ },
+ {
+  "action": "down"
+ },
+ {
+  "action": "wait",
+  "ms": 80
+ },
+ {
+  "action": "up"
+ },
+ {
+  "action": "snap",
+  "label": "ctl-open-guides",
+  "ms": 500
+ },
+ {
+  "action": "hover",
+  "role": "button",
+  "name": "Open reference",
+  "exact": true
+ },
+ {
+  "action": "down"
+ },
+ {
+  "action": "wait",
+  "ms": 80
+ },
+ {
+  "action": "up"
+ },
+ {
+  "action": "snap",
+  "label": "ctl-open-reference",
+  "ms": 500
+ },
+ {
+  "action": "hover",
+  "role": "button",
+  "name": "Close",
+  "exact": true
+ },
+ {
+  "action": "down"
+ },
+ {
+  "action": "wait",
+  "ms": 80
+ },
+ {
+  "action": "up"
+ },
+ {
+  "action": "snap",
+  "label": "ctl-closed",
+  "ms": 700
+ },
+ {
+  "action": "hover",
+  "role": "button",
+  "name": "Guides",
+  "exact": true,
+  "nth": 0
+ },
+ {
+  "action": "wait",
+  "ms": 600
+ },
+ {
+  "action": "snap",
+  "label": "ctl-hover-guides",
+  "ms": 500
+ },
+ {
+  "action": "press",
+  "key": "Escape"
+ },
+ {
+  "action": "snap",
+  "label": "ctl-escape",
+  "ms": 700
+ },
+ {
+  "action": "mouse",
+  "x": 1200,
+  "y": 760
+ },
+ {
+  "action": "wait",
+  "ms": 600
+ },
+ {
+  "action": "snap",
+  "label": "ctl-away",
+  "ms": 300
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Reference",
+  "exact": true,
+  "nth": 0
+ },
+ {
+  "action": "snap",
+  "label": "ctl-click-reference",
+  "ms": 500
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Reference",
+  "exact": true,
+  "nth": 0
+ },
+ {
+  "action": "snap",
+  "label": "ctl-click-again-closes",
+  "ms": 700
+ },
+ {
+  "action": "mouse",
+  "x": 1200,
+  "y": 760
+ },
+ {
+  "action": "wait",
+  "ms": 600
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Products",
+  "exact": true,
+  "nth": 0
+ },
+ {
+  "action": "snap",
+  "label": "sub-open",
+  "ms": 500
+ },
+ {
+  "action": "hover",
+  "role": "button",
+  "name": "Software",
+  "exact": true,
+  "nth": 0
+ },
+ {
+  "action": "snap",
+  "label": "sub-hover-software",
+  "ms": 500
+ },
+ {
+  "action": "hover",
+  "role": "button",
+  "name": "Hardware",
+  "exact": true,
+  "nth": 0
+ },
+ {
+  "action": "snap",
+  "label": "sub-hover-hardware",
+  "ms": 500
+ },
+ {
+  "action": "mouse",
+  "x": 900,
+  "y": 760
+ },
+ {
+  "action": "wait",
+  "ms": 600
+ },
+ {
+  "action": "snap",
+  "label": "sub-leave-closes-root",
+  "ms": 300
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Products",
+  "exact": true
+ },
+ {
+  "action": "wait",
+  "ms": 500
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Software",
+  "exact": true,
+  "nth": 0
+ },
+ {
+  "action": "snap",
+  "label": "sub-click-software",
+  "ms": 500
+ },
+ {
+  "action": "press",
+  "key": "ArrowRight"
+ },
+ {
+  "action": "snap",
+  "label": "sub-arrow-right-enters",
+  "ms": 500
+ },
+ {
+  "action": "press",
+  "key": "ArrowDown"
+ },
+ {
+  "action": "snap",
+  "label": "sub-arrow-down",
+  "ms": 500
+ },
+ {
+  "action": "press",
+  "key": "Escape"
+ },
+ {
+  "action": "snap",
+  "label": "sub-escape-closes-all",
+  "ms": 700
+ },
+ {
+  "action": "press",
+  "key": "Enter"
+ },
+ {
+  "action": "snap",
+  "label": "sub-reopen",
+  "ms": 500
+ },
+ {
+  "action": "focus",
+  "role": "button",
+  "name": "Hardware",
+  "exact": true,
+  "nth": 0
+ },
+ {
+  "action": "press",
+  "key": "ArrowDown"
+ },
+ {
+  "action": "snap",
+  "label": "sub-arrow-down-trigger",
+  "ms": 500
+ },
+ {
+  "action": "press",
+  "key": "ArrowUp"
+ },
+ {
+  "action": "snap",
+  "label": "sub-arrow-up-trigger",
+  "ms": 500
+ },
+ {
+  "action": "press",
+  "key": "Escape"
+ },
+ {
+  "action": "snap",
+  "label": "sub-escape-2",
+  "ms": 700
+ },
+ {
+  "action": "mouse",
+  "x": 1200,
+  "y": 760
+ },
+ {
+  "action": "wait",
+  "ms": 600
+ },
+ {
+  "action": "focus",
+  "role": "button",
+  "name": "Overview",
+  "exact": true,
+  "nth": 0
+ },
+ {
+  "action": "snap",
+  "label": "rtl-focus",
+  "ms": 300
+ },
+ {
+  "action": "press",
+  "key": "ArrowRight"
+ },
+ {
+  "action": "snap",
+  "label": "rtl-arrow-right-stays",
+  "ms": 300
+ },
+ {
+  "action": "press",
+  "key": "ArrowLeft"
+ },
+ {
+  "action": "snap",
+  "label": "rtl-arrow-left-next",
+  "ms": 300
+ },
+ {
+  "action": "press",
+  "key": "ArrowLeft"
+ },
+ {
+  "action": "snap",
+  "label": "rtl-arrow-left-pricing",
+  "ms": 300
+ },
+ {
+  "action": "press",
+  "key": "ArrowRight"
+ },
+ {
+  "action": "press",
+  "key": "Enter"
+ },
+ {
+  "action": "snap",
+  "label": "rtl-enter-open",
+  "ms": 500
+ },
+ {
+  "action": "press",
+  "key": "ArrowDown"
+ },
+ {
+  "action": "snap",
+  "label": "rtl-arrow-down-enters",
+  "ms": 300
+ },
+ {
+  "action": "press",
+  "key": "Escape"
+ },
+ {
+  "action": "snap",
+  "label": "rtl-escape",
+  "ms": 700
+ },
+ {
+  "action": "mouse",
+  "x": 1200,
+  "y": 760
+ },
+ {
+  "action": "wait",
+  "ms": 600
+ },
+ {
+  "action": "hover",
+  "role": "button",
+  "name": "Overview",
+  "exact": true,
+  "nth": 0
+ },
+ {
+  "action": "wait",
+  "ms": 600
+ },
+ {
+  "action": "snap",
+  "label": "rtl-hover-overview",
+  "ms": 500
+ },
+ {
+  "action": "hover",
+  "role": "button",
+  "name": "Guides",
+  "exact": true,
+  "nth": 1
+ },
+ {
+  "action": "snap",
+  "label": "rtl-switch-guides",
+  "ms": 500
+ },
+ {
+  "action": "hover",
+  "role": "button",
+  "name": "Overview",
+  "exact": true,
+  "nth": 0
+ },
+ {
+  "action": "snap",
+  "label": "rtl-switch-back",
+  "ms": 500
+ },
+ {
+  "action": "mouse",
+  "x": 1200,
+  "y": 760
+ },
+ {
+  "action": "wait",
+  "ms": 600
+ },
+ {
+  "action": "focus",
+  "role": "button",
+  "name": "Overview",
+  "exact": true,
+  "nth": 1
+ },
+ {
+  "action": "press",
+  "key": "Enter"
+ },
+ {
+  "action": "snap",
+  "label": "v-enter-open",
+  "ms": 500
+ },
+ {
+  "action": "press",
+  "key": "ArrowRight"
+ },
+ {
+  "action": "snap",
+  "label": "v-arrow-right-enters",
+  "ms": 300
+ },
+ {
+  "action": "press",
+  "key": "Escape"
+ },
+ {
+  "action": "snap",
+  "label": "v-escape",
+  "ms": 700
+ },
+ {
+  "action": "press",
+  "key": "ArrowDown"
+ },
+ {
+  "action": "snap",
+  "label": "v-arrow-down-next",
+  "ms": 300
+ },
+ {
+  "action": "press",
+  "key": "ArrowUp"
+ },
+ {
+  "action": "snap",
+  "label": "v-arrow-up-prev",
+  "ms": 300
+ },
+ {
+  "action": "mouse",
+  "x": 1200,
+  "y": 760
+ },
+ {
+  "action": "wait",
+  "ms": 600
+ },
+ {
+  "action": "hover",
+  "role": "button",
+  "name": "Overview",
+  "exact": true,
+  "nth": 1
+ },
+ {
+  "action": "wait",
+  "ms": 600
+ },
+ {
+  "action": "snap",
+  "label": "v-hover-overview",
+  "ms": 500
+ },
+ {
+  "action": "hover",
+  "role": "button",
+  "name": "Guides",
+  "exact": true,
+  "nth": 2
+ },
+ {
+  "action": "snap",
+  "label": "v-switch-guides",
+  "ms": 500
+ },
+ {
+  "action": "mouse",
+  "x": 1200,
+  "y": 760
+ },
+ {
+  "action": "wait",
+  "ms": 600
+ },
+ {
+  "action": "snap",
+  "label": "v-away",
+  "ms": 600
+ }
+]

@@ -17,6 +17,7 @@
     ".claude/**",
     ".codex/**",
     ".cursor/**",
-    "**/repo/migrations/**"
+    "**/repo/migrations/**",
+    "bd-components/**"
   ]
 }

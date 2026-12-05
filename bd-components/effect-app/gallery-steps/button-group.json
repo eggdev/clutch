@@ -1,0 +1,5 @@
+[
+  { "action": "snap", "label": "initial" },
+  { "action": "hover", "role": "button", "name": "Months" },
+  { "action": "snap", "label": "hover-middle" }
+]

@@ -1,0 +1,75 @@
+Prompt studio
+
+Edit a reminder prompt with variable chips, run it on a test case, and promote a version to production.
+
+Visit reminder
+v4
+Draft
+Larch Flash
+System
+User
+72
+7
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+2
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+ tokens
+Compare with production
+Remind {{patient_name}} about the visit with {{practitioner}} at {{clinic}} on {{visit_time}}, in {{room}}. Say how to move the booking. 
+
+Type two braces to insert a variable.
+
+Test cases
+Morning physio
+Child check-up
+Knee follow-up
+patient_name
+practitioner
+clinic
+visit_time
+room
+Run test
+Ctrl
+or
+Cmd
+with
+Enter
+runs from anywhere
+
+Larch Flash
+Run the test to see a reply.
+
+Versions
+Production
+v4
+Adds the room, caps length
+Draft, edited today
+v3
+Adds how to move a booking
+Saved Oct 21
+, in production
+v2
+Names the practitioner
+Saved Oct 8
+v1
+First reminder
+Saved Sep 30
+Promote v4

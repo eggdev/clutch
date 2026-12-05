@@ -1,0 +1,6 @@
+[
+  { "action": "snap", "label": "initial" },
+  { "action": "click", "role": "button", "name": "Copy", "nth": 0 },
+  { "action": "snap", "label": "copied" },
+  { "action": "snap", "label": "reset", "ms": 2000 }
+]

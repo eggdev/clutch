@@ -1,0 +1,114 @@
+Region map
+
+Compare regions on a shaded map with a ranked list, then open one region's clinics.
+
+Service regions
+
+17,301
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+,
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+ bookings, last 30 days
+
+Bookings
+No-shows
+Wait
+
+Kestrel Down is highest, Oakhaven lowest.
+
+527
+807
+1,087
+1,366
+1,646
+Bookings by region
+1
+Kestrel Down
+1,926
+2
+Brackenmoor
+1,840
+3
+Greyholm
+1,487
+4
+Calder Reach
+1,467
+5
+Eastfold
+1,464
+6
+Larchfield
+1,435
+7
+Pennant Hill
+1,323
+8
+Marrow Bay
+1,122
+9
+Fenshore
+1,096
+10
+Aldervale
+991
+11
+Nethercombe
+931
+12
+Dunmere
+858
+13
+Harrowmead
+834
+14
+Oakhaven
+527

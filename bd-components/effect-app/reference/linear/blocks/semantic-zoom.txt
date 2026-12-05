@@ -1,0 +1,174 @@
+Semantic zoom
+
+Fly into a map of teams, projects and tasks, where each level's detail appears once it is large enough to read.
+
+Fernhill at every scale
+
+5 teams, 17 projects and 83 tasks on one map.
+
+Take the tour
+Fernhill
+Booking
+42% done
+Clinic success
+73% done
+Platform
+33% done
+Growth
+50% done
+Payments
+33% done
+Waitlist offers
+Group sessions
+Online forms
+Reschedule by text
+New clinic setup
+Training videos
+Health checks
+Faster calendar
+Room sync
+Audit log
+Data export
+Referral rewards
+Pricing page
+Trial emails
+Card on file
+Deposits
+Refund flow
+1.0x
+
+Booking: 11 open tasks, 42% done. Enter zooms in.
+
+Booking
+
+Team
+
+Open tasks
+11
+Blocked
+3
+Next due
+15 Nov
+Progress
+8 of 19 done
+People
+IM
+Iris Moon
+CD
+Cara Doyle
+DP
+Dev Patel
+JA
+Jon Abara
+BO
+Ben Ochoa
+FW
+Finn Walsh
+AK
+Ada Kerr
+Outline of the map
+Booking, 42% done
+Waitlist offers
+Test reminders, open
+Write up the copy, done
+Fix edge cases, open
+Ship the rollout, open
+Test access rules, blocked
+Ship the rollout, open
+Group sessions
+Plan edge cases, done
+Ship the empty state, done
+Ship the API, open
+Draft edge cases, done
+Online forms
+Draft analytics, done
+Measure analytics, done
+Review edge cases, open
+Plan the rollout, open
+Reschedule by text
+Write up the empty state, open
+Draft analytics, blocked
+Measure the rollout, done
+Test edge cases, blocked
+Draft analytics, done
+Clinic success, 73% done
+New clinic setup
+Test the empty state, done
+Review the API, done
+Review the empty state, done
+Measure edge cases, done
+Test the rollout, done
+Ship the empty state, open
+Training videos
+Ship the empty state, open
+Review the copy, done
+Measure reminders, blocked
+Plan edge cases, done
+Draft access rules, done
+Health checks
+Write up the API, done
+Plan analytics, done
+Measure analytics, done
+Ship access rules, open
+Platform, 33% done
+Faster calendar
+Plan access rules, done
+Write up the empty state, open
+Fix the empty state, done
+Test the API, blocked
+Test the copy, done
+Plan reminders, blocked
+Room sync
+Review the API, open
+Review the empty state, done
+Review edge cases, open
+Plan access rules, open
+Measure reminders, open
+Plan reminders, open
+Audit log
+Ship the copy, blocked
+Fix analytics, blocked
+Fix reminders, done
+Plan the copy, open
+Write up reminders, done
+Data export
+Test edge cases, open
+Ship the API, open
+Draft the empty state, done
+Measure reminders, blocked
+Growth, 50% done
+Referral rewards
+Plan the API, done
+Write up the rollout, done
+Draft the API, done
+Fix access rules, open
+Pricing page
+Review the copy, done
+Fix analytics, done
+Plan the copy, done
+Plan the API, done
+Measure the rollout, blocked
+Measure the rollout, done
+Trial emails
+Draft the rollout, open
+Ship the API, blocked
+Draft the copy, blocked
+Measure the empty state, blocked
+Plan reminders, blocked
+Ship access rules, open
+Payments, 33% done
+Card on file
+Measure the empty state, open
+Write up the copy, done
+Measure reminders, open
+Measure edge cases, done
+Deposits
+Plan the empty state, open
+Review the copy, done
+Measure edge cases, open
+Write up the API, open
+Refund flow
+Write up the copy, done
+Ship the API, blocked
+Write up the empty state, open
+Ship reminders, open

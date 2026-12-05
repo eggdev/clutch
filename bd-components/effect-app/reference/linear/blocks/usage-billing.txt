@@ -1,0 +1,463 @@
+Usage and spend
+
+Watch spend against the budget with a projection, set alert amounts, and upgrade when allowances run short.
+
+Usage and spend
+
+Fernhill Physio Group, Nov 1 to Nov 30
+
+Spent so far
+$
+261
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+Day 11 of 30
+Projected for the period
+$
+711
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+$111 over budget
+Budget
+$
+600
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+Resets Dec 1
+
+At this pace you reach the $300 alert around Nov 13.
+
+$0
+$200
+$400
+$600
+$800
+$300
+$480
+$600
+Nov 1
+Today, Nov 11
+Nov 30
+Practice plan
+
+$
+199
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+ a month
+
+Reminder texts
+2,000 texts
+Video visit minutes
+500 min
+Patient files
+100 GB
+Upgrade to Network
+Reminder texts
+1,840 texts
+1
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+,
+8
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+4
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+ 
+t
+e
+x
+t
+s
+ of 
+2,000 texts
+2
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+,
+0
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+ 
+t
+e
+x
+t
+s
+Near the limit
+Then $0.04 a text
+Video visit minutes
+512 min
+5
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+1
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+2
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+ 
+m
+i
+n
+ of 
+500 min
+5
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+ 
+m
+i
+n
+Over the limit
+12 min over. Then $0.10 a minute.
+Patient files
+61 GB
+6
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+1
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+ 
+G
+B
+ of 
+100 GB
+1
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+ 
+G
+B
+Then $0.25 a GB
+Spend alerts
+
+We tell you when spend passes each amount.
+
+Alert amount
+$
+Email
+Team chat
+Text
+
+50% of the budget. Reached around Nov 13 at the current pace.
+
+Alert amount
+$
+Email
+Team chat
+Text
+
+80% of the budget. Reached around Nov 21 at the current pace.
+
+Alert amount
+$
+Email
+Team chat
+Text
+
+100% of the budget. Reached around Nov 26 at the current pace.
+
+Add an alert
+Past invoices
+Oct 31, 2026
+Practice, usage
+$571
+Paid
+Sep 30, 2026
+Practice, usage
+$534
+Paid
+Aug 31, 2026
+Practice, usage
+$488
+Paid

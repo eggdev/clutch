@@ -1,0 +1,235 @@
+[
+ {
+  "action": "snap",
+  "label": "initial",
+  "ms": 300
+ },
+ {
+  "action": "click",
+  "label": "Verification code, character 1 of 6"
+ },
+ {
+  "action": "snap",
+  "label": "focused",
+  "ms": 300
+ },
+ {
+  "action": "type",
+  "value": "12"
+ },
+ {
+  "action": "snap",
+  "label": "typed-mid",
+  "ms": 150
+ },
+ {
+  "action": "snap",
+  "label": "typed",
+  "ms": 700
+ },
+ {
+  "action": "type",
+  "value": "3450"
+ },
+ {
+  "action": "snap",
+  "label": "error-mid",
+  "ms": 120
+ },
+ {
+  "action": "snap",
+  "label": "error",
+  "ms": 2000
+ },
+ {
+  "action": "press",
+  "key": "Backspace"
+ },
+ {
+  "action": "snap",
+  "label": "edit-mid",
+  "ms": 150
+ },
+ {
+  "action": "snap",
+  "label": "edit",
+  "ms": 2000
+ },
+ {
+  "action": "type",
+  "value": "6"
+ },
+ {
+  "action": "snap",
+  "label": "success-mid",
+  "ms": 250
+ },
+ {
+  "action": "snap",
+  "label": "success",
+  "ms": 2000
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Clear"
+ },
+ {
+  "action": "snap",
+  "label": "clear-mid",
+  "ms": 150
+ },
+ {
+  "action": "snap",
+  "label": "cleared",
+  "ms": 2000
+ },
+ {
+  "action": "click",
+  "label": "Access code, character 4 of 4"
+ },
+ {
+  "action": "type",
+  "value": "xy"
+ },
+ {
+  "action": "type",
+  "value": "!"
+ },
+ {
+  "action": "snap",
+  "label": "access-mid",
+  "ms": 150
+ },
+ {
+  "action": "snap",
+  "label": "access",
+  "ms": 700
+ },
+ {
+  "action": "press",
+  "key": "ArrowLeft"
+ },
+ {
+  "action": "press",
+  "key": "Delete"
+ },
+ {
+  "action": "snap",
+  "label": "deleted",
+  "ms": 700
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Focus first"
+ },
+ {
+  "action": "snap",
+  "label": "focus-first",
+  "ms": 400
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Clear"
+ },
+ {
+  "action": "paste",
+  "value": "12"
+ },
+ {
+  "action": "snap",
+  "label": "paste-partial",
+  "ms": 700
+ },
+ {
+  "action": "paste",
+  "value": "3-4x5"
+ },
+ {
+  "action": "snap",
+  "label": "paste-nondigits-mid",
+  "ms": 150
+ },
+ {
+  "action": "snap",
+  "label": "paste-nondigits",
+  "ms": 2000
+ },
+ {
+  "action": "press",
+  "key": "Home"
+ },
+ {
+  "action": "snap",
+  "label": "home",
+  "ms": 700
+ },
+ {
+  "action": "press",
+  "key": "End"
+ },
+ {
+  "action": "snap",
+  "label": "end",
+  "ms": 700
+ },
+ {
+  "action": "press",
+  "key": "Delete"
+ },
+ {
+  "action": "snap",
+  "label": "end-delete",
+  "ms": 700
+ },
+ {
+  "action": "click",
+  "label": "Verification code, character 3 of 6"
+ },
+ {
+  "action": "press",
+  "key": "Backspace"
+ },
+ {
+  "action": "snap",
+  "label": "backspace-middle",
+  "ms": 700
+ },
+ {
+  "action": "press",
+  "key": "Home"
+ },
+ {
+  "action": "press",
+  "key": "Delete"
+ },
+ {
+  "action": "snap",
+  "label": "home-delete",
+  "ms": 700
+ },
+ {
+  "action": "paste",
+  "value": "98765432"
+ },
+ {
+  "action": "snap",
+  "label": "paste-full-overflow",
+  "ms": 2000
+ },
+ {
+  "action": "press",
+  "key": "Home"
+ },
+ {
+  "action": "paste",
+  "value": "123456"
+ },
+ {
+  "action": "snap",
+  "label": "paste-full-success",
+  "ms": 2000
+ }
+]

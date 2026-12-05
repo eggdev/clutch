@@ -1,0 +1,105 @@
+[
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Last interaction"
+ },
+ {
+  "action": "snap",
+  "label": "last-asc"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Last interaction"
+ },
+ {
+  "action": "snap",
+  "label": "last-desc"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Connection strength"
+ },
+ {
+  "action": "snap",
+  "label": "strength-asc"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Connection strength"
+ },
+ {
+  "action": "snap",
+  "label": "strength-desc"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Categories"
+ },
+ {
+  "action": "snap",
+  "label": "categories-noop"
+ },
+ {
+  "action": "click",
+  "selector": "label[title='Select Kumo Creamery, Tokyo']"
+ },
+ {
+  "action": "snap",
+  "label": "select-one"
+ },
+ {
+  "action": "click",
+  "selector": "label[title='Select Palm Sugar Creamery, Bangkok']"
+ },
+ {
+  "action": "snap",
+  "label": "select-two"
+ },
+ {
+  "action": "click",
+  "selector": "label[title='Select all companies']"
+ },
+ {
+  "action": "snap",
+  "label": "select-all"
+ },
+ {
+  "action": "click",
+  "selector": "label[title='Select all companies']"
+ },
+ {
+  "action": "snap",
+  "label": "deselect-all"
+ },
+ {
+  "action": "hover",
+  "text": "Silk Road Sorbet, Tbilisi"
+ },
+ {
+  "action": "snap",
+  "label": "hover-row"
+ },
+ {
+  "action": "hover",
+  "text": "mooncake-ice-cream.example.com"
+ },
+ {
+  "action": "snap",
+  "label": "hover-link"
+ },
+ {
+  "action": "press",
+  "role": "region",
+  "name": "Companies table",
+  "key": "End"
+ },
+ {
+  "action": "snap",
+  "label": "scrolled"
+ }
+]

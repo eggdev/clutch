@@ -1,0 +1,10 @@
+[
+  { "action": "wait", "ms": 1200 },
+  { "action": "snap", "label": "settled", "ms": 300 },
+  { "action": "hover", "selector": ".recharts-wrapper", "nth": 0 },
+  { "action": "snap", "label": "bar-tooltip" },
+  { "action": "hover", "selector": ".recharts-wrapper", "nth": 1 },
+  { "action": "snap", "label": "line-tooltip" },
+  { "action": "press", "key": "Escape" },
+  { "action": "snap", "label": "dismissed", "ms": 300 }
+]

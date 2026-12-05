@@ -1,0 +1,401 @@
+[
+ {
+  "action": "snap",
+  "label": "initial"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Pinned"
+ },
+ {
+  "action": "snap",
+  "label": "entering",
+  "ms": 60
+ },
+ {
+  "action": "snap",
+  "label": "shown"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Success"
+ },
+ {
+  "action": "snap",
+  "label": "stack-two",
+  "ms": 60
+ },
+ {
+  "action": "snap",
+  "label": "stack-two-settled"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Error"
+ },
+ {
+  "action": "wait",
+  "ms": 400
+ },
+ {
+  "action": "snap",
+  "label": "stack-three"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Info"
+ },
+ {
+  "action": "wait",
+  "ms": 400
+ },
+ {
+  "action": "snap",
+  "label": "stack-four-collapsed"
+ },
+ {
+  "action": "mouse",
+  "x": 1000,
+  "y": 690
+ },
+ {
+  "action": "wait",
+  "ms": 400
+ },
+ {
+  "action": "snap",
+  "label": "expanded-hover"
+ },
+ {
+  "action": "mouse",
+  "x": 100,
+  "y": 300
+ },
+ {
+  "action": "wait",
+  "ms": 400
+ },
+ {
+  "action": "snap",
+  "label": "collapsed-again"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Dismiss all"
+ },
+ {
+  "action": "snap",
+  "label": "dismiss-closing",
+  "ms": 100
+ },
+ {
+  "action": "snap",
+  "label": "dismiss-closed"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "With action"
+ },
+ {
+  "action": "wait",
+  "ms": 500
+ },
+ {
+  "action": "snap",
+  "label": "with-action"
+ },
+ {
+  "action": "hover",
+  "role": "button",
+  "name": "Undo"
+ },
+ {
+  "action": "snap",
+  "label": "action-hover"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Undo"
+ },
+ {
+  "action": "snap",
+  "label": "action-closing",
+  "ms": 60
+ },
+ {
+  "action": "snap",
+  "label": "action-closed"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Loading"
+ },
+ {
+  "action": "wait",
+  "ms": 500
+ },
+ {
+  "action": "snap",
+  "label": "loading"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Dismiss all"
+ },
+ {
+  "action": "snap",
+  "label": "loading-closed"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Default"
+ },
+ {
+  "action": "wait",
+  "ms": 600
+ },
+ {
+  "action": "mouse",
+  "x": 1000,
+  "y": 737
+ },
+ {
+  "action": "down"
+ },
+ {
+  "action": "mouse",
+  "x": 1030,
+  "y": 737,
+  "steps": 4
+ },
+ {
+  "action": "snap",
+  "label": "swiping",
+  "ms": 120
+ },
+ {
+  "action": "up"
+ },
+ {
+  "action": "snap",
+  "label": "swipe-cancelled",
+  "ms": 300
+ },
+ {
+  "action": "mouse",
+  "x": 1000,
+  "y": 737
+ },
+ {
+  "action": "down"
+ },
+ {
+  "action": "mouse",
+  "x": 1130,
+  "y": 737,
+  "steps": 8
+ },
+ {
+  "action": "snap",
+  "label": "swiping-far",
+  "ms": 120
+ },
+ {
+  "action": "up"
+ },
+ {
+  "action": "snap",
+  "label": "swipe-end-exit",
+  "ms": 80
+ },
+ {
+  "action": "snap",
+  "label": "swipe-end-closed"
+ },
+ {
+  "action": "mouse",
+  "x": 100,
+  "y": 300
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Default"
+ },
+ {
+  "action": "wait",
+  "ms": 2500
+ },
+ {
+  "action": "snap",
+  "label": "before-timeout",
+  "ms": 300
+ },
+ {
+  "action": "wait",
+  "ms": 2000
+ },
+ {
+  "action": "snap",
+  "label": "after-timeout"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Rich toast"
+ },
+ {
+  "action": "wait",
+  "ms": 500
+ },
+ {
+  "action": "snap",
+  "label": "rich-toast"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Custom"
+ },
+ {
+  "action": "wait",
+  "ms": 500
+ },
+ {
+  "action": "snap",
+  "label": "custom-stacked"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Dismiss custom"
+ },
+ {
+  "action": "snap",
+  "label": "custom-closing",
+  "ms": 100
+ },
+ {
+  "action": "snap",
+  "label": "custom-closed",
+  "ms": 500
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Element buttons"
+ },
+ {
+  "action": "wait",
+  "ms": 500
+ },
+ {
+  "action": "snap",
+  "label": "element-buttons"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Skip"
+ },
+ {
+  "action": "wait",
+  "ms": 300
+ },
+ {
+  "action": "snap",
+  "label": "skip-element-stays"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Retry"
+ },
+ {
+  "action": "snap",
+  "label": "retry-closing",
+  "ms": 100
+ },
+ {
+  "action": "snap",
+  "label": "retry-closed",
+  "ms": 500
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Warning"
+ },
+ {
+  "action": "wait",
+  "ms": 500
+ },
+ {
+  "action": "snap",
+  "label": "warning-no-icon"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Info"
+ },
+ {
+  "action": "wait",
+  "ms": 500
+ },
+ {
+  "action": "snap",
+  "label": "info-custom-icon"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "With close"
+ },
+ {
+  "action": "wait",
+  "ms": 500
+ },
+ {
+  "action": "snap",
+  "label": "with-close-custom"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Loading"
+ },
+ {
+  "action": "wait",
+  "ms": 500
+ },
+ {
+  "action": "snap",
+  "label": "loading-custom-icon"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Dismiss all"
+ },
+ {
+  "action": "snap",
+  "label": "all-closing",
+  "ms": 100
+ },
+ {
+  "action": "snap",
+  "label": "all-closed",
+  "ms": 600
+ }
+]

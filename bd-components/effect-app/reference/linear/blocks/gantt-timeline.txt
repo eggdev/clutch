@@ -1,0 +1,94 @@
+Project timeline
+
+Drag task bars to move or stretch them, and watch the arrows and group bars follow.
+
+Evening hours launch
+32%
+3
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+2
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+%
+ done
+Day
+Week
+Month
+Today
+
+Up and down move between bars. Alt with left or right moves the task a day. Shift and Alt with left or right changes its length.
+
+Tasks
+Research
+2
+NH
+Patient demand survey
+TR
+Staffing model
+Build
+3
+IV
+Evening rota in the app
+KM
+Late slots on booking page
+LB
+Evening reminder texts
+Rollout
+3
+AP
+Pilot at Harbour Street
+NH
+Train front desks
+IV
+Open in ten clinics
+Oct 19
+Oct 26
+Nov 2
+Nov 9
+Nov 16
+Nov 23
+Nov 30
+Dec 7
+Dec 14
+Dec 21
+Dec 28
+October to December
+Today
+Patient demand survey
+100%
+Staffing model
+80%
+Evening rota in the app
+45%
+Late slots on booking page
+30%
+Evening reminder texts
+0%
+Pilot at Harbour Street
+0%
+Train front desks
+0%
+Open in ten clinics
+0%
+
+Drag a bar to move it, or pull an edge to change its dates.
+
+Undo
+Reset

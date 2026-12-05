@@ -1,0 +1,157 @@
+Seat manager
+
+Add or remove seats, see the prorated charge before you confirm, and manage pending invites.
+
+Seats
+
+Harbour Street Clinic, Practice plan, $24 a seat a month, renews Dec 1
+
+AR
+TO
+ML
+SP
+JB
++4
+
+11 of 12 seats used
+
+9 members
+2 invited
+1 open
+
+Seats on the plan
+
+12 seats paid for now
+
+12
+1
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+2
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+Due today
+Prorated for 20 of 30 days
+$0.00
+$
+0
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+.
+0
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+From Dec 1
+$288.00
+$
+2
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+8
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+8
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+.
+0
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+ a month
+Reset
+Review change
+Pending invites 2
+k.adeyemi@harbourstreet.example
+Invited by Ana Ruiz, 2 days ago
+Resend
+Revoke
+rosa.f@harbourstreet.example
+Invited by Tom Okafor, 5 days ago
+Resend
+Revoke

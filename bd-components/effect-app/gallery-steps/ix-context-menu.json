@@ -1,0 +1,356 @@
+[
+  {
+    "action": "hover",
+    "text": "Right-click anywhere"
+  },
+  {
+    "action": "down",
+    "button": "right"
+  },
+  {
+    "action": "up",
+    "button": "right"
+  },
+  {
+    "action": "snap",
+    "label": "open-mid",
+    "ms": 150
+  },
+  {
+    "action": "snap",
+    "label": "open"
+  },
+  {
+    "action": "press",
+    "key": "ArrowDown"
+  },
+  {
+    "action": "snap",
+    "label": "first-active"
+  },
+  {
+    "action": "press",
+    "key": "ArrowDown"
+  },
+  {
+    "action": "press",
+    "key": "ArrowDown"
+  },
+  {
+    "action": "press",
+    "key": "ArrowDown"
+  },
+  {
+    "action": "snap",
+    "label": "skips-separator"
+  },
+  {
+    "action": "press",
+    "key": "ArrowDown"
+  },
+  {
+    "action": "snap",
+    "label": "skips-disabled"
+  },
+  {
+    "action": "press",
+    "key": "ArrowDown"
+  },
+  {
+    "action": "snap",
+    "label": "wrap-down"
+  },
+  {
+    "action": "press",
+    "key": "End"
+  },
+  {
+    "action": "snap",
+    "label": "end"
+  },
+  {
+    "action": "press",
+    "key": "Home"
+  },
+  {
+    "action": "snap",
+    "label": "home"
+  },
+  {
+    "action": "type",
+    "value": "d"
+  },
+  {
+    "action": "snap",
+    "label": "typeahead-d"
+  },
+  {
+    "action": "hover",
+    "role": "menuitem",
+    "name": "Share link"
+  },
+  {
+    "action": "snap",
+    "label": "hover-share"
+  },
+  {
+    "action": "hover",
+    "role": "menuitem",
+    "name": "Archive"
+  },
+  {
+    "action": "snap",
+    "label": "hover-disabled"
+  },
+  {
+    "action": "click",
+    "role": "menuitem",
+    "name": "Archive",
+    "force": true
+  },
+  {
+    "action": "snap",
+    "label": "disabled-click-stays"
+  },
+  {
+    "action": "click",
+    "role": "menuitem",
+    "name": "Share link"
+  },
+  {
+    "action": "snap",
+    "label": "selected-mid",
+    "ms": 60
+  },
+  {
+    "action": "snap",
+    "label": "selected"
+  },
+  {
+    "action": "focus",
+    "text": "Right-click anywhere"
+  },
+  {
+    "action": "press",
+    "key": "Shift+F10"
+  },
+  {
+    "action": "snap",
+    "label": "keyboard-open-mid",
+    "ms": 150
+  },
+  {
+    "action": "snap",
+    "label": "keyboard-open"
+  },
+  {
+    "action": "press",
+    "key": "ArrowUp"
+  },
+  {
+    "action": "snap",
+    "label": "keyboard-last"
+  },
+  {
+    "action": "press",
+    "key": "Escape"
+  },
+  {
+    "action": "snap",
+    "label": "escape-mid",
+    "ms": 50
+  },
+  {
+    "action": "snap",
+    "label": "escape-closed"
+  },
+  {
+    "action": "press",
+    "key": "Enter"
+  },
+  {
+    "action": "wait",
+    "ms": 150
+  },
+  {
+    "action": "press",
+    "key": "Enter"
+  },
+  {
+    "action": "snap",
+    "label": "enter-selected-first"
+  },
+  {
+    "action": "press",
+    "key": "ContextMenu"
+  },
+  {
+    "action": "press",
+    "key": "Tab"
+  },
+  {
+    "action": "snap",
+    "label": "tab-closes"
+  },
+  {
+    "action": "mouse",
+    "x": 1000,
+    "y": 700
+  },
+  {
+    "action": "down",
+    "button": "right"
+  },
+  {
+    "action": "up",
+    "button": "right"
+  },
+  {
+    "action": "snap",
+    "label": "right-click-outside-noop"
+  },
+  {
+    "action": "hover",
+    "text": "Right-click anywhere"
+  },
+  {
+    "action": "down",
+    "button": "right"
+  },
+  {
+    "action": "up",
+    "button": "right"
+  },
+  {
+    "action": "hover",
+    "role": "menuitem",
+    "name": "Rename"
+  },
+  {
+    "action": "down",
+    "button": "right"
+  },
+  {
+    "action": "up",
+    "button": "right"
+  },
+  {
+    "action": "snap",
+    "label": "right-click-in-menu"
+  },
+  {
+    "action": "mouse",
+    "x": 1000,
+    "y": 700
+  },
+  {
+    "action": "down"
+  },
+  {
+    "action": "up"
+  },
+  {
+    "action": "snap",
+    "label": "outside-closed"
+  },
+  {
+    "action": "hover",
+    "text": "Menu disabled here"
+  },
+  {
+    "action": "down",
+    "button": "right"
+  },
+  {
+    "action": "up",
+    "button": "right"
+  },
+  {
+    "action": "snap",
+    "label": "disabled-region-noop"
+  },
+  {
+    "action": "touch",
+    "type": "start",
+    "points": [
+      {
+        "x": 280,
+        "y": 136
+      }
+    ]
+  },
+  {
+    "action": "touch",
+    "type": "end"
+  },
+  {
+    "action": "snap",
+    "label": "touch-tap-noop",
+    "ms": 800
+  },
+  {
+    "action": "touch",
+    "type": "start",
+    "points": [
+      {
+        "x": 280,
+        "y": 136
+      }
+    ]
+  },
+  {
+    "action": "snap",
+    "label": "touch-longpress-open",
+    "ms": 900
+  },
+  {
+    "action": "touch",
+    "type": "end"
+  },
+  {
+    "action": "snap",
+    "label": "touch-longpress-released",
+    "ms": 600
+  },
+  {
+    "action": "press",
+    "key": "Escape"
+  },
+  {
+    "action": "wait",
+    "ms": 500
+  },
+  {
+    "action": "touch",
+    "type": "start",
+    "points": [
+      {
+        "x": 280,
+        "y": 136
+      }
+    ]
+  },
+  {
+    "action": "wait",
+    "ms": 150
+  },
+  {
+    "action": "touch",
+    "type": "move",
+    "points": [
+      {
+        "x": 330,
+        "y": 180
+      }
+    ]
+  },
+  {
+    "action": "snap",
+    "label": "touch-move-cancels",
+    "ms": 900
+  },
+  {
+    "action": "touch",
+    "type": "end"
+  }
+]

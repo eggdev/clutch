@@ -1,0 +1,58 @@
+Activity feed
+
+Follow what the team did today, filter by kind, open an event and mark everything read.
+
+Activity
+5 unread
+Mark all read
+All
+8
+Comments
+2
+Changes
+2
+Releases
+2
+Files
+2
+PN
+1 new update
+Today Oct 31
+AO
+Amara Osei commented on Reminder timing
+Patient app, can we send the SMS 24 hours ahead instead of 48?
+10:42
+Unread
+TR
+Tomás Reyes shipped Waitlist auto-fill
+Calendar, version 4.18 to every clinic
+10:05
+Unread
+LF
+Lena Fischer moved Dr Haddad's Tuesday clinic
+Mill Lane, 9:00 to 10:30, room 3
+09:31
+Unread
+KM
+Kofi Mensah added 3 forms to New patient intake
+Shared files, consent, history and allergies
+08:57
+Yesterday Oct 30
+HS
+Hana Sato replied in Room double-booking
+Support, it was the daylight saving shift on Sunday
+17:20
+Unread
+JB
+Jonas Berg paused the rollout of Video visits
+Patient app, held at 20 percent of clinics
+16:02
+Unread
+MC
+Mia Clarke added a room to Northgate
+Rooms, physio room 5 opens Monday
+14:48
+RA
+Ruth Adeyemi uploaded October no-show report
+Reports, PDF, 12 pages
+11:15

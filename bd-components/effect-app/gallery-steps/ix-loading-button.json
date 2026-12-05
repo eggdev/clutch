@@ -1,0 +1,17 @@
+[
+  { "action": "hover", "role": "button", "name": "Save changes" },
+  { "action": "snap", "label": "hover", "ms": 300 },
+  { "action": "click", "role": "button", "name": "Save changes" },
+  { "action": "snap", "label": "pending-mid", "ms": 60 },
+  { "action": "snap", "label": "pending", "ms": 300 },
+  { "action": "click", "role": "button", "name": "Save changes", "force": true },
+  { "action": "snap", "label": "success", "ms": 900 },
+  { "action": "mouse", "x": 700, "y": 500 },
+  { "action": "snap", "label": "idle", "ms": 1800 },
+  { "action": "click", "role": "button", "name": "Publish" },
+  { "action": "snap", "label": "publishing", "ms": 400 },
+  { "action": "snap", "label": "error", "ms": 900 },
+  { "action": "press", "key": "Tab" },
+  { "action": "snap", "label": "focus", "ms": 300 },
+  { "action": "snap", "label": "reset", "ms": 1800 }
+]

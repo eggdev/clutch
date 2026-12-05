@@ -1,0 +1,52 @@
+Custom domain
+
+Add a booking domain, copy its DNS records, and check them until it goes live.
+
+Custom domain
+
+Patients book on your own address instead of a Fernhill link.
+
+book.harbourclinic.example
+
+DNS hosted at your domain registrar
+
+Waiting for DNS
+Type
+Name
+Value
+Status
+Type
+A
+Name
+@
+198.51.100.24
+Misconfigured
+Found 203.0.113.9. Change the A record to 198.51.100.24.
+Type
+CNAME
+Name
+www
+edge.fernhill-sites.example
+Not found
+No CNAME record for www yet. Add it at your DNS host.
+Type
+TXT
+Name
+_fernhill
+fernhill-verify=demo1ac0ffee41
+Valid
+Matches in all regions.
+2 records need a fix
+4
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+ of 12 resolvers see the change
+Check again

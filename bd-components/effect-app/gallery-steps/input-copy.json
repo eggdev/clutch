@@ -1,0 +1,19 @@
+[
+  {"action": "press", "key": "Tab"},
+  {"action": "snap", "label": "tab-focuses-input-and-selects-text"},
+  {"action": "press", "key": "Tab"},
+  {"action": "snap", "label": "tab-to-copy-button-ring"},
+  {"action": "press", "key": "Enter"},
+  {"action": "snap", "label": "enter-copies"},
+  {"action": "wait", "ms": 2400},
+  {"action": "snap", "label": "copied-state-resets"},
+  {"action": "click", "role": "button", "name": "Copy to clipboard", "nth": 1},
+  {"action": "snap", "label": "click-second-copy"},
+  {"action": "wait", "ms": 2400},
+  {"action": "click", "label": "Repository"},
+  {"action": "snap", "label": "click-input-selects"},
+  {"action": "click", "text": "API key"},
+  {"action": "snap", "label": "label-click-focuses-input"},
+  {"action": "hover", "role": "button", "name": "Copy to clipboard", "nth": 1},
+  {"action": "snap", "label": "hover"}
+]

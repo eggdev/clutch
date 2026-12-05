@@ -1,0 +1,234 @@
+Tool servers
+
+Connect the servers that give an agent its tools and switch tools off to stay inside the context budget.
+
+Tool servers
+
+What the front desk agent can reach
+
+Add server
+
+9
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+ tools in use, 
+5,180
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+,
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+ tokens of context
+2,820 left of 8,000
+
+Fernhill Diary
+Connected
+Hosted
+4 of 6 tools
+2,330
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+,
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+ tokens
+Find free slots
+Searches each practitioner's open times by room and length.
+640
+Book a visit
+Creates a booking and sends the patient a confirmation.
+720
+Move a visit
+Shifts a booking to another time and tells the patient.
+560
+Cancel a visit
+Cancels a booking and frees the room.
+410
+Block time
+Holds a practitioner's time for training or leave.
+380
+Export a day
+Writes one clinic day as a printable list.
+300
+Patient records
+Connected
+Hosted
+2 of 3 tools
+1,400
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+,
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+ tokens
+Clinic payments
+Needs sign in
+Hosted
+Sign in
+Staff rota
+Connected
+On this computer
+3 of 4 tools
+1,450
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+,
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+ tokens
+Shared files
+Could not connect
+Hosted
+Retry

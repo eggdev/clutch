@@ -1,0 +1,14 @@
+[
+  {"action": "click", "text": "Email", "exact": true},
+  {"action": "snap", "label": "click-label-focuses-input"},
+  {"action": "type", "value": "ada@example.com"},
+  {"action": "snap", "label": "typed"},
+  {"action": "press", "key": "Tab"},
+  {"action": "snap", "label": "tab-to-required"},
+  {"action": "click", "text": "Username", "exact": true},
+  {"action": "snap", "label": "click-error-label-focuses"},
+  {"action": "press", "key": "Tab"},
+  {"action": "snap", "label": "tab-away"},
+  {"action": "hover", "placeholder": "Optional"},
+  {"action": "snap", "label": "hover"}
+]

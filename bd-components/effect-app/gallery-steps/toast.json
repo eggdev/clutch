@@ -1,0 +1,404 @@
+[
+ {
+  "action": "snap",
+  "label": "initial"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Show toast"
+ },
+ {
+  "action": "wait",
+  "ms": 700
+ },
+ {
+  "action": "snap",
+  "label": "entering",
+  "ms": 60
+ },
+ {
+  "action": "snap",
+  "label": "shown"
+ },
+ {
+  "action": "hover",
+  "selector": "li[data-state]"
+ },
+ {
+  "action": "snap",
+  "label": "hover-shows-close"
+ },
+ {
+  "action": "click",
+  "selector": "[toast-close]"
+ },
+ {
+  "action": "snap",
+  "label": "closing",
+  "ms": 60
+ },
+ {
+  "action": "snap",
+  "label": "closed"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Destructive"
+ },
+ {
+  "action": "wait",
+  "ms": 700
+ },
+ {
+  "action": "snap",
+  "label": "destructive"
+ },
+ {
+  "action": "hover",
+  "selector": "li[data-state]"
+ },
+ {
+  "action": "snap",
+  "label": "destructive-hover"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "With action"
+ },
+ {
+  "action": "wait",
+  "ms": 700
+ },
+ {
+  "action": "snap",
+  "label": "replaced-with-action"
+ },
+ {
+  "action": "hover",
+  "role": "button",
+  "name": "Undo"
+ },
+ {
+  "action": "snap",
+  "label": "action-hover"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Undo"
+ },
+ {
+  "action": "snap",
+  "label": "action-closing",
+  "ms": 60
+ },
+ {
+  "action": "snap",
+  "label": "action-closed"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Title only"
+ },
+ {
+  "action": "wait",
+  "ms": 700
+ },
+ {
+  "action": "snap",
+  "label": "title-only"
+ },
+ {
+  "action": "press",
+  "key": "F8"
+ },
+ {
+  "action": "snap",
+  "label": "f8-viewport-focus"
+ },
+ {
+  "action": "press",
+  "key": "Tab"
+ },
+ {
+  "action": "snap",
+  "label": "tab-to-toast"
+ },
+ {
+  "action": "press",
+  "key": "Tab"
+ },
+ {
+  "action": "snap",
+  "label": "tab-to-close"
+ },
+ {
+  "action": "press",
+  "key": "Escape"
+ },
+ {
+  "action": "snap",
+  "label": "escape-closing",
+  "ms": 60
+ },
+ {
+  "action": "snap",
+  "label": "escape-closed"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Show toast"
+ },
+ {
+  "action": "wait",
+  "ms": 700
+ },
+ {
+  "action": "mouse",
+  "x": 1000,
+  "y": 737
+ },
+ {
+  "action": "down"
+ },
+ {
+  "action": "mouse",
+  "x": 1030,
+  "y": 737,
+  "steps": 4
+ },
+ {
+  "action": "snap",
+  "label": "swiping",
+  "ms": 120
+ },
+ {
+  "action": "up"
+ },
+ {
+  "action": "snap",
+  "label": "swipe-cancelled",
+  "ms": 300
+ },
+ {
+  "action": "mouse",
+  "x": 1000,
+  "y": 737
+ },
+ {
+  "action": "down"
+ },
+ {
+  "action": "mouse",
+  "x": 1130,
+  "y": 737,
+  "steps": 8
+ },
+ {
+  "action": "snap",
+  "label": "swiping-far",
+  "ms": 120
+ },
+ {
+  "action": "up"
+ },
+ {
+  "action": "snap",
+  "label": "swipe-end-exit",
+  "ms": 80
+ },
+ {
+  "action": "snap",
+  "label": "swipe-end-closed"
+ },
+ {
+  "action": "mouse",
+  "x": 100,
+  "y": 300
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Title only"
+ },
+ {
+  "action": "wait",
+  "ms": 700
+ },
+ {
+  "action": "wait",
+  "ms": 2500
+ },
+ {
+  "action": "snap",
+  "label": "before-timeout",
+  "ms": 300
+ },
+ {
+  "action": "wait",
+  "ms": 2600
+ },
+ {
+  "action": "snap",
+  "label": "after-timeout"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Show toast"
+ },
+ {
+  "action": "wait",
+  "ms": 700
+ },
+ {
+  "action": "hover",
+  "selector": "li[data-state]"
+ },
+ {
+  "action": "wait",
+  "ms": 6000
+ },
+ {
+  "action": "snap",
+  "label": "hover-pauses-timer",
+  "ms": 200
+ },
+ {
+  "action": "mouse",
+  "x": 100,
+  "y": 300
+ },
+ {
+  "action": "wait",
+  "ms": 2000
+ },
+ {
+  "action": "snap",
+  "label": "resumed-still-shown",
+  "ms": 200
+ },
+ {
+  "action": "wait",
+  "ms": 4000
+ },
+ {
+  "action": "snap",
+  "label": "resumed-gone"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Show toast"
+ },
+ {
+  "action": "wait",
+  "ms": 700
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Dismiss"
+ },
+ {
+  "action": "snap",
+  "label": "dismiss-closing",
+  "ms": 60
+ },
+ {
+  "action": "snap",
+  "label": "dismiss-closed"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Rich content"
+ },
+ {
+  "action": "wait",
+  "ms": 700
+ },
+ {
+  "action": "snap",
+  "label": "rich-content"
+ },
+ {
+  "action": "hover",
+  "selector": "li[data-state]"
+ },
+ {
+  "action": "snap",
+  "label": "rich-content-hover"
+ },
+ {
+  "action": "mouse",
+  "x": 100,
+  "y": 300
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Action view"
+ },
+ {
+  "action": "wait",
+  "ms": 700
+ },
+ {
+  "action": "snap",
+  "label": "action-view"
+ },
+ {
+  "action": "hover",
+  "role": "button",
+  "name": "Open",
+  "exact": true
+ },
+ {
+  "action": "snap",
+  "label": "action-view-hover"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Open",
+  "exact": true
+ },
+ {
+  "action": "snap",
+  "label": "action-view-closing",
+  "ms": 60
+ },
+ {
+  "action": "snap",
+  "label": "action-view-closed"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Background"
+ },
+ {
+  "action": "wait",
+  "ms": 700
+ },
+ {
+  "action": "snap",
+  "label": "background-type"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Dismiss"
+ },
+ {
+  "action": "snap",
+  "label": "background-dismissed",
+  "ms": 600
+ }
+]

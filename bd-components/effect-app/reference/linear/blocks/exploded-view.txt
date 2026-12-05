@@ -1,0 +1,51 @@
+Exploded view
+
+Scroll to take a phone screen apart into its five layers, with each layer labelled and given focus in turn.
+
+Inside the takings screen
+
+Scroll the frame to take the screen apart, layer by layer.
+
+09:41
+Harbour Street
+Surface
+Week
+Month
+Takings this week
+$4,820
+Weekly takings
+M
+T
+W
+T
+F
+S
+S
+Day by day
+M. Hale
+Physio follow-up
+$45
+R. Osei
+First consult
+$70
+J. Lund
+Sports massage
+$55
+Recent payments
+Deposit of $30 received from A. Mistry
+Live notice
+
+Screen. The takings screen a clinic owner opens each morning.
+
+Screen
+Tilt
+Spread
+Takings
+Chart
+Payments
+Together
+Surface: The background, the status bar and the clinic's name.
+Weekly takings: This week's takings, $4,820, with a switch between week and month.
+Day by day: A bar chart of each day's takings, highest on Monday.
+Recent payments: The last three card payments with the patient and the visit.
+Live notice: A notice that a deposit just arrived.

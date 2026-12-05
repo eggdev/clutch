@@ -1,0 +1,15 @@
+Magic link sign-in
+
+Ask for a sign-in link by email, fix a mistyped address, then open your inbox or resend.
+
+Sign in without a password
+
+We email you a link. Open it on this device and you are in.
+
+Continue with work account
+Continue with single sign-on
+or use your email
+Work email
+Email me a sign-in link
+
+By continuing you agree to the terms of service and the privacy notice.

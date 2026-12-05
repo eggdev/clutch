@@ -1,0 +1,66 @@
+Call insights
+
+Step through the flagged moments of a sales call, play each quote, and tick off next steps to lower the deal risk.
+
+Discovery call with Lakeside Physio
+
+Recorded by Callnote, Oct 28, 34 min
+
+High risk
+HW
+Hannah Weber, Lakeside Physio
+PN
+Priya Nair, Fernhill
+OC
+Owen Clarke, Lakeside Physio
+Talk time
+Hannah Weber
+44%
+Priya Nair
+38%
+Owen Clarke
+18%
+Flagged moments
+Pricing
+Competitor
+Objection
+Interest
+0:00
+34:20
+HW
+Hannah Weber
+Competitor
+4:12
+We tried another booking tool last year, and its waitlist never filled a single slot for us.
+OC
+Owen Clarke
+Pricing
+11:40
+Paying per practitioner gets expensive once we add our two part-timers.
+OC
+Owen Clarke
+Objection
+19:05
+Moving every patient record across sounds like a month of evenings for us.
+HW
+Hannah Weber
+Interest
+26:30
+If the waitlist fills even three slots a week, it pays for itself.
+HW
+Hannah Weber
+Pricing
+31:15
+Could we start with one clinic and add the second in spring?
+0:00 / 0:11
+Summary
+
+Lakeside runs four rooms and loses about six slots a week to late cancellations. Hannah wants the waitlist; Owen is worried about the price of part-timers and about moving records.
+
+Next steps
+Send pricing for part-time practitioners
+Priya Nair
+Book a records import call with onboarding
+Priya Nair
+Share the Northgate waitlist results
+Marcus Hale

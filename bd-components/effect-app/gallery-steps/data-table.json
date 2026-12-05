@@ -1,0 +1,88 @@
+[
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Name",
+  "nth": 0
+ },
+ {
+  "action": "snap",
+  "label": "name-asc"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Name",
+  "nth": 0
+ },
+ {
+  "action": "snap",
+  "label": "name-desc"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Units",
+  "nth": 0
+ },
+ {
+  "action": "snap",
+  "label": "units-asc"
+ },
+ {
+  "action": "hover",
+  "role": "button",
+  "name": "City",
+  "nth": 0
+ },
+ {
+  "action": "snap",
+  "label": "hover-city"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "City",
+  "nth": 0
+ },
+ {
+  "action": "snap",
+  "label": "city-asc"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Units",
+  "nth": 0
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Units",
+  "nth": 0
+ },
+ {
+  "action": "snap",
+  "label": "units-desc"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Units",
+  "nth": 0
+ },
+ {
+  "action": "snap",
+  "label": "cleared"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Name",
+  "nth": 1
+ },
+ {
+  "action": "snap",
+  "label": "empty-sorted"
+ }
+]

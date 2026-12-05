@@ -1,0 +1,11 @@
+[
+  { "action": "snap", "label": "initial" },
+  { "action": "click", "role": "button", "name": "Advance" },
+  { "action": "snap", "label": "mid-spring", "ms": 80 },
+  { "action": "snap", "label": "advanced" },
+  { "action": "click", "role": "button", "name": "Advance" },
+  { "action": "click", "role": "button", "name": "Advance" },
+  { "action": "snap", "label": "complete" },
+  { "action": "click", "role": "button", "name": "Reset" },
+  { "action": "snap", "label": "reset" }
+]

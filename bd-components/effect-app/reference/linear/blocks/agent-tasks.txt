@@ -1,0 +1,56 @@
+Background tasks
+
+Describe a task, start an agent on it, and watch each task move from queued to ready for review.
+
+Background tasks
+
+Agents work on Fernhill code while you do something else.
+
+Describe a task for the agent
+fernhill/booking-web
+main
+Larch 2
+⌘ Enter
+Start
+All
+3
+Running
+1
+Ready for review
+1
+Merged
+1
+
+1 running, 1 ready for review, 1 merged.
+
+Send a text reminder 24 hours before each visit
+
+fernhill/reminders
+main
+Larch 2
+11s
+
+Running the tests
+
+Cancel
+Let practitioners block out lunch on the rota
+
+fernhill/booking-web
+main
+Larch 2 mini
+12s
+
+Ready for review
++142 -18
+6 files
+24 of 24 checks passed
+
+Create pull request
+Fix the double booking when two rooms share a slot
+
+fernhill/clinic-api
+release-4.2
+Larch 2
+12s
+
+Merged as pull request 597

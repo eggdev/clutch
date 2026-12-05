@@ -1,0 +1,106 @@
+Document extraction
+
+Read typed fields off a supplier invoice, see where each value came from on the page, and confirm or accept them.
+
+Extract fields from brackenwood-invoice-2291.pdf
+brackenwood-invoice-2291.pdf
+Page 1 of 1
+169%
+Fit
+Brackenwood Medical Supply Co.
+Invoice
+
+From
+
+Brackenwood Medical Supply Co.
+
+Unit 4, Tannery Yard
+
+Ashby Vale, AV3 9QL
+
+Bill to
+
+Fernhill Clinics Ltd
+
+Accounts, Harbour Street clinic
+
+14 Harbour Street, Portwell
+
+Invoice no.
+
+BW-2291
+
+Issued
+
+14 October 2026
+
+Due
+
+13 November 2026
+
+Your order
+
+FH-PO-0387
+
+Item	Qty	Unit price	Amount
+Nitrile exam gloves, box of 200	24	13.00	312.00
+Couch roll, 50 m	40	5.90	236.00
+Thermometer probe covers	12	7.00	84.00
+Subtotal
+$632.00
+Tax at 8%
+$50.56
+Total due
+$682.56
+
+Payment within 30 days by bank transfer. Please quote the invoice number. Questions go to accounts at Brackenwood, Monday to Friday.
+
+Fields
+JSON
+Schema
+Extract
+
+18 fields to fill from this document.
+
+Supplier
+Supplier: not read yet
+Invoice number
+Invoice number: not read yet
+Issue date
+Issue date: not read yet
+Due date
+Due date: not read yet
+Bill to
+Bill to: not read yet
+Purchase order
+Purchase order: not read yet
+Line items
+Description	Quantity	Amount
+
+Line 1 description: not read yet
+	
+Line 1 quantity: not read yet
+	
+Line 1 amount: not read yet
+
+
+Line 2 description: not read yet
+	
+Line 2 quantity: not read yet
+	
+Line 2 amount: not read yet
+
+
+Line 3 description: not read yet
+	
+Line 3 quantity: not read yet
+	
+Line 3 amount: not read yet
+Subtotal
+Subtotal: not read yet
+Tax at 8%
+Tax at 8%: not read yet
+Total due
+Total due: not read yet
+Review
+Accept all

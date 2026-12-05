@@ -1,0 +1,21 @@
+[
+  { "action": "snap", "label": "idle" },
+  { "action": "click", "placeholder": "Search flavors" },
+  { "action": "snap", "label": "focused", "ms": 300 },
+  { "action": "type", "value": "wa" },
+  { "action": "snap", "label": "typed-wa", "ms": 400 },
+  { "action": "click", "role": "button", "name": "Clear search", "nth": 0 },
+  { "action": "snap", "label": "cleared", "ms": 400 },
+  { "action": "click", "placeholder": "Search flavors" },
+  { "action": "type", "value": "zzz" },
+  { "action": "snap", "label": "empty", "ms": 500 },
+  { "action": "press", "key": "Backspace" },
+  { "action": "press", "key": "Backspace" },
+  { "action": "press", "key": "Backspace" },
+  { "action": "type", "value": "audit" },
+  { "action": "click", "role": "option", "name": "Audit sugar costs" },
+  { "action": "snap", "label": "picked", "ms": 400 },
+  { "action": "click", "placeholder": "Search tasks" },
+  { "action": "type", "value": "plan" },
+  { "action": "snap", "label": "second", "ms": 400 }
+]

@@ -1,0 +1,72 @@
+Lead scoring
+
+Sort and rescore inbound clinic leads, open one to see why it scored as it did, and send it to the sales tool.
+
+Inbound leads
+
+7 new this week, 3 strong fits
+
+Score
+Newest
+Rescore
+HW
+Hannah Weber
+Practice manager, Lakeside Physio
+Runs four treatment rooms and asked about waitlists twice.
+12 min
+91
+Score 91 out of 100.
+4 rooms
+Waitlist questions
+Pricing page twice
+Clinic fit
+94
+Buying intent
+88
+Engagement
+90
+Timing
+92
+Send to Pipeway
+TG
+Tobias Grant
+Owner, Brightwell Dental
+Booked a demo and invited two colleagues to it.
+41 min
+86
+Score 86 out of 100.
+SH
+Samir Haddad
+IT lead, Riverside Clinics
+A group of six clinics asking about single sign-on.
+1 day
+82
+Score 82 out of 100.
+AT
+Aiko Tanaka
+Head of operations, Cedar Family Practice
+Good fit, but their current contract runs until spring.
+2 h
+73
+Score 73 out of 100.
+LM
+Leon Martel
+Receptionist, Northfield Chiropractic
+Read the pricing page three times this week.
+3 h
+64
+Score 64 out of 100.
+GO
+Grace Obi
+Founder, Kindred Therapy
+A solo practice with a small number of bookings.
+5 h
+48
+Score 48 out of 100.
+ER
+Elena Rossi
+Student, No clinic named
+Signed up with a personal address and no clinic.
+1 day
+21
+Score 21 out of 100.

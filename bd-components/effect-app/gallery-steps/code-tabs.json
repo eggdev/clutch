@@ -1,0 +1,82 @@
+[
+ {
+  "action": "hover",
+  "role": "button",
+  "name": "Python"
+ },
+ {
+  "action": "snap",
+  "label": "hover-python"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Python"
+ },
+ {
+  "action": "snap",
+  "label": "python-mid-a",
+  "ms": 60
+ },
+ {
+  "action": "snap",
+  "label": "python-mid-b",
+  "ms": 90
+ },
+ {
+  "action": "snap",
+  "label": "python-mid-c",
+  "ms": 150
+ },
+ {
+  "action": "snap",
+  "label": "python"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Shell"
+ },
+ {
+  "action": "snap",
+  "label": "shell-mid-a",
+  "ms": 70
+ },
+ {
+  "action": "snap",
+  "label": "shell-mid-b",
+  "ms": 110
+ },
+ {
+  "action": "snap",
+  "label": "shell"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "TypeScript"
+ },
+ {
+  "action": "snap",
+  "label": "typescript-mid",
+  "ms": 80
+ },
+ {
+  "action": "snap",
+  "label": "typescript"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "TypeScript"
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Python"
+ },
+ {
+  "action": "snap",
+  "label": "python-after-same-click"
+ }
+]

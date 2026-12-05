@@ -1,0 +1,71 @@
+Team directory
+
+Search the clinic team, filter by group and open a person's profile to reach them.
+
+Directory 12 people
+Search people
+Everyone
+12
+Practitioners
+7
+Front desk
+3
+Operations
+2
+AO
+Amara Okafor
+Clinic lead
+TL
+Tomas Lindqvist
+Physiotherapist
+PR
+Priya Raman
+Osteopath
+JW
+Jonah Whitfield
+Front desk lead
+MT
+Mei Tanaka
+Sports therapist
+RD
+Rafael Duarte
+Practice manager
+SB
+Sofia Brandt
+Receptionist
+KA
+Kwame Asante
+Physiotherapist
+ED
+Elif Demir
+Billing lead
+HM
+Hannah Moore
+Podiatrist
+LB
+Luca Bianchi
+Physiotherapist
+NH
+Noor Haddad
+Receptionist
+
+12 people shown
+
+AO
+Amara Okafor
+
+Clinic lead
+
+Physiotherapist for twelve years. Runs the knee and hip rehab programme and the Monday case review.
+
+Status
+Available, active now
+Team
+Practitioners
+Working on
+Rewriting the post-surgery knee protocol
+Where
+Room 1, ground floor
+Email
+amara.okafor@harbourstreet.clinic
+Copy

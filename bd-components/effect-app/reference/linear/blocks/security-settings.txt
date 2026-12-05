@@ -1,0 +1,45 @@
+Account security
+
+Turn on two-factor sign-in step by step, change the password, and sign out devices you do not recognise.
+
+Security for Amara Osei
+
+amara@harbourstreet.clinic
+
+Two-factor sign-in
+Off
+
+Ask for a code as well as your password when you sign in.
+
+Enable
+Password
+
+Last changed Jul 14, 2026
+
+Change
+Signed-in devices
+
+Sign out any device you do not recognise.
+
+Sign out all others
+MacBook Air
+This device
+Chrome on macOS
+Bristol, UK
+Active now
+Windows desktop
+New location
+Edge on Windows
+Porto, Portugal
+Today at 6:12 am
+Revoke
+Pixel 8
+Fernhill for Android
+Bristol, UK
+2 hours ago
+Revoke
+Front desk tablet
+Safari on iPadOS
+Harbour Street clinic
+Yesterday at 5:40 pm
+Revoke

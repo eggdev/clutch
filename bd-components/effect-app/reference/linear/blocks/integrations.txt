@@ -1,0 +1,149 @@
+Integrations
+
+Search the tools a clinic uses, filter them, and connect one in place.
+
+Integrations
+
+Connect the tools your clinics already use. Bookings flow to them on their own.
+
+Search tools
+All
+9
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+Connected
+2
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+Calendars
+2
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+Payments
+2
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+Messages
+2
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+Records
+2
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+Accounts
+1
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+Tidewell Calendar
+Calendars
+
+Two-way sync of each practitioner's bookings and time off.
+
+Connected
+Configure
+Daybreak
+Calendars
+
+Shows open slots on your team's shared planner.
+
+Connect
+Pennycrest Pay
+Payments
+
+Takes deposits when a patient books online.
+
+Connect
+Tallyhouse
+Accounts
+
+Sends each paid visit to your books as an invoice.
+
+Connect
+Chirrup Text
+Messages
+
+Sends booking reminders and replies by text.
+
+Connected
+Configure
+Postwick Mail
+Messages
+
+Sends confirmation and follow-up emails from your domain.
+
+Connect
+Chartleaf Records
+Records
+
+Opens the patient's notes from a booking.
+
+Connect
+Loomline Forms
+Records
+
+Collects intake forms before the first visit.
+
+Connect
+Coinrow
+Payments
+
+Splits a visit fee between insurer and patient.
+
+Connect

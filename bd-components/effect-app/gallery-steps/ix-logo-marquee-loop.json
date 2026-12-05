@@ -1,0 +1,62 @@
+[
+ {
+  "action": "snap",
+  "label": "before-start",
+  "ms": 100
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Start"
+ },
+ {
+  "action": "snap",
+  "label": "run-a",
+  "ms": 250
+ },
+ {
+  "action": "snap",
+  "label": "run-b",
+  "ms": 400
+ },
+ {
+  "action": "snap",
+  "label": "run-c",
+  "ms": 900
+ },
+ {
+  "action": "snap",
+  "label": "run-d",
+  "ms": 1800
+ },
+ {
+  "action": "snap",
+  "label": "run-e",
+  "ms": 3500
+ },
+ {
+  "action": "hover",
+  "selector": "section",
+  "nth": 0
+ },
+ {
+  "action": "snap",
+  "label": "eased-stop",
+  "ms": 120
+ },
+ {
+  "action": "snap",
+  "label": "held",
+  "ms": 1200
+ },
+ {
+  "action": "mouse",
+  "x": 700,
+  "y": 700
+ },
+ {
+  "action": "snap",
+  "label": "resumed",
+  "ms": 700
+ }
+]

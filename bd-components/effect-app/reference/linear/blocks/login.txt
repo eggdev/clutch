@@ -1,0 +1,21 @@
+Sign in
+
+Sign in with an emailed code, a password or a passkey, in five layouts including sign up.
+
+Sign in
+Email code
+Centred
+Split
+Immersive
+Sign up
+Sign in to Fernhill
+
+We send a six-digit code to your work email. No password to remember.
+
+Work email
+Continue
+
+or
+Sign in with a passkey
+Continue with work account
+Continue with single sign-on

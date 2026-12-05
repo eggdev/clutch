@@ -1,0 +1,19 @@
+[
+  { "action": "focus", "selector": "[role=region]" },
+  { "action": "press", "key": "PageDown" },
+  { "action": "snap", "label": "hiding", "ms": 180 },
+  { "action": "snap", "label": "hidden", "ms": 1500 },
+  { "action": "press", "key": "ArrowUp" },
+  { "action": "press", "key": "ArrowUp" },
+  { "action": "press", "key": "ArrowUp" },
+  { "action": "snap", "label": "revealing", "ms": 180 },
+  { "action": "snap", "label": "revealed", "ms": 1500 },
+  { "action": "press", "key": "End" },
+  { "action": "snap", "label": "end", "ms": 1500 },
+  { "action": "press", "key": "Home" },
+  { "action": "snap", "label": "top", "ms": 1500 },
+  { "action": "press", "key": "PageDown" },
+  { "action": "snap", "label": "hidden-again", "ms": 1500 },
+  { "action": "click", "role": "button", "name": "Filter", "force": true },
+  { "action": "snap", "label": "bar-focused", "ms": 1200 }
+]

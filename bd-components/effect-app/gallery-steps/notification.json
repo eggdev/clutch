@@ -1,0 +1,7 @@
+[
+  { "action": "snap", "label": "initial" },
+  { "action": "click", "role": "button", "name": "Dismiss", "nth": 0 },
+  { "action": "snap", "label": "first-dismissed" },
+  { "action": "click", "role": "button", "name": "Dismiss", "nth": 1 },
+  { "action": "snap", "label": "second-dismissed" }
+]

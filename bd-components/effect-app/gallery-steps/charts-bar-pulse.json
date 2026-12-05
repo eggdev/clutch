@@ -1,0 +1,10 @@
+[
+  { "action": "wait", "ms": 2500 },
+  { "action": "snap", "label": "paused", "ms": 300 },
+  { "action": "click", "role": "button", "name": "Run pulse", "exact": true },
+  { "action": "snap", "label": "sweep-early", "ms": 400 },
+  { "action": "snap", "label": "sweep-mid", "ms": 500 },
+  { "action": "snap", "label": "sweep-late", "ms": 500 },
+  { "action": "click", "role": "button", "name": "Pause pulse", "exact": true },
+  { "action": "snap", "label": "paused-again", "ms": 1500 }
+]

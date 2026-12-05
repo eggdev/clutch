@@ -1,0 +1,17 @@
+[
+  { "action": "snap", "label": "before-start", "ms": 100 },
+  { "action": "click", "role": "button", "name": "Start" },
+  { "action": "snap", "label": "t400-plan", "ms": 300 },
+  { "action": "snap", "label": "t1800-first-active", "ms": 1300 },
+  { "action": "snap", "label": "t3500-second-active", "ms": 1600 },
+  { "action": "hover", "role": "button", "name": "Toggle to-dos" },
+  { "action": "snap", "label": "t4100-hover-header", "ms": 400 },
+  { "action": "snap", "label": "t6000-third-active", "ms": 1800 },
+  { "action": "snap", "label": "t8500-fourth-active", "ms": 2400 },
+  { "action": "snap", "label": "t10800-fifth-active", "ms": 2200 },
+  { "action": "snap", "label": "t12600-all-done", "ms": 1700 },
+  { "action": "click", "role": "button", "name": "Toggle to-dos" },
+  { "action": "snap", "label": "collapsed", "ms": 600 },
+  { "action": "click", "role": "button", "name": "Toggle to-dos" },
+  { "action": "snap", "label": "expanded-again", "ms": 600 }
+]

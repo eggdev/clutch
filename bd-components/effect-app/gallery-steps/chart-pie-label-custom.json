@@ -1,0 +1,9 @@
+[
+  {"action": "wait", "ms": 2000},
+  {"action": "mouse", "x": 556, "y": 192},
+  {"action": "wait", "ms": 600},
+  {"action": "snap", "label": "tooltip-0"},
+  {"action": "mouse", "x": 475, "y": 280},
+  {"action": "wait", "ms": 600},
+  {"action": "snap", "label": "tooltip-1"}
+]

@@ -1,0 +1,7 @@
+[
+  { "action": "snap", "label": "initial" },
+  { "action": "type", "placeholder": "Search residents", "value": "Ava" },
+  { "action": "snap", "label": "typed" },
+  { "action": "click", "role": "button", "name": "Clear search" },
+  { "action": "snap", "label": "cleared" }
+]

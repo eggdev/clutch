@@ -1,0 +1,26 @@
+Agent run
+
+Follow one agent through a task step by step, open any step, and approve its change before it writes.
+
+Offer a waitlist when a clinic day is full
+
+fernhill/booking-web
+Larch 2
+Working
+6s
+
+Planned
+the change
+1.3s
+Read
+src/booking/slots.ts
+0.9s
+Searched for
+isDayFull
+1.1s
+Read
+src/booking/day-picker.tsx
+0.8s
+Drafting
+2 file changes
+Working

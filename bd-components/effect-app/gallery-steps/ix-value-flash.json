@@ -1,0 +1,9 @@
+[
+  { "action": "snap", "label": "before-start", "ms": 100 },
+  { "action": "click", "role": "button", "name": "Start" },
+  { "action": "snap", "label": "idle", "ms": 600 },
+  { "action": "snap", "label": "up-flash", "ms": 1500 },
+  { "action": "snap", "label": "up-settled", "ms": 2400 },
+  { "action": "snap", "label": "down-flash", "ms": 1300 },
+  { "action": "snap", "label": "down-settled", "ms": 2300 }
+]

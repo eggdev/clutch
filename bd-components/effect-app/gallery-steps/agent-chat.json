@@ -1,0 +1,20 @@
+[
+  { "action": "click", "role": "button", "name": "Suppliers" },
+  { "action": "snap", "label": "tab-suppliers", "ms": 500 },
+  { "action": "click", "role": "button", "name": "Flavors" },
+  { "action": "hover", "role": "button", "name": "Action", "nth": 0 },
+  { "action": "snap", "label": "tab-flavors-hover", "ms": 500 },
+  { "action": "click", "role": "textbox", "name": "Chat prompt" },
+  { "action": "snap", "label": "focus", "ms": 500 },
+  { "action": "type", "value": "Which flavor sold best in June?" },
+  { "action": "snap", "label": "typed", "ms": 500 },
+  { "action": "press", "key": "Enter" },
+  { "action": "snap", "label": "sent", "ms": 250 },
+  { "action": "snap", "label": "reply-1", "ms": 700 },
+  { "action": "snap", "label": "reply-2", "ms": 1000 },
+  { "action": "snap", "label": "done", "ms": 1500 },
+  { "action": "click", "role": "textbox", "name": "Chat prompt" },
+  { "action": "type", "value": "Second question" },
+  { "action": "click", "role": "button", "name": "Send" },
+  { "action": "snap", "label": "send-button", "ms": 3800 }
+]

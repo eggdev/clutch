@@ -1,0 +1,563 @@
+[
+ {
+  "action": "wait",
+  "ms": 3000
+ },
+ {
+  "action": "snap",
+  "label": "settled",
+  "ms": 300
+ },
+ {
+  "action": "mouse",
+  "x": 529,
+  "y": 417
+ },
+ {
+  "action": "snap",
+  "label": "hover-africa",
+  "ms": 1500
+ },
+ {
+  "action": "mouse",
+  "x": 517,
+  "y": 296
+ },
+ {
+  "action": "snap",
+  "label": "hover-europe",
+  "ms": 1500
+ },
+ {
+  "action": "mouse",
+  "x": 407,
+  "y": 353
+ },
+ {
+  "action": "snap",
+  "label": "hover-ocean",
+  "ms": 1500
+ },
+ {
+  "action": "mouse",
+  "x": 529,
+  "y": 417
+ },
+ {
+  "action": "wait",
+  "ms": 300
+ },
+ {
+  "action": "wheel",
+  "dx": 0,
+  "dy": -100
+ },
+ {
+  "action": "wait",
+  "ms": 150
+ },
+ {
+  "action": "wheel",
+  "dx": 0,
+  "dy": -100
+ },
+ {
+  "action": "wait",
+  "ms": 150
+ },
+ {
+  "action": "wheel",
+  "dx": 0,
+  "dy": -100
+ },
+ {
+  "action": "wait",
+  "ms": 150
+ },
+ {
+  "action": "wheel",
+  "dx": 0,
+  "dy": -100
+ },
+ {
+  "action": "wait",
+  "ms": 150
+ },
+ {
+  "action": "wheel",
+  "dx": 0,
+  "dy": -100
+ },
+ {
+  "action": "wait",
+  "ms": 150
+ },
+ {
+  "action": "snap",
+  "label": "zoom-in",
+  "ms": 800
+ },
+ {
+  "action": "mouse",
+  "x": 517,
+  "y": 262,
+  "steps": 4
+ },
+ {
+  "action": "snap",
+  "label": "hover-zoomed",
+  "ms": 1500
+ },
+ {
+  "action": "mouse",
+  "x": 407,
+  "y": 353
+ },
+ {
+  "action": "down"
+ },
+ {
+  "action": "mouse",
+  "x": 507,
+  "y": 303,
+  "steps": 10
+ },
+ {
+  "action": "up"
+ },
+ {
+  "action": "snap",
+  "label": "panned",
+  "ms": 800
+ },
+ {
+  "action": "mouse",
+  "x": 700,
+  "y": 450
+ },
+ {
+  "action": "snap",
+  "label": "hover-panned",
+  "ms": 1500
+ },
+ {
+  "action": "wheel",
+  "dx": 0,
+  "dy": 100
+ },
+ {
+  "action": "wait",
+  "ms": 150
+ },
+ {
+  "action": "wheel",
+  "dx": 0,
+  "dy": 100
+ },
+ {
+  "action": "wait",
+  "ms": 150
+ },
+ {
+  "action": "wheel",
+  "dx": 0,
+  "dy": 100
+ },
+ {
+  "action": "wait",
+  "ms": 150
+ },
+ {
+  "action": "wheel",
+  "dx": 0,
+  "dy": 100
+ },
+ {
+  "action": "wait",
+  "ms": 150
+ },
+ {
+  "action": "wheel",
+  "dx": 0,
+  "dy": 100
+ },
+ {
+  "action": "wait",
+  "ms": 150
+ },
+ {
+  "action": "wheel",
+  "dx": 0,
+  "dy": 100
+ },
+ {
+  "action": "wait",
+  "ms": 150
+ },
+ {
+  "action": "wheel",
+  "dx": 0,
+  "dy": 100
+ },
+ {
+  "action": "wait",
+  "ms": 150
+ },
+ {
+  "action": "wheel",
+  "dx": 0,
+  "dy": 100
+ },
+ {
+  "action": "wait",
+  "ms": 150
+ },
+ {
+  "action": "wheel",
+  "dx": 0,
+  "dy": 100
+ },
+ {
+  "action": "wait",
+  "ms": 150
+ },
+ {
+  "action": "wheel",
+  "dx": 0,
+  "dy": 100
+ },
+ {
+  "action": "wait",
+  "ms": 150
+ },
+ {
+  "action": "wheel",
+  "dx": 0,
+  "dy": 100
+ },
+ {
+  "action": "wait",
+  "ms": 150
+ },
+ {
+  "action": "wheel",
+  "dx": 0,
+  "dy": 100
+ },
+ {
+  "action": "wait",
+  "ms": 150
+ },
+ {
+  "action": "wheel",
+  "dx": 0,
+  "dy": 100
+ },
+ {
+  "action": "wait",
+  "ms": 150
+ },
+ {
+  "action": "wheel",
+  "dx": 0,
+  "dy": 100
+ },
+ {
+  "action": "wait",
+  "ms": 150
+ },
+ {
+  "action": "snap",
+  "label": "zoom-out",
+  "ms": 800
+ },
+ {
+  "action": "wheel",
+  "dx": 0,
+  "dy": -100
+ },
+ {
+  "action": "wait",
+  "ms": 150
+ },
+ {
+  "action": "wheel",
+  "dx": 0,
+  "dy": -100
+ },
+ {
+  "action": "wait",
+  "ms": 150
+ },
+ {
+  "action": "wheel",
+  "dx": 0,
+  "dy": -100
+ },
+ {
+  "action": "wait",
+  "ms": 150
+ },
+ {
+  "action": "wheel",
+  "dx": 0,
+  "dy": -100
+ },
+ {
+  "action": "wait",
+  "ms": 150
+ },
+ {
+  "action": "wheel",
+  "dx": 0,
+  "dy": -100
+ },
+ {
+  "action": "wait",
+  "ms": 150
+ },
+ {
+  "action": "wheel",
+  "dx": 0,
+  "dy": -100
+ },
+ {
+  "action": "wait",
+  "ms": 150
+ },
+ {
+  "action": "wheel",
+  "dx": 0,
+  "dy": -100
+ },
+ {
+  "action": "wait",
+  "ms": 150
+ },
+ {
+  "action": "wheel",
+  "dx": 0,
+  "dy": -100
+ },
+ {
+  "action": "wait",
+  "ms": 150
+ },
+ {
+  "action": "wheel",
+  "dx": 0,
+  "dy": -100
+ },
+ {
+  "action": "wait",
+  "ms": 150
+ },
+ {
+  "action": "wheel",
+  "dx": 0,
+  "dy": -100
+ },
+ {
+  "action": "wait",
+  "ms": 150
+ },
+ {
+  "action": "snap",
+  "label": "zoom-back",
+  "ms": 800
+ },
+ {
+  "action": "mouse",
+  "x": 600,
+  "y": 350
+ },
+ {
+  "action": "down"
+ },
+ {
+  "action": "mouse",
+  "x": 640,
+  "y": 370,
+  "steps": 6
+ },
+ {
+  "action": "wait",
+  "ms": 150
+ },
+ {
+  "action": "wheel",
+  "dx": 0,
+  "dy": -100
+ },
+ {
+  "action": "wait",
+  "ms": 150
+ },
+ {
+  "action": "mouse",
+  "x": 690,
+  "y": 395,
+  "steps": 6
+ },
+ {
+  "action": "snap",
+  "label": "wheel-in-drag",
+  "ms": 300
+ },
+ {
+  "action": "up"
+ },
+ {
+  "action": "snap",
+  "label": "drag-released",
+  "ms": 800
+ },
+ {
+  "action": "wheel",
+  "dx": 0,
+  "dy": -100
+ },
+ {
+  "action": "wait",
+  "ms": 150
+ },
+ {
+  "action": "snap",
+  "label": "wheel-after-drag",
+  "ms": 800
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Next data",
+  "exact": true
+ },
+ {
+  "action": "snap",
+  "label": "next-data",
+  "ms": 800
+ },
+ {
+  "action": "mouse",
+  "x": 640,
+  "y": 400
+ },
+ {
+  "action": "snap",
+  "label": "hover-after-next",
+  "ms": 1500
+ },
+ {
+  "action": "mouse",
+  "x": 1200,
+  "y": 650
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Replay",
+  "exact": true
+ },
+ {
+  "action": "snap",
+  "label": "replayed",
+  "ms": 3000
+ },
+ {
+  "action": "touch",
+  "type": "start",
+  "points": [
+   {
+    "x": 440,
+    "y": 330
+   },
+   {
+    "x": 520,
+    "y": 330
+   }
+  ]
+ },
+ {
+  "action": "touch",
+  "type": "move",
+  "points": [
+   {
+    "x": 420,
+    "y": 330
+   },
+   {
+    "x": 540,
+    "y": 330
+   }
+  ]
+ },
+ {
+  "action": "touch",
+  "type": "move",
+  "points": [
+   {
+    "x": 400,
+    "y": 330
+   },
+   {
+    "x": 560,
+    "y": 330
+   }
+  ]
+ },
+ {
+  "action": "touch",
+  "type": "move",
+  "points": [
+   {
+    "x": 380,
+    "y": 330
+   },
+   {
+    "x": 580,
+    "y": 330
+   }
+  ]
+ },
+ {
+  "action": "touch",
+  "type": "end"
+ },
+ {
+  "action": "snap",
+  "label": "touch-pinched",
+  "ms": 800
+ },
+ {
+  "action": "click",
+  "role": "button",
+  "name": "Replay",
+  "exact": true
+ },
+ {
+  "action": "wait",
+  "ms": 3000
+ },
+ {
+  "action": "mouse",
+  "x": 480,
+  "y": 330
+ },
+ {
+  "action": "keydown",
+  "key": "Control"
+ },
+ {
+  "action": "wheel",
+  "dy": -120
+ },
+ {
+  "action": "keyup",
+  "key": "Control"
+ },
+ {
+  "action": "snap",
+  "label": "ctrl-wheel",
+  "ms": 800
+ }
+]

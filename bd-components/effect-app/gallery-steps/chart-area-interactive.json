@@ -1,0 +1,13 @@
+[
+  { "action": "hover", "selector": ".recharts-wrapper" },
+  { "action": "snap", "label": "tooltip" },
+  { "action": "click", "role": "combobox", "name": "Select a value" },
+  { "action": "snap", "label": "select-open" },
+  { "action": "click", "role": "option", "name": "Last 30 days" },
+  { "action": "snap", "label": "30d", "ms": 2000 },
+  { "action": "hover", "selector": ".recharts-wrapper" },
+  { "action": "snap", "label": "30d-tooltip" },
+  { "action": "click", "role": "combobox", "name": "Select a value" },
+  { "action": "click", "role": "option", "name": "Last 7 days" },
+  { "action": "snap", "label": "7d", "ms": 2000 }
+]

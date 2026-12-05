@@ -1,0 +1,110 @@
+Agent gallery
+
+Search ready-made agents by team, preview a sample run, and install one into a workspace.
+
+Agent templates
+
+Ready-made agents that work in the tools your clinic already uses.
+
+Search agents or apps
+All
+8
+Front desk
+2
+Practitioners
+2
+Billing
+2
+Managers
+2
+
+8 agents
+
+Larch 2 mini
+No-show follow-up
+
+Texts patients who missed a visit and offers the next free slot.
+
+Rated
+4.8
+2.1K
+installs
+Preview
+Install
+Larch 2
+Waitlist filler
+
+Offers a cancelled slot to the first patient on the waitlist.
+
+Rated
+4.7
+1.7K
+installs
+Preview
+Install
+Larch 3 preview
+Visit note tidier
+
+Turns a practitioner's quick notes into a clean visit summary.
+
+Rated
+4.6
+932
+installs
+Preview
+Install
+Larch 2
+Referral letters
+
+Drafts a referral letter from the visit record for a doctor to check.
+
+Rated
+4.5
+618
+installs
+Preview
+Install
+Larch 2 mini
+Deposit chaser
+
+Reminds patients about unpaid deposits two days before a visit.
+
+Rated
+4.4
+1.2K
+installs
+Preview
+Install
+Larch 2
+Refund checker
+
+Checks each refund request against the cancellation policy.
+
+Rated
+4.6
+774
+installs
+Preview
+Install
+Larch 2
+Rota gap finder
+
+Spots days a clinic is short of staff and posts them to team chat.
+
+Rated
+4.9
+1.5K
+installs
+Preview
+Install
+Larch 2 mini
+Weekly clinic digest
+
+Sends each clinic manager a short summary of the week's bookings.
+
+Rated
+4.3
+860
+installs
+Preview
+Install

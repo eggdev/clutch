@@ -1,0 +1,53 @@
+Media player
+
+Play, pause, seek and skip through a playlist of waiting room tracks, by pointer or keyboard.
+
+Fernhill radio
+
+Calm sound for the waiting room
+
+Morning light over Harbour Street
+
+Waiting room set
+
+Paused, Morning light over Harbour Street
+
+Seek, 0 minutes 48 seconds of 3 minutes 42 seconds
+0:48
+3:42
+Space
+Play or pause
+J
+L
+Back or ahead 10 s
+P
+N
+Previous or next
+Playlist
+
+6 tracks, 29:35
+
+Volume, 70%
+Morning light over Harbour Street
+Waiting room set
+3:42
+2
+Slow tide
+Waiting room set
+4:18
+3
+Five minutes before opening
+Staff briefing, episode 12
+6:05
+4
+Breathing with the rain
+Calm corner
+2:56
+5
+Orchard Road at dusk
+Waiting room set
+5:10
+6
+A reminder text that gets a reply
+Staff briefing, episode 13
+7:24

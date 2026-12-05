@@ -1,0 +1,18 @@
+[
+  { "action": "click", "role": "button", "name": "Search projects" },
+  { "action": "snap", "label": "expanding", "ms": 90 },
+  { "action": "snap", "label": "expanded" },
+  { "action": "type", "value": "lease" },
+  { "action": "snap", "label": "typed" },
+  { "action": "click", "role": "button", "name": "Clear search", "nth": 0 },
+  { "action": "snap", "label": "cleared" },
+  { "action": "press", "key": "Escape" },
+  { "action": "snap", "label": "collapsing", "ms": 90 },
+  { "action": "snap", "label": "collapsed" },
+  { "action": "click", "role": "searchbox", "name": "Search people" },
+  { "action": "type", "value": "s" },
+  { "action": "snap", "label": "second-typed" },
+  { "action": "press", "key": "Tab" },
+  { "action": "press", "key": "Tab" },
+  { "action": "snap", "label": "tabbed-out" }
+]

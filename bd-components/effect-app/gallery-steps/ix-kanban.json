@@ -1,0 +1,33 @@
+[
+  { "action": "mouse", "x": 200, "y": 102 },
+  { "action": "down" },
+  { "action": "mouse", "x": 200, "y": 125, "steps": 4 },
+  { "action": "mouse", "x": 200, "y": 200, "steps": 10 },
+  { "action": "snap", "label": "item-mid", "ms": 500 },
+  { "action": "up" },
+  { "action": "snap", "label": "item-dropped", "ms": 900 },
+
+  { "action": "mouse", "x": 525, "y": 102 },
+  { "action": "down" },
+  { "action": "mouse", "x": 525, "y": 125, "steps": 4 },
+  { "action": "mouse", "x": 840, "y": 150, "steps": 12 },
+  { "action": "snap", "label": "cross-mid", "ms": 500 },
+  { "action": "up" },
+  { "action": "snap", "label": "cross-dropped", "ms": 900 },
+
+  { "action": "mouse", "x": 650, "y": 61 },
+  { "action": "down" },
+  { "action": "mouse", "x": 650, "y": 80, "steps": 4 },
+  { "action": "mouse", "x": 900, "y": 80, "steps": 12 },
+  { "action": "snap", "label": "column-mid", "ms": 500 },
+  { "action": "up" },
+  { "action": "snap", "label": "column-dropped", "ms": 900 },
+
+  { "action": "focus", "selector": "[data-slot=kanban-item][data-value=\"t2\"]" },
+  { "action": "press", "key": "Space" },
+  { "action": "wait", "ms": 300 },
+  { "action": "press", "key": "ArrowDown" },
+  { "action": "snap", "label": "keyboard-mid", "ms": 500 },
+  { "action": "press", "key": "Space" },
+  { "action": "snap", "label": "keyboard-dropped", "ms": 900 }
+]

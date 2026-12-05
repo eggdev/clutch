@@ -1,0 +1,156 @@
+Budget alert
+
+Set a monthly budget, drag the alert line on the spend bar, and choose who hears about it.
+
+Reminder text budget
+
+Harbour Street clinic, every practitioner
+
+Alert likely
+Monthly budget
+$
+
+Resets on Dec 1
+
+Spent
+$84
+$
+8
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+4
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+Forecast
+$229
+$
+2
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+2
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+9
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+Alert at
+80%
+8
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+%
+25%
+50%
+75%
+100%
+Spent, $84
+Forecast, $229
+Alert,
+$160
+$
+1
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+6
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+Send the alert to
+Email
+billing@harbourstreet.clinic
+Team chat
+#front-desk
+Text message
++44 7700 900 412
+Hard stop
+Pause reminder texts once the budget is spent.
+Message preview
+
+To email, team chat
+
+Harbour Street clinic has reached 80% ($160) of its $200 reminder text budget for November. At this pace the month ends near $229.

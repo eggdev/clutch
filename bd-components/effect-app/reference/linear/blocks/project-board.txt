@@ -1,0 +1,85 @@
+Sprint board
+
+Move tasks between four stages with arrow buttons and watch the sprint fill up.
+
+Booking sprint 14
+
+5
+5
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+of 23 points done this sprint
+
+IV
+TR
+NH
+KM
++2
+All work
+My work
+Add task
+
+Planned
+2
+Booking
+Nov 20
+Let patients pick a room type when they book
+IV
+2
+comments
+Rooms
+Nov 21
+Warn when two practitioners share a room
+KM
+0
+comments
+In progress
+2
+Reminders
+Nov 13
+Send the reminder text 24 hours ahead
+NH
+5
+comments
+Billing
+Nov 14
+Show deposit owed on the booking page
+IV
+1
+comments
+Review
+2
+Rooms
+Nov 12
+Room calendar loads in under a second
+TR
+3
+comments
+Booking
+Nov 12
+Front desk can rebook a missed visit in one step
+IV
+4
+comments
+Done
+2
+Reminders
+Nov 9
+Reminder replies mark the visit confirmed
+LB
+2
+comments
+Billing
+Nov 6
+Clinic invoices group by practitioner
+AP
+0
+comments

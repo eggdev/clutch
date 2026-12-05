@@ -1,0 +1,111 @@
+import { cva, type VariantProps } from "class-variance-authority"
+import type { Html } from "effect/ui/html"
+
+import { cn } from "@/lib/utils"
+
+/**
+ * The root owns four variables so every part stays in proportion: the tile
+ * size, the glyph size, the corner radius and the inset between the outer
+ * ring and the inner card. The soft and frame variants paint the inner card
+ * with an ::after layer under the icon, so the tile needs no extra node. The
+ * soft and solid variants take their colour from currentColor, so one text
+ * colour class retints the whole tile.
+ */
+const iconTileVariants = cva(
+  [
+    "relative inline-flex shrink-0 items-center justify-center align-middle",
+    "size-(--icon-tile-size) rounded-(--icon-tile-radius)",
+    "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*=size-])]:size-(--icon-tile-icon-size)",
+  ],
+  {
+    variants: {
+      variant: {
+        /** A plain bordered surface, the quiet default for list rows and toolbars. */
+        outline: "border border-border bg-background",
+        /** A raised muted fill with a background-coloured ring, which reads as a chip. */
+        elevated: "border-2 border-background bg-muted text-foreground shadow-xs",
+        /** A tinted ring around a bordered inner card, both from currentColor. */
+        soft: [
+          "isolate p-(--icon-tile-inset) text-primary bg-current/10",
+          "after:absolute after:-z-10 after:inset-(--icon-tile-inset)",
+          "after:rounded-[calc(var(--icon-tile-radius)-var(--icon-tile-inset))]",
+          "after:border after:border-current/20 after:bg-current/5",
+        ],
+        /** A filled tone with a contrasting glyph. */
+        solid: "bg-primary text-primary-foreground",
+        /** A muted ring around an inset card. */
+        frame: [
+          "isolate border border-border bg-muted/50 p-(--icon-tile-inset)",
+          "after:absolute after:-z-10 after:inset-(--icon-tile-inset)",
+          "after:rounded-[calc(var(--icon-tile-radius)-var(--icon-tile-inset))]",
+          "after:border after:border-border after:bg-card after:shadow-xs",
+        ],
+      },
+      size: {
+        xs: "[--icon-tile-size:--spacing(6)] [--icon-tile-icon-size:--spacing(3.5)] [--icon-tile-inset:--spacing(0.5)]",
+        sm: "[--icon-tile-size:--spacing(8)] [--icon-tile-icon-size:--spacing(4)] [--icon-tile-inset:--spacing(0.5)]",
+        default: "[--icon-tile-size:--spacing(10)] [--icon-tile-icon-size:--spacing(4.5)] [--icon-tile-inset:--spacing(0.75)]",
+        lg: "[--icon-tile-size:--spacing(12)] [--icon-tile-icon-size:--spacing(5.5)] [--icon-tile-inset:--spacing(0.75)]",
+        xl: "[--icon-tile-size:--spacing(14)] [--icon-tile-icon-size:--spacing(7)] [--icon-tile-inset:--spacing(1)]",
+      },
+      /**
+       * The default radius follows the system's --radius, clamped to a third
+       * of the tile, so a small tile keeps its corners instead of turning into
+       * a circle. --radius is set wherever the system's tokens are, while the
+       * --radius-* steps can live only in a theme block. full is always a circle.
+       */
+      radius: {
+        default: "[--icon-tile-radius:min(var(--radius),calc(var(--icon-tile-size)/3))]",
+        full: "[--icon-tile-radius:calc(infinity*1rem)]",
+      },
+    },
+    defaultVariants: {
+      variant: "outline",
+      size: "default",
+      radius: "default",
+    },
+  },
+)
+
+/** Any element builder: the `render` target. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type AnyBuilder = { readonly attr: (name: string, value: string | undefined) => any }
+
+export interface IconTileOptions<B extends AnyBuilder = AnyBuilder> {
+  readonly variant?: VariantProps<typeof iconTileVariants>["variant"]
+  readonly size?: VariantProps<typeof iconTileVariants>["size"]
+  readonly radius?: VariantProps<typeof iconTileVariants>["radius"]
+  readonly className?: string | undefined
+  /**
+   * `render`: put the tile's classes and data attributes on this element
+   * instead of a `<span>`, such as `h.a.attr("href", "/x")`. The caller adds
+   * its children.
+   */
+  readonly element?: B | undefined
+}
+
+type IconTileElement<M> = ReturnType<Html.H<M>["span"]["attr"]>
+
+/**
+ * A square surface that gives an icon a consistent size, radius and fill.
+ * Returns the `<span>` builder (or `element`'s); the caller chains the icon as
+ * children: `IconTile(h, { variant: "soft" }).children(Icon(h, Star))`.
+ */
+function IconTile<M>(h: Html.H<M>, options?: IconTileOptions<IconTileElement<M>>): IconTileElement<M>
+function IconTile<M, B extends AnyBuilder>(h: Html.H<M>, options: IconTileOptions<B> & { readonly element: B }): B
+function IconTile<M>(h: Html.H<M>, options: IconTileOptions<AnyBuilder> = {}): AnyBuilder {
+  const { className, variant = "outline", size = "default", radius = "default", element } = options
+  const base = (element ?? h.span) as IconTileElement<M>
+  // base-ui's mergeProps joins the render element's own className with ours.
+  const own = element === undefined ? undefined : currentClass(element)
+  return base
+    .attr("data-slot", "icon-tile")
+    .attr("data-variant", variant ?? undefined)
+    .attr("data-size", size ?? undefined)
+    .attr("class", cn(own, iconTileVariants({ variant, size, radius, className })))
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const currentClass = (builder: AnyBuilder): string | undefined => (builder as any).elementAttrs?.class
+
+export { IconTile, iconTileVariants }

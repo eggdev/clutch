@@ -1,0 +1,10 @@
+import { chromium } from "playwright"
+const b = await chromium.launch()
+const p = await b.newPage()
+p.on("console", (m) => console.log("console:", m.type(), m.text()))
+p.on("pageerror", (e) => console.log("pageerror:", e.message))
+await p.goto("http://localhost:5199/")
+await p.waitForSelector("button")
+await p.click("button"); await p.click("button")
+console.log(await p.textContent("button"), await p.evaluate(() => getComputedStyle(document.querySelector("button")).fontFamily))
+await b.close()

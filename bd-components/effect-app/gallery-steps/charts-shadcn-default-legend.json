@@ -1,0 +1,19 @@
+[
+  { "action": "wait", "ms": 1800 },
+  { "action": "snap", "label": "settled", "ms": 300 },
+  { "action": "hover", "selector": ".recharts-wrapper", "nth": 0 },
+  { "action": "snap", "label": "area-tooltip" },
+  { "action": "hover", "selector": ".recharts-wrapper", "nth": 3 },
+  { "action": "snap", "label": "bar-hover" },
+  { "action": "hover", "selector": ".grid > div:nth-child(5) .recharts-legend-item", "nth": 1 },
+  { "action": "snap", "label": "legend-hover-dims", "ms": 500 },
+  { "action": "click", "selector": ".grid > div:nth-child(5) .recharts-legend-item", "nth": 2 },
+  { "action": "snap", "label": "legend-click-hides", "ms": 500 },
+  { "action": "click", "selector": ".grid > div:nth-child(5) .recharts-legend-item", "nth": 0 },
+  { "action": "snap", "label": "legend-click-hides-two", "ms": 500 },
+  { "action": "mouse", "x": 1100, "y": 700 },
+  { "action": "snap", "label": "legend-left", "ms": 500 },
+  { "action": "click", "selector": ".grid > div:nth-child(5) .recharts-legend-item", "nth": 2 },
+  { "action": "mouse", "x": 1100, "y": 700 },
+  { "action": "snap", "label": "legend-click-shows", "ms": 500 }
+]

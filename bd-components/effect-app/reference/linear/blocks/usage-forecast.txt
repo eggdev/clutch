@@ -1,0 +1,160 @@
+Usage forecast
+
+See when usage reaches the budget this period, and move the budget to test another limit.
+
+Usage this billing period
+
+Day 21 of 31, ends Nov 10
+
+Reminders
+Video
+Forms
+
+Text reminders reach the budget on Nov 6.
+
+Used so far
+6,256
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+,
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+ messages
+78.2% of budget
+By Nov 10
+9,495
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+,
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+ messages
+8,782 to 10,207
+Extra cost
+$44.85
+$
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+.
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+$23.46 to $66.21
+
+15K
+10K
+5K
+0
+Today
+Forecast
+Budget 8,000
+Oct 11
+Oct 31
+Nov 10

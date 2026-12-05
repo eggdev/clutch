@@ -1,0 +1,12 @@
+[
+  { "action": "wait", "ms": 1500 },
+  { "action": "snap", "label": "loading", "ms": 300 },
+  { "action": "click", "role": "button", "name": "Load", "exact": true },
+  { "action": "snap", "label": "load-early", "ms": 150 },
+  { "action": "snap", "label": "load-settled", "ms": 2500 },
+  { "action": "mouse", "x": 560, "y": 330 },
+  { "action": "snap", "label": "hover", "ms": 1500 },
+  { "action": "mouse", "x": 1200, "y": 780 },
+  { "action": "click", "role": "button", "name": "Unload", "exact": true },
+  { "action": "snap", "label": "unload", "ms": 1500 }
+]

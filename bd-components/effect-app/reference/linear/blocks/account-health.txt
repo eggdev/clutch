@@ -1,0 +1,75 @@
+Account health
+
+Read one account's score, renewal date and five signals, with a written summary and a next step.
+
+Calder and Wren Physiotherapy
+
+Group plan, 5 clinics
+
+30 days
+90 days
+
+Health score
+58
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+ of 100
+
+Watch
+. Down 4 points in 30 days.
+
+Renews Dec 12, 42 days left
+
+Bookings made
+395 a week
+Down
+12.6%
+At risk
+Staff signing in
+14 a day
+Down
+10.1%
+Watch
+Support requests
+6 open
+Up
+27.3%
+Watch
+Reminders sent
+98.5%
+Up
+0.1%
+Good
+Booked online
+62.5%
+Up
+3.6%
+Good
+Summary
+
+Bookings fell 26.2% in 90 days and fewer staff sign in. Patients still book online.
+
+Write again
+Next step
+
+Call Tomas Lindqvist by Nov 14 about staff sign-ins
+
+Add to my tasks
