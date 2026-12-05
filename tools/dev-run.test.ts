@@ -12,8 +12,89 @@ import {
 import path from 'node:path';
 
 import { acquireLock } from '@tools/dev-lock';
-import { saveRunRecord, sweepRuns } from '@tools/dev-run';
+import { finishOwnedRun, saveRunRecord, stopRun, sweepRuns } from '@tools/dev-run';
 import { inRepo } from '@tools/testing/in-repo';
+
+/** A `tailscale` on PATH that serves a Serve config from a file and turns ports off in it. */
+const fakeTailscale = `#!${process.execPath}
+const file = process.env.FAKE_SERVE_CONFIG;
+const config = await Bun.file(file).json();
+const args = process.argv.slice(2);
+if (args.join(' ') === 'serve status --json') {
+  console.log(JSON.stringify(config));
+} else if (args[0] === 'serve' && args.at(-1) === 'off') {
+  const port = args.find((arg) => arg.startsWith('--https=')).slice('--https='.length);
+  delete config.TCP[port];
+  for (const key of Object.keys(config.Web)) if (key.endsWith(':' + port)) delete config.Web[key];
+  await Bun.write(file, JSON.stringify(config));
+}
+`;
+
+const host = 'builder.example.ts.net';
+const proxy = (port: number) => ({ Handlers: { '/': { Proxy: `http://127.0.0.1:${port}` } } });
+// 8443 still proxies to its recorded app port 3000; another owner took 8444 over.
+const serve = {
+  TCP: { '8443': { HTTPS: true }, '8444': { HTTPS: true } },
+  Web: { [`${host}:8443`]: proxy(3000), [`${host}:8444`]: proxy(9999) },
+};
+const shared = (port: number, servePort: number) => ({
+  hostname: `app${servePort}.localhost`,
+  port,
+  pid: 424_242,
+  registeredAt: 1,
+  tailscaleUrl: `https://${host}:${servePort}`,
+  tailscaleHttpsPort: servePort,
+});
+
+test.each([
+  ['stop', false, (root: string) => stopRun(root)],
+  ['a finished run', false, (root: string) => finishOwnedRun(root, [])],
+  ['sweep of a deleted checkout', true, (root: string) => sweepRuns(path.dirname(root))],
+])(
+  '%s removes the Serve rule still on its app and keeps a replaced one',
+  async (_, deleted, cleanUp) => {
+    await inRepo(
+      { 'bin/tailscale': fakeTailscale, 'serve.json': JSON.stringify(serve) },
+      async (repo) => {
+        chmodSync(path.join(repo, 'bin/tailscale'), 0o755);
+        expect(Bun.spawnSync(['git', 'init', repo]).exitCode).toBe(0);
+        const root = path.join(repo, 'checkout');
+        const saved = {
+          PATH: process.env['PATH'],
+          FAKE_SERVE_CONFIG: process.env['FAKE_SERVE_CONFIG'],
+        };
+        Object.assign(process.env, {
+          PATH: `${repo}/bin:${saved.PATH}`,
+          FAKE_SERVE_CONFIG: `${repo}/serve.json`,
+        });
+        try {
+          saveRunRecord(root, {
+            pid: 0,
+            children: [],
+            routes: {
+              file: `${repo}/routes.json`,
+              entries: [shared(3000, 8443), shared(4000, 8444)],
+            },
+          });
+          if (deleted) {
+            rmSync(root, { recursive: true });
+          }
+          await cleanUp(root);
+          const left = JSON.parse(readFileSync(`${repo}/serve.json`, 'utf-8')).Web;
+          expect(Object.keys(left)).toEqual([`${host}:8444`]);
+        } finally {
+          for (const [key, value] of Object.entries(saved)) {
+            if (value === undefined) {
+              Reflect.deleteProperty(process.env, key);
+            } else {
+              process.env[key] = value;
+            }
+          }
+        }
+      },
+    );
+  },
+);
 
 test('sweep ignores a legacy tailnet field and removes only recorded local routes', async () => {
   const entries = [
@@ -28,7 +109,11 @@ test('sweep ignores a legacy tailnet field and removes only recorded local route
     const legacy = {
       pid: 0,
       children: [],
-      tailnet: { port: 12_345, target: 'http://127.0.0.1:1234', url: 'https://example.test:12345' },
+      tailnet: {
+        port: 12_345,
+        target: 'http://127.0.0.1:1234',
+        url: 'https://example.test:12345',
+      },
     };
     saveRunRecord(gone, {
       ...legacy,

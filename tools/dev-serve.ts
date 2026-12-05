@@ -16,7 +16,15 @@ type ServeConfig = {
 };
 
 function tailscale(args: Array<string>): string {
-  const result = Bun.spawnSync(['tailscale', ...args], { timeout: 5000 });
+  // Use the current environment; spawn alone keeps the one from process start.
+  const binary = Bun.which('tailscale', { PATH: process.env['PATH'] ?? '' });
+  if (!binary) {
+    throw new Error('Could not reconcile recorded Tailscale Serve rules: tailscale is unavailable');
+  }
+  const result = Bun.spawnSync([binary, ...args], {
+    env: process.env,
+    timeout: 5000,
+  });
   if (result.exitCode !== 0) {
     throw new Error(
       `Could not reconcile recorded Tailscale Serve rules: ${result.stderr.toString().trim() || 'tailscale is unavailable'}`,
