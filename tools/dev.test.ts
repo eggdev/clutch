@@ -184,7 +184,9 @@ test('the TLS health probe trusts the proxy CA and verifies the route hostname',
       try {
         const url = `https://api.acme.localhost:${server.port}`;
         expect(await isUp(url, '/health', cert)).toBe(true);
-        expect(await proxyIsRunning(url)).toBe(true);
+        expect(await proxyIsRunning(url, cert)).toBe(true);
+        // A CA that does not sign the proxy certificate still detects the proxy.
+        expect(await proxyIsRunning(url, key)).toBe(true);
         await expect(verifyProxyCA(url, cert)).resolves.toBeUndefined();
         await expect(verifyProxyCA(url, key)).rejects.toThrow('does not match the local CA');
         expect(await isUp(url, '/health', key)).toBe(false);
@@ -194,6 +196,7 @@ test('the TLS health probe trusts the proxy CA and verifies the route hostname',
       } finally {
         server.stop(true);
       }
+      expect(await proxyIsRunning(`https://api.acme.localhost:${server.port}`, cert)).toBe(false);
     },
   );
 });
