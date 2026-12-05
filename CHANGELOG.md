@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.4.0 (2026-12-05)
+
+### Features
+
+- Share each dev app privately when Tailscale is available.
+
 ## 2.3.0 (2026-12-05)
 
 ### Features
