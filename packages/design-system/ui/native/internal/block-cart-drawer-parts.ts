@@ -68,6 +68,7 @@ export function kitArtNative<M>(h: ThemedH<M>, kind: KitKind, width: number, hei
     .prop('vbHeight', 90)
     .prop('bbWidth', width)
     .prop('bbHeight', height)
+    .style({ width, height })
     .children(
       shapes.map((shape, i) => {
         let node = chartPath
@@ -119,18 +120,18 @@ const lineItem = (h: H, line: CartLine, index: number) => {
         .prop('accessibilityElementsHidden', true)
         .style(st.lineThumb.view)
         .children(kitArtNative(h, s.kind, 48, 40)),
-      h.view.style(st.lineBody.view).children(
+      h.view.style({ ...st.lineBody.view, flexShrink: 1 }).children(
         h.view
           .style(st.lineHead.view)
           .children(
-            h.text.style(st.lineName.text).children(s.name),
+            h.text.style({ ...st.lineName.view, ...st.lineName.text }).children(s.name),
             h.text
               .style({ ...st.linePrice.text, ...tabular })
               .children(
                 RollingNumber(h, { key: `line-${s.id}-price`, text: usd(s.price * line.qty) }),
               ),
           ),
-        h.view.style(st.lineControls.view).children(
+        h.view.style({ ...st.lineControls.view, flexWrap: 'wrap' }).children(
           h.view.style(st.qtyGroup.view).children(
             IconButton(h, {
               label: `Remove one from quantity of ${less}`,

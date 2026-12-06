@@ -64,7 +64,7 @@ const Control = Native.component({ ...sidebarNavSpec, reads: nativeThemeReads })
         button('New task', sidebarNavMessage.AddedTask())
           .style({ ...s.action.view, ...s.action.text })
           .children(
-            h.text.style(s.actionLabel.text).children('New task'),
+            h.text.style({ ...s.action.text, ...s.actionLabel.text }).children('New task'),
             h.view.style(s.actionPlus.view).children(glyph('plus', 9, 3, s.actionPlus.text.color)),
           ),
         h.view

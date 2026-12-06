@@ -57,7 +57,7 @@ const Control = Native.component({ ...blockCartDrawerSpec, reads: nativeThemeRea
               h.text.style(st.productName.text).children(s.name),
               h.text.style(st.productNote.text).children(s.note),
             ),
-          h.view.style(st.productFoot.view).children(
+          h.view.style({ ...st.productFoot.view, flexWrap: 'wrap' }).children(
             h.text.style({ ...st.productPrice.text, ...tabular }).children(usd0(s.price)),
             TextButton(h, {
               label: `Add to cart, ${s.name}`,
@@ -109,7 +109,7 @@ const Control = Native.component({ ...blockCartDrawerSpec, reads: nativeThemeRea
                           .children(RollingNumber(h, { key: 'cart-count', text: String(count) })),
                       ),
                   ),
-                s.content({ side: 'right' })?.children(
+                s.content({ side: 'right', showCloseButton: false })?.children(
                   h.view.style(st.sheetHead.view).children(
                     s.title({}).children('Your cart'),
                     s

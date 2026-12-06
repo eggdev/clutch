@@ -333,7 +333,9 @@ const Control = Native.component({ ...blockSeatMapSpec, reads: nativeThemeReads 
                 color: t.fgMuted,
               })
               .children(`Booking fee, ${usd(FEE)} a seat`),
-            RollingNumber(h, { key: 'seat-map-fee', text: usd(fee) }),
+            h.text
+              .style({ fontFamily: nativeMetrics.fontFamily, fontSize: sp * 3.5, color: t.fgMuted })
+              .children(RollingNumber(h, { key: 'seat-map-fee', text: usd(fee) })),
           ),
           h.view
             .style({
@@ -350,7 +352,16 @@ const Control = Native.component({ ...blockSeatMapSpec, reads: nativeThemeReads 
                   color: t.fg,
                 })
                 .children('Total'),
-              RollingNumber(h, { key: 'seat-map-total', text: usd(cents(subtotal + fee)) }),
+              h.text
+                .style({
+                  fontFamily: nativeMetrics.fontFamily,
+                  fontSize: sp * 3.5,
+                  fontWeight: '600',
+                  color: t.fg,
+                })
+                .children(
+                  RollingNumber(h, { key: 'seat-map-total', text: usd(cents(subtotal + fee)) }),
+                ),
             ),
         ),
         model.status === ''

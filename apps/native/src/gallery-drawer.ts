@@ -81,6 +81,7 @@ function renderDrawer<M>(
                           fontWeight: '700',
                           letterSpacing: -2,
                           lineHeight: 52,
+                          color: h.reads.theme.fg,
                         })
                         .children('350'),
                       h.text

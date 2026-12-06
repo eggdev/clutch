@@ -52,6 +52,7 @@ const Control = Native.component({ ...comboboxSpec, reads: nativeThemeReads }).m
             h.view.style(s.popup.view).children(
               h.input
                 .prop('placeholder', searchPlaceholder)
+                .prop('placeholderTextColor', h.reads.theme.fgMuted)
                 .prop('accessibilityLabel', searchPlaceholder)
                 .style({ ...s.search.view, ...popup.search.text })
                 .value(model.query)
