@@ -14,6 +14,18 @@ import { Menu } from '@repo/design-system/ui/native/menu';
 import { Notification } from '@repo/design-system/ui/native/notification';
 import { Screen } from '@repo/design-system/ui/native/screen';
 import { Select } from '@repo/design-system/ui/native/select';
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarHeader,
+  SidebarInset,
+  SidebarInsetContent,
+  SidebarInsetHeader,
+  SidebarItem,
+  SidebarLayout,
+  SidebarTitle,
+} from '@repo/design-system/ui/native/sidebar';
 import { Skeleton } from '@repo/design-system/ui/native/skeleton';
 import { Spinner } from '@repo/design-system/ui/native/spinner';
 import { Switch } from '@repo/design-system/ui/native/switch';
@@ -372,6 +384,53 @@ test('native avatar shows fallback after failure and image after successful load
       yield* TestHost.settle;
       expect(play.root.query(fallback)).toBeUndefined();
       expect(play.root.get(image).props?.['accessible']).toBe(true);
+    }).pipe(
+      Effect.scoped,
+      Effect.provide(Layer.mergeAll(TestHost.layer(), TestDevice.layer('ios'))),
+    ),
+  );
+});
+
+const SidebarInsetSample = Native.component({
+  name: 'NativeSidebarInsetSample',
+  reads: nativeThemeReads,
+  model: Schema.Null,
+  message: Schema.Never,
+}).make({
+  init: () => null,
+  update: {},
+  view: (h) =>
+    SidebarLayout(h, { variant: 'inset' }).children(
+      Sidebar(h, { variant: 'inset' }).children(
+        SidebarHeader(h).children(SidebarTitle(h).children('Factory')),
+        SidebarContent(h).children(
+          SidebarItem(h, { key: 'home', label: 'Workflows', active: true }),
+        ),
+        SidebarFooter(h).children(h.text.children('Footer')),
+      ),
+      SidebarInset(h, { variant: 'inset' }).children(
+        SidebarInsetHeader(h).children(h.text.children('Header')),
+        SidebarInsetContent(h).children(h.text.children('Inset body')),
+      ),
+    ),
+});
+const SidebarInsetRoot = Native.component({
+  name: 'NativeSidebarInsetRoot',
+  model: Schema.Null,
+  message: Schema.Never,
+}).make({
+  init: () => null,
+  update: {},
+  view: (h) => NativeThemeProvider(h, { view: () => SidebarInsetSample(h, {}) }),
+});
+
+test('native sidebar inset layout mounts independent scroll views for sidebar and inset', async () => {
+  await Effect.runPromise(
+    Effect.gen(function* () {
+      const play = yield* Play.make(SidebarInsetRoot, {});
+      expect(play.root.all(Locator.tag('scroll'))).toHaveLength(2);
+      expect(play.root.get(Locator.text('Inset body'))).toBeDefined();
+      expect(play.root.get(byLabel('Workflows'))).toBeDefined();
     }).pipe(
       Effect.scoped,
       Effect.provide(Layer.mergeAll(TestHost.layer(), TestDevice.layer('ios'))),
