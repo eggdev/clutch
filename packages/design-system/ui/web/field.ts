@@ -36,6 +36,7 @@ export function Field<M>(h: Html.H<M>, options: FieldOptions<Control<M>>) {
       error
         ? h.p
             .id(note)
+            .attr('role', 'alert')
             .class(stylex.props(field.note, field.error, field.errorRow).className)
             .children(
               h.svg

@@ -10,6 +10,8 @@ export const OnboardingFlowMessage = UiSchema.TaggedEnum({
   Complete: {},
   Reset: {},
   Skip: {},
+  /** The panel on screen finished its exit, so the current step's panel takes its place. */
+  ExitedPanel: {},
 });
 
 const OnboardingFlowEvents = UiSchema.TaggedEnum({
@@ -24,14 +26,32 @@ const OnboardingFlowModel = Schema.Struct({
   complete: Schema.Boolean,
   /** Finish ended the flow, so the completion group takes focus as it mounts. */
   completionRequested: Schema.Boolean,
+  /** The step whose panel is on screen: behind `index` while that panel exits. */
+  shown: Schema.Number,
+  /** The way the shown panel entered: 1 forward, -1 back. */
+  direction: Schema.Literals([1, -1]),
+  /** No panel has left yet, so the first one skips its enter animation. */
+  first: Schema.Boolean,
+  /** Back or Next asked for panel focus and no panel has taken it yet. */
+  focusPending: Schema.Boolean,
+  /** The shown panel takes focus as it mounts. */
+  focusPanel: Schema.Boolean,
 });
 
-const onboardingInitialState = (index: number, total: number) => ({
-  index: Math.max(0, Math.min(Math.max(total - 1, 0), Math.trunc(index))),
-  furthest: Math.max(0, Math.min(Math.max(total - 1, 0), Math.trunc(index))),
-  complete: false,
-  completionRequested: false,
-});
+const onboardingInitialState = (index: number, total: number) => {
+  const start = clampOnboardingIndex(index, total);
+  return {
+    index: start,
+    furthest: start,
+    complete: false,
+    completionRequested: false,
+    shown: start,
+    direction: 1 as const,
+    first: true,
+    focusPending: false,
+    focusPanel: false,
+  };
+};
 
 export const onboardingSpec = {
   name: 'OnboardingStepper',
@@ -54,13 +74,32 @@ type Update = Component.Update<
   typeof OnboardingFlowEvents.Type,
   Props
 >;
+/**
+ * What the views draw. The panel follows `shown`, not `index`: when the step
+ * changes, the old panel stays (`present` false) and exits, and the new one
+ * mounts only after `ExitedPanel`, as the source's `AnimatePresence
+ * mode="wait"` does. `direction` is the way the shown panel entered, or,
+ * while it exits, the way the step moved.
+ */
 export function onboardingScene(p: Props, m: Model) {
   const index = clampOnboardingIndex(p.index ?? m.index, p.total);
+  const shown = clampOnboardingIndex(m.shown, p.total);
+  const present = shown === index;
+  let { direction } = m;
+  if (!present) {
+    direction = index > shown ? 1 : -1;
+  }
   return {
     index,
     furthest: Math.max(m.furthest, index),
     complete: p.complete ?? m.complete,
     completionRequested: m.completionRequested,
+    shown,
+    present,
+    direction,
+    /** The shown panel animates in as it mounts (every panel but the first). */
+    enter: !m.first,
+    focusPanel: m.focusPanel,
   };
 }
 export const onboardingBehavior = {
@@ -72,6 +111,18 @@ export const onboardingBehavior = {
     const scene = onboardingScene(p, $.model);
     if (msg._tag === 'Skip') {
       return $.emit(OnboardingFlowEvents.Skipped());
+    }
+    if (msg._tag === 'ExitedPanel') {
+      if (scene.present) {
+        return $.model;
+      }
+      return $.evolve({
+        shown: scene.index,
+        direction: scene.direction,
+        first: false,
+        focusPanel: $.model.focusPending,
+        focusPending: false,
+      });
     }
     if (msg._tag === 'Reset') {
       return onboardingInitialState(p.defaultIndex, p.total);
@@ -95,9 +146,11 @@ export const onboardingBehavior = {
     if (index === scene.index) {
       return $.model;
     }
+    const panelIntent = msg._tag !== 'Move' || msg.intent === 'panel';
     return $.evolve({
       index: p.index === undefined ? index : $.model.index,
       furthest: Math.max(scene.furthest, index),
+      focusPending: $.model.focusPending || panelIntent,
     }).emit(OnboardingFlowEvents.ChangedIndex({ index, direction: index > scene.index ? 1 : -1 }));
   },
 };

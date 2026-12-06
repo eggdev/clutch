@@ -43,6 +43,7 @@ export const AuthScreen = Native.component({
             ),
         );
       }
+      const busyLabel = isSignUp ? 'Creating account…' : 'Signing in…';
       return Screen(h).children(
         h.view
           .style({ gap: nativeMetrics.spacing * 4, padding: nativeMetrics.spacing * 4 })
@@ -76,7 +77,7 @@ export const AuthScreen = Native.component({
               ),
               ListItem(h).children(
                 Button(h, {
-                  label: title,
+                  label: model.busy ? busyLabel : title,
                   primary: true,
                   disabled: model.busy,
                   onPress: AuthMessage.Submitted(),

@@ -98,10 +98,12 @@ const Control = Html.component(donutSpec).make({
         ),
       h.div
         .key('body')
-        .class(stylex.props(studioKit.card, studioKit.donutBody).className)
+        .class(
+          stylex.props(studioKit.card, studioKit.donutBody, studioKitWeb.donutBodyStack).className,
+        )
         .children(
           h.div
-            .class(stylex.props(studioKit.donutRing).className)
+            .class(stylex.props(studioKit.donutRing, studioKitWeb.donutRingStack).className)
             .attrs({ role: 'img', 'aria-label': `${title}. Use the legend to highlight a plan.` })
             .children(ring(h, scene)),
           h.div.class(stylex.props(studioKit.legend).className).children(

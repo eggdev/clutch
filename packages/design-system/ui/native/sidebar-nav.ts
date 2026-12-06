@@ -32,7 +32,7 @@ const Control = Native.component({ ...sidebarNavSpec, reads: nativeThemeReads })
         .prop('accessibilityRole', 'button')
         .prop('accessibilityLabel', label);
     return h.view
-      .prop('accessibilityRole', 'navigation')
+      .prop('role', 'navigation')
       .prop('accessibilityLabel', 'Workspace navigation')
       .style({ ...s.root.view, ...s.root.text })
       .children(

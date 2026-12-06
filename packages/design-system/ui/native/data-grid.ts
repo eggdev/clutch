@@ -67,12 +67,12 @@ const Control = Native.component({ ...dataGridSpec, reads: nativeThemeReads }).m
       h.scroll.horizontal().children(
         h.view
           .prop('accessible', true)
-          .prop('accessibilityRole', 'table')
+          .prop('role', 'table')
           .prop('accessibilityLabel', label)
           .style({ minWidth: '100%', width })
           .children(
             h.view
-              .prop('accessibilityRole', 'row')
+              .prop('role', 'row')
               .style({ flexDirection: 'row' })
               .children(
                 ...columns.map((c) => {
@@ -116,7 +116,7 @@ const Control = Native.component({ ...dataGridSpec, reads: nativeThemeReads }).m
               ? [
                   h.view
                     .key(`${id}-empty`)
-                    .prop('accessibilityRole', 'row')
+                    .prop('role', 'row')
                     .style({ ...s.cell.view, justifyContent: 'center' })
                     .children(
                       h.text
@@ -128,7 +128,7 @@ const Control = Native.component({ ...dataGridSpec, reads: nativeThemeReads }).m
             ...visible.map((row, index) =>
               h.view
                 .key(`${id}-row-${String(row['id'])}`)
-                .prop('accessibilityRole', 'row')
+                .prop('role', 'row')
                 .style({
                   flexDirection: 'row',
                   ...(index < visible.length - 1
@@ -143,7 +143,7 @@ const Control = Native.component({ ...dataGridSpec, reads: nativeThemeReads }).m
                     const value = row[c.id];
                     return h.view
                       .key(c.id)
-                      .prop('accessibilityRole', 'cell')
+                      .prop('role', 'cell')
                       .style({ ...s.cell.view, ...cellSize(c) })
                       .children(
                         c.kind === 'stack'

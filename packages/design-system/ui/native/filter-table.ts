@@ -57,7 +57,7 @@ const Control = Native.component({ ...filterTableSpec, reads: nativeThemeReads }
               })
                 .key(facet.key)
                 .prop('accessible', true)
-                .prop('accessibilityRole', 'button')
+                .prop('accessibilityRole', 'tab')
                 .prop('accessibilityLabel', facet.label)
                 .prop('accessibilityState', { selected: active })
                 .style({ ...s.chip.view, ...(active ? s.active.view : {}) })
@@ -78,28 +78,28 @@ const Control = Native.component({ ...filterTableSpec, reads: nativeThemeReads }
           ),
       ),
       h.view
-        .prop('accessibilityRole', 'table')
+        .prop('role', 'table')
         .prop('accessibilityLabel', 'Scrollable task table')
         .style(s.surface.view)
         .children(
           h.view
-            .prop('accessibilityRole', 'row')
+            .prop('role', 'row')
             .style({ ...s.row.view, ...s.heading.view })
             .children(
               h.text
-                .prop('accessibilityRole', 'columnheader')
+                .prop('role', 'columnheader')
                 .style({ ...s.task.view, ...s.heading.text })
                 .children('Task name'),
               h.text
-                .prop('accessibilityRole', 'columnheader')
+                .prop('role', 'columnheader')
                 .style({ ...s.date.view, ...s.heading.text })
                 .children('Date'),
               h.text
-                .prop('accessibilityRole', 'columnheader')
+                .prop('role', 'columnheader')
                 .style({ ...s.status.view, ...s.heading.text })
                 .children('Status'),
               h.text
-                .prop('accessibilityRole', 'columnheader')
+                .prop('role', 'columnheader')
                 .style({ ...s.owner.view, ...s.heading.text })
                 .children('Advisor'),
             ),
@@ -107,19 +107,19 @@ const Control = Native.component({ ...filterTableSpec, reads: nativeThemeReads }
             const pill = pillStyle[row.status];
             return h.view
               .key(row.task)
-              .prop('accessibilityRole', 'row')
+              .prop('role', 'row')
               .style(s.row.view)
               .children(
                 h.text
-                  .prop('accessibilityRole', 'cell')
+                  .prop('role', 'cell')
                   .style({ ...s.task.view, ...s.task.text })
                   .children(row.task),
                 h.text
-                  .prop('accessibilityRole', 'cell')
+                  .prop('role', 'cell')
                   .style({ ...s.date.view, ...s.date.text })
                   .children(row.date),
                 h.view
-                  .prop('accessibilityRole', 'cell')
+                  .prop('role', 'cell')
                   .style(s.status.view)
                   .children(
                     h.view
@@ -131,7 +131,7 @@ const Control = Native.component({ ...filterTableSpec, reads: nativeThemeReads }
                       ),
                   ),
                 h.text
-                  .prop('accessibilityRole', 'cell')
+                  .prop('role', 'cell')
                   .style({ ...s.owner.view, ...s.owner.text })
                   .children(row.owner),
               );

@@ -1,4 +1,4 @@
-import { AccessibilityInfo, Modal, Pan, Pressable } from '@effect/ui-native/kit';
+import { AccessibilityInfo, Modal, Pan, Pressable, SafeArea } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import type { IxDrawerOptions } from '@repo/design-system/ui/ix-drawer-options';
 import {
@@ -128,30 +128,34 @@ export function IxDrawer<M, R = never>(
             transform: [{ translateX: p.dragOffset }],
           })
           .children(
-            h.view.style(styles.header.view).children(
-              h.view
-                .style(styles.headerText.view)
-                .children(
+            SafeArea(h)
+              .style({ flex: 1 })
+              .children(
+                h.view.style(styles.header.view).children(
+                  h.view
+                    .style(styles.headerText.view)
+                    .children(
+                      p
+                        .title(h.text)
+                        .prop('nativeID', p.id)
+                        .prop('accessibilityRole', 'header')
+                        .style(styles.title.text)
+                        .children(options.title),
+                      options.description === undefined
+                        ? false
+                        : h.text.style(styles.description.text).children(options.description),
+                    ),
                   p
-                    .title(h.text)
-                    .prop('nativeID', p.id)
-                    .prop('accessibilityRole', 'header')
-                    .style(styles.title.text)
-                    .children(options.title),
-                  options.description === undefined
-                    ? false
-                    : h.text.style(styles.description.text).children(options.description),
+                    .close(h.view)
+                    .prop('accessibilityLabel', defaults.closeLabel)
+                    .style(styles.closeButton.view)
+                    .children(Icon(h, { icon: X, size: 14, color: h.reads.theme.fgMuted })),
                 ),
-              p
-                .close(h.view)
-                .prop('accessibilityLabel', defaults.closeLabel)
-                .style(styles.closeButton.view)
-                .children(Icon(h, { icon: X, size: 14, color: h.reads.theme.fgMuted })),
-            ),
-            h.view.style(styles.body.view).children(options.children),
-            options.footer === undefined
-              ? false
-              : h.view.style(styles.footer.view).children(options.footer),
+                h.view.style(styles.body.view).children(options.children),
+                options.footer === undefined
+                  ? false
+                  : h.view.style(styles.footer.view).children(options.footer),
+              ),
           ),
       );
       return h.view.children(
@@ -161,7 +165,6 @@ export function IxDrawer<M, R = never>(
               transparent: true,
               onRequestClose: constUndefined,
               animationType: h.reads.theme.reducedMotion ? 'none' : 'fade',
-              statusBarTranslucent: true,
             }),
           )
           .children(

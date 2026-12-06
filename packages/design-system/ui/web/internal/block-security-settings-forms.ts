@@ -1,0 +1,303 @@
+import {
+  BACKUP_CODES,
+  BlockSecuritySettingsMessage as Message,
+  QR_PATH,
+  QR_SIZE,
+  SETUP_KEY,
+  SETUP_STEPS,
+  STRENGTH_LABELS,
+  strengthOf,
+} from '@repo/design-system/ui/block-security-settings-state';
+import { Button } from '@repo/design-system/ui/web/button';
+import { Icon } from '@repo/design-system/ui/web/icon';
+import { Input } from '@repo/design-system/ui/web/input';
+import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
+import { blockSecuritySettingsWeb as web } from '@repo/design-system/ui/web/internal/block-security-settings.stylex';
+import { RadioGroup } from '@repo/design-system/ui/web/radio-group';
+import * as stylex from '@stylexjs/stylex';
+import type { View } from 'effect/ui';
+import type { Html } from 'effect/ui/html';
+import { Check, KeyRound, MessageSquareText } from 'lucide';
+
+type M = typeof Message.Type;
+type IconData = Parameters<typeof Icon>[1]['icon'];
+
+const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
+  stylex.props(...styles).className ?? '';
+
+const strengthStyle = [web.strengthWeak, web.strengthFair, web.strengthGood] as const;
+
+export type SecurityModel = {
+  readonly step: number;
+  readonly method: string;
+  readonly code: string;
+  readonly codeError: string | null;
+  readonly copied: boolean;
+  readonly current: string;
+  readonly next: string;
+  readonly passwordError: string | null;
+};
+
+export function renderWebSecuritySetup(h: Html.H<M>, model: SecurityModel) {
+  const circle = (i: number) => {
+    const n = i + 1;
+    const done = model.step > n;
+    const active = model.step === n;
+    return h.li
+      .key(`step-${n}`)
+      .attr('aria-current', active ? 'step' : undefined)
+      .class(css(web.stepItem))
+      .children(
+        done
+          ? h.span
+              .class(css(web.stepCircle, web.stepCircleDone))
+              .children(
+                Icon(h, { icon: Check, size: 12 }),
+                h.span.class(css(blockChromeWeb.srOnly)).children(', done'),
+              )
+          : h.span
+              .attr('aria-hidden', 'true')
+              .class(css(web.stepCircle, active ? web.stepCircleActive : web.stepCircleIdle))
+              .children(String(n)),
+        h.span
+          .class(css(active ? web.stepLabelActive : web.stepLabelIdle))
+          .children(SETUP_STEPS[i] ?? ''),
+      );
+  };
+
+  const methodCard = (
+    g: {
+      readonly item: (value: string, opt?: { readonly id?: string }) => View.Content<M>;
+    },
+    value: string,
+    icon: IconData,
+    title: string,
+    blurb: string,
+  ) =>
+    h.label
+      .key(value)
+      .attr('for', `sec-method-${value}`)
+      .class(css(web.methodCard, model.method === value && web.methodCardOn))
+      .children(
+        Icon(h, { icon, size: 16 }),
+        h.span
+          .class(css(web.methodText))
+          .children(
+            h.span.class(css(web.methodTitle)).children(title),
+            h.span.class(css(web.methodBlurb)).children(blurb),
+          ),
+        g.item(value, { id: `sec-method-${value}` }),
+      );
+
+  const stepBody = () => {
+    if (model.step === 1) {
+      return h.div
+        .key('s1')
+        .class(css(web.stepBody))
+        .children(
+          h.p.class(css(web.stepPrompt)).children('How should codes reach you?'),
+          RadioGroup(h, {
+            key: 'sec-method',
+            value: model.method,
+            onValueChange: (method) => Message.PickedMethod({ method }),
+            className: css(web.methodList),
+            attrs: { 'aria-label': 'How should codes reach you?' },
+            view: (g) =>
+              g
+                .root()
+                .children(
+                  methodCard(
+                    g,
+                    'app',
+                    KeyRound,
+                    'Authenticator app',
+                    'A code from an app on your phone. Works offline.',
+                  ),
+                  methodCard(
+                    g,
+                    'text',
+                    MessageSquareText,
+                    'Text message',
+                    'A code sent to +44 7700 900 412.',
+                  ),
+                ),
+          }),
+          h.div.class(css(web.between)).children(
+            Button(h, { variant: 'ghost', className: css(web.ghostFg) })
+              .on('click', Message.ClosedSetup())
+              .children('Cancel'),
+            Button(h).on('click', Message.Continued()).children('Continue'),
+          ),
+        );
+    }
+    if (model.step === 2) {
+      return h.div
+        .key('s2')
+        .class(css(web.stepBody))
+        .children(
+          h.div.class(css(web.rowGap4)).children(
+            model.method === 'app'
+              ? h.div.class(css(web.qrFrame)).children(
+                  h.svg
+                    .attr('viewBox', `-2 -2 ${QR_SIZE + 4} ${QR_SIZE + 4}`)
+                    .attr('role', 'img')
+                    .attr(
+                      'aria-label',
+                      'QR code for the setup key. Scan it with an authenticator app, or type the key beside it.',
+                    )
+                    .attr('shape-rendering', 'crispEdges')
+                    .class(css(web.qrSvg))
+                    .children(h.path.attr('d', QR_PATH).attr('fill', 'black')),
+                )
+              : '',
+            h.form
+              .class(css(web.codeForm))
+              .on('submit', Message.ConfirmedCode(), { preventDefault: true })
+              .children(
+                model.method === 'app'
+                  ? h.p
+                      .class(css(web.formText))
+                      .children(
+                        'Scan the code with your app, or type this key: ',
+                        h.code.class(css(web.monoInline)).children(SETUP_KEY),
+                      )
+                  : h.p
+                      .class(css(web.formText))
+                      .children('We sent a 6-digit code to +44 7700 900 412.'),
+                h.label.attr('for', 'sec-code').class(css(web.fieldLabel)).children('6-digit code'),
+                h.div.class(css(web.rowGap3)).children(
+                  Input(h, { className: css(web.codeInput) })
+                    .attr('id', 'sec-code')
+                    .attr('inputmode', 'numeric')
+                    .attr('autocomplete', 'one-time-code')
+                    .attr('maxlength', '6')
+                    .attr('aria-invalid', model.codeError === null ? undefined : 'true')
+                    .attr(
+                      'aria-describedby',
+                      model.codeError === null ? undefined : 'sec-code-error',
+                    )
+                    .value(model.code)
+                    .on('input', ({ value }: { readonly value: string }) =>
+                      Message.TypedCode({ value }),
+                    ),
+                  Button(h, { onPress: Message.ConfirmedCode() })
+                    .attr('type', 'submit')
+                    .children('Confirm'),
+                ),
+                model.codeError === null
+                  ? ''
+                  : h.p
+                      .attr('id', 'sec-code-error')
+                      .attr('role', 'alert')
+                      .class(css(web.errorText))
+                      .children(model.codeError),
+              ),
+          ),
+          h.div.children(
+            Button(h, { variant: 'ghost', className: css(web.ghostFg) })
+              .on('click', Message.WentBack())
+              .children('Back'),
+          ),
+        );
+    }
+    return h.div
+      .key('s3')
+      .class(css(web.stepBody))
+      .children(
+        h.p
+          .class(css(web.rowBlurb))
+          .children('Each code works once. Keep them somewhere other than your phone.'),
+        h.ul
+          .class(css(web.backupGrid))
+          .attr('aria-label', 'Backup codes')
+          .children(BACKUP_CODES.map((c) => h.li.key(c).class(css(web.backupItem)).children(c))),
+        h.div.class(css(web.between)).children(
+          Button(h, { variant: 'ghost', className: css(web.ghostFg) })
+            .on('click', Message.WentBack())
+            .children('Back'),
+          h.div.class(css(web.rowGap2)).children(
+            Button(h, { variant: 'outline', className: css(web.bold) })
+              .on('click', Message.CopiedCodes())
+              .children(model.copied ? 'Copied' : 'Copy codes'),
+            Button(h).on('click', Message.TurnedOn()).children('Turn on'),
+          ),
+        ),
+      );
+  };
+
+  return h.div
+    .key('setup')
+    .attr('role', 'group')
+    .attr('aria-label', 'Turn on two-factor sign-in')
+    .class(css(web.setupBox))
+    .children(
+      h.ol.class(css(web.stepList)).children(SETUP_STEPS.map((_, i) => circle(i))),
+      stepBody(),
+    );
+}
+
+export function renderWebPasswordForm(h: Html.H<M>, model: SecurityModel) {
+  const strength = strengthOf(model.next);
+  return h.form
+    .key('password-form')
+    .class(css(web.passwordForm))
+    .on('submit', Message.SavedPassword(), { preventDefault: true })
+    .children(
+      h.div.class(css(web.passwordFields)).children(
+        h.div.class(css(web.fieldCol)).children(
+          h.label
+            .attr('for', 'sec-current')
+            .class(css(web.fieldLabel))
+            .children('Current password'),
+          Input(h)
+            .attr('id', 'sec-current')
+            .attr('type', 'password')
+            .attr('autocomplete', 'current-password')
+            .value(model.current)
+            .on('input', ({ value }: { readonly value: string }) =>
+              Message.TypedCurrent({ value }),
+            ),
+        ),
+        h.div.class(css(web.fieldCol)).children(
+          h.label.attr('for', 'sec-new').class(css(web.fieldLabel)).children('New password'),
+          Input(h)
+            .attr('id', 'sec-new')
+            .attr('type', 'password')
+            .attr('autocomplete', 'new-password')
+            .attr('aria-describedby', 'sec-new-hint')
+            .value(model.next)
+            .on('input', ({ value }: { readonly value: string }) => Message.TypedNext({ value })),
+          model.next === ''
+            ? h.p
+                .attr('id', 'sec-new-hint')
+                .class(css(web.hintText))
+                .children('Use 10 or more characters.')
+            : h.div
+                .attr('id', 'sec-new-hint')
+                .class(css(web.strengthCol))
+                .children(
+                  h.div
+                    .class(css(web.strengthBars))
+                    .attr('aria-hidden', 'true')
+                    .children(
+                      strengthStyle.map((st, i) =>
+                        h.span.key(`bar-${i}`).class(css(web.strengthBar, i < strength && st)),
+                      ),
+                    ),
+                  h.p.class(css(web.hintText)).children(`Strength: ${STRENGTH_LABELS[strength]}`),
+                ),
+        ),
+      ),
+      model.passwordError === null
+        ? ''
+        : h.p.attr('role', 'alert').class(css(web.errorText)).children(model.passwordError),
+      h.div.class(css(web.endRow)).children(
+        Button(h, { variant: 'ghost', className: css(web.ghostFg) })
+          .on('click', Message.TogglePassword())
+          .children('Cancel'),
+        Button(h, { onPress: Message.SavedPassword() })
+          .attr('type', 'submit')
+          .children('Save password'),
+      ),
+    );
+}

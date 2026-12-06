@@ -11,7 +11,6 @@ import { ChevronLeft, ChevronRight, Ellipsis } from 'lucide';
 export function Pagination<M>(h: ThemedH<M>, _options: PaginationClassOptions = {}) {
   return h.view
     .prop('role', 'navigation')
-    .prop('accessibilityRole', 'navigation')
     .prop('accessibilityLabel', 'pagination')
     .style(pagination(h.reads.theme).root.view);
 }

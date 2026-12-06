@@ -101,7 +101,7 @@ export function IxPagination<M>(h: ThemedH<M>, options: IxPaginationOptions<M>) 
     },
     view: (parts) =>
       h.view
-        .prop('accessibilityRole', 'navigation')
+        .prop('role', 'navigation')
         .prop('accessibilityLabel', label)
         .style(styles.root.view)
         .children(

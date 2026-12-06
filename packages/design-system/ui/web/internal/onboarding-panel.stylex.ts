@@ -5,8 +5,10 @@ const sm = { fontSize: 'calc(var(--spacing) * 3.5)', lineHeight: space[5] } as c
 const lg = { fontSize: 'calc(var(--spacing) * 4.5)', lineHeight: space[7] } as const;
 // The source's `shadow-none` loses to the Button's variant `hover:shadow`, so
 // its quiet buttons still show the primary hover ring on a hover device.
+// The source's focus ring is `ring-offset-0`, so the global focus offset does not apply.
 const action = {
   minHeight: space[11],
+  outlineOffset: 0,
   boxShadow: {
     default: 'none',
     ':hover': { default: null, '@media (hover: hover)': 'var(--shadow-button-primary-hover)' },
@@ -83,7 +85,14 @@ export const onboardingPanel = stylex.create({
   content: { padding: space[5] },
   panel: {
     outlineStyle: 'none',
-    ':focus-visible': { outlineStyle: 'solid', outlineWidth: 2, outlineColor: color.focus },
+    // The source's `ring-2` sits on the panel's edge, so the global focus
+    // offset does not apply.
+    ':focus-visible': {
+      outlineStyle: 'solid',
+      outlineWidth: 2,
+      outlineColor: color.focus,
+      outlineOffset: 0,
+    },
   },
   title: {
     ...lg,
@@ -135,6 +144,7 @@ export const onboardingPanel = stylex.create({
   },
   next: {
     minHeight: space[11],
+    outlineOffset: 0,
     marginInlineStart: 'auto',
     backgroundColor: color.accent,
     paddingInline: space[4],

@@ -25,25 +25,31 @@ export const sonnerWeb = stylex.create({
   toaster: {
     position: 'fixed',
     boxSizing: 'border-box',
-    width: { default: 'calc(var(--spacing) * 89)', [phone]: '100%' },
+    width: { default: 'calc(var(--spacing) * 89)', [phone]: 'auto' },
     margin: 0,
     padding: 0,
     listStyle: 'none',
     outline: 'none',
     zIndex: 400,
-    transitionProperty: 'transform',
+    transitionProperty: { default: 'transform', [reduced]: 'none' },
     transitionDuration: 'var(--speed-slow)',
     transitionTimingFunction: 'ease',
   },
-  right: { right: { default: 'calc(var(--spacing) * 6)', [phone]: 'calc(var(--spacing) * 4)' } },
-  left: { left: { default: 'calc(var(--spacing) * 6)', [phone]: 'calc(var(--spacing) * 4)' } },
+  right: {
+    right: { default: 'calc(var(--spacing) * 6)', [phone]: 'calc(var(--spacing) * 4)' },
+    left: { default: null, [phone]: 'calc(var(--spacing) * 4)' },
+  },
+  left: {
+    left: { default: 'calc(var(--spacing) * 6)', [phone]: 'calc(var(--spacing) * 4)' },
+    right: { default: null, [phone]: 'calc(var(--spacing) * 4)' },
+  },
   center: {
     left: { default: '50%', [phone]: 'calc(var(--spacing) * 4)' },
     right: { default: null, [phone]: 'calc(var(--spacing) * 4)' },
     transform: { default: 'translateX(-50%)', [phone]: 'none' },
   },
-  top: { top: 'calc(var(--spacing) * 6)' },
-  bottom: { bottom: 'calc(var(--spacing) * 6)' },
+  top: { top: 'max(calc(var(--spacing) * 6), env(safe-area-inset-top))' },
+  bottom: { bottom: 'max(calc(var(--spacing) * 6), env(safe-area-inset-bottom))' },
   /** One toast, held at the edge it stacks from; the frame moves it. */
   toast: {
     position: 'absolute',
@@ -52,13 +58,13 @@ export const sonnerWeb = stylex.create({
     overflowWrap: 'anywhere',
     touchAction: 'none',
     userSelect: { default: null, ':active': 'none' },
-    transitionProperty: 'transform, opacity',
+    transitionProperty: { default: 'transform, opacity', [reduced]: 'opacity' },
     transitionDuration: 'var(--speed-slow), var(--speed-slow)',
     boxShadow: { default: null, ':focus-visible': '0 0 0 2px rgb(0 0 0 / 20%)' },
   },
-  /** On a phone a toast is as wide as the viewport less the offset of each side. */
+  /** On a phone a toast fills the toaster's inset width cleanly. */
   phoneWidth: {
-    width: { default: 'calc(var(--spacing) * 89)', [phone]: 'calc(100% - var(--spacing) * 8)' },
+    width: { default: 'calc(var(--spacing) * 89)', [phone]: '100%' },
   },
   toastTop: { top: 0 },
   toastBottom: { bottom: 0 },

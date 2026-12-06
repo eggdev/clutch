@@ -8,6 +8,7 @@ import {
 } from '@repo/design-system/ui/copy-state';
 import { copy } from '@repo/design-system/ui/styles/copy.stylex';
 import { Icon } from '@repo/design-system/ui/web/icon';
+import { copyPlain } from '@repo/design-system/ui/web/internal/copy-plain.stylex';
 import { inputCopy } from '@repo/design-system/ui/web/internal/input-copy.stylex';
 import { a11y } from '@repo/design-system/ui/web/internal/visually-hidden';
 import * as stylex from '@stylexjs/stylex';
@@ -16,6 +17,11 @@ import { UiSchema } from 'effect/ui';
 import { Html } from 'effect/ui/html';
 import { Check, Copy } from 'lucide';
 
+const variantStyles = {
+  bordered: copy.button,
+  inline: inputCopy.button,
+  plain: copyPlain.button,
+} as const;
 const writeWebClipboard = (value: string) => navigator.clipboard.writeText(value);
 const CopyEvents = UiSchema.TaggedEnum({ Clicked: {} });
 const Control = Html.component({
@@ -25,7 +31,7 @@ const Control = Html.component({
     timeout: Schema.Number,
     disabled: Schema.Boolean,
     label: Schema.String,
-    inline: Schema.Boolean,
+    variant: Schema.Literals(['bordered', 'inline', 'plain']),
     writeText: ClipboardWriter,
     className: Schema.optional(Schema.String),
     attrs: Schema.Record(Schema.String, Schema.String),
@@ -53,16 +59,13 @@ const Control = Html.component({
       .disabled(h.props.disabled)
       .attr('type', 'button')
       .attr('aria-label', model.copied ? 'Copied' : h.props.label)
-      .class(
-        stylex.props(h.props.inline ? inputCopy.button : copy.button).className,
-        h.props.className,
-      )
+      .class(stylex.props(variantStyles[h.props.variant]).className, h.props.className)
       .on('click', CopyMessage.Pressed());
     for (const [name, value] of Object.entries(h.props.attrs)) {
       button = button.attr(name, value);
     }
     const icon = Icon(h, { icon: model.copied ? Check : Copy, size: 14 });
-    return h.props.inline
+    return h.props.variant === 'inline'
       ? button.children(icon)
       : button.children(
           icon,
@@ -80,7 +83,7 @@ export const CopyButton = <M>(h: Html.H<M>, options: CopyButtonOptions<M>) =>
       timeout: options.timeout ?? 2000,
       disabled: options.disabled ?? false,
       label: options.label ?? 'Copy to clipboard',
-      inline: options.variant === 'inline',
+      variant: options.variant ?? 'bordered',
       writeText: options.writeText ?? writeWebClipboard,
       attrs: options.attrs ?? {},
       ...(options.className ? { className: options.className } : {}),

@@ -63,7 +63,7 @@ const Control = Native.component({
     const caretColor = color ?? h.reads.theme.accent;
     return h.view
       .prop('accessible', true)
-      .prop('accessibilityRole', 'status')
+      .prop('role', 'status')
       .prop('accessibilityLiveRegion', 'polite')
       .prop('accessibilityLabel', label ? `${label}: ${h.props.text}` : h.props.text)
       .style(s.root.view)

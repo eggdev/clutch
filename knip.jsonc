@@ -30,14 +30,17 @@
       "project": ["**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}"],
     },
     "apps/web": {
-      "entry": ["src/main.ts", "vite.config.ts"],
+      // Gallery demo entries are part of the UI element catalog and kept from Knip pruning.
+      "entry": ["src/main.ts", "src/gallery-*.ts", "vite.config.ts"],
       "project": ["**/*.{ts,js,cjs}"],
       // CSS imports Tailwind.
       "ignoreDependencies": ["tailwindcss"],
     },
     "apps/native": {
+      // Gallery demo entries are part of the UI element catalog and kept from Knip pruning.
       "entry": [
         "src/main.ts",
+        "src/gallery-*.ts",
         "app.config.ts",
         "metro.config.ts",
         "babel.config.cjs",
@@ -92,27 +95,13 @@
       "project": ["**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}"],
     },
     "packages/design-system": {
-      // The components of each host, such as `List`, `ListItem` and
-      // `TextField`, their option types, and the shared Effect API of each
-      // component (`*-state.ts`: messages, spec and update), which a product
-      // can drive without a host view. The app shell calls only some of them
-      // before the first feature calls the rest. Each StyleX style file, with
-      // its `<name>Native` override that tools/design-tokens.ts reads, and the
-      // native style generated from it, is the component's style contract,
-      // kept even where one host draws without it.
-      "entry": [
-        "ui/native/*.ts",
-        "ui/web/*.ts",
-        "ui/options.ts",
-        "ui/*-options.ts",
-        "ui/*-state.ts",
-        "ui/*-store.ts",
-        "ui/styles/*.ts",
-        "ui/native/styles/*.ts",
-        // StyleX requires defineVars() to be a named export in item-divider.stylex.ts.
-        "ui/web/internal/item-divider.stylex.ts",
-        "**/*.test.{ts,tsx}",
-      ],
+      // Omit all design-system UI elements (`ui/**`) from Knip's unused-file and
+      // unused-export checks: every component, block, style, data, state and
+      // internal helper is part of the UI library surface and must not be
+      // pruned by Knip while products adopt elements incrementally. Listing
+      // `ui/**` as entries keeps Knip checking package dependencies without
+      // flagging any UI element file or export.
+      "entry": ["ui/**/*.{ts,tsx}", "**/*.test.{ts,tsx}"],
       "project": ["**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}"],
     },
     "packages/sync": {

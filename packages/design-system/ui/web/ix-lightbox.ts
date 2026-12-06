@@ -88,26 +88,25 @@ const Control = Html.component(ixLightboxSpec).make({
         nextButton: p.part('button', (b) => b.on('click', ixLightboxMessage.Next())),
         zoom: p.part('button', (b) => b.on('click', ixLightboxMessage.ToggleZoom())),
         stage: p.part('div', (b) =>
-          b
-            .on('dblclick', ixLightboxMessage.ToggleZoom())
-            .on(
-              'keydown',
-              (event: { readonly key: string }): typeof ixLightboxMessage.Type | undefined => {
-                if (event.key === 'ArrowLeft') {
-                  return ixLightboxMessage.Prev();
-                }
-                if (event.key === 'ArrowRight') {
-                  return ixLightboxMessage.Next();
-                }
-                if (event.key === '+' || event.key === '=') {
-                  return ixLightboxMessage.ZoomIn();
-                }
-                if (event.key === '-' || event.key === '_') {
-                  return ixLightboxMessage.ZoomOut();
-                }
-                return event.key === '0' ? ixLightboxMessage.ResetZoom() : undefined;
-              },
-            ),
+          b.on('dblclick', ixLightboxMessage.ToggleZoom()).on(
+            'keydown',
+            (event: { readonly key: string }): typeof ixLightboxMessage.Type | undefined => {
+              if (event.key === 'ArrowLeft') {
+                return ixLightboxMessage.Prev();
+              }
+              if (event.key === 'ArrowRight') {
+                return ixLightboxMessage.Next();
+              }
+              if (event.key === '+' || event.key === '=') {
+                return ixLightboxMessage.ZoomIn();
+              }
+              if (event.key === '-' || event.key === '_') {
+                return ixLightboxMessage.ZoomOut();
+              }
+              return event.key === '0' ? ixLightboxMessage.ResetZoom() : undefined;
+            },
+            { preventDefault: true },
+          ),
         ),
       }),
     });

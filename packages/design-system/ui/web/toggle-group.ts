@@ -22,6 +22,7 @@ export function ToggleGroup<M, R = never>(
   const props = toggleProps(options);
   const single = props.mode === 'single';
   const toolbar = options.variant === 'toolbar';
+  const pill = options.variant === 'pill';
   return ChoiceControl(h, {
     key: options.key,
     props,
@@ -38,6 +39,7 @@ export function ToggleGroup<M, R = never>(
                 choice.toggles,
                 options.spacing === '0' && choice.together,
                 toolbar && choice.toolbarRoot,
+                pill && choice.pillRoot,
               ).className,
               root.className ?? options.className,
             )
@@ -60,6 +62,7 @@ export function ToggleGroup<M, R = never>(
                 stylex.props(
                   choice.toggle,
                   toolbar && choice.toolbarItem,
+                  pill && choice.pillItem,
                   checked && choice.on,
                   toolbar && checked && choice.toolbarOn,
                   disabled && choice.disabled,
@@ -88,6 +91,7 @@ export function ToggleGroup<M, R = never>(
                     stylex.props(
                       choice.indicator,
                       toolbar && choice.toolbarIndicator,
+                      pill && choice.pillIndicator,
                       checked && choice.checked,
                     ).className,
                   ),

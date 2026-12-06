@@ -134,6 +134,9 @@ export const choice = stylex.create({
     backgroundColor: color.hover,
     boxShadow: 'none',
   },
+  pillRoot: { display: 'inline-flex', borderWidth: 0, borderRadius: radius.pill },
+  pillItem: { borderRadius: radius.pill, paddingInline: space[4] },
+  pillIndicator: { borderRadius: radius.pill },
   cardOn: { borderColor: color.accent },
   cardCopy: { display: 'flex', flexDirection: 'column', minWidth: 0 },
   cardTitle: {

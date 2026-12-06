@@ -1,4 +1,4 @@
-import { AccessibilityInfo, Modal, Pan, Pressable } from '@effect/ui-native/kit';
+import { AccessibilityInfo, Modal, Pan, Pressable, SafeArea } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import type { DrawerOptions, OverlayParts } from '@repo/design-system/ui/disclosure-options';
 import {
@@ -148,26 +148,29 @@ export function Drawer<M, R = never>(
                   transparent: true,
                   onRequestClose: constUndefined,
                   animationType: h.reads.theme.reducedMotion ? 'none' : 'fade',
-                  statusBarTranslucent: true,
                 }),
               )
               .children(
-                p
-                  .viewport(h.view.style({ flex: 1 }))
-                  .prop('accessibilityViewIsModal', options.modal !== false)
+                SafeArea(h)
+                  .style({ flex: 1 })
                   .children(
-                    options.modal !== false &&
-                      p
-                        .press(
-                          h.view.style({
-                            ...surface.backdrop.view,
-                            ...styles.backdrop.view,
-                            opacity: p.opacity,
-                          }),
-                          false,
-                        )
-                        .prop('accessible', false),
-                    node.children(h.view.prop('accessible', false).style(styles.grip.view)),
+                    p
+                      .viewport(h.view.style({ flex: 1 }))
+                      .prop('accessibilityViewIsModal', options.modal !== false)
+                      .children(
+                        options.modal !== false &&
+                          p
+                            .press(
+                              h.view.style({
+                                ...surface.backdrop.view,
+                                ...styles.backdrop.view,
+                                opacity: p.opacity,
+                              }),
+                              false,
+                            )
+                            .prop('accessible', false),
+                        node.children(h.view.prop('accessible', false).style(styles.grip.view)),
+                      ),
                   ),
               ),
           );

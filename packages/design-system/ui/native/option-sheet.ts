@@ -44,7 +44,7 @@ export function optionSheet<M>(
   const colors = h.reads.theme;
   return Modal(h, {
     onRequestClose: options.onClose,
-    animationType: 'fade',
+    animationType: h.reads.theme.reducedMotion ? 'none' : 'fade',
     transparent: true,
   }).children(
     h.view.style({ flex: 1 }).children(

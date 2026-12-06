@@ -129,7 +129,22 @@ export const drawerInteraction = Mount.makeStream(
         const abort = new AbortController();
         const opts = { signal: abort.signal };
         const background = scaleDrawerBackground(doc, win.innerWidth, args);
-        win.addEventListener('resize', measure, opts);
+        let resizeRaf = 0;
+        const onResize = () => {
+          if (resizeRaf === 0) {
+            resizeRaf = win.requestAnimationFrame(() => {
+              resizeRaf = 0;
+              measure();
+            });
+          }
+        };
+        win.addEventListener('resize', onResize, opts);
+        abort.signal.addEventListener('abort', () => {
+          if (resizeRaf !== 0) {
+            win.cancelAnimationFrame(resizeRaf);
+            resizeRaf = 0;
+          }
+        });
         const snaps = panel.dataset['vaulSnapPoints'] === 'true';
         const overlay = () => root.querySelector<HTMLElement>('[data-vaul-overlay]');
         /** The page follows the backdrop's fade while the model drags the drawer, as vaul's `onDrag` does. */

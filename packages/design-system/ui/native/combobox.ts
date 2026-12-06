@@ -39,13 +39,16 @@ const Control = Native.component({ ...comboboxSpec, reads: nativeThemeReads }).m
           .forward((node) =>
             Modal(h, {
               onRequestClose: comboboxMessage.Close(),
-              animationType: 'fade',
+              animationType: h.reads.theme.reducedMotion ? 'none' : 'fade',
               transparent: true,
             }).children(node),
           )
+          .prop('accessibilityViewIsModal', true)
           .style(s.modalBackdrop.view)
           .children(
-            Pressable(h, { onPress: comboboxMessage.Close() }).style(s.backdrop.view),
+            Pressable(h, { onPress: comboboxMessage.Close() })
+              .prop('accessible', false)
+              .style(s.backdrop.view),
             h.view.style(s.popup.view).children(
               h.input
                 .prop('placeholder', searchPlaceholder)

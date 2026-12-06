@@ -26,5 +26,6 @@ export const schedulingWeb = stylex.create({
   },
   scroller: { overflowX: 'auto' },
   truncate: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+  headCell: { minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
   numeric: { fontVariantNumeric: 'tabular-nums' },
 });

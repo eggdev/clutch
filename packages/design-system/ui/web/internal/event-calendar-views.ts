@@ -145,7 +145,7 @@ function timeGrid(h: H, scene: EventCalendarScene) {
         scene.days.map((day) =>
           h.div
             .key(String(day.ms))
-            .class(cls(s.headCell, day.today && s.headCellToday))
+            .class(cls(s.headCell, w.headCell, day.today && s.headCellToday))
             .children(day.label),
         ),
       ),

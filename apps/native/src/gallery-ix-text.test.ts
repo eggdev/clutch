@@ -121,7 +121,7 @@ test('native ix-typing-indicator updates typist roster with status role', () =>
       const play = yield* Play.make(route('ix-typing-indicator'), {});
       yield* TestHost.settle;
 
-      expect(play.root.all(withProp('status', 'accessibilityRole', 'status'))).toHaveLength(1);
+      expect(play.root.all(withProp('status', 'role', 'status'))).toHaveLength(1);
 
       yield* play.fire(labelled('Ada types'), 'press');
       yield* TestHost.settle;

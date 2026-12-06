@@ -177,6 +177,11 @@ export function Slider<M>(
       const far = positions.length ? Math.max(...positions) : 0;
       const low = reversed ? 100 - far : near;
       const high = reversed ? near : 100 - far;
+      const {
+        'aria-label': ariaLabel,
+        'aria-valuetext': ariaValueText,
+        ...rootAttrs
+      } = options.attrs ?? {};
       const track = p
         .root(h.div)
         .class(
@@ -190,7 +195,7 @@ export function Slider<M>(
           options.className,
         )
         .attrs({
-          ...options.attrs,
+          ...rootAttrs,
           'data-orientation': vertical ? 'vertical' : 'horizontal',
           'data-disabled': props.disabled ? '' : undefined,
           dir: options.dir,
@@ -230,8 +235,8 @@ export function Slider<M>(
               )
               .attrs({
                 role: 'slider',
-                'aria-label': thumbLabel(options.attrs?.['aria-label'], index, positions.length),
-                'aria-valuetext': info?.valueText,
+                'aria-label': thumbLabel(ariaLabel, index, positions.length),
+                'aria-valuetext': info?.valueText ?? ariaValueText,
                 'aria-valuemin': String(props.min),
                 'aria-valuemax': String(props.max),
                 'aria-valuenow': String(p.values[index]),

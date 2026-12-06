@@ -6,6 +6,7 @@ import { galleryAiAgentInput } from '@/src/gallery-ai-agent-input';
 import { galleryAiCards } from '@/src/gallery-ai-cards';
 import { galleryAiVisuals } from '@/src/gallery-ai-visuals';
 import { galleryAicss } from '@/src/gallery-aicss';
+import { galleryBlockPorts } from '@/src/gallery-block-ports';
 import { galleryCalendar } from '@/src/gallery-calendar';
 import { galleryCarousel } from '@/src/gallery-carousel';
 import { galleryCode } from '@/src/gallery-code';
@@ -114,5 +115,6 @@ export function galleryUiPorts<M>(h: ThemedH<M>) {
     ...galleryWorkspaceViews(h),
     ...galleryScheduling(h),
     ...galleryStudioKit(h),
+    ...galleryBlockPorts(h),
   };
 }

@@ -207,7 +207,7 @@ const Control = Native.component({
         ? null
         : h.view
             .prop('accessible', true)
-            .prop('accessibilityRole', 'status')
+            .prop('role', 'status')
             .style(s.statusOverlay.view)
             .children(
               h.text

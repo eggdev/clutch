@@ -1,4 +1,4 @@
-import { AccessibilityInfo, Modal, Pressable } from '@effect/ui-native/kit';
+import { AccessibilityInfo, Modal, Pressable, SafeArea } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import type { IxModalOptions } from '@repo/design-system/ui/ix-modal-options';
 import {
@@ -90,13 +90,12 @@ export function IxModal<M, R = never>(
               transparent: true,
               onRequestClose: constUndefined,
               animationType: h.reads.theme.reducedMotion ? 'none' : 'fade',
-              statusBarTranslucent: true,
             }),
           )
           .children(
             h.view.style({ flex: 1 }).children(
               defaults.closeOnBackdrop ? p.backdrop(backdrop) : backdrop,
-              h.view
+              SafeArea(h)
                 .prop('pointerEvents', 'box-none')
                 .style(styles.viewport.view)
                 .children(
@@ -132,7 +131,9 @@ export function IxModal<M, R = never>(
                       ),
                       options.children === undefined
                         ? false
-                        : h.view.style(styles.body.view).children(options.children),
+                        : h.view
+                            .style({ ...styles.body.view, flex: undefined, flexShrink: 1 })
+                            .children(options.children),
                       options.footer === undefined
                         ? false
                         : h.view.style(styles.footer.view).children(options.footer),

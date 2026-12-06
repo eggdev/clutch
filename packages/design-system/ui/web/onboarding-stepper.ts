@@ -1,5 +1,9 @@
 import { navigateOnboardingKey } from '@repo/design-system/ui/ix-onboarding-navigation';
-import type { OnboardingStepperOptions } from '@repo/design-system/ui/ix-onboarding-options';
+import { DEFAULT_ONBOARDING_MOTION } from '@repo/design-system/ui/ix-onboarding-options';
+import type {
+  OnboardingMotion,
+  OnboardingStepperOptions,
+} from '@repo/design-system/ui/ix-onboarding-options';
 import {
   onboardingBindings,
   onboardingBehavior,
@@ -11,6 +15,7 @@ import { onboardingButton } from '@repo/design-system/ui/web/internal/onboarding
 import { renderOnboardingMarkers } from '@repo/design-system/ui/web/internal/onboarding-markers';
 import { renderOnboardingNavigation } from '@repo/design-system/ui/web/internal/onboarding-navigation';
 import { onboardingPanel as s } from '@repo/design-system/ui/web/internal/onboarding-panel.stylex';
+import { onboardingPresence } from '@repo/design-system/ui/web/internal/onboarding-presence';
 import * as stylex from '@stylexjs/stylex';
 import { Effect, Schema } from 'effect';
 import { Component, Mount } from 'effect/ui';
@@ -51,24 +56,6 @@ const navigationKeys = Mount.make('OnboardingNavigationKeys', {}, (node: unknown
   }).pipe(Effect.scoped),
 );
 
-/**
- * A step change from Back or Next hands focus to the new panel, so a keyboard
- * user lands on the content they asked for. The first render, a move from the
- * reached-step list, and a mount while nothing in the stepper holds focus keep
- * focus where it is.
- */
-const focusPanel = Mount.make('OnboardingPanelFocus', {}, (node: unknown) =>
-  Effect.sync(() => {
-    const held = document.activeElement;
-    const root = node instanceof HTMLElement ? node.closest('section') : null;
-    const inStepper = held instanceof HTMLElement && root?.contains(held) === true;
-    if (node instanceof HTMLElement && inStepper && !held.closest('nav')) {
-      node.focus({ preventScroll: true });
-    }
-    return Component.noop;
-  }),
-);
-
 const focusCompletion = Mount.make(
   'OnboardingCompletionFocus',
   { args: { focus: Schema.Boolean } },
@@ -88,6 +75,19 @@ const Control = Html.component(onboardingSpec).make({
     previous: p.part('button', (button) => button.on('click', OnboardingFlowMessage.Previous())),
     next: p.part('button', (button) => button.on('click', OnboardingFlowMessage.Next())),
     skip: p.part('button', (button) => button.on('click', OnboardingFlowMessage.Skip())),
+    /** The shown step's panel: exits, enters, and takes focus after Back or Next. */
+    panel: p.part('div', (div, motion: OnboardingMotion) => {
+      const scene = onboardingScene(p.props, model);
+      return div.onMount(
+        onboardingPresence({
+          present: scene.present,
+          direction: scene.direction,
+          enter: scene.enter,
+          focus: scene.focusPanel,
+          ...motion,
+        }),
+      );
+    }),
     reachedStep: p.part('button', (button, index: number) =>
       button.on('click', OnboardingFlowMessage.Move({ index, intent: 'list' })),
     ),
@@ -99,13 +99,15 @@ export function OnboardingStepper<M, R = never>(
   options: OnboardingStepperOptions<M, View.Input<M, R>>,
 ) {
   const { steps } = options;
+  const motion = { ...DEFAULT_ONBOARDING_MOTION, ...options.motionConfig };
   return Control(h, {
     ...onboardingBindings(options),
     view: (parts) => {
       const host = h;
-      const { index, furthest, complete, completionRequested } = parts;
+      const { index, furthest, complete, completionRequested, shown } = parts;
       const step = steps[index];
-      if (!step) {
+      const shownStep = steps[shown];
+      if (!step || !shownStep) {
         return host.div;
       }
       const markerOptions = {
@@ -152,21 +154,20 @@ export function OnboardingStepper<M, R = never>(
                   renderOnboardingMarkers(host, { index }, markerOptions),
                 ),
                 host.div.class(cx(s.content)).children(
-                  host.div
-                    .key(step.id)
-                    .attr('data-step', step.id)
+                  parts
+                    .panel(host.div.key(shownStep.id), motion)
+                    .attr('data-step', shownStep.id)
                     .attr('role', 'group')
-                    .attr('aria-label', step.title)
+                    .attr('aria-label', shownStep.title)
                     .attr('tabindex', '-1')
                     .class(cx(s.panel))
-                    .onMount(focusPanel({}))
                     .children(
-                      host.h2.class(cx(s.title)).children(step.title),
-                      step.description
-                        ? host.p.class(cx(s.description)).children(step.description)
+                      host.h2.class(cx(s.title)).children(shownStep.title),
+                      shownStep.description
+                        ? host.p.class(cx(s.description)).children(shownStep.description)
                         : null,
-                      step.content
-                        ? host.div.class(cx(s.stepContent)).children(step.content)
+                      shownStep.content
+                        ? host.div.class(cx(s.stepContent)).children(shownStep.content)
                         : null,
                     ),
                 ),

@@ -112,7 +112,7 @@ function compound<M, R>(h: ThemedH<M>, options: Options<M, R>) {
                         .portal(
                           Modal(h, {
                             onRequestClose: constUndefined,
-                            animationType: 'fade',
+                            animationType: h.reads.theme.reducedMotion ? 'none' : 'fade',
                             transparent: true,
                           }),
                         )

@@ -3,7 +3,7 @@ import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { TextFieldOptions } from '@repo/design-system/ui/options';
 
 export function TextField<M>(h: ThemedH<M>, options: TextFieldOptions<M>) {
-  return Input(h, { disabled: options.disabled })
+  let field = Input(h, { disabled: options.disabled })
     .value(options.value)
     .placeholder(options.label)
     .prop('accessibilityLabel', options.label)
@@ -11,4 +11,10 @@ export function TextField<M>(h: ThemedH<M>, options: TextFieldOptions<M>) {
     .prop('editable', !options.disabled)
     .prop('maxLength', options.maxLength ?? 200)
     .on('input', ({ value }) => options.onUpdate(value));
+  if (options.kind === 'email') {
+    field = field.prop('keyboardType', 'email-address').prop('autoCapitalize', 'none');
+  } else if (options.kind === 'password') {
+    field = field.prop('autoCapitalize', 'none');
+  }
+  return field;
 }

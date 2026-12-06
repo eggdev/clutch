@@ -70,7 +70,11 @@ const GroupControl = Html.component(ixTooltipGroupSpec).make({
         return span;
       }
       return span
-        .on('pointerenter', ixTooltipGroupMessage.OpenRequested({ id, immediate: false, order }))
+        .on('pointerenter', ({ pointerType }) =>
+          pointerType === 'touch'
+            ? undefined
+            : ixTooltipGroupMessage.OpenRequested({ id, immediate: false, order }),
+        )
         .on('pointerleave', () => ixTooltipGroupMessage.CloseRequested({ id, immediate: false }))
         .on('pointerdown', ixTooltipGroupMessage.Dismissed({ id }))
         .on('pointercancel', ixTooltipGroupMessage.CloseRequested({ id, immediate: true }))

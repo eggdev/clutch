@@ -131,7 +131,7 @@ const IxTypingIndicatorControl = Native.component({
 
     return h.view
       .prop('accessible', true)
-      .prop('accessibilityRole', 'status')
+      .prop('role', 'status')
       .prop('accessibilityLiveRegion', 'polite')
       .prop('accessibilityLabel', model.announced || visibleLabel)
       .style(s.root.view)

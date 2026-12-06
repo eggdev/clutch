@@ -83,7 +83,8 @@ function Orb<M>(h: ThemedH<M>, options: OrbOptions = {}) {
   const dots = orbPrimitives(variant);
   const base = h.view
     .prop('accessible', true)
-    .prop('accessibilityRole', pill ? 'status' : 'image')
+    .prop('accessibilityRole', pill ? undefined : 'image')
+    .prop('role', pill ? 'status' : undefined)
     .prop('accessibilityLabel', text)
     .style({ ...s.root.view, ...(pill ? s.pill.view : {}) });
   const root = options.key === undefined ? base : base.key(options.key);

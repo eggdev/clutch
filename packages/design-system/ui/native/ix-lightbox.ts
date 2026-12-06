@@ -1,4 +1,4 @@
-import { AccessibilityInfo, Image, Modal, Pressable } from '@effect/ui-native/kit';
+import { AccessibilityInfo, Image, Modal, Pressable, SafeArea } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import type { IxLightboxOptions } from '@repo/design-system/ui/ix-lightbox-options';
 import {
@@ -141,11 +141,10 @@ export function IxLightbox<M>(h: ThemedH<M>, options: IxLightboxOptions<M>): Vie
               transparent: true,
               onRequestClose: constUndefined,
               animationType: h.reads.theme.reducedMotion ? 'none' : 'fade',
-              statusBarTranslucent: true,
             }),
           )
           .children(
-            h.view
+            SafeArea(h)
               .prop('accessibilityViewIsModal', true)
               .prop('accessibilityLabelledBy', p.id)
               .prop('data-slot', 'ix-lightbox')

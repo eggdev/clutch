@@ -1,0 +1,240 @@
+import {
+  BARS,
+  CALL_SECONDS,
+  CARD_WASH,
+  MOMENTS,
+  PEOPLE,
+  riskAt,
+  TOPICS,
+  TOPIC_NAMES,
+  WAVE_ON,
+  barsFor,
+  chip,
+  clock,
+  initialsFor,
+  personAt,
+} from '@repo/design-system/ui/block-call-insights-data';
+import type { Chip, Person } from '@repo/design-system/ui/block-call-insights-data';
+import { CallMessage as Message, callView } from '@repo/design-system/ui/block-call-insights-state';
+import type { CallModel } from '@repo/design-system/ui/block-call-insights-state';
+import { blockCallInsights as styles } from '@repo/design-system/ui/styles/block-call-insights';
+import { CopyButton } from '@repo/design-system/ui/web/copy-button';
+import { Icon } from '@repo/design-system/ui/web/icon';
+import { agentButton, css } from '@repo/design-system/ui/web/internal/agent-kit';
+import { FocusMover } from '@repo/design-system/ui/web/internal/block-agent-gallery-focus';
+import { blockCallInsightsWeb as web } from '@repo/design-system/ui/web/internal/block-call-insights.stylex';
+import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
+import type { Html } from 'effect/ui/html';
+import { Pause, Play } from 'lucide';
+
+type H = Html.H<typeof Message.Type>;
+
+const wash = (c: Chip) => ({ backgroundColor: c.wash, color: c.ink });
+const x = (at: number) => (at / CALL_SECONDS) * 100;
+
+/** A round initials badge: decorative, since the person is named in text beside it. */
+const avatar = (h: H, c: Chip, text: string) =>
+  h.span.attr('aria-hidden', 'true').class(css(styles.avatar6)).style(wash(c)).children(text);
+
+const person = (h: H, p: Person, i: number) =>
+  h.li
+    .key(p.name)
+    .attr('title', `${p.name}, ${p.org}`)
+    .children(
+      h.span
+        .attr('aria-hidden', 'true')
+        .class(css(styles.avatar7, i > 0 && styles.overlap))
+        .style({
+          ...wash(chip(p.hue)),
+          boxShadow: '0 0 0 calc(var(--spacing) * 0.5) var(--surface)',
+        })
+        .children(initialsFor(p.name)),
+      h.span.class(css(blockChromeWeb.srOnly)).children(`${p.name}, ${p.org}`),
+    );
+
+export const header = (h: H, model: CallModel) => {
+  const risk = riskAt(callView(model).risk);
+  return h.div.class(css(styles.header)).children(
+    h.div
+      .class(css(styles.headerText))
+      .children(
+        h.h2.class(css(styles.title)).children('Discovery call with Lakeside Physio'),
+        h.p.class(css(styles.subtitle)).children('Recorded by Callnote, Oct 28, 34 min'),
+      ),
+    h.div.class(css(styles.headerSide)).children(
+      h.span
+        .attr('role', 'status')
+        .class(css(styles.status, web.status))
+        .style(wash(risk.pill))
+        .children(risk.label),
+      h.ul
+        .attr('aria-label', 'On the call')
+        .class(css(styles.people, web.list))
+        .children(PEOPLE.map((p, i) => person(h, p, i))),
+    ),
+  );
+};
+
+export const talk = (h: H) =>
+  h.div.children(
+    h.p.class(css(styles.caption)).children('Talk time'),
+    h.div
+      .attr('role', 'img')
+      .attr(
+        'aria-label',
+        `Talk time: ${PEOPLE.map((p) => `${p.name} ${p.share} percent`).join(', ')}`,
+      )
+      .class(css(styles.talkBar))
+      .children(
+        PEOPLE.map((p) =>
+          h.div.key(p.name).style({ width: `${p.share}%`, backgroundColor: p.dot }),
+        ),
+      ),
+    h.ul.class(css(styles.legend, web.list)).children(
+      PEOPLE.map((p) =>
+        h.li
+          .key(p.name)
+          .class(css(styles.legendItem))
+          .children(
+            h.span
+              .attr('aria-hidden', 'true')
+              .class(css(styles.dot))
+              .style({ backgroundColor: p.dot }),
+            p.name,
+            h.span.class(css(styles.share)).children(`${p.share}%`),
+          ),
+      ),
+    ),
+  );
+
+const key = ({ key: k }: { readonly key: string }, model: CallModel) => {
+  if (k === 'ArrowRight' || k === 'ArrowDown') {
+    return Message.Step({ delta: 1 });
+  }
+  if (k === 'ArrowLeft' || k === 'ArrowUp') {
+    return Message.Step({ delta: -1 });
+  }
+  if (k === 'Home') {
+    return Message.Pick({ index: 0 });
+  }
+  if (k === 'End') {
+    return Message.Pick({ index: MOMENTS.length - 1 });
+  }
+  return k === 'Escape' && callView(model).going ? Message.Stopped() : undefined;
+};
+
+const dot = (h: H, model: CallModel, m: (typeof MOMENTS)[number], i: number) => {
+  const selected = i === model.moment;
+  return h.button
+    .key(`moment-${i}`)
+    .attrs({
+      type: 'button',
+      role: 'radio',
+      'aria-checked': selected ? 'true' : 'false',
+      'aria-label': `${m.topic} at ${clock(m.at)}, ${personAt(m.speaker).name}`,
+      tabindex: selected ? '0' : '-1',
+      'data-focus': selected ? 'moment' : undefined,
+    })
+    .class(css(styles.hit, web.hit))
+    .style({ left: `${x(m.at)}%` })
+    .on('click', Message.Pick({ index: i }))
+    .children(
+      h.span
+        .attr('aria-hidden', 'true')
+        .class(css(styles.mark, selected && styles.markOn, web.mark))
+        .style({ backgroundColor: TOPICS[m.topic].dot }),
+    );
+};
+
+export const moments = (h: H) =>
+  h.div.class(css(styles.momentsRow)).children(
+    h.p.class(css(styles.caption)).children('Flagged moments'),
+    h.ul
+      .attr('aria-hidden', 'true')
+      .class(css(styles.topics, web.list))
+      .children(
+        TOPIC_NAMES.map((t) =>
+          h.li
+            .key(t)
+            .class(css(styles.legendItem))
+            .children(h.span.class(css(styles.dot)).style({ backgroundColor: TOPICS[t].dot }), t),
+        ),
+      ),
+  );
+
+export const timeline = (h: H, model: CallModel) =>
+  h.div.class(css(styles.timeline)).children(
+    h.div
+      .attr('role', 'radiogroup')
+      .attr('aria-label', 'Flagged moments')
+      .class(css(styles.track))
+      .onMount(FocusMover({ seq: model.focusSeq, target: 'moment' }))
+      .on('keydown', (e: { readonly key: string }) => key(e, model), { preventDefault: true })
+      .children(
+        h.div
+          .attr('aria-hidden', 'true')
+          .class(css(styles.progress, web.progress))
+          .style({ width: `${x(callView(model).moment.at)}%` }),
+        MOMENTS.map((m, i) => dot(h, model, m, i)),
+      ),
+    h.div
+      .attr('aria-hidden', 'true')
+      .class(css(styles.axis, blockChromeWeb.tabular))
+      .children(h.span.children('0:00'), h.span.children(clock(CALL_SECONDS))),
+  );
+
+const wave = (h: H, model: CallModel, progress: number) =>
+  h.div
+    .attr('aria-hidden', 'true')
+    .class(css(styles.wave))
+    .children(
+      barsFor(model.moment).map((height, i) =>
+        h.span
+          .key(`bar-${i}`)
+          .class(css(styles.bar, web.bar))
+          .style({
+            height: `${height}px`,
+            ...(i / BARS < progress ? { backgroundColor: WAVE_ON } : {}),
+          }),
+      ),
+    );
+
+export const quoteCard = (h: H, model: CallModel) => {
+  const { moment, length, seconds, progress } = callView(model);
+  const speaker = personAt(moment.speaker);
+  const topic = TOPICS[moment.topic];
+  return h.div
+    .attr('aria-live', 'off')
+    .class(css(styles.card))
+    .style({ backgroundColor: CARD_WASH })
+    .children(
+      h.div
+        .class(css(styles.cardHead))
+        .children(
+          avatar(h, chip(speaker.hue), initialsFor(speaker.name)),
+          h.span.class(css(styles.speaker)).children(speaker.name),
+          h.span.class(css(styles.tag)).style(wash(topic.pill)).children(moment.topic),
+          h.span.class(css(styles.stamp, blockChromeWeb.tabular)).children(clock(moment.at)),
+        ),
+      h.blockquote.class(css(styles.quote)).children(moment.quote),
+      h.div.class(css(styles.player)).children(
+        agentButton(h, { variant: 'primary', height: 9, square: true, extra: [styles.play] })
+          .key('play')
+          .attr('aria-label', model.playing ? 'Pause the quote' : 'Play the quote')
+          .on('click', model.playing ? Message.Pause() : Message.Play())
+          .children(Icon(h, { icon: model.playing ? Pause : Play, size: 16 })),
+        wave(h, model, progress),
+        h.span
+          .class(css(styles.clock, web.clock, blockChromeWeb.tabular))
+          .children(`${clock(seconds)} / ${clock(length)}`),
+        h.span.class(css(styles.copy)).children(
+          CopyButton(h, {
+            key: 'copy-quote',
+            value: `“${moment.quote}” ${speaker.name}, ${clock(moment.at)}`,
+            label: 'Copy quote',
+            variant: 'plain',
+          }),
+        ),
+      ),
+    );
+};

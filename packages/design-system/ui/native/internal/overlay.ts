@@ -1,4 +1,4 @@
-import { AccessibilityInfo, Modal, Pressable } from '@effect/ui-native/kit';
+import { AccessibilityInfo, Modal, Pressable, SafeArea } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import type { OverlayOptions, OverlayParts } from '@repo/design-system/ui/disclosure-options';
 import { Icon } from '@repo/design-system/ui/native/icon';
@@ -121,14 +121,13 @@ export function renderOverlay<M, R>(
                       /* The owned portal part binds the Back handler. */
                     },
                     transparent: true,
-                    animationType: 'fade',
-                    statusBarTranslucent: true,
+                    animationType: h.reads.theme.reducedMotion ? 'none' : 'fade',
                   }),
                 )
                 .children(
                   h.view.style({ flex: 1 }).children(
                     kind === 'alert' ? backdrop : p.backdrop(backdrop),
-                    h.view
+                    SafeArea(h)
                       .prop('pointerEvents', 'box-none')
                       .style(styles.viewport.view)
                       .children(

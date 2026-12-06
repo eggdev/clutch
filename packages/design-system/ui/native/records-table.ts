@@ -30,17 +30,12 @@ export const RecordsTable = <M>(h: ThemedH<M>, options: RecordsTableOptions<M> =
       backgroundColor: theme.surface,
     })
     .children(
-      h.text.prop('accessibilityRole', 'search').children('Search records'),
+      h.text.style(muted).children('Search records'),
       h.view
         .style({ flexDirection: 'row', flexWrap: 'wrap', gap: 8, padding: 10 })
         .children(
           actions.map((label) =>
-            h.text
-              .key(label)
-              .prop('accessibilityRole', 'button')
-              .prop('accessibilityLabel', label)
-              .style({ color: theme.fg, padding: 8 })
-              .children(label),
+            h.text.key(label).style({ color: theme.fg, padding: 8 }).children(label),
           ),
         ),
       h.scroll.horizontal().children(

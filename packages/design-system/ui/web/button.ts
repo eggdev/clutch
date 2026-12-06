@@ -1,6 +1,7 @@
 import { buttonParts } from '@repo/design-system/ui/options';
 import type { ButtonOptions } from '@repo/design-system/ui/options';
 import { button } from '@repo/design-system/ui/styles/button';
+import { Icon } from '@repo/design-system/ui/web/icon';
 import { Spinner } from '@repo/design-system/ui/web/spinner';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
@@ -32,10 +33,11 @@ export function Button<M>(h: Html.H<M>, options: ButtonOptions<M, Link<M>> = {})
       options.className,
     )
     .attr('aria-busy', options.loading ? 'true' : undefined)
+    .attr('aria-label', options.accessibleName)
     .attr('title', options.shortcut ? `${options.label ?? ''} (${options.shortcut})` : undefined)
     .attr('aria-keyshortcuts', options.shortcut);
-  const content = options.loading
-    ? styled.children(Spinner(h, { size: 'sm' }).attr('aria-hidden', 'true'))
-    : styled;
-  return options.label === undefined ? content : content.children(options.label);
+  const lead = options.loading
+    ? Spinner(h, { size: 'sm' }).attr('aria-hidden', 'true')
+    : options.icon && Icon(h, { icon: options.icon, size: 16 });
+  return styled.children(lead, options.label);
 }

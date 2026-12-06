@@ -74,9 +74,6 @@ export const ixNavOverlaysWeb = stylex.create({
   paletteOption: {
     cursor: 'default',
     userSelect: 'none',
-    transitionProperty: 'background-color, color',
-    transitionDuration: { default: 'var(--speed-quick)', [REDUCED]: 'var(--speed-instant)' },
-    transitionTimingFunction: 'var(--ease-out)',
   },
   tabsListIndicator: {
     '::before': {

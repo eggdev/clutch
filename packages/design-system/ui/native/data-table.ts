@@ -110,11 +110,11 @@ export function DataTable<M, T extends Record<string, DataTableCell>>(
           : null,
         h.view
           .prop('accessible', true)
-          .prop('accessibilityRole', 'table')
+          .prop('role', 'table')
           .prop('accessibilityLabel', 'Data table')
           .children(
             h.view
-              .prop('accessibilityRole', 'row')
+              .prop('role', 'row')
               .style({
                 flexDirection: 'row',
                 ...s.headRow.view,
@@ -155,7 +155,7 @@ export function DataTable<M, T extends Record<string, DataTableCell>>(
                         .style({ ...s.head.view, flex: 1, justifyContent: 'center' })
                         .children(
                           h.text
-                            .prop('accessibilityRole', 'columnheader')
+                            .prop('role', 'columnheader')
                             .style({
                               ...s.head.text,
                               ...(column.align === 'end' ? { textAlign: 'right' } : {}),
@@ -169,7 +169,7 @@ export function DataTable<M, T extends Record<string, DataTableCell>>(
               const checked = model.selected.includes(id);
               return h.view
                 .key(id)
-                .prop('accessibilityRole', 'row')
+                .prop('role', 'row')
                 .prop('accessibilityState', { selected: checked })
                 .style({
                   flexDirection: 'row',
@@ -193,7 +193,7 @@ export function DataTable<M, T extends Record<string, DataTableCell>>(
                   ...options.columns.map((column) =>
                     h.view
                       .key(column.key)
-                      .prop('accessibilityRole', 'cell')
+                      .prop('role', 'cell')
                       .style({
                         ...s.cell.view,
                         flex: 1,

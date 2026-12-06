@@ -104,8 +104,8 @@ export type ToggleGroupOptions<M, Root, Item, Content> = ChoiceGroupOptions<
   readonly value?: string | ReadonlyArray<string>;
   readonly defaultValue?: string | ReadonlyArray<string>;
   readonly onValueChange?: (value: string | Array<string>) => M | undefined;
-  /** `toolbar` is a flat group of square icon buttons: a hairline frame, and a flat accent fill behind the pressed one. */
-  readonly variant?: 'default' | 'outline' | 'toolbar';
+  /** `toolbar` is a flat group of square icon buttons: a hairline frame, and a flat accent fill behind the pressed one. `pill` is a frameless rounded group that fits its choices, each a wide pill. */
+  readonly variant?: 'default' | 'outline' | 'toolbar' | 'pill';
   readonly size?: 'default' | 'sm' | 'lg';
 };
 

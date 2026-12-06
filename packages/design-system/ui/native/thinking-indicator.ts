@@ -29,7 +29,7 @@ const Control = Native.component({
     const s = thinkingIndicator(h.reads.theme);
     return h.view
       .prop('accessible', true)
-      .prop('accessibilityRole', 'status')
+      .prop('role', 'status')
       .style(s.root.view)
       .children(
         h.text.style({ ...s.icon.text, color: h.reads.theme.fgMuted }).children('◌'),

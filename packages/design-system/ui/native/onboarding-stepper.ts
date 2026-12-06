@@ -1,6 +1,11 @@
-import { Pressable } from '@effect/ui-native/kit';
+import { Animation, Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import type { OnboardingStepperOptions } from '@repo/design-system/ui/ix-onboarding-options';
+import { onboardingEaseIn } from '@repo/design-system/ui/ix-onboarding-motion';
+import { DEFAULT_ONBOARDING_MOTION } from '@repo/design-system/ui/ix-onboarding-options';
+import type {
+  OnboardingMotion,
+  OnboardingStepperOptions,
+} from '@repo/design-system/ui/ix-onboarding-options';
 import {
   onboardingBindings,
   onboardingBehavior,
@@ -13,10 +18,56 @@ import { renderOnboardingMarkers } from '@repo/design-system/ui/native/internal/
 import { button } from '@repo/design-system/ui/native/styles/button';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
+type PanelMotion = { readonly motion: OnboardingMotion; readonly reduced: boolean };
+
+/**
+ * The step panel's presence, as on the web: the shown panel exits (a 120 ms
+ * ease-in fade, sliding `offset` points against the move) and sends
+ * `ExitedPanel` when the driver reaches its targets; the next panel enters
+ * with the spring from `offset` points along the move. Reduced motion jumps,
+ * and `immediate` still fires `animationEnd`, so the swap is instant.
+ */
+function panelPresence(
+  scene: { readonly present: boolean; readonly direction: 1 | -1; readonly enter: boolean },
+  { motion, reduced }: PanelMotion,
+) {
+  if (!scene.present) {
+    return {
+      style: { opacity: 0, transform: [{ translateX: scene.direction * -motion.offset }] },
+      transition: reduced
+        ? Animation.immediate
+        : Animation.timing({ duration: motion.exitDuration * 1000, easing: onboardingEaseIn }),
+      from: undefined,
+    };
+  }
+  return {
+    style: { opacity: 1, transform: [{ translateX: 0 }] },
+    transition: reduced
+      ? Animation.immediate
+      : Animation.spring({
+          stiffness: motion.stiffness,
+          damping: motion.damping,
+          mass: motion.mass,
+        }),
+    from:
+      scene.enter && !reduced
+        ? { opacity: 0, transform: [{ translateX: scene.direction * motion.offset }] }
+        : undefined,
+  };
+}
+
 const Control = Native.component(onboardingSpec).make({
   ...onboardingBehavior,
   parts: (p, model) => ({
     ...onboardingScene(p.props, model),
+    panel: p.part('view', (view, motion: PanelMotion) => {
+      const scene = onboardingScene(p.props, model);
+      const { style, transition, from } = panelPresence(scene, motion);
+      const moving = Animation.style(view, style, transition, from);
+      return scene.present
+        ? moving
+        : moving.on('animationEnd', OnboardingFlowMessage.ExitedPanel());
+    }),
     previous: p.part('view', (view) =>
       Pressable({ view }, { onPress: OnboardingFlowMessage.Previous() }),
     ),
@@ -46,13 +97,15 @@ export function OnboardingStepper<M, R = never>(
   options: OnboardingStepperOptions<M, Native.NoTextInput<M, R>>,
 ) {
   const { steps } = options;
+  const motion = { ...DEFAULT_ONBOARDING_MOTION, ...options.motionConfig };
   return Control(h, {
     ...onboardingBindings(options),
     view: (parts) => {
       const host = h;
-      const { index, furthest, complete } = parts;
+      const { index, furthest, complete, shown } = parts;
       const step = steps[index];
-      if (!step) {
+      const shownStep = steps[shown];
+      if (!step || !shownStep) {
         return host.view;
       }
       const markerOptions = {
@@ -130,14 +183,18 @@ export function OnboardingStepper<M, R = never>(
                 CardContent(host)
                   .style({ padding: 20 })
                   .children(
-                    host.view
+                    parts
+                      .panel(host.view.key(shownStep.id), {
+                        motion,
+                        reduced: theme.reducedMotion === true,
+                      })
                       .prop('accessibilityRole', 'summary')
-                      .prop('accessibilityLabel', step.title)
+                      .prop('accessibilityLabel', shownStep.title)
                       .children(
                         host.text
                           .style({ fontSize: 18, fontWeight: '600', color: theme.fg })
-                          .children(step.title),
-                        step.description
+                          .children(shownStep.title),
+                        shownStep.description
                           ? host.text
                               .style({
                                 marginTop: 8,
@@ -145,9 +202,10 @@ export function OnboardingStepper<M, R = never>(
                                 lineHeight: 22,
                                 color: theme.fgMuted,
                               })
-                              .children(step.description)
+                              .children(shownStep.description)
                           : null,
-                        step.content && host.view.style({ marginTop: 20 }).children(step.content),
+                        shownStep.content &&
+                          host.view.style({ marginTop: 20 }).children(shownStep.content),
                       ),
                   ),
                 CardFooter(host)

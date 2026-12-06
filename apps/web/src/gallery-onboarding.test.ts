@@ -1,10 +1,12 @@
 import { expect, test } from 'bun:test';
 
+import { OnboardingFlowMessage } from '@repo/design-system/ui/ix-onboarding-state';
+import { onboardingPresence } from '@repo/design-system/ui/web/internal/onboarding-presence';
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
 import { Html } from 'effect/ui/html';
 import { HtmlLocator, HtmlPlay } from 'effect/ui/html/testing';
-import { TestHost } from 'effect/ui/testing';
+import { Locator, TestHost } from 'effect/ui/testing';
 
 import { galleryOnboarding } from '@/src/gallery-onboarding';
 
@@ -117,6 +119,53 @@ test('web onboarding stepper Finish replaces the flow with the completion group'
       yield* play.click(button('Finish'));
       expect(play.root.text()).toContain('Your choices are ready to use.');
       expect(play.root.all(HtmlLocator.role('button'))).toHaveLength(0);
+    }),
+  );
+});
+
+const panelStep = (play: HtmlPlay.HtmlPlay<null, never, never>) =>
+  Locator.all(play.root.container, Locator.attr('data-step')).map(
+    (node) => node.attrs?.['data-step'],
+  );
+const motion = { offset: 18, stiffness: 280, damping: 30, mass: 0.8, exitDuration: 0.12 };
+
+test('web onboarding panel exits before the next one enters and takes focus', async () => {
+  await run(
+    Effect.gen(function* () {
+      const play = yield* HtmlPlay.make(routeOf('ix-onboarding-stepper'), {});
+      // The first panel shows without an enter and does not take focus.
+      yield* play.expectMount(
+        onboardingPresence({ present: true, direction: 1, enter: false, focus: false, ...motion }),
+      );
+      yield* play.click(button('Next step'));
+      // The old panel stays and exits, sliding against the move.
+      expect(play.root.text()).toContain('Step 2 of 4');
+      expect(panelStep(play)).toEqual(['welcome']);
+      yield* play.expectMount(
+        onboardingPresence({ present: false, direction: 1, enter: false, focus: false, ...motion }),
+      );
+      yield* play.mounted(onboardingPresence, OnboardingFlowMessage.ExitedPanel());
+      // The next panel enters along the move and takes focus (Next asked for it).
+      expect(panelStep(play)).toEqual(['team']);
+      yield* play.expectMount(
+        onboardingPresence({ present: true, direction: 1, enter: true, focus: true, ...motion }),
+      );
+      yield* play.click(button('Previous step'));
+      yield* play.expectMount(
+        onboardingPresence({ present: false, direction: -1, enter: true, focus: true, ...motion }),
+      );
+      yield* play.mounted(onboardingPresence, OnboardingFlowMessage.ExitedPanel());
+      expect(panelStep(play)).toEqual(['welcome']);
+      yield* play.expectMount(
+        onboardingPresence({ present: true, direction: -1, enter: true, focus: true, ...motion }),
+      );
+      // A move from the reached-step list swaps the panel but leaves focus in the list.
+      yield* play.click(button('Step 2 of 4: Team'));
+      yield* play.mounted(onboardingPresence, OnboardingFlowMessage.ExitedPanel());
+      expect(panelStep(play)).toEqual(['team']);
+      yield* play.expectMount(
+        onboardingPresence({ present: true, direction: 1, enter: true, focus: false, ...motion }),
+      );
     }),
   );
 });

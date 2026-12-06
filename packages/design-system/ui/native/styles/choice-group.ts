@@ -124,6 +124,18 @@ export const choice = (t: NativePalette) =>
       view: { borderRadius: nativeMetrics.spacing * 1.2, backgroundColor: t.hover },
       text: {},
     },
+    pillRoot: {
+      view: { borderWidth: 0, borderRadius: nativeMetrics.radiusPill, flexDirection: 'row' },
+      text: {},
+    },
+    pillItem: {
+      view: {
+        borderRadius: nativeMetrics.radiusPill,
+        paddingHorizontal: nativeMetrics.spacing * 4,
+      },
+      text: {},
+    },
+    pillIndicator: { view: { borderRadius: nativeMetrics.radiusPill }, text: {} },
     cardOn: { view: { borderColor: t.accent }, text: {} },
     cardCopy: { view: { flexDirection: 'column', minWidth: 0 }, text: {} },
     cardTitle: {

@@ -57,7 +57,12 @@ a nested scheme still applies. The other components keep Tailwind.
 On the web, StyleX compiles the style file into atomic classes. Its rules sit
 in cascade layers after Tailwind's preflight. Tailwind's utilities have no
 layer, so a class that a caller adds still wins over the component's style.
-Tests compile StyleX through the `tools/testing/stylex.ts` preload.
+A StyleX class that a caller passes as `className` has no such guarantee.
+It sits in the same layers as the component's own classes, so a property that
+both set can resolve either way. Pass such a class only for properties the
+component leaves unset, such as width or margin. Give `Button` its icon
+through the `icon` option, which draws a 16px icon in the label color on both
+hosts. Tests compile StyleX through the `tools/testing/stylex.ts` preload.
 
 On native, `mise exec -- bun run tokens` evaluates each style file and writes
 its native style to `ui/native/styles/`. It drops what native does not draw:
@@ -79,6 +84,11 @@ native keyboard, safe area, touch and navigation behavior.
 ## Porting Effect controls
 
 Run `mise exec -- bun run port:styles source.css component.ts output-directory` against the incoming app's installed theme. The command converts static builder class calls and conditional class arguments into a StyleX module and component. It preserves caller class names, resolves Tailwind variables in cascade order within each utility, and reports unsupported selectors and dynamic expressions. Port class factories, DOM mounts, gestures, and accessibility behavior explicitly on each host. Compare the rendered gallery, including interaction states, before registering a component.
+
+Two habits keep a port close to its source. Write borders as `borderWidth`,
+`borderStyle` and `borderColor`, because a `border` shorthand draws no border
+here. Give every `fontSize` a `lineHeight`, or the 24px body line height
+applies to the text.
 
 ## Intentional differences from the Effect gallery
 
@@ -152,9 +162,10 @@ differences are on purpose:
 - **Navigation.** The mega menu animates with its own spring driver, and its
   triggers are plain buttons, as the source's are. Native navigation panels
   open as modals and toggle on a press.
-- **Onboarding.** The stepper swaps its panel at once, where the source runs a
-  120 ms exit and a spring enter. So the main stepper differs by up to 0.22%,
-  on mid-animation frames only. The panel takes focus after Next and Back.
+- **Onboarding.** The stepper panel exits with a 120 ms ease-in fade and enters
+  on a spring, as the source does. Its progress segment fill uses a CSS
+  transition in place of the source's spring. An interrupted exit restarts the
+  slide from rest. The native panel animates the same way but takes no focus.
 - **Data tables.** Search, selection and paging are opt-in on `DataTable`.
   The native data grid scrolls horizontally.
 - **Gauge.** Gauge numbers are plain text, where the source's number-flow

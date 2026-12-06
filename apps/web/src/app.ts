@@ -116,8 +116,9 @@ export const App = Html.component({
               ? h.p
                   .attr('role', 'alert')
                   .class(
-                    'fixed right-4 bottom-4 z-50 max-w-md rounded-surface border border-line bg-surface px-4 py-3 text-label text-fg shadow-raised',
+                    'fixed right-4 bottom-4 left-4 z-50 ml-auto max-w-md rounded-surface border border-line bg-surface px-4 py-3 text-label text-fg shadow-raised',
                   )
+                  .style({ bottom: 'max(1rem, env(safe-area-inset-bottom))' })
                   .children(value.join(' '))
               : undefined,
         }),

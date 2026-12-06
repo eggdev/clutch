@@ -1,4 +1,4 @@
-import { Modal, Pressable } from '@effect/ui-native/kit';
+import { Modal, Pressable, SafeArea } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import { hoverCard } from '@repo/design-system/ui/native/styles/hover-card';
 import { popover } from '@repo/design-system/ui/native/styles/popover';
@@ -94,7 +94,7 @@ export function renderPopper<M, R>(
           }
           return h.view
             .prop('accessibilityViewIsModal', true)
-            .prop('accessibilityRole', kind === 'tooltip' ? 'tooltip' : undefined)
+            .prop('role', kind === 'tooltip' ? 'tooltip' : undefined)
             .style(
               contentOptions.width === undefined
                 ? styles.popup.view
@@ -109,7 +109,6 @@ export function renderPopper<M, R>(
                     },
                     transparent: true,
                     animationType: h.reads.theme.reducedMotion ? 'none' : 'fade',
-                    statusBarTranslucent: true,
                   }),
                 )
                 .children(
@@ -117,7 +116,7 @@ export function renderPopper<M, R>(
                     .style({ flex: 1 })
                     .children(
                       p.backdrop(h.view.style(styles.backdrop.view)),
-                      h.view
+                      SafeArea(h)
                         .prop('pointerEvents', 'box-none')
                         .style(styles.modal.view)
                         .children(node),

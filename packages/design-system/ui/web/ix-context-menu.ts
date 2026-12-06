@@ -91,24 +91,25 @@ const ContextMenuEffects = Mount.makeStream(
             if (next.open) {
               menu()?.focus();
               const onPointerDown = (event: PointerEvent) => {
-                const { target } = event;
-                const menuEl = menu();
-                if (!(target instanceof Node && menuEl?.contains(target))) {
+                if (!(event.target instanceof Node && menu()?.contains(event.target))) {
                   Queue.offerUnsafe(queue, ixContextMenuMessage.CloseRequested({ restore: false }));
                 }
               };
               const onClose = () =>
                 Queue.offerUnsafe(queue, ixContextMenuMessage.CloseRequested({ restore: false }));
-              document.addEventListener('pointerdown', onPointerDown, true);
-              window.addEventListener('scroll', onClose, { capture: true, passive: true });
-              window.addEventListener('resize', onClose);
-              window.addEventListener('blur', onClose);
-              undoDismiss = () => {
-                document.removeEventListener('pointerdown', onPointerDown, true);
-                window.removeEventListener('scroll', onClose, { capture: true });
-                window.removeEventListener('resize', onClose);
-                window.removeEventListener('blur', onClose);
-              };
+              const ac = new AbortController();
+              document.addEventListener('pointerdown', onPointerDown, {
+                capture: true,
+                signal: ac.signal,
+              });
+              window.addEventListener('scroll', onClose, {
+                capture: true,
+                passive: true,
+                signal: ac.signal,
+              });
+              window.addEventListener('resize', onClose, { signal: ac.signal });
+              window.addEventListener('blur', onClose, { signal: ac.signal });
+              undoDismiss = () => ac.abort();
             }
           }
           if (prev !== undefined && prev.triggerSeq !== next.triggerSeq) {
@@ -117,12 +118,14 @@ const ContextMenuEffects = Mount.makeStream(
         };
 
         const triggerEl = trigger();
+        const triggerAbort = new AbortController();
         yield* Effect.acquireRelease(
           Effect.sync(() => {
-            triggerEl?.addEventListener('pointerdown', onTriggerPointerDown);
-            triggerEl?.addEventListener('pointermove', onTriggerPointerMove);
-            triggerEl?.addEventListener('pointerup', clearHold);
-            triggerEl?.addEventListener('pointercancel', clearHold);
+            const sig = { signal: triggerAbort.signal };
+            triggerEl?.addEventListener('pointerdown', onTriggerPointerDown, sig);
+            triggerEl?.addEventListener('pointermove', onTriggerPointerMove, sig);
+            triggerEl?.addEventListener('pointerup', clearHold, sig);
+            triggerEl?.addEventListener('pointercancel', clearHold, sig);
             apply(undefined, first);
           }),
           () =>
@@ -130,10 +133,7 @@ const ContextMenuEffects = Mount.makeStream(
               clearHold();
               undoDismiss?.();
               undoDismiss = undefined;
-              triggerEl?.removeEventListener('pointerdown', onTriggerPointerDown);
-              triggerEl?.removeEventListener('pointermove', onTriggerPointerMove);
-              triggerEl?.removeEventListener('pointerup', clearHold);
-              triggerEl?.removeEventListener('pointercancel', clearHold);
+              triggerAbort.abort();
             }),
         );
 
@@ -151,14 +151,19 @@ const ContextMenuEffects = Mount.makeStream(
     ),
 );
 
-function viewportSize(): { readonly width: number; readonly height: number } {
+function viewportSize() {
+  const doc = typeof document === 'undefined' ? undefined : document.documentElement;
+  return { width: doc?.clientWidth || 1024, height: doc?.clientHeight || 768 };
+}
+
+function triggerOrigin(triggerId: string): { readonly x: number; readonly y: number } {
   if (typeof document === 'undefined') {
-    return { width: 1024, height: 768 };
+    return { x: 16, y: 16 };
   }
-  return {
-    width: document.documentElement.clientWidth || 1024,
-    height: document.documentElement.clientHeight || 768,
-  };
+  const rect = document.querySelector<HTMLElement>(`[id="${triggerId}"]`)?.getBoundingClientRect();
+  return rect !== undefined && (rect.width > 0 || rect.height > 0)
+    ? { x: Math.round(rect.left + rect.width / 2), y: Math.round(rect.top + rect.height / 2) }
+    : { x: 16, y: 16 };
 }
 
 const Control = Html.component(ixContextMenuSpec).make({
@@ -177,18 +182,19 @@ const Control = Html.component(ixContextMenuSpec).make({
         }),
       ),
     ),
-    trigger: p.part('div', (div) =>
+    trigger: p.part('div', (div, triggerId: string) =>
       div
         .on(
           'contextmenu',
-          () => {
+          ({ x, y }) => {
             if (p.props.disabled) {
               return;
             }
             const vp = viewportSize();
+            const origin = x > 0 || y > 0 ? { x, y } : triggerOrigin(triggerId);
             return ixContextMenuMessage.OpenRequested({
-              x: 16,
-              y: 16,
+              x: origin.x,
+              y: origin.y,
               viewportWidth: vp.width,
               viewportHeight: vp.height,
               keyboard: false,
@@ -207,9 +213,10 @@ const Control = Html.component(ixContextMenuSpec).make({
               return;
             }
             const vp = viewportSize();
+            const origin = triggerOrigin(triggerId);
             return ixContextMenuMessage.OpenRequested({
-              x: 16,
-              y: 16,
+              x: origin.x,
+              y: origin.y,
               viewportWidth: vp.width,
               viewportHeight: vp.height,
               keyboard: true,
@@ -253,6 +260,7 @@ export function IxContextMenu<M, R = never>(
   options: IxContextMenuOptions<M, View.Content<M, R>>,
 ) {
   const uid = h.id('ix-context-menu', options.key);
+  const triggerId = `${uid}-trigger`;
   const menuId = `${uid}-menu`;
   const hintId = `${uid}-hint`;
   const label = options.label ?? 'Context menu';
@@ -286,6 +294,7 @@ export function IxContextMenu<M, R = never>(
           .trigger(
             h.div
               .attrs({
+                id: triggerId,
                 role: 'button',
                 tabindex: disabled ? '-1' : '0',
                 'aria-haspopup': 'menu',
@@ -300,6 +309,7 @@ export function IxContextMenu<M, R = never>(
                   .className,
                 options.className,
               ),
+            triggerId,
           )
           .children(
             options.children,

@@ -20,6 +20,15 @@ export type ButtonOptions<M, Element = never> = {
   readonly loading?: boolean | undefined;
   readonly size?: 'sm' | 'default' | 'lg' | 'icon' | 'icon-sm' | undefined;
   readonly label?: string | undefined;
+  /**
+   * The name a screen reader speaks, when the visible label alone cannot tell
+   * repeated buttons apart (a row of "Install" buttons). Start it with the
+   * visible label, so speech input still finds the button (WCAG 2.5.3).
+   * Defaults to the label.
+   */
+  readonly accessibleName?: string | undefined;
+  /** A 16px icon drawn before the label, in the label's color. A loading spinner takes its place. */
+  readonly icon?: IconOptions['icon'] | undefined;
   readonly onPress?: M | undefined;
   readonly disabled?: boolean;
   readonly primary?: boolean;

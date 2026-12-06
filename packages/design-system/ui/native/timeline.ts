@@ -27,7 +27,7 @@ export function Timeline<M, R = never>(
         return h.view
           .key(String(index))
           .style(s.item.view)
-          .prop('accessibilityRole', 'listitem')
+          .prop('role', 'listitem')
           .prop('accessibilityLabel', label)
           .children(
             h.view.style(s.rail.view).children(

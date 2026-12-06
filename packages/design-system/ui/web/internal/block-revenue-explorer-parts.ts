@@ -1,0 +1,190 @@
+import { hueColors, withAlpha } from '@repo/design-system/ui/block-colors';
+import {
+  MONTHS,
+  clamp,
+  fmtMonthYear,
+  fmtPct,
+  monthDate,
+} from '@repo/design-system/ui/block-revenue-explorer-data';
+import {
+  BlockRevenueExplorerMessage as Message,
+  nudgeWindow,
+} from '@repo/design-system/ui/block-revenue-explorer-state';
+import { Icon } from '@repo/design-system/ui/web/icon';
+import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
+import { blockRevenueExplorerWeb as web } from '@repo/design-system/ui/web/internal/block-revenue-explorer.stylex';
+import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import * as stylex from '@stylexjs/stylex';
+import { Effect, Queue, Schema, Stream } from 'effect';
+import { Mount } from 'effect/ui';
+import type { View } from 'effect/ui';
+import type { Html } from 'effect/ui/html';
+import { ArrowDown, ArrowUp } from 'lucide';
+
+const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
+  stylex.props(...styles).className;
+
+export function deltaBadge<M>(h: Html.H<M>, pctValue: number, good: 'up' | 'down') {
+  const up = pctValue >= 0;
+  const favorable = good === 'up' ? up : !up;
+  const tone = favorable ? hueColors.emerald : hueColors.rose;
+  return h.span
+    .class(css(web.deltaBadge, blockChromeWeb.tabular))
+    .style({ backgroundColor: withAlpha(tone.fill, 0.16), color: tone.ink })
+    .children(Icon(h, { icon: up ? ArrowUp : ArrowDown, size: 12 }), fmtPct(pctValue, 1));
+}
+
+export function statCell<M>(
+  h: Html.H<M>,
+  id: string,
+  label: string,
+  value: string,
+  delta: View.Content<M>,
+  note: string,
+  last = false,
+) {
+  return h.div
+    .key(id)
+    .class(css(web.statCell, !last && web.statCellBorder))
+    .children(
+      h.span.class(css(web.statLabel)).children(label),
+      h.span
+        .class(css(web.statValue, blockChromeWeb.tabular))
+        .children(RollingNumber(h, { key: `revenue-${id}`, text: value })),
+      h.span.class(css(web.statFoot)).children(delta, note),
+    );
+}
+
+export const BrushDrag = Mount.makeStream(
+  'RevenueExplorerBrush',
+  { args: { start: Schema.Number, end: Schema.Number } },
+  (node: unknown, first, changes) =>
+    Stream.callback<typeof Message.Type>((queue) =>
+      Effect.gen(function* () {
+        if (!(node instanceof HTMLElement)) {
+          return;
+        }
+        const root: HTMLElement = node;
+        let cur = first;
+        let part: 'start' | 'end' | 'body' | null = null;
+        let anchor = 0;
+        let s0 = 0;
+        let e0 = 0;
+        const monthAt = (event: PointerEvent) => {
+          const box = root.getBoundingClientRect();
+          return clamp(
+            Math.round(((event.clientX - box.left) / Math.max(1, box.width)) * (MONTHS - 1)),
+            0,
+            MONTHS - 1,
+          );
+        };
+        const down = (event: PointerEvent) => {
+          if (event.button !== 0) {
+            return;
+          }
+          const target = event.target instanceof Element ? event.target : null;
+          const hitEl = target?.closest('[data-part]');
+          const hit = hitEl instanceof HTMLElement ? hitEl.dataset['part'] : undefined;
+          const at = monthAt(event);
+          if (hit === 'start' || hit === 'end' || hit === 'body') {
+            part = hit;
+            s0 = cur.start;
+            e0 = cur.end;
+            anchor = at;
+          } else {
+            const len = cur.end - cur.start;
+            const start = clamp(at - Math.floor(len / 2), 0, MONTHS - 1 - len);
+            part = 'body';
+            s0 = start;
+            e0 = start + len;
+            anchor = at;
+            Queue.offerUnsafe(queue, Message.SetWindow({ start: s0, end: e0 }));
+          }
+          root.setPointerCapture(event.pointerId);
+          event.preventDefault();
+        };
+        const move = (event: PointerEvent) => {
+          if (part === null) {
+            return;
+          }
+          const delta = monthAt(event) - anchor;
+          const next = nudgeWindow(s0, e0, part, delta);
+          if (next.start !== cur.start || next.end !== cur.end) {
+            Queue.offerUnsafe(queue, Message.SetWindow({ start: next.start, end: next.end }));
+          }
+        };
+        const up = (event: PointerEvent) => {
+          part = null;
+          if (root.hasPointerCapture(event.pointerId)) {
+            root.releasePointerCapture(event.pointerId);
+          }
+        };
+        yield* Effect.acquireRelease(
+          Effect.sync(() => {
+            root.addEventListener('pointerdown', down);
+            root.addEventListener('pointermove', move);
+            root.addEventListener('pointerup', up);
+            root.addEventListener('pointercancel', up);
+          }),
+          () =>
+            Effect.sync(() => {
+              root.removeEventListener('pointerdown', down);
+              root.removeEventListener('pointermove', move);
+              root.removeEventListener('pointerup', up);
+              root.removeEventListener('pointercancel', up);
+            }),
+        );
+        yield* Stream.runForEach(changes, (next) =>
+          Effect.sync(() => {
+            cur = next;
+          }),
+        );
+      }),
+    ),
+);
+
+export function brushKeydown(
+  part: 'start' | 'end' | 'body',
+  key: string,
+  shift: boolean,
+): typeof Message.Type | undefined {
+  const step = shift ? 3 : 1;
+  if (key === 'ArrowLeft' || key === 'ArrowDown') {
+    return Message.Nudged({ part, delta: -step });
+  }
+  if (key === 'ArrowRight' || key === 'ArrowUp') {
+    return Message.Nudged({ part, delta: step });
+  }
+  if (key === 'Home') {
+    return Message.Nudged({ part, delta: -MONTHS });
+  }
+  return key === 'End' ? Message.Nudged({ part, delta: MONTHS }) : undefined;
+}
+
+export function brushHandle<M>(
+  h: Html.H<M>,
+  part: 'start' | 'end',
+  index: number,
+  onKey: (key: string, shift: boolean) => M | undefined,
+) {
+  return h.div
+    .key(part)
+    .attrs({
+      'data-part': part,
+      role: 'slider',
+      tabindex: '0',
+      'aria-label': part === 'start' ? 'Start of range' : 'End of range',
+      'aria-orientation': 'horizontal',
+      'aria-valuemin': '0',
+      'aria-valuemax': String(MONTHS - 1),
+      'aria-valuenow': String(index),
+      'aria-valuetext': fmtMonthYear(monthDate(index)),
+    })
+    .class(css(web.stripHandle))
+    .style({ left: `${(index / (MONTHS - 1)) * 100}%` })
+    .on(
+      'keydown',
+      ({ key, shift }: { readonly key: string; readonly shift: boolean }) => onKey(key, shift),
+      { preventDefault: true },
+    );
+}

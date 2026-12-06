@@ -1,0 +1,176 @@
+import {
+  MARKET_CORAL,
+  MARKET_GREEN,
+  MARKET_PURPLE,
+  capWord,
+  fmtMoney,
+  fmtUsd2,
+} from '@repo/design-system/ui/block-market-terminal-data';
+import type { MarketOrder } from '@repo/design-system/ui/block-market-terminal-data';
+import { BlockMarketTerminalMessage as Message } from '@repo/design-system/ui/block-market-terminal-state';
+import { Button } from '@repo/design-system/ui/web/button';
+import { Input } from '@repo/design-system/ui/web/input';
+import { marketPillPicker } from '@repo/design-system/ui/web/internal/block-market-terminal-parts';
+import { blockMarketTerminalWeb as web } from '@repo/design-system/ui/web/internal/block-market-terminal.stylex';
+import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import * as stylex from '@stylexjs/stylex';
+import type { Html } from 'effect/ui/html';
+
+const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
+  stylex.props(...styles).className;
+
+type H = Html.H<typeof Message.Type>;
+
+export function renderOrderTicket(
+  h: H,
+  args: {
+    readonly symbol: string;
+    readonly side: string;
+    readonly kind: string;
+    readonly shares: string;
+    readonly limit: string;
+    readonly price: number;
+    readonly sErr: string | null;
+    readonly lErr: string | null;
+    readonly valid: boolean;
+    readonly total: number;
+    readonly orders: ReadonlyArray<MarketOrder>;
+  },
+) {
+  return [
+    h.form
+      .key('order-form')
+      .class(css(web.orderForm))
+      .attr('novalidate', '')
+      .on('submit', Message.Placed(), { preventDefault: true })
+      .children(
+        h.h3.class(css(web.sectionHeading)).children(`Order ${args.symbol}`),
+        marketPillPicker(
+          h,
+          'Side',
+          [
+            { value: 'buy', label: 'Buy' },
+            { value: 'sell', label: 'Sell' },
+          ],
+          args.side,
+          (side) => Message.Sided({ side }),
+        ),
+        marketPillPicker(
+          h,
+          'Order type',
+          [
+            { value: 'market', label: 'Market' },
+            { value: 'limit', label: 'Limit' },
+          ],
+          args.kind,
+          (kind) => Message.Kinded({ kind }),
+        ),
+        h.div.class(css(web.orderGrid)).children(
+          h.div.class(css(web.fieldCol)).children(
+            h.label.attr('for', 'market-shares').class(css(web.fieldLabel)).children('Shares'),
+            Input(h, { className: css(web.orderInput) })
+              .attrs({
+                id: 'market-shares',
+                type: 'text',
+                inputmode: 'numeric',
+                autocomplete: 'off',
+                'aria-invalid': args.sErr === null ? undefined : 'true',
+              })
+              .value(args.shares)
+              .on('input', ({ value }) => Message.TypedShares({ value })),
+          ),
+          h.div.class(css(web.fieldCol)).children(
+            h.label
+              .attr('for', 'market-price')
+              .class(css(web.fieldLabel))
+              .children(args.kind === 'limit' ? 'Limit price' : 'Market price'),
+            args.kind === 'limit'
+              ? Input(h, { className: css(web.orderInput) })
+                  .attrs({
+                    id: 'market-price',
+                    type: 'text',
+                    inputmode: 'decimal',
+                    autocomplete: 'off',
+                    'aria-invalid': args.lErr === null ? undefined : 'true',
+                  })
+                  .value(args.limit)
+                  .on('input', ({ value }) => Message.TypedLimit({ value }))
+              : h.output
+                  .attr('id', 'market-price')
+                  .class(css(web.marketOut))
+                  .children(
+                    RollingNumber(h, {
+                      key: 'mt-market-price',
+                      text: fmtMoney(args.price),
+                    }),
+                  ),
+          ),
+        ),
+        args.sErr === null
+          ? ''
+          : h.p
+              .attr('role', 'alert')
+              .class(css(web.errText))
+              .style({ color: MARKET_CORAL })
+              .children(args.sErr),
+        args.lErr === null
+          ? ''
+          : h.p
+              .attr('role', 'alert')
+              .class(css(web.errText))
+              .style({ color: MARKET_CORAL })
+              .children(args.lErr),
+        h.p
+          .class(css(web.totalRow))
+          .children(
+            h.span.class(css(web.totalLabel)).children('Estimated total'),
+            h.span
+              .class(css(web.totalVal))
+              .children(RollingNumber(h, { key: 'mt-total', text: fmtUsd2(args.total) })),
+          ),
+        Button(h, {
+          disabled: !args.valid,
+          onPress: Message.Placed(),
+          className: css(web.submitBtn),
+        })
+          .attr('type', 'submit')
+          .children(`Place ${args.side} order`),
+      ),
+    h.div
+      .key('orders-wrap')
+      .class(css(web.ordersWrap))
+      .children(
+        h.h3.class(css(web.sectionHeading)).children('Orders'),
+        args.orders.length === 0
+          ? h.p.class(css(web.emptyOrders)).children('No orders yet. Place one above.')
+          : h.ul.class(css(web.ordersList)).children(
+              args.orders.map((o) =>
+                h.li
+                  .key(`order-${o.id}`)
+                  .class(css(web.orderItem))
+                  .children(
+                    h.span
+                      .class(css(web.watchLead))
+                      .children(
+                        h.span
+                          .class(css(web.orderTitle))
+                          .children(`${capWord(o.side)} ${o.shares} ${o.symbol}`),
+                        h.span
+                          .class(css(web.orderMeta))
+                          .children(
+                            `${o.kind === 'limit' && o.status === 'Open' ? 'Limit ' : 'At '}${fmtMoney(o.price)}`,
+                          ),
+                      ),
+                    h.span
+                      .class(css(web.orderStatus))
+                      .style({
+                        background: `color-mix(in oklch, ${o.status === 'Filled' ? MARKET_GREEN : MARKET_PURPLE} 16%, transparent)`,
+                        color: o.status === 'Filled' ? MARKET_GREEN : MARKET_PURPLE,
+                      })
+                      .children(o.status),
+                  ),
+              ),
+            ),
+      ),
+  ];
+}

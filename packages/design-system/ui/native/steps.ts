@@ -23,7 +23,7 @@ export function Steps<M>(h: ThemedH<M>, options: StepsOptions) {
           state
         ];
         return h.view
-          .prop('accessibilityRole', 'listitem')
+          .prop('role', 'listitem')
           .prop('accessibilityState', { selected: current })
           .prop(
             'accessibilityLabel',

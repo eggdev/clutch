@@ -57,10 +57,13 @@ test('web ix-context-menu opens on contextmenu, runs item and menu handlers, ski
       yield* play.expectIgnored();
       expect(play.root.all(HtmlLocator.role('menu'))).toHaveLength(0);
 
-      // Right-click opens menu; clicking "Share link" fires both item and menu onSelect.
-      yield* play.fire(activeTrigger, 'contextmenu', {});
+      // Right-click opens menu at pointer coordinates; clicking "Share link" fires both item and menu onSelect.
+      yield* play.fire(activeTrigger, 'contextmenu', { x: 320, y: 240 });
       const menu = HtmlLocator.role('menu', { name: 'File actions' });
-      expect(play.root.get(menu).attrs?.['role']).toBe('menu');
+      const menuNode = play.root.get(menu);
+      expect(menuNode.attrs?.['role']).toBe('menu');
+      expect(menuNode.attrs?.['style']).toMatch(/left:\s*320px/u);
+      expect(menuNode.attrs?.['style']).toMatch(/top:\s*240px/u);
       yield* play.click(HtmlLocator.role('menuitem', { name: 'Share link' }));
       expect(play.root.text()).toContain('last action share, shared 1');
       expect(play.root.all(HtmlLocator.role('menu'))).toHaveLength(0);

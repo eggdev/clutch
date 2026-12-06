@@ -180,7 +180,7 @@ const Control = Native.component({ ...menuSheetSpec, reads: nativeThemeReads }).
           .forward((node) =>
             Modal(h, {
               onRequestClose: menuSheetMessage.Close(),
-              animationType: 'fade',
+              animationType: h.reads.theme.reducedMotion ? 'none' : 'fade',
               transparent: true,
             }).children(node),
           )

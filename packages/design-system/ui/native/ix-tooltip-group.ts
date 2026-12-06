@@ -105,7 +105,7 @@ export function IxTooltipGroup<M, R = never>(
                         .children(
                           h.view
                             .prop('accessibilityViewIsModal', true)
-                            .prop('accessibilityRole', 'tooltip')
+                            .prop('role', 'tooltip')
                             .style(styles.bubble.view)
                             .children(h.text.style(styles.label.text).children(tipOptions.label)),
                         ),

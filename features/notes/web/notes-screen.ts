@@ -77,7 +77,7 @@ export const NotesScreen = Html.component(notesDefinition)
                 }),
             }),
             rejection &&
-              ListNote(h).attr('role', 'alert').class('text-danger').children(rejection.reason),
+              ListNote(h).attr('role', 'alert').class('text-error-fg').children(rejection.reason),
             ids.length === 0 &&
               ListNote(h).children('No notes yet. Type a title above, then press Add.'),
           ),

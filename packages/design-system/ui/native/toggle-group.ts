@@ -18,6 +18,7 @@ export function ToggleGroup<M, R = never>(
   const props = toggleProps(options);
   const single = props.mode === 'single';
   const toolbar = options.variant === 'toolbar';
+  const pill = options.variant === 'pill';
   const styles = choice(h.reads.theme);
   return ChoiceControl(h, {
     key: options.key,
@@ -36,6 +37,7 @@ export function ToggleGroup<M, R = never>(
               ...styles.toggles.view,
               ...(options.spacing === '0' && styles.together.view),
               ...(toolbar && styles.toolbarRoot.view),
+              ...(pill && styles.pillRoot.view),
             }),
         item: (value, opt = {}) => {
           const checked = p.values.includes(value);
@@ -57,12 +59,14 @@ export function ToggleGroup<M, R = never>(
                 .style({
                   ...styles.toggle.view,
                   ...(toolbar && styles.toolbarItem.view),
+                  ...(pill && styles.pillItem.view),
                   ...(disabled && styles.disabled.view),
                 })
                 .children(
                   h.view.prop('accessible', false).style({
                     ...styles.indicator.view,
                     ...(toolbar && styles.toolbarIndicator.view),
+                    ...(pill && styles.pillIndicator.view),
                     ...(checked && styles.checked.view),
                   }),
                   label,

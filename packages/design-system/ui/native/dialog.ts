@@ -30,7 +30,7 @@ export function Dialog<M, R = never>(
           .style(styles.backdrop.view);
   return Modal(h, {
     onRequestClose: options.onClose,
-    animationType: 'fade',
+    animationType: h.reads.theme.reducedMotion ? 'none' : 'fade',
     transparent: true,
   }).children(
     h.view.style({ flex: 1 }).children(

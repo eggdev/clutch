@@ -1,4 +1,4 @@
-import { Modal, Pressable } from '@effect/ui-native/kit';
+import { Modal, Pressable, SafeArea } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import type { IxCommandPaletteOptions } from '@repo/design-system/ui/ix-command-palette-options';
 import {
@@ -160,7 +160,6 @@ export function IxCommandPalette<M>(h: ThemedH<M>, options: IxCommandPaletteOpti
               onRequestClose: constUndefined,
               transparent: true,
               animationType: h.reads.theme.reducedMotion ? 'none' : 'fade',
-              statusBarTranslucent: true,
             }),
           )
           .children(
@@ -168,7 +167,10 @@ export function IxCommandPalette<M>(h: ThemedH<M>, options: IxCommandPaletteOpti
               .style({ flex: 1 })
               .children(
                 parts.backdrop(h.view.style(styles.backdrop.view)),
-                h.view.prop('pointerEvents', 'box-none').style(styles.layer.view).children(surface),
+                SafeArea(h)
+                  .prop('pointerEvents', 'box-none')
+                  .style(styles.layer.view)
+                  .children(surface),
               ),
           ),
       );

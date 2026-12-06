@@ -86,4 +86,11 @@ export const studioKitWeb = stylex.create({
     transitionTimingFunction: 'ease-out',
     boxShadow: { default: 'none', ':focus-visible': 'var(--shadow-ring)' },
   },
+  donutBodyStack: {
+    flexDirection: { default: 'column', '@media (min-width: 30rem)': 'row' },
+    alignItems: { default: 'stretch', '@media (min-width: 30rem)': 'center' },
+  },
+  donutRingStack: {
+    alignSelf: { default: 'center', '@media (min-width: 30rem)': 'auto' },
+  },
 });
