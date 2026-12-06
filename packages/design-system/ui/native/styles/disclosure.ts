@@ -38,6 +38,32 @@ export const disclosure = (t: NativePalette) =>
     },
     chevron: { view: {}, text: {} },
     rotated: { view: {}, text: {} },
+    chevronMuted: { view: {}, text: { color: t.fgMuted } },
+    itemBordered: {
+      view: {
+        borderWidth: 1,
+        borderStyle: 'solid',
+        borderColor: t.line,
+        borderRadius: nativeMetrics.radiusControl,
+        paddingHorizontal: nativeMetrics.spacing * 4,
+      },
+      text: {},
+    },
+    itemFlush: { view: { borderBottomWidth: 0 }, text: {} },
+    triggerSmall: {
+      view: { alignItems: 'flex-start', gap: nativeMetrics.spacing * 4 },
+      text: { fontSize: nativeMetrics.spacing * 3.5, lineHeight: nativeMetrics.spacing * 5 },
+    },
+    triggerBordered: { view: { paddingVertical: nativeMetrics.spacing * 3 }, text: {} },
+    triggerFlush: {
+      view: { paddingVertical: nativeMetrics.spacing * 2 },
+      text: { textDecorationLine: 'none' },
+    },
+    bodySmall: {
+      view: {},
+      text: { fontSize: nativeMetrics.spacing * 3, lineHeight: nativeMetrics.spacing * 4 },
+    },
+    bodyFlush: { view: { paddingBottom: nativeMetrics.spacing * 2 }, text: { color: t.fgMuted } },
     panel: { view: { opacity: 0 }, text: {} },
     panelOpen: { view: { opacity: 1 }, text: {} },
     concealed: { view: {}, text: {} },

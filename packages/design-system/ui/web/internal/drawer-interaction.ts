@@ -12,39 +12,77 @@ function scrollsBeforeDrawer(el: Element, panel: HTMLElement, vertical: boolean)
   }
   return false;
 }
+/** vaul's insets: the page steps back 26px across, a nested drawer's parent 16px. */
+const pageInset = 26;
+const nestedInset = 16;
+/** Where the stepped-back background sits as `[x, y]`, `progress` 0 being fully back and 1 in place. */
+function backgroundShift(nested: boolean, along: boolean, progress: number): [string, string] {
+  const offset = nested
+    ? `${-nestedInset * (1 - progress)}px`
+    : `calc(env(safe-area-inset-top) + ${14 * (1 - progress)}px)`;
+  return along ? ['0', offset] : [offset, '0'];
+}
+/** vaul moves the page with one `transform`, so its shift is scaled too; a nested parent already has a transform of its own. */
+function place(wrapper: HTMLElement, nested: boolean, scale: number, [x, y]: [string, string]) {
+  if (nested) {
+    wrapper.style.scale = String(scale);
+    wrapper.style.translate = `${x} ${y}`;
+  } else {
+    wrapper.style.transform = `scale(${scale}) translate3d(${x}, ${y}, 0)`;
+  }
+}
+const wrapperKeys = ['scale', 'translate', 'transform', 'transformOrigin', 'borderRadius'] as const;
 function scaleDrawerBackground(
   doc: Document,
   width: number,
-  args: { parent: string; scale: boolean; body: boolean; background: boolean },
+  args: { parent: string; scale: boolean; body: boolean; background: boolean; direction: string },
 ) {
-  const parent = args.parent ? doc.querySelector<HTMLElement>(`#${CSS.escape(args.parent)}`) : null;
+  const parent = args.parent
+    ? doc.querySelector<HTMLElement>(`[data-vaul-uid="${CSS.escape(args.parent)}"]`)
+    : null;
   const wrapper =
     parent ?? (args.scale ? doc.querySelector<HTMLElement>('[data-vaul-drawer-wrapper]') : null);
+  const vertical = args.direction === 'bottom' || args.direction === 'top';
+  const inset = parent ? nestedInset : pageInset;
+  const initial = 1 - inset / width;
   const originalBackground = doc.body.style.backgroundColor;
-  const originalScale = wrapper?.style.scale ?? '';
-  const originalTranslate = wrapper?.style.translate ?? '';
-  const originalOrigin = wrapper?.style.transformOrigin ?? '';
-  const originalRadius = wrapper?.style.borderRadius ?? '';
+  const saved = wrapper ? wrapperKeys.map((key) => wrapper.style[key]) : [];
+  const along = parent ? true : vertical;
+  const darkens = !parent && args.body && args.background;
   if (wrapper) {
-    wrapper.style.transformOrigin = 'center top';
-    wrapper.style.scale = String(1 - 16 / width);
-    wrapper.style.translate = parent ? '0 -16px' : '0 calc(env(safe-area-inset-top) + 14px)';
+    wrapper.style.transformOrigin = along ? 'center top' : 'left center';
+    place(wrapper, parent !== null, initial, backgroundShift(parent !== null, along, 0));
     wrapper.style.borderRadius = '8px';
-    if (!parent && args.body && args.background) {
+    if (darkens) {
       doc.body.style.backgroundColor = 'black';
     }
   }
-  return () => {
+  const restore = () => {
     if (wrapper) {
-      wrapper.style.scale = originalScale;
-      wrapper.style.translate = originalTranslate;
-      wrapper.style.transformOrigin = originalOrigin;
-      wrapper.style.borderRadius = originalRadius;
-    }
-    if (wrapper && !parent && args.body && args.background) {
-      doc.body.style.backgroundColor = originalBackground;
+      for (const [index, key] of wrapperKeys.entries()) {
+        wrapper.style[key] = saved[index] ?? '';
+      }
+      if (darkens) {
+        doc.body.style.backgroundColor = originalBackground;
+      }
     }
   };
+  /** The scaled background follows a drag back: `progress` 0 is open, 1 is dragged away (vaul's `onDrag` and `onNestedDrag`). */
+  const follow = (progress: number) => {
+    if (!wrapper) {
+      return;
+    }
+    place(
+      wrapper,
+      parent !== null,
+      Math.min(1, initial + progress * (1 - initial)),
+      backgroundShift(parent !== null, along, progress),
+    );
+    if (!parent) {
+      wrapper.style.borderRadius = `${8 - progress * 8}px`;
+    }
+  };
+  return { restore, follow };
 }
 
 export const drawerInteraction = Mount.makeStream(
@@ -90,7 +128,24 @@ export const drawerInteraction = Mount.makeStream(
         measure();
         const abort = new AbortController();
         const opts = { signal: abort.signal };
+        const background = scaleDrawerBackground(doc, win.innerWidth, args);
         win.addEventListener('resize', measure, opts);
+        const snaps = panel.dataset['vaulSnapPoints'] === 'true';
+        const overlay = () => root.querySelector<HTMLElement>('[data-vaul-overlay]');
+        /** The page follows the backdrop's fade while the model drags the drawer, as vaul's `onDrag` does. */
+        const follower = new MutationObserver(() => {
+          const fade = overlay();
+          if (fade && panel.style.transitionDuration === '0s') {
+            background.follow(1 - Number(fade.style.opacity || 1));
+          }
+        });
+        follower.observe(root, { subtree: true, attributes: true, attributeFilter: ['style'] });
+        /** A released drag brings the page back, except with snap points: vaul leaves it where the drag ended until the drawer closes. */
+        const resetBackground = () => {
+          if (!snaps) {
+            background.follow(0);
+          }
+        };
         let press:
           | { id: number; at: number; x: number; y: number; dragging: boolean; target: Element }
           | undefined;
@@ -188,6 +243,7 @@ export const drawerInteraction = Mount.makeStream(
                 }),
               );
               ignoreClick = true;
+              resetBackground();
             }
             press = undefined;
           },
@@ -198,6 +254,7 @@ export const drawerInteraction = Mount.makeStream(
           (e) => {
             if (e.pointerId === press?.id) {
               press = undefined;
+              resetBackground();
               Queue.offerUnsafe(queue, DrawerMessage.Cancel());
             }
           },
@@ -219,12 +276,12 @@ export const drawerInteraction = Mount.makeStream(
           },
           { ...opts, capture: true },
         );
-        const restoreBackground = scaleDrawerBackground(doc, win.innerWidth, args);
         yield* Effect.addFinalizer(() =>
           Effect.sync(() => {
             abort.abort();
             observer.disconnect();
-            restoreBackground();
+            follower.disconnect();
+            background.restore();
           }),
         );
       }),

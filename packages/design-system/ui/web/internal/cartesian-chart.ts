@@ -6,11 +6,7 @@ import {
   clearChart,
 } from '@repo/design-system/ui/cartesian-behavior';
 import type { CartesianScene } from '@repo/design-system/ui/cartesian-chart';
-import {
-  cartesianScene,
-  rangeOptions,
-  chartCategories,
-} from '@repo/design-system/ui/cartesian-chart';
+import { cartesianScene, rangeOptions } from '@repo/design-system/ui/cartesian-chart';
 import {
   ChartMessage,
   chartSeries,
@@ -18,9 +14,7 @@ import {
   chartTotals,
 } from '@repo/design-system/ui/cartesian-model';
 import type { CartesianName } from '@repo/design-system/ui/cartesian-variants';
-import { cartesianNames } from '@repo/design-system/ui/cartesian-variants';
 import { dotPath } from '@repo/design-system/ui/chart-traces';
-import { pieDescription, pieTrend, pieNote } from '@repo/design-system/ui/pie-chart';
 import { card } from '@repo/design-system/ui/styles/card';
 import {
   Card,
@@ -31,10 +25,9 @@ import {
 } from '@repo/design-system/ui/web/card';
 import { Icon } from '@repo/design-system/ui/web/icon';
 import { styles } from '@repo/design-system/ui/web/internal/cartesian-card-styles';
+import { measureTip, observe } from '@repo/design-system/ui/web/internal/cartesian-mounts';
 import { Select } from '@repo/design-system/ui/web/select';
 import * as stylex from '@stylexjs/stylex';
-import { Effect, Queue, Schema, Stream } from 'effect';
-import { Mount } from 'effect/ui';
 import { Html } from 'effect/ui/html';
 import { TrendingDown, TrendingUp } from 'lucide';
 
@@ -50,15 +43,6 @@ function areaIcon<M>(h: Html.H<M>, name: CartesianName, label: string) {
   }
   return null;
 }
-function rangeDescription(range: number) {
-  if (range === 90) {
-    return 'Showing total visitors for the last 3 months';
-  }
-  if (range === 30) {
-    return 'Showing total visitors for the last 30 days';
-  }
-  return 'Showing total visitors for the last 7 days';
-}
 function showDefaultHeader(scene: CartesianScene) {
   return (
     !(scene.interactive && !scene.name.startsWith('chart-area')) &&
@@ -66,56 +50,6 @@ function showDefaultHeader(scene: CartesianScene) {
   );
 }
 
-const observe = Mount.makeStream(
-  'DesignSystemBarSurface',
-  { args: { name: Schema.Literals(cartesianNames) } },
-  (node: HTMLElement, { name }) =>
-    Stream.callback<typeof ChartMessage.Type>((queue) =>
-      Effect.acquireRelease(
-        Effect.sync(() => {
-          const labels = chartCategories(name);
-          const measure = node.ownerDocument.createElement('canvas').getContext('2d');
-          const size = () => {
-            const r = node.getBoundingClientRect();
-            const style = getComputedStyle(node);
-            if (measure) {
-              measure.font = `${style.fontSize} ${style.fontFamily}`;
-            }
-            const widths = Object.fromEntries(
-              labels.map((label) => [
-                label,
-                measure?.measureText(label).width ?? label.length * 6.8,
-              ]),
-            );
-            Queue.offerUnsafe(
-              queue,
-              ChartMessage.Resize({ width: r.width, height: r.height, widths }),
-            );
-          };
-          const point = (event: PointerEvent) => {
-            const r = node.getBoundingClientRect();
-            Queue.offerUnsafe(
-              queue,
-              ChartMessage.Pointer({ x: event.clientX - r.left, y: event.clientY - r.top }),
-            );
-          };
-          const resize = new ResizeObserver(size);
-          resize.observe(node);
-          size();
-          node.ownerDocument.fonts.addEventListener('loadingdone', size);
-          node.addEventListener('pointermove', point);
-          node.addEventListener('pointerdown', point);
-          return () => {
-            resize.disconnect();
-            node.ownerDocument.fonts.removeEventListener('loadingdone', size);
-            node.removeEventListener('pointermove', point);
-            node.removeEventListener('pointerdown', point);
-          };
-        }),
-        (cleanup) => Effect.sync(cleanup),
-      ),
-    ),
-);
 function color(value: string) {
   return value.startsWith('#') ? value : `var(--${value === 'fgMuted' ? 'fg-muted' : value})`;
 }
@@ -123,7 +57,10 @@ function plot(h: Html.H<typeof ChartMessage.Type>, s: CartesianScene) {
   const cursor = chartCursor(s);
   const tooltip = chartTooltip(s);
   return h.div
-    .class(stylex.props(styles.plot, s.interactive && styles.interactive).className)
+    .class(
+      stylex.props(styles.plot, s.interactive && styles.interactive).className,
+      'recharts-wrapper',
+    )
     .onMount(observe({ name: s.name }))
     .on('pointerleave', clearChart())
     .children(
@@ -206,7 +143,7 @@ function plot(h: Html.H<typeof ChartMessage.Type>, s: CartesianScene) {
             h.path.key(`curve-${i}`).attrs({
               d: path.d,
               stroke: path.stroke,
-              'stroke-width': '2',
+              'stroke-width': String(s.strokeWidth),
               fill: path.gradient
                 ? `url(#${i === 0 ? 'fillMobile' : 'fillDesktop'})`
                 : (path.fill ?? 'none'),
@@ -254,8 +191,10 @@ function plot(h: Html.H<typeof ChartMessage.Type>, s: CartesianScene) {
       tooltip &&
         h.div
           .attr('role', 'tooltip')
-          .class(stylex.props(styles.tooltip, s.interactive && styles.largeTooltip).className)
+          .onMount(measureTip({}))
+          .class(stylex.props(styles.tooltip).className)
           .style({
+            ...(s.config.tooltipWidth !== undefined && { width: `${s.config.tooltipWidth}px` }),
             [tooltip.right ? 'right' : 'left']:
               `${(tooltip.right ? s.width - tooltip.x : tooltip.x) + 10}px`,
             [tooltip.bottom ? 'bottom' : 'top']:
@@ -273,16 +212,20 @@ function plot(h: Html.H<typeof ChartMessage.Type>, s: CartesianScene) {
                     h.span
                       .class(stylex.props(styles.valueRow, styles.note).className)
                       .children(
-                        s.name !== 'chart-bar-negative' &&
+                        s.indicator !== 'none' &&
                           h.span
                             .class(
                               stylex.props(
                                 styles.dot,
-                                s.name === 'chart-bar-multiple' && styles.dashed,
-                                s.name === 'chart-bar-label-custom' && styles.line,
+                                s.indicator === 'dashed' && styles.dashed,
+                                s.indicator === 'line' && styles.line,
                               ).className,
                             )
-                            .style({ backgroundColor: v.color, borderColor: v.color }),
+                            .style(
+                              s.indicator === 'dashed'
+                                ? { borderColor: v.color }
+                                : { backgroundColor: v.color },
+                            ),
                         v.label,
                       ),
                     h.span.class(stylex.props(styles.value).className).children(String(v.value)),
@@ -311,6 +254,7 @@ const Chart = Html.component(chartSpec).make({
             chartSeries.map((key) =>
               h.button
                 .key(key)
+                .attr('type', 'button')
                 .attr('aria-pressed', key === s.series ? 'true' : 'false')
                 .class(stylex.props(styles.choice, key === s.series && styles.active).className)
                 .on('click', ChartMessage.Series({ series: key }))
@@ -326,39 +270,57 @@ const Chart = Html.component(chartSpec).make({
           ),
         ),
       s.name === 'chart-area-interactive' &&
-        h.div.class(stylex.props(styles.controls).className).children(
+        h.div.class(stylex.props(styles.areaHeader).className).children(
           h.div
-            .class(stylex.props(styles.intro).className)
-            .children(title, CardDescription(h).children(rangeDescription(s.range))),
+            .class(stylex.props(styles.areaIntro).className)
+            .children(
+              title,
+              CardDescription(h).children('Showing total visitors for the last 3 months'),
+            ),
           Select(h, {
             key: 'area-range',
-            label: 'Select a value',
             open: s.rangeOpen,
             value: String(s.range),
-            options: rangeOptions,
+            items: rangeOptions,
             placeholder: 'Last 3 months',
+            // Radix draws the popup `translate-y-1` below the trigger.
+            sideOffset: 4,
             onOpenChange: (open) => ChartMessage.OpenRange({ open }),
-            onSelect: (value) => ChartMessage.Range({ range: Number(value) }),
+            onValueChange: (value) => ChartMessage.Range({ range: Number(value) }),
+            view: (p) => [
+              p.trigger(
+                {
+                  className: stylex.props(styles.rangeTrigger).className,
+                  attrs: { 'aria-label': 'Select a value' },
+                },
+                p.value(),
+              ),
+              p.content(
+                { className: stylex.props(styles.rangeContent).className },
+                ...rangeOptions.map((range) =>
+                  p.item({
+                    value: range.value,
+                    className: stylex.props(styles.rangeItem).className,
+                  }),
+                ),
+              ),
+            ],
           }),
         ),
       showDefaultHeader(s) &&
-        CardHeader(h).children(title, CardDescription(h).children(pieDescription)),
+        CardHeader(h).children(title, CardDescription(h).children(s.description)),
       s.interactive
         ? h.div.class(stylex.props(styles.interactiveContent).className).children(plot(h, s))
         : CardContent(h).children(plot(h, s)),
       !s.interactive &&
+        s.footer &&
         h.div
           .class(stylex.props(card.footer, styles.footer).className)
           .children(
             h.div
               .class(stylex.props(styles.trend).className)
-              .children(
-                pieTrend,
-                s.name !== 'chart-bar' &&
-                  s.name !== 'chart-line' &&
-                  Icon(h, { icon: TrendingUp, size: 16 }),
-              ),
-            h.div.class(stylex.props(styles.note).className).children(pieNote),
+              .children(s.trend, s.trendIcon && Icon(h, { icon: TrendingUp, size: 16 })),
+            h.div.class(stylex.props(styles.note).className).children(s.note),
           ),
     );
   },

@@ -7,18 +7,22 @@ import type {
 import { resolveOnboardingLabelMode } from '@repo/design-system/ui/ix-onboarding-options';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
 import { chartPath, chartSurface } from '@repo/design-system/ui/native/internal/chart-svg';
+import {
+  nativeText,
+  renderOnboardingCaption,
+  renderOnboardingLabels,
+} from '@repo/design-system/ui/native/internal/onboarding-labels';
 import { onboardingMarkers } from '@repo/design-system/ui/native/styles/onboarding-markers.stylex';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
-export type OnboardingMarkerState = {
-  readonly index: number;
-  readonly furthest: number;
-};
+export type OnboardingMarkerState = { readonly index: number; readonly furthest: number };
 export type OnboardingMarkerOptions = {
   readonly steps: ReadonlyArray<OnboardingStepperStep>;
   readonly style: OnboardingProgressStyle;
   readonly labelMode?: OnboardingLabelMode;
   readonly progressLabel?: string;
+  /** Draws "Step N of M" over the shape. A bare indicator leaves it out. */
+  readonly caption?: boolean;
 };
 type MarkerView<M> = ReturnType<ThemedH<M>['view']['style']>;
 export type OnboardingMarkerHandlers<M = unknown> = {
@@ -26,13 +30,10 @@ export type OnboardingMarkerHandlers<M = unknown> = {
   readonly onSelect?: (index: number) => M | undefined;
 };
 const stateAt = (i: number, current: number) => {
-  if (i < current) {
-    return 'completed';
-  }
   if (i === current) {
     return 'current';
   }
-  return 'upcoming';
+  return i < current ? 'completed' : 'upcoming';
 };
 const stateColor = (state: string, completed: string, current: string, upcoming: string) => {
   if (state === 'completed') {
@@ -45,6 +46,8 @@ const stateColor = (state: string, completed: string, current: string, upcoming:
 };
 
 const markerProgress = (index: number, count: number) => (count > 1 ? index / (count - 1) : 1);
+const linePath = (list: ReadonlyArray<{ readonly x: number; readonly y: number }>) =>
+  list.map((p, i) => `${i ? 'L' : 'M'} ${p.x} ${p.y}`).join(' ');
 
 /** Native renderer for the nine onboarding progress layouts. */
 export function renderOnboardingMarkers<M>(
@@ -62,34 +65,8 @@ export function renderOnboardingMarkers<M>(
   const styles = onboardingMarkers(t);
   const index = Math.max(0, Math.min(steps.length - 1, state.index));
   const mode = resolveOnboardingLabelMode(options.style, options.labelMode ?? 'current');
-  const text = (value: string, style: Record<string, unknown> = {}) =>
-    h.text
-      .style({ fontFamily: n.fontFamily, fontSize: 12, color: t.fgMuted, ...style })
-      .children(value);
-  const labels = (vertical = false) => {
-    if (mode === 'none') {
-      return null;
-    }
-    if (mode === 'current') {
-      return text(steps[index]?.label ?? '', {
-        color: t.accent,
-        fontSize: 14,
-        fontWeight: '600',
-        textAlign: 'center',
-      });
-    }
-    return h.view
-      .style({ flexDirection: 'row', justifyContent: 'space-between', marginTop: 8 })
-      .children(
-        steps.map((step, i) =>
-          text(step.label, {
-            flex: 1,
-            textAlign: vertical ? 'left' : 'center',
-            color: i === index ? t.accentText : t.fgMuted,
-          }),
-        ),
-      );
-  };
+  const text = (value: string, style: Record<string, unknown> = {}) => nativeText(h, value, style);
+  const labels = (vertical = false) => renderOnboardingLabels(h, { steps, index, mode, vertical });
   const stepPress = (i: number, child: MarkerView<M>) => {
     if (!handlers.decorate && !handlers.onSelect) {
       return child;
@@ -249,13 +226,14 @@ export function renderOnboardingMarkers<M>(
       break;
     }
     case 'circle': {
-      const r = 23;
-      const circumference = 2 * Math.PI * r;
+      const circumference = 2 * Math.PI * 23;
       const dash = circumference * (1 - (index + 1) / steps.length);
       const svg = chartSurface
         .style({ width: 56, height: 56 })
         .prop('vbWidth', 56)
         .prop('vbHeight', 56)
+        .prop('bbWidth', 56)
+        .prop('bbHeight', 56)
         .children(
           chartPath
             .prop('d', `M 28 5 A 23 23 0 1 1 27.99 5`)
@@ -370,16 +348,15 @@ export function renderOnboardingMarkers<M>(
         x: steps.length > 1 ? 6 + (i * 88) / (steps.length - 1) : 50,
         y: heights[i] ?? 50,
       }));
-      const d = pts.map((p, i) => `${i ? 'L' : 'M'} ${p.x} ${p.y}`).join(' ');
-      const progressD = pts
-        .slice(0, index + 1)
-        .map((p, i) => `${i ? 'L' : 'M'} ${p.x} ${p.y}`)
-        .join(' ');
+      const d = linePath(pts);
+      const progressD = linePath(pts.slice(0, index + 1));
       shape = h.view.style({ height: 80, position: 'relative' }).children(
         chartSurface
           .style({ position: 'absolute', inset: 0, width: '100%', height: '100%' })
           .prop('vbWidth', 100)
           .prop('vbHeight', 80)
+          .prop('bbWidth', '100%')
+          .prop('bbHeight', '100%')
           .children(
             chartPath
               .prop('d', d)
@@ -413,7 +390,7 @@ export function renderOnboardingMarkers<M>(
     .prop('accessibilityLabel', options.progressLabel ?? `Step ${index + 1} of ${steps.length}`)
     .prop('accessibilityValue', { min: 1, max: steps.length, now: index + 1 })
     .children(
-      text(`Step ${index + 1} of ${steps.length}`),
+      renderOnboardingCaption(h, options.caption, `Step ${index + 1} of ${steps.length}`),
       shape,
       options.style === 'circle' || options.style === 'vertical' ? null : labels(),
     );

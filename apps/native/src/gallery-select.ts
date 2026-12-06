@@ -42,14 +42,7 @@ const Demo = Native.component({
       h.view.style({ flexDirection: 'row', alignItems: 'flex-start', gap: 32 }).children(
         Select(h, {
           key: 'fruit',
-          items: [
-            ...fruits,
-            ...vegetables,
-            ...Array.from({ length: 12 }, (_, i) => ({
-              value: `scroll-${i}`,
-              label: `Scroll option ${i + 1}`,
-            })),
-          ],
+          items: [...fruits, ...vegetables],
           placeholder: 'Select a fruit',
           view: (s) => [
             s.trigger({ attrs: { 'aria-label': 'Fruit' } }, s.value()),
@@ -65,9 +58,6 @@ const Demo = Native.component({
                 'vegetables',
                 s.label('vegetables', {}, h.text.children('Vegetables')),
                 ...vegetables.map((f) => s.item({ value: f.value })),
-              ),
-              ...Array.from({ length: 12 }, (_, i) =>
-                s.item({ value: `scroll-${i}` }, h.text.children(`Scroll option ${i + 1}`)),
               ),
             ),
           ],

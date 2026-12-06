@@ -7,12 +7,12 @@ import {
   onboardingScene,
   OnboardingFlowMessage,
 } from '@repo/design-system/ui/ix-onboarding-state';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Card } from '@repo/design-system/ui/web/card';
+import { onboardingButton } from '@repo/design-system/ui/web/internal/onboarding-actions';
 import { renderOnboardingMarkers } from '@repo/design-system/ui/web/internal/onboarding-markers';
+import { renderOnboardingNavigation } from '@repo/design-system/ui/web/internal/onboarding-navigation';
 import { onboardingPanel as s } from '@repo/design-system/ui/web/internal/onboarding-panel.stylex';
 import * as stylex from '@stylexjs/stylex';
-import { Effect } from 'effect';
+import { Effect, Schema } from 'effect';
 import { Component, Mount } from 'effect/ui';
 import type { View } from 'effect/ui';
 import { Html } from 'effect/ui/html';
@@ -51,6 +51,36 @@ const navigationKeys = Mount.make('OnboardingNavigationKeys', {}, (node: unknown
   }).pipe(Effect.scoped),
 );
 
+/**
+ * A step change from Back or Next hands focus to the new panel, so a keyboard
+ * user lands on the content they asked for. The first render, a move from the
+ * reached-step list, and a mount while nothing in the stepper holds focus keep
+ * focus where it is.
+ */
+const focusPanel = Mount.make('OnboardingPanelFocus', {}, (node: unknown) =>
+  Effect.sync(() => {
+    const held = document.activeElement;
+    const root = node instanceof HTMLElement ? node.closest('section') : null;
+    const inStepper = held instanceof HTMLElement && root?.contains(held) === true;
+    if (node instanceof HTMLElement && inStepper && !held.closest('nav')) {
+      node.focus({ preventScroll: true });
+    }
+    return Component.noop;
+  }),
+);
+
+const focusCompletion = Mount.make(
+  'OnboardingCompletionFocus',
+  { args: { focus: Schema.Boolean } },
+  (node: unknown, args) =>
+    Effect.sync(() => {
+      if (node instanceof HTMLElement && args.focus) {
+        node.focus({ preventScroll: true });
+      }
+      return Component.noop;
+    }),
+);
+
 const Control = Html.component(onboardingSpec).make({
   ...onboardingBehavior,
   parts: (p, model) => ({
@@ -73,7 +103,7 @@ export function OnboardingStepper<M, R = never>(
     ...onboardingBindings(options),
     view: (parts) => {
       const host = h;
-      const { index, furthest, complete } = parts;
+      const { index, furthest, complete, completionRequested } = parts;
       const step = steps[index];
       if (!step) {
         return host.div;
@@ -82,9 +112,8 @@ export function OnboardingStepper<M, R = never>(
         steps,
         style: options.progressStyle ?? 'segments',
         labelMode: options.labelMode ?? ('all' as const),
-        ...(options.progressLabel === undefined ? {} : { progressLabel: options.progressLabel }),
       };
-      return Card(host)
+      return host.section
         .class(cx(s.root), options.className)
         .attr('data-testid', 'onboarding-stepper')
         .children(
@@ -102,6 +131,7 @@ export function OnboardingStepper<M, R = never>(
                 .attr('aria-label', 'Onboarding complete')
                 .attr('tabindex', '-1')
                 .class(cx(s.completion))
+                .onMount(focusCompletion({ focus: completionRequested }))
                 .children(
                   options.completion ?? [
                     host.h2.class(cx(s.completionTitle)).children('Onboarding complete'),
@@ -112,42 +142,24 @@ export function OnboardingStepper<M, R = never>(
                 )
             : host.div.children(
                 host.div.class(cx(s.header)).children(
-                  host.nav
-                    .class(cx(s.stepNav))
-                    .onMount(navigationKeys({}))
-                    .attrs({ 'aria-label': options.progressLabel ?? 'Onboarding steps' })
-                    .children(
-                      host.ol.class(cx(s.navigation)).children(
-                        steps.map((item, stepIndex) => {
-                          const reached = stepIndex <= furthest;
-                          const current = stepIndex === index;
-                          return host.li.key(item.id).children(
-                            reached
-                              ? parts.reachedStep(
-                                  host.button
-                                    .attrs({
-                                      type: 'button',
-                                      tabindex: current ? '0' : '-1',
-                                      'aria-current': current ? 'step' : undefined,
-                                      'aria-label': `Step ${stepIndex + 1} of ${steps.length}: ${item.label}`,
-                                    })
-                                    .class(cx(s.stepButton))
-                                    .children(item.label),
-                                  stepIndex,
-                                )
-                              : host.span.class(cx(s.stepLabel)).children(item.label),
-                          );
-                        }),
-                      ),
-                    ),
-                  renderOnboardingMarkers(host, { index, furthest }, markerOptions),
+                  renderOnboardingNavigation(host, {
+                    steps,
+                    index,
+                    furthest,
+                    label: options.progressLabel ?? 'Onboarding progress',
+                    decorate: (button, stepIndex) => parts.reachedStep(button, stepIndex),
+                  }).onMount(navigationKeys({})),
+                  renderOnboardingMarkers(host, { index }, markerOptions),
                 ),
                 host.div.class(cx(s.content)).children(
                   host.div
+                    .key(step.id)
                     .attr('data-step', step.id)
                     .attr('role', 'group')
                     .attr('aria-label', step.title)
+                    .attr('tabindex', '-1')
                     .class(cx(s.panel))
+                    .onMount(focusPanel({}))
                     .children(
                       host.h2.class(cx(s.title)).children(step.title),
                       step.description
@@ -158,34 +170,27 @@ export function OnboardingStepper<M, R = never>(
                         : null,
                     ),
                 ),
-                host.div.class(cx(s.footer)).children(
-                  options.onSkip
-                    ? parts.skip(
-                        Button(host, {
-                          label: options.skipLabel ?? 'Skip for now',
-                          className: cx(s.skip),
-                        }),
-                      )
-                    : null,
-                  index > 0
-                    ? parts.previous(
-                        Button(host, {
-                          label: options.backLabel ?? 'Previous step',
-                          className: cx(s.back),
-                        }),
-                      )
-                    : null,
-                  parts.next(
-                    Button(host, {
-                      label:
+                host.div
+                  .class(cx(s.footer))
+                  .children(
+                    options.onSkip
+                      ? parts
+                          .skip(onboardingButton(host, 'skip'))
+                          .children(options.skipLabel ?? 'Skip for now')
+                      : null,
+                    index > 0
+                      ? parts
+                          .previous(onboardingButton(host, 'back'))
+                          .children(options.backLabel ?? 'Previous step')
+                      : null,
+                    parts
+                      .next(onboardingButton(host, 'next', { disabled: step.complete === false }))
+                      .children(
                         index === steps.length - 1
                           ? (options.finishLabel ?? 'Finish')
                           : (options.nextLabel ?? 'Next step'),
-                      disabled: step.complete === false,
-                      className: cx(s.next, step.complete === false ? s.nextDisabled : null),
-                    }),
+                      ),
                   ),
-                ),
               ),
         );
     },

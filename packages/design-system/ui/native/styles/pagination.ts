@@ -25,7 +25,7 @@ export const pagination = (t: NativePalette) =>
         minWidth: nativeMetrics.spacing * 9,
         height: nativeMetrics.spacing * 9,
         paddingHorizontal: nativeMetrics.spacing * 2,
-        borderRadius: nativeMetrics.radiusControl,
+        borderRadius: nativeMetrics.spacing * 1.6,
         backgroundColor: 'transparent',
         flexDirection: 'row',
       },
@@ -38,15 +38,20 @@ export const pagination = (t: NativePalette) =>
         textDecorationLine: 'none',
       },
     },
+    sizeDefault: { view: { paddingHorizontal: nativeMetrics.spacing * 4 }, text: {} },
     sizeSm: {
-      view: { minWidth: nativeMetrics.spacing * 8, height: nativeMetrics.spacing * 8 },
+      view: {
+        minWidth: nativeMetrics.spacing * 8,
+        height: nativeMetrics.spacing * 8,
+        paddingHorizontal: nativeMetrics.spacing * 3,
+      },
       text: { fontSize: nativeMetrics.spacing * 3, lineHeight: nativeMetrics.spacing * 4 },
     },
     sizeLg: {
       view: {
         minWidth: nativeMetrics.spacing * 10,
         height: nativeMetrics.spacing * 10,
-        paddingHorizontal: nativeMetrics.spacing * 3,
+        paddingHorizontal: nativeMetrics.spacing * 6,
       },
       text: {},
     },
@@ -69,7 +74,18 @@ export const pagination = (t: NativePalette) =>
     },
     active: { view: { backgroundColor: t.accent }, text: { color: t.onAccent } },
     disabled: { view: { opacity: 0.4 }, text: {} },
-    previousNext: { view: { paddingHorizontal: nativeMetrics.spacing * 2.5 }, text: {} },
+    previous: { view: { paddingLeft: nativeMetrics.spacing * 2.5 }, text: {} },
+    next: { view: { paddingRight: nativeMetrics.spacing * 2.5 }, text: {} },
+    summary: {
+      view: {},
+      text: {
+        textAlign: 'center',
+        fontFamily: nativeMetrics.fontFamily,
+        fontSize: nativeMetrics.spacing * 3.5,
+        lineHeight: nativeMetrics.spacing * 5,
+        color: t.fgMuted,
+      },
+    },
     ellipsis: {
       view: {
         width: nativeMetrics.spacing * 9,

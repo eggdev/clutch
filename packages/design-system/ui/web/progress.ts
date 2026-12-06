@@ -4,6 +4,8 @@ import { range } from '@repo/design-system/ui/styles/range';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 
+const sizes = { sm: range.progressSm, md: range.progressMd, lg: range.progressLg } as const;
+
 export function Progress<M>(h: Html.H<M>, o: ProgressOptions = {}) {
   const { value, max, state, percent } = progressValue(o);
   const attrs = {
@@ -12,7 +14,7 @@ export function Progress<M>(h: Html.H<M>, o: ProgressOptions = {}) {
     'data-value': value === undefined ? undefined : String(value),
   };
   return h.div
-    .class(stylex.props(range.progress).className, o.className)
+    .class(stylex.props(range.progress, o.size && sizes[o.size]).className, o.className)
     .attrs({
       ...attrs,
       role: 'progressbar',

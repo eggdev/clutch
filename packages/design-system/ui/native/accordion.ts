@@ -18,6 +18,8 @@ export function Accordion<M, R = never>(
   const multiple = type === 'multiple';
   const collapsible = multiple || options.collapsible === true;
   const styles = disclosure(h.reads.theme);
+  const variant = options.variant ?? 'default';
+  const compact = variant !== 'default';
   return DisclosureControl(h, {
     key,
     props: {
@@ -37,31 +39,55 @@ export function Accordion<M, R = never>(
           const blocked = disabled || item.disabled === true;
           const id = p.triggerId(item.value);
           const panelId = p.panelId(item.value);
-          return h.view.style(styles.item.view).children(
-            item.view({
-              open,
-              disabled: blocked,
-              trigger: (opt = {}) =>
-                p
-                  .press(opt.element ?? h.view, item.value, blocked, open, open && !collapsible)
-                  .prop('nativeID', id)
-                  .prop('aria-controls', panelId)
-                  .style(styles.trigger.view)
-                  .forward((node) =>
-                    node.children(
-                      h.view
-                        .style({ transform: [{ rotate: open ? '180deg' : '0deg' }] })
-                        .children(Icon(h, { icon: disclosureChevron, size: 16, strokeWidth: 1.5 })),
+          return h.view
+            .style({
+              ...styles.item.view,
+              ...(variant === 'bordered' && styles.itemBordered.view),
+              ...(variant === 'flush' && styles.itemFlush.view),
+            })
+            .children(
+              item.view({
+                open,
+                disabled: blocked,
+                trigger: (opt = {}) =>
+                  p
+                    .press(opt.element ?? h.view, item.value, blocked, open, open && !collapsible)
+                    .prop('nativeID', id)
+                    .prop('aria-controls', panelId)
+                    .style({
+                      ...styles.trigger.view,
+                      ...(compact && styles.triggerSmall.view),
+                      ...(variant === 'bordered' && styles.triggerBordered.view),
+                      ...(variant === 'flush' && styles.triggerFlush.view),
+                    })
+                    .forward((node) =>
+                      node.children(
+                        h.view
+                          .style({ transform: [{ rotate: open ? '180deg' : '0deg' }] })
+                          .children(
+                            Icon(h, {
+                              icon: disclosureChevron,
+                              size: compact ? 20 : 16,
+                              strokeWidth: 1.5,
+                              color: compact ? h.reads.theme.fgMuted : undefined,
+                            }),
+                          ),
+                      ),
                     ),
+                content: () =>
+                  panel(
+                    h.view
+                      .style({
+                        ...styles.body.view,
+                        ...(compact && styles.bodySmall.view),
+                        ...(variant === 'flush' && styles.bodyFlush.view),
+                      })
+                      .prop('accessibilityLabelledBy', id),
+                    open,
+                    panelId,
                   ),
-              content: () =>
-                panel(
-                  h.view.style(styles.body.view).prop('accessibilityLabelledBy', id),
-                  open,
-                  panelId,
-                ),
-            }),
-          );
+              }),
+            );
         },
       }),
   });

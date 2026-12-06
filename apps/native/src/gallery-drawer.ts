@@ -14,19 +14,21 @@ function renderDrawer<M>(
   snap: DrawerSnapPoint | null,
   onSnapPointChange: (value: DrawerSnapPoint | null) => M | undefined,
 ) {
-  const buttonControl = (label: string, small = false, onPress?: M) =>
-    Button(h, { label, variant: 'outline', size: small ? 'sm' : 'default', onPress });
+  const buttonControl = (label: string, small = false, onPress?: M, primary = false) =>
+    Button(h, {
+      label,
+      variant: primary ? 'primary' : 'outline',
+      size: small ? 'sm' : 'default',
+      onPress,
+    });
   const surface = button(h.reads.theme);
-  const drawerButton = (label: string, small = false) => {
+  const drawerButton = (label: string, small = false, primary = false) => {
     const size = small ? surface.sm : surface.regular;
+    const look = primary ? surface.primary : surface.outline;
     return h.view
       .prop('accessibilityLabel', label)
-      .style({ ...surface.base.view, ...surface.outline.view, ...size.view })
-      .children(
-        h.text
-          .style({ ...surface.base.text, ...surface.outline.text, ...size.text })
-          .children(label),
-      );
+      .style({ ...surface.base.view, ...look.view, ...size.view })
+      .children(h.text.style({ ...surface.base.text, ...look.text, ...size.text }).children(label));
   };
   const flow = (children: Array<Native.NoTextInput<M>>) => h.view.children(...children);
   const centered = { width: '100%' as const, maxWidth: 384, alignSelf: 'center' as const };
@@ -38,7 +40,13 @@ function renderDrawer<M>(
       })
       .children(
         rows.map((row) =>
-          h.text.style({ borderBottomWidth: 1, paddingVertical: 12 }).children(row),
+          h.text
+            .style({
+              borderBottomWidth: 1,
+              borderBottomColor: h.reads.theme.line,
+              paddingVertical: 12,
+            })
+            .children(row),
         ),
       );
 
@@ -84,7 +92,7 @@ function renderDrawer<M>(
                         .children('Calories/day'),
                     ),
                     DrawerFooter(h).children(
-                      buttonControl('Submit'),
+                      buttonControl('Submit', false, undefined, true),
                       d.close(drawerButton('Cancel')),
                     ),
                   ),
@@ -152,7 +160,7 @@ function renderDrawer<M>(
                         key: 'nested',
                         view: (n) =>
                           flow([
-                            n.trigger(drawerButton('Open nested')),
+                            n.trigger(drawerButton('Open nested', false, true)),
                             n
                               .content()
                               ?.children(

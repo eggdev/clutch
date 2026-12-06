@@ -35,10 +35,9 @@ import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Toggle } from '@repo/design-system/ui/native/toggle';
 import { Typography } from '@repo/design-system/ui/native/typography';
 
-import { galleryAdvancedPie } from '@/src/gallery-advanced-pie';
 import { galleryAvatar } from '@/src/gallery-avatar';
 import { galleryAvatarGroup } from '@/src/gallery-avatar-group';
-import { galleryCharts } from '@/src/gallery-charts';
+import { galleryChartPorts } from '@/src/gallery-chart-ports';
 import { galleryChecks } from '@/src/gallery-checks';
 import { galleryChoiceGroups } from '@/src/gallery-choice-groups';
 import { galleryClipboard } from '@/src/gallery-clipboard';
@@ -67,6 +66,7 @@ import { gallerySteps } from '@/src/gallery-steps';
 import { galleryTable } from '@/src/gallery-table';
 import { galleryTabs } from '@/src/gallery-tabs';
 import { galleryTimeline } from '@/src/gallery-timeline';
+import { galleryUiPorts } from '@/src/gallery-ui-ports';
 
 export function gallerySamples<M>(
   h: ThemedH<M>,
@@ -98,7 +98,6 @@ export function gallerySamples<M>(
     ...galleryIxIconTile(h),
     ...galleryGauge(h),
     ...galleryClipboard(h),
-    ...galleryAdvancedPie(h),
     ...galleryTabs(h),
     ...galleryPagination(h),
     ...galleryOnboarding(h),
@@ -106,7 +105,8 @@ export function gallerySamples<M>(
     ...galleryChecks(h),
     ...galleryFields(h),
     ...galleryChoiceGroups(h),
-    ...galleryCharts(h),
+    ...galleryChartPorts(h),
+    ...galleryUiPorts(h),
     alert: () =>
       h.view.style({ gap: 16, width: '100%', maxWidth: 480 }).children(
         Alert(h, {

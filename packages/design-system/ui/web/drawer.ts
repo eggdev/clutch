@@ -77,7 +77,18 @@ function renderDrawer<M, R = never>(
             })
             .children(h.span.class(stylex.props(drawer.hitArea).className)),
         content: (o = {}) => {
-          const portal = kit.portal(h.div);
+          const portal = kit.portal(
+            host(h.div, {
+              direction: side,
+              handleOnly: options.handleOnly ?? false,
+              uid,
+              parent,
+              scale: options.shouldScaleBackground ?? true,
+              background: options.setBackgroundColorOnScale ?? true,
+              body: !options.noBodyStyles,
+              lock: options.scrollLockTimeout ?? 100,
+            }),
+          );
           if (!portal) {
             return;
           }
@@ -90,7 +101,7 @@ function renderDrawer<M, R = never>(
               ),
             )
             .attrs({
-              id: uid,
+              'data-vaul-uid': uid,
               'data-state': state,
               'data-vaul-drawer': '',
               'data-vaul-drawer-direction': side,
@@ -107,25 +118,14 @@ function renderDrawer<M, R = never>(
             .children(h.div.class(stylex.props(drawer.grip).className).attr('aria-hidden', 'true'));
           return box.forward((node) =>
             portal.children(
-              host(h.div, {
-                direction: side,
-                handleOnly: options.handleOnly ?? false,
-                uid,
-                parent,
-                scale: options.shouldScaleBackground ?? true,
-                background: options.setBackgroundColorOnScale ?? true,
-                body: !options.noBodyStyles,
-                lock: options.scrollLockTimeout ?? 100,
-              }).children(
-                options.modal !== false &&
-                  kit.backdrop(
-                    h.div
-                      .class(stylex.props(overlay.backdrop, drawer.backdrop).className)
-                      .attr('data-vaul-overlay', '')
-                      .style({ opacity: String(scene.opacity) }),
-                  ),
-                kit.viewport(h.div.class(stylex.props(overlay.viewport).className)).children(node),
-              ),
+              options.modal !== false &&
+                kit.backdrop(
+                  h.div
+                    .class(stylex.props(overlay.backdrop, drawer.backdrop).className)
+                    .attr('data-vaul-overlay', '')
+                    .style({ opacity: String(scene.opacity) }),
+                ),
+              kit.viewport(h.div.class(stylex.props(overlay.viewport).className)).children(node),
             ),
           );
         },

@@ -133,17 +133,34 @@ export type BadgeOptions = {
   readonly size?: 'sm' | 'default' | 'lg' | undefined;
   readonly className?: string | undefined;
   readonly label?: string | undefined;
+  /** A decorative dot before the label, in the badge's text color. */
+  readonly dot?: boolean | undefined;
   readonly tone?: Tone;
 };
 
 export type CardOptions = {
   readonly className?: string | undefined;
   readonly raised?: boolean;
+  /** `row` lays the children out in one line, centred across, with a list row's padding. */
+  readonly layout?: 'stack' | 'row' | undefined;
+  /** `flat` keeps the border and drops the elevation. Native never draws elevation. */
+  readonly flat?: boolean | undefined;
+  /** `sm` is the compact card: the card pads 12px, and its `CardContent` pads 10px with 8px at the top. */
+  readonly size?: 'default' | 'sm' | undefined;
+};
+
+/** An alert title takes the compact size when the alert it sits in does. */
+export type AlertTitleOptions = SurfacePartOptions & {
+  readonly size?: 'default' | 'sm' | undefined;
 };
 
 export type AlertOptions = SurfacePartOptions & {
   readonly variant?: 'default' | 'destructive' | undefined;
+  /** `sm` is the compact box: tighter padding, a 14px title and a higher icon. */
+  readonly size?: 'default' | 'sm' | undefined;
   readonly icon?: IconOptions['icon'] | undefined;
+  /** Stroke width of the leading icon. Left out, the icon uses 2. */
+  readonly iconStrokeWidth?: number | undefined;
   readonly title?: string | undefined;
   readonly description?: string;
   readonly tone?: Tone;

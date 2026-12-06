@@ -12,8 +12,14 @@ export const copy = stylex.create({
     borderStyle: 'solid',
     borderColor: color.line,
     borderRadius: radius.control,
-    backgroundColor: { default: color.bg, ':hover': color.press },
-    color: { default: color.fgMuted, ':hover': color.fg },
+    backgroundColor: {
+      default: color.bg,
+      ':hover': { default: null, '@media (hover: hover)': color.press },
+    },
+    color: {
+      default: color.fgMuted,
+      ':hover': { default: null, '@media (hover: hover)': color.fg },
+    },
     transitionProperty: 'background-color,color',
     transitionDuration: 'var(--speed-quick)',
     outlineStyle: { default: 'none', ':focus-visible': 'solid' },
@@ -44,8 +50,14 @@ export const copy = stylex.create({
     justifyContent: 'center',
     borderWidth: 0,
     borderRadius: radius.control,
-    backgroundColor: { default: color.transparent, ':hover': color.press },
-    color: { default: color.fgMuted, ':hover': color.fg },
+    backgroundColor: {
+      default: color.transparent,
+      ':hover': { default: null, '@media (hover: hover)': color.press },
+    },
+    color: {
+      default: color.fgMuted,
+      ':hover': { default: null, '@media (hover: hover)': color.fg },
+    },
     outlineStyle: { default: 'none', ':focus-visible': 'solid' },
     outlineWidth: 'calc(var(--spacing) * 0.5)',
     outlineColor: color.focus,

@@ -1,6 +1,7 @@
 import type { SliderDetentsOptions } from '@repo/design-system/ui/choice-options';
 import { detentDetails } from '@repo/design-system/ui/range-state';
 import { range } from '@repo/design-system/ui/styles/range';
+import { rangeDetent } from '@repo/design-system/ui/web/internal/range-detent.stylex';
 import { Slider } from '@repo/design-system/ui/web/slider';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
@@ -8,14 +9,19 @@ import type { Html } from 'effect/ui/html';
 export function SliderDetents<M>(h: Html.H<M>, o: SliderDetentsOptions<M>) {
   const details = detentDetails(o);
   return h.div.class(stylex.props(range.detents).className, o.className).children(
-    h.div
-      .class(stylex.props(range.header).className)
-      .children(
-        h.span.class(stylex.props(range.caption).className).children(o.label ?? 'Value'),
+    h.div.class(stylex.props(range.header).className).children(
+      h.span.class(stylex.props(range.caption).className).children(o.label ?? 'Value'),
+      h.span.class(stylex.props(rangeDetent.counter).className).children(
         h.span
-          .class(stylex.props(range.counter).className)
+          .attr('aria-hidden', 'true')
+          .class(stylex.props(range.counter, rangeDetent.widest).className)
+          .children(details.widest),
+        h.span
+          .attr('aria-hidden', 'true')
+          .class(stylex.props(range.counter, rangeDetent.value).className)
           .children(details.formatted, details.suffix ? ` · ${details.suffix}` : null),
       ),
+    ),
     Slider(
       h,
       {

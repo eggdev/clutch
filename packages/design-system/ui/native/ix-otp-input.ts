@@ -1,0 +1,94 @@
+import * as Native from '@effect/ui-native/Native';
+import type { IxOtpInputOptions } from '@repo/design-system/ui/ix-otp-input-options';
+import {
+  ixOtpBindings,
+  ixOtpEffectiveChars,
+  ixOtpHasStatus,
+  ixOtpMessage,
+  ixOtpSpec,
+  ixOtpState,
+  ixOtpStatusMessage,
+} from '@repo/design-system/ui/ix-otp-input-state';
+import { ixOtpInput } from '@repo/design-system/ui/native/styles/ix-otp-input';
+import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import type { ThemedH } from '@repo/design-system/ui/native/theme';
+
+const Control = Native.component({ ...ixOtpSpec, reads: nativeThemeReads }).make({
+  ...ixOtpState,
+  view: (h, model) => {
+    const { length, mode, status, label, groupEvery, disabled, fill } = h.props;
+    const styles = ixOtpInput(h.reads.theme);
+    const chars = ixOtpEffectiveChars(h.props, model);
+    const value = chars.join('');
+    const error = status === 'error';
+    const success = status === 'success';
+    const hasStatus = ixOtpHasStatus(h.props);
+    const statusText = ixOtpStatusMessage(h.props);
+
+    return h.view
+      .style({ ...styles.root.view, ...(fill ? styles.rootFill.view : undefined) })
+      .children(
+        h.view
+          .style({ ...styles.group.view, ...(fill ? styles.groupFill.view : undefined) })
+          .children(
+            Array.from({ length }, (_, index) => {
+              const char = chars[index] ?? '';
+              const active = model.focused === index;
+              const hasGap = groupEvery > 0 && index > 0 && index % groupEvery === 0;
+              const showCaret = active && !char && !disabled;
+
+              return h.view
+                .key(`cell-${index}`)
+                .prop('pointerEvents', 'none')
+                .prop('importantForAccessibility', 'no-hide-descendants')
+                .prop('accessibilityElementsHidden', true)
+                .style({
+                  ...styles.cell.view,
+                  ...(fill ? styles.cellFill.view : undefined),
+                  ...(hasGap ? styles.cellGap.view : undefined),
+                  ...(char.length > 0 ? styles.cellFilled.view : undefined),
+                  ...(active ? styles.cellActive.view : undefined),
+                  ...(error ? styles.cellError.view : undefined),
+                  ...(success ? styles.cellSuccess.view : undefined),
+                  ...(disabled ? styles.cellDisabled.view : undefined),
+                })
+                .children(
+                  char ? h.text.style(styles.glyph.text).children(char) : null,
+                  showCaret ? h.view.style(styles.caret.view) : null,
+                );
+            }),
+            h.input
+              .key('field')
+              .value(value)
+              .prop('editable', !disabled)
+              .prop('maxLength', length)
+              .prop('keyboardType', mode === 'numeric' ? 'number-pad' : 'default')
+              .prop('selectionColor', 'transparent')
+              .prop('autoCorrect', false)
+              .prop('autoCapitalize', 'none')
+              .prop('accessibilityLabel', label)
+              .prop('accessibilityHint', hasStatus ? statusText : undefined)
+              .style({ ...styles.nativeField.view, ...styles.nativeField.text })
+              .on('input', ({ value: next }) => ixOtpMessage.ReplacedAll({ text: next }))
+              .on('focus', () =>
+                ixOtpMessage.Focused({ index: Math.min(value.length, length - 1) }),
+              )
+              .on('blur', ixOtpMessage.Blurred()),
+          ),
+        hasStatus
+          ? h.text
+              .prop('accessibilityLiveRegion', 'polite')
+              .style({
+                ...styles.status.text,
+                ...(error ? styles.statusError.text : undefined),
+                ...(success ? styles.statusSuccess.text : undefined),
+              })
+              .children(statusText)
+          : null,
+      );
+  },
+});
+
+export function IxOtpInput<M>(h: ThemedH<M>, options: IxOtpInputOptions<M> = {}) {
+  return Control(h, ixOtpBindings(options));
+}

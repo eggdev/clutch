@@ -4,7 +4,6 @@ import {
   chartBehavior,
   chartCursor,
   chartKey,
-  chartTooltip,
   chartInspect,
 } from '@repo/design-system/ui/cartesian-behavior';
 import type { CartesianScene } from '@repo/design-system/ui/cartesian-chart';
@@ -27,6 +26,7 @@ import {
   CardFooter,
 } from '@repo/design-system/ui/native/card';
 import { Icon } from '@repo/design-system/ui/native/icon';
+import { CartesianTooltip } from '@repo/design-system/ui/native/internal/cartesian-tooltip';
 import {
   chartPath,
   chartDefs,
@@ -41,7 +41,6 @@ import {
 import { Select } from '@repo/design-system/ui/native/select';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { pieDescription, pieTrend, pieNote } from '@repo/design-system/ui/pie-chart';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
 import { TrendingDown, TrendingUp } from 'lucide';
@@ -69,15 +68,6 @@ function areaIcon(h: H, name: CartesianName, label: string) {
   }
   return null;
 }
-function rangeDescription(range: number) {
-  if (range === 90) {
-    return 'Showing total visitors for the last 3 months';
-  }
-  if (range === 30) {
-    return 'Showing total visitors for the last 30 days';
-  }
-  return 'Showing total visitors for the last 7 days';
-}
 function showDefaultHeader(scene: CartesianScene) {
   return (
     !(scene.interactive && !scene.name.startsWith('chart-area')) &&
@@ -87,7 +77,6 @@ function showDefaultHeader(scene: CartesianScene) {
 function plot(h: H, s: CartesianScene) {
   const t = h.reads.theme;
   const cursor = chartCursor(s);
-  const tip = chartTooltip(s);
   return h.view
     .style({ width: '100%', ...(s.interactive ? { height: 250 } : { aspectRatio: 16 / 9 }) })
     .on('layout', (e) => Message.Resize({ width: e.layout.width, height: e.layout.height }))
@@ -153,7 +142,7 @@ function plot(h: H, s: CartesianScene) {
               )
               .prop('fillOpacity', path.opacity)
               .prop('stroke', path.stroke)
-              .prop('strokeWidth', 2);
+              .prop('strokeWidth', s.strokeWidth);
             return s.progress < 1
               ? line.prop('strokeDasharray', [path.length * s.progress, path.length])
               : line;
@@ -223,41 +212,7 @@ function plot(h: H, s: CartesianScene) {
         .on('press', ({ x, y }) => Message.Touched({ x, y }))
         .on('pointerMove', ({ offsetX, offsetY }) => chartInspect(s, offsetX, offsetY))
         .on('pointerLeave', Message.Hover({ index: -1, x: 0, y: 0 })),
-      tip !== undefined &&
-        h.view
-          .style({
-            position: 'absolute',
-            pointerEvents: 'none',
-            borderWidth: 1,
-            borderColor: t.line,
-            backgroundColor: t.bg,
-            borderRadius: 10,
-            paddingHorizontal: 12,
-            paddingVertical: 8,
-            ...(s.interactive && { width: 150 }),
-            ...(tip.right ? { right: s.width - tip.x + 10 } : { left: tip.x + 10 }),
-            ...(tip.bottom ? { bottom: s.height - tip.y + 10 } : { top: tip.y + 10 }),
-          })
-          .children(
-            tip.heading !== undefined &&
-              small(h, tip.heading, t.fg).style({ fontWeight: '500', marginBottom: 4 }),
-            ...tip.row.values.map((v) =>
-              h.view
-                .key(v.label)
-                .style({ flexDirection: 'row', alignItems: 'center', gap: 6 })
-                .children(
-                  s.name !== 'chart-bar-negative' &&
-                    h.view.style({
-                      width: s.name === 'chart-bar-label-custom' ? 2 : 8,
-                      height: s.name === 'chart-bar-label-custom' ? 10 : 8,
-                      borderRadius: 2,
-                      backgroundColor: v.color,
-                    }),
-                  small(h, v.label, t.fgMuted),
-                  small(h, String(v.value), t.fg).style({ marginLeft: 6, fontWeight: '500' }),
-                ),
-            ),
-          ),
+      CartesianTooltip(h, s, (size) => Message.TipSize(size)),
     );
 }
 const Chart = Native.component({ ...chartSpec, message: Message, reads: nativeThemeReads }).make({
@@ -350,7 +305,10 @@ const Chart = Native.component({ ...chartSpec, message: Message, reads: nativeTh
                   paddingTop: wide ? 0 : 16,
                   paddingBottom: wide ? 0 : 12,
                 })
-                .children(title, CardDescription(h).children(rangeDescription(s.range))),
+                .children(
+                  title,
+                  CardDescription(h).children('Showing total visitors for the last 3 months'),
+                ),
               Select(h, {
                 key: 'area-range',
                 label: 'Select a value',
@@ -363,13 +321,14 @@ const Chart = Native.component({ ...chartSpec, message: Message, reads: nativeTh
               }),
             ),
         showDefaultHeader(s) &&
-          CardHeader(h).children(title, CardDescription(h).children(pieDescription)),
+          CardHeader(h).children(title, CardDescription(h).children(s.description)),
         CardContent(h)
           .style(
             s.interactive ? { paddingHorizontal: wide ? 24 : 8, paddingTop: wide ? 24 : 0 } : {},
           )
           .children(plot(h, s)),
         !s.interactive &&
+          s.footer &&
           CardFooter(h)
             .style({ flexDirection: 'column', alignItems: 'flex-start', gap: 8 })
             .children(
@@ -382,10 +341,8 @@ const Chart = Native.component({ ...chartSpec, message: Message, reads: nativeTh
                     fontWeight: '500',
                     color: t.fg,
                   })
-                  .children(pieTrend),
-                s.name !== 'chart-bar' &&
-                  s.name !== 'chart-line' &&
-                  Icon(h, { icon: TrendingUp, size: 16 }),
+                  .children(s.trend),
+                s.trendIcon && Icon(h, { icon: TrendingUp, size: 16 }),
               ),
               h.text
                 .style({
@@ -394,7 +351,7 @@ const Chart = Native.component({ ...chartSpec, message: Message, reads: nativeTh
                   lineHeight: 14,
                   color: t.fgMuted,
                 })
-                .children(pieNote),
+                .children(s.note),
             ),
       );
   },

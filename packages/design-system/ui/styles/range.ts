@@ -53,6 +53,10 @@ export const range = stylex.create({
     transitionDuration: 'var(--speed-regular)',
     transitionTimingFunction: 'ease-out',
   },
+  // Sized tracks sit on the accent at 20 percent, as the thin, default and thick bars do.
+  progressSm: { height: space[1], backgroundColor: color.infoTint },
+  progressMd: { height: space[2], backgroundColor: color.infoTint },
+  progressLg: { height: space[3], backgroundColor: color.infoTint },
   rating: {
     display: 'flex',
     flexDirection: 'row',
@@ -69,10 +73,9 @@ export const range = stylex.create({
     borderWidth: 0,
     padding: 0,
     cursor: 'pointer',
-    scale: { default: null, ':hover': { '@media (hover: hover)': '1.1' } },
     outlineStyle: 'none',
     boxShadow: { default: null, ':focus-visible': shadow.focus },
-    transitionProperty: 'color,scale',
+    transitionProperty: 'color',
     transitionDuration: 'var(--speed-quick)',
   },
   filled: { color: 'var(--rating-star)' },
@@ -131,7 +134,7 @@ export const range = stylex.create({
 export const rangeNative = {
   root: { touchAction: null },
   detentTrack: { bottom: null },
-  star: { appearance: null, scale: null },
+  star: { appearance: null },
   readOnly: { scale: null },
   held: { scale: null },
 } as const;

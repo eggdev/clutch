@@ -16,7 +16,15 @@ export function Badge<M>(h: ThemedH<M>, options: BadgeOptions = {}) {
           ...styles[size].view,
           ...styles[variant].view,
         })
-        .children(inner),
+        .children(
+          options.dot === true &&
+            h.view.style({
+              ...styles.dot.view,
+              flexShrink: 0,
+              backgroundColor: styles[variant].text.color,
+            }),
+          inner,
+        ),
     );
   return options.label === undefined ? label : label.children(options.label);
 }

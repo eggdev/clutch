@@ -8,6 +8,7 @@ import {
 } from '@repo/design-system/ui/copy-state';
 import { copy } from '@repo/design-system/ui/styles/copy.stylex';
 import { Icon } from '@repo/design-system/ui/web/icon';
+import { inputCopy } from '@repo/design-system/ui/web/internal/input-copy.stylex';
 import { a11y } from '@repo/design-system/ui/web/internal/visually-hidden';
 import * as stylex from '@stylexjs/stylex';
 import { Schema } from 'effect';
@@ -24,6 +25,7 @@ const Control = Html.component({
     timeout: Schema.Number,
     disabled: Schema.Boolean,
     label: Schema.String,
+    inline: Schema.Boolean,
     writeText: ClipboardWriter,
     className: Schema.optional(Schema.String),
     attrs: Schema.Record(Schema.String, Schema.String),
@@ -51,17 +53,23 @@ const Control = Html.component({
       .disabled(h.props.disabled)
       .attr('type', 'button')
       .attr('aria-label', model.copied ? 'Copied' : h.props.label)
-      .class(stylex.props(copy.button).className, h.props.className)
+      .class(
+        stylex.props(h.props.inline ? inputCopy.button : copy.button).className,
+        h.props.className,
+      )
       .on('click', CopyMessage.Pressed());
     for (const [name, value] of Object.entries(h.props.attrs)) {
       button = button.attr(name, value);
     }
-    return button.children(
-      Icon(h, { icon: model.copied ? Check : Copy, size: 14 }),
-      h.span
-        .class(stylex.props(a11y.hidden).className)
-        .children(model.copied ? 'Copied' : 'Copy to clipboard'),
-    );
+    const icon = Icon(h, { icon: model.copied ? Check : Copy, size: 14 });
+    return h.props.inline
+      ? button.children(icon)
+      : button.children(
+          icon,
+          h.span
+            .class(stylex.props(a11y.hidden).className)
+            .children(model.copied ? 'Copied' : 'Copy to clipboard'),
+        );
   },
 });
 export const CopyButton = <M>(h: Html.H<M>, options: CopyButtonOptions<M>) =>
@@ -72,6 +80,7 @@ export const CopyButton = <M>(h: Html.H<M>, options: CopyButtonOptions<M>) =>
       timeout: options.timeout ?? 2000,
       disabled: options.disabled ?? false,
       label: options.label ?? 'Copy to clipboard',
+      inline: options.variant === 'inline',
       writeText: options.writeText ?? writeWebClipboard,
       attrs: options.attrs ?? {},
       ...(options.className ? { className: options.className } : {}),

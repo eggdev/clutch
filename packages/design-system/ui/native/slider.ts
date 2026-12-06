@@ -94,6 +94,8 @@ export function Slider<M>(
     },
     view: (p) => {
       const positions = p.values.map((n) => percent(n, props.min, props.max));
+      // One thumb unless `thumbs` asks for more, as on the web; the fill still spans every value.
+      const drawn = Math.max(1, Math.min(options.thumbs ?? 1, positions.length));
       const near = positions.length > 1 ? Math.min(...positions) : 0;
       const far = positions.length ? Math.max(...positions) : 0;
       const low = props.reversed ? 100 - far : near;
@@ -117,7 +119,7 @@ export function Slider<M>(
             .prop('pointerEvents', 'none')
             .style({ ...styles.track.view, ...(detent && styles.detentTrack.view), ...rail })
             .children(h.view.style({ ...styles.fill.view, ...fill })),
-          ...positions.map((position, index) => {
+          ...positions.slice(0, drawn).map((position, index) => {
             const at = props.reversed ? 100 - position : position;
             const along = ((p.length - thumbSize) * at) / 100;
             const coords = vertical

@@ -12,7 +12,7 @@ export function AlertDialog<M, R = never>(
   return renderOverlay(h, 'alert', options);
 }
 export function AlertDialogHeader<M>(h: ThemedH<M>, _options: SurfacePartOptions = {}) {
-  return header(h);
+  return header(h, true);
 }
 export function AlertDialogFooter<M>(h: ThemedH<M>, _options: SurfacePartOptions = {}) {
   return footer(h);

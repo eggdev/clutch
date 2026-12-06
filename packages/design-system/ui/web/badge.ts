@@ -10,5 +10,11 @@ export function Badge<M>(h: Html.H<M>, options: BadgeOptions = {}) {
     stylex.props(badge.base, badge[variant], badge[size]).className,
     options.className,
   );
-  return options.label === undefined ? element : element.children(options.label);
+  const dot =
+    options.dot === true
+      ? h.span.attr('aria-hidden', 'true').class(stylex.props(badge.dot).className)
+      : undefined;
+  return dot === undefined && options.label === undefined
+    ? element
+    : element.children(dot, options.label);
 }

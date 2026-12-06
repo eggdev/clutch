@@ -47,4 +47,10 @@ export const alert = (t: NativePalette) =>
         lineHeight: nativeMetrics.spacing * 5,
       },
     },
+    compact: { view: { paddingVertical: nativeMetrics.spacing * 3 }, text: {} },
+    compactTitle: {
+      view: { marginBottom: nativeMetrics.spacing * 0.5 },
+      text: { fontSize: nativeMetrics.spacing * 3.5, lineHeight: nativeMetrics.spacing * 5 },
+    },
+    compactIcon: { view: { top: nativeMetrics.spacing * 3.5 }, text: {} },
   }) as const;

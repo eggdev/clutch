@@ -165,6 +165,7 @@ const expected = (t: NativePalette) => {
         ...(['secondary', 'outline'].includes(variant)
           ? { borderWidth: 1, borderColor: t.line, borderStyle: 'solid' }
           : {}),
+        ...(small ? { hitSlop: { top: 8, bottom: 8, left: 8, right: 8 } } : {}),
         ...(disabled
           ? { opacity: 0.4, accessibilityState: { disabled: true, busy: false } }
           : {

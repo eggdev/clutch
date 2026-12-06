@@ -83,6 +83,18 @@ export const checks = (t: NativePalette) =>
       text: {},
     },
     selected: { view: { backgroundColor: t.hover }, text: {} },
+    fill: {
+      view: {
+        position: 'absolute',
+        top: 0,
+        right: 0,
+        bottom: 0,
+        left: 0,
+        backgroundColor: t.hover,
+      },
+      text: {},
+    },
+    lifted: { view: { position: 'relative' }, text: {} },
     dividerTop: { view: { borderTopWidth: 1, borderTopColor: t.line }, text: {} },
     dividerLeft: { view: { borderStartWidth: 1, borderStartColor: t.line }, text: {} },
     square: {
@@ -125,7 +137,14 @@ export const checks = (t: NativePalette) =>
       text: {},
     },
     groupsDemo: { view: { gap: nativeMetrics.spacing * 8, alignItems: 'stretch' }, text: {} },
-    summary: { view: {}, text: { fontSize: nativeMetrics.spacing * 3.5, color: t.fgMuted } },
+    summary: {
+      view: {},
+      text: {
+        fontSize: nativeMetrics.spacing * 3.5,
+        lineHeight: nativeMetrics.spacing * 5,
+        color: t.fgMuted,
+      },
+    },
     channel: {
       view: { flexDirection: 'row', alignItems: 'center', gap: nativeMetrics.spacing * 1.5 },
       text: {},
@@ -141,7 +160,11 @@ export const checks = (t: NativePalette) =>
     },
     code: {
       view: {},
-      text: { fontFamily: nativeMetrics.monoFamily, fontSize: nativeMetrics.spacing * 3 },
+      text: {
+        fontFamily: nativeMetrics.monoFamily,
+        fontSize: nativeMetrics.spacing * 3,
+        lineHeight: nativeMetrics.spacing * 4,
+      },
     },
     underline: { view: {}, text: { textDecorationLine: 'underline' } },
     formProxy: { view: {}, text: {} },

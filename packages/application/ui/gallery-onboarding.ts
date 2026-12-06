@@ -81,6 +81,14 @@ export const onboardingGallerySpec = {
 } as const;
 
 export const onboardingGalleryInitial = { index: 0, furthest: 0, style: 'segments' } as const;
+/** The labels demo starts on the second step, so every label mode shows a current label. */
+export const onboardingLabelsInitial = { ...onboardingGalleryInitial, index: 1 } as const;
+/** The step the navigation demo has reached; later steps are not buttons yet. */
+export const onboardingNavigationFurthest = 2;
+/** The demos have no skip target, so Skip for now sends no message. */
+export function onboardingSkipped(): undefined {
+  // Nothing receives the skip.
+}
 
 export const onboardingIndicatorRoutes = {
   'ix-onboarding-stepper-circle': { style: 'circle', labelMode: 'current' },

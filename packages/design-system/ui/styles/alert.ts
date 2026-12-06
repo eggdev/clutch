@@ -30,6 +30,14 @@ export const alert = stylex.create({
     fontSize: 'calc(var(--spacing) * 3.5)',
     lineHeight: space[5],
   },
+  // The compact size: a shorter box whose title and icon sit tighter.
+  compact: { paddingBlock: space[3] },
+  compactTitle: {
+    marginBottom: 'calc(var(--spacing) * 0.5)',
+    fontSize: 'calc(var(--spacing) * 3.5)',
+    lineHeight: space[5],
+  },
+  compactIcon: { top: 'calc(var(--spacing) * 3.5)' },
 });
 /** @public */
 export const alertNative = {

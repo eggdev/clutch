@@ -61,7 +61,7 @@ export function multiSelectBindings<M>(o: MultiSelectOptions<M>) {
     props: {
       options: o.options,
       value: [...(o.value ?? [])],
-      placeholder: o.placeholder ?? 'Select options...',
+      placeholder: o.placeholder ?? 'Select options…',
       disabled: o.disabled === true,
       className: o.className,
     },

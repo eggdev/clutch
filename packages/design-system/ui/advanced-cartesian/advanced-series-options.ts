@@ -1,59 +1,59 @@
-import type { Datum } from '@repo/design-system/ui/advanced-cartesian/geometry';
+import type {
+  AdvancedSeries,
+  AdvancedSeriesLegendItem,
+} from '@repo/design-system/ui/advanced-series-options';
 
 export const advancedSeriesNames = ['charts-line', 'charts-area'] as const;
 export type AdvancedSeriesName = (typeof advancedSeriesNames)[number];
-export const advancedDatasetKeys = ['base', 'shuffle'] as const;
-type AdvancedDatasetKey = (typeof advancedDatasetKeys)[number];
-export type AdvancedSeries = {
-  readonly key: string;
-  readonly label: string;
-  readonly color: string;
-};
-export type AdvancedSeriesOption = {
+
+/** One gallery demo: the chart's data and series, and the legend under it. */
+export type AdvancedSeriesDemo = {
+  readonly kind: 'line' | 'area';
+  /** What the chart shows, for assistive technology. */
   readonly title: string;
-  readonly xKey: string;
+  readonly data: ReadonlyArray<Readonly<Record<string, unknown>>>;
   readonly series: ReadonlyArray<AdvancedSeries>;
-  readonly datasets: Readonly<Record<AdvancedDatasetKey, ReadonlyArray<Datum>>>;
+  readonly legend: ReadonlyArray<AdvancedSeriesLegendItem>;
 };
 
-const lineBase = Array.from({ length: 24 }, (_, i) => ({
-  date: new Date(2025, 0, 1 + i),
-  revenue: Math.round(900 + Math.sin(i * 0.6) * 220 + i * 14),
-  cost: Math.round(520 + Math.cos(i * 0.5) * 140 + i * 8),
-}));
-const lineShuffle = lineBase.map((row, i) => ({
-  ...row,
-  revenue: Math.round(820 + Math.sin(i * 0.43 + 0.8) * 260 + i * 11),
-  cost: Math.round(460 + Math.cos(i * 0.37 + 0.4) * 160 + i * 10),
-}));
-const areaBase = Array.from({ length: 24 }, (_, i) => ({
-  date: new Date(2025, 0, 1 + i),
-  visitors: Math.round(900 + Math.sin(i * 0.6) * 220 + i * 14),
-  signups: Math.round(420 + Math.cos(i * 0.5) * 120 + i * 9),
-}));
-const areaShuffle = areaBase.map((row, i) => ({
-  ...row,
-  visitors: Math.round(780 + Math.sin(i * 0.44 + 0.7) * 250 + i * 16),
-  signups: Math.round(360 + Math.cos(i * 0.39 + 0.2) * 145 + i * 12),
-}));
+const primary = '#5e6ad2';
+const secondary = '#4851ad';
+const days = Array.from({ length: 24 }, (_, i) => i);
+const wave = (i: number) => Math.round(900 + Math.sin(i * 0.6) * 220 + i * 14);
 
-export const advancedSeriesOptions: Readonly<Record<AdvancedSeriesName, AdvancedSeriesOption>> = {
+export const advancedSeriesDemos: Readonly<Record<AdvancedSeriesName, AdvancedSeriesDemo>> = {
   'charts-line': {
-    title: 'Revenue and cost',
-    xKey: 'date',
+    kind: 'line',
+    title: 'Revenue and cost by day',
+    data: days.map((i) => ({
+      date: new Date(2025, 0, 1 + i),
+      revenue: wave(i),
+      cost: Math.round(520 + Math.cos(i * 0.5) * 140 + i * 8),
+    })),
     series: [
-      { key: 'revenue', label: 'Revenue', color: 'var(--chart-line-primary, var(--chart-1))' },
-      { key: 'cost', label: 'Cost', color: 'var(--chart-2)' },
+      { key: 'revenue', color: primary },
+      { key: 'cost', color: secondary },
     ],
-    datasets: { base: lineBase, shuffle: lineShuffle },
+    legend: [
+      { label: 'Revenue', value: 1240, color: primary },
+      { label: 'Cost', value: 760, color: secondary },
+    ],
   },
   'charts-area': {
-    title: 'Visitors and signups',
-    xKey: 'date',
+    kind: 'area',
+    title: 'Visitors and signups by day',
+    data: days.map((i) => ({
+      date: new Date(2025, 0, 1 + i),
+      visitors: wave(i),
+      signups: Math.round(420 + Math.cos(i * 0.5) * 120 + i * 9),
+    })),
     series: [
-      { key: 'visitors', label: 'Visitors', color: 'var(--chart-line-primary, var(--chart-1))' },
-      { key: 'signups', label: 'Signups', color: 'var(--chart-2)' },
+      { key: 'visitors', color: primary },
+      { key: 'signups', color: secondary },
     ],
-    datasets: { base: areaBase, shuffle: areaShuffle },
+    legend: [
+      { label: 'Visitors', value: 1240, color: primary },
+      { label: 'Signups', value: 640, color: secondary },
+    ],
   },
 };

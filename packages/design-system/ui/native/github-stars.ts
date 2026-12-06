@@ -1,0 +1,82 @@
+import { Pressable } from '@effect/ui-native/kit';
+import * as Native from '@effect/ui-native/Native';
+import type { GithubStarsOptions } from '@repo/design-system/ui/github-stars-options';
+import {
+  deriveGithubStars,
+  githubMarkIcon,
+  githubStarsEvents,
+  githubStarsInit,
+  githubStarsMessage,
+  githubStarsSpec,
+  starIcon,
+  toggleGithubStars,
+} from '@repo/design-system/ui/github-stars-state';
+import { Icon } from '@repo/design-system/ui/native/icon';
+import { githubStars } from '@repo/design-system/ui/native/styles/micro-craft';
+import type { ThemedH } from '@repo/design-system/ui/native/theme';
+
+const GithubStarsControl = Native.component(githubStarsSpec).make({
+  init: ($) => githubStarsInit($.props),
+  update: {
+    Pressed: ($) => {
+      const next = toggleGithubStars($.model);
+      return $.evolve(next).emit(githubStarsEvents.Toggled({ starred: next.starred }));
+    },
+  },
+  parts: (p, model) => ({
+    ...deriveGithubStars(p.props, model),
+    button: p.part('view', (view) =>
+      Pressable(
+        { view },
+        { onPress: githubStarsMessage.Pressed(), props: { pressedStyle: { opacity: 0.92 } } },
+      ),
+    ),
+  }),
+});
+
+export function GithubStars<M>(h: ThemedH<M>, options: GithubStarsOptions<M>) {
+  const { theme } = h.reads;
+  const styles = githubStars(theme);
+  return GithubStarsControl(h, {
+    key: options.key,
+    props: {
+      repo: options.repo,
+      initialCount: options.count ?? 0,
+      initialStarred: options.starred ?? false,
+      label: options.label ?? 'Star',
+      activeLabel: options.activeLabel ?? 'Starred',
+    },
+    onEmit: {
+      Toggled: ({ starred }) => options.onToggle?.(starred),
+    },
+    view: (parts) =>
+      h.view.style(styles.root.view).children(
+        parts
+          .button(h.view)
+          .prop('accessible', true)
+          .prop('accessibilityRole', 'button')
+          .prop('accessibilityLabel', parts.name)
+          .prop('accessibilityValue', { text: parts.status })
+          .prop('accessibilityState', { selected: parts.starred })
+          .style({ ...styles.button.view, ...(parts.starred && styles.buttonStarred.view) })
+          .children(
+            Icon(h, { icon: githubMarkIcon, size: 16, color: theme.fg }),
+            h.text.style(styles.label.text).children(parts.visibleLabel),
+            Icon(h, {
+              icon: starIcon(parts.starred),
+              size: 16,
+              color: parts.starred ? theme.ratingStar : theme.fgMuted,
+            }),
+          ),
+        h.view.style(styles.count.view).children(
+          h.text
+            .style({
+              ...styles.count.text,
+              fontVariant: ['tabular-nums'],
+              ...(parts.starred && styles.countStarred.text),
+            })
+            .children(parts.short),
+        ),
+      ),
+  });
+}

@@ -16,7 +16,11 @@ export const formMessage = UiSchema.TaggedEnum({
 const events = UiSchema.TaggedEnum({ Submitted: { values: Values }, Invalid: { errors: Errors } });
 export const formSpec = {
   name: 'DesignSystemForm',
-  props: Schema.Struct({ defaultValues: Values, resolver: Schema.optional(resolver) }),
+  props: Schema.Struct({
+    defaultValues: Values,
+    resolver: Schema.optional(resolver),
+    submitting: Schema.optional(Schema.Boolean),
+  }),
   model: Schema.Struct({
     values: Values,
     errors: Errors,
@@ -64,6 +68,9 @@ const reducer = definition.update({
     return $.evolve({ values, errors });
   },
   Submitted: ($) => {
+    if ($.props.submitting === true) {
+      return $.evolve({});
+    }
     const errors = validation($.props.resolver, $.model.values);
     return Object.keys(errors).length
       ? $.evolve({
@@ -103,6 +110,7 @@ export function formBindings<M, V extends FormValues, Context, C>(
       resolver:
         options.resolver &&
         ((values: FormValues) => options.resolver?.({ ...options.defaultValues, ...values }) ?? {}),
+      submitting: options.submitting,
     },
     onEmit: {
       Submitted: ({ values }: { values: FormValues }) =>

@@ -32,6 +32,7 @@ export const overlay = (t: NativePalette) =>
     },
     panel: {
       view: {
+        position: 'relative',
         flexDirection: 'column',
         width: '100%',
         maxWidth: nativeMetrics.spacing * 128,
@@ -49,6 +50,7 @@ export const overlay = (t: NativePalette) =>
       view: { flexDirection: 'column', gap: nativeMetrics.spacing * 1.5 },
       text: { textAlign: 'center' },
     },
+    headerLoose: { view: { gap: nativeMetrics.spacing * 2 }, text: {} },
     footer: {
       view: {
         flexDirection: 'column-reverse',
@@ -68,6 +70,7 @@ export const overlay = (t: NativePalette) =>
         color: t.fg,
       },
     },
+    titleLoose: { view: {}, text: { lineHeight: nativeMetrics.spacing * 7, letterSpacing: 0 } },
     description: {
       view: {},
       text: {
@@ -91,7 +94,7 @@ export const overlay = (t: NativePalette) =>
       view: {
         position: 'absolute',
         padding: nativeMetrics.spacing * 6,
-        gap: nativeMetrics.spacing * 4,
+        gap: 0,
         maxWidth: '100%',
         borderWidth: 0,
         borderRadius: 0,

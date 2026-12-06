@@ -29,8 +29,12 @@ export function IconButton<M>(h: ThemedH<M>, options: IconButtonOptions<M, Targe
       ...(options.corners === 'circle' ? styles.circle.view : {}),
       ...(disabled ? styles.disabled.view : {}),
     });
+  const labelled =
+    options.ariaLabel === undefined
+      ? control
+      : control.prop('accessibilityLabel', options.ariaLabel);
   if (options.className) {
-    return control.prop('className', options.className);
+    return labelled.prop('className', options.className);
   }
-  return control;
+  return labelled;
 }

@@ -140,3 +140,37 @@ test('native pagination changes page and disables previous at the first page', a
     ) as Effect.Effect<void, unknown, never>,
   );
 });
+
+test('native pagination gallery steps through pages and stays inside the first and last', async () => {
+  await Effect.runPromise(
+    Effect.gen(function* () {
+      const play = yield* Play.make(GalleryRoot, {});
+      yield* play.fire(labelled('3'), 'press');
+      yield* TestHost.settle;
+      yield* play.expect(Locator.text('Page 3 of 5')).toExist();
+      yield* play.fire(labelled('Go to next page'), 'press');
+      yield* TestHost.settle;
+      yield* play.expect(Locator.text('Page 4 of 5')).toExist();
+      yield* play.fire(labelled('5'), 'press');
+      yield* TestHost.settle;
+      yield* play.expect(Locator.text('Page 5 of 5')).toExist();
+      expect(play.root.get(labelled('5')).props?.['accessibilityState']).toMatchObject({
+        selected: true,
+      });
+      yield* play.fire(labelled('Go to next page'), 'press');
+      yield* TestHost.settle;
+      yield* play.expect(Locator.text('Page 5 of 5')).toExist();
+      yield* play.fire(labelled('1'), 'press');
+      yield* TestHost.settle;
+      yield* play.fire(labelled('Go to previous page'), 'press');
+      yield* TestHost.settle;
+      yield* play.expect(Locator.text('Page 1 of 5')).toExist();
+      expect(
+        play.root.get(labelled('Go to previous page')).props?.['accessibilityState'],
+      ).toMatchObject({ disabled: false });
+    }).pipe(
+      Effect.scoped,
+      Effect.provide(Layer.mergeAll(TestHost.layer(), TestDevice.layer('ios'))),
+    ) as Effect.Effect<void, unknown, never>,
+  );
+});

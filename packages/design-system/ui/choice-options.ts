@@ -22,6 +22,9 @@ export type CheckboxOptions<M> = Omit<SwitchOptions<M>, 'checked' | 'defaultChec
   readonly checked?: CheckboxValue;
   readonly defaultChecked?: CheckboxValue;
   readonly indeterminate?: boolean;
+  /** The whole bordered row is the hit area: `label` is its title, `description` sits under it. A checked card takes the accent border. */
+  readonly card?: boolean;
+  readonly description?: string;
 };
 
 export type CheckboxGroupContent<M, R = never> =
@@ -56,6 +59,8 @@ type ChoiceRootOptions = {
 export type ChoiceItemOptions = ChoiceRootOptions & {
   readonly id?: string;
   readonly label?: string;
+  /** Under the label of an item in a `card` radio group. */
+  readonly description?: string;
   readonly disabled?: boolean;
   readonly attrs?: Readonly<Record<string, string | undefined>>;
 };
@@ -83,6 +88,8 @@ export type RadioGroupOptions<M, Root, Item, Content> = ChoiceGroupOptions<
   readonly onValueChange?: (value: string) => M | undefined;
   readonly required?: boolean;
   readonly name?: string;
+  /** `card` makes each item a bordered card with its label and description; the checked card takes the accent border. */
+  readonly variant?: 'dot' | 'card';
 };
 
 export type ToggleGroupOptions<M, Root, Item, Content> = ChoiceGroupOptions<
@@ -97,7 +104,8 @@ export type ToggleGroupOptions<M, Root, Item, Content> = ChoiceGroupOptions<
   readonly value?: string | ReadonlyArray<string>;
   readonly defaultValue?: string | ReadonlyArray<string>;
   readonly onValueChange?: (value: string | Array<string>) => M | undefined;
-  readonly variant?: 'default' | 'outline';
+  /** `toolbar` is a flat group of square icon buttons: a hairline frame, and a flat accent fill behind the pressed one. */
+  readonly variant?: 'default' | 'outline' | 'toolbar';
   readonly size?: 'default' | 'sm' | 'lg';
 };
 
@@ -117,6 +125,8 @@ export type SliderOptions<M> = {
   readonly inverted?: boolean;
   readonly dir?: 'ltr' | 'rtl';
   readonly preserveThumbOrder?: boolean;
+  /** How many thumbs to draw, from the first value. Left out, one, as the source draws it. */
+  readonly thumbs?: number;
   readonly name?: string;
   readonly form?: string;
   readonly attrs?: Readonly<Record<string, string | undefined>>;
@@ -150,6 +160,8 @@ export type RatingOptions<M> = {
 export type ProgressOptions = {
   readonly value?: number | null;
   readonly max?: number;
+  /** Track thickness: `sm` 4px, `md` 8px, `lg` 12px. Left out, the track is 16px. */
+  readonly size?: 'sm' | 'md' | 'lg';
   readonly label?: string;
   readonly className?: string;
 };

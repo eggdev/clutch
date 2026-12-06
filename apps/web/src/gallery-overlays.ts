@@ -1,4 +1,5 @@
 import { button } from '@repo/design-system/ui/styles/button';
+import { textField } from '@repo/design-system/ui/styles/text-field';
 import {
   AlertDialog,
   AlertDialogFooter,
@@ -15,7 +16,6 @@ import type { Html } from 'effect/ui/html';
 const view = stylex.create({
   row: { display: 'flex', gap: 16, flexWrap: 'wrap' },
   flow: { display: 'contents' },
-  profile: { maxWidth: 425 },
   form: { display: 'grid', gap: 16, paddingBlock: 16 },
   field: {
     display: 'grid',
@@ -24,7 +24,15 @@ const view = stylex.create({
     gap: 16,
   },
   label: { textAlign: 'right', fontWeight: 400, lineHeight: '20px' },
-  input: { gridColumn: 'span 3 / span 3' },
+  // The source's fields are bare inputs: the browser's focus outline, no ring.
+  input: {
+    gridColumn: 'span 3 / span 3',
+    borderColor: 'var(--line)',
+    boxShadow: 'none',
+    outlineStyle: { default: 'none', ':focus-visible': 'auto' },
+    outlineWidth: 1,
+    outlineColor: 'color-mix(in oklab, var(--accent) 50%, transparent)',
+  },
   body: { fontSize: 14, lineHeight: '20px', paddingBlock: 16 },
 });
 const description = 'Make changes to your profile here. Click save when you are done.';
@@ -41,31 +49,37 @@ export function galleryOverlays<M>(h: Html.H<M>) {
           view: (d) =>
             h.div.class(stylex.props(view.flow).className).children(
               d.trigger().class(outline).children('Edit profile'),
-              d.content({ className: stylex.props(view.profile).className })?.children(
-                DialogHeader(h).children(
-                  d.title().children('Edit profile'),
-                  d.description().children(description),
-                ),
-                h.div.class(stylex.props(view.form).className).children(
-                  [
-                    ['name', 'Name', 'Pedro Duarte'],
-                    ['username', 'Username', '@peduarte'],
-                  ].map(([id, label, value]) =>
-                    h.div
-                      .class(stylex.props(view.field).className)
-                      .children(
+              d
+                .content()
+                ?.style({ maxWidth: '425px' })
+                .children(
+                  DialogHeader(h).children(
+                    d.title().children('Edit profile'),
+                    d.description().children(description),
+                  ),
+                  h.div.class(stylex.props(view.form).className).children(
+                    [
+                      ['name', 'Name', 'Pedro Duarte'],
+                      ['username', 'Username', '@peduarte'],
+                    ].map(([id, label, value]) =>
+                      h.div.class(stylex.props(view.field).className).children(
                         Label(h, { htmlFor: id })
                           .class(stylex.props(view.label).className)
                           .children(label),
-                        Input(h).attrs({ id, value }).class(stylex.props(view.input).className),
+                        Input(h)
+                          .attrs({ id, value })
+                          .attr(
+                            'class',
+                            stylex.props(textField.field, textField.regular, view.input).className,
+                          ),
                       ),
+                    ),
+                  ),
+                  DialogFooter(h).children(
+                    d.close().class(outline).children('Cancel'),
+                    Button(h, { label: 'Save changes' }).attr('type', 'submit'),
                   ),
                 ),
-                DialogFooter(h).children(
-                  d.close().class(outline).children('Cancel'),
-                  Button(h, { label: 'Save changes' }).attr('type', 'submit'),
-                ),
-              ),
             ),
         }),
       ),

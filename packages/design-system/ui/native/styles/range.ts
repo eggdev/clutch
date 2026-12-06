@@ -67,6 +67,18 @@ export const range = (t: NativePalette) =>
       text: {},
     },
     progressFill: { view: { height: '100%', backgroundColor: t.accent }, text: {} },
+    progressSm: {
+      view: { height: nativeMetrics.spacing * 1, backgroundColor: t.infoTint },
+      text: {},
+    },
+    progressMd: {
+      view: { height: nativeMetrics.spacing * 2, backgroundColor: t.infoTint },
+      text: {},
+    },
+    progressLg: {
+      view: { height: nativeMetrics.spacing * 3, backgroundColor: t.infoTint },
+      text: {},
+    },
     rating: {
       view: { flexDirection: 'row', alignItems: 'center', gap: nativeMetrics.spacing * 0.5 },
       text: {},

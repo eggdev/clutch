@@ -1,3 +1,4 @@
+import '@/lib/hermes-polyfills';
 import '@effect/ui-native/networking';
 import * as NativeApp from '@effect/ui-native/NativeApp';
 import { clientLifetime } from '@repo/application/ui/client';

@@ -9,6 +9,8 @@ export type GaugeOptions = {
   readonly notchLengthPercent?: number;
   readonly notchWidthPercent?: number;
   readonly linearHeight?: number;
+  /** The narrowest a responsive gauge draws, in pixels. */
+  readonly minWidth?: number;
   readonly className?: string;
   readonly key?: string;
   readonly value: number;

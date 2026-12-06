@@ -1,12 +1,25 @@
 import { Icon } from '@repo/design-system/ui/native/icon';
 import { alert } from '@repo/design-system/ui/native/styles/alert';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import type { AlertOptions, SurfacePartOptions } from '@repo/design-system/ui/options';
+import type {
+  AlertOptions,
+  AlertTitleOptions,
+  SurfacePartOptions,
+} from '@repo/design-system/ui/options';
 import { View } from 'effect/ui';
 
-export function AlertTitle<M>(h: ThemedH<M>, _options: SurfacePartOptions = {}) {
-  const { title } = alert(h.reads.theme);
-  return h.text.prop('accessibilityRole', 'header').style({ ...title.view, ...title.text });
+function titleElement<M>(h: ThemedH<M>, compact: boolean) {
+  const styles = alert(h.reads.theme);
+  return h.text.prop('accessibilityRole', 'header').style({
+    ...styles.title.view,
+    ...styles.title.text,
+    ...(compact && styles.compactTitle.view),
+    ...(compact && styles.compactTitle.text),
+  });
+}
+
+export function AlertTitle<M>(h: ThemedH<M>, options: AlertTitleOptions = {}) {
+  return titleElement(h, options.size === 'sm');
 }
 
 export function AlertDescription<M>(h: ThemedH<M>, _options: SurfacePartOptions = {}) {
@@ -17,6 +30,7 @@ export function Alert<M>(h: ThemedH<M>, options: AlertOptions = {}) {
   const destructive = options.variant === 'destructive' || options.tone === 'danger';
   const styles = alert(h.reads.theme);
   const color = destructive ? h.reads.theme.errorFg : h.reads.theme.fg;
+  const compact = options.size === 'sm';
   return h.view
     .prop('accessibilityRole', 'alert')
     .prop('accessibilityLiveRegion', 'assertive')
@@ -24,10 +38,12 @@ export function Alert<M>(h: ThemedH<M>, options: AlertOptions = {}) {
       ...styles.root.view,
       ...(destructive && styles.destructive.view),
       ...(options.tone === 'accent' && styles.accent.view),
+      ...(compact && styles.compact.view),
     })
     .children(
-      options.icon && Icon(h, { icon: options.icon, size: 16, color }),
-      options.title !== undefined && AlertTitle(h).children(options.title),
+      options.icon &&
+        Icon(h, { icon: options.icon, size: 16, color, strokeWidth: options.iconStrokeWidth }),
+      options.title !== undefined && titleElement(h, compact).children(options.title),
       options.description !== undefined && AlertDescription(h).children(options.description),
     )
     .forward((root) => {
@@ -46,7 +62,14 @@ export function Alert<M>(h: ThemedH<M>, options: AlertOptions = {}) {
             return { ...child, props: { color, ...child.props } };
           }
           if (child.tag === 'iconSvg') {
-            return { ...child, props: { ...child.props, ...styles.icon.view } };
+            return {
+              ...child,
+              props: {
+                ...child.props,
+                ...styles.icon.view,
+                ...(compact && styles.compactIcon.view),
+              },
+            };
           }
           return child;
         }),

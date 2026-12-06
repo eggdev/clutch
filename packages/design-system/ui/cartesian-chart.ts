@@ -1,10 +1,11 @@
 import { chartRows } from '@repo/design-system/ui/cartesian-data';
 import type { Datum } from '@repo/design-system/ui/cartesian-data';
 import type { ChartModel } from '@repo/design-system/ui/cartesian-model';
-import { variants } from '@repo/design-system/ui/cartesian-variants';
+import { cardCopy, variants } from '@repo/design-system/ui/cartesian-variants';
 import type { CartesianName } from '@repo/design-system/ui/cartesian-variants';
 import { chartEase } from '@repo/design-system/ui/chart-motion';
 import { makeTraces } from '@repo/design-system/ui/chart-traces';
+import { tooltipChartTick } from '@repo/design-system/ui/tooltip-chart';
 
 type Rect = { x: number; y: number; width: number; height: number };
 type Corner = 'top' | 'bottom' | 'all';
@@ -40,6 +41,9 @@ function tick(
 }
 const dateLabel = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' });
 function categoryLabel(name: CartesianName, date: string) {
+  if (name.startsWith('chart-tooltip')) {
+    return tooltipChartTick(date);
+  }
   if (name.endsWith('-interactive')) {
     return dateLabel.format(new Date(date));
   }
@@ -85,11 +89,18 @@ function gridLevels(height: number, top: number, h: number) {
   }
   return result;
 }
+/**
+ * The top of recharts' nice five-tick domain from zero: the rough step
+ * rounds up to a multiple of 5% of its decimal order (143 -> 150).
+ */
 function areaDomain(rows: ReadonlyArray<Datum>) {
   const highest = Math.max(
     ...rows.map((row) => row.values.reduce((total, v) => total + v.value, 0)),
   );
-  return Math.ceil(highest / 80) * 80;
+  const rough = highest / 4;
+  const order = 10 ** (Math.floor(Math.log10(rough)) + 1);
+  const unit = order === 10 ? 1 : order * 0.05;
+  return Math.ceil(rough / unit) * unit * 4;
 }
 function cartesianMax(
   name: CartesianName,
@@ -117,6 +128,7 @@ function makeBars(
   negative: boolean,
   band: number,
   barWidth: number,
+  step: number,
   max: number,
   height: number,
   width: number,
@@ -131,7 +143,7 @@ function makeBars(
   return rows.flatMap((row, index) =>
     row.values.map((value, j) => {
       const total = stacked && j > 0 ? (row.values[0]?.value ?? 0) : 0;
-      const category = index * band + band * 0.1 + (multiple ? j * barWidth : 0);
+      const category = index * band + band * 0.1 + (multiple ? j * step : 0);
       const scaledHeight = h * (negative ? 0.5 : 1);
       const depth = (value.value / max) * scaledHeight * progress;
       const rect = horizontal
@@ -185,6 +197,25 @@ function makeCategoryTicks(
 }
 
 function makeBarLabels(name: CartesianName, bars: ReturnType<typeof makeBars>, negative: boolean) {
+  if (name === 'chart-bar-label-custom') {
+    // One label list per series, as the source draws them: every category
+    // inside its bar, then every value beside it.
+    return [
+      ...bars.map((bar) =>
+        tick(bar.category, bar.x + 8, bar.y + bar.height / 2, 'start', 0.355, 'bg'),
+      ),
+      ...bars.map((bar) =>
+        tick(
+          String(bar.value),
+          bar.x + bar.width + 8,
+          bar.y + bar.height / 2,
+          'start',
+          0.355,
+          'fg',
+        ),
+      ),
+    ];
+  }
   return bars.flatMap((bar) => {
     if (name === 'chart-bar-label') {
       return [tick(String(bar.value), bar.x + bar.width / 2, bar.y - 12, 'middle', 0, 'fg')];
@@ -198,19 +229,6 @@ function makeBarLabels(name: CartesianName, bars: ReturnType<typeof makeBars>, n
           'middle',
           bar.height < 0 ? 0.71 : 0,
           bar.color,
-        ),
-      ];
-    }
-    if (name === 'chart-bar-label-custom') {
-      return [
-        tick(bar.category, bar.x + 8, bar.y + bar.height / 2, 'start', 0.355, 'bg'),
-        tick(
-          String(bar.value),
-          bar.x + bar.width + 8,
-          bar.y + bar.height / 2,
-          'start',
-          0.355,
-          'fg',
         ),
       ];
     }
@@ -239,6 +257,15 @@ function makeAxes(
     ? categoryTicks
     : visibleTicks(categoryTicks, width, interactive ? 32 : 5, measure);
 }
+function isStacked(name: CartesianName) {
+  return name === 'chart-bar-stacked' || name.startsWith('chart-tooltip');
+}
+function gridParts(name: CartesianName, height: number, top: number, h: number) {
+  if (variants[name].noGrid === true) {
+    return [];
+  }
+  return name === 'chart-bar-label-custom' ? [0, 0.25, 0.5, 0.75, 1] : gridLevels(height, top, h);
+}
 export const rangeOptions = [
   { value: '90', label: 'Last 3 months' },
   { value: '30', label: 'Last 30 days' },
@@ -260,7 +287,7 @@ export function cartesianScene(
   const line = name.startsWith('chart-line') || area;
   const band = (horizontal ? h : w) / (line ? rows.length - 1 : rows.length);
   const multiple = name === 'chart-bar-multiple';
-  const stacked = name === 'chart-bar-stacked';
+  const stacked = isStacked(name);
   const negative = name === 'chart-bar-negative';
   const groupGap = multiple && band * 0.8 > 4 ? 4 : 0;
   const available = multiple ? (band * 0.8 - groupGap) / 2 : band * 0.8;
@@ -277,6 +304,7 @@ export function cartesianScene(
     stacked,
     negative,
     band,
+    barWidth,
     barWidth + groupGap,
     max,
     height,
@@ -318,8 +346,7 @@ export function cartesianScene(
     ];
   }
   const traces = makeTraces(name, rows, model.hover, config.left, config.top, w, h, max);
-  const levels =
-    name === 'chart-bar-label-custom' ? [0, 0.25, 0.5, 0.75, 1] : gridLevels(height, config.top, h);
+  const levels = gridParts(name, height, config.top, h);
   const grid = levels.flatMap((part) => {
     if (name === 'chart-bar-label-custom') {
       const x = config.left + w * part;
@@ -344,9 +371,9 @@ export function cartesianScene(
     range: model.range,
     rangeOpen: model.open,
     legend:
-      stacked || ['chart-area-legend', 'chart-area-icons', 'chart-area-interactive'].includes(name),
-    description: area ? 'Showing total visitors for the last 6 months' : 'January - June 2024',
-    note: area ? 'January - June 2024' : 'Showing total visitors for the last 6 months',
+      name === 'chart-bar-stacked' ||
+      ['chart-area-legend', 'chart-area-icons', 'chart-area-interactive'].includes(name),
+    ...cardCopy(name, config),
     paths: traces.paths,
     dots: model.elapsed >= 1500 ? traces.dots : traces.dots.filter((d) => d.active),
     progress: chartEase(model.elapsed / 1500),
@@ -361,6 +388,7 @@ export function cartesianScene(
     horizontal,
     focus: rows[model.hover],
     hover: model.hover,
+    tip: model.tip,
     pointer: { x: model.x, y: model.y },
     series: model.series,
   };

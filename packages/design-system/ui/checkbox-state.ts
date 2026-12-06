@@ -19,6 +19,8 @@ export const checkSpec = {
     disabled: Schema.optional(Schema.Boolean),
     required: Schema.optional(Schema.Boolean),
     label: Schema.optional(Schema.String),
+    description: Schema.optional(Schema.String),
+    card: Schema.optional(Schema.Boolean),
     id: Schema.optional(Schema.String),
     name: Schema.optional(Schema.String),
     value: Schema.optional(Schema.String),

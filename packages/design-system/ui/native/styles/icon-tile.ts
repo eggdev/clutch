@@ -13,28 +13,19 @@ export const iconTile = (t: NativePalette) =>
         borderRadius: nativeMetrics.radiusControl,
         flexDirection: 'row',
       },
-      text: { color: t.fg },
+      text: {},
     },
     outline: {
       view: { borderWidth: 1, borderStyle: 'solid', borderColor: t.line, backgroundColor: t.bg },
       text: {},
     },
     elevated: {
-      view: { borderWidth: 2, borderStyle: 'solid', borderColor: t.bg, backgroundColor: t.press },
+      view: { borderWidth: 2, borderStyle: 'solid', borderColor: t.bg, backgroundColor: t.surface },
       text: { color: t.fg },
     },
-    soft: { view: { padding: nativeMetrics.spacing * 0.75 }, text: {} },
+    soft: { view: {}, text: { color: t.accent } },
     solid: { view: { backgroundColor: t.accent }, text: { color: t.onAccent } },
-    frame: {
-      view: {
-        borderWidth: 1,
-        borderStyle: 'solid',
-        borderColor: t.line,
-        padding: nativeMetrics.spacing * 0.75,
-        backgroundColor: t.press,
-      },
-      text: {},
-    },
+    frame: { view: { borderWidth: 1, borderStyle: 'solid', borderColor: t.line }, text: {} },
     xs: { view: { width: nativeMetrics.spacing * 6, height: nativeMetrics.spacing * 6 }, text: {} },
     sm: { view: { width: nativeMetrics.spacing * 8, height: nativeMetrics.spacing * 8 }, text: {} },
     defaultSize: {

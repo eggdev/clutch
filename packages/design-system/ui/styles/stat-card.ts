@@ -1,4 +1,4 @@
-import { color, radius, space, weight } from '@repo/design-system/ui/tokens.stylex';
+import { color, radius, shadow, space, weight } from '@repo/design-system/ui/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
 
 export const statCard = stylex.create({
@@ -9,15 +9,22 @@ export const statCard = stylex.create({
     borderWidth: 1,
     borderStyle: 'solid',
     borderRadius: radius.control,
+    boxShadow: shadow.card,
   },
   content: { padding: space[5] },
   row: { display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' },
   text: { display: 'flex', flexDirection: 'column', gap: space[1] },
-  label: { color: color.fgMuted, fontSize: 'calc(var(--spacing) * 3.5)' },
+  label: {
+    color: color.fgMuted,
+    fontSize: 'calc(var(--spacing) * 3.5)',
+    lineHeight: space[5],
+  },
   value: {
     color: color.fg,
     fontSize: space[6],
     fontWeight: weight.semibold,
+    fontVariantNumeric: 'tabular-nums',
+    lineHeight: space[8],
     letterSpacing: 'var(--tracking-tight)',
   },
   icon: {
@@ -39,16 +46,19 @@ export const statCard = stylex.create({
     paddingInline: 'calc(var(--spacing) * 1.5)',
     fontSize: space[3],
     fontWeight: weight.medium,
+    fontVariantNumeric: 'tabular-nums',
+    lineHeight: space[4],
   },
   up: { backgroundColor: 'var(--trend-up-tint)', color: 'var(--trend-up)' },
   down: { backgroundColor: 'var(--trend-down-tint)', color: color.errorFg },
   neutral: { backgroundColor: color.press, color: color.fgMuted },
-  description: { color: color.fgMuted, fontSize: space[3] },
+  description: { color: color.fgMuted, fontSize: space[3], lineHeight: space[4] },
 });
 
 /** Native overrides read by the style generator. @public */
 export const statCardNative = {
-  value: { letterSpacing: 'calc(var(--spacing) * -0.12)' },
+  value: { letterSpacing: 'calc(var(--spacing) * -0.12)', fontVariantNumeric: null },
+  change: { fontVariantNumeric: null },
   row: { flexDirection: 'row' },
   details: { flexDirection: 'row' },
 } as const;

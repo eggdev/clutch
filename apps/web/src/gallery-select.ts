@@ -62,9 +62,6 @@ const Demo = Html.component({
                 s.label('vegetables', {}, 'Vegetables'),
                 ...vegetables.map((f) => s.item({ value: f.value })),
               ),
-              ...Array.from({ length: 12 }, (_, i) =>
-                s.item({ value: `scroll-${i}`, className: '' }, `Scroll option ${i + 1}`),
-              ),
             ),
           ],
         }),

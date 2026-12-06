@@ -8,7 +8,14 @@ export const buttonGroup = stylex.create({
   attached: { borderRadius: 'calc(var(--spacing) * 2.5)' },
   detached: { gap: space[2] },
   item: { display: 'contents' },
-  joined: { position: 'relative', zIndex: { default: 0, ':focus-visible': 10, ':hover': 10 } },
+  joined: {
+    position: 'relative',
+    zIndex: {
+      default: 0,
+      ':focus-visible': 10,
+      ':hover': { default: null, '@media (hover: hover)': 10 },
+    },
+  },
   square: {
     borderTopLeftRadius: 0,
     borderTopRightRadius: 0,

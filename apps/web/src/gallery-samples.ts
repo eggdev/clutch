@@ -34,10 +34,9 @@ import * as stylex from '@stylexjs/stylex';
 import type { View } from 'effect/ui';
 import type { Html } from 'effect/ui/html';
 
-import { galleryAdvancedPie } from '@/src/gallery-advanced-pie';
 import { galleryAvatar } from '@/src/gallery-avatar';
 import { galleryAvatarGroup } from '@/src/gallery-avatar-group';
-import { galleryCharts } from '@/src/gallery-charts';
+import { galleryChartPorts } from '@/src/gallery-chart-ports';
 import { galleryChecks } from '@/src/gallery-checks';
 import { galleryChoiceGroups } from '@/src/gallery-choice-groups';
 import { galleryClipboard } from '@/src/gallery-clipboard';
@@ -67,6 +66,7 @@ import { galleryTable } from '@/src/gallery-table';
 import { galleryTabs } from '@/src/gallery-tabs';
 import { galleryTimeline } from '@/src/gallery-timeline';
 import { galleryTypography } from '@/src/gallery-typography';
+import { galleryUiPorts } from '@/src/gallery-ui-ports';
 
 const layout = stylex.create({
   groups: { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 24 },
@@ -118,7 +118,6 @@ export function gallerySamples<M>(
     ...galleryIxIconTile(h),
     ...galleryGauge(h),
     ...galleryClipboard(h),
-    ...galleryAdvancedPie(h),
     ...galleryTabs(h),
     ...galleryPagination(h),
     ...galleryOnboarding(h),
@@ -126,7 +125,8 @@ export function gallerySamples<M>(
     ...galleryChecks(h),
     ...galleryFields(h),
     ...galleryChoiceGroups(h),
-    ...galleryCharts(h),
+    ...galleryChartPorts(h),
+    ...galleryUiPorts(h),
     alert: () =>
       h.div
         .class(stylex.props(layout.column).className)
@@ -381,7 +381,8 @@ export function gallerySamples<M>(
             variant: 'outline',
             pressed,
             onPressedChange,
-            attrs: { 'aria-label': pressed ? 'Controlled: on' : 'Controlled: off' },
+            // The name starts with the source's `Toggle controlled` and contains the visible text (WCAG 2.5.3).
+            attrs: { 'aria-label': `Toggle ${pressed ? 'Controlled: on' : 'Controlled: off'}` },
             children: [pressed ? 'Controlled: on' : 'Controlled: off'],
           }),
         ),

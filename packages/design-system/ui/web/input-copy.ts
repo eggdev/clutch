@@ -1,7 +1,7 @@
 import type { InputCopyOptions } from '@repo/design-system/ui/clipboard-options';
 import { copy } from '@repo/design-system/ui/styles/copy.stylex';
 import { CopyButton } from '@repo/design-system/ui/web/copy-button';
-import { Input } from '@repo/design-system/ui/web/input';
+import { inputCopy } from '@repo/design-system/ui/web/internal/input-copy.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { Effect } from 'effect';
 import { Component, Mount } from 'effect/ui';
@@ -23,7 +23,7 @@ const SelectOnFocus = Mount.make('InputCopySelectOnFocus', { args: {} }, (node: 
 
 export function InputCopy<M>(h: Html.H<M>, options: InputCopyOptions) {
   const id = options.id ?? `input-copy-${options.key}`;
-  let input = Input(h, { disabled: options.disabled })
+  let input = h.input
     .attrs({
       id,
       type: 'text',
@@ -31,14 +31,18 @@ export function InputCopy<M>(h: Html.H<M>, options: InputCopyOptions) {
       readonly: '',
       'aria-label': options.label ?? 'Copyable value',
     })
-    .class(stylex.props(copy.input).className)
+    .disabled(options.disabled === true)
+    .class(stylex.props(inputCopy.input).className)
     .onMount(SelectOnFocus({}));
   for (const [name, value] of Object.entries(options.attrs ?? {})) {
     input = input.attr(name, value);
   }
-  return h.div.class(stylex.props(copy.root).className, options.className).children(
+  return h.div.class(stylex.props(inputCopy.root).className, options.className).children(
     options.label &&
-      h.label.attr('for', id).class(stylex.props(copy.label).className).children(options.label),
+      h.label
+        .attr('for', id)
+        .class(stylex.props(inputCopy.label).className)
+        .children(options.label),
     h.div.class(stylex.props(copy.field).className).children(
       input,
       CopyButton(h, {
@@ -47,10 +51,8 @@ export function InputCopy<M>(h: Html.H<M>, options: InputCopyOptions) {
         timeout: options.copiedTimeoutMs ?? 1800,
         ...(options.disabled === undefined ? {} : { disabled: options.disabled }),
         label: 'Copy to clipboard',
+        variant: 'inline',
         ...(options.writeText && { writeText: options.writeText }),
-        ...(stylex.props(copy.copyInside).className
-          ? { className: stylex.props(copy.copyInside).className }
-          : {}),
       }),
     ),
   );

@@ -9,6 +9,9 @@ const styles = stylex.create({
   row: { display: 'flex', alignItems: 'center', gap: 16 },
   command: { fontSize: 14, lineHeight: '20px' },
 });
+// The source's input-copy demo gives the page a clipboard that accepts every write, so the
+// copied state shows in a browser that denies clipboard access. The inputs here take the same writer.
+const acceptWrite = () => Promise.resolve();
 export function galleryClipboard<M>(h: Html.H<M>) {
   return {
     'copy-button': () =>
@@ -23,6 +26,9 @@ export function galleryClipboard<M>(h: Html.H<M>) {
     'input-copy': () =>
       h.div
         .class(stylex.props(styles.inputs).className)
-        .children(InputCopy(h, sample.apiKey), InputCopy(h, sample.repository)),
+        .children(
+          InputCopy(h, { ...sample.apiKey, writeText: acceptWrite }),
+          InputCopy(h, { ...sample.repository, writeText: acceptWrite }),
+        ),
   };
 }

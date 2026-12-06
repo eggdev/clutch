@@ -150,3 +150,22 @@ test('a locked drawer refuses Back, close presses and swipe dismissal', async ()
     ),
   );
 });
+
+test('a closed native snap drawer reopens at its first snap point', async () => {
+  await Effect.runPromise(
+    Effect.gen(function* () {
+      const play = yield* Play.make(Root, {});
+      yield* TestHost.settle;
+      yield* play.fire(labelled('Open snap points'), 'press');
+      yield* play.fire(labelled('Half'), 'press');
+      yield* play.expect(Locator.text('Snap: 0.6')).toExist();
+      yield* play.fire(labelled('Close'), 'press');
+      yield* TestHost.settle;
+      yield* play.fire(labelled('Open snap points'), 'press');
+      expect(Locator.textOf(play.root.get(Locator.text('Snap: '))).trim()).toBe('Snap: 200px');
+    }).pipe(
+      Effect.scoped,
+      Effect.provide(Layer.mergeAll(TestHost.layer(), TestDevice.layer('ios'))),
+    ),
+  );
+});

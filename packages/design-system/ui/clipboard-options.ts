@@ -5,6 +5,8 @@ export type CopyButtonOptions<M = never> = {
   readonly disabled?: boolean;
   readonly label?: string;
   readonly className?: string;
+  /** `inline` sits in the right edge of a field, without border or fill. Native always draws its own control. */
+  readonly variant?: 'bordered' | 'inline';
   readonly onClick?: () => M | undefined;
   readonly attrs?: Readonly<Record<string, string>>;
   readonly writeText?: (value: string) => Promise<unknown>;

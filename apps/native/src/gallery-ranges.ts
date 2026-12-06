@@ -16,6 +16,12 @@ import { range } from '@repo/design-system/ui/native/styles/range';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
+// The web demo draws one thumb per slider, as the source does. A touch range slider needs a
+// thumb for every value, so native draws them all.
+const allThumbs = <O extends { readonly defaultValue?: ReadonlyArray<number> }>(o: O) => ({
+  ...o,
+  thumbs: o.defaultValue?.length ?? 1,
+});
 const Demo = Native.component({ ...rangeGallerySpec, reads: nativeThemeReads }).make({
   ...rangeGalleryState,
   view: (h, m) => {
@@ -64,12 +70,12 @@ const Demo = Native.component({ ...rangeGallerySpec, reads: nativeThemeReads }).
           ...samples.before.map((o) => Slider(h, o)),
           column.children(Slider(h, samples.controlled), summary(`Value: ${m.values[0]}`)),
           column.children(
-            Slider(h, samples.multiple),
+            Slider(h, { ...samples.multiple, thumbs: samples.multiple.value.length }),
             summary(`Range: ${m.range.join(', ')} (committed ${m.committed})`),
           ),
-          ...samples.after.map((o) => Slider(h, o)),
+          ...samples.after.map((o) => Slider(h, allThumbs(o))),
           vertical.children(samples.vertical.map((o) => Slider(h, o))),
-          form.children(Slider(h, samples.form)),
+          form.children(Slider(h, allThumbs(samples.form))),
         );
       }
     }

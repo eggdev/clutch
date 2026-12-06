@@ -63,4 +63,12 @@ export const badge = (t: NativePalette) =>
       },
       text: { color: t.fg },
     },
+    dot: {
+      view: {
+        width: nativeMetrics.spacing * 1.5,
+        height: nativeMetrics.spacing * 1.5,
+        borderRadius: nativeMetrics.radiusPill,
+      },
+      text: {},
+    },
   }) as const;

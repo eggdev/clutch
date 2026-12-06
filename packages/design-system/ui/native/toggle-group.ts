@@ -17,6 +17,7 @@ export function ToggleGroup<M, R = never>(
 ) {
   const props = toggleProps(options);
   const single = props.mode === 'single';
+  const toolbar = options.variant === 'toolbar';
   const styles = choice(h.reads.theme);
   return ChoiceControl(h, {
     key: options.key,
@@ -34,12 +35,18 @@ export function ToggleGroup<M, R = never>(
             .style({
               ...styles.toggles.view,
               ...(options.spacing === '0' && styles.together.view),
+              ...(toolbar && styles.toolbarRoot.view),
             }),
         item: (value, opt = {}) => {
           const checked = p.values.includes(value);
           const disabled = options.disabled === true || opt.disabled === true;
           return h.text
-            .style({ ...styles.toggle.text, ...(checked && styles.on.text) })
+            .style({
+              ...styles.toggle.text,
+              ...(toolbar && styles.toolbarItem.text),
+              ...(checked && styles.on.text),
+              ...(toolbar && checked && styles.toolbarOn.text),
+            })
             .forward((label) =>
               p
                 .button(h.view, value, disabled)
@@ -47,11 +54,17 @@ export function ToggleGroup<M, R = never>(
                 .prop('accessibilityRole', single ? 'radio' : 'togglebutton')
                 .prop('accessibilityLabel', opt.attrs?.['aria-label'] ?? opt.label)
                 .prop('accessibilityState', { checked, disabled })
-                .style({ ...styles.toggle.view, ...(disabled && styles.disabled.view) })
+                .style({
+                  ...styles.toggle.view,
+                  ...(toolbar && styles.toolbarItem.view),
+                  ...(disabled && styles.disabled.view),
+                })
                 .children(
-                  h.view
-                    .prop('accessible', false)
-                    .style({ ...styles.indicator.view, ...(checked && styles.checked.view) }),
+                  h.view.prop('accessible', false).style({
+                    ...styles.indicator.view,
+                    ...(toolbar && styles.toolbarIndicator.view),
+                    ...(checked && styles.checked.view),
+                  }),
                   label,
                 ),
             );

@@ -25,6 +25,7 @@ export function NativeSelect<M, R = never>(h: Html.H<M>, options: NativeSelectOp
       options.className,
     )
     .attrs(options.attrs ?? {})
+    .attr('aria-invalid', options.error ? 'true' : undefined)
     .disabled(options.disabled === true);
 
   const controlled = options.value === undefined ? select : select.value(options.value);

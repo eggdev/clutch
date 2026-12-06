@@ -13,8 +13,10 @@ import {
   pieTrend,
 } from '@repo/design-system/ui/pie-chart';
 import type { PieScene } from '@repo/design-system/ui/pie-chart';
+import { selectCheck } from '@repo/design-system/ui/select-state';
 import { card } from '@repo/design-system/ui/styles/card';
 import { select } from '@repo/design-system/ui/styles/select';
+import { selectInput } from '@repo/design-system/ui/styles/select-input';
 import {
   Card,
   CardDescription,
@@ -23,6 +25,8 @@ import {
   CardTitle,
 } from '@repo/design-system/ui/web/card';
 import { Icon } from '@repo/design-system/ui/web/icon';
+import { selectOpening } from '@repo/design-system/ui/web/internal/select-opening';
+import { selectList } from '@repo/design-system/ui/web/internal/select.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 import { Select } from 'effect/ui/kit';
@@ -52,7 +56,7 @@ const styles = stylex.create({
   svg: { width: '100%', height: '100%', overflow: 'visible', display: 'block' },
   label: { pointerEvents: 'none', fill: 'var(--fg)' },
   inside: { fill: 'var(--bg)' },
-  centerValue: { fontSize: 30, fontWeight: 700 },
+  centerValue: { fontSize: 30, fontWeight: 600 },
   muted: { fill: 'var(--fg-muted)' },
   footer: { flexDirection: 'column', gap: 8, fontSize: 14, lineHeight: 1 },
   trend: { display: 'flex', alignItems: 'center', gap: 8, fontWeight: 500 },
@@ -80,7 +84,9 @@ const styles = stylex.create({
     zIndex: 1,
     pointerEvents: 'none',
     whiteSpace: 'nowrap',
-    border: '1px solid var(--line)',
+    borderWidth: 1,
+    borderStyle: 'solid',
+    borderColor: 'var(--line)',
     borderRadius: 10,
     backgroundColor: 'var(--bg)',
     paddingBlock: 8,
@@ -97,12 +103,12 @@ const styles = stylex.create({
     height: 28,
     minHeight: 28,
     borderRadius: 8,
+    borderColor: 'var(--line)',
     fontSize: 12,
     paddingInline: 10,
   },
   swatch: { height: 12, width: 12, borderRadius: 2, flexShrink: 0 },
-  option: { display: 'flex', alignItems: 'center', gap: 8, fontSize: 12 },
-  popup: { zIndex: 2 },
+  option: { display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, lineHeight: '16px' },
 });
 
 function monthSelect<M>(
@@ -121,7 +127,18 @@ function monthSelect<M>(
       );
   return Select(h, {
     key: 'month',
-    props: { value, open, items: monthOptions, placeholder: 'Select month' },
+    props: {
+      value,
+      open,
+      items: monthOptions,
+      placeholder: 'Select month',
+      // The source's popup hangs 4px under the trigger, flush with its right edge.
+      alignItemWithTrigger: false,
+      side: 'bottom',
+      align: 'end',
+      sideOffset: 4,
+      collisionPadding: 10,
+    },
     onEmit: {
       Picked: ({ value: picked }) => (typeof picked === 'string' ? change(picked) : undefined),
       RequestedOpen: () => setOpen(true),
@@ -135,27 +152,42 @@ function monthSelect<M>(
         s
           .trigger(
             h.button
+              .attr('type', 'button')
               .attr('aria-label', 'Select a value')
               .class(stylex.props(select.trigger, styles.select).className),
           )
           .children(inner(monthOption(value)), Icon(h, { icon: ChevronDown, size: 14 })),
         s.mounted &&
-          s
-            .positioner(h.div.class(stylex.props(select.positioner, styles.popup).className))
+          h.div
+            .class(stylex.props(selectInput.scope).className)
+            .onMount(selectOpening())
             .children(
-              s.popup(h.div.class(stylex.props(select.popup).className)).children(
-                s.list(h.div).children(
-                  monthOptions.map((m) =>
-                    s
-                      .item({
-                        value: m.value,
-                        element: h.div.key(m.value).class(stylex.props(select.option).className),
-                      })
-                      .children(
-                        s.itemText(h.div).children(inner(m)),
-                        s.itemIndicator({ element: h.span, value: m.value })?.children('✓'),
+              s.backdrop(h.div.class(stylex.props(selectInput.backdrop).className)),
+              s.positioner(h.div.class(stylex.props(selectInput.positioner).className)).children(
+                s.popup(h.div.class(stylex.props(selectInput.popup).className)).children(
+                  s
+                    .list(h.div.class(stylex.props(selectInput.list, selectList.list).className))
+                    .children(
+                      monthOptions.map((m) =>
+                        s
+                          .item({
+                            value: m.value,
+                            element: h.div
+                              .key(m.value)
+                              .class(stylex.props(selectInput.item).className),
+                          })
+                          .children(
+                            h.span
+                              .class(stylex.props(selectInput.itemMark).className)
+                              .children(
+                                s
+                                  .itemIndicator({ element: h.span, value: m.value })
+                                  ?.children(Icon(h, { icon: selectCheck, size: 16 })),
+                              ),
+                            s.itemText(h.div).children(inner(m)),
+                          ),
                       ),
-                  ),
+                    ),
                 ),
               ),
             ),

@@ -108,3 +108,33 @@ test('web pagination changes pages and disables the previous link at the first p
     ) as Effect.Effect<void, unknown, never>,
   );
 });
+
+test('web pagination gallery steps through pages and stays inside the first and last', async () => {
+  await Effect.runPromise(
+    Effect.scoped(
+      Effect.gen(function* () {
+        const play = yield* HtmlPlay.make(Gallery, {});
+        const current = () => play.root.text();
+        yield* play.click(HtmlLocator.role('link', { name: '3' }));
+        expect(current()).toContain('Page 3 of 5');
+        yield* play.click(HtmlLocator.role('link', { name: 'Go to next page' }));
+        expect(current()).toContain('Page 4 of 5');
+        yield* play.click(HtmlLocator.role('link', { name: '5' }));
+        expect(current()).toContain('Page 5 of 5');
+        expect(play.root.get(HtmlLocator.role('link', { name: '5' })).attrs?.['aria-current']).toBe(
+          'page',
+        );
+        yield* play.click(HtmlLocator.role('link', { name: 'Go to next page' }));
+        expect(current()).toContain('Page 5 of 5');
+        yield* play.click(HtmlLocator.role('link', { name: '1' }));
+        yield* play.click(HtmlLocator.role('link', { name: 'Go to previous page' }));
+        expect(current()).toContain('Page 1 of 5');
+        expect(
+          play.root.get(HtmlLocator.role('link', { name: 'Go to previous page' })).attrs?.[
+            'aria-disabled'
+          ],
+        ).toBeUndefined();
+      }).pipe(Effect.provide(Layer.mergeAll(TestHost.layer()))),
+    ) as Effect.Effect<void, unknown, never>,
+  );
+});

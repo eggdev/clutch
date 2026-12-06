@@ -46,6 +46,67 @@ export function RadioGroup<M, R = never>(
           const checked = p.values.includes(value);
           const disabled = options.disabled === true || opt.disabled === true;
           const state = checked ? 'checked' : 'unchecked';
+          if (options.variant === 'card') {
+            // The card is the radio button, so the whole card is the hit area. Its title names
+            // it and its description describes it.
+            const titleId = h.id(`${options.key}-${value}-title`);
+            const descriptionId = h.id(`${options.key}-${value}-description`);
+            return p
+              .button(h.button, value, disabled)
+              .class(
+                stylex.props(choice.card, checked && choice.cardOn, disabled && choice.disabled)
+                  .className,
+                opt.className,
+              )
+              .attrs({
+                type: 'button',
+                role: 'radio',
+                'aria-checked': checked ? 'true' : 'false',
+                'aria-labelledby': titleId,
+                'aria-describedby': opt.description === undefined ? undefined : descriptionId,
+                'data-choice-item': '',
+                'data-state': state,
+                'data-disabled': disabled ? '' : undefined,
+                id: opt.id,
+                value,
+                tabindex: '-1',
+                ...opt.attrs,
+              })
+              .disabled(disabled)
+              .onMount(
+                CheckboxInput({
+                  type: 'radio',
+                  checked,
+                  mixed: false,
+                  disabled,
+                  required: options.required === true,
+                  name: options.name,
+                  value,
+                }),
+              )
+              .children(
+                h.span
+                  .attr('aria-hidden', 'true')
+                  .class(stylex.props(choice.radio).className)
+                  .children(
+                    h.span
+                      .attr('data-state', state)
+                      .class(stylex.props(choice.dot, checked && choice.checked).className),
+                  ),
+                h.span.class(stylex.props(choice.cardCopy).className).children(
+                  h.span
+                    .id(titleId)
+                    .class(stylex.props(choice.cardTitle).className)
+                    .children(opt.label ?? ''),
+                  opt.description === undefined
+                    ? null
+                    : h.span
+                        .id(descriptionId)
+                        .class(stylex.props(choice.cardDescription).className)
+                        .children(opt.description),
+                ),
+              );
+          }
           return p
             .button(h.button, value, disabled)
             .class(stylex.props(choice.radio, disabled && choice.disabled).className, opt.className)

@@ -66,6 +66,7 @@ export const select = stylex.create({
     lineHeight: 'var(--text-body--line-height)',
     color: 'var(--fg)',
     outlineStyle: 'none',
+    boxShadow: { default: null, ':focus-visible': 'var(--elevation-focus)' },
     backgroundColor: {
       default: null,
       ':hover': { default: null, '@media (hover: hover)': 'var(--hover)' },

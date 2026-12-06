@@ -41,11 +41,30 @@ export function RadioGroup<M, R = never>(
             .prop('accessibilityRole', 'radio')
             .prop('nativeID', opt.id)
             .prop('accessibilityLabel', opt.attrs?.['aria-label'] ?? opt.label)
-            .prop('accessibilityHint', opt.attrs?.['aria-description'])
+            .prop('accessibilityHint', opt.attrs?.['aria-description'] ?? opt.description)
             .prop('accessibilityState', { checked, disabled })
             .prop('hitSlop', { top: 6, bottom: 6, left: 6, right: 6 });
           const dot = h.view.style({ ...styles.dot.view, ...(checked && styles.checked.view) });
           const circle = { ...styles.radio.view, ...(disabled && styles.disabled.view) };
+          if (options.variant === 'card') {
+            return press
+              .style({
+                ...styles.card.view,
+                ...(checked && styles.cardOn.view),
+                ...(disabled && styles.disabled.view),
+              })
+              .children(
+                h.view.style(circle).children(dot),
+                h.view
+                  .style(styles.cardCopy.view)
+                  .children(
+                    h.text.style(styles.cardTitle.text).children(opt.label ?? ''),
+                    opt.description === undefined
+                      ? null
+                      : h.text.style(styles.cardDescription.text).children(opt.description),
+                  ),
+              );
+          }
           return opt.label === undefined
             ? press.style(circle).children(dot)
             : press

@@ -44,6 +44,7 @@ const Control = Html.component(formSpec).make({
   parts: (p, model) => ({
     state: () => model,
     id: p.id('form'),
+    submitting: p.props.submitting === true,
     root: p.part('form', (b) =>
       b
         .attr('novalidate', '')
@@ -54,7 +55,14 @@ const Control = Html.component(formSpec).make({
       b.on('input', ({ value }) => formMessage.Changed({ name, value })),
     ),
     textarea: p.part('textarea', (b, name: string) =>
-      b.on('input', ({ value }) => formMessage.Changed({ name, value })),
+      b
+        .on('input', ({ value }) => formMessage.Changed({ name, value }))
+        .on(
+          'keydown',
+          ({ key, meta, ctrl, composing }) =>
+            (meta || ctrl) && key === 'Enter' && !composing ? formMessage.Submitted() : undefined,
+          { preventDefault: true },
+        ),
     ),
     reset: p.part('button', (b) => b.attr('type', 'button').on('click', formMessage.Reset())),
   }),
@@ -72,9 +80,14 @@ function context<M>(h: Html.H<M>, p: Parts) {
     errors: p.state().errors,
     isSubmitted: p.state().isSubmitted,
     isSubmitSuccessful: p.state().isSubmitSuccessful,
+    submitting: p.submitting,
     root: (el: Element<M, 'form'> = h.form) => p.root(el),
     resetButton: (el: Element<M, 'button'> = h.button) => p.reset(el),
-    submitButton: (el: Element<M, 'button'> = h.button) => el.attr('type', 'submit'),
+    submitButton: (el: Element<M, 'button'> = h.button) =>
+      el
+        .attr('type', 'submit')
+        .attr('aria-busy', p.submitting ? 'true' : undefined)
+        .disabled(p.submitting),
     field: (name: string) => {
       const ids = fieldIds(p.id, name);
       const error = p.state().errors[name];
@@ -114,6 +127,7 @@ function context<M>(h: Html.H<M>, p: Parts) {
           (error ?? o.children)
             ? h.p
                 .id(ids.formMessageId)
+                .attrs({ role: error ? 'alert' : undefined, 'aria-live': 'polite' })
                 .class(stylex.props(field.message).className, o.className)
                 .children(error ?? o.children)
             : undefined,

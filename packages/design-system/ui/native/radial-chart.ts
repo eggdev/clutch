@@ -9,199 +9,136 @@ import {
   CardHeader,
   CardTitle,
 } from '@repo/design-system/ui/native/card';
+import { Icon } from '@repo/design-system/ui/native/icon';
+import { chartSurface as surface } from '@repo/design-system/ui/native/internal/chart-svg';
 import {
-  chartSurface as surface,
-  chartPath as path,
-  chartText as textAt,
-} from '@repo/design-system/ui/native/internal/chart-svg';
-import {
-  locateChartTouch,
   chartTouchSurface,
+  locateChartTouch,
 } from '@repo/design-system/ui/native/internal/chart-touch';
+import {
+  radialShapes,
+  radialTooltipView,
+} from '@repo/design-system/ui/native/internal/radial-plot';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
+import { radialBehavior, radialMessages, radialSpec } from '@repo/design-system/ui/radial-chart';
 import {
-  radialBehavior,
   radialChartGeometry,
-  radialFocusCount,
-  radialHasTooltip,
-  radialHit,
-  radialMessages,
-  radialSpec,
+  radialHover,
+  radialKeyStep,
+  radialSummary,
   radialTooltip,
-} from '@repo/design-system/ui/radial-chart';
+} from '@repo/design-system/ui/radial-chart-geometry';
+import type { RadialChartGeometry } from '@repo/design-system/ui/radial-chart-geometry';
+import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
+import { TrendingUp } from 'lucide';
 
-const Message = UiSchema.TaggedEnum({ ...radialMessages });
+const Message = UiSchema.TaggedEnum({
+  ...radialMessages,
+  Touched: { x: Schema.Number, y: Schema.Number },
+  Located: { x: Schema.Number, y: Schema.Number },
+});
 
-function radialOptions(props: {
-  readonly name: RadialChartOptions['name'];
-  readonly width?: number | undefined;
-  readonly height?: number | undefined;
-  readonly data?: RadialChartOptions['data'] | undefined;
-}): RadialChartOptions {
-  return {
-    name: props.name,
-    ...(props.width === undefined ? {} : { width: props.width }),
-    ...(props.height === undefined ? {} : { height: props.height }),
-    ...(props.data === undefined ? {} : { data: props.data }),
-  };
-}
-type RadialMessageType = typeof Message.Type;
+type Inspect = { readonly index: number; readonly x: number; readonly y: number };
+const frame = { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 } as const;
 
-function view(h: ThemedH<RadialMessageType>, options: RadialChartOptions, focused: number) {
-  const scene = radialChartGeometry(options.name, options);
-  const interactive = radialHasTooltip(options.name);
-  const tip = interactive ? radialTooltip(scene, focused) : undefined;
+function plot(h: ThemedH<typeof Message.Type>, scene: RadialChartGeometry, model: Inspect) {
   const t = h.reads.theme;
-  return Card(h).children(
-    CardHeader(h).children(
-      CardTitle(h).children(scene.title),
-      CardDescription(h).children('January - June 2024'),
-    ),
-    CardContent(h).children(
-      h.view
-        .style({
-          width: scene.width,
-          maxWidth: '100%',
-          aspectRatio: 1,
-          alignSelf: 'center',
-          position: 'relative',
-        })
-        .children(
-          surface
-            .style({ position: 'absolute', inset: 0 })
-            .prop('vbWidth', scene.width)
-            .prop('vbHeight', scene.height)
-            .prop('bbWidth', '100%')
-            .prop('bbHeight', '100%')
-            .children(
-              scene.rings.map((ring) =>
-                path
-                  .key(`ring-${ring.radius}`)
-                  .prop(
-                    'd',
-                    `M ${ring.cx - ring.radius},${ring.cy} a ${ring.radius},${ring.radius} 0 1,0 ${ring.radius * 2},0 a ${ring.radius},${ring.radius} 0 1,0 ${-ring.radius * 2},0`,
-                  )
-                  .prop('fill', 'none')
-                  .prop('stroke', t.line),
-              ),
-              scene.arcs.map((arc) =>
-                path.key(arc.label).prop('d', arc.path).prop('fill', arc.color),
-              ),
-              scene.labels.map((label) =>
-                textAt(
-                  label.x,
-                  label.y,
-                  label.text,
-                  label.color,
-                  'middle',
-                  12,
-                  'normal',
-                  'middle',
-                ).key(label.text),
-              ),
-              scene.centerLabel && [
-                textAt(
-                  scene.cx,
-                  scene.cy - 5,
-                  String(scene.centerLabel.value),
-                  t.fg,
-                  'middle',
-                  24,
-                  'bold',
-                  'middle',
-                ),
-                textAt(
-                  scene.cx,
-                  scene.cy + 18,
-                  scene.centerLabel.text,
-                  t.fgMuted,
-                  'middle',
-                  12,
-                  'normal',
-                  'middle',
-                ),
-              ],
-            ),
-          interactive
-            ? h.view
-                .ref(chartTouchSurface)
-                .style({ position: 'absolute', inset: 0 })
-                .prop('accessible', true)
-                .prop('accessibilityRole', 'adjustable')
-                .prop('accessibilityLabel', scene.title)
-                .prop('accessibilityValue', {
-                  text: tip
-                    ? `${tip.label}: ${tip.value}`
-                    : scene.arcs.map((arc) => `${arc.label}: ${arc.value}`).join(', '),
-                })
-                .prop('accessibilityActions', [{ name: 'increment' }, { name: 'decrement' }])
-                .on('press', ({ x, y }) => Message.Touched({ x, y }))
-                .on('accessibilityAction', ({ actionName }) =>
-                  Message.Focus({
-                    index:
-                      (focused + (actionName === 'decrement' ? -1 : 1) + radialFocusCount(scene)) %
-                      radialFocusCount(scene),
-                  }),
-                )
-                .on('pointerMove', ({ offsetX, offsetY }) =>
-                  Message.Focus({ index: radialHit(scene, offsetX, offsetY) }),
-                )
-                .on('pointerLeave', Message.Focus({ index: -1 }))
-            : h.view
-                .style({ position: 'absolute', inset: 0 })
-                .prop('accessible', true)
-                .prop('accessibilityRole', 'image')
-                .prop(
-                  'accessibilityLabel',
-                  `${scene.title}. ${scene.arcs.map((arc) => `${arc.label}: ${arc.value}`).join(', ')}`,
-                ),
-          tip &&
-            h.view
-              .style({
-                position: 'absolute',
-                pointerEvents: 'none',
-                paddingHorizontal: 8,
-                paddingVertical: 6,
-                borderWidth: 1,
-                borderColor: t.line,
-                borderRadius: 8,
-                backgroundColor: t.bg,
-                ...(tip.right ? { right: scene.width - tip.x + 10 } : { left: tip.x + 10 }),
-                ...(tip.bottom ? { bottom: scene.height - tip.y + 10 } : { top: tip.y + 10 }),
-              })
-              .children(
-                h.text
-                  .style({ color: tip.color, fontFamily: nativeMetrics.fontFamily, fontSize: 12 })
-                  .children(`${tip.label}: ${tip.value}`),
-              ),
-        ),
-    ),
-    CardFooter(h).children(
-      h.text
-        .style({ fontFamily: nativeMetrics.fontFamily, fontSize: 14, color: t.fg })
-        .children('Trending up by 5.2% this month'),
-      h.text
-        .style({ fontFamily: nativeMetrics.fontFamily, fontSize: 14, color: t.fgMuted })
-        .children('Showing total visitors for the last 6 months'),
-    ),
-  );
+  const tip = radialTooltip(scene, model.index);
+  const summary = radialSummary(scene);
+  const interactive = scene.variant.tooltip !== undefined;
+  return h.view
+    .style({
+      position: 'relative',
+      width: scene.width,
+      maxWidth: '100%',
+      aspectRatio: 1,
+      alignSelf: 'center',
+    })
+    .children(
+      surface
+        .style(frame)
+        .prop('vbWidth', scene.width)
+        .prop('vbHeight', scene.height)
+        .prop('bbWidth', '100%')
+        .prop('bbHeight', '100%')
+        .children(radialShapes(scene, t)),
+      interactive
+        ? h.view
+            .ref(chartTouchSurface)
+            .style(frame)
+            .prop('accessible', true)
+            .prop('accessibilityRole', 'adjustable')
+            .prop('accessibilityLabel', scene.title)
+            .prop('accessibilityValue', {
+              text: tip ? tip.rows.map((row) => `${row.label} ${row.value}`).join(', ') : summary,
+            })
+            .prop('accessibilityActions', [{ name: 'increment' }, { name: 'decrement' }])
+            .on('press', ({ x, y }) => Message.Touched({ x, y }))
+            .on('accessibilityAction', ({ actionName }) => {
+              const step = radialKeyStep(
+                scene,
+                model.index,
+                actionName === 'decrement' ? 'ArrowLeft' : 'ArrowRight',
+              );
+              return step ? Message.Hover(step) : undefined;
+            })
+            .on('pointerMove', ({ offsetX, offsetY }) =>
+              Message.Hover(radialHover(scene, offsetX, offsetY)),
+            )
+            .on('pointerLeave', Message.Hover({ index: -1, x: 0, y: 0 }))
+        : h.view
+            .style(frame)
+            .prop('accessible', true)
+            .prop('accessibilityRole', 'image')
+            .prop('accessibilityLabel', `${scene.title}. ${summary}`),
+      tip && radialTooltipView(h, scene, tip, model),
+    );
 }
 
+const text = { fontFamily: nativeMetrics.fontFamily, fontSize: 14 } as const;
 const Chart = Native.component({ ...radialSpec, message: Message, reads: nativeThemeReads }).make({
   ...radialBehavior,
   update: {
     ...radialBehavior.update,
     Touched: ($, { x, y }) => $.run(locateChartTouch.make({ x, y })),
     Located: ($, { x, y }) => {
-      const scene = radialChartGeometry($.props.name, radialOptions($.props));
-      return $.evolve({ focused: radialHit(scene, x * scene.width, y * scene.height) });
+      const scene = radialChartGeometry($.props.name, $.props);
+      return $.evolve(radialHover(scene, x * scene.width, y * scene.height));
     },
   },
-  view: (h, model) => view(h, radialOptions(h.props), model.focused),
+  view: (h, model) => {
+    const scene = radialChartGeometry(h.props.name, h.props);
+    const t = h.reads.theme;
+    return Card(h).children(
+      CardHeader(h)
+        .style({ alignItems: 'center', paddingBottom: 0 })
+        .children(
+          CardTitle(h).children(scene.title),
+          CardDescription(h).children('January - June 2024'),
+        ),
+      CardContent(h)
+        .style({ paddingBottom: 0, ...(scene.variant.centered && { justifyContent: 'center' }) })
+        .children(plot(h, scene, model)),
+      CardFooter(h)
+        .style({ flexDirection: 'column', alignItems: 'center', gap: 8 })
+        .children(
+          h.view
+            .style({ flexDirection: 'row', alignItems: 'center', gap: 8 })
+            .children(
+              h.text
+                .style({ ...text, lineHeight: 14, fontWeight: '500', color: t.fg })
+                .children('Trending up by 5.2% this month'),
+              scene.variant.trendIcon && Icon(h, { icon: TrendingUp, size: 16 }),
+            ),
+          h.text
+            .style({ ...text, lineHeight: 14, color: t.fgMuted })
+            .children('Showing total visitors for the last 6 months'),
+        ),
+    );
+  },
 });
-
 export function RadialChart<M>(h: ThemedH<M>, options: RadialChartOptions) {
   return Chart(h, { key: options.name, props: options });
 }

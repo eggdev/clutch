@@ -9,10 +9,13 @@ import {
   profileSubmit,
 } from '@repo/application/ui/gallery-fields';
 import { button } from '@repo/design-system/ui/styles/button';
-import { Checkbox } from '@repo/design-system/ui/web/checkbox';
 import { Field } from '@repo/design-system/ui/web/field';
 import { Form } from '@repo/design-system/ui/web/form';
 import { Input } from '@repo/design-system/ui/web/input';
+import {
+  labelSampleCheckbox,
+  labelSampleInput,
+} from '@repo/design-system/ui/web/internal/label-sample';
 import { Label } from '@repo/design-system/ui/web/label';
 import { Textarea } from '@repo/design-system/ui/web/textarea';
 import * as stylex from '@stylexjs/stylex';
@@ -26,19 +29,6 @@ const layout = stylex.create({
   stack: { display: 'flex', flexDirection: 'column', gap: 8 },
   row: { display: 'flex', alignItems: 'center', gap: 8 },
   status: { fontSize: 14, lineHeight: '20px', color: 'var(--fg-muted)' },
-  input: {
-    height: 36,
-    width: 256,
-    maxWidth: '100%',
-    borderRadius: 'calc(var(--spacing) * 1.6)',
-    borderStyle: 'solid',
-    borderWidth: 1,
-    borderColor: 'var(--press)',
-    backgroundColor: 'transparent',
-    paddingInline: 12,
-    fontSize: 14,
-    lineHeight: '20px',
-  },
 });
 const Profile = Html.component(profileSpec).make({
   ...profileState,
@@ -86,25 +76,22 @@ const Profile = Html.component(profileSpec).make({
 export function galleryFields<M>(h: Html.H<M>) {
   return {
     label: () =>
-      h.div.class(stylex.props(layout.labels).className).children(
-        h.div
-          .class(stylex.props(layout.stack).className)
-          .children(
-            Label(h, { htmlFor: 'label-demo-email' }).children('Email'),
-            Input(h)
-              .id('label-demo-email')
-              .attrs({ type: 'email', placeholder: 'you@example.com' })
-              .class(stylex.props(layout.input).className),
-          ),
-        h.div.class(stylex.props(layout.row).className).children(
-          Checkbox(h, {
-            id: 'label-demo-off',
-            disabled: true,
-            attrs: { 'aria-label': 'Disabled checkbox' },
-          }),
-          Label(h, { htmlFor: 'label-demo-off', disabled: true }).children('Disabled checkbox'),
+      h.div
+        .class(stylex.props(layout.labels).className)
+        .children(
+          h.div
+            .class(stylex.props(layout.stack).className)
+            .children(
+              Label(h, { htmlFor: 'label-demo-email' }).children('Email'),
+              labelSampleInput(h, 'label-demo-email'),
+            ),
+          h.div
+            .class(stylex.props(layout.row).className)
+            .children(
+              labelSampleCheckbox(h, 'label-demo-off'),
+              Label(h, { htmlFor: 'label-demo-off', disabled: true }).children('Disabled checkbox'),
+            ),
         ),
-      ),
     field: () =>
       h.div.class(stylex.props(layout.group, layout.field).className).children(
         exampleFields.map((spec) =>

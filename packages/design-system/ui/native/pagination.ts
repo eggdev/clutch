@@ -26,7 +26,7 @@ function targetFor<M>(h: ThemedH<M>, options: PaginationLinkOptions<M>) {
   const disabled = options.disabled === true;
   const size = options.size ?? 'icon';
   const sizeStyles = {
-    default: { view: {}, text: {} },
+    default: s.sizeDefault,
     sm: s.sizeSm,
     lg: s.sizeLg,
     icon: s.sizeIcon,
@@ -78,7 +78,8 @@ export function PaginationPrevious<M>(h: ThemedH<M>, options: PaginationLinkOpti
   })
     .style({
       ...s.link.view,
-      ...s.previousNext.view,
+      ...s.sizeDefault.view,
+      ...s.previous.view,
       ...(options.isActive ? s.active.view : {}),
       ...(options.disabled ? s.disabled.view : {}),
     })
@@ -98,7 +99,8 @@ export function PaginationNext<M>(h: ThemedH<M>, options: PaginationLinkOptions<
   })
     .style({
       ...s.link.view,
-      ...s.previousNext.view,
+      ...s.sizeDefault.view,
+      ...s.next.view,
       ...(options.isActive ? s.active.view : {}),
       ...(options.disabled ? s.disabled.view : {}),
     })

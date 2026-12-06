@@ -68,17 +68,25 @@ const Navigation = Native.component({
 
 const NativeAuthScreen = AuthScreen.pipe(Component.provide(AuthClientNoop));
 
+const NotFoundMessage = UiSchema.TaggedEnum({ ClickedHome: {} });
 const NotFound = Native.component({
   name: 'NotFound',
   model: Schema.Null,
-  message: Schema.Never,
+  message: NotFoundMessage,
   reads: nativeThemeReads,
 }).make({
   init: () => null,
-  update: {},
+  update: {
+    ClickedHome: ($) => $.run(Router.push(AppRoute, AppRoute.Home()).pipe(Command.asNoop)),
+  },
   view: (h) =>
     Screen(h).children(
-      h.view.style({ padding: 32 }).children(Heading(h).children('Page not found')),
+      h.view
+        .style({ padding: 32, gap: 16, alignItems: 'flex-start' })
+        .children(
+          Heading(h).children('Page not found'),
+          Button(h, { label: 'Go home', onPress: NotFoundMessage.ClickedHome() }),
+        ),
     ),
 });
 
@@ -119,15 +127,19 @@ export const App = Native.component({
               entries: stack,
               transition: StackTransition.slide({ swipeBack: StackSwipe.swipeBack() }),
               screen: (s, { route }) =>
-                AppRoute.match(route, {
-                  Gallery: () => Gallery(s, {}),
-                  GalleryDemo: ({ params }) => Gallery(s, { props: { name: params.name } }),
-                  Home: () => Home(s, {}),
-                  Notes: ({ search }) => notesPage(s, search.space),
-                  SignIn: () => NativeAuthScreen(s, { key: 'sign-in', props: { mode: 'sign-in' } }),
-                  SignUp: () => NativeAuthScreen(s, { key: 'sign-up', props: { mode: 'sign-up' } }),
-                  NotFound: () => NotFound(s, {}),
-                }),
+                s.view.style({ flex: 1 }).children(
+                  AppRoute.match(route, {
+                    Gallery: () => Gallery(s, {}),
+                    GalleryDemo: ({ params }) => Gallery(s, { props: { name: params.name } }),
+                    Home: () => Home(s, {}),
+                    Notes: ({ search }) => notesPage(s, search.space),
+                    SignIn: () =>
+                      NativeAuthScreen(s, { key: 'sign-in', props: { mode: 'sign-in' } }),
+                    SignUp: () =>
+                      NativeAuthScreen(s, { key: 'sign-up', props: { mode: 'sign-up' } }),
+                    NotFound: () => NotFound(s, {}),
+                  }),
+                ),
             }),
           ),
       }),

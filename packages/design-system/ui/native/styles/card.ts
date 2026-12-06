@@ -59,4 +59,24 @@ export const card = (t: NativePalette) =>
       },
       text: {},
     },
+    row: {
+      view: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: nativeMetrics.spacing * 3,
+        paddingHorizontal: nativeMetrics.spacing * 3,
+        paddingVertical: nativeMetrics.spacing * 2.5,
+      },
+      text: {},
+    },
+    flat: { view: {}, text: {} },
+    compact: { view: { padding: nativeMetrics.spacing * 3 }, text: {} },
+    contentCompact: {
+      view: {
+        paddingHorizontal: nativeMetrics.spacing * 2.5,
+        paddingBottom: nativeMetrics.spacing * 2.5,
+        paddingTop: nativeMetrics.spacing * 2,
+      },
+      text: {},
+    },
   }) as const;

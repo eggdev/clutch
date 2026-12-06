@@ -10,6 +10,7 @@ import {
 import type { CheckboxOptions } from '@repo/design-system/ui/choice-options';
 import { Icon } from '@repo/design-system/ui/native/icon';
 import { checks } from '@repo/design-system/ui/native/styles/checkbox';
+import { choice } from '@repo/design-system/ui/native/styles/choice-group';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
@@ -28,6 +29,54 @@ export const CheckControl = Native.component({ ...checkSpec, reads: nativeThemeR
     const description = props.attrs?.['aria-description'];
     const labelNode =
       props.label === undefined ? null : h.text.style(styles.row.text).children(props.label);
+    const boxNode = () =>
+      h.view
+        .style({
+          ...styles.base.view,
+          ...styles.box.view,
+          ...(checked && styles.on.view),
+          ...(disabled && styles.disabled.view),
+        })
+        .children(
+          checked || mixed
+            ? Icon(h, {
+                size: 16,
+                strokeWidth: 24 / 7,
+                icon: [['path', { d: 'M3.43 10.29l6.86 6.86 10.29-10.29' }]],
+                color: checked ? colors.onAccent : colors.fg,
+              })
+            : null,
+        );
+    if (props.card === true) {
+      // The card is the press target: a tap anywhere on it toggles the box.
+      const cardStyles = choice(colors);
+      return Pressable(h, {
+        props: { disabled },
+        onPress: CheckMessage.Changed({ checked: !checked }),
+      })
+        .prop('accessible', true)
+        .prop('accessibilityRole', 'checkbox')
+        .prop('accessibilityLabel', label)
+        .prop('accessibilityHint', props.description)
+        .prop('nativeID', id)
+        .prop('accessibilityState', { checked: mixed ? 'mixed' : checked, disabled })
+        .style({
+          ...cardStyles.card.view,
+          ...(checked && cardStyles.cardOn.view),
+          ...(disabled && cardStyles.disabled.view),
+        })
+        .children(
+          boxNode(),
+          h.view
+            .style(cardStyles.cardCopy.view)
+            .children(
+              h.text.style(cardStyles.cardTitle.text).children(props.label ?? ''),
+              props.description === undefined
+                ? null
+                : h.text.style(cardStyles.cardDescription.text).children(props.description),
+            ),
+        );
+    }
     if (props.kind === 'switch') {
       const control = NativeSwitch(h, {
         props: {
@@ -66,26 +115,7 @@ export const CheckControl = Native.component({ ...checkSpec, reads: nativeThemeR
       .prop('accessibilityState', { checked: mixed ? 'mixed' : checked, disabled })
       .prop('hitSlop', { top: 8, right: 8, bottom: 8, left: 8 })
       .style(styles.row.view)
-      .children(
-        h.view
-          .style({
-            ...styles.base.view,
-            ...styles.box.view,
-            ...(checked && styles.on.view),
-            ...(disabled && styles.disabled.view),
-          })
-          .children(
-            checked || mixed
-              ? Icon(h, {
-                  size: 16,
-                  strokeWidth: 24 / 7,
-                  icon: [['path', { d: 'M3.43 10.29l6.86 6.86 10.29-10.29' }]],
-                  color: checked ? colors.onAccent : colors.fg,
-                })
-              : null,
-          ),
-        labelNode,
-      );
+      .children(boxNode(), labelNode);
   },
 });
 

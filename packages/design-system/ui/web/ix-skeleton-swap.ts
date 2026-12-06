@@ -1,0 +1,146 @@
+import type { IxSkeletonSwapOptions } from '@repo/design-system/ui/ix-skeleton-swap-options';
+import {
+  ixSkeletonSwapMessage,
+  ixSkeletonSwapSpec,
+  ixSkeletonSwapState,
+  skeletonLineWidth,
+} from '@repo/design-system/ui/ix-skeleton-swap-state';
+import { ixSkeletonSwap } from '@repo/design-system/ui/styles/ix-skeleton-swap';
+import { ixMediaWeb } from '@repo/design-system/ui/web/internal/ix-media.stylex';
+import { a11y } from '@repo/design-system/ui/web/internal/visually-hidden';
+import * as stylex from '@stylexjs/stylex';
+import { Effect, Queue, Stream } from 'effect';
+import { Mount } from 'effect/ui';
+import type { View } from 'effect/ui';
+import { Html } from 'effect/ui/html';
+
+const observeOverflow = Mount.makeStream('IxSkeletonSwapOverflow', { args: {} }, (node: unknown) =>
+  Stream.callback<typeof ixSkeletonSwapMessage.Type>((queue) =>
+    Effect.acquireRelease(
+      Effect.sync(() => {
+        if (!(node instanceof HTMLElement)) {
+          return null;
+        }
+        const check = () => {
+          Queue.offerUnsafe(
+            queue,
+            ixSkeletonSwapMessage.Scrollable({
+              value: node.scrollHeight - node.clientHeight > 1,
+            }),
+          );
+        };
+        check();
+        if (typeof ResizeObserver === 'undefined') {
+          return null;
+        }
+        const observer = new ResizeObserver(check);
+        observer.observe(node);
+        const inner = node.firstElementChild;
+        if (inner) {
+          observer.observe(inner);
+        }
+        return () => observer.disconnect();
+      }),
+      (cleanup) => Effect.sync(() => cleanup?.()),
+    ),
+  ),
+);
+
+const IxSkeletonSwapControl = Html.component(ixSkeletonSwapSpec).make({
+  ...ixSkeletonSwapState,
+  parts: (p, model) => ({
+    showSkeleton: model.visible,
+    busy: !p.props.ready,
+    scrollable: model.scrollable,
+    shell: p.part('div', (div) => div.onMount(observeOverflow({}))),
+  }),
+});
+
+/** Content that replaces a skeleton of the same height without a layout shift. */
+export function IxSkeletonSwap<M, R = never>(
+  h: Html.H<M>,
+  options: IxSkeletonSwapOptions<View.Content<M, R>>,
+) {
+  const {
+    key,
+    ready,
+    children,
+    lines = 3,
+    lineHeight = 21,
+    barHeight = 9,
+    reserve,
+    delay = 120,
+    minVisible = 380,
+    label,
+    skeleton,
+    className,
+  } = options;
+  const uid = h.id('skeleton-swap', key);
+  const box = reserve ?? lines * lineHeight;
+
+  return IxSkeletonSwapControl(h, {
+    key,
+    props: { ready, delay, minVisible },
+    view: (parts) => {
+      const show = parts.showSkeleton;
+      return parts
+        .shell(
+          h.div
+            .attrs({
+              'aria-busy': ready ? 'false' : 'true',
+              'aria-label': label,
+              tabindex: parts.scrollable ? '0' : undefined,
+              'data-state': show ? 'skeleton' : 'content',
+            })
+            .style({ height: `${box}px` })
+            .class(stylex.props(ixSkeletonSwap.root, ixMediaWeb.skeletonRoot).className, className),
+        )
+        .children(
+          h.div
+            .key('body')
+            .class(
+              stylex.props(
+                ixSkeletonSwap.body,
+                ixMediaWeb.skeletonBody,
+                show ? ixMediaWeb.skeletonBodyHidden : ixMediaWeb.skeletonBodyVisible,
+              ).className,
+            )
+            .children(children),
+          h.div
+            .key(`${uid}-skeleton`)
+            .attr('aria-hidden', 'true')
+            .class(
+              stylex.props(
+                ixSkeletonSwap.skeletonOverlay,
+                ixMediaWeb.skeletonLayer,
+                show ? ixMediaWeb.skeletonVisible : ixMediaWeb.skeletonHidden,
+              ).className,
+            )
+            .children(
+              skeleton ??
+                h.div.class(stylex.props(ixSkeletonSwap.lines).className).children(
+                  Array.from({ length: lines }, (_, i) =>
+                    h.div
+                      .key(`${uid}-line-${i}`)
+                      .class(stylex.props(ixSkeletonSwap.lineRow).className)
+                      .style({ height: `${lineHeight}px` })
+                      .children(
+                        h.div.class(stylex.props(ixSkeletonSwap.bar).className).style({
+                          height: `${barHeight}px`,
+                          width: `${skeletonLineWidth(i, lines)}%`,
+                        }),
+                      ),
+                  ),
+                ),
+            ),
+          label
+            ? h.span
+                .key('status')
+                .attr('role', 'status')
+                .class(stylex.props(a11y.hidden).className)
+                .children(ready ? `${label} loaded` : '')
+            : null,
+        );
+    },
+  });
+}

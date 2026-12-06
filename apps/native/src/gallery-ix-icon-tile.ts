@@ -5,6 +5,13 @@ import { Search, Star } from 'lucide';
 
 const variants = ['outline', 'elevated', 'soft', 'solid', 'frame'] as const;
 const sizes = ['xs', 'sm', 'default', 'lg', 'xl'] as const;
+const glyph = { xs: 14, sm: 16, default: 18, lg: 22, xl: 28 } as const;
+const glyphColor = <M>(h: ThemedH<M>, variant: (typeof variants)[number]) => {
+  if (variant === 'solid') {
+    return h.reads.theme.onAccent;
+  }
+  return variant === 'soft' ? h.reads.theme.accent : h.reads.theme.fg;
+};
 export function galleryIxIconTile<M>(h: ThemedH<M>) {
   return {
     'ix-icon-tile': () =>
@@ -20,24 +27,24 @@ export function galleryIxIconTile<M>(h: ThemedH<M>) {
                   .children(
                     Icon(h, {
                       icon: Star,
-                      size: { xs: 14, sm: 16, default: 18, lg: 22, xl: 28 }[size],
-                      color: variant === 'solid' ? h.reads.theme.onAccent : h.reads.theme.fg,
+                      size: glyph[size],
+                      color: glyphColor(h, variant),
                     }),
                   ),
               ),
               IconTile(h, { variant, radius: 'full' })
                 .key('full')
-                .children(Icon(h, { icon: Search, size: 16 })),
-              IconTile(h, { variant })
+                .children(Icon(h, { icon: Search, size: 18, color: glyphColor(h, variant) })),
+              IconTile(h, { variant, color: h.reads.theme.danger })
                 .key('tinted')
-                .children(Icon(h, { icon: Star, size: 16, color: h.reads.theme.danger })),
+                .children(Icon(h, { icon: Star, size: 18, color: h.reads.theme.danger })),
             ),
         ),
         h.view
           .style({ flexDirection: 'row', alignItems: 'center', gap: 16 })
           .children(
             IconTile(h, { variant: 'soft', size: 'lg' }).children(
-              Icon(h, { icon: Search, size: 20 }),
+              Icon(h, { icon: Search, size: 22, color: h.reads.theme.accent }),
             ),
           ),
       ),

@@ -21,6 +21,8 @@ const ChartModel = Schema.Struct({
   elapsed: Schema.Number,
   series: Series,
   hover: Schema.Int,
+  /** The drawn tooltip's measured size; 0 until it is measured. */
+  tip: Schema.Struct(Size),
 });
 export type ChartModel = typeof ChartModel.Type;
 export const chartMessages = {
@@ -31,6 +33,7 @@ export const chartMessages = {
   Series: { series: Series },
   Pointer: Point,
   Hover: { index: Schema.Int, ...Point },
+  TipSize: Size,
 };
 export const ChartMessage = UiSchema.TaggedEnum(chartMessages);
 export const chartSpec = {

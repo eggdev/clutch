@@ -12,7 +12,7 @@ export function Sheet<M, R = never>(
   return renderOverlay(h, 'sheet', options);
 }
 export function SheetHeader<M>(h: Html.H<M>, options: SurfacePartOptions = {}) {
-  return header(h, options);
+  return header(h, options, true);
 }
 export function SheetFooter<M>(h: Html.H<M>, options: SurfacePartOptions = {}) {
   return footer(h, options);

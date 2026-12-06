@@ -54,6 +54,7 @@ export const menu = stylex.create({
     fontSize: 'var(--text-label)',
     lineHeight: 'var(--text-label--line-height)',
     outlineStyle: 'none',
+    boxShadow: { default: null, ':focus-visible': 'var(--elevation-focus)' },
     backgroundColor: {
       default: null,
       ':hover': { default: null, '@media (hover: hover)': 'var(--hover)' },

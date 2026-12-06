@@ -26,14 +26,13 @@ export function Field<M>(h: Html.H<M>, options: FieldOptions<Control<M>>) {
             : optional &&
                 h.span.class(stylex.props(field.optional).className).children('(optional)'),
         ),
-      children
-        .attrs({
-          id,
-          'aria-describedby': error || description ? note : undefined,
-          'aria-invalid': error ? 'true' : undefined,
-          'aria-required': required ? 'true' : undefined,
-        })
-        .class(stylex.props(Boolean(error) && field.invalid).className),
+      children.attrs({
+        id,
+        'aria-describedby': error || description ? note : undefined,
+        'aria-invalid': error ? 'true' : undefined,
+        'aria-required': required ? 'true' : undefined,
+        'data-field-error': error ? '' : undefined,
+      }),
       error
         ? h.p
             .id(note)

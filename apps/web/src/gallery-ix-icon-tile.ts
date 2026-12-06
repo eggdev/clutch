@@ -1,4 +1,4 @@
-import { color } from '@repo/design-system/ui/tokens.stylex';
+import { space } from '@repo/design-system/ui/tokens.stylex';
 import { Icon } from '@repo/design-system/ui/web/icon';
 import { IconTile } from '@repo/design-system/ui/web/icon-tile';
 import * as stylex from '@stylexjs/stylex';
@@ -6,9 +6,8 @@ import type { Html } from 'effect/ui/html';
 import { Search, Star } from 'lucide';
 
 const layout = stylex.create({
-  column: { display: 'flex', flexDirection: 'column', gap: '16px' },
-  row: { display: 'flex', alignItems: 'center', gap: '16px' },
-  destructive: { color: color.danger },
+  column: { display: 'flex', flexDirection: 'column', gap: space[6] },
+  row: { display: 'flex', alignItems: 'center', gap: space[4] },
 });
 const variants = ['outline', 'elevated', 'soft', 'solid', 'frame'] as const;
 const sizes = ['xs', 'sm', 'default', 'lg', 'xl'] as const;
@@ -33,10 +32,10 @@ export function galleryIxIconTile<M>(h: Html.H<M>) {
               ),
               IconTile(h, { variant, radius: 'full' })
                 .key('full')
-                .children(Icon(h, { icon: Search, size: 16 })),
-              IconTile(h, { variant, className: stylex.props(layout.destructive).className })
+                .children(Icon(h, { icon: Search, size: 18 })),
+              IconTile(h, { variant, color: 'var(--danger)' })
                 .key('tinted')
-                .children(Icon(h, { icon: Star, size: 16 })),
+                .children(Icon(h, { icon: Star, size: 18 })),
             ),
         ),
         h.div.class(stylex.props(layout.row).className).children(
@@ -44,7 +43,7 @@ export function galleryIxIconTile<M>(h: Html.H<M>) {
             variant: 'soft',
             size: 'lg',
             element: h.a.attrs({ href: '#docs', 'aria-label': 'Search documentation' }),
-          }).children(Icon(h, { icon: Search, size: 20 })),
+          }).children(Icon(h, { icon: Search, size: 22 })),
         ),
       ),
   };

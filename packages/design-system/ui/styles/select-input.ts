@@ -121,7 +121,7 @@ export const selectInput = stylex.create({
     borderColor: {
       default: color.line,
       ':focus': color.fg,
-      ':hover': 'var(--select-hover-border)',
+      ':hover': { default: null, '@media (hover: hover)': 'var(--select-hover-border)' },
     },
     paddingLeft: space[3],
     paddingBlock: space[2],
@@ -205,6 +205,7 @@ export const selectInput = stylex.create({
     color: color.fg,
     fontSize: 'calc(var(--spacing) * 3.5)',
     outlineStyle: 'none',
+    boxShadow: { default: null, ':focus-visible': 'var(--shadow-ring)' },
     borderBottomWidth: 1,
     borderBottomStyle: 'solid',
     borderBottomColor: color.line,

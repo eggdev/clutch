@@ -22,6 +22,8 @@ export function IconButton<M>(h: Html.H<M>, options: IconButtonOptions<M, Target
       ).className,
       options.className,
     )
+    .attr('type', target === undefined ? 'button' : undefined)
+    .attr('aria-label', options.ariaLabel)
     .attr('aria-disabled', target && disabled ? 'true' : undefined)
     .attr('tabindex', target && disabled ? '-1' : undefined);
   if (target && disabled) {

@@ -1,0 +1,116 @@
+import { Pressable } from '@effect/ui-native/kit';
+import type { SchedulingColor } from '@repo/design-system/ui/event-calendar-options';
+import { Button } from '@repo/design-system/ui/native/button';
+import { Icon } from '@repo/design-system/ui/native/icon';
+import { IconButton } from '@repo/design-system/ui/native/icon-button';
+import { button } from '@repo/design-system/ui/native/styles/button';
+import { scheduling } from '@repo/design-system/ui/native/styles/scheduling';
+import type { ThemedH } from '@repo/design-system/ui/native/theme';
+import { ChevronLeft, ChevronRight } from 'lucide';
+
+type Styles = ReturnType<typeof scheduling>;
+type Part = { readonly view: object; readonly text: object };
+
+/** A text element's style: the layout of its box and the font. */
+export const textStyle = (...parts: ReadonlyArray<Part | false>) =>
+  Object.assign({}, ...parts.flatMap((part) => (part === false ? [] : [part.view, part.text])));
+
+export const fills = (st: Styles) =>
+  ({
+    1: st.color1.view,
+    2: st.color2.view,
+    3: st.color3.view,
+    4: st.color4.view,
+    5: st.color5.view,
+  }) as const;
+
+/** A small round swatch of a chart color. */
+export function dot<M>(h: ThemedH<M>, color: SchedulingColor) {
+  const st = scheduling(h.reads.theme);
+  return h.view
+    .prop('accessibilityElementsHidden', true)
+    .style({ ...st.dot.view, ...fills(st)[color] });
+}
+
+/** A pressable that reads as a button with a name and, when it can be selected, whether it is. */
+export function press<M>(h: ThemedH<M>, onPress: M, label: string, selected?: boolean) {
+  const pressable = Pressable(h, { onPress, props: { pressedStyle: { opacity: 0.8 } } })
+    .prop('accessible', true)
+    .prop('accessibilityRole', 'button')
+    .prop('accessibilityLabel', label);
+  return selected === undefined ? pressable : pressable.prop('accessibilityState', { selected });
+}
+
+/** The Today, Previous and Next controls, the title, then `views` and `extra` on the right. */
+export function toolbar<M>(
+  h: ThemedH<M>,
+  options: {
+    readonly title: string;
+    readonly today: M;
+    readonly step: (direction: number) => M;
+    readonly views: ReadonlyArray<{
+      readonly label: string;
+      readonly active: boolean;
+      readonly press: M;
+    }>;
+    readonly extra: ReadonlyArray<ReturnType<typeof Button<M>>>;
+  },
+) {
+  const st = scheduling(h.reads.theme);
+  const nav = (direction: number, label: string, icon: typeof ChevronLeft) =>
+    IconButton(h, { variant: 'ghost', size: 'sm', onPress: options.step(direction) })
+      .prop('accessibilityLabel', label)
+      .children(Icon(h, { icon, size: 16 }));
+  return h.view.style(st.toolbar.view).children(
+    h.view
+      .style(st.group.view)
+      .children(
+        Button(h, { variant: 'secondary', size: 'sm', label: 'Today', onPress: options.today }),
+        nav(-1, 'Previous', ChevronLeft),
+        nav(1, 'Next', ChevronRight),
+      ),
+    h.text
+      .style(textStyle(st.title))
+      .prop('accessibilityLiveRegion', 'polite')
+      .children(options.title),
+    h.view.style(st.group.view).children(
+      options.views.map((view) => {
+        const look = button(h.reads.theme);
+        const tone = view.active ? look.secondary : look.ghost;
+        return press(h, view.press, view.label, view.active)
+          .key(view.label)
+          .style({ ...look.base.view, ...tone.view, ...look.sm.view })
+          .children(
+            h.text.style({ ...look.base.text, ...tone.text, ...look.sm.text }).children(view.label),
+          );
+      }),
+    ),
+    ...options.extra,
+  );
+}
+
+/** The panel under a calendar or a chart that describes the event or the task being inspected. */
+export function detail<M>(
+  h: ThemedH<M>,
+  options: {
+    readonly color: SchedulingColor;
+    readonly title: string;
+    readonly lines: ReadonlyArray<string>;
+    readonly close: M;
+  },
+) {
+  const st = scheduling(h.reads.theme);
+  return h.view
+    .style(st.detail.view)
+    .prop('accessibilityLabel', `Details of ${options.title}`)
+    .children(
+      h.view
+        .style(st.detailHead.view)
+        .children(
+          dot(h, options.color),
+          h.text.style(textStyle(st.detailTitle)).children(options.title),
+          Button(h, { variant: 'ghost', size: 'sm', label: 'Close', onPress: options.close }),
+        ),
+      options.lines.map((line) => h.text.style(textStyle(st.detailMeta)).children(line)),
+    );
+}

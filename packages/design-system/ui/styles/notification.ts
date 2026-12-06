@@ -71,7 +71,10 @@ export const notification = stylex.create({
     borderWidth: 0,
     padding: 0,
     backgroundColor: color.transparent,
-    color: { default: color.fgMuted, ':hover': color.fg },
+    color: {
+      default: color.fgMuted,
+      ':hover': { default: null, '@media (hover: hover)': color.fg },
+    },
     cursor: 'pointer',
   },
 });

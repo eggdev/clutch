@@ -21,7 +21,13 @@ const styles = stylex.create({
   panel: { marginTop: 0, height: '100%', maxHeight: '97%' },
   snapActions: { display: 'flex', gap: 8, paddingInline: 24 },
   list: { flex: 1, overflowY: 'auto', paddingInline: 24, fontSize: 14, lineHeight: '20px' },
-  item: { borderBottomWidth: 1, borderBottomStyle: 'solid', paddingBlock: 12 },
+  item: {
+    borderBottomWidth: 1,
+    borderBottomStyle: 'solid',
+    borderBottomColor: 'var(--line)',
+    paddingBlock: 12,
+  },
+  snapList: { paddingTop: 16 },
   goal: { padding: 16, paddingBottom: 0, textAlign: 'center' },
   number: { fontSize: 72, fontWeight: '700', letterSpacing: '-0.05em', lineHeight: 1 },
   unit: { fontSize: 11.2, textTransform: 'uppercase', color: 'var(--fg-muted)' },
@@ -34,11 +40,16 @@ function renderDrawer<M>(
   snap: DrawerSnapPoint | null,
   onSnapPointChange: (value: DrawerSnapPoint | null) => M | undefined,
 ) {
-  const buttonControl = (label: string, small = false, onPress?: M) =>
-    Button(h, { label, variant: 'outline', size: small ? 'sm' : 'default', onPress });
-  const rowsView = () =>
+  const buttonControl = (label: string, small = false, onPress?: M, primary = false) =>
+    Button(h, {
+      label,
+      variant: primary ? 'primary' : 'outline',
+      size: small ? 'sm' : 'default',
+      onPress,
+    });
+  const rowsView = (padded = false) =>
     h.div
-      .class(stylex.props(styles.list).className)
+      .class(stylex.props(styles.list, padded && styles.snapList).className)
       .children(rows.map((row) => h.div.class(stylex.props(styles.item).className).children(row)));
   const flow = (children: Array<View.Input<M>>) =>
     h.span.style({ display: 'contents' }).children(...children);
@@ -73,7 +84,7 @@ function renderDrawer<M>(
                               .children('Calories/day'),
                           ),
                         DrawerFooter(h).children(
-                          buttonControl('Submit'),
+                          buttonControl('Submit', false, undefined, true),
                           d.close(buttonControl('Cancel')),
                         ),
                       ),
@@ -124,7 +135,7 @@ function renderDrawer<M>(
                         buttonControl('Full', true, onSnapPointChange?.(1)),
                         d.close(buttonControl('Close', true)),
                       ),
-                    rowsView(),
+                    rowsView(true),
                   ),
               ]),
           }),
@@ -144,7 +155,7 @@ function renderDrawer<M>(
                         key: 'nested',
                         view: (n) =>
                           flow([
-                            n.trigger(buttonControl('Open nested')),
+                            n.trigger(buttonControl('Open nested', false, undefined, true)),
                             n
                               .content({ className: 'mt-24 h-[40%]' })
                               ?.children(

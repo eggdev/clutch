@@ -8,7 +8,7 @@ Web and native have separate host controls backed by the same design tokens.
 Clutch uses the incoming Linear palette in both appearance modes on web and native. Regenerate native tokens with
 `mise exec -- bun run tokens`.
 
-The Effect gallery at commit `9f28e312` is the migration baseline. Some foregrounds intentionally differ for contrast. The link Button uses `--accent-text` in place of the
+The Effect gallery at commit `10c20cba` (the `9f28e312` port plus the Linear backlog build-out) is the migration baseline. Some foregrounds intentionally differ for contrast. The link Button uses `--accent-text` in place of the
 primary fill color. The sidebar group label uses `--group-label` in place of muted
 text at 60% opacity. Against the page background (`#08090a`), the contrast ratios
 change from 4.24 to 5.63 and from 3.28 to 5.29 respectively. Onboarding uses the same accessible accent for active labels.
@@ -79,3 +79,76 @@ native keyboard, safe area, touch and navigation behavior.
 ## Porting Effect controls
 
 Run `mise exec -- bun run port:styles source.css component.ts output-directory` against the incoming app's installed theme. The command converts static builder class calls and conditional class arguments into a StyleX module and component. It preserves caller class names, resolves Tailwind variables in cascade order within each utility, and reports unsupported selectors and dynamic expressions. Port class factories, DOM mounts, gestures, and accessibility behavior explicitly on each host. Compare the rendered gallery, including interaction states, before registering a component.
+
+## Intentional differences from the Effect gallery
+
+Each ported route is diffed against the source gallery at commit `10c20cba`
+(worst snapshot at most 0.2%, axe clean, in both appearance modes). These
+differences are on purpose:
+
+- **Contrast.** Destructive alerts use `--error-fg` in place of the source red.
+  Calendar outside days use 80% opacity in place of 50%. The calendar props demo
+  lightens its purple caption, raises its faded day to 90% opacity and lowers
+  its booked tint to 14%. Radar axis labels use `--fg-muted` in place of raw
+  `#808080`, and radar custom-label numbers use `--fg`, where the source leaves
+  them unfilled (black on the dark card).
+- **Sidebar.** The active sidebar item, the New task label and the idle
+  count badge use `--accent-text` in place of the source primary. The
+  sidebar washes are `--sidebar-tint`, `--sidebar-plus-hover` and
+  `--sidebar-dim` in theme.css, since native cannot hold `color-mix`. The
+  native sidebar nav has no hover pill; the current item takes the wash.
+- **Accessible names.** A calendar day whose label does not contain the visible
+  day number names itself with visually hidden text, not `aria-label`
+  (WCAG 2.5.3). Card checkboxes and radio cards take their name from the title
+  and their description through `aria-describedby`.
+- **Motion.** Menus, popovers and tabs animate with CSS transitions in place
+  of the source springs. The tab indicator animates only its position, so its
+  width changes at once. The carousel replaces Embla with its own snap model:
+  no multi-slide fling, and a loop wraps without cloned slides. The pie charts
+  and radar charts have no entrance sweep or shuffle spring; the radar tooltip
+  glides at the 300 ms token speed in place of 400 ms. The area and line
+  series charts reveal with CSS transitions in place of springs, and their
+  tooltip has no exit fade. Sonner toasts move at the 300 ms
+  token speed in place of the source 400 and 500 ms.
+- **Native.** Popovers, menus, the command dialog and pickers open as modals
+  centered on the screen and ignore side and alignment. Hover cards and
+  tooltips open on a long press. Submenus open as a sheet page with a Back row.
+  Tabs swap panels without a sliding indicator. The one-time-code caret does
+  not blink. Radar custom labels draw as one line, without the muted `/`, and
+  radius-axis ticks are not rotated. A series-chart legend item toggles on a
+  press in place of hover, and the interactive area chart keeps the plain
+  Select with a visible label. Toasts are an overlay inside the host view, not a modal, so they
+  never block touches; a press expands and collapses the Sonner stack, and the
+  top position takes `mobileOffset` in place of a safe-area inset.
+- **Elevation.** Menus and the command dialog use the raised elevation, and the
+  hover card draws no shadow, since theme.css has no separate menu shadow.
+- **Forms.** The select separator uses `--line`; the source's `bg-muted`
+  equals the popup background, so its separator is invisible. The controlled
+  toggle's name reads "Toggle Controlled: on" or "off", keeping its visible
+  label inside its name (WCAG 2.5.3). Native sliders draw a thumb per value,
+  where the web slider draws one by default as the source does.
+- **Status tiles.** The source notification draws success and warning tiles
+  with light-mode pastel fills that reach about 2:1 contrast on the dark
+  palette; Clutch keeps the dark tinted fills described above (the route
+  differs by 7.6%, all in those two tiles). Timeline markers use the
+  `successFill` and `warningFill` tokens in place of the source's brighter
+  emerald and orange. Soft and frame icon tiles tint from their own text
+  color, so pass the `color` option rather than a color class. Native draws
+  no tile shadows, and its timeline ring is a border.
+- **Scroll area.** The horizontal thumb is not drawn, as in the source, whose
+  horizontal thumb lacks `flex-1` and so has no height; adding `flex: 1` to
+  `thumb` in `styles/scroll-area.ts` fixes both. A viewport that overflows
+  takes `tabindex="0"` so a keyboard can scroll it. Native shows the system
+  scroll indicators, and `type`, `scrollHideDelay` and `dir` are web-only.
+- **Gauge.** Gauge numbers are plain text where the source's number-flow
+  draws them in a shadow root, and the demo buttons are the design-system
+  outline Button, since apps may not draw a raw button. A gauge that fills
+  its parent measures itself, so its `key` must be unique on the page. The
+  native gauge cannot measure, so the native demo pins it to 420 points.
+- **Time zone.** Tooltip charts name each weekday in the viewer's time zone,
+  as the source does, so a US viewer sees Sun–Fri.
+- **Keyboard.** The radar plot is focusable: arrow keys step through axes and
+  Escape clears the tooltip. The source radar has no keyboard support.
+- **API names.** Menu items come from the shared constructors in
+  `ui/menu-nodes.ts` (`menuItem`, `menuCheckboxItem`, ...), not from per-menu
+  aliases such as `DropdownMenuItem`.

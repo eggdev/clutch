@@ -22,12 +22,15 @@ const OnboardingFlowModel = Schema.Struct({
   index: Schema.Number,
   furthest: Schema.Number,
   complete: Schema.Boolean,
+  /** Finish ended the flow, so the completion group takes focus as it mounts. */
+  completionRequested: Schema.Boolean,
 });
 
 const onboardingInitialState = (index: number, total: number) => ({
   index: Math.max(0, Math.min(Math.max(total - 1, 0), Math.trunc(index))),
   furthest: Math.max(0, Math.min(Math.max(total - 1, 0), Math.trunc(index))),
   complete: false,
+  completionRequested: false,
 });
 
 export const onboardingSpec = {
@@ -53,7 +56,12 @@ type Update = Component.Update<
 >;
 export function onboardingScene(p: Props, m: Model) {
   const index = clampOnboardingIndex(p.index ?? m.index, p.total);
-  return { index, furthest: Math.max(m.furthest, index), complete: p.complete ?? m.complete };
+  return {
+    index,
+    furthest: Math.max(m.furthest, index),
+    complete: p.complete ?? m.complete,
+    completionRequested: m.completionRequested,
+  };
 }
 export const onboardingBehavior = {
   init: Component.define(onboardingSpec).init(($) =>
@@ -72,7 +80,9 @@ export const onboardingBehavior = {
       return $.model;
     }
     if (msg._tag === 'Complete' || (msg._tag === 'Next' && scene.index === p.total - 1)) {
-      return $.evolve({ complete: p.complete ?? true }).emit(OnboardingFlowEvents.Completed());
+      return $.evolve({ complete: p.complete ?? true, completionRequested: true }).emit(
+        OnboardingFlowEvents.Completed(),
+      );
     }
     let target = scene.index - 1;
     if (msg._tag === 'Move') {

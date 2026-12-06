@@ -24,6 +24,7 @@ export function IconTile<M>(
   const size: IconTileSize = options.size ?? 'default';
   const d = dimensions[size];
   const s = styles[variant];
+  const tint = options.color ?? h.reads.theme.accent;
   const root = (options.element ?? h.view)
     .style({
       ...styles.root.view,
@@ -36,6 +37,8 @@ export function IconTile<M>(
           ? nativeMetrics.radiusPill
           : Math.min(nativeMetrics.radiusControl, d.size / 3),
       padding: variant === 'soft' || variant === 'frame' ? d.inset : 0,
+      ...(variant === 'soft' ? { backgroundColor: `${tint}1A` } : {}),
+      ...(variant === 'frame' ? { backgroundColor: `${h.reads.theme.surface}80` } : {}),
     })
     .prop('data-slot', 'icon-tile')
     .prop('data-variant', variant)
@@ -52,8 +55,8 @@ export function IconTile<M>(
             borderRadius: Math.max(0, Math.min(nativeMetrics.radiusControl, d.size / 3) - d.inset),
             borderWidth: 1,
             borderStyle: 'solid',
-            borderColor: variant === 'soft' ? `${h.reads.theme.fg}33` : h.reads.theme.line,
-            backgroundColor: variant === 'soft' ? `${h.reads.theme.fg}0D` : h.reads.theme.surface,
+            borderColor: variant === 'soft' ? `${tint}33` : h.reads.theme.line,
+            backgroundColor: variant === 'soft' ? `${tint}0D` : h.reads.theme.surface,
           }),
         )
       : root;

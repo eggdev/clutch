@@ -17,7 +17,10 @@ export const table = stylex.create({
     borderBottomWidth: 1,
     borderBottomStyle: 'solid',
     borderBottomColor: color.line,
-    backgroundColor: { default: 'transparent', ':hover': 'var(--panel-tint)' },
+    backgroundColor: {
+      default: 'transparent',
+      ':hover': { default: null, '@media (hover: hover)': 'var(--panel-tint)' },
+    },
     transitionProperty: 'background-color',
     transitionDuration: 'var(--speed-fade-out)',
   },
@@ -34,7 +37,7 @@ export const table = stylex.create({
     fontWeight: weight.medium,
     color: color.fgMuted,
   },
-  cell: { padding: space[4], verticalAlign: 'middle' },
+  cell: { padding: space[4], verticalAlign: 'middle', fontVariantNumeric: 'tabular-nums' },
   checkbox: { paddingRight: 0 },
   caption: {
     marginTop: space[4],
@@ -50,6 +53,6 @@ export const tableNative = {
   wrap: { overflow: null },
   root: { captionSide: null },
   row: { borderBottomStyle: null, transitionProperty: null, transitionDuration: null },
-  cell: { verticalAlign: null },
+  cell: { verticalAlign: null, fontVariantNumeric: null },
   head: { verticalAlign: null },
 } as const;

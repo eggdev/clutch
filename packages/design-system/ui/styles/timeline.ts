@@ -1,13 +1,4 @@
-import {
-  color,
-  font,
-  leading,
-  radius,
-  size,
-  space,
-  text,
-  weight,
-} from '@repo/design-system/ui/tokens.stylex';
+import { color, font, radius, size, space, weight } from '@repo/design-system/ui/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
 
 export const timeline = stylex.create({
@@ -23,9 +14,7 @@ export const timeline = stylex.create({
     width: space[7],
     height: space[7],
     borderRadius: radius.pill,
-    borderWidth: 2,
-    borderStyle: 'solid',
-    borderColor: color.bg,
+    boxShadow: 'var(--shadow-status-ring)',
   },
   markerDefault: { backgroundColor: color.line },
   markerSuccess: { backgroundColor: color.successFill },
@@ -51,8 +40,8 @@ export const timeline = stylex.create({
   },
   title: {
     fontFamily: font.sans,
-    fontSize: text.caption,
-    lineHeight: leading.caption,
+    fontSize: 'calc(var(--spacing) * 3.5)',
+    lineHeight: space[5],
     fontWeight: weight.medium,
     color: color.fg,
   },
@@ -60,8 +49,16 @@ export const timeline = stylex.create({
   description: {
     marginTop: space[1],
     fontFamily: font.sans,
-    fontSize: text.caption,
-    lineHeight: leading.caption,
+    fontSize: 'calc(var(--spacing) * 3.5)',
+    lineHeight: space[5],
     color: color.fgMuted,
   },
 });
+
+/**
+ * Native cannot draw a ring outside the marker, so it keeps a background-colored border.
+ * @public
+ */
+export const timelineNative = {
+  marker: { borderWidth: 2, borderStyle: 'solid', borderColor: color.bg },
+} as const;

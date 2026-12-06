@@ -13,7 +13,12 @@ export function IconTile<M>(h: Html.H<M>, options: IconTileOptions<Target<M>> = 
   const size: IconTileSize = options.size ?? 'default';
   const target = options.element ?? h.span;
   return target
-    .attrs({ 'data-slot': 'icon-tile', 'data-variant': variant, 'data-size': size })
+    .attrs({
+      'data-slot': 'icon-tile',
+      'data-variant': variant,
+      'data-size': size,
+      ...(options.color === undefined ? {} : { style: `color:${options.color}` }),
+    })
     .class(
       stylex.props(
         iconTile.root,

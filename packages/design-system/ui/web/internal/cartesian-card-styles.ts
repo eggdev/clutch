@@ -1,3 +1,4 @@
+import { color } from '@repo/design-system/ui/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
 
 export const styles = stylex.create({
@@ -29,7 +30,9 @@ export const styles = stylex.create({
   controls: {
     display: 'flex',
     flexDirection: { default: 'column', '@container (min-width: 42rem)': 'row' },
-    borderBottom: '1px solid var(--line)',
+    borderBottomWidth: 1,
+    borderBottomStyle: 'solid',
+    borderBottomColor: color.line,
   },
   intro: {
     display: 'flex',
@@ -40,8 +43,38 @@ export const styles = stylex.create({
     paddingInline: 24,
     paddingTop: { default: 16, '@container (min-width: 42rem)': 0 },
     paddingBottom: { default: 12, '@container (min-width: 42rem)': 0 },
+    // The source header's `space-y-1.5` puts this margin under the intro.
+    marginBottom: 'calc(var(--spacing) * 1.5)',
   },
   buttons: { display: 'flex' },
+  // The area range header: `flex items-center gap-2 border-b py-5` around a
+  // `grid flex-1 gap-1` intro and a `w-[10rem] rounded-lg` select.
+  areaHeader: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: 8,
+    paddingInline: 24,
+    paddingBlock: 20,
+    borderBottomWidth: 1,
+    borderBottomStyle: 'solid',
+    borderBottomColor: color.line,
+  },
+  areaIntro: { display: 'grid', flexGrow: 1, gap: 4 },
+  // The source trigger rings on `:focus`, so the ring stays after a pick
+  // returns focus to it.
+  rangeTrigger: {
+    width: 160,
+    borderRadius: 8,
+    marginInlineStart: 'auto',
+    borderColor: {
+      default: color.line,
+      ':focus': 'color-mix(in oklch, var(--accent) 60%, transparent)',
+    },
+    boxShadow: { default: 'var(--shadow-field)', ':focus': 'var(--shadow-field-focus)' },
+  },
+  // Radix's viewport is at least as wide as the trigger.
+  rangeContent: { borderRadius: 12, minWidth: 'var(--anchor-width)' },
+  rangeItem: { borderRadius: 8 },
   choice: {
     display: 'flex',
     flexGrow: 1,
@@ -49,15 +82,19 @@ export const styles = stylex.create({
     justifyContent: 'center',
     gap: 4,
     textAlign: 'left',
-    borderInlineStart: '1px solid var(--line)',
+    borderInlineStartWidth: 1,
+    borderInlineStartStyle: 'solid',
+    borderInlineStartColor: color.line,
+    borderTopStyle: 'solid',
+    borderTopColor: color.line,
     paddingInline: { default: 24, '@container (min-width: 42rem)': 32 },
     paddingBlock: { default: 16, '@container (min-width: 42rem)': 24 },
-    borderTop: { default: '1px solid var(--line)', '@container (min-width: 42rem)': 0 },
+    borderTopWidth: { default: 1, '@container (min-width: 42rem)': 0 },
   },
   active: { backgroundColor: 'color-mix(in srgb, var(--surface) 50%, transparent)' },
   series: { fontSize: 12, lineHeight: '16px', color: 'var(--fg-muted)' },
   total: {
-    fontWeight: 700,
+    fontWeight: 600,
     fontSize: { default: 18, '@container (min-width: 42rem)': 30 },
     lineHeight: 1,
   },
@@ -81,13 +118,22 @@ export const styles = stylex.create({
   valueRow: { display: 'flex', alignItems: 'center', gap: 6 },
   dot: { width: 8, height: 8, borderRadius: 2 },
   line: { height: 10, width: 2 },
-  dashed: { height: 10, width: 0, borderInlineStart: '1.5px dashed' },
+  dashed: {
+    height: 10,
+    width: 0,
+    borderRadius: 0,
+    borderInlineStartWidth: 1.5,
+    borderInlineStartStyle: 'dashed',
+    backgroundColor: 'transparent',
+  },
   legendIcon: { width: 14, height: 14 },
   tooltip: {
     position: 'absolute',
     zIndex: 1,
     backgroundColor: 'var(--bg)',
-    border: '1px solid var(--line)',
+    borderWidth: 1,
+    borderStyle: 'solid',
+    borderColor: color.line,
     borderRadius: 10,
     paddingBlock: 8,
     paddingInline: 12,
@@ -95,7 +141,6 @@ export const styles = stylex.create({
     pointerEvents: 'none',
     whiteSpace: 'nowrap',
   },
-  largeTooltip: { width: 150 },
   tipLine: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   values: { display: 'grid', gap: 4 },
   heading: { fontWeight: 500, marginBottom: 4 },

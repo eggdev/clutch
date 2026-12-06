@@ -9,6 +9,8 @@ export type IconButtonOptions<M = never, Element = never> = {
   readonly className?: string | undefined;
   readonly href?: string;
   readonly disabled?: boolean | undefined;
+  /** Accessible name for an icon-only button; screen readers announce it. */
+  readonly ariaLabel?: string;
   readonly onPress?: M | undefined;
   /** Apply the button treatment to a caller-provided element (the `asChild` pattern). */
   readonly element?: Element | undefined;

@@ -13,7 +13,7 @@ export const inputGroup = stylex.create({
     borderWidth: 1,
     borderColor: {
       default: color.line,
-      ':hover': 'var(--select-hover-border)',
+      ':hover': { default: null, '@media (hover: hover)': 'var(--select-hover-border)' },
       ':focus-within': color.fg,
     },
     backgroundColor: color.bg,

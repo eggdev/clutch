@@ -87,7 +87,9 @@ const Control = Native.component({ ...multiSelectSpec, reads: nativeThemeReads }
           .children(
             Pressable(h, {
               onPress: multiSelectMessage.Close(),
-            }).style(s.backdrop.view),
+            })
+              .prop('accessible', false)
+              .style(s.backdrop.view),
             h.view.style(s.popup.view).children(h.scroll.style(s.list.view).children(list)),
           ),
     );

@@ -14,8 +14,9 @@ export const iconButton = stylex.create({
     outlineStyle: 'solid',
     outlineColor: { default: 'transparent', ':focus-visible': color.focus },
     outlineWidth: 'calc(var(--spacing) * 0.5)',
-    transitionProperty: 'background-color,color,opacity',
+    transitionProperty: 'background-color,color,opacity,scale',
     transitionDuration: 'var(--speed-quick)',
+    scale: { default: null, ':active': '.96' },
     opacity: 1,
   },
   xs: { width: space[7], height: space[7], borderRadius: space[2], fontSize: space[3] },
@@ -70,4 +71,7 @@ export const iconButton = stylex.create({
 });
 
 /** @public */
-export const iconButtonNative = { disabled: { pointerEvents: null } } as const;
+export const iconButtonNative = {
+  base: { scale: null },
+  disabled: { pointerEvents: null },
+} as const;

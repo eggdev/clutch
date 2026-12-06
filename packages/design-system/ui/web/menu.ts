@@ -32,7 +32,7 @@ export function Menu<M>(h: Html.H<M>, options: MenuOptions<M>) {
       h.div.class(stylex.props(menu.root).className).children(
         parts
           .trigger({
-            element: h.button.class(stylex.props(menu.trigger).className),
+            element: h.button.attr('type', 'button').class(stylex.props(menu.trigger).className),
           })
           .children(options.label),
         parts.mounted

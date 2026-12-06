@@ -68,6 +68,7 @@ const Demo = Native.component({
           orientation: 'linear',
           suffix: '%',
           value,
+          width: 420,
         }),
         Gauge(h, {
           key: 'charts-gauge-linear-right',
@@ -78,6 +79,7 @@ const Demo = Native.component({
           totalNotches: 24,
           notchCornerRadius: 2,
           orientation: 'linear',
+          uniformWidth: false,
           useGradient: true,
           value,
           width: 420,

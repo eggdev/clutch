@@ -12,7 +12,7 @@ import { gallerySamples } from '@/src/gallery-samples';
 
 const styles = stylex.create({
   sampleStage: { width: 960, maxWidth: '100%' },
-  aspectRow: { display: 'flex', width: 480, alignItems: 'flex-start', gap: 24 },
+  aspectRow: { display: 'flex', width: 480, maxWidth: '100%', alignItems: 'flex-start', gap: 24 },
   wide: { width: 280 },
   square: { width: 140 },
   sample: {
@@ -25,13 +25,26 @@ const styles = stylex.create({
     fontSize: 14,
     lineHeight: '20px',
   },
-  separatorDemo: { width: 400, fontSize: 14, lineHeight: '20px' },
+  separatorDemo: { width: 400, maxWidth: '100%', fontSize: 14, lineHeight: '20px' },
   column: { display: 'flex', flexDirection: 'column', gap: 4 },
   title: { fontWeight: 500 },
   description: { color: 'var(--fg-muted)' },
   divider: { marginBlock: 16 },
   links: { display: 'flex', height: 20, alignItems: 'center', gap: 16 },
   stage: { minHeight: '100svh', padding: 40, backgroundColor: 'var(--bg)', color: 'var(--fg)' },
+  index: {
+    columnCount: { default: 1, '@media (min-width: 640px)': 3 },
+    columnGap: 32,
+    paddingInlineStart: 0,
+    listStyleType: 'none',
+    fontSize: 14,
+    lineHeight: '24px',
+  },
+  indexItem: { breakInside: 'avoid' },
+  indexLink: {
+    color: 'var(--fg)',
+    textDecoration: { default: 'none', ':hover': { '@media (hover: hover)': 'underline' } },
+  },
 });
 
 /** The sample dimensions and content match the incoming gallery for pixel comparisons. */
@@ -129,10 +142,20 @@ function gallery<M>(h: Html.H<M>, name?: string) {
     name === undefined
       ? h.div.children(
           h.h1('Design system gallery'),
-          h.ul.children(
-            galleryNames.map((key) =>
-              h.li.key(key).children(h.a.attr('href', `/gallery/${key}`).children(key)),
-            ),
+          h.ul.class(stylex.props(styles.index).className).children(
+            galleryNames
+              .toSorted((a, b) => a.localeCompare(b))
+              .map((key) =>
+                h.li
+                  .key(key)
+                  .class(stylex.props(styles.indexItem).className)
+                  .children(
+                    h.a
+                      .attr('href', `/gallery/${key}`)
+                      .class(stylex.props(styles.indexLink).className)
+                      .children(key),
+                  ),
+              ),
           ),
         )
       : h.div

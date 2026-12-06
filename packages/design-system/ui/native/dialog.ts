@@ -1,4 +1,4 @@
-import { Modal } from '@effect/ui-native/kit';
+import { Modal, Pressable } from '@effect/ui-native/kit';
 import type * as Native from '@effect/ui-native/Native';
 import type { DialogOptions } from '@repo/design-system/ui/disclosure-options';
 import { Button } from '@repo/design-system/ui/native/button';
@@ -22,32 +22,42 @@ export function Dialog<M, R = never>(
     return false;
   }
   const styles = dialog(h.reads.theme);
+  const backdrop =
+    options.onClose === undefined
+      ? h.view.prop('accessible', false).style(styles.backdrop.view)
+      : Pressable(h, { onPress: options.onClose })
+          .prop('accessible', false)
+          .style(styles.backdrop.view);
   return Modal(h, {
     onRequestClose: options.onClose,
     animationType: 'fade',
     transparent: true,
   }).children(
-    h.view
-      .style({ ...styles.viewport.view, flex: 1, backgroundColor: h.reads.theme.scrim })
-      .children(
-        h.view.style(styles.panel.view).children(
-          Heading(h, 2).children(options.title),
-          options.description === undefined
-            ? false
-            : Text(h).style({ color: h.reads.theme.fgMuted }).children(options.description),
-          options.content,
-          h.view.style(styles.actions.view).children(
-            Button(h, { label: options.closeLabel ?? 'Close', onPress: options.onClose }),
-            options.confirmLabel !== undefined && options.onConfirm !== undefined
-              ? Button(h, {
-                  label: options.confirmLabel,
-                  onPress: options.onConfirm,
-                  variant: options.destructive ? 'danger' : 'primary',
-                })
-              : false,
+    h.view.style({ flex: 1 }).children(
+      backdrop,
+      h.view
+        .prop('pointerEvents', 'box-none')
+        .style(styles.viewport.view)
+        .children(
+          h.view.style(styles.panel.view).children(
+            Heading(h, 2).children(options.title),
+            options.description === undefined
+              ? false
+              : Text(h).style({ color: h.reads.theme.fgMuted }).children(options.description),
+            options.content,
+            h.view.style(styles.actions.view).children(
+              Button(h, { label: options.closeLabel ?? 'Close', onPress: options.onClose }),
+              options.confirmLabel !== undefined && options.onConfirm !== undefined
+                ? Button(h, {
+                    label: options.confirmLabel,
+                    onPress: options.onConfirm,
+                    variant: options.destructive ? 'danger' : 'primary',
+                  })
+                : false,
+            ),
           ),
         ),
-      ),
+    ),
   );
 }
 export function DialogHeader<M>(h: ThemedH<M>, _options: SurfacePartOptions = {}) {

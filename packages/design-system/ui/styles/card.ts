@@ -38,4 +38,19 @@ export const card = stylex.create({
     paddingInline: space[6],
     paddingBottom: space[6],
   },
+  row: {
+    display: 'flex',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space[3],
+    paddingInline: space[3],
+    paddingBlock: 'calc(var(--spacing) * 2.5)',
+  },
+  flat: { boxShadow: 'none' },
+  compact: { padding: space[3] },
+  contentCompact: {
+    paddingInline: 'calc(var(--spacing) * 2.5)',
+    paddingBottom: 'calc(var(--spacing) * 2.5)',
+    paddingTop: space[2],
+  },
 });

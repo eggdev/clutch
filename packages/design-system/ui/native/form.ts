@@ -42,15 +42,26 @@ const Control = Native.component(formSpec).make({
   parts: (p, model) => ({
     state: () => model,
     id: p.id('form'),
+    submitting: p.props.submitting === true,
     input: p.part('input', (b, name: string) =>
       b
         .on('input', ({ value }) => formMessage.Changed({ name, value }))
         .onMount(focusError({ tick: name === model.focusName ? model.focusTick : 0 })),
     ),
     submit: p.part('view', (view) =>
-      Pressable({ view }, { onPress: formMessage.Submitted() })
+      Pressable(
+        { view },
+        {
+          onPress: p.props.submitting === true ? undefined : formMessage.Submitted(),
+          props: { disabled: p.props.submitting === true },
+        },
+      )
         .prop('accessible', true)
-        .prop('accessibilityRole', 'button'),
+        .prop('accessibilityRole', 'button')
+        .prop('accessibilityState', {
+          disabled: p.props.submitting === true,
+          busy: p.props.submitting === true,
+        }),
     ),
     reset: p.part('view', (view) =>
       Pressable({ view }, { onPress: formMessage.Reset() })
@@ -68,6 +79,7 @@ function context<M>(h: ThemedH<M>, p: Parts) {
     errors: p.state().errors,
     isSubmitted: p.state().isSubmitted,
     isSubmitSuccessful: p.state().isSubmitSuccessful,
+    submitting: p.submitting,
     root: (el: Box<M> = h.view) => el,
     resetButton: (el: Box<M> = h.view) => p.reset(el),
     submitButton: (el: Box<M> = h.view) => p.submit(el),

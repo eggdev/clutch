@@ -21,15 +21,19 @@ export function CheckboxGroup<M, R = never>(h: Html.H<M>, options: CheckboxGroup
           .class(
             stylex.props(
               checks.option,
-              selected && checks.selected,
               i > 0 && (horizontal ? checks.dividerLeft : checks.dividerTop),
               option.disabled && checks.disabled,
             ).className,
           )
           .children(
+            selected
+              ? h.span.attr('aria-hidden', 'true').class(stylex.props(checks.fill).className)
+              : null,
             h.span
               .attr('aria-hidden', 'true')
-              .class(stylex.props(checks.square, selected && checks.squareOn).className)
+              .class(
+                stylex.props(checks.lifted, checks.square, selected && checks.squareOn).className,
+              )
               .children(
                 selected
                   ? h.svg
@@ -60,7 +64,7 @@ export function CheckboxGroup<M, R = never>(h: Html.H<M>, options: CheckboxGroup
               .disabled(option.disabled === true)
               .on('change', () => checkboxSelection(options, option)),
             h.span
-              .class(stylex.props(checks.copy).className)
+              .class(stylex.props(checks.lifted, checks.copy).className)
               .children(
                 h.span
                   .id(`${inputId}-label`)

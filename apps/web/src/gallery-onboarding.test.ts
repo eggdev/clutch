@@ -1,60 +1,122 @@
 import { expect, test } from 'bun:test';
 
 import { Effect, Layer, Schema } from 'effect';
+import type { Scope } from 'effect';
 import { Html } from 'effect/ui/html';
 import { HtmlLocator, HtmlPlay } from 'effect/ui/html/testing';
 import { TestHost } from 'effect/ui/testing';
 
 import { galleryOnboarding } from '@/src/gallery-onboarding';
 
-const Root = Html.component({
-  name: 'OnboardingTest',
-  model: Schema.Null,
-  message: Schema.Never,
-}).make({
-  init: () => null,
-  update: {},
-  view: (h) => galleryOnboarding(h)['ix-onboarding-stepper-dots'](),
+type Route = keyof ReturnType<typeof galleryOnboarding>;
+const routeOf = (route: Route) =>
+  Html.component({
+    name: `OnboardingTest-${route}`,
+    model: Schema.Null,
+    message: Schema.Never,
+  }).make({
+    init: () => null,
+    update: {},
+    view: (h) => galleryOnboarding(h)[route](),
+  });
+
+const run = (body: Effect.Effect<void, unknown, Scope.Scope | TestHost.TestHost>) =>
+  Effect.runPromise(body.pipe(Effect.scoped, Effect.provide(Layer.mergeAll(TestHost.layer()))));
+
+const button = (name: string) => HtmlLocator.role('button', { name });
+
+test('web dots onboarding controls move Back, Next, and Last, and draw no caption', async () => {
+  await run(
+    Effect.gen(function* () {
+      const play = yield* HtmlPlay.make(routeOf('ix-onboarding-stepper-dots'), {});
+      // The bare indicator has no "Step N of M" caption; it names the current step.
+      expect(play.root.text()).not.toContain('Step 1 of 5');
+      expect(play.root.text()).toContain('Account');
+      yield* play.click(button('Next'));
+      expect(play.root.text()).toContain('Profile');
+      yield* play.click(button('Back'));
+      expect(play.root.text()).toContain('Account');
+      yield* play.click(button('Last'));
+      expect(play.root.text()).toContain('Launch');
+    }),
+  );
 });
 
-const MainRoot = Html.component({
-  name: 'OnboardingMainTest',
-  model: Schema.Null,
-  message: Schema.Never,
-}).make({
-  init: () => null,
-  update: {},
-  view: (h) => galleryOnboarding(h)['ix-onboarding-stepper'](),
+test('web labels route starts on step 2 and draws none, current, and all labels', async () => {
+  await run(
+    Effect.gen(function* () {
+      const play = yield* HtmlPlay.make(routeOf('ix-onboarding-stepper-labels'), {});
+      // "Profile" shows in the current line and in the full list; no label mode adds a caption.
+      expect(play.root.text().match(/Profile/gu)).toHaveLength(2);
+      expect(play.root.text()).toContain('AccountProfileTeamBillingLaunch');
+      expect(play.root.text()).not.toContain('Step 2 of 5');
+      yield* play.click(button('Last'));
+      expect(play.root.text().match(/Launch/gu)).toHaveLength(2);
+    }),
+  );
 });
 
-test('web dots onboarding controls move Back, Next, and Last', async () => {
-  await Effect.runPromise(
-    Effect.scoped(
-      Effect.gen(function* () {
-        const play = yield* HtmlPlay.make(Root, {});
-        expect(play.root.text()).toContain('Step 1 of 5');
-        yield* play.click(HtmlLocator.role('button', { name: 'Next' }));
-        expect(play.root.text()).toContain('Step 2 of 5');
-        yield* play.click(HtmlLocator.role('button', { name: 'Back' }));
-        expect(play.root.text()).toContain('Step 1 of 5');
-        yield* play.click(HtmlLocator.role('button', { name: 'Last' }));
-        expect(play.root.text()).toContain('Step 5 of 5');
-      }).pipe(Effect.provide(Layer.mergeAll(TestHost.layer()))),
-    ),
+test('web progress route captions the step and swaps the progress shape', async () => {
+  await run(
+    Effect.gen(function* () {
+      const play = yield* HtmlPlay.make(routeOf('ix-onboarding-stepper-progress'), {});
+      expect(play.root.text()).toContain('Step 1 of 5');
+      yield* play.click(button('Next'));
+      expect(play.root.text()).toContain('Step 2 of 5');
+      yield* play.click(button('circle'));
+      // A circle shows the count and the current label, not every label.
+      expect(play.root.text()).toContain('2/5');
+      yield* play.click(button('underline'));
+      expect(play.root.text()).toContain('AccountProfileTeamBillingLaunch');
+    }),
+  );
+});
+
+test('web navigation route moves by arrow keys within the reached steps', async () => {
+  await run(
+    Effect.gen(function* () {
+      const play = yield* HtmlPlay.make(routeOf('ix-onboarding-stepper-navigation'), {});
+      expect(play.root.text()).toContain('Current: Account');
+      // Steps 4 and 5 are not reached yet: plain text, not buttons.
+      expect(play.root.all(HtmlLocator.role('button'))).toHaveLength(3);
+      yield* play.keydown(button('Step 1 of 5: Account'), 'ArrowRight');
+      expect(play.root.text()).toContain('Current: Profile');
+      yield* play.keydown(button('Step 2 of 5: Profile'), 'ArrowRight');
+      yield* play.keydown(button('Step 3 of 5: Team'), 'ArrowRight');
+      expect(play.root.text()).toContain('Current: Team');
+      yield* play.click(button('Step 2 of 5: Profile'));
+      expect(play.root.text()).toContain('Current: Profile');
+      yield* play.keydown(button('Step 2 of 5: Profile'), 'ArrowLeft');
+      expect(play.root.text()).toContain('Current: Account');
+    }),
   );
 });
 
 test('web onboarding stepper Next and Back change the active step', async () => {
-  await Effect.runPromise(
-    Effect.scoped(
-      Effect.gen(function* () {
-        const play = yield* HtmlPlay.make(MainRoot, {});
-        expect(play.root.text()).toContain('Welcome aboard');
-        yield* play.click(HtmlLocator.role('button', { name: 'Next step' }));
-        expect(play.root.text()).toContain('Invite your team');
-        yield* play.click(HtmlLocator.role('button', { name: 'Previous step' }));
-        expect(play.root.text()).toContain('Welcome aboard');
-      }).pipe(Effect.provide(Layer.mergeAll(TestHost.layer()))),
-    ),
+  await run(
+    Effect.gen(function* () {
+      const play = yield* HtmlPlay.make(routeOf('ix-onboarding-stepper'), {});
+      expect(play.root.text()).toContain('Welcome aboard');
+      // The demo passes onSkip, so the skip button shows.
+      expect(play.root.text()).toContain('Skip for now');
+      yield* play.click(button('Next step'));
+      expect(play.root.text()).toContain('Invite your team');
+      yield* play.click(button('Previous step'));
+      expect(play.root.text()).toContain('Welcome aboard');
+    }),
+  );
+});
+
+test('web onboarding stepper Finish replaces the flow with the completion group', async () => {
+  await run(
+    Effect.gen(function* () {
+      const play = yield* HtmlPlay.make(routeOf('ix-onboarding-stepper'), {});
+      yield* play.click(button('Next step'));
+      yield* play.click(button('Next step'));
+      yield* play.click(button('Next step'));
+      yield* play.click(button('Finish'));
+      expect(play.root.text()).toContain('Your choices are ready to use.');
+      expect(play.root.all(HtmlLocator.role('button'))).toHaveLength(0);
+    }),
   );
 });

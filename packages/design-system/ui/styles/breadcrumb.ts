@@ -24,7 +24,10 @@ export const breadcrumb = stylex.create({
     gap: 'calc(var(--spacing) * 1.5)',
   },
   link: {
-    color: { default: color.fgMuted, ':hover': color.fg },
+    color: {
+      default: color.fgMuted,
+      ':hover': { default: null, '@media (hover: hover)': color.fg },
+    },
     transitionProperty: 'color',
     transitionDuration: 'var(--speed-fade-out)',
   },

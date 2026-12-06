@@ -43,6 +43,11 @@ test('native timeline exposes all five event labels', async () => {
           'Approved, Today',
         ]),
       );
+      // Native cannot draw the web ring outside a marker, so each keeps a 2-point border.
+      const markers = Locator.elements(play.root.container).filter(
+        (n) => n.props?.['borderWidth'] === 2,
+      );
+      expect(markers).toHaveLength(5);
     }).pipe(
       Effect.scoped,
       Effect.provide(Layer.mergeAll(TestHost.layer(), TestDevice.layer('ios'))),

@@ -66,4 +66,17 @@ export const badge = stylex.create({
     color: color.fg,
     backgroundColor: color.transparent,
   },
+  // The dot takes the badge's text color, so it follows the variant.
+  dot: {
+    flexShrink: 0,
+    width: 'calc(var(--spacing) * 1.5)',
+    height: 'calc(var(--spacing) * 1.5)',
+    borderRadius: radius.pill,
+    backgroundColor: 'currentcolor',
+  },
 });
+
+/** @public */
+export const badgeNative = {
+  dot: { backgroundColor: null },
+} as const;

@@ -71,6 +71,7 @@ export function renderOverlay<M, R>(
 ) {
   const styles = overlay(h.reads.theme);
   const buttons = button(h.reads.theme);
+  const loose = kind === 'alert' || kind === 'sheet';
   return Control(h, {
     key: options.key,
     props: { kind, open: options.open, defaultOpen: options.defaultOpen, modal: options.modal },
@@ -86,7 +87,7 @@ export function renderOverlay<M, R>(
             .title(h.text)
             .prop('nativeID', p.id)
             .prop('accessibilityRole', 'header')
-            .style(styles.title.text),
+            .style({ ...styles.title.text, ...(loose && styles.titleLoose.text) }),
         description: () => h.text.style(styles.description.text),
         cancel: () =>
           p
@@ -147,8 +148,9 @@ export function renderOverlay<M, R>(
       }),
   });
 }
-export function header<M>(h: ThemedH<M>) {
-  return h.view.style(overlay(h.reads.theme).header.view);
+export function header<M>(h: ThemedH<M>, loose = false) {
+  const styles = overlay(h.reads.theme);
+  return h.view.style({ ...styles.header.view, ...(loose && styles.headerLoose.view) });
 }
 export function footer<M>(h: ThemedH<M>) {
   return h.view.style(overlay(h.reads.theme).footer.view);

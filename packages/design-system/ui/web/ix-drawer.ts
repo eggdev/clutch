@@ -1,0 +1,171 @@
+import type { IxDrawerOptions } from '@repo/design-system/ui/ix-drawer-options';
+import {
+  clampIxDrawerDrag,
+  ixDrawerDefaults,
+  ixDrawerEvent,
+  ixDrawerMessage,
+  ixDrawerScrimOpacity,
+  ixDrawerSpec,
+  shouldDismissIxDrawerDrag,
+  shouldDismissIxDrawerReason,
+} from '@repo/design-system/ui/ix-drawer-state';
+import { ixDrawer } from '@repo/design-system/ui/styles/ix-drawer';
+import { Icon } from '@repo/design-system/ui/web/icon';
+import { ixOverlaysWeb } from '@repo/design-system/ui/web/internal/ix-overlays.stylex';
+import * as stylex from '@stylexjs/stylex';
+import { constUndefined } from 'effect/Function';
+import type { View } from 'effect/ui';
+import { Html } from 'effect/ui/html';
+import { Dialog as KitDialog } from 'effect/ui/kit';
+import { X } from 'lucide';
+
+const Control = Html.component(ixDrawerSpec).make({
+  init: () => ({ dragOffset: 0, dragging: false }),
+  update: {
+    Shown: ($) => $.model,
+    DismissRequested: ($, { reason }) =>
+      shouldDismissIxDrawerReason(reason, $.props.dismissOnScrimClick)
+        ? $.evolve({ dragOffset: 0, dragging: false }).emit(
+            ixDrawerEvent.OpenChanged({ open: false }),
+          )
+        : $.model,
+    DragMove: ($, { delta }) =>
+      $.evolve({
+        dragOffset: clampIxDrawerDrag($.props.side, delta),
+        dragging: true,
+      }),
+    DragEnd: ($, { delta, velocity }) => {
+      const dismiss = shouldDismissIxDrawerDrag($.props.side, delta, velocity, $.props.width);
+      const next = $.evolve({ dragOffset: 0, dragging: false });
+      return dismiss ? next.emit(ixDrawerEvent.OpenChanged({ open: false })) : next;
+    },
+    DragCancel: ($) => $.evolve({ dragOffset: 0, dragging: false }),
+  },
+  parts: (p, model) =>
+    p.child(KitDialog, {
+      props: {
+        open: p.props.open,
+        modal: p.props.modal,
+        disablePointerDismissal: !p.props.dismissOnScrimClick,
+        forceRenderBackdrop: true,
+      },
+      onEmit: {
+        RequestedOpen: constUndefined,
+        RequestedClose: ({ reason }) => ixDrawerMessage.DismissRequested({ reason }),
+        Settled: constUndefined,
+      },
+      parts: (kit) => ({ kit, dragOffset: model.dragOffset, dragging: model.dragging }),
+    }),
+});
+
+export function IxDrawer<M, R = never>(
+  h: Html.H<M>,
+  options: IxDrawerOptions<M, View.Content<M, R>>,
+): View.Content<M, R> {
+  const defaults = ixDrawerDefaults(options);
+  const hintId = h.id('ix-drawer-hint', options.key ?? '');
+  return Control(h, {
+    ...(options.key === undefined ? {} : { key: options.key }),
+    props: {
+      open: options.open,
+      side: defaults.side,
+      width: defaults.width,
+      modal: defaults.modal,
+      dismissOnScrimClick: defaults.dismissOnScrimClick,
+    },
+    onEmit: {
+      OpenChanged: ({ open }) => options.onOpenChange(open),
+    },
+    view: ({ kit, dragOffset, dragging }) => {
+      const portal = kit.portal(h.div);
+      if (!portal) {
+        return h.div;
+      }
+      const viewportStyle =
+        defaults.container === 'viewport'
+          ? ixOverlaysWeb.fixedViewport
+          : ixOverlaysWeb.parentViewport;
+      const opacity = ixDrawerScrimOpacity(dragOffset, defaults.width);
+      const popup = kit
+        .popup(
+          h.div.class(
+            stylex.props(
+              ixDrawer.panel,
+              ixDrawer[defaults.side],
+              ixOverlaysWeb.panelWeb,
+              ixOverlaysWeb.pointerAuto,
+            ).className,
+            options.className,
+          ),
+        )
+        .attrs({
+          role: 'dialog',
+          'aria-modal': `${defaults.modal}`,
+          'aria-describedby': hintId,
+          'data-slot': 'ix-drawer',
+          'data-side': defaults.side,
+          'data-state': kit.open ? 'open' : 'closed',
+        })
+        .style({
+          width: `${defaults.width}px`,
+          maxWidth: 'calc(100% - 40px)',
+          transform: dragOffset === 0 ? undefined : `translateX(${dragOffset}px)`,
+        })
+        .children(
+          h.header
+            .class(
+              stylex.props(
+                ixDrawer.header,
+                dragging ? ixOverlaysWeb.drawerHeaderDragging : ixOverlaysWeb.drawerHeaderWeb,
+              ).className,
+            )
+            .children(
+              h.div
+                .class(stylex.props(ixDrawer.headerText).className)
+                .children(
+                  kit
+                    .title(h.h2.class(stylex.props(ixDrawer.title).className))
+                    .children(options.title),
+                  options.description === undefined
+                    ? false
+                    : kit
+                        .description(h.p.class(stylex.props(ixDrawer.description).className))
+                        .children(options.description),
+                ),
+              kit
+                .close(h.button)
+                .attrs({ type: 'button', 'aria-label': defaults.closeLabel })
+                .class(stylex.props(ixDrawer.closeButton, ixOverlaysWeb.iconButtonWeb).className)
+                .children(Icon(h, { icon: X, size: 14 })),
+            ),
+          h.div
+            .class(stylex.props(ixDrawer.body, ixOverlaysWeb.scrollBody).className)
+            .children(options.children),
+          options.footer === undefined
+            ? false
+            : h.div.class(stylex.props(ixDrawer.footer).className).children(options.footer),
+          h.span
+            .attr('id', hintId)
+            .class(stylex.props(ixOverlaysWeb.srOnly).className)
+            .children('Press Escape to close this panel, or drag its handle toward the edge.'),
+        );
+      return h.div.children(
+        portal.children(
+          kit.backdrop(
+            h.div
+              .attr('aria-hidden', 'true')
+              .class(stylex.props(ixDrawer.backdrop, ixOverlaysWeb.backdropWeb).className)
+              .style({ opacity: String(opacity) }),
+          ),
+          kit
+            .viewport(
+              h.div.class(
+                stylex.props(ixDrawer.root, viewportStyle, ixOverlaysWeb.pointerNone).className,
+              ),
+            )
+            .children(popup),
+        ),
+      );
+    },
+  });
+}

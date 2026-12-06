@@ -9,6 +9,8 @@ import type { OverlayKind } from '@repo/design-system/ui/overlay-state';
 import { button } from '@repo/design-system/ui/styles/button';
 import { overlay } from '@repo/design-system/ui/styles/overlay';
 import { Icon } from '@repo/design-system/ui/web/icon';
+import { overlayFocus } from '@repo/design-system/ui/web/internal/overlay-focus';
+import { overlaySelection } from '@repo/design-system/ui/web/internal/overlay-selection.stylex';
 import * as stylex from '@stylexjs/stylex';
 import type { View } from 'effect/ui';
 import { Html } from 'effect/ui/html';
@@ -52,6 +54,7 @@ export function renderOverlay<M, R>(
   kind: OverlayKind,
   options: OverlayOptions<M, Parts<M>, View.Content<M, R>>,
 ) {
+  const loose = kind === 'alert' || kind === 'sheet';
   const props = {
     open: options.open,
     defaultOpen: options.defaultOpen,
@@ -68,7 +71,12 @@ export function renderOverlay<M, R>(
         trigger: (el = h.button) => kit.trigger(el).attr('type', 'button'),
         close: (el = h.button) => kit.close(el).attr('type', 'button'),
         title: (o = {}) =>
-          kit.title(h.h2.class(stylex.props(overlay.title).className, o.className)),
+          kit.title(
+            h.h2.class(
+              stylex.props(overlay.title, loose && overlay.titleLoose).className,
+              o.className,
+            ),
+          ),
         description: (o = {}) =>
           kit.description(h.p.class(stylex.props(overlay.description).className, o.className)),
         cancel: (o = {}) =>
@@ -98,13 +106,18 @@ export function renderOverlay<M, R>(
           const popup = kit
             .popup(
               h.div.class(
-                stylex.props(overlay.panel, sheet && overlay.side, sheet && overlay[side])
-                  .className,
+                stylex.props(
+                  overlay.panel,
+                  overlaySelection.panel,
+                  sheet && overlay.side,
+                  sheet && overlay[side],
+                ).className,
                 o.className,
               ),
             )
             .attr('role', kind === 'alert' ? 'alertdialog' : 'dialog')
-            .attr('data-state', kit.open ? 'open' : 'closed');
+            .attr('data-state', kit.open ? 'open' : 'closed')
+            .onMount(overlayFocus({ open: kit.open }));
           return popup.forward((node) =>
             portal.children(
               kit.backdrop(h.div.class(stylex.props(overlay.backdrop).className)),
@@ -124,8 +137,11 @@ export function renderOverlay<M, R>(
       }),
   });
 }
-export function header<M>(h: Html.H<M>, options: SurfacePartOptions = {}) {
-  return h.div.class(stylex.props(overlay.header).className, options.className);
+export function header<M>(h: Html.H<M>, options: SurfacePartOptions = {}, loose = false) {
+  return h.div.class(
+    stylex.props(overlay.header, loose && overlay.headerLoose).className,
+    options.className,
+  );
 }
 export function footer<M>(h: Html.H<M>, options: SurfacePartOptions = {}) {
   return h.div.class(stylex.props(overlay.footer).className, options.className);

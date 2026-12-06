@@ -5,7 +5,7 @@ import { Activity, TrendingUp } from 'lucide';
 export function galleryStatCard<M>(h: ThemedH<M>) {
   return {
     'stat-card': () =>
-      h.view.style({ flexDirection: 'row', gap: 16, width: 960 }).children(
+      h.view.style({ flexDirection: 'row', flexWrap: 'wrap', gap: 16, maxWidth: '100%' }).children(
         StatCard(h, {
           label: 'Total revenue',
           value: '$45,231.89',

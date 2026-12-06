@@ -86,4 +86,61 @@ export const choice = (t: NativePalette) =>
     disabled: { view: { opacity: 0.5 }, text: {} },
     demo: { view: { flexDirection: 'column', gap: nativeMetrics.spacing * 6 }, text: {} },
     demoRadio: { view: { gap: nativeMetrics.spacing * 8 }, text: {} },
+    card: {
+      view: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: nativeMetrics.spacing * 3,
+        width: '100%',
+        paddingHorizontal: nativeMetrics.spacing * 3,
+        paddingVertical: nativeMetrics.spacing * 2.5,
+        borderRadius: nativeMetrics.radiusControl,
+        borderWidth: 1,
+        borderStyle: 'solid',
+        borderColor: t.line,
+        backgroundColor: t.surface,
+      },
+      text: { color: t.fg, fontFamily: nativeMetrics.fontFamily, textAlign: 'start' },
+    },
+    toolbarRoot: {
+      view: {
+        borderRadius: nativeMetrics.spacing * 1.6,
+        backgroundColor: 'transparent',
+        padding: nativeMetrics.spacing * 0.5,
+      },
+      text: {},
+    },
+    toolbarItem: {
+      view: {
+        width: nativeMetrics.spacing * 7,
+        height: nativeMetrics.spacing * 7,
+        padding: 0,
+        borderRadius: nativeMetrics.spacing * 1.2,
+      },
+      text: { color: t.fg },
+    },
+    toolbarOn: { view: {}, text: { color: t.cardFg } },
+    toolbarIndicator: {
+      view: { borderRadius: nativeMetrics.spacing * 1.2, backgroundColor: t.hover },
+      text: {},
+    },
+    cardOn: { view: { borderColor: t.accent }, text: {} },
+    cardCopy: { view: { flexDirection: 'column', minWidth: 0 }, text: {} },
+    cardTitle: {
+      view: {},
+      text: {
+        fontSize: nativeMetrics.spacing * 3,
+        fontWeight: '500',
+        lineHeight: nativeMetrics.spacing * 4,
+        color: t.fg,
+      },
+    },
+    cardDescription: {
+      view: {},
+      text: {
+        fontSize: nativeMetrics.spacing * 3,
+        lineHeight: nativeMetrics.spacing * 4,
+        color: t.fgMuted,
+      },
+    },
   }) as const;

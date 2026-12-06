@@ -100,7 +100,13 @@ function setOpen($: Update, isOpen: boolean) {
     open: $.props.open ?? isOpen,
     snap: isOpen ? $.model.snap : ($.props.snapPoints[0] ?? null),
   });
-  return next.emit(events.Changed({ open: isOpen }));
+  const first = $.props.snapPoints[0];
+  const changed = next.emit(events.Changed({ open: isOpen }));
+  // A drawer opens at its first snap point, also when the caller holds the active one.
+  // The reset waits for the open, not the close, so the closing drawer keeps sliding away.
+  return isOpen && first !== undefined && $.props.active !== undefined && $.props.active !== first
+    ? changed.emit(events.Snapped({ point: first }))
+    : changed;
 }
 function settle($: Update, result: Release) {
   if (result.kind === 'close') {

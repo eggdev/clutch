@@ -13,6 +13,8 @@ import {
 } from '@repo/design-system/ui/select-state';
 import { selectInput as s } from '@repo/design-system/ui/styles/select-input';
 import { Icon } from '@repo/design-system/ui/web/icon';
+import { selectOpening } from '@repo/design-system/ui/web/internal/select-opening';
+import { selectList } from '@repo/design-system/ui/web/internal/select.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { constUndefined } from 'effect/Function';
 import type { View } from 'effect/ui';
@@ -39,6 +41,7 @@ const Control = Html.component(selectSpec).make({
         alignItemWithTrigger: false,
         side: p.props.side ?? 'bottom',
         align: p.props.align ?? 'start',
+        sideOffset: p.props.sideOffset ?? 4,
         collisionPadding: p.props.collisionPadding ?? 10,
       },
       onEmit: {
@@ -63,7 +66,7 @@ function compound<M, R>(h: Html.H<M>, options: Options<M, R>) {
           selected: typeof p.selected === 'string' ? p.selected : null,
           trigger: (o = {}, ...children) =>
             p
-              .trigger(h.button.attrs({ id: options.id, ...o.attrs }))
+              .trigger(h.button.attrs({ id: options.id, type: 'button', ...o.attrs }))
               .attr('data-state', state)
               .class(
                 stylex.props(s.trigger, o.size === 'sm' && s.small, options.disabled && s.dim)
@@ -79,23 +82,31 @@ function compound<M, R>(h: Html.H<M>, options: Options<M, R>) {
           value: () => p.value(h.span),
           content: (o = {}, ...children) =>
             p.mounted
-              ? h.div.class(stylex.props(s.scope).className).children(
-                  p.backdrop(h.div.class(stylex.props(s.backdrop).className)),
-                  p.positioner(h.div.class(stylex.props(s.positioner).className)).children(
-                    p
-                      .popup(h.div.class(stylex.props(s.popup).className, o.className))
-                      .attr('data-state', state)
-                      .children(
-                        p.list(h.div.class(stylex.props(s.list).className)).children(...children),
-                      ),
-                  ),
-                )
+              ? h.div
+                  .class(stylex.props(s.scope).className)
+                  .onMount(selectOpening())
+                  .children(
+                    p.backdrop(h.div.class(stylex.props(s.backdrop).className)),
+                    p.positioner(h.div.class(stylex.props(s.positioner).className)).children(
+                      p
+                        .popup(h.div.class(stylex.props(s.popup).className, o.className))
+                        .attr('data-state', state)
+                        .children(
+                          p
+                            .list(h.div.class(stylex.props(s.list, selectList.list).className))
+                            .children(...children),
+                        ),
+                    ),
+                  )
               : undefined,
           group: (id, ...children) => p.group({ element: h.div, group: id }).children(...children),
           label: (id, o = {}, ...children) =>
             p
               .groupLabel({
-                element: h.div.class(stylex.props(s.label).className, o.className),
+                element: h.div.class(
+                  stylex.props(s.label, selectList.label).className,
+                  o.className,
+                ),
                 group: id,
               })
               .children(...children),
@@ -126,7 +137,7 @@ function compound<M, R>(h: Html.H<M>, options: Options<M, R>) {
                   ),
               ),
           separator: (o = {}) =>
-            p.separator(h.div.class(stylex.props(s.line).className, o.className)),
+            p.separator(h.div.class(stylex.props(s.line, selectList.line).className, o.className)),
         }),
       );
     },

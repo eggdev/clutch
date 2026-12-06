@@ -21,6 +21,8 @@ export type FormOptions<M, V extends FormValues, Context, Content> = {
   readonly resolver?: (values: V) => FormErrors;
   readonly onSubmit?: (values: V) => M | undefined;
   readonly onInvalid?: (errors: FormErrors) => M | undefined;
+  /** True while a submit is in flight: the submit button is disabled and a second submit is ignored. */
+  readonly submitting?: boolean;
   readonly view: (form: Context) => Content;
 };
 

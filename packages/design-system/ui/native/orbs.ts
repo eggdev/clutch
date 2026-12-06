@@ -1,0 +1,115 @@
+import { chartPath, chartSurface } from '@repo/design-system/ui/native/internal/chart-svg';
+import { orbs } from '@repo/design-system/ui/native/styles/orbs';
+import type { ThemedH } from '@repo/design-system/ui/native/theme';
+import type { OrbOptions, OrbVariant } from '@repo/design-system/ui/orbs-options';
+import {
+  globeDots,
+  isHelixVariant,
+  isLatticeVariant,
+  isMorphVariant,
+  isRingVariant,
+  latticeCells,
+  lensShapes,
+  morphDots,
+  ORB_DEFAULT_SIZE,
+  ORB_STAGE,
+  orbCirclePath,
+  orbLabel,
+  ringDots,
+} from '@repo/design-system/ui/orbs-state';
+
+type OrbDotPrimitive = {
+  readonly key: string;
+  readonly cx: number;
+  readonly cy: number;
+  readonly r: number;
+  readonly opacity: number;
+};
+
+function orbPrimitives(variant: OrbVariant): ReadonlyArray<OrbDotPrimitive> {
+  if (isLatticeVariant(variant)) {
+    return latticeCells(variant).map((cell) => ({
+      key: `lat-${cell.key}`,
+      cx: 6.5 + cell.left + 1.5,
+      cy: 6.5 + cell.top + 1.5,
+      r: 1.5,
+      opacity: cell.restOpacity,
+    }));
+  }
+  if (isRingVariant(variant)) {
+    return ringDots(variant).map((dot) => ({
+      key: `ring-${dot.key}`,
+      cx: 14 + dot.rx,
+      cy: 14 + dot.ry,
+      r: 1.5,
+      opacity: dot.opacity,
+    }));
+  }
+  if (isHelixVariant(variant)) {
+    return globeDots(variant).map((dot) => ({
+      key: `helix-${dot.key}`,
+      cx: 14 + dot.x,
+      cy: 14 + dot.y,
+      r: 1,
+      opacity: dot.opacity,
+    }));
+  }
+  if (isMorphVariant(variant)) {
+    return morphDots(variant).map((dot) => ({
+      key: `morph-${dot.key}`,
+      cx: 14 + dot.x,
+      cy: 14 + dot.y,
+      r: 1.5,
+      opacity: 0.85,
+    }));
+  }
+  return lensShapes(variant).map((shape) => ({
+    key: `lens-${shape.key}`,
+    cx: shape.cx,
+    cy: shape.cy,
+    r: shape.r,
+    opacity: shape.opacity,
+  }));
+}
+
+/** Dot-grid and shape loading indicators across five families (Lattice, Lens, Ring, Helix, Morph). */
+function Orb<M>(h: ThemedH<M>, options: OrbOptions = {}) {
+  const variant = options.variant ?? 'S1';
+  const size = options.size ?? ORB_DEFAULT_SIZE;
+  const pill = options.pill === true;
+  const text = orbLabel(variant, options.label);
+  const s = orbs(h.reads.theme);
+  const ink = h.reads.theme.fg;
+  const dots = orbPrimitives(variant);
+  const base = h.view
+    .prop('accessible', true)
+    .prop('accessibilityRole', pill ? 'status' : 'image')
+    .prop('accessibilityLabel', text)
+    .style({ ...s.root.view, ...(pill ? s.pill.view : {}) });
+  const root = options.key === undefined ? base : base.key(options.key);
+  return root.children(
+    h.view
+      .prop('accessibilityElementsHidden', pill)
+      .style({ ...s.glyph.view, width: size, height: size })
+      .children(
+        chartSurface
+          .style({ width: size, height: size })
+          .prop('vbWidth', ORB_STAGE)
+          .prop('vbHeight', ORB_STAGE)
+          .prop('bbWidth', size)
+          .prop('bbHeight', size)
+          .children(
+            dots.map((dot) =>
+              chartPath
+                .key(dot.key)
+                .prop('d', orbCirclePath(dot.cx, dot.cy, dot.r))
+                .prop('fill', ink)
+                .prop('fillOpacity', dot.opacity),
+            ),
+          ),
+      ),
+    pill ? h.text.style(s.pillLabel.text).children(text) : null,
+  );
+}
+
+export { Orb, Orb as Orbs };

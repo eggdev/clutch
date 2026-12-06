@@ -40,4 +40,67 @@ export const tabs = (t: NativePalette) =>
     idle: { view: {}, text: { color: t.fgMuted } },
     disabled: { view: { opacity: 0.5 }, text: {} },
     panel: { view: { marginTop: nativeMetrics.spacing * 2 }, text: {} },
+    underlineList: {
+      view: {
+        position: 'relative',
+        width: '100%',
+        alignItems: 'center',
+        justifyContent: 'flex-start',
+        gap: nativeMetrics.spacing * 4,
+        borderStyle: 'solid',
+        borderWidth: 0,
+        borderBottomWidth: nativeMetrics.hairline,
+        borderColor: t.line,
+        flexDirection: 'row',
+      },
+      text: { color: t.fgMuted },
+    },
+    underlineTab: {
+      view: {
+        position: 'relative',
+        alignItems: 'center',
+        justifyContent: 'center',
+        paddingHorizontal: nativeMetrics.spacing * 1,
+        paddingTop: nativeMetrics.spacing * 1,
+        paddingBottom: nativeMetrics.spacing * 2,
+        borderRadius: nativeMetrics.spacing * 1.2,
+        flexDirection: 'row',
+      },
+      text: {
+        fontFamily: nativeMetrics.fontFamily,
+        fontSize: nativeMetrics.spacing * 3,
+        lineHeight: nativeMetrics.spacing * 4,
+        fontWeight: '500',
+      },
+    },
+    underlineSelected: { view: {}, text: { color: t.fg } },
+    underlineIdle: { view: {}, text: { color: t.fgMuted } },
+    underlinePanel: { view: { paddingTop: nativeMetrics.spacing * 2 }, text: {} },
+  }) as const;
+/** The native style of `tabsNative`: `view` and `text` at rest, then each state. */
+export const tabsNative = (t: NativePalette) =>
+  ({
+    underlineTab: {
+      view: {
+        position: 'relative',
+        alignItems: 'center',
+        justifyContent: 'center',
+        paddingHorizontal: nativeMetrics.spacing * 1,
+        paddingTop: nativeMetrics.spacing * 1,
+        paddingBottom: nativeMetrics.spacing * 1.5,
+        borderRadius: nativeMetrics.spacing * 1.2,
+        borderStyle: 'solid',
+        borderWidth: 0,
+        borderBottomWidth: nativeMetrics.spacing * 0.5,
+        borderColor: 'transparent',
+        flexDirection: 'row',
+      },
+      text: {
+        fontFamily: nativeMetrics.fontFamily,
+        fontSize: nativeMetrics.spacing * 3,
+        lineHeight: nativeMetrics.spacing * 4,
+        fontWeight: '500',
+      },
+    },
+    underlineSelected: { view: { borderColor: t.accent }, text: { color: t.fg } },
   }) as const;

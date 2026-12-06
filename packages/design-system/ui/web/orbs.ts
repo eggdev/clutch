@@ -1,0 +1,243 @@
+import type {
+  HelixVariant,
+  LatticeVariant,
+  LensVariant,
+  MorphVariant,
+  OrbOptions,
+  OrbVariant,
+  RingVariant,
+} from '@repo/design-system/ui/orbs-options';
+import {
+  globeDots,
+  isHelixVariant,
+  isLatticeVariant,
+  isMorphVariant,
+  isRingVariant,
+  latticeCells,
+  lensShapes,
+  morphDots,
+  ORB_DEFAULT_SIZE,
+  ORB_STAGE,
+  orbLabel,
+  ringDots,
+} from '@repo/design-system/ui/orbs-state';
+import { orbs } from '@repo/design-system/ui/styles/orbs';
+import { orbsWeb } from '@repo/design-system/ui/web/internal/orbs.stylex';
+import * as stylex from '@stylexjs/stylex';
+import type { Html } from 'effect/ui/html';
+
+function inlineVars(entries: Readonly<Record<string, string | undefined>>): string {
+  return Object.entries(entries)
+    .filter((entry): entry is [string, string] => entry[1] !== undefined)
+    .map(([k, v]) => `${k}:${v}`)
+    .join(';');
+}
+
+function latticeCellStyle(still: boolean, isComet: boolean) {
+  if (still) {
+    return orbsWeb.cellStill;
+  }
+  return isComet ? orbsWeb.cellComet : orbsWeb.cellWave;
+}
+
+function latticeView<M>(h: Html.H<M>, variant: LatticeVariant) {
+  const isComet = variant === 'S3' || variant === 'S5';
+  return h.span
+    .class(stylex.props(orbsWeb.latticeStage).className)
+    .attr('data-variant', variant)
+    .children(
+      latticeCells(variant).map((cell) =>
+        h.span
+          .key(cell.key)
+          .class(
+            stylex.props(
+              orbsWeb.cell,
+              latticeCellStyle(cell.still, isComet),
+              cell.mid && orbsWeb.cellMidReduced,
+            ).className,
+          )
+          .style({
+            left: cell.left === 0 ? '0' : `${cell.left}px`,
+            top: cell.top === 0 ? '0' : `${cell.top}px`,
+            animationDelay: `${cell.delay}ms`,
+          }),
+      ),
+    );
+}
+
+function lensAnimation(variant: LensVariant, key: 'a' | 'b' | 'c' | 'd') {
+  switch (variant) {
+    case 'B1': {
+      return orbsWeb.lensFocus;
+    }
+    case 'B2': {
+      return orbsWeb.lensRevolve;
+    }
+    case 'B3': {
+      return orbsWeb.lensBloom;
+    }
+    case 'B4': {
+      return key === 'a' ? orbsWeb.lensConverge : orbsWeb.lensBreathe;
+    }
+    case 'B5': {
+      return key === 'b' ? orbsWeb.lensBreathe : orbsWeb.lensHandoff;
+    }
+  }
+}
+
+function lensView<M>(h: Html.H<M>, variant: LensVariant) {
+  return h.span
+    .class(stylex.props(orbsWeb.stage).className)
+    .attr('data-variant', variant)
+    .children(
+      lensShapes(variant).map((shape) =>
+        h.span
+          .key(shape.key)
+          .class(
+            stylex.props(
+              orbsWeb.shape,
+              variant === 'B1' && orbsWeb.shapeSmall,
+              lensAnimation(variant, shape.key),
+            ).className,
+          )
+          .attr(
+            'style',
+            inlineVars({
+              'animation-delay': `${shape.delayMs}ms`,
+              '--orb-ox': shape.ox === undefined ? undefined : `${shape.ox}px`,
+              '--orb-oy': shape.oy === undefined ? undefined : `${shape.oy}px`,
+            }),
+          ),
+      ),
+    );
+}
+
+function ringAnimation(variant: RingVariant) {
+  switch (variant) {
+    case 'C1': {
+      return orbsWeb.ringChase;
+    }
+    case 'C2': {
+      return orbsWeb.ringPulse;
+    }
+    case 'C3':
+    case 'C5': {
+      return orbsWeb.ringComet;
+    }
+    case 'C4': {
+      return orbsWeb.ringStagger;
+    }
+  }
+}
+
+function ringView<M>(h: Html.H<M>, variant: RingVariant) {
+  const anim = ringAnimation(variant);
+  return h.span
+    .class(stylex.props(orbsWeb.stage).className)
+    .attr('data-variant', variant)
+    .children(
+      ringDots(variant).map((dot) =>
+        h.span
+          .key(String(dot.key))
+          .class(stylex.props(orbsWeb.ringDot, anim).className)
+          .attr(
+            'style',
+            inlineVars({
+              '--orb-rx': `${dot.rx}px`,
+              '--orb-ry': `${dot.ry}px`,
+              'animation-delay': `${dot.delay}ms`,
+            }),
+          ),
+      ),
+    );
+}
+
+function helixView<M>(h: Html.H<M>, variant: HelixVariant) {
+  return h.span
+    .class(stylex.props(orbsWeb.stage).className)
+    .attr('data-variant', variant)
+    .children(
+      globeDots(variant).map((dot) =>
+        h.span
+          .key(String(dot.key))
+          .class(stylex.props(orbsWeb.helixDot).className)
+          .attr('style', inlineVars(dot.vars)),
+      ),
+    );
+}
+
+function morphView<M>(h: Html.H<M>, variant: MorphVariant) {
+  const twist = variant === 'M2' || variant === 'M4';
+  const scatter = variant === 'M5';
+  return h.span
+    .class(stylex.props(orbsWeb.stage, twist && orbsWeb.morphTwist).className)
+    .attr('data-variant', variant)
+    .children(
+      morphDots(variant).map((dot) =>
+        h.span
+          .key(String(dot.key))
+          .class(stylex.props(orbsWeb.morphDot, scatter && orbsWeb.morphScatter).className)
+          .attr(
+            'style',
+            inlineVars({
+              '--m-1': dot.m1,
+              '--m-2': dot.m2,
+              '--m-3': dot.m3,
+              '--m-4': dot.m4,
+              'animation-delay': dot.delay,
+              '--m-depth': dot.depth,
+            }),
+          ),
+      ),
+    );
+}
+
+function familyView<M>(h: Html.H<M>, variant: OrbVariant) {
+  if (isLatticeVariant(variant)) {
+    return latticeView(h, variant);
+  }
+  if (isRingVariant(variant)) {
+    return ringView(h, variant);
+  }
+  if (isHelixVariant(variant)) {
+    return helixView(h, variant);
+  }
+  if (isMorphVariant(variant)) {
+    return morphView(h, variant);
+  }
+  return lensView(h, variant);
+}
+
+/** Dot-grid and shape loading indicators across five families (Lattice, Lens, Ring, Helix, Morph). */
+function Orb<M>(h: Html.H<M>, options: OrbOptions = {}) {
+  const variant = options.variant ?? 'S1';
+  const size = options.size ?? ORB_DEFAULT_SIZE;
+  const pill = options.pill === true;
+  const text = orbLabel(variant, options.label);
+  const root = h.span
+    .class(stylex.props(orbs.root, orbsWeb.inline, pill && orbs.pill).className, options.className)
+    .attr('role', pill ? 'status' : undefined)
+    .attr('data-variant', variant)
+    .attr('data-pill', pill ? 'true' : undefined);
+  const keyed = options.key === undefined ? root : root.key(options.key);
+  return keyed.children(
+    h.span
+      .class(stylex.props(orbs.glyph, orbsWeb.glyph).className)
+      .attrs({
+        role: pill ? undefined : 'img',
+        'aria-label': pill ? undefined : text,
+        'aria-hidden': pill ? 'true' : undefined,
+        style: inlineVars({
+          width: `${size}px`,
+          height: `${size}px`,
+          '--orb-k': String(size / ORB_STAGE),
+        }),
+      })
+      .children(familyView(h, variant)),
+    pill
+      ? h.span.class(stylex.props(orbs.pillLabel, orbsWeb.pillLabel).className).children(text)
+      : null,
+  );
+}
+
+export { Orb, Orb as Orbs };

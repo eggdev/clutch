@@ -64,6 +64,8 @@ export function Accordion<M, R = never>(
   const { key, disabled = false, orientation = 'vertical', dir, type } = options;
   const multiple = type === 'multiple';
   const collapsible = multiple || options.collapsible === true;
+  const variant = options.variant ?? 'default';
+  const compact = variant !== 'default';
   return DisclosureControl(h, {
     key,
     props: {
@@ -93,7 +95,14 @@ export function Accordion<M, R = never>(
           const panelId = p.panelId(item.value);
           return h.div
             .attrs(attrs)
-            .class(stylex.props(disclosure.item).className, item.className)
+            .class(
+              stylex.props(
+                disclosure.item,
+                variant === 'bordered' && disclosure.itemBordered,
+                variant === 'flush' && disclosure.itemFlush,
+              ).className,
+              item.className,
+            )
             .children(
               item.view({
                 open,
@@ -111,16 +120,27 @@ export function Accordion<M, R = never>(
                       'aria-controls': panelId,
                       'data-accordion-trigger': '',
                     })
-                    .class(stylex.props(disclosure.trigger).className, opt.className)
+                    .class(
+                      stylex.props(
+                        disclosure.trigger,
+                        compact && disclosure.triggerSmall,
+                        variant === 'bordered' && disclosure.triggerBordered,
+                        variant === 'flush' && disclosure.triggerFlush,
+                      ).className,
+                      opt.className,
+                    )
                     .forward((node) =>
                       h.h3.class(stylex.props(disclosure.header).className).children(
                         node.children(
                           Icon(h, {
                             icon: disclosureChevron,
-                            size: 16,
+                            size: compact ? 20 : 16,
                             strokeWidth: 1.5,
-                            className: stylex.props(disclosure.chevron, open && disclosure.rotated)
-                              .className,
+                            className: stylex.props(
+                              disclosure.chevron,
+                              compact && disclosure.chevronMuted,
+                              open && disclosure.rotated,
+                            ).className,
                           }),
                         ),
                       ),
@@ -128,7 +148,14 @@ export function Accordion<M, R = never>(
                 content: (opt = {}) =>
                   panel(
                     h,
-                    h.div.class(stylex.props(disclosure.body).className, opt.className),
+                    h.div.class(
+                      stylex.props(
+                        disclosure.body,
+                        compact && disclosure.bodySmall,
+                        variant === 'flush' && disclosure.bodyFlush,
+                      ).className,
+                      opt.className,
+                    ),
                     open,
                     panelId,
                     id,

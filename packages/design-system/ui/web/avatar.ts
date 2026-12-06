@@ -22,7 +22,11 @@ export function Avatar<M, R = never>(
         root: (o = {}) => p.root(h.span.class(stylex.props(avatar.root).className, o.className)),
         image: (o = {}) =>
           p.image(
-            h.img.class(stylex.props(avatar.image).className, o.className).attr('alt', o.alt),
+            h.img
+              .class(stylex.props(avatar.image).className, o.className)
+              .attr('alt', o.alt)
+              .attr('decoding', 'async')
+              .attr('loading', 'lazy'),
           ),
         fallback: (o = {}) =>
           p.fallback(h.span.class(stylex.props(avatar.fallback).className, o.className)),

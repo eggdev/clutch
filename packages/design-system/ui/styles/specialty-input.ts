@@ -25,7 +25,7 @@ export const specialty = stylex.create({
     borderStyle: 'solid',
     borderColor: {
       default: color.line,
-      ':hover': 'var(--field-border-hover)',
+      ':hover': { default: null, '@media (hover: hover)': 'var(--field-border-hover)' },
       ':focus-visible': color.fg,
     },
     backgroundColor: { default: color.bg, ':disabled': color.press },
@@ -51,7 +51,10 @@ export const specialty = stylex.create({
     justifyContent: 'center',
     height: '100%',
     top: 0,
-    color: { default: color.fgMuted, ':hover': color.fg },
+    color: {
+      default: color.fgMuted,
+      ':hover': { default: null, '@media (hover: hover)': color.fg },
+    },
   },
   left: { left: space[3], pointerEvents: 'none' },
   right: { right: space[3] },
@@ -101,8 +104,14 @@ export const specialty = stylex.create({
     flexShrink: 0,
     width: space[10],
     height: '100%',
-    color: { default: color.fgMuted, ':hover': color.fg },
-    backgroundColor: { default: 'transparent', ':hover': color.press },
+    color: {
+      default: color.fgMuted,
+      ':hover': { default: null, '@media (hover: hover)': color.fg },
+    },
+    backgroundColor: {
+      default: 'transparent',
+      ':hover': { default: null, '@media (hover: hover)': color.press },
+    },
     opacity: { default: 1, ':disabled': 0.4 },
   },
   minus: { borderRightWidth: 1, borderRightColor: color.line, borderStyle: 'solid' },

@@ -7,7 +7,8 @@ import { Html } from 'effect/ui/html';
 
 const styles = stylex.create({
   stack: { display: 'flex', flexDirection: 'column', gap: 24 },
-  actions: { display: 'flex', gap: 8 },
+  // The source's bare buttons are 30px tall, so the row keeps that and the gauges below keep their place.
+  actions: { display: 'flex', alignItems: 'center', gap: 8, height: 30 },
   arcs: { display: 'flex', alignItems: 'flex-start', gap: 40 },
   arc: { width: 320 },
   linear: { display: 'flex', width: 420, flexDirection: 'column', gap: 24 },
@@ -29,15 +30,16 @@ const Demo = Html.component({
   view: (h, model) => {
     const value = values[model.key];
     return h.div.class(stylex.props(styles.stack).className).children(
-      h.div
-        .class(stylex.props(styles.actions).className)
-        .children(
-          keys.map((key) =>
-            Button(h, { label: labels[key], onPress: Message.Selected({ key }), size: 'sm' }).key(
-              key,
-            ),
-          ),
+      h.div.class(stylex.props(styles.actions).className).children(
+        keys.map((key) =>
+          Button(h, {
+            label: labels[key],
+            onPress: Message.Selected({ key }),
+            size: 'sm',
+            variant: 'outline',
+          }).key(key),
         ),
+      ),
       h.div.class(stylex.props(styles.arcs).className).children(
         h.div.class(stylex.props(styles.arc).className).children(
           Gauge(h, {
@@ -83,6 +85,7 @@ const Demo = Html.component({
           totalNotches: 24,
           notchCornerRadius: 2,
           orientation: 'linear',
+          uniformWidth: false,
           useGradient: true,
           value,
           width: 420,

@@ -9,6 +9,7 @@ export function InputGroup<M, R = never>(
   options: InputGroupOptions<View.Input<M, R>, ReturnType<Html.H<M>['input']['attr']>>,
 ) {
   const size = options.size === 'sm' ? 'compact' : 'regular';
+  const control = options.error ? options.children.attr('aria-invalid', 'true') : options.children;
   const addon = (side: 'leading' | 'trailing', content: View.Input<M, R>) =>
     h.span
       .class(stylex.props(inputGroup.addon, inputGroup[side], inputGroup[size]).className)
@@ -31,7 +32,7 @@ export function InputGroup<M, R = never>(
           stylex.props(inputGroup.input, options.disabled && inputGroup.inputDisabled).className,
         )
         .children(
-          options.children.class(stylex.props(inputGroup.control).className).style({
+          control.class(stylex.props(inputGroup.control).className).style({
             width: '100%',
             height: '100%',
             backgroundColor: 'transparent',

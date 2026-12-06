@@ -24,7 +24,7 @@ export function PaginationLink<M>(h: Html.H<M>, options: PaginationLinkOptions<M
   const disabled = options.disabled === true;
   const sizeStyle = {
     sm: pagination.sizeSm,
-    default: null,
+    default: pagination.sizeDefault,
     lg: pagination.sizeLg,
     icon: pagination.sizeIcon,
     'icon-sm': pagination.sizeIconSmall,
@@ -54,11 +54,13 @@ export function PaginationLink<M>(h: Html.H<M>, options: PaginationLinkOptions<M
 }
 export function PaginationPrevious<M>(h: Html.H<M>, options: PaginationLinkOptions<M> = {}) {
   return PaginationLink(h, { ...options, size: options.size ?? 'default' })
+    .class(stylex.props(pagination.previous).className)
     .attrs({ 'aria-label': 'Go to previous page' })
     .children(Icon(h, { icon: ChevronLeft, size: 16 }), h.span.children('Previous'));
 }
 export function PaginationNext<M>(h: Html.H<M>, options: PaginationLinkOptions<M> = {}) {
   return PaginationLink(h, { ...options, size: options.size ?? 'default' })
+    .class(stylex.props(pagination.next).className)
     .attrs({ 'aria-label': 'Go to next page' })
     .children(h.span.children('Next'), Icon(h, { icon: ChevronRight, size: 16 }));
 }

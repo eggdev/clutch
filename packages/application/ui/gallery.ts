@@ -1,3 +1,4 @@
+import { portedGalleryNames } from '@repo/application/ui/gallery-port-names';
 import {
   areaChartNames,
   barChartNames,
@@ -109,6 +110,7 @@ export const galleryNames = [
   'ix-onboarding-stepper-vertical',
   'ix-onboarding-stepper',
   'typography',
+  ...portedGalleryNames,
 ] as const;
 export type GalleryName = (typeof galleryNames)[number];
 export const badgeVariants = [

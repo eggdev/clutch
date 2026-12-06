@@ -6,8 +6,12 @@ import {
   disclosureSpec,
   toggleDisclosure,
 } from '@repo/design-system/ui/disclosure-state';
+import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 
-export const DisclosureControl = Native.component(disclosureSpec).make({
+export const DisclosureControl = Native.component({
+  ...disclosureSpec,
+  reads: nativeThemeReads,
+}).make({
   init: ($) => ({ value: $.props.defaultValue ?? [] }),
   update: {
     Toggle: ($, { item }) => {
@@ -15,9 +19,10 @@ export const DisclosureControl = Native.component(disclosureSpec).make({
       if (!value) {
         return $.model;
       }
-      return ($.props.value === undefined ? $.evolve({ value }) : $)
-        .emit(disclosureEvent.Change({ value }))
-        .viewTransition([LayoutAnimation.spring]);
+      const next = ($.props.value === undefined ? $.evolve({ value }) : $).emit(
+        disclosureEvent.Change({ value }),
+      );
+      return $.reads.theme.reducedMotion ? next : next.viewTransition([LayoutAnimation.spring]);
     },
   },
   parts: (p, model) => ({

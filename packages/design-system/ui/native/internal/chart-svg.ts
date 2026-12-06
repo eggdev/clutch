@@ -78,3 +78,25 @@ export function chartText(
     .prop('alignmentBaseline', baseline)
     .children(tspan.prop('content', text));
 }
+const textPath = Native.defineView(() => new Native.ViewElement<never, never>('chartTextPath'), {
+  viewName: 'RNSVGTextPath',
+});
+/**
+ * Text that runs along the arc of the path named `pathName`, which sits in the surface's defs.
+ * Fabric reads the path by name and wants the start offset sent, as the SVG library's own element does.
+ */
+export function chartArcText(pathName: string, text: string, color: string, size = 12) {
+  return svgText
+    .prop('font', {
+      fontFamily: nativeMetrics.fontFamily,
+      fontSize: size,
+      fontWeight: 'normal',
+      textAnchor: 'start',
+    })
+    .prop('fill', color)
+    .prop('propList', ['fill'])
+    .prop('alignmentBaseline', 'central')
+    .children(
+      textPath.prop('href', pathName).prop('startOffset', 0).children(tspan.prop('content', text)),
+    );
+}

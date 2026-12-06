@@ -19,6 +19,7 @@ export const overlay = stylex.create({
     pointerEvents: 'none',
   },
   panel: {
+    position: 'relative',
     display: 'flex',
     flexDirection: 'column',
     width: '100%',
@@ -41,6 +42,8 @@ export const overlay = stylex.create({
     gap: 'calc(var(--spacing) * 1.5)',
     textAlign: { default: 'center', '@media (min-width: 640px)': 'left' },
   },
+  /** Alert and sheet headers stack their parts 8px apart. */
+  headerLoose: { gap: space[2] },
   footer: {
     display: 'flex',
     flexDirection: { default: 'column-reverse', '@media (min-width: 640px)': 'row' },
@@ -55,6 +58,8 @@ export const overlay = stylex.create({
     letterSpacing: 'calc(var(--spacing) * -0.1125)',
     color: color.fg,
   },
+  /** Alert and sheet titles keep Tailwind's `text-lg` line height and no tracking. */
+  titleLoose: { lineHeight: 'calc(var(--spacing) * 7)', letterSpacing: 0 },
   description: {
     fontFamily: font.sans,
     fontSize: 'calc(var(--spacing) * 3.5)',
@@ -66,13 +71,13 @@ export const overlay = stylex.create({
     right: space[4],
     top: space[4],
     color: color.fg,
-    opacity: { default: 0.7, ':hover': 1 },
+    opacity: { default: 0.7, ':hover': { default: null, '@media (hover: hover)': 1 } },
   },
   panelBody: { minHeight: 0 },
   side: {
     position: 'absolute',
     padding: space[6],
-    gap: space[4],
+    gap: 0,
     maxWidth: '100%',
     borderWidth: 0,
     borderRadius: 0,

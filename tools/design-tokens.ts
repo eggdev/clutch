@@ -292,11 +292,30 @@ const styleFiles = existsSync(stylesDir)
       .filter((file) => file.endsWith('.ts') && !file.endsWith('.test.ts'))
       .toSorted()
   : [];
+/**
+ * `--only <name>...` regenerates the native style of the named style files
+ * (with or without `.ts`) and leaves every other file alone, so one file
+ * that is mid-edit does not stop the rest. Without it, every file is checked.
+ */
+const onlyAt = process.argv.indexOf('--only');
+const only =
+  onlyAt === -1
+    ? undefined
+    : new Set(
+        process.argv
+          .slice(onlyAt + 1)
+          .filter((name) => !name.startsWith('--'))
+          .map((name) => `${path.basename(name).replace(/\.ts$/u, '')}.ts`),
+      );
+const unknown = only ? [...only].filter((file) => !styleFiles.includes(file)) : [];
+if (unknown.length > 0) {
+  throw new Error(`No such style file in ${path.relative(root, stylesDir)}: ${unknown.join(', ')}`);
+}
 const values = nativeValues();
 /** Each variable that theme.css declares, so a style file names only theme variables. */
 const themeVariables = new Set([...source.matchAll(/--([\w-]+):/gu)].map(([, name = '']) => name));
 const tokenProblems: Array<string> = [];
-for (const file of styleFiles) {
+for (const file of only ? styleFiles.filter((name) => only.has(name)) : styleFiles) {
   const relative = path.relative(root, path.join(stylesDir, file));
   const loaded = await loadStyleModule(path.join(stylesDir, file));
   tokenProblems.push(
@@ -335,9 +354,10 @@ for (const [target, code] of generated) {
     writeFileSync(target, formatted);
   }
 }
-const orphans = existsSync(nativeStylesDir)
-  ? readdirSync(nativeStylesDir).filter((file) => !styleFiles.includes(file))
-  : [];
+const orphans =
+  !only && existsSync(nativeStylesDir)
+    ? readdirSync(nativeStylesDir).filter((file) => !styleFiles.includes(file))
+    : [];
 for (const file of orphans) {
   if (check) {
     stale.push(path.relative(root, path.join(nativeStylesDir, file)));

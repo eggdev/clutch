@@ -46,17 +46,22 @@ export function chartTooltip(scene: CartesianScene) {
   const category = (scene.hover + (scene.line ? 0 : 0.5)) * scene.band;
   const x = scene.horizontal ? scene.pointer.x : scene.config.left + category;
   const y = scene.horizontal ? scene.config.top + category : scene.pointer.y;
-  const width = scene.interactive ? 150 : 110;
-  const height = 24 + 16 * (row.values.length + Number(!scene.config.hideHeading));
+  // Recharts flips the tooltip by its measured box; estimate until measured.
+  const width = scene.tip.width || (scene.config.tooltipWidth ?? 110);
+  const height =
+    scene.tip.height || 24 + 16 * (row.values.length + Number(!scene.config.hideHeading));
   return {
     row,
-    heading: scene.config.hideHeading ? undefined : row.category,
+    heading: scene.config.hideHeading ? undefined : (scene.config.heading ?? row.category),
     right: x + 10 + width > scene.config.left + scene.w,
     bottom: y + 10 + height > scene.config.top + scene.h,
     x,
     y,
   };
 }
+
+const isTrace = (name: CartesianName) =>
+  name.startsWith('chart-line') || name.startsWith('chart-area');
 
 export const chartBehavior = {
   init: ({ props }: { props: { name: CartesianName } }): ChartModel => ({
@@ -70,6 +75,7 @@ export const chartBehavior = {
     series: 'desktop',
     elapsed: 0,
     hover: -1,
+    tip: { width: 0, height: 0 },
   }),
   update: {
     Range: ({ model }: { model: ChartModel }, { range }: { range: number }) => ({
@@ -113,13 +119,20 @@ export const chartBehavior = {
       const hit = chartInspect(cartesianScene(props.name, model), x, y);
       return { ...model, hover: hit.index, x, y };
     },
+    TipSize: (
+      { model }: { model: ChartModel },
+      { width, height }: { width: number; height: number },
+    ) =>
+      model.tip.width === width && model.tip.height === height
+        ? model
+        : { ...model, tip: { width, height } },
     Hover: (
       { model }: { model: ChartModel },
       { index, x, y }: { index: number; x: number; y: number },
     ) => ({ ...model, hover: index, x, y }),
   },
   subscriptions: ({ model, props }: { model: ChartModel; props: { name: CartesianName } }) => [
-    model.elapsed < (props.name.startsWith('chart-bar') ? 400 : 1500) &&
+    model.elapsed < (isTrace(props.name) ? 1500 : 400) &&
       chartFrames((elapsed) => ChartMessage.Frame({ elapsed })),
   ],
 };

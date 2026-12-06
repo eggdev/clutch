@@ -1,7 +1,13 @@
-import { advancedPieData, advancedPieShuffleData } from '@repo/design-system/ui/pie-geometry';
-import type { PieDatum } from '@repo/design-system/ui/pie-geometry';
+import {
+  advancedPieData,
+  advancedPieShuffleData,
+  withPieColors,
+} from '@repo/design-system/ui/pie-geometry';
+import { AdvancedPieCenter } from '@repo/design-system/ui/web/advanced-pie-center';
 import { AdvancedPieChart } from '@repo/design-system/ui/web/advanced-pie-chart';
+import { AdvancedPieLegend } from '@repo/design-system/ui/web/advanced-pie-legend';
 import { Button } from '@repo/design-system/ui/web/button';
+import { Card } from '@repo/design-system/ui/web/card';
 import * as stylex from '@stylexjs/stylex';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -12,30 +18,29 @@ const rent = [
   { label: 'Fees', value: 240 },
   { label: 'Parking', value: 140 },
   { label: 'Other', value: 80 },
-] as const;
+];
 const rentShuffle = [
   { label: 'Rent', value: 380 },
   { label: 'Fees', value: 410 },
   { label: 'Parking', value: 90 },
   { label: 'Other', value: 200 },
-] as const;
-const browser = { base: advancedPieData, shuffle: advancedPieShuffleData };
-const revenue = { base: rent, shuffle: rentShuffle };
+];
+const datasets = {
+  'charts-pie': { base: advancedPieData, shuffle: advancedPieShuffleData },
+  'charts-pie-center': { base: withPieColors(rent), shuffle: withPieColors(rentShuffle) },
+};
+const thousands = new Intl.NumberFormat('en-US');
 const styles = stylex.create({
   root: { display: 'flex', flexDirection: 'column', gap: 24 },
   actions: { display: 'flex', gap: 8 },
-  row: { display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 32 },
-  shells: { display: 'flex', gap: 12 },
-  shell: {
-    width: 200,
-    height: 200,
-    border: '1px solid var(--line)',
-    borderRadius: 8,
+  row: { display: 'flex', alignItems: 'center', gap: 40 },
+  box: {
     display: 'flex',
-    flexDirection: 'column',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
+    width: 200,
+    height: 200,
+    flexShrink: 0,
   },
 });
 const Message = UiSchema.TaggedEnum({
@@ -55,14 +60,23 @@ const Demo = Html.component({
 }).make({
   init: () => ({ key: 'base' as const, hovered: null }),
   update: {
-    Selected: ($, { key }) => $.evolve({ key, hovered: null }),
+    Selected: ($, { key }) => $.evolve({ key }),
     Hovered: ($, { index }) => $.evolve({ hovered: index }),
   },
   view: (h, model) => {
     const centered = h.props.name === 'charts-pie-center';
-    const data: ReadonlyArray<PieDatum> = centered ? revenue[model.key] : browser[model.key];
+    const data = datasets[h.props.name][model.key];
     const total = data.reduce((sum, item) => sum + item.value, 0);
     const active = model.hovered === null ? undefined : data[model.hovered];
+    const donut = {
+      data,
+      startAngle: -Math.PI / 2,
+      innerRadius: 70,
+      padAngle: 0.02,
+      cornerRadius: 4,
+      hoveredIndex: model.hovered,
+      onHoverChange: (index: number | null) => Message.Hovered({ index }),
+    };
     return h.div.class(stylex.props(styles.root).className).children(
       h.div.class(stylex.props(styles.actions).className).children(
         (['base', 'shuffle'] as const).map((key) =>
@@ -70,48 +84,70 @@ const Demo = Html.component({
             label: key === 'base' ? 'Base' : 'Shuffle',
             variant: 'outline',
             size: 'sm',
+            // The source's toggles are 30px high with 14px type; the small Button is 32px with 12px.
+            className: 'h-7.5 text-[0.875rem] leading-5 font-normal',
             onPress: Message.Selected({ key }),
           }).key(key),
         ),
       ),
       h.div.class(stylex.props(styles.row).className).children(
-        AdvancedPieChart(h, {
-          data,
-          size: centered ? 240 : 280,
-          innerRadius: 70,
-          padAngle: 0.02,
-          cornerRadius: 4,
-          legend: true,
-          hoveredIndex: model.hovered,
-          onHoverChange: (index) => Message.Hovered({ index }),
-          ariaLabel: centered ? 'Revenue by category' : 'Browser share',
-          center: {
-            value: `${centered ? '$' : '#'}${active?.value ?? total}`,
-            label: centered ? (active?.label ?? 'Revenue') : undefined,
-          },
-        }),
-        !centered &&
-          AdvancedPieChart(h, {
-            data,
-            size: 220,
-            legend: false,
-            hoveredIndex: model.hovered,
-            onHoverChange: (index) => Message.Hovered({ index }),
-            ariaLabel: 'Browser share pie',
-          }),
-        centered &&
-          h.div
-            .class(stylex.props(styles.shells).className)
-            .children(
-              ...['Revenue', 'Collected'].map((label) =>
-                h.div
-                  .class(stylex.props(styles.shell).className)
+        centered
+          ? [
+              AdvancedPieChart(h, {
+                ...donut,
+                size: 240,
+                ariaLabel: 'Revenue by category',
+                center: {
+                  variant: 'stacked',
+                  label: active?.label ?? 'Total',
+                  value: `$${active?.value ?? total}`,
+                  strong: active !== undefined,
+                },
+              }),
+              ...(['Revenue', 'Collected'] as const).map((label) =>
+                Card(h, { flat: true, className: stylex.props(styles.box).className })
+                  .key(label)
                   .children(
-                    h.span.children(label),
-                    h.strong.children(label === 'Revenue' ? `$${total}` : `${total} USD`),
+                    AdvancedPieCenter(h, {
+                      innerRadius: 70,
+                      label,
+                      value:
+                        label === 'Revenue'
+                          ? `$${thousands.format(total)}`
+                          : `${thousands.format(total)} USD`,
+                    }),
                   ),
               ),
-            ),
+            ]
+          : [
+              AdvancedPieChart(h, {
+                ...donut,
+                size: 280,
+                ariaLabel: 'Browser share',
+                center: {
+                  label: active?.label ?? 'Total',
+                  value: `#${thousands.format(active?.value ?? total)}`,
+                },
+              }),
+              AdvancedPieChart(h, {
+                data,
+                startAngle: -Math.PI / 2,
+                size: 220,
+                hoverEffect: 'grow',
+                hoveredIndex: model.hovered,
+                onHoverChange: (index) => Message.Hovered({ index }),
+                ariaLabel: 'Browser share pie',
+              }),
+              AdvancedPieLegend(h, {
+                items: data.map((item) => ({
+                  label: item.label,
+                  value: item.value,
+                  color: item.color,
+                })),
+                hoveredIndex: model.hovered,
+                onHoverChange: (index) => Message.Hovered({ index }),
+              }),
+            ],
       ),
     );
   },

@@ -32,7 +32,7 @@ export const checks = stylex.create({
     borderRadius: 'calc(var(--spacing) * 1.2)',
     backgroundColor: color.transparent,
     color: color.fg,
-    scale: { default: null, ':hover': { '@media (hover: hover)': '1.05' }, ':active': '0.95' },
+    scale: { default: null, ':active': '0.95' },
     transitionProperty: 'scale, background-color, box-shadow',
     transitionDuration: 'var(--speed-quick)',
   },
@@ -100,6 +100,16 @@ export const checks = stylex.create({
   selected: {
     backgroundColor: { default: color.hover, ':hover': { '@media (hover: hover)': color.hover } },
   },
+  // Web draws the selected background as a child over the row's inset focus ring, so a selected row shows no ring, as the source does.
+  fill: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    backgroundColor: color.hover,
+  },
+  lifted: { position: 'relative' },
   dividerTop: { borderTopStyle: 'solid', borderTopWidth: 1, borderTopColor: color.line },
   dividerLeft: {
     borderInlineStartStyle: 'solid',
@@ -134,7 +144,7 @@ export const checks = stylex.create({
   },
   demo: { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: space[4] },
   groupsDemo: { gap: space[8], alignItems: 'stretch' },
-  summary: { fontSize: 'calc(var(--spacing) * 3.5)', color: color.fgMuted },
+  summary: { fontSize: 'calc(var(--spacing) * 3.5)', lineHeight: space[5], color: color.fgMuted },
   channel: {
     display: 'inline-flex',
     flexDirection: 'row',
@@ -147,7 +157,7 @@ export const checks = stylex.create({
     borderRadius: radius.pill,
     backgroundColor: color.successFill,
   },
-  code: { fontFamily: font.mono, fontSize: space[3] },
+  code: { fontFamily: font.mono, fontSize: space[3], lineHeight: space[4] },
   underline: { textDecorationLine: 'underline' },
   formProxy: { pointerEvents: 'none' },
   input: {

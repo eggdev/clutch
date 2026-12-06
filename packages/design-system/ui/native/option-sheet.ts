@@ -47,51 +47,64 @@ export function optionSheet<M>(
     animationType: 'fade',
     transparent: true,
   }).children(
-    h.view
-      .style({
-        flex: 1,
-        justifyContent: 'center',
-        gap: nativeMetrics.spacing * 2,
-        padding: nativeMetrics.spacing * 4,
+    h.view.style({ flex: 1 }).children(
+      Pressable(h, { onPress: options.onClose }).prop('accessible', false).style({
+        position: 'absolute',
+        left: 0,
+        right: 0,
+        top: 0,
+        bottom: 0,
         backgroundColor: colors.scrim,
-      })
-      .children(
-        List(h)
-          .style({ backgroundColor: colors.surfaceRaised })
-          .children(
-            ...options.items.map((item) =>
-              Pressable(h, {
-                onPress: options.onSelect(item.value),
-                props: { disabled: item.disabled, pressedStyle: { backgroundColor: colors.press } },
-              })
-                .key(item.value)
-                .prop('accessible', true)
-                .prop('accessibilityRole', options.role)
-                .prop('accessibilityLabel', item.label)
-                .style({
-                  minHeight: nativeMetrics.controlHeight,
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  paddingHorizontal: nativeMetrics.spacing * 4,
-                  borderBottomWidth: 1,
-                  borderBottomColor: colors.line,
-                  opacity: item.disabled ? 0.5 : 1,
+      }),
+      h.view
+        .prop('pointerEvents', 'box-none')
+        .style({
+          flex: 1,
+          justifyContent: 'center',
+          gap: nativeMetrics.spacing * 2,
+          padding: nativeMetrics.spacing * 4,
+        })
+        .children(
+          List(h)
+            .style({ backgroundColor: colors.surfaceRaised })
+            .children(
+              ...options.items.map((item) =>
+                Pressable(h, {
+                  onPress: options.onSelect(item.value),
+                  props: {
+                    disabled: item.disabled,
+                    pressedStyle: { backgroundColor: colors.press },
+                  },
                 })
-                .children(
-                  h.text
-                    .style({
-                      color: item.destructive ? colors.danger : colors.fg,
-                      fontFamily: nativeMetrics.fontFamily,
-                      fontSize: nativeMetrics.textLabel,
-                      fontWeight: '500',
-                    })
-                    .children(item.label),
-                  trailingLabel(h, item),
-                ),
+                  .key(item.value)
+                  .prop('accessible', true)
+                  .prop('accessibilityRole', options.role)
+                  .prop('accessibilityLabel', item.label)
+                  .style({
+                    minHeight: nativeMetrics.controlHeight,
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    paddingHorizontal: nativeMetrics.spacing * 4,
+                    borderBottomWidth: 1,
+                    borderBottomColor: colors.line,
+                    opacity: item.disabled ? 0.5 : 1,
+                  })
+                  .children(
+                    h.text
+                      .style({
+                        color: item.destructive ? colors.danger : colors.fg,
+                        fontFamily: nativeMetrics.fontFamily,
+                        fontSize: nativeMetrics.textLabel,
+                        fontWeight: '500',
+                      })
+                      .children(item.label),
+                    trailingLabel(h, item),
+                  ),
+              ),
             ),
-          ),
-        Button(h, { label: 'Cancel', onPress: options.onClose }),
-      ),
+          Button(h, { label: 'Cancel', onPress: options.onClose }),
+        ),
+    ),
   );
 }

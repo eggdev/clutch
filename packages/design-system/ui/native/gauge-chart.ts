@@ -59,17 +59,35 @@ export function Gauge<M>(h: ThemedH<M>, options: GaugeOptions) {
             .prop('fillOpacity', options.activeFillOpacity ?? 1),
         ),
     );
-  const label =
-    options.centerValue === undefined || options.centerValue === null
-      ? null
-      : h.view
-          .style({ alignItems: labelAlignment(options.labelAlign) })
-          .children(
-            h.text
-              .style({ color: theme.fg, fontSize: 24, fontWeight: '600' })
-              .children(`${scene.prefix}${scene.value}${scene.suffix}`),
-            h.text.style({ color: theme.fgMuted, fontSize: 12 }).children(scene.label),
-          );
+  const hasStat = options.centerValue !== undefined && options.centerValue !== null;
+  // The source scales the type to the width of the box the statistic sits in: 22% and 9% of it.
+  const room = scene.linear ? 0 : scene.center.size;
+  const valueSize = Math.min(30, Math.max(12, room * 0.22));
+  const labelSize = Math.min(12, Math.max(10, room * 0.09));
+  const label = hasStat
+    ? h.view
+        .style({
+          alignItems: scene.linear ? labelAlignment(options.labelAlign) : 'center',
+          ...(scene.linear ? {} : { width: room, height: room, justifyContent: 'center' }),
+        })
+        .children(
+          h.text
+            .style({
+              color: theme.fg,
+              fontSize: valueSize,
+              fontWeight: '700',
+              textAlign: scene.linear ? 'left' : 'center',
+            })
+            .children(scene.display),
+          h.text
+            .style({
+              color: scene.linear ? theme.fg : theme.fgMuted,
+              fontSize: labelSize,
+              marginTop: 2,
+            })
+            .children(scene.label),
+        )
+    : null;
   return scene.linear
     ? h.view
         .style({
@@ -92,6 +110,13 @@ export function Gauge<M>(h: ThemedH<M>, options: GaugeOptions) {
         })
         .children(
           svg,
-          label && h.view.style({ position: 'absolute', alignSelf: 'center' }).children(label),
+          label &&
+            h.view
+              .style({
+                position: 'absolute',
+                alignSelf: 'center',
+                paddingTop: scene.center.offset,
+              })
+              .children(label),
         );
 }

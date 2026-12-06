@@ -60,8 +60,8 @@ export const timeline = (t: NativePalette) =>
       view: {},
       text: {
         fontFamily: nativeMetrics.fontFamily,
-        fontSize: nativeMetrics.textCaption,
-        lineHeight: nativeMetrics.captionLineHeight,
+        fontSize: nativeMetrics.spacing * 3.5,
+        lineHeight: nativeMetrics.spacing * 5,
         fontWeight: '500',
         color: t.fg,
       },
@@ -79,8 +79,8 @@ export const timeline = (t: NativePalette) =>
       view: { marginTop: nativeMetrics.spacing * 1 },
       text: {
         fontFamily: nativeMetrics.fontFamily,
-        fontSize: nativeMetrics.textCaption,
-        lineHeight: nativeMetrics.captionLineHeight,
+        fontSize: nativeMetrics.spacing * 3.5,
+        lineHeight: nativeMetrics.spacing * 5,
         color: t.fgMuted,
       },
     },

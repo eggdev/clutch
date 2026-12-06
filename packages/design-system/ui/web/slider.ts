@@ -9,6 +9,7 @@ import {
   detentDetails,
 } from '@repo/design-system/ui/range-state';
 import { range } from '@repo/design-system/ui/styles/range';
+import { rangeDetent } from '@repo/design-system/ui/web/internal/range-detent.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { Effect, Queue, Schema, Stream } from 'effect';
 import { Mount } from 'effect/ui';
@@ -169,6 +170,9 @@ export function Slider<M>(
     view: (p) => {
       const { vertical, reversed } = props;
       const positions = p.values.map((v) => percent(v, props.min, props.max));
+      // One thumb unless `thumbs` asks for more, as the source draws it: a range slider
+      // is `thumbs: 2`. The fill still spans every value.
+      const drawn = Math.max(1, Math.min(options.thumbs ?? 1, positions.length));
       const near = positions.length > 1 ? Math.min(...positions) : 0;
       const far = positions.length ? Math.max(...positions) : 0;
       const low = reversed ? 100 - far : near;
@@ -176,8 +180,13 @@ export function Slider<M>(
       const track = p
         .root(h.div)
         .class(
-          stylex.props(range.root, vertical && range.vertical, !!detent && range.detentRoot)
-            .className,
+          stylex.props(
+            range.root,
+            vertical && range.vertical,
+            !!detent && range.detentRoot,
+            !!detent && rangeDetent.root,
+            !!detent && props.disabled && rangeDetent.locked,
+          ).className,
           options.className,
         )
         .attrs({
@@ -187,18 +196,23 @@ export function Slider<M>(
           dir: options.dir,
         })
         .children(
-          h.div
-            .class(stylex.props(range.track, !!detent && range.detentTrack).className)
+          // The source's track is a `span.bg-secondary`; its steps click that class.
+          h.span
+            .class(
+              stylex.props(range.track, !!detent && range.detentTrack).className,
+              'bg-secondary',
+            )
             .children(
               h.span
                 .class(stylex.props(range.fill).className)
+                // The source's fill is `h-full` with no width, so a vertical slider shows none.
                 .style(
                   vertical
-                    ? { top: `${low}%`, bottom: `${high}%`, left: '0', right: '0' }
+                    ? { top: `${low}%`, bottom: `${high}%` }
                     : { left: `${low}%`, right: `${high}%` },
                 ),
             ),
-          ...positions.map((position, index) => {
+          ...positions.slice(0, drawn).map((position, index) => {
             const at = reversed ? 100 - position : position;
             const size = detent ? 18 : 20;
             const offset = size * (0.5 - at / 100) - size / 2;
@@ -210,8 +224,8 @@ export function Slider<M>(
                 stylex.props(
                   range.thumb,
                   !!detent && range.detentThumb,
+                  !!detent && rangeDetent.thumb,
                   p.held && !!detent && range.held,
-                  props.disabled && range.disabled,
                 ).className,
               )
               .attrs({

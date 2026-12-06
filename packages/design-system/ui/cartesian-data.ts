@@ -2,6 +2,7 @@ import { dailyTraffic } from '@repo/design-system/ui/bar-chart-data';
 import type { ChartSeries } from '@repo/design-system/ui/cartesian-model';
 import type { CartesianName } from '@repo/design-system/ui/cartesian-variants';
 import { palette } from '@repo/design-system/ui/cartesian-variants';
+import { tooltipChartData } from '@repo/design-system/ui/tooltip-chart';
 
 const browsers = [
   { name: 'Chrome', active: 187, mixed: 275, color: palette[0] },
@@ -31,6 +32,15 @@ export function chartRows(
   series: ChartSeries,
   range = 90,
 ): ReadonlyArray<Datum> {
+  if (name.startsWith('chart-tooltip')) {
+    return tooltipChartData.map((row) => ({
+      category: row.date,
+      values: [
+        { label: 'Running', value: row.running, color: palette[0] },
+        { label: 'Swimming', value: row.swimming, color: palette[1] },
+      ],
+    }));
+  }
   if (name === 'chart-area-interactive') {
     return dailyTraffic.slice(-range - 1).map((row) => ({
       category: row.date,

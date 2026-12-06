@@ -10,8 +10,9 @@ export function Button<M>(h: ThemedH<M>, options: ButtonOptions<M, Target<M>> = 
   const { variant, size } = buttonParts(options);
   const styles = button(h.reads.theme);
   const disabled = options.loading === true || options.disabled === true;
+  const compact = options.small === true || size === 'sm' || size === 'iconSmall';
   const target = options.element ?? h.view;
-  const control = (
+  const baseControl = (
     disabled
       ? target
       : Pressable(h, {
@@ -23,7 +24,6 @@ export function Button<M>(h: ThemedH<M>, options: ButtonOptions<M, Target<M>> = 
     .prop('accessible', true)
     .prop('accessibilityRole', 'button')
     .prop('accessibilityLabel', options.label)
-
     .style({
       ...styles.base.view,
       ...styles[variant].view,
@@ -31,6 +31,9 @@ export function Button<M>(h: ThemedH<M>, options: ButtonOptions<M, Target<M>> = 
       ...(disabled && styles.disabled.view),
     })
     .prop('accessibilityState', { disabled, busy: options.loading === true });
+  const control = compact
+    ? baseControl.prop('hitSlop', { top: 8, bottom: 8, left: 8, right: 8 })
+    : baseControl;
   const label = h.text
     .style({ ...styles.base.text, ...styles[variant].text, ...styles[size].text })
     .forward((text) => control.children(options.loading && Spinner(h, { size: 'sm' }), text));

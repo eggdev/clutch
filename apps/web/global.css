@@ -22,7 +22,7 @@
   font-family: 'Geist Mono';
   src: url('/fonts/GeistMonoVariable.woff2') format('woff2');
   font-style: normal;
-  font-weight: 100 900;
+  font-weight: 400 700;
   font-display: swap;
 }
 
@@ -33,6 +33,7 @@
  */
 @layer base {
   html {
+    color-scheme: dark;
     color: var(--fg);
     font-synthesis: none;
     -webkit-font-smoothing: antialiased;
@@ -40,5 +41,27 @@
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
     -webkit-tap-highlight-color: transparent;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--fg);
+    outline-offset: 2px;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea,
+  [role='button'] {
+    touch-action: manipulation;
+  }
+
+  @media (pointer: coarse) {
+    input,
+    textarea,
+    select {
+      font-size: 16px;
+    }
   }
 }

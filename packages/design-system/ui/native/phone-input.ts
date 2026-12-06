@@ -1,0 +1,107 @@
+import { Modal, Pressable } from '@effect/ui-native/kit';
+import * as Native from '@effect/ui-native/Native';
+import { Icon } from '@repo/design-system/ui/native/icon';
+import { phoneInput } from '@repo/design-system/ui/native/styles/phone-input';
+import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import type { ThemedH } from '@repo/design-system/ui/native/theme';
+import type { PhoneInputOptions } from '@repo/design-system/ui/phone-input-options';
+import {
+  PhoneMessage,
+  countries,
+  countryOf,
+  phoneInputSpec,
+  phoneInputState,
+} from '@repo/design-system/ui/phone-input-state';
+import { ChevronDown } from 'lucide';
+
+const Control = Native.component({ ...phoneInputSpec, reads: nativeThemeReads }).make({
+  ...phoneInputState,
+  view: (h, model) => {
+    const { value, placeholder, disabled, className } = h.props;
+    const styles = phoneInput(h.reads.theme);
+    const country = countryOf(model.country);
+    const dim = disabled ? styles.disabled.view : {};
+    return h.view
+      .prop('className', className)
+      .style(styles.root.view)
+      .children(
+        Pressable(h, { onPress: PhoneMessage.Toggled(), props: { disabled } })
+          .prop('accessible', true)
+          .prop('accessibilityRole', 'button')
+          .prop('accessibilityLabel', `Country code ${country.dial}`)
+          .prop('accessibilityState', { disabled, expanded: model.open })
+          .style({ ...styles.selector.view, ...dim })
+          .children(
+            h.text.style(styles.selector.text).children(country.dial),
+            Icon(h, { icon: ChevronDown, size: 14, color: h.reads.theme.fgMuted }),
+          ),
+        h.input
+          .value(value)
+          .prop('placeholder', placeholder)
+          .prop('placeholderTextColor', styles.field.placeholderTextColor)
+          .prop('accessibilityLabel', placeholder)
+          .prop('keyboardType', 'phone-pad')
+          .prop('textContentType', 'telephoneNumber')
+          .prop('editable', !disabled)
+          .style({ ...styles.field.view, ...styles.field.text, ...dim })
+          .on('input', ({ value: next }: { value: string }) => PhoneMessage.Typed({ value: next })),
+        model.open &&
+          h.view
+            .forward((node) =>
+              Modal(h, {
+                onRequestClose: PhoneMessage.PressedOutside(),
+                animationType: 'fade',
+                transparent: true,
+              }).children(node),
+            )
+            .style(styles.modal.view)
+            .children(
+              Pressable(h, { onPress: PhoneMessage.PressedOutside() })
+                .prop('accessibilityRole', 'button')
+                .prop('accessibilityLabel', 'Close country list')
+                .style(styles.backdrop.view),
+              h.view.style(styles.list.view).children(
+                h.scroll.style(styles.scroll.view).children(
+                  countries.map((c) =>
+                    Pressable(h, { onPress: PhoneMessage.Selected({ code: c.code }) })
+                      .key(c.code)
+                      .prop('accessible', true)
+                      .prop('accessibilityRole', 'button')
+                      .prop('accessibilityLabel', `${c.name} ${c.dial}`)
+                      .prop('accessibilityState', { selected: country.code === c.code })
+                      .style(styles.item.view)
+                      .children(
+                        h.text.style(styles.dial.text).children(c.dial),
+                        h.text
+                          .style({
+                            ...styles.item.text,
+                            ...(country.code === c.code && styles.selected.text),
+                          })
+                          .children(c.name),
+                      ),
+                  ),
+                ),
+              ),
+            ),
+      );
+  },
+});
+
+/**
+ * Phone number input with a country code selector. `value` is the number: the
+ * component only reports `onChange`. On native the country list opens as a
+ * modal that a press outside it, or the back request, closes.
+ */
+export function PhoneInput<M>(h: ThemedH<M>, options: PhoneInputOptions<M> = {}) {
+  return Control(h, {
+    ...(options.key === undefined ? {} : { key: options.key }),
+    props: {
+      value: options.value ?? '',
+      defaultCountry: options.defaultCountry ?? 'US',
+      placeholder: options.placeholder ?? 'Phone number',
+      disabled: options.disabled === true,
+      ...(options.className === undefined ? {} : { className: options.className }),
+    },
+    onEmit: { Changed: ({ value }) => options.onChange?.(value) },
+  });
+}

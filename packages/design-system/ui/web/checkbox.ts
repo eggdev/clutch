@@ -7,9 +7,59 @@ import {
 } from '@repo/design-system/ui/checkbox-state';
 import type { CheckboxOptions } from '@repo/design-system/ui/choice-options';
 import { checks } from '@repo/design-system/ui/styles/checkbox';
+import { choice } from '@repo/design-system/ui/styles/choice-group';
 import { CheckboxInput } from '@repo/design-system/ui/web/internal/checkbox-input';
 import * as stylex from '@stylexjs/stylex';
+import type { View } from 'effect/ui';
 import { Html } from 'effect/ui/html';
+
+type CheckProps = typeof checkSpec.props.Type;
+type CardIds = { readonly title: string; readonly description: string };
+
+/** The title and description ids of a card, which name and describe its control. */
+const cardIds = <M>(h: Html.H<M>, props: CheckProps): CardIds => {
+  const base = props.id ?? props.label ?? 'card';
+  return { title: h.id(`${base}-title`), description: h.id(`${base}-description`) };
+};
+
+/** A card names its control by the title and describes it by the description. */
+const cardNames = (props: CheckProps, ids: CardIds): Record<string, string | undefined> =>
+  props.card === true
+    ? {
+        'aria-labelledby': ids.title,
+        'aria-describedby': props.description === undefined ? undefined : ids.description,
+      }
+    : {};
+
+/** A card: the label wraps the control, so a click anywhere on it toggles the box. */
+const checkCard = <M>(
+  h: Html.H<M>,
+  button: View.Content<M, never>,
+  props: CheckProps,
+  ids: CardIds,
+  checked: boolean,
+  disabled: boolean,
+) =>
+  h.label
+    .class(
+      stylex.props(choice.card, checked && choice.cardOn, disabled && choice.disabled).className,
+      props.className,
+    )
+    .children(
+      button,
+      h.span.class(stylex.props(choice.cardCopy).className).children(
+        h.span
+          .id(ids.title)
+          .class(stylex.props(choice.cardTitle).className)
+          .children(props.label ?? ''),
+        props.description === undefined
+          ? null
+          : h.span
+              .id(ids.description)
+              .class(stylex.props(choice.cardDescription).className)
+              .children(props.description),
+      ),
+    );
 
 export const CheckControl = Html.component(checkSpec).make({
   ...checkState,
@@ -23,6 +73,7 @@ export const CheckControl = Html.component(checkSpec).make({
     const state = mixed ? 'indeterminate' : booleanState;
     const aria = checked ? 'true' : 'false';
     const disabled = props.disabled === true;
+    const ids = cardIds(h, props);
     const button = h.button
       .class(
         stylex.props(
@@ -35,6 +86,7 @@ export const CheckControl = Html.component(checkSpec).make({
       )
       .attrs({
         ...props.attrs,
+        ...cardNames(props, ids),
         id: props.id,
         type: 'button',
         role: props.kind,
@@ -88,6 +140,9 @@ export const CheckControl = Html.component(checkSpec).make({
                 }),
               ),
       );
+    if (props.card === true) {
+      return checkCard(h, button, props, ids, checked, disabled);
+    }
     return props.label === undefined
       ? button
       : h.label

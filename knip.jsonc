@@ -93,13 +93,24 @@
     },
     "packages/design-system": {
       // The components of each host, such as `List`, `ListItem` and
-      // `TextField`. The app shell calls only some of them before the first
-      // feature calls the rest.
+      // `TextField`, their option types, and the shared Effect API of each
+      // component (`*-state.ts`: messages, spec and update), which a product
+      // can drive without a host view. The app shell calls only some of them
+      // before the first feature calls the rest. Each StyleX style file, with
+      // its `<name>Native` override that tools/design-tokens.ts reads, and the
+      // native style generated from it, is the component's style contract,
+      // kept even where one host draws without it.
       "entry": [
         "ui/native/*.ts",
         "ui/web/*.ts",
         "ui/options.ts",
         "ui/*-options.ts",
+        "ui/*-state.ts",
+        "ui/*-store.ts",
+        "ui/styles/*.ts",
+        "ui/native/styles/*.ts",
+        // StyleX requires defineVars() to be a named export in item-divider.stylex.ts.
+        "ui/web/internal/item-divider.stylex.ts",
         "**/*.test.{ts,tsx}",
       ],
       "project": ["**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}"],

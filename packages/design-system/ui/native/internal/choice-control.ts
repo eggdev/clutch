@@ -9,6 +9,7 @@ export const ChoiceControl = Native.component(choiceSpec).make({
     button: p.part('view', (view, value: string, disabled: boolean) =>
       Pressable({ view }, { props: { disabled }, onPress: ChoiceMessage.Pick({ item: value }) })
         .prop('accessible', true)
+        .prop('accessibilityRole', p.props.mode === 'multiple' ? 'button' : 'radio')
         .prop('focusable', !disabled),
     ),
   }),

@@ -71,6 +71,8 @@
     0 0 0 0.0625rem color-mix(in srgb, var(--line) 50%, transparent),
     0 0.0625rem 0.125rem rgb(0 0 0 / 8%);
   --shadow-focus: var(--elevation-focus);
+  --shadow-ring: 0 0 0 0.125rem var(--focus);
+  --shadow-ring-offset: 0 0 0 0.125rem var(--bg), 0 0 0 0.25rem var(--focus);
 }
 
 @theme static {
@@ -138,8 +140,12 @@
   --shadow-input-group: 0 1px 2px 0 rgb(0 0 0 / 4%);
   --shadow-input-group-focus: 0 0 0 3px rgb(0 0 0 / 6%);
   --shadow-input-group-error: 0 0 0 3px color-mix(in oklch, var(--danger) 12%, transparent);
-  --shadow-steps-current: 0 0 0 2px white, 0 0 0 4px var(--accent);
+  --shadow-steps-current: 0 0 0 2px var(--fg), 0 0 0 4px var(--accent);
   --shadow-status-ring: 0 0 0 0.125rem var(--bg);
+  --shadow-onboarding-current: 0 0 0 0.25rem color-mix(in oklab, var(--accent) 15%, transparent);
+  --shadow-onboarding-segment:
+    0 0 0 0.125rem var(--surface), 0 0 0 0.25rem color-mix(in oklab, var(--accent) 20%, transparent);
+  --shadow-onboarding-dot: 0 0 0 0.125rem var(--surface);
   --status-online: #10b981;
   --status-offline: #9b9eab66;
   --status-away: #fb923c;
@@ -179,8 +185,27 @@
   --warning-tint: #ff690029;
   --warning-fg: #ffc7b5;
   --secondary-fg: #898a9a;
+  /* The soft icon tile tints itself from its own text color. */
+  --icon-tile-soft-bg: color-mix(in oklab, currentcolor 10%, transparent);
+  --icon-tile-soft-line: color-mix(in oklab, currentcolor 20%, transparent);
+  --icon-tile-soft-fill: color-mix(in oklab, currentcolor 5%, transparent);
+  --icon-tile-frame-bg: color-mix(in oklab, var(--surface) 50%, transparent);
+  --item-hover: color-mix(in oklab, var(--press) 60%, transparent);
+  --item-focus: color-mix(in oklab, var(--press) 80%, transparent);
   --button-primary-hover: color-mix(in oklab, var(--accent) 90%, transparent);
   --button-danger-hover: color-mix(in oklab, var(--danger) 90%, transparent);
+  /* The wash behind the active sidebar item, a hovered quick action and an idle count badge. */
+  --sidebar-tint: color-mix(in oklab, var(--accent) 10%, transparent);
+  --sidebar-plus-hover: color-mix(in oklab, var(--line) 70%, transparent);
+  /* The count badge of the current sidebar item: the foreground at 70%. */
+  --sidebar-dim: color-mix(in oklab, var(--fg) 70%, transparent);
+  /* Data table and data grid: the head wash, the row hairline and hover, the idle sort glyph. */
+  --data-head: color-mix(in oklab, var(--hover) 50%, transparent);
+  --data-row-line: color-mix(in oklab, var(--line) 50%, transparent);
+  --data-row-hover: color-mix(in oklab, var(--hover) 30%, transparent);
+  --data-grid-row-hover: color-mix(in oklab, var(--press) 40%, transparent);
+  --data-sort-idle: color-mix(in oklab, var(--fg-muted) 50%, transparent);
+  --data-grid-accent: oklch(0.237 0.008 270);
   --field-border-hover: color-mix(in oklab, var(--line) 80%, transparent);
   --field-border-focus: color-mix(in oklab, var(--accent) 60%, transparent);
   --panel-tint: #16171b4d;

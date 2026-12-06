@@ -41,6 +41,8 @@ export type AccordionOptions<M, Box, Trigger, Content> = {
   readonly disabled?: boolean;
   readonly orientation?: 'vertical' | 'horizontal';
   readonly dir?: 'ltr' | 'rtl';
+  /** `bordered` boxes each item; `flush` drops item rules and tightens the rows. */
+  readonly variant?: 'default' | 'bordered' | 'flush';
   readonly onValueChange?: (value: string | ReadonlyArray<string>) => M | undefined;
   readonly view: (parts: AccordionParts<Box, Trigger, Content>) => Content;
 };

@@ -26,15 +26,47 @@ export type LineChartOptions = { readonly name: LineName };
 
 export type AreaChartOptions = { readonly name: AreaName };
 
+/**
+ * What a donut hole says: a value and a label, stacked as in the source's two center layouts.
+ * @public
+ */
+export type AdvancedPieCenterContent = {
+  readonly value: string;
+  readonly label?: string | undefined;
+  /** `stat` puts a large bold value above its label. `stacked` puts the label above a smaller value. */
+  readonly variant?: 'stat' | 'stacked';
+  /** Bolds the value of a `stacked` center, as the source does while a slice is hovered. */
+  readonly strong?: boolean;
+};
+
+/** @public */
+export type AdvancedPieCenterOptions = AdvancedPieCenterContent & {
+  /** Radius of the donut hole in px; the text box is two radii less 16px. */
+  readonly innerRadius: number;
+};
+
 /** @public */
 export type AdvancedPieChartOptions<Message = unknown> = PieGeometryOptions & {
   readonly size?: number;
   readonly hoveredIndex?: number | null;
   readonly onHoverChange?: (index: number | null) => Message;
-  readonly center?: { readonly value?: string; readonly label?: string | undefined };
+  readonly center?: AdvancedPieCenterContent;
   readonly ariaLabel?: string;
+  /** `translate` (default) moves the hovered slice outward, `grow` lengthens it. */
+  readonly hoverEffect?: 'translate' | 'grow';
 };
 /** @public */
 export type AdvancedDonutChartOptions = AdvancedPieChartOptions;
+
+/** @public */
+export type AdvancedPieLegendOptions<Message = unknown> = {
+  readonly items: ReadonlyArray<{
+    readonly label: string;
+    readonly value: number;
+    readonly color: string;
+  }>;
+  readonly hoveredIndex?: number | null;
+  readonly onHoverChange?: (index: number | null) => Message;
+};
 
 export type TooltipChartOptions = { readonly name: TooltipChartName };

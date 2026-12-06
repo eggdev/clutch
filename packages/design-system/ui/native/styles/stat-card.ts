@@ -21,13 +21,21 @@ export const statCard = (t: NativePalette) =>
       text: {},
     },
     text: { view: { flexDirection: 'column', gap: nativeMetrics.spacing * 1 }, text: {} },
-    label: { view: {}, text: { color: t.fgMuted, fontSize: nativeMetrics.spacing * 3.5 } },
+    label: {
+      view: {},
+      text: {
+        color: t.fgMuted,
+        fontSize: nativeMetrics.spacing * 3.5,
+        lineHeight: nativeMetrics.spacing * 5,
+      },
+    },
     value: {
       view: {},
       text: {
         color: t.fg,
         fontSize: nativeMetrics.spacing * 6,
         fontWeight: '600',
+        lineHeight: nativeMetrics.spacing * 8,
         letterSpacing: nativeMetrics.spacing * -0.12,
       },
     },
@@ -60,10 +68,21 @@ export const statCard = (t: NativePalette) =>
         paddingHorizontal: nativeMetrics.spacing * 1.5,
         flexDirection: 'row',
       },
-      text: { fontSize: nativeMetrics.spacing * 3, fontWeight: '500' },
+      text: {
+        fontSize: nativeMetrics.spacing * 3,
+        fontWeight: '500',
+        lineHeight: nativeMetrics.spacing * 4,
+      },
     },
     up: { view: { backgroundColor: t.trendUpTint }, text: { color: t.trendUp } },
     down: { view: { backgroundColor: t.trendDownTint }, text: { color: t.errorFg } },
     neutral: { view: { backgroundColor: t.press }, text: { color: t.fgMuted } },
-    description: { view: {}, text: { color: t.fgMuted, fontSize: nativeMetrics.spacing * 3 } },
+    description: {
+      view: {},
+      text: {
+        color: t.fgMuted,
+        fontSize: nativeMetrics.spacing * 3,
+        lineHeight: nativeMetrics.spacing * 4,
+      },
+    },
   }) as const;

@@ -1,4 +1,4 @@
-import { color, font, space, weight } from '@repo/design-system/ui/tokens.stylex';
+import { color, font, radius, space, weight } from '@repo/design-system/ui/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
 
 export const disclosure = stylex.create({
@@ -35,6 +35,31 @@ export const disclosure = stylex.create({
     transitionTimingFunction: 'ease-out',
   },
   rotated: { transform: 'rotate(180deg)' },
+  chevronMuted: { color: color.fgMuted },
+  // Bordered: each item is its own rounded box with side padding.
+  itemBordered: {
+    borderWidth: 1,
+    borderStyle: 'solid',
+    borderColor: color.line,
+    borderRadius: radius.control,
+    paddingInline: space[4],
+  },
+  // Flush: no item rules and tight rows, with a muted answer.
+  itemFlush: { borderBottomWidth: 0 },
+  // Bordered and flush rows share a small title that sits beside the chevron.
+  triggerSmall: {
+    alignItems: 'flex-start',
+    gap: space[4],
+    fontSize: 'calc(var(--spacing) * 3.5)',
+    lineHeight: space[5],
+  },
+  triggerBordered: { paddingBlock: space[3] },
+  triggerFlush: { paddingBlock: space[2], textDecorationLine: 'none' },
+  bodySmall: {
+    fontSize: 'calc(var(--spacing) * 3)',
+    lineHeight: space[4],
+  },
+  bodyFlush: { paddingBottom: space[2], color: color.fgMuted },
   panel: {
     display: 'grid',
     gridTemplateRows: '0fr',

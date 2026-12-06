@@ -21,6 +21,7 @@ export function ToggleGroup<M, R = never>(
 ) {
   const props = toggleProps(options);
   const single = props.mode === 'single';
+  const toolbar = options.variant === 'toolbar';
   return ChoiceControl(h, {
     key: options.key,
     props,
@@ -33,7 +34,11 @@ export function ToggleGroup<M, R = never>(
         root: (root = {}) =>
           h.div
             .class(
-              stylex.props(choice.toggles, options.spacing === '0' && choice.together).className,
+              stylex.props(
+                choice.toggles,
+                options.spacing === '0' && choice.together,
+                toolbar && choice.toolbarRoot,
+              ).className,
               root.className ?? options.className,
             )
             .attrs({
@@ -52,8 +57,13 @@ export function ToggleGroup<M, R = never>(
             p
               .button(h.button, value, disabled)
               .class(
-                stylex.props(choice.toggle, checked && choice.on, disabled && choice.disabled)
-                  .className,
+                stylex.props(
+                  choice.toggle,
+                  toolbar && choice.toolbarItem,
+                  checked && choice.on,
+                  toolbar && checked && choice.toolbarOn,
+                  disabled && choice.disabled,
+                ).className,
                 opt.className,
               )
               .attrs({
@@ -74,7 +84,13 @@ export function ToggleGroup<M, R = never>(
                 h.span
                   .attr('aria-hidden', 'true')
                   .attr('data-choice-indicator', '')
-                  .class(stylex.props(choice.indicator, checked && choice.checked).className),
+                  .class(
+                    stylex.props(
+                      choice.indicator,
+                      toolbar && choice.toolbarIndicator,
+                      checked && choice.checked,
+                    ).className,
+                  ),
                 label,
               ),
           );

@@ -212,7 +212,8 @@ async function empty(root: string, item: string) {
     return { gone: [], changed };
   }
   await mkdir(full, { recursive: true });
-  const names = await readdir(full);
+  const entries = await readdir(full);
+  const names = entries.toSorted();
   const gone = names.filter((name) => !['README.md', '.gitkeep'].includes(name));
   for (const name of gone) {
     await rm(path.join(full, name), { recursive: true, force: true });

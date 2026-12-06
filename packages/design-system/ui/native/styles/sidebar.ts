@@ -5,6 +5,81 @@ import type { NativePalette } from '@repo/design-system/ui/native-tokens';
 /** The native style of `sidebar`: `view` and `text` at rest, then each state. */
 export const sidebar = (t: NativePalette) =>
   ({
+    root: {
+      view: {
+        borderStyle: 'solid',
+        borderTopWidth: 0,
+        borderRightWidth: nativeMetrics.hairline,
+        borderBottomWidth: 0,
+        borderLeftWidth: 0,
+        borderColor: t.line,
+        flexDirection: 'column',
+        width: nativeMetrics.spacing * 60,
+        height: '100%',
+        backgroundColor: t.bg,
+      },
+      text: {},
+    },
+    collapsed: { view: { width: nativeMetrics.spacing * 16 }, text: {} },
+    framed: {
+      view: {
+        borderTopWidth: nativeMetrics.hairline,
+        borderBottomWidth: nativeMetrics.hairline,
+        borderLeftWidth: nativeMetrics.hairline,
+        borderRadius: nativeMetrics.radiusControl,
+      },
+      text: {},
+    },
+    header: {
+      view: {
+        borderStyle: 'solid',
+        borderTopWidth: 0,
+        borderRightWidth: 0,
+        borderBottomWidth: nativeMetrics.hairline,
+        borderLeftWidth: 0,
+        borderColor: t.line,
+        alignItems: 'center',
+        height: nativeMetrics.spacing * 14,
+        paddingHorizontal: nativeMetrics.spacing * 4,
+        flexDirection: 'row',
+      },
+      text: {},
+    },
+    title: {
+      view: { overflow: 'hidden' },
+      text: {
+        fontFamily: nativeMetrics.fontFamily,
+        fontSize: nativeMetrics.spacing * 3.5,
+        lineHeight: nativeMetrics.spacing * 5,
+        fontWeight: '600',
+        color: t.fg,
+      },
+    },
+    content: {
+      view: {
+        flexDirection: 'column',
+        flexGrow: 1,
+        flexShrink: 1,
+        flexBasis: 0,
+        gap: nativeMetrics.spacing * 1,
+        padding: nativeMetrics.spacing * 2,
+      },
+      text: {},
+    },
+    footer: {
+      view: {
+        borderStyle: 'solid',
+        borderTopWidth: nativeMetrics.hairline,
+        borderRightWidth: 0,
+        borderBottomWidth: 0,
+        borderLeftWidth: 0,
+        borderColor: t.line,
+        padding: nativeMetrics.spacing * 2,
+      },
+      text: {},
+    },
+    group: { view: { flexDirection: 'column', gap: nativeMetrics.spacing * 0.5 }, text: {} },
+    groupSpaced: { view: { marginTop: nativeMetrics.spacing * 3 }, text: {} },
     groupLabel: {
       view: {
         marginBottom: nativeMetrics.spacing * 1,
@@ -20,4 +95,34 @@ export const sidebar = (t: NativePalette) =>
         color: t.groupLabel,
       },
     },
+    item: {
+      view: {
+        alignItems: 'center',
+        gap: nativeMetrics.spacing * 2.5,
+        width: '100%',
+        paddingHorizontal: nativeMetrics.spacing * 2.5,
+        paddingVertical: nativeMetrics.spacing * 2,
+        borderRadius: nativeMetrics.radiusControl,
+        flexDirection: 'row',
+      },
+      text: {
+        fontFamily: nativeMetrics.fontFamily,
+        fontSize: nativeMetrics.spacing * 3.5,
+        lineHeight: nativeMetrics.spacing * 5,
+        fontWeight: '500',
+        textAlign: 'left',
+      },
+    },
+    itemIdle: {
+      view: { backgroundColor: 'transparent' },
+      text: { color: t.fgMuted },
+      pressed: { backgroundColor: t.press },
+    },
+    itemActive: { view: {}, text: { color: t.accentText } },
+    itemCollapsed: {
+      view: { justifyContent: 'center', paddingHorizontal: nativeMetrics.spacing * 2 },
+      text: {},
+    },
+    itemIcon: { view: { flexDirection: 'row' }, text: {} },
+    itemLabel: { view: { minWidth: 0 }, text: {} },
   }) as const;

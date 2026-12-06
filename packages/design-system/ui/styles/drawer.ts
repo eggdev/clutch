@@ -81,7 +81,11 @@ export const drawer = stylex.create({
     height: 'calc(var(--spacing) * 1.25)',
     borderRadius: radius.pill,
     backgroundColor: 'var(--drawer-handle)',
-    opacity: { default: 0.7, ':hover': 1, ':active': 1 },
+    opacity: {
+      default: 0.7,
+      ':hover': { default: null, '@media (hover: hover)': 1 },
+      ':active': 1,
+    },
     touchAction: 'none',
     cursor: 'grab',
   },

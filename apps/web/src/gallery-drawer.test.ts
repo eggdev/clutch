@@ -30,3 +30,20 @@ test('web drawer opens and dismisses with its close control', async () => {
     ),
   );
 });
+
+test('a closed snap drawer reopens at its first snap point', async () => {
+  await Effect.runPromise(
+    Effect.scoped(
+      Effect.gen(function* () {
+        const play = yield* HtmlPlay.make(Samples, {});
+        yield* play.click(HtmlLocator.role('button', { name: 'Open snap points' }));
+        yield* play.click(HtmlLocator.role('button', { name: 'Half' }));
+        expect(play.root.text()).toContain('Snap: 0.6');
+        yield* play.click(HtmlLocator.role('button', { name: 'Close' }));
+        yield* play.click(HtmlLocator.role('button', { name: 'Open snap points' }));
+        expect(play.root.text()).toContain('Snap: 200px');
+        expect(play.root.text()).not.toContain('Snap: 0.6');
+      }).pipe(Effect.provide(Layer.mergeAll(TestHost.layer()))),
+    ),
+  );
+});

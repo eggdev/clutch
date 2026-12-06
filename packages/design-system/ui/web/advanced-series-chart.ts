@@ -1,179 +1,94 @@
+import { groupedInteger } from '@repo/design-system/ui/advanced-cartesian/format';
 import {
-  createChartGeometry,
-  linePath,
-  areaPathForScale,
-  nearestPoint,
-} from '@repo/design-system/ui/advanced-cartesian/geometry';
-import type { AdvancedSeriesChartOptions } from '@repo/design-system/ui/advanced-series-options';
+  advancedSeriesHover,
+  advancedSeriesOpacity,
+  advancedSeriesScene,
+} from '@repo/design-system/ui/advanced-cartesian/scene';
+import type {
+  AdvancedSeriesChartOptions,
+  AdvancedSeriesLegendOptions,
+} from '@repo/design-system/ui/advanced-series-options';
+import {
+  advancedSeriesBehavior,
+  advancedSeriesProps,
+  advancedSeriesSpec,
+} from '@repo/design-system/ui/advanced-series-state';
+import { advancedSeries as styles } from '@repo/design-system/ui/styles/advanced-series';
+import { trackSeriesPlot } from '@repo/design-system/ui/web/internal/advanced-series-mount';
+import {
+  axisLayers,
+  hoverLayers,
+} from '@repo/design-system/ui/web/internal/advanced-series-overlay';
+import { seriesPlot } from '@repo/design-system/ui/web/internal/advanced-series-plot';
+import { seriesMotion } from '@repo/design-system/ui/web/internal/advanced-series.stylex';
 import * as stylex from '@stylexjs/stylex';
-import type { Html } from 'effect/ui/html';
+import { Html } from 'effect/ui/html';
 
-const styles = stylex.create({
-  root: { width: '100%', maxWidth: 720 },
-  svg: {
-    width: '100%',
-    height: 'auto',
-    display: 'block',
-    overflow: 'visible',
-    touchAction: 'pan-y',
+const Chart = Html.component(advancedSeriesSpec).make({
+  ...advancedSeriesBehavior,
+  view: (h, model) => {
+    const scene = advancedSeriesScene(h.props, model.width, model.height);
+    const hover = model.hovered >= 0 ? advancedSeriesHover(scene, model.hovered, model.box) : null;
+    const opacities = scene.series.map((series) =>
+      advancedSeriesOpacity(scene, series.index, model.hovered, h.props.legendHoveredIndex),
+    );
+    const id = h.id('advanced-series');
+    return h.div
+      .class(stylex.props(styles.plot, seriesMotion.plot).className)
+      .onMount(trackSeriesPlot({ kind: h.props.kind }))
+      .children(
+        seriesPlot(h, scene, opacities, hover, id),
+        ...axisLayers(h, scene, hover),
+        ...hoverLayers(h, scene, hover, id),
+      );
   },
-  tooltip: { fontSize: 12, color: 'var(--fg-muted)' },
 });
-export function AdvancedSeriesChart<M>(h: Html.H<M>, props: AdvancedSeriesChartOptions<M>) {
-  const width = props.width ?? 680;
-  const height = props.height ?? 300;
-  const scene = createChartGeometry({
-    data: props.data,
-    width,
-    height,
-    xKey: props.xKey,
-    valueKeys: props.series.map((s) => s.key),
-  });
-  const active = props.hoveredIndex ?? null;
-  const inspect = ({ x }: { readonly x: number }) => {
-    const near = nearestPoint(props.data, props.xKey, x - scene.margin.left, scene.xScale);
-    return props.onHoverChange?.(near && near.distance < scene.innerWidth ? near.index : null);
-  };
-  const xTicks = Array.from(
-    { length: 5 },
-    (_, i) => scene.margin.left + (scene.innerWidth * i) / 4,
-  );
-  const yTicks = Array.from(
-    { length: 5 },
-    (_, i) => scene.margin.top + (scene.innerHeight * i) / 4,
-  );
-  const hoveredDate = active === null ? null : props.data[active]?.[props.xKey];
-  return h.div.class(stylex.props(styles.root).className).children(
-    h.svg
-      .class(stylex.props(styles.svg).className)
-      .attrs({
-        viewBox: `0 0 ${width} ${height}`,
-        role: 'application',
-        'aria-label': props.area
-          ? 'Visitors and signups area chart'
-          : 'Revenue and cost line chart',
-        tabindex: '0',
-      })
-      .on('pointermove', inspect)
-      .on('pointerdown', inspect)
-      .on('focus', () => props.onHoverChange?.(active ?? 0))
-      .on('pointerleave', () => props.onHoverChange?.(null))
-      .on('keydown', (e) => {
-        if (e.key === 'Escape') {
-          return props.onHoverChange?.(null);
-        }
-        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-          return props.onHoverChange?.(
-            Math.max(
-              0,
-              Math.min(props.data.length - 1, (active ?? 0) + (e.key === 'ArrowLeft' ? -1 : 1)),
-            ),
-          );
-        }
-        return props.onHoverChange?.(active);
-      })
-      .children(
-        yTicks.map((y, i) =>
-          h.line.key(`grid-y-${i}`).attrs({
-            x1: String(scene.margin.left),
-            x2: String(width - scene.margin.right),
-            y1: String(y),
-            y2: String(y),
-            stroke: 'var(--line)',
-            'stroke-opacity': '0.55',
-          }),
-        ),
-        xTicks.map((x, i) =>
-          h.line.key(`grid-x-${i}`).attrs({
-            x1: String(x),
-            x2: String(x),
-            y1: String(scene.margin.top),
-            y2: String(height - scene.margin.bottom),
-            stroke: 'var(--line)',
-            'stroke-opacity': '0.35',
-          }),
-        ),
-        props.series.map((series) => {
-          const pts = scene.points(series.key);
-          return h.path.key(series.key).attrs({
-            d: props.area ? areaPathForScale(pts, scene.yScale) : linePath(pts),
-            fill: props.area ? series.color : 'none',
-            'fill-opacity': props.area ? '0.2' : undefined,
-            stroke: series.color,
-            'stroke-width': '2.5',
-            'stroke-linejoin': 'round',
-            'stroke-linecap': 'round',
-          });
-        }),
-        active !== null &&
-          scene.points(props.series[0]?.key ?? '').find((p) => p.index === active) &&
-          (() => {
-            const p = scene.points(props.series[0]?.key ?? '').find((q) => q.index === active);
-            return (
-              p &&
-              h.line.attrs({
-                x1: String(p.x),
-                x2: String(p.x),
-                y1: String(scene.margin.top),
-                y2: String(height - scene.margin.bottom),
-                stroke: 'var(--fg-muted)',
-                'stroke-dasharray': '3 3',
-              })
-            );
-          })(),
-        [
-          ...yTicks.map((y, i) => ({
-            x: scene.margin.left - 8,
-            y: y + 4,
-            text: String(
-              Math.round(scene.yDomain[1] - ((scene.yDomain[1] - scene.yDomain[0]) * i) / 4),
-            ),
-            anchor: 'end' as const,
-          })),
-          ...xTicks.map((x, i) => ({
-            x,
-            y: height - scene.margin.bottom + 18,
-            text: new Date(
-              scene.xDomain[0].getTime() +
-                ((scene.xDomain[1].getTime() - scene.xDomain[0].getTime()) * i) / 4,
-            ).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
-            anchor: 'middle' as const,
-          })),
-        ].map((t, i) =>
-          h.svgText
-            .key(`tick-${i}`)
-            .attrs({
-              x: String(t.x),
-              y: String(t.y),
-              fill: 'var(--fg-muted)',
-              'font-size': '10',
-              'text-anchor': t.anchor,
-            })
-            .children(t.text),
-        ),
-        active !== null &&
-          props.series.map((s) => {
-            const p = scene.points(s.key).find((q) => q.index === active);
-            return (
-              p &&
-              h.circle.key(`focus-${s.key}`).attrs({
-                cx: String(p.x),
-                cy: String(p.y),
-                r: '4',
-                fill: s.color,
-                stroke: 'var(--background)',
-                'stroke-width': '2',
-              })
-            );
-          }),
+
+/**
+ * A time-series line or area chart, as the source's `LineChart` and
+ * `AreaChart`: a faded grid, the series sweeping in, and on hover a
+ * crosshair, a dot per series, a tooltip and a rolling date pill.
+ */
+export function AdvancedSeriesChart<M>(h: Html.H<M>, options: AdvancedSeriesChartOptions) {
+  return Chart(h, { key: options.title, props: advancedSeriesProps(options) });
+}
+
+/** The rows under the chart: hovering or focusing one dims the other series and rows. */
+export function AdvancedSeriesLegend<M>(h: Html.H<M>, options: AdvancedSeriesLegendOptions<M>) {
+  const hovered = options.hoveredIndex ?? null;
+  const hover = (index: number | null) => () => options.onHoverChange?.(index);
+  return h.div
+    .class(stylex.props(styles.legend).className, 'legend-container')
+    .attrs({ role: 'list' })
+    .children(
+      options.items.map((item, index) =>
+        h.div
+          .key(item.label)
+          .class(
+            stylex.props(
+              styles.legendItem,
+              hovered === index && styles.legendHovered,
+              hovered !== null && hovered !== index && styles.legendFaded,
+            ).className,
+          )
+          .attrs({
+            role: 'listitem',
+            tabindex: '0',
+            'aria-label': `${item.label}: ${groupedInteger(item.value)}`,
+          })
+          .on('pointerenter', hover(index))
+          .on('pointerleave', hover(null))
+          .on('focus', hover(index))
+          .on('blur', hover(null))
+          .children(
+            h.div
+              .class(stylex.props(styles.legendMarker).className)
+              .style({ backgroundColor: item.color }),
+            h.span.class(stylex.props(styles.legendLabel).className).children(item.label),
+            h.span
+              .class(stylex.props(styles.legendValue).className)
+              .children(groupedInteger(item.value)),
+          ),
       ),
-    h.div
-      .class(stylex.props(styles.tooltip).className)
-      .attrs({ 'aria-live': 'polite' })
-      .children(
-        hoveredDate instanceof Date
-          ? `${hoveredDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} · ${props.series.map((s) => `${s.label}: ${props.data[active ?? 0]?.[s.key]}`).join(' · ')}`
-          : 'Hover, focus, or tap the chart to inspect values',
-      ),
-  );
+    );
 }

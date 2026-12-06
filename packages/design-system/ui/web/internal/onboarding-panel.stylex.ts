@@ -1,5 +1,17 @@
-import { color, radius, shadow, space, text, weight } from '@repo/design-system/ui/tokens.stylex';
+import { color, radius, shadow, space, weight } from '@repo/design-system/ui/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
+
+const sm = { fontSize: 'calc(var(--spacing) * 3.5)', lineHeight: space[5] } as const;
+const lg = { fontSize: 'calc(var(--spacing) * 4.5)', lineHeight: space[7] } as const;
+// The source's `shadow-none` loses to the Button's variant `hover:shadow`, so
+// its quiet buttons still show the primary hover ring on a hover device.
+const action = {
+  minHeight: space[11],
+  boxShadow: {
+    default: 'none',
+    ':hover': { default: null, '@media (hover: hover)': 'var(--shadow-button-primary-hover)' },
+  },
+} as const;
 
 export const onboardingPanel = stylex.create({
   root: {
@@ -11,7 +23,7 @@ export const onboardingPanel = stylex.create({
     borderRadius: space[4],
     backgroundColor: color.surface,
     color: color.cardFg,
-    boxShadow: shadow.card,
+    boxShadow: shadow.raised,
   },
   live: {
     position: 'absolute',
@@ -25,26 +37,26 @@ export const onboardingPanel = stylex.create({
     borderWidth: 0,
   },
   header: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: space[4],
     borderBottomWidth: 1,
     borderBottomStyle: 'solid',
     borderBottomColor: color.line,
     padding: space[5],
   },
   stepNav: {
-    position: { default: 'absolute', ':focus-within': 'relative' },
+    position: { default: 'absolute', ':focus-within': 'static' },
     width: { default: 1, ':focus-within': 'auto' },
     height: { default: 1, ':focus-within': 'auto' },
-    clipPath: { default: 'inset(50%)', ':focus-within': 'none' },
-    overflow: 'hidden',
+    clip: { default: 'rect(0, 0, 0, 0)', ':focus-within': 'auto' },
+    overflow: { default: 'hidden', ':focus-within': 'visible' },
     whiteSpace: { default: 'nowrap', ':focus-within': 'normal' },
     padding: { default: 0, ':focus-within': space[2] },
+    margin: { default: -1, ':focus-within': 0 },
+    marginBottom: { default: -1, ':focus-within': space[3] },
     borderRadius: radius.control,
     borderColor: color.line,
     borderStyle: 'solid',
     borderWidth: { default: 0, ':focus-within': 1 },
+    backgroundColor: { default: null, ':focus-within': color.bg },
   },
   navigation: {
     display: 'flex',
@@ -55,22 +67,17 @@ export const onboardingPanel = stylex.create({
     listStyle: 'none',
   },
   stepButton: {
-    display: 'inline-flex',
-    minHeight: space[11],
-    alignItems: 'center',
-    paddingInline: space[3],
+    ...action,
     backgroundColor: color.bg,
+    paddingInline: space[3],
     color: color.fg,
-    fontSize: text.label,
-    cursor: 'pointer',
-    ':focus-visible': { outlineStyle: 'solid', outlineColor: color.focus, outlineWidth: 2 },
   },
   stepLabel: {
+    ...sm,
     display: 'flex',
     minHeight: space[11],
     alignItems: 'center',
     paddingInline: space[3],
-    fontSize: text.label,
     color: color.fgMuted,
   },
   content: { padding: space[5] },
@@ -79,14 +86,16 @@ export const onboardingPanel = stylex.create({
     ':focus-visible': { outlineStyle: 'solid', outlineWidth: 2, outlineColor: color.focus },
   },
   title: {
-    fontSize: text.title,
+    ...lg,
+    margin: 0,
     fontWeight: weight.semibold,
     letterSpacing: '-0.025em',
     color: color.fg,
   },
   description: {
+    ...sm,
+    margin: 0,
     marginTop: space[2],
-    fontSize: text.body,
     lineHeight: 1.625,
     color: color.fgMuted,
   },
@@ -101,38 +110,36 @@ export const onboardingPanel = stylex.create({
     padding: space[4],
   },
   skip: {
-    minHeight: space[11],
-    backgroundColor: 'transparent',
+    ...action,
+    backgroundColor: {
+      default: 'transparent',
+      ':hover': { default: null, '@media (hover: hover)': color.hover },
+    },
     paddingInline: space[3],
-    fontSize: text.caption,
-    fontWeight: weight.medium,
-    color: color.fgMuted,
-    boxShadow: 'none',
-    ':hover': { backgroundColor: color.hover, color: color.fg },
+    color: {
+      default: color.fgMuted,
+      ':hover': { default: null, '@media (hover: hover)': color.fg },
+    },
   },
   back: {
-    minHeight: space[11],
+    ...action,
     borderWidth: 1,
     borderStyle: 'solid',
     borderColor: color.line,
-    backgroundColor: color.surface,
+    backgroundColor: {
+      default: color.bg,
+      ':hover': { default: null, '@media (hover: hover)': color.surface },
+    },
     paddingInline: space[4],
-    fontSize: text.caption,
-    fontWeight: weight.medium,
     color: color.fg,
-    boxShadow: 'none',
-    ':hover': { backgroundColor: color.press },
   },
   next: {
     minHeight: space[11],
     marginInlineStart: 'auto',
     backgroundColor: color.accent,
     paddingInline: space[4],
-    fontSize: text.caption,
-    fontWeight: weight.medium,
     color: color.onAccent,
   },
-  nextDisabled: { opacity: 0.4, cursor: 'not-allowed' },
   completion: {
     padding: space[8],
     textAlign: 'center',
@@ -144,6 +151,6 @@ export const onboardingPanel = stylex.create({
       outlineOffset: -2,
     },
   },
-  completionTitle: { fontSize: text.title, fontWeight: weight.semibold, color: color.fg },
-  completionDescription: { marginTop: space[2], fontSize: text.caption, color: color.fgMuted },
+  completionTitle: { ...lg, margin: 0, fontWeight: weight.semibold, color: color.fg },
+  completionDescription: { ...sm, margin: 0, marginTop: space[2], color: color.fgMuted },
 });

@@ -1,9 +1,17 @@
 import { palette } from '@repo/design-system/ui/cartesian-variants';
+import { gaugeCenterBox } from '@repo/design-system/ui/gauge-layout';
 import { createNotchPath } from '@repo/design-system/ui/gauge-notch';
 import type { GaugeOptions } from '@repo/design-system/ui/gauge-options';
 import { formatHex, interpolate } from 'culori';
 
 type Geometry = GaugeOptions & { readonly width: number; readonly height: number };
+
+/** Seconds a notch waits before it springs in: the track first, then the lit notches. */
+const enterDelays = (index: number) => ({
+  delay: index * 0.015,
+  activeDelay: 0.3 + index * 0.02,
+});
+const wholeNumbers = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
 
 function arcNotches({
   width,
@@ -65,7 +73,7 @@ function arcNotches({
     }
 
     const d = createNotchPath({ x1, y1, x2, y2, x3, y3, x4, y4 }, notchCornerRadius, notchLength);
-    return { index: i, d, active: i < activeNotches };
+    return { index: i, d, active: i < activeNotches, ...enterDelays(i) };
   });
 }
 
@@ -77,7 +85,7 @@ function linearNotches({
   totalNotches = 40,
   notchLengthPercent = 100,
   notchCornerRadius = 0,
-  uniformWidth = false,
+  uniformWidth = true,
   notchWidthPercent = 80,
 }: Geometry) {
   const centerY = height / 2;
@@ -135,7 +143,7 @@ function linearNotches({
       notchCornerRadius,
       cornerVerticalDepth,
     );
-    return { index: i, d, active: i < activeNotches };
+    return { index: i, d, active: i < activeNotches, ...enterDelays(i) };
   });
 }
 export function gaugeGeometry(options: GaugeOptions) {
@@ -169,5 +177,8 @@ export function gaugeGeometry(options: GaugeOptions) {
     label: options.defaultLabel ?? 'Total',
     prefix: options.prefix ?? '',
     suffix: options.suffix ?? '',
+    /** The center statistic as written, rounded to whole numbers like the source's number flow. */
+    display: `${options.prefix ?? ''}${wholeNumbers.format(options.centerValue ?? options.value)}${options.suffix ?? ''}`,
+    center: gaugeCenterBox(Math.min(width, height)),
   };
 }

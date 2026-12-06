@@ -69,6 +69,8 @@ export const shadow = stylex.defineConsts({
   swatch:
     '0 0 0 0.0625rem color-mix(in srgb, var(--line) 50%, transparent), 0 0.0625rem 0.125rem rgb(0 0 0 / 8%)',
   focus: 'var(--elevation-focus)',
+  ring: '0 0 0 0.125rem var(--focus)',
+  ringOffset: '0 0 0 0.125rem var(--bg), 0 0 0 0.25rem var(--focus)',
 });
 /**
  * Every token group stays generated, so a style file can use any of them.

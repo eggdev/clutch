@@ -43,7 +43,9 @@ export function Dialog<M, R = never>(
               options.content,
               h.div.class(stylex.props(dialog.actions).className).children(
                 parts
-                  .close(h.button.class(stylex.props(dialog.close).className))
+                  .close(
+                    h.button.attr('type', 'button').class(stylex.props(dialog.close).className),
+                  )
                   .children(options.closeLabel ?? 'Close'),
                 options.confirmLabel !== undefined && options.onConfirm !== undefined
                   ? Button(h, {

@@ -1,4 +1,4 @@
-import { color, font, radius, size, space, weight } from '@repo/design-system/ui/tokens.stylex';
+import { color, font, size, space, weight } from '@repo/design-system/ui/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
 
 export const pagination = stylex.create({
@@ -21,13 +21,20 @@ export const pagination = stylex.create({
     minWidth: space[9],
     height: space[9],
     paddingInline: space[2],
-    borderRadius: radius.control,
+    borderRadius: 'calc(var(--spacing) * 1.6)',
     fontFamily: font.sans,
     fontSize: 'calc(var(--spacing) * 3.5)',
     lineHeight: space[5],
     fontWeight: weight.medium,
-    color: { default: color.fgMuted, ':hover': color.fg },
-    backgroundColor: { default: 'transparent', ':hover': color.press },
+    fontVariantNumeric: 'tabular-nums',
+    color: {
+      default: color.fgMuted,
+      ':hover': { default: null, '@media (hover: hover)': color.fg },
+    },
+    backgroundColor: {
+      default: 'transparent',
+      ':hover': { default: null, '@media (hover: hover)': color.press },
+    },
     textDecorationLine: 'none',
     outlineStyle: 'solid',
     outlineColor: { default: 'transparent', ':focus-visible': color.focus },
@@ -35,8 +42,15 @@ export const pagination = stylex.create({
     transitionProperty: 'background-color,color',
     transitionDuration: 'var(--speed-quick)',
   },
-  sizeSm: { minWidth: space[8], height: space[8], fontSize: space[3], lineHeight: space[4] },
-  sizeLg: { minWidth: space[10], height: space[10], paddingInline: space[3] },
+  sizeDefault: { paddingInline: space[4] },
+  sizeSm: {
+    minWidth: space[8],
+    height: space[8],
+    paddingInline: space[3],
+    fontSize: space[3],
+    lineHeight: space[4],
+  },
+  sizeLg: { minWidth: space[10], height: space[10], paddingInline: space[6] },
   sizeIcon: { width: space[9], minWidth: space[9], paddingInline: 0 },
   sizeIconSmall: {
     width: space[8],
@@ -47,11 +61,27 @@ export const pagination = stylex.create({
     lineHeight: space[4],
   },
   active: {
-    backgroundColor: { default: color.accent, ':hover': color.accent },
-    color: { default: color.onAccent, ':hover': color.onAccent },
+    backgroundColor: {
+      default: color.accent,
+      ':hover': { default: null, '@media (hover: hover)': color.accent },
+    },
+    color: {
+      default: color.onAccent,
+      ':hover': { default: null, '@media (hover: hover)': color.onAccent },
+    },
   },
   disabled: { opacity: 0.4, cursor: 'not-allowed', pointerEvents: 'none' },
-  previousNext: { paddingInline: 'calc(var(--spacing) * 2.5)' },
+  // The chevron side of Previous and Next takes less padding than the label side.
+  previous: { paddingLeft: 'calc(var(--spacing) * 2.5)' },
+  next: { paddingRight: 'calc(var(--spacing) * 2.5)' },
+  summary: {
+    textAlign: 'center',
+    fontFamily: font.sans,
+    fontSize: 'calc(var(--spacing) * 3.5)',
+    lineHeight: space[5],
+    fontVariantNumeric: 'tabular-nums',
+    color: color.fgMuted,
+  },
   ellipsis: {
     display: 'flex',
     width: space[9],
@@ -65,5 +95,7 @@ export const pagination = stylex.create({
 /** @public */
 export const paginationNative = {
   content: { listStyle: null },
+  link: { fontVariantNumeric: null },
+  summary: { fontVariantNumeric: null },
   disabled: { pointerEvents: null },
 } as const;

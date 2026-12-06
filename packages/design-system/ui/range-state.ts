@@ -162,6 +162,13 @@ const drag = ($: Update, fraction: number) => {
     values: $.props.values === undefined ? result.values : $.model.values,
   }).emit(Events.Changed({ values: result.values }));
 };
+/** Radix sends Home to the first value and End to the last, whichever thumb has focus. */
+function keyIndex(key: string, thumb: number, count: number) {
+  if (key === 'Home') {
+    return 0;
+  }
+  return key === 'End' ? count - 1 : thumb;
+}
 function keyValue(p: RangeProps, n: number, key: string, shift: boolean) {
   if (key === 'Home') {
     return p.min;
@@ -250,12 +257,13 @@ export const rangeState = {
           : done;
       }
       case 'Key': {
-        const n = current[message.index];
+        const index = keyIndex(message.key, message.index, current.length);
+        const n = current[index];
         if (p.disabled || n === undefined) {
           return $.model;
         }
         const raw = keyValue(p, n, message.key, message.shift);
-        const result = select($, current, message.index, raw, false);
+        const result = select($, current, index, raw, false);
         if (same(result.values, current)) {
           return $.model;
         }
@@ -278,7 +286,21 @@ export function detentDetails<M>(o: SliderDetentsOptions<M>) {
   const formatted = o.format ? o.format(o.value) : String(o.value);
   const label = o.detents?.find((d) => typeof d !== 'number' && d.value === o.value);
   const suffix = typeof label === 'object' ? label.label : undefined;
-  return { formatted, suffix, valueText: suffix ? `${formatted}, ${suffix}` : formatted };
+  const shown = (n: number) => (o.format ? o.format(n) : String(n));
+  const texts = [shown(o.min ?? 0), shown(o.max ?? 100)];
+  for (const d of o.detents ?? []) {
+    const value = typeof d === 'number' ? d : d.value;
+    const name = typeof d === 'number' ? undefined : d.label;
+    texts.push(name ? `${shown(value)} · ${name}` : shown(value));
+  }
+  // The readout is as wide as its longest text, so it does not jump as the value moves.
+  let widest = '';
+  for (const text of texts) {
+    if (text.length > widest.length) {
+      widest = text;
+    }
+  }
+  return { formatted, suffix, widest, valueText: suffix ? `${formatted}, ${suffix}` : formatted };
 }
 export function progressValue(options: ProgressOptions) {
   const max = Number.isFinite(options.max) && Number(options.max) > 0 ? Number(options.max) : 100;

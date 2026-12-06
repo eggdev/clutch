@@ -30,8 +30,13 @@ export const field = stylex.create({
     fontFamily: font.sans,
   },
   error: { color: color.errorFg },
+  // Native draws this; the web text field reads `aria-invalid` itself (styles/text-field.ts).
   invalid: {
-    borderColor: { default: color.danger, ':focus-visible': color.danger, ':hover': color.danger },
+    borderColor: {
+      default: color.danger,
+      ':focus-visible': color.danger,
+      ':hover': { default: null, '@media (hover: hover)': color.danger },
+    },
   },
   errorRow: { display: 'flex', flexDirection: 'row', alignItems: 'center', gap: space[1] },
   message: {
