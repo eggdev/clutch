@@ -90,7 +90,7 @@ differences are on purpose:
   Calendar outside days use 80% opacity in place of 50%. The calendar props demo
   lightens its purple caption, raises its faded day to 90% opacity and lowers
   its booked tint to 14%. Radar axis labels use `--fg-muted` in place of raw
-  `#808080`, and radar custom-label numbers use `--fg`, where the source leaves
+  `#808080`. Radar custom-label numbers use `--fg`, where the source leaves
   them unfilled (black on the dark card).
 - **Sidebar.** The active sidebar item, the New task label and the idle
   count badge use `--accent-text` in place of the source primary. The
@@ -105,7 +105,7 @@ differences are on purpose:
   of the source springs. The tab indicator animates only its position, so its
   width changes at once. The carousel replaces Embla with its own snap model:
   no multi-slide fling, and a loop wraps without cloned slides. The pie charts
-  and radar charts have no entrance sweep or shuffle spring; the radar tooltip
+  and radar charts have no entrance sweep or shuffle spring. The radar tooltip
   glides at the 300 ms token speed in place of 400 ms. The area and line
   series charts reveal with CSS transitions in place of springs, and their
   tooltip has no exit fade. Sonner toasts move at the 300 ms
@@ -118,7 +118,7 @@ differences are on purpose:
   radius-axis ticks are not rotated. A series-chart legend item toggles on a
   press in place of hover, and the interactive area chart keeps the plain
   Select with a visible label. Toasts are an overlay inside the host view, not a modal, so they
-  never block touches; a press expands and collapses the Sonner stack, and the
+  never block touches. A press expands and collapses the Sonner stack. The
   top position takes `mobileOffset` in place of a safe-area inset.
 - **Elevation.** Menus and the command dialog use the raised elevation, and the
   hover card draws no shadow, since theme.css has no separate menu shadow.
@@ -128,21 +128,38 @@ differences are on purpose:
   label inside its name (WCAG 2.5.3). Native sliders draw a thumb per value,
   where the web slider draws one by default as the source does.
 - **Status tiles.** The source notification draws success and warning tiles
-  with light-mode pastel fills that reach about 2:1 contrast on the dark
-  palette; Clutch keeps the dark tinted fills described above (the route
-  differs by 7.6%, all in those two tiles). Timeline markers use the
+  with light-mode pastel fills. They reach about 2:1 contrast on the dark
+  palette, so Clutch keeps the dark tinted fills described above. The route
+  differs by 7.6%, all in those two tiles. Timeline markers use the
   `successFill` and `warningFill` tokens in place of the source's brighter
   emerald and orange. Soft and frame icon tiles tint from their own text
   color, so pass the `color` option rather than a color class. Native draws
   no tile shadows, and its timeline ring is a border.
-- **Scroll area.** The horizontal thumb is not drawn, as in the source, whose
-  horizontal thumb lacks `flex-1` and so has no height; adding `flex: 1` to
-  `thumb` in `styles/scroll-area.ts` fixes both. A viewport that overflows
+- **Scroll area.** The horizontal thumb is not drawn, as in the source. There
+  the horizontal thumb lacks `flex-1` and so has no height. Adding `flex: 1`
+  to `thumb` in `styles/scroll-area.ts` fixes both. A viewport that overflows
   takes `tabindex="0"` so a keyboard can scroll it. Native shows the system
   scroll indicators, and `type`, `scrollHideDelay` and `dir` are web-only.
-- **Gauge.** Gauge numbers are plain text where the source's number-flow
-  draws them in a shadow root, and the demo buttons are the design-system
-  outline Button, since apps may not draw a raw button. A gauge that fills
+- **Inputs and items.** The selected phone country, active onboarding labels
+  and data-grid sort labels use `--accent-text` or `--fg-muted` for contrast.
+  The file drop zone is a keyboard button, and its remove control is named.
+  Native file inputs read "Tap to upload" and pick through
+  `DeviceFilePicker`; the native loading-state label does not shimmer.
+- **Resizable.** A `command` prop replaces the source's imperative panel
+  refs. `autoSaveId` keeps layouts in memory for the session, since only the
+  sync engine may use device storage. Handle state is only `drag` or
+  `inactive`, with no constraint cursor.
+- **Navigation.** The mega menu animates with its own spring driver, and its
+  triggers are plain buttons, as the source's are. Native navigation panels
+  open as modals and toggle on a press.
+- **Onboarding.** The stepper swaps its panel at once, where the source runs a
+  120 ms exit and a spring enter. So the main stepper differs by up to 0.22%,
+  on mid-animation frames only. The panel takes focus after Next and Back.
+- **Data tables.** Search, selection and paging are opt-in on `DataTable`.
+  The native data grid scrolls horizontally.
+- **Gauge.** Gauge numbers are plain text, where the source's number-flow
+  draws them in a shadow root. The demo buttons are the design-system outline
+  Button, since apps may not draw a raw button. A gauge that fills
   its parent measures itself, so its `key` must be unique on the page. The
   native gauge cannot measure, so the native demo pins it to 420 points.
 - **Time zone.** Tooltip charts name each weekday in the viewer's time zone,
