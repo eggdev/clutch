@@ -65,7 +65,7 @@ export const NotesScreen = Native.component({ ...notesDefinition, reads: nativeT
           rejection &&
             ListNote(h)
               .prop('role', 'alert')
-              .style({ color: h.reads.theme.danger })
+              .style({ color: h.reads.theme.errorFg })
               .children(rejection.reason),
           ids.length === 0 &&
             ListNote(h).children('No notes yet. Type a title above, then press Add.'),

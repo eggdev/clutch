@@ -7,6 +7,24 @@ import * as stylex from '@stylexjs/stylex';
  */
 export const color = stylex.defineConsts({
   bg: 'var(--bg)',
+  infoTint: 'var(--info-tint)',
+  infoFg: 'var(--info-fg)',
+  errorTint: 'var(--error-tint)',
+  errorFg: 'var(--error-fg)',
+  successFill: 'var(--success-fill)',
+  successTint: 'var(--success-tint)',
+  successFg: 'var(--success-fg)',
+  drawerHandle: 'var(--drawer-handle)',
+  trendUp: 'var(--trend-up)',
+  trendUpTint: 'var(--trend-up-tint)',
+  trendDownTint: 'var(--trend-down-tint)',
+  ratingStar: 'var(--rating-star)',
+  warningFill: 'var(--warning-fill)',
+  warningTint: 'var(--warning-tint)',
+  warningFg: 'var(--warning-fg)',
+  secondaryFg: 'var(--secondary-fg)',
+  panelTint: 'var(--panel-tint)',
+  cardFg: 'var(--card-fg)',
   surface: 'var(--surface)',
   surfaceRaised: 'var(--surface-raised)',
   hover: 'var(--hover)',
@@ -18,10 +36,16 @@ export const color = stylex.defineConsts({
   lineStrong: 'var(--line-strong)',
   focus: 'var(--focus)',
   accent: 'var(--accent)',
+  accentText: 'var(--accent-text)',
+  groupLabel: 'var(--group-label)',
   accentHover: 'var(--accent-hover)',
   danger: 'var(--danger)',
   scrim: 'var(--scrim)',
   transparent: 'transparent',
+  statusOnline: 'var(--status-online)',
+  statusOffline: 'var(--status-offline)',
+  statusAway: 'var(--status-away)',
+  statusIdle: 'var(--status-idle)',
 });
 /**
  * Every token group stays generated, so a style file can use any of them.
@@ -29,7 +53,24 @@ export const color = stylex.defineConsts({
  */
 export const shadow = stylex.defineConsts({
   raised: 'var(--elevation-raised)',
+  card: 'var(--elevation-card)',
+  buttonPrimary:
+    '0 0 0 0.0625rem color-mix(in oklch, var(--accent) 55%, transparent), 0 0.0625rem 0.1875rem rgb(0 0 0 / 40%), inset 0 0.0625rem 0 rgb(255 255 255 / 10%)',
+  buttonPrimaryHover:
+    '0 0 0 0.0625rem color-mix(in oklch, var(--accent) 70%, transparent), 0 0.125rem 0.375rem rgb(0 0 0 / 40%), inset 0 0.0625rem 0 rgb(255 255 255 / 12%)',
+  buttonSecondary: '0 0.0625rem 0.125rem rgb(0 0 0 / 20%)',
+  buttonSecondaryHover: '0 0.0625rem 0.25rem rgb(0 0 0 / 30%)',
+  buttonDestructive: '0 0 0 0.0625rem rgb(239 68 68 / 40%), 0 0.0625rem 0.1875rem rgb(0 0 0 / 30%)',
+  field: 'inset 0 0.0625rem 0.125rem rgb(0 0 0 / 20%)',
+  fieldFocus:
+    'inset 0 0.0625rem 0.125rem rgb(0 0 0 / 10%), 0 0 0 0.1875rem color-mix(in oklch, var(--accent) 30%, transparent)',
+  key: '0 0.0625rem 0 rgb(0 0 0 / 8%)',
+  specimen: '0 0.0625rem 0.125rem rgb(0 0 0 / 4%)',
+  swatch:
+    '0 0 0 0.0625rem color-mix(in srgb, var(--line) 50%, transparent), 0 0.0625rem 0.125rem rgb(0 0 0 / 8%)',
   focus: 'var(--elevation-focus)',
+  ring: '0 0 0 0.125rem var(--focus)',
+  ringOffset: '0 0 0 0.125rem var(--bg), 0 0 0 0.25rem var(--focus)',
 });
 /**
  * Every token group stays generated, so a style file can use any of them.
@@ -58,6 +99,7 @@ export const space = stylex.defineConsts({
  * @public
  */
 export const size = stylex.defineConsts({
+  hairline: 'var(--spacing-hairline)',
   control: 'var(--spacing-control)',
   row: 'var(--spacing-row)',
 });
@@ -97,6 +139,7 @@ export const leading = stylex.defineConsts({
  * @public
  */
 export const font = stylex.defineConsts({
+  mono: 'var(--font-mono)',
   sans: 'var(--font-sans)',
 });
 /**
@@ -113,5 +156,8 @@ export const weight = stylex.defineConsts({
  * @public
  */
 export const tracking = stylex.defineConsts({
+  cardTitle: 'var(--tracking-card-title)',
   tight: 'var(--tracking-tight)',
+  badgeSmall: 'var(--tracking-badge-small)',
+  sidebarLabel: 'var(--tracking-sidebar-label)',
 });

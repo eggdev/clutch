@@ -88,3 +88,10 @@ test('a problem names each export, including a native override', () => {
     ),
   ).toEqual(['styles/x.ts: xNative.base.minHeight: `44` is a raw size; use a token.']);
 });
+
+test('pseudo-element declarations use the rules for each CSS property', () => {
+  expect(problems({ '::after': { zIndex: -1, borderWidth: 1, color: 'var(--accent)' } })).toEqual(
+    [],
+  );
+  expect(problems({ '::after': { width: 3 } })[0]).toContain('base.::after.width');
+});

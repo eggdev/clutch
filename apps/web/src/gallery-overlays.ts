@@ -1,0 +1,135 @@
+import { button } from '@repo/design-system/ui/styles/button';
+import { textField } from '@repo/design-system/ui/styles/text-field';
+import {
+  AlertDialog,
+  AlertDialogFooter,
+  AlertDialogHeader,
+} from '@repo/design-system/ui/web/alert-dialog';
+import { Button } from '@repo/design-system/ui/web/button';
+import { Dialog, DialogFooter, DialogHeader } from '@repo/design-system/ui/web/dialog';
+import { Input } from '@repo/design-system/ui/web/input';
+import { Label } from '@repo/design-system/ui/web/label';
+import { Sheet, SheetFooter, SheetHeader } from '@repo/design-system/ui/web/sheet';
+import * as stylex from '@stylexjs/stylex';
+import type { Html } from 'effect/ui/html';
+
+const view = stylex.create({
+  row: { display: 'flex', gap: 16, flexWrap: 'wrap' },
+  flow: { display: 'contents' },
+  form: { display: 'grid', gap: 16, paddingBlock: 16 },
+  field: {
+    display: 'grid',
+    gridTemplateColumns: 'repeat(4,minmax(0,1fr))',
+    alignItems: 'center',
+    gap: 16,
+  },
+  label: { textAlign: 'right', fontWeight: 400, lineHeight: '20px' },
+  // The source's fields are bare inputs: the browser's focus outline, no ring.
+  input: {
+    gridColumn: 'span 3 / span 3',
+    borderColor: 'var(--line)',
+    boxShadow: 'none',
+    outlineStyle: { default: 'none', ':focus-visible': 'auto' },
+    outlineWidth: 1,
+    outlineColor: 'color-mix(in oklab, var(--accent) 50%, transparent)',
+  },
+  body: { fontSize: 14, lineHeight: '20px', paddingBlock: 16 },
+});
+const description = 'Make changes to your profile here. Click save when you are done.';
+const discard =
+  'This action cannot be undone. This will permanently delete your draft and remove it from our servers.';
+export function galleryOverlays<M>(h: Html.H<M>) {
+  const outline = stylex.props(button.base, button.outline, button.regular).className;
+  const primary = stylex.props(button.base, button.primary, button.regular).className;
+  return {
+    dialog: () =>
+      h.div.class(stylex.props(view.row).className).children(
+        Dialog(h, {
+          key: 'profile',
+          view: (d) =>
+            h.div.class(stylex.props(view.flow).className).children(
+              d.trigger().class(outline).children('Edit profile'),
+              d
+                .content()
+                ?.style({ maxWidth: '425px' })
+                .children(
+                  DialogHeader(h).children(
+                    d.title().children('Edit profile'),
+                    d.description().children(description),
+                  ),
+                  h.div.class(stylex.props(view.form).className).children(
+                    [
+                      ['name', 'Name', 'Pedro Duarte'],
+                      ['username', 'Username', '@peduarte'],
+                    ].map(([id, label, value]) =>
+                      h.div.class(stylex.props(view.field).className).children(
+                        Label(h, { htmlFor: id })
+                          .class(stylex.props(view.label).className)
+                          .children(label),
+                        Input(h)
+                          .attrs({ id, value })
+                          .attr(
+                            'class',
+                            stylex.props(textField.field, textField.regular, view.input).className,
+                          ),
+                      ),
+                    ),
+                  ),
+                  DialogFooter(h).children(
+                    d.close().class(outline).children('Cancel'),
+                    Button(h, { label: 'Save changes' }).attr('type', 'submit'),
+                  ),
+                ),
+            ),
+        }),
+      ),
+    'alert-dialog': () =>
+      h.div.class(stylex.props(view.row).className).children(
+        AlertDialog(h, {
+          key: 'discard',
+          view: (d) =>
+            h.div
+              .class(stylex.props(view.flow).className)
+              .children(
+                d.trigger().class(outline).children('Discard draft'),
+                d
+                  .content()
+                  ?.children(
+                    AlertDialogHeader(h).children(
+                      d.title().children('Are you absolutely sure?'),
+                      d.description().children(discard),
+                    ),
+                    AlertDialogFooter(h).children(
+                      d.cancel().children('Cancel'),
+                      d.action().children('Continue'),
+                    ),
+                  ),
+              ),
+        }),
+      ),
+    sheet: () =>
+      h.div.class(stylex.props(view.row).className).children(
+        (['top', 'right', 'bottom', 'left'] as const).map((side) =>
+          Sheet(h, {
+            key: side,
+            view: (d) =>
+              h.div
+                .class(stylex.props(view.flow).className)
+                .children(
+                  d.trigger().class(outline).children(`Open ${side}`),
+                  d
+                    .content({ side })
+                    ?.children(
+                      SheetHeader(h).children(
+                        d.title().children('Edit profile'),
+                        d.description().children(description),
+                      ),
+                      h.div.class(stylex.props(view.body).className).children('Sheet body'),
+                      SheetFooter(h).children(d.close().class(primary).children('Save changes')),
+                    ),
+                ),
+          }),
+        ),
+      ),
+  };
+}

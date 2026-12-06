@@ -1,0 +1,41 @@
+import type { CodeBlockOptions } from '@repo/design-system/ui/code-block-options';
+import { CopyButton } from '@repo/design-system/ui/native/copy-button';
+import { codeBlock } from '@repo/design-system/ui/native/styles/code-block';
+import type { ThemedH } from '@repo/design-system/ui/native/theme';
+
+/** A code listing with an optional filename and language header, optional line numbers, and a copy button. */
+export const CodeBlock = <M>(h: ThemedH<M>, options: CodeBlockOptions) => {
+  const s = codeBlock(h.reads.theme);
+  const lines = options.code.split('\n');
+  const root = h.view.style(s.root.view);
+  return (
+    options.className === undefined ? root : root.prop('className', options.className)
+  ).children(
+    options.filename === undefined && options.language === undefined
+      ? null
+      : h.view
+          .style(s.header.view)
+          .children(
+            h.text.children(options.filename ?? ''),
+            options.language === undefined ? null : h.text.children(options.language),
+          ),
+    h.view.style(s.pre.view).children(
+      options.showLineNumbers === true
+        ? lines.map((line, index) =>
+            h.view
+              .key(String(index))
+              .style(s.line.view)
+              .children(
+                h.text.style(s.number.text).children(String(index + 1)),
+                h.text.style(s.pre.text).children(line),
+              ),
+          )
+        : h.text.style(s.pre.text).children(options.code),
+    ),
+    CopyButton(h, {
+      key: `${options.key ?? 'code'}-copy`,
+      value: options.code,
+      ...(options.writeText === undefined ? {} : { writeText: options.writeText }),
+    }),
+  );
+};

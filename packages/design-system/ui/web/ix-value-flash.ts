@@ -1,0 +1,120 @@
+import type {
+  IxFlashDirection,
+  IxValueFlashOptions,
+} from '@repo/design-system/ui/ix-value-flash-options';
+import {
+  flashStateLabel,
+  ixValueFlashInit,
+  ixValueFlashProps,
+  ixValueFlashSpec,
+  ixValueFlashSubscriptions,
+} from '@repo/design-system/ui/ix-value-flash-state';
+import { ixValueFlash } from '@repo/design-system/ui/styles/ix-value-flash';
+import { Icon } from '@repo/design-system/ui/web/icon';
+import { ixProgressWeb } from '@repo/design-system/ui/web/internal/ix-progress.stylex';
+import * as stylex from '@stylexjs/stylex';
+import { Html } from 'effect/ui/html';
+import { ChevronDown, ChevronUp } from 'lucide';
+
+function flashGlyph<M>(h: Html.H<M>, direction: IxFlashDirection | null) {
+  if (direction === 'up') {
+    return Icon(h, { icon: ChevronUp, size: 12, strokeWidth: 2.5 });
+  }
+  if (direction === 'down') {
+    return Icon(h, { icon: ChevronDown, size: 12, strokeWidth: 2.5 });
+  }
+  return null;
+}
+
+const IxValueFlashControl = Html.component(ixValueFlashSpec).make({
+  init: ($) => ixValueFlashInit($.props),
+  update: {
+    Observed: ($, { value, direction }) =>
+      direction === null
+        ? $.evolve({ lastValue: value })
+        : $.evolve({
+            lastValue: value,
+            direction,
+            changeId: $.model.changeId + 1,
+            flashing: true,
+          }),
+    Released: ($, { id }) =>
+      $.model.changeId === id && $.model.flashing ? $.evolve({ flashing: false }) : $.model,
+    Announced: ($, { token }) =>
+      $.model.settled === token ? $.model : $.evolve({ settled: token }),
+  },
+  subscriptions: ({ model, props }) => ixValueFlashSubscriptions(model, props),
+  view: (h, model) => {
+    const { text, label, className } = h.props;
+    const { direction, flashing, changeId, settled } = model;
+    const state = flashStateLabel(flashing, direction);
+    const activeUp = state === 'up';
+    const activeDown = state === 'down';
+    let rollStyle = null;
+    if (changeId > 0 && direction === 'up') {
+      rollStyle = ixProgressWeb.flashRollUp;
+    } else if (changeId > 0 && direction === 'down') {
+      rollStyle = ixProgressWeb.flashRollDown;
+    }
+
+    return h.span
+      .attrs({
+        'data-flash': state,
+        'data-direction': direction ?? undefined,
+      })
+      .class(
+        stylex.props(
+          ixValueFlash.root,
+          ixProgressWeb.flashRoot,
+          ixProgressWeb.tabular,
+          activeUp && ixValueFlash.rootUp,
+          activeDown && ixValueFlash.rootDown,
+          flashing && ixProgressWeb.flashLift,
+        ).className,
+        className,
+      )
+      .children(
+        h.span
+          .attr('aria-hidden', 'true')
+          .class(stylex.props(ixProgressWeb.flashRollClip).className)
+          .children(
+            h.span
+              .key(`roll-${changeId}`)
+              .class(
+                stylex.props(
+                  ixValueFlash.value,
+                  ixProgressWeb.tabular,
+                  activeUp && ixValueFlash.valueUp,
+                  activeDown && ixValueFlash.valueDown,
+                  rollStyle,
+                ).className,
+              )
+              .children(text),
+          ),
+        h.span
+          .attr('aria-hidden', 'true')
+          .class(
+            stylex.props(
+              ixValueFlash.glyphBox,
+              activeUp && ixValueFlash.valueUp,
+              activeDown && ixValueFlash.valueDown,
+              !flashing && ixValueFlash.glyphHidden,
+              flashing && ixProgressWeb.flashGlyphPop,
+            ).className,
+          )
+          .children(flashGlyph(h, direction)),
+        h.span
+          .attr('aria-live', 'polite')
+          .class(stylex.props(ixProgressWeb.srOnly).className)
+          .children(label ? `${label}: ${settled}` : settled),
+      );
+  },
+});
+
+export function IxValueFlash<M>(h: Html.H<M>, options: IxValueFlashOptions) {
+  const uid = h.id('ix-value-flash', options.key);
+  return IxValueFlashControl(h, {
+    key: options.key,
+    props: ixValueFlashProps(uid, options),
+  });
+}

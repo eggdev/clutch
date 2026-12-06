@@ -1,0 +1,42 @@
+import { accountTabs, rangeTabs } from '@repo/application/ui/gallery-tabs';
+import { Tabs } from '@repo/design-system/ui/native/tabs';
+import type { ThemedH } from '@repo/design-system/ui/native/theme';
+
+export function galleryTabs<M>(h: ThemedH<M>) {
+  return {
+    tabs: () =>
+      h.view.style({ gap: 32 }).children(
+        ([accountTabs, rangeTabs] as const).map((tabs) => {
+          const account = tabs === accountTabs;
+          return Tabs(h, {
+            key: account ? 'account' : 'range',
+            defaultValue: account ? 'account' : 'week',
+            tabs,
+            view: (p) =>
+              p
+                .root()
+                .style(account ? { width: 400, maxWidth: '100%' } : {})
+                .children(
+                  p
+                    .list()
+                    .style(account ? {} : { width: '100%' })
+                    .children(tabs.map((t) => p.trigger(t.value).children(t.label))),
+                  tabs.map((t) =>
+                    p
+                      .content(t.value)
+                      ?.children(
+                        h.text
+                          .style(
+                            account
+                              ? { color: h.reads.theme.fg }
+                              : { color: h.reads.theme.fgMuted, fontSize: 14, lineHeight: 20 },
+                          )
+                          .children(t.content),
+                      ),
+                  ),
+                ),
+          });
+        }),
+      ),
+  };
+}

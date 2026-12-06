@@ -1,0 +1,273 @@
+import { expect, test } from 'bun:test';
+
+import { figures } from '@repo/design-system/ui/block-activity-terrain-data';
+import {
+  BlockActivityTerrainMessage as Message,
+  blockActivityTerrainSpec,
+  blockActivityTerrainState,
+} from '@repo/design-system/ui/block-activity-terrain-state';
+import {
+  FLY_ZOOM,
+  pickCell,
+  terrainScene,
+  TERRAIN_VIEW,
+  worldX,
+  worldZ,
+} from '@repo/design-system/ui/block-terrain-scene';
+import { terrainKeyMessage } from '@repo/design-system/ui/web/internal/block-terrain-keys';
+import { Effect, Layer, Schema } from 'effect';
+import type { Scope } from 'effect';
+import { TestClock } from 'effect/testing';
+import { UiSchema } from 'effect/ui';
+import { Html } from 'effect/ui/html';
+import { HtmlLocator, HtmlPlay } from 'effect/ui/html/testing';
+import { TestHost } from 'effect/ui/testing';
+
+import { galleryBlockActivityTerrain } from '@/src/gallery-block-activity-terrain';
+
+const Demo = Html.component({
+  name: 'BlockActivityTerrainTest',
+  model: Schema.Null,
+  message: UiSchema.TaggedEnum({}),
+}).make({
+  init: () => null,
+  update: {},
+  view: (h) => galleryBlockActivityTerrain(h)['block-activity-terrain'](),
+});
+
+const BOX = { width: 968, height: 528 };
+const scene = terrainScene({
+  figure: figures.bookings,
+  view: TERRAIN_VIEW,
+  flat: 0,
+  cell: '',
+  dim: false,
+  ...BOX,
+});
+/** The nearest column and the middle of its top face. */
+const front = scene.hits.at(-1);
+const top = front?.polys[0] ?? [];
+const aim = {
+  cell: `${front?.day},${front?.hour}`,
+  x: ((top[0]?.[0] ?? 0) + (top[2]?.[0] ?? 0)) / 2,
+  y: ((top[0]?.[1] ?? 0) + (top[2]?.[1] ?? 0)) / 2,
+};
+/** A point where no column is drawn. */
+const bare = (hits: typeof scene.hits) => {
+  for (let y = 2; y < BOX.height; y += 40) {
+    for (let x = 2; x < BOX.width; x += 40) {
+      if (pickCell(hits, x, y) === null) {
+        return { x, y };
+      }
+    }
+  }
+  return { x: -1, y: -1 };
+};
+const ground = bare(scene.hits);
+const flownScene = terrainScene({
+  figure: figures.bookings,
+  view: {
+    ...TERRAIN_VIEW,
+    zoom: FLY_ZOOM,
+    x: worldX(front?.hour ?? 0),
+    y: worldZ(front?.day ?? 0),
+  },
+  flat: 0,
+  cell: aim.cell,
+  dim: true,
+  ...BOX,
+});
+const flownGround = bare(flownScene.hits);
+
+/** The real state with its model printed and a button for each message under test. */
+const probes: ReadonlyArray<readonly [string, typeof Message.Type]> = [
+  ['fly in', Message.FlyIn({ cell: '2,9' })],
+  ['reset', Message.Reset()],
+  ['heatmap', Message.SetMode({ mode: 'heatmap' })],
+  ['measure', Message.Measured(BOX)],
+  ['press column', Message.Press(aim)],
+  ['lift column', Message.Lift({ x: aim.x + 1, y: aim.y })],
+  ['press ground', Message.Press(ground)],
+  ['press flown ground', Message.Press(flownGround)],
+  ['lift flown ground', Message.Lift(flownGround)],
+  ['lift ground', Message.Lift(ground)],
+  ['drag', Message.Drag({ dx: 30, dy: 0 })],
+  ['drop', Message.Drop()],
+];
+const Probe = Html.component(blockActivityTerrainSpec).make({
+  ...blockActivityTerrainState,
+  view: (h, model) =>
+    h.div.children(
+      h.p
+        .attr('role', 'status')
+        .children(
+          [
+            model.mode,
+            model.flown ? 'flown' : 'whole',
+            `cell ${model.cell}`,
+            `zoom ${model.view.zoom.toFixed(2)} of ${model.target.zoom.toFixed(2)}`,
+            `yaw ${model.view.yaw.toFixed(2)}`,
+            `flat ${model.flat.toFixed(2)}`,
+          ].join(' | '),
+        ),
+      probes.map(([name, message]) => h.button.key(name).on('click', message).children(name)),
+    ),
+});
+
+const run = <A>(body: Effect.Effect<A, unknown, Scope.Scope | TestHost.TestHost>) =>
+  Effect.runPromise(
+    Effect.scoped(body).pipe(Effect.provide(Layer.mergeAll(TestHost.layer(), TestClock.layer()))),
+  );
+
+const radio = (name: string) => HtmlLocator.role('radio', { name });
+const button = (name: string) => HtmlLocator.role('button', { name });
+const state = (play: { readonly root: { text: () => string } }) => play.root.text();
+
+test('web terrain opens on the week of bookings with the plain-text table behind the canvas', () =>
+  run(
+    Effect.gen(function* () {
+      const play = yield* HtmlPlay.make(Demo, {});
+      const text = play.root.text();
+      expect(text).toContain('When the clinics are busy');
+      expect(text).toContain('Showing the whole week of bookings.');
+      expect(text).toContain('Bookings by day, 2,796 in total');
+      expect(text).toContain('Up7.5%');
+      expect(text).toContain('09:00 to 10:00');
+      expect(text).toContain('592 bookings');
+      expect(play.root.get(HtmlLocator.role('application')).attrs?.['aria-label']).toMatch(
+        /^Bookings by day and hour\./u,
+      );
+      expect(text).toContain('09:00, 78');
+    }),
+  ));
+
+test('web terrain figure picker swaps the figure, its totals and the fall arrow', () =>
+  run(
+    Effect.gen(function* () {
+      const play = yield* HtmlPlay.make(Demo, {});
+      yield* play.click(radio('Messages'));
+      const text = play.root.text();
+      expect(text).toContain('Showing the whole week of messages.');
+      expect(text).toContain('Messages by day, 1,951 in total');
+      expect(text).toContain('Down5.7%');
+      expect(text).toContain('409 messages');
+      yield* play.click(radio('Check-ins'));
+      expect(play.root.text()).toContain('Up3.1%');
+      // The mode and the zoom buttons are in the page and press without error.
+      yield* play.click(radio('Heatmap'));
+      yield* play.click(button('Zoom in'));
+      yield* play.click(button('Show the whole week'));
+      expect(play.root.text()).toContain('Showing the whole week of check-ins.');
+    }),
+  ));
+
+test('web terrain eases the view toward a flown-in hour, then settles', () =>
+  run(
+    Effect.gen(function* () {
+      const play = yield* HtmlPlay.make(Probe, {});
+      yield* play.click(button('fly in'));
+      expect(state(play)).toMatch(/terrain \| flown \| cell 2,9 \| zoom 1\.\d+ of 3\.40/u);
+      yield* TestClock.adjust('200 millis');
+      yield* TestHost.settle;
+      const midway = /zoom (\d\.\d+) of 3\.40/u.exec(state(play))?.[1];
+      expect(Number(midway)).toBeGreaterThan(1);
+      expect(Number(midway)).toBeLessThan(3.4);
+      yield* TestClock.adjust('3000 millis');
+      yield* TestHost.settle;
+      expect(state(play)).toContain('zoom 3.40 of 3.40');
+
+      yield* play.click(button('reset'));
+      yield* TestClock.adjust('3000 millis');
+      yield* TestHost.settle;
+      expect(state(play)).toContain('terrain | whole | cell  | zoom 1.00 of 1.00');
+    }),
+  ));
+
+test('web terrain flattens to a heatmap and drops the fly-in', () =>
+  run(
+    Effect.gen(function* () {
+      const play = yield* HtmlPlay.make(Probe, {});
+      yield* play.click(button('fly in'));
+      yield* play.click(button('heatmap'));
+      expect(state(play)).toContain('heatmap | whole | cell 2,9');
+      expect(state(play)).toContain('flat 0.00');
+      yield* TestClock.adjust('3000 millis');
+      yield* TestHost.settle;
+      expect(state(play)).toContain('flat 1.00');
+      // A drag does not turn a flat map.
+      yield* play.click(button('drag'));
+      expect(state(play)).toContain('yaw 0.00');
+    }),
+  ));
+
+test('web terrain with reduced motion jumps to the view and never runs a frame loop', () =>
+  run(
+    Effect.gen(function* () {
+      const play = yield* HtmlPlay.make(Probe, { reduced: true });
+      yield* play.click(button('fly in'));
+      expect(state(play)).toContain('zoom 3.40 of 3.40');
+      yield* play.click(button('heatmap'));
+      expect(state(play)).toContain('flat 1.00');
+    }),
+  ));
+
+test('web terrain tap flies to the column under the touch; ground and drags do not', () =>
+  run(
+    Effect.gen(function* () {
+      expect(front).toBeDefined();
+      const play = yield* HtmlPlay.make(Probe, { reduced: true });
+      yield* play.click(button('measure'));
+      yield* play.click(button('press ground'));
+      yield* play.click(button('lift ground'));
+      expect(state(play)).toContain('terrain | whole | cell  |');
+
+      yield* play.click(button('press column'));
+      yield* play.click(button('lift column'));
+      expect(state(play)).toContain(`terrain | flown | cell ${aim.cell} | zoom 3.40`);
+      // Tapping bare ground once flown in shows the whole week again.
+      yield* play.click(button('press flown ground'));
+      yield* play.click(button('lift flown ground'));
+      expect(state(play)).toContain('terrain | whole | cell  | zoom 1.00 of 1.00');
+
+      // A touch that turned the terrain is not a tap.
+      yield* play.click(button('press column'));
+      yield* play.click(button('drag'));
+      yield* play.click(button('drop'));
+      yield* play.click(button('lift column'));
+      expect(state(play)).toContain('terrain | whole | cell  |');
+      expect(state(play)).toContain('yaw 0.98');
+    }),
+  ));
+
+const key = (cur: Parameters<typeof terrainKeyMessage>[0], name: string, shift = false) =>
+  terrainKeyMessage(cur, {
+    key: name,
+    shiftKey: shift,
+    altKey: false,
+    ctrlKey: false,
+    metaKey: false,
+  });
+
+test('web terrain keys: arrows pick hours, Enter flies in, Escape resets, plus zooms', () => {
+  const at = { mode: 'terrain', figure: 'bookings', cell: '', flown: false } as const;
+  // The first arrow lands on the busiest hour of the week, Monday 09:00.
+  expect(key(at, 'ArrowRight')).toEqual(Message.Highlight({ cell: '0,9' }));
+  expect(key({ ...at, cell: '0,9' }, 'ArrowRight')).toEqual(Message.Highlight({ cell: '0,10' }));
+  expect(key({ ...at, cell: '0,9' }, 'ArrowUp')).toEqual(Message.Highlight({ cell: '0,9' }));
+  expect(key({ ...at, cell: '0,9' }, 'ArrowDown')).toEqual(Message.Highlight({ cell: '1,9' }));
+  // Sunday opens at 07:00: moving down from Saturday 06:00 stays on an open hour.
+  expect(key({ ...at, cell: '5,6' }, 'ArrowDown')).toEqual(Message.Highlight({ cell: '6,7' }));
+  expect(key({ ...at, cell: '0,9', flown: true }, 'ArrowRight')).toEqual(
+    Message.FlyIn({ cell: '0,10' }),
+  );
+  expect(key({ ...at, cell: '0,9' }, 'Enter')).toEqual(Message.FlyIn({ cell: '0,9' }));
+  expect(key({ ...at, mode: 'heatmap', cell: '0,9' }, 'Enter')).toEqual(
+    Message.Highlight({ cell: '0,9' }),
+  );
+  expect(key(at, 'Escape')).toEqual(Message.Reset());
+  expect(key(at, '+')).toEqual(Message.ZoomBy({ factor: 1.25 }));
+  expect(key(at, '-')).toEqual(Message.ZoomBy({ factor: 1 / 1.25 }));
+  expect(key(at, 'ArrowLeft', true)).toEqual(Message.Nudge({ yaw: -0.14, pitch: 0 }));
+  expect(key({ ...at, mode: 'heatmap' }, 'ArrowLeft', true)).toBeUndefined();
+  expect(key(at, 'a')).toBeUndefined();
+});

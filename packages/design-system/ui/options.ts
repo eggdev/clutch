@@ -1,13 +1,35 @@
+import type { CompoundTabsOptions } from '@repo/design-system/ui/tabs-options';
 /** The semantic tone of an inline status element such as a Badge or Alert. */
 export type Tone = 'neutral' | 'accent' | 'danger';
 
 /** The visual variant of a Button. `primary: true` remains supported as a shorthand for `variant: 'primary'`. */
-export type ButtonVariant = 'default' | 'primary' | 'danger' | 'ghost';
+export type ButtonVariant =
+  | 'default'
+  | 'primary'
+  | 'secondary'
+  | 'outline'
+  | 'destructive'
+  | 'danger'
+  | 'ghost'
+  | 'link';
 
 /** The options of the design-system components. Web and native take the same shape. */
-export type ButtonOptions<M> = {
-  readonly label: string;
-  readonly onPress: M;
+export type ButtonOptions<M, Element = never> = {
+  readonly element?: Element | undefined;
+  readonly className?: string | undefined;
+  readonly loading?: boolean | undefined;
+  readonly size?: 'sm' | 'default' | 'lg' | 'icon' | 'icon-sm' | undefined;
+  readonly label?: string | undefined;
+  /**
+   * The name a screen reader speaks, when the visible label alone cannot tell
+   * repeated buttons apart (a row of "Install" buttons). Start it with the
+   * visible label, so speech input still finds the button (WCAG 2.5.3).
+   * Defaults to the label.
+   */
+  readonly accessibleName?: string | undefined;
+  /** A 16px icon drawn before the label, in the label's color. A loading spinner takes its place. */
+  readonly icon?: IconOptions['icon'] | undefined;
+  readonly onPress?: M | undefined;
   readonly disabled?: boolean;
   readonly primary?: boolean;
   readonly variant?: ButtonVariant;
@@ -92,26 +114,78 @@ export type TabItem<Content = undefined> = {
   readonly content?: Content;
 };
 
-export type TabsOptions<M, Content = undefined> = {
-  readonly key?: string;
-  readonly value: string | null;
-  readonly tabs: ReadonlyArray<TabItem<Content>>;
-  readonly onSelect: (value: string) => M;
-};
+export type TabsOptions<M, Content = undefined, Parts = never, Result = never> =
+  | CompoundTabsOptions<M, Parts, Result>
+  | {
+      readonly key?: string;
+      readonly value: string | null;
+      readonly tabs: ReadonlyArray<TabItem<Content>>;
+      readonly onSelect: (value: string) => M;
+    };
+
+export type BadgeVariant =
+  | 'default'
+  | 'primary'
+  | 'secondary'
+  | 'destructive'
+  | 'error'
+  | 'info'
+  | 'destructive-light'
+  | 'success'
+  | 'success-light'
+  | 'warning'
+  | 'warning-light'
+  | 'outline';
 
 export type BadgeOptions = {
-  readonly label: string;
+  readonly variant?: BadgeVariant | undefined;
+  readonly size?: 'sm' | 'default' | 'lg' | undefined;
+  readonly className?: string | undefined;
+  readonly label?: string | undefined;
+  /** A decorative dot before the label, in the badge's text color. */
+  readonly dot?: boolean | undefined;
   readonly tone?: Tone;
 };
 
 export type CardOptions = {
+  readonly className?: string | undefined;
   readonly raised?: boolean;
+  /** `row` lays the children out in one line, centred across, with a list row's padding. */
+  readonly layout?: 'stack' | 'row' | undefined;
+  /** `flat` keeps the border and drops the elevation. Native never draws elevation. */
+  readonly flat?: boolean | undefined;
+  /** `sm` is the compact card: the card pads 12px, and its `CardContent` pads 10px with 8px at the top. */
+  readonly size?: 'default' | 'sm' | undefined;
 };
 
-export type AlertOptions = {
-  readonly title: string;
+/** An alert title takes the compact size when the alert it sits in does. */
+export type AlertTitleOptions = SurfacePartOptions & {
+  readonly size?: 'default' | 'sm' | undefined;
+};
+
+export type AlertOptions = SurfacePartOptions & {
+  readonly variant?: 'default' | 'destructive' | undefined;
+  /** `sm` is the compact box: tighter padding, a 14px title and a higher icon. */
+  readonly size?: 'default' | 'sm' | undefined;
+  readonly icon?: IconOptions['icon'] | undefined;
+  /** Stroke width of the leading icon. Left out, the icon uses 2. */
+  readonly iconStrokeWidth?: number | undefined;
+  readonly title?: string | undefined;
   readonly description?: string;
   readonly tone?: Tone;
+};
+
+/** Shared content and state options for a notification surface. */
+export type NotificationOptions<M, Content = undefined> = SurfacePartOptions & {
+  readonly id?: string;
+  readonly dismissed?: ReadonlyArray<string>;
+  readonly icon?: Content;
+  readonly title: string;
+  readonly description?: string;
+  readonly action?: Content;
+  readonly onDismiss?: (() => M | undefined) | undefined;
+  readonly variant?: 'default' | 'success' | 'warning' | 'destructive' | undefined;
+  readonly unread?: boolean | undefined;
 };
 
 export type MenuItemOption = {
@@ -134,5 +208,146 @@ export type MenuOptions<M> = {
 
 export type SpinnerOptions = {
   readonly label?: string;
-  readonly size?: 'small' | 'large';
+  readonly size?: 'sm' | 'md' | 'lg' | 'xl' | 'small' | 'large';
+  readonly className?: string | undefined;
+};
+
+/** Width divided by height. The default is a square. */
+export type AspectRatioOptions = {
+  readonly ratio?: number | undefined;
+  readonly className?: string | undefined;
+};
+
+export type SeparatorOptions = {
+  readonly orientation?: 'horizontal' | 'vertical' | undefined;
+  readonly decorative?: boolean | undefined;
+  readonly className?: string | undefined;
+};
+
+export type SidebarGroupLabelOptions = { readonly className?: string | undefined };
+
+const variants = {
+  default: 'neutral',
+  primary: 'primary',
+  secondary: 'info',
+  info: 'info',
+  destructive: 'destructive',
+  error: 'error',
+  'destructive-light': 'error',
+  success: 'success',
+  'success-light': 'successLight',
+  warning: 'warning',
+  'warning-light': 'warningLight',
+  outline: 'outline',
+} as const satisfies Record<BadgeVariant, string>;
+export function badgeParts(options: BadgeOptions) {
+  const legacy = { accent: 'primary', danger: 'destructive', neutral: 'default' } as const;
+  return {
+    variant: variants[options.variant ?? legacy[options.tone ?? 'neutral']],
+    size: options.size === 'default' || !options.size ? 'regular' : options.size,
+  } as const;
+}
+
+export type SurfacePartOptions = {
+  readonly className?: string | undefined;
+  readonly label?: string | undefined;
+};
+
+export type ColorSwatchOptions = SurfacePartOptions & {
+  readonly color: string;
+  readonly label?: string | undefined;
+  readonly size?: 'sm' | 'md' | 'lg' | undefined;
+  readonly showHex?: boolean | undefined;
+};
+export type ColorPaletteOptions = Pick<ColorSwatchOptions, 'size' | 'showHex' | 'className'> & {
+  readonly colors: ReadonlyArray<Pick<ColorSwatchOptions, 'color' | 'label'>>;
+};
+
+export type EmptyOptions<Content> = SurfacePartOptions & {
+  readonly title: string;
+  readonly description?: string | undefined;
+  readonly action?: Content | undefined;
+  readonly icon?: Content | undefined;
+};
+export type SectionHeaderOptions<Content> = Omit<EmptyOptions<Content>, 'icon'> & {
+  readonly size?: 'sm' | 'md' | 'lg' | undefined;
+};
+
+export function spinnerSize(options: SpinnerOptions) {
+  if (options.size === 'large') {
+    return 'xl';
+  }
+  return options.size === 'small' ? 'md' : (options.size ?? 'md');
+}
+
+export type ToggleOptions<M, Content> = SurfacePartOptions & {
+  readonly key: string;
+  readonly pressed?: boolean | undefined;
+  readonly defaultPressed?: boolean | undefined;
+  readonly disabled?: boolean | undefined;
+  readonly onPressedChange?: ((pressed: boolean) => M | undefined) | undefined;
+  readonly variant?: 'default' | 'outline' | undefined;
+  readonly size?: 'default' | 'sm' | 'lg' | undefined;
+  readonly attrs?: Readonly<Record<string, string | undefined>> | undefined;
+  readonly children?: Content | undefined;
+};
+
+export function buttonParts(options: Pick<ButtonOptions<never>, 'size' | 'small' | 'variant'>) {
+  const variant = options.variant ?? 'default';
+  const size = options.size ?? (options.small ? 'sm' : 'default');
+  const buttonVariants = {
+    default: 'primary',
+    primary: 'primary',
+    danger: 'destructive',
+    destructive: 'destructive',
+    outline: 'outline',
+    secondary: 'secondary',
+    ghost: 'ghost',
+    link: 'link',
+  } as const;
+  const sizes = {
+    default: 'regular',
+    sm: 'sm',
+    lg: 'lg',
+    icon: 'icon',
+    'icon-sm': 'iconSmall',
+  } as const;
+  return { variant: buttonVariants[variant], size: sizes[size] };
+}
+
+export type InputOptions = SurfacePartOptions & {
+  readonly size?: 'default' | 'sm' | undefined;
+  readonly disabled?: boolean | undefined;
+};
+
+export type IconShape = readonly [
+  tag: string,
+  attributes: Readonly<Record<string, string | number | undefined>>,
+];
+export type IconOptions = SurfacePartOptions & {
+  readonly icon: ReadonlyArray<IconShape>;
+  readonly size?: number | undefined;
+  readonly color?: string | undefined;
+  readonly strokeWidth?: number | undefined;
+  readonly absoluteStrokeWidth?: boolean | undefined;
+  readonly label?: string | undefined;
+};
+
+export type BreadcrumbLinkOptions<M> = SurfacePartOptions & {
+  readonly href?: string;
+  readonly onPress?: M;
+};
+export type BreadcrumbSeparatorOptions<Content> = SurfacePartOptions & {
+  readonly children?: Content;
+};
+
+export type ButtonGroupOptions = SurfacePartOptions & {
+  readonly orientation?: 'horizontal' | 'vertical';
+  readonly attached?: boolean;
+};
+
+export type TableRowOptions = SurfacePartOptions & { readonly selected?: boolean };
+export type TableCellOptions = SurfacePartOptions & {
+  readonly colSpan?: number;
+  readonly checkbox?: boolean;
 };

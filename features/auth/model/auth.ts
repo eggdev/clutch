@@ -126,6 +126,9 @@ export const authScreenLogic = {
       { value }: typeof AuthMessage.cases.TypedPassword.Type,
     ) => $.evolve({ password: value, error: null }),
     Submitted: ($: Update<typeof AuthDef>) => {
+      if ($.model.busy) {
+        return $.model;
+      }
       const email = $.model.email.trim();
       const { password } = $.model;
       if ($.props.mode === 'sign-up') {

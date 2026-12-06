@@ -1,0 +1,99 @@
+import { Pressable } from '@effect/ui-native/kit';
+import * as Native from '@effect/ui-native/Native';
+import type { CommandSearchOptions } from '@repo/design-system/ui/command-options';
+import {
+  commandSearchBindings,
+  commandSearchGlyph,
+  commandSearchMessage,
+  commandSearchResults,
+  commandSearchSpec,
+  commandSearchState,
+} from '@repo/design-system/ui/command-search-state';
+import { Icon } from '@repo/design-system/ui/native/icon';
+import { commandSearch as styles } from '@repo/design-system/ui/native/styles/command-search';
+import type { ThemedH } from '@repo/design-system/ui/native/theme';
+import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import { X } from 'lucide';
+
+const Control = Native.component({ ...commandSearchSpec, reads: nativeThemeReads }).make({
+  ...commandSearchState,
+  view: (h, model) => {
+    const { suggestions, placeholder } = h.props;
+    const s = styles(h.reads.theme);
+    const { results, empty } = commandSearchResults(suggestions, model.query);
+    return h.view.style(s.root.view).children(
+      h.view.style(s.card.view).children(
+        h.view.style(s.row.view).children(
+          Icon(h, { icon: commandSearchGlyph, size: 14, color: s.glyph.text.color }),
+          h.input
+            .prop('placeholder', placeholder)
+            .prop('placeholderTextColor', s.input.placeholderTextColor)
+            .prop('accessibilityLabel', placeholder)
+            .prop('autoCorrect', false)
+            .prop('autoCapitalize', 'none')
+            .prop('returnKeyType', 'search')
+            .style({ ...s.input.view, ...s.input.text })
+            .value(model.query)
+            .on('input', ({ value }) => commandSearchMessage.Typed({ value })),
+          model.query
+            ? Pressable(h, { onPress: commandSearchMessage.Cleared() })
+                .prop('accessible', true)
+                .prop('accessibilityRole', 'button')
+                .prop('accessibilityLabel', 'Clear search')
+                .style(s.clear.view)
+                .children(
+                  Icon(h, { icon: X, size: 11, strokeWidth: 2.2, color: s.clear.text.color }),
+                )
+            : null,
+        ),
+        empty
+          ? h.view
+              .key('empty')
+              .style(s.empty.view)
+              .children(
+                h.view.style(s.emptyIcon.view).children(
+                  Icon(h, {
+                    icon: commandSearchGlyph,
+                    size: 15,
+                    strokeWidth: 1.8,
+                    color: s.emptyIcon.text.color,
+                  }),
+                ),
+                h.text.style({ ...s.title.view, ...s.title.text }).children('No results found'),
+                h.text
+                  .style({ ...s.hint.view, ...s.hint.text })
+                  .children('Adjust your search to try again'),
+              )
+          : h.view
+              .key('results')
+              .prop('accessibilityRole', 'list')
+              .prop('accessibilityLabel', 'Suggestions')
+              .style(s.results.view)
+              .children(
+                results.map((item) =>
+                  Pressable(h, { onPress: commandSearchMessage.Picked({ item }) })
+                    .key(item)
+                    .prop('accessible', true)
+                    .prop('accessibilityRole', 'menuitem')
+                    .prop('accessibilityLabel', item)
+                    .style(s.result.view)
+                    .children(h.text.style(s.result.text).children(item)),
+                ),
+              ),
+      ),
+    );
+  },
+});
+
+/**
+ * A command search: live filtering over suggestions, a clear action and an
+ * empty state.
+ *
+ * ```ts
+ * CommandSearch(h, {})
+ * CommandSearch(h, { suggestions: ['Find suppliers'], onSelect: (s) => Message.Ran({ s }) })
+ * ```
+ */
+export function CommandSearch<M>(h: ThemedH<M>, options: CommandSearchOptions<M> = {}) {
+  return Control(h, commandSearchBindings(options));
+}

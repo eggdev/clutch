@@ -1,0 +1,264 @@
+import {
+  LOGIN_DAYS,
+  LOGIN_HOUR_LINES,
+  LOGIN_SCHEDULE,
+  loginFieldProps,
+} from '@repo/design-system/ui/block-login-data';
+import type {
+  LoginFlagField,
+  LoginFlow,
+  LoginTextField,
+} from '@repo/design-system/ui/block-login-data';
+import { BlockLoginMessage as Message } from '@repo/design-system/ui/block-login-state';
+import type { BlockLoginModel } from '@repo/design-system/ui/block-login-state';
+import { Button } from '@repo/design-system/ui/web/button';
+import { Icon } from '@repo/design-system/ui/web/icon';
+import { Input } from '@repo/design-system/ui/web/input';
+import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
+import { blockLoginWeb as web } from '@repo/design-system/ui/web/internal/block-login.stylex';
+import * as stylex from '@stylexjs/stylex';
+import type { Html } from 'effect/ui/html';
+import { CircleCheck, Eye, EyeOff, Sprout } from 'lucide';
+import type { IconNode } from 'lucide';
+
+export type LoginH = Html.H<typeof Message.Type>;
+export type LoginContent =
+  | string
+  | ReturnType<typeof loginTextInput>
+  | ReturnType<typeof loginPasswordInput>;
+
+export const loginCss = (
+  ...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>
+) => stylex.props(...styles).className;
+
+const TONE_STYLE = {
+  blue: web.toneBlue,
+  orange: web.toneOrange,
+  green: web.toneGreen,
+  violet: web.toneViolet,
+  pink: web.tonePink,
+} as const;
+
+export function loginTitle(h: LoginH, text: string, extra?: stylex.StyleXStyles, focusable = true) {
+  return h.h2
+    .class(loginCss(web.title, extra))
+    .attr('data-step-title', focusable ? '' : undefined)
+    .attr('tabindex', '-1')
+    .children(text);
+}
+
+export function loginLede(
+  h: LoginH,
+  text: string | ReturnType<LoginH['strong']['children']>,
+  extra?: stylex.StyleXStyles,
+  ...rest: ReadonlyArray<string | ReturnType<LoginH['strong']['children']>>
+) {
+  return h.p.class(loginCss(web.lede, extra)).children(text, ...rest);
+}
+
+export function loginLogoTile(h: LoginH, small = false) {
+  return h.span
+    .class(loginCss(web.logoTile, small && web.logoTileSm))
+    .attr('aria-hidden', 'true')
+    .children(Icon(h, { icon: Sprout, size: small ? 14 : 18 }));
+}
+
+export function loginOrDivider(h: LoginH, text: string) {
+  return h.div
+    .class(loginCss(web.divider))
+    .children(
+      h.span.class(loginCss(web.dividerLine)).attr('aria-hidden', 'true'),
+      text,
+      h.span.class(loginCss(web.dividerLine)).attr('aria-hidden', 'true'),
+    );
+}
+
+export function loginField(
+  h: LoginH,
+  opts: {
+    readonly id: string;
+    readonly label: string;
+    readonly note?: string | undefined;
+    readonly error?: string | undefined;
+    readonly hint?: string | undefined;
+    readonly extra?: stylex.StyleXStyles;
+  },
+  control: LoginContent,
+) {
+  const msg = opts.error ?? opts.hint;
+  return h.div.class(loginCss(web.field, opts.extra)).children(
+    h.label
+      .attr('for', opts.id)
+      .class(loginCss(web.fieldLabel))
+      .children(
+        opts.label,
+        opts.note === undefined ? '' : h.span.class(loginCss(web.fieldNote)).children(opts.note),
+      ),
+    control,
+    h.p
+      .class(loginCss(web.fieldMsg, opts.error !== undefined && web.fieldError))
+      .attr('id', `${opts.id}-message`)
+      .attr('role', opts.error === undefined ? undefined : 'alert')
+      .children(msg ?? ''),
+  );
+}
+
+export function loginTextInput(
+  h: LoginH,
+  model: BlockLoginModel,
+  id: string,
+  field: LoginTextField,
+  value: string,
+  attrs: Readonly<Record<string, string>> = {},
+) {
+  return Input(h, { className: loginCss(web.inputBase) })
+    .attrs({ ...loginFieldProps(id, model.errors[field]), ...attrs })
+    .value(value)
+    .on('input', ({ value: next }) => Message.Edited({ field, value: next }));
+}
+
+export function loginPasswordInput(
+  h: LoginH,
+  model: BlockLoginModel,
+  id: string,
+  field: 'pw' | 'suPw',
+  value: string,
+  shown: boolean,
+  flag: LoginFlagField,
+  auto: string,
+) {
+  return h.div.class(loginCss(web.pwRow)).children(
+    Input(h, { className: loginCss(web.pwInput) })
+      .attrs({
+        ...loginFieldProps(id, model.errors[field], field === 'suPw'),
+        type: shown ? 'text' : 'password',
+        autocomplete: auto,
+        name: id,
+      })
+      .value(value)
+      .on('input', ({ value: next }) => Message.Edited({ field, value: next })),
+    Button(h, {
+      variant: 'outline',
+      size: 'icon',
+      onPress: Message.Flagged({ field: flag, on: !shown }),
+    })
+      .key(`${id}-toggle`)
+      .attr('aria-label', shown ? 'Hide password' : 'Show password')
+      .attr('aria-pressed', shown ? 'true' : 'false')
+      .children(Icon(h, { icon: shown ? EyeOff : Eye, size: 16 })),
+  );
+}
+
+export function loginMethodButton(
+  h: LoginH,
+  key: string,
+  label: string,
+  icon: IconNode,
+  message: typeof Message.Type,
+  quiet = false,
+) {
+  return Button(h, {
+    variant: quiet ? 'secondary' : 'outline',
+    onPress: message,
+    className: loginCss(web.methodBtn, quiet && web.methodBtnQuiet),
+  })
+    .key(key)
+    .children(Icon(h, { icon, size: 14 }), label);
+}
+
+export function loginDoneView(h: LoginH, flow: LoginFlow, heading: string, text: string) {
+  return h.div
+    .key(`done-${flow}`)
+    .class(loginCss(web.doneWrap))
+    .attr('role', 'status')
+    .children(
+      h.span
+        .class(loginCss(web.doneBadge))
+        .attr('aria-hidden', 'true')
+        .children(Icon(h, { icon: CircleCheck, size: 20 })),
+      loginTitle(h, heading, web.titleMt4),
+      loginLede(h, text, web.ledeMax),
+      Button(h, {
+        variant: 'outline',
+        onPress: Message.Restarted({ flow }),
+        className: loginCss(web.restartBtn),
+      }).children('Start again'),
+    );
+}
+
+export function loginCalendarArt(h: LoginH) {
+  return h.div
+    .class(loginCss(web.calWrap))
+    .attr('aria-hidden', 'true')
+    .children(
+      h.div.class(loginCss(web.calDays)).children(LOGIN_DAYS.map((d) => h.span.key(d).children(d))),
+      h.div.class(loginCss(web.calBody)).children(
+        LOGIN_HOUR_LINES.map((top) =>
+          h.div
+            .key(`line-${top}`)
+            .class(loginCss(web.calLine))
+            .style({ top: `${top}px` }),
+        ),
+        h.div.class(loginCss(web.calCols)).children(
+          LOGIN_DAYS.map((d, day) =>
+            h.div
+              .key(`day-${d}`)
+              .class(loginCss(web.calCol))
+              .children(
+                LOGIN_SCHEDULE.filter((s) => s.day === day).map((s) =>
+                  h.div
+                    .key(`block-${day}-${s.top}`)
+                    .class(loginCss(web.calSlot, TONE_STYLE[s.tone]))
+                    .style({ top: `${s.top}px`, height: `${s.height}px` }),
+                ),
+              ),
+          ),
+        ),
+      ),
+    );
+}
+
+export function loginImmersiveArt(h: LoginH) {
+  return h.svg
+    .attrs({
+      viewBox: '0 0 1008 580',
+      preserveAspectRatio: 'xMidYMid slice',
+      class: loginCss(web.immersiveArt),
+      'aria-hidden': 'true',
+    })
+    .children(
+      h.circle.attrs({ cx: '70', cy: '110', r: '270', fill: 'rgba(96,165,250,0.45)' }),
+      h.circle.attrs({ cx: '960', cy: '60', r: '250', fill: 'rgba(129,140,248,0.45)' }),
+      h.path.attrs({
+        d: 'M0 400 C 180 320 330 330 520 390 S 860 450 1008 340 L1008 580 L0 580 Z',
+        fill: 'rgba(74,222,128,0.4)',
+      }),
+      h.path.attrs({
+        d: 'M0 470 C 200 440 360 500 560 480 S 860 400 1008 430 L1008 580 L0 580 Z',
+        fill: 'rgba(254,205,211,0.75)',
+      }),
+      h.path.attrs({
+        d: 'M470 580 C 495 540 500 500 520 470 M560 580 C 560 540 575 510 585 470',
+        fill: 'none',
+        stroke: 'rgb(74,222,128)',
+        'stroke-width': '4',
+        'stroke-linecap': 'round',
+      }),
+    );
+}
+
+export function loginResendControl(h: LoginH, cooldown: number) {
+  return cooldown > 0
+    ? h.span
+        .key('resend-wait')
+        .class(loginCss(web.resendWait, blockChromeWeb.tabular))
+        .attr('aria-live', 'off')
+        .children(`Resend in ${cooldown} s`)
+    : Button(h, {
+        variant: 'link',
+        onPress: Message.ResentCode(),
+        className: loginCss(web.linkBtn),
+      })
+        .key('resend-now')
+        .children('Resend code');
+}

@@ -1,60 +1,37 @@
-import { Pressable } from '@effect/ui-native/kit';
 import type * as Native from '@effect/ui-native/Native';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import { tabsView } from '@repo/design-system/ui/native/internal/tabs-view';
+import type { TabsParts } from '@repo/design-system/ui/native/internal/tabs-view';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { TabsOptions } from '@repo/design-system/ui/options';
+import type { View } from 'effect/ui';
 
 export function Tabs<M, R = never>(
   h: ThemedH<M>,
-  options: TabsOptions<M, Native.NoTextInput<M, R>>,
+  options: TabsOptions<M, Native.NoTextInput<M, R>, TabsParts<M>, View.Content<M, R>>,
 ) {
-  const colors = h.reads.theme;
-  const active = options.tabs.find((tab) => tab.value === options.value);
-  return h.view.style({ gap: nativeMetrics.spacing * 4 }).children(
-    h.view
-      .prop('accessibilityRole', 'tablist')
-      .style({
-        flexDirection: 'row',
-        gap: nativeMetrics.spacing,
-        borderRadius: nativeMetrics.radiusSurface,
-        borderWidth: 1,
-        borderColor: colors.line,
-        backgroundColor: colors.surface,
-        padding: nativeMetrics.spacing,
-      })
-      .children(
-        ...options.tabs.map((tab) => {
-          const selected = tab.value === options.value;
-          return Pressable(h, {
-            onPress: options.onSelect(tab.value),
-            props: { disabled: tab.disabled, pressedStyle: { opacity: 0.85 } },
-          })
-            .key(tab.value)
-            .prop('accessible', true)
-            .prop('accessibilityRole', 'tab')
-            .prop('accessibilityLabel', tab.label)
-            .prop('accessibilityState', { selected, disabled: Boolean(tab.disabled) })
-            .style({
-              flex: 1,
-              minHeight: nativeMetrics.controlHeight,
-              alignItems: 'center',
-              justifyContent: 'center',
-              borderRadius: nativeMetrics.radiusControl,
-              backgroundColor: selected ? colors.accent : 'transparent',
-              opacity: tab.disabled ? 0.5 : 1,
-            })
-            .children(
-              h.text
-                .style({
-                  color: selected ? colors.onAccent : colors.fg,
-                  fontFamily: nativeMetrics.fontFamily,
-                  fontSize: nativeMetrics.textLabel,
-                  fontWeight: '600',
-                })
-                .children(tab.label),
-            );
-        }),
-      ),
-    active?.content,
+  if ('view' in options) {
+    return tabsView<M, R, TabsParts<M>>(
+      h,
+      options,
+      options.variant === 'underline' ? 'underline' : 'default',
+      (p) => p,
+    );
+  }
+  const { tabs, onSelect } = options;
+  return tabsView<M, R, TabsParts<M>>(
+    h,
+    {
+      ...options,
+      tabs: tabs.map(({ value, disabled }) => (disabled ? { value, disabled } : { value })),
+      onValueChange: onSelect,
+      view: (p) =>
+        p.root().children(
+          p.list().children(tabs.map((t) => p.trigger(t.value).children(t.label))),
+          tabs.map((t) => p.content(t.value)?.children(t.content)),
+        ),
+    },
+    'default',
+    (p) => p,
+    new Map(tabs.map((t) => [t.value, t.label] as const)),
   );
 }

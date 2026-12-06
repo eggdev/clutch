@@ -107,6 +107,10 @@ pr_size:
       pr: 392
       max: 21000
       reason: Owner approved bundling Phases 1-5 (CL-1002..CL-1009), tsrs migration, and CI/validate speedups into one PR, 2026-12-02.
+    - repository: eggdev/clutch
+      pr: 408
+      max: 420000
+      reason: Owner approved porting all 476 Effect UI components and 113 blocks in one PR, 2026-12-06.
   exclude: []
 # clutch tickets ids are <prefix>-<number>, from 1000. See .clutch/README.md#tickets.
 tickets:

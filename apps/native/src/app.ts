@@ -16,7 +16,9 @@ import { Effect, Schema } from 'effect';
 import { AsyncResult } from 'effect/reactivity';
 import { Command, Component, Router, RouterStack, UiSchema } from 'effect/ui';
 
-const NavigationMessage = UiSchema.TaggedEnum({ ClickedBack: {} });
+import { Gallery, OpenGallery } from '@/src/gallery';
+
+const NavigationMessage = UiSchema.TaggedEnum({ ClickedBack: {}, ClickedGallery: {} });
 class GoBack extends Command.Service<GoBack>()('GoBack', {}) {
   static readonly layer = this.toLayer(
     Router.Router.pipe(Effect.map((router) => () => router.back)),
@@ -36,6 +38,7 @@ const Navigation = Native.component({
   .make({
     init: () => null,
     update: {
+      ClickedGallery: ($) => $.run(OpenGallery.make({})),
       ClickedBack: ($) => $.run(GoBack.make()),
     },
     view: (h) =>
@@ -54,26 +57,36 @@ const Navigation = Native.component({
             paddingHorizontal: nativeMetrics.spacing * 4,
           })
           .children(
+            !h.props.canGoBack &&
+              Button(h, { label: 'Gallery', onPress: NavigationMessage.ClickedGallery() }),
             h.props.canGoBack &&
               Button(h, { label: 'Back', onPress: NavigationMessage.ClickedBack() }),
           ),
       ),
   })
-  .pipe(Component.provide(GoBack.layer));
+  .pipe(Component.provide(GoBack.layer), Component.provide(OpenGallery.layer));
 
 const NativeAuthScreen = AuthScreen.pipe(Component.provide(AuthClientNoop));
 
+const NotFoundMessage = UiSchema.TaggedEnum({ ClickedHome: {} });
 const NotFound = Native.component({
   name: 'NotFound',
   model: Schema.Null,
-  message: Schema.Never,
+  message: NotFoundMessage,
   reads: nativeThemeReads,
 }).make({
   init: () => null,
-  update: {},
+  update: {
+    ClickedHome: ($) => $.run(Router.push(AppRoute, AppRoute.Home()).pipe(Command.asNoop)),
+  },
   view: (h) =>
     Screen(h).children(
-      h.view.style({ padding: 32 }).children(Heading(h).children('Page not found')),
+      h.view
+        .style({ padding: 32, gap: 16, alignItems: 'flex-start' })
+        .children(
+          Heading(h).children('Page not found'),
+          Button(h, { label: 'Go home', onPress: NotFoundMessage.ClickedHome() }),
+        ),
     ),
 });
 
@@ -114,13 +127,19 @@ export const App = Native.component({
               entries: stack,
               transition: StackTransition.slide({ swipeBack: StackSwipe.swipeBack() }),
               screen: (s, { route }) =>
-                AppRoute.match(route, {
-                  Home: () => Home(s, {}),
-                  Notes: ({ search }) => notesPage(s, search.space),
-                  SignIn: () => NativeAuthScreen(s, { key: 'sign-in', props: { mode: 'sign-in' } }),
-                  SignUp: () => NativeAuthScreen(s, { key: 'sign-up', props: { mode: 'sign-up' } }),
-                  NotFound: () => NotFound(s, {}),
-                }),
+                s.view.style({ flex: 1 }).children(
+                  AppRoute.match(route, {
+                    Gallery: () => Gallery(s, {}),
+                    GalleryDemo: ({ params }) => Gallery(s, { props: { name: params.name } }),
+                    Home: () => Home(s, {}),
+                    Notes: ({ search }) => notesPage(s, search.space),
+                    SignIn: () =>
+                      NativeAuthScreen(s, { key: 'sign-in', props: { mode: 'sign-in' } }),
+                    SignUp: () =>
+                      NativeAuthScreen(s, { key: 'sign-up', props: { mode: 'sign-up' } }),
+                    NotFound: () => NotFound(s, {}),
+                  }),
+                ),
             }),
           ),
       }),

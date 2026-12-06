@@ -13,7 +13,7 @@ async function rulesFor(code: string): Promise<Array<string>> {
 test('motion lint accepts compositor transitions, short paint changes and speed tokens', async () => {
   expect(
     await rulesFor(`
-      :root { --speed-instant: 0s; --speed-quick: 0.1s; --speed-fade-out: 150ms; --speed-slow: .35s; }
+      :root { --speed-instant: 0s; --speed-quick: 0.1s; --speed-fade-out: 150ms; --speed-slow: .35s; --speed-drawer: 500ms; }
       .row:hover { background-color: red; transition: background-color var(--speed-quick); }
       .arrow { transition: transform var(--speed-fade-out), opacity var(--speed-quick) ease-out; }
       .dialog { animation: fade-in var(--speed-slow) cubic-bezier(0.2, 0, 0, 1); }
@@ -43,6 +43,9 @@ test('motion lint rejects layout animation, transition all, literal durations an
   ]);
   expect(await rulesFor(':root { --speed-slow: 0.4s; --speed-drag: 400ms; }')).toEqual([
     'declaration-property-value-allowed-list',
+    'declaration-property-value-allowed-list',
+  ]);
+  expect(await rulesFor(':root { --speed-drawer: 501ms; }')).toEqual([
     'declaration-property-value-allowed-list',
   ]);
 });

@@ -80,6 +80,7 @@ export const SpacesPanel = Html.component(spacesDefinition)
                       Button(h, {
                         label: 'Create',
                         small: true,
+                        disabled: pending,
                         onPress: SpacesMessage.SubmittedSpace(),
                       }),
                     ),

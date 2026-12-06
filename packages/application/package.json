@@ -6,7 +6,8 @@
     "@effect/ui-native": "4.2.0",
     "@repo/design-system": "workspace:*",
     "@repo/sync": "workspace:*",
-    "effect": "4.2.0"
+    "effect": "4.2.0",
+    "lucide": "0.577.0"
   },
   "nx": {
     "tags": [

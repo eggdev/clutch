@@ -1,0 +1,209 @@
+import * as Native from '@effect/ui-native/Native';
+import type { FieldId, ZoneId } from '@repo/design-system/ui/block-pivot-builder-data';
+import {
+  DIMENSIONS,
+  DIM_VALUES,
+  FIELD_INFO,
+  MEASURES,
+  ZONE_IDS,
+  ZONE_TITLE,
+  asDimId,
+  whereOf,
+} from '@repo/design-system/ui/block-pivot-builder-data';
+import type { BlockPivotBuilderOptions } from '@repo/design-system/ui/block-pivot-builder-options';
+import {
+  BlockPivotBuilderMessage as Message,
+  blockPivotBuilderSpec,
+  blockPivotBuilderState,
+  blockPivotBuilderView,
+  pivotMenuNodes,
+} from '@repo/design-system/ui/block-pivot-builder-state';
+import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import { Button } from '@repo/design-system/ui/native/button';
+import { DropdownMenu } from '@repo/design-system/ui/native/dropdown-menu';
+import { Icon } from '@repo/design-system/ui/native/icon';
+import { renderPivotTableNative } from '@repo/design-system/ui/native/internal/block-pivot-builder-table';
+import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
+import { Switch } from '@repo/design-system/ui/native/switch';
+import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import type { ThemedH } from '@repo/design-system/ui/native/theme';
+import type { IconNode } from 'lucide';
+import { Download, Shuffle, Trash2 } from 'lucide';
+
+const Control = Native.component({ ...blockPivotBuilderSpec, reads: nativeThemeReads }).make({
+  ...blockPivotBuilderState,
+  view: (h, model) => {
+    const { theme } = h.reads;
+    const chrome = blockChrome(theme);
+    const view = blockPivotBuilderView(model);
+    const { zones, hidden } = view;
+
+    const bodyText = {
+      fontFamily: nativeMetrics.fontFamily,
+      fontSize: 13,
+      lineHeight: 18,
+      color: theme.fg,
+    };
+    const mutedText = { ...bodyText, color: theme.fgMuted };
+
+    const chip = (where: 'pool' | ZoneId, field: FieldId) => {
+      const info = FIELD_INFO[field];
+      const placedIn = whereOf(zones, field);
+      const dim = asDimId(field);
+      let suffix = '';
+      if (where === 'pool') {
+        suffix = placedIn ?? '';
+      } else if (where === 'filters' && dim !== undefined) {
+        suffix = `${view.selectedOf(dim).length} of ${DIM_VALUES[dim].length}`;
+      }
+      const triggerLabel = suffix === '' ? info.label : `${info.label} (${suffix})`;
+
+      return DropdownMenu(h, {
+        key: `pivot-menu-${where}-${field}`,
+        trigger: { label: triggerLabel, variant: 'outline' },
+        nodes: pivotMenuNodes(zones, hidden, field),
+      });
+    };
+
+    const toolButton = (
+      label: string,
+      note: string,
+      icon: IconNode,
+      message: typeof Message.Type,
+    ) =>
+      Button(h, {
+        variant: 'outline',
+        size: 'sm',
+        onPress: message,
+      })
+        .prop('accessibilityLabel', `${label} ${note}`)
+        .children(
+          Icon(h, { icon, size: 14, color: theme.fg }),
+          h.text.style({ ...bodyText, fontWeight: '500' }).children(label),
+        );
+
+    return h.view
+      .key('pivot-builder')
+      .style(chrome.card.view)
+      .children(
+        h.view
+          .style({ ...chrome.header.view, flexWrap: 'wrap', gap: 12 })
+          .children(
+            h.view
+              .style(chrome.headerLead.view)
+              .children(
+                h.text
+                  .prop('accessibilityRole', 'header')
+                  .style(chrome.title.text)
+                  .children('Bookings pivot'),
+                h.text.style(chrome.subtitle.text).children('August to October, five clinics'),
+              ),
+            h.view
+              .style({ flexDirection: 'row', flexWrap: 'wrap', gap: 8 })
+              .children(
+                toolButton('Swap', 'rows and columns', Shuffle, Message.Swapped()),
+                toolButton('Clear', 'the table', Trash2, Message.Cleared()),
+                toolButton('Download', 'data', Download, Message.Downloaded()),
+              ),
+          ),
+        h.view
+          .style({
+            padding: 16,
+            gap: 14,
+            borderBottomWidth: 1,
+            borderStyle: 'solid',
+            borderColor: theme.line,
+          })
+          .children(
+            h.view
+              .style({ gap: 8 })
+              .children(
+                h.text.style({ ...bodyText, fontWeight: '600' }).children('Group by'),
+                h.view
+                  .style({ flexDirection: 'row', flexWrap: 'wrap', gap: 8 })
+                  .children(DIMENSIONS.map((d) => chip('pool', d))),
+              ),
+            h.view
+              .style({ gap: 8 })
+              .children(
+                h.text.style({ ...bodyText, fontWeight: '600' }).children('Figures'),
+                h.view
+                  .style({ flexDirection: 'row', flexWrap: 'wrap', gap: 8 })
+                  .children(MEASURES.map((m) => chip('pool', m))),
+              ),
+            h.view.style({ gap: 10 }).children(
+              ZONE_IDS.map((zone) => {
+                const list = zones[zone];
+                return h.view
+                  .key(`zone-${zone}`)
+                  .style({
+                    borderRadius: 10,
+                    borderWidth: 1,
+                    borderStyle: 'solid',
+                    borderColor: theme.line,
+                    padding: 12,
+                    gap: 8,
+                  })
+                  .children(
+                    h.text.style({ ...bodyText, fontWeight: '600' }).children(ZONE_TITLE[zone]),
+                    list.length === 0
+                      ? h.text.style(mutedText).children('No fields placed')
+                      : h.view
+                          .style({ flexDirection: 'row', flexWrap: 'wrap', gap: 8 })
+                          .children(list.map((f) => chip(zone, f))),
+                  );
+              }),
+            ),
+          ),
+        h.view
+          .style({
+            flexDirection: 'row',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 12,
+            paddingHorizontal: 16,
+            paddingTop: 14,
+          })
+          .children(
+            h.text.style({ ...mutedText, flexShrink: 1 }).children(view.summary),
+            h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 8 }).children(
+              h.text.style(mutedText).children('Shade cells'),
+              Switch(h, {
+                key: 'pivot-shade',
+                checked: model.shade,
+                onCheckedChange: (on) => Message.Shaded({ on }),
+              }),
+            ),
+          ),
+        h.view.style({ padding: 16 }).children(
+          renderPivotTableNative(
+            h,
+            {
+              values: view.values,
+              leaves: view.leaves,
+              visibleRows: view.visibleRows,
+              folded: view.folded,
+              hasColumns: view.hasColumns,
+              rowHeadingText: view.rowHeadingText,
+              cell: view.cell,
+              formatMeasure: view.formatMeasure,
+              shadeRatio: view.shadeRatio,
+            },
+            view.rowDims.length > 0 || view.colDims.length > 0,
+          ),
+        ),
+      );
+  },
+});
+
+/**
+ * Interactive pivot table builder: place fields into Filters, Columns, Rows,
+ * and Values, fold subtotals, and toggle cell shading.
+ */
+export function BlockPivotBuilder<M>(h: ThemedH<M>, options: BlockPivotBuilderOptions = {}) {
+  return Control(h, {
+    ...(options.key === undefined ? {} : { key: options.key }),
+    props: options.className === undefined ? {} : { className: options.className },
+  });
+}

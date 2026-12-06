@@ -24,7 +24,16 @@ const byProp = (name: string, value: string): Locator.Locator =>
   );
 const byLabel = (label: string) => byProp('accessibilityLabel', label);
 
-const variants: ReadonlyArray<ButtonVariant> = ['default', 'primary', 'danger', 'ghost'];
+const variants: ReadonlyArray<ButtonVariant> = [
+  'default',
+  'primary',
+  'secondary',
+  'outline',
+  'destructive',
+  'danger',
+  'ghost',
+  'link',
+];
 const buttonSamples = variants.flatMap((variant) =>
   [false, true].flatMap((small) =>
     [false, true].map((disabled) => ({
@@ -85,17 +94,25 @@ const StyleRoot = Native.component({
 
 /** The style each control drew before StyleX generated it, for each palette. */
 const expected = (t: NativePalette) => {
+  const foreground: Record<ButtonVariant, string> = {
+    default: t.onAccent,
+    primary: t.onAccent,
+    secondary: t.secondaryFg,
+    outline: t.fg,
+    destructive: t.cardFg,
+    danger: t.cardFg,
+    ghost: t.fgMuted,
+    link: t.accentText,
+  };
   const background: Record<ButtonVariant, string> = {
-    default: t.surface,
+    default: t.accent,
     primary: t.accent,
+    secondary: t.press,
+    outline: 'transparent',
+    destructive: t.danger,
     danger: t.danger,
     ghost: 'transparent',
-  };
-  const pressed: Record<ButtonVariant, Record<string, unknown>> = {
-    default: { backgroundColor: t.press },
-    primary: { backgroundColor: t.accentHover },
-    danger: { backgroundColor: t.danger, opacity: 0.85 },
-    ghost: { backgroundColor: t.press },
+    link: 'transparent',
   };
   const item = {
     minHeight: 56,
@@ -114,40 +131,57 @@ const expected = (t: NativePalette) => {
     editable: !disabled,
     maxLength: 200,
     placeholderTextColor: t.fgMuted,
-    minHeight: 44,
+    height: 36,
     minWidth: 0,
-    flex: 1,
-    fontFamily: 'Geist',
-    fontSize: 16,
+    width: '100%',
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderWidth: 1,
+    borderStyle: 'solid',
+    borderColor: t.line,
+    backgroundColor: disabled ? t.surface : t.press,
+    lineHeight: 20,
+    fontFamily: 'Inter',
+    fontSize: 14,
     color: t.fg,
-    borderRadius: 8,
+    borderRadius: 6.4,
     opacity: disabled ? 0.5 : 1,
   });
   return {
-    buttons: buttonSamples.map(({ variant, disabled, label }) => ({
+    buttons: buttonSamples.map(({ variant, small, disabled, label }) => ({
       view: {
         accessible: true,
         accessibilityRole: 'button',
         accessibilityLabel: label,
-        minHeight: 44,
-        paddingHorizontal: 16,
+        position: 'relative',
+        height: small ? 32 : 36,
+        paddingHorizontal: small ? 12 : 16,
+        gap: 8,
+        borderRadius: 6.4,
+        flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
-        borderRadius: 8,
         backgroundColor: background[variant],
-        borderWidth: variant === 'default' ? 1 : 0,
-        borderColor: t.line,
-        opacity: disabled ? 0.5 : 1,
+        ...(['secondary', 'outline'].includes(variant)
+          ? { borderWidth: 1, borderColor: t.line, borderStyle: 'solid' }
+          : {}),
+        ...(small ? { hitSlop: { top: 8, bottom: 8, left: 8, right: 8 } } : {}),
         ...(disabled
-          ? { accessibilityState: { disabled: true } }
-          : { collapsable: false, focusable: true }),
+          ? { opacity: 0.4, accessibilityState: { disabled: true, busy: false } }
+          : {
+              accessibilityState: { disabled: false, busy: false },
+              collapsable: false,
+              focusable: true,
+            }),
       },
-      pressed: disabled ? undefined : pressed[variant],
+      pressed: disabled ? undefined : { opacity: 0.95 },
       text: {
-        color: variant === 'primary' || variant === 'danger' ? t.onAccent : t.fg,
-        fontFamily: 'Geist',
-        fontSize: 15,
-        fontWeight: '600',
+        color: foreground[variant],
+        fontFamily: 'Inter',
+        fontSize: small ? 12 : 14,
+        lineHeight: small ? 16 : 20,
+        fontWeight: '500',
+        ...(variant === 'link' ? { textDecorationLine: 'none' } : {}),
       },
     })),
     list: {
@@ -184,7 +218,7 @@ const expected = (t: NativePalette) => {
     },
     note: {
       color: t.fg,
-      fontFamily: 'Geist',
+      fontFamily: 'Inter',
       fontSize: 16,
       lineHeight: 24,
       paddingHorizontal: 16,

@@ -1,38 +1,78 @@
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Text } from '@repo/design-system/ui/native/text';
+import { Icon } from '@repo/design-system/ui/native/icon';
+import { alert } from '@repo/design-system/ui/native/styles/alert';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import type { AlertOptions, Tone } from '@repo/design-system/ui/options';
+import type {
+  AlertOptions,
+  AlertTitleOptions,
+  SurfacePartOptions,
+} from '@repo/design-system/ui/options';
+import { View } from 'effect/ui';
 
-export function Alert<M>(h: ThemedH<M>, options: AlertOptions) {
-  const colors = h.reads.theme;
-  const tones: Record<Tone, { border: string; title: string }> = {
-    accent: { border: colors.accent, title: colors.fg },
-    danger: { border: colors.danger, title: colors.danger },
-    neutral: { border: colors.line, title: colors.fg },
-  };
-  const style = tones[options.tone ?? 'neutral'];
+function titleElement<M>(h: ThemedH<M>, compact: boolean) {
+  const styles = alert(h.reads.theme);
+  return h.text.prop('accessibilityRole', 'header').style({
+    ...styles.title.view,
+    ...styles.title.text,
+    ...(compact && styles.compactTitle.view),
+    ...(compact && styles.compactTitle.text),
+  });
+}
+
+export function AlertTitle<M>(h: ThemedH<M>, options: AlertTitleOptions = {}) {
+  return titleElement(h, options.size === 'sm');
+}
+
+export function AlertDescription<M>(h: ThemedH<M>, _options: SurfacePartOptions = {}) {
+  return h.text.style(alert(h.reads.theme).description.text);
+}
+
+export function Alert<M>(h: ThemedH<M>, options: AlertOptions = {}) {
+  const destructive = options.variant === 'destructive' || options.tone === 'danger';
+  const styles = alert(h.reads.theme);
+  const color = destructive ? h.reads.theme.errorFg : h.reads.theme.fg;
+  const compact = options.size === 'sm';
   return h.view
     .prop('accessibilityRole', 'alert')
+    .prop('accessibilityLiveRegion', 'assertive')
     .style({
-      gap: nativeMetrics.spacing,
-      borderWidth: 1,
-      borderColor: style.border,
-      borderRadius: nativeMetrics.radiusSurface,
-      backgroundColor: colors.surface,
-      paddingHorizontal: nativeMetrics.spacing * 4,
-      paddingVertical: nativeMetrics.spacing * 3,
+      ...styles.root.view,
+      ...(destructive && styles.destructive.view),
+      ...(options.tone === 'accent' && styles.accent.view),
+      ...(compact && styles.compact.view),
     })
     .children(
-      h.text
-        .style({
-          color: style.title,
-          fontFamily: nativeMetrics.fontFamily,
-          fontSize: nativeMetrics.textLabel,
-          fontWeight: '600',
-        })
-        .children(options.title),
-      options.description === undefined
-        ? false
-        : Text(h).style({ color: colors.fgMuted }).children(options.description),
-    );
+      options.icon &&
+        Icon(h, { icon: options.icon, size: 16, color, strokeWidth: options.iconStrokeWidth }),
+      options.title !== undefined && titleElement(h, compact).children(options.title),
+      options.description !== undefined && AlertDescription(h).children(options.description),
+    )
+    .forward((root) => {
+      const element = View.build(root, []);
+      const hasIcon = element.children.some(
+        (child) => child._tag === 'Element' && child.tag === 'iconSvg',
+      );
+      return {
+        ...element,
+        props: { ...element.props, ...(hasIcon && styles.withIcon.view) },
+        children: element.children.map((child) => {
+          if (child._tag !== 'Element') {
+            return child;
+          }
+          if (child.tag === 'text') {
+            return { ...child, props: { color, ...child.props } };
+          }
+          if (child.tag === 'iconSvg') {
+            return {
+              ...child,
+              props: {
+                ...child.props,
+                ...styles.icon.view,
+                ...(compact && styles.compactIcon.view),
+              },
+            };
+          }
+          return child;
+        }),
+      };
+    });
 }

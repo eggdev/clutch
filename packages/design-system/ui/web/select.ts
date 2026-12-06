@@ -1,78 +1,169 @@
-import type { SelectOptions } from '@repo/design-system/ui/options';
-import type { Html } from 'effect/ui/html';
-import { Select as UiSelect } from 'effect/ui/kit';
+import type {
+  CompoundSelectOptions,
+  SelectOptions,
+  SelectParts,
+} from '@repo/design-system/ui/select-options';
+import {
+  selectBindings,
+  selectCheck,
+  selectChevron,
+  SelectMessage,
+  selectSpec,
+  selectState,
+} from '@repo/design-system/ui/select-state';
+import { selectInput as s } from '@repo/design-system/ui/styles/select-input';
+import { Icon } from '@repo/design-system/ui/web/icon';
+import { selectOpening } from '@repo/design-system/ui/web/internal/select-opening';
+import { selectList } from '@repo/design-system/ui/web/internal/select.stylex';
+import * as stylex from '@stylexjs/stylex';
+import { constUndefined } from 'effect/Function';
+import type { View } from 'effect/ui';
+import { Html } from 'effect/ui/html';
+import { Select as Kit } from 'effect/ui/kit';
 
-function ignoreEvent(): undefined {
-  // Kit events without a caller handler are ignored.
-}
-
-export function Select<M>(h: Html.H<M>, options: SelectOptions<M>) {
-  return UiSelect(h, {
-    ...(options.key === undefined ? {} : { key: options.key }),
-    props: {
-      open: options.open,
-      value: options.value,
-      items: options.options,
-      placeholder: options.placeholder ?? options.label,
-      disabled: options.disabled,
-    },
-    onEmit: {
-      Picked: ({ value }) => (typeof value === 'string' ? options.onSelect(value) : ignoreEvent()),
-      RequestedOpen: () => options.onOpenChange(true),
-      RequestedClose: () => options.onOpenChange(false),
-      Settled: ignoreEvent,
-    },
-    view: (parts) =>
-      h.div.class('flex flex-col gap-1').children(
-        parts
-          .label(h.div.class('font-sans text-label font-medium text-fg'))
-          .children(options.label),
-        parts
-          .trigger(
-            h.button.class(
-              'inline-flex h-control w-full items-center justify-between gap-2 rounded-control border border-line-strong bg-surface px-3 font-sans text-body text-fg outline-none transition-control hover:bg-hover focus-visible:shadow-focus disabled:opacity-50',
-            ),
-          )
-          .children(
-            parts.value(h.span.class('truncate')),
-            parts.icon(h.span.class('text-caption text-fg-muted')).children('▾'),
-          ),
-        parts.mounted
-          ? parts.positioner(h.div.class('z-50 min-w-full')).children(
-              parts
-                .popup(
-                  h.div.class(
-                    'mt-1 overflow-hidden rounded-surface border border-line bg-surface-raised p-1 shadow-raised',
-                  ),
-                )
-                .children(
-                  parts.list(h.div.class('flex flex-col gap-0.5')).children(
-                    ...options.options.map((item) =>
-                      parts
-                        .item({
-                          element: h.div
-                            .key(item.value)
-                            .class(
-                              'flex min-h-control cursor-pointer items-center justify-between rounded-control px-3 font-sans text-body text-fg outline-none hover:bg-hover',
-                              parts.selected === item.value ? 'bg-hover font-medium' : '',
-                              item.disabled ? 'opacity-50' : '',
-                            ),
-                          value: item.value,
-                        })
+type Element<M, T extends 'div' | 'span' | 'button'> = ReturnType<Html.H<M>[T]['attr']>;
+type Parts<M, R> = SelectParts<
+  M,
+  View.WithRequirements<Element<M, 'div'>, R>,
+  View.WithRequirements<Element<M, 'span'>, R>,
+  View.WithRequirements<Element<M, 'button'>, R>,
+  R
+>;
+type Options<M, R> = CompoundSelectOptions<M, Parts<M, R>, View.Input<M, R>>;
+const Control = Html.component(selectSpec).make({
+  ...selectState,
+  parts: (p, m) =>
+    p.child(Kit, {
+      props: {
+        ...p.props,
+        value: p.props.value ?? m.value,
+        open: p.props.open ?? m.open,
+        alignItemWithTrigger: false,
+        side: p.props.side ?? 'bottom',
+        align: p.props.align ?? 'start',
+        sideOffset: p.props.sideOffset ?? 4,
+        collisionPadding: p.props.collisionPadding ?? 10,
+      },
+      onEmit: {
+        RequestedOpen: () => SelectMessage.SetOpen({ open: true }),
+        RequestedClose: () => SelectMessage.SetOpen({ open: false }),
+        Picked: ({ value }) =>
+          typeof value === 'string' ? SelectMessage.Pick({ value }) : undefined,
+        Settled: constUndefined,
+      },
+      parts: (kit) => kit,
+    }),
+});
+function compound<M, R>(h: Html.H<M>, options: Options<M, R>) {
+  const items = new Map(options.items.map((item) => [item.value, item]));
+  return Control(h, {
+    ...selectBindings(options),
+    view: (p) => {
+      const state = p.open ? 'open' : 'closed';
+      return h.div.class(stylex.props(s.scope).className).children(
+        options.view({
+          open: p.open,
+          selected: typeof p.selected === 'string' ? p.selected : null,
+          trigger: (o = {}, ...children) =>
+            p
+              .trigger(h.button.attrs({ id: options.id, type: 'button', ...o.attrs }))
+              .attr('data-state', state)
+              .class(
+                stylex.props(s.trigger, o.size === 'sm' && s.small, options.disabled && s.dim)
+                  .className,
+                o.className,
+              )
+              .children(
+                ...children,
+                p
+                  .icon(h.span.class(stylex.props(s.chevron).className))
+                  .children(Icon(h, { icon: selectChevron, size: 16 })),
+              ),
+          value: () => p.value(h.span),
+          content: (o = {}, ...children) =>
+            p.mounted
+              ? h.div
+                  .class(stylex.props(s.scope).className)
+                  .onMount(selectOpening())
+                  .children(
+                    p.backdrop(h.div.class(stylex.props(s.backdrop).className)),
+                    p.positioner(h.div.class(stylex.props(s.positioner).className)).children(
+                      p
+                        .popup(h.div.class(stylex.props(s.popup).className, o.className))
+                        .attr('data-state', state)
                         .children(
-                          parts.itemText(h.div).children(item.label),
-                          parts
-                            .itemIndicator({
-                              element: h.span.class('text-caption text-accent'),
-                              value: item.value,
-                            })
-                            ?.children('✓'),
+                          p
+                            .list(h.div.class(stylex.props(s.list, selectList.list).className))
+                            .children(...children),
                         ),
                     ),
-                  ),
+                  )
+              : undefined,
+          group: (id, ...children) => p.group({ element: h.div, group: id }).children(...children),
+          label: (id, o = {}, ...children) =>
+            p
+              .groupLabel({
+                element: h.div.class(
+                  stylex.props(s.label, selectList.label).className,
+                  o.className,
                 ),
-            )
-          : false,
+                group: id,
+              })
+              .children(...children),
+          item: (o, ...children) =>
+            p
+              .item({
+                element: h.div
+                  .key(o.value)
+                  .class(
+                    stylex.props(s.item, items.get(o.value)?.disabled && s.dim).className,
+                    o.className,
+                  ),
+                value: o.value,
+              })
+              .attr('data-state', p.selected === o.value ? 'checked' : 'unchecked')
+              .children(
+                h.span
+                  .class(stylex.props(s.itemMark).className)
+                  .children(
+                    p
+                      .itemIndicator({ element: h.span, value: o.value })
+                      ?.children(Icon(h, { icon: selectCheck, size: 16 })),
+                  ),
+                p
+                  .itemText(h.div)
+                  .children(
+                    ...(children.length ? children : [items.get(o.value)?.label ?? o.value]),
+                  ),
+              ),
+          separator: (o = {}) =>
+            p.separator(h.div.class(stylex.props(s.line, selectList.line).className, o.className)),
+        }),
+      );
+    },
+  });
+}
+export function Select<M, R = never>(
+  h: Html.H<M>,
+  options: SelectOptions<M, Parts<M, R>, View.Input<M, R>>,
+) {
+  if ('items' in options) {
+    return compound(h, options);
+  }
+  return compound<M, never>(h, {
+    key: options.key,
+    open: options.open,
+    disabled: options.disabled,
+    value: options.value ?? '',
+    items: options.options,
+    placeholder: options.placeholder ?? options.label,
+    onOpenChange: options.onOpenChange,
+    onValueChange: options.onSelect,
+    view: (p) =>
+      h.div.children(
+        h.div.class(stylex.props(s.label).className).children(options.label),
+        p.trigger({ attrs: { 'aria-label': options.label } }, p.value()),
+        p.content({}, ...options.options.map((item) => p.item({ value: item.value }))),
       ),
   });
 }

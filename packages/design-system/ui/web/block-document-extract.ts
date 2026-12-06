@@ -1,0 +1,349 @@
+import {
+  EXTRACT_FIELDS,
+  EXTRACT_FIT,
+  EXTRACT_HEADER_FIELDS,
+  EXTRACT_LOW,
+  EXTRACT_SCHEMA,
+  EXTRACT_SUMMARY_FIELDS,
+  EXTRACT_ZOOMS,
+  extractIndexOf,
+  extractPct,
+  prettyExtractJson,
+} from '@repo/design-system/ui/block-document-extract-data';
+import type { BlockDocumentExtractOptions } from '@repo/design-system/ui/block-document-extract-options';
+import {
+  BlockDocumentExtractMessage as Message,
+  blockDocumentExtractSpec,
+  blockDocumentExtractState,
+  blockDocumentExtractView,
+  documentExtractClock,
+} from '@repo/design-system/ui/block-document-extract-state';
+import { formatBytes } from '@repo/design-system/ui/block-reply-data';
+import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
+import { Button } from '@repo/design-system/ui/web/button';
+import { Icon } from '@repo/design-system/ui/web/icon';
+import { StopGlyph } from '@repo/design-system/ui/web/internal/agent-kit';
+import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
+import {
+  FocusField,
+  ScrollToSource,
+  renderInvoicePage,
+} from '@repo/design-system/ui/web/internal/block-document-extract-parts';
+import { blockDocumentExtractWeb as web } from '@repo/design-system/ui/web/internal/block-document-extract.stylex';
+import { Tabs } from '@repo/design-system/ui/web/tabs';
+import * as stylex from '@stylexjs/stylex';
+import { Html } from 'effect/ui/html';
+import { Check, ChevronDown, FileText, Minus, Plus, Sparkles } from 'lucide';
+
+const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
+  stylex.props(...styles).className;
+
+const extractButtonLabel = (live: boolean, phase: string) => {
+  if (live) {
+    return 'Stop';
+  }
+  return phase === 'idle' ? 'Extract' : 'Extract again';
+};
+
+const Control = Html.component(blockDocumentExtractSpec).make({
+  ...blockDocumentExtractState,
+  view: (h, model) => {
+    const {
+      live,
+      zoom,
+      has,
+      valueOf,
+      isConfirmed,
+      needReview,
+      statusText,
+      jsonValue,
+      tab,
+      allRead,
+      allConfirmed,
+    } = blockDocumentExtractView(model);
+
+    const confirmButton = (key: string) => {
+      const label = EXTRACT_FIELDS[extractIndexOf(key)]?.label ?? '';
+      const on = isConfirmed(key);
+      return h.button
+        .attrs({
+          type: 'button',
+          'aria-pressed': on ? 'true' : 'false',
+          'aria-label': on ? `Unconfirm ${label}` : `Confirm ${label}`,
+          disabled: has(key) ? undefined : '',
+        })
+        .class(css(web.confirmBtn, on && web.confirmBtnOn, !has(key) && web.confirmBtnHidden))
+        .on('click', Message.Confirmed({ key }))
+        .children(Icon(h, { icon: Check, size: 14 }));
+    };
+
+    const confidenceTag = (key: string) => {
+      if (!has(key)) {
+        return '';
+      }
+      const spec = EXTRACT_FIELDS[extractIndexOf(key)];
+      if (spec === undefined) {
+        return '';
+      }
+      const edited = model.edits[key] !== undefined;
+      return h.span
+        .class(css(web.confTag, !edited && spec.confidence < EXTRACT_LOW && web.confLow))
+        .attr('title', edited ? 'Edited by you' : `Confidence ${extractPct(spec.confidence)}`)
+        .children(edited ? 'Edited' : extractPct(spec.confidence));
+    };
+
+    const valueInput = (key: string, align: 'left' | 'right') =>
+      h.input
+        .key(`input-${key}`)
+        .attrs({
+          type: 'text',
+          'aria-label': EXTRACT_FIELDS[extractIndexOf(key)]?.label ?? key,
+          autocomplete: 'off',
+          disabled: has(key) ? undefined : '',
+        })
+        .class(css(web.valueInput, align === 'right' && web.valueInputRight))
+        .value(valueOf(key))
+        .on('input', ({ value }: { readonly value: string }) => Message.Edited({ key, value }))
+        .on('focus', Message.Focused({ key }));
+
+    const rowShell = (key: string) =>
+      h.div
+        .key(`field-${key}`)
+        .attr('data-field', key)
+        .class(css(web.rowShell, model.active === key && has(key) && web.rowShellActive))
+        .on('pointerenter', Message.Pointed({ key }));
+
+    const pair = (key: string) =>
+      rowShell(key).children(
+        h.span
+          .class(css(web.fieldLabel))
+          .children(EXTRACT_FIELDS[extractIndexOf(key)]?.label ?? ''),
+        confidenceTag(key),
+        valueInput(key, 'right'),
+        confirmButton(key),
+      );
+
+    const cell = (key: string) =>
+      rowShell(key).children(valueInput(key, 'left'), confidenceTag(key), confirmButton(key));
+
+    const lineRows = ['l1', 'l2', 'l3'].map((id, i) =>
+      h.div
+        .key(`line-${id}`)
+        .class(css(web.lineRow, i === 2 && web.lineRowLast))
+        .children(cell(`${id}_description`), cell(`${id}_quantity`), cell(`${id}_amount`)),
+    );
+
+    const fieldsView = h.div.class(css(web.fieldsWrap)).children(
+      h.p.attr('role', 'status').class(css(web.statusLine)).children(statusText),
+      h.div
+        .class(css(web.pairGrid))
+        .children(
+          ...EXTRACT_HEADER_FIELDS.map((k) =>
+            h.div.key(`cell-${k}`).class(css(web.pairCell)).children(pair(k)),
+          ),
+        ),
+      h.section
+        .attr('aria-label', 'Line items')
+        .class(css(web.lineSection))
+        .children(
+          h.h3.class(css(web.lineTitle)).children('Line items'),
+          h.div
+            .class(css(web.lineHead))
+            .children(
+              h.span.children('Description'),
+              h.span.children('Quantity'),
+              h.span.children('Amount'),
+            ),
+          ...lineRows,
+        ),
+      h.div
+        .class(css(web.summaryCol))
+        .children(
+          ...EXTRACT_SUMMARY_FIELDS.map((k) =>
+            h.div.key(`sum-${k}`).class(css(web.pairCell)).children(pair(k)),
+          ),
+        ),
+    );
+
+    const codeView = (label: string, body: string) =>
+      h.div
+        .class(css(web.codeWrap))
+        .children(
+          h.p.attr('role', 'status').class(css(web.statusLine)).children(statusText),
+          h.pre
+            .attrs({ tabindex: '0', 'aria-label': label })
+            .class(css(web.codePre))
+            .children(h.code.children(body)),
+        );
+
+    const header = h.header.class(css(web.header)).children(
+      h.label
+        .attr('title', 'Choose a file')
+        .class(css(web.fileLabel))
+        .children(
+          Icon(h, { icon: FileText, size: 16 }),
+          h.span.class(css(web.fileName, blockChromeWeb.truncate)).children(model.file.name),
+          h.span.class(css(web.fileSize)).children(formatBytes(model.file.size)),
+          Icon(h, { icon: ChevronDown, size: 14 }),
+          h.input
+            .attrs({
+              type: 'file',
+              accept: '.pdf,.png,.jpg,.jpeg,application/pdf,image/*',
+              'aria-label': 'Choose a document to read',
+            })
+            .class(css(web.fileInput))
+            .on(
+              'change',
+              ({
+                files,
+              }: {
+                readonly files: ReadonlyArray<{ readonly name: string; readonly size: number }>;
+              }) => {
+                let msg: typeof Message.Type | undefined;
+                const file = files[0];
+                if (file !== undefined) {
+                  msg = Message.Chose({ name: file.name, size: file.size });
+                }
+                return msg;
+              },
+            ),
+        ),
+      h.div.class(css(web.zoomGroup)).children(
+        h.span.children('Page 1 of 1'),
+        h.div.class(css(web.zoomButtons)).children(
+          Button(h, {
+            variant: 'ghost',
+            size: 'icon-sm',
+            disabled: model.zoom === 0,
+            onPress: Message.Zoomed({ delta: -1 }),
+          })
+            .attrs({ type: 'button', 'aria-label': 'Zoom out' })
+            .children(Icon(h, { icon: Minus, size: 14 })),
+          h.span.attr('aria-live', 'polite').class(css(web.zoomPct)).children(`${zoom}%`),
+          Button(h, {
+            variant: 'ghost',
+            size: 'icon-sm',
+            disabled: model.zoom === EXTRACT_ZOOMS.length - 1,
+            onPress: Message.Zoomed({ delta: 1 }),
+          })
+            .attrs({ type: 'button', 'aria-label': 'Zoom in' })
+            .children(Icon(h, { icon: Plus, size: 14 })),
+        ),
+        Button(h, {
+          variant: model.zoom === EXTRACT_FIT ? 'secondary' : 'ghost',
+          size: 'sm',
+          onPress: Message.Fitted(),
+        })
+          .attrs({ type: 'button', 'aria-pressed': model.zoom === EXTRACT_FIT ? 'true' : 'false' })
+          .children('Fit'),
+      ),
+    );
+
+    const viewport = h.div.class(css(web.viewportOuter)).children(
+      h.div
+        .attrs({ tabindex: '0', role: 'region', 'aria-label': 'Invoice page' })
+        .class(css(web.viewport))
+        .style({ fontSize: `${((11.83 * zoom) / 100).toFixed(2)}px` })
+        .onMount(ScrollToSource({ target: model.scrollTo, nonce: model.scrollN }))
+        .children(renderInvoicePage(h, has, model.active)),
+    );
+
+    const toolbar = h.div.class(css(web.toolbar)).children(
+      Tabs(h, {
+        key: 'document-extract-tabs',
+        variant: 'underline',
+        value: tab,
+        onValueChange: (value) => Message.Tab({ value }),
+        tabs: [{ value: 'fields' }, { value: 'json' }, { value: 'schema' }],
+        view: (t) =>
+          t
+            .root()
+            .children(
+              t
+                .list()
+                .children(
+                  t.trigger('fields').children('Fields'),
+                  t.trigger('json').children('JSON'),
+                  t.trigger('schema').children('Schema'),
+                ),
+            ),
+      }),
+      Button(h, {
+        variant: 'default',
+        size: 'sm',
+        onPress: live ? Message.Stopped() : Message.Extract(),
+      })
+        .key('document-extract-run')
+        .attrs({
+          type: 'button',
+          'aria-label': live ? 'Stop reading the page' : `Extract fields from ${model.file.name}`,
+          title: live ? 'Stop (Escape)' : undefined,
+        })
+        .children(
+          live ? StopGlyph(h, 10) : Icon(h, { icon: Sparkles, size: 14 }),
+          extractButtonLabel(live, model.phase),
+        ),
+    );
+
+    const footer = h.div.class(css(web.footer)).children(
+      Button(h, {
+        variant: 'ghost',
+        size: 'sm',
+        disabled: needReview === 0,
+        onPress: Message.Review(),
+      })
+        .key('document-extract-review')
+        .attr('type', 'button')
+        .children('Review'),
+      Button(h, {
+        variant: 'default',
+        size: 'sm',
+        disabled: !allRead || allConfirmed,
+        onPress: Message.AcceptAll(),
+      })
+        .key('document-extract-accept')
+        .attr('type', 'button')
+        .children(model.accepted ? 'Accepted' : 'Accept all'),
+    );
+
+    const activePanel =
+      tab === 'fields'
+        ? fieldsView
+        : codeView(
+            tab === 'json' ? 'Extracted JSON' : 'JSON schema',
+            prettyExtractJson(tab === 'json' ? jsonValue : EXTRACT_SCHEMA),
+          );
+
+    return h.section
+      .attr('aria-label', 'Document extraction')
+      .class(css(blockChrome.card))
+      .onMount(documentExtractClock({ running: live }))
+      .on(
+        'keydown',
+        ({ key }: { readonly key: string }) => {
+          let msg: typeof Message.Type | undefined;
+          if (key === 'Escape' && live) {
+            msg = Message.Stopped();
+          }
+          return msg;
+        },
+        { preventDefault: false },
+      )
+      .children(
+        header,
+        viewport,
+        toolbar,
+        h.div
+          .onMount(FocusField({ target: model.focusKey, nonce: model.focusN }))
+          .children(activePanel),
+        footer,
+      );
+  },
+});
+
+export function BlockDocumentExtract<M>(h: Html.H<M>, options: BlockDocumentExtractOptions = {}) {
+  return Control(h, {
+    key: options.key,
+    props: options.className === undefined ? {} : { className: options.className },
+  });
+}

@@ -8,6 +8,24 @@
 @theme inline {
   --*: initial;
   --color-bg: var(--bg);
+  --color-info-tint: var(--info-tint);
+  --color-info-fg: var(--info-fg);
+  --color-error-tint: var(--error-tint);
+  --color-error-fg: var(--error-fg);
+  --color-success-fill: var(--success-fill);
+  --color-success-tint: var(--success-tint);
+  --color-success-fg: var(--success-fg);
+  --color-drawer-handle: var(--drawer-handle);
+  --color-trend-up: var(--trend-up);
+  --color-trend-up-tint: var(--trend-up-tint);
+  --color-trend-down-tint: var(--trend-down-tint);
+  --color-rating-star: var(--rating-star);
+  --color-warning-fill: var(--warning-fill);
+  --color-warning-tint: var(--warning-tint);
+  --color-warning-fg: var(--warning-fg);
+  --color-secondary-fg: var(--secondary-fg);
+  --color-panel-tint: var(--panel-tint);
+  --color-card-fg: var(--card-fg);
   --color-surface: var(--surface);
   --color-surface-raised: var(--surface-raised);
   --color-hover: var(--hover);
@@ -19,23 +37,53 @@
   --color-line-strong: var(--line-strong);
   --color-focus: var(--focus);
   --color-accent: var(--accent);
+  --color-accent-text: var(--accent-text);
+  --color-group-label: var(--group-label);
   --color-accent-hover: var(--accent-hover);
   --color-danger: var(--danger);
   --color-scrim: var(--scrim);
   --color-transparent: transparent;
+  --color-status-online: var(--status-online);
+  --color-status-offline: var(--status-offline);
+  --color-status-away: var(--status-away);
+  --color-status-idle: var(--status-idle);
 
   /* Web only. iOS draws a small shadow as dark arcs at rounded corners. */
   --shadow-raised: var(--elevation-raised);
+  --shadow-card: var(--elevation-card);
+  --shadow-button-primary:
+    0 0 0 0.0625rem color-mix(in oklch, var(--accent) 55%, transparent),
+    0 0.0625rem 0.1875rem rgb(0 0 0 / 40%), inset 0 0.0625rem 0 rgb(255 255 255 / 10%);
+  --shadow-button-primary-hover:
+    0 0 0 0.0625rem color-mix(in oklch, var(--accent) 70%, transparent),
+    0 0.125rem 0.375rem rgb(0 0 0 / 40%), inset 0 0.0625rem 0 rgb(255 255 255 / 12%);
+  --shadow-button-secondary: 0 0.0625rem 0.125rem rgb(0 0 0 / 20%);
+  --shadow-button-secondary-hover: 0 0.0625rem 0.25rem rgb(0 0 0 / 30%);
+  --shadow-button-destructive:
+    0 0 0 0.0625rem rgb(239 68 68 / 40%), 0 0.0625rem 0.1875rem rgb(0 0 0 / 30%);
+  --shadow-field: inset 0 0.0625rem 0.125rem rgb(0 0 0 / 20%);
+  --shadow-field-focus:
+    inset 0 0.0625rem 0.125rem rgb(0 0 0 / 10%),
+    0 0 0 0.1875rem color-mix(in oklch, var(--accent) 30%, transparent);
+  --shadow-key: 0 0.0625rem 0 rgb(0 0 0 / 8%);
+  --shadow-specimen: 0 0.0625rem 0.125rem rgb(0 0 0 / 4%);
+  --shadow-swatch:
+    0 0 0 0.0625rem color-mix(in srgb, var(--line) 50%, transparent),
+    0 0.0625rem 0.125rem rgb(0 0 0 / 8%);
   --shadow-focus: var(--elevation-focus);
+  --shadow-ring: 0 0 0 0.125rem var(--focus);
+  --shadow-ring-offset: 0 0 0 0.125rem var(--bg), 0 0 0 0.25rem var(--focus);
 }
 
 @theme static {
   --spacing: 0.25rem;
+  --spacing-hairline: 0.0625rem;
   --spacing-control: 2.75rem;
   --spacing-row: 3.5rem;
 
+  --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --font-sans:
-    'Geist', system-ui, -apple-system, 'Segoe UI', roboto, 'Helvetica Neue', arial, sans-serif;
+    'Inter', system-ui, -apple-system, 'Segoe UI', roboto, 'Helvetica Neue', arial, sans-serif;
   --default-font-family: var(--font-sans);
 
   /* A count or a meta label. */
@@ -58,7 +106,10 @@
   --font-weight-medium: 500;
   --font-weight-semibold: 600;
 
+  --tracking-card-title: -0.0375rem;
   --tracking-tight: -0.02em;
+  --tracking-badge-small: 0.015625rem;
+  --tracking-sidebar-label: 0.01875rem;
 
   /* A button or a field. */
   --radius-control: 0.5rem;
@@ -67,7 +118,9 @@
   --radius-pill: 9999px;
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --animate-status-ping: status-ping 1s cubic-bezier(0, 0, 0.2, 1) infinite;
   --animate-spin: spin 1s linear infinite;
+  --animate-skeleton: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
   --default-transition-duration: var(--speed-quick);
   --default-transition-timing-function: var(--ease-out);
 
@@ -82,78 +135,103 @@
 }
 
 :root {
+  --select-hover-border: color-mix(in oklab, var(--fg) 30%, transparent);
+  --icon-button-danger-hover: color-mix(in oklab, var(--danger) 85%, transparent);
+  --shadow-input-group: 0 1px 2px 0 rgb(0 0 0 / 4%);
+  --shadow-input-group-focus: 0 0 0 3px rgb(0 0 0 / 6%);
+  --shadow-input-group-error: 0 0 0 3px color-mix(in oklch, var(--danger) 12%, transparent);
+  --shadow-steps-current: 0 0 0 2px var(--fg), 0 0 0 4px var(--accent);
+  --shadow-status-ring: 0 0 0 0.125rem var(--bg);
+  --shadow-onboarding-current: 0 0 0 0.25rem color-mix(in oklab, var(--accent) 15%, transparent);
+  --shadow-onboarding-segment:
+    0 0 0 0.125rem var(--surface), 0 0 0 0.25rem color-mix(in oklab, var(--accent) 20%, transparent);
+  --shadow-onboarding-dot: 0 0 0 0.125rem var(--surface);
+  --status-online: #10b981;
+  --status-offline: #9b9eab66;
+  --status-away: #fb923c;
+  --status-idle: #facc15;
   --speed-instant: 0ms;
   --speed-quick: 120ms;
   /* A dismissed thing fades out over 150 ms. See docs/principles/compositor-only-motion.md. */
   --speed-fade-out: 150ms;
   --speed-regular: 200ms;
+  --speed-drawer: 500ms;
   --speed-slow: 300ms;
 
-  /* oklch(0.985 0 0) */
-  --bg: #fafafa;
-  --surface: #fff;
-  --surface-raised: #fff;
-  /* oklch(0.96 0 0) */
-  --hover: #f2f2f2;
-  /* oklch(0.93 0 0) */
-  --press: #e8e8e8;
-  /* oklch(0.22 0 0) */
-  --fg: #1b1b1b;
-  /* oklch(0.48 0 0) */
-  --fg-muted: #5d5d5d;
-  /* oklch(0.99 0 0) */
-  --on-accent: #fcfcfc;
-  /* oklch(0.9 0 0) */
-  --line: #dedede;
-  /* The edge of a field: 3:1 on the surface. oklch(0.62 0 0) */
-  --line-strong: #868686;
-  /* oklch(0.55 0.18 255) */
-  --focus: #026fd7;
-  /* oklch(0.52 0.19 255), inside the sRGB gamut */
-  --accent: #0065d2;
-  /* oklch(0.47 0.19 255), inside the sRGB gamut */
-  --accent-hover: #0055c1;
-  /* oklch(0.54 0.2 27) */
-  --danger: #c92324;
-  --scrim: rgb(0 0 0 / 40%);
-
-  --elevation-raised: 0 0.0625rem 0.125rem 0 rgb(0 0 0 / 5%);
-  --elevation-focus: 0 0 0 0.1875rem rgb(2 111 215 / 30%);
-}
-
-.dark {
-  /* oklch(0.17 0 0) */
-  --bg: #0f0f0f;
-  /* oklch(0.21 0 0) */
-  --surface: #181818;
-  /* oklch(0.25 0 0) */
-  --surface-raised: #222;
-  /* oklch(0.27 0 0) */
-  --hover: #262626;
-  /* oklch(0.31 0 0) */
-  --press: #303030;
-  /* oklch(0.95 0 0) */
-  --fg: #eee;
-  /* oklch(0.72 0 0) */
-  --fg-muted: #a4a4a4;
-  /* The accent is light in this scheme, so its label is dark. oklch(0.17 0 0) */
-  --on-accent: #0f0f0f;
-  /* oklch(0.32 0 0) */
-  --line: #333;
-  /* oklch(0.53 0 0) */
-  --line-strong: #6b6b6b;
-  /* oklch(0.7 0.15 255) */
-  --focus: #59a0f9;
-  /* oklch(0.64 0.17 255) */
-  --accent: #388cf0;
-  /* oklch(0.69 0.17 255), inside the sRGB gamut */
-  --accent-hover: #499cff;
-  /* oklch(0.68 0.18 27) */
-  --danger: #f36358;
+  /* The incoming Linear palette is dark in both appearance modes. These sRGB
+     values also work in the native renderer. */
+  --bg: #08090a;
+  --info-tint: #5e6ad233;
+  --info-fg: #cad3ff;
+  --error-tint: #7f1d1d63;
+  --error-fg: #ffc6c0;
+  --success-fill: #00855b;
+  --success-tint: #00bc7d24;
+  --success-fg: #83efc3;
+  --drawer-blur: 8px;
+  --drawer-scrim: #f7f8f833;
+  --notification-success-line: #34d399;
+  --notification-success-bg: #064e3b;
+  --notification-warning-line: #fbbf24;
+  --notification-warning-bg: #713f12;
+  --notification-error-line: #7d1e1e33;
+  --notification-error-bg: #7c1d1d0d;
+  --drawer-handle: #e2e2e4;
+  --trend-up: #34d399;
+  --trend-up-tint: #10b9811a;
+  --trend-down-tint: #ef44441a;
+  --rating-star: #ffb900;
+  --warning-fill: #c05400;
+  --warning-tint: #ff690029;
+  --warning-fg: #ffc7b5;
+  --secondary-fg: #898a9a;
+  /* The soft icon tile tints itself from its own text color. */
+  --icon-tile-soft-bg: color-mix(in oklab, currentcolor 10%, transparent);
+  --icon-tile-soft-line: color-mix(in oklab, currentcolor 20%, transparent);
+  --icon-tile-soft-fill: color-mix(in oklab, currentcolor 5%, transparent);
+  --icon-tile-frame-bg: color-mix(in oklab, var(--surface) 50%, transparent);
+  --item-hover: color-mix(in oklab, var(--press) 60%, transparent);
+  --item-focus: color-mix(in oklab, var(--press) 80%, transparent);
+  --button-primary-hover: color-mix(in oklab, var(--accent) 90%, transparent);
+  --button-danger-hover: color-mix(in oklab, var(--danger) 90%, transparent);
+  /* The wash behind the active sidebar item, a hovered quick action and an idle count badge. */
+  --sidebar-tint: color-mix(in oklab, var(--accent) 10%, transparent);
+  --sidebar-plus-hover: color-mix(in oklab, var(--line) 70%, transparent);
+  /* The count badge of the current sidebar item: the foreground at 70%. */
+  --sidebar-dim: color-mix(in oklab, var(--fg) 70%, transparent);
+  /* Data table and data grid: the head wash, the row hairline and hover, the idle sort glyph. */
+  --data-head: color-mix(in oklab, var(--hover) 50%, transparent);
+  --data-row-line: color-mix(in oklab, var(--line) 50%, transparent);
+  --data-row-hover: color-mix(in oklab, var(--hover) 30%, transparent);
+  --data-grid-row-hover: color-mix(in oklab, var(--press) 40%, transparent);
+  --data-sort-idle: color-mix(in oklab, var(--fg-muted) 50%, transparent);
+  --data-grid-accent: oklch(0.237 0.008 270);
+  --field-border-hover: color-mix(in oklab, var(--line) 80%, transparent);
+  --field-border-focus: color-mix(in oklab, var(--accent) 60%, transparent);
+  --panel-tint: #16171b4d;
+  --card-fg: #f8fafc;
+  --surface: #0d0e11;
+  --surface-raised: #0d0e11;
+  --hover: #1d1e22;
+  --press: #16171b;
+  --fg: #f7f8f8;
+  --fg-muted: #9b9eab;
+  --on-accent: #ffffff;
+  --line: #24262b;
+  --line-strong: #5e6ad2;
+  --focus: #5e6ad2;
+  --focus-outline: color-mix(in oklab, var(--focus) 50%, transparent);
+  --accent: #5e6ad2;
+  --danger: #7f1d1d;
+  --accent-text: #7380e4;
+  --group-label: #81838e;
+  --accent-hover: #5e6ad2e6;
   --scrim: rgb(0 0 0 / 60%);
-
   --elevation-raised: 0 0.0625rem 0.125rem 0 rgb(0 0 0 / 30%);
-  --elevation-focus: 0 0 0 0.1875rem rgb(89 160 249 / 35%);
+  --elevation-card:
+    0 0.0625rem 0.1875rem rgb(0 0 0 / 30%), 0 0 0 0.0625rem rgb(255 255 255 / 3%),
+    inset 0 0.0625rem 0 rgb(255 255 255 / 4%);
+  --elevation-focus: 0 0 0 0.1875rem #5e6ad259;
 }
 
 /* Every duration is zero under reduced motion. */
@@ -163,14 +241,23 @@
     --speed-quick: 0s;
     --speed-fade-out: 0s;
     --speed-regular: 0s;
+    --speed-drawer: 500ms;
     --speed-slow: 0s;
     --animate-spin: none;
+    --animate-status-ping: none;
+    --animate-skeleton: none;
   }
 }
 
 @keyframes spin {
   to {
     transform: rotate(1turn);
+  }
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.5;
   }
 }
 
@@ -184,4 +271,12 @@
 }
 @utility transition-field {
   transition-property: background-color, border-color;
+}
+
+@keyframes status-ping {
+  75%,
+  100% {
+    transform: scale(2);
+    opacity: 0;
+  }
 }

@@ -23,7 +23,10 @@ export const AuthScreen = Html.component(authScreenDefinition)
         return Screen(h).children(
           h.section
             .class('mx-auto flex w-full max-w-md flex-col gap-4')
-            .children(h.h1.class('text-heading font-semibold text-fg').children(title)),
+            .children(
+              h.h1.class('text-heading font-semibold text-fg').children(title),
+              h.p.attr('role', 'status').class('text-label text-fg-muted').children('Loading…'),
+            ),
         );
       }
       if (model.signedInEmail !== null) {
@@ -59,9 +62,12 @@ export const AuthScreen = Html.component(authScreenDefinition)
             ),
         );
       }
+      const busyLabel = isSignUp ? 'Creating account…' : 'Signing in…';
+      const submitLabel = model.busy ? busyLabel : title;
       return Screen(h).children(
-        h.section
+        h.form
           .class('mx-auto flex w-full max-w-md flex-col gap-4')
+          .on('submit', AuthMessage.Submitted(), { preventDefault: true })
           .on(
             'keydown',
             HtmlKeyboard.shortcuts([
@@ -88,7 +94,7 @@ export const AuthScreen = Html.component(authScreenDefinition)
                     label: 'Name',
                     value: model.name,
                     onUpdate: (value) => AuthMessage.TypedName({ value }),
-                  }),
+                  }).attr('autocomplete', 'name'),
                 ),
               ListItem(h).children(
                 TextField(h, {
@@ -96,7 +102,7 @@ export const AuthScreen = Html.component(authScreenDefinition)
                   kind: 'email',
                   value: model.email,
                   onUpdate: (value) => AuthMessage.TypedEmail({ value }),
-                }),
+                }).attr('autocomplete', 'email'),
               ),
               ListItem(h).children(
                 TextField(h, {
@@ -104,11 +110,11 @@ export const AuthScreen = Html.component(authScreenDefinition)
                   kind: 'password',
                   value: model.password,
                   onUpdate: (value) => AuthMessage.TypedPassword({ value }),
-                }),
+                }).attr('autocomplete', isSignUp ? 'new-password' : 'current-password'),
               ),
               ListItem(h).children(
                 Button(h, {
-                  label: title,
+                  label: submitLabel,
                   primary: true,
                   shortcut: appShortcuts['auth.submit'].display,
                   disabled: model.busy,

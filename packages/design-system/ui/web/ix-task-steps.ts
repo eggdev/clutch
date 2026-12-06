@@ -1,0 +1,158 @@
+import type {
+  IxTaskStepsOptions,
+  IxTaskStepStatus,
+} from '@repo/design-system/ui/ix-task-steps-options';
+import {
+  deriveIxTaskSteps,
+  ixTaskStepsEvents,
+  ixTaskStepsMessage,
+  ixTaskStepsProps,
+  ixTaskStepsSpec,
+  ixTaskStepsSubscriptions,
+} from '@repo/design-system/ui/ix-task-steps-state';
+import { ixTaskSteps } from '@repo/design-system/ui/styles/ix-task-steps';
+import { Icon } from '@repo/design-system/ui/web/icon';
+import { ixProgressWeb } from '@repo/design-system/ui/web/internal/ix-progress.stylex';
+import * as stylex from '@stylexjs/stylex';
+import { Html } from 'effect/ui/html';
+import { Check, CircleDashed, X } from 'lucide';
+
+function statusCell<M>(h: Html.H<M>, status: IxTaskStepStatus) {
+  if (status === 'done') {
+    return h.span
+      .key('done')
+      .attr('aria-hidden', 'true')
+      .class(stylex.props(ixTaskSteps.cell, ixTaskSteps.cellDone).className)
+      .children(Icon(h, { icon: Check, size: 11, strokeWidth: 2.5 }));
+  }
+  if (status === 'error') {
+    return h.span
+      .key('error')
+      .attr('aria-hidden', 'true')
+      .class(stylex.props(ixTaskSteps.cell, ixTaskSteps.cellError).className)
+      .children(Icon(h, { icon: X, size: 11, strokeWidth: 2.5 }));
+  }
+  if (status === 'active') {
+    return h.span
+      .key('active')
+      .attr('aria-hidden', 'true')
+      .class(
+        stylex.props(ixTaskSteps.cell, ixTaskSteps.cellActive, ixProgressWeb.spinner).className,
+      )
+      .children(Icon(h, { icon: CircleDashed, size: 12, strokeWidth: 2.25 }));
+  }
+  return h.span
+    .key('pending')
+    .attr('aria-hidden', 'true')
+    .class(stylex.props(ixTaskSteps.cell).className)
+    .children(h.span.class(stylex.props(ixTaskSteps.dot).className));
+}
+
+const IxTaskStepsControl = Html.component(ixTaskStepsSpec).make({
+  init: () => ({ spoken: '' }),
+  update: {
+    Spoke: ($, { sentence }) =>
+      $.model.spoken === sentence ? $.model : $.evolve({ spoken: sentence }),
+    Toggled: ($, { id, index }) => $.emit(ixTaskStepsEvents.StepToggled({ id, index })),
+  },
+  subscriptions: ({ model, props }) => {
+    const { sentence } = deriveIxTaskSteps(props);
+    return ixTaskStepsSubscriptions(model, sentence);
+  },
+  view: (h, model) => {
+    const { steps, current, failed, interactive, label, className } = h.props;
+    const { rows, complete, terminalText } = deriveIxTaskSteps({ steps, current, failed });
+
+    return h.div.class(stylex.props(ixTaskSteps.root).className, className).children(
+      h.ol
+        .attr('aria-label', label)
+        .class(stylex.props(ixTaskSteps.list, ixProgressWeb.listReset).className)
+        .children(
+          rows.map((row, index) => {
+            const labelNode = h.span
+              .class(
+                stylex.props(
+                  ixTaskSteps.label,
+                  ixProgressWeb.truncate,
+                  row.status === 'active' && ixTaskSteps.labelActive,
+                  row.status === 'active' && ixProgressWeb.shimmer,
+                  row.status === 'done' && ixTaskSteps.labelDone,
+                  row.status === 'error' && ixTaskSteps.labelError,
+                  row.status === 'pending' && ixTaskSteps.labelPending,
+                ).className,
+              )
+              .children(row.label);
+
+            const metaNode =
+              row.meta === undefined
+                ? null
+                : h.span
+                    .key('meta')
+                    .attr('aria-hidden', row.status === 'done' ? 'false' : 'true')
+                    .class(
+                      stylex.props(
+                        ixTaskSteps.meta,
+                        ixProgressWeb.tabular,
+                        ixProgressWeb.metaTransition,
+                        row.status !== 'done' && ixTaskSteps.metaHidden,
+                      ).className,
+                    )
+                    .children(row.meta);
+
+            if (interactive) {
+              return h.li
+                .key(row.id)
+                .attrs({
+                  'aria-current': row.status === 'active' ? 'step' : undefined,
+                  'data-status': row.status,
+                })
+                .children(
+                  h.button
+                    .attrs({
+                      type: 'button',
+                      'aria-pressed': row.status === 'done' ? 'true' : 'false',
+                    })
+                    .class(stylex.props(ixProgressWeb.stepButton).className)
+                    .on('click', ixTaskStepsMessage.Toggled({ id: row.id, index }))
+                    .children(
+                      statusCell(h, row.status),
+                      labelNode,
+                      metaNode === null
+                        ? null
+                        : h.span.class(stylex.props(ixProgressWeb.srOnly).className).children(' '),
+                      metaNode,
+                    ),
+                );
+            }
+
+            return h.li
+              .key(row.id)
+              .attrs({
+                'aria-current': row.status === 'active' ? 'step' : undefined,
+                'data-status': row.status,
+              })
+              .class(stylex.props(ixTaskSteps.row).className)
+              .children(statusCell(h, row.status), labelNode, metaNode);
+          }),
+        ),
+      h.span
+        .attr('role', 'status')
+        .class(stylex.props(ixProgressWeb.srOnly).className)
+        .children(model.spoken),
+      h.span
+        .attr('aria-live', complete || failed ? 'polite' : 'off')
+        .class(stylex.props(ixProgressWeb.srOnly).className)
+        .children(terminalText),
+    );
+  },
+});
+
+export function IxTaskSteps<M>(h: Html.H<M>, options: IxTaskStepsOptions<M>) {
+  return IxTaskStepsControl(h, {
+    ...(options.key === undefined ? {} : { key: options.key }),
+    props: ixTaskStepsProps(options),
+    onEmit: {
+      StepToggled: ({ id, index }) => options.onToggleStep?.(id, index),
+    },
+  });
+}

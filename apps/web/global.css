@@ -11,10 +11,18 @@
 @source '../../features';
 
 @font-face {
-  font-family: Geist;
-  src: url('/fonts/Geist-Variable.woff2') format('woff2');
+  font-family: Inter;
+  src: url('/fonts/InterVariable.woff2') format('woff2');
   font-style: normal;
-  font-weight: 100 900;
+  font-weight: 400 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Geist Mono';
+  src: url('/fonts/GeistMonoVariable.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400 700;
   font-display: swap;
 }
 
@@ -25,6 +33,7 @@
  */
 @layer base {
   html {
+    color-scheme: dark;
     color: var(--fg);
     font-synthesis: none;
     -webkit-font-smoothing: antialiased;
@@ -32,5 +41,47 @@
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
     -webkit-tap-highlight-color: transparent;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--fg);
+    outline-offset: 2px;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea,
+  [role='button'] {
+    touch-action: manipulation;
+  }
+
+  button,
+  [role='button'] {
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  input:-webkit-autofill,
+  textarea:-webkit-autofill,
+  select:-webkit-autofill {
+    -webkit-text-fill-color: var(--fg);
+    -webkit-box-shadow: 0 0 0 1000px var(--surface) inset;
+  }
+}
+
+/* Unlayered so touch devices always keep >= 16px on inputs over StyleX rules and avoid iOS Safari auto-zoom. */
+@media (pointer: coarse) {
+  input,
+  textarea,
+  select {
+    font-size: 16px;
   }
 }

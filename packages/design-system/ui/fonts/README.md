@@ -1,10 +1,5 @@
-# Geist Sans
+# Gallery fonts
 
-Unmodified Geist Sans from Vercel's `geist` npm package, version 1.9.2.
-Source: https://github.com/vercel/geist-font/releases/tag/v1.9.2.
-The SIL Open Font License is retained in LICENSE.txt and covers the native
-TTF files here and the variable WOFF2 in apps/web/public/fonts.
+Clutch bundles the same Inter 4.001 and Geist Mono 1.701 designs as the source gallery. It serves local WOFF2 files and embeds regular, medium, semibold and bold TTF files on iOS and Android. Inter uses the source gallery’s fixed optical size of 14. Android registers each weight under its family name.
 
-Web preloads the self-hosted variable face. Native embeds regular (400),
-medium (500) and semibold (600) through the upstream expo-font config plugin.
-The shared theme defines the family; native tokens derive it from that theme.
+The files were instanced from the [Inter source](https://github.com/google/fonts/tree/main/ofl/inter) and [Geist Mono source](https://github.com/google/fonts/tree/main/ofl/geistmono) in Google Fonts. Their Open Font Licenses are in [LICENSE.txt](./LICENSE.txt) and [GeistMono-LICENSE.txt](./GeistMono-LICENSE.txt).

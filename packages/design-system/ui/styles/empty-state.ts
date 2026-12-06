@@ -1,0 +1,46 @@
+import * as stylex from '@stylexjs/stylex';
+
+export const emptyState = stylex.create({
+  root: {
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 'calc(var(--spacing) * 4)',
+    borderRadius: 'calc(var(--spacing) * 5)',
+    borderStyle: 'dashed',
+    borderColor: 'var(--line)',
+    borderWidth: 1,
+    backgroundColor: 'var(--panel-tint)',
+    padding: 'calc(var(--spacing) * 10)',
+    textAlign: 'center',
+  },
+  iconBox: {
+    display: 'flex',
+    width: 'calc(var(--spacing) * 12)',
+    height: 'calc(var(--spacing) * 12)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 'calc(var(--spacing) * 3)',
+    backgroundColor: 'var(--bg)',
+    borderStyle: 'solid',
+    borderWidth: 1,
+    borderColor: 'var(--line)',
+    boxShadow: 'var(--shadow-specimen)',
+    color: 'var(--fg-muted)',
+  },
+  copy: { display: 'flex', flexDirection: 'column', gap: 'calc(var(--spacing) * 1)' },
+  title: {
+    color: 'var(--fg)',
+    fontSize: 'calc(var(--spacing) * 3.5)',
+    lineHeight: 'calc(var(--spacing) * 5)',
+    fontWeight: 'var(--font-weight-medium)',
+    textAlign: 'center',
+  },
+  description: {
+    color: 'var(--fg-muted)',
+    fontSize: 'calc(var(--spacing) * 3.5)',
+    lineHeight: 'calc(var(--spacing) * 5)',
+    textAlign: 'center',
+  },
+});

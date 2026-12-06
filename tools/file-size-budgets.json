@@ -1,6 +1,30 @@
 {
   "limit": 400,
   "files": {
+    "apps/native/src/gallery-samples.ts": {
+      "lines": 410,
+      "reason": "This is the native gallery's exhaustive sample registry, with each GalleryName mapped to its example beside the component imports. Keeping the typed map together makes omissions visible at its satisfies check."
+    },
+    "packages/design-system/ui/native/styles/block-agent-approvals.ts": {
+      "lines": 530,
+      "reason": "Generated native StyleX output emitted by tools/design-tokens.ts from packages/design-system/ui/styles/block-agent-approvals.ts."
+    },
+    "packages/design-system/ui/native/styles/block-cart-drawer.ts": {
+      "lines": 500,
+      "reason": "Generated native StyleX output emitted by tools/design-tokens.ts from packages/design-system/ui/styles/block-cart-drawer.ts."
+    },
+    "packages/design-system/ui/native/styles/insight-cards.ts": {
+      "lines": 470,
+      "reason": "Generated native StyleX output emitted by tools/design-tokens.ts from packages/design-system/ui/styles/insight-cards.ts."
+    },
+    "packages/design-system/ui/native/styles/scheduling.ts": {
+      "lines": 500,
+      "reason": "Generated native StyleX output emitted by tools/design-tokens.ts from packages/design-system/ui/styles/scheduling.ts."
+    },
+    "packages/design-system/ui/native/styles/studio-kit.ts": {
+      "lines": 440,
+      "reason": "Generated native StyleX output emitted by tools/design-tokens.ts from packages/design-system/ui/styles/studio-kit.ts."
+    },
     "tools/lint/import-policy.mjs": {
       "lines": 660,
       "reason": "One oxlint plugin. Its rules share the path model (tier, project, section), the package graph and the registry loader, so a split would pass them between files."

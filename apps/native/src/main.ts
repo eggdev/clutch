@@ -1,8 +1,10 @@
+import '@/lib/hermes-polyfills';
 import '@effect/ui-native/networking';
 import * as NativeApp from '@effect/ui-native/NativeApp';
 import { clientLifetime } from '@repo/application/ui/client';
 import { showStartFailure } from '@repo/application/ui/native';
 import { AppRoute } from '@repo/application/ui/routes';
+import { DeviceClipboard } from '@repo/design-system/ui/copy-state';
 import { Effect, Layer } from 'effect';
 import { RouterStack } from 'effect/ui';
 
@@ -16,5 +18,14 @@ NativeApp.register(
       routed(NativeApp.mountEffect(App, RouterStack.props(AppRoute))),
       showStartFailure,
     ).pipe(Effect.forever),
+  ).pipe(
+    Layer.provide(
+      Layer.succeed(DeviceClipboard, async (value: string) => {
+        const { setStringAsync } = await import('expo-clipboard');
+        if (!(await setStringAsync(value))) {
+          throw new Error('The clipboard rejected the write');
+        }
+      }),
+    ),
   ),
 );

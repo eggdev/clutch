@@ -30,14 +30,17 @@
       "project": ["**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}"],
     },
     "apps/web": {
-      "entry": ["src/main.ts", "vite.config.ts"],
+      // Gallery demo entries are part of the UI element catalog and kept from Knip pruning.
+      "entry": ["src/main.ts", "src/gallery-*.ts", "vite.config.ts"],
       "project": ["**/*.{ts,js,cjs}"],
       // CSS imports Tailwind.
       "ignoreDependencies": ["tailwindcss"],
     },
     "apps/native": {
+      // Gallery demo entries are part of the UI element catalog and kept from Knip pruning.
       "entry": [
         "src/main.ts",
+        "src/gallery-*.ts",
         "app.config.ts",
         "metro.config.ts",
         "babel.config.cjs",
@@ -46,7 +49,8 @@
       "project": ["**/*.{ts,js,cjs}"],
       "expo": false,
       // Expo peers, linked native modules and app.json config plugins are loaded by tooling.
-      "ignoreDependencies": ["@expo/fingerprint", "expo-font"],
+      // Native.defineView binds the RNSVG Fabric views provided by the autolinked native module.
+      "ignoreDependencies": ["@expo/fingerprint", "expo-font", "react-native-svg"],
     },
     "tools/generators": {
       // Nx loads each generator through generators.json.
@@ -91,10 +95,13 @@
       "project": ["**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}"],
     },
     "packages/design-system": {
-      // The components of each host, such as `List`, `ListItem` and
-      // `TextField`. The app shell calls only some of them before the first
-      // feature calls the rest.
-      "entry": ["ui/native/*.ts", "ui/web/*.ts", "ui/options.ts", "**/*.test.{ts,tsx}"],
+      // Omit all design-system UI elements (`ui/**`) from Knip's unused-file and
+      // unused-export checks: every component, block, style, data, state and
+      // internal helper is part of the UI library surface and must not be
+      // pruned by Knip while products adopt elements incrementally. Listing
+      // `ui/**` as entries keeps Knip checking package dependencies without
+      // flagging any UI element file or export.
+      "entry": ["ui/**/*.{ts,tsx}", "**/*.test.{ts,tsx}"],
       "project": ["**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}"],
     },
     "packages/sync": {

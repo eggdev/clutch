@@ -1,17 +1,20 @@
-import type { BadgeOptions, Tone } from '@repo/design-system/ui/options';
+import { badgeParts } from '@repo/design-system/ui/options';
+import type { BadgeOptions } from '@repo/design-system/ui/options';
+import { badge } from '@repo/design-system/ui/styles/badge';
+import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 
-const toneClasses: Record<Tone, string> = {
-  accent: 'border border-accent bg-accent text-on-accent',
-  danger: 'border border-danger bg-danger text-on-accent',
-  neutral: 'border border-line bg-surface text-fg-muted',
-};
-
-export function Badge<M>(h: Html.H<M>, options: BadgeOptions) {
-  return h.span
-    .class(
-      'inline-flex items-center rounded-pill px-2.5 py-0.5 font-sans text-caption font-medium',
-      toneClasses[options.tone ?? 'neutral'],
-    )
-    .children(options.label);
+export function Badge<M>(h: Html.H<M>, options: BadgeOptions = {}) {
+  const { size, variant } = badgeParts(options);
+  const element = h.div.class(
+    stylex.props(badge.base, badge[variant], badge[size]).className,
+    options.className,
+  );
+  const dot =
+    options.dot === true
+      ? h.span.attr('aria-hidden', 'true').class(stylex.props(badge.dot).className)
+      : undefined;
+  return dot === undefined && options.label === undefined
+    ? element
+    : element.children(dot, options.label);
 }

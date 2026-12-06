@@ -1,0 +1,8 @@
+import { BlockCatchUp } from '@repo/design-system/ui/native/block-catch-up';
+import type { ThemedH } from '@repo/design-system/ui/native/theme';
+
+export function galleryBlockCatchUp<M>(h: ThemedH<M>) {
+  return {
+    'block-catch-up': () => BlockCatchUp(h, { key: 'catch-up' }),
+  };
+}

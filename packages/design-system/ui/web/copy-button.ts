@@ -1,0 +1,92 @@
+import type { CopyButtonOptions } from '@repo/design-system/ui/clipboard-options';
+import {
+  ClipboardWriter,
+  writeClipboard,
+  CopyMessage,
+  CopyModel,
+  copySubscriptions,
+} from '@repo/design-system/ui/copy-state';
+import { copy } from '@repo/design-system/ui/styles/copy.stylex';
+import { Icon } from '@repo/design-system/ui/web/icon';
+import { copyPlain } from '@repo/design-system/ui/web/internal/copy-plain.stylex';
+import { inputCopy } from '@repo/design-system/ui/web/internal/input-copy.stylex';
+import { a11y } from '@repo/design-system/ui/web/internal/visually-hidden';
+import * as stylex from '@stylexjs/stylex';
+import { Schema } from 'effect';
+import { UiSchema } from 'effect/ui';
+import { Html } from 'effect/ui/html';
+import { Check, Copy } from 'lucide';
+
+const variantStyles = {
+  bordered: copy.button,
+  inline: inputCopy.button,
+  plain: copyPlain.button,
+} as const;
+const writeWebClipboard = (value: string) => navigator.clipboard.writeText(value);
+const CopyEvents = UiSchema.TaggedEnum({ Clicked: {} });
+const Control = Html.component({
+  name: 'CopyButton',
+  props: Schema.Struct({
+    value: Schema.String,
+    timeout: Schema.Number,
+    disabled: Schema.Boolean,
+    label: Schema.String,
+    variant: Schema.Literals(['bordered', 'inline', 'plain']),
+    writeText: ClipboardWriter,
+    className: Schema.optional(Schema.String),
+    attrs: Schema.Record(Schema.String, Schema.String),
+  }),
+  model: CopyModel,
+  message: CopyMessage,
+  events: CopyEvents,
+}).make({
+  init: () => ({ copied: false, generation: 0 }),
+  update: {
+    Pressed: ($) =>
+      $.props.disabled
+        ? $.model
+        : $.emit(CopyEvents.Clicked()).run(
+            writeClipboard.make({ value: $.props.value, writeText: $.props.writeText }),
+          ),
+    Copied: ($) => $.evolve({ copied: true, generation: $.model.generation + 1 }),
+    Failed: ($) => $.model,
+    Reset: ($, { generation }) =>
+      generation === $.model.generation ? $.evolve({ copied: false }) : $.model,
+  },
+  subscriptions: ({ model, props }) => copySubscriptions(model, props.timeout),
+  view: (h, model) => {
+    let button = h.button
+      .disabled(h.props.disabled)
+      .attr('type', 'button')
+      .attr('aria-label', model.copied ? 'Copied' : h.props.label)
+      .class(stylex.props(variantStyles[h.props.variant]).className, h.props.className)
+      .on('click', CopyMessage.Pressed());
+    for (const [name, value] of Object.entries(h.props.attrs)) {
+      button = button.attr(name, value);
+    }
+    const icon = Icon(h, { icon: model.copied ? Check : Copy, size: 14 });
+    return h.props.variant === 'inline'
+      ? button.children(icon)
+      : button.children(
+          icon,
+          h.span
+            .class(stylex.props(a11y.hidden).className)
+            .children(model.copied ? 'Copied' : 'Copy to clipboard'),
+        );
+  },
+});
+export const CopyButton = <M>(h: Html.H<M>, options: CopyButtonOptions<M>) =>
+  Control(h, {
+    ...(options.key === undefined ? {} : { key: options.key }),
+    props: {
+      value: options.value,
+      timeout: options.timeout ?? 2000,
+      disabled: options.disabled ?? false,
+      label: options.label ?? 'Copy to clipboard',
+      variant: options.variant ?? 'bordered',
+      writeText: options.writeText ?? writeWebClipboard,
+      attrs: options.attrs ?? {},
+      ...(options.className ? { className: options.className } : {}),
+    },
+    onEmit: { Clicked: () => options.onClick?.() },
+  });

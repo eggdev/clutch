@@ -1,0 +1,214 @@
+import { hueColors, withAlpha } from '@repo/design-system/ui/block-colors';
+import type { IntegrationTool } from '@repo/design-system/ui/block-integrations-data';
+import type { BlockIntegrationsOptions } from '@repo/design-system/ui/block-integrations-options';
+import {
+  BlockIntegrationsMessage as Message,
+  blockIntegrationsSpec,
+  blockIntegrationsState,
+  blockIntegrationsView,
+} from '@repo/design-system/ui/block-integrations-state';
+import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
+import { Button } from '@repo/design-system/ui/web/button';
+import { Icon } from '@repo/design-system/ui/web/icon';
+import { Input } from '@repo/design-system/ui/web/input';
+import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
+import { blockIntegrationsWeb as web } from '@repo/design-system/ui/web/internal/block-integrations.stylex';
+import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import { Switch } from '@repo/design-system/ui/web/switch';
+import * as stylex from '@stylexjs/stylex';
+import { Html } from 'effect/ui/html';
+import { CircleCheck, LoaderCircle, Search, Settings, X } from 'lucide';
+
+const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
+  stylex.props(...styles).className;
+
+const Control = Html.component(blockIntegrationsSpec).make({
+  ...blockIntegrationsState,
+  view: (h, model) => {
+    const { q, counts, shown } = blockIntegrationsView(model);
+
+    const filters = h.div
+      .attr('role', 'radiogroup')
+      .attr('aria-label', 'Filter tools')
+      .class(css(web.filters))
+      .children(
+        counts.map(([value, label, count]) => {
+          const active = model.filter === value;
+          return h.label
+            .key(`integrations-filter-${value}`)
+            .class(css(web.filterPill, active && web.filterPillActive, blockChromeWeb.hoverInk))
+            .children(
+              h.input
+                .attr('type', 'radio')
+                .attr('name', 'integrations-filter')
+                .attr('value', value)
+                .class(css(blockChromeWeb.srOnly))
+                .checked(active)
+                .on('change', () => Message.Filtered({ value })),
+              label,
+              RollingNumber(h, {
+                key: `integrations-count-${value}`,
+                text: String(count),
+                className: css(web.filterCount),
+              }),
+            );
+        }),
+      );
+
+    const row = (t: IntegrationTool) => {
+      const s = model.state[t.id];
+      if (s === undefined) {
+        return '';
+      }
+      const tone = hueColors[t.hue];
+      const panel = `integrations-panel-${t.id}`;
+      return h.li
+        .key(t.id)
+        .class(css(web.row))
+        .children(
+          h.div.class(css(web.rowTop)).children(
+            h.div.class(css(web.rowLead)).children(
+              h.span
+                .attr('aria-hidden', 'true')
+                .class(css(web.tile))
+                .style({
+                  borderColor: withAlpha(tone.fill, 0.2),
+                  backgroundColor: withAlpha(tone.fill, 0.1),
+                  color: tone.ink,
+                })
+                .children(Icon(h, { icon: t.icon, size: 16 })),
+              h.div
+                .class(css(web.rowText))
+                .children(
+                  h.span
+                    .class(css(web.rowTitleLine))
+                    .children(
+                      h.span.class(css(web.rowName)).children(t.name),
+                      h.span.class(css(web.rowCategory)).children(t.category),
+                    ),
+                  h.span.class(css(web.rowNote)).children(t.note),
+                ),
+            ),
+            s.connected
+              ? h.div.class(css(web.rowActions)).children(
+                  h.span
+                    .class(css(web.connectedPill))
+                    .children(Icon(h, { icon: CircleCheck, size: 12 }), 'Connected'),
+                  Button(h, {
+                    variant: 'outline',
+                    onPress: Message.Configure({ id: t.id }),
+                  })
+                    .attr('aria-label', `Configure ${t.name}, connected`)
+                    .attr('aria-expanded', s.open ? 'true' : 'false')
+                    .attr('aria-controls', panel)
+                    .children(Icon(h, { icon: Settings, size: 14 }), 'Configure'),
+                )
+              : Button(h, {
+                  disabled: s.pending,
+                  onPress: Message.Connect({ id: t.id }),
+                })
+                  .attr('aria-label', s.pending ? `Connecting ${t.name}` : `Connect ${t.name}`)
+                  .children(
+                    s.pending ? Icon(h, { icon: LoaderCircle, size: 14 }) : '',
+                    s.pending ? 'Connecting' : 'Connect',
+                  ),
+          ),
+          s.connected && s.open
+            ? h.div
+                .attr('id', panel)
+                .class(css(web.settingsPanel))
+                .children(
+                  h.label
+                    .attr('for', `integrations-setting-${t.id}`)
+                    .class(css(web.settingLabel))
+                    .children(
+                      Switch(h, {
+                        key: `integrations-setting-${t.id}`,
+                        id: `integrations-setting-${t.id}`,
+                        checked: s.setting,
+                        onCheckedChange: (on) => Message.Switched({ id: t.id, on }),
+                      }),
+                      t.setting,
+                    ),
+                  Button(h, {
+                    variant: 'ghost',
+                    onPress: Message.Disconnect({ id: t.id }),
+                    label: 'Disconnect',
+                  }).attr('aria-label', `Disconnect ${t.name}`),
+                )
+            : '',
+        );
+    };
+
+    const search = h.div.class(css(web.searchWrap)).children(
+      h.span.class(css(web.searchIcon)).children(Icon(h, { icon: Search, size: 14 })),
+      Input(h, { className: css(web.searchInput) })
+        .attr('type', 'text')
+        .attr('aria-label', 'Search tools')
+        .attr('placeholder', 'Search tools')
+        .attr('autocomplete', 'off')
+        .value(model.query)
+        .on('input', ({ value }) => Message.Searched({ value }))
+        .on('keydown', ({ key }) => {
+          let msg: typeof Message.Type | undefined;
+          if (key === 'Escape' && model.query !== '') {
+            msg = Message.Cleared();
+          }
+          return msg;
+        }),
+      model.query === ''
+        ? ''
+        : h.button
+            .attr('type', 'button')
+            .attr('aria-label', 'Clear search')
+            .class(css(web.clearBtn, blockChromeWeb.hoverFill))
+            .on('click', Message.Cleared())
+            .children(Icon(h, { icon: X, size: 14 })),
+    );
+
+    return h.section
+      .class(css(blockChrome.card))
+      .attr('aria-label', 'Integrations')
+      .children(
+        h.div
+          .class(css(web.top))
+          .children(
+            h.div
+              .class(css(web.headerRow))
+              .children(
+                h.div.children(
+                  h.h2.class(css(web.title)).children('Integrations'),
+                  h.p
+                    .class(css(web.subtitle))
+                    .children(
+                      'Connect the tools your clinics already use. Bookings flow to them on their own.',
+                    ),
+                ),
+                search,
+              ),
+            filters,
+          ),
+        shown.length === 0
+          ? h.p
+              .class(css(web.empty))
+              .children(
+                q === ''
+                  ? 'No tool is in this group yet.'
+                  : `No tool here matches “${model.query.trim()}”.`,
+              )
+          : h.ul.attr('aria-label', 'Tools').class(css(web.list)).children(shown.map(row)),
+        h.p.attr('role', 'status').class(css(blockChromeWeb.srOnly)).children(model.notice),
+      );
+  },
+});
+
+/**
+ * Integrations catalog: search tools, filter by category or connection status,
+ * connect asynchronously, toggle per-tool settings and disconnect.
+ */
+export function BlockIntegrations<M>(h: Html.H<M>, options: BlockIntegrationsOptions = {}) {
+  return Control(h, {
+    ...(options.key === undefined ? {} : { key: options.key }),
+    props: options.className === undefined ? {} : { className: options.className },
+  });
+}

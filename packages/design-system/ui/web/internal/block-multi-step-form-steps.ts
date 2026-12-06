@@ -1,0 +1,247 @@
+import {
+  FORM_DAYS,
+  FORM_KINDS,
+  FORM_PEOPLE,
+  FORM_ROOMS,
+  FORM_TIMES,
+  FORM_VISITS,
+} from '@repo/design-system/ui/block-multi-step-form-data';
+import { BlockMultiStepFormMessage as Message } from '@repo/design-system/ui/block-multi-step-form-state';
+import { Button } from '@repo/design-system/ui/web/button';
+import { Checkbox } from '@repo/design-system/ui/web/checkbox';
+import { Input } from '@repo/design-system/ui/web/input';
+import { blockMultiStepFormWeb as web } from '@repo/design-system/ui/web/internal/block-multi-step-form.stylex';
+import { NumberInput } from '@repo/design-system/ui/web/number-input';
+import { RadioGroup } from '@repo/design-system/ui/web/radio-group';
+import { Select } from '@repo/design-system/ui/web/select';
+import * as stylex from '@stylexjs/stylex';
+import type { Html } from 'effect/ui/html';
+
+const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
+  stylex.props(...styles).className;
+
+type H = Html.H<typeof Message.Type>;
+
+type FormStepModel = {
+  readonly index: number;
+  readonly name: string;
+  readonly kind: string;
+  readonly days: ReadonlyArray<string>;
+  readonly opens: string;
+  readonly closes: string;
+  readonly rooms: number;
+  readonly people: number;
+  readonly visit: string;
+  readonly nameError: string;
+  readonly daysError: string;
+  readonly hoursError: string;
+};
+
+const id = (name: string) => `multi-step-form-${name}`;
+
+export function renderFormStepBody(
+  h: H,
+  model: FormStepModel,
+  summaryRows: ReadonlyArray<readonly [string, string, number]>,
+) {
+  const timeSelect = (name: 'opens' | 'closes', label: string) =>
+    h.div
+      .key(`select-${name}`)
+      .class(css(web.fieldCol))
+      .children(
+        h.label.attr('for', id(name)).class(css(web.fieldLabel)).children(label),
+        Select(h, {
+          key: id(name),
+          id: id(name),
+          value: model[name],
+          onValueChange: (value) =>
+            name === 'opens' ? Message.SetOpens({ value }) : Message.SetCloses({ value }),
+          items: FORM_TIMES,
+          view: (s) => [
+            s.trigger({ className: css(web.fullWidth) }, s.value()),
+            s.content({}, ...FORM_TIMES.map((t) => s.item({ value: t.value }))),
+          ],
+        }),
+      );
+
+  const counter = (
+    name: string,
+    label: string,
+    value: number,
+    range: { readonly min: number; readonly max: number },
+    set: (n: number) => typeof Message.Type,
+  ) =>
+    h.div
+      .key(`counter-${name}`)
+      .class(css(web.fieldCol))
+      .children(
+        h.label.attr('for', id(name)).class(css(web.fieldLabel)).children(label),
+        NumberInput(h, {
+          value,
+          min: range.min,
+          max: range.max,
+          variant: 'pill',
+          decrementLabel: `Fewer ${label.toLowerCase()}`,
+          incrementLabel: `More ${label.toLowerCase()}`,
+          attrs: { id: id(name) },
+          onChange: set,
+        }),
+      );
+
+  switch (model.index) {
+    case 0: {
+      return h.div
+        .key('fields-clinic')
+        .class(css(web.fieldsStack))
+        .children(
+          h.div.class(css(web.fieldCol)).children(
+            h.label.attr('for', id('name')).class(css(web.fieldLabel)).children('Clinic name'),
+            Input(h, { className: css(web.inputHeight) })
+              .key('name')
+              .attrs({
+                id: id('name'),
+                type: 'text',
+                placeholder: 'Harbour Street Physio',
+                autocomplete: 'organization',
+                'aria-describedby': `${id('name')}-error`,
+                'aria-invalid': model.nameError === '' ? undefined : 'true',
+              })
+              .value(model.name)
+              .on('input', ({ value }) => Message.Named({ value })),
+            h.p
+              .attr('id', `${id('name')}-error`)
+              .class(css(web.errorText))
+              .children(model.nameError),
+          ),
+          h.fieldset
+            .key('kind')
+            .class(css(web.fieldset))
+            .children(
+              h.legend
+                .attr('id', id('kind-legend'))
+                .class(css(web.legend))
+                .children('Kind of practice'),
+              RadioGroup(h, {
+                key: id('kind'),
+                value: model.kind,
+                onValueChange: (value) => Message.PickedKind({ value }),
+                attrs: { 'aria-labelledby': id('kind-legend') },
+                view: (g) => {
+                  const gridCls = css(web.twoColGrid);
+                  return g.root(gridCls === undefined ? {} : { className: gridCls }).children(
+                    FORM_KINDS.map((k) =>
+                      h.label
+                        .key(k.value)
+                        .class(css(web.choiceCard, model.kind === k.value && web.choiceCardOn))
+                        .children(g.item(k.value), k.label),
+                    ),
+                  );
+                },
+              }),
+            ),
+        );
+    }
+    case 1: {
+      return h.div
+        .key('fields-hours')
+        .class(css(web.fieldsStack))
+        .children(
+          h.fieldset
+            .key('days')
+            .attr('aria-describedby', `${id('days')}-error`)
+            .class(css(web.fieldset))
+            .children(
+              h.legend.class(css(web.legend)).children('Open on'),
+              h.div.class(css(web.daysWrap)).children(
+                FORM_DAYS.map((day) => {
+                  const on = model.days.includes(day);
+                  return h.label
+                    .key(day)
+                    .class(css(web.dayChip, on && web.choiceCardOn))
+                    .children(
+                      Checkbox(h, {
+                        key: id(`day-${day}`),
+                        checked: on,
+                        onCheckedChange: (next) => Message.ToggledDay({ day, on: next }),
+                      }),
+                      day,
+                    );
+                }),
+              ),
+              h.p
+                .attr('id', `${id('days')}-error`)
+                .class(css(web.errorText))
+                .children(model.daysError),
+            ),
+          h.div
+            .class(css(web.fieldCol))
+            .children(
+              h.div
+                .class(css(web.fourGapGrid))
+                .children(timeSelect('opens', 'Opens at'), timeSelect('closes', 'Closes at')),
+              h.p.attr('role', 'alert').class(css(web.errorText)).children(model.hoursError),
+            ),
+        );
+    }
+    case 2: {
+      return h.div
+        .key('fields-team')
+        .class(css(web.fieldsStack))
+        .children(
+          h.div.class(css(web.fourGapGrid)).children(
+            counter('rooms', 'Treatment rooms', model.rooms, FORM_ROOMS, (value) =>
+              Message.SetRooms({ value }),
+            ),
+            counter('people', 'Practitioners', model.people, FORM_PEOPLE, (value) =>
+              Message.SetPeople({ value }),
+            ),
+          ),
+          h.div
+            .key('visit')
+            .class(css(web.fieldCol))
+            .children(
+              h.label
+                .attr('for', id('visit'))
+                .class(css(web.fieldLabel))
+                .children('Usual visit length'),
+              Select(h, {
+                key: id('visit'),
+                id: id('visit'),
+                value: model.visit,
+                onValueChange: (value) => Message.SetVisit({ value }),
+                items: FORM_VISITS,
+                view: (s) => [
+                  s.trigger({ className: css(web.fullWidth) }, s.value()),
+                  s.content({}, ...FORM_VISITS.map((v) => s.item({ value: v.value }))),
+                ],
+              }),
+            ),
+        );
+    }
+    default: {
+      return h.dl
+        .key('summary')
+        .class(css(web.summaryList))
+        .children(
+          summaryRows.map(([term, value, step]) =>
+            h.div
+              .key(term)
+              .class(css(web.summaryRow))
+              .children(
+                h.dt.class(css(web.summaryTerm)).children(term),
+                h.dd.class(css(web.summaryVal)).children(value),
+                h.dd.children(
+                  Button(h, {
+                    variant: 'link',
+                    size: 'sm',
+                    onPress: Message.ChangedIndex({ index: step }),
+                  })
+                    .attr('aria-label', `Change ${term.toLowerCase()}`)
+                    .children('Change'),
+                ),
+              ),
+          ),
+        );
+    }
+  }
+}

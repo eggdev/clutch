@@ -1,46 +1,64 @@
-import {
-  color,
-  font,
-  leading,
-  radius,
-  shadow,
-  size,
-  text,
-} from '@repo/design-system/ui/tokens.stylex';
+import { color, font, space, weight } from '@repo/design-system/ui/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
 
 export const textField = stylex.create({
   field: {
     minWidth: 0,
-    height: size.control,
     width: '100%',
-    flex: 1,
-    borderRadius: radius.control,
-    backgroundColor: color.transparent,
+    borderRadius: 'calc(var(--spacing) * 1.6)',
+    paddingInline: space[3],
+    paddingBlock: space[2],
     fontFamily: font.sans,
-    fontSize: text.body,
-    lineHeight: leading.body,
+    fontSize: 'calc(var(--spacing) * 3.5)',
+    lineHeight: space[5],
     color: { default: color.fg, '::placeholder': color.fgMuted },
+    borderStyle: 'solid',
+    borderWidth: 1,
+    // A control the form or field marks `aria-invalid="true"` shows it on the
+    // border, over hover and focus, as the source does.
+    borderColor: {
+      default: color.line,
+      ':hover': { '@media (hover: hover)': 'var(--field-border-hover)' },
+      ':focus-visible': 'var(--field-border-focus)',
+      ':is([aria-invalid="true"])': color.danger,
+      ':is([aria-invalid="true"]):hover': color.danger,
+      ':is([aria-invalid="true"]):focus-visible': color.danger,
+    },
+    backgroundColor: { default: color.press, ':disabled': color.surface },
     outlineStyle: 'none',
-    boxShadow: { default: null, ':focus-visible': shadow.focus },
-    opacity: { default: null, ':disabled': 0.5 },
+    // A control in a `Field` that shows an error keeps its red border on focus and draws no ring, as the source does.
+    boxShadow: {
+      default: 'var(--shadow-field)',
+      ':focus-visible': 'var(--shadow-field-focus)',
+      ':is([data-field-error]):focus-visible': 'none',
+    },
+    opacity: { default: 1, ':disabled': 0.5 },
+    transitionProperty: 'border-color,box-shadow',
+    transitionDuration: 'var(--speed-quick)',
+  },
+  regular: { height: space[9] },
+  sm: { height: space[8] },
+  multiline: { minHeight: 'calc(var(--spacing) * 20)' },
+  // StyleX merges styles by property, so a key that `field` also sets must repeat
+  // the field's value. A `default: null` here would unset the field's border, fill and size.
+  file: {
+    borderWidth: { default: 1, '::file-selector-button': 0 },
+    backgroundColor: {
+      default: color.press,
+      ':disabled': color.surface,
+      '::file-selector-button': 'transparent',
+    },
+    fontSize: {
+      default: 'calc(var(--spacing) * 3.5)',
+      '::file-selector-button': 'calc(var(--spacing) * 3.5)',
+    },
+    fontWeight: { default: null, '::file-selector-button': weight.medium },
   },
 });
 
-/**
- * A native field is at least the control height and fills its row through
- * `flex`. It draws no background and sets no line height, which a native
- * text input would clip.
- *
- * tools/design-tokens.ts reads this override by name to generate the native style.
- * @public
- */
+/** @public */
 export const textFieldNative = {
-  field: {
-    height: null,
-    minHeight: size.control,
-    width: null,
-    backgroundColor: null,
-    lineHeight: null,
-  },
-};
+  // Native has no hover, focus-visible or attribute selectors; its fields draw the resting border.
+  field: { borderColor: color.line, boxShadow: null },
+  file: { borderWidth: null, backgroundColor: null, fontSize: null, fontWeight: null },
+} as const;
