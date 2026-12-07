@@ -157,6 +157,7 @@ export const weight = stylex.defineConsts({
  */
 export const tracking = stylex.defineConsts({
   cardTitle: 'var(--tracking-card-title)',
+  heading: 'var(--tracking-heading)',
   tight: 'var(--tracking-tight)',
   badgeSmall: 'var(--tracking-badge-small)',
   sidebarLabel: 'var(--tracking-sidebar-label)',

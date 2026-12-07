@@ -128,6 +128,8 @@ files:
   # Files that the project owns after install.
   - path: AGENTS.md
     rule: seed
+  - path: DESIGN.md
+    rule: seed
   # Claude Code reads CLAUDE.md. It imports AGENTS.md, so both agents read one file.
   - path: CLAUDE.md
     rule: managed

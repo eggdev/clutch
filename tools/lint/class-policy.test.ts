@@ -111,3 +111,18 @@ test('class lint ignores strings that are not classes', async () => {
     `),
   ).toEqual([]);
 });
+
+test('class lint reads Effect UI builder .class(...) calls', async () => {
+  expect(
+    await lint(`
+      export function view(h: { div: { class: (...args: Array<string>) => unknown } }) {
+        return h.div.class('bg-[#fff] duration-300 transition-all dark:bg-surface');
+      }
+    `),
+  ).toEqual([
+    'no-arbitrary-values bg-[#fff]',
+    'no-dark-variant dark:bg-surface',
+    'no-transition-all transition-all',
+    'speed-tokens-only duration-300',
+  ]);
+});

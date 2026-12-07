@@ -107,6 +107,7 @@
   --font-weight-semibold: 600;
 
   --tracking-card-title: -0.0375rem;
+  --tracking-heading: -0.025em;
   --tracking-tight: -0.02em;
   --tracking-badge-small: 0.015625rem;
   --tracking-sidebar-label: 0.01875rem;
@@ -210,8 +211,8 @@
   --field-border-focus: color-mix(in oklab, var(--accent) 60%, transparent);
   --panel-tint: #16171b4d;
   --card-fg: #f8fafc;
-  --surface: #0d0e11;
-  --surface-raised: #0d0e11;
+  --surface: #0f1011;
+  --surface-raised: #16171b;
   --hover: #1d1e22;
   --press: #16171b;
   --fg: #f7f8f8;

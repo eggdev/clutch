@@ -2,7 +2,7 @@
 export const nativeTokens = {
   light: {
     bg: '#08090a',
-    surface: '#0d0e11',
+    surface: '#0f1011',
     infoTint: '#5e6ad233',
     infoFg: '#cad3ff',
     errorTint: '#7f1d1d63',
@@ -28,7 +28,7 @@ export const nativeTokens = {
     secondaryFg: '#898a9a',
     panelTint: '#16171b4d',
     cardFg: '#f8fafc',
-    surfaceRaised: '#0d0e11',
+    surfaceRaised: '#16171b',
     hover: '#1d1e22',
     press: '#16171b',
     fg: '#f7f8f8',
@@ -50,7 +50,7 @@ export const nativeTokens = {
   },
   dark: {
     bg: '#08090a',
-    surface: '#0d0e11',
+    surface: '#0f1011',
     infoTint: '#5e6ad233',
     infoFg: '#cad3ff',
     errorTint: '#7f1d1d63',
@@ -76,7 +76,7 @@ export const nativeTokens = {
     secondaryFg: '#898a9a',
     panelTint: '#16171b4d',
     cardFg: '#f8fafc',
-    surfaceRaised: '#0d0e11',
+    surfaceRaised: '#16171b',
     hover: '#1d1e22',
     press: '#16171b',
     fg: '#f7f8f8',
