@@ -58,9 +58,19 @@ const Navigation = Native.component({
           })
           .children(
             !h.props.canGoBack &&
-              Button(h, { label: 'Gallery', onPress: NavigationMessage.ClickedGallery() }),
+              Button(h, {
+                label: 'Gallery',
+                variant: 'ghost',
+                size: 'sm',
+                onPress: NavigationMessage.ClickedGallery(),
+              }),
             h.props.canGoBack &&
-              Button(h, { label: 'Back', onPress: NavigationMessage.ClickedBack() }),
+              Button(h, {
+                label: 'Back',
+                variant: 'ghost',
+                size: 'sm',
+                onPress: NavigationMessage.ClickedBack(),
+              }),
           ),
       ),
   })
@@ -81,12 +91,14 @@ const NotFound = Native.component({
   },
   view: (h) =>
     Screen(h).children(
-      h.view
-        .style({ padding: 32, gap: 16, alignItems: 'flex-start' })
-        .children(
-          Heading(h).children('Page not found'),
-          Button(h, { label: 'Go home', onPress: NotFoundMessage.ClickedHome() }),
-        ),
+      h.view.style({ padding: 32, gap: 16, alignItems: 'flex-start' }).children(
+        Heading(h).children('Page not found'),
+        Button(h, {
+          label: 'Go home',
+          variant: 'primary',
+          onPress: NotFoundMessage.ClickedHome(),
+        }),
+      ),
     ),
 });
 

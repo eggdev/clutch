@@ -29,7 +29,11 @@ const StartFailureScreen = Native.component({
       })
       .children(
         Text(h).prop('role', 'alert').children(startFailureText(h.props.reason)),
-        Button(h, { label: 'Try again', onPress: StartFailureMessage.ClickedRetry() }),
+        Button(h, {
+          label: 'Try again',
+          variant: 'primary',
+          onPress: StartFailureMessage.ClickedRetry(),
+        }),
       ),
 });
 

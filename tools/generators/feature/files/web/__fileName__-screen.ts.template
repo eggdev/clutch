@@ -1,8 +1,21 @@
-import { Html } from 'effect/ui/html';
+import { Card, CardContent, CardHeader } from '@repo/design-system/ui/web/card';
+import { Empty } from '@repo/design-system/ui/web/empty';
 import { Screen } from '@repo/design-system/ui/web/screen';
+import { Html } from 'effect/ui/html';
 import { <%= propertyName %>Definition, <%= propertyName %>Logic } from '@features/<%= fileName %>/model/<%= fileName %>';
 
 export const <%= className %>Screen = Html.component(<%= propertyName %>Definition).make({
   ...<%= propertyName %>Logic,
-  view: (h) => Screen(h).children(h.h1.class('text-heading font-semibold').children('<%= heading %>')),
+  view: (h) =>
+    Screen(h).children(
+      Card(h).children(
+        CardHeader(h).children(h.h1.class('text-heading font-semibold tracking-heading text-fg').children('<%= heading %>')),
+        CardContent(h).children(
+          Empty(h, {
+            title: 'Nothing here yet',
+            description: 'Replace this starter panel with the feature screen from DESIGN.md.',
+          }),
+        ),
+      ),
+    ),
 });

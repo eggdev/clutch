@@ -35,6 +35,7 @@ export const AuthScreen = Native.component({
                 ListItem(h).children(
                   Button(h, {
                     label: 'Sign out',
+                    variant: 'secondary',
                     disabled: model.busy,
                     onPress: AuthMessage.ClickedSignOut(),
                   }),
@@ -78,7 +79,7 @@ export const AuthScreen = Native.component({
               ListItem(h).children(
                 Button(h, {
                   label: model.busy ? busyLabel : title,
-                  primary: true,
+                  variant: 'primary',
                   disabled: model.busy,
                   onPress: AuthMessage.Submitted(),
                 }),

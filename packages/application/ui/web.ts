@@ -15,7 +15,11 @@ const StartFailure = Html.component(startFailureDefinition).make({
   view: (h) =>
     Screen(h).children(
       h.p.attr('role', 'alert').children(startFailureText(h.props.reason)),
-      Button(h, { label: 'Try again', primary: true, onPress: StartFailureMessage.ClickedRetry() }),
+      Button(h, {
+        label: 'Try again',
+        variant: 'primary',
+        onPress: StartFailureMessage.ClickedRetry(),
+      }),
     ),
 });
 

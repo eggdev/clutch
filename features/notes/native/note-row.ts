@@ -33,6 +33,8 @@ export const NoteRow = Native.component({
             .on('submit', NoteEditorMessage.FinishedEditing()),
           Button(h, {
             label: 'Delete',
+            variant: 'ghost',
+            size: 'sm',
             accessibleName: `Delete note ${model.saved}`,
             onPress: NoteEditorMessage.ClickedDelete(),
           }),

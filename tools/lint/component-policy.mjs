@@ -263,7 +263,75 @@ const useDesignSystem = {
   },
 };
 
+/** Gallery demos mirror upstream gallery fixtures verbatim and skip product Button variant enforcement. */
+export function isGallery(file) {
+  return /(?:^|\/)gallery(?:-[^/]+)?\.[cm]?[jt]sx?$/u.test(file);
+}
+
+const requireButtonVariant = {
+  meta: {
+    type: 'problem',
+    schema: [],
+    messages: {
+      missingVariant:
+        '`Button` without `variant` defaults to primary. Pass an explicit `variant` (`secondary`, `ghost`, `outline`, `primary`, `destructive`, or `link`) and keep at most one `primary` per screen. See DESIGN.md.',
+    },
+  },
+  create(context) {
+    const filename = path.resolve(context.filename ?? context.getFilename());
+    const repositoryRoot = repositoryOf(filename);
+    const file = path.relative(repositoryRoot, filename).split(path.sep).join('/');
+    if (isExempt(file) || isGallery(file)) {
+      return {};
+    }
+    const buttonBindings = new Set();
+    return {
+      ImportDeclaration(node) {
+        if (
+          node.importKind === 'type' ||
+          !/^@repo\/design-system\/ui\/(?:web|native)\/button$/u.test(node.source.value)
+        ) {
+          return;
+        }
+        for (const specifier of node.specifiers) {
+          if (
+            specifier.type === 'ImportSpecifier' &&
+            specifier.importKind !== 'type' &&
+            (specifier.imported.name ?? specifier.imported.value) === 'Button'
+          ) {
+            buttonBindings.add(specifier.local.name);
+          }
+        }
+      },
+      CallExpression(node) {
+        if (node.callee.type !== 'Identifier' || !buttonBindings.has(node.callee.name)) {
+          return;
+        }
+        const options = node.arguments[1];
+        if (!options || options.type !== 'ObjectExpression') {
+          context.report({ node, messageId: 'missingVariant' });
+          return;
+        }
+        const hasVariant = options.properties.some(
+          (prop) =>
+            prop.type === 'SpreadElement' ||
+            (prop.type === 'Property' &&
+              !prop.computed &&
+              ((prop.key.type === 'Identifier' && prop.key.name === 'variant') ||
+                (prop.key.type === 'Literal' && prop.key.value === 'variant'))),
+        );
+        if (!hasVariant) {
+          context.report({ node, messageId: 'missingVariant' });
+        }
+      },
+    };
+  },
+};
+
 export default {
   meta: { name: 'repo-components' },
-  rules: { 'design-system-only': useDesignSystem },
+  rules: {
+    'design-system-only': useDesignSystem,
+    'require-button-variant': requireButtonVariant,
+  },
 };

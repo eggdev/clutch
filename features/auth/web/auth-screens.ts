@@ -5,13 +5,29 @@ import {
   authScreenLogic,
 } from '@features/auth/model/auth';
 import { appShortcuts } from '@repo/application/ui/shortcuts';
+import { Alert } from '@repo/design-system/ui/web/alert';
 import { Button } from '@repo/design-system/ui/web/button';
-import { List, ListItem } from '@repo/design-system/ui/web/list';
-import { Screen } from '@repo/design-system/ui/web/screen';
+import { Card, CardContent, CardDescription, CardHeader } from '@repo/design-system/ui/web/card';
+import { Field } from '@repo/design-system/ui/web/field';
+import { Input } from '@repo/design-system/ui/web/input';
+import { Skeleton } from '@repo/design-system/ui/web/skeleton';
 import { Text } from '@repo/design-system/ui/web/text';
-import { TextField } from '@repo/design-system/ui/web/text-field';
 import { Component } from 'effect/ui';
 import { Html, HtmlKeyboard } from 'effect/ui/html';
+
+const brandMark = <M>(h: Html.H<M>) =>
+  h.a
+    .attr('href', '/')
+    .class(
+      'inline-flex items-center gap-2 rounded-control text-label font-semibold text-fg focus-visible:shadow-focus',
+    )
+    .children(
+      h.span.attr('aria-hidden', 'true').class('inline-block size-2.5 rounded-pill bg-accent'),
+      'Clutch',
+    );
+
+const authCanvas = <M>(h: Html.H<M>) =>
+  h.main.class('flex min-h-dvh flex-col items-center justify-center bg-bg px-4 py-12');
 
 export const AuthScreen = Html.component(authScreenDefinition)
   .make({
@@ -20,19 +36,35 @@ export const AuthScreen = Html.component(authScreenDefinition)
       const isSignUp = h.props.mode === 'sign-up';
       const title = isSignUp ? 'Create account' : 'Sign in';
       if (model.loadingSession) {
-        return Screen(h).children(
-          h.section
-            .class('mx-auto flex w-full max-w-md flex-col gap-4')
+        return authCanvas(h).children(
+          h.div
+            .class('flex w-full max-w-md flex-col items-center gap-6')
             .children(
-              h.h1.class('text-heading font-semibold text-fg').children(title),
-              h.p.attr('role', 'status').class('text-label text-fg-muted').children('Loading…'),
+              brandMark(h),
+              Card(h, { className: 'w-full' }).children(
+                CardHeader(h).children(
+                  h.h1.class('text-title font-semibold tracking-tight text-fg').children(title),
+                  h.p
+                    .attr('role', 'status')
+                    .class('text-caption text-fg-muted')
+                    .children('Loading…'),
+                ),
+                CardContent(h).children(
+                  h.div
+                    .class('flex flex-col gap-3')
+                    .children(
+                      Skeleton(h, { className: 'h-9 w-full' }),
+                      Skeleton(h, { className: 'h-9 w-full' }),
+                    ),
+                ),
+              ),
             ),
         );
       }
       if (model.signedInEmail !== null) {
-        return Screen(h).children(
+        return authCanvas(h).children(
           h.section
-            .class('mx-auto flex w-full max-w-md flex-col gap-4')
+            .class('flex w-full max-w-md flex-col items-center gap-6')
             .on(
               'keydown',
               HtmlKeyboard.shortcuts([
@@ -47,82 +79,133 @@ export const AuthScreen = Html.component(authScreenDefinition)
               { preventDefault: true },
             )
             .children(
-              h.h1.class('text-heading font-semibold text-fg').children('Signed in'),
-              List(h).children(
-                ListItem(h).children(Text(h).class('break-all').children(model.signedInEmail)),
-                ListItem(h).children(
-                  Button(h, {
-                    label: 'Sign out',
-                    shortcut: appShortcuts['auth.signOut'].display,
-                    disabled: model.busy,
-                    onPress: AuthMessage.ClickedSignOut(),
-                  }),
+              brandMark(h),
+              Card(h, { className: 'w-full' }).children(
+                CardHeader(h).children(
+                  h.h1
+                    .class('text-title font-semibold tracking-tight text-fg')
+                    .children('Signed in'),
+                  CardDescription(h).children('Your session syncs changes across devices.'),
+                ),
+                CardContent(h).children(
+                  h.div.class('flex flex-col gap-4').children(
+                    h.div
+                      .class('rounded-control border border-line bg-press px-3 py-2.5')
+                      .children(
+                        h.p.class('text-caption text-fg-muted').children('Account'),
+                        Text(h).class('break-all text-label text-fg').children(model.signedInEmail),
+                      ),
+                    Button(h, {
+                      label: 'Sign out',
+                      variant: 'secondary',
+                      className: 'w-full',
+                      shortcut: appShortcuts['auth.signOut'].display,
+                      disabled: model.busy,
+                      onPress: AuthMessage.ClickedSignOut(),
+                    }),
+                  ),
                 ),
               ),
+              h.a
+                .attr('href', '/')
+                .class('text-caption text-accent-text hover:underline focus-visible:shadow-focus')
+                .children('Return to workspace'),
             ),
         );
       }
       const busyLabel = isSignUp ? 'Creating account…' : 'Signing in…';
       const submitLabel = model.busy ? busyLabel : title;
-      return Screen(h).children(
-        h.form
-          .class('mx-auto flex w-full max-w-md flex-col gap-4')
-          .on('submit', AuthMessage.Submitted(), { preventDefault: true })
-          .on(
-            'keydown',
-            HtmlKeyboard.shortcuts([
-              {
-                key: appShortcuts['auth.submit'].key,
-                mod: appShortcuts['auth.submit'].mod,
-                whileTyping: appShortcuts['auth.submit'].whileTyping,
-                message: AuthMessage.Submitted(),
-              },
-            ]),
-            { preventDefault: true },
-          )
-          .children(
-            h.h1.class('text-heading font-semibold text-fg').children(title),
-            model.error !== null &&
-              h.p
-                .attr('role', 'alert')
-                .class('rounded-control border border-line bg-surface px-4 py-3 text-label text-fg')
-                .children(model.error),
-            List(h).children(
-              isSignUp &&
-                ListItem(h).children(
-                  TextField(h, {
-                    label: 'Name',
-                    value: model.name,
-                    onUpdate: (value) => AuthMessage.TypedName({ value }),
-                  }).attr('autocomplete', 'name'),
+      return authCanvas(h).children(
+        h.div.class('flex w-full max-w-md flex-col items-center gap-6').children(
+          brandMark(h),
+          h.form
+            .class('w-full')
+            .on('submit', AuthMessage.Submitted(), { preventDefault: true })
+            .on(
+              'keydown',
+              HtmlKeyboard.shortcuts([
+                {
+                  key: appShortcuts['auth.submit'].key,
+                  mod: appShortcuts['auth.submit'].mod,
+                  whileTyping: appShortcuts['auth.submit'].whileTyping,
+                  message: AuthMessage.Submitted(),
+                },
+              ]),
+              { preventDefault: true },
+            )
+            .children(
+              Card(h).children(
+                CardHeader(h).children(
+                  h.h1.class('text-title font-semibold tracking-tight text-fg').children(title),
+                  CardDescription(h).children(
+                    isSignUp
+                      ? 'Create an account to sync your workspace across devices.'
+                      : 'Sign in with your email and password to continue.',
+                  ),
                 ),
-              ListItem(h).children(
-                TextField(h, {
-                  label: 'Email',
-                  kind: 'email',
-                  value: model.email,
-                  onUpdate: (value) => AuthMessage.TypedEmail({ value }),
-                }).attr('autocomplete', 'email'),
-              ),
-              ListItem(h).children(
-                TextField(h, {
-                  label: 'Password',
-                  kind: 'password',
-                  value: model.password,
-                  onUpdate: (value) => AuthMessage.TypedPassword({ value }),
-                }).attr('autocomplete', isSignUp ? 'new-password' : 'current-password'),
-              ),
-              ListItem(h).children(
-                Button(h, {
-                  label: submitLabel,
-                  primary: true,
-                  shortcut: appShortcuts['auth.submit'].display,
-                  disabled: model.busy,
-                  onPress: AuthMessage.Submitted(),
-                }),
+                CardContent(h).children(
+                  h.div.class('flex flex-col gap-4').children(
+                    model.error !== null &&
+                      Alert(h, {
+                        variant: 'destructive',
+                        size: 'sm',
+                        description: model.error,
+                      }),
+                    isSignUp &&
+                      Field(h, {
+                        label: 'Name',
+                        htmlFor: 'auth-name',
+                        children: Input(h, { disabled: model.busy })
+                          .attr('type', 'text')
+                          .attr('autocomplete', 'name')
+                          .attr('placeholder', 'Ada Lovelace')
+                          .value(model.name)
+                          .on('input', ({ value }) => AuthMessage.TypedName({ value })),
+                      }),
+                    Field(h, {
+                      label: 'Email',
+                      htmlFor: 'auth-email',
+                      children: Input(h, { disabled: model.busy })
+                        .attr('type', 'email')
+                        .attr('autocomplete', 'email')
+                        .attr('placeholder', 'name@company.com')
+                        .value(model.email)
+                        .on('input', ({ value }) => AuthMessage.TypedEmail({ value })),
+                    }),
+                    Field(h, {
+                      label: 'Password',
+                      htmlFor: 'auth-password',
+                      ...(isSignUp ? { description: 'Use at least 8 characters.' } : {}),
+                      children: Input(h, { disabled: model.busy })
+                        .attr('type', 'password')
+                        .attr('autocomplete', isSignUp ? 'new-password' : 'current-password')
+                        .attr('placeholder', isSignUp ? 'At least 8 characters' : 'Your password')
+                        .value(model.password)
+                        .on('input', ({ value }) => AuthMessage.TypedPassword({ value })),
+                    }),
+                    Button(h, {
+                      label: submitLabel,
+                      variant: 'primary',
+                      className: 'w-full',
+                      shortcut: appShortcuts['auth.submit'].display,
+                      disabled: model.busy,
+                      loading: model.busy,
+                      onPress: AuthMessage.Submitted(),
+                    }),
+                  ),
+                ),
               ),
             ),
+          h.div.class('flex items-center gap-1 text-caption text-fg-muted').children(
+            isSignUp ? 'Already have an account?' : 'Need an account?',
+            Button(h, {
+              label: isSignUp ? 'Sign in' : 'Sign up',
+              variant: 'link',
+              size: 'sm',
+              onPress: AuthMessage.ClickedSwitch(),
+            }),
           ),
+        ),
       );
     },
   })
