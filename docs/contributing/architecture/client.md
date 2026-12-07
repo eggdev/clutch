@@ -118,8 +118,9 @@ The live sync store has three focused modules. `packages/sync/runtime/pool.ts` h
 
 ## Design system
 
-`packages/design-system/ui/` holds the shared components, such as `Button` and
-`TextField`, and `theme.css` holds the tokens. See [styling](./styling.md).
+`packages/design-system/ui/` holds the shared components and `theme.css` holds
+the tokens. Read [DESIGN.md](../../../DESIGN.md) for component choice, variants,
+and layout rules, and [styling](./styling.md) for cross-platform compilation.
 
 ## What to read when changing it
 

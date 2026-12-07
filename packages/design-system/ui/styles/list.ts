@@ -17,7 +17,7 @@ export const list = stylex.create({
     borderWidth: 1,
     borderColor: color.line,
     backgroundColor: color.surface,
-    boxShadow: shadow.raised,
+    boxShadow: shadow.card,
   },
   item: {
     display: 'flex',

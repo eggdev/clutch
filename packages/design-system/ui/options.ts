@@ -2,7 +2,10 @@ import type { CompoundTabsOptions } from '@repo/design-system/ui/tabs-options';
 /** The semantic tone of an inline status element such as a Badge or Alert. */
 export type Tone = 'neutral' | 'accent' | 'danger';
 
-/** The visual variant of a Button. `primary: true` remains supported as a shorthand for `variant: 'primary'`. */
+/**
+ * The visual variant of a Button. Pass `variant` explicitly in product code
+ * (`'primary' | 'secondary' | 'outline' | 'ghost' | 'destructive' | 'link'`).
+ */
 export type ButtonVariant =
   | 'default'
   | 'primary'
@@ -292,8 +295,17 @@ export type ToggleOptions<M, Content> = SurfacePartOptions & {
   readonly children?: Content | undefined;
 };
 
-export function buttonParts(options: Pick<ButtonOptions<never>, 'size' | 'small' | 'variant'>) {
-  const variant = options.variant ?? 'default';
+function defaultButtonVariant(primary: boolean | undefined): ButtonVariant {
+  if (primary === true) {
+    return 'primary';
+  }
+  return primary === false ? 'secondary' : 'default';
+}
+
+export function buttonParts(
+  options: Pick<ButtonOptions<never>, 'primary' | 'size' | 'small' | 'variant'>,
+) {
+  const variant = options.variant ?? defaultButtonVariant(options.primary);
   const size = options.size ?? (options.small ? 'sm' : 'default');
   const buttonVariants = {
     default: 'primary',

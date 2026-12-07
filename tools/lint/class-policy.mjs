@@ -110,6 +110,13 @@ function classStrings(check) {
     CallExpression(node) {
       if (node.callee.type === 'Identifier' && classHelpers.has(node.callee.name)) {
         checkEach(strings(node.arguments));
+      } else if (
+        node.callee.type === 'MemberExpression' &&
+        !node.callee.computed &&
+        node.callee.property.type === 'Identifier' &&
+        node.callee.property.name === 'class'
+      ) {
+        checkEach(strings(node.arguments));
       }
     },
   };

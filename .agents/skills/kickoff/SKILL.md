@@ -126,7 +126,7 @@ full gate.
    says, then apply the ruleset with `mise exec -- bun run clutch ruleset --apply`.
    CI runs on local runners, not GitHub Actions. When the owner has no runner
    yet, file the step as an issue at close.
-4. Read `AGENTS.md`, `KICKOFF.md`, `docs/contributing/project-intent.md` and
+4. Read `AGENTS.md`, `DESIGN.md`, `KICKOFF.md`, `docs/contributing/project-intent.md` and
    `docs/principles/index.md`.
 5. Read `git config user.name`. That is the owner unless they say otherwise.
 6. If the repository has code beyond the template, survey it. Draft from the
@@ -188,7 +188,9 @@ go in one pull request, and nothing else reaches `main` before it.
 3. Generate the feature with
    `mise exec -- bun nx g @tools/generators:feature <name>`, and its packages
    with their [generators](../../../docs/contributing/setup/nx.md#generators).
-   Point the home route at the new screen.
+   Build the screen inside the workspace shell against `DESIGN.md`,
+   `docs/design/layout-and-shell.md`, and `emil-design-foundations` (when
+   installed). Point the home route at the new screen.
 4. Write the feature's journey from the walk of the first screen to the
    activation event. Run it on the web:
    `mise exec -- bun run journey <id>`. It must pass.
