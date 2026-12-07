@@ -33,6 +33,8 @@ export const SpacesPanel = Native.component({ ...spacesDefinition, reads: native
             !model.naming &&
               Button(h, {
                 label: pending ? 'Creating…' : 'New space',
+                variant: 'secondary',
+                size: 'sm',
                 disabled: pending,
                 onPress: SpacesMessage.ClickedNewSpace(),
               }),
@@ -42,6 +44,8 @@ export const SpacesPanel = Native.component({ ...spacesDefinition, reads: native
               Text(h).style({ flex: 1 }).children('General'),
               Button(h, {
                 label: 'Open',
+                variant: 'ghost',
+                size: 'sm',
                 disabled: h.props.spaceId === generalSpaceId,
                 onPress: SpacesMessage.ClickedOpen({ spaceId: generalSpaceId }),
               }),
@@ -62,8 +66,18 @@ export const SpacesPanel = Native.component({ ...spacesDefinition, reads: native
                   })
                     .prop('autoFocus', true)
                     .on('submit', SpacesMessage.SubmittedSpace()),
-                  Button(h, { label: 'Cancel', onPress: SpacesMessage.CancelledNaming() }),
-                  Button(h, { label: 'Create', onPress: SpacesMessage.SubmittedSpace() }),
+                  Button(h, {
+                    label: 'Cancel',
+                    variant: 'ghost',
+                    size: 'sm',
+                    onPress: SpacesMessage.CancelledNaming(),
+                  }),
+                  Button(h, {
+                    label: 'Create',
+                    variant: 'secondary',
+                    size: 'sm',
+                    onPress: SpacesMessage.SubmittedSpace(),
+                  }),
                 ),
           ),
         );

@@ -33,17 +33,23 @@ export const SpaceRow = Native.component({ ...spaceRowDefinition, reads: nativeT
             ? [
                 Button(h, {
                   label: 'Open',
+                  variant: 'ghost',
+                  size: 'sm',
                   disabled: h.props.current,
                   onPress: SpaceRowMessage.ClickedOpen(),
                 }),
                 Button(h, {
                   label: pending ? 'Leaving…' : 'Leave',
+                  variant: 'ghost',
+                  size: 'sm',
                   disabled: pending,
                   onPress: SpaceRowMessage.ClickedLeave(),
                 }),
               ]
             : Button(h, {
                 label: pending ? 'Joining…' : 'Join',
+                variant: 'secondary',
+                size: 'sm',
                 disabled: pending,
                 onPress: SpaceRowMessage.ClickedJoin(),
               }),

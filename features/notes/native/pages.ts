@@ -28,7 +28,7 @@ export const Home = Native.component({ ...notesHomeDefinition, reads: nativeThem
           Text(h).children(notesHomeTagline),
           Button(h, {
             label: landing.action,
-            primary: true,
+            variant: 'primary',
             onPress: HomeMessage.ClickedOpenNotes(),
           }),
         ),

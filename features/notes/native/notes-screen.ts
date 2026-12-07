@@ -57,7 +57,7 @@ export const NotesScreen = Native.component({ ...notesDefinition, reads: nativeT
               }).on('submit', NotesMessage.SubmittedNote()),
               Button(h, {
                 label: 'Add',
-                primary: true,
+                variant: 'primary',
                 onPress: NotesMessage.SubmittedNote(),
               }),
             ),

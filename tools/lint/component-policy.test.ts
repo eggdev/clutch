@@ -252,3 +252,51 @@ test('Effect UI builder controls and kit imports use the design system', async (
     'features/notes/web/view.ts <h.input> TextField',
   ]);
 });
+
+test('require-button-variant flags product Button calls without an explicit variant and skips gallery demos', async () => {
+  const directory = await mkdtemp(path.join(tmpdir(), 'button-variant-rule-'));
+  try {
+    const variantConfig = JSON.stringify({
+      plugins: [],
+      jsPlugins: [
+        { name: 'repo-components', specifier: path.join(import.meta.dir, 'component-policy.mjs') },
+      ],
+      rules: { 'repo-components/require-button-variant': 'error' },
+    });
+    const files = {
+      'package.json': '{ "workspaces": ["apps/*", "features/*", "packages/*"] }',
+      '.oxlintrc.json': variantConfig,
+      'features/notes/web/bad.ts': `
+        import { Button } from '@repo/design-system/ui/web/button';
+        export const view = (h: unknown) => Button(h, { label: 'Cancel' });
+      `,
+      'features/notes/web/good.ts': `
+        import { Button } from '@repo/design-system/ui/web/button';
+        export const view = (h: unknown) => Button(h, { label: 'Cancel', variant: 'ghost' });
+      `,
+      'apps/web/src/gallery-buttons.ts': `
+        import { Button } from '@repo/design-system/ui/web/button';
+        export const view = (h: unknown) => Button(h, { label: 'Demo' });
+      `,
+    };
+    for (const [name, source] of Object.entries(files)) {
+      await mkdir(path.dirname(path.join(directory, name)), { recursive: true });
+      await writeFile(path.join(directory, name), source);
+    }
+    const run = Bun.spawnSync([
+      path.resolve(root, 'node_modules/.bin/oxlint'),
+      '-c',
+      path.join(directory, '.oxlintrc.json'),
+      '--format',
+      'json',
+      directory,
+    ]);
+    const result = JSON.parse(run.stdout.toString());
+    const flagged = result.diagnostics
+      .filter((item: { code: string }) => item.code === 'repo-components(require-button-variant)')
+      .map((item: { filename: string }) => path.relative(directory, path.resolve(item.filename)));
+    expect(flagged).toEqual(['features/notes/web/bad.ts']);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});

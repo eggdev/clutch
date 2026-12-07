@@ -27,8 +27,10 @@ use, motion, variant selectors and fallback behavior.
 
 A raw control loses the behavior of its design-system wrapper. If no variant
 fits a real use case, improve the component instead of replacing it in a
-feature. [Component policy tests](../../../tools/lint/component-policy.test.ts)
-cover which wrappers the lint rule requires.
+feature. Every product `Button` passes an explicit `variant` through
+`repo-components/require-button-variant` so screens keep one primary action.
+[Component policy tests](../../../tools/lint/component-policy.test.ts)
+cover these rules.
 
 ### Ratchet a rule
 

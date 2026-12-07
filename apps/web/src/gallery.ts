@@ -32,20 +32,92 @@ const styles = stylex.create({
   divider: { marginBlock: 16 },
   links: { display: 'flex', height: 20, alignItems: 'center', gap: 16 },
   stage: { minHeight: '100svh', padding: 40, backgroundColor: 'var(--bg)', color: 'var(--fg)' },
+  galleryHeader: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: 8,
+    marginBottom: 28,
+    maxWidth: 640,
+  },
+  galleryTitle: {
+    fontSize: 28,
+    lineHeight: '34px',
+    fontWeight: 600,
+    letterSpacing: '-0.025em',
+    color: 'var(--fg)',
+  },
+  gallerySubtitle: { fontSize: 14, lineHeight: '20px', color: 'var(--fg-muted)' },
+  groups: { display: 'flex', flexDirection: 'column', gap: 28 },
+  groupCard: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: 12,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderStyle: 'solid',
+    borderColor: 'var(--line)',
+    backgroundColor: 'var(--surface)',
+    padding: 20,
+    boxShadow: 'var(--elevation-card)',
+  },
   index: {
     columnCount: { default: 1, '@media (min-width: 640px)': 3 },
-    columnGap: 32,
+    columnGap: 24,
     paddingInlineStart: 0,
     listStyleType: 'none',
     fontSize: 14,
-    lineHeight: '24px',
+    lineHeight: '26px',
   },
   indexItem: { breakInside: 'avoid' },
   indexLink: {
-    color: 'var(--fg)',
+    color: { default: 'var(--fg-muted)', ':hover': { '@media (hover: hover)': 'var(--fg)' } },
     textDecoration: { default: 'none', ':hover': { '@media (hover: hover)': 'underline' } },
   },
 });
+
+type GalleryGroup = {
+  readonly title: string;
+  readonly match: (name: string) => boolean;
+};
+
+const galleryGroups: ReadonlyArray<GalleryGroup> = [
+  { title: 'Reference blocks', match: (name) => name.startsWith('block-') },
+  { title: 'Interactive patterns', match: (name) => name.startsWith('ix-') },
+  {
+    title: 'Charts and data visualization',
+    match: (name) =>
+      name.includes('chart') || name.startsWith('gauge') || name.startsWith('sparkline'),
+  },
+  {
+    title: 'AI and agent surfaces',
+    match: (name) =>
+      name.startsWith('ai') ||
+      name.startsWith('agent') ||
+      name.startsWith('thinking') ||
+      name.startsWith('streaming') ||
+      name.startsWith('tool-'),
+  },
+  { title: 'Core components', match: () => true },
+];
+
+function groupedGalleryNames(names: ReadonlyArray<string>) {
+  const buckets = new Map<string, Array<string>>(galleryGroups.map((group) => [group.title, []]));
+  for (const key of names.toSorted((a, b) => a.localeCompare(b))) {
+    const group = galleryGroups.find((candidate) => candidate.match(key));
+    if (group) {
+      buckets.get(group.title)?.push(key);
+    }
+  }
+  return [
+    'Core components',
+    'Reference blocks',
+    'Interactive patterns',
+    'AI and agent surfaces',
+    'Charts and data visualization',
+  ]
+    .map((title) => ({ title, items: buckets.get(title) ?? [] }))
+    .filter((section) => section.items.length > 0);
+}
 
 /** The sample dimensions and content match the incoming gallery for pixel comparisons. */
 function aspectRatio<M>(h: Html.H<M>) {
@@ -141,21 +213,40 @@ function gallery<M>(h: Html.H<M>, name?: string) {
   return h.main.class(stylex.props(styles.stage).className).children(
     name === undefined
       ? h.div.children(
-          h.h1('Design system gallery'),
-          h.ul.class(stylex.props(styles.index).className).children(
-            galleryNames
-              .toSorted((a, b) => a.localeCompare(b))
-              .map((key) =>
-                h.li
-                  .key(key)
-                  .class(stylex.props(styles.indexItem).className)
-                  .children(
-                    h.a
-                      .attr('href', `/gallery/${key}`)
-                      .class(stylex.props(styles.indexLink).className)
-                      .children(key),
+          h.div
+            .class(stylex.props(styles.galleryHeader).className)
+            .children(
+              h.h1
+                .class(stylex.props(styles.galleryTitle).className)
+                .children('Design system gallery'),
+              h.p
+                .class(stylex.props(styles.gallerySubtitle).className)
+                .children(
+                  'Live Effect UI components, interaction patterns, and full-screen reference blocks. See DESIGN.md for usage rules.',
+                ),
+            ),
+          h.div.class(stylex.props(styles.groups).className).children(
+            groupedGalleryNames(galleryNames).map((section) =>
+              h.section
+                .key(section.title)
+                .class(stylex.props(styles.groupCard).className)
+                .children(
+                  SidebarGroupLabel(h).children(`${section.title} (${section.items.length})`),
+                  h.ul.class(stylex.props(styles.index).className).children(
+                    section.items.map((key) =>
+                      h.li
+                        .key(key)
+                        .class(stylex.props(styles.indexItem).className)
+                        .children(
+                          h.a
+                            .attr('href', `/gallery/${key}`)
+                            .class(stylex.props(styles.indexLink).className)
+                            .children(key),
+                        ),
+                    ),
                   ),
-              ),
+                ),
+            ),
           ),
         )
       : h.div

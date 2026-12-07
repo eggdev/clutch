@@ -8,7 +8,8 @@ import {
 import { SpaceRow } from '@features/notes/web/space-row';
 import { generalSpaceId, maxSpaceNameLength } from '@repo/access/contract/access';
 import { Button } from '@repo/design-system/ui/web/button';
-import { List, ListHeader, ListItem } from '@repo/design-system/ui/web/list';
+import { Card } from '@repo/design-system/ui/web/card';
+import { List, ListItem } from '@repo/design-system/ui/web/list';
 import { Text } from '@repo/design-system/ui/web/text';
 import { TextField } from '@repo/design-system/ui/web/text-field';
 import { AsyncResult } from 'effect/reactivity';
@@ -22,16 +23,20 @@ export const SpacesPanel = Html.component(spacesDefinition)
       const pending =
         h.isRunning(CreateSpace) ||
         (AsyncResult.isSuccess(h.queries.pending) && h.queries.pending.value);
+      const isGeneral = h.props.spaceId === generalSpaceId;
       return h.section
         .attr('aria-label', 'Spaces')
         .class('flex flex-col gap-3')
         .children(
-          ListHeader(h).children(
-            h.h2.class('text-title font-semibold').children('Spaces'),
+          h.div.class('flex items-center justify-between gap-2 px-1').children(
+            h.h2
+              .class('text-caption font-medium tracking-sidebar-label text-group-label uppercase')
+              .children('Spaces'),
             !model.naming &&
               Button(h, {
                 label: pending ? 'Creating…' : 'New space',
-                small: true,
+                variant: 'secondary',
+                size: 'sm',
                 disabled: pending,
                 onPress: SpacesMessage.ClickedNewSpace(),
               }),
@@ -40,13 +45,24 @@ export const SpacesPanel = Html.component(spacesDefinition)
             .attr('aria-label', 'Spaces')
             .children(
               ListItem(h)
-                .class('flex-wrap gap-y-2 py-2')
+                .class(
+                  isGeneral
+                    ? 'flex-wrap gap-y-2 bg-press py-2'
+                    : 'flex-wrap gap-y-2 py-2 hover:bg-hover',
+                )
                 .children(
-                  Text(h).class('min-w-0 grow basis-32').children('General'),
+                  Text(h)
+                    .class(
+                      isGeneral
+                        ? 'min-w-0 grow basis-28 font-medium text-accent-text'
+                        : 'min-w-0 grow basis-28 text-fg',
+                    )
+                    .children('General'),
                   Button(h, {
                     label: 'Open',
-                    small: true,
-                    disabled: h.props.spaceId === generalSpaceId,
+                    variant: 'ghost',
+                    size: 'sm',
+                    disabled: isGeneral,
                     onPress: SpacesMessage.ClickedOpen({ spaceId: generalSpaceId }),
                   }),
                 ),
@@ -54,38 +70,40 @@ export const SpacesPanel = Html.component(spacesDefinition)
                 h.queries.spaces.value.map((id) =>
                   SpaceRow(h, { key: id, props: { id, current: id === h.props.spaceId } }),
                 ),
-              model.naming &&
-                ListItem(h)
-                  .class('flex-wrap gap-y-2 py-2')
-                  .children(
-                    TextField(h, {
-                      label: 'Space name',
-                      value: model.name,
-                      maxLength: maxSpaceNameLength,
-                      onUpdate: (name) => SpacesMessage.UpdatedName({ name }),
-                    })
-                      .attr('autofocus', '')
-                      .on('keydown', ({ key }) => {
-                        if (key === 'Escape') {
-                          return SpacesMessage.CancelledNaming();
-                        }
-                        return key === 'Enter' ? SpacesMessage.SubmittedSpace() : undefined;
-                      }),
-                    h.div.class('flex gap-2').children(
-                      Button(h, {
-                        label: 'Cancel',
-                        small: true,
-                        onPress: SpacesMessage.CancelledNaming(),
-                      }),
-                      Button(h, {
-                        label: 'Create',
-                        small: true,
-                        disabled: pending,
-                        onPress: SpacesMessage.SubmittedSpace(),
-                      }),
-                    ),
-                  ),
             ),
+          model.naming &&
+            Card(h, { size: 'sm' })
+              .class('flex flex-col gap-3')
+              .children(
+                TextField(h, {
+                  label: 'Space name',
+                  value: model.name,
+                  maxLength: maxSpaceNameLength,
+                  onUpdate: (name) => SpacesMessage.UpdatedName({ name }),
+                })
+                  .attr('autofocus', '')
+                  .on('keydown', ({ key }) => {
+                    if (key === 'Escape') {
+                      return SpacesMessage.CancelledNaming();
+                    }
+                    return key === 'Enter' ? SpacesMessage.SubmittedSpace() : undefined;
+                  }),
+                h.div.class('flex justify-end gap-2').children(
+                  Button(h, {
+                    label: 'Cancel',
+                    variant: 'ghost',
+                    size: 'sm',
+                    onPress: SpacesMessage.CancelledNaming(),
+                  }),
+                  Button(h, {
+                    label: 'Create',
+                    variant: 'secondary',
+                    size: 'sm',
+                    disabled: pending,
+                    onPress: SpacesMessage.SubmittedSpace(),
+                  }),
+                ),
+              ),
         );
     },
   })

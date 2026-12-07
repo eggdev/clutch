@@ -32,10 +32,13 @@ export const NoteRow = EditorDef.make({
           }
           return key === 'Enter' ? NoteEditorMessage.FinishedEditing() : undefined;
         }),
-      Button(h, { label: 'Delete', onPress: NoteEditorMessage.ClickedDelete() }).attr(
-        'aria-label',
-        `Delete note ${model.saved}`,
-      ),
+      Button(h, {
+        label: 'Delete',
+        variant: 'ghost',
+        size: 'sm',
+        accessibleName: `Delete note ${model.saved}`,
+        onPress: NoteEditorMessage.ClickedDelete(),
+      }),
     ),
 }).pipe(
   Component.provide(DeleteNote.layer),

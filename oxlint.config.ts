@@ -170,6 +170,9 @@ export default defineConfig({
     // elements that they wrap. The design system and tests are exempt. See
     // docs/contributing/setup/lint-rules.md#design-system-components.
     'repo-components/design-system-only': 'error',
+    // Product Buttons declare an explicit variant so screens never default to
+    // multiple primary CTAs. See DESIGN.md and docs/design/buttons.md.
+    'repo-components/require-button-variant': 'error',
     'repo-features/shared-logic': 'error',
     'repo-features/shared-routes': 'error',
   },
