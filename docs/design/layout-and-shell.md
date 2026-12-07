@@ -7,8 +7,8 @@ Source of truth: [app.ts](../../apps/web/src/app.ts), [sidebar.ts](../../package
 Every workspace app starts with the Linear two-pane shell in `apps/web/src/app.ts`:
 
 - **Desktop (`>= 64rem` / `desktop:`)**: a `240px` (`w-60`) left `Sidebar` on `bg-bg` separated by a `1px` `border-line` hairline, paired with a fluid main workspace canvas on `bg-bg`.
-- **Mobile (`< 64rem`)**: a compact `56px` top bar with the brand mark, a `ghost` menu button that opens the navigation drawer, and compact auth actions.
-- **Focused flows** (sign-in, sign-up, onboarding): render standalone without the sidebar or app header, centering a `max-w-md` `Card` under the brand mark.
+- **Mobile (`< 64rem`) & Native**: pairs a minimal top header with a Linear-inspired floating bottom tab bar (`MobileTabBar`: 3 pinned tabs, switcher popover, and circular quick action). See [mobile-navigation.md](./mobile-navigation.md).
+- **Focused flows** (sign-in, sign-up, onboarding): render standalone without the sidebar, floating dock, or app header, centering a `max-w-md` `Card` under the brand mark.
 
 Keep `apps/web/src/app.ts` owning the shell chrome and navigation so every new feature drops cleanly into the workspace without rebuilding headers or sidebars.
 
@@ -16,7 +16,8 @@ Keep `apps/web/src/app.ts` owning the shell chrome and navigation so every new f
 
 ```text
 What are you presenting?
- ├── Primary navigation or workspace switcher -> Sidebar + SidebarGroup + SidebarGroupLabel + SidebarItem
+ ├── Primary navigation or workspace switcher (desktop >= 64rem) -> Sidebar + SidebarGroup + SidebarGroupLabel + SidebarItem
+ ├── Primary navigation on mobile web (< 64rem) or native -> MobileTabBar (floating 3-tab + ↕ switcher pill + detached quick-action circle; see mobile-navigation.md)
  ├── Page or panel header with title, subtitle, and 1 action -> SectionHeader (or h1 + subtitle row)
  ├── Grouped content, form, summary, or settings block -> Card (CardHeader, CardContent, CardFooter)
  ├── Dense homogeneous rows (records, notes, settings toggles) -> List or DataTable

@@ -24,6 +24,7 @@ Load only the file your current task needs:
 | Buttons, icon buttons, and links      | [docs/design/buttons.md](./docs/design/buttons.md)                                       | Adding any action, toolbar control, or navigation link                 |
 | Forms, fields, and validation         | [docs/design/forms.md](./docs/design/forms.md)                                           | Building inputs, auth screens, settings, or inline validation          |
 | Layout, workspace shell, and surfaces | [docs/design/layout-and-shell.md](./docs/design/layout-and-shell.md)                     | Designing a new screen, sidebar, card grid, or empty state             |
+| Native & mobile floating tab bar      | [docs/design/mobile-navigation.md](./docs/design/mobile-navigation.md)                   | Designing or implementing mobile web (`< 64rem`) or native bottom tabs |
 | Component inventory and vocabulary    | [docs/design/components.md](./docs/design/components.md)                                 | Choosing between components or checking exact UI terms                 |
 | Cross-platform styling architecture   | [docs/contributing/architecture/styling.md](./docs/contributing/architecture/styling.md) | Editing StyleX modules, native token compilation, or porting controls  |
 | Design token principles               | [docs/principles/design-tokens.md](./docs/principles/design-tokens.md)                   | Adding a new semantic role to `theme.css`                              |
