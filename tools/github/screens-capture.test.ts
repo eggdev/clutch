@@ -31,9 +31,11 @@ async function put(file: string, text: string | Buffer = '') {
   await writeFile(path.join(root, file), text);
 }
 
-/** The bytes of a fake PNG: the PNG signature, then `text`. */
-const png = (text: string) =>
-  Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.from(text)]);
+const signature = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+const endChunk = Buffer.from([0, 0, 0, 0, 0x49, 0x45, 0x4e, 0x44, 0xae, 0x42, 0x60, 0x82]);
+
+/** The bytes of a fake PNG: the PNG signature, `text`, then the end chunk. */
+const png = (text: string) => Buffer.concat([signature, Buffer.from(text), endChunk]);
 
 const shotsFolder = 'test-results/visual/features/notes/journeys/__screenshots__';
 
@@ -171,14 +173,20 @@ test('the evidence of a head goes on its branch ref through the Git data API, af
   );
 });
 
-test('the evidence ref takes nothing but a PNG image', async () => {
+test('the evidence ref takes nothing but a whole PNG image', async () => {
   const text = shot('home', 'mobile', 'light');
-  await put(path.relative(root, text.file), 'echo not an image');
-  const gh = github([['gh api repos/{owner}/{repo}/git/ref/', { ok: false }]]);
-  await expect(pushEvidence(gh.run, { branch: 'cl', head, shots: [text] })).rejects.toThrow(
-    'is not a PNG image, so it does not go on the evidence ref.',
-  );
-  expect(gh.calls.some((call) => call.includes('--method POST'))).toBe(false);
+  // Plain text, and a PNG signature followed by anything but the end chunk.
+  for (const bytes of [
+    Buffer.from('echo not an image'),
+    Buffer.concat([signature, Buffer.from('#!/bin/sh')]),
+  ]) {
+    await put(path.relative(root, text.file), bytes);
+    const gh = github([['gh api repos/{owner}/{repo}/git/ref/', { ok: false }]]);
+    await expect(pushEvidence(gh.run, { branch: 'cl', head, shots: [text] })).rejects.toThrow(
+      'is not a PNG image, so it does not go on the evidence ref.',
+    );
+    expect(gh.calls.some((call) => call.includes('--method POST'))).toBe(false);
+  }
 });
 
 test('the section shows each screen before and after, and marks a new one', () => {
@@ -243,6 +251,14 @@ test('a capture skips a change that a user cannot see, and fails when no journey
   expect(await captureScreens(off.run, root, { base: 'main', branch: 'cl', camera })).toEqual({
     skipped: 'screens.gate in clutch.yaml is off, so the PR needs no screens.',
   });
+  // A native screen: the web journeys cannot show it.
+  const native = github(
+    repoAnswers('features/notes/native/notes-screen.tsx\napps/native/src/app.ts\n'),
+  );
+  const nativeOnly = await captureScreens(native.run, root, { base: 'main', branch: 'cl', camera });
+  expect('failed' in nativeOnly && nativeOnly.failed).toStartWith(
+    'The change touches only native screens, and the capture runs web journeys',
+  );
   await put('features/auth/journeys/sign-in.journey.ts', 'steps: []');
   const auth = github(repoAnswers('features/auth/web/auth-screens.ts\n'));
   expect(await captureScreens(auth.run, root, { base: 'main', branch: 'cl', camera })).toEqual({
