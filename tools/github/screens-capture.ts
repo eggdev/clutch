@@ -78,7 +78,7 @@ const takesShot = (root: string, journey: Journey) =>
 const featureOf = (file: string) => /^features\/([^/]+)\//u.exec(file)?.[1];
 
 /** A native screen: the web journeys cannot show a change to it. */
-export const isNative = (file: string) => /^(?:apps\/native|features\/[^/]+\/native)\//u.test(file);
+const isNative = (file: string) => /^(?:apps\/native|features\/[^/]+\/native)\//u.test(file);
 
 /**
  * The web journeys of `all` that show `visible`: those of each feature whose
