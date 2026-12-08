@@ -52,8 +52,11 @@ line on every direction, at phone and desktop width.
 ### Copy
 
 - **Buttons name the outcome.** A label starts with a verb and names what
-  happens: "Add note", "Delete space". Never "Submit", "OK", "Yes" or "Click
-  here". Because: the user decides from the label alone.
+  happens: "Add note", "Delete space". Never "Submit", "OK" or "Yes". Because:
+  the user decides from the label alone.
+- **No filler.** `check-copy` rejects the phrases in `tools/copy-rules.yaml`
+  and `.clutch/copy-rules.yaml`, such as "click here". Run it on the prototype.
+  Because: filler makes a person read more to learn less.
 - **Errors say how to fix it.** What failed, then the next action: "Could not
   save the note. Check your connection and try again." Never a raw error
   string, a code or "Something went wrong". Because: an error the user cannot
@@ -108,6 +111,11 @@ line on every direction, at phone and desktop width.
 
 - **Hover and press: `--speed-quick`.** Entrances use `--ease-out`. Exits are
   shorter than entrances. Because: slow feedback feels like lag.
+- **Motion has numbers.** A direction that moves on press states its duration
+  and easing, measured with the `motion(name, target, axis)` journey step in
+  `packages/journeys/testing/motion.ts`. Quote its report in the record. See
+  [motion](../../../../docs/contributing/end-to-end-testing.md#motion).
+  Because: "it feels right" is not something a reviewer can check.
 - **Name each property.** Never `transition-all`. Use `transition-control` or
   `transition-field`. Because: `all` animates layout by accident.
 - **Reduced motion respected.** Durations come from `--speed-*` tokens, which

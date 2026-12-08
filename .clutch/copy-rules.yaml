@@ -9,3 +9,9 @@ rules:
   - phrase: sync engine
     reason: It names how the app works inside, which a person neither sees nor controls.
     use_instead: Say what the person sees, such as "Saved on this device".
+  - phrase: simply
+    reason: It tells a person the step is easy, which reads as blame when it is not.
+    use_instead: Drop the word, and state the step.
+  - phrase: easily
+    reason: It promises ease the screen has to prove, and adds a word to read.
+    use_instead: Drop the word, and state what the person can do.

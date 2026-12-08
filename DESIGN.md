@@ -18,7 +18,7 @@ Each rule names the failure it prevents. Apply the reason to a case the rule doe
 8. **Space with system.** Use parent `gap` instead of per-child margins, cap reading copy near `65ch` with `max-w-xl`, set `tabular-nums` on numeric columns and counts, and keep touch targets at least `44x44px` on touch screens. Because: margins drift apart between screens, long lines tire the eye, proportional digits make counts jitter, and a small target makes a thumb miss.
 9. **Every state is designed.** Handle default, hover, focus, pressed, disabled, loading, empty and error states. Errors always carry three signals: border color, icon and text. Because: an undesigned state is the one a user meets first when something goes wrong, and color alone fails a color-blind user.
 
-The experience, the honest states and the copy rules live in the [UX thesis](./docs/design/ux.md).
+The experience, the honest states and the copy rules live in the [UX thesis](./docs/design/ux.md). `check-copy` enforces the phrase list in `tools/copy-rules.yaml` and `.clutch/copy-rules.yaml`. The prose keeps the reasons, and the YAML keeps the phrases.
 
 ## Common UI mistakes
 
@@ -33,7 +33,7 @@ Agents make these mistakes most. Check each one before handoff.
 - **Loading as plain text where the layout will shift.** Use `Skeleton` in the shape of the content, and only for data the device does not have.
 - **A dialog that closes, or a screen that navigates, before the server confirms.** For a write that waits for the server, keep the dialog open with its action pending until the answer arrives.
 - **A destructive or submit action left enabled while pending.** Pass `loading: true`, so a second press sends nothing.
-- **Internal vocabulary or a raw error string in UI copy.** Say what happened and the next action in the user's words.
+- **Internal vocabulary, filler or a raw error string in UI copy.** Say what happened and the next action in the user's words. `check-copy` names the phrase and what to write instead.
 - **Information only on hover.** A touch screen has no hover. Keep each consequence, permission and cost visible.
 - **A tooltip as an icon button's accessible name.** Give the `IconButton` its own `ariaLabel`. The tooltip only repeats it.
 - **Animated keyboard navigation or pointer-following.** A list moved by arrow keys and a highlight that tracks the pointer change instantly. Motion there makes the interface feel slow.
