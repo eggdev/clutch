@@ -11,7 +11,7 @@ import { defaultScreens, screensConfig, visibleFiles } from '@tools/github/scree
  * diff. See docs/contributing/agent-review.md#screens.
  */
 
-/** At most this many screens, of at most this many bytes each, go to the reviewer. */
+/** At most this many head screens, of at most this many bytes each, go to the reviewer, each with its base baseline. */
 const maxScreens = 48;
 const maxBytes = 4 * 1024 * 1024;
 
@@ -121,13 +121,19 @@ export async function prepareScreens(options: {
     await writeFile(path.join(work, local), bytes);
     screens.push(local);
   };
+  // The caps count head screens; each one brings its base baseline along.
+  let kept = 0;
   let dropped = 0;
   for (const file of shots) {
     const bytes = await gitBytes(['--git-dir', mirror, 'cat-file', 'blob', `${ref}:${file}`]);
-    if (bytes === null || bytes.length > maxBytes || screens.length >= maxScreens) {
+    if (bytes === null) {
+      continue;
+    }
+    if (bytes.length > maxBytes || kept >= maxScreens) {
       dropped += 1;
       continue;
     }
+    kept += 1;
     // <feature>/<file>: the committed baseline of the same screen at the base is the before shot.
     const shot = path.relative(folder, file);
     await write(path.join('screens/head', shot), bytes);
@@ -158,7 +164,7 @@ export function craftPrompt(input: ScreensInput) {
     plain.slice(0, 20).join(', ') + (others > 0 ? `, and ${others} more in pr.diff` : '');
   const dropped =
     input.dropped > 0
-      ? ` The caps of ${maxScreens} screens and ${maxBytes / 1024 / 1024} MiB each left out ${input.dropped} head screen(s), so the set is incomplete; say so in the summary.`
+      ? ` The caps of ${maxScreens} head screens and ${maxBytes / 1024 / 1024} MiB each left out ${input.dropped} head screen(s), so the set is incomplete; say so in the summary.`
       : '';
   const screens =
     input.screens.length > 0

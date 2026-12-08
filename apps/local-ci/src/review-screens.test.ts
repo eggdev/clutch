@@ -153,6 +153,49 @@ test('the trusted part of the prompt names only plain paths, and says when the c
   );
   expect(prompt).not.toContain('Ignore the rules');
   expect(prompt).toContain(
-    'The caps of 48 screens and 4 MiB each left out 3 head screen(s), so the set is incomplete',
+    'The caps of 48 head screens and 4 MiB each left out 3 head screen(s), so the set is incomplete',
   );
+});
+
+test('the cap counts head screens, each with its base baseline, and names what it drops', async () => {
+  const source = path.join(dir, 'many');
+  await git('init', '--quiet', source);
+  const names = Array.from(
+    { length: 50 },
+    (_, index) => `s${String(index).padStart(2, '0')}-mobile-light.png`,
+  );
+  for (const name of names) {
+    await Bun.write(path.join(source, 'features/notes/journeys/__screenshots__', name), 'base');
+  }
+  await Bun.write(path.join(source, 'features/notes/web/notes-screen.ts'), 'export {};');
+  await git('-C', source, 'add', '.');
+  await commit(source, 'base');
+  const base = await git('-C', source, 'rev-parse', 'HEAD');
+  await Bun.write(path.join(source, 'features/notes/web/notes-screen.ts'), 'export const a = 1;');
+  await git('-C', source, 'add', '.');
+  await commit(source, 'head');
+  const head = await git('-C', source, 'rev-parse', 'HEAD');
+  const evidence = path.join(dir, 'many-evidence');
+  await git('init', '--quiet', evidence);
+  for (const name of names) {
+    await Bun.write(path.join(evidence, head.slice(0, 12), 'notes', name), 'head');
+  }
+  await git('-C', evidence, 'add', '.');
+  await commit(evidence, 'screens');
+  await git('-C', source, 'fetch', '--quiet', evidence, '+HEAD:refs/clutch/screens/cl-1');
+  const work = path.join(dir, 'many-work');
+  await mkdir(work);
+  const input = await prepareScreens({
+    mirror: path.join(source, '.git'),
+    base,
+    head,
+    branch: 'cl-1',
+    files: ['features/notes/web/notes-screen.ts'],
+    work,
+    fetchEvidence: () => Promise.resolve(),
+  });
+  const screens = input?.screens ?? [];
+  expect(screens.filter((file) => file.startsWith('screens/head/'))).toHaveLength(48);
+  expect(screens.filter((file) => file.startsWith('screens/base/'))).toHaveLength(48);
+  expect(input?.dropped).toBe(2);
 });
