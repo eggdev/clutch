@@ -5,7 +5,7 @@ import { Separator } from '@repo/design-system/ui/web/separator';
 import { SidebarGroupLabel } from '@repo/design-system/ui/web/sidebar';
 import * as stylex from '@stylexjs/stylex';
 import { Schema } from 'effect';
-import { UiSchema } from 'effect/ui';
+import { Component, UiSchema } from 'effect/ui';
 import { Html } from 'effect/ui/html';
 
 import { gallerySamples } from '@/src/gallery-samples';
@@ -208,7 +208,33 @@ const demos = {
 };
 const hasDemo = (name: string): name is keyof typeof demos => Object.hasOwn(demos, name);
 
+/**
+ * Design proposals, at /gallery/proposal-<slug>. Development only, so a
+ * production build never ships them. See .agents/skills/design-proposal/SKILL.md.
+ */
+const NotesListProposal = import.meta.env.DEV
+  ? Component.lazy('NotesListProposal', async () => {
+      const loaded = await import('@/src/proposals/notes-list');
+      return loaded.NotesListProposal;
+    })
+  : undefined;
+function proposal<M>(h: Html.H<M>, name: string | undefined) {
+  if (NotesListProposal === undefined || name !== 'proposal-notes-list') {
+    return null;
+  }
+  return NotesListProposal(h, {
+    fallback: (result) =>
+      h.p
+        .attr('role', 'status')
+        .children(result._tag === 'Failure' ? 'Could not load the proposal.' : 'Loading proposal…'),
+  });
+}
+
 function gallery<M>(h: Html.H<M>, name?: string) {
+  const choosing = proposal(h, name);
+  if (choosing) {
+    return choosing;
+  }
   const demo = name && hasDemo(name) ? demos[name] : undefined;
   return h.main.class(stylex.props(styles.stage).className).children(
     name === undefined

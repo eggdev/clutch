@@ -1,0 +1,159 @@
+/**
+ * Today's notes screen, copied from features/notes/web with sample data. It
+ * is the baseline, so it keeps every flaw the directions fix.
+ */
+import { Badge } from '@repo/design-system/ui/web/badge';
+import { Button } from '@repo/design-system/ui/web/button';
+import { Card } from '@repo/design-system/ui/web/card';
+import { Empty } from '@repo/design-system/ui/web/empty';
+import { List, ListItem } from '@repo/design-system/ui/web/list';
+import { Screen } from '@repo/design-system/ui/web/screen';
+import { Text } from '@repo/design-system/ui/web/text';
+import { TextField } from '@repo/design-system/ui/web/text-field';
+
+import type { Content, ProposalH, Width } from '@/src/proposals/notes-list-parts';
+import {
+  countLabel,
+  current,
+  notes,
+  press,
+  shell,
+  spaces,
+  typed,
+} from '@/src/proposals/notes-list-parts';
+
+function spacesPanel(h: ProposalH) {
+  return h.section
+    .attr('aria-label', 'Spaces')
+    .class('flex flex-col gap-3')
+    .children(
+      h.div
+        .class('flex items-center justify-between gap-2 px-1')
+        .children(
+          h.h2
+            .class('text-caption font-medium tracking-sidebar-label text-group-label uppercase')
+            .children('Spaces'),
+          Button(h, { label: 'New space', variant: 'secondary', size: 'sm', onPress: press }),
+        ),
+      List(h).children(
+        spaces.map((space) => {
+          const here = space.id === current.id;
+          return ListItem(h)
+            .key(space.id)
+            .class(here ? 'flex-wrap gap-y-2 bg-press py-2' : 'flex-wrap gap-y-2 py-2')
+            .children(
+              Text(h)
+                .class(
+                  here
+                    ? 'min-w-0 grow basis-28 font-medium text-accent-text'
+                    : 'min-w-0 grow basis-28 text-fg',
+                )
+                .children(space.name),
+              h.div
+                .class('flex gap-1')
+                .children(
+                  space.member
+                    ? [
+                        Button(h, {
+                          label: 'Open',
+                          variant: 'ghost',
+                          size: 'sm',
+                          disabled: here,
+                          onPress: press,
+                        }),
+                        Button(h, { label: 'Leave', variant: 'ghost', size: 'sm', onPress: press }),
+                      ]
+                    : Button(h, {
+                        label: 'Join',
+                        variant: 'secondary',
+                        size: 'sm',
+                        onPress: press,
+                      }),
+                ),
+            );
+        }),
+      ),
+    );
+}
+
+function noteRows(h: ProposalH) {
+  return List(h)
+    .attr('aria-label', 'Notes')
+    .children(
+      notes.map((note) =>
+        ListItem(h)
+          .key(note.id)
+          .children(
+            h.div.class('flex min-w-0 flex-1 items-center gap-2').children(
+              TextField(h, { label: 'Note title', value: note.title, onUpdate: typed }),
+              Button(h, {
+                label: 'Delete',
+                variant: 'ghost',
+                size: 'sm',
+                accessibleName: `Delete note ${note.title}`,
+                onPress: press,
+              }),
+            ),
+          ),
+      ),
+    );
+}
+
+/** Today's states: the list, an empty space, and the lazy screen's loading and failure fallbacks. */
+export type TodayState = 'list' | 'empty' | 'loading' | 'error';
+
+/** The fallback that `features/notes/web/pages.ts` shows while the screen loads, or when it fails. */
+function fallback(h: ProposalH, failed: boolean) {
+  return h.p
+    .attr('role', 'status')
+    .class('p-6 text-label text-fg-muted')
+    .children(failed ? 'Could not load notes. Reload the app to try again.' : 'Loading notes…');
+}
+
+function body(h: ProposalH, state: TodayState): Content {
+  return state === 'empty'
+    ? Empty(h, {
+        title: 'Start writing',
+        description: 'No notes yet. Type a title above, then press Add.',
+      })
+    : noteRows(h);
+}
+
+export function today(h: ProposalH, width: Width, state: TodayState = 'list') {
+  if (state === 'loading' || state === 'error') {
+    return shell(h, width, 'Overview', fallback(h, state === 'error'));
+  }
+  const count = state === 'list' ? notes.length : 0;
+  const screen = Screen(h)
+    .class('@container')
+    .children(
+      h.div
+        .class('flex flex-col gap-6 @xl:flex-row-reverse @xl:items-start @xl:gap-8')
+        .children(
+          h.section
+            .class('flex flex-col gap-4 @xl:min-w-0 @xl:flex-1')
+            .children(
+              h.div
+                .class('flex items-baseline justify-between gap-3')
+                .children(
+                  h.h1
+                    .class('text-heading font-semibold tracking-heading text-fg')
+                    .children(current.name),
+                  Badge(h, {
+                    label: countLabel(count),
+                    variant: 'outline',
+                    size: 'sm',
+                    className: 'tabular-nums',
+                  }),
+                ),
+              Card(h, { layout: 'row', size: 'sm' }).children(
+                TextField(h, { label: 'New note', value: '', onUpdate: typed }),
+                Button(h, { label: 'Add', variant: 'primary', size: 'sm', onPress: press }),
+              ),
+              body(h, state),
+            ),
+          h.aside.class('@xl:w-64 @xl:shrink-0').children(spacesPanel(h)),
+        ),
+    );
+  return shell(h, width, 'Overview', screen);
+}

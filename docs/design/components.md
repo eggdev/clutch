@@ -41,6 +41,7 @@ Live samples are at `/gallery` in development.
 | A count or a status label              | `Badge`                           | [lists and tables](./data-display.md) |
 | A metric                               | `StatCard`                        | [lists and tables](./data-display.md) |
 | The frame of a screen                  | `Screen`                          | [layout](./layout-and-shell.md)       |
+| The title of a screen                  | `h.h1` with role classes          | [type](./type-space-motion.md)        |
 | A section title with an action         | `SectionHeader`                   | [layout](./layout-and-shell.md)       |
 | A group: form, summary, settings block | `Card`                            | [layout](./layout-and-shell.md)       |
 | A main place in the product            | `SidebarItem` in the shell        | [navigation](./navigation.md)         |

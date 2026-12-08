@@ -75,7 +75,8 @@ Use it only where the row names the field: an inline title edit, or a quick-add 
 - **NativeSelect:** the OS `<select>`. Use it only where the OS picker matters, such as a long country list on a phone.
 - **Combobox:** never in product code. It has no `value` or `onChange`, so the screen cannot read the pick.
 - **RadioGroup:** `variant` is `dot` (the default) or `card`. A `dot` item has no visible text, so draw each label beside it. Use `card` for options that need a description, such as plans.
-- **ToggleGroup:** `variant` is `pill` or `toolbar`. `default` and `outline` draw the same, and `size` has no effect. Use `pill` for filter chips and `toolbar` for icon toggles. Give it `attrs: { 'aria-label': ... }`.
+- **ToggleGroup:** pass `variant: 'pill'` for filter chips, or `variant: 'toolbar'` for icon toggles. Give it `attrs: { 'aria-label': ... }`.
+  Never pass `variant: 'default'`, `variant: 'outline'` or `size`. The union accepts them, but the code ignores them, so they change nothing.
 
 ```ts
 // Correct: the props shape of Select, with a visible label.

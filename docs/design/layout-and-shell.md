@@ -53,7 +53,9 @@ h.main.class('mx-auto max-w-5xl p-8').children(/* ... */);
 ## SectionHeader
 
 An `h2` title with an optional `description` and one `action` on the right.
-`size` is `sm` (`18px`), `md` (`20px`, the default) or `lg` (`24px`). Use `md`.
+`size` is `sm` (`18px`), `md` (`20px`, the default) or `lg` (`24px`). Use `md`, and never `lg`.
+Never use `SectionHeader` as the screen's title. It renders an `h2`, so the screen would have no `h1`.
+The screen's title is `h.h1` with `text-heading font-semibold tracking-heading text-fg`, as in [type, space and motion](./type-space-motion.md#typography).
 Omit `description` unless a user would misunderstand the section without it.
 
 ```ts
