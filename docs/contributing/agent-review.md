@@ -132,7 +132,11 @@ with the rule `Product craft`. A finding is blocking only when a design rule or
 a review rule states it.
 
 The screens are untrusted input, like the diff, and the reviewer stays read-only.
-With no screens of the head, the review judges the craft from the diff alone.
+The prompt names only changed paths of plain characters; the rest stay in
+`pr.diff`. At most 48 screens of up to 4 MiB each go to the reviewer. When the
+caps leave screens out, the prompt says the set is incomplete. With no screens
+of the head, the review judges the craft from the diff alone. With
+`screens.gate: off` at the base, the review gets no craft pass at all.
 `pr merge` gates the missing screens; see
 [screens](../../.agents/skills/deliver/references/pull-requests.md#screens).
 
