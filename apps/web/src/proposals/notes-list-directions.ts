@@ -1,6 +1,6 @@
 /**
- * Directions A, B and C of the notes-list proposal. Each differs from the
- * others in structure: where spaces live, and what the screen puts first.
+ * Directions A and B of the notes-list proposal, with C in notes-list-overview.ts.
+ * Each differs in structure: where spaces live, and what the screen puts first.
  */
 import {
   menuItem,
@@ -9,14 +9,6 @@ import {
   menuSeparator,
 } from '@repo/design-system/ui/menu-nodes';
 import { Alert } from '@repo/design-system/ui/web/alert';
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from '@repo/design-system/ui/web/breadcrumb';
 import { Button } from '@repo/design-system/ui/web/button';
 import { DropdownMenu } from '@repo/design-system/ui/web/dropdown-menu';
 import { Empty } from '@repo/design-system/ui/web/empty';
@@ -28,11 +20,10 @@ import { Screen } from '@repo/design-system/ui/web/screen';
 import { Select } from '@repo/design-system/ui/web/select';
 import { Separator } from '@repo/design-system/ui/web/separator';
 import { SidebarGroup, SidebarGroupLabel, SidebarItem } from '@repo/design-system/ui/web/sidebar';
-import { Skeleton } from '@repo/design-system/ui/web/skeleton';
 import { Textarea } from '@repo/design-system/ui/web/textarea';
-import { ChevronLeft, ChevronRight, ChevronsUpDown, Hash, Plus } from 'lucide';
+import { ChevronLeft, ChevronsUpDown, Hash, Plus } from 'lucide';
 
-import type { Content, ProposalH, Space, Width } from '@/src/proposals/notes-list-parts';
+import type { ProposalH, Space, Width } from '@/src/proposals/notes-list-parts';
 import {
   countLabel,
   current,
@@ -43,45 +34,7 @@ import {
   spaces,
 } from '@/src/proposals/notes-list-parts';
 import type { State } from '@/src/proposals/notes-list-states';
-import {
-  composer,
-  failure,
-  loadingRows,
-  notesBody,
-  shownCount,
-} from '@/src/proposals/notes-list-states';
-
-/**
- * The screen title, with the count badge when a state is given. While the count
- * is unknown, a slot of the badge's size holds its place, so nothing moves.
- */
-function title(h: ProposalH, text: string, state?: State) {
-  const count = state === undefined ? undefined : shownCount(state);
-  const slot = () => {
-    if (count !== undefined) {
-      return h.span
-        .class('shrink-0 text-caption text-fg-muted tabular-nums')
-        .children(countLabel(count));
-    }
-    return state === 'loading'
-      ? Skeleton(h, { className: 'h-4.5 w-12' })
-      : h.span.attr('aria-hidden', 'true').class('inline-block h-4.5 w-12');
-  };
-  return h.div
-    .class('flex min-w-0 flex-1 flex-col gap-1')
-    .children(
-      h.h1
-        .class('min-w-0 text-heading font-semibold tracking-heading break-words text-fg')
-        .children(text),
-      state !== undefined && slot(),
-    );
-}
-
-function titleRow(h: ProposalH, heading: Content, action: Content) {
-  return h.div
-    .class('flex items-start justify-between gap-3')
-    .children(heading, h.div.class('shrink-0').children(action));
-}
+import { composer, join, notesBody, title, titleRow } from '@/src/proposals/notes-list-states';
 
 const newSpace = (h: ProposalH, className?: string) =>
   Button(h, {
@@ -244,15 +197,6 @@ const back = (h: ProposalH) =>
     onPress: press,
   });
 
-const join = (h: ProposalH, candidate: Space) =>
-  Button(h, {
-    label: 'Join',
-    variant: 'secondary',
-    size: 'sm',
-    accessibleName: `Join ${candidate.name}`,
-    onPress: press,
-  });
-
 /** `none` is a member of every space: nothing is left to join. */
 function browse(h: ProposalH, none: boolean) {
   const body = none
@@ -326,86 +270,4 @@ export function composerDirection(h: ProposalH, width: Width, frame: ComposerFra
       : notesBody(h, state, 'items'),
   );
   return shell(h, width, 'Notes', screen);
-}
-
-/** C: spaces are the unit of sharing, so the screen starts from them. */
-function spaceItem(h: ProposalH, candidate: Space) {
-  return candidate.member
-    ? Item(h, {
-        title: candidate.name,
-        subtitle: candidate.latest,
-        trailing: h.span
-          .class('flex items-center gap-2 text-caption text-fg-muted tabular-nums')
-          .children(countLabel(candidate.notes), Icon(h, { icon: ChevronRight, size: 16 })),
-        onPress: press,
-      }).key(candidate.id)
-    : Item(h, {
-        title: candidate.name,
-        subtitle: 'You are not in this space',
-        interactive: false,
-        trailing: join(h, candidate),
-      }).key(candidate.id);
-}
-
-/** C's frames: the overview in each state, then one space's notes. */
-export type OverviewFrame =
-  | 'list'
-  | 'loading'
-  | 'error'
-  | 'space'
-  | 'space-empty'
-  | 'space-rejected';
-
-function overview(h: ProposalH, frame: 'list' | 'loading' | 'error') {
-  const body = {
-    list: () =>
-      ItemList(h, { className: '-mx-4' }).children(
-        spaces.map((candidate) => spaceItem(h, candidate)),
-      ),
-    loading: () => loadingRows(h, 'items', 'Loading spaces'),
-    error: () => failure(h, 'spaces', 'primary'),
-  }[frame]();
-  return Screen(h).children(
-    titleRow(
-      h,
-      title(h, 'Spaces'),
-      Button(h, {
-        label: 'New space',
-        variant: frame === 'error' ? 'secondary' : 'primary',
-        size: 'sm',
-        icon: Plus,
-        onPress: press,
-      }),
-    ),
-    body,
-  );
-}
-
-function spaceScreen(h: ProposalH, width: Width, state: State, rejected = false) {
-  return Screen(h).children(
-    Breadcrumb(h).children(
-      BreadcrumbList(h).children(
-        BreadcrumbItem(h).children(
-          BreadcrumbLink(h, { href: '#spaces', onPress: press }).children('Spaces'),
-        ),
-        BreadcrumbSeparator(h),
-        BreadcrumbItem(h).children(BreadcrumbPage(h).children(current.name)),
-      ),
-    ),
-    titleRow(
-      h,
-      title(h, current.name, state),
-      Button(h, { label: 'Leave space', variant: 'ghost', size: 'sm', onPress: press }),
-    ),
-    composer(h, `c-${width}-${state}-${String(rejected)}`, rejected),
-    notesBody(h, state),
-  );
-}
-
-export function overviewDirection(h: ProposalH, width: Width, frame: OverviewFrame = 'list') {
-  if (frame === 'space' || frame === 'space-empty' || frame === 'space-rejected') {
-    const state: State = frame === 'space-empty' ? 'empty' : 'list';
-    return shell(h, width, 'Notes', spaceScreen(h, width, state, frame === 'space-rejected'));
-  }
-  return shell(h, width, 'Notes', overview(h, frame));
 }

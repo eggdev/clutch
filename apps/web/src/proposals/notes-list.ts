@@ -8,16 +8,10 @@ import { Badge } from '@repo/design-system/ui/web/badge';
 import { Schema } from 'effect';
 import { Html } from 'effect/ui/html';
 
-import type {
-  ComposerFrame,
-  OverviewFrame,
-  RailFrame,
-} from '@/src/proposals/notes-list-directions';
-import {
-  composerDirection,
-  overviewDirection,
-  railDirection,
-} from '@/src/proposals/notes-list-directions';
+import type { ComposerFrame, RailFrame } from '@/src/proposals/notes-list-directions';
+import { composerDirection, railDirection } from '@/src/proposals/notes-list-directions';
+import type { OverviewFrame } from '@/src/proposals/notes-list-overview';
+import { overviewDirection } from '@/src/proposals/notes-list-overview';
 import type { Content, ProposalH, Width } from '@/src/proposals/notes-list-parts';
 import { ProposalMessage } from '@/src/proposals/notes-list-parts';
 import type { State } from '@/src/proposals/notes-list-states';

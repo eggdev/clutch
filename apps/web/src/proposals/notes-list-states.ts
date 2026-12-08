@@ -15,8 +15,8 @@ import { List, ListItem } from '@repo/design-system/ui/web/list';
 import { Skeleton } from '@repo/design-system/ui/web/skeleton';
 import { CircleAlert, Ellipsis, NotebookPen } from 'lucide';
 
-import type { Content, Note, ProposalH } from '@/src/proposals/notes-list-parts';
-import { current, notes, press, typed } from '@/src/proposals/notes-list-parts';
+import type { Content, Note, ProposalH, Space } from '@/src/proposals/notes-list-parts';
+import { countLabel, current, notes, press, typed } from '@/src/proposals/notes-list-parts';
 
 /** The states of a list of notes. */
 export type State = 'list' | 'empty' | 'loading' | 'error';
@@ -185,3 +185,45 @@ export function notesBody(h: ProposalH, state: State, shape: 'list' | 'items' = 
     }
   }
 }
+
+/**
+ * The screen title, with the count badge when a state is given. While the count
+ * is unknown, a slot of the badge's size holds its place, so nothing moves.
+ */
+export function title(h: ProposalH, text: string, state?: State) {
+  const count = state === undefined ? undefined : shownCount(state);
+  const slot = () => {
+    if (count !== undefined) {
+      return h.span
+        .class('shrink-0 text-caption text-fg-muted tabular-nums')
+        .children(countLabel(count));
+    }
+    return state === 'loading'
+      ? Skeleton(h, { className: 'h-4.5 w-12' })
+      : h.span.attr('aria-hidden', 'true').class('inline-block h-4.5 w-12');
+  };
+  return h.div
+    .class('flex min-w-0 flex-1 flex-col gap-1')
+    .children(
+      h.h1
+        .class('min-w-0 text-heading font-semibold tracking-heading break-words text-fg')
+        .children(text),
+      state !== undefined && slot(),
+    );
+}
+
+export function titleRow(h: ProposalH, heading: Content, action: Content) {
+  return h.div
+    .class('flex items-start justify-between gap-3')
+    .children(heading, h.div.class('shrink-0').children(action));
+}
+
+/** A "Join" for a space you are not in, named for its space. */
+export const join = (h: ProposalH, candidate: Space) =>
+  Button(h, {
+    label: 'Join',
+    variant: 'secondary',
+    size: 'sm',
+    accessibleName: `Join ${candidate.name}`,
+    onPress: press,
+  });

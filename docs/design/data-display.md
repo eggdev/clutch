@@ -137,11 +137,9 @@ Badge(h, { variant: 'red', className: 'size-2' });
 
 ## Pagination and more rows
 
-- A product list virtualizes and shows every row. It does not paginate.
-- `DataTable` pages on the device with `pageSize`. `DataGrid` draws its own footer.
+- A product list virtualizes and shows every row. `DataTable` pages on the device with `pageSize`, and `DataGrid` draws its own footer.
 - `Pagination` parts are for result pages that each have a URL.
-- `IxPagination` and `IxLoadMore` are gallery studies. Never use them in product code.
-- `RecordsTable` and `FilterTable` draw fixed sample data. Never use them in product code.
+- Never use `IxPagination` or `IxLoadMore`, which are gallery studies, or `RecordsTable` or `FilterTable`, which draw fixed sample data.
 
 ## Other data parts
 
