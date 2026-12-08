@@ -73,16 +73,16 @@ export function motionOf(
 }
 
 /**
- * Reads the box of `element` on every animation frame from now, until
- * `interaction` has resolved, no animation runs on the element or an
- * ancestor, and the box has kept still for 6 frames, or for 3 s at most.
+ * Reads the box of `element` on every animation frame, from a settled box
+ * until `interaction` has resolved, no animation runs on the element or an
+ * ancestor, and the box has kept still for 6 frames, or for 6 s at most.
  */
 async function sampleMotion(element: Locator, interaction: () => Promise<void>) {
   const handle = await element.elementHandle();
   if (handle === null) {
     throw new Error('The motion has no element to sample.');
   }
-  // Starts sampling and returns after the first frame, so a busy page still reads the start box.
+  // Returns once the box has kept still for 3 frames, so the motion starts from a settled box.
   await handle.evaluate((node) => {
     const frames: Array<MotionFrame> = [];
     const { promise, resolve } = Promise.withResolvers<Array<MotionFrame>>();
@@ -91,6 +91,7 @@ async function sampleMotion(element: Locator, interaction: () => Promise<void>) 
     Reflect.set(window, '__clutchMotion', state);
     const start = performance.now();
     let calm = 0;
+    let ready = false;
     const running = () => {
       for (let item: Element | null = node; item; item = item.parentElement) {
         if (item.getAnimations().some((animation) => animation.playState === 'running')) {
@@ -106,8 +107,12 @@ async function sampleMotion(element: Locator, interaction: () => Promise<void>) 
       const keys = ['x', 'y', 'width', 'height'] as const;
       calm = last && keys.every((key) => Math.abs(frame[key] - last[key]) < 0.01) ? calm + 1 : 0;
       frames.push(frame);
-      started.resolve(null);
-      if ((state.done && calm >= 6 && !running()) || now - start > 3000) {
+      if (!ready && ((calm >= 3 && !running()) || now - start > 3000)) {
+        ready = true;
+        frames.splice(0, frames.length - 1);
+        started.resolve(null);
+      }
+      if ((state.done && calm >= 6 && !running()) || now - start > 6000) {
         resolve(frames);
       } else {
         requestAnimationFrame(tick);
