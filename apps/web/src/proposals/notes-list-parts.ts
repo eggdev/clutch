@@ -19,7 +19,7 @@ import { Home as HomeIcon, LayoutGrid } from 'lucide';
 
 /** The prototype is static: every press and keystroke sends one message that changes nothing. */
 export const ProposalMessage = UiSchema.TaggedEnum({ Pressed: {} });
-export type ProposalMessageType = typeof ProposalMessage.Type;
+type ProposalMessageType = typeof ProposalMessage.Type;
 export type ProposalH = Html.H<ProposalMessageType>;
 export type Content = View.Input<ProposalMessageType>;
 export const press = ProposalMessage.Pressed();

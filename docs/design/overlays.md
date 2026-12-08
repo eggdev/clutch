@@ -58,23 +58,21 @@ AlertDialog(h, {
   open: model.confirming,
   onOpenChange: (open) => Message.ChangedConfirm({ open }),
   view: (d) =>
-    d
-      .content()
-      ?.children(
-        AlertDialogHeader(h).children(
-          d.title().children('Delete this space?'),
-          d.description().children('Its 12 notes are deleted for every member.'),
-        ),
-        AlertDialogFooter(h).children(
-          d.cancel().children('Cancel'),
-          Button(h, {
-            label: 'Delete space',
-            variant: 'destructive',
-            loading: model.deleting,
-            onPress: Message.ConfirmedDelete(),
-          }),
-        ),
+    d.content()?.children(
+      AlertDialogHeader(h).children(
+        d.title().children('Delete this space?'),
+        d.description().children('Its 12 notes are deleted for every member.'),
       ),
+      AlertDialogFooter(h).children(
+        d.cancel().children('Cancel'),
+        Button(h, {
+          label: 'Delete space',
+          variant: 'destructive',
+          loading: model.deleting,
+          onPress: Message.ConfirmedDelete(),
+        }),
+      ),
+    ),
 });
 
 // Incorrect: d.action() closes at once and is styled primary, so "Delete" looks safe and the dialog hides before the server answers.

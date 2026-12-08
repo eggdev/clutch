@@ -58,7 +58,7 @@ function noteMenu(h: ProposalH, note: Note) {
 }
 
 /** Read-only rows: a title that wraps, the time it was edited, and one menu of actions. */
-export function noteRows(h: ProposalH, rows: ReadonlyArray<Note> = notes) {
+function noteRows(h: ProposalH, rows: ReadonlyArray<Note> = notes) {
   return List(h)
     .attr('aria-label', `Notes in ${current.name}`)
     .children(

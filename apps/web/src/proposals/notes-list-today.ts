@@ -49,27 +49,25 @@ function spacesPanel(h: ProposalH) {
                     : 'min-w-0 grow basis-28 text-fg',
                 )
                 .children(space.name),
-              h.div
-                .class('flex gap-1')
-                .children(
-                  space.member
-                    ? [
-                        Button(h, {
-                          label: 'Open',
-                          variant: 'ghost',
-                          size: 'sm',
-                          disabled: here,
-                          onPress: press,
-                        }),
-                        Button(h, { label: 'Leave', variant: 'ghost', size: 'sm', onPress: press }),
-                      ]
-                    : Button(h, {
-                        label: 'Join',
-                        variant: 'secondary',
+              h.div.class('flex gap-1').children(
+                space.member
+                  ? [
+                      Button(h, {
+                        label: 'Open',
+                        variant: 'ghost',
                         size: 'sm',
+                        disabled: here,
                         onPress: press,
                       }),
-                ),
+                      Button(h, { label: 'Leave', variant: 'ghost', size: 'sm', onPress: press }),
+                    ]
+                  : Button(h, {
+                      label: 'Join',
+                      variant: 'secondary',
+                      size: 'sm',
+                      onPress: press,
+                    }),
+              ),
             );
         }),
       ),
@@ -127,33 +125,27 @@ export function today(h: ProposalH, width: Width, state: TodayState = 'list') {
   const screen = Screen(h)
     .class('@container')
     .children(
-      h.div
-        .class('flex flex-col gap-6 @xl:flex-row-reverse @xl:items-start @xl:gap-8')
-        .children(
-          h.section
-            .class('flex flex-col gap-4 @xl:min-w-0 @xl:flex-1')
-            .children(
-              h.div
-                .class('flex items-baseline justify-between gap-3')
-                .children(
-                  h.h1
-                    .class('text-heading font-semibold tracking-heading text-fg')
-                    .children(current.name),
-                  Badge(h, {
-                    label: countLabel(count),
-                    variant: 'outline',
-                    size: 'sm',
-                    className: 'tabular-nums',
-                  }),
-                ),
-              Card(h, { layout: 'row', size: 'sm' }).children(
-                TextField(h, { label: 'New note', value: '', onUpdate: typed }),
-                Button(h, { label: 'Add', variant: 'primary', size: 'sm', onPress: press }),
-              ),
-              body(h, state),
-            ),
-          h.aside.class('@xl:w-64 @xl:shrink-0').children(spacesPanel(h)),
+      h.div.class('flex flex-col gap-6 @xl:flex-row-reverse @xl:items-start @xl:gap-8').children(
+        h.section.class('flex flex-col gap-4 @xl:min-w-0 @xl:flex-1').children(
+          h.div.class('flex items-baseline justify-between gap-3').children(
+            h.h1
+              .class('text-heading font-semibold tracking-heading text-fg')
+              .children(current.name),
+            Badge(h, {
+              label: countLabel(count),
+              variant: 'outline',
+              size: 'sm',
+              className: 'tabular-nums',
+            }),
+          ),
+          Card(h, { layout: 'row', size: 'sm' }).children(
+            TextField(h, { label: 'New note', value: '', onUpdate: typed }),
+            Button(h, { label: 'Add', variant: 'primary', size: 'sm', onPress: press }),
+          ),
+          body(h, state),
         ),
+        h.aside.class('@xl:w-64 @xl:shrink-0').children(spacesPanel(h)),
+      ),
     );
   return shell(h, width, 'Overview', screen);
 }

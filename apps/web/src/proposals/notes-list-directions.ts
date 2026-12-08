@@ -34,20 +34,18 @@ import { composer, notesBody } from '@/src/proposals/notes-list-states';
 const shownCount = (state: State) => (state === 'list' ? notes.length : 0);
 
 function title(h: ProposalH, text: string, count?: number) {
-  return h.div
-    .class('flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1')
-    .children(
-      h.h1
-        .class('min-w-0 text-heading font-semibold tracking-heading break-words text-fg')
-        .children(text),
-      count !== undefined &&
-        Badge(h, {
-          label: countLabel(count),
-          variant: 'outline',
-          size: 'sm',
-          className: 'shrink-0 tabular-nums',
-        }),
-    );
+  return h.div.class('flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1').children(
+    h.h1
+      .class('min-w-0 text-heading font-semibold tracking-heading break-words text-fg')
+      .children(text),
+    count !== undefined &&
+      Badge(h, {
+        label: countLabel(count),
+        variant: 'outline',
+        size: 'sm',
+        className: 'shrink-0 tabular-nums',
+      }),
+  );
 }
 
 /** A: spaces are navigation, so they sit in a rail with the current one marked. */
@@ -204,18 +202,16 @@ export function overviewDirection(h: ProposalH, width: Width) {
   const screen = Screen(h)
     .class('@container')
     .children(
-      h.div
-        .class('flex items-center justify-between gap-3')
-        .children(
-          title(h, 'Spaces'),
-          Button(h, {
-            label: 'New space',
-            variant: 'primary',
-            size: 'sm',
-            icon: Plus,
-            onPress: press,
-          }),
-        ),
+      h.div.class('flex items-center justify-between gap-3').children(
+        title(h, 'Spaces'),
+        Button(h, {
+          label: 'New space',
+          variant: 'primary',
+          size: 'sm',
+          icon: Plus,
+          onPress: press,
+        }),
+      ),
       h.div
         .class('grid grid-cols-1 gap-4 @md:grid-cols-2')
         .children(spaces.map((space) => spaceCard(h, space))),
