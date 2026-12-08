@@ -387,8 +387,9 @@ out, and the command to run on the local CI host:
 with a blocking finding refuses the merge until a new head clears it.
 `merge` also refuses a visible change without [screens](#screens) of its head.
 
-The agent hooks refuse `gh pr merge`, `gh stack merge` and a call to a PR's
-merge API, so an agent cannot merge around these gates. From 2026-12-05 to
+The agent hooks refuse `gh pr merge`, `gh stack merge`, a PUT to a PR's merge
+API and a GraphQL merge mutation, so an agent does not merge around these gates
+by mistake. From 2026-12-05 to
 2026-12-07, five PRs merged that way while their agent review could not run.
 
 The owner is `automerge.owner` in `clutch.yaml`, else the

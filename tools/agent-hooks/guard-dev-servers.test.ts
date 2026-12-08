@@ -172,6 +172,9 @@ test('a direct merge of a pull request is refused, so every merge passes the gat
     'GH_TOKEN=x gh stack merge 68 --merge --yes',
     'cd /repo && gh api --method PUT repos/eggdev/clutch/pulls/411/merge',
     'gh api -X PUT repos/eggdev/clutch/pulls/411/merge -f merge_method=merge',
+    'curl --request PUT https://api.github.com/repos/eggdev/clutch/pulls/411/merge',
+    'gh api graphql -f query=\'mutation { mergePullRequest(input: {pullRequestId: "x"}) { clientMutationId } }\'',
+    'gh api graphql -f query=\'mutation { enablePullRequestAutoMerge(input: {pullRequestId: "x"}) { clientMutationId } }\'',
   ];
   expect(missed(merges, 'merge')).toEqual([]);
   for (const line of merges) {
@@ -186,8 +189,10 @@ test('a direct merge of a pull request is refused, so every merge passes the gat
     'mise exec -- bun run pr merge 72',
     "grep -n 'gh pr merge' docs/a.md",
     'gh api repos/eggdev/clutch/pulls/411/files',
-    // A read of whether the PR merged.
+    // A read of whether the PR merged, and a read of a PR through GraphQL.
     'gh api repos/eggdev/clutch/pulls/411/merge',
+    'curl https://api.github.com/repos/eggdev/clutch/pulls/411/merge',
+    'gh api graphql -f query=\'query { repository(owner: "eggdev", name: "clutch") { id } }\'',
   ]) {
     expect(directStart(line)).toBeNull();
   }
