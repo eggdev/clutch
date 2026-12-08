@@ -37,10 +37,11 @@ export default {
     ],
     // Drawer motion lasts 500 ms to track the full source drawer gesture.
     // Keep that one source-specific token above the general duration cap.
+    // Reduced motion sets it to zero, as it sets every speed token.
     'declaration-property-value-allowed-list': [
       {
         '/^--speed-(?!drawer$)/': [atMost350ms],
-        '--speed-drawer': [/^500ms$/u],
+        '--speed-drawer': [/^500ms$/u, /^0m?s$/u],
       },
       {
         message: (property: string, value: string) =>

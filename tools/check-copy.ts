@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
-import { formatFinding } from '@tools/findings';
+import { formatFinding, writeFindings } from '@tools/findings';
 import type { Finding } from '@tools/findings';
 import ts from 'typescript';
 import { parse } from 'yaml';
@@ -155,8 +155,8 @@ export async function checkCopy(root: string): Promise<Array<Finding>> {
 }
 
 if (import.meta.main) {
-  // It writes no findings file while it is observed: `validate --json` runs only blocking targets.
   const findings = await checkCopy(process.cwd());
+  writeFindings(process.cwd(), check, findings);
   if (findings.length > 0) {
     console.error(
       [
