@@ -81,6 +81,23 @@ const featureOf = (file: string) => /^features\/([^/]+)\//u.exec(file)?.[1];
 const isNative = (file: string) => /^(?:apps\/native|features\/[^/]+\/native)\//u.test(file);
 
 /**
+ * Why the capture refuses a change that touches only native screens, and how
+ * to show them by hand: the native journey on a leased device, its shots in
+ * the section, and a none line, which the gate reads, since the shots are not
+ * on the evidence ref.
+ */
+const nativeOnly = (visible: ReadonlyArray<string>) => {
+  const shown = visible.slice(0, 3).join(', ') + (visible.length > 3 ? ', …' : '');
+  return [
+    `The change touches only native screens (${shown}), and \`pr shots\` runs web journeys, which cannot show them. Show them from a device instead:`,
+    '1. Lease an iOS or Android device from the device pool, as the verify skill says (.agents/skills/verify/SKILL.md).',
+    '2. Run the native journey of each touched screen with `mise exec -- bun run journey --native <ios|android>`. Each `shot` step saves `<name>.png` in `test-results/journeys/native/runs/<time>-<platform>/<journey>/`.',
+    `3. Drag those PNGs into the ${sectionHeading} section of the PR body, and add the line \`Screens: none (native only: <journey> on <device>, shots above)\`.`,
+    `A change that a user cannot see writes \`Screens: none (<reason>)\` in the ${sectionHeading} section instead.`,
+  ].join('\n');
+};
+
+/**
  * The web journeys of `all` that show `visible`: those of each feature whose
  * folder a visible file is in, or of every feature when a visible file is
  * shared, such as app or design-system source. Only journeys that take a shot.
@@ -234,7 +251,7 @@ const label = { mobile: 'Phone', desktop: 'Desktop' } as const;
 
 /**
  * The `## Screens` section: for each screen, its phone and desktop shots in
- * light and dark, before and after. `before` names the shots whose baseline
+ * each appearance mode of the product, before and after. `before` names the shots whose baseline
  * exists at the merge base.
  */
 export function renderSection(section: {
@@ -296,7 +313,7 @@ export async function captureScreens(
   const web = visible.filter((file) => !isNative(file));
   if (web.length === 0) {
     return {
-      failed: `The change touches only native screens, and the capture runs web journeys, which cannot show them. Check the native screens on a device, and write \`Screens: none (native only: <what you checked>)\` in the ${sectionHeading} section.`,
+      failed: nativeOnly(visible),
     };
   }
   // Loaded only for a visible change, so a project's PR tools run without the journey kit.

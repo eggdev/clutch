@@ -20,7 +20,7 @@
 
 ## Screens
 
-<!-- `bun run pr open` fills this section when the change touches a file that a user can see, and `bun run pr shots <number>` fills it again after a later push. It shows each touched screen at phone and desktop widths, in light and dark, before and after. For a change with no visible effect, replace this comment with one line: `Screens: none (<reason>)`. `bun run pr merge` refuses a visible change with neither. -->
+<!-- `bun run pr open` fills this section when the change touches a file that a user can see, and `bun run pr shots <number>` fills it again after a later push. It shows each touched screen at phone and desktop widths, in each appearance mode of the product, before and after. For a change with no visible effect, replace this comment with one line: `Screens: none (<reason>)`. `bun run pr merge` refuses a visible change with neither. -->
 
 ## One-way doors
 

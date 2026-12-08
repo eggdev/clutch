@@ -86,11 +86,24 @@ review. See
 
 A change that a user can see shows its screens. `pr open` runs the touched
 features' journeys and writes each touched screen into the PR body. The body
-shows phone and desktop widths, light and dark, before and after.
-`pr shots <number>` captures them again after a push. A change with no visible
-effect says `Screens: none (<reason>)`. `pr merge` refuses a visible change
-with neither. See
-[screens](../../.agents/skills/deliver/references/pull-requests.md#screens).
+shows phone and desktop widths in each appearance mode of the product, before
+and after. A theme with a dark palette of its own shows light and dark; a
+theme that looks the same in both shows one mode. `pr shots <number>` captures
+them again after a push. A change with no visible effect says
+`Screens: none (<reason>)`. `pr merge` refuses a visible change with neither.
+See [screens](../../.agents/skills/deliver/references/pull-requests.md#screens).
+
+The capture runs web journeys only, so it refuses a change that touches only
+native screens, and says how to show them. Lease an iOS or Android device from
+the [device pool](./setup/native.md#the-device-pool), as the
+[verify skill](../../.agents/skills/verify/SKILL.md) says. Run the native
+journey of each touched screen with
+`mise exec -- bun run journey --native <ios|android>`. Each `shot` step saves
+`<name>.png` in `test-results/journeys/native/runs/<time>-<platform>/<journey>/`.
+Drag those PNGs into the PR's `## Screens` section, and add the line
+`Screens: none (native only: <journey> on <device>, shots above)`, which the
+gate reads. A native change that a user cannot see writes
+`Screens: none (<reason>)` alone.
 
 A UI review produces findings. The agent fixes confirmed defects inside the
 brief and rechecks their behavior. Unrelated improvements stay in the queue.

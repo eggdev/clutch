@@ -109,15 +109,13 @@ test('the bottom of a stack merges plainly at its pinned head, as #371 did under
 });
 
 test('merge refuses a PR in the middle of a stack, or one GitHub refuses for its stack', async () => {
-  const bottomFirst =
-    'Merge the bottom PR of the stack first; GitHub retargets the next one to main.';
   const middle = mergingWithFinding([], [openPr('17', headSha, { baseRefName: 'cl-026' })]);
   for (const args of [
     ['merge', '17'],
     ['merge', '17', '--owner'],
   ]) {
     await expect(runPr(args, middle.run, noWrite, fakeClock(), fakeShip().after)).rejects.toThrow(
-      `#17 is stacked on cl-026. ${bottomFirst}`,
+      '#17 is stacked on cl-026. Merge the PR of cl-026 first, then point #17 at main with `gh pr edit 17 --base main`.',
     );
   }
   const refused = mergingWithFinding(
@@ -126,7 +124,9 @@ test('merge refuses a PR in the middle of a stack, or one GitHub refuses for its
   );
   await expect(
     runPr(['merge', '17', '--owner'], refused.run, noWrite, fakeClock(), fakeShip().after),
-  ).rejects.toThrow(`GitHub refuses #17 as part of a stack. ${bottomFirst}`);
+  ).rejects.toThrow(
+    'GitHub refuses #17 as part of a stack: it merges each PR of a linked stack, the bottom one too, only through its asynchronous merge API, which does not pin the checked head. Unlink the stack with `gh stack unstack` on one of its branches, then merge its PRs from the bottom up. After each merge, point the next PR at main with `gh pr edit <next> --base main`.',
+  );
   for (const gh of [middle, refused]) {
     expect(gh.calls.some((call) => call.startsWith('gh stack'))).toBe(false);
   }
