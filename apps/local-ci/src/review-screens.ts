@@ -56,6 +56,18 @@ export async function fetchRef(repo: string, token: string, mirror: string, ref:
   }
 }
 
+/**
+ * A screen of the evidence tree: `<head folder>/<feature>/<name>.png`, where
+ * each part starts with a letter, a digit, `_` or `-`. So no part is `.` or
+ * `..`, and a write stays inside the review directory. Anything else is null.
+ */
+export function shotOf(folder: string, file: string) {
+  const match = /^([\w-][\w.-]*)\/([\w-][\w.-]*)\/([\w-][\w.-]*\.png)$/u.exec(file);
+  return match && match[1] === folder && match[2] && match[3]
+    ? { file, feature: match[2], name: match[3] }
+    : null;
+}
+
 export type ScreensInput = {
   /** The changed files that a user can see. */
   visible: Array<string>;
@@ -115,7 +127,7 @@ export async function prepareScreens(options: {
     fetched && ref
       ? await text(['--git-dir', mirror, 'ls-tree', '-r', '--name-only', ref, '--', `${folder}/`])
       : null;
-  const shots = (listed ?? '').split('\n').filter((name) => /^[\w./-]+\.png$/u.test(name));
+  const shots = (listed ?? '').split('\n').flatMap((name) => shotOf(folder, name) ?? []);
   const write = async (local: string, bytes: Uint8Array) => {
     await mkdir(path.dirname(path.join(work, local)), { recursive: true });
     await writeFile(path.join(work, local), bytes);
@@ -124,7 +136,7 @@ export async function prepareScreens(options: {
   // The caps count head screens; each one brings its base baseline along.
   let kept = 0;
   let dropped = 0;
-  for (const file of shots) {
+  for (const { file, feature, name } of shots) {
     const bytes = await gitBytes(['--git-dir', mirror, 'cat-file', 'blob', `${ref}:${file}`]);
     if (bytes === null) {
       continue;
@@ -134,10 +146,9 @@ export async function prepareScreens(options: {
       continue;
     }
     kept += 1;
-    // <feature>/<file>: the committed baseline of the same screen at the base is the before shot.
-    const shot = path.relative(folder, file);
+    // The committed baseline of the same screen at the base is the before shot.
+    const shot = `${feature}/${name}`;
     await write(path.join('screens/head', shot), bytes);
-    const [feature = '', name = ''] = shot.split('/');
     const baseline = await gitBytes([
       '--git-dir',
       mirror,

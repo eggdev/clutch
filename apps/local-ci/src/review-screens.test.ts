@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 
-import { craftPrompt, prepareScreens } from '@/review-screens';
+import { craftPrompt, prepareScreens, shotOf } from '@/review-screens';
 
 let dir = '';
 beforeEach(async () => {
@@ -198,4 +198,25 @@ test('the cap counts head screens, each with its base baseline, and names what i
   expect(screens.filter((file) => file.startsWith('screens/head/'))).toHaveLength(48);
   expect(screens.filter((file) => file.startsWith('screens/base/'))).toHaveLength(48);
   expect(input?.dropped).toBe(2);
+});
+
+test('a screen name with a dot segment, another head or the wrong depth is not a screen', () => {
+  const folder = 'aaaaaaaaaaaa';
+  expect(shotOf(folder, `${folder}/notes/home-mobile-light.png`)).toEqual({
+    file: `${folder}/notes/home-mobile-light.png`,
+    feature: 'notes',
+    name: 'home-mobile-light.png',
+  });
+  for (const file of [
+    `${folder}/../outside.png`,
+    `${folder}/notes/../../outside.png`,
+    `${folder}/../notes/x.png`,
+    `${folder}/notes/..png`,
+    `${folder}/notes/home.txt`,
+    `${folder}/home-mobile-light.png`,
+    `bbbbbbbbbbbb/notes/home-mobile-light.png`,
+    `${folder}/notes/deeper/home.png`,
+  ]) {
+    expect(shotOf(folder, file)).toBeNull();
+  }
 });
