@@ -107,7 +107,9 @@ note findings stay visible for the author to answer. The status and journal link
 to the summary; the deterministic weaker-journey gate still applies.
 
 Retry with `local-ci rerun <owner>/<repo>#<number> agent-review`; new heads run
-automatically. Visual screenshot review remains a known gap: the former separate
+automatically. `pr merge` refuses a head whose review is missing, still pending
+or ended in an error, and names that rerun. The owner's word does not lift it.
+Visual screenshot review remains a known gap: the former separate
 visual-model stages are outside this source-diff check.
 [CL-962](../../.clutch/issues/CL-962.md) tracks restoring that coverage.
 

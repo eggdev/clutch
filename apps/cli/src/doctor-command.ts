@@ -67,9 +67,9 @@ function rulesetFindings(states: Array<RulesetState> | string) {
     }));
 }
 
-/** The verification gate of `bun run pr open`. observe is the default. */
+/** The verification gate of `bun run pr open`. enforce is the default. */
 const gateLine = (config?: ClutchConfig) =>
-  `Verification gate: ${config?.verification?.gate ?? 'observe'}`;
+  `Verification gate: ${config?.verification?.gate ?? 'enforce'}`;
 
 /** Gives local detections a GitHub probe only when remote checking was requested. */
 async function detectCapabilities(
