@@ -84,7 +84,9 @@ verification:
 # What bun run pr merge does with a PR that changes a file a user can see and shows no
 # screens of its head: off, observe or enforce. bun run pr shots captures them, and
 # "Screens: none (<reason>)" answers a change with no visible effect. paths and exclude
-# take globs; the defaults are in tools/github/screens-gate.ts. See
+# take globs; the defaults are in tools/github/screens-gate.ts. modes names the
+# appearance modes that snap captures; without it, the theme decides, and this
+# theme has one palette, so the screens are dark only. See
 # .agents/skills/deliver/references/pull-requests.md#screens.
 screens:
   gate: enforce

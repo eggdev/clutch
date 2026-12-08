@@ -9,7 +9,9 @@ import { flush, measureOf } from '@repo/journeys/testing/measure';
 /**
  * The screenshot check of web journeys. A journey calls `snap(page, 'name')` at
  * a stable point. It captures the page on the device of the run, in each
- * scheme. Each device keeps its own baseline: the Phone project is `mobile`,
+ * appearance mode of the product, which the project's `metadata.schemes` names:
+ * both schemes for a theme with a dark palette, one for a theme that looks the
+ * same in both. Each device keeps its own baseline: the Phone project is `mobile`,
  * the Tablet project is `tablet` and the Desktop project is `desktop`. In CI it compares each shot
  * with its committed baseline,
  * `<journey folder>/__screenshots__/<name>-<width>-<scheme>.png`, fails on a
@@ -110,6 +112,26 @@ async function setScheme(page: Page, scheme: Scheme) {
   );
 }
 
+/**
+ * The schemes of the run, from the project's `metadata.schemes`, which the
+ * Playwright config reads from the product. Both when a config sets none.
+ */
+function schemesOf(info: ReturnType<typeof test.info>): ReadonlyArray<Scheme> {
+  const configured: unknown = info.project.metadata?.['schemes'];
+  if (configured === undefined) {
+    return schemes;
+  }
+  const found = schemes.filter(
+    (scheme) => Array.isArray(configured) && configured.includes(scheme),
+  );
+  if (!Array.isArray(configured) || found.length === 0 || found.length !== configured.length) {
+    throw new Error(
+      `The Playwright project ${info.project.name} sets metadata.schemes to ${JSON.stringify(configured)}. List light, dark or both. Run journeys with \`mise exec -- bun run journey\`.`,
+    );
+  }
+  return found;
+}
+
 /** The width name of the run's device, from the project's `metadata.width`. */
 function widthOf(info: ReturnType<typeof test.info>): Width {
   const width: unknown = info.project.metadata?.['width'];
@@ -132,7 +154,7 @@ async function shoot(page: Page, name: string, options: SnapOptions) {
     "document.documentElement.classList.contains('dark')",
   );
   try {
-    for (const scheme of schemes) {
+    for (const scheme of schemesOf(info)) {
       await setScheme(page, scheme);
       await page.evaluate('document.fonts.ready.then(() => true)');
       const file = shotName(name, width, scheme);
@@ -180,7 +202,7 @@ async function shoot(page: Page, name: string, options: SnapOptions) {
 }
 
 /**
- * Captures the page on the run's device in each scheme, then puts the scheme
+ * Captures the page on the run's device in each appearance mode, then puts the scheme
  * back, so the journey goes on as before. A layout shift during the snap does
  * not count toward the budget, because the snap makes it, not the app.
  */
