@@ -75,7 +75,7 @@ export function motionOf(
 /**
  * Reads the box of `element` on every animation frame, from a settled box
  * until `interaction` has resolved, no animation runs on the element or an
- * ancestor, and the box has kept still for 6 frames, or for 6 s at most.
+ * ancestor, and the box has kept still for 6 frames. A box that never settles fails.
  */
 async function sampleMotion(element: Locator, interaction: () => Promise<void>) {
   const handle = await element.elementHandle();
@@ -85,7 +85,7 @@ async function sampleMotion(element: Locator, interaction: () => Promise<void>) 
   // Returns once the box has kept still for 3 frames, so the motion starts from a settled box.
   await handle.evaluate((node) => {
     const frames: Array<MotionFrame> = [];
-    const { promise, resolve } = Promise.withResolvers<Array<MotionFrame>>();
+    const { promise, resolve, reject } = Promise.withResolvers<Array<MotionFrame>>();
     const started = Promise.withResolvers<null>();
     const state = { done: false, result: promise };
     Reflect.set(window, '__clutchMotion', state);
@@ -107,13 +107,18 @@ async function sampleMotion(element: Locator, interaction: () => Promise<void>) 
       const keys = ['x', 'y', 'width', 'height'] as const;
       calm = last && keys.every((key) => Math.abs(frame[key] - last[key]) < 0.01) ? calm + 1 : 0;
       frames.push(frame);
-      if (!ready && ((calm >= 3 && !running()) || now - start > 3000)) {
+      if (!ready && calm >= 3 && !running()) {
         ready = true;
         frames.splice(0, frames.length - 1);
         started.resolve(null);
+      } else if (!ready && now - start > 3000) {
+        started.reject(new Error('The element kept moving for 3 s before the motion.'));
+        return;
       }
-      if ((state.done && calm >= 6 && !running()) || now - start > 6000) {
+      if (state.done && calm >= 6 && !running()) {
         resolve(frames);
+      } else if (now - start > 6000) {
+        reject(new Error('The element did not settle within 6 s of the motion.'));
       } else {
         requestAnimationFrame(tick);
       }

@@ -107,7 +107,6 @@ async function runEmail(step: EmailStep, page: Page, identity: RunIdentity, appU
   }
 }
 
-/** Runs one step on its page. */
 /** Proves a motion step, and keeps its numbers in the measures. */
 async function runMotion(step: Extract<Step, { do: 'motion' }>, page: Page) {
   const element = locate(page, step.target);
@@ -120,6 +119,7 @@ async function runMotion(step: Extract<Step, { do: 'motion' }>, page: Page) {
   recordMotion(page, report);
 }
 
+/** Runs one step on its page. */
 async function runStep(
   step: Exclude<Step, EmailStep | Extract<Step, { do: 'motion' }>>,
   pageOf: (device: Device) => Promise<Page>,
