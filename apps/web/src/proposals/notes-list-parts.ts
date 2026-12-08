@@ -32,6 +32,8 @@ export type Space = {
   readonly member: boolean;
   /** The title of the space's newest note. */
   readonly latest: string;
+  /** False for a space this device has never opened, so it holds none of its notes. */
+  readonly opened?: boolean;
 };
 export type Note = { readonly id: string; readonly title: string; readonly edited: string };
 
@@ -58,6 +60,7 @@ export const spaces: ReadonlyArray<Space> = [
     member: true,
     latest: '',
   },
+  { id: 'research', name: 'Product research', notes: 9, member: true, latest: '', opened: false },
   { id: 'hiring', name: 'Support hiring', notes: 2, member: false, latest: 'Interview loop' },
 ];
 export const current = spaces[1] ?? {
@@ -68,7 +71,7 @@ export const current = spaces[1] ?? {
   latest: '',
 };
 /** The space you are not in, for the "not joined" state. */
-export const outside = spaces[4] ?? {
+export const outside = spaces[5] ?? {
   id: 'hiring',
   name: 'Support hiring',
   notes: 2,

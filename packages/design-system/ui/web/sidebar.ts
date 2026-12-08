@@ -51,23 +51,13 @@ export const SidebarGroupLabel = <M>(h: Html.H<M>, options: SidebarGroupLabelOpt
  */
 export const SidebarItem = <M>(h: Html.H<M>, options: SidebarItemOptions<M>) => {
   const { icon, label, active, collapsed, onPress } = options;
-  const item = h.button
-    .attrs({
-      type: 'button',
-      'aria-label': label,
-      'aria-current': active ? 'page' : undefined,
-    })
-    .class(
-      stylex.props(
-        sidebar.item,
-        active ? sidebar.itemActive : sidebar.itemIdle,
-        collapsed && sidebar.itemCollapsed,
-      ).className,
-      options.className,
-    );
-  const keyed = options.key === undefined ? item : item.key(options.key);
-  const pressable = onPress === undefined ? keyed : keyed.on('click', onPress);
-  return pressable.children(
+  const { className } = stylex.props(
+    sidebar.item,
+    active ? sidebar.itemActive : sidebar.itemIdle,
+    collapsed && sidebar.itemCollapsed,
+  );
+  const current = active ? 'page' : undefined;
+  const children = [
     icon
       ? h.span
           .key('icon')
@@ -83,5 +73,17 @@ export const SidebarItem = <M>(h: Html.H<M>, options: SidebarItemOptions<M>) => 
               .className,
           )
           .children(label),
-  );
+  ];
+  if (options.href !== undefined) {
+    const link = h.a
+      .attrs({ 'aria-label': label, 'aria-current': current, href: options.href })
+      .class(className, options.className);
+    const keyed = options.key === undefined ? link : link.key(options.key);
+    return (onPress === undefined ? keyed : keyed.on('click', onPress)).children(...children);
+  }
+  const item = h.button
+    .attrs({ type: 'button', 'aria-label': label, 'aria-current': current })
+    .class(className, options.className);
+  const keyed = options.key === undefined ? item : item.key(options.key);
+  return (onPress === undefined ? keyed : keyed.on('click', onPress)).children(...children);
 };

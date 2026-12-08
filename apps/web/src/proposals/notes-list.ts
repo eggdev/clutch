@@ -45,13 +45,15 @@ const pick = <T extends string>(frame: string, ids: ReadonlyArray<T>, fallback: 
 const stateFrames: ReadonlyArray<State & TodayState> = ['list', 'empty', 'loading', 'error'];
 const composerFrames: ReadonlyArray<ComposerFrame> = [
   ...stateFrames,
+  'cold',
   'browse',
   'browse-none',
   'note',
   'rejected',
   'outside',
 ];
-const railFrames: ReadonlyArray<RailFrame> = [...stateFrames, 'outside', 'rejected'];
+const railFrames: ReadonlyArray<RailFrame> = [...stateFrames, 'cold', 'outside', 'rejected'];
+const cold: FrameSpec = ['Error, never loaded', 'phone', 'cold'];
 const overviewFrames: ReadonlyArray<OverviewFrame> = [
   'list',
   'loading',
@@ -59,6 +61,7 @@ const overviewFrames: ReadonlyArray<OverviewFrame> = [
   'space',
   'space-empty',
   'space-rejected',
+  'space-cold',
   'space-outside',
 ];
 
@@ -92,7 +95,7 @@ const directions: ReadonlyArray<Direction> = [
     ],
     rows: [
       both('list'),
-      [...listStates, ['Not saved', 'phone', 'rejected'], ['Not joined', 'phone', 'outside']],
+      [...listStates, cold, ['Not saved', 'phone', 'rejected'], ['Not joined', 'phone', 'outside']],
     ],
     render: (h, width, frame) => railDirection(h, width, pick(frame, railFrames, 'list')),
   },
@@ -112,6 +115,7 @@ const directions: ReadonlyArray<Direction> = [
       both('note', 'Note open, '),
       [
         ...listStates,
+        cold,
         ['Not saved', 'phone', 'rejected'],
         ['Not joined', 'phone', 'outside'],
         ['Browse spaces', 'phone', 'browse'],
@@ -131,7 +135,7 @@ const directions: ReadonlyArray<Direction> = [
       ],
       [
         'Gives up',
-        'Every note sits one level deeper, so capture takes an extra press from the overview.',
+        'Every note sits one level deeper, so capture takes an extra press. Sizes show only for spaces opened on this device.',
       ],
     ],
     rows: [
@@ -141,6 +145,7 @@ const directions: ReadonlyArray<Direction> = [
         ['Overview loading', 'phone', 'loading'],
         ['Overview error', 'phone', 'error'],
         ['Empty space', 'phone', 'space-empty'],
+        ['Error, never loaded', 'phone', 'space-cold'],
         ['Not saved', 'phone', 'space-rejected'],
         ['Not joined', 'phone', 'space-outside'],
       ],

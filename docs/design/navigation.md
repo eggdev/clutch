@@ -27,7 +27,8 @@ Tabs never change the job. Because: a tab that opens a different job hides navig
 The shell's `Sidebar` lives in `apps/web/src/app.ts`. A feature adds a `SidebarItem` there, and never renders its own sidebar.
 
 - Parts: `Sidebar`, `SidebarHeader`, `SidebarTitle`, `SidebarContent`, `SidebarGroup`, `SidebarGroupLabel`, `SidebarItem` and `SidebarFooter`.
-- `SidebarItem` takes `key`, `icon`, `label`, `active`, `collapsed`, `wrap` and `onPress`. It renders a `button` with `aria-current="page"` when `active`.
+- `SidebarItem` takes `key`, `icon`, `label`, `active`, `collapsed`, `wrap`, `href` and `onPress`. It sets `aria-current="page"` when `active`.
+- A destination that is a route passes `href`, so the item is a link that opens in a new tab. Without `href` it is a `button`.
 - `wrap: true` lets a long label wrap instead of ending in an ellipsis. Pass it for names a user types, such as space names, which can start alike.
 - `SidebarGroup` takes `spaced: true` to set a group apart from the one above.
 - `Sidebar` takes `collapsed` for a `4rem` icon rail, and `framed` for a sidebar inside a page.

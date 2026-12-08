@@ -21,7 +21,8 @@ import type { Content, Note, ProposalH, Space } from '@/src/proposals/notes-list
 import { countLabel, current, notes, press, typed } from '@/src/proposals/notes-list-parts';
 
 /** The states of a list of notes. */
-export type State = 'list' | 'empty' | 'loading' | 'error';
+/** `cold` is a first load that failed: the device holds none of the space's notes. */
+export type State = 'list' | 'empty' | 'loading' | 'error' | 'cold';
 
 /**
  * The count is the notes this device holds for the space, the rows the list
@@ -29,7 +30,7 @@ export type State = 'list' | 'empty' | 'loading' | 'error';
  * nothing on the device yet, leaves it unknown.
  */
 const shownCount = (state: State) => {
-  if (state === 'loading') {
+  if (state === 'loading' || state === 'cold') {
     return null;
   }
   return state === 'empty' ? 0 : notes.length;
@@ -199,6 +200,19 @@ export function notesBody(h: ProposalH, state: State, shape: 'list' | 'items' = 
     }
     case 'loading': {
       return loadingRows(h, shape, 'Loading notes');
+    }
+    case 'cold': {
+      // Nothing is on the device yet, so no count, no list and never an empty state.
+      return h.div.class('flex flex-col items-start gap-3').children(
+        Alert(h, {
+          variant: 'destructive',
+          size: 'sm',
+          icon: CircleAlert,
+          title: `Could not get the notes in ${current.name}`,
+          description: 'Check your connection, then try again.',
+        }),
+        Button(h, { label: 'Try again', variant: 'secondary', size: 'sm', onPress: press }),
+      );
     }
     case 'error': {
       // A failed read keeps the notes this device holds, so a note added now still shows.

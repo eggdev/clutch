@@ -39,6 +39,16 @@ import {
 } from '@/src/proposals/notes-list-states';
 
 function spaceItem(h: ProposalH, candidate: Space) {
+  if (candidate.member && candidate.opened === false) {
+    // The device holds none of this space's notes, so it shows no size it cannot prove.
+    return Item(h, {
+      title: candidate.name,
+      wrap: true,
+      subtitle: 'Open it to see its notes',
+      trailing: Icon(h, { icon: ChevronRight, size: 16 }),
+      element: h.a.attr('href', `#space-${candidate.id}`),
+    }).key(candidate.id);
+  }
   return candidate.member
     ? Item(h, {
         title: candidate.name,
@@ -61,6 +71,7 @@ function spaceItem(h: ProposalH, candidate: Space) {
 
 /** C's frames: the overview in each state, then one space's notes. */
 export type OverviewFrame =
+  | 'space-cold'
   | 'space-outside'
   | 'list'
   | 'loading'
@@ -145,8 +156,19 @@ export function overviewDirection(h: ProposalH, width: Width, frame: OverviewFra
   if (frame === 'space-outside') {
     return shell(h, width, 'Notes', outsideScreen(h));
   }
-  if (frame === 'space' || frame === 'space-empty' || frame === 'space-rejected') {
-    const state: State = frame === 'space-empty' ? 'empty' : 'list';
+  if (
+    frame === 'space' ||
+    frame === 'space-empty' ||
+    frame === 'space-rejected' ||
+    frame === 'space-cold'
+  ) {
+    const states: Record<typeof frame, State> = {
+      space: 'list',
+      'space-empty': 'empty',
+      'space-rejected': 'list',
+      'space-cold': 'cold',
+    };
+    const state = states[frame];
     return shell(h, width, 'Notes', spaceScreen(h, width, state, frame === 'space-rejected'));
   }
   return shell(h, width, 'Notes', overview(h, frame));

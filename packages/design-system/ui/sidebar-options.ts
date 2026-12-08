@@ -25,5 +25,7 @@ export type SidebarItemOptions<M> = SidebarClassOptions & {
   readonly wrap?: boolean | undefined;
   readonly active?: boolean | undefined;
   readonly collapsed?: boolean | undefined;
+  /** The route it opens. Given, the item is a link, so it opens in a new tab and can be shared. */
+  readonly href?: string | undefined;
   readonly onPress?: M | undefined;
 };
