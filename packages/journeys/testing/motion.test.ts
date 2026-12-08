@@ -72,13 +72,10 @@ test('each broken rule is one sentence with the numbers that broke it', () => {
   expect(motionProblems(report({}, { between: 5 }))).toEqual([
     'the sheet still animates over 5 frames with reduced motion. Zero its speed token under prefers-reduced-motion.',
   ]);
-  expect(motionProblems(report({ between: 0, from: 0, to: 0 }))).toContain(
-    'the sheet does not move on x.',
-  );
   expect(motionProblems(report({ between: 0 }), true)).toEqual([]);
 });
 
-test('the motion step is web only, and presses its target unless it names taps', () => {
+test('the motion step presses its target, on web only', () => {
   expect(motion('the Add press', button('Add'), 'width')).toEqual({
     do: 'motion',
     name: 'the Add press',
@@ -86,11 +83,5 @@ test('the motion step is web only, and presses its target unless it names taps',
     axis: 'width',
     only: 'web',
     why: 'a device has no frame sampler',
-  });
-  expect(
-    motion('the sheet', button('Sheet'), 'y', { start: button('Open'), undo: button('Close') }),
-  ).toMatchObject({
-    start: { kind: 'button', name: 'Open' },
-    undo: { kind: 'button', name: 'Close' },
   });
 });

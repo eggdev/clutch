@@ -89,9 +89,6 @@ export type Step = Common &
         /** The element that moves. */
         readonly target: Target;
         readonly axis: MotionAxis;
-        /** Taps that start and undo the motion. With none, the step presses and holds the target. */
-        readonly start?: Target;
-        readonly undo?: Target;
         readonly only: 'web';
         readonly why: string;
       }

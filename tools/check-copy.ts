@@ -27,48 +27,44 @@ export type CopyRule = {
   readonly whole?: boolean;
 };
 
-export type CopyRules = {
+type CopyRules = {
   readonly paths: ReadonlyArray<string>;
   readonly skip: ReadonlyArray<string>;
   readonly rules: ReadonlyArray<CopyRule>;
 };
 
-const words = (text: string) => text.trim().replaceAll(/\s+/gu, ' ').toLowerCase();
+const said = (text: string) => text.trim().replaceAll(/\s+/gu, ' ').toLowerCase();
 const escape = (text: string) => text.replaceAll(/[.*+?^${}()|[\]\\]/gu, String.raw`\$&`);
 
 /** Throws with the file and the fix when a rules file has a bad field. */
 function readRules(file: string, text: string): CopyRules {
-  const data: unknown = parse(text) ?? {};
+  const data: Record<string, unknown> | null = parse(text);
   const fail = (problem: string): never => {
     throw new Error(`${file}: ${problem}`);
   };
-  if (typeof data !== 'object' || data === null || Array.isArray(data)) {
-    return fail('holds no mapping. Give it `paths`, `skip` or `rules`.');
-  }
   const list = (key: string): Array<unknown> => {
-    const value: unknown = Reflect.get(data, key) ?? [];
+    const value = data?.[key] ?? [];
     return Array.isArray(value) ? value : fail(`\`${key}\` is a list.`);
   };
-  const globs = (key: string) =>
-    list(key).map((item) => (typeof item === 'string' ? item : fail(`each \`${key}\` is a glob.`)));
-  const rules = list('rules').map((item, index): CopyRule => {
-    const field = (key: string) => {
-      const value: unknown =
-        typeof item === 'object' && item !== null ? Reflect.get(item, key) : '';
-      return typeof value === 'string' && value.trim()
-        ? value
-        : fail(`rule ${index + 1} needs \`${key}\` as text.`);
-    };
-    const whole: unknown =
-      typeof item === 'object' && item !== null ? Reflect.get(item, 'whole') : undefined;
-    const rule = {
-      phrase: field('phrase'),
-      reason: field('reason'),
-      use_instead: field('use_instead'),
-    };
-    return whole === true ? { ...rule, whole } : rule;
-  });
-  return { paths: globs('paths'), skip: globs('skip'), rules };
+  const words = (value: unknown, where: string) =>
+    typeof value === 'string' && value.trim() ? value : fail(`${where} as text.`);
+  const field = (item: unknown, key: string, index: number) =>
+    words(
+      typeof item === 'object' && item ? Reflect.get(item, key) : '',
+      `rule ${index + 1} needs \`${key}\``,
+    );
+  return {
+    paths: list('paths').map((item) => words(item, 'each `paths` entry is a glob')),
+    skip: list('skip').map((item) => words(item, 'each `skip` entry is a glob')),
+    rules: list('rules').map((item, index) => ({
+      phrase: field(item, 'phrase', index),
+      reason: field(item, 'reason', index),
+      use_instead: field(item, 'use_instead', index),
+      ...(typeof item === 'object' && item && Reflect.get(item, 'whole') === true
+        ? { whole: true }
+        : {}),
+    })),
+  };
 }
 
 /** The managed rules with the project's rules added, or the problem with a rules file. */
@@ -124,13 +120,13 @@ export function findCopy(
 ): Array<Finding> {
   const matchers = rules.map((rule) => ({
     rule,
-    pattern: new RegExp(String.raw`(?<![\w'])${escape(words(rule.phrase))}(?![\w'])`, 'u'),
+    pattern: new RegExp(String.raw`(?<![\w'])${escape(said(rule.phrase))}(?![\w'])`, 'u'),
   }));
   return copyStrings(file, content).flatMap(({ text, line }) => {
-    const said = words(text);
+    const copy = said(text);
     return matchers
       .filter(({ rule, pattern }) =>
-        rule.whole ? said.replace(/[.!…]+$/u, '') === words(rule.phrase) : pattern.test(said),
+        rule.whole ? copy.replace(/[.!…]+$/u, '') === said(rule.phrase) : pattern.test(copy),
       )
       .map(({ rule }) => ({
         id: `${check}/${rule.whole ? 'bare-phrase' : 'phrase'}`,

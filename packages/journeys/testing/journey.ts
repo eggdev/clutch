@@ -6,7 +6,7 @@ import type { Browser, BrowserContext, Page, WebSocketRoute } from '@playwright/
 import { accessible } from '@repo/journeys/testing/a11y';
 import { appInboxLink, arrived, cleanInbox } from '@repo/journeys/testing/inbox';
 import { coreOf, recordMotion } from '@repo/journeys/testing/measure';
-import { expectMotion, gestureOf } from '@repo/journeys/testing/motion';
+import { expectMotion, pressOf } from '@repo/journeys/testing/motion';
 import { ownOrganization } from '@repo/journeys/testing/organization';
 import { outcomes } from '@repo/journeys/testing/outcome';
 import { records, settled } from '@repo/journeys/testing/pool';
@@ -111,15 +111,11 @@ async function runEmail(step: EmailStep, page: Page, identity: RunIdentity, appU
 /** Proves a motion step, and keeps its numbers in the measures. */
 async function runMotion(step: Extract<Step, { do: 'motion' }>, page: Page) {
   const element = locate(page, step.target);
-  const taps =
-    step.start === undefined || step.undo === undefined
-      ? null
-      : { start: locate(page, step.start), undo: locate(page, step.undo) };
   const report = await expectMotion(page, {
     name: step.name,
     element,
     axis: step.axis,
-    ...gestureOf(page, element, taps),
+    ...pressOf(page, element),
   });
   recordMotion(page, report);
 }

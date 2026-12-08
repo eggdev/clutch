@@ -169,27 +169,12 @@ export function outcome(name: string, expected: OutcomeExpected): Step {
 }
 
 /**
- * Proves that `target` animates on `axis`: it lands where it ends with no
- * motion, moves one way, and jumps with reduced motion. With `taps`, it taps
- * `start` and then `undo`. With none, it presses and holds the target, as a
- * press feedback. A device has no frame sampler, so the step runs on web only.
- * See docs/contributing/end-to-end-testing.md#motion.
+ * Proves the press feedback of `target` on `axis`: it lands where it ends with
+ * no motion, moves one way, and jumps with reduced motion. Web only: a device
+ * has no frame sampler. See docs/contributing/end-to-end-testing.md#motion.
  */
-export function motion(
-  name: string,
-  target: Target,
-  axis: MotionAxis,
-  taps: { start: Target; undo: Target } | null = null,
-): Step {
-  return {
-    do: 'motion',
-    name,
-    target,
-    axis,
-    ...taps,
-    only: 'web',
-    why: 'a device has no frame sampler',
-  };
+export function motion(name: string, target: Target, axis: MotionAxis): Step {
+  return { do: 'motion', name, target, axis, only: 'web', why: 'a device has no frame sampler' };
 }
 
 /** The step, run on the second device. */
