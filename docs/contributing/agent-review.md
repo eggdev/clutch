@@ -136,7 +136,8 @@ The prompt names only changed paths of plain characters; the rest stay in
 `pr.diff`. At most 48 head screens of up to 4 MiB each go to the reviewer, each
 with its base baseline. When the
 caps leave screens out, the prompt says the set is incomplete. With no screens
-of the head, the review judges the craft from the diff alone. With
+of the head, the review judges the craft from the diff alone. When the
+evidence ref fails to fetch, the summary says the screens were not read. With
 `screens.gate: off` at the base, the review gets no craft pass at all.
 `pr merge` gates the missing screens; see
 [screens](../../.agents/skills/deliver/references/pull-requests.md#screens).
