@@ -7,7 +7,7 @@ Live samples are at `/gallery` in development.
 ## How to choose
 
 1. Find the job below. Use the product choice. A topic file holds its closed variant set and its examples.
-2. A module not named in this table is a specialty or template inventory. Check the inventory before you use it.
+2. A module not named in this table is a specialty, chart, AI or novelty component, or template inventory. Check the inventory before you use it.
 3. If no component fits, ask for a design proposal. Never build a one-off component in a feature.
 
 | Job                                    | Product choice                              | Topic                                 |
@@ -52,7 +52,9 @@ Live samples are at `/gallery` in development.
 
 ## Rules for the whole inventory
 
-- **Template inventory stays in the repository, outside the system.** Product code never imports it. It is every `block-*` and `ix-*` module, and the losing side of each duplicate below.
+- **Template inventory stays in the repository, outside the system.** Product code never imports it. It is every `block-*` and `ix-*` module, and nothing else.
+- **Every other module is in the system**, the showcase modules too: `advanced-*`, `aicss-*`, `studio-*` and the novelty set.
+- **The losing side of a duplicate** below stays in the system when it is not an `ix-*` module. Product code still never picks it.
 - **`block-*` modules are finished reference screens with sample data.** Read one before you design a screen, then build it from the system.
 - **A job that only an `ix-*` module does** needs a design proposal, such as a tree view or a reorderable list. The proposal brings a component into the system.
 - **A specialty component** below may be used when its job comes up. Read its options file first, because these have no topic file.
@@ -60,7 +62,7 @@ Live samples are at `/gallery` in development.
 
 ## Duplicates
 
-Product code composes from the left column. The right column is template inventory, outside the system.
+Product code composes from the left column, never the right. An `ix-*` module on the right is template inventory. The others stay in the system.
 
 | Use                     | Not in product code                   |
 | ----------------------- | ------------------------------------- |

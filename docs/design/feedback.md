@@ -57,7 +57,7 @@ A failed read says what failed and offers a retry: "Could not load notes." and a
 ## EmptyState
 
 Use `EmptyState` when a read worked and found nothing.
-`Empty` takes the same options and stays in the repository as template inventory, outside the system.
+`Empty` takes the same options. It stays in the system, but product code never picks it.
 `apps/web/src/app.ts` and `features/notes/web/notes-screen.ts` still render `Empty`. Do not copy them.
 `EmptyState` takes `title`, `description`, `icon` and `action`. It has no variant.
 
@@ -102,7 +102,7 @@ Never put an error that needs action in a toast. Because: it disappears before t
 
 The product toast is `Toast`. Raise one with `toast({ title, description })` from `@repo/design-system/ui/toast-store`.
 `Toaster(h)` draws the queued toasts. No toaster is mounted yet, so the first feature that raises a toast mounts `Toaster(h)` once in `apps/web/src/app.ts`.
-`Sonner` and its `sonner-store` are template inventory, outside the system. Because: one product has one toast style.
+`Sonner` and its `sonner-store` stay in the system, but product code never uses them. Because: one product has one toast style.
 
 ```ts
 // Incorrect: from apps/web/src/gallery-toaster.ts. An error that needs action, in a toast, with copy that says nothing.
@@ -124,5 +124,5 @@ toast({
 | ------------ | ------------------- | ------------------------------------------------------------------ |
 | `Skeleton`   | `IxSkeletonSwap`    | A gallery study of a swap with no shift. Size the Skeleton instead |
 | `Progress`   | `IxProgressBar`     | A gallery study with its own label row                             |
-| `EmptyState` | `Empty`             | Template inventory, outside the system                             |
+| `EmptyState` | `Empty`             | One empty state per product. `Empty` stays in the system           |
 | `Toast`      | `Sonner`            | One toast style per product                                        |

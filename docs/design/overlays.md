@@ -33,7 +33,7 @@ A link preview on hover is `HoverCard`. Never put information only there, becaus
 
 ## Duplicates
 
-Product code uses the left column. The right column is template inventory, outside the system.
+Product code uses the left column. An `ix-*` module on the right is template inventory, outside the system. `Menu` and `GooeyDropdown` stay in the system, but product code never picks them.
 
 | Use             | Not in product code                   | When the other applies                                                |
 | --------------- | ------------------------------------- | --------------------------------------------------------------------- |

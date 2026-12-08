@@ -1,6 +1,6 @@
 # Component inventory
 
-Every module in `packages/design-system/ui/web/`, grouped by kind. The [chooser](./components.md) says which one a job takes, and which modules are template inventory.
+Every module in `packages/design-system/ui/web/`, grouped by kind. The [chooser](./components.md) says which one a job takes. Only the interaction studies (`ix-*`) and the reference blocks (`block-*`) are template inventory, outside the system. Every other group is in the system.
 
 **Core**, documented in the topic files:
 
