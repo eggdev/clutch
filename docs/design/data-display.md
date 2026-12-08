@@ -1,0 +1,146 @@
+# Lists, tables, badges and data
+
+Source of truth: [list.ts](../../packages/design-system/ui/web/list.ts), [item-options.ts](../../packages/design-system/ui/item-options.ts), [data-table-options.ts](../../packages/design-system/ui/data-table-options.ts), [table.ts](../../packages/design-system/ui/web/table.ts) and [options.ts](../../packages/design-system/ui/options.ts).
+
+## Choose the collection
+
+```text
+Does each row compare 3 or more values in columns?
+ ├── Sorting, search, selection or paging on the device -> DataTable
+ ├── Paged by the server, with number or currency columns -> DataGrid
+ └── Static rows with custom cells -> Table parts
+Is each row one thing with a title, and pressing the row opens it?
+ └── Yes -> ItemList with Item
+Does each row hold its own controls, such as an inline editor or row buttons?
+ └── Yes -> List with ListItem
+Is it a handful of metrics?
+ └── Yes -> StatCard in a grid
+Is it events in time order?
+ └── Yes -> Timeline
+```
+
+A list that can pass 50 rows renders through `VirtualList` from `effect/ui/kit`, as `features/notes/web/notes-screen.ts` does.
+Because: the device then draws only the rows in view.
+
+## List and ListItem
+
+A bordered, rounded `ul` on `bg-surface`, with a hairline between rows. It has no options and no states of its own.
+Give the `List` an `aria-label`. Style the row's hover and current state with classes.
+
+```ts
+// Correct: from features/notes/web/notes-screen.ts. Each row is a note's inline editor.
+list
+  .list(List(h).attr('aria-label', 'Notes'))
+  .children(
+    list.items.map((index) =>
+      list
+        .item({ element: ListItem(h).key(id), index })
+        .children(NoteRow(h, { key: id, props: { id } })),
+    ),
+  );
+
+// Incorrect: navigation as rows with "Open" buttons. Use SidebarItem, or Item with onPress.
+List(h).children(
+  ListItem(h).children(
+    Text(h).children('General'),
+    Button(h, { label: 'Open', variant: 'ghost', size: 'sm' }),
+  ),
+);
+```
+
+`features/notes/web/spaces-panel.ts` still renders spaces as rows with "Open" buttons.
+The open proposal [notes-list](./proposals/notes-list.md) replaces it. Do not copy it.
+
+## Item and ItemList
+
+Use `Item` for a row that is one thing and opens on press. Use `List` when the row holds controls.
+`Item` takes `title`, `subtitle`, `leading`, `trailing`, `onPress` and `element`.
+With `onPress` it renders a real button, with hover and pressed states. `interactive` defaults to `true`.
+
+```ts
+// Correct: from packages/design-system/ui/web/inline-citations.ts
+ItemList(h).children(
+  refs.map((ref) =>
+    Item(h, {
+      title: ref.label,
+      subtitle: ref.host,
+      leading: badge(h, ref.n),
+      element: source(h, ref),
+      onPress: options.onOpen?.(ref),
+    }).key(`ref-${ref.n}`),
+  ),
+);
+```
+
+## DataTable, DataGrid and Table
+
+- **DataTable:** typed rows with `columns`, `data`, `pageSize`, `searchable` and `selectable`. A column takes `align: 'end'` for numbers. Numeric cells set `tabular-nums`.
+- **DataGrid:** untyped rows keyed by `id`. A column `kind` is `text` (the default), `stack`, `number` or `currency`. It emits sort and page changes for the server.
+- **Table:** the parts `Table`, `TableHeader`, `TableBody`, `TableRow`, `TableHead`, `TableCell`, `TableFooter` and `TableCaption`, with no state. `TableRow` takes `selected`.
+
+```ts
+// Correct: from apps/web/src/gallery-data-tables.ts
+DataTable(h, {
+  key: 'properties',
+  data: rows,
+  pageSize: 3,
+  searchable: true,
+  selectable: true,
+  columns: [{ key: 'name', header: 'Name', sortable: true } /* ... */],
+});
+```
+
+Incorrect: a table built from `div` rows with `flex` columns. A screen reader cannot read it as a table, and the columns drift.
+
+## Badge
+
+A badge is attached and read-only: a count, a status, a label. A tag is removable or selectable: use `TagInput` for typed tags, and a `ToggleGroup` for filter chips (see [forms](./forms.md)).
+
+Variants: `outline`, `default`, `secondary`, `success-light`, `warning-light`, `destructive-light`, `success`, `warning`, `destructive`, `primary`.
+Nothing else exists. `info` aliases `secondary`, and `error` aliases `destructive-light`. Never pass them, or the older `tone`.
+
+```text
+Is it a count or neutral metadata, such as "12 notes"?
+ └── outline (the product default)
+Is it a status?
+ ├── Failed, blocked or overdue -> destructive-light
+ ├── Pending or at risk -> warning-light
+ └── Done or active -> success-light
+Is it an informational label, such as a plan name?
+ └── secondary
+Must one status stand out above everything in the view?
+ └── success, warning or destructive (solid fill), at most once per view
+Otherwise -> default
+```
+
+Never pass `primary`. Because: accent marks only the primary action, the active item and focus.
+Sizes: `sm` (`16px`, uppercase), `default` (`20px`), `lg` (`24px`). Use `sm` beside a heading or in a row.
+`dot: true` adds a dot before the label.
+
+```ts
+// Correct: from features/notes/web/notes-screen.ts
+Badge(h, {
+  label: count === 1 ? '1 note' : `${count} notes`,
+  variant: 'outline',
+  size: 'sm',
+  className: 'tabular-nums',
+});
+
+// Incorrect: a status shown by color alone, with an invented variant.
+Badge(h, { variant: 'red', className: 'size-2' });
+```
+
+## Pagination and more rows
+
+- A product list virtualizes and shows every row. It does not paginate.
+- `DataTable` pages on the device with `pageSize`. `DataGrid` draws its own footer.
+- `Pagination` parts are for result pages that each have a URL.
+- `IxPagination` and `IxLoadMore` are gallery studies. Never use them in product code.
+- `RecordsTable` and `FilterTable` draw fixed sample data. Never use them in product code.
+
+## Other data parts
+
+- **StatCard:** `label`, `value`, `change` with `trend` `up`, `down` or `neutral`, `description` and `icon`. Its value sets `tabular-nums`.
+- **Timeline:** items with `title`, `date`, `description`, and `variant` `default`, `success`, `warning` or `destructive`.
+- **Avatar:** parts `root`, `image` and `fallback`. One size, `40px`. `AvatarGroup` stacks them.
+- **Kbd:** one key, such as `Kbd(h).children('Enter')`.

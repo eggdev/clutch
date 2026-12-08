@@ -1,0 +1,86 @@
+# Type, space and motion
+
+The values live in [theme.css](../../packages/design-system/ui/theme.css).
+Colors are in [color tokens](./tokens.md).
+
+## Typography
+
+Fonts: **Inter** (`font-sans`) for UI, and **Geist Mono** (`font-mono`) for code, IDs and shortcuts.
+A product screen writes these role classes on `h.h1`, `h.h2` and `h.p`, as `features/notes/web/notes-screen.ts` does.
+A section title with an action renders `SectionHeader`.
+The [Typography](../../packages/design-system/ui/web/typography.ts) parts, such as `H1` and `Lead`, keep the larger sizes of the shadcn port.
+Use them only for long-form pages, such as help text. Because: an `H1` beside a `text-heading` title gives one product two heading sizes.
+
+| Role           | Class          | Weight          | Tracking           | Use for                                |
+| -------------- | -------------- | --------------- | ------------------ | -------------------------------------- |
+| Screen heading | `text-heading` | `font-semibold` | `tracking-heading` | The one `h1` of a screen               |
+| Section title  | `text-title`   | `font-semibold` | `tracking-tight`   | A panel or section `h2`                |
+| Body           | `text-body`    | `font-normal`   | none               | Long copy, and the text inside a field |
+| Control label  | `text-label`   | `font-medium`   | none               | Field labels, buttons, secondary copy  |
+| Caption        | `text-caption` | `font-normal`   | none               | Counts, timestamps, metadata           |
+
+Only these five sizes exist. Tailwind defaults such as `text-xs`, `text-sm`, `text-2xl`, `font-bold`, `rounded-lg` and `shadow-sm` compile to nothing.
+
+```ts
+// Correct: from features/notes/web/notes-screen.ts
+h.h1
+  .class('text-heading font-semibold tracking-heading text-fg')
+  .children(space?.name ?? 'General');
+
+// Incorrect: a Tailwind default size and weight that the theme does not define
+h.h1.class('text-2xl font-bold').children('Notes');
+```
+
+- Use at most 2 weights in one view: `font-normal` plus `font-medium` or `font-semibold`. Because: each extra weight is another level the eye must sort.
+- Never set visible text below `text-caption`. Because: smaller text fails on a phone held at arm's length.
+- Cap prose near `65ch` with `max-w-xl`. `max-w-prose` compiles to nothing. Because: long lines tire the eye.
+- Set `tabular-nums` on every count, price, metric and numeric column. Because: proportional digits make a changing number jitter.
+- Write `…`, not `...`. Use sentence case in every title, label and button.
+- Underline only links.
+
+## Spacing
+
+The base unit is `4px` (`--spacing: 0.25rem`), so `gap-4` is `16px`.
+
+| Between                                  | Class   |
+| ---------------------------------------- | ------- |
+| Major page sections                      | `gap-6` |
+| Cards, or the fields of a form           | `gap-4` |
+| A title and its description              | `gap-1` |
+| Paired controls, such as Cancel and Save | `gap-2` |
+
+- Space siblings with the parent's `gap`. Never give a child `mb-*` or `mt-*` to space it from a sibling. Because: margins drift apart from screen to screen.
+- Keep touch targets at least `44x44px`. `--spacing-control` is that size. Because: a smaller target makes a thumb miss.
+- `--spacing-row` is the height of one list row.
+
+## Radii
+
+| Element                        | Class             |
+| ------------------------------ | ----------------- |
+| A button, a field, a menu item | `rounded-control` |
+| A card, a list, a dialog       | `rounded-surface` |
+| A badge, an avatar, a dot      | `rounded-pill`    |
+
+A nested corner follows inner radius = outer radius minus padding.
+A control inside a `rounded-surface` card takes `rounded-control`.
+Because: unequal curves look like a mistake.
+
+## Motion
+
+Every duration is a `--speed-*` token, written as `duration-(--speed-quick)`.
+
+| Token              | Use for                                             |
+| ------------------ | --------------------------------------------------- |
+| `--speed-quick`    | Hover, press, toggle and focus changes              |
+| `--speed-fade-out` | A dismissed banner, popover or deleted row          |
+| `--speed-regular`  | A sidebar collapse, a tab switch, a dialog entrance |
+| `--speed-slow`     | A toast, a chart tooltip glide                      |
+| `--speed-drawer`   | A drawer's slide only                               |
+
+- Entrances use `ease-out` (`--ease-out`). Exits are shorter than entrances.
+- Never write `transition-all`. Use `transition-control` for a control, `transition-field` for a field, or name the properties. Because: `all` animates layout by accident.
+- Animate `transform` and `opacity` only, plus short color changes. See [compositor-only motion](../principles/compositor-only-motion.md).
+- Never animate a highlight that arrow keys or the pointer move. Because: motion there makes the interface feel slow.
+- Reduced motion sets every `--speed-*` token to zero in `theme.css`, so a token duration respects it for free.
+
+`repo-classes/speed-tokens-only` and `repo-classes/no-transition-all` enforce the duration and `transition-all` rules in classes.

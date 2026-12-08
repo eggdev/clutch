@@ -10,9 +10,9 @@ title: Change order approval
 status: proposed # proposed | adopted | current | historical
 date: 2026-11-03 # the day the proposal opened
 issue: CL-218 # the issue for the work
-screen: features/change-order-approval/screens/approval-screen.tsx
-prototype: apps/app/lib/gallery/proposals/change-order-approval.tsx
-gallery: /gallery/proposals # the route that shows the directions
+screen: features/change-order-approval/web/approval-screen.ts
+prototype: apps/web/src/proposals/change-order-approval.ts
+gallery: /gallery/proposal-change-order-approval # the choosing view
 directions: [today, a, b, c]
 adopted: '' # the chosen letter, once adopted
 decided: '' # the date of the owner's choice
@@ -21,6 +21,21 @@ retired: '' # historical only: why, or the record that replaced it
 
 # Change order approval
 
+## Choose
+
+Which direction: A, B or C? "B, but …" works too.
+
+Recommended: **B**, because <one sentence tied to the screen's job>.
+
+| | Thesis | Optimizes | Gives up |
+| --- | --- | --- | --- |
+| Today | <what is wrong, one line> | | |
+| A: <name> | <the bet, one sentence> | <what gets easier> | <what it costs> |
+| B: <name> | | | |
+| C: <name> | | | |
+
+Renders: `docs/design/proposals/<slug>/`. View: `/gallery/proposal-<slug>`.
+
 ## Problem
 
 Who uses the screen, the job they do there, and what is wrong with today, in
@@ -28,21 +43,18 @@ two or three sentences.
 
 ## Directions
 
-### Today
+One short paragraph per direction: the structure, the primary action, and any
+new component it needs. The table above already holds the thesis.
 
-What the screen does now. The baseline.
+## Foundations review
 
-### A: <name>
+The findings of the fresh reviewer, each applied before the owner saw the
+proposal. See [the foundations review](./foundations.md).
 
-The bet: what it makes easier, and what it costs. Any new component it needs.
+| Direction | Before | After | Why |
+| --------- | ------ | ----- | --- |
 
-### B: <name>
-
-### C: <name>
-
-## Screenshots
-
-The PR that holds them, or the folder where the project keeps baselines.
+Rounds: <n>. The last round returned no finding.
 
 ## Decision
 
@@ -55,5 +67,5 @@ the order of the content, the components, the primary action, each state and
 each width.
 ```
 
-Keep the record short. The prototype shows the design. The record says why,
-and what to check.
+Keep the record short. The Choose section is all the owner reads. The view
+shows the design. The rest of the record says why, and what to check.
