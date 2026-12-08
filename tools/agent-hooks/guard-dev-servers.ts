@@ -103,7 +103,7 @@ const fixes: Record<Kind, string> = {
   build:
     'Run `mise exec -- bun run native:build` instead. It makes a build only when no build of the native fingerprint exists. See docs/contributing/setup/native.md.',
   merge:
-    "Run `mise exec -- bun run pr merge <number>` from a clean checkout of the default branch instead. It refuses a PR with no finished agent review of its head, or a failed check. On the owner's word, add `--owner`. See .agents/skills/deliver/references/pull-requests.md#merge.",
+    "Run `mise exec -- bun run pr merge <number>` from a clean checkout of the default branch instead. It refuses a PR with no finished agent review of its head, no screens of a visible change, or a failed check. On the owner's word, add `--owner`. See .agents/skills/deliver/references/pull-requests.md#merge.",
 };
 
 const deny = (reason: string): Outcome => ({

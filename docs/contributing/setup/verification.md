@@ -138,7 +138,9 @@ features/<name>/journeys/__screenshots__/<snap>-<mobile|tablet|desktop>-<light|d
 
 CI is the only renderer. Fonts and anti-aliasing differ between machines, so a
 local run compares nothing. It writes every shot to `test-results/visual/` for
-you to look at. `snap` compares when `GITHUB_ACTIONS` is `true`, or when you set
+you to look at. `bun run pr shots` puts those shots of the touched screens in
+the PR body; see
+[screens](../../../.agents/skills/deliver/references/pull-requests.md#screens). `snap` compares when `GITHUB_ACTIONS` is `true`, or when you set
 `VISUAL_COMPARE=1`, such as on a machine that renders like CI. It does not read
 `CI`, which `validate` sets on a laptop too. In CI, `snap` compares each shot with its baseline, allowing
 0.1% of the pixels to differ. A missing or changed baseline fails the
