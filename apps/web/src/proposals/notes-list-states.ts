@@ -167,7 +167,7 @@ export function loadingRows(h: ProposalH, shape: 'list' | 'items', label: string
     );
 }
 
-/** A failed read: what failed, the fix, and a retry. Never an empty state. */
+/** A failed read: what failed, that the list below is this device's copy, the fix and a retry. */
 /** `retry` is `primary` when the failed read leaves the view with no other main action. */
 export function failure(h: ProposalH, what: string, retry: 'primary' | 'secondary' = 'secondary') {
   return h.div.class('flex flex-col items-start gap-3').children(
@@ -175,8 +175,8 @@ export function failure(h: ProposalH, what: string, retry: 'primary' | 'secondar
       variant: 'destructive',
       size: 'sm',
       icon: CircleAlert,
-      title: `Could not load ${what}`,
-      description: 'Check your connection, then try again.',
+      title: `Could not get the latest ${what}`,
+      description: `These are the ${what} on this device. Check your connection, then try again.`,
     }),
     Button(h, { label: 'Try again', variant: retry, size: 'sm', onPress: press }),
   );

@@ -11,6 +11,8 @@ export const menuParts = stylex.create({
   popup: {
     zIndex: 50,
     minWidth: 'calc(var(--spacing) * 32)',
+    // Never wider than the screen, so a long item wraps inside it.
+    maxWidth: 'calc(100dvw - var(--spacing) * 8)',
     overflow: 'hidden',
     outlineStyle: 'none',
     borderWidth: 1,
@@ -92,6 +94,7 @@ export const menuParts = stylex.create({
  * @public
  */
 export const menuPartsNative = {
+  popup: { maxWidth: null },
   scope: { display: null },
   disabled: { pointerEvents: null },
   dot: { backgroundColor: null },

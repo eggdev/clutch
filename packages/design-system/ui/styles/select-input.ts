@@ -63,6 +63,8 @@ export const selectInput = stylex.create({
   popup: {
     maxHeight: 'calc(var(--spacing) * 96)',
     minWidth: 'calc(var(--spacing) * 32)',
+    // Never wider than the screen, so a long item wraps inside it.
+    maxWidth: 'calc(100dvw - var(--spacing) * 8)',
     overflow: 'auto',
     borderRadius: space[2],
     backgroundColor: color.surfaceRaised,
@@ -290,7 +292,7 @@ export const selectInputNative = {
   native: { appearance: null },
   value: { overflow: null, textOverflow: null, whiteSpace: null },
   overlayChevron: { transform: null, pointerEvents: null },
-  popup: { overflow: 'hidden' },
+  popup: { overflow: 'hidden', maxWidth: null },
   backdrop: { position: 'absolute' },
   positioner: { width: null },
   search: { borderBottomStyle: null },

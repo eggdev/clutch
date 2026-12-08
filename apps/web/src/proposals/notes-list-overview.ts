@@ -75,7 +75,16 @@ function overview(h: ProposalH, frame: 'list' | 'loading' | 'error') {
         spaces.map((candidate) => spaceItem(h, candidate)),
       ),
     loading: () => loadingRows(h, 'items', 'Loading spaces'),
-    error: () => failure(h, 'spaces', 'primary'),
+    // A failed read keeps the spaces this device holds, so every space stays reachable.
+    error: () =>
+      h.div
+        .class('flex flex-col gap-4')
+        .children(
+          failure(h, 'spaces'),
+          ItemList(h, { className: '-mx-4' }).children(
+            spaces.map((candidate) => spaceItem(h, candidate)),
+          ),
+        ),
   }[frame]();
   return Screen(h).children(
     titleRow(
@@ -83,7 +92,7 @@ function overview(h: ProposalH, frame: 'list' | 'loading' | 'error') {
       title(h, 'Spaces'),
       Button(h, {
         label: 'New space',
-        variant: frame === 'error' ? 'secondary' : 'primary',
+        variant: 'primary',
         size: 'sm',
         icon: Plus,
         onPress: press,
