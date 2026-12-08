@@ -121,15 +121,16 @@ A change to a file that a user can see shows its screens in the PR body. The
   leaves out tests, specs, stories, screenshot baselines and Markdown.
 - `gate`: `enforce`, the default, `observe` or `off`.
 
-`tools/github/screens-gate.ts` holds the defaults. To capture the screens of
-PR `<number>` again after a push, run this from its branch, at its pushed head:
+`tools/github/screens-gate.ts` holds the defaults and reads the section. To
+capture the screens of PR `<number>` again after a push, run this from its
+branch, at its pushed head:
 
 ```sh
 mise exec -- bun run pr shots <number>
 ```
 
 `open` runs the same capture before its push, so the review of the head can
-read the screens. `shots` does these steps:
+read the screens. `tools/github/screens-capture.ts` does these steps:
 
 1. It lists the changed files that `paths` takes. With none, it does nothing.
 2. It runs the web journeys of each touched feature, or of every feature for a
@@ -138,7 +139,7 @@ read the screens. `shots` does these steps:
 3. It keeps the phone and desktop shots, in light and dark, of each screen.
 4. It puts the PNG files on the ref `refs/clutch/screens/<branch>` through
    GitHub's Git data API. The ref is no branch, so no clone and no push check
-   carries the images.
+   carries the images. It refuses a file that is not a PNG image.
 5. It writes the "Screens" section of the PR body. Each screen has a row for
    each width and scheme. Before is the committed baseline at the merge base,
    and after is the capture of the head. The section's first line names the

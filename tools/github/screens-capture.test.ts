@@ -26,10 +26,14 @@ afterEach(async () => {
   await rm(root, { recursive: true, force: true });
 });
 
-async function put(file: string, text = '') {
+async function put(file: string, text: string | Buffer = '') {
   await mkdir(path.dirname(path.join(root, file)), { recursive: true });
   await writeFile(path.join(root, file), text);
 }
+
+/** The bytes of a fake PNG: the PNG signature, then `text`. */
+const png = (text: string) =>
+  Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.from(text)]);
 
 const shotsFolder = 'test-results/visual/features/notes/journeys/__screenshots__';
 
@@ -118,7 +122,7 @@ const shot = (name: string, width: Shot['width'], scheme: Shot['scheme']): Shot 
 test('the evidence of a head goes on its branch ref through the Git data API, after the ref’s last commit', async () => {
   const shots = [shot('home', 'mobile', 'light'), shot('home', 'desktop', 'dark')];
   for (const each of shots) {
-    await put(path.relative(root, each.file), `png ${each.width}`);
+    await put(path.relative(root, each.file), png(each.width));
   }
   const first = github([
     ['gh api repos/{owner}/{repo}/git/ref/', { ok: false, err: 'HTTP 404: Not Found' }],
@@ -128,8 +132,8 @@ test('the evidence of a head goes on its branch ref through the Git data API, af
   ]);
   expect(await pushEvidence(first.run, { branch: 'cl/notes', head, shots })).toBe(evidence);
   expect(first.sent).toEqual([
-    { content: Buffer.from('png mobile').toString('base64'), encoding: 'base64' },
-    { content: Buffer.from('png desktop').toString('base64'), encoding: 'base64' },
+    { content: png('mobile').toString('base64'), encoding: 'base64' },
+    { content: png('desktop').toString('base64'), encoding: 'base64' },
     {
       tree: [
         {
@@ -165,6 +169,16 @@ test('the evidence of a head goes on its branch ref through the Git data API, af
   expect(later.calls.at(-1)).toBe(
     `gh api --method PATCH repos/{owner}/{repo}/git/refs/clutch/screens/cl/notes -f sha=${evidence} -F force=false --silent`,
   );
+});
+
+test('the evidence ref takes nothing but a PNG image', async () => {
+  const text = shot('home', 'mobile', 'light');
+  await put(path.relative(root, text.file), 'echo not an image');
+  const gh = github([['gh api repos/{owner}/{repo}/git/ref/', { ok: false }]]);
+  await expect(pushEvidence(gh.run, { branch: 'cl', head, shots: [text] })).rejects.toThrow(
+    'is not a PNG image, so it does not go on the evidence ref.',
+  );
+  expect(gh.calls.some((call) => call.includes('--method POST'))).toBe(false);
 });
 
 test('the section shows each screen before and after, and marks a new one', () => {
@@ -222,6 +236,13 @@ test('a capture skips a change that a user cannot see, and fails when no journey
   expect(await captureScreens(docs.run, root, { base: 'main', branch: 'cl', camera })).toEqual({
     skipped: 'No changed file is user-visible, so the PR needs no screens.',
   });
+  const off = github([
+    ['git show HEAD:clutch.yaml', { out: 'screens:\n  gate: off\n' }],
+    ...repoAnswers('features/notes/web/notes-screen.ts\n'),
+  ]);
+  expect(await captureScreens(off.run, root, { base: 'main', branch: 'cl', camera })).toEqual({
+    skipped: 'screens.gate in clutch.yaml is off, so the PR needs no screens.',
+  });
   await put('features/auth/journeys/sign-in.journey.ts', 'steps: []');
   const auth = github(repoAnswers('features/auth/web/auth-screens.ts\n'));
   expect(await captureScreens(auth.run, root, { base: 'main', branch: 'cl', camera })).toEqual({
@@ -239,7 +260,7 @@ test('a capture of a visible change runs the journeys, pushes the evidence and g
   await put('features/notes/journeys/notes-crud.journey.ts', "steps: [shot('home')]");
   const shots = [shot('home', 'mobile', 'light'), shot('home', 'mobile', 'dark')];
   for (const each of shots) {
-    await put(path.relative(root, each.file), 'png');
+    await put(path.relative(root, each.file), png('light'));
   }
   const ran: Array<string> = [];
   const camera: Camera = (_root, selected) => {

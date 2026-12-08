@@ -130,6 +130,9 @@ export const journeyCamera: Camera = async (root, selected) => {
 const evidencePath = (head: string, shot: Shot) =>
   `${head.slice(0, 12)}/${shot.feature}/${shotFile(shot)}`;
 
+/** The first 8 bytes of every PNG file. */
+const pngSignature = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+
 /** Posts `body` as JSON to a Git data endpoint of this repository, and returns the new object's SHA. */
 async function post(run: Run, dir: string, endpoint: string, body: object) {
   const file = path.join(dir, `${endpoint}-${crypto.randomUUID()}.json`);
@@ -170,7 +173,12 @@ export async function pushEvidence(
   try {
     const tree = [];
     for (const shot of evidence.shots) {
-      const content = Buffer.from(await Bun.file(shot.file).arrayBuffer()).toString('base64');
+      const bytes = Buffer.from(await Bun.file(shot.file).arrayBuffer());
+      // The ref skips the push checks, so it takes nothing but a PNG image.
+      if (!bytes.subarray(0, pngSignature.length).equals(pngSignature)) {
+        throw new Error(`${shot.file} is not a PNG image, so it does not go on the evidence ref.`);
+      }
+      const content = bytes.toString('base64');
       const sha = await post(run, dir, 'blobs', { content, encoding: 'base64' });
       tree.push({ path: evidencePath(evidence.head, shot), mode: '100644', type: 'blob', sha });
     }
@@ -270,7 +278,10 @@ export async function captureScreens(
   const config = screensConfig(yaml.ok ? yaml.out : '');
   const diff = await must(run, ['git', 'diff', '--name-only', `origin/${options.base}...HEAD`]);
   const visible = visibleFiles(diff.split('\n').filter(Boolean), config);
-  if (config.gate === 'off' || visible.length === 0) {
+  if (config.gate === 'off') {
+    return { skipped: 'screens.gate in clutch.yaml is off, so the PR needs no screens.' };
+  }
+  if (visible.length === 0) {
     return { skipped: 'No changed file is user-visible, so the PR needs no screens.' };
   }
   // Loaded only for a visible change, so a project's PR tools run without the journey kit.
