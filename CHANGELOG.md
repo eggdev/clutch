@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.8.0 (2026-12-08)
+
+### Features
+
+- Add the screens capture library: it selects the journeys of user-visible changes, keeps their phone and desktop shots, puts them on refs/clutch/screens/<branch> and renders the PR body's Screens section.
+
+## 2.7.0 (2026-12-08)
+
+### Features
+
+- Enforce the verification gate by default, refuse a merge without a finished agent review of the head, and refuse a direct merge in the agent hooks.
+
 ## 2.6.0 (2026-12-08)
 
 ### Features

@@ -326,8 +326,14 @@ test('open captures the screens of a visible change, and puts them on the eviden
       '## Intent\n\nA change.\n\n## Screens\n\n`bun run pr shots` fills this section.\n',
     );
     const png = path.join(dir, 'home-mobile-light.png');
-    // The PNG signature: the evidence ref takes nothing else.
-    await writeFile(png, Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
+    // The smallest whole PNG shape: the evidence ref takes nothing else.
+    await writeFile(
+      png,
+      Buffer.from([
+        0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0, 0x49, 0x45, 0x4e, 0x44, 0xae,
+        0x42, 0x60, 0x82,
+      ]),
+    );
     const ran: Array<string> = [];
     const camera: Camera = (_root, selected) => {
       ran.push(...selected.map((journey) => journey.id));

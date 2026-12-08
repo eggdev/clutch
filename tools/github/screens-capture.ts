@@ -77,6 +77,9 @@ const takesShot = (root: string, journey: Journey) =>
 /** The feature whose folder holds `file`, or undefined for a shared file. */
 const featureOf = (file: string) => /^features\/([^/]+)\//u.exec(file)?.[1];
 
+/** A native screen: the web journeys cannot show a change to it. */
+const isNative = (file: string) => /^(?:apps\/native|features\/[^/]+\/native)\//u.test(file);
+
 /**
  * The web journeys of `all` that show `visible`: those of each feature whose
  * folder a visible file is in, or of every feature when a visible file is
@@ -132,6 +135,8 @@ const evidencePath = (head: string, shot: Shot) =>
 
 /** The first 8 bytes of every PNG file. */
 const pngSignature = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+/** The last 12 bytes of every PNG file: the empty IEND chunk and its checksum. */
+const pngEnd = Buffer.from([0, 0, 0, 0, 0x49, 0x45, 0x4e, 0x44, 0xae, 0x42, 0x60, 0x82]);
 
 /** Posts `body` as JSON to a Git data endpoint of this repository, and returns the new object's SHA. */
 async function post(run: Run, dir: string, endpoint: string, body: object) {
@@ -174,8 +179,12 @@ export async function pushEvidence(
     const tree = [];
     for (const shot of evidence.shots) {
       const bytes = Buffer.from(await Bun.file(shot.file).arrayBuffer());
-      // The ref skips the push checks, so it takes nothing but a PNG image.
-      if (!bytes.subarray(0, pngSignature.length).equals(pngSignature)) {
+      // The ref skips the push checks, so it takes nothing but a whole PNG image:
+      // its signature first and its end chunk last.
+      if (
+        !bytes.subarray(0, pngSignature.length).equals(pngSignature) ||
+        !bytes.subarray(-pngEnd.length).equals(pngEnd)
+      ) {
         throw new Error(`${shot.file} is not a PNG image, so it does not go on the evidence ref.`);
       }
       const content = bytes.toString('base64');
@@ -284,9 +293,15 @@ export async function captureScreens(
   if (visible.length === 0) {
     return { skipped: 'No changed file is user-visible, so the PR needs no screens.' };
   }
+  const web = visible.filter((file) => !isNative(file));
+  if (web.length === 0) {
+    return {
+      failed: `The change touches only native screens, and the capture runs web journeys, which cannot show them. Check the native screens on a device, and write \`Screens: none (native only: <what you checked>)\` in the ${sectionHeading} section.`,
+    };
+  }
   // Loaded only for a visible change, so a project's PR tools run without the journey kit.
   const { journeys, webDevices } = await import('@tools/journeys/journeys');
-  const { features, selected } = selectJourneys(root, visible, journeys(root));
+  const { features, selected } = selectJourneys(root, web, journeys(root));
   if (selected.length === 0) {
     const which = features.length > 0 ? `of ${features.join(', ')} ` : '';
     return {

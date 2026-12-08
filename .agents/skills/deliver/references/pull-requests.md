@@ -134,7 +134,7 @@ read the screens. `tools/github/screens-capture.ts` does these steps:
 
 1. It lists the changed files that `paths` takes. With none, it does nothing.
 2. It runs the web journeys of each touched feature, or of every feature for a
-   shared file. Only journeys that call `shot(name)` count. A journey that
+   shared file. Only journeys that call `shot(name)` or `snap` count. A journey that
    fails stops the capture.
 3. It keeps the phone and desktop shots, in light and dark, of each screen.
 4. It puts the PNG files on the ref `refs/clutch/screens/<branch>` through
@@ -146,7 +146,9 @@ read the screens. `tools/github/screens-capture.ts` does these steps:
    head.
 
 A visible change with no journey that takes a shot gets no screens: add a
-`shot` to the journey at each touched screen. A capture that fails in `open`
+`shot` to the journey at each touched screen. The web journeys cannot show a
+native screen. So a change to native screens alone gets no capture: check them
+on a device, and write the none line below. A capture that fails in `open`
 is a note, and the PR still opens.
 
 A change that a user cannot see, such as a rename that keeps every label, writes
