@@ -1,5 +1,22 @@
 # Changelog
 
+## 2.6.0 (2026-12-08)
+
+### Features
+
+- Upgrade the baseline workspace shell, standalone auth screens, notes screens, categorized gallery index, and feature generator template to match DESIGN.md, and enforce explicit Button variants in product code.
+- Add DESIGN.md and docs/design/ usage guides, separate dark surface elevation tokens, honor Button primary shorthand, and extend Effect UI .class() token linting.
+- Port the rest of the Effect gallery to StyleX and Fabric: calendars and date pickers, menus, popovers, command, toasts, tabs, one-time codes, carousel, scroll area, resizable panels, navigation and mega menus, sidebar, file, phone and inline-edit inputs, items, data tables, and the AI, interaction and chart families. Fix existing charts, overlays, forms and onboarding steppers so each matches its source within 0.2%, and record the intentional differences in the styling guide.
+
+`Button` takes an `icon` drawn before its label and an `accessibleName` for repeated labels, on web and native.
+
+- Adopt the source gallery’s dark Linear palette in both appearance modes. Add StyleX and Fabric components for forms, navigation, feedback, overlays, onboarding, and charts, with interactive samples in the web and native galleries.
+- Turn agent guidance toward the product. `AGENTS.md` now leads with ownership and the product bar. A new UX thesis seed (`docs/design/ux.md`) holds the reference product, screen jobs, honest states, copy rules and the done list, and kickoff fills it. A new principle, [hold the product bar](docs/principles/product-bar.md), carries the doctrine to every project. `DESIGN.md` gives each load-bearing rule its reason and lists common UI mistakes, review gains a product craft rubric, `theme.css` states the measured contrast of its critical tokens, and a new visible feature starts from an adopted design proposal.
+
+### Fixes and maintenance
+
+- Document the Linear-inspired native/mobile floating tab bar and navigation switcher (`MobileTabBar`) in `DESIGN.md` and `docs/design/mobile-navigation.md`.
+
 ## 2.5.1 (2026-12-05)
 
 ### Fixes and maintenance
