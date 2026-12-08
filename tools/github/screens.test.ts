@@ -27,7 +27,8 @@ afterEach(async () => {
 /** A camera that writes one phone shot of the home screen. */
 const camera: Camera = async (dir) => {
   const file = path.join(dir, 'home-mobile-light.png');
-  await writeFile(file, 'png');
+  // The PNG signature: the evidence ref takes nothing else.
+  await writeFile(file, Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
   const shot: Shot = { feature: 'notes', name: 'home', width: 'mobile', scheme: 'light', file };
   return [shot];
 };
