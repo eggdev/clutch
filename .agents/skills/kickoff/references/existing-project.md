@@ -41,6 +41,10 @@ Write verified facts and defaults that fit the project directly, and delete
 their slot comments. For an open product decision, show the draft and ask
 what is wrong with it. Delete that slot comment when the owner agrees.
 
+In `docs/design/ux.md`, draft the screen rows and the state ladder from the
+project's real screens. Ask the owner for the reference product and the voice,
+unless the project's docs already name them.
+
 When a phase reaches a page that a manifest entry lists in `destinations`,
 bring that part of the old content into the draft for the page.
 
@@ -87,7 +91,8 @@ Rules for the common entries:
 
 This replaces phase 3 in SKILL.md:
 
-1. Fill the slots in `AGENTS.md` and `docs/contributing/index.md`. Keep the
+1. Fill the slots in `AGENTS.md`, `docs/contributing/index.md` and
+   `docs/design/ux.md`. Keep the
    project's `README.md`, and add a link to the contributor docs.
 2. Delete `KICKOFF.md` and its line in `AGENTS.md`.
 3. Run `mise exec -- bun tools/check-kickoff-slots.ts`. A slot may remain only

@@ -1,6 +1,6 @@
 ---
 name: kickoff
-description: Onboard new or existing projects. Asks only the product decisions (intent, users, tenancy and auth, storage, platforms, hosting), ships the first generated feature with a green web journey, and turns the rest of setup into tracker issues. Use when KICKOFF.md exists, or when the user says kickoff, define the project, or start a new project.
+description: Onboard new or existing projects. Asks only the product decisions (intent, users, experience, tenancy and auth, storage, platforms, hosting), ships the first generated feature with a green web journey, and turns the rest of setup into tracker issues. Use when KICKOFF.md exists, or when the user says kickoff, define the project, or start a new project.
 ---
 
 # Kickoff
@@ -126,8 +126,8 @@ full gate.
    says, then apply the ruleset with `mise exec -- bun run clutch ruleset --apply`.
    CI runs on local runners, not GitHub Actions. When the owner has no runner
    yet, file the step as an issue at close.
-4. Read `AGENTS.md`, `DESIGN.md`, `KICKOFF.md`, `docs/contributing/project-intent.md` and
-   `docs/principles/index.md`.
+4. Read `AGENTS.md`, `DESIGN.md`, `KICKOFF.md`, `docs/contributing/project-intent.md`,
+   `docs/design/ux.md` and `docs/principles/index.md`.
 5. Read `git config user.name`. That is the owner unless they say otherwise.
 6. If the repository has code beyond the template, survey it. Draft from the
    code, and ask only what the code cannot answer.
@@ -138,7 +138,7 @@ full gate.
 
 Present [the setup checklist](./references/setup-checklist.md), drafted from
 the owner's answer. It holds the only decisions kickoff asks: intent, users,
-tenancy and auth, storage, platforms, hosting and the factory. Every other
+experience, tenancy and auth, storage, platforms, hosting and the factory. Every other
 capability starts off, and a later issue turns it on.
 
 Output:
@@ -146,6 +146,11 @@ Output:
 - In `docs/contributing/project-intent.md`: the core idea, setup choices, owner
   and tracker, users and goals, and optimize for. Fill the other slots of the
   page when the owner's answer covers them. Otherwise defer them at close.
+- In `docs/design/ux.md`: the reference product and the share of the
+  experience that follows it, one row for each primary screen with its job and
+  what it never asks, the voice, and the state ladder of the core object.
+  Draft each from the owner's answer, and ask what is wrong with the draft.
+  The rest of the page is doctrine. Keep it as written.
 - In `clutch.yaml`: `coreJourneys:`, `budgets:` and `deploy:`. Read the
   [core journey catalog](../../../docs/contributing/journeys/core.md). Give each
   core journey `status: adopted`, or `status: n/a` and its reason, such as
@@ -189,8 +194,10 @@ go in one pull request, and nothing else reaches `main` before it.
    `mise exec -- bun nx g @tools/generators:feature <name>`, and its packages
    with their [generators](../../../docs/contributing/setup/nx.md#generators).
    Build the screen inside the workspace shell against `DESIGN.md`,
-   `docs/design/layout-and-shell.md`, and `emil-design-foundations` (when
-   installed). Point the home route at the new screen.
+   `docs/design/ux.md`, `docs/design/layout-and-shell.md`, and
+   `emil-design-foundations` (when installed). The owner agreed the screen's
+   job in phase 1, so it needs no separate design proposal. Design and show
+   each of its states. Point the home route at the new screen.
 4. Write the feature's journey from the walk of the first screen to the
    activation event. Run it on the web:
    `mise exec -- bun run journey <id>`. It must pass.
@@ -206,8 +213,9 @@ kickoff.
 
 ### 3. Close
 
-1. Fill the slots in `AGENTS.md`, `docs/contributing/index.md` and
-   `docs/contributing/project-intent.md` that phase 1 answered. Rewrite
+1. Fill the slots in `AGENTS.md`, `docs/contributing/index.md`,
+   `docs/contributing/project-intent.md` and `docs/design/ux.md` that phase 1
+   answered. Rewrite
    `README.md` for the product. Rename the root project in `package.json`.
 2. File one issue for each follow-up group that applies, with
    `mise exec -- bun run clutch issues new --phase P1 --title "<title>"`, and

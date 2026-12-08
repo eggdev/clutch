@@ -1,6 +1,6 @@
 ---
 name: design-proposal
-description: Create, iterate, adopt and retire a design proposal - today's screen next to 2 or 3 directions, built on the project's real components and tokens, rendered in the app at phone and desktop widths, for the owner to pick one. Use when the owner asks for options on a new visible feature or a material UI change, when the owner answers a proposal, when the build of an adopted proposal ships, and when gardening lists a stale proposal. Skip it for a routine change.
+description: Create, iterate, adopt and retire a design proposal - today's screen next to 2 or 3 directions, built on the project's real components and tokens, rendered in the app at phone and desktop widths, for the owner to pick one. Use before code for a new visible feature or a material UI change, when the owner asks for options, when the owner answers a proposal, when the build of an adopted proposal ships, and when gardening lists a stale proposal. Skip it for a routine change, which states its reason in the PR instead.
 ---
 
 # Design proposals
@@ -17,19 +17,26 @@ checks both, in `validate`.
 
 ## When to propose
 
-Propose only when the owner asks for options. Otherwise build your pick and
-state `hand_test:` in the issue, as the deliver skill says.
+Choose the direction before the code. A new visible feature or a material UI
+change starts from an adopted proposal. A direction costs little to change in
+a proposal and a lot to change in code. A routine change needs no proposal:
+write `routine: <reason>` in the PR's Intent section instead.
 
-| Change                                                                  | Propose?                     |
-| ----------------------------------------------------------------------- | ---------------------------- |
-| A new screen, flow or visible feature                                   | Only when the owner asks     |
-| A change to the layout, hierarchy or primary action of a screen         | Only when the owner asks     |
-| A new visual pattern that the design system has no component for        | Only when the owner asks     |
-| A bug fix, a copy fix, a token value, a state an adopted spec describes | No                           |
-| Work inside an adopted proposal                                         | No: build it                 |
-| Internal refactor with no visible change                                | No                           |
+| Change                                                                  | Propose?                                  |
+| ----------------------------------------------------------------------- | ----------------------------------------- |
+| A new screen, flow or visible feature                                   | Yes                                       |
+| A change to the layout, hierarchy or primary action of a screen         | Yes                                       |
+| A new visual pattern that the design system has no component for        | Yes                                       |
+| A bug fix, a copy fix, a token value, a state an adopted spec describes | No: `routine: <reason>`                   |
+| Work inside an adopted proposal                                         | No: build it, and name the record         |
+| Internal refactor with no visible change                                | No                                        |
+| Any change, when the owner asks for options                             | Yes                                       |
 
-Proposals are cheap, but the owner's attention is not.
+Proposals are cheap, but the owner's attention is not. Start each direction
+from the [UX thesis](../../../docs/design/ux.md): the screen's job, what it
+never asks, and its honest states. Put the ask into the owner's next stop, as
+[ask the owner](../deliver/SKILL.md#ask-the-owner) says, and do other work
+while it waits.
 
 ## Lifecycle
 
