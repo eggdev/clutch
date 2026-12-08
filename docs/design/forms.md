@@ -8,10 +8,10 @@ Source of truth: [field.ts](../../packages/design-system/ui/web/field.ts), [fiel
 Is it a value the user types?
  ├── One line in a form -> Field + Input
  ├── A password -> Field + Input with type 'password', or PasswordInput
- ├── Several lines -> Field + Textarea
+ ├── Several lines -> Field + TextArea
  ├── A search over the list on screen -> SearchInput
  ├── A number with steps -> NumberInput
- ├── A one-time code -> IxOtpInput
+ ├── A one-time code -> InputOTP
  └── An inline edit of a row's own title -> TextField
 Is it a choice of one?
  ├── 2 to 5 options, all worth seeing -> RadioGroup
@@ -32,7 +32,7 @@ Is it free tags?
 
 ## Field + Input
 
-Use `Field` around every `Input` and `Textarea` in a form: settings, sign-in, a dialog, a create flow.
+Use `Field` around every `Input` and `TextArea` in a form: settings, sign-in, a dialog, a create flow.
 `Field` renders a persistent `<label for>`, and wires `id`, `aria-describedby`, `aria-invalid` and `aria-required` onto its child.
 An `error` replaces the description with an icon and text under the field, with `role="alert"`, and turns the border `danger`.
 `Field` takes `label`, `htmlFor`, `description`, `error`, `required`, `optional`, `disabled` and `children`. It has no variant.
@@ -67,7 +67,9 @@ TextField(h, {
 Use it only where the row names the field: an inline title edit, or a quick-add bar under a visible heading.
 `features/notes/web/note-row.ts` and the "New note" bar in `notes-screen.ts` are the two uses.
 `kind` is `text` (the default), `email` or `password`. `maxLength` defaults to `200`.
-`TextArea` is the same for several lines. Product code uses `Field` + `Textarea` instead.
+`TextArea` takes several lines, with `label`, `value`, `onUpdate`, `rows` (default `4`) and `maxLength` (default `2000`).
+In a form, wrap it in `Field` for its visible label, and pass `placeholder: ''` so the label does not repeat inside the box.
+`Textarea` is the bare element that `TextArea` wraps. Product code never uses it.
 
 ## Select, RadioGroup and ToggleGroup
 
@@ -92,20 +94,28 @@ h.select.children(h.option.children('Admin'));
 ## Checkbox and Switch
 
 - **Checkbox:** `checked` is `true`, `false` or `'indeterminate'`. Pass `label`. `card: true` makes the whole bordered row the target, with `description` under the label.
-- **Switch:** a setting that applies the moment it flips, with no save button. Pass `label`, or `attrs: { 'aria-describedby': ... }` to tie it to a hint.
+- **Switch:** a setting that applies the moment it flips, with no save button. In a settings row, tie it to the row's visible title with `<label for>` or `Field`, never with `aria-label` alone. Because: the title is what a user reads, and a pressed title flips the switch.
 - Both take `checked` and `onCheckedChange`. `onToggle` is the older name. Never pass it.
 
 ```ts
-// Correct: from packages/design-system/ui/web/block-settings-page.ts. The switch applies at once.
-Switch(h, {
-  key: `settings-page-${row.key}`,
-  id: `settings-page-${row.key}`,
-  checked: v(row.key) === '1',
-  onCheckedChange: (on) => Message.Toggled({ key: row.key, on }),
-  attrs: { 'aria-describedby': `settings-page-${row.key}-hint` },
-});
+// Correct: from packages/design-system/ui/web/block-settings-page.ts. The row's title is the switch's label.
+(h.label.attr('for', `settings-page-${row.key}`).children(row.title),
+  h.span.attr('id', `settings-page-${row.key}-hint`).children(row.hint),
+  Switch(h, {
+    key: `settings-page-${row.key}`,
+    id: `settings-page-${row.key}`,
+    checked: v(row.key) === '1',
+    onCheckedChange: (on) => Message.Toggled({ key: row.key, on }),
+    attrs: { 'aria-describedby': `settings-page-${row.key}-hint` },
+  }));
 
-// Incorrect: a Switch whose change waits for a Save button. Use Checkbox, so the user knows nothing happens yet.
+// Incorrect: a name only for screen readers, and a change that waits for a Save button. Use the row title, and Checkbox for a saved form.
+Switch(h, {
+  key: 'digest',
+  checked: model.digest,
+  onCheckedChange,
+  attrs: { 'aria-label': 'Weekly digest' },
+});
 ```
 
 ## Layout and validation
@@ -123,8 +133,8 @@ Switch(h, {
 | Use           | Not in product code                       | Why                                                      |
 | ------------- | ----------------------------------------- | -------------------------------------------------------- |
 | `Field`       | `Form`                                    | `Form` is a separate render-prop form that skips `Field` |
-| `Textarea`    | `TextArea`                                | `TextArea` has no visible label. Only tests use it       |
+| `TextArea`    | `Textarea`                                | `Textarea` is the bare element `TextArea` wraps          |
 | `Select`      | `Combobox`, `IxDropdown`, `GooeyDropdown` | No readable value, or gallery studies                    |
 | `ToggleGroup` | `IxSegmentedControl`, `Toggle`            | A gallery study, and a single pressed button             |
-| `IxOtpInput`  | `InputOTP`                                | `IxOtpInput` labels each cell and shows its status       |
+| `InputOTP`    | `IxOtpInput`                              | Template inventory, outside the system                   |
 | `TagInput`    | `IxTagInput`                              | A gallery study with a counter and hint                  |

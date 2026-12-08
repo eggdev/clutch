@@ -33,7 +33,7 @@ A link preview on hover is `HoverCard`. Never put information only there, becaus
 
 ## Duplicates
 
-Product code uses the left column. The `ix-` modules are interaction studies in the gallery.
+Product code uses the left column. The right column is template inventory, outside the system.
 
 | Use             | Not in product code                   | When the other applies                                                |
 | --------------- | ------------------------------------- | --------------------------------------------------------------------- |
@@ -41,7 +41,7 @@ Product code uses the left column. The `ix-` modules are interaction studies in 
 | `Sheet`         | `IxDrawer`                            | Never. `IxDrawer` shows a swipe-to-close side panel                   |
 | `Drawer`        | `IxDrawer`                            | As above                                                              |
 | `Popover`       | `IxPopover`                           | Never. `IxPopover` shows an arrowed popover                           |
-| `Tooltip`       | `IxTooltipGroup`                      | A toolbar of icon buttons whose tooltips open in turn                 |
+| `Tooltip`       | `IxTooltipGroup`                      | Never. Template inventory, outside the system                         |
 | `DropdownMenu`  | `Menu`, `IxDropdown`, `GooeyDropdown` | `Menu` is an older flat API. The other two pick a value: use `Select` |
 | `ContextMenu`   | `IxContextMenu`                       | Never. `IxContextMenu` shows a long-press menu                        |
 | `CommandDialog` | `IxCommandPalette`                    | Never                                                                 |

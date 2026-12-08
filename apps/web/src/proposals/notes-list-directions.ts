@@ -10,7 +10,7 @@ import {
 } from '@repo/design-system/ui/menu-nodes';
 import { Button } from '@repo/design-system/ui/web/button';
 import { DropdownMenu } from '@repo/design-system/ui/web/dropdown-menu';
-import { Empty } from '@repo/design-system/ui/web/empty';
+import { EmptyState } from '@repo/design-system/ui/web/empty-state';
 import { Field } from '@repo/design-system/ui/web/field';
 import { Icon } from '@repo/design-system/ui/web/icon';
 import { Item, ItemList } from '@repo/design-system/ui/web/item';
@@ -19,7 +19,7 @@ import { Screen } from '@repo/design-system/ui/web/screen';
 import { Select } from '@repo/design-system/ui/web/select';
 import { Separator } from '@repo/design-system/ui/web/separator';
 import { SidebarGroup, SidebarGroupLabel, SidebarItem } from '@repo/design-system/ui/web/sidebar';
-import { Textarea } from '@repo/design-system/ui/web/textarea';
+import { TextArea } from '@repo/design-system/ui/web/text-area';
 import { ChevronLeft, ChevronsUpDown, Hash, Plus } from 'lucide';
 
 import type { ProposalH, Space, Width } from '@/src/proposals/notes-list-parts';
@@ -195,7 +195,7 @@ const back = (h: ProposalH) =>
 /** `none` is a member of every space: nothing is left to join. */
 function browse(h: ProposalH, none: boolean) {
   const body = none
-    ? Empty(h, {
+    ? EmptyState(h, {
         icon: Icon(h, { icon: Hash, size: 24 }),
         title: 'You are in every space',
         description: 'A new space starts with no notes, and anyone in the workspace can join it.',
@@ -226,7 +226,14 @@ function openNote(h: ProposalH, width: Width) {
         htmlFor: id,
         // The description is read out with the field, so the user knows there is no Save button.
         description: `Edited ${editedLabel(note.edited)}. Changes save as you type.`,
-        children: Textarea(h).attr('rows', '3').attr('maxlength', '200').value(note.title),
+        children: TextArea(h, {
+          label: 'Title',
+          placeholder: '',
+          value: note.title,
+          rows: 3,
+          maxLength: 200,
+          onUpdate: () => press,
+        }),
       }),
     ),
     Separator(h),

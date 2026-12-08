@@ -45,7 +45,7 @@ Loading and failure replace the whole screen with one line of muted text.
 
 Each direction shares the composer and the states in `apps/web/src/proposals/notes-list-states.ts`.
 Loading is a `Skeleton` list in the shape of the rows. Empty is an `Empty` with a reason. Error is a destructive `Alert` with an icon and a "Try again" button.
-No direction needs a new component.
+No direction needs a new component. The directions use the duplicates the owner chose on 2026-12-08: `EmptyState`, `TextArea` and `H1` for each screen title.
 
 ## Foundations review
 

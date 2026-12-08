@@ -6,7 +6,7 @@ import { menuItem, menuSeparator } from '@repo/design-system/ui/menu-nodes';
 import { Alert } from '@repo/design-system/ui/web/alert';
 import { Button } from '@repo/design-system/ui/web/button';
 import { DropdownMenu } from '@repo/design-system/ui/web/dropdown-menu';
-import { Empty } from '@repo/design-system/ui/web/empty';
+import { EmptyState } from '@repo/design-system/ui/web/empty-state';
 import { Field } from '@repo/design-system/ui/web/field';
 import { Icon } from '@repo/design-system/ui/web/icon';
 import { IconButton } from '@repo/design-system/ui/web/icon-button';
@@ -14,6 +14,7 @@ import { Input } from '@repo/design-system/ui/web/input';
 import { Item, ItemList } from '@repo/design-system/ui/web/item';
 import { List, ListItem } from '@repo/design-system/ui/web/list';
 import { Skeleton } from '@repo/design-system/ui/web/skeleton';
+import { H1 } from '@repo/design-system/ui/web/typography';
 import { CircleAlert, Ellipsis, NotebookPen } from 'lucide';
 
 import type { Content, Note, ProposalH, Space } from '@/src/proposals/notes-list-parts';
@@ -182,7 +183,7 @@ export function failure(h: ProposalH, what: string, retry: 'primary' | 'secondar
 }
 
 function empty(h: ProposalH) {
-  return Empty(h, {
+  return EmptyState(h, {
     icon: Icon(h, { icon: NotebookPen, size: 24 }),
     title: `No notes in ${current.name} yet`,
     description: 'A note added here is shared with everyone in the space.',
@@ -229,9 +230,7 @@ export function title(h: ProposalH, text: string, state?: State) {
   return h.div
     .class('flex min-w-0 flex-1 flex-col gap-1')
     .children(
-      h.h1
-        .class('min-w-0 text-heading font-semibold tracking-heading break-words text-fg')
-        .children(text),
+      H1(h, { className: 'min-w-0 break-words' }).children(text),
       state !== undefined && slot(),
     );
 }

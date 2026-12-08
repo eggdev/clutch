@@ -25,7 +25,12 @@ A palette class compiles to nothing, and the element silently loses its color.
 A raw value misses the next restyle and the contrast that its role was measured for.
 
 Component-only primitives, such as `--sidebar-tint`, `--item-hover`, `--data-head` and `--field-border-focus`, belong to one component.
-Product code renders that component instead of reading the primitive.
+About 40 of the variables in `:root` are like this. They are private to their component, not public roles, so product code renders the component instead.
+
+Some roles share a value today but do different jobs. Pick by the job, never by the value:
+
+- `line-strong` is a selected edge, `focus` is the keyboard ring, and `accent` is the primary fill.
+- `press` is a pressed or current row, and `surface-raised` is a layer that floats above the page.
 
 ## Background
 
@@ -96,11 +101,14 @@ Otherwise -> no border. Use space instead.
 ```
 
 - Keep every border `1px`. Write `border` with a role, such as `border border-line`.
+- Use `border-line-strong` only for focus or selection. Use `border-line` everywhere else. Because: a `3.54:1` edge on every card reads as a table.
 - Never rely on `border-line` alone as a control's only edge. Because: it is a quiet divider, under the `3:1` that WCAG 1.4.11 asks of a control edge.
 
 ## Status and data colors
 
-- Presence dots: `bg-status-online`, `bg-status-away`, `bg-status-idle`, `bg-status-offline`. Render `StatusIndicator` instead when it fits.
+- Status text and icons use `text-success-fg`, `text-warning-fg` and `text-error-fg`. Never a raw hex.
+- Presence dots render `StatusIndicator`. Never write `bg-status-*` in product code, because the owner decided those raw status colors become the `*-fg` roles.
+- Chart series get `--data-*` roles, a fill and an ink for each series, by the owner's decision. Until `theme.css` carries them, a chart component owns its colors. Product code passes a chart its data, never a color.
 - Trends in metrics: `text-trend-up` with `bg-trend-up-tint`, and `text-error-fg` with `bg-trend-down-tint`.
 - Solid status fills, `bg-success-fill` and `bg-warning-fill`, carry white text only. Render `Badge` with `variant: 'success'` or `'warning'`.
 - `rating-star`, `drawer-handle` and `panel-tint` belong to `Rating`, `Drawer` and the insight cards.
@@ -111,7 +119,7 @@ Otherwise -> no border. Use space instead.
 - A popover, a menu or a dialog: `shadow-raised` on `bg-surface-raised` with `border-line`.
 - A focus ring: `shadow-focus`, or `shadow-ring-offset` for a `2px` ring with a `2px` offset.
 - Never write `outline-none` without a replacement ring. Because: a keyboard user loses their place.
-- A disabled control uses its component's `disabled` option. Never add `opacity-40` in product code.
+- A disabled control uses its component's `disabled` option. Never write `opacity-*` for a disabled look. Because: it drops the text below WCAG AA.
 
 ## Add a role
 

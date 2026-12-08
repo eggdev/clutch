@@ -9,7 +9,7 @@ Ask in this order. The first yes wins.
 
 ```text
 Did a read fail?
- └── Yes -> Alert variant 'destructive': what failed, and a Retry button. Never Empty.
+ └── Yes -> Alert variant 'destructive': what failed, and a Retry button. Never EmptyState.
 Did a write fail, or did the server refuse it?
  └── Yes -> Alert variant 'destructive' beside the thing that failed
 Is a write waiting for the server?
@@ -21,9 +21,9 @@ Is a wait running inline, beside a line of text, with no known shape?
 Is the progress measurable, such as an upload?
  └── Yes -> Progress with value, and a visible label beside it
 Did the read work and find nothing?
- └── Yes -> Empty
+ └── Yes -> EmptyState
 Did an action finish whose result is not on screen?
- └── Yes -> a toast: toast.success(...)
+ └── Yes -> a toast: toast({ title, description })
 Is it a lasting note about the screen that is not an error?
  └── Yes -> Alert with no variant
 ```
@@ -49,32 +49,29 @@ rejection &&
   });
 
 // Incorrect: a failed read shown as an empty list. The user thinks the data is gone.
-result._tag === 'Failure' ? Empty(h, { title: 'No notes yet' }) : list;
+result._tag === 'Failure' ? EmptyState(h, { title: 'No notes yet' }) : list;
 ```
 
 A failed read says what failed and offers a retry: "Could not load notes." and a `secondary` "Try again" button.
 
-## Empty and EmptyState
+## EmptyState
 
-Use `Empty` when a read worked and found nothing. Product code uses `Empty`.
-Use `EmptyState` only inside a card or a side panel, where `Empty`'s padding is too wide.
-Both take `title`, `description`, `icon` and `action`. Neither has a variant.
+Use `EmptyState` when a read worked and found nothing.
+`Empty` takes the same options and stays in the repository as template inventory, outside the system.
+`apps/web/src/app.ts` and `features/notes/web/notes-screen.ts` still render `Empty`. Do not copy them.
+`EmptyState` takes `title`, `description`, `icon` and `action`. It has no variant.
 
 - `title` says what is empty, in the user's words.
 - `description` says why, or what fills it, in one sentence.
 - `action` is the one next step, as a `Button`. It is `primary` only when no other primary is visible.
 
 ```ts
-// Correct: from apps/web/src/app.ts
-Empty(h, {
-  title: 'Page not found',
-  description: 'The link may be outdated or the route does not exist.',
-  action: Button(h, {
-    label: 'Go home',
-    variant: 'primary',
-    size: 'sm',
-    onPress: AppMessage.ClickedHome(),
-  }),
+// Correct: from apps/web/src/gallery-samples.ts, with plain copy and an explicit variant.
+EmptyState(h, {
+  title: 'No files yet',
+  icon: Icon(h, { icon: galleryIcons.emptyState, size: 24 }),
+  description: 'Files you upload here are shared with the space.',
+  action: Button(h, { label: 'Upload', variant: 'primary', size: 'sm', onPress: press }),
 });
 
 // Incorrect: a bare muted line. It reads as broken, and offers no next step.
@@ -103,9 +100,18 @@ Screen(h).children(Spinner(h, { size: 'xl' }));
 Use a toast to confirm an action whose result is not on screen, such as "Note moved to Archive".
 Never put an error that needs action in a toast. Because: it disappears before the user acts.
 
-The product toast is `Sonner`. Raise it with `toast.success`, `toast.error` or `toast.promise` from `@repo/design-system/ui/sonner-store`.
-No toaster is mounted yet. The first feature that raises a toast mounts `Sonner(h, {})` once in `apps/web/src/app.ts`.
-`Toaster` with `toast()` from `toast-store` is the shadcn version. Product code never uses it, so one product has one toast style.
+The product toast is `Toast`. Raise one with `toast({ title, description })` from `@repo/design-system/ui/toast-store`.
+`Toaster(h)` draws the queued toasts. No toaster is mounted yet, so the first feature that raises a toast mounts `Toaster(h)` once in `apps/web/src/app.ts`.
+`Sonner` and its `sonner-store` are template inventory, outside the system. Because: one product has one toast style.
+
+```ts
+// Incorrect: from apps/web/src/gallery-toaster.ts. An error that needs action, in a toast, with copy that says nothing.
+toast({
+  variant: 'destructive',
+  title: 'Uh oh! Something went wrong.',
+  description: 'There was a problem with your request.',
+});
+```
 
 ## Notification and StatusIndicator
 
@@ -114,8 +120,9 @@ No toaster is mounted yet. The first feature that raises a toast mounts `Sonner(
 
 ## Duplicates
 
-| Use        | Not in product code | Why                                                                |
-| ---------- | ------------------- | ------------------------------------------------------------------ |
-| `Skeleton` | `IxSkeletonSwap`    | A gallery study of a swap with no shift. Size the Skeleton instead |
-| `Progress` | `IxProgressBar`     | A gallery study with its own label row                             |
-| `Sonner`   | `Toaster`, `Toast`  | One toast style per product. `Toast` is the part Toaster draws     |
+| Use          | Not in product code | Why                                                                |
+| ------------ | ------------------- | ------------------------------------------------------------------ |
+| `Skeleton`   | `IxSkeletonSwap`    | A gallery study of a swap with no shift. Size the Skeleton instead |
+| `Progress`   | `IxProgressBar`     | A gallery study with its own label row                             |
+| `EmptyState` | `Empty`             | Template inventory, outside the system                             |
+| `Toast`      | `Sonner`            | One toast style per product                                        |

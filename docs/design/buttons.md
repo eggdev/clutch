@@ -5,11 +5,10 @@ Source of truth: [options.ts](../../packages/design-system/ui/options.ts), [butt
 ## Choose the control
 
 ```text
-Does pressing it go to another place?
- ├── Inside a sentence or under a form -> Button, variant: 'link'
- ├── In the desktop sidebar -> SidebarItem (layout-and-shell.md)
+Does pressing it go to another route?
+ ├── In the desktop sidebar -> SidebarItem (navigation.md)
  ├── In a breadcrumb -> BreadcrumbLink
- └── Elsewhere -> Button with element: h.a.attr('href', ...)
+ └── Elsewhere -> a link: h.a with href and text-accent-text. Never a Button.
 Does it open a list of more actions?
  └── Yes -> DropdownMenu (menus-and-popovers.md)
 Does it copy a value to the clipboard?
@@ -23,13 +22,16 @@ Otherwise -> Button
 
 Use `Button` for an action that submits, creates, saves, deletes or opens a workflow in the app.
 Use `IconButton` for an icon-only control in a toolbar or a row.
-Use `variant: 'link'` for an action that reads as text.
+Use `variant: 'link'` for an action that reads as text, such as switching the sign-in form to sign-up.
+
+Never use `Button` for a route change. Use a link or `SidebarItem`.
+Because: a button has no link semantics. A user cannot open the route in a new tab, and a screen reader announces the wrong thing.
 
 ### Variants
 
 `primary`, `secondary`, `outline`, `ghost`, `destructive`, `link`.
 Nothing else exists. An unlisted variant, such as `subtle` or `tertiary`, is a bug.
-The `ButtonVariant` union also accepts `default` and `danger`, which alias `primary` and `destructive` for the port. Never write them.
+One `primary` per view is a hard limit. Because: two primaries ask the user which job the screen is for.
 
 In `apps/` and `features/`, pass `variant` on every `Button`.
 `repo-components/require-button-variant` enforces it. Because: an omitted variant renders as `primary`.
@@ -41,7 +43,7 @@ In `apps/` and `features/`, pass `variant` on every `Button`.
 | `secondary`   | A standard action that is not the main one                               | "New space", "Join", "Sign out"           |
 | `outline`     | A low-emphasis action on a card or a filter bar                          | "Export" beside a table                   |
 | `ghost`       | Quiet chrome: a row action, Cancel, a header action                      | "Cancel", "Delete" in a note row, "Leave" |
-| `link`        | An action that reads as text                                             | "Sign up" under the sign-in form          |
+| `link`        | An action that reads as text, never a route change                       | "Sign up" under the sign-in form          |
 
 ### Variant flowchart
 
@@ -56,7 +58,7 @@ Is it the single main action of this view?
  └── Yes -> primary
 Is it Cancel, a row action or a header action?
  └── Yes -> ghost
-Does it sit inside a sentence or under a form as text?
+Does it act inside a sentence or under a form, without changing the route?
  └── Yes -> link
 Does it sit on a card or filter bar beside other quiet actions?
  └── Yes -> outline
@@ -74,7 +76,7 @@ Nothing else exists.
 
 ### States
 
-- **Loading:** pass `loading: true` while a write waits for the server. The button disables itself, shows a spinner in place of its icon and sets `aria-busy`. Keep the label.
+- **Loading:** pass `loading: true` while a write waits for the server. The button disables itself, shows a spinner in place of its icon and sets `aria-busy`. Keep the label. `IxLoadingButton` is template inventory: never use it.
 - **Disabled:** pass `disabled`. Never style a disabled look with classes.
 - **Icon:** pass `icon` with a Lucide icon. Never nest an `Icon` in the children.
 - **Shortcut:** pass `shortcut` when one exists, so the title and `aria-keyshortcuts` match it.

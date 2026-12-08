@@ -19,14 +19,14 @@ Only `apps/web/src/app.ts` and `apps/native/src/app.ts` read the viewport width.
 Is it the frame of a whole screen?
  └── Yes -> Screen
 Is it a screen title, with an optional line and one action?
- ├── The screen's own h1 -> h.h1 with role classes, and the action beside it
+ ├── The screen's own title -> H1, and the action beside it
  └── A section inside the screen -> SectionHeader
 Is it a group: a form, a summary, a settings block?
  └── Yes -> Card with CardHeader, CardContent, CardFooter
 Is it rows of the same kind?
  └── Yes -> List, ItemList or DataTable (data-display.md)
 Is it nothing to show?
- └── Yes -> Empty (feedback.md)
+ └── Yes -> EmptyState (feedback.md)
 Is it a break between two sections of a screen?
  └── Yes -> Separator, or more gap
 ```
@@ -55,7 +55,7 @@ h.main.class('mx-auto max-w-5xl p-8').children(/* ... */);
 An `h2` title with an optional `description` and one `action` on the right.
 `size` is `sm` (`18px`), `md` (`20px`, the default) or `lg` (`24px`). Use `md`, and never `lg`.
 Never use `SectionHeader` as the screen's title. It renders an `h2`, so the screen would have no `h1`.
-The screen's title is `h.h1` with `text-heading font-semibold tracking-heading text-fg`, as in [type, space and motion](./type-space-motion.md#typography).
+The screen's title is `H1`, as in [type, space and motion](./type-space-motion.md#typography).
 Omit `description` unless a user would misunderstand the section without it.
 
 ```ts
