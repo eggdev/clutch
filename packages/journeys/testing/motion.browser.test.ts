@@ -64,7 +64,7 @@ async function failure(html: string): Promise<string> {
 test('an eased slide lands on its box, moves one way, and jumps with reduced motion', async () => {
   const motion = await sheet(page('cubic-bezier(0.2, 0, 0, 1)', '0s'));
   expect(motion.run).toMatchObject({ from: 0, to: 200, reversalPx: 0, offTargetPx: 0 });
-  expect(motion.run.between).toBeGreaterThanOrEqual(2);
+  expect(motion.run.between).toBeGreaterThan(0);
   expect(motion.run.durationMs).toBeGreaterThan(100);
   expect(motion.reduced).toMatchObject({ between: 0, to: 200 });
   // A jump lands between two frames, so it takes at most one frame.

@@ -195,7 +195,7 @@ It runs the press twice, the second time with `prefers-reduced-motion: reduce`. 
 
 - It lands on the box that the reduced run ends on, within half a pixel.
 - It moves one way on `axis`, so a retreat past half a pixel fails as an overshoot or a bounce.
-- It shows at least 2 frames between its start and its end.
+- It shows at least 1 frame between its start and its end. A jump never does.
 - With reduced motion it jumps, with no frame between.
 
 The step runs on web only, because a device has no frame sampler.

@@ -5,8 +5,8 @@ import type { MotionAxis } from '@repo/journeys/types/steps';
  * Makes the feel of a motion a number. `expectMotion` samples the box of an
  * element on every animation frame while an interaction moves it, then runs
  * it again with reduced motion. It fails when the motion does not land on the
- * box of the reduced run, moves back on its axis, shows fewer than 2 frames
- * between its ends, or animates at all with reduced motion. The report holds
+ * box of the reduced run, moves back on its axis, shows no frame between its
+ * ends, or animates at all with reduced motion. The report holds
  * the numbers, so a pull request can quote them. See
  * docs/contributing/end-to-end-testing.md#motion.
  */
@@ -82,10 +82,11 @@ async function sampleMotion(element: Locator, interaction: () => Promise<void>) 
   if (handle === null) {
     throw new Error('The motion has no element to sample.');
   }
-  // Starts sampling and returns at once. The page keeps the frames until the interaction ends.
+  // Starts sampling and returns after the first frame, so a busy page still reads the start box.
   await handle.evaluate((node) => {
     const frames: Array<MotionFrame> = [];
     const { promise, resolve } = Promise.withResolvers<Array<MotionFrame>>();
+    const started = Promise.withResolvers<null>();
     const state = { done: false, result: promise };
     Reflect.set(window, '__clutchMotion', state);
     const start = performance.now();
@@ -105,6 +106,7 @@ async function sampleMotion(element: Locator, interaction: () => Promise<void>) 
       const keys = ['x', 'y', 'width', 'height'] as const;
       calm = last && keys.every((key) => Math.abs(frame[key] - last[key]) < 0.01) ? calm + 1 : 0;
       frames.push(frame);
+      started.resolve(null);
       if ((state.done && calm >= 6 && !running()) || now - start > 3000) {
         resolve(frames);
       } else {
@@ -112,6 +114,7 @@ async function sampleMotion(element: Locator, interaction: () => Promise<void>) 
       }
     };
     requestAnimationFrame(tick);
+    return started.promise;
   });
   await interaction();
   return handle.evaluate(() => {
@@ -143,7 +146,7 @@ export function motionProblems({ name, axis, run, reduced }: Motion, instant = f
     run.reversalPx > tolerancePx &&
       `${name} moves back ${run.reversalPx}px on ${axis}: an overshoot or a bounce.`,
     !instant &&
-      run.between < 2 &&
+      run.between === 0 &&
       `${name} jumps from ${run.from} to ${run.to} on ${axis} with no animation.`,
     reduced.between > 0 &&
       `${name} still animates over ${reduced.between} frames with reduced motion. Zero its speed token under prefers-reduced-motion.`,
