@@ -35,6 +35,7 @@ export const selectInput = (t: NativePalette) =>
     dim: { view: { opacity: 0.5 }, text: {} },
     muted: { view: {}, text: { color: t.fgMuted } },
     chevron: { view: { opacity: 0.5 }, text: {} },
+    value: { view: { minWidth: 0 }, text: {} },
     backdrop: {
       view: {
         position: 'absolute',

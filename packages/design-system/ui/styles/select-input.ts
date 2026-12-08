@@ -31,6 +31,13 @@ export const selectInput = stylex.create({
   dim: { opacity: 0.5 },
   muted: { color: color.fgMuted },
   chevron: { flexShrink: 0, opacity: 0.5 },
+  // A long value stays on one line in the trigger's fixed height, and ends in an ellipsis.
+  value: {
+    minWidth: 0,
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap',
+  },
   backdrop: {
     position: 'fixed',
     top: 0,
@@ -277,6 +284,7 @@ export const selectInputNative = {
   chevronUp: { transform: null },
   scope: { display: null },
   native: { appearance: null },
+  value: { overflow: null, textOverflow: null, whiteSpace: null },
   overlayChevron: { transform: null, pointerEvents: null },
   popup: { overflow: 'hidden' },
   backdrop: { position: 'absolute' },

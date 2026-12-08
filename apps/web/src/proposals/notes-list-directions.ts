@@ -145,7 +145,8 @@ export function railDirection(h: ProposalH, width: Width, frame: RailFrame = 'li
 }
 
 /** B: capture is the job, so the composer leads and spaces step back into a menu. */
-function spaceSwitcher(h: ProposalH) {
+/** The switcher for the space on screen. A space you are not in is not checked, and offers no Leave. */
+function spaceSwitcher(h: ProposalH, here: Space = current) {
   return DropdownMenu<typeof press>(h, {
     key: 'space-switcher',
     align: 'end',
@@ -157,19 +158,19 @@ function spaceSwitcher(h: ProposalH) {
     }),
     nodes: [
       menuRadioGroup(
-        { value: current.id, onValueChange: () => press },
+        { value: here.member ? here.id : '', onValueChange: () => press },
         ...members.map((candidate) => menuRadioItem({ value: candidate.id }, candidate.name)),
       ),
       menuSeparator(),
       menuItem({ value: 'browse', onSelect: () => press }, 'Browse other spaces'),
       menuItem({ value: 'new', onSelect: () => press }, 'New space'),
       // Leave comes last and set apart, for any space but General.
-      ...(canLeave(current)
+      ...(here.member && canLeave(here)
         ? [
             menuSeparator<typeof press>(),
             menuItem<typeof press>(
               { value: 'leave', destructive: true, onSelect: () => press },
-              `Leave ${current.name}`,
+              `Leave ${here.name}`,
             ),
           ]
         : []),
@@ -185,7 +186,7 @@ const editedLabel = (edited: string) => (edited === 'Yesterday' ? 'yesterday' : 
 
 const back = (h: ProposalH) =>
   Button(h, {
-    label: `Back to ${current.name}`,
+    label: 'Back to notes',
     variant: 'ghost',
     size: 'sm',
     icon: ChevronLeft,
@@ -250,7 +251,12 @@ export function composerDirection(h: ProposalH, width: Width, frame: ComposerFra
     return shell(h, width, 'Notes', openNote(h, width));
   }
   if (frame === 'outside') {
-    return shell(h, width, 'Notes', Screen(h).children(...notJoined(h, outside, spaceSwitcher(h))));
+    return shell(
+      h,
+      width,
+      'Notes',
+      Screen(h).children(...notJoined(h, outside, spaceSwitcher(h, outside))),
+    );
   }
   const state: State = frame === 'rejected' ? 'list' : frame;
   const screen = Screen(h).children(
