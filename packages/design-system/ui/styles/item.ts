@@ -1,4 +1,12 @@
-import { color, font, size, space, weight } from '@repo/design-system/ui/tokens.stylex';
+import {
+  color,
+  font,
+  leading,
+  size,
+  space,
+  text,
+  weight,
+} from '@repo/design-system/ui/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
 
 export const item = stylex.create({
@@ -69,8 +77,9 @@ export const item = stylex.create({
     whiteSpace: 'nowrap',
     color: color.fgMuted,
     fontFamily: font.sans,
-    fontSize: space[3],
-    lineHeight: 'calc(var(--spacing) * 4.125)',
+    // The caption role: the smallest text the product shows.
+    fontSize: text.caption,
+    lineHeight: leading.caption,
   },
   trailing: {
     display: 'flex',

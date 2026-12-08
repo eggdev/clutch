@@ -20,12 +20,12 @@ Which direction: A, B or C? "B, but …" works too.
 
 Recommended: **A**, because switching spaces is the screen's second job, and A makes it one press while capture stays one step.
 
-|                    | Thesis                                                                      | Optimizes                                                      | Gives up                                                                         |
-| ------------------ | --------------------------------------------------------------------------- | -------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| Today              | Spaces are rows of Open buttons, and every note is an open text field.      |                                                                |                                                                                  |
-| A: Spaces rail     | Spaces are navigation, so they live in a rail with the current one marked.  | Switching spaces in one press, with the current space in view. | The rail takes `224px` of desktop width. On a phone, spaces sit behind a select. |
-| B: Composer first  | Capture is the job, so the composer leads and spaces step back into a menu. | Adding a note in one step, above a calm list.                  | Switching or joining a space takes two presses. Renaming a note opens it first.  |
-| C: Spaces overview | Spaces are the unit of sharing, so the screen starts from them.             | Every space, its size and your membership at a glance.         | Every note sits one level deeper, so capture takes an extra press.               |
+|                    | Thesis                                                                      | Optimizes                                                      | Gives up                                                                                  |
+| ------------------ | --------------------------------------------------------------------------- | -------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Today              | Spaces are rows of Open buttons, and every note is an open text field.      |                                                                |                                                                                           |
+| A: Spaces rail     | Spaces are navigation, so they live in a rail with the current one marked.  | Switching spaces in one press, with the current space in view. | The rail takes `224px` of desktop width. On a phone, spaces sit behind a select.          |
+| B: Composer first  | Capture is the job, so the composer leads and spaces step back into a menu. | Adding a note in one step, above a calm list.                  | Switching space takes two presses, and joining one takes three. Renaming a note opens it. |
+| C: Spaces overview | Spaces are the unit of sharing, so the screen starts from them.             | Every space, its size and your membership at a glance.         | Every note sits one level deeper, so capture takes an extra press.                        |
 
 Renders: [`notes-list/`](./notes-list/). View: `/gallery/proposal-notes-list` in development.
 
@@ -40,7 +40,7 @@ Loading and failure replace the whole screen with one line of muted text.
 
 - **Today:** a heading with a count, and a quick-add bar whose only label is a placeholder. Each note row is a text field with a Delete button. The spaces panel is rows of "Open", "Leave" and "Join" buttons.
 - **A: Spaces rail.** A `SidebarItem` rail holds "Your spaces" and "Other spaces", with the current one marked. Below `36rem` of container width, a labelled `Select` with the same two groups and a "New space" button take its place. The main column holds the title with "Leave space", a labelled composer and read-only note rows. Each row has one `44px` actions menu: rename, move, then delete after a separator. A space you are not in shows "Join space" and a note in place of the notes.
-- **B: Composer first.** One column. The title row holds a "Switch space" menu with the spaces, "Browse other spaces", "New space" and "Leave". The labelled composer comes next, then an `ItemList` of notes that open on press.
+- **B: Composer first.** One column. The title row holds a "Switch space" menu with the spaces, "Browse other spaces", "New space" and "Leave". The labelled composer comes next, then an `ItemList` of notes that open on press. An open note holds its title field and, set apart, "Delete note". "Browse other spaces" lists the spaces you are not in, each with "Join".
 - **C: Spaces overview.** The screen lists spaces as an `ItemList`, each with its newest note and a count, and a "Join" for spaces you are not in. "New space" is the primary action. A row opens the space's notes, under a breadcrumb back to the overview, with "Leave space" in the title row.
 
 Each direction shares the composer and the states in `apps/web/src/proposals/notes-list-states.ts`.

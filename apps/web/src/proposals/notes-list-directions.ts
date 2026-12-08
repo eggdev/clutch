@@ -20,12 +20,16 @@ import {
 } from '@repo/design-system/ui/web/breadcrumb';
 import { Button } from '@repo/design-system/ui/web/button';
 import { DropdownMenu } from '@repo/design-system/ui/web/dropdown-menu';
+import { Field } from '@repo/design-system/ui/web/field';
+import { Input } from '@repo/design-system/ui/web/input';
 import { Item, ItemList } from '@repo/design-system/ui/web/item';
 import { Label } from '@repo/design-system/ui/web/label';
 import { Screen } from '@repo/design-system/ui/web/screen';
 import { Select } from '@repo/design-system/ui/web/select';
+import { Separator } from '@repo/design-system/ui/web/separator';
 import { SidebarGroup, SidebarGroupLabel, SidebarItem } from '@repo/design-system/ui/web/sidebar';
-import { ChevronsUpDown, Hash, Plus } from 'lucide';
+import { Skeleton } from '@repo/design-system/ui/web/skeleton';
+import { ChevronLeft, ChevronsUpDown, Hash, Plus } from 'lucide';
 
 import type { Content, ProposalH, Space, Width } from '@/src/proposals/notes-list-parts';
 import {
@@ -46,19 +50,33 @@ import {
   shownCount,
 } from '@/src/proposals/notes-list-states';
 
-function title(h: ProposalH, text: string, count?: number) {
-  return h.div.class('flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1').children(
-    h.h1
-      .class('min-w-0 text-heading font-semibold tracking-heading break-words text-fg')
-      .children(text),
-    count !== undefined &&
-      Badge(h, {
+/**
+ * The screen title, with the count badge when a state is given. While the count
+ * is unknown, a slot of the badge's size holds its place, so nothing moves.
+ */
+function title(h: ProposalH, text: string, state?: State) {
+  const count = state === undefined ? undefined : shownCount(state);
+  const slot = () => {
+    if (count !== undefined) {
+      return Badge(h, {
         label: countLabel(count),
         variant: 'outline',
         size: 'sm',
         className: 'shrink-0 tabular-nums',
-      }),
-  );
+      });
+    }
+    return state === 'loading'
+      ? Skeleton(h, { className: 'h-4 w-16' })
+      : h.span.attr('aria-hidden', 'true').class('inline-block h-4 w-16');
+  };
+  return h.div
+    .class('flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1')
+    .children(
+      h.h1
+        .class('min-w-0 text-heading font-semibold tracking-heading break-words text-fg')
+        .children(text),
+      state !== undefined && slot(),
+    );
 }
 
 function titleRow(h: ProposalH, heading: Content, action: Content) {
@@ -156,7 +174,7 @@ export function railDirection(h: ProposalH, width: Width, frame: RailFrame = 'li
       : [
           titleRow(
             h,
-            title(h, here.name, shownCount(state)),
+            title(h, here.name, state),
             Button(h, { label: 'Leave space', variant: 'ghost', size: 'sm', onPress: press }),
           ),
           composer(h, `a-${width}-${frame}`),
@@ -187,6 +205,7 @@ function spaceSwitcher(h: ProposalH) {
       variant: 'ghost',
       size: 'sm',
       icon: ChevronsUpDown,
+      className: '-ms-3',
     }),
     nodes: [
       menuRadioGroup(
@@ -205,19 +224,90 @@ function spaceSwitcher(h: ProposalH) {
   });
 }
 
-export function composerDirection(h: ProposalH, width: Width, state: State = 'list') {
+/** B's frames: the list states, browsing other spaces, and one note open. */
+export type ComposerFrame = State | 'browse' | 'note';
+
+const back = (h: ProposalH) =>
+  Button(h, {
+    label: `Back to ${current.name}`,
+    variant: 'ghost',
+    size: 'sm',
+    icon: ChevronLeft,
+    className: '-ms-3 self-start',
+    onPress: press,
+  });
+
+const join = (h: ProposalH, candidate: Space) =>
+  Button(h, {
+    label: 'Join',
+    variant: 'secondary',
+    size: 'sm',
+    accessibleName: `Join ${candidate.name}`,
+    onPress: press,
+  });
+
+function browse(h: ProposalH) {
+  return Screen(h).children(
+    back(h),
+    title(h, 'Other spaces'),
+    ItemList(h, { className: '-mx-4' }).children(
+      others.map((candidate) =>
+        Item(h, {
+          title: candidate.name,
+          subtitle: countLabel(candidate.notes),
+          interactive: false,
+          trailing: join(h, candidate),
+        }).key(candidate.id),
+      ),
+    ),
+  );
+}
+
+function openNote(h: ProposalH, width: Width) {
+  const note = notes[2] ?? { id: 'n3', title: '', edited: '' };
+  const id = `b-note-${width}`;
+  return Screen(h).children(
+    back(h),
+    h.div.class('flex flex-col gap-1').children(
+      Field(h, {
+        label: 'Title',
+        htmlFor: id,
+        children: Input(h).attr('type', 'text').attr('maxlength', '200').value(note.title),
+      }),
+      h.p
+        .class('text-caption text-fg-muted tabular-nums')
+        .children(`Edited ${note.edited}. Changes save as you type.`),
+    ),
+    Separator(h),
+    Button(h, {
+      label: 'Delete note',
+      variant: 'destructive',
+      size: 'sm',
+      className: 'self-start',
+      onPress: press,
+    }),
+  );
+}
+
+export function composerDirection(h: ProposalH, width: Width, frame: ComposerFrame = 'list') {
+  if (frame === 'browse') {
+    return shell(h, width, 'Notes', browse(h));
+  }
+  if (frame === 'note') {
+    return shell(h, width, 'Notes', openNote(h, width));
+  }
   const screen = Screen(h).children(
-    titleRow(h, title(h, current.name, shownCount(state)), spaceSwitcher(h)),
-    composer(h, `b-${width}-${state}`),
-    state === 'list'
-      ? ItemList(h).children(
+    titleRow(h, title(h, current.name, frame), spaceSwitcher(h)),
+    composer(h, `b-${width}-${frame}`),
+    frame === 'list'
+      ? ItemList(h, { className: '-mx-4' }).children(
           notes.map((note) =>
             Item(h, { title: note.title, subtitle: `Edited ${note.edited}`, onPress: press }).key(
               note.id,
             ),
           ),
         )
-      : notesBody(h, state, 'items'),
+      : notesBody(h, frame, 'items'),
   );
   return shell(h, width, 'Notes', screen);
 }
@@ -240,7 +330,7 @@ function spaceItem(h: ProposalH, candidate: Space) {
         title: candidate.name,
         subtitle: 'You are not in this space',
         interactive: false,
-        trailing: Button(h, { label: 'Join', variant: 'secondary', size: 'sm', onPress: press }),
+        trailing: join(h, candidate),
       }).key(candidate.id);
 }
 
@@ -249,15 +339,24 @@ export type OverviewFrame = 'list' | 'loading' | 'error' | 'space' | 'space-empt
 
 function overview(h: ProposalH, frame: 'list' | 'loading' | 'error') {
   const body = {
-    list: () => ItemList(h).children(spaces.map((candidate) => spaceItem(h, candidate))),
+    list: () =>
+      ItemList(h, { className: '-mx-4' }).children(
+        spaces.map((candidate) => spaceItem(h, candidate)),
+      ),
     loading: () => loadingRows(h, 'items', 'Loading spaces'),
-    error: () => failure(h, 'spaces'),
+    error: () => failure(h, 'spaces', 'primary'),
   }[frame]();
   return Screen(h).children(
     titleRow(
       h,
       title(h, 'Spaces'),
-      Button(h, { label: 'New space', variant: 'primary', size: 'sm', icon: Plus, onPress: press }),
+      Button(h, {
+        label: 'New space',
+        variant: frame === 'error' ? 'secondary' : 'primary',
+        size: 'sm',
+        icon: Plus,
+        onPress: press,
+      }),
     ),
     body,
   );
@@ -276,7 +375,7 @@ function spaceScreen(h: ProposalH, width: Width, state: State) {
     ),
     titleRow(
       h,
-      title(h, current.name, shownCount(state)),
+      title(h, current.name, state),
       Button(h, { label: 'Leave space', variant: 'ghost', size: 'sm', onPress: press }),
     ),
     composer(h, `c-${width}-${state}`),

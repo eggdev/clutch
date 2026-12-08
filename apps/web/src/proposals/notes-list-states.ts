@@ -99,7 +99,7 @@ export function loadingRows(h: ProposalH, shape: 'list' | 'items', label: string
     return h.div
       .attr('aria-busy', 'true')
       .attr('aria-label', label)
-      .class('flex flex-col')
+      .class('-mx-4 flex flex-col')
       .children(
         widths.map((width) =>
           h.div
@@ -129,7 +129,8 @@ export function loadingRows(h: ProposalH, shape: 'list' | 'items', label: string
 }
 
 /** A failed read: what failed, the fix, and a retry. Never an empty state. */
-export function failure(h: ProposalH, what: string) {
+/** `retry` is `primary` when the failed read leaves the view with no other main action. */
+export function failure(h: ProposalH, what: string, retry: 'primary' | 'secondary' = 'secondary') {
   return h.div.class('flex flex-col items-start gap-3').children(
     Alert(h, {
       variant: 'destructive',
@@ -138,7 +139,7 @@ export function failure(h: ProposalH, what: string) {
       title: `Could not load ${what}`,
       description: 'Check your connection, then try again.',
     }),
-    Button(h, { label: 'Try again', variant: 'secondary', size: 'sm', onPress: press }),
+    Button(h, { label: 'Try again', variant: retry, size: 'sm', onPress: press }),
   );
 }
 

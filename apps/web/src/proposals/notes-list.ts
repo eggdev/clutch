@@ -8,7 +8,11 @@ import { Badge } from '@repo/design-system/ui/web/badge';
 import { Schema } from 'effect';
 import { Html } from 'effect/ui/html';
 
-import type { OverviewFrame, RailFrame } from '@/src/proposals/notes-list-directions';
+import type {
+  ComposerFrame,
+  OverviewFrame,
+  RailFrame,
+} from '@/src/proposals/notes-list-directions';
 import {
   composerDirection,
   overviewDirection,
@@ -45,6 +49,7 @@ const listStates: ReadonlyArray<FrameSpec> = [
 const pick = <T extends string>(frame: string, ids: ReadonlyArray<T>, fallback: T): T =>
   ids.find((id) => id === frame) ?? fallback;
 const stateFrames: ReadonlyArray<State & TodayState> = ['list', 'empty', 'loading', 'error'];
+const composerFrames: ReadonlyArray<ComposerFrame> = [...stateFrames, 'browse', 'note'];
 const railFrames: ReadonlyArray<RailFrame> = [...stateFrames, 'outside'];
 const overviewFrames: ReadonlyArray<OverviewFrame> = [
   'list',
@@ -93,11 +98,15 @@ const directions: ReadonlyArray<Direction> = [
       ['Optimizes', 'Adding a note in one step, above a calm list that only edits when opened.'],
       [
         'Gives up',
-        'Switching or joining a space takes two presses, and renaming a note opens it first.',
+        'Switching space takes two presses, joining one takes three, and renaming a note opens it.',
       ],
     ],
-    rows: [both('list'), listStates],
-    render: (h, width, frame) => composerDirection(h, width, pick(frame, stateFrames, 'list')),
+    rows: [
+      both('list'),
+      both('note', 'Note open, '),
+      [...listStates, ['Browse spaces', 'phone', 'browse']],
+    ],
+    render: (h, width, frame) => composerDirection(h, width, pick(frame, composerFrames, 'list')),
   },
   {
     id: 'c',

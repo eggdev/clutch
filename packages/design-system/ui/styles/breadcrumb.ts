@@ -24,6 +24,9 @@ export const breadcrumb = stylex.create({
     gap: 'calc(var(--spacing) * 1.5)',
   },
   link: {
+    // A 44px tall hit area that keeps the breadcrumb's own height.
+    paddingBlock: space[3],
+    marginBlock: 'calc(var(--spacing) * -3)',
     color: {
       default: color.fgMuted,
       ':hover': { default: null, '@media (hover: hover)': color.fg },

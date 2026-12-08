@@ -60,8 +60,8 @@ export const item = (t: NativePalette) =>
       text: {
         color: t.fgMuted,
         fontFamily: nativeMetrics.fontFamily,
-        fontSize: nativeMetrics.spacing * 3,
-        lineHeight: nativeMetrics.spacing * 4.125,
+        fontSize: nativeMetrics.textCaption,
+        lineHeight: nativeMetrics.captionLineHeight,
       },
     },
     trailing: {
