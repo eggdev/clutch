@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.10.1 (2026-12-08)
+
+### Fixes and maintenance
+
+- Make `check-copy` a blocking check, and make the drawer instant under reduced motion like every other speed token (CL-1011).
+
 ## 2.10.0 (2026-12-08)
 
 ### Features

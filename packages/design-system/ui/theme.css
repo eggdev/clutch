@@ -265,7 +265,7 @@
     --speed-quick: 0s;
     --speed-fade-out: 0s;
     --speed-regular: 0s;
-    --speed-drawer: 500ms;
+    --speed-drawer: 0s;
     --speed-slow: 0s;
     --animate-spin: none;
     --animate-status-ping: none;
