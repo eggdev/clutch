@@ -114,8 +114,8 @@ See [screen findings](../end-to-end-testing.md#screen-findings).
 A web journey calls `snap(page, 'name')` from `@repo/journeys/testing/visual`
 at a stable point, the same way it calls `accessible`. A gallery or component
 page is a journey that opens each group and snaps it. `snap` captures the page
-on the device of the run, in the light and dark schemes. So each journey keeps
-a baseline for each device. The phone gives `mobile`, 390 px wide. The tablet
+on the device of the run, in each appearance mode of the product. So each
+journey keeps a baseline for each device and mode. The phone gives `mobile`, 390 px wide. The tablet
 gives `tablet`, 820 px wide, and the desktop gives `desktop`, 1440 px wide. It changes the `dark` class on
 `<html>` in place. Then it puts it back, so the journey's next step sees the
 page it left.
@@ -135,6 +135,17 @@ The baselines are committed PNG files:
 ```text
 features/<name>/journeys/__screenshots__/<snap>-<mobile|tablet|desktop>-<light|dark>.png
 ```
+
+The modes come from the product, in `tools/journeys/appearance.ts`.
+`screens.modes` in `clutch.yaml` names them, as `[light, dark]`, `[light]` or
+`[dark]`. Without the key, `packages/design-system/ui/theme.css` decides. A
+theme with a dark palette of its own, in a `.dark` block or a
+`prefers-color-scheme: dark` query, has both modes. A theme with one palette
+looks the same in both, so it has one mode: `dark` when its `--bg` reads as
+dark, else `light`. A second mode would only copy each shot. The Playwright
+config passes the modes to `snap` as each project's `metadata.schemes`. When
+the modes change, delete the baselines of a mode that is gone. CI fails on a
+missing baseline of a new mode, and `visual pull` adds it.
 
 CI is the only renderer. Fonts and anti-aliasing differ between machines, so a
 local run compares nothing. It writes every shot to `test-results/visual/` for

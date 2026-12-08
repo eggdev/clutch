@@ -120,6 +120,10 @@ A change to a file that a user can see shows its screens in the PR body. The
 - `exclude`: globs that `paths` matches but a user cannot see. The default
   leaves out tests, specs, stories, screenshot baselines and Markdown.
 - `gate`: `enforce`, the default, `observe` or `off`.
+- `modes`: the appearance modes that `snap` captures, `[light, dark]` or one
+  of them. Without it, the theme decides, as
+  [screenshots](../../../../docs/contributing/setup/verification.md#screenshots)
+  says.
 
 `tools/github/screens-gate.ts` holds the defaults and reads the section. To
 capture the screens of PR `<number>` again after a push, run this from its
@@ -136,20 +140,25 @@ read the screens. `tools/github/screens-capture.ts` does these steps:
 2. It runs the web journeys of each touched feature, or of every feature for a
    shared file. Only journeys that call `shot(name)` or `snap` count. A journey that
    fails stops the capture.
-3. It keeps the phone and desktop shots, in light and dark, of each screen.
+3. It keeps the phone and desktop shots of each screen, in each appearance
+   mode that `snap` captured. See
+   [screenshots](../../../../docs/contributing/setup/verification.md#screenshots)
+   for how the modes come from the product.
 4. It puts the PNG files on the ref `refs/clutch/screens/<branch>` through
    GitHub's Git data API. The ref is no branch, so no clone and no push check
    carries the images. It refuses a file that is not a PNG image.
 5. It writes the "Screens" section of the PR body. Each screen has a row for
-   each width and scheme. Before is the committed baseline at the merge base,
+   each width and mode. Before is the committed baseline at the merge base,
    and after is the capture of the head. The section's first line names the
    head.
 
 A visible change with no journey that takes a shot gets no screens: add a
 `shot` to the journey at each touched screen. The web journeys cannot show a
-native screen. So a change to native screens alone gets no capture: check them
-on a device, and write the none line below. A capture that fails in `open`
-is a note, and the PR still opens.
+native screen. So a change to native screens alone gets no capture, and the
+refusal says what to do: run the native journey on a leased device, put its
+shots in the section, and write the none line below, as
+[delivery](../../../../docs/contributing/delivery.md) says. A capture that
+fails in `open` is a note, and the PR still opens.
 
 A change that a user cannot see, such as a rename that keeps every label, writes
 one line in the section: `Screens: none (<reason>)`. `open` keeps that line.
@@ -328,8 +337,11 @@ stale reviews. So the owner approves a batch once:
    with 0 blocking findings and its head already marks the issue `done`.
 2. Ask the owner in this session's thread to agree to every PR in the stack in
    one sitting, with each PR's link.
-3. Run `bun run pr merge <bottom> --owner`, then the same for each next PR.
-   GitHub retargets the next PR to the default branch after each merge.
+3. Unlink the stack with `gh stack unstack`, then run
+   `bun run pr merge <bottom> --owner`. Point the next PR at the default
+   branch with `gh pr edit <next> --base main`, and merge it the same way.
+   `merge` refuses any PR that is still in a linked stack, as
+   [merge](#merge) says.
 4. After the approval, push only a sync with the base or a blocking fix.
    GitHub dismisses the approval only when a push changes the PR's diff. A
    sync that merges or rebases a moved base, with no conflict, keeps it, as
@@ -399,10 +411,20 @@ default owner in `.github/CODEOWNERS`. A dismissed approval, or one on an older
 commit, does not count, and neither does another login's approval.
 
 `merge` only ever makes a plain merge commit, pinned to the checked head. A
-stack merge would not keep that pin, so `merge` never runs one. The bottom
-PR of a stack merges like any other, and GitHub then retargets the next PR
-to the default branch. A PR whose base is another PR, or one that GitHub
-refuses for its stack, exits 1: merge the bottom PR of the stack first.
+stack merge would not keep that pin, so `merge` never runs one. GitHub
+refuses a plain merge of any PR in a linked stack, the bottom one too: it
+merges a stacked PR only through its asynchronous merge API. So `merge`
+merges no PR of a linked stack, and exits 1 with what to do:
+
+1. Unlink the stack with `gh stack unstack` on one of its branches. GitHub
+   keeps every branch and PR.
+2. Run `bun run pr merge <bottom>`. It merges plainly once the PR is out of
+   the stack.
+3. Point the next PR at the default branch with
+   `gh pr edit <next> --base main`. The repository keeps a merged branch, so
+   GitHub does not retarget the next PR on its own. A PR whose base is still
+   another PR's branch exits 1 and names that command.
+4. Merge each next PR the same way, from the bottom up.
 
 Each merge to the default branch is a release. After the merge, `merge` runs
 `release()` of `tools/release/publish.ts`, as `mise exec -- bun run release`

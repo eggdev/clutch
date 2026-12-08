@@ -27,7 +27,7 @@ RUN case "${TARGETARCH}" in \
     && tar -xzf /tmp/act.tgz -C /usr/local/bin act && rm /tmp/act.tgz
 RUN (userdel -r ubuntu 2>/dev/null || true) \
     && useradd --create-home --uid 1001 --shell /bin/bash --groups docker runner \
-    && echo 'runner ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/runner && install -d -o runner /opt/hostedtoolcache /home/runner/work
+    && echo 'runner ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/runner && install -d -o runner /opt/hostedtoolcache /home/runner/work /home/runner/.cache
 USER runner
 WORKDIR /home/runner
 ENTRYPOINT ["/usr/bin/tini", "--"]
