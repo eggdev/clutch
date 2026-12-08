@@ -177,7 +177,7 @@ const useDesignSystem = {
     type: 'problem',
     schema: [],
     messages: {
-      raw: '`<{{element}}>` is a raw {{platform}} element that the design system wraps. Use `{{component}}` from `{{from}}`. See docs/contributing/setup/lint-rules.md#design-system-components.',
+      raw: '`<{{element}}>` is a raw {{platform}} element that the design system wraps. Use `{{component}}` from `{{from}}`, so its states, focus and theme match every other screen. See docs/contributing/setup/lint-rules.md#design-system-components.',
     },
   },
   create(context) {
@@ -274,7 +274,7 @@ const requireButtonVariant = {
     schema: [],
     messages: {
       missingVariant:
-        '`Button` without `variant` defaults to primary. Pass an explicit `variant` (`secondary`, `ghost`, `outline`, `primary`, `destructive`, or `link`) and keep at most one `primary` per screen. See DESIGN.md.',
+        '`Button` without `variant` defaults to primary. Pass an explicit `variant` (`secondary`, `ghost`, `outline`, `primary`, `destructive`, or `link`), so a screen keeps at most one `primary` action. See DESIGN.md.',
     },
   },
   create(context) {

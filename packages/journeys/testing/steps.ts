@@ -5,7 +5,7 @@
  * them without a browser. See docs/contributing/end-to-end-testing.md#data-journeys.
  */
 
-import type { OutcomeExpected, Step, Target } from '@repo/journeys/types/steps';
+import type { MotionAxis, OutcomeExpected, Step, Target } from '@repo/journeys/types/steps';
 import type { CommandDeclaration } from '@repo/sync/contract/command';
 import type { CallOf, Fields } from '@repo/sync/contract/fields';
 import type { Load, RecordDeclaration, RecordFields } from '@repo/sync/contract/record';
@@ -166,6 +166,15 @@ export function accessible(name: string): Step {
 /** Asserts an outcome of the journey, with the stable name of the catalog. */
 export function outcome(name: string, expected: OutcomeExpected): Step {
   return { do: 'outcome', name, expected };
+}
+
+/**
+ * Proves the press feedback of `target` on `axis`: it lands where it ends with
+ * no motion, moves one way, and jumps with reduced motion. Web only: a device
+ * has no frame sampler. See docs/contributing/end-to-end-testing.md#motion.
+ */
+export function motion(name: string, target: Target, axis: MotionAxis): Step {
+  return { do: 'motion', name, target, axis, only: 'web', why: 'a device has no frame sampler' };
 }
 
 /** The step, run on the second device. */
