@@ -1,3 +1,4 @@
+// Scratch probe for bun run pr shots. This branch never merges.
 import { NoteDrafts } from '@features/notes/model/note-drafts';
 import {
   notesDefinition,
