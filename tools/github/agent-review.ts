@@ -142,46 +142,17 @@ export const reviewOf = (reviews: ReadonlyArray<AgentReview>, head: string) =>
 /** The `agent-review` status that local CI posts: `<n> blocking findings; <comment URL>`. */
 const statusLine = /^(\d+) blocking findings; (\S+)$/u;
 
-export type Trusted =
-  | { review: AgentReview; problem?: undefined }
-  | { review?: undefined; problem: string };
-
-/**
- * The review of `head` that two records from the local CI login agree on, or
- * why there is none.
- *
- * 1. The latest marked comment for `head` comes from the local CI login, and
- *    it is well formed.
- * 2. The latest `agent-review` commit status from that login on `head` is
- *    finished, and names that comment's link and its blocking count.
- *
- * Local CI posts both when its review runs to its end, so `pr merge` reads
- * the same answer on any machine. Local CI, the session and the owner share
- * one login, so a local actor can still forge both. This stops a confused
- * agent, such as one that pastes a review comment, not an attacker with the
- * owner's login. The owner accepted that risk on 2026-12-01.
- */
-export async function trustedReview(
-  run: Run,
-  where: { repo: string; head: string; comments: ReadonlyArray<IssueComment> },
-): Promise<Trusted> {
-  const login = await ciLogin(run);
-  const review = reviewOf(reviewsIn(where.comments, login), where.head);
-  if (!review) {
-    return { problem: `no review of ${where.head.slice(0, 7)} from ${login}` };
-  }
-  if (review.malformed) {
-    return { problem: `its review comment is malformed: ${review.malformed}` };
-  }
+/** The latest `agent-review` commit status from `login` on `head`, or undefined. */
+async function latestStatus(run: Run, repo: string, head: string, login: string) {
   const out = await must(run, [
     'gh',
     'api',
     '--paginate',
-    `repos/${where.repo}/commits/${where.head}/statuses?per_page=100`,
+    `repos/${repo}/commits/${head}/statuses?per_page=100`,
     '--jq',
     '.[] | {id, context, state, description, creator: .creator.login}',
   ]);
-  const status = out
+  return out
     .split('\n')
     .filter(Boolean)
     .map(
@@ -196,12 +167,54 @@ export async function trustedReview(
     )
     .filter((item) => item.context === 'agent-review' && item.creator === login)
     .toSorted((a, b) => b.id - a.id)[0];
+}
+
+export type Trusted =
+  | { review: AgentReview; problem?: undefined }
+  | { review?: undefined; problem: string };
+
+/**
+ * The review of `head` that two records from the local CI login agree on, or
+ * why there is none.
+ *
+ * 1. The latest marked comment for `head` comes from the local CI login, and
+ *    it is well formed.
+ * 2. The latest `agent-review` commit status from that login on `head` is
+ *    finished, and names that comment's link and its blocking count.
+ *
+ * When the status is still pending, or ended in an error, the reason names
+ * its state and description, such as `agent-review is error on 3b2d71a:
+ * Agent review CLI failed; check host login`.
+ *
+ * Local CI posts both when its review runs to its end, so `pr merge` reads
+ * the same answer on any machine. Local CI, the session and the owner share
+ * one login, so a local actor can still forge both. This stops a confused
+ * agent, such as one that pastes a review comment, not an attacker with the
+ * owner's login. The owner accepted that risk on 2026-12-01.
+ */
+export async function trustedReview(
+  run: Run,
+  where: { repo: string; head: string; comments: ReadonlyArray<IssueComment> },
+): Promise<Trusted> {
+  const login = await ciLogin(run);
+  const short = where.head.slice(0, 7);
+  const review = reviewOf(reviewsIn(where.comments, login), where.head);
+  if (review?.malformed) {
+    return { problem: `its review comment is malformed: ${review.malformed}` };
+  }
+  const status = await latestStatus(run, where.repo, where.head, login);
+  // A review that has not finished, such as one that waits, runs or failed to run, says why.
+  const unfinished =
+    status && !['success', 'failure'].includes(status.state)
+      ? `agent-review is ${status.state} on ${short}${status.description ? `: ${status.description}` : ''}`
+      : undefined;
+  if (!review) {
+    return { problem: unfinished ?? `no review of ${short} from ${login}` };
+  }
   const stated = statusLine.exec(status?.description ?? '');
   const blocking = review.findings.filter((finding) => finding.level === 'blocking').length;
-  if (!status || !['success', 'failure'].includes(status.state) || !stated) {
-    return {
-      problem: `no finished agent-review status from ${login} on ${where.head.slice(0, 7)}`,
-    };
+  if (!status || unfinished || !stated) {
+    return { problem: unfinished ?? `no finished agent-review status from ${login} on ${short}` };
   }
   if (stated[2] !== review.url || Number(stated[1]) !== blocking) {
     return {

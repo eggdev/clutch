@@ -138,7 +138,41 @@ test('a review is not trusted unless its author and its status agree', async () 
       : [prefix, answer],
   );
   expect(await problemOf(reviewed([agentReview(head170)], pending))).toBe(
-    `no finished agent-review status from eggdev on ${head170.slice(0, 7)}`,
+    `agent-review is pending on ${head170.slice(0, 7)}: 0 blocking findings; ${commentUrl('7', 1)}`,
+  );
+});
+
+test('a review that ended in an error or still runs names its state, with or without a comment', async () => {
+  const short = head170.slice(0, 7);
+  const statusOf = (state: string, description: string): Array<[string, Partial<Result>]> =>
+    trustReview({ number: '7', head: head170 }).map(([prefix, answer]) =>
+      prefix.includes('/statuses')
+        ? [
+            prefix,
+            {
+              out: JSON.stringify({
+                id: 5,
+                context: 'agent-review',
+                state,
+                description,
+                creator: 'eggdev',
+              }),
+            },
+          ]
+        : [prefix, answer],
+    );
+  // #411 and #413: the host CLI failed, so local CI posted an error and no comment.
+  const failed = statusOf('error', 'Agent review CLI failed; check host login');
+  expect(await problemOf(reviewed([], failed))).toBe(
+    `agent-review is error on ${short}: Agent review CLI failed; check host login`,
+  );
+  const running = statusOf('pending', 'Running agent review on the host');
+  expect(await problemOf(reviewed([], running))).toBe(
+    `agent-review is pending on ${short}: Running agent review on the host`,
+  );
+  // An error after an older comment of the same head is still not a finished review.
+  expect(await problemOf(reviewed([agentReview(head170)], failed))).toBe(
+    `agent-review is error on ${short}: Agent review CLI failed; check host login`,
   );
 });
 

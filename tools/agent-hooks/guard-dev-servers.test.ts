@@ -156,8 +156,6 @@ function hint(command: string) {
 
 test('a raw gh call that a pr command replaces runs, with a hint that names the command', () => {
   expect(hint('mise exec -- gh pr checks 72')).toContain('bun run pr status <number>');
-  expect(hint('gh pr merge 72 --merge')).toContain('bun run pr merge <number>');
-  expect(hint('gh stack merge 68 --merge --yes')).toContain('bun run pr merge <number>');
   expect(hint('gh run view 123 --log-failed | tail')).toContain('bun run pr failures <number>');
   expect(hint('gh run view 123 --json conclusion')).toBeNull();
   expect(hint('gh pr view 72 --json state')).toBeNull();
@@ -165,4 +163,37 @@ test('a raw gh call that a pr command replaces runs, with a hint that names the 
   expect(hint('cd /repo && GH_TOKEN=x gh pr checks 72')).toContain('bun run pr status');
   expect(hint(`echo "use gh pr checks 72 later"`)).toBeNull();
   expect(hint("grep -n 'gh pr merge' docs/a.md")).toBeNull();
+});
+
+test('a direct merge of a pull request is refused, so every merge passes the gates of pr merge', () => {
+  const merges = [
+    'gh pr merge 72 --merge',
+    'mise exec -- gh pr merge 72 --admin --merge',
+    'GH_TOKEN=x gh stack merge 68 --merge --yes',
+    'cd /repo && gh api --method PUT repos/eggdev/clutch/pulls/411/merge',
+    'gh api -X PUT repos/eggdev/clutch/pulls/411/merge -f merge_method=merge',
+    'curl --request PUT https://api.github.com/repos/eggdev/clutch/pulls/411/merge',
+    'gh api graphql -f query=\'mutation { mergePullRequest(input: {pullRequestId: "x"}) { clientMutationId } }\'',
+    'gh api graphql -f query=\'mutation { enablePullRequestAutoMerge(input: {pullRequestId: "x"}) { clientMutationId } }\'',
+  ];
+  expect(missed(merges, 'merge')).toEqual([]);
+  for (const line of merges) {
+    const decided = answer({ tool_input: { command: line } });
+    expect(decided.permissionDecision).toBe('deny');
+    expect(decided.permissionDecisionReason).toContain('mise exec -- bun run pr merge <number>');
+    expect(decided.permissionDecisionReason).toContain('no finished agent review of its head');
+  }
+  // Reads, the pr command itself and quoted text run.
+  for (const line of [
+    'gh pr view 72 --json mergeCommit',
+    'mise exec -- bun run pr merge 72',
+    "grep -n 'gh pr merge' docs/a.md",
+    'gh api repos/eggdev/clutch/pulls/411/files',
+    // A read of whether the PR merged, and a read of a PR through GraphQL.
+    'gh api repos/eggdev/clutch/pulls/411/merge',
+    'curl https://api.github.com/repos/eggdev/clutch/pulls/411/merge',
+    'gh api graphql -f query=\'query { repository(owner: "eggdev", name: "clutch") { id } }\'',
+  ]) {
+    expect(directStart(line)).toBeNull();
+  }
 });

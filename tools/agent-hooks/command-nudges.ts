@@ -9,7 +9,6 @@ const nudges: Array<[RegExp, string]> = [
     /^gh\s+pr\s+checks\b/u,
     '`mise exec -- bun run pr status <number>`, or `pr wait <number>` to wait',
   ],
-  [/^gh\s+(?:pr|stack)\s+merge\b/u, '`mise exec -- bun run pr merge <number>`'],
   [/^gh\s+run\s+view\b.*\s--log/u, '`mise exec -- bun run pr failures <number>`'],
 ];
 

@@ -2,8 +2,8 @@ import { commandNudge } from '@tools/agent-hooks/command-nudges';
 import type { HookContext, Outcome, Payload } from '@tools/agent-hooks/payload';
 import { simulatorToolRefusal } from '@tools/agent-hooks/simulator-tools';
 
-/** What a refused command does: start a dev server, drive a device, or make a native build. */
-type Kind = 'server' | 'device' | 'build';
+/** What a refused command does: start a dev server, drive a device, make a native build, or merge a PR. */
+type Kind = 'server' | 'device' | 'build' | 'merge';
 
 /**
  * Commands that an agent never runs directly. Each pattern reads one command
@@ -16,6 +16,9 @@ type Kind = 'server' | 'device' | 'build';
  *   `device_open`. It never creates, clones, boots or erases one.
  * - A native build: `mise exec -- bun run native:build` makes a build only
  *   when no build of the native fingerprint exists.
+ * - A merge: `mise exec -- bun run pr merge` merges only a PR that passed its
+ *   gates. A direct merge skips them, as #407 to #413 did when their agent
+ *   review failed to run.
  */
 const direct: ReadonlyArray<[kind: Kind, label: string, pattern: RegExp]> = [
   ['server', 'a Vite dev server', /^vite(?:\s+(?:dev|serve|preview)\b|\s+--|\s*$)/u],
@@ -53,6 +56,17 @@ const direct: ReadonlyArray<[kind: Kind, label: string, pattern: RegExp]> = [
     /^(?:xcrun\s+)?xcodebuild(?!\s+-(?:list|version|showsdks|showBuildSettings|showdestinations|help)\b)/u,
   ],
   ['build', 'a Gradle build', /^gradlew?(?:\.bat)?\b.*(?:\s|:)(?:assemble|bundle|install)\w*/u],
+  ['merge', 'a merge of a pull request', /^gh\s+(?:pr|stack)\s+merge\b/u],
+  [
+    'merge',
+    'a merge of a pull request',
+    /^(?:gh\s+api|curl)\b(?=.*(?:-X|--method|--request)[\s=]*PUT\b).*\bpulls\/\d+\/merge\b/iu,
+  ],
+  [
+    'merge',
+    'a merge of a pull request',
+    /^gh\s+api\s+graphql\b.*\b(?:mergePullRequest|enablePullRequestAutoMerge)\b/u,
+  ],
 ];
 
 /** The runners and prefixes that can stand before the command itself. */
@@ -88,6 +102,8 @@ const fixes: Record<Kind, string> = {
     "An agent never creates, clones, boots or erases a simulator or emulator. Open a device of the shared pool with T3 Code's `device_open` instead, and close it with `device_close` at the end. See docs/contributing/setup/native.md#the-device-pool.",
   build:
     'Run `mise exec -- bun run native:build` instead. It makes a build only when no build of the native fingerprint exists. See docs/contributing/setup/native.md.',
+  merge:
+    "Run `mise exec -- bun run pr merge <number>` from a clean checkout of the default branch instead. It refuses a PR with no finished agent review of its head, or a failed check. On the owner's word, add `--owner`. See .agents/skills/deliver/references/pull-requests.md#merge.",
 };
 
 const deny = (reason: string): Outcome => ({
@@ -103,7 +119,7 @@ const deny = (reason: string): Outcome => ({
 
 /**
  * Before a tool call, refuse a shell command that starts a dev server, a
- * device or a native build directly. Both Claude Code and Codex send the shell
+ * device or a native build directly, or merges a PR outside `pr merge`. Both Claude Code and Codex send the shell
  * line in `tool_input.command`, and both read a `deny` decision. Claude Code
  * also sends its iOS Simulator tools here; see `simulator-tools.ts`. A raw `gh`
  * call that a `bun run pr` command replaces runs, with a hint; see
@@ -118,6 +134,9 @@ export function guardDevServers(payload: Payload, _context: HookContext): Outcom
   const hit = typeof line === 'string' ? directStart(line) : null;
   if (!hit) {
     return (typeof line === 'string' && commandNudge(line)) || { exitCode: 0 };
+  }
+  if (hit.kind === 'merge') {
+    return deny(`This command makes ${hit.label} outside its gates. ${fixes.merge}`);
   }
   const where = hit.kind === 'server' ? ', next to any server that already runs' : '';
   return deny(`This command starts ${hit.label} directly${where}. ${fixes[hit.kind]}`);

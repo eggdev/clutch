@@ -77,10 +77,10 @@ automerge:
 # See docs/contributing/capabilities/codeql-sast.md.
 sast: semgrep
 # What bun run pr open does with a change that has no passing verify receipt for a flow
-# that the feature map asks for: off, observe or enforce. observe prints that the gate
-# would block it, and the record on the PR is the log. See docs/contributing/delivery.md.
+# that the feature map asks for: off, observe or enforce. enforce refuses it, and
+# --unverified "<reason>" opens it with the reason in its record. See docs/contributing/delivery.md.
 verification:
-  gate: observe
+  gate: enforce
 # When clutch labels warns about a large PR, and when a PR must split (tools/check-scope.ts).
 pr_size:
   warn: 300
