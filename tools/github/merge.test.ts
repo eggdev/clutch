@@ -96,7 +96,7 @@ test('merge runs only from a clean checkout at the default branch tip', async ()
   ).toBe(0);
 });
 
-test('the bottom of a stack merges plainly at its pinned head, as #371 did under #376', async () => {
+test('a PR on the trunk with a PR above it merges plainly at its pinned head, with no stack merge', async () => {
   const gh = mergingWithFinding(
     [],
     [['gh pr list --state open --base cl-027', { out: '[{"number":18}]' }]],
