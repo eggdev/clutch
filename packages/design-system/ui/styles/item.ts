@@ -16,7 +16,12 @@ export const item = stylex.create({
   interactive: {
     cursor: 'pointer',
     borderRadius: 'calc(var(--spacing) * 2.5)',
-    outlineStyle: 'none',
+    // A 2px ring with a 2px offset, as every control draws. The focus tint alone
+    // is too close to the surface for a keyboard user to see.
+    outlineStyle: 'solid',
+    outlineWidth: 'calc(var(--spacing) * 0.5)',
+    outlineOffset: 'calc(var(--spacing) * 0.5)',
+    outlineColor: { default: 'transparent', ':focus-visible': color.focus },
     backgroundColor: {
       default: null,
       ':hover': { default: null, '@media (hover: hover)': 'var(--item-hover)' },

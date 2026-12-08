@@ -8,27 +8,51 @@ import { Badge } from '@repo/design-system/ui/web/badge';
 import { Schema } from 'effect';
 import { Html } from 'effect/ui/html';
 
+import type { OverviewFrame, RailFrame } from '@/src/proposals/notes-list-directions';
 import {
   composerDirection,
   overviewDirection,
-  overviewSpace,
   railDirection,
 } from '@/src/proposals/notes-list-directions';
 import type { Content, ProposalH, Width } from '@/src/proposals/notes-list-parts';
 import { ProposalMessage } from '@/src/proposals/notes-list-parts';
 import type { State } from '@/src/proposals/notes-list-states';
+import type { TodayState } from '@/src/proposals/notes-list-today';
 import { today } from '@/src/proposals/notes-list-today';
+
+/** One frame: its caption, its width, and the id its direction draws. */
+type FrameSpec = readonly [caption: string, width: Width, frame: string];
 
 type Direction = {
   readonly id: string;
   readonly heading: string;
   readonly lines: ReadonlyArray<readonly [label: string, text: string]>;
-  readonly screen: (h: ProposalH, width: Width) => Content;
-  readonly state: (h: ProposalH, state: State) => Content;
+  /** Rows of frames. The first row is the default at both widths, the rest are states. */
+  readonly rows: ReadonlyArray<ReadonlyArray<FrameSpec>>;
+  readonly render: (h: ProposalH, width: Width, frame: string) => Content;
 };
 
 const widths = ['phone', 'desktop'] as const;
-const stateIds = ['list', 'empty', 'loading', 'error'] as const;
+const both = (frame: string, label = ''): ReadonlyArray<FrameSpec> => [
+  [`${label}Phone, 390 px`, 'phone', frame],
+  [`${label}Desktop, 1024 px`, 'desktop', frame],
+];
+const listStates: ReadonlyArray<FrameSpec> = [
+  ['Empty', 'phone', 'empty'],
+  ['Loading', 'phone', 'loading'],
+  ['Error', 'phone', 'error'],
+];
+const pick = <T extends string>(frame: string, ids: ReadonlyArray<T>, fallback: T): T =>
+  ids.find((id) => id === frame) ?? fallback;
+const stateFrames: ReadonlyArray<State & TodayState> = ['list', 'empty', 'loading', 'error'];
+const railFrames: ReadonlyArray<RailFrame> = [...stateFrames, 'outside'];
+const overviewFrames: ReadonlyArray<OverviewFrame> = [
+  'list',
+  'loading',
+  'error',
+  'space',
+  'space-empty',
+];
 
 const recommended = 'a';
 const reason =
@@ -44,8 +68,8 @@ const directions: ReadonlyArray<Direction> = [
         'Spaces are rows of Open buttons, every note is an open text field, and loading or failure replaces the screen with one line of text.',
       ],
     ],
-    screen: (h, width) => today(h, width),
-    state: (h, state) => today(h, 'phone', state),
+    rows: [both('list'), listStates],
+    render: (h, width, frame) => today(h, width, pick(frame, stateFrames, 'list')),
   },
   {
     id: 'a',
@@ -58,8 +82,8 @@ const directions: ReadonlyArray<Direction> = [
         'The rail takes 224 px of desktop width, and on a phone spaces sit behind a select.',
       ],
     ],
-    screen: (h, width) => railDirection(h, width),
-    state: (h, state) => railDirection(h, 'phone', state),
+    rows: [both('list'), [...listStates, ['Not joined', 'phone', 'outside']]],
+    render: (h, width, frame) => railDirection(h, width, pick(frame, railFrames, 'list')),
   },
   {
     id: 'b',
@@ -72,8 +96,8 @@ const directions: ReadonlyArray<Direction> = [
         'Switching or joining a space takes two presses, and renaming a note opens it first.',
       ],
     ],
-    screen: (h, width) => composerDirection(h, width),
-    state: (h, state) => composerDirection(h, 'phone', state),
+    rows: [both('list'), listStates],
+    render: (h, width, frame) => composerDirection(h, width, pick(frame, stateFrames, 'list')),
   },
   {
     id: 'c',
@@ -89,15 +113,17 @@ const directions: ReadonlyArray<Direction> = [
         'Every note sits one level deeper, so capture takes an extra press from the overview.',
       ],
     ],
-    screen: (h, width) => overviewDirection(h, width),
-    state: (h, state) => overviewSpace(h, 'phone', state),
+    rows: [
+      both('list', 'Overview, '),
+      both('space', 'In a space, '),
+      [
+        ['Overview loading', 'phone', 'loading'],
+        ['Overview error', 'phone', 'error'],
+        ['Empty space', 'phone', 'space-empty'],
+      ],
+    ],
+    render: (h, width, frame) => overviewDirection(h, width, pick(frame, overviewFrames, 'list')),
   },
-];
-
-const states: ReadonlyArray<readonly [State, string]> = [
-  ['empty', 'Empty'],
-  ['loading', 'Loading'],
-  ['error', 'Error'],
 ];
 
 /**
@@ -109,7 +135,7 @@ const Frame = Html.component({
   props: Schema.Struct({
     direction: Schema.String,
     width: Schema.Literals(widths),
-    state: Schema.Literals(stateIds),
+    frame: Schema.String,
   }),
   model: Schema.Null,
   message: ProposalMessage,
@@ -117,18 +143,19 @@ const Frame = Html.component({
   init: () => null,
   update: { Pressed: ($) => $.model },
   view: (h) => {
-    const { direction, width, state } = h.props;
+    const { direction, width, frame } = h.props;
     const found = directions.find((candidate) => candidate.id === direction);
     if (!found) {
       return h.p.children(`Unknown direction ${direction}`);
     }
-    return h.div.children(state === 'list' ? found.screen(h, width) : found.state(h, state));
+    return h.div.children(found.render(h, width, frame));
   },
 });
 
-function frame(h: ProposalH, label: string, direction: string, width: Width, state: State) {
+function frameView(h: ProposalH, direction: string, [label, width, frame]: FrameSpec) {
+  const key = `${direction}-${width}-${frame}`;
   return h.figure
-    .key(`${direction}-${width}-${state}`)
+    .key(key)
     .class(
       width === 'phone'
         ? 'flex w-97.5 shrink-0 flex-col gap-2'
@@ -138,9 +165,7 @@ function frame(h: ProposalH, label: string, direction: string, width: Width, sta
       h.figcaption.class('text-caption text-fg-muted').children(label),
       h.div
         .class('overflow-hidden rounded-surface border border-line')
-        .children(
-          Frame(h, { key: `${direction}-${width}-${state}`, props: { direction, width, state } }),
-        ),
+        .children(Frame(h, { key, props: { direction, width, frame } })),
     );
 }
 
@@ -178,15 +203,12 @@ function section(h: ProposalH, direction: Direction) {
             ),
           isPick && h.p.class('text-label text-accent-text').children(`Why A: ${reason}`),
         ),
-      h.div
-        .class('flex flex-wrap items-start gap-6')
-        .children(
-          frame(h, 'Phone, 390 px', direction.id, 'phone', 'list'),
-          frame(h, 'Desktop, 1024 px', direction.id, 'desktop', 'list'),
-        ),
-      h.div
-        .class('flex flex-wrap items-start gap-6')
-        .children(states.map(([state, label]) => frame(h, label, direction.id, 'phone', state))),
+      direction.rows.map((row, index) =>
+        h.div
+          .key(`row-${index}`)
+          .class('flex flex-wrap items-start gap-6')
+          .children(row.map((spec) => frameView(h, direction.id, spec))),
+      ),
     );
 }
 

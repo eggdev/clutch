@@ -30,16 +30,44 @@ export type Space = {
   readonly name: string;
   readonly notes: number;
   readonly member: boolean;
+  /** The title of the space's newest note. */
+  readonly latest: string;
 };
 export type Note = { readonly id: string; readonly title: string; readonly edited: string };
 
 export const spaces: ReadonlyArray<Space> = [
-  { id: 'general', name: 'General', notes: 3, member: true },
-  { id: 'launch', name: 'Launch week', notes: 6, member: true },
-  { id: 'design', name: 'Design reviews', notes: 14, member: true },
-  { id: 'hiring', name: 'Support hiring', notes: 2, member: false },
+  { id: 'general', name: 'General', notes: 3, member: true, latest: 'Office closed on the 24th' },
+  {
+    id: 'launch',
+    name: 'Launch week',
+    notes: 6,
+    member: true,
+    latest: 'Confirm the venue deposit with Dana',
+  },
+  {
+    id: 'design',
+    name: 'Design reviews',
+    notes: 14,
+    member: true,
+    latest: 'Settings page: second pass on empty states',
+  },
+  { id: 'hiring', name: 'Support hiring', notes: 2, member: false, latest: 'Interview loop' },
 ];
-export const current = spaces[1] ?? { id: 'launch', name: 'Launch week', notes: 6, member: true };
+export const current = spaces[1] ?? {
+  id: 'launch',
+  name: 'Launch week',
+  notes: 6,
+  member: true,
+  latest: '',
+};
+/** The space you are not in, for the "not joined" state. */
+export const outside = spaces[3] ?? {
+  id: 'hiring',
+  name: 'Support hiring',
+  notes: 2,
+  member: false,
+  latest: '',
+};
 
 export const notes: ReadonlyArray<Note> = [
   { id: 'n1', title: 'Confirm the venue deposit with Dana', edited: '9:40 AM' },

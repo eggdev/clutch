@@ -10,37 +10,34 @@ import { NotesListProposal } from '@/src/proposals/notes-list';
 const run = <A>(body: Effect.Effect<A, unknown, Scope.Scope | TestHost.TestHost>) =>
   Effect.runPromise(Effect.scoped(body).pipe(Effect.provide(Layer.mergeAll(TestHost.layer()))));
 
-test('the notes-list proposal shows today and three directions, each at both widths with its states', () =>
+const section = (id: string) => Locator.attr('aria-labelledby', `proposal-${id}`);
+const figures = (id: string) => Locator.inside(section(id), Locator.tag('figure'));
+
+test('the notes-list proposal shows today and three directions, a pick and one question', () =>
   run(
     Effect.gen(function* () {
       const play = yield* HtmlPlay.make(NotesListProposal, {});
-      for (const heading of [
-        'Today',
-        'A. Spaces rail',
-        'B. Composer first',
-        'C. Spaces overview',
-      ]) {
+      const headings = ['Today', 'A. Spaces rail', 'B. Composer first', 'C. Spaces overview'];
+      for (const heading of headings) {
         expect(play.root.all(HtmlLocator.role('heading', { name: heading }))).toHaveLength(1);
       }
-      for (const caption of ['Phone, 390 px', 'Desktop, 1024 px', 'Empty', 'Loading', 'Error']) {
-        const frames = play.root.all(
-          Locator.and(Locator.tag('figcaption'), Locator.text(caption, { exact: true })),
-        );
-        expect(frames).toHaveLength(4);
-      }
       expect(play.root.text()).toContain('Recommended');
-      expect(
-        play.root.all(HtmlLocator.role('heading', { name: 'Which direction: A, B or C?' })),
-      ).toHaveLength(1);
+      const question = HtmlLocator.role('heading', { name: 'Which direction: A, B or C?' });
+      expect(play.root.all(question)).toHaveLength(1);
     }),
   ));
 
-test('A and B show the labelled composer in every frame, and C inside a space', () =>
+test('each direction shows both widths and every state it has', () =>
   run(
     Effect.gen(function* () {
       const play = yield* HtmlPlay.make(NotesListProposal, {});
-      const primaries = play.root.all(HtmlLocator.role('button', { name: 'Add note' }));
-      // A and B show the composer in 5 frames each. C's overview frames show "New space" instead.
-      expect(primaries).toHaveLength(13);
+      // Phone and desktop, then the states. A adds "Not joined". C shows two levels.
+      const expected = { today: 5, a: 6, b: 5, c: 7 };
+      for (const [id, count] of Object.entries(expected)) {
+        expect(play.root.all(figures(id))).toHaveLength(count);
+      }
+      expect(play.root.all(HtmlLocator.role('button', { name: 'Join space' }))).toHaveLength(1);
+      // A and B show the labelled composer in every frame of a joined space, C inside a space.
+      expect(play.root.all(HtmlLocator.role('button', { name: 'Add note' }))).toHaveLength(13);
     }),
   ));

@@ -32,6 +32,7 @@ h.h1.class('text-2xl font-bold').children('Notes');
 ```
 
 - Use at most 2 weights in one view: `font-normal` plus `font-medium` or `font-semibold`. Because: each extra weight is another level the eye must sort.
+- Use `tracking-heading` on a screen title and `tracking-tight` on a section title. `tracking-card-title` and `tracking-badge-small` belong to `Card` and `Badge`, and `tracking-sidebar-label` only to uppercase group labels.
 - Never set visible text below `text-caption`. Because: smaller text fails on a phone held at arm's length.
 - Cap prose near `65ch` with `max-w-xl`. `max-w-prose` compiles to nothing. Because: long lines tire the eye.
 - Set `tabular-nums` on every count, price, metric and numeric column. Because: proportional digits make a changing number jitter.

@@ -1,14 +1,15 @@
-import { menuItem, menuSeparator } from '@repo/design-system/ui/menu-nodes';
 /**
  * The parts every direction of the notes-list proposal shares: the composer,
  * the note rows, and the loading, empty and error states.
  */
+import { menuItem, menuSeparator } from '@repo/design-system/ui/menu-nodes';
 import { Alert } from '@repo/design-system/ui/web/alert';
 import { Button } from '@repo/design-system/ui/web/button';
 import { DropdownMenu } from '@repo/design-system/ui/web/dropdown-menu';
 import { Empty } from '@repo/design-system/ui/web/empty';
 import { Field } from '@repo/design-system/ui/web/field';
 import { Icon } from '@repo/design-system/ui/web/icon';
+import { IconButton } from '@repo/design-system/ui/web/icon-button';
 import { Input } from '@repo/design-system/ui/web/input';
 import { List, ListItem } from '@repo/design-system/ui/web/list';
 import { Skeleton } from '@repo/design-system/ui/web/skeleton';
@@ -17,8 +18,16 @@ import { CircleAlert, Ellipsis, NotebookPen } from 'lucide';
 import type { Content, Note, ProposalH } from '@/src/proposals/notes-list-parts';
 import { current, notes, press, typed } from '@/src/proposals/notes-list-parts';
 
-/** Each state a direction shows under its frames. */
+/** The states of a list of notes. */
 export type State = 'list' | 'empty' | 'loading' | 'error';
+
+/** The count badge shows only what the screen can prove: nothing while loading or failed. */
+export const shownCount = (state: State) => {
+  if (state === 'list') {
+    return notes.length;
+  }
+  return state === 'empty' ? 0 : undefined;
+};
 
 /** The labelled composer: the screen's one primary action. */
 export function composer(h: ProposalH, id: string) {
@@ -38,16 +47,16 @@ export function composer(h: ProposalH, id: string) {
   );
 }
 
+/** One 44px target holds rename, move and delete, with delete last after a separator. */
 function noteMenu(h: ProposalH, note: Note) {
   return DropdownMenu(h, {
     key: `menu-${note.id}`,
     align: 'end',
-    trigger: Button(h, {
+    trigger: IconButton(h, {
       variant: 'ghost',
-      size: 'icon-sm',
-      icon: Ellipsis,
-      accessibleName: `Actions for ${note.title}`,
-    }),
+      size: 'xl',
+      ariaLabel: `Actions for ${note.title}`,
+    }).children(Icon(h, { icon: Ellipsis, size: 16 })),
     nodes: [
       menuItem({ value: 'rename', onSelect: () => press }, 'Rename'),
       menuItem({ value: 'move', onSelect: () => press }, 'Move to space'),
@@ -58,14 +67,14 @@ function noteMenu(h: ProposalH, note: Note) {
 }
 
 /** Read-only rows: a title that wraps, the time it was edited, and one menu of actions. */
-function noteRows(h: ProposalH, rows: ReadonlyArray<Note> = notes) {
+function noteRows(h: ProposalH) {
   return List(h)
     .attr('aria-label', `Notes in ${current.name}`)
     .children(
-      rows.map((note) =>
+      notes.map((note) =>
         ListItem(h)
           .key(note.id)
-          .class('items-start gap-3 py-3')
+          .class('items-center gap-3 py-2')
           .children(
             h.div
               .class('flex min-w-0 flex-1 flex-col gap-1')
@@ -79,13 +88,35 @@ function noteRows(h: ProposalH, rows: ReadonlyArray<Note> = notes) {
     );
 }
 
-/** Rows of the same shape as the list, so nothing moves when the notes arrive. */
-function loadingRows(h: ProposalH) {
+const widths = ['w-3/4', 'w-1/2', 'w-2/3', 'w-2/5'] as const;
+
+/**
+ * Rows of the same shape as the content, so nothing moves when it arrives:
+ * `list` for the bordered note list, `items` for a borderless list of items.
+ */
+export function loadingRows(h: ProposalH, shape: 'list' | 'items', label: string) {
+  if (shape === 'items') {
+    return h.div
+      .attr('aria-busy', 'true')
+      .attr('aria-label', label)
+      .class('flex flex-col')
+      .children(
+        widths.map((width) =>
+          h.div
+            .key(width)
+            .class('flex flex-col gap-0.5 px-4 py-3')
+            .children(
+              Skeleton(h, { className: `h-5 ${width}` }),
+              Skeleton(h, { className: 'h-4 w-24' }),
+            ),
+        ),
+      );
+  }
   return List(h)
     .attr('aria-busy', 'true')
-    .attr('aria-label', 'Loading notes')
+    .attr('aria-label', label)
     .children(
-      ['w-3/4', 'w-1/2', 'w-2/3', 'w-2/5'].map((width) =>
+      widths.map((width) =>
         ListItem(h)
           .key(width)
           .class('flex-col items-start gap-2 py-3')
@@ -97,14 +128,15 @@ function loadingRows(h: ProposalH) {
     );
 }
 
-function failure(h: ProposalH) {
+/** A failed read: what failed, the fix, and a retry. Never an empty state. */
+export function failure(h: ProposalH, what: string) {
   return h.div.class('flex flex-col items-start gap-3').children(
     Alert(h, {
       variant: 'destructive',
       size: 'sm',
       icon: CircleAlert,
-      title: 'Could not load notes',
-      description: 'Check your connection, then try again. Notes saved on this device are safe.',
+      title: `Could not load ${what}`,
+      description: 'Check your connection, then try again.',
     }),
     Button(h, { label: 'Try again', variant: 'secondary', size: 'sm', onPress: press }),
   );
@@ -118,17 +150,17 @@ function empty(h: ProposalH) {
   });
 }
 
-/** The area under the composer, in one state. */
-export function notesBody(h: ProposalH, state: State): Content {
+/** The area under the composer, in one state. `shape` picks the loading rows. */
+export function notesBody(h: ProposalH, state: State, shape: 'list' | 'items' = 'list'): Content {
   switch (state) {
     case 'empty': {
       return empty(h);
     }
     case 'loading': {
-      return loadingRows(h);
+      return loadingRows(h, shape, 'Loading notes');
     }
     case 'error': {
-      return failure(h);
+      return failure(h, 'notes');
     }
     case 'list': {
       return noteRows(h);
