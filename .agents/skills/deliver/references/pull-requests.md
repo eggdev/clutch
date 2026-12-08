@@ -39,6 +39,8 @@ mise exec -- bun run pr open --title "<sentence>" --body-file <file>
 - To change only the body, run `bun run pr body <number> <file>`.
 - `open` writes the verification record as the first line of the
   "Verification" section. See [verification record](#verification-record).
+- `open` captures the screens of a change that a user can see, and writes them
+  into the "Screens" section. See [screens](#screens).
 - `open` opens a new PR as the user, with the `gh` login. See
   [who opens the pull request](#who-opens-the-pull-request).
 - `open` marks the branch's issue `done` in the PR head, before it pushes. A
@@ -92,21 +94,68 @@ The line is one of these forms:
 stricter value of the base and the head applies. A value that is not one of
 these three stops `open`.
 
-- `observe`, the default: `open` prints that the gate would block the PR, and
-  goes on. The records are the log.
-- `enforce`: `open` refuses the PR before it commits or pushes, and names the
-  flows to run. `--unverified "<reason>"` lets it through, and adds
-  `; unverified because: <reason>` inside the brackets of the record.
+- `enforce`, the default: `open` refuses the PR before it commits or pushes,
+  and names the flows to run. `--unverified "<reason>"` lets it through, and
+  adds `; unverified because: <reason>` inside the brackets of the record.
+- `observe`: `open` prints that the gate would block the PR, and goes on. The
+  records are the log.
 - `off`: `open` writes the record and does nothing else.
 
-Move the gate from `observe` to `enforce` when the owner has read some weeks of
-records and found no wrong block. To list the merged PRs that are not fully
-verified, run this query. Set the date to the day of the first record. A PR
-from before that day has no record, so the query cannot find it.
+Clutch and the template enforce the gate. Under `observe`, 40 of the 60 PRs
+merged before 2026-12-08 said `Verified: incomplete`. To list the merged
+PRs that went out unverified, with their reasons, run this query:
 
 ```sh
-gh pr list --state merged --limit 200 --search 'merged:>=2026-11-17 in:body "Verified: incomplete"'
+gh pr list --state merged --limit 200 --search 'in:body "unverified because"'
 ```
+
+### Screens
+
+A change to a file that a user can see shows its screens in the PR body. The
+`screens` key of `clutch.yaml` holds the settings:
+
+- `paths`: globs of the files that a user can see. The default takes the web
+  and native app source, each feature's `web/` and `native/` folders and
+  `packages/design-system/ui/`.
+- `exclude`: globs that `paths` matches but a user cannot see. The default
+  leaves out tests, specs, stories, screenshot baselines and Markdown.
+- `gate`: `enforce`, the default, `observe` or `off`.
+
+`tools/github/screens-gate.ts` holds the defaults. To capture the screens of
+PR `<number>` again after a push, run this from its branch, at its pushed head:
+
+```sh
+mise exec -- bun run pr shots <number>
+```
+
+`open` runs the same capture before its push, so the review of the head can
+read the screens. `shots` does these steps:
+
+1. It lists the changed files that `paths` takes. With none, it does nothing.
+2. It runs the web journeys of each touched feature, or of every feature for a
+   shared file. Only journeys that call `shot(name)` count. A journey that
+   fails stops the capture.
+3. It keeps the phone and desktop shots, in light and dark, of each screen.
+4. It puts the PNG files on the ref `refs/clutch/screens/<branch>` through
+   GitHub's Git data API. The ref is no branch, so no clone and no push check
+   carries the images.
+5. It writes the "Screens" section of the PR body. Each screen has a row for
+   each width and scheme. Before is the committed baseline at the merge base,
+   and after is the capture of the head. The section's first line names the
+   head.
+
+A visible change with no journey that takes a shot gets no screens: add a
+`shot` to the journey at each touched screen. A capture that fails in `open`
+is a note, and the PR still opens.
+
+A change that a user cannot see, such as a rename that keeps every label, writes
+one line in the section: `Screens: none (<reason>)`. `open` keeps that line.
+`bun run pr body` keeps the screens of the PR's current section when the new
+body file has neither screens nor that line.
+
+`pr status` shows the screens state, and `pr merge` refuses a visible change
+whose section has neither screens of its head nor a reason. Under `observe`,
+`merge` prints that it would refuse, and goes on.
 
 ### Who opens the pull request
 
@@ -329,6 +378,17 @@ message that names the reviewer.
 `merge` also refuses a PR while an agent review finding, from any head, has no
 line in its `## Review disposition` comment. See
 [answer each finding](#answer-each-finding).
+
+`merge` refuses a PR with no finished agent review of its head, with `--owner`
+too. It names the state, such as an error when the host's agent CLI is logged
+out, and the command to run on the local CI host:
+`local-ci rerun <owner>/<repo>#<number> agent-review`. A review of the head
+with a blocking finding refuses the merge until a new head clears it. `merge`
+also refuses a visible change without [screens](#screens) of its head.
+
+The agent hooks refuse `gh pr merge`, `gh stack merge` and a call to a PR's
+merge API, so an agent cannot merge around these gates. From 2026-12-05 to
+2026-12-07, five PRs merged that way while their agent review could not run.
 
 The owner is `automerge.owner` in `clutch.yaml`, else the
 default owner in `.github/CODEOWNERS`. A dismissed approval, or one on an older

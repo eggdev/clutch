@@ -4,6 +4,7 @@ import { prFindings, unanswered } from '@tools/github/findings';
 import { defaultBranch, must } from '@tools/github/github';
 import type { Clock } from '@tools/github/github';
 import { requiredChecks } from '@tools/github/main-checks';
+import { reviewRefusal, screensGate } from '@tools/github/merge-gates';
 import type { Run } from '@tools/github/stack';
 import { waitForChecks } from '@tools/github/status';
 import type { Released } from '@tools/release/publish';
@@ -193,6 +194,11 @@ async function mergeOpen(
   }
   // The owner's word skips the judge, never the checks.
   const { status, code } = await waitForChecks(run, number, clock, timing);
+  // The review of the head is required, so its own message comes before the general ones.
+  const review = reviewRefusal(number, status);
+  if (review) {
+    throw new Error(review);
+  }
   if (code === 2) {
     throw new Error(`#${number} still has pending checks after the timeout.`);
   }
@@ -201,6 +207,7 @@ async function mergeOpen(
       `#${number} has ${status.counts.fail} failed check(s). Babysit it to green first: bun run pr failures ${number}`,
     );
   }
+  screensGate(status);
   // The owner's holds are the judge's to report, and the owner's word lifts them.
   if (!status.readyBeforeOwner) {
     throw new Error(`#${number} is not ready to merge. Read \`bun run pr status ${number}\`.`);
@@ -314,8 +321,9 @@ async function ship(run: Run, after: AfterMerge, trunk: string) {
  * hand, so `merge` never releases or deploys outside its own merge. It runs
  * only from a clean checkout of the default
  * branch, and refuses a PR that is not ready, that GitHub says needs a
- * review, that has a failed check, or that has an agent review finding with
- * no disposition.
+ * review, that has a failed check, that has an agent review finding with no
+ * disposition, that has no finished agent review of its head, or whose
+ * user-visible change shows no screens of its head.
  */
 export async function merge(
   run: Run,

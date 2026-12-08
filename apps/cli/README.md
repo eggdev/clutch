@@ -538,7 +538,11 @@ tickets: # optional: clutch tickets add needs it
   prefix: CL # ticket ids are CL-1000, CL-1001 and so on
 sast: auto # optional: auto (the default), codeql or semgrep
 verification: # optional
-  gate: observe # off, observe (the default) or enforce: what bun run pr open does with a missing flow
+  gate: enforce # off, observe or enforce (the default): what bun run pr open does with a missing flow
+screens: # optional
+  gate: enforce # off, observe or enforce (the default): what bun run pr merge does with a visible change that shows no screens
+  paths: [apps/app/src/**] # optional: the files a user can see. The default is in tools/github/screens-gate.ts
+  exclude: ['**/*.test.ts'] # optional: files that paths takes but a user cannot see
 pr_size: # optional
   warn: 300 # the default: clutch labels warns above it
   max: 1000 # a PR above it fails check-scope and splits
@@ -578,10 +582,17 @@ how far it reaches: bot PRs, then low-risk agent PRs, then medium-risk ones. See
 [auto-merge](../../.agents/skills/deliver/references/pull-requests.md#auto-merge).
 
 `verification.gate` tells `bun run pr open` what to do with a change that has
-no passing verify receipt for a flow that the feature map asks for. `observe`
-prints that the gate would block it, `enforce` refuses it, and `off` only writes
-the record. `clutch doctor` prints the gate. See
+no passing verify receipt for a flow that the feature map asks for. `enforce`
+refuses it unless `--unverified` gives a reason, `observe` prints that the gate
+would block it, and `off` only writes the record. `clutch doctor` prints the
+gate. See
 [verification record](../../.agents/skills/deliver/references/pull-requests.md#verification-record).
+
+`screens.gate` tells `bun run pr merge` what to do with a PR that changes a file
+in `screens.paths` and shows no screens of its head. `enforce` refuses it,
+`observe` prints that the gate would refuse it, and `off` skips the check.
+`bun run pr shots` captures the screens. See
+[screens](../../.agents/skills/deliver/references/pull-requests.md#screens).
 
 `autoRevert.watch` listed checks or job names for the Auto-revert workflow,
 which is gone: nothing reverts a PR on its own. The key stays valid so older

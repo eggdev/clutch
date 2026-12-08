@@ -239,12 +239,12 @@ export function gateDecision(mode: GateMode, record: VerificationRecord) {
   };
 }
 
-/** `verification.gate` in clutch.yaml at a commit. observe is the default. A value that is not a mode throws. */
+/** `verification.gate` in clutch.yaml at a commit. enforce is the default. A value that is not a mode throws. */
 async function gateAt(run: Run, ref: string): Promise<GateMode> {
   const parsed = Bun.YAML.parse(await show(run, ref, 'clutch.yaml')) as {
     verification?: { gate?: unknown };
   } | null;
-  const gate = parsed?.verification?.gate ?? 'observe';
+  const gate = parsed?.verification?.gate ?? 'enforce';
   const mode = gateModes.find((each) => each === gate);
   if (!mode) {
     throw new Error(

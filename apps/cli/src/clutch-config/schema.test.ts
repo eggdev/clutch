@@ -135,12 +135,16 @@ test('each worktree problem names its YAML path', () => {
   ]);
 });
 
-test('verification is optional and takes off, observe or enforce', () => {
+test('verification and screens are optional and take off, observe or enforce', () => {
   expect(validateClutchConfig(valid).config?.verification).toBeUndefined();
   expect(
     validateClutchConfig({ ...valid, verification: { gate: 'enforce' } }).config?.verification,
   ).toEqual({ gate: 'enforce' });
   expect(paths({ ...valid, verification: { gate: 'on' } })).toEqual(['verification.gate']);
+  const screens = { gate: 'observe' as const, paths: ['apps/app/**'], exclude: [] };
+  expect(validateClutchConfig({ ...valid, screens }).config?.screens).toEqual(screens);
+  const wrong = paths({ ...valid, screens: { gate: 'on', paths: 'x', shots: 2 } });
+  expect(wrong.toSorted()).toEqual(['screens.gate', 'screens.paths', 'screens.shots']);
 });
 
 test('automerge is optional and takes off, dry-run or on', () => {

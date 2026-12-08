@@ -292,6 +292,16 @@ test('the gate comes from clutch.yaml, and a bad value throws', async () => {
   await recordVerification(fakeGit('enforce', runtime), '/', { ...options, gate: false });
 });
 
+test('a clutch.yaml that names no gate enforces it, as the template does', async () => {
+  const body = await bodyFile('B\n');
+  const options = { base: 'main', bodyFile: body, gate: true };
+  await expect(
+    recordVerification(fakeGit('', 'packages/runtime/queue.ts\n'), '/', options),
+  ).rejects.toThrow(
+    'The verification gate blocks this PR: no passing receipt on this tree for session-queue.',
+  );
+});
+
 test('a web flow over the web app and the API covers each workspace package that they depend on', async () => {
   const repo = path.resolve(import.meta.dir, '../..');
   const read = async (file: string) => JSON.parse(await readFile(path.join(repo, file), 'utf-8'));

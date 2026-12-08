@@ -138,7 +138,41 @@ test('a review is not trusted unless its author and its status agree', async () 
       : [prefix, answer],
   );
   expect(await problemOf(reviewed([agentReview(head170)], pending))).toBe(
-    `no finished agent-review status from eggdev on ${head170.slice(0, 7)}`,
+    `agent-review is pending on ${head170.slice(0, 7)}: 0 blocking findings; ${commentUrl('7', 1)}`,
+  );
+});
+
+test('a review that ended in an error or still runs names its state, with or without a comment', async () => {
+  const short = head170.slice(0, 7);
+  const statusOf = (state: string, description: string): Array<[string, Partial<Result>]> =>
+    trustReview({ number: '7', head: head170 }).map(([prefix, answer]) =>
+      prefix.includes('/statuses')
+        ? [
+            prefix,
+            {
+              out: JSON.stringify({
+                id: 5,
+                context: 'agent-review',
+                state,
+                description,
+                creator: 'eggdev',
+              }),
+            },
+          ]
+        : [prefix, answer],
+    );
+  // #411 and #413: the host CLI failed, so local CI posted an error and no comment.
+  const failed = statusOf('error', 'Agent review CLI failed; check host login');
+  expect(await problemOf(reviewed([], failed))).toBe(
+    `agent-review is error on ${short}: Agent review CLI failed; check host login`,
+  );
+  const running = statusOf('pending', 'Running agent review on the host');
+  expect(await problemOf(reviewed([], running))).toBe(
+    `agent-review is pending on ${short}: Running agent review on the host`,
+  );
+  // An error after an older comment of the same head is still not a finished review.
+  expect(await problemOf(reviewed([agentReview(head170)], failed))).toBe(
+    `agent-review is error on ${short}: Agent review CLI failed; check host login`,
   );
 });
 
@@ -224,4 +258,34 @@ test('a major change is not ready, and pr status names why', async () => {
   expect(renderStatus(status)).toContain(
     'Major change: its title has "!" before the colon. The owner signs off a major change.',
   );
+});
+
+test('a user-visible change is ready only with screens of its head or a reason, and status says which', async () => {
+  const evidence = 'e'.repeat(40);
+  const shown = `## Screens\n\n<!-- clutch-screens head=${head170} evidence=${evidence} -->\n![home](https://github.com/eggdev/clutch/raw/${evidence}/x/notes/home-mobile-light.png)`;
+  const visible: [string, Partial<Result>] = [
+    'gh api --paginate repos/{owner}/{repo}/pulls/7/files',
+    { out: JSON.stringify({ filename: 'features/notes/web/notes-screen.ts', patch: '+a' }) },
+  ];
+  const withBody = (body: string) => {
+    const pr = JSON.parse(green().out ?? '{}');
+    return fake([
+      ...trustReview({ number: '7', head: head170 }),
+      visible,
+      ['gh pr view 7', { out: JSON.stringify({ ...pr, body }) }],
+      rules,
+      comments(agentReview(head170)),
+    ]);
+  };
+  const missing = await prStatus(withBody('## Intent\n').run, '7');
+  expect(missing.ready).toBe(false);
+  expect(renderStatus(missing)).toContain(
+    'Screens: #7 changes files that a user can see (features/notes/web/notes-screen.ts), and its body has no screens.',
+  );
+  const ok = await prStatus(withBody(shown).run, '7');
+  expect(ok.ready).toBe(true);
+  expect(renderStatus(ok)).toContain('Screens: shown for this head (gate enforce)');
+  const none = await prStatus(withBody('## Screens\n\nScreens: none (copy only)').run, '7');
+  expect(none.ready).toBe(true);
+  expect(renderStatus(none)).toContain('Screens: none (copy only) (gate enforce)');
 });

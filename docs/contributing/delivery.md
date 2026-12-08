@@ -79,8 +79,18 @@ observed result at the tested revision. Automated tests, runtime exercises and
 craft reviews answer different questions; none substitutes for all the others.
 Running the app end to end matters more than tests. `pr open` writes a
 verification record on each PR from the verify receipts. The gate in
-`clutch.yaml` starts in `observe` mode. See
+`clutch.yaml` enforces it: a PR with a missing flow opens only with
+`--unverified "<reason>"`. See
 [verification record](../../.agents/skills/deliver/references/pull-requests.md#verification-record).
+
+A change that a user can see shows its screens. `pr open` runs the touched
+features' journeys and writes each touched screen into the PR body. The body
+shows phone and desktop widths, light and dark, before and after.
+`pr shots <number>` captures them again after a push. A change with no visible
+effect says `Screens: none (<reason>)`. `pr merge` refuses a visible change
+with neither, and a head with no finished agent review. The agent review reads
+the screens for a craft pass. See
+[screens](../../.agents/skills/deliver/references/pull-requests.md#screens).
 
 A UI review produces findings. The agent fixes confirmed defects inside the
 brief and rechecks their behavior. Unrelated improvements stay in the queue.
