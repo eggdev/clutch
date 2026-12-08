@@ -246,10 +246,7 @@
       "repo-classes/raw-style-values": { "gap: 12": 1, "paddingVertical: 8": 1 },
       "repo-components/no-restyle": { "style({ flexWrap: 'wrap', paddingVertical: 8 })": 1 }
     },
-    "features/notes/web/notes-screen.ts": {
-      "repo-components/design-system-only": { "h.h1": 1 },
-      "repo-components/no-restyle": { "class('@container')": 1, "className: 'tabular-nums'": 1 }
-    },
+    "features/notes/web/notes-screen.ts": { "repo-components/design-system-only": { "h.h1": 1 } },
     "features/notes/web/pages.ts": {
       "repo-components/design-system-only": { "h.h1": 1, "h.h2": 1, "h.p": 3 },
       "repo-components/no-restyle": { "className: 'p-3 pb-1'": 1, "className: 'px-3 pt-0 pb-3'": 1 }

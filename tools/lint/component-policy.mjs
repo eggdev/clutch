@@ -75,11 +75,17 @@ export const wrapped = {
   },
 };
 
-/** Utilities any caller may add to a component: margin, width, flex and grid placement, `hidden`. */
+/**
+ * Utilities any caller may add to a component: margin, width, flex and grid
+ * placement and `hidden`, plus `@container`, which makes the component a
+ * container that its children query, and `tabular-nums`, which DESIGN.md asks
+ * of every count.
+ */
 export const layoutClasses = [
   /^m[trblxyse]?-/u,
   /^(?:min-|max-)?w-/u,
   /^(?:flex-(?:1|auto|initial|none)|grow(?:-0)?|shrink(?:-0)?|basis-.+|self-.+|justify-self-.+|place-self-.+|order-.+|col-.+|row-.+|hidden)$/u,
+  /^(?:@container(?:\/[\w-]+)?|tabular-nums)$/u,
 ];
 
 /** Style keys any caller may set on a component: the same layout as `layoutClasses`. */

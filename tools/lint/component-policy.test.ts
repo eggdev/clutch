@@ -323,7 +323,7 @@ test('no-restyle allows layout, the classes a meta allows, the design system, te
   const allowed = screen(
     [
       "Button(h, { variant: 'ghost', className: 'w-full desktop:hidden -mt-2' })",
-      "Card(h, { className: 'h-9 self-start' }).class('mx-auto max-w-md col-span-2')",
+      "Card(h, { className: 'h-9 self-start tabular-nums' }).class('mx-auto max-w-md col-span-2 @container')",
       'Text(h).style({ flex: 1, marginHorizontal: 4, maxWidth: 320 })',
       "CardContent(h, { className: 'h-12' })",
     ].join(', '),

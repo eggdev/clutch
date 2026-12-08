@@ -54,13 +54,13 @@ cover these rules. They read `.clutch/design-system.json`, which
 [`check-design-system`](./checks.md#design-system) writes from the code and
 each [component's metadata](../architecture/styling.md#component-metadata).
 
-| Rule                     | Reports                                                                                                                                                                  |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `design-system-only`     | A raw element that a component replaces: the built-in list, after each meta's `replaces`. It names the component for the platform of the file                            |
-| `no-restyle`             | A class, a style or a `className` on a component beyond layout: margin, width, flex and grid placement, `hidden`. A meta's `allowedClasses` and `allowedStyles` widen it |
-| `max-label-chars`        | A literal label or child longer than `limits.maxLabelChars`                                                                                                              |
-| `max-per-view`           | More calls in one file than `limits.maxPerView` allows, counting each listed value and each `or` match                                                                   |
-| `require-button-variant` | A product `Button` without an explicit `variant`, so screens keep one primary action                                                                                     |
+| Rule                     | Reports                                                                                                                                                                                                   |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `design-system-only`     | A raw element that a component replaces: the built-in list, after each meta's `replaces`. It names the component for the platform of the file                                                             |
+| `no-restyle`             | A class, a style or a `className` on a component beyond layout: margin, width, flex and grid placement, `hidden`, `@container` and `tabular-nums`. A meta's `allowedClasses` and `allowedStyles` widen it |
+| `max-label-chars`        | A literal label or child longer than `limits.maxLabelChars`                                                                                                                                               |
+| `max-per-view`           | More calls in one file than `limits.maxPerView` allows, counting each listed value and each `or` match                                                                                                    |
+| `require-button-variant` | A product `Button` without an explicit `variant`, so screens keep one primary action                                                                                                                      |
 
 `no-restyle`, the limits and `require-button-variant` cover `apps/` and
 `features/`, not tests or gallery demos. A restyle message names the fix.
