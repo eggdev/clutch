@@ -2,33 +2,26 @@ import path from 'node:path';
 import { parseArgs } from 'node:util';
 
 import { babysit } from '@tools/github/babysit-session';
-import { markBranchDone, ready, recordForkPoint, sync } from '@tools/github/branch';
+import { ready, sync } from '@tools/github/branch';
 import { runCommand } from '@tools/github/command';
 import { failures, renderFailures } from '@tools/github/failures';
 import { prFindings, renderFindings, unanswered } from '@tools/github/findings';
-import {
-  defaultBranch,
-  duration,
-  must,
-  prWithBase,
-  prWithHead,
-  realClock,
-} from '@tools/github/github';
+import { duration, must, realClock, setBody } from '@tools/github/github';
 import type { Clock } from '@tools/github/github';
 import { merge } from '@tools/github/merge';
 import type { AfterMerge } from '@tools/github/merge';
 import { ask } from '@tools/github/needs-owner';
+import { open } from '@tools/github/open-pr';
+import type { Write } from '@tools/github/open-pr';
 import { prDoctor } from '@tools/github/pr-doctor';
 import { revert } from '@tools/github/revert-pr';
-import { stackAbove, stackChain } from '@tools/github/stack';
+import { keepScreens, noCamera, shots } from '@tools/github/screens';
+import { journeyCamera } from '@tools/github/screens-capture';
+import type { Camera } from '@tools/github/screens-capture';
 import type { Run } from '@tools/github/stack';
 import { prStatus, renderStatus, waitForChecks } from '@tools/github/status';
 import type { PrStatus } from '@tools/github/status';
-import { linkPullRequest, stampTicket } from '@tools/github/ticket';
-import { recordBody, recordVerification } from '@tools/github/verification-record';
-import type { OpenOptions } from '@tools/github/verification-record';
-import { conventionalProblem } from '@tools/hooks/commit-msg';
-import { bumpOf, changesetDir, changesetText, packageName } from '@tools/release/changeset';
+import { recordBody } from '@tools/github/verification-record';
 import { release } from '@tools/release/publish';
 import { Option } from 'effect';
 
@@ -41,6 +34,7 @@ export const usage = [
   'Usage: bun run pr doctor [--fix]',
   '       bun run pr open --title TEXT --body-file FILE [--base BRANCH] [--force] [--unverified REASON]',
   '       bun run pr body <number> <file> [--unverified REASON]',
+  '       bun run pr shots <number>',
   '       bun run pr status <number> [--json]',
   '       bun run pr wait <number> [--timeout 30m] [--json]',
   '       bun run pr failures <number>',
@@ -54,19 +48,6 @@ export const usage = [
 ].join('\n');
 
 const root = path.resolve(import.meta.dir, '../..');
-
-async function setBody(run: Run, pr: string, file: string) {
-  await must(run, [
-    'gh',
-    'api',
-    '--method',
-    'PATCH',
-    `repos/{owner}/{repo}/pulls/${pr}`,
-    '--field',
-    `body=@${file}`,
-    '--silent',
-  ]);
-}
 
 /**
  * The release of the default branch and the deploy of its tip, from the
@@ -87,149 +68,8 @@ const noShip: AfterMerge = {
   deploy: () => Promise.reject(new Error('this run of pr merge has no deploy step')),
 };
 
-/** Writes a file at a path inside the repository. Tests pass a fake. */
-export type Write = (file: string, text: string) => Promise<void>;
-
 async function writeInRepo(file: string, text: string) {
   await Bun.write(path.join(root, file), text);
-}
-
-/**
- * Adds a changeset when the branch has none: its bump comes from the
- * conventional title, and its summary is the title. Then commits it.
- */
-async function ensureChangeset(
-  run: Run,
-  write: Write,
-  base: string,
-  branch: string,
-  title: string,
-) {
-  const added = await must(run, [
-    'git',
-    'diff',
-    '--name-only',
-    '--diff-filter=A',
-    `origin/${base}...HEAD`,
-    '--',
-    changesetDir,
-  ]);
-  if (
-    added.split('\n').some((file) => file.endsWith('.md') && path.basename(file) !== 'README.md')
-  ) {
-    return;
-  }
-  const file = `${changesetDir}/${branch.replaceAll(/[^\w-]+/gu, '-')}.md`;
-  const bump = bumpOf(title);
-  await write(file, changesetText(await packageName(root), bump, title));
-  await must(run, ['git', 'add', file]);
-  await must(run, [
-    'git',
-    'commit',
-    '--quiet',
-    '--message',
-    `chore(changeset): add a ${bump} changeset for this PR`,
-    // Only the changeset. Anything else that is staged stays staged.
-    '--',
-    file,
-  ]);
-}
-
-/** Opens a new PR as the user, with their `gh` login. */
-async function createPr(
-  run: Run,
-  pr: { branch: string; base: string; title: string; bodyFile: string },
-) {
-  const { branch, base, title, bodyFile } = pr;
-  await must(run, [
-    'gh',
-    'pr',
-    'create',
-    '--base',
-    base,
-    '--head',
-    branch,
-    '--title',
-    title,
-    '--body-file',
-    bodyFile,
-  ]);
-  return prWithHead(run, branch);
-}
-
-async function open(run: Run, options: OpenOptions, write: Write) {
-  const { title, 'body-file': bodyFile } = options;
-  if (!title || !bodyFile) {
-    throw new Error(`open needs --title and --body-file.\n${usage}`);
-  }
-  const problem = conventionalProblem(title);
-  if (problem) {
-    throw new Error(`The PR title must be a conventional commit. ${problem}`);
-  }
-  const trunk = await defaultBranch(run);
-  const branch = await must(run, ['git', 'branch', '--show-current']);
-  const base = options.base ?? trunk;
-  if (!branch || branch === trunk) {
-    throw new Error(
-      `Switch to the branch for this PR. The current branch is ${branch || 'detached'}.`,
-    );
-  }
-  await recordVerification(run, root, {
-    base,
-    bodyFile,
-    ...(options.unverified === undefined ? {} : { reason: options.unverified }),
-    gate: true,
-  });
-  const ticket = await stampTicket(run, branch, path.resolve(root, bodyFile));
-  await ensureChangeset(run, write, base, branch, title);
-  // The PR's link is known only once the PR exists, so a first open marks the issue done without it.
-  const existing = await prWithHead(run, branch);
-  // Before the push: a merge can come as soon as the checks pass, so the head must already say done.
-  await markBranchDone(run, root, branch, existing?.url);
-  // After a rebase the branch needs a forced push. The lease refuses it when someone else pushed.
-  const push = [
-    'git',
-    'push',
-    '--set-upstream',
-    ...(options.force ? ['--force-with-lease'] : []),
-    'origin',
-    'HEAD',
-  ];
-  const pushed = await run(push, { inherit: true });
-  if (!pushed.ok) {
-    throw new Error(
-      options.force
-        ? 'The push failed. Read the git output above.'
-        : 'The push failed. Read the git output above. When a check failed, fix it. After a rebase of your own branch, run open again with --force.',
-    );
-  }
-  let opened = existing;
-  if (existing) {
-    await setBody(run, String(existing.number), bodyFile);
-  } else {
-    opened = await createPr(run, { branch, base, title, bodyFile });
-  }
-  if (!opened) {
-    throw new Error(`GitHub has no open PR for ${branch} after the create.`);
-  }
-  await linkPullRequest(run, ticket, opened.url);
-  if (base === trunk) {
-    if (opened.isDraft) {
-      await must(run, ['gh', 'pr', 'ready', String(opened.number)]);
-    }
-  } else {
-    await recordForkPoint(run, branch, base);
-    const below = await stackChain(base, trunk, (head) => prWithHead(run, head));
-    // A PR in the middle keeps the PRs above it in the stack.
-    const above = await stackAbove(branch, (head) => prWithBase(run, head));
-    await must(
-      run,
-      ['gh', 'stack', 'link', ...[...below, opened.number, ...above].map(String), '--open'],
-      { inherit: true },
-    );
-  }
-  console.log(opened.url);
-  return 0;
 }
 
 /** A required position after command arity validation. */
@@ -244,6 +84,7 @@ export async function runPr(
   write: Write = writeInRepo,
   clock: Clock = realClock,
   after: AfterMerge = noShip,
+  camera: Camera = noCamera,
 ): Promise<number> {
   const { values, positionals } = parseArgs({
     args,
@@ -277,7 +118,7 @@ export async function runPr(
   /** Each command, with the count of arguments it takes. */
   const commands: Record<string, [number, (rest: Array<string>) => Promise<number>]> = {
     doctor: [0, () => prDoctor(run, root, values.fix === true)],
-    open: [0, () => open(run, values, write)],
+    open: [0, () => open(run, root, values, { write, camera, usage })],
     body: [
       2,
       async (commandArgs) => {
@@ -288,10 +129,12 @@ export async function runPr(
           bodyFile: file,
           ...(values.unverified === undefined ? {} : { reason: values.unverified }),
         });
+        await keepScreens(run, number, path.resolve(root, file));
         await setBody(run, number, file);
         return 0;
       },
     ],
+    shots: [1, (commandArgs) => shots(run, root, argument(commandArgs, 0), camera)],
     status: [
       1,
       async (commandArgs) => {
@@ -363,7 +206,9 @@ export async function runPr(
     sync: [
       1,
       (commandArgs) =>
-        sync(run, root, argument(commandArgs, 0), (options) => open(run, options, write)),
+        sync(run, root, argument(commandArgs, 0), (options) =>
+          open(run, root, options, { write, camera, usage }),
+        ),
     ],
     ready: [
       2,
@@ -391,7 +236,14 @@ export async function runPr(
 if (import.meta.main) {
   try {
     process.exit(
-      await runPr(process.argv.slice(2), runCommand, writeInRepo, realClock, shipFrom(root)),
+      await runPr(
+        process.argv.slice(2),
+        runCommand,
+        writeInRepo,
+        realClock,
+        shipFrom(root),
+        journeyCamera,
+      ),
     );
   } catch (error) {
     console.error(error instanceof Error ? error.message : String(error));

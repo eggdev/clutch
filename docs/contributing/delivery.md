@@ -84,6 +84,14 @@ verification record on each PR from the verify receipts. The gate in
 review. See
 [verification record](../../.agents/skills/deliver/references/pull-requests.md#verification-record).
 
+A change that a user can see shows its screens. `pr open` runs the touched
+features' journeys and writes each touched screen into the PR body. The body
+shows phone and desktop widths, light and dark, before and after.
+`pr shots <number>` captures them again after a push. A change with no visible
+effect says `Screens: none (<reason>)`. `pr merge` refuses a visible change
+with neither. See
+[screens](../../.agents/skills/deliver/references/pull-requests.md#screens).
+
 A UI review produces findings. The agent fixes confirmed defects inside the
 brief and rechecks their behavior. Unrelated improvements stay in the queue.
 When three fix rounds do not clear the same check or the same blocker, the

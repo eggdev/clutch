@@ -98,6 +98,34 @@ export function selectJourneys(
   };
 }
 
+/**
+ * The camera of a real run: it clears the shots of the selected features, then
+ * runs each journey with `bun run journey <id>`, which starts the dev servers
+ * that are down. A local run never compares with the baselines, so it writes
+ * every shot.
+ */
+export const journeyCamera: Camera = async (root, selected) => {
+  const features = [...new Set(selected.map((journey) => journey.feature))];
+  for (const feature of features) {
+    await rm(path.join(root, 'test-results/visual/features', feature), {
+      recursive: true,
+      force: true,
+    });
+  }
+  for (const journey of selected) {
+    const child = Bun.spawn([process.execPath, 'tools/journeys/run.ts', journey.id], {
+      cwd: root,
+      env: { ...process.env, VISUAL_COMPARE: '', GITHUB_ACTIONS: '' },
+      stdout: 'inherit',
+      stderr: 'inherit',
+    });
+    if ((await child.exited) !== 0) {
+      return `The journey ${journey.id} failed. Fix it, then capture the screens again.`;
+    }
+  }
+  return shotsIn(root, features);
+};
+
 /** A path of the evidence tree: `<head, 12 characters>/<feature>/<file>`. */
 const evidencePath = (head: string, shot: Shot) =>
   `${head.slice(0, 12)}/${shot.feature}/${shotFile(shot)}`;

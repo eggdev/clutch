@@ -2,8 +2,8 @@ import type { PrStatus } from '@tools/github/status';
 
 /**
  * The gates that `pr merge` names on their own, before its general "not
- * ready" refusal: a finished agent review of the head. Neither the owner's
- * word nor the judge lifts it.
+ * ready" refusal: a finished agent review of the head, and the screens of a
+ * user-visible change. Neither the owner's word nor the judge lifts them.
  */
 
 /** The `owner/repo` of a PR link, such as `https://github.com/acme/shop/pull/7`. */
@@ -27,4 +27,14 @@ export function reviewRefusal(number: string, status: PrStatus): string | null {
     return `The agent review of ${short} has ${blocking} blocking finding(s). Fix each one and push, and local CI reviews the new head. Read them with \`bun run pr findings ${number}\`.`;
   }
   return null;
+}
+
+/** Refuses the PR when its screens gate refuses, and prints the notice of an observed gate. */
+export function screensGate(status: PrStatus) {
+  if (status.screens.refuse) {
+    throw new Error(status.screens.refuse);
+  }
+  if (status.screens.notice) {
+    console.log(status.screens.notice);
+  }
 }
