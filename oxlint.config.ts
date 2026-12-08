@@ -24,11 +24,12 @@ const portable = [
 /** Application components use Effect UI. React remains a native platform peer. */
 const effectHooks = {
   name: 'react',
-  message: 'Use Effect UI components, Commands and Subscriptions.',
+  message:
+    'React hooks keep state outside the view model. Use Effect UI components, Commands and Subscriptions, so the model holds every state a test replays.',
 };
 /** Only the sync engine talks to the network or stores data on the device. */
 const networkMessage =
-  'Only the sync engine (`packages/sync`) uses the network or device storage. Read records from the object pool and run a command. See docs/principles/local-first.md.';
+  'Only the sync engine (`packages/sync`) uses the network or device storage. Read records from the object pool and run a command, so each screen works offline. See docs/principles/local-first.md.';
 const networkGlobals = [
   'fetch',
   'WebSocket',

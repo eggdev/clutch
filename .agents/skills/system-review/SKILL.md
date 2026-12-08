@@ -27,8 +27,10 @@ when the owner stops, and the review measures the code against it.
 
 ## Choose the changes
 
-- A change becomes work only when it fails a line of the scale. A concern
-  that fails no line is not work.
+- A change becomes work only when it fails a line of the scale, or fixes an
+  open `ux` entry of `clutch friction list`. A `ux` entry becomes one narrow
+  rule with its reason in `DESIGN.md` or `docs/design/`, plus a check where one
+  can catch it, as [weekly gardening](../../../docs/contributing/harness-engineering.md#weekly-gardening) says.
 - Rank the changes by the owner's time they save. Take at most 5.
 - Prefer removing a step. Do not add a system where a change to one works.
 - Show the owner the scores, the disagreements and your picks. Ask only what

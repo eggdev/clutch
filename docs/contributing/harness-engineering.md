@@ -146,6 +146,7 @@ Each escape hatch lives in a guardrail file, so the review sees it:
 | A path kept out of a risk tier                                                                                 | `.clutch/risk.yaml`, a rule's `except`                                                                                                                                                                                                                                                                                                                                                                                             |
 | A zizmor finding the owner accepted                                                                            | `# zizmor: ignore[<audit>]` in the workflow                                                                                                                                                                                                                                                                                                                                                                                        |
 | A file whose old lint violations a ratchet holds                                                               | `.clutch/ratchets.json`: a ratchet that a lint rule reads, such as `design-system-only`                                                                                                                                                                                                                                                                                                                                            |
+| Screen evidence that no push check runs on: PNG files on `refs/clutch/screens/<branch>`, outside every branch  | `tools/github/screens-capture.ts` (`pushEvidence`), through GitHub's Git data API. It takes only PNG files, and no branch merges the ref                                                                                                                                                                                                                                                                                           |
 | A flaky test or journey screenshot kept out of the blocking runs                                               | `tools/flaky-tests.json`, with an issue and an expiry                                                                                                                                                                                                                                                                                                                                                                              |
 | An observed check, which only prints a warning                                                                 | `observedTargets` in `tools/validate.ts`. `check-scope` holds how a check leaves it. See [observed checks](./setup/checks.md#observed-checks)                                                                                                                                                                                                                                                                                      |
 | A branch that a workflow pushes with no Git hook                                                               | The install with `--ignore-scripts`, or `core.hooksPath` in the push step, in `.github/workflows/`                                                                                                                                                                                                                                                                                                                                 |
@@ -247,15 +248,17 @@ The pass:
    it. List each revert under "Reverts" in the body, with its test and a 2-3 line
    re-land plan.
 9. Read the week's friction with `clutch friction list --since 7d --json`,
-   and [`tools/flaky-tests.json`](../../tools/flaky-tests.json) for tests that
-   expire within 7 days. Read the `## Babysit log` comment of each merged PR
-   of the week. A line with `reran as flaky` names a flaky test, as the
+   the tests of [`tools/flaky-tests.json`](../../tools/flaky-tests.json) that
+   expire within 7 days, and the `## Babysit log` of each merged PR. Its
+   `reran as flaky` lines name flaky tests, as the
    [babysit skill](../../.agents/skills/babysit-pr/SKILL.md) says. Fix at most
-   3 items in all, the reverts from step 8
-   included, and the ones that cost the most or repeat. A fixed friction entry
-   leaves `.clutch/friction.jsonl` in the same PR, and the body names it by its
-   `at` time. An expiring flaky test is fixed or deleted, as
-   [flaky tests](./testing.md#flaky-tests) says. Either way, it leaves the quarantine.
+   3 items, the reverts of step 8 included. Take the ones that cost the most or
+   repeat, and a `ux` entry before a tooling entry. A `ux` entry becomes one
+   narrow rule, with its reason, in `DESIGN.md` or `docs/design/`. Pair it with
+   a check, a lint rule or a journey assertion when one can catch the defect.
+   A fixed entry leaves `.clutch/friction.jsonl` in the same PR, and the body
+   names it by its `at` time. An expiring flaky test is fixed or deleted, as
+   [flaky tests](./testing.md#flaky-tests) says, so it leaves the quarantine.
 10. Find the stale design proposals in `docs/design/proposals/`, as
     `bun tools/check-proposals.ts --stale` lists them. An `adopted` record whose
     issue is `done` becomes `current`, and its prototype goes. List each

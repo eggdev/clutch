@@ -4,6 +4,7 @@ import { stripVTControlCharacters as plain } from 'node:util';
 
 import type { BrowserContext, Page, TestInfo } from '@playwright/test';
 import { binding, pageScript } from '@repo/journeys/testing/measure-page';
+import type { Motion } from '@repo/journeys/testing/motion';
 import { budgetsFrom, clickBudgetAt, clickBudgetMessage } from '@repo/journeys/types/budget';
 import type { Budgets } from '@repo/journeys/types/budget';
 
@@ -98,6 +99,8 @@ export type Measure = {
   } | null;
   /** The layout problems of the last page of a passed try, or null. They are reported and never fail a try. */
   screen?: ScreenFindings | null;
+  /** The numbers of each motion step that held, for a pull request to quote. */
+  motion?: Array<Motion>;
 };
 
 /** The layout problems of the last page, one sentence each: as the person sees it, and at the largest text size. */
@@ -127,6 +130,14 @@ function count(measure: Measure, event: PageEvent) {
     measure.steps += 1;
   } else {
     measure.keys += 1;
+  }
+}
+
+/** Keeps the numbers of a motion step in the measure of its page, when the journey test started one. */
+export function recordMotion(page: Page, motion: Motion) {
+  const measure = measureOf(page);
+  if (measure !== undefined) {
+    measure.motion = [...(measure.motion ?? []), motion];
   }
 }
 

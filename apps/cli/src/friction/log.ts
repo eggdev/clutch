@@ -4,7 +4,11 @@ import path from 'node:path';
 /** The friction log of a repository, one JSON object on each line. See docs/contributing/capabilities/friction-log.md. */
 export const frictionFile = '.clutch/friction.jsonl';
 
-const frictionKinds = ['tooling', 'docs', 'check', 'flake'] as const;
+/**
+ * `ux` is a defect seen on screen: copy, a state, layout, motion or accessibility.
+ * Gardening turns each one into a narrow design rule, plus a check where one can catch it.
+ */
+const frictionKinds = ['tooling', 'docs', 'check', 'flake', 'ux'] as const;
 export type FrictionKind = (typeof frictionKinds)[number];
 
 /** One entry. `at` is an ISO time and the entry's key: gardening names a handled entry by it. */

@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.9.0 (2026-12-08)
+
+### Features
+
+- Add the `ux` friction kind for defects seen on screen, an observed `check-copy` that rejects filler and internal words in product copy, a `motion` journey step that proves an animation lands, moves one way and jumps under reduced motion, and lint messages that say what to use instead and why.
+
+## 2.8.0 (2026-12-08)
+
+### Features
+
+- Add the screens capture library: it selects the journeys of user-visible changes, keeps their phone and desktop shots, puts them on refs/clutch/screens/<branch> and renders the PR body's Screens section.
+
 ## 2.7.0 (2026-12-08)
 
 ### Features

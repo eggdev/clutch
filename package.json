@@ -1,6 +1,6 @@
 {
   "name": "clutch",
-  "version": "2.7.0",
+  "version": "2.9.0",
   "private": true,
   "license": "UNLICENSED",
   "workspaces": [
@@ -166,7 +166,7 @@
       "lint-policy-test-ui": {
         "executor": "nx:run-commands",
         "options": {
-          "command": "bun tools/test-budget.ts 60 -- bun test ./tools/lint --path-ignore-patterns 'tools/lint/{check-manifests,class-policy,determinism-policy,effect-purity,gate-policy,stylelint-config,test-policy,type-assertions}.test.ts'"
+          "command": "bun tools/test-budget.ts 60 -- bun test ./tools/lint --path-ignore-patterns 'tools/lint/{check-manifests,class-policy,determinism-policy,effect-purity,gate-policy,rule-messages,stylelint-config,test-policy,type-assertions}.test.ts'"
         }
       },
       "check-docs-file-refs": {
@@ -232,6 +232,13 @@
         "executor": "nx:run-commands",
         "options": {
           "command": "bun tools/check-terms.ts"
+        },
+        "cache": false
+      },
+      "check-copy": {
+        "executor": "nx:run-commands",
+        "options": {
+          "command": "bun tools/check-copy.ts"
         },
         "cache": false
       },
