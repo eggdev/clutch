@@ -538,7 +538,7 @@ tickets: # optional: clutch tickets add needs it
   prefix: CL # ticket ids are CL-1000, CL-1001 and so on
 sast: auto # optional: auto (the default), codeql or semgrep
 verification: # optional
-  gate: observe # off, observe (the default) or enforce: what bun run pr open does with a missing flow
+  gate: enforce # off, observe or enforce (the default): what bun run pr open does with a missing flow
 pr_size: # optional
   warn: 300 # the default: clutch labels warns above it
   max: 1000 # a PR above it fails check-scope and splits
@@ -578,9 +578,10 @@ how far it reaches: bot PRs, then low-risk agent PRs, then medium-risk ones. See
 [auto-merge](../../.agents/skills/deliver/references/pull-requests.md#auto-merge).
 
 `verification.gate` tells `bun run pr open` what to do with a change that has
-no passing verify receipt for a flow that the feature map asks for. `observe`
-prints that the gate would block it, `enforce` refuses it, and `off` only writes
-the record. `clutch doctor` prints the gate. See
+no passing verify receipt for a flow that the feature map asks for. `enforce`
+refuses it unless `--unverified` gives a reason, `observe` prints that the gate
+would block it, and `off` only writes the record. `clutch doctor` prints the
+gate. See
 [verification record](../../.agents/skills/deliver/references/pull-requests.md#verification-record).
 
 `autoRevert.watch` listed checks or job names for the Auto-revert workflow,
