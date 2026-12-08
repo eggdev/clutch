@@ -72,7 +72,11 @@ export function clearFindings(root: string, folder?: string) {
  * read as a check that found nothing. A check that moves to findings joins
  * the list, and a test holds that.
  */
-export const findingChecks: ReadonlyArray<string> = ['check-contract', 'check-file-size'];
+export const findingChecks: ReadonlyArray<string> = [
+  'check-contract',
+  'check-copy',
+  'check-file-size',
+];
 
 /** The findings in one file, or `undefined` for a file that a stopped check left half written. */
 function parseFindings(file: string): Array<Finding> | undefined {

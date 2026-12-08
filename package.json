@@ -493,7 +493,8 @@
           "check-clutch-issues",
           "check-factory",
           "check-ratchets",
-          "check-changeset"
+          "check-changeset",
+          "check-copy"
         ]
       },
       "check-journeys": {

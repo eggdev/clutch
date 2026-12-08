@@ -76,9 +76,10 @@ test('validate --json lists each finding of each check that reported, with the e
     problem: '11 lines, limit 10.',
     fix: 'Split the file.',
   };
-  expect(findingsDocument(1, { 'check-contract': [], 'check-file-size': [finding] })).toEqual({
+  const reported = { 'check-contract': [], 'check-copy': [], 'check-file-size': [finding] };
+  expect(findingsDocument(1, reported)).toEqual({
     exitCode: 1,
-    checks: ['check-contract', 'check-file-size'],
+    checks: ['check-contract', 'check-copy', 'check-file-size'],
     missing: [],
     findings: [finding],
   });
@@ -89,7 +90,7 @@ test('validate --json names a check that wrote no findings as missing', () => {
   expect(findingsDocument(1, { 'check-file-size': [] })).toEqual({
     exitCode: 1,
     checks: ['check-file-size'],
-    missing: ['check-contract'],
+    missing: ['check-contract', 'check-copy'],
     findings: [],
   });
 });
