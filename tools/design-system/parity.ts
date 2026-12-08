@@ -346,7 +346,7 @@ export function checkParity(root: string): Array<Finding> {
         file: nativeRel,
         line: native.line,
         problem: `\`${name}\` is exported from \`${nativeRel}\` with no web counterpart in \`${webRel}\`.`,
-        fix: `Export \`${name}\` from \`${webRel}\`, or document it as native-only in \`tools/check-design-system.ts\`.`,
+        fix: `Export \`${name}\` from \`${webRel}\`, or document it as native-only in \`tools/design-system/parity.ts\`.`,
       });
     }
   }
@@ -360,7 +360,7 @@ export function checkParity(root: string): Array<Finding> {
       id: 'design-system/missing-web-file',
       file: nativeRel,
       problem: `\`${nativeRel}\` has no web counterpart at \`${webDir}/${file}\`.`,
-      fix: `Add \`${webDir}/${file}\`, or document \`${file}\` as native-only in \`tools/check-design-system.ts\`.`,
+      fix: `Add \`${webDir}/${file}\`, or document \`${file}\` as native-only in \`tools/design-system/parity.ts\`.`,
     });
   }
 

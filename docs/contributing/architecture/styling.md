@@ -56,7 +56,9 @@ Every value is a literal, because
 [`check-design-system`](../setup/checks.md#design-system) reads the file as
 data. It writes the fields the lint reads into `.clutch/design-system.json`,
 so run it after editing a meta. The Components section of DESIGN.md names the
-folders that hold the system and the modules outside it.
+folders that hold the system and the modules outside it. Until DESIGN.md has
+that section, the check reads `packages/design-system/ui/web` and `native/`,
+and every module there needs a meta.
 
 ## Typography
 

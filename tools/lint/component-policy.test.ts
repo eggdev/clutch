@@ -218,6 +218,55 @@ test('design-system-only names the component for the platform of the file', asyn
   ]);
 });
 
+test('design-system-only flags wrapped JSX and React Native elements, and skips what it does not wrap', async () => {
+  expect(
+    suggestions(
+      await lint({
+        'apps/app/screen.tsx': `
+          import { Pressable as Tap, Text, View, ScrollView, TextInput } from 'react-native';
+          import * as RN from 'react-native';
+          export function Screen() {
+            return (
+              <View>
+                <ScrollView />
+                <button type="button">Save</button>
+                <input name="title" />
+                <input type="checkbox" />
+                <textarea />
+                <select />
+                <div />
+                <Tap />
+                <RN.TouchableOpacity />
+                <RN.View />
+                <Text>Hello</Text>
+                <TextInput />
+              </View>
+            );
+          }
+        `,
+        'apps/app/screen.native.tsx': `
+          import { Text, TextInput } from 'react-native';
+          export const Screen = () => <><Text>Hi</Text><TextInput /><input type="checkbox" /></>;
+        `,
+        'apps/app/screen.test.tsx': 'export const Probe = () => <button type="button" />;',
+        'packages/design-system/ui/web/probe.tsx':
+          'export const Probe = () => <button type="button" />;',
+      }),
+    ),
+  ).toEqual([
+    'apps/app/screen.native.tsx <Text> Text @repo/design-system/ui/native/text',
+    'apps/app/screen.native.tsx <TextInput> TextInput @repo/design-system/ui/native/text-input',
+    'apps/app/screen.native.tsx <input> Checkbox @repo/design-system/ui/native/checkbox',
+    'apps/app/screen.tsx <RN.TouchableOpacity> Button @repo/design-system/ui/web/button',
+    'apps/app/screen.tsx <Tap> Button @repo/design-system/ui/web/button',
+    'apps/app/screen.tsx <Text> Text @repo/design-system/ui/web/text',
+    'apps/app/screen.tsx <TextInput> TextField @repo/design-system/ui/web/text-field',
+    'apps/app/screen.tsx <button> Button @repo/design-system/ui/web/button',
+    'apps/app/screen.tsx <input> TextField @repo/design-system/ui/web/text-field',
+    'apps/app/screen.tsx <input> TextField @repo/design-system/ui/web/text-field',
+  ]);
+});
+
 /** `file rule` for each diagnostic. */
 const lines = (found: Array<string>) => found.map((line) => line.split(' ').slice(0, 2).join(' '));
 
