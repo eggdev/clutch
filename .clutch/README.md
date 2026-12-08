@@ -59,6 +59,8 @@ tickets --help`, not direct SQLite edits. The
 
 When the owner says "log this" in any thread, the agent runs `clutch tickets add "<title>" --description "<the owner's words>"`. When the owner says "just log it", it adds `--hold`. For a ticket of another project, it runs the command in a checkout of that project. Capture starts no work in the thread that captured.
 
+A defect seen on screen, such as copy, a state, layout, motion or accessibility, also gets `clutch friction add "<what was seen>" --kind ux`. Gardening turns each one into a design rule.
+
 ### The first phases
 
 The default phase file has entries for Triage, Planning, Build, Review and Deploy. Design has none yet, so a ticket that needs Design waits.

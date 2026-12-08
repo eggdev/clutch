@@ -55,7 +55,7 @@ async function run(args: Array<string>, cwd: string, now: Date): Promise<number>
     return 0;
   }
   throw new Error(
-    'Run clutch friction add "<text>" [--issue CL-NNN] [--kind tooling|docs|check|flake], or clutch friction list [--since 7d] [--json].',
+    'Run clutch friction add "<text>" [--issue CL-NNN] [--kind tooling|docs|check|flake|ux], or clutch friction list [--since 7d] [--json].',
   );
 }
 

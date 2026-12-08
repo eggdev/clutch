@@ -78,7 +78,7 @@ test('a bad kind, a bad issue or empty text is refused with the fix, and writes 
   const issue = await friction(['add', 'x', '--issue', 'cl-1', '--file', file], repo.root);
   const empty = await friction(['add', '--file', file], repo.root);
   expect([kind.code, issue.code, empty.code]).toEqual([1, 1, 1]);
-  expect(kind.err[0]).toBe('--kind is one of tooling, docs, check, flake, not mood.');
+  expect(kind.err[0]).toBe('--kind is one of tooling, docs, check, flake, ux, not mood.');
   expect(issue.err[0]).toBe('--issue takes an id such as CL-306, not cl-1.');
   expect(empty.err[0]).toContain('clutch friction add "<what slowed you down>"');
   expect(await Bun.file(file).exists()).toBe(false);
@@ -133,4 +133,25 @@ test('the repository log is valid JSONL', async () => {
     path.resolve(import.meta.dir, '../../../../.clutch/friction.jsonl'),
   );
   expect(entries.every((entry) => entry.text.length > 0)).toBe(true);
+});
+
+test('a defect seen on screen is recorded with the ux kind, and list shows it', async () => {
+  await using repo = await gitRepo({ 'package.json': '{}' });
+  const file = path.join(repo.parent, 'friction.jsonl');
+  const added = await friction(
+    [
+      'add',
+      'the empty notes screen says "Create one to get started"',
+      '--kind',
+      'ux',
+      '--file',
+      file,
+    ],
+    repo.root,
+  );
+  expect(added.code).toBe(0);
+  const listed = await friction(['list', '--file', file], repo.root);
+  expect(listed.out).toEqual([
+    '2026-11-02T10:00:00.000Z  ux  -  the empty notes screen says "Create one to get started"',
+  ]);
 });

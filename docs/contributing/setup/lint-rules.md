@@ -12,6 +12,10 @@ the shared lint policy and record why. Apply [shrink-only ratchets](../decisions
 to existing violations rather than adding new exceptions. Review the diff
 when the preset changes.
 
+A design rule's message names what to use instead and why, in one sentence.
+The [message test](../../../tools/lint/rule-messages.test.ts) holds this for
+the class, component and layout rules.
+
 ## CSS
 
 [Stylelint config](../../../stylelint.config.ts) and its

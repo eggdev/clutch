@@ -142,19 +142,19 @@ export default {
   rules: {
     'no-arbitrary-values': rule(
       'no-arbitrary-values',
-      '`{{token}}` holds an arbitrary value. Use a token role, or add one. See docs/principles/design-tokens.md.',
+      '`{{token}}` holds an arbitrary value. Use a token role, or add one, so each value stays on the shared scale and changes in one place. See docs/principles/design-tokens.md.',
     ),
     'speed-tokens-only': rule(
       'speed-tokens-only',
-      '`{{token}}` sets its own time. Use a speed token, such as `duration-(--speed-quick)`. See docs/principles/compositor-only-motion.md.',
+      '`{{token}}` sets its own time. Use a speed token, such as `duration-(--speed-quick)`, because reduced motion sets every speed token to zero. See docs/principles/compositor-only-motion.md.',
     ),
     'no-transition-all': rule(
       'no-transition-all',
-      '`{{token}}` animates layout properties too. Name the property, such as `transition-colors` or `transition-transform`.',
+      '`{{token}}` animates layout properties too. Name the property, such as `transition-colors` or `transition-transform`, because an animated layout property drops frames. See docs/principles/compositor-only-motion.md.',
     ),
     'no-dark-variant': rule(
       'no-dark-variant',
-      '`{{token}}` styles one scheme. Use a role: its value changes with the scheme. See docs/principles/design-tokens.md.',
+      '`{{token}}` styles one scheme. Use a role, because its value changes with the scheme and keeps both schemes right. See docs/principles/design-tokens.md.',
     ),
   },
 };

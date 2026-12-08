@@ -6,7 +6,7 @@
  * Entry: home route /, then Open notes.
  * Isolation and cleanup: a runner-owned organization; only its own disposable notes are changed.
  * Budget: 45 s
- * Proof: visible fields and authoritative server contents before and after deletion.
+ * Proof: visible fields, the Add press motion, and server contents before and after deletion.
  * Limits: one device; authorization and rollback are checked by command integration tests.
  */
 import { journey } from '@repo/journeys/testing/journey';
@@ -17,6 +17,7 @@ import {
   fill,
   gone,
   heading,
+  motion,
   open,
   see,
   serverHolds,
@@ -32,6 +33,7 @@ export const notesCrud = journey('a member creates, reads, edits and deletes a n
   see(button('Open notes')),
   tap(button('Open notes')),
   see(heading('General', 1)),
+  motion('the Add press feedback', button('Add'), 'width'),
   fill(field('New note'), 'CRUD note'),
   tap(button('Add')),
   see(fieldWith('Note title', 'CRUD note')),

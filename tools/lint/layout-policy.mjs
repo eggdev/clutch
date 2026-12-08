@@ -202,11 +202,11 @@ const noViewportReads = {
     ],
     messages: {
       width:
-        '`{{read}}` reads the window width. A component responds to its container: use `@container` and container variants such as `@md:`. Only the app shell reads the window width. See docs/principles/mobile-first.md.',
+        '`{{read}}` reads the window width. Use `@container` and container variants such as `@md:`, because a component responds to its container wherever it sits. Only the app shell reads the window width. See docs/principles/mobile-first.md.',
       query:
-        '`matchMedia` needs a string literal, so lint can tell whether the query reads the window width. See docs/principles/mobile-first.md.',
+        '`matchMedia` takes a computed query. Pass the query as a string literal, so lint can tell whether it reads the window width. See docs/principles/mobile-first.md.',
       alias:
-        '`{{name}}` under a local name hides what it reads from lint. Read the window through `window`, and call `matchMedia` with a string literal. See docs/principles/mobile-first.md.',
+        '`{{name}}` under a local name hides what it reads from lint. Read the window through `window`, and call `matchMedia` with a string literal, so lint sees each read. See docs/principles/mobile-first.md.',
     },
   },
   create(context) {
