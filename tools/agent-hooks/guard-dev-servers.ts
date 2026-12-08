@@ -60,7 +60,12 @@ const direct: ReadonlyArray<[kind: Kind, label: string, pattern: RegExp]> = [
   [
     'merge',
     'a merge of a pull request',
-    /^gh\s+api\b(?=.*(?:-X|--method)[\s=]*PUT\b).*\bpulls\/\d+\/merge\b/iu,
+    /^(?:gh\s+api|curl)\b(?=.*(?:-X|--method|--request)[\s=]*PUT\b).*\bpulls\/\d+\/merge\b/iu,
+  ],
+  [
+    'merge',
+    'a merge of a pull request',
+    /^gh\s+api\s+graphql\b.*\b(?:mergePullRequest|enablePullRequestAutoMerge)\b/u,
   ],
 ];
 
