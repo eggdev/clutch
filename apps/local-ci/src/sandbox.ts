@@ -177,6 +177,20 @@ export async function fetchMirror(repo: string, token: string) {
   });
 }
 
+/**
+ * Clones the exact commit from the mirror into `source`, the job's checkout. A
+ * clone of the mirror packs every ref, which leaves `.git/refs` empty, and
+ * act copies a self-hosted job's checkout without its empty folders. Git then
+ * reads the copy as no repository, and each git step of the job saw none. So
+ * the checkout keeps one loose ref, `refs/local-ci/checkout`.
+ */
+export async function checkout(mirror: string, source: string, repo: string, sha: string) {
+  await sh(['git', 'clone', '--quiet', '--no-checkout', mirror, source]);
+  await sh(['git', '-C', source, 'remote', 'set-url', 'origin', `https://github.com/${repo}.git`]);
+  await sh(['git', '-C', source, 'checkout', '--quiet', '--detach', sha]);
+  await sh(['git', '-C', source, 'update-ref', 'refs/local-ci/checkout', sha]);
+}
+
 /** A branch can advance between polling and fetching the mirror. */
 export async function ensureCommit(mirror: string, sha: string, refresh: () => Promise<void>) {
   const exists = await quiet(sh(['git', '-C', mirror, 'cat-file', '-e', `${sha}^{commit}`]));
@@ -239,9 +253,7 @@ async function prepare(request: JobRequest, run: string, source: string) {
   await mkdir(path.join(run, 'lci'), { recursive: true });
   const mirror = path.join(paths.cache, 'mirrors', `${repo}.git`);
   await ensureCommit(mirror, target.sha, () => fetchMirror(repo, request.token));
-  await sh(['git', 'clone', '--quiet', '--no-checkout', mirror, source]);
-  await sh(['git', '-C', source, 'remote', 'set-url', 'origin', `https://github.com/${repo}.git`]);
-  await sh(['git', '-C', source, 'checkout', '--quiet', '--detach', target.sha]);
+  await checkout(mirror, source, repo, target.sha);
   // act reads its own options from this file, so a pull request must not supply it.
   await rm(path.join(source, '.actrc'), { force: true });
   const plan = planJob(workflowsOf(source), job, target.event);

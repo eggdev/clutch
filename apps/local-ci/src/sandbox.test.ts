@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, readdir, rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 
-import { ensureCommit, sandboxOptions, stickyCaches, stickyRoot } from '@/sandbox';
+import { checkout, ensureCommit, sandboxOptions, stickyCaches, stickyRoot } from '@/sandbox';
 
 const git = async (...args: Array<string>) => {
   const run = Bun.spawn(['git', ...args], { stdout: 'pipe', stderr: 'pipe' });
@@ -102,4 +102,38 @@ test('non-Docker jobs skip DinD and mount per-repo sticky caches with cache_mode
   expect(dind.mounts).toContain('--privileged');
   expect(dind.setupScript).toContain('dockerd');
   expect(dind.hostDirs).toEqual([]);
+});
+
+test('a checkout of the mirror keeps a loose ref, so a copy without empty folders is still a repository', async () => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'local-ci-checkout-'));
+  try {
+    const origin = path.join(dir, 'origin');
+    const mirror = path.join(dir, 'mirror.git');
+    const source = path.join(dir, 'work', 'repo');
+    await git('init', '--quiet', origin);
+    await git(
+      '-C',
+      origin,
+      '-c',
+      'user.name=Test',
+      '-c',
+      'user.email=test@example.com',
+      'commit',
+      '--allow-empty',
+      '-qm',
+      'first',
+    );
+    await git('clone', '--mirror', '--quiet', origin, mirror);
+    await git('-C', mirror, 'pack-refs', '--all');
+    const sha = await git('-C', origin, 'rev-parse', 'HEAD');
+    await checkout(mirror, source, 'eggdev/clutch', sha);
+    expect(await git('-C', source, 'rev-parse', 'HEAD')).toBe(sha);
+    expect(await git('-C', source, 'remote', 'get-url', 'origin')).toBe(
+      'https://github.com/eggdev/clutch.git',
+    );
+    const loose = await readdir(path.join(source, '.git', 'refs'), { recursive: true });
+    expect(loose).toContain(path.join('local-ci', 'checkout'));
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
 });
