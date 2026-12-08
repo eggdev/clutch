@@ -74,5 +74,7 @@ test('reduced motion sets every speed token of the theme to zero, the drawer too
   const reduced = [...block.matchAll(/(--speed-[\w-]+):\s*([^;]+);/gu)];
   expect(reduced.map((match) => match[1]).toSorted()).toEqual([...declared].toSorted());
   expect(reduced.filter((match) => !/^0m?s$/u.test(match[2]?.trim() ?? ''))).toEqual([]);
+  // Stylelint also lets the drawer be 0s, so the full-motion value is held here.
+  expect(css.replace(block, '')).toContain('--speed-drawer: 500ms;');
   expect(await rulesFor(':root { --speed-drawer: 0s; }')).toEqual([]);
 });
