@@ -42,11 +42,12 @@ export const editedLabel = (edited: string) => (edited === 'Yesterday' ? 'yester
 function noteItems(h: ProposalH) {
   return ItemList(h, { className: '-mx-4' }).children(
     notes.map((note) =>
+      // Each note is its own route, so its row is a link.
       Item(h, {
         title: note.title,
         wrap: true,
         subtitle: `Edited ${editedLabel(note.edited)}`,
-        onPress: press,
+        element: h.a.attr('href', `#note-${note.id}`),
       }).key(note.id),
     ),
   );

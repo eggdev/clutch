@@ -182,15 +182,14 @@ function spaceSwitcher(h: ProposalH, here: Space = current) {
 /** B's frames: the list states, browsing other spaces, and one note open. */
 export type ComposerFrame = State | 'browse' | 'browse-none' | 'note' | 'rejected' | 'outside';
 
+/** A route change, so a link: it opens in a new tab, and the back gesture agrees with it. */
 const back = (h: ProposalH) =>
-  Button(h, {
-    label: 'Back to notes',
-    variant: 'ghost',
-    size: 'sm',
-    icon: ChevronLeft,
-    className: '-ms-3 self-start',
-    onPress: press,
-  });
+  h.a
+    .attr('href', '#notes')
+    .class(
+      'inline-flex min-h-11 items-center gap-1 self-start rounded-control text-label text-accent-text focus-visible:shadow-ring-offset',
+    )
+    .children(Icon(h, { icon: ChevronLeft, size: 16 }), 'Back to notes');
 
 /** `none` is a member of every space: nothing is left to join. */
 function browse(h: ProposalH, none: boolean) {

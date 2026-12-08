@@ -47,7 +47,8 @@ function spaceItem(h: ProposalH, candidate: Space) {
         trailing: h.span
           .class('flex items-center gap-2 text-caption text-fg-muted tabular-nums')
           .children(countLabel(candidate.notes), Icon(h, { icon: ChevronRight, size: 16 })),
-        onPress: press,
+        // The space level is its own route, so the row is a link a member can share.
+        element: h.a.attr('href', `#space-${candidate.id}`),
       }).key(candidate.id)
     : Item(h, {
         title: candidate.name,

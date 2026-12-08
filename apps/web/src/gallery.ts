@@ -226,7 +226,11 @@ function proposal<M>(h: Html.H<M>, name: string | undefined) {
     fallback: (result) =>
       h.p
         .attr('role', 'status')
-        .children(result._tag === 'Failure' ? 'Could not load the proposal.' : 'Loading proposal…'),
+        .children(
+          result._tag === 'Failure'
+            ? 'Could not load the proposal. Reload the page to try again.'
+            : 'Loading proposal…',
+        ),
   });
 }
 

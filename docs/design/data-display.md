@@ -56,8 +56,9 @@ The open proposal [notes-list](./proposals/notes-list.md) replaces it. Do not co
 ## Item and ItemList
 
 Use `Item` for a row that is one thing and opens on press. Use `List` when the row holds controls.
-`Item` takes `title`, `subtitle`, `leading`, `trailing`, `onPress` and `element`.
-With `onPress` it renders a real button, with hover and pressed states. `interactive` defaults to `true`.
+`Item` takes `title`, `subtitle`, `leading`, `trailing`, `onPress`, `element` and `wrap`.
+`wrap: true` lets a long title wrap instead of ending in an ellipsis. Pass it when the title is the whole content, such as a note.
+With `onPress` it renders a real button. A row that opens its own route passes `element: h.a.attr('href', ...)`, so it is a link.
 
 ```ts
 // Correct: from packages/design-system/ui/web/inline-citations.ts
@@ -145,5 +146,4 @@ Badge(h, { variant: 'red', className: 'size-2' });
 
 - **StatCard:** `label`, `value`, `change` with `trend` `up`, `down` or `neutral`, `description` and `icon`. Its value sets `tabular-nums`.
 - **Timeline:** items with `title`, `date`, `description`, and `variant` `default`, `success`, `warning` or `destructive`.
-- **Avatar:** parts `root`, `image` and `fallback`. One size, `40px`. `AvatarGroup` stacks them.
-- **Kbd:** one key, such as `Kbd(h).children('Enter')`.
+- **Avatar:** parts `root`, `image` and `fallback`. One size, `40px`. `AvatarGroup` stacks them. **Kbd** is one key, such as `Kbd(h).children('Enter')`.
