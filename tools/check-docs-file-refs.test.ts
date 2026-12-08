@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 
-import { checkDesignDocs, inventoryGaps, namedComponents } from '@tools/design-docs';
+import { checkDesignDocs, inventoryGaps, namedComponents } from '@tools/check-docs-file-refs';
 import { inRepo } from '@tools/testing/in-repo';
 
 const components = new Set(['Button', 'Sheet', 'Dialog', 'SidebarItem']);
