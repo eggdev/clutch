@@ -5,7 +5,7 @@ export type Pull = {
   number: number;
   draft: boolean;
   user: { login: string };
-  head: { sha: string; repo: { full_name: string; fork: boolean } | null };
+  head: { sha: string; ref?: string; repo: { full_name: string; fork: boolean } | null };
   base: { repo: unknown; sha?: string };
 };
 

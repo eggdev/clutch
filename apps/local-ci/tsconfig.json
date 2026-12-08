@@ -8,5 +8,9 @@
       "@tools/*": ["../../tools/*"]
     }
   },
-  "include": ["src/**/*.ts", "../../tools/github/review-rules.ts"]
+  "include": [
+    "src/**/*.ts",
+    "../../tools/github/review-rules.ts",
+    "../../tools/github/screens-gate.ts"
+  ]
 }
