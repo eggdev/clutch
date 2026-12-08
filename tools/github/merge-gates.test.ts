@@ -12,7 +12,7 @@ import {
   noWrite,
   sampleFindings,
 } from '@tools/github/fake-run';
-import { headSha, mergingWithFinding } from '@tools/github/merge-fake';
+import { headSha, mergingWithFinding, openPr } from '@tools/github/merge-fake';
 import { runPr } from '@tools/github/pr';
 import type { Result } from '@tools/github/stack';
 
@@ -53,6 +53,14 @@ test('merge refuses a PR whose head has no trusted agent review, with or without
     );
     expect(gh.calls.some((call) => call.startsWith('gh pr merge'))).toBe(false);
   }
+  // The rerun names the repository on any GitHub host.
+  const enterprise = mergingWithFinding(
+    [],
+    [...bare, openPr('17', headSha, { url: 'https://github.example.com/acme/shop/pull/17' })],
+  );
+  await expect(
+    runPr(['merge', '17'], enterprise.run, noWrite, fakeClock(), fakeShip().after),
+  ).rejects.toThrow('Run `local-ci rerun acme/shop#17 agent-review` on the local CI host.');
 });
 
 test('merge refuses a head whose agent review ended in an error, as #411 and #413 did, even on the owner word', async () => {
