@@ -7,12 +7,9 @@ import ts from 'typescript';
 import { parse } from 'yaml';
 
 /**
- * Product copy says what happened and what to do, with no filler. This reads
- * each string literal, template literal and JSX text in the product UI source
- * that `tools/copy-rules.yaml` names, and rejects each rule's phrase in it. A
- * project adds its own phrases and internal words in `.clutch/copy-rules.yaml`.
- * Comments are not copy, so they are never read. See
- * docs/contributing/setup/checks.md.
+ * Rejects filler and internal words in the strings, templates and JSX text of
+ * product UI source, never its comments, by the rules of `tools/copy-rules.yaml`
+ * and `.clutch/copy-rules.yaml`. See docs/contributing/setup/checks.md.
  */
 const check = 'check-copy';
 export const managedRules = 'tools/copy-rules.yaml';

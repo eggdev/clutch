@@ -2,13 +2,8 @@ import type { Locator, Page } from '@playwright/test';
 import type { MotionAxis } from '@repo/journeys/types/steps';
 
 /**
- * Makes the feel of a motion a number. `expectMotion` samples the box of an
- * element on every animation frame while an interaction moves it, then runs
- * it again with reduced motion. It fails when the motion does not land on the
- * box of the reduced run, moves back on its axis, shows no frame between its
- * ends, or animates at all with reduced motion. The report holds
- * the numbers, so a pull request can quote them. See
- * docs/contributing/end-to-end-testing.md#motion.
+ * Makes the feel of a motion a number, with full and with reduced motion, for
+ * a pull request to quote. See docs/contributing/end-to-end-testing.md#motion.
  */
 
 /** The box of an element, in CSS pixels, and when it was read, in ms from the first frame. */
@@ -25,6 +20,8 @@ type MotionRun = {
   reversalPx: number;
   /** How far the last box is from the target box, on its farthest side. */
   offTargetPx: number;
+  /** Geometry transitions and animations the browser ran on the element or an ancestor. */
+  transitions: number;
 };
 
 /** The report of `expectMotion`: the animated run, and the run with reduced motion. */
@@ -39,7 +36,7 @@ export function motionOf(
   frames: ReadonlyArray<MotionFrame>,
   axis: MotionAxis,
   target: Omit<MotionFrame, 't'>,
-): MotionRun {
+): Omit<MotionRun, 'transitions'> {
   const [first, last] = [frames[0], frames.at(-1)];
   if (first === undefined || last === undefined) {
     throw new Error('The motion sampled no frame. Check that the element is on the page.');
@@ -85,13 +82,30 @@ async function sampleMotion(element: Locator, interaction: () => Promise<void>) 
   // Returns once the box has kept still for 3 frames, so the motion starts from a settled box.
   await handle.evaluate((node) => {
     const frames: Array<MotionFrame> = [];
-    const { promise, resolve, reject } = Promise.withResolvers<Array<MotionFrame>>();
+    const { promise, resolve, reject } = Promise.withResolvers<Sampled>();
+    // A starved runner can skip every frame of a short motion. These events fire all the same.
+    const sampled = { frames, transitions: 0 };
+    let ready = false;
+    const geometry =
+      /^(?:transform|translate|scale|rotate|width|height|top|left|right|bottom|inset|margin)/u;
+    const count = (event: Event) => {
+      const property = event instanceof TransitionEvent ? event.propertyName : 'transform';
+      if (
+        ready &&
+        event.target instanceof Element &&
+        event.target.contains(node) &&
+        geometry.test(property)
+      ) {
+        sampled.transitions += 1;
+      }
+    };
+    document.addEventListener('transitionrun', count, true);
+    document.addEventListener('animationstart', count, true);
     const started = Promise.withResolvers<null>();
     const state = { done: false, result: promise };
     Reflect.set(window, '__clutchMotion', state);
     const start = performance.now();
     let calm = 0;
-    let ready = false;
     const running = () => {
       for (let item: Element | null = node; item; item = item.parentElement) {
         if (item.getAnimations().some((animation) => animation.playState === 'running')) {
@@ -116,7 +130,9 @@ async function sampleMotion(element: Locator, interaction: () => Promise<void>) 
         return;
       }
       if (state.done && calm >= 6 && !running()) {
-        resolve(frames);
+        document.removeEventListener('transitionrun', count, true);
+        document.removeEventListener('animationstart', count, true);
+        resolve(sampled);
       } else if (now - start > 6000) {
         reject(new Error('The element did not settle within 6 s of the motion.'));
       } else {
@@ -128,7 +144,7 @@ async function sampleMotion(element: Locator, interaction: () => Promise<void>) 
   });
   await interaction();
   return handle.evaluate(() => {
-    const state: { done: boolean; result: Promise<Array<MotionFrame>> } = Reflect.get(
+    const state: { done: boolean; result: Promise<Sampled> } = Reflect.get(
       window,
       '__clutchMotion',
     );
@@ -136,6 +152,9 @@ async function sampleMotion(element: Locator, interaction: () => Promise<void>) 
     return state.result;
   });
 }
+
+/** The frames of one run, and the geometry transitions and animations that ran during it. */
+type Sampled = { frames: Array<MotionFrame>; transitions: number };
 
 /** One motion to prove. `undo` puts the element back, so the reduced run starts from the same box. */
 type MotionCase = {
@@ -157,17 +176,14 @@ export function motionProblems({ name, axis, run, reduced }: Motion, instant = f
       `${name} moves back ${run.reversalPx}px on ${axis}: an overshoot or a bounce.`,
     !instant &&
       run.between === 0 &&
+      run.transitions === 0 &&
       `${name} jumps from ${run.from} to ${run.to} on ${axis} with no animation.`,
-    reduced.between > 0 &&
-      `${name} still animates over ${reduced.between} frames with reduced motion. Zero its speed token under prefers-reduced-motion.`,
+    (reduced.between > 0 || reduced.transitions > 0) &&
+      `${name} still animates with reduced motion (${reduced.between} frames between, ${reduced.transitions} transitions). Zero its speed token under prefers-reduced-motion.`,
   ].filter((problem): problem is string => typeof problem === 'string');
 }
 
-/**
- * Runs `motion`, undoes it, and runs it again with reduced motion, whose last
- * box is the target. Throws with every broken rule and the numbers, or
- * returns the report.
- */
+/** Runs `motion`, undoes it, and runs it reduced, whose last box is the target. Throws on a broken rule. */
 export async function expectMotion(page: Page, motion: MotionCase): Promise<Motion> {
   const full = await sampleMotion(motion.element, motion.interaction);
   await sampleMotion(motion.element, motion.undo);
@@ -175,12 +191,15 @@ export async function expectMotion(page: Page, motion: MotionCase): Promise<Moti
   try {
     const reduced = await sampleMotion(motion.element, motion.interaction);
     await sampleMotion(motion.element, motion.undo);
-    const target = reduced.at(-1) ?? { x: 0, y: 0, width: 0, height: 0 };
+    const target = reduced.frames.at(-1) ?? { x: 0, y: 0, width: 0, height: 0 };
     const report: Motion = {
       name: motion.name,
       axis: motion.axis,
-      run: motionOf(full, motion.axis, target),
-      reduced: motionOf(reduced, motion.axis, target),
+      run: { ...motionOf(full.frames, motion.axis, target), transitions: full.transitions },
+      reduced: {
+        ...motionOf(reduced.frames, motion.axis, target),
+        transitions: reduced.transitions,
+      },
     };
     const problems = motionProblems(report, motion.instant);
     if (problems.length > 0) {

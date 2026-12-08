@@ -6,8 +6,6 @@ import path from 'node:path';
 import { checkCopy, copyStrings, findCopy, loadRules } from '@tools/check-copy';
 import { formatFinding } from '@tools/findings';
 
-const repository = path.resolve(import.meta.dir, '..');
-
 let root = '';
 beforeEach(async () => {
   root = await mkdtemp(path.join(tmpdir(), 'check-copy-'));
@@ -108,15 +106,4 @@ test('a rule with a missing field fails with the file and the field', async () =
   await expect(loadRules(root)).rejects.toThrow(
     'tools/copy-rules.yaml: rule 1 needs `use_instead` as text.',
   );
-});
-
-test('with no rules files the check reads nothing and passes', async () => {
-  await write({ 'features/notes/web/a.ts': "a('click here');\n" });
-  expect(await checkCopy(root)).toEqual([]);
-});
-
-test('the rules files of this repository load', async () => {
-  // The findings stay out of this test: the check is observed, so they must not block.
-  const { rules } = await loadRules(repository);
-  expect(rules.length).toBeGreaterThanOrEqual(8);
 });

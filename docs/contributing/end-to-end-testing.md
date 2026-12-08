@@ -195,8 +195,8 @@ It runs the press twice, the second time with `prefers-reduced-motion: reduce`. 
 
 - It lands on the box that the reduced run ends on, within half a pixel.
 - It moves one way on `axis`, so a retreat past half a pixel fails as an overshoot or a bounce.
-- It shows at least 1 frame between its start and its end. A jump never does.
-- With reduced motion it jumps, with no frame between.
+- It animates: a frame between its start and its end, or a geometry transition that the browser ran. A busy runner can skip every frame of a short press.
+- With reduced motion it jumps, with no frame between and no transition.
 
 The step runs on web only, because a device has no frame sampler.
 The measures keep each report under `motion`. Quote its numbers in the pull request of a motion change.

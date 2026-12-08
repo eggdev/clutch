@@ -5,10 +5,7 @@ import type { Browser, Page } from '@playwright/test';
 import { expectMotion } from '@repo/journeys/testing/motion';
 
 /**
- * The motion helper in a real Chromium. A sheet slides in on a tap, with a
- * speed that reduced motion zeroes, a spring that passes its end, or a speed
- * that ignores reduced motion. It needs the Chromium of `playwright install`,
- * so it runs in the `journeys` CI job, not in validate. Run it with
+ * The motion helper in a real Chromium, in the `journeys` CI job. Run it with
  * `mise exec -- bun test ./packages/journeys/testing/motion.browser.test.ts`.
  */
 
@@ -66,7 +63,8 @@ test('an eased slide lands on its box, moves one way, and jumps with reduced mot
   expect(motion.run).toMatchObject({ from: 0, to: 200, reversalPx: 0, offTargetPx: 0 });
   expect(motion.run.between).toBeGreaterThan(0);
   expect(motion.run.durationMs).toBeGreaterThan(100);
-  expect(motion.reduced).toMatchObject({ between: 0, to: 200 });
+  expect(motion.run.transitions).toBe(1);
+  expect(motion.reduced).toMatchObject({ between: 0, to: 200, transitions: 0 });
   // A jump lands between two frames, so it takes at most one frame.
   expect(motion.reduced.durationMs).toBeLessThan(20);
 }, 30_000);
@@ -79,6 +77,6 @@ test('a spring that passes its end fails as a bounce, with its numbers', async (
 
 test('a speed that ignores reduced motion fails with the fix', async () => {
   expect(await failure(page('ease-out', '200ms'))).toContain(
-    'with reduced motion. Zero its speed token under prefers-reduced-motion.',
+    'still animates with reduced motion (',
   );
 }, 30_000);

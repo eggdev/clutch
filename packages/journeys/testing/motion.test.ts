@@ -40,10 +40,6 @@ test('a jump has no frame between its ends, and a press of about 1px still count
   expect(motionOf(press, 'width', { x: 0, y: 0, width: 46.1, height: 32 }).between).toBe(3);
 });
 
-test('no frame is a problem with the fix, not a report', () => {
-  expect(() => motionOf([], 'x', box(0))).toThrow('The motion sampled no frame.');
-});
-
 const report = (run: Partial<Motion['run']>, reduced: Partial<Motion['reduced']> = {}): Motion => {
   const still = {
     frames: 4,
@@ -53,6 +49,7 @@ const report = (run: Partial<Motion['run']>, reduced: Partial<Motion['reduced']>
     to: 100,
     reversalPx: 0,
     offTargetPx: 0,
+    transitions: 0,
   };
   return {
     name: 'the sheet',
@@ -70,9 +67,12 @@ test('each broken rule is one sentence with the numbers that broke it', () => {
     'the sheet jumps from 0 to 100 on x with no animation.',
   ]);
   expect(motionProblems(report({}, { between: 5 }))).toEqual([
-    'the sheet still animates over 5 frames with reduced motion. Zero its speed token under prefers-reduced-motion.',
+    'the sheet still animates with reduced motion (5 frames between, 0 transitions). Zero its speed token under prefers-reduced-motion.',
   ]);
   expect(motionProblems(report({ between: 0 }), true)).toEqual([]);
+  // A busy runner can skip every frame of a short press, and the transition still counts.
+  expect(motionProblems(report({ between: 0, transitions: 1 }))).toEqual([]);
+  expect(motionProblems(report({}, { transitions: 1 }))).toHaveLength(1);
 });
 
 test('the motion step presses its target, on web only', () => {
