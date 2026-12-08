@@ -28,6 +28,7 @@ import type { State } from '@/src/proposals/notes-list-states';
 import {
   canLeave,
   composer,
+  editedLabel,
   join,
   notJoined,
   notesBody,
@@ -181,9 +182,6 @@ function spaceSwitcher(h: ProposalH, here: Space = current) {
 /** B's frames: the list states, browsing other spaces, and one note open. */
 export type ComposerFrame = State | 'browse' | 'browse-none' | 'note' | 'rejected' | 'outside';
 
-/** Mid-phrase, "Yesterday" is lower case. A weekday keeps its capital. */
-const editedLabel = (edited: string) => (edited === 'Yesterday' ? 'yesterday' : edited);
-
 const back = (h: ProposalH) =>
   Button(h, {
     label: 'Back to notes',
@@ -226,11 +224,10 @@ function openNote(h: ProposalH, width: Width) {
       Field(h, {
         label: 'Title',
         htmlFor: id,
+        // The description is read out with the field, so the user knows there is no Save button.
+        description: `Edited ${editedLabel(note.edited)}. Changes save as you type.`,
         children: Textarea(h).attr('rows', '3').attr('maxlength', '200').value(note.title),
       }),
-      h.p
-        .class('text-caption text-fg-muted tabular-nums')
-        .children(`Edited ${editedLabel(note.edited)}. Changes save as you type.`),
     ),
     Separator(h),
     Button(h, {
@@ -262,18 +259,7 @@ export function composerDirection(h: ProposalH, width: Width, frame: ComposerFra
   const screen = Screen(h).children(
     titleRow(h, title(h, current.name, state), spaceSwitcher(h)),
     composer(h, `b-${width}-${frame}`, frame === 'rejected'),
-    state === 'list'
-      ? ItemList(h, { className: '-mx-4' }).children(
-          notes.map((note) =>
-            Item(h, {
-              title: note.title,
-              wrap: true,
-              subtitle: `Edited ${editedLabel(note.edited)}`,
-              onPress: press,
-            }).key(note.id),
-          ),
-        )
-      : notesBody(h, state, 'items'),
+    notesBody(h, state, 'items'),
   );
   return shell(h, width, 'Notes', screen);
 }

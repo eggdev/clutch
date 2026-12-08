@@ -38,7 +38,11 @@ export const menuParts = stylex.create({
     fontSize: 'calc(var(--spacing) * 3.5)',
     lineHeight: space[5],
     color: color.fg,
-    outlineStyle: 'none',
+    outlineStyle: { default: 'none', ':focus-visible': 'solid' },
+    outlineWidth: 'calc(var(--spacing) * 0.5)',
+    // Inset, so the ring stays inside the popup's padding.
+    outlineOffset: 'calc(var(--spacing) * -0.5)',
+    outlineColor: color.focus,
     backgroundColor: { default: color.transparent, ':focus': color.hover },
   },
   marked: { paddingLeft: space[8] },

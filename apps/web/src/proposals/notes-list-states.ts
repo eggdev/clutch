@@ -11,6 +11,7 @@ import { Field } from '@repo/design-system/ui/web/field';
 import { Icon } from '@repo/design-system/ui/web/icon';
 import { IconButton } from '@repo/design-system/ui/web/icon-button';
 import { Input } from '@repo/design-system/ui/web/input';
+import { Item, ItemList } from '@repo/design-system/ui/web/item';
 import { List, ListItem } from '@repo/design-system/ui/web/list';
 import { Skeleton } from '@repo/design-system/ui/web/skeleton';
 import { CircleAlert, Ellipsis, NotebookPen } from 'lucide';
@@ -21,13 +22,34 @@ import { countLabel, current, notes, press, typed } from '@/src/proposals/notes-
 /** The states of a list of notes. */
 export type State = 'list' | 'empty' | 'loading' | 'error';
 
-/** The count badge shows only what the screen can prove: nothing while loading or failed. */
+/**
+ * The count is the notes this device holds for the space, the rows the list
+ * shows, so it moves at once on every add and delete. Only a first load, with
+ * nothing on the device yet, leaves it unknown.
+ */
 const shownCount = (state: State) => {
-  if (state === 'list') {
-    return notes.length;
+  if (state === 'loading') {
+    return null;
   }
-  return state === 'empty' ? 0 : undefined;
+  return state === 'empty' ? 0 : notes.length;
 };
+
+/** Mid-phrase, "Yesterday" is lower case. A weekday keeps its capital. */
+export const editedLabel = (edited: string) => (edited === 'Yesterday' ? 'yesterday' : edited);
+
+/** B's rows: one item per note, opened on press, its title wrapping. */
+function noteItems(h: ProposalH) {
+  return ItemList(h, { className: '-mx-4' }).children(
+    notes.map((note) =>
+      Item(h, {
+        title: note.title,
+        wrap: true,
+        subtitle: `Edited ${editedLabel(note.edited)}`,
+        onPress: press,
+      }).key(note.id),
+    ),
+  );
+}
 
 /**
  * The labelled composer: the screen's one primary action. `rejected` shows a
@@ -177,10 +199,13 @@ export function notesBody(h: ProposalH, state: State, shape: 'list' | 'items' = 
       return loadingRows(h, shape, 'Loading notes');
     }
     case 'error': {
-      return failure(h, 'notes');
+      // A failed read keeps the notes this device holds, so a note added now still shows.
+      return h.div
+        .class('flex flex-col gap-4')
+        .children(failure(h, 'notes'), shape === 'items' ? noteItems(h) : noteRows(h));
     }
     case 'list': {
-      return noteRows(h);
+      return shape === 'items' ? noteItems(h) : noteRows(h);
     }
   }
 }
@@ -192,7 +217,7 @@ export function notesBody(h: ProposalH, state: State, shape: 'list' | 'items' = 
 export function title(h: ProposalH, text: string, state?: State) {
   const count = state === undefined ? undefined : shownCount(state);
   const slot = () => {
-    if (count !== undefined) {
+    if (typeof count === 'number') {
       return h.span
         .class('shrink-0 text-caption text-fg-muted tabular-nums')
         .children(countLabel(count));
