@@ -42,6 +42,7 @@ first feature looks like.
 | Choice | Options | New-project proposal |
 | --- | --- | --- |
 | Intent and users | The core idea, each user group and its goal, who pays | Drafted from the owner's first answer |
+| Experience | The reference product and the share that follows it, each primary screen and its job, the voice | Drafted from the owner's first answer |
 | App access and authentication | Public, no sign-in / private with sign-in / mixed public and private; with sign-in, name a provider or "recommend one" and the sign-in methods | Undecided |
 | Multi-tenancy | Off / personal accounts / organizations / both | Off |
 | Storage | One Postgres for all tenants / one for each tenant; the region when data residency matters | One Postgres, in the hosting region |

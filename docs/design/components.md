@@ -2,6 +2,7 @@
 
 All shared components live in `packages/design-system/ui/web/` with matching native adapters in `packages/design-system/ui/native/`.
 Inspect live samples at `/gallery` during local development.
+The job of each screen, its states and its copy are in the [UX thesis](./ux.md).
 
 ## Core components by job
 

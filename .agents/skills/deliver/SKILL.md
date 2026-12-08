@@ -103,8 +103,14 @@ fresh fixtures. UI work needs action/result proof on the affected platform;
 browser emulation and compilation do not establish native interaction.
 
 Use [research and design](./references/research-and-design.md) to test an open
-design choice. Build your pick unless the owner asked to see
-[options](../design-proposal/SKILL.md). Check the
+design choice. Choose the direction before the code. A new visible feature or
+a material UI change starts from an adopted
+[design proposal](../design-proposal/SKILL.md). A routine visible change needs
+none: write `routine: <reason>` in the PR's Intent section, such as
+`routine: copy fix inside the adopted settings spec`. Build each visible change
+against the [UX thesis](../../../docs/design/ux.md) and
+[DESIGN.md](../../../DESIGN.md). A feature is not done when it only works: each
+state is designed and shown on screen. Check the
 [PR scope requirements](../../../docs/contributing/delivery.md) for new features.
 
 ## Verify and finalize

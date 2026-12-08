@@ -164,8 +164,11 @@
   --bg: #08090a;
   --info-tint: #5e6ad233;
   --info-fg: #cad3ff;
+  /* Each status fg on its own tint over surface: error 10.8:1, success 11.2:1,
+     warning 10.4:1, info 10.6:1. Keep each at 4.5:1 (WCAG AA) on hover too. */
   --error-tint: #7f1d1d63;
   --error-fg: #ffc6c0;
+  /* White text on it is 4.66:1, just over WCAG AA. Lighten it and the label fails. */
   --success-fill: #00855b;
   --success-tint: #00bc7d24;
   --success-fg: #83efc3;
@@ -182,9 +185,12 @@
   --trend-up-tint: #10b9811a;
   --trend-down-tint: #ef44441a;
   --rating-star: #ffb900;
+  /* White text on it is 4.66:1, just over WCAG AA. Lighten it and the label fails. */
   --warning-fill: #c05400;
   --warning-tint: #ff690029;
   --warning-fg: #ffc7b5;
+  /* 5.59:1 on surface, worst case 4.89:1 on hover (WCAG AA is 4.5:1). Darken it and
+     secondary text on a hovered row fails AA. */
   --secondary-fg: #898a9a;
   /* The soft icon tile tints itself from its own text color. */
   --icon-tile-soft-bg: color-mix(in oklab, currentcolor 10%, transparent);
@@ -210,21 +216,38 @@
   --field-border-hover: color-mix(in oklab, var(--line) 80%, transparent);
   --field-border-focus: color-mix(in oklab, var(--accent) 60%, transparent);
   --panel-tint: #16171b4d;
+  /* 18.2:1 on surface. */
   --card-fg: #f8fafc;
   --surface: #0f1011;
   --surface-raised: #16171b;
   --hover: #1d1e22;
   --press: #16171b;
+  /* 17.9:1 on surface, worst case 15.7:1 on hover. */
   --fg: #f7f8f8;
+  /* 7.14:1 on surface, worst case 6.24:1 on hover (WCAG AA is 4.5:1). Muted text
+     carries labels and meta, so it keeps AA on every surface. */
   --fg-muted: #9b9eab;
+  /* 4.70:1 on accent, just over WCAG AA. The primary button label depends on it. */
   --on-accent: #ffffff;
+  /* 1.26:1 on surface: a quiet divider, not a boundary. WCAG 1.4.11 asks 3:1 of a
+     control's only edge, so no control relies on this line alone. Raise it and
+     every card reads as a boxed table. */
   --line: #24262b;
+  /* 4.05:1 on surface, worst case 3.54:1 on hover. WCAG 1.4.11 asks 3:1 for a
+     selection or focus edge, so darken it and the edge disappears on hover. */
   --line-strong: #5e6ad2;
+  /* The same ratios as line-strong: 3.54:1 worst case, over the 3:1 a focus ring
+     needs (WCAG 1.4.11). The ring sits on a bg gap, so it reads on every surface. */
   --focus: #5e6ad2;
   --focus-outline: color-mix(in oklab, var(--focus) 50%, transparent);
+  /* on-accent text on it is 4.70:1. Lighten it and the primary label fails WCAG AA. */
   --accent: #5e6ad2;
+  /* on-accent text on it is 10.0:1. */
   --danger: #7f1d1d;
+  /* 5.38:1 on surface, worst case 4.71:1 on hover (WCAG AA is 4.5:1). */
   --accent-text: #7380e4;
+  /* 5.05:1 on surface, 4.75:1 on surface-raised, but 4.42:1 on hover, under WCAG
+     AA. A group label never sits on a hovered row. */
   --group-label: #81838e;
   --accent-hover: #5e6ad2e6;
   --scrim: rgb(0 0 0 / 60%);

@@ -69,6 +69,9 @@ names it. See [test the workflow](../principles/test-the-workflow.md).
 ## Agent guidance
 
 - Read this file before you add a screen, field, role or flow.
+- Read the [UX thesis](../design/ux.md) before a change that a user can see.
+  It holds the reference product, the job of each screen, the honest states
+  and the copy rules.
 - Name the user. Each feature serves a goal from this page, and its issue states
   it in `goal:`. If you cannot name one, ask the [owner](#owner) before you build.
 - Check each change against the hard invariants. Prove a change that touches

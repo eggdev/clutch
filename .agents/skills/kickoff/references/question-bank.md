@@ -3,8 +3,8 @@
 These questions did the most work in past kickoffs. Each one asks for a
 decision. Show a draft answer with each question.
 
-Kickoff asks sections 1 and 3: the intent, and the tenancy, storage and
-sign-in decisions of the checklist. Sections 2, 4 and 5 prompt the follow-up
+Kickoff asks sections 1 and 3: the intent and the experience, and the
+tenancy, storage and sign-in decisions of the checklist. Sections 2, 4 and 5 prompt the follow-up
 issues that kickoff files at close, and the first feature's walk.
 
 Read the [setup checklist](./setup-checklist.md) first. Skip a question it
@@ -32,6 +32,20 @@ ask it.
 - What wrong model of the product would an agent bring from the code?
 - Who approves a one-way change, and where do they want to be asked? Where
   does work that is not done live?
+
+### Experience
+
+The answers fill `docs/design/ux.md`. Draft each one from the owner's first
+answer, and ask what is wrong with it.
+
+- Which product should this one feel like? What share of the experience
+  follows it, and where does this product differ, and why?
+- What are the primary screens? For each one, what is its one job, and what
+  does it never ask of the user?
+- How does the product speak? To whom, how formally, and which words does it
+  avoid?
+- Which states does the core object pass through, in order? What proves each
+  one, so that no screen shows an earlier state as proof of the next?
 
 ## 2. Journeys
 
