@@ -218,6 +218,28 @@ test('the section shows each screen before and after, and marks a new one', () =
   );
 });
 
+test('a product with one appearance shows one row for each width', async () => {
+  await put(`${shotsFolder}/home-mobile-dark.png`, png('m'));
+  await put(`${shotsFolder}/home-desktop-dark.png`, png('d'));
+  const shots = shotsIn(root, ['notes']);
+  expect(shots.map((each) => `${each.width}-${each.scheme}`)).toEqual([
+    'mobile-dark',
+    'desktop-dark',
+  ]);
+  const section = renderSection({
+    repo: 'acme/shop',
+    head,
+    evidence,
+    mergeBase,
+    shots,
+    before: new Set(shots),
+    pixels: { mobile: 390, desktop: 1440 },
+  });
+  const rows = section.split('\n').filter((line) => /^\| (?:Phone|Desktop),/u.test(line));
+  expect(rows.map((row) => row.split(' | ')[0])).toEqual(['| Phone, dark', '| Desktop, dark']);
+  expect(section).not.toContain('light');
+});
+
 /** The git and gh answers of a capture whose diff is `diff`. */
 const repoAnswers = (diff: string): Array<[string, Partial<Result>]> => [
   ['git rev-parse HEAD', { out: `${head}\n` }],
@@ -256,9 +278,15 @@ test('a capture skips a change that a user cannot see, and fails when no journey
     repoAnswers('features/notes/native/notes-screen.tsx\napps/native/src/app.ts\n'),
   );
   const nativeOnly = await captureScreens(native.run, root, { base: 'main', branch: 'cl', camera });
-  expect('failed' in nativeOnly && nativeOnly.failed).toStartWith(
-    'The change touches only native screens, and the capture runs web journeys',
-  );
+  expect(nativeOnly).toEqual({
+    failed: [
+      'The change touches only native screens (features/notes/native/notes-screen.tsx, apps/native/src/app.ts), and `pr shots` runs web journeys, which cannot show them. Show them from a device instead:',
+      '1. Lease an iOS or Android device from the device pool, as the verify skill says (.agents/skills/verify/SKILL.md).',
+      '2. Run the native journey of each touched screen with `mise exec -- bun run journey --native <ios|android>`. Each `shot` step saves `<name>.png` in `test-results/journeys/native/runs/<time>-<platform>/<journey>/`.',
+      '3. Drag those PNGs into the ## Screens section of the PR body, and add the line `Screens: none (native only: <journey> on <device>, shots above)`.',
+      'A change that a user cannot see writes `Screens: none (<reason>)` in the ## Screens section instead.',
+    ].join('\n'),
+  });
   await put('features/auth/journeys/sign-in.journey.ts', 'steps: []');
   const auth = github(repoAnswers('features/auth/web/auth-screens.ts\n'));
   expect(await captureScreens(auth.run, root, { base: 'main', branch: 'cl', camera })).toEqual({

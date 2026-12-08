@@ -22,6 +22,8 @@ test('the template gate is enforce, and clutch.yaml can set each key', () => {
   expect(
     screensConfig('screens:\n  gate: observe\n  paths: [apps/app/**]\n  exclude: []\n'),
   ).toEqual({ gate: 'observe', paths: ['apps/app/**'], exclude: [] });
+  // `modes` belongs to the journeys (tools/journeys/appearance.ts), so the gate reads past it.
+  expect(screensConfig('screens:\n  gate: enforce\n  modes: [dark]\n')).toEqual(defaultScreens);
   expect(() => screensConfig('screens:\n  gate: strict\n')).toThrow(
     'screens.gate in clutch.yaml is "strict". Use off, observe, enforce.',
   );

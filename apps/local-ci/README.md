@@ -16,7 +16,7 @@ The service calls GitHub with its user's `gh` login. A job gets that token, or t
 
 Each job runs in a new container of [`image/Dockerfile`](./image/Dockerfile).
 Jobs that use `services:`, `container:`, `docker://` actions or `docker` commands run with their own inner Docker daemon.
-Other jobs (`validate`, `journeys`, `commits`, `secrets`) run directly inside the ephemeral container without `--privileged`, skipping DinD startup and image streaming.
+Other jobs (`validate`, `journeys`, `commits`, `secrets`) run directly inside the ephemeral container without `--privileged`, skipping DinD startup and image streaming. act copies the checkout into such a job's workspace, so it gets no `--bind`, which would skip that copy. The copy drops empty folders, so the checkout keeps one loose ref, `refs/local-ci/checkout`, and its `.git/refs` stays a folder that git finds.
 Per-repository sticky caches under `~/.cache/local-ci/sticky/<owner>__<repo>/` persist Bun, Mise, Playwright, Nx, Dafny and proof receipts across runs.
 Set `cache_mode` to `read-write` (default), `read-only-pr` (only default-branch pushes write host caches; PRs copy from read-only mounts) or `off`.
 Its cores and memory bind everything the job starts. The job reads a new clone of

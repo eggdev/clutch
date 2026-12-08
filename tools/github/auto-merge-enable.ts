@@ -1,6 +1,7 @@
 import { enabledMarker } from '@tools/github/auto-merge-rules';
 import type { Step } from '@tools/github/auto-merge-rules';
 import { gh } from '@tools/github/github';
+import { unstackAdvice } from '@tools/github/stack';
 import type { Run } from '@tools/github/stack';
 
 /** Whether a comment on the PR holds `text`, such as a verdict marker. */
@@ -31,7 +32,7 @@ export async function mergeJudged(run: Run, repo: string, pr: string, sha: strin
   if (!merged.ok) {
     throw new Error(
       stackRefusal.test(merged.err || merged.out)
-        ? `GitHub refuses #${pr} as part of a stack. Merge the bottom PR of the stack first; GitHub retargets the next one to the default branch.`
+        ? unstackAdvice(pr, '<default branch>')
         : `gh pr merge ${pr} failed: ${merged.err || merged.out}`,
     );
   }
