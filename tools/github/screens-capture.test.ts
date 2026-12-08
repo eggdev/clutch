@@ -218,6 +218,28 @@ test('the section shows each screen before and after, and marks a new one', () =
   );
 });
 
+test('a product with one appearance shows one row for each width', async () => {
+  await put(`${shotsFolder}/home-mobile-dark.png`, png('m'));
+  await put(`${shotsFolder}/home-desktop-dark.png`, png('d'));
+  const shots = shotsIn(root, ['notes']);
+  expect(shots.map((each) => `${each.width}-${each.scheme}`)).toEqual([
+    'mobile-dark',
+    'desktop-dark',
+  ]);
+  const section = renderSection({
+    repo: 'acme/shop',
+    head,
+    evidence,
+    mergeBase,
+    shots,
+    before: new Set(shots),
+    pixels: { mobile: 390, desktop: 1440 },
+  });
+  const rows = section.split('\n').filter((line) => /^\| (?:Phone|Desktop),/u.test(line));
+  expect(rows.map((row) => row.split(' | ')[0])).toEqual(['| Phone, dark', '| Desktop, dark']);
+  expect(section).not.toContain('light');
+});
+
 /** The git and gh answers of a capture whose diff is `diff`. */
 const repoAnswers = (diff: string): Array<[string, Partial<Result>]> => [
   ['git rev-parse HEAD', { out: `${head}\n` }],
