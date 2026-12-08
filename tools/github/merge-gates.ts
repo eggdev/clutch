@@ -6,9 +6,12 @@ import type { PrStatus } from '@tools/github/status';
  * word nor the judge lifts it.
  */
 
-/** The `owner/repo` of a PR link, such as `https://github.com/acme/shop/pull/7`. */
+/**
+ * The `owner/repo` of a PR link, such as `https://github.com/acme/shop/pull/7`,
+ * on any GitHub host. A link of another shape gives a placeholder to fill in.
+ */
 const repoOf = (url: string) =>
-  /github\.com\/([^/]+\/[^/]+)\/pull\//u.exec(url)?.[1] ?? '{owner}/{repo}';
+  /^https:\/\/[^/]+\/([^/]+\/[^/]+)\/pull\/\d+/u.exec(url)?.[1] ?? '<owner>/<repo>';
 
 /**
  * Why PR `number` cannot merge for its agent review, or null. Each PR needs a
