@@ -32,12 +32,12 @@ test('each direction shows both widths and every state it has', () =>
     Effect.gen(function* () {
       const play = yield* HtmlPlay.make(NotesListProposal, {});
       // Phone and desktop, then the states. A adds "Not joined", B an open note and browsing, C two levels.
-      const expected = { today: 5, a: 6, b: 9, c: 7 };
+      const expected = { today: 5, a: 7, b: 10, c: 8 };
       for (const [id, count] of Object.entries(expected)) {
         expect(play.root.all(figures(id))).toHaveLength(count);
       }
       expect(play.root.all(HtmlLocator.role('button', { name: 'Join space' }))).toHaveLength(1);
       // A and B show the labelled composer in every frame of a joined space, C inside a space.
-      expect(play.root.all(HtmlLocator.role('button', { name: 'Add note' }))).toHaveLength(13);
+      expect(play.root.all(HtmlLocator.role('button', { name: 'Add note' }))).toHaveLength(16);
     }),
   ));

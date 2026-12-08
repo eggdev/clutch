@@ -54,14 +54,16 @@ const composerFrames: ReadonlyArray<ComposerFrame> = [
   'browse',
   'browse-none',
   'note',
+  'rejected',
 ];
-const railFrames: ReadonlyArray<RailFrame> = [...stateFrames, 'outside'];
+const railFrames: ReadonlyArray<RailFrame> = [...stateFrames, 'outside', 'rejected'];
 const overviewFrames: ReadonlyArray<OverviewFrame> = [
   'list',
   'loading',
   'error',
   'space',
   'space-empty',
+  'space-rejected',
 ];
 
 const recommended = 'a';
@@ -92,7 +94,10 @@ const directions: ReadonlyArray<Direction> = [
         'The rail takes 224 px of desktop width, and on a phone spaces sit behind a select.',
       ],
     ],
-    rows: [both('list'), [...listStates, ['Not joined', 'phone', 'outside']]],
+    rows: [
+      both('list'),
+      [...listStates, ['Not saved', 'phone', 'rejected'], ['Not joined', 'phone', 'outside']],
+    ],
     render: (h, width, frame) => railDirection(h, width, pick(frame, railFrames, 'list')),
   },
   {
@@ -111,6 +116,7 @@ const directions: ReadonlyArray<Direction> = [
       both('note', 'Note open, '),
       [
         ...listStates,
+        ['Not saved', 'phone', 'rejected'],
         ['Browse spaces', 'phone', 'browse'],
         ['Browse, none left', 'phone', 'browse-none'],
       ],
@@ -138,6 +144,7 @@ const directions: ReadonlyArray<Direction> = [
         ['Overview loading', 'phone', 'loading'],
         ['Overview error', 'phone', 'error'],
         ['Empty space', 'phone', 'space-empty'],
+        ['Not saved', 'phone', 'space-rejected'],
       ],
     ],
     render: (h, width, frame) => overviewDirection(h, width, pick(frame, overviewFrames, 'list')),

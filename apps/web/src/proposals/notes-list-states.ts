@@ -29,9 +29,12 @@ export const shownCount = (state: State) => {
   return state === 'empty' ? 0 : undefined;
 };
 
-/** The labelled composer: the screen's one primary action. */
-export function composer(h: ProposalH, id: string) {
-  return h.div.class('flex items-end gap-2').children(
+/**
+ * The labelled composer: the screen's one primary action. `rejected` shows a
+ * refused add: the typed title stays, and the alert above says what to do.
+ */
+export function composer(h: ProposalH, id: string, rejected = false) {
+  const row = h.div.class('flex items-end gap-2').children(
     h.div.class('min-w-0 flex-1').children(
       Field(h, {
         label: 'New note',
@@ -39,11 +42,25 @@ export function composer(h: ProposalH, id: string) {
         children: Input(h)
           .attr('type', 'text')
           .attr('maxlength', '200')
-          .value('')
+          .value(rejected ? 'Book the venue walkthrough' : '')
           .on('input', typed),
       }),
     ),
     Button(h, { label: 'Add note', variant: 'primary', onPress: press }),
+  );
+  if (!rejected) {
+    return row;
+  }
+  return h.div.class('flex flex-col gap-3').children(
+    Alert(h, {
+      variant: 'destructive',
+      size: 'sm',
+      icon: CircleAlert,
+      title: 'Could not add the note',
+      description:
+        'Check your connection, then press Add note again. Your text is still in the field.',
+    }),
+    row,
   );
 }
 
@@ -97,10 +114,10 @@ const widths = ['w-3/4', 'w-1/2', 'w-2/3', 'w-2/5'] as const;
 export function loadingRows(h: ProposalH, shape: 'list' | 'items', label: string) {
   if (shape === 'items') {
     return h.div
-      .attr('aria-busy', 'true')
-      .attr('aria-label', label)
+      .attr('role', 'status')
       .class('-mx-4 flex flex-col')
       .children(
+        h.span.class('sr-only').children(label),
         widths.map((width) =>
           h.div
             .key(width)

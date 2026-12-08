@@ -79,6 +79,8 @@ export const sidebar = stylex.create({
     width: '100%',
     paddingInline: 'calc(var(--spacing) * 2.5)',
     paddingBlock: space[2],
+    // A 44px row on a touch screen, so a thumb never opens the next destination.
+    minHeight: { default: null, '@media (pointer: coarse)': 'var(--spacing-control)' },
     borderRadius: radius.control,
     fontFamily: font.sans,
     fontSize: 'calc(var(--spacing) * 3.5)',

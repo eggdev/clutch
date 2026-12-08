@@ -30,7 +30,7 @@ import { Separator } from '@repo/design-system/ui/web/separator';
 import { SidebarGroup, SidebarGroupLabel, SidebarItem } from '@repo/design-system/ui/web/sidebar';
 import { Skeleton } from '@repo/design-system/ui/web/skeleton';
 import { Textarea } from '@repo/design-system/ui/web/textarea';
-import { ChevronLeft, ChevronsUpDown, Hash, Plus } from 'lucide';
+import { ChevronLeft, ChevronRight, ChevronsUpDown, Hash, Plus } from 'lucide';
 
 import type { Content, ProposalH, Space, Width } from '@/src/proposals/notes-list-parts';
 import {
@@ -93,6 +93,9 @@ const newSpace = (h: ProposalH, className?: string) =>
     onPress: press,
   });
 
+const members = spaces.filter((candidate) => candidate.member);
+const others = spaces.filter((candidate) => !candidate.member);
+
 /** A: spaces are navigation, so they sit in a rail with the current one marked. */
 function rail(h: ProposalH, here: Space) {
   const group = (label: string, member: boolean) =>
@@ -113,11 +116,12 @@ function rail(h: ProposalH, here: Space) {
   return h.nav
     .attr('aria-label', 'Spaces')
     .class('hidden w-56 shrink-0 flex-col gap-2 @xl:flex')
-    .children(group('Your spaces', true), group('Other spaces', false), newSpace(h, 'self-start'));
+    .children(
+      group('Your spaces', true),
+      others.length > 0 && group('Other spaces', false),
+      newSpace(h, 'self-start'),
+    );
 }
-
-const members = spaces.filter((candidate) => candidate.member);
-const others = spaces.filter((candidate) => !candidate.member);
 
 /** Below 36rem of width, a grouped select and "New space" take the rail's place. */
 function phoneSpaces(h: ProposalH, here: Space, id: string) {
@@ -139,11 +143,12 @@ function phoneSpaces(h: ProposalH, here: Space, id: string) {
               p.label('yours', {}, 'Your spaces'),
               ...members.map((candidate) => p.item({ value: candidate.id }, candidate.name)),
             ),
-            p.group(
-              'others',
-              p.label('others', {}, 'Other spaces'),
-              ...others.map((candidate) => p.item({ value: candidate.id }, candidate.name)),
-            ),
+            others.length > 0 &&
+              p.group(
+                'others',
+                p.label('others', {}, 'Other spaces'),
+                ...others.map((candidate) => p.item({ value: candidate.id }, candidate.name)),
+              ),
           ),
         ],
       }),
@@ -153,18 +158,18 @@ function phoneSpaces(h: ProposalH, here: Space, id: string) {
 }
 
 /** A's frames: the list states, and `outside` for a space the member has not joined. */
-export type RailFrame = State | 'outside';
+export type RailFrame = State | 'outside' | 'rejected';
 
 export function railDirection(h: ProposalH, width: Width, frame: RailFrame = 'list') {
   const here = frame === 'outside' ? outside : current;
-  const state: State = frame === 'outside' ? 'list' : frame;
+  const state: State = frame === 'outside' || frame === 'rejected' ? 'list' : frame;
   const main =
     frame === 'outside'
       ? [
           titleRow(
             h,
             title(h, here.name),
-            Button(h, { label: 'Join space', variant: 'secondary', size: 'sm', onPress: press }),
+            Button(h, { label: 'Join space', variant: 'primary', size: 'sm', onPress: press }),
           ),
           Alert(h, {
             size: 'sm',
@@ -177,7 +182,7 @@ export function railDirection(h: ProposalH, width: Width, frame: RailFrame = 'li
             title(h, here.name, state),
             Button(h, { label: 'Leave space', variant: 'ghost', size: 'sm', onPress: press }),
           ),
-          composer(h, `a-${width}-${frame}`),
+          composer(h, `a-${width}-${frame}`, frame === 'rejected'),
           notesBody(h, state),
         ];
   const screen = Screen(h)
@@ -224,7 +229,10 @@ function spaceSwitcher(h: ProposalH) {
 }
 
 /** B's frames: the list states, browsing other spaces, and one note open. */
-export type ComposerFrame = State | 'browse' | 'browse-none' | 'note';
+export type ComposerFrame = State | 'browse' | 'browse-none' | 'note' | 'rejected';
+
+/** Mid-phrase, "Yesterday" is lower case. A weekday keeps its capital. */
+const editedLabel = (edited: string) => (edited === 'Yesterday' ? 'yesterday' : edited);
 
 const back = (h: ProposalH) =>
   Button(h, {
@@ -280,7 +288,7 @@ function openNote(h: ProposalH, width: Width) {
       }),
       h.p
         .class('text-caption text-fg-muted tabular-nums')
-        .children(`Edited ${note.edited}. Changes save as you type.`),
+        .children(`Edited ${editedLabel(note.edited)}. Changes save as you type.`),
     ),
     Separator(h),
     Button(h, {
@@ -300,21 +308,22 @@ export function composerDirection(h: ProposalH, width: Width, frame: ComposerFra
   if (frame === 'note') {
     return shell(h, width, 'Notes', openNote(h, width));
   }
+  const state: State = frame === 'rejected' ? 'list' : frame;
   const screen = Screen(h).children(
-    titleRow(h, title(h, current.name, frame), spaceSwitcher(h)),
-    composer(h, `b-${width}-${frame}`),
-    frame === 'list'
+    titleRow(h, title(h, current.name, state), spaceSwitcher(h)),
+    composer(h, `b-${width}-${frame}`, frame === 'rejected'),
+    state === 'list'
       ? ItemList(h, { className: '-mx-4' }).children(
           notes.map((note) =>
             Item(h, {
               title: note.title,
               wrap: true,
-              subtitle: `Edited ${note.edited}`,
+              subtitle: `Edited ${editedLabel(note.edited)}`,
               onPress: press,
             }).key(note.id),
           ),
         )
-      : notesBody(h, frame, 'items'),
+      : notesBody(h, state, 'items'),
   );
   return shell(h, width, 'Notes', screen);
 }
@@ -326,8 +335,8 @@ function spaceItem(h: ProposalH, candidate: Space) {
         title: candidate.name,
         subtitle: candidate.latest,
         trailing: h.span
-          .class('text-caption text-fg-muted tabular-nums')
-          .children(countLabel(candidate.notes)),
+          .class('flex items-center gap-2 text-caption text-fg-muted tabular-nums')
+          .children(countLabel(candidate.notes), Icon(h, { icon: ChevronRight, size: 16 })),
         onPress: press,
       }).key(candidate.id)
     : Item(h, {
@@ -339,7 +348,13 @@ function spaceItem(h: ProposalH, candidate: Space) {
 }
 
 /** C's frames: the overview in each state, then one space's notes. */
-export type OverviewFrame = 'list' | 'loading' | 'error' | 'space' | 'space-empty';
+export type OverviewFrame =
+  | 'list'
+  | 'loading'
+  | 'error'
+  | 'space'
+  | 'space-empty'
+  | 'space-rejected';
 
 function overview(h: ProposalH, frame: 'list' | 'loading' | 'error') {
   const body = {
@@ -366,7 +381,7 @@ function overview(h: ProposalH, frame: 'list' | 'loading' | 'error') {
   );
 }
 
-function spaceScreen(h: ProposalH, width: Width, state: State) {
+function spaceScreen(h: ProposalH, width: Width, state: State, rejected = false) {
   return Screen(h).children(
     Breadcrumb(h).children(
       BreadcrumbList(h).children(
@@ -382,14 +397,15 @@ function spaceScreen(h: ProposalH, width: Width, state: State) {
       title(h, current.name, state),
       Button(h, { label: 'Leave space', variant: 'ghost', size: 'sm', onPress: press }),
     ),
-    composer(h, `c-${width}-${state}`),
+    composer(h, `c-${width}-${state}-${String(rejected)}`, rejected),
     notesBody(h, state),
   );
 }
 
 export function overviewDirection(h: ProposalH, width: Width, frame: OverviewFrame = 'list') {
-  if (frame === 'space' || frame === 'space-empty') {
-    return shell(h, width, 'Notes', spaceScreen(h, width, frame === 'space' ? 'list' : 'empty'));
+  if (frame === 'space' || frame === 'space-empty' || frame === 'space-rejected') {
+    const state: State = frame === 'space-empty' ? 'empty' : 'list';
+    return shell(h, width, 'Notes', spaceScreen(h, width, state, frame === 'space-rejected'));
   }
   return shell(h, width, 'Notes', overview(h, frame));
 }
