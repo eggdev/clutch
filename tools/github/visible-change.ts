@@ -1,4 +1,3 @@
-import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
 import { parseProposal } from '@tools/check-proposals';
@@ -27,26 +26,32 @@ async function clutchYaml() {
   return (await config.exists()) ? config.text() : '';
 }
 
-/**
- * The proposal record `file`, parsed: at the PR head when the PR changes it,
- * else in this checkout, which `pr merge` keeps at the default branch.
- * Undefined when it is missing from both.
- */
+/** The proposal record `file` at `ref` on GitHub, parsed. Undefined when it is missing there. */
 async function proposalRecord(
   run: Run,
   file: string,
-  pr: { head: string; changesRecord: boolean },
+  ref: string,
 ): Promise<Proposal | string | undefined> {
-  if (pr.changesRecord) {
-    const endpoint = `repos/{owner}/{repo}/contents/${file}?ref=${pr.head}`;
-    const result = await run(['gh', 'api', endpoint, '--jq', '.content | @base64d']);
-    if (!result.ok && !/HTTP 404/u.test(result.err)) {
-      throw new Error(`gh api ${endpoint} failed: ${result.err || result.out}`);
-    }
-    return result.ok ? parseProposal(file, result.out) : undefined;
+  const endpoint = `repos/{owner}/{repo}/contents/${file}?ref=${encodeURIComponent(ref)}`;
+  const result = await run(['gh', 'api', endpoint, '--jq', '.content | @base64d']);
+  if (!result.ok && !/HTTP 404/u.test(result.err)) {
+    throw new Error(`gh api ${endpoint} failed: ${result.err || result.out}`);
   }
-  const local = path.join(root, file);
-  return existsSync(local) ? parseProposal(file, readFileSync(local, 'utf-8')) : undefined;
+  return result.ok ? parseProposal(file, result.out) : undefined;
+}
+
+/** The cited record on the base branch, and at the head: the same read unless the PR changes it. */
+async function proposalRecords(
+  run: Run,
+  file: string,
+  pr: { base: string; head: string; changesRecord: boolean },
+) {
+  const base = await proposalRecord(run, file, pr.base);
+  const head = pr.changesRecord ? await proposalRecord(run, file, pr.head) : base;
+  return {
+    ...(base === undefined ? {} : { base }),
+    ...(head === undefined ? {} : { head }),
+  };
 }
 
 /**
@@ -55,7 +60,7 @@ async function proposalRecord(
  */
 export async function visibleChange(
   run: Run,
-  pr: { number: number; headRefOid: string; body?: string },
+  pr: { number: number; headRefOid: string; baseRefName: string; body?: string },
   changed: ReadonlyArray<ChangedFile>,
 ) {
   const yaml = await clutchYaml();
@@ -81,10 +86,14 @@ export async function visibleChange(
   const direction = readDirection(body);
   const cited = direction.proposal?.file;
   const changesRecord = changed.some((file) => file.filename === cited);
-  const record =
+  const records =
     cited === undefined || proposalsGate === 'off' || visible.length === 0
-      ? undefined
-      : await proposalRecord(run, cited, { head: pr.headRefOid, changesRecord });
+      ? {}
+      : await proposalRecords(run, cited, {
+          base: pr.baseRefName,
+          head: pr.headRefOid,
+          changesRecord,
+        });
   const proposals = {
     gate: proposalsGate,
     visible: visible.length,
@@ -95,7 +104,7 @@ export async function visibleChange(
       visible,
       noVisibleEffect: none !== undefined,
       changesRecord,
-      ...(record === undefined ? {} : { record }),
+      ...records,
     }),
   };
   return { screens, proposals };

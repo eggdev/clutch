@@ -11,11 +11,11 @@ import {
 
 const file = 'docs/design/proposals/notes-list.md';
 
-/** A record with `status` and `adopted`, as check-proposals parses it. */
+/** A record with `status`, `adopted` and its prototype, as check-proposals parses it. */
 function recordOf(status: string, adopted = ''): Proposal | string {
   return parseProposal(
     file,
-    `---\ntitle: Notes\nstatus: ${status}\ndate: 2026-12-01\ndirections: [today, a, b, c]\nadopted: '${adopted}'\n---\n# Notes\n`,
+    `---\ntitle: Notes\nstatus: ${status}\ndate: 2026-12-01\nprototype: apps/web/src/proposals/notes-list.ts\ndirections: [today, a, b, c]\nadopted: '${adopted}'\n---\n# Notes\n`,
   );
 }
 
@@ -59,25 +59,91 @@ test('a change with no visible file, no visible effect or the gate off passes', 
   expect(proposalsDecision('off', { ...pr, body: '' })).toEqual({});
 });
 
-test('a routine reason or a record that adopted the named direction passes', () => {
+test('a routine reason, or a build of the direction that the base adopted, passes', () => {
   expect(proposalsDecision('enforce', { ...pr, body: intent('routine: a copy fix') })).toEqual({});
+  const adopted = recordOf('adopted', 'b');
   expect(
-    proposalsDecision('enforce', { ...pr, body: design, record: recordOf('adopted', 'b') }),
+    proposalsDecision('enforce', { ...pr, body: design, base: adopted, head: adopted }),
   ).toEqual({});
+  // The last build marks the record current in the same PR.
+  const current = recordOf('current', 'b');
   expect(
-    proposalsDecision('enforce', { ...pr, body: design, record: recordOf('current', 'b') }),
+    proposalsDecision('enforce', {
+      ...pr,
+      body: design,
+      base: adopted,
+      head: current,
+      changesRecord: true,
+    }),
   ).toEqual({});
 });
 
-test('the proposal PR itself passes: it changes a record that is still proposed', () => {
-  const body = intent(`Proposal: ${file}`);
-  const record = recordOf('proposed');
-  expect(proposalsDecision('enforce', { ...pr, body, record, changesRecord: true })).toEqual({});
-  expect(proposalsDecision('enforce', { ...pr, body, record }).refuse).toContain(
-    `it names ${file} with no adopted direction.`,
+/** Why the gate refuses a build of B in a PR that changes the record, from `base` to `head`. */
+const buildRefusal = (base?: Proposal | string, head?: Proposal | string) =>
+  proposalsDecision('enforce', {
+    ...pr,
+    body: design,
+    changesRecord: true,
+    ...(base ? { base } : {}),
+    ...(head ? { head } : {}),
+  }).refuse;
+
+test('a build never adopts its own direction: the base must name it, and the head must keep it', () => {
+  expect(buildRefusal(recordOf('proposed'), recordOf('adopted', 'b'))).toContain(
+    `it builds ${file}, whose status is proposed on the base branch. Build only a direction that the owner adopted: record the owner's choice in its own proposal PR first`,
+  );
+  expect(buildRefusal(undefined, recordOf('adopted', 'b'))).toContain(
+    `it names ${file}, which does not exist on the base branch.`,
+  );
+  expect(buildRefusal(recordOf('adopted', 'b'), recordOf('adopted', 'c'))).toContain(
+    'and changes the adopted direction in the same PR. Change the adoption in its own proposal PR.',
+  );
+  expect(buildRefusal(recordOf('adopted', 'b'))).toContain(
+    `it names ${file}, which does not exist at the head.`,
   );
 });
 
+test('a proposal PR passes: it changes its record, which stays proposed or becomes adopted, and only its prototype folder', () => {
+  const body = intent(`Proposal: ${file}`);
+  const prototype = [
+    'apps/web/src/proposals/notes-list.ts',
+    'apps/web/src/proposals/notes-list-a.ts',
+  ];
+  for (const head of [recordOf('proposed'), recordOf('adopted', 'b')]) {
+    expect(
+      proposalsDecision('enforce', { ...pr, visible: prototype, body, head, changesRecord: true }),
+    ).toEqual({});
+  }
+  expect(
+    proposalsDecision('enforce', {
+      ...pr,
+      visible: [...prototype, 'features/notes/web/notes-screen.ts'],
+      body,
+      head: recordOf('proposed'),
+      changesRecord: true,
+    }).refuse,
+  ).toContain(
+    'as a proposal, and changes visible files outside its prototype folder apps/web/src/proposals/: features/notes/web/notes-screen.ts. Build product screens in a PR that names the adopted direction, or give a routine reason.',
+  );
+  expect(
+    proposalsDecision('enforce', { ...pr, visible: prototype, body, head: recordOf('proposed') })
+      .refuse,
+  ).toContain(`it names ${file} with no adopted direction.`);
+  expect(
+    proposalsDecision('enforce', {
+      ...pr,
+      visible: prototype,
+      body,
+      head: recordOf('current', 'b'),
+      changesRecord: true,
+    }).refuse,
+  ).toContain(
+    'and the record is current at the head. A proposal PR leaves it proposed or adopted.',
+  );
+  expect(
+    proposalsDecision('enforce', { ...pr, visible: prototype, body, changesRecord: true }).refuse,
+  ).toContain(`it names ${file}, which it deletes.`);
+});
 test('a PR with no direction is refused under enforce with the fix, and noticed under observe', () => {
   const refused = proposalsDecision('enforce', { ...pr, body: intent('') });
   expect(refused.refuse).toBe(
@@ -91,18 +157,22 @@ test('a PR with no direction is refused under enforce with the fix, and noticed 
   expect(many.refuse).toContain('(a, b, c, …)');
 });
 
-/** Why the gate refuses the design line of `design` with `record`. */
+/** Why the gate refuses the design line of `design` when the base and the head hold `record`. */
 const decide = (record?: Proposal | string) =>
-  proposalsDecision('enforce', { ...pr, body: design, ...(record ? { record } : {}) }).refuse;
+  proposalsDecision('enforce', {
+    ...pr,
+    body: design,
+    ...(record ? { base: record, head: record } : {}),
+  }).refuse;
 
 test('a record that is missing, unparsed, not adopted or adopted another letter is refused', () => {
-  expect(decide()).toContain(
-    `it names ${file}, which does not exist on the default branch or at its head.`,
-  );
+  expect(decide()).toContain(`it names ${file}, which does not exist on the base branch.`);
   expect(decide(`${file}: start the record with YAML frontmatter.`)).toContain(
-    'the record does not parse',
+    'the record does not parse on the base branch',
   );
-  expect(decide(recordOf('proposed'))).toContain(`it builds ${file}, whose status is proposed.`);
+  expect(decide(recordOf('proposed'))).toContain(
+    `it builds ${file}, whose status is proposed on the base branch.`,
+  );
   expect(decide(recordOf('historical'))).toContain('whose status is historical');
   expect(decide(recordOf('adopted', 'a'))).toContain(
     `it builds direction B of ${file}, and the owner adopted A.`,

@@ -83,46 +83,86 @@ export function readDirection(body: string): Direction {
 const fix =
   'Name the adopted proposal it builds, such as `Design: docs/design/proposals/<slug>.md (adopted B)`, or write `routine: <reason>` for a routine change, such as a copy fix inside an adopted spec. See .agents/skills/design-proposal/SKILL.md.';
 
-/**
- * Why the cited record does not back the PR, or null when it does: the owner
- * adopted the named direction, or the PR is the proposal itself, which
- * changes a record that is still proposed.
- */
-function recordProblem(
-  direction: { file: string; letter?: string },
-  found: { record?: Proposal | string; changesRecord?: boolean },
-) {
-  const { file, letter } = direction;
-  const { record } = found;
+/** A record, parsed, or the reason it does not parse, or undefined when it is missing. */
+type Found = Proposal | string | undefined;
+
+/** The adopted direction of a record, or why it has none: missing, unparsed, or not adopted. */
+function adoptedOf(file: string, record: Found, where: string) {
   if (record === undefined) {
-    return `it names ${file}, which does not exist on the default branch or at its head. ${fix}`;
+    return { problem: `it names ${file}, which does not exist ${where}. ${fix}` };
   }
   if (typeof record === 'string') {
-    return `it names ${file}, and the record does not parse: ${record}`;
-  }
-  if (found.changesRecord && record.status === 'proposed') {
-    return null;
-  }
-  if (letter === undefined) {
-    return `it names ${file} with no adopted direction. Write the letter that the owner chose, such as \`Design: ${file} (adopted B)\`. A PR that opens or changes a proposal changes its record, which stays proposed.`;
+    return { problem: `it names ${file}, and the record does not parse ${where}: ${record}` };
   }
   if (record.status !== 'adopted' && record.status !== 'current') {
-    return `it builds ${file}, whose status is ${record.status ?? 'missing'}. Build only a direction that the owner adopted: ask the owner to pick one first, as the design-proposal skill says.`;
+    return {
+      problem: `it builds ${file}, whose status is ${record.status ?? 'missing'} ${where}. Build only a direction that the owner adopted: record the owner's choice in its own proposal PR first, as the design-proposal skill says.`,
+    };
   }
-  if (record.adopted?.toLowerCase() !== letter) {
-    return `it builds direction ${letter.toUpperCase()} of ${file}, and the owner adopted ${record.adopted?.toUpperCase() ?? 'none'}. Build the adopted direction, or take the change back to the owner as a new direction.`;
+  return { letter: record.adopted?.toLowerCase() };
+}
+
+/**
+ * Why a build of direction `letter` is not backed: the record must name it
+ * as adopted on the base already, so a PR never adopts the direction that it
+ * builds. A PR that changes the record keeps that direction adopted at its
+ * head, such as the last build, which marks it current.
+ */
+function buildProblem(file: string, letter: string, records: { base: Found; head: Found }) {
+  const base = adoptedOf(file, records.base, 'on the base branch');
+  if (base.problem) {
+    return base.problem;
   }
-  return null;
+  if (base.letter !== letter) {
+    return `it builds direction ${letter.toUpperCase()} of ${file}, and the owner adopted ${base.letter?.toUpperCase() ?? 'none'}. Build the adopted direction, or take the change back to the owner as a new direction.`;
+  }
+  const head = adoptedOf(file, records.head, 'at the head');
+  return (
+    head.problem ??
+    (head.letter === letter
+      ? null
+      : `it builds direction ${letter.toUpperCase()} of ${file}, and changes the adopted direction in the same PR. Change the adoption in its own proposal PR.`)
+  );
+}
+
+/**
+ * Why a proposal PR is not one: it opens, iterates or adopts the record that
+ * it names, so it changes that record, which stays proposed or becomes
+ * adopted, and every visible file it changes sits in the folder of the
+ * record's prototype.
+ */
+function proposalProblem(
+  file: string,
+  pr: { visible: ReadonlyArray<string>; head?: Proposal | string; changesRecord?: boolean },
+) {
+  if (!pr.changesRecord) {
+    return `it names ${file} with no adopted direction. A build names the letter that the owner chose, such as \`Design: ${file} (adopted B)\`. A proposal PR changes its record.`;
+  }
+  const { head } = pr;
+  if (head === undefined || typeof head === 'string') {
+    return `it names ${file}, which ${head === undefined ? 'it deletes' : `does not parse at the head: ${head}`}. ${fix}`;
+  }
+  if (head.status !== 'proposed' && head.status !== 'adopted') {
+    return `it names ${file} as a proposal, and the record is ${head.status ?? 'missing a status'} at the head. A proposal PR leaves it proposed or adopted.`;
+  }
+  const folder = head.prototype
+    ? `${head.prototype.slice(0, head.prototype.lastIndexOf('/') + 1)}`
+    : undefined;
+  const outside = pr.visible.filter(
+    (visible) => folder === undefined || !visible.startsWith(folder),
+  );
+  return outside.length === 0
+    ? null
+    : `it names ${file} as a proposal, and changes visible files outside its prototype folder ${folder ?? '(no prototype)'}: ${outside.slice(0, 3).join(', ')}. Build product screens in a PR that names the adopted direction, or give a routine reason.`;
 }
 
 /**
  * What the gate does with PR `number`, whose changed files include `visible`.
  * A PR with no visible file, a `Screens: none` line (`noVisibleEffect`), a
- * routine line, a proposal whose record shows the named direction adopted, or
- * the proposal PR itself passes. `record` is the cited record, parsed from the
- * PR head when the PR changes it (`changesRecord`), else from the default
- * branch, and undefined when it is missing. Otherwise `observe` gives a notice
- * and `enforce` refuses.
+ * routine line, a build of a direction that the record on the base adopted,
+ * or a proposal PR passes. `base` is the cited record on the base branch, and
+ * `head` the record at the PR head; each is undefined when missing there.
+ * Otherwise `observe` gives a notice and `enforce` refuses.
  */
 export function proposalsDecision(
   gate: GateMode,
@@ -131,7 +171,8 @@ export function proposalsDecision(
     body: string;
     visible: ReadonlyArray<string>;
     noVisibleEffect?: boolean;
-    record?: Proposal | string;
+    base?: Proposal | string;
+    head?: Proposal | string;
     changesRecord?: boolean;
   },
 ): { refuse?: string; notice?: string } {
@@ -140,10 +181,15 @@ export function proposalsDecision(
   }
   const direction = readDirection(pr.body);
   let problem: string | null = null;
+  const { proposal } = direction;
   if (direction.routine === undefined) {
-    problem = direction.proposal
-      ? recordProblem(direction.proposal, pr)
-      : `its ## Intent section names no direction. ${fix}`;
+    if (proposal === undefined) {
+      problem = `its ## Intent section names no direction. ${fix}`;
+    } else {
+      problem = proposal.letter
+        ? buildProblem(proposal.file, proposal.letter, { base: pr.base, head: pr.head })
+        : proposalProblem(proposal.file, pr);
+    }
   }
   if (problem === null) {
     return {};

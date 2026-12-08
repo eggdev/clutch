@@ -264,13 +264,14 @@ const evidence = 'e'.repeat(40);
 /** A `## Screens` section that shows the head, so only the direction can hold the PR. */
 const shots = `## Screens\n\n<!-- clutch-screens head=${head170} evidence=${evidence} -->\n![x](https://github.com/eggdev/clutch/raw/${evidence}/x/a.png)`;
 
-/** PR 7 at `head170`, reviewed, with `body` and the changed `files`: the notes screen and any `more`. */
+/** PR 7 at `head170` into main, reviewed, with `body`, the changed `files` and the `extra` answers. */
 function withBody(
   body: string,
   more: Array<string> = [],
   extra: Array<[string, Partial<Result>]> = [],
+  screen = 'features/notes/web/notes-screen.ts',
 ) {
-  const files = ['features/notes/web/notes-screen.ts', ...more]
+  const files = [screen, ...more]
     .map((filename) => JSON.stringify({ filename, patch: '+a' }))
     .join('\n');
   const pr = JSON.parse(green().out ?? '{}');
@@ -322,51 +323,51 @@ ${shots}`).run,
   );
 });
 
-test('the cited record comes from the PR head when the PR changes it, else from this checkout', async () => {
+/** The answer of a read of the record at `ref`. */
+const recordAt = (ref: string, answer: Partial<Result>): [string, Partial<Result>] => [
+  `gh api repos/{owner}/{repo}/contents/${record}?ref=${ref}`,
+  answer,
+];
+const missingFile = { ok: false, err: 'gh: Not Found (HTTP 404)' };
+
+test('a build reads the cited record on the base branch, and at the head when the PR changes it', async () => {
   const body = `## Intent\n\nDesign: ${record} (adopted B)\n\n${shots}`;
-  // The PR changes the record and adopts B in it, so the head's copy counts.
-  const atHead = withBody(
-    body,
-    [record],
-    [
-      [
-        `gh api repos/{owner}/{repo}/contents/${record}?ref=${head170}`,
-        { out: recordText('adopted', 'b') },
-      ],
-    ],
-  );
-  const adopted = await prStatus(atHead.run, '7');
+  const onBase = recordAt('main', { out: recordText('adopted', 'b') });
+  const adopted = await prStatus(withBody(body, [], [onBase]).run, '7');
   expect(adopted.proposals).toMatchObject({ proposal: { file: record, letter: 'b' } });
   expect(adopted.proposals.refuse).toBeUndefined();
   expect(renderStatus(adopted)).toContain(`Direction: ${record} (adopted B) (gate enforce)`);
-  // This checkout has no such record, and the PR leaves it alone.
-  const missing = await prStatus(withBody(body).run, '7');
-  expect(missing.proposals.refuse).toContain(
-    `it names ${record}, which does not exist on the default branch or at its head.`,
-  );
-  // The proposal PR changes its record, which stays proposed.
-  const proposalPr = withBody(
-    `## Intent\n\nProposal: ${record}\n`,
-    [record],
-    [
-      [
-        `gh api repos/{owner}/{repo}/contents/${record}?ref=${head170}`,
-        { out: recordText('proposed', '') },
-      ],
-    ],
-  );
-  const proposed = await prStatus(proposalPr.run, '7');
-  expect(proposed.proposals.refuse).toBeUndefined();
-  // A read that fails for another reason than a missing file stops the status.
-  const failedRead = withBody(
+  // The PR adopts B in its own diff: the base still says proposed, so it is refused.
+  const selfAdopted = withBody(
     body,
     [record],
     [
-      [
-        `gh api repos/{owner}/{repo}/contents/${record}?ref=${head170}`,
-        { ok: false, err: 'HTTP 502' },
-      ],
+      recordAt('main', { out: recordText('proposed', '') }),
+      recordAt(head170, { out: recordText('adopted', 'b') }),
     ],
   );
+  const refused = await prStatus(selfAdopted.run, '7');
+  expect(refused.ready).toBe(false);
+  expect(refused.proposals.refuse).toContain('whose status is proposed on the base branch.');
+  // The base has no such record.
+  const missing = await prStatus(withBody(body, [], [recordAt('main', missingFile)]).run, '7');
+  expect(missing.proposals.refuse).toContain(
+    `it names ${record}, which does not exist on the base branch.`,
+  );
+  // A read that fails for another reason than a missing file stops the status.
+  const failedRead = withBody(body, [], [recordAt('main', { ok: false, err: 'HTTP 502' })]);
   await expect(prStatus(failedRead.run, '7')).rejects.toThrow('HTTP 502');
+});
+
+test('a proposal PR changes its record and only its prototype folder', async () => {
+  const prototype = 'apps/web/src/proposals/notes-list.ts';
+  const text = `${recordText('proposed', '')}`.replace('---\n', `---\nprototype: ${prototype}\n`);
+  const answers = [recordAt('main', missingFile), recordAt(head170, { out: text })];
+  const body = `## Intent\n\nProposal: ${record}\n\n${shots}`;
+  const proposal = await prStatus(withBody(body, [record], answers, prototype).run, '7');
+  expect(proposal.proposals.refuse).toBeUndefined();
+  const widened = await prStatus(withBody(body, [record, prototype], answers).run, '7');
+  expect(widened.proposals.refuse).toContain(
+    'changes visible files outside its prototype folder apps/web/src/proposals/: features/notes/web/notes-screen.ts.',
+  );
 });

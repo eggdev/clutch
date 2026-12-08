@@ -166,21 +166,25 @@ A change to a file that a user can see names its direction in the `## Intent`
 section, so the direction comes before the code. Write one of these lines:
 
 - `Design: docs/design/proposals/<slug>.md (adopted B)`, for a build of an
-  adopted [design proposal](../../design-proposal/SKILL.md). The record's
-  status must be `adopted` or `current`, and its `adopted` letter must match.
-- `Proposal: docs/design/proposals/<slug>.md`, for the PR that opens or
-  changes a proposal. The PR changes that record, which stays `proposed`.
+  adopted [design proposal](../../design-proposal/SKILL.md). On the base
+  branch, the record's status must be `adopted` or `current`, with the same
+  `adopted` letter. So a PR never adopts the direction that it builds. A build
+  that changes the record keeps that letter, such as the last build, which
+  marks it `current`.
+- `Proposal: docs/design/proposals/<slug>.md`, for the PR that opens,
+  iterates or adopts a proposal. It changes that record, which stays
+  `proposed` or becomes `adopted`. Each visible file that it changes sits in
+  the folder of the record's `prototype`.
 - `routine: <reason>`, for a routine change, such as
   `routine: copy fix inside the adopted settings spec`.
 
 A change with `Screens: none (<reason>)` has no visible effect, so it needs no
-direction. `pr merge` reads the record at the PR head when the PR changes it,
-and on the default branch otherwise. The `proposals` key of `clutch.yaml` holds
-the `gate`: `enforce`, the default, `observe` or `off`.
-`tools/github/proposals-gate.ts` reads it. `pr status` shows the direction, and
-`pr merge` refuses a visible change that names none, or names a record that
-does not back it. Under `observe`, `merge` prints that it would refuse, and
-goes on.
+direction. `pr merge` reads the record on GitHub, at the base branch and at
+the head. The `proposals` key of `clutch.yaml` holds the `gate`: `enforce`,
+the default, `observe` or `off`. `tools/github/proposals-gate.ts` reads it.
+`pr status` shows the direction, and `pr merge` refuses a visible change that
+names none, or names a record that does not back it. Under `observe`, `merge`
+prints that it would refuse, and goes on.
 
 ### Who opens the pull request
 
