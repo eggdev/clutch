@@ -49,3 +49,17 @@ test('motion lint rejects layout animation, transition all, literal durations an
     'declaration-property-value-allowed-list',
   ]);
 });
+
+test('each motion lint message says what to use instead and why', async () => {
+  const { results } = await stylelint.lint({
+    code: '.a { transition: margin-left 150ms; } :root { --speed-slow: 0.4s; }',
+    configFile,
+  });
+  const texts = results.flatMap((result) => result.warnings.map((warning) => warning.text));
+  expect(texts).toHaveLength(3);
+  for (const text of texts) {
+    expect(text).toMatch(/\b(?:Animate|Use|Keep)\b[^.]*, because /u);
+  }
+  expect(texts.join('\n')).toContain('`transition: margin-left 150ms` sets its own time.');
+  expect(texts.join('\n')).toContain('`--speed-slow: 0.4s` is too slow.');
+});
