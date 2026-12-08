@@ -134,4 +134,4 @@ IconButton(h, { onPress: Message.Closed() }).children(Icon(h, { icon: X, size: 1
 - Label each button with its outcome, starting with a verb: "Add note", "Save changes", "Create space". Never "Submit", "OK" or "Yes".
 - Put a `destructive` button apart from the confirm action, with `gap-2` or more, and never as the default focus.
 - Give each repeated button an `accessibleName` that starts with its visible label, such as `Delete note ${title}`. Because: speech input finds the button by the words a user sees (WCAG 2.5.3).
-- Touch targets: no `Button` size reaches `44px`. On a touch screen, keep `gap-2` between adjacent buttons. `IconButton` `xl` is the only `44px` control.
+- Touch targets: on a touch screen, every `Button` grows an invisible `44px` tall hit area and keeps its drawn height. Keep `gap-2` between adjacent buttons. An `IconButton` alone on a phone takes `size: 'xl'` (`44px`).

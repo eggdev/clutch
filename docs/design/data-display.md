@@ -102,8 +102,10 @@ Variants: `outline`, `default`, `secondary`, `success-light`, `warning-light`, `
 Nothing else exists. `info` aliases `secondary`, and `error` aliases `destructive-light`. Never pass them, or the older `tone`.
 
 ```text
-Is it a count or neutral metadata, such as "12 notes"?
- └── outline (the product default)
+Is it a count, such as "12 notes"?
+ └── No badge. Caption text: text-caption text-fg-muted tabular-nums
+Is it neutral metadata, such as "Draft"?
+ └── outline
 Is it a status?
  ├── Failed, blocked or overdue -> destructive-light
  ├── Pending or at risk -> warning-light
@@ -116,17 +118,18 @@ Otherwise -> default
 ```
 
 Never pass `primary`. Because: accent marks only the primary action, the active item and focus.
-Sizes: `sm` (`16px`, uppercase), `default` (`20px`), `lg` (`24px`). Use `sm` beside a heading or in a row.
+Sizes: `sm` (`16px` tall, `10px` uppercase text), `default` (`20px`), `lg` (`24px`). Use `default`.
+`sm` text is under the `12px` floor. Use it only for a one-word status, never for a count.
 `dot: true` adds a dot before the label.
 
 ```ts
-// Correct: from features/notes/web/notes-screen.ts
-Badge(h, {
-  label: count === 1 ? '1 note' : `${count} notes`,
-  variant: 'outline',
-  size: 'sm',
-  className: 'tabular-nums',
-});
+// Correct: from packages/design-system/ui/web/block-credit-topup.ts. A status at the default size.
+Badge(h, { variant: 'success-light', label: `+${int(pack.bonus)} bonus` });
+
+// Correct: a count beside a title is caption text, not a badge.
+h.span
+  .class('text-caption text-fg-muted tabular-nums')
+  .children(count === 1 ? '1 note' : `${count} notes`);
 
 // Incorrect: a status shown by color alone, with an invented variant.
 Badge(h, { variant: 'red', className: 'size-2' });

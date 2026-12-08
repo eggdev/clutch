@@ -76,6 +76,8 @@ export const selectInput = stylex.create({
     paddingLeft: space[8],
     paddingRight: space[2],
     paddingBlock: 'calc(var(--spacing) * 1.5)',
+    // A 44px option on a touch screen, so a thumb never picks the next one.
+    minHeight: { default: null, '@media (pointer: coarse)': 'var(--spacing-control)' },
     width: '100%',
     cursor: 'default',
     borderRadius: 'calc(var(--spacing) * 1.2)',

@@ -21,6 +21,15 @@ export const button = stylex.create({
     transitionDuration: 'var(--speed-quick)',
     scale: { default: null, ':active': '.98' },
     filter: { default: null, ':active': 'brightness(0.95)' },
+    // On a touch screen, a 44px tall hit area that keeps the drawn height.
+    '::after': {
+      content: { default: null, '@media (pointer: coarse)': '""' },
+      position: 'absolute',
+      insetInline: 0,
+      top: '50%',
+      height: 'var(--spacing-control)',
+      translate: '0 -50%',
+    },
   },
   regular: { height: space[9], paddingInline: space[4] },
   sm: { height: space[8], paddingInline: space[3], fontSize: space[3], lineHeight: space[4] },
@@ -81,6 +90,6 @@ export const button = stylex.create({
  * @public
  */
 export const buttonNative = {
-  base: { whiteSpace: null, scale: null, filter: null },
+  base: { whiteSpace: null, scale: null, filter: null, '::after': null },
   link: { textUnderlineOffset: null },
 } as const;

@@ -9,7 +9,6 @@ import {
   menuSeparator,
 } from '@repo/design-system/ui/menu-nodes';
 import { Alert } from '@repo/design-system/ui/web/alert';
-import { Badge } from '@repo/design-system/ui/web/badge';
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -21,7 +20,6 @@ import {
 import { Button } from '@repo/design-system/ui/web/button';
 import { DropdownMenu } from '@repo/design-system/ui/web/dropdown-menu';
 import { Field } from '@repo/design-system/ui/web/field';
-import { Input } from '@repo/design-system/ui/web/input';
 import { Item, ItemList } from '@repo/design-system/ui/web/item';
 import { Label } from '@repo/design-system/ui/web/label';
 import { Screen } from '@repo/design-system/ui/web/screen';
@@ -29,6 +27,7 @@ import { Select } from '@repo/design-system/ui/web/select';
 import { Separator } from '@repo/design-system/ui/web/separator';
 import { SidebarGroup, SidebarGroupLabel, SidebarItem } from '@repo/design-system/ui/web/sidebar';
 import { Skeleton } from '@repo/design-system/ui/web/skeleton';
+import { Textarea } from '@repo/design-system/ui/web/textarea';
 import { ChevronLeft, ChevronsUpDown, Hash, Plus } from 'lucide';
 
 import type { Content, ProposalH, Space, Width } from '@/src/proposals/notes-list-parts';
@@ -58,19 +57,16 @@ function title(h: ProposalH, text: string, state?: State) {
   const count = state === undefined ? undefined : shownCount(state);
   const slot = () => {
     if (count !== undefined) {
-      return Badge(h, {
-        label: countLabel(count),
-        variant: 'outline',
-        size: 'sm',
-        className: 'shrink-0 tabular-nums',
-      });
+      return h.span
+        .class('shrink-0 text-caption text-fg-muted tabular-nums')
+        .children(countLabel(count));
     }
     return state === 'loading'
-      ? Skeleton(h, { className: 'h-4 w-16' })
-      : h.span.attr('aria-hidden', 'true').class('inline-block h-4 w-16');
+      ? Skeleton(h, { className: 'h-4.5 w-12' })
+      : h.span.attr('aria-hidden', 'true').class('inline-block h-4.5 w-12');
   };
   return h.div
-    .class('flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1')
+    .class('flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3 gap-y-1')
     .children(
       h.h1
         .class('min-w-0 text-heading font-semibold tracking-heading break-words text-fg')
@@ -80,7 +76,9 @@ function title(h: ProposalH, text: string, state?: State) {
 }
 
 function titleRow(h: ProposalH, heading: Content, action: Content) {
-  return h.div.class('flex flex-wrap items-center justify-between gap-3').children(heading, action);
+  return h.div
+    .class('flex items-start justify-between gap-3')
+    .children(heading, h.div.class('shrink-0').children(action));
 }
 
 const newSpace = (h: ProposalH, className?: string) =>
@@ -272,7 +270,7 @@ function openNote(h: ProposalH, width: Width) {
       Field(h, {
         label: 'Title',
         htmlFor: id,
-        children: Input(h).attr('type', 'text').attr('maxlength', '200').value(note.title),
+        children: Textarea(h).attr('rows', '3').attr('maxlength', '200').value(note.title),
       }),
       h.p
         .class('text-caption text-fg-muted tabular-nums')
@@ -318,12 +316,9 @@ function spaceItem(h: ProposalH, candidate: Space) {
     ? Item(h, {
         title: candidate.name,
         subtitle: candidate.latest,
-        trailing: Badge(h, {
-          label: countLabel(candidate.notes),
-          variant: 'outline',
-          size: 'sm',
-          className: 'tabular-nums',
-        }),
+        trailing: h.span
+          .class('text-caption text-fg-muted tabular-nums')
+          .children(countLabel(candidate.notes)),
         onPress: press,
       }).key(candidate.id)
     : Item(h, {

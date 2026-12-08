@@ -38,7 +38,8 @@ Live samples are at `/gallery` in development.
 | Rows that hold their own controls      | `List` + `ListItem`               | [lists and tables](./data-display.md) |
 | Rows that open on press                | `ItemList` + `Item`               | [lists and tables](./data-display.md) |
 | Rows compared in columns               | `DataTable`                       | [lists and tables](./data-display.md) |
-| A count or a status label              | `Badge`                           | [lists and tables](./data-display.md) |
+| A status label                         | `Badge`                           | [lists and tables](./data-display.md) |
+| A count beside a title                 | Caption text with `tabular-nums`  | [lists and tables](./data-display.md) |
 | A metric                               | `StatCard`                        | [lists and tables](./data-display.md) |
 | The frame of a screen                  | `Screen`                          | [layout](./layout-and-shell.md)       |
 | The title of a screen                  | `h.h1` with role classes          | [type](./type-space-motion.md)        |

@@ -77,6 +77,8 @@ line on every direction, at phone and desktop width.
   padding between them. Because: unequal curves look like a mistake.
 - **Tabular numbers.** Every count, total and numeric column sets
   `tabular-nums`. Because: proportional digits make a changing number jitter.
+- **A 12px floor.** No visible text is under `12px`. Because: smaller text
+  fails on a phone held at arm's length.
 
 ### States
 

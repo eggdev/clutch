@@ -105,10 +105,11 @@ while it waits.
 The view is one development-only page in the app. The owner opens it and
 chooses from it. Nothing else needs reading.
 
-- **Route.** `/gallery/proposal-<slug>`, registered in the `demos` map of
-  `apps/web/src/gallery.ts` only when `import.meta.env.DEV` is true, so a
-  production build never ships it. A project without the gallery adds one
-  development-only route.
+- **Route.** `/gallery/proposal-<slug>`, wired in `apps/web/src/gallery.ts`
+  with a `Component.lazy` created inside `import.meta.env.DEV ? … : undefined`,
+  as `proposal-notes-list` is. A lazy component created outside that check
+  still ships its chunk in a production build. A project without the gallery
+  adds one development-only route.
 - **Prototype.** `apps/web/src/proposals/<slug>.ts` exports the view. Keep each
   file under the 400-line budget: split the directions into sibling files and
   import them.
@@ -126,6 +127,12 @@ chooses from it. Nothing else needs reading.
   direction: A, B or C?".
 - **Real materials.** Every frame renders the design system's components and
   tokens, so the render is what ships.
+- **One component per frame.** Render each frame as its own component, keyed by
+  direction, width and state. A select or a menu in one frame then keeps its
+  key apart from the same part in the next frame.
+- **Renders.** Take each frame with the repository's Playwright Chromium, one
+  image per `<figure>`, after the page has loaded once. The dev server reloads
+  on the first visit after a change.
 
 ## Iterate
 

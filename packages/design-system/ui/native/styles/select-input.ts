@@ -85,6 +85,7 @@ export const selectInput = (t: NativePalette) =>
         paddingLeft: nativeMetrics.spacing * 8,
         paddingRight: nativeMetrics.spacing * 2,
         paddingVertical: nativeMetrics.spacing * 1.5,
+        minHeight: nativeMetrics.controlHeight,
         width: '100%',
         borderRadius: nativeMetrics.spacing * 1.2,
         backgroundColor: 'transparent',

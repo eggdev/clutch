@@ -30,6 +30,8 @@ export const menuParts = stylex.create({
     cursor: 'default',
     userSelect: 'none',
     borderRadius: 'calc(var(--spacing) * 1.2)',
+    // A 44px row on a touch screen, so a thumb never lands on the next item.
+    minHeight: { default: null, '@media (pointer: coarse)': 'var(--spacing-control)' },
     paddingInline: space[2],
     paddingBlock: 'calc(var(--spacing) * 1.5)',
     fontFamily: font.sans,
