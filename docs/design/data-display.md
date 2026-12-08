@@ -21,6 +21,8 @@ Is it events in time order?
 
 A list that can pass 50 rows renders through `VirtualList` from `effect/ui/kit`, as `features/notes/web/notes-screen.ts` does.
 Because: the device then draws only the rows in view.
+Only the design system may import `effect/ui/kit`, so the screen's file needs its own `exceptions` entry in `docs/contributing/architecture/primitives.yaml`.
+Copy the entry of `notes-screen.ts`. Without it, the import fails lint.
 
 ## List and ListItem
 
