@@ -22,7 +22,31 @@ function fixture() {
 
 const prototype = 'apps/web/src/proposals/approval.tsx';
 
-function record(fields: Record<string, string>) {
+/** A body in the format of the skill's record, for directions A and B. */
+const validBody = [
+  '## Choose',
+  '',
+  'Which direction: A or B?',
+  '',
+  'Recommended: **A**, because approvals are the main job.',
+  '',
+  '|          | Thesis           | Optimizes      | Gives up      |',
+  '| -------- | ---------------- | -------------- | ------------- |',
+  '| Today    | One long form.   |                |               |',
+  '| A: Queue | A queue leads.   | Fast approval. | Less context. |',
+  '| B: Split | Detail is wide.  | Context.       | Width.        |',
+  '',
+  '## Foundations review',
+  '',
+  '| Direction | Before      | After          | Why        |',
+  '| --------- | ----------- | -------------- | ---------- |',
+  '| A, B      | Two primary | One primary    | Hierarchy. |',
+  '',
+  'Rounds: 2. The last round returned no finding.',
+  '',
+].join('\n');
+
+function record(fields: Record<string, string>, body = validBody) {
   const base: Record<string, string> = {
     title: 'Approval',
     status: 'proposed',
@@ -37,7 +61,7 @@ function record(fields: Record<string, string>) {
   const lines = Object.entries(base)
     .filter(([, value]) => value !== '')
     .map(([key, value]) => `${key}: ${value}`);
-  return `---\n${lines.join('\n')}\n---\n\n# Approval\n`;
+  return `---\n${lines.join('\n')}\n---\n\n# Approval\n\n${body}`;
 }
 
 test('a proposal with its prototype and two directions passes', () => {
@@ -126,4 +150,92 @@ test('a project with no proposals folder has nothing to check', () => {
   using at = fixture();
   rmSync(path.join(at.root, folder), { recursive: true, force: true });
   expect(checkProposals(at.root)).toEqual([]);
+});
+
+test('a live record asks one question that names every direction, and recommends one', () => {
+  using files = fixture();
+  files.write(prototype, 'export {};\n');
+  const write = (name: string, from: string, to: string) =>
+    files.write(`${folder}/${name}.md`, record({}, validBody.replace(from, to)));
+  write('none', 'Which direction: A or B?', 'Pick a direction.');
+  write('two', 'Which direction: A or B?', 'Which direction: A or B? Or neither?');
+  write('partial', 'Which direction: A or B?', 'Is A right?');
+  write(
+    'unreasoned',
+    'Recommended: **A**, because approvals are the main job.',
+    'Recommended: **A**.',
+  );
+  write('unknown', 'Recommended: **A**', 'Recommended: **C**');
+  expect(checkProposals(files.root)).toEqual([
+    `${folder}/none.md: the Choose section asks one question, such as "Which direction: A, B or C?".`,
+    `${folder}/partial.md: the question names every direction: A, B.`,
+    `${folder}/two.md: the Choose section asks one question, such as "Which direction: A, B or C?".`,
+    `${folder}/unknown.md: recommend one direction as \`Recommended: **<A | B>**, because <reason>.\`.`,
+    `${folder}/unreasoned.md: recommend one direction as \`Recommended: **<A | B>**, because <reason>.\`.`,
+  ]);
+});
+
+test('the directions table holds Today and each direction with its thesis, gain and cost', () => {
+  using files = fixture();
+  files.write(prototype, 'export {};\n');
+  const write = (name: string, from: string, to: string) =>
+    files.write(`${folder}/${name}.md`, record({}, validBody.replace(from, to)));
+  write(
+    'columns',
+    '| Thesis           | Optimizes      | Gives up      |',
+    '| Bet | Gain | Cost |',
+  );
+  write('today', '| Today    | One long form.   |', '| Today    |                  |');
+  write('missing', '| B: Split | Detail is wide.  | Context.       | Width.        |\n', '');
+  write('empty', '| Context.       | Width.        |', '| Context.       |               |');
+  write(
+    'extra',
+    '| B: Split | Detail is wide.  | Context.       | Width.        |',
+    '| B: Split | Detail is wide.  | Context.       | Width.        |\n| C: Grid  | A grid.          | Density.       | Calm.         |',
+  );
+  expect(checkProposals(files.root)).toEqual([
+    `${folder}/columns.md: add the directions table, with the columns Thesis, Optimizes and Gives up.`,
+    `${folder}/empty.md: direction B fills Thesis, Optimizes and Gives up.`,
+    `${folder}/extra.md: the row for C names no direction in \`directions\`.`,
+    `${folder}/missing.md: add a row for direction B, as \`B: <name>\`.`,
+    `${folder}/today.md: add a Today row whose Thesis says what is wrong with today.`,
+  ]);
+});
+
+test('the foundations review holds the findings table, each row filled, and the rounds', () => {
+  using files = fixture();
+  files.write(prototype, 'export {};\n');
+  const write = (name: string, from: string, to: string) =>
+    files.write(`${folder}/${name}.md`, record({}, validBody.replace(from, to)));
+  write(
+    'columns',
+    '| Direction | Before      | After          | Why        |',
+    '| Before | After | Why |',
+  );
+  write('unknown', '| A, B      | Two primary', '| A, D      | Two primary');
+  write('empty', '| One primary    | Hierarchy. |', '| One primary    |            |');
+  write('rounds', 'Rounds: 2.', 'Two rounds ran.');
+  files.write(`${folder}/sections.md`, record({}, '## Problem\n\nIt is slow.\n'));
+  expect(checkProposals(files.root)).toEqual([
+    `${folder}/columns.md: add the findings table, with the columns Direction, Before, After and Why.`,
+    `${folder}/empty.md: the finding for "A, B" fills Before, After and Why.`,
+    `${folder}/rounds.md: say how many review rounds ran, as \`Rounds: <n>.\`.`,
+    `${folder}/sections.md: add a \`## Choose\` section with the question, the recommendation and the directions table.`,
+    `${folder}/sections.md: add a \`## Foundations review\` section with the findings table and the rounds.`,
+    `${folder}/unknown.md: the finding for "A, D" names a direction that \`directions\` does not list.`,
+  ]);
+});
+
+test('a current or historical record keeps whatever body it shipped with', () => {
+  using files = fixture();
+  files.write('apps/web/src/approval.tsx', 'export {};\n');
+  files.write(
+    `${folder}/shipped.md`,
+    record({ status: 'current', adopted: 'a', decided: '2026-11-02' }, '## Spec\n\nA queue.\n'),
+  );
+  files.write(
+    `${folder}/retired.md`,
+    record({ status: 'historical', retired: 'Replaced by the queue.' }, ''),
+  );
+  expect(checkProposals(files.root)).toEqual([]);
 });

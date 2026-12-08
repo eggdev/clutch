@@ -1,8 +1,9 @@
 # The proposal record
 
 Copy this into `docs/design/proposals/<slug>.md`. The slug names the screen,
-such as `change-order-approval`. `bun tools/check-proposals.ts` reads the
-frontmatter.
+such as `change-order-approval`. `bun tools/check-proposals.ts` checks the
+frontmatter. While the record is proposed or adopted, it also checks the
+Choose section and the Foundations review against this template.
 
 ```md
 ---

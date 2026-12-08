@@ -1,6 +1,7 @@
 import { existsSync, realpathSync, statSync } from 'node:fs';
 import path from 'node:path';
 
+import { checkDesignDocs } from '@tools/design-docs';
 import { blankFences, listDocs, readDoc } from '@tools/docs-files';
 import { Option } from 'effect';
 
@@ -9,7 +10,8 @@ import { Option } from 'effect';
  * root folder, must name a file that exists. Fenced examples are skipped. A
  * code path is checked only when its parent folder exists, so an example of a
  * folder that a doc proposes is not an error. A code path right after "no",
- * "not" or "without" states an absence and is skipped.
+ * "not" or "without" states an absence and is skipped. The design docs also
+ * name only components the design system exports (tools/design-docs.ts).
  */
 const roots = ['apps/', 'features/', 'packages/', 'docs/', 'tools/', '.agents/', '.github/'];
 const ignored = /(?:^|\/)\.env(?:\.(?!example$)[^/]+)?$|NNNN|\.\.\./u;
@@ -123,7 +125,7 @@ export async function checkDocsFileRefs(root: string): Promise<Array<string>> {
       errors.push(`${reference.file}:${reference.line}: \`${reference.path}\` does not exist.`);
     }
   }
-  return errors;
+  return [...errors, ...checkDesignDocs(root)];
 }
 
 if (import.meta.main) {
@@ -132,13 +134,13 @@ if (import.meta.main) {
     console.error(
       [
         `Docs file reference check failed (${errors.length}).`,
-        'Fix the path, or remove the invalid reference.',
+        'Fix the path or name, or remove the invalid reference.',
         '',
         ...errors,
       ].join('\n'),
     );
     process.exitCode = 1;
   } else {
-    console.log('Docs file and directory references resolve.');
+    console.log('Docs file, directory and component references resolve.');
   }
 }

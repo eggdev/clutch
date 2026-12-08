@@ -66,7 +66,7 @@ State B: Expanded switcher popover (anchored above left capsule)
 ## Motion, layering, and accessibility
 
 - **Compositor-only motion**: animate popover open and close strictly with `transform` (`translateY(8px) scale(0.96)` to `translateY(0) scale(1)`) and `opacity`. Use `--ease-out` (`180ms` enter, `120ms` exit) and disable scale or slide under `prefers-reduced-motion: reduce`.
-- **Layering order**: stack `Screen content`, then `MobileTabBar`, then `Sheet`, `Drawer`, and `Dialog`. Modals and detail sheets cover the dock cleanly. Pushing a deep detail route on native `Stack` hides the dock until back at root level.
+- **Layering order**: stack `Screen content`, then `MobileTabBar` (planned), then `Sheet`, `Drawer`, and `Dialog`. Modals and detail sheets cover the dock cleanly. Pushing a deep detail route on native `Stack` hides the dock until back at root level.
 - **Accessibility**:
   - Give every icon-only tab and quick-action button an explicit accessible name (`aria-label` or `accessibilityLabel`).
   - Mark the active pinned tab with `aria-current="page"` on web and `accessibilityState={{ selected: true }}` on native.

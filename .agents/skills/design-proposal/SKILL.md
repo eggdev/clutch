@@ -24,7 +24,8 @@ step below:
 Each proposal is one record, `docs/design/proposals/<slug>.md`, its renders in
 `docs/design/proposals/<slug>/`, and one prototype file that renders it in the
 app. `bun tools/check-proposals.ts` checks the record and the prototype, in
-`validate`.
+`validate`: the question, the recommendation, the directions table and the
+findings table.
 
 ## When to propose
 
