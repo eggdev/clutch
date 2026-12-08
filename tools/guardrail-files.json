@@ -92,6 +92,7 @@
     "tools/design-tokens.ts",
     "tools/native-styles.ts",
     "tools/style-tokens.ts",
+    "tools/guidance-structure.ts",
     "packages/design-system/ui/theme.css",
     "lemmascript.json",
     "LemmaScript-files.txt"
@@ -113,6 +114,9 @@
     "test-results/journeys/hunt.json": "The Playwright JSON report that tools/journeys/run.ts --hunt writes, and that tools/journeys/hunt.ts reads to count the first-run failures of each journey. Git ignores the folder, so no pull request holds it. It sets no rule.",
     "docs/principles/index.md": "check-docs-claims reads its Held by column to check that each principle page has a row and that each name in a cell exists. The column describes checks, and it sets no rule.",
     "packages/design-system/ui/native-tokens.ts": "Generated palette values, checked against theme.css; defines no independent rule.",
-    "packages/design-system/ui/options.ts": "Shared design-system component options contract checked by tools/check-design-system.ts; defines no guardrail rule."
+    "packages/design-system/ui/options.ts": "Shared design-system component options contract checked by tools/check-design-system.ts; defines no guardrail rule.",
+    "docs/design/ux.md": "check-structure reads its section headings and its kickoff slots, as tools/guidance-structure.ts says. It sets no check rule. The page itself says that its intent changes only with the owner's word.",
+    "docs/principles/product-bar.md": "check-structure checks that it exists and that the principles index lists it. It sets no check rule.",
+    "DESIGN.md": "check-structure checks that the root AGENTS.md links it, and never reads it. It sets no check rule."
   }
 }
