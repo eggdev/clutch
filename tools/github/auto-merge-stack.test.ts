@@ -9,7 +9,7 @@ const stacked =
 test('a PR that GitHub refuses for its stack is refused, with no unpinned merge', async () => {
   const gh = fake([['gh pr merge', { ok: false, err: stacked }]]);
   await expect(mergeJudged(gh.run, 'eggdev/clutch', '7', head, 'medium')).rejects.toThrow(
-    'Merge the bottom PR of the stack first; GitHub retargets the next one to the default branch.',
+    'Unlink the stack with `gh stack unstack` on one of its branches, then merge its PRs from the bottom up. After each merge, point the next PR at <default branch> with `gh pr edit <next> --base <default branch>`.',
   );
   expect(gh.calls.some((call) => call.includes('merge-async') || call.startsWith('gh stack'))).toBe(
     false,

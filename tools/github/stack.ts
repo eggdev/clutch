@@ -71,3 +71,17 @@ export async function stackChain(
   }
   return stackChain(pr.base, defaultBranch, prWithHead, [pr.number, ...above]);
 }
+
+/**
+ * What to do when GitHub refuses a plain merge of PR `number` for its stack.
+ * GitHub merges each PR of a linked stack, the bottom one too, only through
+ * its asynchronous merge API, which does not pin the checked head, so
+ * `pr merge` never calls it. Unstacking keeps every branch and PR, and the
+ * repository does not delete a merged branch, so GitHub retargets nothing.
+ */
+export const unstackAdvice = (number: string, trunk: string) =>
+  `GitHub refuses #${number} as part of a stack: it merges each PR of a linked stack, the bottom one too, only through its asynchronous merge API, which does not pin the checked head. Unlink the stack with \`gh stack unstack\` on one of its branches, then merge its PRs from the bottom up. After each merge, point the next PR at ${trunk} with \`gh pr edit <next> --base ${trunk}\`.`;
+
+/** What to do with PR `number`, whose base is the branch `base` of another PR. */
+export const stackedAdvice = (number: string, base: string, trunk: string) =>
+  `#${number} is stacked on ${base}. Merge the PR of ${base} first, then point #${number} at ${trunk} with \`gh pr edit ${number} --base ${trunk}\`.`;

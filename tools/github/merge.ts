@@ -5,6 +5,7 @@ import { defaultBranch, must } from '@tools/github/github';
 import type { Clock } from '@tools/github/github';
 import { requiredChecks } from '@tools/github/main-checks';
 import { reviewRefusal, screensGate } from '@tools/github/merge-gates';
+import { stackedAdvice, unstackAdvice } from '@tools/github/stack';
 import type { Run } from '@tools/github/stack';
 import { waitForChecks } from '@tools/github/status';
 import type { Released } from '@tools/release/publish';
@@ -43,10 +44,6 @@ function reviewProblem(number: string, pr: Review) {
   return null;
 }
 
-/** Why `pr merge` takes no PR in a stack but the bottom one. */
-const stackRefusal = (trunk: string) =>
-  `Merge the bottom PR of the stack first; GitHub retargets the next one to ${trunk}.`;
-
 /**
  * Merges PR `number` with the session's own login, on the owner's word, with
  * a plain merge pinned to `head`, the checked commit. A stack merge would
@@ -57,7 +54,7 @@ async function mergeAsOwner(run: Run, number: string, pr: { trunk: string; head:
   const { trunk, head } = pr;
   const plain = await run(['gh', 'pr', 'merge', number, '--merge', '--match-head-commit', head]);
   if (!plain.ok && /stack/iu.test(`${plain.err}${plain.out}`)) {
-    throw new Error(`GitHub refuses #${number} as part of a stack. ${stackRefusal(trunk)}`);
+    throw new Error(unstackAdvice(number, trunk));
   }
   if (!plain.ok) {
     throw new Error(`gh pr merge ${number} failed: ${plain.err || plain.out}`);
@@ -190,7 +187,7 @@ async function mergeOpen(
   }
   const trunk = await defaultBranch(run);
   if (baseRefName !== trunk) {
-    throw new Error(`#${number} is stacked on ${baseRefName}. ${stackRefusal(trunk)}`);
+    throw new Error(stackedAdvice(number, baseRefName, trunk));
   }
   // The owner's word skips the judge, never the checks.
   const { status, code } = await waitForChecks(run, number, clock, timing);
