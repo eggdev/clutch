@@ -183,11 +183,58 @@ findings are how a weaker check reaches the owner.
 
   Because: commit `80e1a00a`, which added the rule. Related: commit `9ff0e61f`, which added the preview rules, and [previews](./setup/previews.md#destructive-automation-checks-the-name-first).
 
+## Product craft
+
+Apply this rubric to each diff that changes what a user sees. Read the
+[UX thesis](../design/ux.md) and [DESIGN.md](../../DESIGN.md) first. Judge the
+rendered screen when the PR attaches one, and the code when it does not. See
+[hold the product bar](../principles/product-bar.md).
+
+- **A dishonest state.** Flag a screen that shows an earlier state as proof of
+  the next one. Flag an empty state shown when the read failed, and a change
+  shown as done before a write that waits for the server returns. Flag a
+  rejected write that stays on screen. Each finding is `blocking`.
+
+  Trigger: files `features/**`, `apps/web/**`, `apps/native/**`, `packages/design-system/**`, `**/*.tsx`, `**/*.jsx`, `**/*.html`.
+
+  Because: [UX thesis](../design/ux.md#honest-states), and [hold the product bar](../principles/product-bar.md).
+
+- **A missing state.** Flag a new screen or control with no designed loading,
+  empty or error state. Flag a control with no pending and disabled state
+  while its write is in flight. Flag error copy that does not name what happened and the next
+  action. Flag a long name or a large count with nowhere to go: no wrap, no
+  truncation and no way to read the full value. Each finding is `blocking`.
+
+  Trigger: files `features/**`, `apps/web/**`, `apps/native/**`, `packages/design-system/**`, `**/*.tsx`, `**/*.jsx`, `**/*.html`.
+
+  Because: [UX thesis](../design/ux.md#done-for-a-visible-change), and [DESIGN.md](../../DESIGN.md#common-ui-mistakes).
+
+- **A broken screen rule.** Flag two primary buttons in one view. Flag a form
+  control whose only label is its placeholder. Flag internal vocabulary or a
+  raw error string in UI copy. Flag a permission, a cost or a destructive
+  consequence that only hover or a tooltip shows. Each finding is `blocking`.
+
+  Trigger: files `features/**`, `apps/web/**`, `apps/native/**`, `packages/design-system/**`, `**/*.tsx`, `**/*.jsx`, `**/*.html`.
+
+  Because: [DESIGN.md](../../DESIGN.md#load-bearing-rules), and [UX thesis](../design/ux.md#what-users-never-see).
+
+- **Loud copy.** Flag a filler phrase that the UX thesis lists, as `blocking`.
+  Flag a description that restates the title, the label or the action, or
+  that no user needs. Flag a button label that does not start with a verb.
+  Each of those is a `note`. Quote the copy and suggest the
+  shorter version.
+
+  Trigger: files `features/**`, `apps/web/**`, `apps/native/**`, `packages/design-system/**`, `**/*.tsx`, `**/*.jsx`, `**/*.html`.
+
+  Because: [UX thesis](../design/ux.md#voice-and-copy).
+
 ## Principles that no check holds
 
 The [principles index](../principles/index.md) marks these principles
 `Review only`. Review is the only thing that stops a change that breaks one.
 Each finding below is `blocking`.
+[Hold the product bar](../principles/product-bar.md) has its rules under
+[product craft](#product-craft).
 
 - **Keyboard first.** Flag a key that a file outside the shortcut registry
   binds. Flag a new common action with no shortcut, and a menu item or tooltip

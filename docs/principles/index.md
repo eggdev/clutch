@@ -2,7 +2,8 @@
 
 Short, durable rules for how we build. Each page is one principle. Open only
 the page the task needs. Read [project intent](../contributing/project-intent.md)
-first for product decisions.
+first for product decisions, and the [UX thesis](../design/ux.md) before a
+change that a user can see.
 
 These pages are the same in every project that starts from the template. A page
 here never states a fact about one product. It links to the project page that
@@ -32,12 +33,14 @@ user sees or does.
 
 ## Interface
 
-Each surface starts on a phone and takes every visual value from a token.
+Each surface starts on a phone, takes every visual value from a token and
+meets the product bar.
 
-| Principle                                           | When to open it                                               | Held by                                                                                                                                                                   |
-| --------------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [Mobile first](./mobile-first.md)                   | Adding a screen, a component, a breakpoint or a fixed width   | `repo-layout/no-viewport-reads` (only a window width read outside the app shell)                                                                                          |
-| [Tokens for every visual value](./design-tokens.md) | Adding a color, a size, a radius, a shadow, a font or a theme | `repo-classes/no-arbitrary-values`, `repo-classes/no-dark-variant`, `repo-classes/speed-tokens-only`, `declaration-property-value-disallowed-list`, `check-design-tokens` |
+| Principle                                           | When to open it                                                            | Held by                                                                                                                                                                   |
+| --------------------------------------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Mobile first](./mobile-first.md)                   | Adding a screen, a component, a breakpoint or a fixed width                | `repo-layout/no-viewport-reads` (only a window width read outside the app shell)                                                                                          |
+| [Tokens for every visual value](./design-tokens.md) | Adding a color, a size, a radius, a shadow, a font or a theme              | `repo-classes/no-arbitrary-values`, `repo-classes/no-dark-variant`, `repo-classes/speed-tokens-only`, `declaration-property-value-disallowed-list`, `check-design-tokens` |
+| [Hold the product bar](./product-bar.md)            | Adding or changing anything a user sees or reads, or writing a design rule | Review only                                                                                                                                                               |
 
 ## Everything else
 

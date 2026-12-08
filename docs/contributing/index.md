@@ -24,15 +24,20 @@ decision record.
 Each task lists the pages and generators to open, in order. The rules live
 on those pages; this list only points at them.
 
-**Add a feature**
+### Add a feature
 
 1. [Project intent](./project-intent.md): what the feature is for.
-2. [Architecture](./architecture/index.md#package-sections): the tiers.
-3. [Generators](./setup/nx.md#generators): the `feature` generator.
-4. [One gate into each feature](../principles/one-gate-per-feature.md).
-5. [Client](./architecture/client.md): how a screen reads and writes.
+2. [UX thesis](../design/ux.md): the screen's job, its states and its copy.
+3. [Design proposal](../../.agents/skills/design-proposal/SKILL.md): the
+   adopted direction, before code.
+4. [Architecture](./architecture/index.md#package-sections): the tiers.
+5. [Generators](./setup/nx.md#generators): the `feature` generator.
+6. [One gate into each feature](../principles/one-gate-per-feature.md).
+7. [Client](./architecture/client.md): how a screen reads and writes.
+8. [DESIGN.md](../../DESIGN.md#pre-handoff-ui-checklist): the checklist before
+   handoff.
 
-**Add a model or command**
+### Add a model or command
 
 1. [Local-first sync](./architecture/local-first-sync.md): records, groups
    and commands.
@@ -41,7 +46,7 @@ on those pages; this list only points at them.
 3. [One door for each write](./architecture/authorization.md#one-door-for-each-write).
 4. [Migrations](./setup/migrations.md), when the record has a table.
 
-**Add a vendor**
+### Add a vendor
 
 1. [Generic platform](../principles/generic-platform.md): one owner package.
 2. [Import boundaries](./import-boundaries.md): the registry entry.
@@ -50,29 +55,29 @@ on those pages; this list only points at them.
 4. [Jobs and the outbox](./architecture/server.md#jobs-and-the-outbox): where
    a vendor call runs.
 
-**Show server-computed or third-party data**
+### Show server-computed or third-party data
 
 1. [Server data on a screen](./architecture/local-first-sync.md#server-data-on-a-screen).
 2. [Jobs and the outbox](./architecture/server.md#jobs-and-the-outbox).
 
-**Add a job or a webhook**
+### Add a job or a webhook
 
 1. [Jobs and the outbox](./architecture/server.md#jobs-and-the-outbox).
 2. [System writes, routes and webhooks](./architecture/server.md#system-writes-routes-and-webhooks).
 3. [Generators](./setup/nx.md#generators): the `job` generator.
 
-**Review a pull request**
+### Review a pull request
 
 1. [Review](./review.md): the rules and the finding levels.
 2. [Harness engineering](./harness-engineering.md#guardrail-files): the
    guardrail files and the escape hatches.
 
-**Add a migration**
+### Add a migration
 
 1. [Migrations](./setup/migrations.md): numbered SQL migrations in `repo/migrations/`.
 2. [Two-way and one-way doors](../principles/two-way-doors.md).
 
-**Build or run a native app**
+### Build or run a native app
 
 1. [Native builds and devices](./setup/native.md): open a device of the shared
    pool, and build only through `native:build`.

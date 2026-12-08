@@ -2,9 +2,14 @@
 
 <!-- kickoff: One sentence: what the product is and who it is for. -->
 
+This codebase is yours to own. Hold every screen to a product bar, not a demo bar: a person should trust it on first use.
+
 - While [KICKOFF.md](./KICKOFF.md) exists, work on the template is fine. In a new project, ask before doing product work outside kickoff.
-- Resolve product tradeoffs against [project intent](./docs/contributing/project-intent.md).
+- Before a change that a user can see, read [project intent](./docs/contributing/project-intent.md) and the [UX thesis](./docs/design/ux.md). Resolve product tradeoffs against them.
 - For any UI change, follow [DESIGN.md](./DESIGN.md) and compose from `packages/design-system`.
+- A feature is not done when it only works. Each state is designed and shown on screen at phone and desktop widths. See [the product bar](./docs/principles/product-bar.md).
+- To build a feature, start from the [Add a feature](./docs/contributing/index.md#add-a-feature) recipe.
+- `validate`, the merge gate and the [deliver skill](./.agents/skills/deliver/SKILL.md) lock the process. Follow what they print. Open a process doc only when one sends you there.
 - "Log this" means [capture the owner's words](./.clutch/README.md#capture) without starting work.
 - Record friction that costs more than five minutes with `mise exec -- bun run clutch friction add`.
 - Before handing back local changes, run `mise exec -- bun run validate`.
