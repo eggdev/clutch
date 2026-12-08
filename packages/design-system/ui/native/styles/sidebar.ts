@@ -5,6 +5,20 @@ import type { NativePalette } from '@repo/design-system/ui/native-tokens';
 /** The native style of `sidebar`: `view` and `text` at rest, then each state. */
 export const sidebar = (t: NativePalette) =>
   ({
+    layout: {
+      view: {
+        flexDirection: 'row',
+        width: '100%',
+        height: '100%',
+        overflow: 'hidden',
+        backgroundColor: t.bg,
+      },
+      text: {},
+    },
+    layoutInset: {
+      view: { padding: nativeMetrics.spacing * 2, gap: nativeMetrics.spacing * 2 },
+      text: {},
+    },
     root: {
       view: {
         borderStyle: 'solid',
@@ -16,10 +30,13 @@ export const sidebar = (t: NativePalette) =>
         flexDirection: 'column',
         width: nativeMetrics.spacing * 60,
         height: '100%',
+        minHeight: 0,
+        overflow: 'hidden',
         backgroundColor: t.bg,
       },
       text: {},
     },
+    rootInset: { view: { borderRightWidth: 0 }, text: {} },
     collapsed: { view: { width: nativeMetrics.spacing * 16 }, text: {} },
     framed: {
       view: {
@@ -61,6 +78,7 @@ export const sidebar = (t: NativePalette) =>
         flexGrow: 1,
         flexShrink: 1,
         flexBasis: 0,
+        minHeight: 0,
         gap: nativeMetrics.spacing * 1,
         padding: nativeMetrics.spacing * 2,
       },
@@ -75,6 +93,66 @@ export const sidebar = (t: NativePalette) =>
         borderLeftWidth: 0,
         borderColor: t.line,
         padding: nativeMetrics.spacing * 2,
+      },
+      text: {},
+    },
+    inset: {
+      view: {
+        borderStyle: 'solid',
+        borderTopWidth: 0,
+        borderRightWidth: 0,
+        borderBottomWidth: 0,
+        borderLeftWidth: 0,
+        borderColor: t.line,
+        flexDirection: 'column',
+        flexGrow: 1,
+        flexShrink: 1,
+        flexBasis: 0,
+        minWidth: 0,
+        minHeight: 0,
+        height: '100%',
+        overflow: 'hidden',
+        backgroundColor: t.bg,
+      },
+      text: {},
+    },
+    insetFramed: {
+      view: {
+        borderTopWidth: nativeMetrics.hairline,
+        borderRightWidth: nativeMetrics.hairline,
+        borderBottomWidth: nativeMetrics.hairline,
+        borderLeftWidth: nativeMetrics.hairline,
+        borderRadius: nativeMetrics.radiusSurface,
+        backgroundColor: t.surface,
+      },
+      text: {},
+    },
+    insetHeader: {
+      view: {
+        borderStyle: 'solid',
+        borderTopWidth: 0,
+        borderRightWidth: 0,
+        borderBottomWidth: nativeMetrics.hairline,
+        borderLeftWidth: 0,
+        borderColor: t.line,
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        gap: nativeMetrics.spacing * 3,
+        minHeight: nativeMetrics.spacing * 14,
+        paddingHorizontal: nativeMetrics.spacing * 5,
+        paddingVertical: nativeMetrics.spacing * 2,
+        flexDirection: 'row',
+      },
+      text: {},
+    },
+    insetContent: {
+      view: {
+        flexDirection: 'column',
+        flexGrow: 1,
+        flexShrink: 1,
+        flexBasis: 0,
+        minWidth: 0,
+        minHeight: 0,
       },
       text: {},
     },

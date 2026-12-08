@@ -13,6 +13,18 @@ import { List, ListHeader, ListItem, ListNote } from '@repo/design-system/ui/web
 import { Menu } from '@repo/design-system/ui/web/menu';
 import { Screen } from '@repo/design-system/ui/web/screen';
 import { Select } from '@repo/design-system/ui/web/select';
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarHeader,
+  SidebarInset,
+  SidebarInsetContent,
+  SidebarInsetHeader,
+  SidebarItem,
+  SidebarLayout,
+  SidebarTitle,
+} from '@repo/design-system/ui/web/sidebar';
 import { Spinner } from '@repo/design-system/ui/web/spinner';
 import { Steps } from '@repo/design-system/ui/web/steps';
 import { Switch } from '@repo/design-system/ui/web/switch';
@@ -347,6 +359,58 @@ test('web timeline exposes event labels and hides decorative rail elements', asy
         yield* play
           .expect(HtmlLocator.role('listitem', { name: 'Rejected, Invalid file.' }))
           .toExist();
+      }),
+    ).pipe(Effect.provide(Layer.mergeAll(TestHost.layer()))),
+  );
+});
+
+const SidebarLayoutFixture = Html.component({
+  name: 'WebSidebarLayoutFixture',
+  model: Schema.Struct({ section: Schema.String }),
+  message: UiSchema.TaggedEnum({ Picked: { section: Schema.String } }),
+}).make({
+  init: () => ({ section: 'workflows' }),
+  update: { Picked: ($, { section }) => $.evolve({ section }) },
+  view: (h, model) =>
+    SidebarLayout(h, { variant: 'inset' }).children(
+      Sidebar(h, { variant: 'inset' }).children(
+        SidebarHeader(h).children(SidebarTitle(h).children('Factory')),
+        SidebarContent(h).children(
+          SidebarItem(h, {
+            key: 'workflows',
+            label: 'Workflows',
+            active: model.section === 'workflows',
+            onPress: { _tag: 'Picked', section: 'workflows' },
+          }),
+          SidebarItem(h, {
+            key: 'runs',
+            label: 'Runs',
+            active: model.section === 'runs',
+            onPress: { _tag: 'Picked', section: 'runs' },
+          }),
+        ),
+        SidebarFooter(h).children('Box ready'),
+      ),
+      SidebarInset(h, { variant: 'inset' }).children(
+        SidebarInsetHeader(h).children(model.section),
+        SidebarInsetContent(h).children(`Content for ${model.section}`),
+      ),
+    ),
+});
+
+test('web sidebar inset layout renders independent sidebar and inset landmarks and switches sections', async () => {
+  await Effect.runPromise(
+    Effect.scoped(
+      Effect.gen(function* () {
+        const play = yield* HtmlPlay.make(SidebarLayoutFixture, {});
+        yield* play.expect(HtmlLocator.role('complementary')).toExist();
+        yield* play.expect(HtmlLocator.role('main')).toExist();
+        yield* play.expect(Locator.text('Content for workflows')).toExist();
+        yield* play.click(HtmlLocator.role('button', { name: 'Runs' }));
+        yield* play.expect(Locator.text('Content for runs')).toExist();
+        expect(
+          play.root.get(HtmlLocator.role('button', { name: 'Runs' })).attrs?.['aria-current'],
+        ).toBe('page');
       }),
     ).pipe(Effect.provide(Layer.mergeAll(TestHost.layer()))),
   );

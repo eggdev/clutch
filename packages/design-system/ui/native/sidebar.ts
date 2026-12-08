@@ -7,11 +7,22 @@ import type { SidebarGroupLabelOptions } from '@repo/design-system/ui/options';
 import type {
   SidebarClassOptions,
   SidebarGroupOptions,
+  SidebarInsetOptions,
   SidebarItemOptions,
+  SidebarLayoutOptions,
   SidebarOptions,
 } from '@repo/design-system/ui/sidebar-options';
 
-/** The sidebar's root: 16rem wide, 4rem when `collapsed`. */
+/** Fixed-height viewport shell pairing a `Sidebar` with an independently scrollable `SidebarInset`. */
+export const SidebarLayout = <M>(h: ThemedH<M>, options: SidebarLayoutOptions = {}) => {
+  const s = sidebar(h.reads.theme);
+  return h.view.style({
+    ...s.layout.view,
+    ...(options.variant === 'inset' ? s.layoutInset.view : {}),
+  });
+};
+
+/** The sidebar's root: 15rem wide, 4rem when `collapsed`. */
 export const Sidebar = <M>(h: ThemedH<M>, options: SidebarOptions = {}) => {
   const s = sidebar(h.reads.theme);
   return h.view
@@ -20,6 +31,7 @@ export const Sidebar = <M>(h: ThemedH<M>, options: SidebarOptions = {}) => {
     })
     .style({
       ...s.root.view,
+      ...(options.variant === 'inset' ? s.rootInset.view : {}),
       ...(options.collapsed ? s.collapsed.view : {}),
       ...(options.framed ? s.framed.view : {}),
     });
@@ -35,10 +47,27 @@ export const SidebarTitle = <M>(h: ThemedH<M>, _options: SidebarClassOptions = {
 };
 
 export const SidebarContent = <M>(h: ThemedH<M>, _options: SidebarClassOptions = {}) =>
-  h.view.style(sidebar(h.reads.theme).content.view);
+  h.scroll.style(sidebar(h.reads.theme).content.view);
 
 export const SidebarFooter = <M>(h: ThemedH<M>, _options: SidebarClassOptions = {}) =>
   h.view.style(sidebar(h.reads.theme).footer.view);
+
+/** The main content container beside `Sidebar`, locked to viewport height with its own scroll region. */
+export const SidebarInset = <M>(h: ThemedH<M>, options: SidebarInsetOptions = {}) => {
+  const s = sidebar(h.reads.theme);
+  return h.view.style({
+    ...s.inset.view,
+    ...(options.variant === 'inset' ? s.insetFramed.view : {}),
+  });
+};
+
+/** Pinned top header bar inside `SidebarInset`. */
+export const SidebarInsetHeader = <M>(h: ThemedH<M>, _options: SidebarClassOptions = {}) =>
+  h.view.style(sidebar(h.reads.theme).insetHeader.view);
+
+/** Independently scrollable content area inside `SidebarInset`. */
+export const SidebarInsetContent = <M>(h: ThemedH<M>, _options: SidebarClassOptions = {}) =>
+  h.scroll.style(sidebar(h.reads.theme).insetContent.view);
 
 export const SidebarGroup = <M>(h: ThemedH<M>, options: SidebarGroupOptions = {}) => {
   const s = sidebar(h.reads.theme);
