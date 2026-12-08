@@ -22,7 +22,7 @@ import { countLabel, current, notes, press, typed } from '@/src/proposals/notes-
 export type State = 'list' | 'empty' | 'loading' | 'error';
 
 /** The count badge shows only what the screen can prove: nothing while loading or failed. */
-export const shownCount = (state: State) => {
+const shownCount = (state: State) => {
   if (state === 'list') {
     return notes.length;
   }
