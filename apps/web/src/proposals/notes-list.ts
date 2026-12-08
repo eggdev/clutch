@@ -49,7 +49,12 @@ const listStates: ReadonlyArray<FrameSpec> = [
 const pick = <T extends string>(frame: string, ids: ReadonlyArray<T>, fallback: T): T =>
   ids.find((id) => id === frame) ?? fallback;
 const stateFrames: ReadonlyArray<State & TodayState> = ['list', 'empty', 'loading', 'error'];
-const composerFrames: ReadonlyArray<ComposerFrame> = [...stateFrames, 'browse', 'note'];
+const composerFrames: ReadonlyArray<ComposerFrame> = [
+  ...stateFrames,
+  'browse',
+  'browse-none',
+  'note',
+];
 const railFrames: ReadonlyArray<RailFrame> = [...stateFrames, 'outside'];
 const overviewFrames: ReadonlyArray<OverviewFrame> = [
   'list',
@@ -104,7 +109,11 @@ const directions: ReadonlyArray<Direction> = [
     rows: [
       both('list'),
       both('note', 'Note open, '),
-      [...listStates, ['Browse spaces', 'phone', 'browse']],
+      [
+        ...listStates,
+        ['Browse spaces', 'phone', 'browse'],
+        ['Browse, none left', 'phone', 'browse-none'],
+      ],
     ],
     render: (h, width, frame) => composerDirection(h, width, pick(frame, composerFrames, 'list')),
   },

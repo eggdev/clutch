@@ -55,6 +55,7 @@ export const item = (t: NativePalette) =>
         lineHeight: nativeMetrics.spacing * 4.8125,
       },
     },
+    titleWrap: { view: {}, text: {} },
     subtitle: {
       view: {},
       text: {

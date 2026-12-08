@@ -71,6 +71,7 @@ export const item = stylex.create({
     fontWeight: weight.medium,
     lineHeight: 'calc(var(--spacing) * 4.8125)',
   },
+  titleWrap: { overflow: 'visible', textOverflow: 'clip', whiteSpace: 'normal' },
   subtitle: {
     overflow: 'hidden',
     textOverflow: 'ellipsis',
@@ -100,5 +101,6 @@ export const itemNative = {
   interactive: { backgroundColor: null },
   disabled: { pointerEvents: null },
   title: { overflow: null, textOverflow: null, whiteSpace: null },
+  titleWrap: { overflow: null, textOverflow: null, whiteSpace: null },
   subtitle: { overflow: null, textOverflow: null, whiteSpace: null },
 } as const;

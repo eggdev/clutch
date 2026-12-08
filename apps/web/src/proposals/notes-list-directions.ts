@@ -19,7 +19,9 @@ import {
 } from '@repo/design-system/ui/web/breadcrumb';
 import { Button } from '@repo/design-system/ui/web/button';
 import { DropdownMenu } from '@repo/design-system/ui/web/dropdown-menu';
+import { Empty } from '@repo/design-system/ui/web/empty';
 import { Field } from '@repo/design-system/ui/web/field';
+import { Icon } from '@repo/design-system/ui/web/icon';
 import { Item, ItemList } from '@repo/design-system/ui/web/item';
 import { Label } from '@repo/design-system/ui/web/label';
 import { Screen } from '@repo/design-system/ui/web/screen';
@@ -66,7 +68,7 @@ function title(h: ProposalH, text: string, state?: State) {
       : h.span.attr('aria-hidden', 'true').class('inline-block h-4.5 w-12');
   };
   return h.div
-    .class('flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3 gap-y-1')
+    .class('flex min-w-0 flex-1 flex-col gap-1')
     .children(
       h.h1
         .class('min-w-0 text-heading font-semibold tracking-heading break-words text-fg')
@@ -203,7 +205,6 @@ function spaceSwitcher(h: ProposalH) {
       variant: 'ghost',
       size: 'sm',
       icon: ChevronsUpDown,
-      className: '-ms-3',
     }),
     nodes: [
       menuRadioGroup(
@@ -223,7 +224,7 @@ function spaceSwitcher(h: ProposalH) {
 }
 
 /** B's frames: the list states, browsing other spaces, and one note open. */
-export type ComposerFrame = State | 'browse' | 'note';
+export type ComposerFrame = State | 'browse' | 'browse-none' | 'note';
 
 const back = (h: ProposalH) =>
   Button(h, {
@@ -244,21 +245,26 @@ const join = (h: ProposalH, candidate: Space) =>
     onPress: press,
   });
 
-function browse(h: ProposalH) {
-  return Screen(h).children(
-    back(h),
-    title(h, 'Other spaces'),
-    ItemList(h, { className: '-mx-4' }).children(
-      others.map((candidate) =>
-        Item(h, {
-          title: candidate.name,
-          subtitle: countLabel(candidate.notes),
-          interactive: false,
-          trailing: join(h, candidate),
-        }).key(candidate.id),
-      ),
-    ),
-  );
+/** `none` is a member of every space: nothing is left to join. */
+function browse(h: ProposalH, none: boolean) {
+  const body = none
+    ? Empty(h, {
+        icon: Icon(h, { icon: Hash, size: 24 }),
+        title: 'You are in every space',
+        description: 'A new space starts with no notes, and anyone in the workspace can join it.',
+        action: Button(h, { label: 'New space', variant: 'primary', size: 'sm', onPress: press }),
+      })
+    : ItemList(h, { className: '-mx-4' }).children(
+        others.map((candidate) =>
+          Item(h, {
+            title: candidate.name,
+            subtitle: countLabel(candidate.notes),
+            interactive: false,
+            trailing: join(h, candidate),
+          }).key(candidate.id),
+        ),
+      );
+  return Screen(h).children(back(h), title(h, 'Other spaces'), body);
 }
 
 function openNote(h: ProposalH, width: Width) {
@@ -288,8 +294,8 @@ function openNote(h: ProposalH, width: Width) {
 }
 
 export function composerDirection(h: ProposalH, width: Width, frame: ComposerFrame = 'list') {
-  if (frame === 'browse') {
-    return shell(h, width, 'Notes', browse(h));
+  if (frame === 'browse' || frame === 'browse-none') {
+    return shell(h, width, 'Notes', browse(h, frame === 'browse-none'));
   }
   if (frame === 'note') {
     return shell(h, width, 'Notes', openNote(h, width));
@@ -300,9 +306,12 @@ export function composerDirection(h: ProposalH, width: Width, frame: ComposerFra
     frame === 'list'
       ? ItemList(h, { className: '-mx-4' }).children(
           notes.map((note) =>
-            Item(h, { title: note.title, subtitle: `Edited ${note.edited}`, onPress: press }).key(
-              note.id,
-            ),
+            Item(h, {
+              title: note.title,
+              wrap: true,
+              subtitle: `Edited ${note.edited}`,
+              onPress: press,
+            }).key(note.id),
           ),
         )
       : notesBody(h, frame, 'items'),
