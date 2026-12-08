@@ -236,3 +236,17 @@ test('a screen name with a dot segment, another head or the wrong depth is not a
     expect(shotOf(folder, file)).toBeNull();
   }
 });
+
+test('the prompt says the set is incomplete even when the caps drop every screen', () => {
+  const prompt = craftPrompt({
+    visible: ['features/notes/web/notes-screen.ts'],
+    screens: [],
+    design: '',
+    dropped: 2,
+    evidence: 'none',
+  });
+  expect(prompt).toContain(
+    'left out all 2 head screen(s), so judge the craft from the diff alone, and say in the summary that the screens were not read.',
+  );
+  expect(prompt).not.toContain('Do not report the missing screens');
+});
