@@ -43,7 +43,7 @@ function spaceItem(h: ProposalH, candidate: Space) {
     ? Item(h, {
         title: candidate.name,
         wrap: true,
-        subtitle: candidate.latest,
+        subtitle: candidate.notes === 0 ? 'No notes yet' : candidate.latest,
         trailing: h.span
           .class('flex items-center gap-2 text-caption text-fg-muted tabular-nums')
           .children(countLabel(candidate.notes), Icon(h, { icon: ChevronRight, size: 16 })),

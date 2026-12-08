@@ -230,17 +230,27 @@ export const join = (h: ProposalH, candidate: Space) =>
 /** Everyone is in General, and no one can leave it, so it offers no "Leave". */
 export const canLeave = (space: Space) => space.id !== 'general';
 
-/** A space the member has not joined: "Join space" leads, and a note stands in for the notes. */
-export function notJoined(h: ProposalH, space: Space) {
-  return [
-    titleRow(
-      h,
-      title(h, space.name),
-      Button(h, { label: 'Join space', variant: 'primary', size: 'sm', onPress: press }),
-    ),
-    Alert(h, {
-      size: 'sm',
-      description: 'You are not in this space. Join it to see and add notes.',
-    }),
-  ];
+/**
+ * A space the member has not joined: "Join space" leads, and a note stands in
+ * for the notes. With `titleAction`, such as B's switcher, the title row keeps
+ * that way out, and "Join space" sits under the note.
+ */
+export function notJoined(h: ProposalH, space: Space, titleAction?: Content) {
+  const joinSpace = Button(h, {
+    label: 'Join space',
+    variant: 'primary',
+    size: 'sm',
+    onPress: press,
+  });
+  const note = Alert(h, {
+    size: 'sm',
+    description: 'You are not in this space. Join it to see and add notes.',
+  });
+  return titleAction === undefined
+    ? [titleRow(h, title(h, space.name), joinSpace), note]
+    : [
+        titleRow(h, title(h, space.name), titleAction),
+        note,
+        h.div.class('flex').children(joinSpace),
+      ];
 }

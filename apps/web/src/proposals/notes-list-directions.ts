@@ -220,6 +220,7 @@ function openNote(h: ProposalH, width: Width) {
   const id = `b-note-${width}`;
   return Screen(h).children(
     back(h),
+    title(h, 'Note'),
     h.div.class('flex flex-col gap-1').children(
       Field(h, {
         label: 'Title',
@@ -249,7 +250,7 @@ export function composerDirection(h: ProposalH, width: Width, frame: ComposerFra
     return shell(h, width, 'Notes', openNote(h, width));
   }
   if (frame === 'outside') {
-    return shell(h, width, 'Notes', Screen(h).children(...notJoined(h, outside)));
+    return shell(h, width, 'Notes', Screen(h).children(...notJoined(h, outside, spaceSwitcher(h))));
   }
   const state: State = frame === 'rejected' ? 'list' : frame;
   const screen = Screen(h).children(

@@ -54,9 +54,9 @@ export const spaces: ReadonlyArray<Space> = [
   {
     id: 'design-system',
     name: 'Design reviews for the shared component library and the new settings pages',
-    notes: 1,
+    notes: 0,
     member: true,
-    latest: 'Agenda for Thursday',
+    latest: '',
   },
   { id: 'hiring', name: 'Support hiring', notes: 2, member: false, latest: 'Interview loop' },
 ];
