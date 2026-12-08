@@ -76,6 +76,12 @@ export const SidebarItem = <M>(h: Html.H<M>, options: SidebarItemOptions<M>) => 
       : null,
     collapsed
       ? null
-      : h.span.key('label').class(stylex.props(sidebar.itemLabel).className).children(label),
+      : h.span
+          .key('label')
+          .class(
+            stylex.props(sidebar.itemLabel, options.wrap === true && sidebar.itemLabelWrap)
+              .className,
+          )
+          .children(label),
   );
 };

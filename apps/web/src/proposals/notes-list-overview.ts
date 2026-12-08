@@ -33,6 +33,7 @@ function spaceItem(h: ProposalH, candidate: Space) {
   return candidate.member
     ? Item(h, {
         title: candidate.name,
+        wrap: true,
         subtitle: candidate.latest,
         trailing: h.span
           .class('flex items-center gap-2 text-caption text-fg-muted tabular-nums')

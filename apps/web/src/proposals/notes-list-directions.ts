@@ -61,6 +61,7 @@ function rail(h: ProposalH, here: Space) {
             key: candidate.id,
             icon: Hash,
             label: candidate.name,
+            wrap: true,
             active: candidate.id === here.id,
             onPress: press,
           }),

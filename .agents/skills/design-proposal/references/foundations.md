@@ -89,7 +89,10 @@ line on every direction, at phone and desktop width.
   empty and error each have a look. Loading is a `Skeleton` in the shape of
   the content when the layout would shift, never a bare "Loading…" line.
   Because: an undesigned state is the one a user meets when something goes
-  wrong.
+  wrong. In a proposal, check the screen's own states: default, empty,
+  loading, error, a refused write and no access. A secondary flow, such as a
+  create form, belongs to the Spec after adoption, so report it as "Spec"
+  rather than as a missing frame.
 - **Errors carry three signals.** A border color, an icon and text. Because:
   color alone fails a color-blind user.
 

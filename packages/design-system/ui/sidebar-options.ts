@@ -21,6 +21,8 @@ export type SidebarItemOptions<M> = SidebarClassOptions & {
   readonly icon?: IconOptions['icon'] | undefined;
   /** The visible label, and the accessible name when the sidebar is collapsed. */
   readonly label: string;
+  /** The label wraps onto more lines instead of ending in an ellipsis, for names that start the same. */
+  readonly wrap?: boolean | undefined;
   readonly active?: boolean | undefined;
   readonly collapsed?: boolean | undefined;
   readonly onPress?: M | undefined;

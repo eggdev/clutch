@@ -51,6 +51,13 @@ export const spaces: ReadonlyArray<Space> = [
     member: true,
     latest: 'Settings page: second pass on empty states',
   },
+  {
+    id: 'design-system',
+    name: 'Design reviews for the shared component library and the new settings pages',
+    notes: 1,
+    member: true,
+    latest: 'Agenda for Thursday',
+  },
   { id: 'hiring', name: 'Support hiring', notes: 2, member: false, latest: 'Interview loop' },
 ];
 export const current = spaces[1] ?? {
@@ -61,7 +68,7 @@ export const current = spaces[1] ?? {
   latest: '',
 };
 /** The space you are not in, for the "not joined" state. */
-export const outside = spaces[3] ?? {
+export const outside = spaces[4] ?? {
   id: 'hiring',
   name: 'Support hiring',
   notes: 2,

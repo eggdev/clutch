@@ -126,4 +126,5 @@ export const sidebar = (t: NativePalette) =>
     },
     itemIcon: { view: { flexDirection: 'row' }, text: {} },
     itemLabel: { view: { minWidth: 0 }, text: {} },
+    itemLabelWrap: { view: {}, text: {} },
   }) as const;

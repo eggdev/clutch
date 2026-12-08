@@ -51,7 +51,9 @@ export function composer(h: ProposalH, id: string, rejected = false) {
   if (!rejected) {
     return row;
   }
+  // The alert sits under the row, so the field and its button stay under the thumb.
   return h.div.class('flex flex-col gap-3').children(
+    row,
     Alert(h, {
       variant: 'destructive',
       size: 'sm',
@@ -60,11 +62,10 @@ export function composer(h: ProposalH, id: string, rejected = false) {
       description:
         'Check your connection, then press Add note again. Your text is still in the field.',
     }),
-    row,
   );
 }
 
-/** One 44px target holds rename, move and delete, with delete last after a separator. */
+/** One 44px target holds rename and delete, with delete last after a separator. */
 function noteMenu(h: ProposalH, note: Note) {
   return DropdownMenu(h, {
     key: `menu-${note.id}`,
@@ -76,7 +77,6 @@ function noteMenu(h: ProposalH, note: Note) {
     }).children(Icon(h, { icon: Ellipsis, size: 16 })),
     nodes: [
       menuItem({ value: 'rename', onSelect: () => press }, 'Rename'),
-      menuItem({ value: 'move', onSelect: () => press }, 'Move to space'),
       menuSeparator(),
       menuItem({ value: 'delete', destructive: true, onSelect: () => press }, 'Delete note'),
     ],

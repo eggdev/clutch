@@ -77,10 +77,14 @@ while it waits.
    value, no one-off component. A direction that needs a new component says
    so in the record. So adoption is "move the code into the feature", not a
    rewrite.
-5. **Design every state.** Each direction shows its default with realistic
-   data (real names, a long value, a large count, never lorem), its empty
-   state, its loading state and its error state. A state the direction does
-   not show is a state the build will guess.
+5. **Design every state of the screen.** Each direction shows its default
+   with realistic data (real names, a long value, a large count, never
+   lorem), its empty, loading and error states, a write the server refuses,
+   and any state where the user lacks access. A state the direction does not
+   show is a state the build will guess. A secondary flow that the screen
+   opens, such as a create form or a rename, is not a frame: the Spec lists
+   it after adoption. Because: the owner chooses from the main screen, and
+   each extra frame makes the choice harder.
 6. **Render the choosing view.** See [the choosing view](#the-choosing-view).
 7. **Run the foundations review.** Follow
    [the foundations review](./references/foundations.md): a fresh reviewer

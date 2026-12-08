@@ -114,6 +114,7 @@ export const sidebar = stylex.create({
     textOverflow: 'ellipsis',
     whiteSpace: 'nowrap',
   },
+  itemLabelWrap: { overflow: 'visible', textOverflow: 'clip', whiteSpace: 'normal' },
 });
 
 /**
@@ -126,4 +127,5 @@ export const sidebarNative = {
   content: { overflowY: null },
   itemActive: { backgroundColor: null },
   itemLabel: { textOverflow: null, whiteSpace: null, overflow: null },
+  itemLabelWrap: { textOverflow: null, whiteSpace: null, overflow: null },
 } as const;
