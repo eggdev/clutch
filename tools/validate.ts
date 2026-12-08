@@ -35,8 +35,6 @@ export const validateTargets = [
  * docs/contributing/setup/checks.md#observed-checks.
  */
 export const observedTargets: Array<string> = [
-  'check-design-tokens',
-  'check-design-system',
   'check-proofs',
   'check-sentences',
   'check-terms',

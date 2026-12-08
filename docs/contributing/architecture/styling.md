@@ -16,6 +16,48 @@ Locked tags use the information foreground, and downward stat-card changes use
 the error foreground. Success and warning notifications retain their status hues
 with darker tinted backgrounds so the receipt action remains readable. Keep the source primary fill (`#5e6ad2`) on filled buttons.
 
+## Theme roles
+
+`bun run tokens` writes `ui/theme-roles.json` from theme.css: each role of the
+`@theme` blocks by Tailwind namespace, its value, every variable, and the
+native palette and sizes. The class and style lint read it, so neither keeps a
+list of its own. Mark a role deprecated with a comment on its line or the line
+above, such as `/* @deprecated use surface */`. The lint then names `surface`
+in its place.
+
+Two colors are close enough to be one role within 0.02 in OKLCH lightness
+and chroma and 10 degrees of hue. Below 0.02 chroma, any hue counts. Two sizes
+are one role within 1px. The lint names a role for a raw color only within
+that threshold.
+
+The native palette is the variable of each color role of `@theme inline`,
+plus the native-only colors that `tools/design-tokens.ts` lists. A new role
+reaches native on the next `bun run tokens`.
+
+## Component metadata
+
+Each component module has a `<name>.meta.ts`. It sits next to the component,
+or next to the `web/` and `native/` folders when both hosts share the module
+name. It exports one `const` for each component it describes, with
+`satisfies ComponentMeta` from
+[`component-meta.ts`](../../../packages/design-system/ui/component-meta.ts). A
+component with no meta of its own follows the first meta of its module.
+
+| Field                             | Read by                                                                                               |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `whenNotToUse`                    | Agents, and each restyle message names its `instead`                                                  |
+| `limits.maxLabelChars`            | `repo-components/max-label-chars`                                                                     |
+| `limits.maxPerView`               | `repo-components/max-per-view`. `value` takes a list, and `or` counts another prop, such as a synonym |
+| `replaces`                        | `repo-components/design-system-only`                                                                  |
+| `allowedClasses`, `allowedStyles` | `repo-components/no-restyle`. Layout is always allowed                                                |
+| `aliases`, `example`              | Agents                                                                                                |
+
+Every value is a literal, because
+[`check-design-system`](../setup/checks.md#design-system) reads the file as
+data. It writes the fields the lint reads into `.clutch/design-system.json`,
+so run it after editing a meta. The Components section of DESIGN.md names the
+folders that hold the system and the modules outside it.
+
 ## Typography
 
 Font assets and build requirements live in the
@@ -26,7 +68,7 @@ device because iOS may clip it even when web typography looks right.
 ## Views
 
 The [shared options](../../../packages/design-system/ui/options.ts) and
-[parity check](../../../tools/check-design-system.ts) define the platform
+[parity check](../../../tools/design-system/parity.ts) define the platform
 contract. Change the wrapper when a product needs a new control state.
 
 Native owns the safe areas in two places. The app root draws the themed

@@ -66,12 +66,12 @@ Claude Code and Codex run the same hook scripts while an agent works. The
 scripts are in `.agents/hooks/`, and their logic is in `tools/agent-hooks/`.
 `.claude/settings.json` and `.codex/hooks.json` call them.
 
-| Hook                | Runs                                            | Does                                                                                                                                                                                                                                                                                               |
-| ------------------- | ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `guard-guardrails`  | Before an edit                                  | Asks a person before an edit to a guardrail file                                                                                                                                                                                                                                                   |
-| `guard-dev-servers` | Before a shell command or a simulator tool call | Refuses a command that starts a dev server, a simulator or a native build directly. Refuses a direct `gh pr merge`, `gh stack merge` or merge API call, and names `bun run pr merge`. Hints at the `bun run pr` command that replaces a raw `gh pr checks` or `gh run view --log`, and lets it run |
-| `after-edit`        | After an edit                                   | Lints the edited files, and sends each problem back to the agent                                                                                                                                                                                                                                   |
-| `end-of-turn`       | When the agent ends its turn                    | Runs the typecheck, the lint and the repository checks on a changed tree                                                                                                                                                                                                                           |
+| Hook                | Runs                                                   | Does                                                                                                                                                                                                                                                                                               |
+| ------------------- | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `guard-guardrails`  | Before an edit                                         | Asks a person before an edit to a guardrail file                                                                                                                                                                                                                                                   |
+| `guard-dev-servers` | Before a shell command or a simulator tool call        | Refuses a command that starts a dev server, a simulator or a native build directly. Refuses a direct `gh pr merge`, `gh stack merge` or merge API call, and names `bun run pr merge`. Hints at the `bun run pr` command that replaces a raw `gh pr checks` or `gh run view --log`, and lets it run |
+| `after-edit`        | After an edit                                          | Runs the design-system validator on an edited design file, lints the edited files, and sends each problem back to the agent                                                                                                                                                                        |
+| `end-of-turn`       | When the agent or a Claude Code subagent ends its turn | Runs the typecheck, the lint and the repository checks on a changed tree                                                                                                                                                                                                                           |
 
 A guardrail file configures a check, a lint rule, a budget or an agent hook.
 [`tools/guardrail-files.json`](../../tools/guardrail-files.json) lists them.
@@ -91,7 +91,7 @@ so the hook never loops.
 Codex runs a project hook only after you trust it. Open `/hooks` in Codex,
 and trust each hook once.
 
-`check-agent-hooks` fails when the two configs run different hooks. It also
+`check-agent-hooks` fails when the two configs run different hooks. Codex has no subagent stop, so `SubagentStop` is the one hook that only Claude Code registers. It also
 fails when `.github/CODEOWNERS` drifts from the one-way-door tier of
 `.clutch/risk.yaml`.
 `mise exec -- bun tools/codeowners.ts --write` regenerates it.
