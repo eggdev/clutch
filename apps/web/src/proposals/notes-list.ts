@@ -49,6 +49,7 @@ const composerFrames: ReadonlyArray<ComposerFrame> = [
   'browse-none',
   'note',
   'rejected',
+  'outside',
 ];
 const railFrames: ReadonlyArray<RailFrame> = [...stateFrames, 'outside', 'rejected'];
 const overviewFrames: ReadonlyArray<OverviewFrame> = [
@@ -58,6 +59,7 @@ const overviewFrames: ReadonlyArray<OverviewFrame> = [
   'space',
   'space-empty',
   'space-rejected',
+  'space-outside',
 ];
 
 const recommended = 'a';
@@ -111,6 +113,7 @@ const directions: ReadonlyArray<Direction> = [
       [
         ...listStates,
         ['Not saved', 'phone', 'rejected'],
+        ['Not joined', 'phone', 'outside'],
         ['Browse spaces', 'phone', 'browse'],
         ['Browse, none left', 'phone', 'browse-none'],
       ],
@@ -139,6 +142,7 @@ const directions: ReadonlyArray<Direction> = [
         ['Overview error', 'phone', 'error'],
         ['Empty space', 'phone', 'space-empty'],
         ['Not saved', 'phone', 'space-rejected'],
+        ['Not joined', 'phone', 'space-outside'],
       ],
     ],
     render: (h, width, frame) => overviewDirection(h, width, pick(frame, overviewFrames, 'list')),

@@ -8,7 +8,6 @@ import {
   menuRadioItem,
   menuSeparator,
 } from '@repo/design-system/ui/menu-nodes';
-import { Alert } from '@repo/design-system/ui/web/alert';
 import { Button } from '@repo/design-system/ui/web/button';
 import { DropdownMenu } from '@repo/design-system/ui/web/dropdown-menu';
 import { Empty } from '@repo/design-system/ui/web/empty';
@@ -24,17 +23,17 @@ import { Textarea } from '@repo/design-system/ui/web/textarea';
 import { ChevronLeft, ChevronsUpDown, Hash, Plus } from 'lucide';
 
 import type { ProposalH, Space, Width } from '@/src/proposals/notes-list-parts';
-import {
-  countLabel,
-  current,
-  notes,
-  outside,
-  press,
-  shell,
-  spaces,
-} from '@/src/proposals/notes-list-parts';
+import { current, notes, outside, press, shell, spaces } from '@/src/proposals/notes-list-parts';
 import type { State } from '@/src/proposals/notes-list-states';
-import { composer, join, notesBody, title, titleRow } from '@/src/proposals/notes-list-states';
+import {
+  canLeave,
+  composer,
+  join,
+  notJoined,
+  notesBody,
+  title,
+  titleRow,
+} from '@/src/proposals/notes-list-states';
 
 const newSpace = (h: ProposalH, className?: string) =>
   Button(h, {
@@ -119,22 +118,13 @@ export function railDirection(h: ProposalH, width: Width, frame: RailFrame = 'li
   const state: State = frame === 'outside' || frame === 'rejected' ? 'list' : frame;
   const main =
     frame === 'outside'
-      ? [
-          titleRow(
-            h,
-            title(h, here.name),
-            Button(h, { label: 'Join space', variant: 'primary', size: 'sm', onPress: press }),
-          ),
-          Alert(h, {
-            size: 'sm',
-            description: 'You are not in this space. Join it to see and add notes.',
-          }),
-        ]
+      ? notJoined(h, here)
       : [
           titleRow(
             h,
             title(h, here.name, state),
-            Button(h, { label: 'Leave space', variant: 'ghost', size: 'sm', onPress: press }),
+            canLeave(here) &&
+              Button(h, { label: 'Leave space', variant: 'ghost', size: 'sm', onPress: press }),
           ),
           composer(h, `a-${width}-${frame}`, frame === 'rejected'),
           notesBody(h, state),
@@ -156,7 +146,7 @@ export function railDirection(h: ProposalH, width: Width, frame: RailFrame = 'li
 
 /** B: capture is the job, so the composer leads and spaces step back into a menu. */
 function spaceSwitcher(h: ProposalH) {
-  return DropdownMenu(h, {
+  return DropdownMenu<typeof press>(h, {
     key: 'space-switcher',
     align: 'end',
     trigger: Button(h, {
@@ -173,17 +163,22 @@ function spaceSwitcher(h: ProposalH) {
       menuSeparator(),
       menuItem({ value: 'browse', onSelect: () => press }, 'Browse other spaces'),
       menuItem({ value: 'new', onSelect: () => press }, 'New space'),
-      menuSeparator(),
-      menuItem(
-        { value: 'leave', destructive: true, onSelect: () => press },
-        `Leave ${current.name}`,
-      ),
+      // Leave comes last and set apart, for any space but General.
+      ...(canLeave(current)
+        ? [
+            menuSeparator<typeof press>(),
+            menuItem<typeof press>(
+              { value: 'leave', destructive: true, onSelect: () => press },
+              `Leave ${current.name}`,
+            ),
+          ]
+        : []),
     ],
   });
 }
 
 /** B's frames: the list states, browsing other spaces, and one note open. */
-export type ComposerFrame = State | 'browse' | 'browse-none' | 'note' | 'rejected';
+export type ComposerFrame = State | 'browse' | 'browse-none' | 'note' | 'rejected' | 'outside';
 
 /** Mid-phrase, "Yesterday" is lower case. A weekday keeps its capital. */
 const editedLabel = (edited: string) => (edited === 'Yesterday' ? 'yesterday' : edited);
@@ -211,7 +206,7 @@ function browse(h: ProposalH, none: boolean) {
         others.map((candidate) =>
           Item(h, {
             title: candidate.name,
-            subtitle: countLabel(candidate.notes),
+            wrap: true,
             interactive: false,
             trailing: join(h, candidate),
           }).key(candidate.id),
@@ -252,6 +247,9 @@ export function composerDirection(h: ProposalH, width: Width, frame: ComposerFra
   }
   if (frame === 'note') {
     return shell(h, width, 'Notes', openNote(h, width));
+  }
+  if (frame === 'outside') {
+    return shell(h, width, 'Notes', Screen(h).children(...notJoined(h, outside)));
   }
   const state: State = frame === 'rejected' ? 'list' : frame;
   const screen = Screen(h).children(

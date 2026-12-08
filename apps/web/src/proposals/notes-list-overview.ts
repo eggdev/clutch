@@ -17,13 +17,22 @@ import { Screen } from '@repo/design-system/ui/web/screen';
 import { ChevronRight, Plus } from 'lucide';
 
 import type { ProposalH, Space, Width } from '@/src/proposals/notes-list-parts';
-import { countLabel, current, press, shell, spaces } from '@/src/proposals/notes-list-parts';
+import {
+  countLabel,
+  current,
+  outside,
+  press,
+  shell,
+  spaces,
+} from '@/src/proposals/notes-list-parts';
 import type { State } from '@/src/proposals/notes-list-states';
 import {
+  canLeave,
   composer,
   failure,
   join,
   loadingRows,
+  notJoined,
   notesBody,
   title,
   titleRow,
@@ -42,6 +51,7 @@ function spaceItem(h: ProposalH, candidate: Space) {
       }).key(candidate.id)
     : Item(h, {
         title: candidate.name,
+        wrap: true,
         subtitle: 'You are not in this space',
         interactive: false,
         trailing: join(h, candidate),
@@ -50,6 +60,7 @@ function spaceItem(h: ProposalH, candidate: Space) {
 
 /** C's frames: the overview in each state, then one space's notes. */
 export type OverviewFrame =
+  | 'space-outside'
   | 'list'
   | 'loading'
   | 'error'
@@ -96,14 +107,34 @@ function spaceScreen(h: ProposalH, width: Width, state: State, rejected = false)
     titleRow(
       h,
       title(h, current.name, state),
-      Button(h, { label: 'Leave space', variant: 'ghost', size: 'sm', onPress: press }),
+      canLeave(current) &&
+        Button(h, { label: 'Leave space', variant: 'ghost', size: 'sm', onPress: press }),
     ),
     composer(h, `c-${width}-${state}-${String(rejected)}`, rejected),
     notesBody(h, state),
   );
 }
 
+/** C's space level for a space the member has not joined, under the same breadcrumb. */
+function outsideScreen(h: ProposalH) {
+  return Screen(h).children(
+    Breadcrumb(h).children(
+      BreadcrumbList(h).children(
+        BreadcrumbItem(h).children(
+          BreadcrumbLink(h, { href: '#spaces', onPress: press }).children('Spaces'),
+        ),
+        BreadcrumbSeparator(h),
+        BreadcrumbItem(h).children(BreadcrumbPage(h).children(outside.name)),
+      ),
+    ),
+    ...notJoined(h, outside),
+  );
+}
+
 export function overviewDirection(h: ProposalH, width: Width, frame: OverviewFrame = 'list') {
+  if (frame === 'space-outside') {
+    return shell(h, width, 'Notes', outsideScreen(h));
+  }
   if (frame === 'space' || frame === 'space-empty' || frame === 'space-rejected') {
     const state: State = frame === 'space-empty' ? 'empty' : 'list';
     return shell(h, width, 'Notes', spaceScreen(h, width, state, frame === 'space-rejected'));

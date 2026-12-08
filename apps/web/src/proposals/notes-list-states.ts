@@ -59,8 +59,7 @@ export function composer(h: ProposalH, id: string, rejected = false) {
       size: 'sm',
       icon: CircleAlert,
       title: 'Could not add the note',
-      description:
-        'Check your connection, then press Add note again. Your text is still in the field.',
+      description: 'Your text is back in the field. Press Add note to try again.',
     }),
   );
 }
@@ -227,3 +226,21 @@ export const join = (h: ProposalH, candidate: Space) =>
     accessibleName: `Join ${candidate.name}`,
     onPress: press,
   });
+
+/** Everyone is in General, and no one can leave it, so it offers no "Leave". */
+export const canLeave = (space: Space) => space.id !== 'general';
+
+/** A space the member has not joined: "Join space" leads, and a note stands in for the notes. */
+export function notJoined(h: ProposalH, space: Space) {
+  return [
+    titleRow(
+      h,
+      title(h, space.name),
+      Button(h, { label: 'Join space', variant: 'primary', size: 'sm', onPress: press }),
+    ),
+    Alert(h, {
+      size: 'sm',
+      description: 'You are not in this space. Join it to see and add notes.',
+    }),
+  ];
+}
