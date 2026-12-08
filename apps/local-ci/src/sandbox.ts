@@ -101,6 +101,12 @@ export function sandboxOptions(options: {
     hostDirs,
     setupScript: setupLines.join('\n'),
     platformTarget: (image: string) => (needsDocker ? image : '-self-hosted'),
+    /**
+     * act's `--bind` mounts the checkout into a job container. A self-hosted job
+     * has no container, and with `--bind` act skips the copy of the checkout into
+     * its host workspace, so every step ran in an empty folder.
+     */
+    actFlags: needsDocker ? ['--bind'] : [],
   };
 }
 let counter = 0;
@@ -315,7 +321,7 @@ async function runAct(request: JobRequest, id: string, run: string, ready: Ready
     ['--workflows', `.github/workflows/${plan.file}`, '--job', job, '--actor', target.actor],
     ['--eventpath', `${home}/lci/event.json`, '--secret-file', `${home}/lci/secrets`],
     ['--var-file', `${home}/lci/vars`, '--artifact-server-path', `${home}/artifacts`],
-    ['--action-offline-mode', '--pull=false', '--bind'],
+    ['--action-offline-mode', '--pull=false', ...sandbox.actFlags],
     ['--env', `GITHUB_RUN_ID=${id}`, '--env', 'GITHUB_RUN_ATTEMPT=1'],
     sandbox.envs,
     plan.labels.flatMap((runsOn) => ['--platform', `${runsOn}=${platform}`]),

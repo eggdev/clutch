@@ -70,6 +70,8 @@ test('non-Docker jobs skip DinD and mount per-repo sticky caches with cache_mode
     cacheBase: '/tmp/lci',
   });
   expect(direct.platformTarget('local-ci-job:1')).toBe('-self-hosted');
+  // With --bind, act leaves a self-hosted job's workspace empty.
+  expect(direct.actFlags).toEqual([]);
   expect(direct.mounts).not.toContain('--privileged');
   expect(direct.setupScript).not.toContain('dockerd');
   expect(direct.hostDirs).toHaveLength(stickyCaches.length);
@@ -96,6 +98,7 @@ test('non-Docker jobs skip DinD and mount per-repo sticky caches with cache_mode
     cacheBase: '/tmp/lci',
   });
   expect(dind.platformTarget('local-ci-job:1')).toBe('local-ci-job:1');
+  expect(dind.actFlags).toEqual(['--bind']);
   expect(dind.mounts).toContain('--privileged');
   expect(dind.setupScript).toContain('dockerd');
   expect(dind.hostDirs).toEqual([]);
