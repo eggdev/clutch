@@ -18,6 +18,10 @@
 
 <!-- For a change that a user can see: flows exercised, platform, seed role and data conditions. Name native/device checks separately from browser checks. Write "None" for a change with no user-visible effect. -->
 
+## Screens
+
+<!-- `bun run pr open` fills this section when the change touches a file that a user can see, and `bun run pr shots <number>` fills it again after a later push. It shows each touched screen at phone and desktop widths, in light and dark, before and after. For a change with no visible effect, replace this comment with one line: `Screens: none (<reason>)`. `bun run pr merge` refuses a visible change with neither. -->
+
 ## One-way doors
 
 <!-- Each copy that outlives the deploy and its recovery path, or "None". See docs/principles/two-way-doors.md. -->

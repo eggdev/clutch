@@ -63,3 +63,18 @@ test('each motion lint message says what to use instead and why', async () => {
   expect(texts.join('\n')).toContain('`transition: margin-left 150ms` sets its own time.');
   expect(texts.join('\n')).toContain('`--speed-slow: 0.4s` is too slow.');
 });
+
+test('reduced motion sets every speed token of the theme to zero, the drawer too', async () => {
+  const css = await Bun.file(
+    path.resolve(import.meta.dir, '../../packages/design-system/ui/theme.css'),
+  ).text();
+  const declared = new Set([...css.matchAll(/--speed-[\w-]+(?=:)/gu)].map((match) => match[0]));
+  const block =
+    /@media \(prefers-reduced-motion: reduce\)\s*\{\s*:root\s*\{([^}]*)\}/u.exec(css)?.[1] ?? '';
+  const reduced = [...block.matchAll(/(--speed-[\w-]+):\s*([^;]+);/gu)];
+  expect(reduced.map((match) => match[1]).toSorted()).toEqual([...declared].toSorted());
+  expect(reduced.filter((match) => !/^0m?s$/u.test(match[2]?.trim() ?? ''))).toEqual([]);
+  // Stylelint also lets the drawer be 0s, so the full-motion value is held here.
+  expect(css.replace(block, '')).toContain('--speed-drawer: 500ms;');
+  expect(await rulesFor(':root { --speed-drawer: 0s; }')).toEqual([]);
+});

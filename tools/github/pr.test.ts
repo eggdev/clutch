@@ -1,6 +1,10 @@
 import { expect, test } from 'bun:test';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 
 import { runPr, usage } from '@tools/github/pr';
+import type { Camera } from '@tools/github/screens-capture';
 import type { Result, Run } from '@tools/github/stack';
 import { allowConsole } from '@tools/testing/console-guard';
 
@@ -311,4 +315,72 @@ test('merge refuses while GitHub wants a review, and names who must review', asy
   await expect(runPr(['merge', '16'], ruleset.run, noWrite, clock)).rejects.toThrow(
     '#16 needs an approving review from @eggdev before it merges.',
   );
+});
+
+test('open captures the screens of a visible change, and puts them on the evidence ref before the push', async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'pr-open-screens-'));
+  try {
+    const body = path.join(dir, 'body.md');
+    await writeFile(
+      body,
+      '## Intent\n\nA change.\n\n## Screens\n\n`bun run pr shots` fills this section.\n',
+    );
+    const png = path.join(dir, 'home-mobile-light.png');
+    // The smallest whole PNG shape: the evidence ref takes nothing else.
+    await writeFile(
+      png,
+      Buffer.from([
+        0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0, 0x49, 0x45, 0x4e, 0x44, 0xae,
+        0x42, 0x60, 0x82,
+      ]),
+    );
+    const ran: Array<string> = [];
+    const camera: Camera = (_root, selected) => {
+      ran.push(...selected.map((journey) => journey.id));
+      return Promise.resolve([
+        { feature: 'notes', name: 'home', width: 'mobile', scheme: 'light', file: png },
+      ]);
+    };
+    const head = 'a'.repeat(40);
+    const gh = fake([
+      trunk,
+      ['git branch --show-current', { out: 'cl-040\n' }],
+      ['git diff --name-only --diff-filter=A', { out: '.changeset/cl-040.md\n' }],
+      ['git diff --name-only origin/main...HEAD', { out: 'features/notes/web/notes-screen.ts\n' }],
+      ['git rev-parse HEAD', { out: `${head}\n` }],
+      ['git merge-base origin/main HEAD', { out: `${'b'.repeat(40)}\n` }],
+      ['gh api repos/{owner}/{repo}/git/ref/', { ok: false }],
+      ['gh api --method POST repos/{owner}/{repo}/git/commits', { out: `${'e'.repeat(40)}\n` }],
+      ['gh repo view --json nameWithOwner', { out: 'acme/shop\n' }],
+      [
+        'gh pr list --state open --head cl-040',
+        { out: '[{"number":41,"baseRefName":"main","url":"u","isDraft":false}]' },
+      ],
+    ]);
+    const open = ['open', '--title', 'feat(notes): show it', '--body-file', body];
+    expect(await runPr(open, gh.run, noWrite, clock, undefined, camera)).toBe(0);
+    expect(ran).toContain('notes-crud');
+    const evidence = gh.calls.findIndex((call) =>
+      call.includes('git/refs -f ref=refs/clutch/screens/cl-040'),
+    );
+    expect(evidence).toBeGreaterThan(-1);
+    expect(evidence).toBeLessThan(gh.calls.indexOf('git push --set-upstream origin HEAD'));
+    const text = await readFile(body, 'utf-8');
+    expect(text).toContain(`<!-- clutch-screens head=${head} evidence=${'e'.repeat(40)} -->`);
+    expect(text).not.toContain('fills this section');
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('pr shots takes one PR number', async () => {
+  const gh = fake([
+    ['git branch --show-current', { out: 'cl-040\n' }],
+    ['gh pr view 41', { ok: false, err: 'no pull requests found' }],
+  ]);
+  await expect(runPr(['shots'], gh.run, noWrite)).rejects.toThrow('Usage: bun run pr');
+  await expect(runPr(['shots', '41'], gh.run, noWrite)).rejects.toThrow(
+    'gh cannot read PR 41: no pull requests found',
+  );
+  expect(usage).toContain('bun run pr shots <number>');
 });

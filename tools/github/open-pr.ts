@@ -1,0 +1,171 @@
+import path from 'node:path';
+
+import { markBranchDone, recordForkPoint } from '@tools/github/branch';
+import { defaultBranch, must, prWithBase, prWithHead, setBody } from '@tools/github/github';
+import { keepScreens, screensOnOpen } from '@tools/github/screens';
+import type { Camera } from '@tools/github/screens-capture';
+import { stackAbove, stackChain } from '@tools/github/stack';
+import type { Run } from '@tools/github/stack';
+import { linkPullRequest, stampTicket } from '@tools/github/ticket';
+import { recordVerification } from '@tools/github/verification-record';
+import type { OpenOptions } from '@tools/github/verification-record';
+import { conventionalProblem } from '@tools/hooks/commit-msg';
+import { bumpOf, changesetDir, changesetText, packageName } from '@tools/release/changeset';
+
+/**
+ * `bun run pr open`: opens the branch's PR ready for review, or replaces the
+ * body of its open PR, and keeps a stacked PR in its linear GitHub stack. See
+ * .agents/skills/deliver/references/pull-requests.md#open-a-pull-request.
+ */
+
+/** Writes a file at a path inside the repository. Tests pass a fake. */
+export type Write = (file: string, text: string) => Promise<void>;
+
+/**
+ * Adds a changeset when the branch has none: its bump comes from the
+ * conventional title, and its summary is the title. Then commits it.
+ */
+async function ensureChangeset(
+  run: Run,
+  write: Write,
+  pr: { root: string; base: string; branch: string; title: string },
+) {
+  const { root, base, branch, title } = pr;
+  const added = await must(run, [
+    'git',
+    'diff',
+    '--name-only',
+    '--diff-filter=A',
+    `origin/${base}...HEAD`,
+    '--',
+    changesetDir,
+  ]);
+  if (
+    added.split('\n').some((file) => file.endsWith('.md') && path.basename(file) !== 'README.md')
+  ) {
+    return;
+  }
+  const file = `${changesetDir}/${branch.replaceAll(/[^\w-]+/gu, '-')}.md`;
+  const bump = bumpOf(title);
+  await write(file, changesetText(await packageName(root), bump, title));
+  await must(run, ['git', 'add', file]);
+  await must(run, [
+    'git',
+    'commit',
+    '--quiet',
+    '--message',
+    `chore(changeset): add a ${bump} changeset for this PR`,
+    // Only the changeset. Anything else that is staged stays staged.
+    '--',
+    file,
+  ]);
+}
+
+/** Opens a new PR as the user, with their `gh` login. */
+async function createPr(
+  run: Run,
+  pr: { branch: string; base: string; title: string; bodyFile: string },
+) {
+  const { branch, base, title, bodyFile } = pr;
+  await must(run, [
+    'gh',
+    'pr',
+    'create',
+    '--base',
+    base,
+    '--head',
+    branch,
+    '--title',
+    title,
+    '--body-file',
+    bodyFile,
+  ]);
+  return prWithHead(run, branch);
+}
+
+/**
+ * Opens the PR, or replaces its body. `usage` is the CLI's usage text, and
+ * `camera` takes the screens of a user-visible change. Returns the exit code.
+ */
+export async function open(
+  run: Run,
+  root: string,
+  options: OpenOptions,
+  tools: { write: Write; camera: Camera; usage: string },
+) {
+  const { title, 'body-file': bodyFile } = options;
+  if (!title || !bodyFile) {
+    throw new Error(`open needs --title and --body-file.\n${tools.usage}`);
+  }
+  const problem = conventionalProblem(title);
+  if (problem) {
+    throw new Error(`The PR title must be a conventional commit. ${problem}`);
+  }
+  const trunk = await defaultBranch(run);
+  const branch = await must(run, ['git', 'branch', '--show-current']);
+  const base = options.base ?? trunk;
+  if (!branch || branch === trunk) {
+    throw new Error(
+      `Switch to the branch for this PR. The current branch is ${branch || 'detached'}.`,
+    );
+  }
+  await recordVerification(run, root, {
+    base,
+    bodyFile,
+    ...(options.unverified === undefined ? {} : { reason: options.unverified }),
+    gate: true,
+  });
+  const ticket = await stampTicket(run, branch, path.resolve(root, bodyFile));
+  await ensureChangeset(run, tools.write, { root, base, branch, title });
+  // The PR's link is known only once the PR exists, so a first open marks the issue done without it.
+  const existing = await prWithHead(run, branch);
+  // Before the push: a merge can come as soon as the checks pass, so the head must already say done.
+  await markBranchDone(run, root, branch, existing?.url);
+  // After the last commit, so the screens name the head that the push sends.
+  await screensOnOpen(run, root, { base, branch, bodyFile, camera: tools.camera });
+  // After a rebase the branch needs a forced push. The lease refuses it when someone else pushed.
+  const push = [
+    'git',
+    'push',
+    '--set-upstream',
+    ...(options.force ? ['--force-with-lease'] : []),
+    'origin',
+    'HEAD',
+  ];
+  const pushed = await run(push, { inherit: true });
+  if (!pushed.ok) {
+    throw new Error(
+      options.force
+        ? 'The push failed. Read the git output above.'
+        : 'The push failed. Read the git output above. When a check failed, fix it. After a rebase of your own branch, run open again with --force.',
+    );
+  }
+  let opened = existing;
+  if (existing) {
+    await keepScreens(run, String(existing.number), path.resolve(root, bodyFile));
+    await setBody(run, String(existing.number), bodyFile);
+  } else {
+    opened = await createPr(run, { branch, base, title, bodyFile });
+  }
+  if (!opened) {
+    throw new Error(`GitHub has no open PR for ${branch} after the create.`);
+  }
+  await linkPullRequest(run, ticket, opened.url);
+  if (base === trunk) {
+    if (opened.isDraft) {
+      await must(run, ['gh', 'pr', 'ready', String(opened.number)]);
+    }
+  } else {
+    await recordForkPoint(run, branch, base);
+    const below = await stackChain(base, trunk, (head) => prWithHead(run, head));
+    // A PR in the middle keeps the PRs above it in the stack.
+    const above = await stackAbove(branch, (head) => prWithBase(run, head));
+    await must(
+      run,
+      ['gh', 'stack', 'link', ...[...below, opened.number, ...above].map(String), '--open'],
+      { inherit: true },
+    );
+  }
+  console.log(opened.url);
+  return 0;
+}

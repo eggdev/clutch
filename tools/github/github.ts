@@ -18,6 +18,20 @@ export async function must(run: Run, command: Array<string>, options?: Parameter
 /** One GitHub CLI call that must succeed. */
 export const gh = (run: Run, ...args: Array<string>) => must(run, ['gh', ...args]);
 
+/** Replaces the body of PR `pr` with the text of `file`. */
+export async function setBody(run: Run, pr: string, file: string) {
+  await must(run, [
+    'gh',
+    'api',
+    '--method',
+    'PATCH',
+    `repos/{owner}/{repo}/pulls/${pr}`,
+    '--field',
+    `body=@${file}`,
+    '--silent',
+  ]);
+}
+
 export function defaultBranch(run: Run) {
   return must(run, [
     'gh',

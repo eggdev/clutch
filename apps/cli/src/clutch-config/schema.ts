@@ -98,6 +98,13 @@ const Input = Schema.Struct({
   ),
   sast: optional(Schema.Literals(['auto', 'codeql', 'semgrep'])),
   verification: optional(Schema.Struct({ gate: Schema.Literals(['off', 'observe', 'enforce']) })),
+  screens: optional(
+    Schema.Struct({
+      gate: optional(Schema.Literals(['off', 'observe', 'enforce'])),
+      paths: optional(Schema.Array(text)),
+      exclude: optional(Schema.Array(text)),
+    }),
+  ),
   bundle: optional(Schema.Struct({ max_modules: positive })),
   pr_size: optional(
     Schema.Struct({

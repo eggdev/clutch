@@ -16,7 +16,10 @@ import { headSha, mergingWithFinding, openPr } from '@tools/github/merge-fake';
 import { runPr } from '@tools/github/pr';
 import type { Result } from '@tools/github/stack';
 
-/** The gate that `pr merge` names on its own: a finished agent review of the head. */
+/**
+ * The gates that `pr merge` names on their own: a finished agent review of
+ * the head, and the screens of a change that a user can see.
+ */
 
 /** An empty local CI state folder, so no test reads this machine's job logs. */
 let stateDir = '';
@@ -130,4 +133,44 @@ test('merge refuses a head whose agent review has a blocking finding', async () 
     'The agent review of a3ad000 has 1 blocking finding(s). Fix each one and push, and local CI reviews the new head.',
   );
   expect(gh.calls.some((call) => call.startsWith('gh pr merge'))).toBe(false);
+});
+
+/** The files of PR 17: one that a user sees, under a feature's web folder. */
+const visibleFiles: [string, Partial<Result>] = [
+  'gh api --paginate repos/{owner}/{repo}/pulls/17/files',
+  { out: JSON.stringify({ filename: 'features/notes/web/notes-screen.ts', patch: '+a' }) },
+];
+
+const shotUrl = (sha: string) =>
+  `https://github.com/acme/shop/raw/${sha}/${headSha.slice(0, 12)}/notes/home-mobile-light.png`;
+
+test('merge refuses a user-visible change whose body shows no screens of its head, even on the owner word', async () => {
+  const evidence = 'e'.repeat(40);
+  const stale = 'b'.repeat(40);
+  for (const body of [
+    '## Intent\n\nA change.\n\n## Screens\n\n`bun run pr shots` fills this section.\n',
+    `## Screens\n\n<!-- clutch-screens head=${stale} evidence=${evidence} -->\n![home](${shotUrl(evidence)})\n`,
+  ]) {
+    const gh = mergingWithFinding([], [visibleFiles, openPr('17', headSha, { body })]);
+    await expect(
+      runPr(['merge', '17', '--owner'], gh.run, noWrite, fakeClock(), fakeShip().after),
+    ).rejects.toThrow(
+      '#17 changes files that a user can see (features/notes/web/notes-screen.ts), and',
+    );
+    expect(gh.calls.some((call) => call.startsWith('gh pr merge'))).toBe(false);
+  }
+});
+
+test('merge takes a user-visible change with screens of its head, or a reason it shows nothing', async () => {
+  const evidence = 'e'.repeat(40);
+  for (const body of [
+    `## Screens\n\n<!-- clutch-screens head=${headSha} evidence=${evidence} -->\n| Phone, light | New screen | ![home](${shotUrl(evidence)}) |\n`,
+    '## Screens\n\nScreens: none (the rename keeps every label)\n',
+  ]) {
+    const gh = mergingWithFinding([], [visibleFiles, openPr('17', headSha, { body })]);
+    expect(
+      await runPr(['merge', '17', '--owner'], gh.run, noWrite, fakeClock(), fakeShip().after),
+    ).toBe(0);
+    expect(gh.calls).toContain(`gh pr merge 17 --merge --match-head-commit ${headSha}`);
+  }
 });

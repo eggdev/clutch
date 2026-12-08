@@ -7,6 +7,12 @@ import { contractBreaks } from '@tools/github/contract-breaks';
 import { must } from '@tools/github/github';
 import type { Clock } from '@tools/github/github';
 import { majorChange } from '@tools/github/major-change';
+import {
+  readScreens,
+  screensConfig,
+  screensDecision,
+  visibleFiles,
+} from '@tools/github/screens-gate';
 import type { Run } from '@tools/github/stack';
 
 type State = 'pass' | 'fail' | 'pending' | 'skipped';
@@ -92,6 +98,12 @@ export async function ownerLogin(): Promise<string | undefined> {
   return (await codeowners.exists()) ? codeownersDefault(await codeowners.text()) : undefined;
 }
 
+/** `screens` of this checkout's clutch.yaml: in `pr merge`, the default branch's. */
+async function screensSettings() {
+  const config = Bun.file(path.join(root, 'clutch.yaml'));
+  return screensConfig((await config.exists()) ? await config.text() : '');
+}
+
 /** The status checks that the rules of `branch` require. None when the token cannot read them. */
 async function requiredChecks(run: Run, branch: string) {
   const result = await run([
@@ -145,7 +157,7 @@ export async function prStatus(run: Run, number: string) {
     'view',
     number,
     '--json',
-    'number,url,state,headRefOid,headRefName,baseRefName,mergeable,mergeStateStatus,reviewDecision,statusCheckRollup',
+    'number,url,state,headRefOid,headRefName,baseRefName,mergeable,mergeStateStatus,reviewDecision,statusCheckRollup,body',
   ]);
   const pr = JSON.parse(out) as {
     number: number;
@@ -159,6 +171,7 @@ export async function prStatus(run: Run, number: string) {
     mergeable: string;
     mergeStateStatus: string;
     statusCheckRollup: Array<Rollup> | null;
+    body?: string;
   };
   const checks = (pr.statusCheckRollup ?? []).map(checkOf);
   const names = await requiredChecks(run, pr.baseRefName);
@@ -184,6 +197,23 @@ export async function prStatus(run: Run, number: string) {
   const breaks = await contractBreaks(run, '{owner}/{repo}', changed, pr.headRefOid);
   const major = await majorChange(run, '{owner}/{repo}', number, changed);
   const holds = [...breaks, ...major];
+  const settings = await screensSettings();
+  const visible = visibleFiles(
+    changed.flatMap((file) => (file.previous ? [file.filename, file.previous] : [file.filename])),
+    settings,
+  );
+  const { none } = readScreens(pr.body ?? '');
+  const screens = {
+    gate: settings.gate,
+    visible: visible.length,
+    ...(none === undefined ? {} : { none }),
+    ...screensDecision(settings.gate, {
+      number: String(pr.number),
+      head: pr.headRefOid,
+      body: pr.body ?? '',
+      visible,
+    }),
+  };
   const lifted =
     holds.length === 0 ||
     (await ownerApproved(run, '{owner}/{repo}', number, pr.headRefOid, await ownerLogin()));
@@ -194,7 +224,8 @@ export async function prStatus(run: Run, number: string) {
     count('pending') === 0 &&
     required.every((check) => check.state === 'pass' || check.state === 'skipped') &&
     reviewed &&
-    approved;
+    approved &&
+    screens.refuse === undefined;
   const ready = readyBeforeOwner && lifted;
   return {
     number: pr.number,
@@ -212,6 +243,7 @@ export async function prStatus(run: Run, number: string) {
     review: review || 'none required',
     contractBreaks: breaks,
     major,
+    screens,
     dryRun: dryRun ? verdict(dryRun.body) : null,
     ready,
     /** Ready but for the holds that the owner lifts: a contract break or a major change. */
@@ -234,6 +266,17 @@ function reviewLine(review: {
   return review.owner > 0 ? `${blocking}, ${review.owner} owner` : blocking;
 }
 
+function screensLine(screens: PrStatus['screens']) {
+  if (screens.visible === 0) {
+    return 'no user-visible file changed';
+  }
+  if (screens.gate === 'off') {
+    return 'not checked (gate off)';
+  }
+  const shown = screens.none === undefined ? 'shown for this head' : `none (${screens.none})`;
+  return `${screens.refuse ?? screens.notice ?? shown} (gate ${screens.gate})`;
+}
+
 /** The status as a short block. */
 export function renderStatus(status: PrStatus) {
   const failing = status.checks
@@ -245,6 +288,7 @@ export function renderStatus(status: PrStatus) {
     `Required: ${status.required.map((check) => `${check.name} ${check.state}`).join(', ') || 'none'}`,
     `Checks: ${status.counts.pass} pass, ${status.counts.fail} fail, ${status.counts.pending} pending${failing.length > 0 ? ` (failed: ${failing.join(', ')})` : ''}`,
     `Agent review: ${reviewLine(status.agentReview)}. Review decision: ${status.review}.`,
+    `Screens: ${screensLine(status.screens)}`,
     ...(status.contractBreaks.length > 0
       ? [`Contract breaks: ${status.contractBreaks.join(', ')}. The owner agrees to a break.`]
       : []),
