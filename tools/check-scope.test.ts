@@ -236,3 +236,27 @@ test('deletions do not consume the addition budget', async () => {
   git('rm', '-f', 'a.txt');
   expect(checkScope(root, 'HEAD', limits)).toEqual([]);
 });
+
+test('the generated design files that clutch.yaml excludes do not count, wherever they sit', async () => {
+  const design = {
+    max: 5,
+    exclude: [
+      '.clutch/design-system.json',
+      '.clutch/design-baseline.json',
+      'packages/design-system/ui/theme-roles.json',
+      'packages/design-system/ui/native/styles/**',
+    ],
+  };
+  await write('.clutch/design-system.json', '{}\n'.repeat(50));
+  await write('.clutch/design-baseline.json', '{}\n'.repeat(50));
+  await write('packages/design-system/ui/theme-roles.json', '{}\n'.repeat(50));
+  await write('packages/design-system/ui/native/styles/button.ts', 'x\n'.repeat(50));
+  await write('tools/check.ts', 'x\n'.repeat(5));
+  git('add', '-A');
+  expect(checkScope(root, 'HEAD', design)).toEqual([]);
+  await write('tools/check.ts', 'x\n'.repeat(6));
+  git('add', '-A');
+  expect(checkScope(root, 'HEAD', design)).toEqual([
+    'The PR adds 6 lines, over the limit of 5. Split it.',
+  ]);
+});

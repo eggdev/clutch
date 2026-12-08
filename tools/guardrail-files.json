@@ -94,9 +94,9 @@
     "tools/style-tokens.ts",
     "tools/theme-roles.ts",
     "packages/design-system/ui/theme.css",
+    "DESIGN.md",
     "tools/design-system/**",
     "packages/design-system/ui/component-meta.ts",
-    "packages/design-system/ui/*.meta.ts",
     ".clutch/design-baseline.json",
     "lemmascript.json",
     "LemmaScript-files.txt"
@@ -120,7 +120,6 @@
     "packages/design-system/ui/native-tokens.ts": "Generated palette values, checked against theme.css; defines no independent rule.",
     "packages/design-system/ui/options.ts": "Shared design-system component options contract checked by tools/check-design-system.ts; defines no guardrail rule.",
     ".clutch/design-system.json": "tools/check-design-system.ts generates it from the components and their metadata, and fails in CI when it differs. It sets no rule of its own: the metadata it copies is a guardrail.",
-    "packages/design-system/ui/theme-roles.json": "tools/design-tokens.ts generates it from theme.css, and check-design-tokens fails when it differs. It sets no rule of its own: theme.css is a guardrail.",
-    "DESIGN.md": "The design spec, which the owner reviews as the product's taste. tools/check-design-system.ts reads the folders of the system and the modules outside it from its Components section. Whether the spec becomes a guardrail is an open owner decision (CL-614)."
+    "packages/design-system/ui/theme-roles.json": "tools/design-tokens.ts generates it from theme.css, and check-design-tokens fails when it differs. It sets no rule of its own: theme.css is a guardrail."
   }
 }
