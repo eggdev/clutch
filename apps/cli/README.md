@@ -380,7 +380,8 @@ mise exec -- bun run clutch friction list --since 7d
 - `add "<text>"` appends one JSON line to `.clutch/friction.jsonl` in the
   current checkout: `{at, issue, kind, text, branch}`. `at` is the time, and it
   names the entry, so gardening removes a handled entry by its `at`. `--kind` is
-  `tooling` (the default), `docs`, `check` or `flake`.
+  `tooling` (the default), `docs`, `check`, `flake` or `ux`. A `ux` entry is a
+  defect seen on screen: copy, a state, layout, motion or accessibility.
 - `list [--since 7d] [--json]` prints the entries, oldest first. `--since` takes
   days or hours, such as `7d` or `12h`. A line that is not a valid entry fails
   with its line number.

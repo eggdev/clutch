@@ -17,6 +17,8 @@
     "tools/check-*.ts",
     "tools/file-size-budgets.json",
     "tools/dependency-overrides.yaml",
+    "tools/copy-rules.yaml",
+    ".clutch/copy-rules.yaml",
     "tools/guardrail-files.json",
     "tools/codeowners.ts",
     "tools/agent-hooks/**",

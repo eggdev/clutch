@@ -188,6 +188,24 @@ The journey test checks the last page of each passed try for layout problems tha
 The test records both lists in the measures, under `screen`. A finding never fails a try.
 `bun run verify` prints each finding. See [verify report](./setup/verification.md#verify-report).
 
+## Motion
+
+`motion(name, target, axis)` makes the feel of a motion a number. It samples the box of the target on every animation frame.
+With no taps it presses and holds the target, as a press feedback. With `{ start, undo }` it taps `start` to begin the motion and `undo` to reverse it.
+The step runs the motion twice, the second time with `prefers-reduced-motion: reduce`. It fails when the motion breaks a rule:
+
+- It lands on the box that the reduced run ends on, within half a pixel.
+- It moves one way on `axis`, so a retreat past half a pixel fails as an overshoot or a bounce.
+- It shows at least 2 frames between its start and its end.
+- With reduced motion it jumps, with no frame between.
+
+A device has no frame sampler, so the step runs on web only.
+The measures keep each report under `motion`: frames, frames between, duration, start, end, retreat and distance from the target.
+Quote those numbers in the pull request of a motion change.
+`notes-crud` proves the press feedback of `Add` this way.
+A test outside a journey calls `expectMotion` from
+[`motion.ts`](../../packages/journeys/testing/motion.ts) with its own interaction and undo.
+
 ## Data journeys
 
 A data journey is one file, `features/<feature>/journeys/<id>.journey.ts`. It

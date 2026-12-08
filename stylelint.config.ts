@@ -19,17 +19,33 @@ export default {
     // and `all` counts as layout.
     'plugin/no-low-performance-animation-properties': [
       true,
-      { ignoreProperties: ['color', 'background-color', 'border-color', 'fill'] },
+      {
+        ignoreProperties: ['color', 'background-color', 'border-color', 'fill'],
+        message:
+          'This animates a layout property, or `all`. Animate `transform`, `opacity` or a short color change, because an animated layout property drops frames. See docs/principles/compositor-only-motion.md.',
+      },
     ],
-    'declaration-property-value-disallowed-list': {
-      // Durations come from the `--speed-*` tokens.
-      '/^(?:transition|animation)(?:-duration|-delay)?$/': [time],
-    },
+    'declaration-property-value-disallowed-list': [
+      {
+        // Durations come from the `--speed-*` tokens.
+        '/^(?:transition|animation)(?:-duration|-delay)?$/': [time],
+      },
+      {
+        message: (property: string, value: string) =>
+          `\`${property}: ${value}\` sets its own time. Use a \`--speed-*\` token, because reduced motion sets every speed token to zero. See docs/principles/compositor-only-motion.md.`,
+      },
+    ],
     // Drawer motion lasts 500 ms to track the full source drawer gesture.
     // Keep that one source-specific token above the general duration cap.
-    'declaration-property-value-allowed-list': {
-      '/^--speed-(?!drawer$)/': [atMost350ms],
-      '--speed-drawer': [/^500ms$/u],
-    },
+    'declaration-property-value-allowed-list': [
+      {
+        '/^--speed-(?!drawer$)/': [atMost350ms],
+        '--speed-drawer': [/^500ms$/u],
+      },
+      {
+        message: (property: string, value: string) =>
+          `\`${property}: ${value}\` is too slow. Keep a speed token at 350 ms or less, and \`--speed-drawer\` at 500 ms, because slower motion makes each action wait. See docs/principles/compositor-only-motion.md.`,
+      },
+    ],
   },
 } satisfies Config;

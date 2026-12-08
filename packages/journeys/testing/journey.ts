@@ -5,7 +5,8 @@ import { expect } from '@playwright/test';
 import type { Browser, BrowserContext, Page, WebSocketRoute } from '@playwright/test';
 import { accessible } from '@repo/journeys/testing/a11y';
 import { appInboxLink, arrived, cleanInbox } from '@repo/journeys/testing/inbox';
-import { coreOf } from '@repo/journeys/testing/measure';
+import { coreOf, recordMotion } from '@repo/journeys/testing/measure';
+import { expectMotion, gestureOf } from '@repo/journeys/testing/motion';
 import { ownOrganization } from '@repo/journeys/testing/organization';
 import { outcomes } from '@repo/journeys/testing/outcome';
 import { records, settled } from '@repo/journeys/testing/pool';
@@ -107,8 +108,24 @@ async function runEmail(step: EmailStep, page: Page, identity: RunIdentity, appU
 }
 
 /** Runs one step on its page. */
+/** Proves a motion step, and keeps its numbers in the measures. */
+async function runMotion(step: Extract<Step, { do: 'motion' }>, page: Page) {
+  const element = locate(page, step.target);
+  const taps =
+    step.start === undefined || step.undo === undefined
+      ? null
+      : { start: locate(page, step.start), undo: locate(page, step.undo) };
+  const report = await expectMotion(page, {
+    name: step.name,
+    element,
+    axis: step.axis,
+    ...gestureOf(page, element, taps),
+  });
+  recordMotion(page, report);
+}
+
 async function runStep(
-  step: Exclude<Step, EmailStep>,
+  step: Exclude<Step, EmailStep | Extract<Step, { do: 'motion' }>>,
   pageOf: (device: Device) => Promise<Page>,
   setOffline: (page: Page, value: boolean) => Promise<void>,
 ): Promise<void> {
@@ -224,6 +241,10 @@ export async function runSteps(steps: ReadonlyArray<Step>, devices: Devices): Pr
     for (const step of steps) {
       if (step.do === 'email' || step.do === 'inbox-code' || step.do === 'inbox-link') {
         await runEmail(step, await pageOf(step.on ?? 'first'), identity, baseURL);
+        continue;
+      }
+      if (step.do === 'motion') {
+        await runMotion(step, await pageOf(step.on ?? 'first'));
         continue;
       }
       await runStep(step, pageOf, async (page, value) => {

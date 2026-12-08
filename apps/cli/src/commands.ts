@@ -106,7 +106,7 @@ export const commands: Record<string, Command> = {
   },
   friction: {
     usage:
-      'clutch friction add "<text>" [--issue CL-NNN] [--kind tooling|docs|check|flake] [--file PATH]\nclutch friction list [--since 7d] [--json] [--file PATH]',
+      'clutch friction add "<text>" [--issue CL-NNN] [--kind tooling|docs|check|flake|ux] [--file PATH]\nclutch friction list [--since 7d] [--json] [--file PATH]',
     summary:
       'Record friction that slowed a task, in .clutch/friction.jsonl, or list it for the gardening pass.',
     run: (args, cwd) => frictionCommand(args, cwd),

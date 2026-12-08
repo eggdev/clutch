@@ -12,6 +12,9 @@ export type Target =
   | { readonly kind: 'field'; readonly label: string; readonly value?: string }
   | { readonly kind: 'text'; readonly text: string };
 
+/** The edge or size of an element's box that a motion changes. */
+export type MotionAxis = 'x' | 'y' | 'width' | 'height';
+
 /** The device that runs a step. A web journey can use two browser contexts; a native journey has one. */
 export type Device = 'first' | 'second';
 
@@ -80,6 +83,18 @@ export type Step = Common &
     | { readonly do: 'shot'; readonly name: string; readonly style?: string }
     | { readonly do: 'accessible'; readonly name: string }
     | { readonly do: 'outcome'; readonly name: string; readonly expected: OutcomeExpected }
+    | {
+        readonly do: 'motion';
+        readonly name: string;
+        /** The element that moves. */
+        readonly target: Target;
+        readonly axis: MotionAxis;
+        /** Taps that start and undo the motion. With none, the step presses and holds the target. */
+        readonly start?: Target;
+        readonly undo?: Target;
+        readonly only: 'web';
+        readonly why: string;
+      }
   );
 
 /** A journey as data: its title and its steps. */
