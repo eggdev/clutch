@@ -1,6 +1,6 @@
 ## Intent
 
-<!-- What this change does and why, in two or three sentences. Link the issue. For a visible change that an adopted design proposal covers, name its record and direction, such as "Design: docs/design/proposals/<slug>.md (adopted B)". -->
+<!-- What this change does and why, in two or three sentences. Link the issue. A change to a file that a user can see names its direction on one line: "Design: docs/design/proposals/<slug>.md (adopted B)" for a build of an adopted proposal, "Proposal: docs/design/proposals/<slug>.md" for the proposal itself, or "routine: <reason>" for a routine change. `bun run pr merge` refuses a visible change with none. -->
 
 ## Delivery
 

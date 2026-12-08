@@ -7,13 +7,8 @@ import { contractBreaks } from '@tools/github/contract-breaks';
 import { must } from '@tools/github/github';
 import type { Clock } from '@tools/github/github';
 import { majorChange } from '@tools/github/major-change';
-import {
-  readScreens,
-  screensConfig,
-  screensDecision,
-  visibleFiles,
-} from '@tools/github/screens-gate';
 import type { Run } from '@tools/github/stack';
+import { visibleChange } from '@tools/github/visible-change';
 
 type State = 'pass' | 'fail' | 'pending' | 'skipped';
 export type Check = { name: string; state: State; url: string };
@@ -96,12 +91,6 @@ export async function ownerLogin(): Promise<string | undefined> {
   }
   const codeowners = Bun.file(path.join(root, '.github/CODEOWNERS'));
   return (await codeowners.exists()) ? codeownersDefault(await codeowners.text()) : undefined;
-}
-
-/** `screens` of this checkout's clutch.yaml: in `pr merge`, the default branch's. */
-async function screensSettings() {
-  const config = Bun.file(path.join(root, 'clutch.yaml'));
-  return screensConfig((await config.exists()) ? await config.text() : '');
 }
 
 /** The status checks that the rules of `branch` require. None when the token cannot read them. */
@@ -197,23 +186,7 @@ export async function prStatus(run: Run, number: string) {
   const breaks = await contractBreaks(run, '{owner}/{repo}', changed, pr.headRefOid);
   const major = await majorChange(run, '{owner}/{repo}', number, changed);
   const holds = [...breaks, ...major];
-  const settings = await screensSettings();
-  const visible = visibleFiles(
-    changed.flatMap((file) => (file.previous ? [file.filename, file.previous] : [file.filename])),
-    settings,
-  );
-  const { none } = readScreens(pr.body ?? '');
-  const screens = {
-    gate: settings.gate,
-    visible: visible.length,
-    ...(none === undefined ? {} : { none }),
-    ...screensDecision(settings.gate, {
-      number: String(pr.number),
-      head: pr.headRefOid,
-      body: pr.body ?? '',
-      visible,
-    }),
-  };
+  const { screens, proposals } = await visibleChange(run, pr, changed);
   const lifted =
     holds.length === 0 ||
     (await ownerApproved(run, '{owner}/{repo}', number, pr.headRefOid, await ownerLogin()));
@@ -225,7 +198,8 @@ export async function prStatus(run: Run, number: string) {
     required.every((check) => check.state === 'pass' || check.state === 'skipped') &&
     reviewed &&
     approved &&
-    screens.refuse === undefined;
+    screens.refuse === undefined &&
+    proposals.refuse === undefined;
   const ready = readyBeforeOwner && lifted;
   return {
     number: pr.number,
@@ -244,6 +218,7 @@ export async function prStatus(run: Run, number: string) {
     contractBreaks: breaks,
     major,
     screens,
+    proposals,
     dryRun: dryRun ? verdict(dryRun.body) : null,
     ready,
     /** Ready but for the holds that the owner lifts: a contract break or a major change. */
@@ -277,6 +252,22 @@ function screensLine(screens: PrStatus['screens']) {
   return `${screens.refuse ?? screens.notice ?? shown} (gate ${screens.gate})`;
 }
 
+function directionLine(proposals: PrStatus['proposals'], screens: PrStatus['screens']) {
+  if (proposals.visible === 0) {
+    return 'no user-visible file changed';
+  }
+  if (proposals.gate === 'off') {
+    return 'not checked (gate off)';
+  }
+  if (screens.none !== undefined) {
+    return `none needed, no visible effect (gate ${proposals.gate})`;
+  }
+  const named = proposals.routine
+    ? `routine (${proposals.routine})`
+    : `${proposals.proposal?.file ?? ''}${proposals.proposal?.letter ? ` (adopted ${proposals.proposal.letter.toUpperCase()})` : ''}`;
+  return `${proposals.refuse ?? proposals.notice ?? named} (gate ${proposals.gate})`;
+}
+
 /** The status as a short block. */
 export function renderStatus(status: PrStatus) {
   const failing = status.checks
@@ -289,6 +280,7 @@ export function renderStatus(status: PrStatus) {
     `Checks: ${status.counts.pass} pass, ${status.counts.fail} fail, ${status.counts.pending} pending${failing.length > 0 ? ` (failed: ${failing.join(', ')})` : ''}`,
     `Agent review: ${reviewLine(status.agentReview)}. Review decision: ${status.review}.`,
     `Screens: ${screensLine(status.screens)}`,
+    `Direction: ${directionLine(status.proposals, status.screens)}`,
     ...(status.contractBreaks.length > 0
       ? [`Contract breaks: ${status.contractBreaks.join(', ')}. The owner agrees to a break.`]
       : []),

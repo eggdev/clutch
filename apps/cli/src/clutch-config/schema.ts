@@ -105,6 +105,9 @@ const Input = Schema.Struct({
       exclude: optional(Schema.Array(text)),
     }),
   ),
+  proposals: optional(
+    Schema.Struct({ gate: optional(Schema.Literals(['off', 'observe', 'enforce'])) }),
+  ),
   bundle: optional(Schema.Struct({ max_modules: positive })),
   pr_size: optional(
     Schema.Struct({

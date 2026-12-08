@@ -136,7 +136,12 @@ test('the pr commands run in a project made by clutch init', async () => {
     for (const folder of ['tools/github', 'tools/hooks', 'tools/release']) {
       await cp(path.join(root, folder), path.join(dir, folder), { recursive: true });
     }
-    for (const file of ['tools/clutch.ts', 'tools/deploy.ts', 'tools/deploy-lock.ts']) {
+    for (const file of [
+      'tools/clutch.ts',
+      'tools/deploy.ts',
+      'tools/deploy-lock.ts',
+      'tools/check-proposals.ts',
+    ]) {
       await cp(path.join(root, file), path.join(dir, file));
     }
     await writeFile(

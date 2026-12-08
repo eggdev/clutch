@@ -88,6 +88,12 @@ verification:
 # .agents/skills/deliver/references/pull-requests.md#screens.
 screens:
   gate: enforce
+# What bun run pr merge does with a PR that changes a file a user can see and names no
+# direction in its Intent: an adopted design proposal, the proposal itself, or a routine
+# reason. off, observe or enforce. See
+# .agents/skills/deliver/references/pull-requests.md#direction.
+proposals:
+  gate: enforce
 # When clutch labels warns about a large PR, and when a PR must split (tools/check-scope.ts).
 pr_size:
   warn: 300
