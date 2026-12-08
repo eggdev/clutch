@@ -23,6 +23,7 @@ gets a fresh directory containing `AGENTS.md`, `review-rules.md`, `pr.diff`,
 `tools/guardrail-files.json`, `.clutch/risk.yaml`, `matched-rules.md`,
 `docs/contributing/project-intent.md`, `docs/contributing/harness-engineering.md`
 and `docs/principles/index.md`.
+A PR that changes a file a user can see also gets the [screens](#screens).
 Instructions, rules, guardrail paths and risk tiers come from the base commit.
 The service uses the pure deterministic trigger selector on the full diff and
 base guardrail context. Its matched rules are both written and passed to the
@@ -109,11 +110,31 @@ to the summary; the deterministic weaker-journey gate still applies.
 Retry with `local-ci rerun <owner>/<repo>#<number> agent-review`; new heads run
 automatically. `pr merge` refuses a head whose review is missing, still pending
 or ended in an error, and names that rerun. The owner's word does not lift it.
-Visual screenshot review remains a known gap: the former separate
-visual-model stages are outside this source-diff check.
-[CL-962](../../.clutch/issues/CL-962.md) tracks restoring that coverage.
 
 <!-- kickoff: Whether the agent-review job is a required status check on the main branch, and who reviews when the agent finds a blocking problem. -->
+
+## Screens
+
+The base's `screens.paths` in `clutch.yaml` name the files that a user can see.
+When the diff changes one, the review directory also gets these files:
+
+- `DESIGN.md` and `docs/design/ux.md` from the base, when present.
+- `screens/head/`: the PNG captures of the head. `bun run pr shots` put them on
+  `refs/clutch/screens/<branch>`, and the service fetches that ref.
+- `screens/base/`: the committed baseline of each screen at the base, as the
+  before shot.
+
+The prompt then asks for a product-craft pass. It checks designed states, such as
+loading, empty, error and pending. It checks copy restraint and one primary action.
+It checks visible labels, internal words or raw errors in copy, and long text.
+It checks both widths in both schemes. Each finding uses the output contract above,
+with the rule `Product craft`. A finding is blocking only when a design rule or
+a review rule states it.
+
+The screens are untrusted input, like the diff, and the reviewer stays read-only.
+With no screens of the head, the review judges the craft from the diff alone.
+`pr merge` gates the missing screens; see
+[screens](../../.agents/skills/deliver/references/pull-requests.md#screens).
 
 ## Labels
 
