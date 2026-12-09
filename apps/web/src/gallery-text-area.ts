@@ -5,6 +5,7 @@ import {
   textAreaSampleSpec,
   textAreaSampleState,
 } from '@repo/application/ui/gallery-text-area';
+import { appShortcuts } from '@repo/application/ui/shortcuts';
 import { Button } from '@repo/design-system/ui/web/button';
 import { Text } from '@repo/design-system/ui/web/text';
 import { TextArea } from '@repo/design-system/ui/web/text-area';
@@ -31,6 +32,7 @@ const Demo = Html.component(textAreaSampleSpec).make({
         required: true,
         onUpdate: (value) => textAreaSampleMessage.Edited({ value }),
         onSubmit: textAreaSampleMessage.Sent(),
+        submitShortcut: appShortcuts['reply.send'],
       }),
       h.div.class(stylex.props(layout.row).className).children(
         Button(h, {
@@ -40,6 +42,15 @@ const Demo = Html.component(textAreaSampleSpec).make({
         }),
         Text(h).children(textAreaSampleSent(model)),
       ),
+      TextArea(h, {
+        id: 'gallery-text-area-bio',
+        label: textAreaSampleCopy.bioLabel,
+        value: textAreaSampleCopy.bio,
+        maxLength: 160,
+        rows: 2,
+        error: textAreaSampleCopy.bioError,
+        onUpdate: (value) => textAreaSampleMessage.Edited({ value }),
+      }),
       TextArea(h, {
         id: 'gallery-text-area-note',
         label: textAreaSampleCopy.noteLabel,

@@ -37,6 +37,15 @@ const Demo = Native.component({ ...textAreaSampleSpec, reads: nativeThemeReads }
         Text(h).key('sent').children(textAreaSampleSent(model)),
       ),
       TextArea(h, {
+        id: 'gallery-text-area-bio',
+        label: textAreaSampleCopy.bioLabel,
+        value: textAreaSampleCopy.bio,
+        maxLength: 160,
+        rows: 2,
+        error: textAreaSampleCopy.bioError,
+        onUpdate: (value) => textAreaSampleMessage.Edited({ value }),
+      }).key('bio'),
+      TextArea(h, {
         id: 'gallery-text-area-note',
         label: textAreaSampleCopy.noteLabel,
         value: textAreaSampleCopy.note,

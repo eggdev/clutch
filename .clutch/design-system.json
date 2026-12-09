@@ -4827,7 +4827,11 @@
     ],
     "packages/design-system/ui/kanban": [{ "component": "Kanban", "instead": [] }],
     "packages/design-system/ui/text-area": [
-      { "component": "TextArea", "instead": [], "replaces": ["textarea"] }
+      {
+        "component": "TextArea",
+        "instead": ["TextArea with its visible label"],
+        "replaces": ["textarea"]
+      }
     ],
     "packages/design-system/ui/textarea": [{ "component": "Textarea", "instead": ["TextArea"] }]
   }

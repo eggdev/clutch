@@ -11,6 +11,10 @@ export const textAreaSampleCopy = {
   noteLabel: 'Internal note',
   note: 'Refund approved by finance on Monday.',
   maxLength: 280,
+  bioLabel: 'Public bio',
+  bio: 'Ada writes the support macros and keeps the refund policy current.',
+  bioError:
+    'A public bio cannot name a customer. Remove the name, or move the note to the internal note below.',
 };
 
 export const textAreaSampleMessage = UiSchema.TaggedEnum({

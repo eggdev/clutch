@@ -7,10 +7,11 @@ import { textAreaCount } from '@repo/design-system/ui/text-area-options';
 /**
  * A multi-line text field inside `Field`: a visible label, the box, and the
  * description or the error under it, with a count when it has a limit. With
- * `onSubmit`, the return key sends it instead of adding a line.
+ * `returnKeySends` and `onSubmit`, the return key sends instead of adding a line.
  */
 export function TextArea<M>(h: ThemedH<M>, options: TextAreaOptions<M>) {
-  const { maxLength, onSubmit } = options;
+  const { maxLength } = options;
+  const onSubmit = options.returnKeySends === true ? options.onSubmit : undefined;
   const disabled = options.disabled === true;
   const box = Textarea(h, { disabled })
     .value(options.value)

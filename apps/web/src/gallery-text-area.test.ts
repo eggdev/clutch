@@ -51,11 +51,17 @@ test('web text-area shows an error with an alert, and sends on Cmd+Enter', () =>
       yield* play.click(HtmlLocator.role('button', { name: textAreaSampleCopy.send }));
       const box = play.root.get(byId('gallery-text-area-reply'));
       expect(box.attrs?.['aria-invalid']).toBe('true');
-      const alert = play.root.get(Locator.attr('role', 'alert'));
+      const alert = play.root.get(byId(box.attrs?.['aria-describedby']?.split(' ')[0]));
+      expect(alert.attrs?.['role']).toBe('alert');
       expect(Locator.textOf(alert)).toBe(textAreaSampleCopy.empty);
-      expect(box.attrs?.['aria-describedby']?.split(' ')[0]).toBe(alert.attrs?.['id']);
       yield* play.type(reply, 'On its way');
-      expect(play.root.query(Locator.attr('role', 'alert'))).toBeUndefined();
+      expect(play.root.text()).not.toContain(textAreaSampleCopy.empty);
+      expect(play.root.get(byId('gallery-text-area-reply')).attrs?.['aria-keyshortcuts']).toBe(
+        'Meta+Enter Control+Enter',
+      );
+      yield* play.keydown(reply, 'Enter', { meta: false, ctrl: false });
+      yield* play.expectIgnored();
+      expect(play.root.text()).toContain('0 replies sent');
       yield* play.keydown(reply, 'Enter', { meta: true });
       expect(play.root.text()).toContain('1 reply sent');
       expect(play.root.get(byId('gallery-text-area-reply')).attrs?.['value'] ?? '').toBe('');
@@ -72,5 +78,16 @@ test('web text-area disabled keeps its label and value and takes no edit', () =>
       const note = play.root.get(byId('gallery-text-area-note'));
       expect(note.attrs?.['maxlength']).toBeUndefined();
       expect(play.root.query(byId('gallery-text-area-note-count'))).toBeUndefined();
+    }),
+  ));
+
+test('web text-area keeps a long error and the count on one row', () =>
+  run(
+    Effect.gen(function* () {
+      const play = yield* HtmlPlay.make(Gallery, {});
+      const bio = play.root.get(byId('gallery-text-area-bio'));
+      const [error, count] = (bio.attrs?.['aria-describedby'] ?? '').split(' ');
+      expect(Locator.textOf(play.root.get(byId(error)))).toBe(textAreaSampleCopy.bioError);
+      expect(play.root.get(byId(error)).parent).toBe(play.root.get(byId(count)).parent);
     }),
   ));

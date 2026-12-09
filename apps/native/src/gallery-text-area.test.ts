@@ -44,7 +44,7 @@ test('native text-area names the box by its label and reads the description and 
       const reply = () => Locator.get(play.root.container, box(textAreaSampleCopy.label)).props;
       expect(reply()?.['maxLength']).toBe(280);
       expect(reply()?.['multiline']).toBe(true);
-      expect(reply()?.['submitBehavior']).toBe('submit');
+      expect(reply()?.['submitBehavior']).toBe('newline');
       expect(reply()?.['accessibilityHint']).toBe(
         `Required. ${textAreaSampleCopy.description}. 0/280`,
       );
@@ -59,7 +59,7 @@ test('native text-area names the box by its label and reads the description and 
   );
 });
 
-test('native text-area shows the error and sends on the return key', async () => {
+test('native text-area shows the error, keeps return for new lines and sends from the button', async () => {
   await Effect.runPromise(
     Effect.gen(function* () {
       const play = yield* Play.make(Root, {});
@@ -73,7 +73,7 @@ test('native text-area shows the error and sends on the return key', async () =>
       expect(Locator.all(play.root.container, Locator.text(textAreaSampleCopy.empty))).toHaveLength(
         0,
       );
-      yield* play.fire(box(textAreaSampleCopy.label), 'submit');
+      yield* play.fire(byLabel(textAreaSampleCopy.send), 'press');
       yield* TestHost.settle;
       expect(Locator.all(play.root.container, Locator.text('1 reply sent'))).toHaveLength(1);
     }).pipe(Effect.scoped, provide),

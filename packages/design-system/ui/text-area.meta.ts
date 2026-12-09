@@ -2,7 +2,13 @@ import type { ComponentMeta } from '@repo/design-system/ui/component-meta';
 
 export const textAreaMeta = {
   component: 'TextArea',
-  whenNotToUse: [],
+  whenNotToUse: [
+    {
+      when: 'A form field with hideLabel, so its placeholder is the only visible label',
+      why: 'a placeholder disappears on the first keystroke (DESIGN.md rule 4); hideLabel is for a composer whose purpose the screen already shows',
+      instead: 'TextArea with its visible label',
+    },
+  ],
   aliases: ['textarea', 'multi-line input', 'comment box', 'reply box'],
   replaces: ['textarea'],
   example:

@@ -49,11 +49,16 @@ export function Field<M>(h: ThemedH<M>, options: FieldOptions<Control<M>>) {
       .style(error ? style.invalid.view : {}),
     count
       ? h.view.style(style.noteRow.view).children(
-          note || h.view,
+          h.view.style({ flexShrink: 1, flexGrow: 1 }).children(note),
           h.text
             .prop('accessibilityElementsHidden', true)
             .prop('importantForAccessibility', 'no')
-            .style({ ...style.note.text, ...style.count.view, fontVariant: ['tabular-nums'] })
+            .style({
+              ...style.note.text,
+              ...style.count.view,
+              flexShrink: 0,
+              fontVariant: ['tabular-nums'],
+            })
             .children(count),
         )
       : note,

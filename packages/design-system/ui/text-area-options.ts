@@ -1,3 +1,12 @@
+/** A key chord from the app's shortcut registry: `key` with `mod` (Cmd on Apple, Ctrl elsewhere) and `shift`. */
+export type TextAreaShortcut = {
+  readonly key: string;
+  readonly mod?: boolean | undefined;
+  readonly shift?: boolean | undefined;
+  /** As the registry shows it, such as `Mod+Enter`. */
+  readonly display: string;
+};
+
 /**
  * A multi-line text field: a visible label, the box, and a note under it for
  * the description or the error, with a character count when it has a limit.
@@ -28,8 +37,19 @@ export type TextAreaFieldOptions<M> = {
   readonly disabled?: boolean | undefined;
   /** Focus the box when it mounts, as on a screen that asks only for this text. */
   readonly autoFocus?: boolean | undefined;
-  /** Sent on Cmd+Enter or Ctrl+Enter on web, and on the return key on native, which then ends the line instead of adding one. */
+  /** Sent by `submitShortcut` on web, and by the return key on native when `returnKeySends` is set. */
   readonly onSubmit?: M | undefined;
+  /**
+   * Web: the chord that sends, read from the app's shortcut registry, such as
+   * `appShortcuts['reply.send']`. The text area defines no key of its own;
+   * show the same chord on the send button with its `shortcut` option.
+   */
+  readonly submitShortcut?: TextAreaShortcut | undefined;
+  /**
+   * Native: the return key sends instead of adding a line, for a composer of
+   * one paragraph. Default `false`: return adds a line and the caller's button sends.
+   */
+  readonly returnKeySends?: boolean | undefined;
   /**
    * Hide the label and keep it as the accessible name. Only for a composer
    * whose purpose the screen already shows, such as a reply box under its
@@ -42,4 +62,34 @@ export type TextAreaFieldOptions<M> = {
 export function textAreaCount(value: string, maxLength: number, locale?: string) {
   const format = new Intl.NumberFormat(locale);
   return `${format.format(value.length)}/${format.format(maxLength)}`;
+}
+
+/** Whether a key press is the chord, outside an IME composition. */
+export function isTextAreaShortcut(
+  shortcut: TextAreaShortcut,
+  key: {
+    readonly key: string;
+    readonly meta: boolean;
+    readonly ctrl: boolean;
+    readonly shift: boolean;
+    readonly composing: boolean;
+  },
+) {
+  const mod = key.meta || key.ctrl;
+  return (
+    !key.composing &&
+    key.key === shortcut.key &&
+    mod === (shortcut.mod === true) &&
+    key.shift === (shortcut.shift === true)
+  );
+}
+
+/** The `aria-keyshortcuts` value of a chord: `Mod` names both Meta and Control. */
+export function textAreaKeyShortcuts(shortcut: TextAreaShortcut) {
+  const parts = shortcut.display.split('+');
+  return parts.includes('Mod')
+    ? ['Meta', 'Control']
+        .map((mod) => parts.map((part) => (part === 'Mod' ? mod : part)).join('+'))
+        .join(' ')
+    : shortcut.display;
 }
