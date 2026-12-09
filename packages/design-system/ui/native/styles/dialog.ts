@@ -49,6 +49,8 @@ export const dialog = (t: NativePalette) =>
       },
       text: {},
     },
+    sm: { view: { maxWidth: nativeMetrics.spacing * 96 }, text: {} },
+    lg: { view: { maxWidth: nativeMetrics.spacing * 144 }, text: {} },
     title: {
       view: {},
       text: {

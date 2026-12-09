@@ -13,6 +13,38 @@ function ignoreEvent(): undefined {
   // Kit events without a caller handler are ignored.
 }
 
+/** The reasons to close that a dialog with `dismissible: false` ignores. */
+const dismissals = new Set(['outside-press', 'escape-key', 'close-watcher', 'focus-out']);
+
+type KitParts<M> = Parameters<Parameters<typeof UiDialog<M>>[1]['view']>[0];
+type Legacy<M, R> = Extract<
+  DialogOptions<M, View.Content<M, R>, Parts<M>>,
+  { readonly title: string }
+>;
+
+/** The Close button: the kit's close part, focused first when `initialFocus` is `close`. */
+function closeButton<M, R>(h: Html.H<M>, parts: KitParts<M>, options: Legacy<M, R>) {
+  const close = parts
+    .close(h.button.attr('type', 'button').class(stylex.props(dialog.close).className))
+    .children(options.closeLabel ?? 'Close');
+  return options.initialFocus === 'close' ? parts.initialFocus(close) : close;
+}
+
+/** The confirm button, when the dialog has one: a spinner and no press while `pending`. */
+function confirmButton<M, R>(h: Html.H<M>, parts: KitParts<M>, options: Legacy<M, R>) {
+  if (options.confirmLabel === undefined || options.onConfirm === undefined) {
+    return false;
+  }
+  const confirm = Button(h, {
+    label: options.confirmLabel,
+    onPress: options.onConfirm,
+    loading: options.pending === true,
+    disabled: options.pending === true,
+    variant: options.destructive ? 'destructive' : 'primary',
+  });
+  return options.initialFocus === 'confirm' ? parts.initialFocus(confirm) : confirm;
+}
+
 export function Dialog<M, R = never>(
   h: Html.H<M>,
   options: DialogOptions<M, View.Content<M, R>, Parts<M>>,
@@ -20,44 +52,49 @@ export function Dialog<M, R = never>(
   if ('view' in options) {
     return renderOverlay(h, 'dialog', options);
   }
+  const dismissible = options.dismissible !== false;
+  const size = options.size ?? 'md';
   return UiDialog(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: { open: options.open },
+    props: { open: options.open, disablePointerDismissal: !dismissible },
     onEmit: {
-      RequestedClose: () => options.onClose,
+      RequestedClose: ({ reason }) =>
+        dismissible || !dismissals.has(reason) ? options.onClose : undefined,
       RequestedOpen: ignoreEvent,
       Settled: ignoreEvent,
     },
     view: (parts) =>
       h.div.children(
-        parts.portal(h.div.class(stylex.props(dialog.portal).className))?.children(
-          parts.backdrop(h.div.class(stylex.props(dialog.backdrop).className)),
-          parts.viewport(h.div.class(stylex.props(dialog.viewport).className)).children(
-            parts.popup(h.div.class(stylex.props(dialog.panel).className)).children(
-              parts.title(h.h2.class(stylex.props(dialog.title).className)).children(options.title),
-              options.description === undefined
-                ? false
-                : parts
-                    .description(h.p.class(stylex.props(dialog.description).className))
-                    .children(options.description),
-              options.content,
-              h.div.class(stylex.props(dialog.actions).className).children(
+        parts
+          .portal(h.div.class(stylex.props(dialog.portal).className))
+          ?.children(
+            parts.backdrop(h.div.class(stylex.props(dialog.backdrop).className)),
+            parts
+              .viewport(h.div.class(stylex.props(dialog.viewport).className))
+              .children(
                 parts
-                  .close(
-                    h.button.attr('type', 'button').class(stylex.props(dialog.close).className),
+                  .popup(
+                    h.div.class(
+                      stylex.props(dialog.panel, size !== 'md' && dialog[size]).className,
+                    ),
                   )
-                  .children(options.closeLabel ?? 'Close'),
-                options.confirmLabel !== undefined && options.onConfirm !== undefined
-                  ? Button(h, {
-                      label: options.confirmLabel,
-                      onPress: options.onConfirm,
-                      variant: options.destructive ? 'danger' : 'primary',
-                    })
-                  : false,
+                  .children(
+                    parts
+                      .title(h.h2.class(stylex.props(dialog.title).className))
+                      .children(options.title),
+                    options.description === undefined
+                      ? false
+                      : parts
+                          .description(h.p.class(stylex.props(dialog.description).className))
+                          .children(options.description),
+                    options.content,
+                    options.footer ??
+                      h.div
+                        .class(stylex.props(dialog.actions).className)
+                        .children(closeButton(h, parts, options), confirmButton(h, parts, options)),
+                  ),
               ),
-            ),
           ),
-        ),
       ),
   });
 }

@@ -12,6 +12,8 @@ import { Sheet, SheetFooter, SheetHeader } from '@repo/design-system/ui/native/s
 import { button } from '@repo/design-system/ui/native/styles/button';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
+import { DialogStates } from '@/src/gallery-dialog-states';
+
 const description = 'Make changes to your profile here. Click save when you are done.';
 const discard =
   'This action cannot be undone. This will permanently delete your draft and remove it from our servers.';
@@ -31,6 +33,7 @@ export function galleryOverlays<M>(h: ThemedH<M>) {
   return {
     dialog: () =>
       row().children(
+        DialogStates(h, { key: 'dialog-states' }),
         Dialog(h, {
           key: 'profile',
           view: (d) =>

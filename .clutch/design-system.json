@@ -810,8 +810,8 @@
               "link"
             ]
           },
-          { "prop": "primary", "values": [] },
-          { "prop": "small", "values": [] }
+          { "prop": "status", "values": ["idle", "success", "error"] },
+          { "prop": "primary", "values": [] }
         ]
       }
     },
@@ -3224,8 +3224,8 @@
               "link"
             ]
           },
-          { "prop": "primary", "values": [] },
-          { "prop": "small", "values": [] }
+          { "prop": "status", "values": ["idle", "success", "error"] },
+          { "prop": "primary", "values": [] }
         ]
       }
     },
@@ -4818,6 +4818,7 @@
     }
   },
   "metas": {
+    "packages/design-system/ui/accordion": [{ "component": "Accordion", "instead": [] }],
     "packages/design-system/ui/button": [
       {
         "component": "Button",
@@ -4833,7 +4834,9 @@
         "replaces": ["button"]
       }
     ],
+    "packages/design-system/ui/dialog": [{ "component": "Dialog", "instead": [] }],
     "packages/design-system/ui/kanban": [{ "component": "Kanban", "instead": [] }],
+    "packages/design-system/ui/popover": [{ "component": "Popover", "instead": [] }],
     "packages/design-system/ui/skeleton": [
       { "component": "Skeleton", "instead": ["Button"], "allowedClasses": ["h-*", "size-*"] }
     ]

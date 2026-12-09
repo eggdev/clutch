@@ -29,14 +29,20 @@ export function galleryPopovers<M>(h: ThemedH<M>) {
           .style({ ...buttons.base.text, ...buttons.outline.text, ...buttons.regular.text })
           .children(label),
       );
-  const simple = (key: string, label: string, text: string, position: PopoverPlacement) =>
+  const simple = (
+    key: string,
+    label: string,
+    text: string,
+    position: PopoverPlacement,
+    arrow = false,
+  ) =>
     Popover(h, {
       key,
       ...position,
       view: (p) =>
         h.view.children(
           outline(p.trigger(), label),
-          p.content()?.children(h.text.style(small).children(text)),
+          p.content({ arrow })?.children(h.text.style(small).children(text)),
         ),
     });
   const dimension = (id: string, label: string, value: string) =>
@@ -135,6 +141,13 @@ export function galleryPopovers<M>(h: ThemedH<M>) {
             align: 'end',
             sideOffset: 12,
           }),
+          simple(
+            'arrow',
+            'With arrow',
+            'Points at its trigger and keeps 8px from the screen edge.',
+            { sideOffset: 8, collisionPadding: 8 },
+            true,
+          ),
         ),
         Button(h, { label: 'Outside', variant: 'secondary' }).style({ alignSelf: 'flex-start' }),
       ),

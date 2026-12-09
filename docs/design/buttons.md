@@ -76,7 +76,8 @@ Nothing else exists.
 
 ### States
 
-- **Loading:** pass `loading: true` while a write waits for the server. The button disables itself, shows a spinner in place of its icon and sets `aria-busy`. Keep the label. `IxLoadingButton` is template inventory: never use it.
+- **Loading:** pass `loading: true` while a write waits for the server. The button disables itself, shows a spinner in place of its icon and sets `aria-busy`. Keep the label, or pass `loadingLabel` (such as "Saving…"), which is spoken where it changes. `IxLoadingButton` is template inventory: never use it.
+- **Result:** pass `status: 'success'` or `'error'` after the write, with `successLabel` (default "Done") or `errorLabel` (default "Try again"). The button shows a check or an alert icon and speaks the label. It keeps no timer, so set `status` back to `'idle'` yourself.
 - **Disabled:** pass `disabled`. Never style a disabled look with classes.
 - **Icon:** pass `icon` with a Lucide icon. Never nest an `Icon` in the children.
 - **Shortcut:** pass `shortcut` when one exists, so the title and `aria-keyshortcuts` match it.

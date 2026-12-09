@@ -1,5 +1,12 @@
 import type { SurfacePartOptions } from '@repo/design-system/ui/options';
 
+/** The width of a dialog's panel: `sm` for a confirmation, `md` by default, `lg` for a form. */
+export type DialogSize = 'sm' | 'md' | 'lg';
+
+/**
+ * A dialog the component draws whole: the title, the description, the
+ * caller's content and a row of actions, Close and an optional confirm.
+ */
 export type LegacyDialogOptions<M, Content = undefined> = {
   readonly key?: string;
   readonly open: boolean;
@@ -11,12 +18,37 @@ export type LegacyDialogOptions<M, Content = undefined> = {
   readonly onConfirm?: M;
   readonly destructive?: boolean;
   readonly content?: Content;
+  /** Default `md`. */
+  readonly size?: DialogSize | undefined;
+  /**
+   * Default `true`: Escape and a press on the backdrop close the dialog.
+   * `false` leaves the buttons, for a dialog that holds unsaved input; on
+   * Android the back request still closes it, as the platform expects.
+   */
+  readonly dismissible?: boolean | undefined;
+  /**
+   * The control that takes focus as the dialog opens on web: `confirm`, or
+   * `close` for a destructive confirm the user should not hit by reflex.
+   * Default: the first control in the dialog.
+   */
+  readonly initialFocus?: 'close' | 'confirm' | undefined;
+  /** The confirm action is running: its button shows a spinner and takes no press. */
+  readonly pending?: boolean | undefined;
+  /** Replaces the row of Close and confirm, for actions of the caller's own. */
+  readonly footer?: Content | undefined;
+};
+
+/** What an accordion trigger takes besides its builder. */
+export type AccordionTriggerOptions<Trigger> = SurfacePartOptions & {
+  readonly element?: Trigger;
+  /** A short note at the end of the row, before the chevron, such as `3 files` or `2 min read`. */
+  readonly meta?: string | undefined;
 };
 
 export type AccordionItemParts<Box, Trigger> = {
   readonly open: boolean;
   readonly disabled: boolean;
-  readonly trigger: (options?: SurfacePartOptions & { readonly element?: Trigger }) => Trigger;
+  readonly trigger: (options?: AccordionTriggerOptions<Trigger>) => Trigger;
   readonly content: (options?: SurfacePartOptions) => Box;
 };
 
@@ -43,6 +75,12 @@ export type AccordionOptions<M, Box, Trigger, Content> = {
   readonly dir?: 'ltr' | 'rtl';
   /** `bordered` boxes each item; `flush` drops item rules and tightens the rows. */
   readonly variant?: 'default' | 'bordered' | 'flush';
+  /**
+   * The level of the heading that holds each trigger on web, so the outline
+   * of the page stays in order: 2 under a page title, 3 (the default) under a
+   * section heading. Native has no heading levels.
+   */
+  readonly headingLevel?: 2 | 3 | 4 | 5 | 6 | undefined;
   readonly onValueChange?: (value: string | ReadonlyArray<string>) => M | undefined;
   readonly view: (parts: AccordionParts<Box, Trigger, Content>) => Content;
 };

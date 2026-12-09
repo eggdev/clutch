@@ -37,6 +37,7 @@ import { Typography } from '@repo/design-system/ui/native/typography';
 
 import { galleryAvatar } from '@/src/gallery-avatar';
 import { galleryAvatarGroup } from '@/src/gallery-avatar-group';
+import { buttonStates } from '@/src/gallery-button-states';
 import { galleryChartPorts } from '@/src/gallery-chart-ports';
 import { galleryChecks } from '@/src/gallery-checks';
 import { galleryChoiceGroups } from '@/src/gallery-choice-groups';
@@ -221,6 +222,7 @@ export function gallerySamples<M>(
             Button(h, { loading: true, label: 'Saving' }),
             Button(h, { disabled: true, label: 'Disabled' }),
             Button(h, { label: 'Custom width', onPress: press }),
+            ...buttonStates(h, press),
           ),
       ),
     badge: () =>

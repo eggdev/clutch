@@ -1,3 +1,4 @@
+import { buttonFace } from '@repo/design-system/ui/button-face';
 import { buttonParts } from '@repo/design-system/ui/options';
 import type { ButtonOptions } from '@repo/design-system/ui/options';
 import { button } from '@repo/design-system/ui/styles/button';
@@ -6,6 +7,9 @@ import { Spinner } from '@repo/design-system/ui/web/spinner';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 import { Button as UiButton } from 'effect/ui/kit';
+import { Check, CircleAlert } from 'lucide';
+
+const results = { success: Check, error: CircleAlert } as const;
 
 type Link<M> = ReturnType<Html.H<M>['a']['attr']>;
 type WebButton<M> = ReturnType<Html.H<M>['button']['attr']>;
@@ -36,8 +40,15 @@ export function Button<M>(h: Html.H<M>, options: ButtonOptions<M, Link<M>> = {})
     .attr('aria-label', options.accessibleName)
     .attr('title', options.shortcut ? `${options.label ?? ''} (${options.shortcut})` : undefined)
     .attr('aria-keyshortcuts', options.shortcut);
-  const lead = options.loading
-    ? Spinner(h, { size: 'sm' }).attr('aria-hidden', 'true')
-    : options.icon && Icon(h, { icon: options.icon, size: 16 });
-  return styled.children(lead, options.label);
+  const face = buttonFace(options);
+  const icon = face.lead === 'icon' ? options.icon : face.lead !== 'spinner' && results[face.lead];
+  const lead =
+    face.lead === 'spinner'
+      ? Spinner(h, { size: 'sm' }).attr('aria-hidden', 'true')
+      : icon && Icon(h, { icon, size: 16 });
+  // A label that changes with the state is spoken where it changes.
+  return styled.children(
+    lead,
+    face.live ? h.span.attr('aria-live', 'polite').children(face.label) : face.label,
+  );
 }

@@ -33,7 +33,17 @@ export type ButtonOptions<M, Element = never> = {
   /** A 16px icon drawn before the label, in the label's color. A loading spinner takes its place. */
   readonly icon?: IconOptions['icon'] | undefined;
   readonly onPress?: M | undefined;
-  readonly disabled?: boolean;
+  readonly disabled?: boolean | undefined;
+  /** The label while `loading`, such as `Saving…`; a screen reader hears it too. Default: the label. */
+  readonly loadingLabel?: string | undefined;
+  /**
+   * The result of the button's last action, which the caller sets and clears:
+   * `success` shows a check and `successLabel` (default `Done`), `error` an
+   * alert icon and `errorLabel` (default `Try again`). The button keeps no timer.
+   */
+  readonly status?: 'idle' | 'success' | 'error' | undefined;
+  readonly successLabel?: string | undefined;
+  readonly errorLabel?: string | undefined;
   readonly primary?: boolean;
   readonly variant?: ButtonVariant;
   /** A shorter control for a fine pointer. A touch screen keeps the full control height. */

@@ -22,13 +22,16 @@ export function Dialog<M, R = never>(
     return false;
   }
   const styles = dialog(h.reads.theme);
-  const backdrop =
-    options.onClose === undefined
-      ? h.view.prop('accessible', false).style(styles.backdrop.view)
-      : Pressable(h, { onPress: options.onClose })
-          .prop('accessible', false)
-          .style(styles.backdrop.view);
+  const dismissible = options.dismissible !== false;
+  const size = options.size ?? 'md';
+  const backdrop = dismissible
+    ? Pressable(h, { onPress: options.onClose })
+        .prop('accessible', false)
+        .style(styles.backdrop.view)
+    : h.view.prop('accessible', false).style(styles.backdrop.view);
+  const pending = options.pending === true;
   return Modal(h, {
+    // Android's back request closes even a dialog that is not dismissible, as the platform expects.
     onRequestClose: options.onClose,
     animationType: h.reads.theme.reducedMotion ? 'none' : 'fade',
     transparent: true,
@@ -39,23 +42,33 @@ export function Dialog<M, R = never>(
         .prop('pointerEvents', 'box-none')
         .style(styles.viewport.view)
         .children(
-          h.view.style(styles.panel.view).children(
-            Heading(h, 2).children(options.title),
-            options.description === undefined
-              ? false
-              : Text(h).style({ color: h.reads.theme.fgMuted }).children(options.description),
-            options.content,
-            h.view.style(styles.actions.view).children(
-              Button(h, { label: options.closeLabel ?? 'Close', onPress: options.onClose }),
-              options.confirmLabel !== undefined && options.onConfirm !== undefined
-                ? Button(h, {
-                    label: options.confirmLabel,
-                    onPress: options.onConfirm,
-                    variant: options.destructive ? 'danger' : 'primary',
-                  })
-                : false,
+          h.view
+            .prop('accessibilityViewIsModal', true)
+            .style({ ...styles.panel.view, ...(size !== 'md' && styles[size].view) })
+            .children(
+              Heading(h, 2).children(options.title),
+              options.description === undefined
+                ? false
+                : Text(h).style({ color: h.reads.theme.fgMuted }).children(options.description),
+              options.content,
+              options.footer ??
+                h.view.style(styles.actions.view).children(
+                  Button(h, {
+                    label: options.closeLabel ?? 'Close',
+                    variant: 'secondary',
+                    onPress: options.onClose,
+                  }),
+                  options.confirmLabel !== undefined && options.onConfirm !== undefined
+                    ? Button(h, {
+                        label: options.confirmLabel,
+                        onPress: options.onConfirm,
+                        loading: pending,
+                        disabled: pending,
+                        variant: options.destructive ? 'destructive' : 'primary',
+                      })
+                    : false,
+                ),
             ),
-          ),
         ),
     ),
   );
