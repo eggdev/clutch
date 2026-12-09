@@ -10,6 +10,7 @@ import {
   blockUsageForecastEmit,
   blockUsageForecastProps,
   blockUsageForecastSpec,
+  budgetFailed,
   blockUsageForecastState,
   blockUsageForecastView,
 } from '@repo/design-system/ui/block-usage-forecast-state';
@@ -182,10 +183,7 @@ const Control = Native.component({ ...blockUsageForecastSpec, reads: nativeTheme
                   height: 32,
                   borderRadius: nativeMetrics.radiusPill,
                   borderWidth: 1,
-                  borderColor:
-                    p.budgetError !== '' && p.budgetErrorMeter === usage.id
-                      ? theme.errorFg
-                      : theme.line,
+                  borderColor: budgetFailed(p, usage.id) ? theme.errorFg : theme.line,
                   backgroundColor: theme.bg,
                 })
                 .children(
@@ -208,8 +206,7 @@ const Control = Native.component({ ...blockUsageForecastSpec, reads: nativeTheme
                   stepButton('budget-up', t.labels.increaseBudget, usage.step, Plus),
                 ),
             ),
-          p.budgetError !== '' &&
-            p.budgetErrorMeter === usage.id &&
+          budgetFailed(p, usage.id) &&
             h.view
               .prop('accessibilityLiveRegion', 'assertive')
               .style({ flexDirection: 'row', alignItems: 'center', gap: 6 })

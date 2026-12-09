@@ -6,6 +6,7 @@ import {
   blockUsageForecastEmit,
   blockUsageForecastProps,
   blockUsageForecastSpec,
+  budgetFailed,
   blockUsageForecastState,
   blockUsageForecastView,
 } from '@repo/design-system/ui/block-usage-forecast-state';
@@ -86,14 +87,8 @@ const Control = Html.component(blockUsageForecastSpec).make({
               true,
             ),
           ),
-        renderForecastChart(
-          h,
-          x,
-          p.pendingBudget === x.usage.id,
-          p.budgetError !== '' && p.budgetErrorMeter === x.usage.id,
-        ),
-        p.budgetError !== '' &&
-          p.budgetErrorMeter === x.usage.id &&
+        renderForecastChart(h, x, p.pendingBudget === x.usage.id, budgetFailed(p, x.usage.id)),
+        budgetFailed(p, x.usage.id) &&
           h.p
             .key('budget-error')
             .attr('role', 'alert')

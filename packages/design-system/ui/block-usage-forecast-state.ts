@@ -138,6 +138,16 @@ export const blockUsageForecastState = {
 };
 
 /** What `BlockUsageForecast(h, options)` hands the component as props. */
+/** The meter's last budget save failed and no retry is on its way: the note and error border show. */
+export const budgetFailed = (
+  props: {
+    readonly budgetError: string;
+    readonly budgetErrorMeter: string;
+    readonly pendingBudget: string;
+  },
+  meter: string,
+) => props.budgetError !== '' && props.budgetErrorMeter === meter && props.pendingBudget !== meter;
+
 export const blockUsageForecastProps = <M>(options: BlockUsageForecastOptions<M>): Props => ({
   ...(options.className === undefined ? {} : { className: options.className }),
   title: options.title,
