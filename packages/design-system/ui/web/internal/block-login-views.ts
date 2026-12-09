@@ -3,12 +3,12 @@ import {
   LOGIN_HOUR_LINES,
   LOGIN_SCHEDULE,
   loginFieldProps,
-} from '@repo/design-system/ui/block-login-data';
+} from '@repo/design-system/ui/block-login-art';
 import type {
   LoginFlagField,
   LoginFlow,
   LoginTextField,
-} from '@repo/design-system/ui/block-login-data';
+} from '@repo/design-system/ui/block-login-art';
 import { BlockLoginMessage as Message } from '@repo/design-system/ui/block-login-state';
 import type { BlockLoginModel } from '@repo/design-system/ui/block-login-state';
 import { Button } from '@repo/design-system/ui/web/button';

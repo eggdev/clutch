@@ -1,6 +1,6 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import { LOGIN_LAYOUTS } from '@repo/design-system/ui/block-login-data';
+import { LOGIN_LAYOUTS } from '@repo/design-system/ui/block-login-art';
 import type { BlockLoginOptions } from '@repo/design-system/ui/block-login-options';
 import {
   BlockLoginMessage as Message,

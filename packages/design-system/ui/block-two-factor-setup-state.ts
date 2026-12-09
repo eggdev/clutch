@@ -1,4 +1,4 @@
-import { COPIED_TICKS, SAMPLE_CODE } from '@repo/design-system/ui/block-two-factor-setup-data';
+import { COPIED_TICKS, SAMPLE_CODE } from '@repo/design-system/fixtures/two-factor-setup';
 import { Schema, Stream } from 'effect';
 import { Component, Subscription, UiSchema } from 'effect/ui';
 

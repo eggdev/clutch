@@ -7,7 +7,7 @@ import {
   SCAN_TIPS,
   SECRET,
   STEPS,
-} from '@repo/design-system/ui/block-two-factor-setup-data';
+} from '@repo/design-system/fixtures/two-factor-setup';
 import type { BlockTwoFactorSetupOptions } from '@repo/design-system/ui/block-two-factor-setup-options';
 import {
   BlockTwoFactorSetupMessage as Message,
