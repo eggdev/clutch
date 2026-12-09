@@ -6,8 +6,7 @@ import {
   blockTwoFactorSetupProps,
   blockTwoFactorSetupSpec,
   blockTwoFactorSetupState,
-  twoFactorLabels,
-  twoFactorStep,
+  twoFactorView,
 } from '@repo/design-system/ui/block-two-factor-setup-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
 import { Button } from '@repo/design-system/ui/web/button';
@@ -71,22 +70,18 @@ const Control = Html.component(blockTwoFactorSetupSpec).make({
   ...blockTwoFactorSetupState,
   view: (h, model) => {
     const { props } = h;
-    const l = twoFactorLabels(props);
-    const step = twoFactorStep(props, model);
+    const { l, step, check, copyWord } = twoFactorView(props, model);
     const stepTitle = (text: string, extra?: stylex.StyleXStyles) =>
       h.h2
         .class(css(web.stepTitle, extra))
-        .attr('data-step-title', '')
+        .attr('data-step-title', step === 1 ? undefined : '')
         .attr('tabindex', '-1')
         .children(text);
     const lede = (text: string) => h.p.class(css(web.lede)).children(text);
 
     const copyButton = (what: 'key' | 'codes', label: string) => {
-      const shown = model.copied === what;
-      let word = label;
       let icon = Copy;
-      if (shown) {
-        word = model.copyFailed ? l.copyFailed : l.copied;
+      if (model.copied === what) {
         icon = model.copyFailed ? CircleX : Check;
       }
       return Button(h, {
@@ -94,7 +89,10 @@ const Control = Html.component(blockTwoFactorSetupSpec).make({
         size: 'sm',
         className: css(blockChrome.semibold),
         onPress: Message.CopyPressed({ what }),
-      }).children(Icon(h, { icon, size: 14 }), h.span.attr('aria-live', 'polite').children(word));
+      }).children(
+        Icon(h, { icon, size: 14 }),
+        h.span.attr('aria-live', 'polite').children(copyWord(what, label)),
+      );
     };
 
     const stepNames = [l.stepScan, l.stepConfirm, l.stepSave];
@@ -182,17 +180,6 @@ const Control = Html.component(blockTwoFactorSetupSpec).make({
         }),
       );
 
-    const codeStatus = () => {
-      if (model.incomplete) {
-        return { status: 'error' as const, message: l.codeIncomplete };
-      }
-      if (model.step < 2 && props.codeStatus !== 'success') {
-        return { status: 'idle' as const, message: '' };
-      }
-      return { status: props.codeStatus, message: props.codeError };
-    };
-
-    const check = codeStatus();
     const confirm = h.form
       .key('confirm')
       .class(css(web.col))
@@ -347,7 +334,7 @@ const Control = Html.component(blockTwoFactorSetupSpec).make({
     return h.section
       .class(css(blockChrome.card, web.card), props.className)
       .attr('aria-labelledby', 'two-factor-title')
-      .onMount(FocusTitle({ seq: model.focusSeq }))
+      .onMount(FocusTitle({ seq: model.focusSeq * 4 + step }))
       .children(
         h.header
           .class(css(web.header))

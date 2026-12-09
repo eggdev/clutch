@@ -8,8 +8,7 @@ import {
   blockTwoFactorSetupProps,
   blockTwoFactorSetupSpec,
   blockTwoFactorSetupState,
-  twoFactorLabels,
-  twoFactorStep,
+  twoFactorView,
 } from '@repo/design-system/ui/block-two-factor-setup-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
 import { Button } from '@repo/design-system/ui/native/button';
@@ -37,8 +36,7 @@ const Control = Native.component({ ...blockTwoFactorSetupSpec, reads: nativeThem
     const chrome = blockChrome(theme);
     const sp = nativeMetrics.spacing;
     const { props } = h;
-    const l = twoFactorLabels(props);
-    const step = twoFactorStep(props, model);
+    const { l, step, check, copyWord } = twoFactorView(props, model);
 
     const { heading, lede, done: doneText } = twoFactorText(h);
 
@@ -61,12 +59,11 @@ const Control = Native.component({ ...blockTwoFactorSetupSpec, reads: nativeThem
         );
 
     const copyAction = (what: 'key' | 'codes', label: string) => {
-      if (model.copied !== what) {
-        return outlineAction(label, Copy, Message.CopyPressed({ what }));
+      let icon = Copy;
+      if (model.copied === what) {
+        icon = model.copyFailed ? CircleX : Check;
       }
-      return model.copyFailed
-        ? outlineAction(l.copyFailed, CircleX, Message.CopyPressed({ what }))
-        : outlineAction(l.copied, Check, Message.CopyPressed({ what }));
+      return outlineAction(copyWord(what, label), icon, Message.CopyPressed({ what }));
     };
 
     const progress = h.view
@@ -189,16 +186,6 @@ const Control = Native.component({ ...blockTwoFactorSetupSpec, reads: nativeThem
           }),
         ),
       );
-
-    const check = (() => {
-      if (model.incomplete) {
-        return { status: 'error' as const, message: l.codeIncomplete };
-      }
-      if (model.step < 2 && props.codeStatus !== 'success') {
-        return { status: 'idle' as const, message: '' };
-      }
-      return { status: props.codeStatus, message: props.codeError };
-    })();
 
     const confirm = h.view
       .key('confirm')

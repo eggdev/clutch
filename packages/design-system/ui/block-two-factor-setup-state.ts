@@ -20,7 +20,6 @@ export const BlockTwoFactorSetupMessage = UiSchema.TaggedEnum({
   Verified: { value: Schema.NullOr(Schema.String) },
   WentBack: {},
   CopyPressed: { what: Schema.Literals(['key', 'codes']) },
-  /** A copy finished: `ok` false when the clipboard refused. */
   Copied: { what: Schema.Literals(['key', 'codes']), ok: Schema.Boolean },
   CopyReset: { generation: Schema.Number },
   Downloaded: {},
@@ -34,9 +33,6 @@ const blockTwoFactorSetupEvents = UiSchema.TaggedEnum({
   CodeChange: { code: Schema.String },
   Enable: {},
   Retry: {},
-  CopyKey: {},
-  CopyCodes: {},
-  DownloadCodes: {},
 });
 
 export const blockTwoFactorSetupSpec = {
@@ -58,13 +54,14 @@ export const blockTwoFactorSetupSpec = {
     enablePending: Schema.Boolean,
     locale: Schema.optional(Schema.String),
     labels: Schema.Record(Schema.String, Schema.String),
-    /** Web passes the browser clipboard; native leaves it to the app's `DeviceClipboard`. */
     writeText: Schema.optional(ClipboardWriter),
   }),
   model: Schema.Struct({
     /** 0 scan, 1 confirm, 2 the code was sent (the codes once accepted). */
     step: Schema.Number,
     code: Schema.String,
+    /** The code last sent to the server: its answer holds only while the field still shows it. */
+    sentCode: Schema.String,
     /** A problem found before asking the server: too few digits. */
     incomplete: Schema.Boolean,
     copied: Schema.Literals(['none', 'key', 'codes']),
@@ -106,13 +103,17 @@ const copyText = Command.make(
 );
 const definition = Component.define(blockTwoFactorSetupSpec);
 
+/** The server's answer for the code on screen: `idle` once the user edits it. */
+export const twoFactorAnswer = (props: Props, model: Model) =>
+  model.code === model.sentCode ? props.codeStatus : 'idle';
+
 /** The step on screen: turned on shows the last one, and a sent code waits on step 1 until it is accepted. */
 export function twoFactorStep(props: Props, model: Model): 0 | 1 | 2 | 3 {
   if (props.enabled) {
     return 3;
   }
   if (model.step >= 2) {
-    return props.codeStatus === 'success' ? 2 : 1;
+    return twoFactorAnswer(props, model) === 'success' ? 2 : 1;
   }
   return model.step === 1 ? 1 : 0;
 }
@@ -126,13 +127,13 @@ const update = definition.update({
     if ($.props.verifyPending) {
       return $.model;
     }
-    if ($.props.codeStatus === 'success' && code === $.model.code) {
-      return $.evolve({ step: 2, focusSeq: $.model.focusSeq + 1 });
+    if ($.props.codeStatus === 'success' && code === $.model.sentCode) {
+      return $.evolve({ step: 2 });
     }
     if (code.length < TWO_FACTOR_CODE_LENGTH) {
       return $.evolve({ incomplete: true });
     }
-    return $.evolve({ code, step: 2, incomplete: false, focusSeq: $.model.focusSeq + 1 }).emit(
+    return $.evolve({ code, sentCode: code, step: 2, incomplete: false }).emit(
       Events.Verify({ code }),
     );
   },
@@ -151,20 +152,14 @@ const update = definition.update({
       }),
     ),
   Copied: ($, { what, ok }) =>
-    $.evolve({ copied: what, copyFailed: !ok, copyGeneration: $.model.copyGeneration + 1 }).emit(
-      what === 'key' ? Events.CopyKey() : Events.CopyCodes(),
-    ),
+    $.evolve({ copied: what, copyFailed: !ok, copyGeneration: $.model.copyGeneration + 1 }),
   CopyReset: ($, { generation }) =>
     generation === $.model.copyGeneration
       ? $.evolve({ copied: 'none', copyFailed: false })
       : $.model,
-  Downloaded: ($) =>
-    $.evolve({ downloadSeq: $.model.downloadSeq + 1 }).emit(Events.DownloadCodes()),
+  Downloaded: ($) => $.evolve({ downloadSeq: $.model.downloadSeq + 1 }),
   Saved: ($, { on }) => $.evolve({ saved: on }),
-  TurnedOn: ($) =>
-    $.model.saved && !$.props.enablePending
-      ? $.evolve({ focusSeq: $.model.focusSeq + 1 }).emit(Events.Enable())
-      : $.model,
+  TurnedOn: ($) => ($.model.saved && !$.props.enablePending ? $.emit(Events.Enable()) : $.model),
   Retried: ($) => $.emit(Events.Retry()),
 });
 
@@ -172,6 +167,7 @@ export const blockTwoFactorSetupState = {
   init: definition.init((): Model => ({
     step: 0,
     code: '',
+    sentCode: '',
     incomplete: false,
     copied: 'none',
     copyFailed: false,
@@ -222,11 +218,20 @@ export const blockTwoFactorSetupEmit = <M>(options: BlockTwoFactorSetupOptions<M
   CodeChange: ({ code }: { readonly code: string }) => options.onCodeChange?.(code),
   Enable: () => options.onEnable?.(),
   Retry: () => options.onRetry?.(),
-  CopyKey: () => options.onCopyKey?.(),
-  CopyCodes: () => options.onCopyCodes?.(),
-  DownloadCodes: () => options.onDownloadCodes?.(),
 });
 
-/** The labels a view reads, typed again from the props' record. */
-export const twoFactorLabels = (props: Props) =>
-  withLabels(blockTwoFactorSetupLabels, props.labels);
+/** What both views read: the words, the step on screen, the code field's status and the copy buttons' words. */
+export function twoFactorView(props: Props, model: Model) {
+  const l = withLabels(blockTwoFactorSetupLabels, props.labels);
+  const answer = twoFactorAnswer(props, model);
+  const check = model.incomplete
+    ? { status: 'error' as const, message: l.codeIncomplete }
+    : { status: answer, message: answer === 'error' ? props.codeError : '' };
+  const copyWord = (what: 'key' | 'codes', label: string) => {
+    if (model.copied !== what) {
+      return label;
+    }
+    return model.copyFailed ? l.copyFailed : l.copied;
+  };
+  return { l, step: twoFactorStep(props, model), check, copyWord };
+}

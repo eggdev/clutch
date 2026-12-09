@@ -1,13 +1,7 @@
 import type { BlockStatus } from '@repo/design-system/ui/block-labels';
 
 /** A QR code drawn as one SVG path of unit squares on a grid of `size` modules. */
-export type TwoFactorQr = {
-  readonly path: string;
-  readonly size: number;
-};
-
-/** Whether the server accepted the code: `error` shows `codeError`, `success` moves on to the backup codes. */
-export type TwoFactorCodeStatus = 'idle' | 'error' | 'success';
+export type TwoFactorQr = { readonly path: string; readonly size: number };
 
 /** The words of the setup flow, in English by default. Product names stay out of them. */
 export const blockTwoFactorSetupLabels = {
@@ -77,8 +71,8 @@ export type BlockTwoFactorSetupOptions<M> = {
   readonly status?: BlockStatus | undefined;
   /** What went wrong, in the user's words, while `status` is `error`. */
   readonly errorMessage?: string | undefined;
-  /** Whether the server took the last code. Default `idle`. */
-  readonly codeStatus?: TwoFactorCodeStatus | undefined;
+  /** Whether the server took the last code: `error` shows `codeError`, `success` opens the backup codes. */
+  readonly codeStatus?: 'idle' | 'error' | 'success' | undefined;
   /** Why the server refused the code, while `codeStatus` is `error`. */
   readonly codeError?: string | undefined;
   /** The code waits for the server's answer. */
@@ -94,15 +88,11 @@ export type BlockTwoFactorSetupOptions<M> = {
   readonly writeText?: ((value: string) => Promise<unknown>) | undefined;
   /** A full code to check. Answer with `codeStatus`. */
   readonly onVerify?: ((code: string) => M | undefined) | undefined;
-  /** The user edited the code, so a refused code's error can clear. */
+  /** The user edited the code: the last answer no longer applies to it. */
   readonly onCodeChange?: ((code: string) => M | undefined) | undefined;
   /** The user saved the codes and asked to turn two-factor on. Answer with `enabled`. */
   readonly onEnable?: (() => M | undefined) | undefined;
   readonly onRetry?: (() => M | undefined) | undefined;
-  readonly onCopyKey?: (() => M | undefined) | undefined;
-  readonly onCopyCodes?: (() => M | undefined) | undefined;
-  /** Web downloads the codes as a text file too; native leaves the sharing to the caller. */
-  readonly onDownloadCodes?: (() => M | undefined) | undefined;
 };
 
 /** The text of the copied and downloaded codes: the heading, then one numbered code a line. */

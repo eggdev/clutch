@@ -37,10 +37,18 @@ test('web two-factor setup checks the code with the server, then turns two-facto
   run(
     Effect.gen(function* () {
       const play = yield* HtmlPlay.make(Demo, {});
+      expect(play.root.text()).toContain('Two-factor sign-in');
       expect(play.root.text()).toContain('FHLC 7Q2M WX4K RZTA');
 
       yield* play.click(button('I added it, continue'));
       expect(play.root.text()).toContain('Enter the code from the app');
+      expect(
+        play.root.get(
+          HtmlLocator.role('textbox', {
+            name: 'Six-digit code from your authenticator app',
+          }),
+        ),
+      ).toBeDefined();
 
       yield* play.click(button('Confirm code'));
       expect(play.root.text()).toContain('Enter all six digits.');
@@ -59,6 +67,15 @@ test('web two-factor setup checks the code with the server, then turns two-facto
       const turnOn = button('Turn on two-factor');
       expect(play.root.get(turnOn).attrs).toHaveProperty('disabled');
       yield* play.click(HtmlLocator.role('checkbox'));
+      expect(play.root.get(turnOn).attrs).not.toHaveProperty('disabled');
+
+      yield* play.click(button('Back'));
+      yield* play.mounted(OtpInput, { _tag: 'Changed', value: '48291' });
+      expect(play.root.text()).not.toContain('Code accepted.');
+      yield* play.mounted(OtpInput, { _tag: 'Changed', value: '482913' });
+      yield* play.mounted(OtpInput, { _tag: 'Completed', value: '482913' });
+      expect(play.root.get(button('Confirm code')).attrs?.['aria-busy']).toBe('true');
+      yield* wait(700);
       yield* play.click(turnOn);
       expect(play.root.get(turnOn).attrs?.['aria-busy']).toBe('true');
       yield* wait(700);
@@ -66,6 +83,39 @@ test('web two-factor setup checks the code with the server, then turns two-facto
       expect(play.root.text()).toContain('Backup codes left: 10');
     }),
   ));
+
+test('web two-factor setup copies the setup key, then says Copy again', async () => {
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+  let copied = '';
+  Object.defineProperty(globalThis, 'navigator', {
+    configurable: true,
+    value: {
+      clipboard: {
+        writeText: (value: string) => {
+          copied = value;
+          return Promise.resolve();
+        },
+      },
+    },
+  });
+  try {
+    await run(
+      Effect.gen(function* () {
+        const play = yield* HtmlPlay.make(Demo, {});
+        yield* play.click(button('Copy'));
+        yield* TestHost.settle;
+        expect(copied).toBe('FHLC7Q2MWX4KRZTA');
+        expect(play.root.text()).toContain('Copied');
+        yield* wait(1800);
+        expect(play.root.text()).not.toContain('Copied');
+      }),
+    );
+  } finally {
+    if (original) {
+      Object.defineProperty(globalThis, 'navigator', original);
+    }
+  }
+});
 
 test('web two-factor setup shows its loading and error states', () =>
   run(

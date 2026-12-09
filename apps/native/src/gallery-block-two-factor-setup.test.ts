@@ -50,7 +50,6 @@ test('native two-factor setup copies the key, checks the code with the server an
     Effect.gen(function* () {
       const play = yield* Play.make(Root, {});
       expect(play.root.text()).toContain('FHLC 7Q2M WX4K RZTA');
-      expect(play.root.text()).toContain('We could not make a setup key.');
 
       yield* play.fire(labelled('Copy'), 'press');
       expect(play.root.text()).toContain('Copied');

@@ -13,7 +13,7 @@ export function blockErrorState<M>(
   options: { readonly message: string; readonly retryLabel: string; readonly onRetry: M },
 ) {
   return EmptyState(h, {
-    icon: Icon(h, { icon: CircleAlert, size: 20 }),
+    icon: Icon(h, { icon: CircleAlert, size: 20, color: 'var(--error-fg)' }),
     title: options.message,
     action: Button(h, { variant: 'outline', label: options.retryLabel, onPress: options.onRetry }),
   }).attr('role', 'alert');

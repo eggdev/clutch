@@ -40,9 +40,7 @@ export const twoFactorSample = simulator({
   intent: TwoFactorIntent,
   delayMs: (intent) => (intent._tag === 'CodeChange' ? 0 : 700),
   asked: (data, intent): Data =>
-    intent._tag === 'CodeChange' && data.codeStatus === 'error'
-      ? { ...data, codeStatus: 'idle', codeError: '' }
-      : data,
+    intent._tag === 'Enable' ? data : { ...data, codeStatus: 'idle', codeError: '' },
   answer: (data, intent) =>
     TwoFactorIntent.match(intent, {
       Verify: ({ code }) => ({ data: checked(data, code) }),
@@ -51,12 +49,10 @@ export const twoFactorSample = simulator({
     }),
 });
 
-/** The sample's starting data: no code checked yet. */
 export const twoFactorInitial: typeof twoFactorSample.spec.props.Type = {
   initial: { codeStatus: 'idle', codeError: '', enabled: false },
 };
 
-/** The domain data every host passes: Fernhill's sample secret and codes. */
 export const twoFactorData = {
   secret: SECRET,
   qr: TWO_FACTOR_QR,
@@ -65,6 +61,5 @@ export const twoFactorData = {
   codesFileName: CODES_FILE_NAME,
 };
 
-/** The error the gallery's error state shows. */
 export const twoFactorLoadError =
   'We could not make a setup key. Check your connection and try again.';
