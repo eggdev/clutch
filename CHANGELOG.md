@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.29.1 (2026-12-09)
+
+### Fixes and maintenance
+
+- fix(design-system): read tokens in four L1 web style files
+
 ## 2.29.0 (2026-12-09)
 
 ### Features
