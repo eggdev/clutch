@@ -1,8 +1,6 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
-import { chartBehavior } from '@repo/design-system/ui/cartesian-behavior';
-import { cartesianScene } from '@repo/design-system/ui/cartesian-chart';
-import { AreaChart } from '@repo/design-system/ui/native/area-chart';
+import { nativeTokens } from '@repo/design-system/ui/native-tokens';
 import { svgBrush } from '@repo/design-system/ui/native/internal/svg-paint';
 import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
@@ -47,8 +45,7 @@ const InteractiveArea = Native.component({
 }).make({
   init: () => null,
   update: {},
-  view: (h) =>
-    NativeThemeProvider(h, { view: () => AreaChart(h, { name: 'chart-area-interactive' }) }),
+  view: (h) => NativeThemeProvider(h, { view: () => galleryCharts(h)['chart-area-interactive']() }),
 });
 const InteractiveAreaRoot = Native.component({
   name: 'InteractiveAreaTestRoot',
@@ -153,21 +150,26 @@ test('the native area gradient chart renders gradient stops and references them 
     Effect.gen(function* () {
       const play = yield* Play.make(Root, {});
       const elements = Locator.elements(play.root.container);
-      const gradient = elements.find((node) => node.props?.['name'] === 'fillMobile');
+      const name = 'chart-area-gradient-fill-0';
+      const gradient = elements.find((node) => node.props?.['name'] === name);
       const fill = elements.find(
-        (node) => node.tag === 'chartPath' && node.props?.['fill'] === 'url(#fillMobile)',
+        (node) => node.tag === 'chartPath' && node.props?.['fill'] === `url(#${name})`,
       );
-      // 5% and 95% stops in the RNSVGLinearGradient Fabric prop.
-      const rgb = Number.parseInt('#4851ad'.slice(1), 16);
+      // 5% and 95% stops of the first series' data role in the RNSVGLinearGradient Fabric prop.
+      const rgb = Number.parseInt(nativeTokens.light.data2Fill.slice(1), 16);
       expect(gradient?.props?.['gradient']).toEqual([
         0.05,
         (204 << 24) | rgb,
         0.95,
         (26 << 24) | rgb,
       ]);
-      expect(fill?.props?.['fill']).toBe('url(#fillMobile)');
+      expect(fill).toBeDefined();
+      // Without a gradient the fill is the series' data role.
       expect(
-        elements.some((node) => node.tag === 'chartPath' && node.props?.['fill'] === '#5e6ad2'),
+        elements.some(
+          (node) =>
+            node.tag === 'chartPath' && node.props?.['fill'] === nativeTokens.light.data1Fill,
+        ),
       ).toBe(true);
     }).pipe(
       Effect.scoped,
@@ -176,26 +178,22 @@ test('the native area gradient chart renders gradient stops and references them 
   );
 });
 
-test('interactive area range selection filters rows and its plot geometry follows the measured size', async () => {
+test('the caller narrows the interactive area to the chosen period', async () => {
   await Effect.runPromise(
     Effect.gen(function* () {
       const play = yield* Play.make(InteractiveAreaRoot, {});
       yield* TestHost.settle;
       const plot = byLabel('Area Chart - Interactive');
-      expect(play.root.get(plot).props?.['accessibilityValue']).toEqual({ text: '91 data points' });
-      yield* play.fire(byLabel('Select a value'), 'press');
+      const hint = () => String(play.root.get(plot).props?.['accessibilityHint']);
+      expect(hint()).toContain('90 categories, Apr 2 to Jun 30.');
       yield* play.fire(byLabel('Last 7 days'), 'press');
       yield* TestHost.settle;
-      expect(play.root.get(plot).props?.['accessibilityValue']).toEqual({ text: '8 data points' });
-
-      const initial = chartBehavior.init({ props: { name: 'chart-area-interactive' } });
-      const resized = chartBehavior.update.Resize({ model: initial }, { width: 320, height: 250 });
-      const scene = cartesianScene('chart-area-interactive', resized);
-      expect(scene.width).toBe(320);
-      expect(scene.height).toBe(250);
-      expect(scene.w).toBe(310);
-      expect(scene.h).toBe(182);
-      expect(scene.range).toBe(90);
+      expect(hint()).toContain('7 categories, Jun 24 to Jun 30.');
+      yield* play.fire(plot, 'layout', { layout: { x: 0, y: 0, width: 320, height: 250 } });
+      yield* play.fire(plot, 'accessibilityAction', { actionName: 'increment' });
+      expect(play.root.get(plot).props?.['accessibilityValue']).toEqual({
+        text: 'Jun 24, Mobile 198, Desktop 326',
+      });
     }).pipe(
       Effect.scoped,
       Effect.provide(Layer.mergeAll(TestHost.layer(), TestDevice.layer('ios'))),

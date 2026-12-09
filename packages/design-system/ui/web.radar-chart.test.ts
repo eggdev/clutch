@@ -36,10 +36,10 @@ test('web radar charts render their SVG plot, month labels, series and icon lege
         }
         const elements = Locator.elements(play.root.container);
         expect(
-          elements.filter((node) => node.tag === 'path' && node.attrs?.['fill'] === '#5e6ad2'),
+          elements.filter((node) => node.tag === 'path' && node.attrs?.['fill'] === '#00a6f4'),
         ).toHaveLength(1);
         expect(
-          elements.some((node) => node.tag === 'path' && node.attrs?.['fill'] === '#4851ad'),
+          elements.some((node) => node.tag === 'path' && node.attrs?.['fill'] === '#fe9a00'),
         ).toBe(true);
         expect(
           elements.filter((node) => node.tag === 'svg' && node.attrs?.['viewBox'] === '0 0 24 24'),

@@ -56,11 +56,11 @@ test('web radial charts draw one track and one bar per row, in the source palett
       const paths = Locator.elements(play.root.container).filter((node) => node.tag === 'path');
       expect(paths).toHaveLength(10);
       expect(paths.flatMap((node) => (node.attrs?.['fill'] ? [node.attrs['fill']] : []))).toEqual([
-        '#5e6ad2',
-        '#4851ad',
-        '#33388a',
-        '#1f2168',
-        '#0e0947',
+        '#00a6f4',
+        '#fe9a00',
+        '#ff2056',
+        '#8e51ff',
+        '#00bc7d',
       ]);
     }),
   );

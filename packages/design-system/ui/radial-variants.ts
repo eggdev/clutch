@@ -1,4 +1,4 @@
-import { palette } from '@repo/design-system/ui/cartesian-variants';
+import { palette } from '@repo/design-system/ui/chart-palette';
 import type { RadialChartName } from '@repo/design-system/ui/radial-chart';
 
 type RadialRow = {

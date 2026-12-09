@@ -157,15 +157,15 @@ describe('radial chart geometry', () => {
     const plain = radialChartGeometry('chart-radial');
     expect(radialTooltip(plain, 1)).toEqual({
       heading: '1',
-      rows: [{ key: 'visitors', label: 'Visitors', color: '#4851ad', value: '200' }],
+      rows: [{ key: 'visitors', label: 'Visitors', color: '#fe9a00', value: '200' }],
     });
     expect(radialTooltip(radialChartGeometry('chart-radial-simple'), 0)).toEqual({
       heading: undefined,
-      rows: [{ key: 'visitors', label: 'Chrome', color: '#5e6ad2', value: '275' }],
+      rows: [{ key: 'visitors', label: 'Chrome', color: '#00a6f4', value: '275' }],
     });
     expect(radialTooltip(radialChartGeometry('chart-radial-stacked'), 0)?.rows).toEqual([
-      { key: 'mobile', label: 'Mobile', color: '#4851ad', value: '570' },
-      { key: 'desktop', label: 'Desktop', color: '#5e6ad2', value: '1,260' },
+      { key: 'mobile', label: 'Mobile', color: '#fe9a00', value: '570' },
+      { key: 'desktop', label: 'Desktop', color: '#00a6f4', value: '1,260' },
     ]);
     expect(radialTooltip(radialChartGeometry('chart-radial-shape'), 0)).toBeUndefined();
     expect(radialTooltip(plain, -1)).toBeUndefined();

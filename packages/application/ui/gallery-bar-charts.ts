@@ -3,7 +3,7 @@ import {
   browserVisitors,
   monthlyVisitors,
 } from '@repo/design-system/fixtures/charts';
-import { dailyTraffic } from '@repo/design-system/ui/bar-chart-data';
+import { dailyTraffic } from '@repo/design-system/fixtures/daily-traffic';
 import type { BarChartOptions, ChartSeries } from '@repo/design-system/ui/cartesian-chart-options';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
