@@ -98,6 +98,7 @@
     "tools/theme-roles.ts",
     "packages/design-system/ui/theme.css",
     "DESIGN.md",
+    "docs/design/inventory.md",
     "tools/design-system/**",
     "packages/design-system/ui/component-meta.ts",
     ".clutch/design-baseline.json",

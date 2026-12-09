@@ -1,60 +1,125 @@
-# Layout, Workspace Shell, and Surfaces
+# Layout, shell and surfaces
 
-Source of truth: [app.ts](../../apps/web/src/app.ts), [sidebar.ts](../../packages/design-system/ui/web/sidebar.ts), [card.ts](../../packages/design-system/ui/web/card.ts), [section-header.ts](../../packages/design-system/ui/web/section-header.ts), [empty.ts](../../packages/design-system/ui/web/empty.ts), and [screen.ts](../../packages/design-system/ui/web/screen.ts).
+Source of truth: [app.ts](../../apps/web/src/app.ts), [sidebar-options.ts](../../packages/design-system/ui/sidebar-options.ts), [card.ts](../../packages/design-system/ui/web/card.ts), [section-header.ts](../../packages/design-system/ui/web/section-header.ts) and [screen.ts](../../packages/design-system/ui/web/screen.ts).
 
-## Application shell
+## The shell
 
-Every workspace app starts with the Linear two-pane shell in `apps/web/src/app.ts`:
+`apps/web/src/app.ts` owns the shell. A feature renders its screen into it, and never builds its own header or sidebar.
 
-- **Desktop (`>= 64rem` / `desktop:`)**: a `240px` (`w-60`) left `Sidebar` on `bg-bg` separated by a `1px` `border-line` hairline, paired with a fluid main workspace canvas on `bg-bg`.
-- **Mobile (`< 64rem`) & Native**: pairs a minimal top header with a Linear-inspired floating bottom tab bar (`MobileTabBar`: 3 pinned tabs, switcher popover, and circular quick action). See [mobile-navigation.md](./mobile-navigation.md).
-- **Focused flows** (sign-in, sign-up, onboarding): render standalone without the sidebar, floating dock, or app header, centering a `max-w-md` `Card` under the brand mark.
+- **Desktop, `64rem` and wider:** a `240px` `Sidebar` on `bg-bg` with a `border-line` hairline, beside the main canvas. A sticky `h-14` header shows the section name and the account actions.
+- **Below `64rem`:** the sidebar hides. The sticky header shows the brand and the account actions. The floating tab bar in [mobile navigation](./mobile-navigation.md) is planned, not built.
+- **Focused flows** (sign in, sign up, onboarding): no sidebar and no header. A `max-w-md` `Card` sits centered under the brand mark.
 
-Keep `apps/web/src/app.ts` owning the shell chrome and navigation so every new feature drops cleanly into the workspace without rebuilding headers or sidebars.
+Only `apps/web/src/app.ts` and `apps/native/src/app.ts` read the viewport width.
+`repo-layout/no-viewport-reads` enforces it. A screen responds to its container with `@container` classes.
 
-## Surface decision tree
+## Choose the surface
 
 ```text
-What are you presenting?
- ├── Primary navigation or workspace switcher (desktop >= 64rem) -> Sidebar + SidebarGroup + SidebarGroupLabel + SidebarItem
- ├── Primary navigation on mobile web (< 64rem) or native -> MobileTabBar (floating 3-tab + ↕ switcher pill + detached quick-action circle; see mobile-navigation.md)
- ├── Page or panel header with title, subtitle, and 1 action -> SectionHeader (or h1 + subtitle row)
- ├── Grouped content, form, summary, or settings block -> Card (CardHeader, CardContent, CardFooter)
- ├── Dense homogeneous rows (records, notes, settings toggles) -> List or DataTable
- ├── Zero records or first-visit state -> Empty or EmptyState (icon + reason + action)
- └── High-level KPI metric -> StatCard
+Is it the frame of a whole screen?
+ └── Yes -> Screen
+Is it a screen title, with an optional line and one action?
+ ├── The screen's own title -> H1, and the action beside it
+ └── A section inside the screen -> SectionHeader
+Is it a group: a form, a summary, a settings block?
+ └── Yes -> Card with CardHeader, CardContent, CardFooter
+Is it rows of the same kind?
+ └── Yes -> List, ItemList or DataTable (data-display.md)
+Is it nothing to show?
+ └── Yes -> EmptyState (feedback.md)
+Is it a break between two sections of a screen?
+ └── Yes -> Separator, or more gap
 ```
 
-Never build sidebar navigation out of a `List` containing per-row `"Open"` buttons.
-Use `SidebarItem` with `active` and `icon` so clicking the row itself navigates and highlights with `--sidebar-tint` and `--accent-text`.
+## Screen
 
-## Examples
+A `<main>` capped at `56rem` (`--container-4xl`), centered, with `gap-6` between its children and `px-4 py-6` padding. It has no options.
+Every routed screen starts with `Screen(h)`.
 
 ```ts
-// Correct: selectable sidebar navigation with active highlight and subtle group label
-SidebarGroup(h).children(
-  SidebarGroupLabel(h).children('Workspace'),
-  SidebarItem(h, {
-    icon: FileText,
-    label: 'General',
-    active: currentSpaceId === 'general',
-    onPress: SpacesMessage.ClickedOpen({ spaceId: 'general' }),
-  }),
-);
+// Correct: from features/notes/web/notes-screen.ts. A container query sets the two-column layout.
+Screen(h)
+  .class('@container')
+  .children(
+    h.div
+      .class('flex flex-col gap-6 @xl:flex-row-reverse @xl:items-start @xl:gap-8')
+      .children(/* ... */),
+  );
 
-// Incorrect: putting navigation items in a List card with disabled Open buttons
-List(h).children(
-  ListItem(h).children(
-    Text(h).children('General'),
-    Button(h, { label: 'Open', disabled: current }),
-  ),
-);
+// Incorrect: a page frame by hand, with a width the theme does not define.
+h.main.class('mx-auto max-w-5xl p-8').children(/* ... */);
 ```
 
-## Responsive and spacing rules
+## SectionHeader
 
-- **Mobile first**: write unprefixed classes for phone (`390px`), then enhance with container queries (`@container`, `@md:`). Only `apps/web/src/app.ts` and `apps/native/src/app.ts` read viewport breakpoints (`desktop:`).
-- **Reading measure**: cap main workspace content (`Screen` uses `max-w-4xl`) and cap body paragraphs at `65ch`.
-- **Empty states**: never render a bare muted text line as an empty state. Use `Empty` with an icon, a concise explanation of why it is empty, and a clear next step.
-- **Spacing**: use `gap-6` (`24px`) between major page sections, `gap-4` (`16px`) between cards or form fields, and `gap-2` (`8px`) between paired controls.
-- **No full-card links**: never wrap an entire `Card` in one `<a>` tag. Give the card a distinct action button or link so users can select text cleanly.
+An `h2` title with an optional `description` and one `action` on the right.
+`size` is `sm` (`18px`), `md` (`20px`, the default) or `lg` (`24px`). Use `md`, and never `lg`.
+Never use `SectionHeader` as the screen's title. It renders an `h2`, so the screen would have no `h1`.
+The screen's title is `H1`, as in [type, space and motion](./type-space-motion.md#typography).
+Omit `description` unless a user would misunderstand the section without it.
+
+```ts
+// Correct: from apps/web/src/gallery-samples.ts, with an explicit variant.
+SectionHeader(h, {
+  title: 'Residents',
+  size: 'md',
+  action: Button(h, { label: 'Add resident', variant: 'secondary', size: 'sm', onPress: press }),
+});
+```
+
+## Card
+
+Use `Card` for a group a user reads as one thing. Use `List` for rows, and no surface for a single line.
+
+- `size`: `default` or `sm`. `sm` pads `12px`. Pass `size: 'sm'` to `CardContent` too, because it does not inherit.
+- `layout`: `stack` (the default) or `row`. `row` lays the children in one line, as the "New note" bar does.
+- `flat: true` keeps the border and drops the shadow. Use it for a card inside a card.
+- `raised` has no effect. Never pass it.
+- Parts: `CardHeader`, `CardTitle` (an `h3`), `CardDescription`, `CardContent` and `CardFooter`.
+
+```ts
+// Correct: from features/notes/web/notes-screen.ts. A row card holds the quick-add bar.
+Card(h, { layout: 'row', size: 'sm' })
+  .attr('aria-label', 'Note creation')
+  .children(
+    TextField(h, {
+      label: 'New note',
+      value: model.title,
+      maxLength: maxTitleLength,
+      onUpdate: (title) => NotesMessage.UpdatedTitle({ title }),
+    }),
+    Button(h, {
+      label: 'Add',
+      variant: 'primary',
+      size: 'sm',
+      onPress: NotesMessage.SubmittedNote(),
+    }),
+  );
+
+// Incorrect: a whole card wrapped in a link. The user cannot select its text, and a screen reader reads it as one long link.
+h.a.attr('href', '/notes').children(Card(h).children(/* ... */));
+```
+
+## Spacing and width
+
+- `gap-6` between major sections, `gap-4` between cards or fields, `gap-2` between paired controls.
+- Write phone classes first, then add `@md:` or `@xl:` container classes for wider space. Because: the phone layout is the one most often forgotten.
+- Cap reading copy near `65ch` with `max-w-xl`.
+- Never nest a `Card` in a `Card` without `flat: true`. Because: two shadows read as a mistake.
+
+## Separator
+
+`orientation` is `horizontal` (the default) or `vertical`. `decorative` defaults to `true`, so screen readers skip it.
+Pass `decorative: false` only when the break separates content a screen reader should hear as two parts.
+
+## Reference blocks
+
+Before you design a full screen, read the matching `block-*` module in `packages/design-system/ui/web/`. Each one is a finished screen on the real components.
+
+- **Shells and settings:** `block-sidebar`, `block-settings-page`, `block-settings-command`, `block-profile-page`
+- **Auth and onboarding:** `block-login`, `block-magic-link`, `block-two-factor-setup`, `block-onboarding-survey`
+- **Work tracking:** `block-issue-tracker`, `block-kanban-board`, `block-inbox-triage`, `block-project-board`, `block-project-overview`
+- **Team and billing:** `block-team-members`, `block-roles-permissions`, `block-invite-people`, `block-billing-overview`, `block-usage-pricing`
+- **Analytics and AI:** `block-metrics-dashboard`, `block-activity-feed`, `block-ai-chat`, `block-ai-composer`, `block-agent-tasks`
+
+A block styles itself with StyleX and its own sample data. Copy its structure and components, never its private styles.

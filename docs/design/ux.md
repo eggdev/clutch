@@ -49,6 +49,8 @@ toward the state after it.
 - Internal vocabulary: package, module, record, transaction, sync, tenant,
   schema, or any term that names the architecture. Use the words a user would
   say. The [glossary](../contributing/glossary.md) owns the internal terms.
+  An internal word that reached users once goes into `.clutch/copy-rules.yaml`,
+  so `check-copy` stops it the next time.
 - Raw error strings: a stack trace, an error class, a status code or a vendor
   message. Log those for operators.
 - Error copy names what happened and the next action, in that order, such as
@@ -65,8 +67,12 @@ These rules hold in every voice:
   label or the action.
 - A button label starts with a verb and names the result, such as "Save note"
   or "Invite member". "OK", "Submit" and "Yes" say nothing.
-- No filler. Never write "Create one to get started", "Click below", "Simply",
-  "Easily", "You can change this later", "Oops" or "Something went wrong".
+- No filler. Filler makes a person read more to learn less. `check-copy`
+  holds the list of phrases: `tools/copy-rules.yaml` for every project and
+  `.clutch/copy-rules.yaml` for this one. Each rule prints its reason and what
+  to write instead. Add a phrase the team keeps seeing to
+  `.clutch/copy-rules.yaml`, never to this page, so the prose and the list
+  cannot drift apart.
 - A consequence stays visible: a permission, a cost, a limit or what a
   destructive action removes. Never put it only in a tooltip or on hover.
 - Sentence case for titles, labels and buttons.

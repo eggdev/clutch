@@ -176,6 +176,27 @@ test('propReader reads literal unions through aliases and imports, and booleans 
   ]);
 });
 
+test('propReader reads the options of an overloaded component from its implementation', async () => {
+  const props = await withRepository(
+    {
+      'packages/kit/ui/options.ts':
+        "export type IconOptions = { readonly size?: 'sm' | 'lg'; readonly href?: string };",
+      'packages/kit/ui/web/icon.ts': [
+        "import type { IconOptions } from '@repo/kit/ui/options';",
+        'export function Icon(h: unknown, options?: IconOptions & { readonly href?: undefined }): unknown;',
+        'export function Icon(h: unknown, options: IconOptions): unknown;',
+        'export function Icon(h: unknown, options: IconOptions = {}) { return h; }',
+      ].join('\n'),
+    },
+    (root) =>
+      propReader(root, [{ root: 'packages/kit', name: '@repo/kit' }])(
+        'packages/kit/ui/web/icon.ts',
+        'Icon',
+      ),
+  );
+  expect(props).toEqual([{ prop: 'size', values: ['sm', 'lg'] }]);
+});
+
 test('systemIndex maps each import path to its module, host and components, with the lint fields of each meta', async () => {
   const index = await withRepository(
     {
