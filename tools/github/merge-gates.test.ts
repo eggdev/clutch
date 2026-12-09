@@ -18,7 +18,7 @@ import type { Result } from '@tools/github/stack';
 
 /**
  * The gates that `pr merge` names on their own: a finished agent review of
- * the head, and the screens of a change that a user can see.
+ * the head, and the screens and the direction of a change that a user can see.
  */
 
 /** An empty local CI state folder, so no test reads this machine's job logs. */
@@ -164,7 +164,7 @@ test('merge refuses a user-visible change whose body shows no screens of its hea
 test('merge takes a user-visible change with screens of its head, or a reason it shows nothing', async () => {
   const evidence = 'e'.repeat(40);
   for (const body of [
-    `## Screens\n\n<!-- clutch-screens head=${headSha} evidence=${evidence} -->\n| Phone, light | New screen | ![home](${shotUrl(evidence)}) |\n`,
+    `## Intent\n\nroutine: a copy fix\n\n## Screens\n\n<!-- clutch-screens head=${headSha} evidence=${evidence} -->\n| Phone, light | New screen | ![home](${shotUrl(evidence)}) |\n`,
     '## Screens\n\nScreens: none (the rename keeps every label)\n',
   ]) {
     const gh = mergingWithFinding([], [visibleFiles, openPr('17', headSha, { body })]);
@@ -173,4 +173,14 @@ test('merge takes a user-visible change with screens of its head, or a reason it
     ).toBe(0);
     expect(gh.calls).toContain(`gh pr merge 17 --merge --match-head-commit ${headSha}`);
   }
+});
+
+test('merge refuses a user-visible change whose Intent names no direction, even on the owner word', async () => {
+  const evidence = 'e'.repeat(40);
+  const body = `## Intent\n\nA new screen.\n\n## Screens\n\n<!-- clutch-screens head=${headSha} evidence=${evidence} -->\n![home](${shotUrl(evidence)})\n`;
+  const gh = mergingWithFinding([], [visibleFiles, openPr('17', headSha, { body })]);
+  await expect(
+    runPr(['merge', '17', '--owner'], gh.run, noWrite, fakeClock(), fakeShip().after),
+  ).rejects.toThrow('and its ## Intent section names no direction.');
+  expect(gh.calls.some((call) => call.startsWith('gh pr merge'))).toBe(false);
 });
