@@ -133,7 +133,7 @@ test('the pr commands run in a project made by clutch init', async () => {
     expect(await Bun.file(path.join(dir, 'clutch.yaml')).exists()).toBe(true);
 
     // The adopted PR tools and Clutch launcher run with the project dependencies.
-    for (const folder of ['tools/github', 'tools/hooks', 'tools/release']) {
+    for (const folder of ['tools/github', 'tools/hooks', 'tools/release', 'tools/sprig']) {
       await cp(path.join(root, folder), path.join(dir, folder), { recursive: true });
     }
     for (const file of [

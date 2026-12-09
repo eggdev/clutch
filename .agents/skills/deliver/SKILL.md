@@ -136,8 +136,16 @@ policy. A working preview deployment is not permission to retain a local server.
 
 ## Complete the destination
 
-Continue only through authorized destinations. Use the
-[pull request workflow](./references/pull-requests.md) for opening, stacking,
+Continue only through authorized destinations. When `sprig.land` in `clutch.yaml`
+is not `off`, a change at or below its tier that a user cannot see lands with
+`mise exec -- bun run pr land`: see [land](./references/pull-requests.md#land).
+Commit the task as `done` and a changeset on the branch first. Run `land --dry-run` when you
+want the gates without the push. When `land` refuses a change, follow what it
+prints: it names the next step. A one-way-door path, a visible change, a change
+that the owner decides on and any change that the owner wants to see goes
+through a PR.
+
+Use the [pull request workflow](./references/pull-requests.md) for opening, stacking,
 merging and recovering releases. The session that opens the PR follows
 [babysit-pr](../babysit-pr/SKILL.md) through merge or an owner decision.
 Never substitute a background schedule for this handoff. Verify the actual
@@ -151,7 +159,8 @@ When a lane runs the work as stage agents, follow the hand-off contract in
 
 For a Linear issue, deliver-linear owns intake, status and its configured review
 gates; this skill owns implementation. A Todo transition grants a PR; the merge
-follows the repository's auto-merge rules, through `pr merge`.
+follows the repository's auto-merge rules, through `pr merge`, or `pr land`
+under Sprig.
 
 Mark done only when the destination and required proof exist. Missing proof
 stays failed/unverified with its prerequisite. Owner review is a state only

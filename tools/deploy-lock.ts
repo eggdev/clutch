@@ -162,14 +162,15 @@ async function takeOver(file: string, stale: string) {
 }
 
 /**
- * Takes the deploy lock of `dir`, waiting while another deploy holds it, and
- * returns its release. The lock file holds a random token and the process id.
+ * Takes the `name` lock of `dir`, by default the deploy lock, waiting while
+ * another process holds it, and returns its release. The Sprig promoter takes
+ * the `sprig` lock, so two of its ticks never overlap. The lock file holds a random token and the process id.
  * The release removes the file only while it still holds this token. A lock
  * whose process is gone, or an empty one older than a minute, is stale.
  */
-export async function lock(dir: string, log: (line: string) => void) {
+export async function lock(dir: string, log: (line: string) => void, name = 'deploy') {
   await privateDir(dir);
-  const file = path.join(dir, 'deploy.lock');
+  const file = path.join(dir, `${name}.lock`);
   const holder = `${randomUUID()} ${process.pid}\n`;
   let told = false;
   while (!(await create(file, holder))) {
@@ -178,7 +179,7 @@ export async function lock(dir: string, log: (line: string) => void) {
       continue;
     }
     if (!told) {
-      log(`Another deploy holds ${file}. Waiting for it.`);
+      log(`Another ${name} holds ${file}. Waiting for it.`);
       told = true;
     }
     await Bun.sleep(100);
