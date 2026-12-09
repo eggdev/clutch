@@ -1029,6 +1029,7 @@
       "host": "native",
       "components": {
         "DataTable": [
+          { "prop": "status", "values": ["ready", "loading", "error"] },
           { "prop": "searchable", "values": [] },
           { "prop": "selectable", "values": [] }
         ]
@@ -1111,7 +1112,9 @@
     "@repo/design-system/ui/native/filter-table": {
       "module": "packages/design-system/ui/filter-table",
       "host": "native",
-      "components": { "FilterTable": [] }
+      "components": {
+        "FilterTable": [{ "prop": "status", "values": ["ready", "loading", "error"] }]
+      }
     },
     "@repo/design-system/ui/native/fine-tune-card": {
       "module": "packages/design-system/ui/fine-tune-card",
@@ -3439,6 +3442,7 @@
       "host": "web",
       "components": {
         "DataTable": [
+          { "prop": "status", "values": ["ready", "loading", "error"] },
           { "prop": "searchable", "values": [] },
           { "prop": "selectable", "values": [] }
         ]
@@ -3521,7 +3525,9 @@
     "@repo/design-system/ui/web/filter-table": {
       "module": "packages/design-system/ui/filter-table",
       "host": "web",
-      "components": { "FilterTable": [] }
+      "components": {
+        "FilterTable": [{ "prop": "status", "values": ["ready", "loading", "error"] }]
+      }
     },
     "@repo/design-system/ui/web/fine-tune-card": {
       "module": "packages/design-system/ui/fine-tune-card",
@@ -4825,6 +4831,8 @@
         "replaces": ["button"]
       }
     ],
+    "packages/design-system/ui/data-table": [{ "component": "DataTable", "instead": [] }],
+    "packages/design-system/ui/filter-table": [{ "component": "FilterTable", "instead": [] }],
     "packages/design-system/ui/kanban": [{ "component": "Kanban", "instead": [] }]
   }
 }
