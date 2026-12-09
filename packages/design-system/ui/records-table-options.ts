@@ -57,7 +57,7 @@ export const recordsTableLabels: RecordsTableLabels = {
   count: '{count} records',
   countOne: '{count} record',
   retry: 'Retry',
-  error: 'The records could not load. Check your connection.',
+  error: 'This list could not load. Check your connection.',
   loading: 'Loading records',
 };
 
