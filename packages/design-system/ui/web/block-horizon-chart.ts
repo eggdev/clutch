@@ -96,34 +96,39 @@ const Control = Html.component(blockHorizonChartSpec).make({
           h.h2.attr('id', titleId).class(css(blockChrome.title)).children(props.title),
           props.subtitle !== '' && h.p.class(css(blockChrome.subtitle)).children(props.subtitle),
         ),
-      h.div.class(css(web.headerControls)).children(
-        h.div
-          .key('sort')
-          .class(css(web.controlGroup))
-          .children(
-            h.span.class(css(web.controlLabel)).attr('aria-hidden', 'true').children(labels.sort),
-            BlockRangePicker(h, {
-              key: 'horizon-sort',
-              label: labels.sortBy,
-              options: v.sorts,
-              value: model.sort,
-              onChange: (value) => Message.PickedSort({ value }),
-            }),
-          ),
-        h.div
-          .key('bands')
-          .class(css(web.controlGroup))
-          .children(
-            h.span.class(css(web.controlLabel)).attr('aria-hidden', 'true').children(labels.bands),
-            BlockRangePicker(h, {
-              key: 'horizon-bands',
-              label: labels.bandsLabel,
-              options: v.bandOptions,
-              value: String(count),
-              onChange: (value) => Message.PickedBands({ value }),
-            }),
-          ),
-      ),
+      props.status === 'ready' &&
+        rows.length > 0 &&
+        h.div.class(css(web.headerControls)).children(
+          h.div
+            .key('sort')
+            .class(css(web.controlGroup))
+            .children(
+              h.span.class(css(web.controlLabel)).attr('aria-hidden', 'true').children(labels.sort),
+              BlockRangePicker(h, {
+                key: 'horizon-sort',
+                label: labels.sortBy,
+                options: v.sorts,
+                value: model.sort,
+                onChange: (value) => Message.PickedSort({ value }),
+              }),
+            ),
+          h.div
+            .key('bands')
+            .class(css(web.controlGroup))
+            .children(
+              h.span
+                .class(css(web.controlLabel))
+                .attr('aria-hidden', 'true')
+                .children(labels.bands),
+              BlockRangePicker(h, {
+                key: 'horizon-bands',
+                label: labels.bandsLabel,
+                options: v.bandOptions,
+                value: String(count),
+                onChange: (value) => Message.PickedBands({ value }),
+              }),
+            ),
+        ),
     );
     if (props.status !== 'ready' || rows.length === 0) {
       return h.section
@@ -194,7 +199,11 @@ const Control = Html.component(blockHorizonChartSpec).make({
                 .class(css(web.namesCol))
                 .children(
                   ...rows.map((s) =>
-                    h.span.key(`name-${s.id}`).class(css(web.nameCell)).children(s.name),
+                    h.span
+                      .key(`name-${s.id}`)
+                      .attr('title', s.name)
+                      .class(css(web.nameCell))
+                      .children(s.name),
                   ),
                 ),
               h.div

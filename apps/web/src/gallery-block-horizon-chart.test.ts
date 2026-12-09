@@ -1,5 +1,7 @@
 import { expect, test } from 'bun:test';
 
+import { horizonOptions } from '@repo/application/ui/gallery-horizon-chart';
+import { BlockHorizonChart } from '@repo/design-system/ui/web/block-horizon-chart';
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
 import { TestClock } from 'effect/testing';
@@ -57,5 +59,37 @@ test('web horizon chart shows loading, an error that retries and an empty state'
       yield* TestClock.adjust('700 millis');
       yield* TestHost.settle;
       expect(play.root.all(HtmlLocator.role('application')).length).toBe(2);
+    }),
+  ));
+
+const LONG = 'Extended follow-up consultations with the visiting specialist team';
+
+/** A caller's series with a name far longer than its column. */
+const LongName = Html.component({
+  name: 'BlockHorizonChartLongNameTest',
+  model: Schema.Null,
+  message: UiSchema.TaggedEnum({}),
+}).make({
+  init: () => null,
+  update: {},
+  view: (h) => {
+    const options = horizonOptions();
+    return BlockHorizonChart(h, {
+      key: 'long',
+      ...options,
+      series: options.series.map((s, i) => (i === 0 ? { ...s, name: LONG } : s)),
+    });
+  },
+});
+
+test('web horizon chart keeps a long series name to one line and readable in full', () =>
+  run(
+    Effect.gen(function* () {
+      const play = yield* HtmlPlay.make(LongName, {});
+      expect(play.root.text()).toContain(LONG);
+      const titled = Locator.make('long name', (root) =>
+        Locator.elements(root).filter((n) => n.attrs?.['title'] === LONG),
+      );
+      expect(play.root.all(titled).length).toBe(1);
     }),
   ));

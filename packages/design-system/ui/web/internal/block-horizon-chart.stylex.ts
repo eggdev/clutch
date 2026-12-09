@@ -100,9 +100,13 @@ export const blockHorizonChartWeb = stylex.create({
     color: color.fg,
   },
   nameCell: {
-    display: 'flex',
-    alignItems: 'center',
+    display: 'block',
     height: 'calc(var(--spacing) * 7)',
+    lineHeight: 'calc(var(--spacing) * 7)',
+    minWidth: 0,
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap',
   },
   plot: {
     position: 'relative',

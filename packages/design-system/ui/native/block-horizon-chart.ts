@@ -136,28 +136,30 @@ const Control = Native.component({ ...blockHorizonChartSpec, reads: nativeThemeR
           h.text.style(chrome.title.text).children(props.title),
           props.subtitle !== '' && h.text.style(chrome.subtitle.text).children(props.subtitle),
         ),
-      h.view.style({ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }).children(
-        h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 4 }).children(
-          h.text.style(smallMuted).children(labels.sort),
-          BlockRangePicker(h, {
-            key: 'horizon-sort',
-            label: labels.sortBy,
-            options: v.sorts,
-            value: model.sort,
-            onChange: (value) => Message.PickedSort({ value }),
-          }),
+      props.status === 'ready' &&
+        rows.length > 0 &&
+        h.view.style({ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }).children(
+          h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 4 }).children(
+            h.text.style(smallMuted).children(labels.sort),
+            BlockRangePicker(h, {
+              key: 'horizon-sort',
+              label: labels.sortBy,
+              options: v.sorts,
+              value: model.sort,
+              onChange: (value) => Message.PickedSort({ value }),
+            }),
+          ),
+          h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 4 }).children(
+            h.text.style(smallMuted).children(labels.bands),
+            BlockRangePicker(h, {
+              key: 'horizon-bands',
+              label: labels.bandsLabel,
+              options: v.bandOptions,
+              value: String(count),
+              onChange: (value) => Message.PickedBands({ value }),
+            }),
+          ),
         ),
-        h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 4 }).children(
-          h.text.style(smallMuted).children(labels.bands),
-          BlockRangePicker(h, {
-            key: 'horizon-bands',
-            label: labels.bandsLabel,
-            options: v.bandOptions,
-            value: String(count),
-            onChange: (value) => Message.PickedBands({ value }),
-          }),
-        ),
-      ),
     );
     if (props.status !== 'ready' || rows.length === 0) {
       return h.view
@@ -211,7 +213,7 @@ const Control = Native.component({ ...blockHorizonChartSpec, reads: nativeThemeR
                 h.view
                   .key(`name-${s.id}`)
                   .style({ height: ROW_H, justifyContent: 'center' })
-                  .children(h.text.style(rowText).children(s.name)),
+                  .children(h.text.prop('numberOfLines', 1).style(rowText).children(s.name)),
               ),
             ),
           Pan(h, {
@@ -296,7 +298,7 @@ const Control = Native.component({ ...blockHorizonChartSpec, reads: nativeThemeR
 });
 
 /**
- * Horizon chart: twelve daily appointment-type series folded into bands above
+ * Horizon chart: the caller's daily series folded into bands above
  * and below their average, with sorting, band count and touch scrubbing.
  */
 export function BlockHorizonChart<M>(h: ThemedH<M>, options: BlockHorizonChartOptions<M>) {

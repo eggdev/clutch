@@ -30,9 +30,10 @@ test('native horizon chart shows loading, an error that retries and an empty sta
       expect(play.root.all(labelled('Loading')).length).toBe(1);
       expect(play.root.text()).toContain('Could not load the bookings. Try again.');
       expect(play.root.text()).toContain('No bookings yet');
+      expect(play.root.all(labelled('Number of bands')).length).toBe(1);
 
       yield* play.fire(labelled('Retry'), 'press');
       yield* wait(700);
-      expect(play.root.all(labelled('Number of bands')).length).toBe(4);
+      expect(play.root.all(labelled('Number of bands')).length).toBe(2);
     }),
   ));
