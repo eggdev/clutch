@@ -1677,7 +1677,7 @@
     "@repo/design-system/ui/native/kanban": {
       "module": "packages/design-system/ui/kanban",
       "host": "native",
-      "components": { "Kanban": [] }
+      "components": { "Kanban": [{ "prop": "status", "values": ["ready", "loading", "error"] }] }
     },
     "@repo/design-system/ui/native/kbd": {
       "module": "packages/design-system/ui/kbd",
@@ -4136,7 +4136,7 @@
     "@repo/design-system/ui/web/kanban": {
       "module": "packages/design-system/ui/kanban",
       "host": "web",
-      "components": { "Kanban": [] }
+      "components": { "Kanban": [{ "prop": "status", "values": ["ready", "loading", "error"] }] }
     },
     "@repo/design-system/ui/web/kbd": {
       "module": "packages/design-system/ui/kbd",

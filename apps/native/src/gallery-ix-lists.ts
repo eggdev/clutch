@@ -84,7 +84,7 @@ const NativeKanbanDemo = Native.component({
               .children(task.title),
             h.text.style({ color: h.reads.theme.fgMuted, fontSize: 12 }).children(task.tag),
           ),
-      onColumnsChange: (next) =>
+      onMove: (_move, next) =>
         KanbanDemoMessage.ColumnsChanged({
           columns: next.map((col) => ({
             id: col.id,
