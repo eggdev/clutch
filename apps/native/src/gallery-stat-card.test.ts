@@ -33,7 +33,7 @@ test('native stat card gallery renders all three original examples', async () =>
         '+20.1%',
         'from last month',
         'Active residents',
-        '2350',
+        '2,350',
         '-3.2%',
         'since last week',
         'Occupancy',

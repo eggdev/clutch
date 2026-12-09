@@ -6,7 +6,7 @@ import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 
 /** Tabs of code listings: ArrowLeft, ArrowRight, Home and End move between them, and a button copies the open one. */
-export const CodeTabs = <M>(h: Html.H<M>, options: CodeTabsOptions) => {
+export const CodeTabs = <M>(h: Html.H<M>, options: CodeTabsOptions<M>) => {
   const last = Math.max(0, options.tabs.length - 1);
   const first = Math.max(0, Math.min(last, options.defaultTab ?? 0));
   return Tabs(h, {
@@ -31,6 +31,8 @@ export const CodeTabs = <M>(h: Html.H<M>, options: CodeTabsOptions) => {
             CopyButton(h, {
               key: `${options.key ?? 'code-tabs'}-copy`,
               value: options.tabs[Number(p.value)]?.code ?? '',
+              label: options.copyLabel ?? 'Copy',
+              ...(options.onCopy === undefined ? {} : { onClick: options.onCopy }),
               ...(options.writeText === undefined ? {} : { writeText: options.writeText }),
             }),
           ),

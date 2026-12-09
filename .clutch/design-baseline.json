@@ -890,6 +890,11 @@
         "packages/design-system/ui/block-choropleth-explorer.meta.ts": 1
       }
     },
+    "packages/design-system/ui/web/block-cohort-retention.ts": {
+      "design-system/missing-meta": {
+        "packages/design-system/ui/block-cohort-retention.meta.ts": 1
+      }
+    },
     "packages/design-system/ui/web/block-connected-scatter.ts": {
       "design-system/missing-meta": {
         "packages/design-system/ui/block-connected-scatter.meta.ts": 1
@@ -2050,6 +2055,37 @@
         "blockChoroplethExplorerWeb.tip.paddingBlock `6px`": 1,
         "blockChoroplethExplorerWeb.tip.transform `translate(-50%, calc(-100% - 10px))`": 1,
         "blockChoroplethExplorerWeb.tip.width `108px`": 1
+      }
+    },
+    "packages/design-system/ui/web/internal/block-cohort-retention.stylex.ts": {
+      "design-system/stylex-tokens": {
+        "blockCohortRetentionWeb.axisCaption.left `-2px`": 1,
+        "blockCohortRetentionWeb.axisCaption.lineHeight `1`": 1,
+        "blockCohortRetentionWeb.cellBtn.borderRadius `6px`": 1,
+        "blockCohortRetentionWeb.cellBtn.boxShadow `0 0 0 2px var(--fg)`": 2,
+        "blockCohortRetentionWeb.crosshair.width `1px`": 1,
+        "blockCohortRetentionWeb.focusDot.borderWidth `2px`": 1,
+        "blockCohortRetentionWeb.gridHeadRow.columnGap `2px`": 1,
+        "blockCohortRetentionWeb.gridHeadRow.gridTemplateColumns `1fr 60px 7px repeat(9, 76px)`": 1,
+        "blockCohortRetentionWeb.gridRow.columnGap `2px`": 1,
+        "blockCohortRetentionWeb.gridRow.gridTemplateColumns `1fr 60px 7px repeat(9, 76px)`": 1,
+        "blockCohortRetentionWeb.legendItem.gap `6px`": 1,
+        "blockCohortRetentionWeb.legendSwatch.borderRadius `3px`": 1,
+        "blockCohortRetentionWeb.panel.height `460px`": 1,
+        "blockCohortRetentionWeb.plot.borderRadius `2px`": 1,
+        "blockCohortRetentionWeb.plotOuter.height `338px`": 1,
+        "blockCohortRetentionWeb.plotOuter.marginLeft `75px`": 1,
+        "blockCohortRetentionWeb.plotOuter.marginTop `17px`": 1,
+        "blockCohortRetentionWeb.statCell.paddingBlock `14px`": 1,
+        "blockCohortRetentionWeb.statValue.fontSize `28px`": 1,
+        "blockCohortRetentionWeb.tipBox.borderRadius `8px`": 1,
+        "blockCohortRetentionWeb.tipBox.borderWidth `1px`": 1,
+        "blockCohortRetentionWeb.tipBox.boxShadow `0 8px 24px rgb(0 0 0 / 35%)`": 1,
+        "blockCohortRetentionWeb.tipBox.minWidth `188px`": 1,
+        "blockCohortRetentionWeb.tipLeft.right `calc(100% + 8px)`": 1,
+        "blockCohortRetentionWeb.tipRight.left `calc(100% + 8px)`": 1,
+        "blockCohortRetentionWeb.xLabel.lineHeight `1`": 1,
+        "blockCohortRetentionWeb.yLabel.lineHeight `1`": 1
       }
     },
     "packages/design-system/ui/web/internal/block-connected-scatter.stylex.ts": {
