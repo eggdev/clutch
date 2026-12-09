@@ -1,12 +1,9 @@
 import { textField } from '@repo/design-system/ui/native/styles/text-field';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import type { InputOptions } from '@repo/design-system/ui/options';
+import type { TextareaOptions } from '@repo/design-system/ui/text-area-options';
 
 /** The bare text area; `mono` draws code in the mono face, with no autocorrect or capitals. */
-export function Textarea<M>(
-  h: ThemedH<M>,
-  options: InputOptions & { readonly mono?: boolean | undefined } = {},
-) {
+export function Textarea<M>(h: ThemedH<M>, options: TextareaOptions = {}) {
   const styles = textField(h.reads.theme);
   const mono = options.mono === true;
   return h.input

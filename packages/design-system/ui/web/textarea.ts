@@ -1,13 +1,10 @@
-import type { InputOptions } from '@repo/design-system/ui/options';
 import { textField } from '@repo/design-system/ui/styles/text-field';
+import type { TextareaOptions } from '@repo/design-system/ui/text-area-options';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 
 /** The bare text area; `mono` draws code in the mono face, with no spell check or capitals. */
-export function Textarea<M>(
-  h: Html.H<M>,
-  options: InputOptions & { readonly mono?: boolean | undefined } = {},
-) {
+export function Textarea<M>(h: Html.H<M>, options: TextareaOptions = {}) {
   const mono = options.mono === true;
   return h.textarea
     .class(
