@@ -51,14 +51,12 @@ test('native pipeline board filters cards and moves one the caller stores', () =
       for (const stage of ['To call', 'Called', 'Qualified']) {
         expect(liveText()).toContain(stage);
       }
-
       yield* play.fire(labelled('Filter cards'), 'input', { value: 'maren' });
       yield* TestHost.settle;
       expect(liveText()).toContain('Maren Voss');
       expect(liveText()).not.toContain('Tobias Kern');
       yield* play.fire(labelled('Clear search'), 'press');
       yield* TestHost.settle;
-
       yield* play.fire(labelled('List'), 'press');
       yield* TestHost.settle;
       expect(play.root.get(labelled('List')).props?.['accessibilityState']).toEqual({
@@ -77,7 +75,6 @@ test('native pipeline board shows loading and error, and Retry clears the error'
       yield* TestHost.settle;
       expect(play.root.all(labelled('Loading the pipeline'))).toHaveLength(1);
       expect(play.root.text()).toContain('The pipeline could not load. Check your connection.');
-
       yield* play.fire(labelled('Retry'), 'press');
       yield* TestHost.settle;
       expect(play.root.text()).not.toContain('The pipeline could not load.');

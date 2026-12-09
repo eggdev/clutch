@@ -49,18 +49,15 @@ test('web pipeline board filters cards and moves a card the caller stores', () =
       for (const stage of ['To call', 'Called', 'Qualified']) {
         expect(liveText()).toContain(stage);
       }
-
       const filter = inLive(HtmlLocator.role('textbox', { name: 'Filter cards' }));
       yield* play.type(filter, 'maren');
       expect(liveText()).toContain('Maren Voss');
       expect(liveText()).not.toContain('Tobias Kern');
       expect(liveText()).toContain('No cards match “maren”');
       yield* play.type(filter, '');
-
-      yield* play.click(inLive(HtmlLocator.role('radio', { name: 'List' })));
-      expect(
-        play.root.get(inLive(HtmlLocator.role('radio', { name: 'List' }))).attrs?.['aria-checked'],
-      ).toBe('true');
+      const list = inLive(HtmlLocator.role('radio', { name: 'List' }));
+      yield* play.click(list);
+      expect(play.root.get(list).attrs?.['aria-checked']).toBe('true');
       yield* play.click(inLive(HtmlLocator.role('button', { name: 'Move Maren Voss to Called' })));
       expect(liveText()).toContain('Maren Voss moved to Called, position 3.');
       yield* play.click(
@@ -84,14 +81,12 @@ test('web pipeline board shows loading, error with Retry, and a pending card', (
         ),
       );
       expect(pendingMove.attrs?.['disabled']).toBe('');
-
       const empty = Locator.inside(
         first(Locator.attr('data-gallery-state', 'Empty')),
         Locator.text('No cards'),
       );
       expect(play.root.all(empty)).toHaveLength(3);
       expect(play.root.text()).toContain('Bartholomew Featherstonehaugh-Montgomery');
-
       yield* play.click(HtmlLocator.role('button', { name: 'Retry' }));
       expect(play.root.text()).not.toContain('The pipeline could not load.');
     }),
