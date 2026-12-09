@@ -215,13 +215,6 @@
     "docs/design/mobile-navigation.md": {
       "design-system/unknown-component": { "MobileTabBar": 1 }
     },
-    "features/auth/web/auth-screens.ts": {
-      "repo-components/design-system-only": { "h.p": 1 },
-      "repo-components/no-restyle": { "class('break-all text-label text-fg')": 1 }
-    },
-    "features/notes/native/notes-screen.ts": {
-      "repo-components/no-restyle": { "style({ color: h.reads.theme.errorFg })": 1 }
-    },
     "packages/application/ui/web.ts": { "repo-components/design-system-only": { "h.p": 1 } },
     "packages/design-system/ui/native/theme.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/theme.meta.ts": 1 }
