@@ -30,6 +30,8 @@ export type FilterTableLabels = {
   readonly filterBy: string;
   readonly statusColumn: string;
   readonly empty: string;
+  /** A status chip is on and none of the rows has that status. */
+  readonly noneWithStatus: string;
   readonly noMatches: string;
   readonly retry: string;
   readonly error: string;
@@ -43,6 +45,7 @@ export const filterTableLabels: FilterTableLabels = {
   filterBy: 'Filter by status',
   statusColumn: 'Status',
   empty: 'Nothing here yet',
+  noneWithStatus: 'Nothing with this status',
   noMatches: 'Nothing matches “{query}”',
   retry: 'Retry',
   error: 'The list could not load. Check your connection.',

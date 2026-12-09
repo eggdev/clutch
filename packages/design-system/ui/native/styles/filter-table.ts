@@ -95,6 +95,7 @@ export const filterTable = (t: NativePalette) =>
       view: { flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: 0 },
       text: { color: t.fgMuted },
     },
+    statusCell: { view: { flexGrow: 0, flexBasis: nativeMetrics.spacing * 28 }, text: {} },
     primary: { view: {}, text: { fontWeight: '500', color: t.fg } },
     pill: {
       view: {

@@ -10,8 +10,8 @@ import {
   filterTableState,
   filterTableStatusOf,
   filterTableVisibleRows,
+  filterTableEmptyText,
 } from '@repo/design-system/ui/filter-table-state';
-import { fillLabel } from '@repo/design-system/ui/labels';
 import { filterTable } from '@repo/design-system/ui/styles/filter-table';
 import { dataError } from '@repo/design-system/ui/web/internal/data-state';
 import { a11y } from '@repo/design-system/ui/web/internal/visually-hidden';
@@ -115,7 +115,7 @@ const Control = Html.component(filterTableSpec).make({
                   ),
                   h.span
                     .attr('role', 'columnheader')
-                    .class(cls(filterTable.cell))
+                    .class(cls(filterTable.cell, filterTable.statusCell))
                     .children(labels.statusColumn),
                 ),
               loading
@@ -148,18 +148,21 @@ const Control = Html.component(filterTableSpec).make({
                             .key(column.id)
                             .children(row.cells[column.id] ?? ''),
                         ),
-                        cell(1, false).children(
-                          h.span
-                            .class(cls(filterTable.pill, pillStyle[rowStatus.tone]))
-                            .children(rowStatus.label),
-                        ),
+                        h.span
+                          .attr('role', 'cell')
+                          .class(cls(filterTable.cell, filterTable.statusCell))
+                          .children(
+                            h.span
+                              .class(cls(filterTable.pill, pillStyle[rowStatus.tone]))
+                              .children(rowStatus.label),
+                          ),
                       );
                   }),
             ),
           !loading && visible.length === 0
             ? h.div
                 .class(cls(filterTable.empty))
-                .children(query === '' ? labels.empty : fillLabel(labels.noMatches, { query }))
+                .children(filterTableEmptyText(h.props, labels, query))
             : null,
         ),
     );

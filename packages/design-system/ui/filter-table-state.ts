@@ -1,5 +1,9 @@
 import { filterTableLabels } from '@repo/design-system/ui/filter-table-options';
-import type { FilterTableOptions } from '@repo/design-system/ui/filter-table-options';
+import type {
+  FilterTableLabels,
+  FilterTableOptions,
+} from '@repo/design-system/ui/filter-table-options';
+import { fillLabel } from '@repo/design-system/ui/labels';
 import { Schema } from 'effect';
 import { Component, UiSchema } from 'effect/ui';
 
@@ -47,6 +51,7 @@ export const filterTableSpec = {
       filterBy: Schema.String,
       statusColumn: Schema.String,
       empty: Schema.String,
+      noneWithStatus: Schema.String,
       noMatches: Schema.String,
       retry: Schema.String,
       error: Schema.String,
@@ -112,6 +117,18 @@ export function filterTableVisibleRows(props: Props, model: Model) {
           .includes(needle)),
   );
 }
+
+/** What the body says when no row shows: nothing yet, nothing with the chosen status, or nothing for the search. */
+export const filterTableEmptyText = (
+  props: Props,
+  labels: FilterTableLabels,
+  query: string,
+): string => {
+  if (query !== '') {
+    return fillLabel(labels.noMatches, { query });
+  }
+  return props.rows.length === 0 ? labels.empty : labels.noneWithStatus;
+};
 
 export const filterTableStatusOf = (props: Props, id: string) =>
   props.statuses.find((s) => s.id === id) ?? { id, label: id, tone: 'neutral' as const };

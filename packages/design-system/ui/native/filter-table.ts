@@ -12,8 +12,8 @@ import {
   filterTableState,
   filterTableStatusOf,
   filterTableVisibleRows,
+  filterTableEmptyText,
 } from '@repo/design-system/ui/filter-table-state';
-import { fillLabel } from '@repo/design-system/ui/labels';
 import { dataError } from '@repo/design-system/ui/native/internal/data-state';
 import { SearchInput } from '@repo/design-system/ui/native/search-input';
 import { filterTable } from '@repo/design-system/ui/native/styles/filter-table';
@@ -108,7 +108,7 @@ const Control = Native.component({ ...filterTableSpec, reads: nativeThemeReads }
               ),
               h.text
                 .prop('role', 'columnheader')
-                .style({ ...s.cell.view, ...s.heading.text })
+                .style({ ...s.cell.view, ...s.statusCell.view, ...s.heading.text })
                 .children(labels.statusColumn),
             ),
           ...(loading
@@ -140,7 +140,7 @@ const Control = Native.component({ ...filterTableSpec, reads: nativeThemeReads }
                     ),
                     h.view
                       .prop('role', 'cell')
-                      .style(s.cell.view)
+                      .style({ ...s.cell.view, ...s.statusCell.view })
                       .children(
                         h.view
                           .style({ ...s.pill.view, ...tone.view })
@@ -155,7 +155,7 @@ const Control = Native.component({ ...filterTableSpec, reads: nativeThemeReads }
           !loading && visible.length === 0
             ? h.text
                 .style({ ...s.empty.view, ...s.empty.text })
-                .children(query === '' ? labels.empty : fillLabel(labels.noMatches, { query }))
+                .children(filterTableEmptyText(h.props, labels, query))
             : null,
         ),
     );

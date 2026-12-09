@@ -20,7 +20,7 @@ Every table takes a required `label` that names it for a screen reader. `status:
 ## DataTable
 
 Typed rows with `columns`, `data`, `pageSize`, `searchable` and `selectable`. A column takes `align: 'end'` for numbers, and numeric cells set `tabular-nums`. `rowKey` gives each row a stable id.
-The table keeps its own sort, search, page and checked rows, and reports each through `onSortChange`, `onSearchChange`, `onPageChange` and `onSelectionChange` (the checked ids).
+The table keeps its own sort, search, page and checked rows, and reports each through `onSortChange`, `onSearchChange`, `onPageChange` and `onSelectionChange` (the checked ids). A search returns to the first page and reports that page too.
 
 ```ts
 // Correct: from apps/web/src/gallery-data-tables.ts
@@ -40,7 +40,7 @@ Incorrect: a table built from `div` rows with `flex` columns. A screen reader ca
 ## FilterTable
 
 `columns` (`{ id, label, grow }`), `rows` (`{ id, cells, status }`) and `statuses` (`{ id, label, tone }`), with `tone` `neutral`, `info`, `success` or `warning`.
-Each status becomes a filter chip with a colored dot, after All, and each row shows its status as a pill. `defaultFilter` picks the first chip. `onFilterChange` and `onSearchChange` report each change.
+Each status becomes a filter chip with a colored dot, after All, and each row shows its status as a pill. `defaultFilter` picks the first chip. `onFilterChange` and `onSearchChange` report each change. The status column sizes to its pill. An empty body says whether there are no rows yet, none with the chosen status, or none for the search.
 
 ## DataGrid and Table parts
 

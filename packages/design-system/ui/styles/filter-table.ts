@@ -115,6 +115,8 @@ export const filterTable = stylex.create({
     color: color.fgMuted,
     fontVariantNumeric: 'tabular-nums',
   },
+  /** The status column sizes to its pill, whatever the other columns' `grow`. */
+  statusCell: { flexGrow: 0, flexShrink: 0, flexBasis: 'calc(var(--spacing) * 28)' },
   primary: { fontWeight: weight.medium, color: color.fg },
   pill: {
     display: 'inline-flex',

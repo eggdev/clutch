@@ -65,8 +65,13 @@ export const dataTableState = {
       }
       return $.model.sortDir === 'desc' ? sorted(null, null) : sorted(key, 'asc');
     },
-    Searched: ($: Update, { query }: { readonly query: string }) =>
-      $.evolve({ query, page: 0 }).emit(dataTableEvents.SearchChanged({ query })),
+    Searched: ($: Update, { query }: { readonly query: string }) => {
+      // A search starts again from the first page, and a caller that tracks the page hears it.
+      const searched = $.evolve({ query, page: 0 }).emit(dataTableEvents.SearchChanged({ query }));
+      return $.model.page === 0
+        ? searched
+        : searched.emit(dataTableEvents.PageChanged({ page: 0 }));
+    },
     Selected: ($: Update, { key }: { readonly key: string }) => {
       const selected = $.model.selected.includes(key)
         ? $.model.selected.filter((value) => value !== key)
