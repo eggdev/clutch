@@ -46,6 +46,14 @@ export const appShortcuts = {
     scope: 'global',
     whileTyping: false,
   } satisfies KeyShortcutSpec,
+  'reply.send': {
+    key: 'Enter',
+    mod: true,
+    display: 'Mod+Enter',
+    label: 'Send the reply',
+    scope: 'global',
+    whileTyping: true,
+  } satisfies KeyShortcutSpec,
   'auth.submit': {
     key: 'Enter',
     mod: true,
