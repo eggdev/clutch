@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.14.0 (2026-12-09)
+
+### Features
+
+- Hold a visible change in `pr merge` until its Intent names an adopted design proposal, the proposal itself, or a `routine:` reason.
+
 ## 2.13.0 (2026-12-09)
 
 ### Features
