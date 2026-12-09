@@ -64,6 +64,12 @@ test('native check states, select-all, grouped selection, and switch changes', a
       // A group draws its title and reads it as its name.
       expect(play.root.get(labelled('Fruit')).props?.['accessibilityRole']).toBe('list');
       yield* play.expect(Locator.text('Fruit')).toExist();
+      // The title is a header a screen reader reaches in reading order.
+      const titles = Locator.elements(play.root.container).filter(
+        (node) =>
+          node.props?.['accessibilityRole'] === 'header' && Locator.textOf(node) === 'Fruit',
+      );
+      expect(titles).toHaveLength(1);
     }).pipe(
       Effect.scoped,
       Effect.provide(Layer.mergeAll(TestHost.layer(), TestDevice.layer('ios'))),

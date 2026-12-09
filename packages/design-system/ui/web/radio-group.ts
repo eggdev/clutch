@@ -21,7 +21,7 @@ export function RadioGroup<M, R = never>(
     Exclude<View.Content<M, R>, View.Text>
   >,
 ) {
-  const caption = groupCaption(h, options.key, options);
+  const caption = groupCaption(h, options.key, options, options.className);
   const group = ChoiceControl(h, {
     key: options.key,
     props: radioProps(options),
@@ -43,7 +43,10 @@ export function RadioGroup<M, R = never>(
               ...caption.attrs,
               ...options.attrs,
             })
-            .class(stylex.props(choice.radios).className, root.className ?? options.className)
+            .class(
+              stylex.props(choice.radios).className,
+              root.className ?? (caption.drawn ? undefined : options.className),
+            )
             .onMount(choiceNavigation({ mode: 'radio' })),
         item: (value, opt = {}) => {
           const checked = p.values.includes(value);

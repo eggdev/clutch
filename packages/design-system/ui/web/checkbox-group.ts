@@ -7,11 +7,14 @@ import type { Html } from 'effect/ui/html';
 
 export function CheckboxGroup<M, R = never>(h: Html.H<M>, options: CheckboxGroupOptions<M, R>) {
   const horizontal = options.orientation === 'horizontal';
-  const caption = groupCaption(h, options.key, options);
+  const caption = groupCaption(h, options.key, options, options.className);
   const group = h.div
     .key(options.key)
     .attrs({ role: 'group', ...caption.attrs, ...options.attrs })
-    .class(stylex.props(checks.group, horizontal && checks.horizontal).className, options.className)
+    .class(
+      stylex.props(checks.group, horizontal && checks.horizontal).className,
+      caption.drawn ? undefined : options.className,
+    )
     .children(
       options.options.map((option, i) => {
         const selected = options.value.includes(option.value);

@@ -6,23 +6,30 @@ import type { Html } from 'effect/ui/html';
 
 /**
  * A choice group's visible title and note, and the attributes that tie them to the group. A
- * group without either draws as it is.
+ * group without either draws as it is. With a caption the wrapper is the outer node, so it takes
+ * the caller's layout `className`, and `drawn` tells the group to leave it off.
  */
-export function groupCaption<M>(h: Html.H<M>, key: string, caption: GroupCaption) {
+export function groupCaption<M>(
+  h: Html.H<M>,
+  key: string,
+  caption: GroupCaption,
+  className?: string,
+) {
   const labelId = h.id(`${key}-group-label`);
   const descriptionId = h.id(`${key}-group-description`);
   const { label, description } = caption;
+  const drawn = label !== undefined || description !== undefined;
   return {
+    drawn,
     attrs: {
       'aria-labelledby': label === undefined ? undefined : labelId,
       'aria-describedby': description === undefined ? undefined : descriptionId,
     },
     wrap: <G extends View.Content<M, unknown>>(group: G) =>
-      label === undefined && description === undefined
-        ? group
-        : h.div
+      drawn
+        ? h.div
             .key(key)
-            .class(stylex.props(field.item).className)
+            .class(stylex.props(field.item).className, className)
             .children(
               label === undefined
                 ? null
@@ -34,6 +41,7 @@ export function groupCaption<M>(h: Html.H<M>, key: string, caption: GroupCaption
                     .class(stylex.props(field.note).className)
                     .children(description),
               group,
-            ),
+            )
+        : group,
   };
 }

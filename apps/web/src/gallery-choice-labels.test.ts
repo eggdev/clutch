@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test';
 
+import { CheckboxGroup } from '@repo/design-system/ui/web/checkbox-group';
 import { Effect, Layer, Schema } from 'effect';
 import { Html } from 'effect/ui/html';
 import { HtmlLocator, HtmlPlay } from 'effect/ui/html/testing';
@@ -38,6 +39,40 @@ test('a radio group and a checkbox group draw their titles and take them as thei
           expect(title.map((node) => Locator.textOf(node))).toEqual([name]);
           expect(group.attrs?.['aria-label']).toBeUndefined();
         }
+      }).pipe(Effect.provide(Layer.mergeAll(TestHost.layer()))),
+    ),
+  );
+});
+
+const Placed = Html.component({
+  name: 'ChoicePlacedTest',
+  model: Schema.Null,
+  message: Schema.Never,
+}).make({
+  init: () => null,
+  update: {},
+  view: (h) =>
+    CheckboxGroup(h, {
+      key: 'days',
+      label: 'Days',
+      className: 'col-span-2',
+      value: [],
+      onValueChange: () => {},
+      options: [{ value: 'mon', label: 'Mon' }],
+    }),
+});
+
+test('a titled group takes the caller layout class on its outer node', async () => {
+  await Effect.runPromise(
+    Effect.scoped(
+      Effect.gen(function* () {
+        const play = yield* HtmlPlay.make(Placed, {});
+        const group = play.root.get(HtmlLocator.role('group', { name: 'Days' }));
+        const placed = Locator.all(play.root.container, Locator.tag('div')).filter((node) =>
+          (node.attrs?.['class'] ?? '').includes('col-span-2'),
+        );
+        expect(placed).toHaveLength(1);
+        expect(group.attrs?.['class'] ?? '').not.toContain('col-span-2');
       }).pipe(Effect.provide(Layer.mergeAll(TestHost.layer()))),
     ),
   );

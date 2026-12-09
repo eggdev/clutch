@@ -4,8 +4,9 @@ import { field } from '@repo/design-system/ui/native/styles/field';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
 /**
- * A choice group's visible title and note above it. The group reads the title as its
- * accessibility label and the note as its hint. A group without either draws as it is.
+ * A choice group's visible title and note above it. A screen reader reaches the title as a
+ * header and the note as text, in reading order, since the group's own view takes no focus;
+ * the group also carries them as its label and hint. A group without either draws as it is.
  */
 export function groupCaption<M>(h: ThemedH<M>, key: string, caption: GroupCaption) {
   const s = field(h.reads.theme);
@@ -20,10 +21,8 @@ export function groupCaption<M>(h: ThemedH<M>, key: string, caption: GroupCaptio
             .children(
               label === undefined
                 ? null
-                : h.text.prop('accessible', false).style(s.label.text).children(label),
-              description === undefined
-                ? null
-                : h.text.prop('accessible', false).style(s.note.text).children(description),
+                : h.text.prop('accessibilityRole', 'header').style(s.label.text).children(label),
+              description === undefined ? null : h.text.style(s.note.text).children(description),
               group,
             ),
   };
