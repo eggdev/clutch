@@ -215,7 +215,7 @@ const Control = Native.component({ ...blockDocumentExtractSpec, reads: nativeThe
               ),
         }),
         Button(h, {
-          variant: 'default',
+          variant: 'primary',
           size: 'sm',
           onPress: live ? Message.Stopped() : Message.Extract(),
         })
@@ -297,7 +297,7 @@ const Control = Native.component({ ...blockDocumentExtractSpec, reads: nativeThe
           onPress: Message.Review(),
         }).key('document-extract-review'),
         Button(h, {
-          variant: 'default',
+          variant: 'primary',
           size: 'sm',
           label: model.accepted ? 'Accepted' : 'Accept all',
           disabled: !allRead || allConfirmed,

@@ -161,7 +161,7 @@ const Showcase = Html.component({
         }),
         Button(h, {
           label: 'Open dialog',
-          primary: true,
+          variant: 'primary',
           onPress: Message.SetDialogOpen({ open: true }),
         }),
         Dialog(h, {

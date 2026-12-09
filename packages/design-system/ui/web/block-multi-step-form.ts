@@ -173,7 +173,7 @@ const Control = Html.component(blockMultiStepFormSpec).make({
                       (() => {
                         const continueText = last ? `Create ${clinicName}` : 'Continue';
                         return Button(h, {
-                          variant: 'default',
+                          variant: 'primary',
                           disabled: busy,
                           onPress: Message.Continue(),
                         })

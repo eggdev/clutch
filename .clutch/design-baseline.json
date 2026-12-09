@@ -4041,9 +4041,6 @@
     "packages/design-system/ui/web/orbs.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/orbs.meta.ts": 1 }
     },
-    "packages/design-system/ui/web/pagination.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/pagination.meta.ts": 1 }
-    },
     "packages/design-system/ui/web/pie-chart.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/pie-chart.meta.ts": 1 }
     },
@@ -4079,9 +4076,6 @@
     },
     "packages/design-system/ui/web/scroll-fade-list.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/scroll-fade-list.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/select.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/select.meta.ts": 1 }
     },
     "packages/design-system/ui/web/shadcn-chart-showcase.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/shadcn-chart-showcase.meta.ts": 1 }

@@ -9,6 +9,8 @@ export const pagination = (t: NativePalette) =>
     content: {
       view: {
         flexDirection: 'row',
+        flexWrap: 'wrap',
+        justifyContent: 'center',
         alignItems: 'center',
         gap: nativeMetrics.spacing * 1,
         margin: 0,
@@ -19,6 +21,7 @@ export const pagination = (t: NativePalette) =>
     item: { view: { flexDirection: 'row', alignItems: 'center' }, text: {} },
     link: {
       view: {
+        position: 'relative',
         alignItems: 'center',
         justifyContent: 'center',
         gap: nativeMetrics.spacing * 1,
@@ -61,6 +64,10 @@ export const pagination = (t: NativePalette) =>
         minWidth: nativeMetrics.spacing * 9,
         paddingHorizontal: 0,
       },
+      text: {},
+    },
+    sizePage: {
+      view: { minWidth: nativeMetrics.spacing * 9, paddingHorizontal: nativeMetrics.spacing * 2 },
       text: {},
     },
     sizeIconSmall: {

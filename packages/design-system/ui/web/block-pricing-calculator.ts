@@ -192,7 +192,7 @@ const Control = Html.component(blockPricingCalculatorSpec).make({
                 }).children(`Use ${count(card.plan.cap)} seats`);
               } else if (card.isChosen) {
                 actionBtn = Button(h, {
-                  variant: 'default',
+                  variant: 'primary',
                   className: css(web.fullWidthBtn),
                 })
                   .attr('aria-pressed', 'true')

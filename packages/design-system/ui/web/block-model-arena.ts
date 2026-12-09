@@ -164,7 +164,7 @@ const Control = Html.component(blockModelArenaSpec).make({
             .value(model.prompt)
             .on('input', ({ value }: { readonly value: string }) => Message.Typed({ value })),
           Button(h, {
-            variant: 'default',
+            variant: 'primary',
             disabled: !live && model.prompt.trim() === '',
             onPress: live ? Message.Stopped() : Message.Ran(),
           })
@@ -219,7 +219,7 @@ const Control = Html.component(blockModelArenaSpec).make({
                 voteButton('b', 'B is better'),
               )
           : Button(h, {
-              variant: 'default',
+              variant: 'primary',
               onPress: Message.NextRound(),
             })
               .key('arena-next')

@@ -138,7 +138,7 @@ const Control = Native.component({ ...blockEvalSuiteSpec, reads: nativeThemeRead
           .prop('accessibilityLabel', 'Stop')
           .children(StopGlyph(h, theme.fg, 10), 'Stop')
       : Button(h, {
-          variant: 'default',
+          variant: 'primary',
           onPress: Message.Start(),
         })
           .key('action')

@@ -813,18 +813,8 @@
           { "prop": "size", "values": ["sm", "default", "lg", "icon", "icon-sm"] },
           {
             "prop": "variant",
-            "values": [
-              "default",
-              "primary",
-              "secondary",
-              "outline",
-              "destructive",
-              "danger",
-              "ghost",
-              "link"
-            ]
+            "values": ["primary", "secondary", "outline", "destructive", "ghost", "link"]
           },
-          { "prop": "primary", "values": [] },
           { "prop": "small", "values": [] }
         ]
       }
@@ -1847,7 +1837,6 @@
       "module": "packages/design-system/ui/pagination",
       "host": "native",
       "components": {
-        "Pagination": [],
         "PaginationContent": [],
         "PaginationItem": [],
         "PaginationLink": [
@@ -1862,7 +1851,8 @@
           { "prop": "size", "values": ["sm", "default", "lg", "icon", "icon-sm"] },
           { "prop": "isActive", "values": [] }
         ],
-        "PaginationEllipsis": []
+        "PaginationEllipsis": [],
+        "Pagination": []
       }
     },
     "@repo/design-system/ui/native/password-input": {
@@ -3279,18 +3269,8 @@
           { "prop": "size", "values": ["sm", "default", "lg", "icon", "icon-sm"] },
           {
             "prop": "variant",
-            "values": [
-              "default",
-              "primary",
-              "secondary",
-              "outline",
-              "destructive",
-              "danger",
-              "ghost",
-              "link"
-            ]
+            "values": ["primary", "secondary", "outline", "destructive", "ghost", "link"]
           },
-          { "prop": "primary", "values": [] },
           { "prop": "small", "values": [] }
         ]
       }
@@ -4304,7 +4284,6 @@
       "module": "packages/design-system/ui/pagination",
       "host": "web",
       "components": {
-        "Pagination": [],
         "PaginationContent": [],
         "PaginationItem": [],
         "PaginationLink": [
@@ -4319,7 +4298,8 @@
           { "prop": "size", "values": ["sm", "default", "lg", "icon", "icon-sm"] },
           { "prop": "isActive", "values": [] }
         ],
-        "PaginationEllipsis": []
+        "PaginationEllipsis": [],
+        "Pagination": []
       }
     },
     "@repo/design-system/ui/web/password-input": {
@@ -4941,15 +4921,8 @@
     "packages/design-system/ui/button": [
       {
         "component": "Button",
-        "instead": [],
-        "limits": {
-          "maxPerView": {
-            "prop": "variant",
-            "value": ["primary", "default"],
-            "or": [{ "prop": "primary", "value": true }],
-            "max": 1
-          }
-        },
+        "instead": ["a link (Button with an h.a element and an href) or SidebarItem"],
+        "limits": { "maxPerView": { "prop": "variant", "value": "primary", "max": 1 } },
         "replaces": ["button"]
       }
     ],
@@ -5011,6 +4984,7 @@
     "packages/design-system/ui/navigation-menu": [{ "component": "NavigationMenu", "instead": [] }],
     "packages/design-system/ui/notification": [{ "component": "Notification", "instead": [] }],
     "packages/design-system/ui/number-input": [{ "component": "NumberInput", "instead": [] }],
+    "packages/design-system/ui/pagination": [{ "component": "Pagination", "instead": [] }],
     "packages/design-system/ui/password-input": [{ "component": "PasswordInput", "instead": [] }],
     "packages/design-system/ui/phone-input": [{ "component": "PhoneInput", "instead": [] }],
     "packages/design-system/ui/popover": [{ "component": "Popover", "instead": [] }],
@@ -5024,6 +4998,7 @@
     "packages/design-system/ui/scroll-area": [{ "component": "ScrollArea", "instead": [] }],
     "packages/design-system/ui/search-input": [{ "component": "SearchInput", "instead": [] }],
     "packages/design-system/ui/section-header": [{ "component": "SectionHeader", "instead": [] }],
+    "packages/design-system/ui/select": [{ "component": "Select", "instead": [] }],
     "packages/design-system/ui/separator": [
       { "component": "Separator", "instead": [], "replaces": ["hr"] }
     ],
