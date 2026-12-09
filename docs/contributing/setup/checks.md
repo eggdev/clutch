@@ -235,7 +235,8 @@ CI. The baseline holds every other finding.
 ### Design baseline
 
 `.clutch/design-baseline.json` holds the old findings of the design lint
-(`repo-components/*`, `repo-classes/*`) and of `check-design-system`. It keys
+(`repo-components/*`, `repo-classes/*`), of the common UI mistakes
+(`repo-ui/*`) and of `check-design-system`. It keys
 each one by file, rule and the source text of the finding, with a count. It
 never keys by line, so an edit above an old finding keeps its entry, and one
 more copy of the same text still fails.

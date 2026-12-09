@@ -29,6 +29,10 @@
       "lines": 660,
       "reason": "One oxlint plugin. Its rules share the path model (tier, project, section), the package graph and the registry loader, so a split would pass them between files."
     },
+    "tools/lint/ui-mistakes-policy.mjs": {
+      "lines": 500,
+      "reason": "One oxlint plugin. Its five rules share the Effect UI call model (element chains, component options, call arguments) and the baseline reader, and a plugin cannot import another file of the repository (see layout-policy.mjs), so a split would copy that model into each file."
+    },
     "tools/lint/component-policy.mjs": {
       "lines": 680,
       "reason": "One oxlint plugin. Its five design-system rules share the system index, the baseline reader and the call walker, and a plugin cannot import another file of the repository (see layout-policy.mjs)."

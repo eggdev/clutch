@@ -139,7 +139,8 @@
     },
     "apps/web/src/app.ts": {
       "repo-classes/raw-style-values": { "bottom: 'max(1rem, env(safe-area-inset-bottom))'": 1 },
-      "repo-components/design-system-only": { "h.p": 3 }
+      "repo-components/design-system-only": { "h.p": 3 },
+      "repo-ui/no-loading-text": { "'Loading gallery…'": 1 }
     },
     "apps/web/src/gallery-advanced-pie.ts": {
       "repo-classes/no-arbitrary-values": { "text-[0.875rem]": 1 }
@@ -218,9 +219,13 @@
     },
     "features/auth/web/auth-screens.ts": {
       "repo-components/design-system-only": { "h.h1": 3, "h.p": 2 },
-      "repo-components/no-restyle": { "class('break-all text-label text-fg')": 1 }
+      "repo-components/no-restyle": { "class('break-all text-label text-fg')": 1 },
+      "repo-ui/no-loading-text": { "'Loading…'": 1 }
     },
-    "features/auth/web/pages.ts": { "repo-components/design-system-only": { "h.p": 1 } },
+    "features/auth/web/pages.ts": {
+      "repo-components/design-system-only": { "h.p": 1 },
+      "repo-ui/no-loading-text": { "'Loading…'": 1 }
+    },
     "features/notes/native/note-row.ts": { "repo-classes/raw-style-values": { "gap: 8": 1 } },
     "features/notes/native/notes-screen.ts": {
       "repo-classes/raw-style-values": { "gap: 12": 1, "padding: 16": 2 },
@@ -243,7 +248,11 @@
     "features/notes/web/notes-screen.ts": { "repo-components/design-system-only": { "h.h1": 1 } },
     "features/notes/web/pages.ts": {
       "repo-components/design-system-only": { "h.h1": 1, "h.h2": 1, "h.p": 3 },
-      "repo-components/no-restyle": { "className: 'p-3 pb-1'": 1, "className: 'px-3 pt-0 pb-3'": 1 }
+      "repo-components/no-restyle": {
+        "className: 'p-3 pb-1'": 1,
+        "className: 'px-3 pt-0 pb-3'": 1
+      },
+      "repo-ui/no-loading-text": { "'Loading notes…'": 1 }
     },
     "features/notes/web/space-row.ts": {
       "repo-components/no-restyle": {

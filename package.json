@@ -1,6 +1,6 @@
 {
   "name": "clutch",
-  "version": "2.16.0",
+  "version": "2.17.0",
   "private": true,
   "license": "UNLICENSED",
   "workspaces": [
@@ -160,7 +160,7 @@
       "lint-policy-test-rules": {
         "executor": "nx:run-commands",
         "options": {
-          "command": "bun tools/test-budget.ts 60 -- bun test ./tools/lint --path-ignore-patterns 'tools/lint/{import-policy,import-policy-registry,feature-policy,component-policy,layout-policy,client-rules}.test.ts'"
+          "command": "bun tools/test-budget.ts 60 -- bun test ./tools/lint --path-ignore-patterns 'tools/lint/{import-policy,import-policy-registry,feature-policy,component-policy,layout-policy,client-rules,ui-mistakes-policy}.test.ts'"
         }
       },
       "lint-policy-test-ui": {
