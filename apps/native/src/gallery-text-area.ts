@@ -46,6 +46,13 @@ const Demo = Native.component({ ...textAreaSampleSpec, reads: nativeThemeReads }
         onUpdate: (value) => textAreaSampleMessage.Edited({ value }),
       }).key('bio'),
       TextArea(h, {
+        label: textAreaSampleCopy.envLabel,
+        value: textAreaSampleCopy.env,
+        rows: 2,
+        mono: true,
+        onUpdate: (value) => textAreaSampleMessage.Edited({ value }),
+      }).key('env'),
+      TextArea(h, {
         id: 'gallery-text-area-note',
         label: textAreaSampleCopy.noteLabel,
         value: textAreaSampleCopy.note,

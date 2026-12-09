@@ -13,7 +13,7 @@ export function TextArea<M>(h: ThemedH<M>, options: TextAreaOptions<M>) {
   const { maxLength } = options;
   const onSubmit = options.returnKeySends === true ? options.onSubmit : undefined;
   const disabled = options.disabled === true;
-  const box = Textarea(h, { disabled })
+  const box = Textarea(h, { disabled, mono: options.mono })
     .value(options.value)
     .placeholder(options.placeholder)
     .prop('accessibilityLabel', options.hideLabel === true ? options.label : undefined)

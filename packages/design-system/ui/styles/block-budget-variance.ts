@@ -75,12 +75,16 @@ export const blockBudgetVariance = stylex.create({
   subLine: {
     display: 'flex',
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: space[1],
     ...small,
     color: color.fgMuted,
   },
   figures: { display: 'flex', flexDirection: 'column', alignItems: 'flex-end' },
   variance: { ...body, fontWeight: weight.medium },
+  inkOver: { color: color.warningFg },
+  inkUnder: { color: color.successFg },
+  overFill: { backgroundColor: color.warningFill },
   share: {
     display: 'flex',
     flexDirection: 'row',
