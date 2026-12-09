@@ -675,3 +675,81 @@ capabilities:
               pattern: clutch metrics
           # The recorded baseline of `clutch metrics --json`.
           - file: .clutch/metrics-baseline.json
+  - id: ux_thesis
+    name: UX thesis (reference product, screens, honest states, copy)
+    category: Agent context
+    phase: P1
+    level: core
+    effort: S
+    doc: docs/contributing/capabilities/ux-thesis.md
+    detect:
+      - file: docs/design/ux.md
+      # Its six sections, in order, as check-structure holds them.
+      - grep:
+          files: docs/design/ux.md
+          pattern: '## Reference product[\s\S]*## Screens[\s\S]*## Honest states[\s\S]*## What users never see[\s\S]*## Voice and copy[\s\S]*## Done'
+  - id: product_bar
+    name: Product bar principle (done means each state designed)
+    category: Agent context
+    phase: P1
+    level: core
+    effort: S
+    doc: docs/contributing/capabilities/product-bar.md
+    detect:
+      - file: docs/principles/product-bar.md
+      - grep:
+          files: docs/principles/index.md
+          pattern: '\(\./product-bar\.md\)'
+  - id: screens_evidence
+    name: Screens of each visible change on the PR (screens gate)
+    category: Review & merge
+    phase: P2
+    level: core
+    effort: M
+    doc: docs/contributing/capabilities/screens-evidence.md
+    detect:
+      - file: tools/github/screens-gate.ts
+      - yaml:
+          file: clutch.yaml
+          path: screens.gate
+          in: [observe, enforce]
+  - id: verification_enforced
+    name: Verification gate on PR open, enforced
+    category: Verification
+    phase: P2
+    level: core
+    effort: S
+    doc: docs/contributing/capabilities/verification-enforced.md
+    detect:
+      - file: tools/github/verification-record.ts
+      - yaml:
+          file: clutch.yaml
+          path: verification.gate
+          in: [enforce]
+  - id: copy_check
+    name: Blocking check for filler and internal words in UI copy
+    category: Lint & guardrails
+    phase: P1
+    level: core
+    effort: S
+    doc: docs/contributing/capabilities/copy-check.md
+    detect:
+      - file: tools/check-copy.ts
+      # Blocking: the root checks target runs it, not the observed list.
+      - yaml:
+          file: package.json
+          path: nx.targets.checks.dependsOn
+          in: [check-copy]
+  - id: proposals_gate
+    name: Direction before code (proposals gate)
+    category: Review & merge
+    phase: P2
+    level: core
+    effort: S
+    doc: docs/contributing/capabilities/proposals-gate.md
+    detect:
+      - file: tools/github/proposals-gate.ts
+      - yaml:
+          file: clutch.yaml
+          path: proposals.gate
+          in: [observe, enforce]

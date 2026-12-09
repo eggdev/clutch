@@ -122,21 +122,30 @@ async function targetIn(ctx: Context, name: string) {
   return files.find((_, index) => Object.hasOwn(targetsOf(docs[index]), name));
 }
 
-/** True when `dotted` leads to a value that is not empty: `{}`, `[]`, `''` and null do not count. */
-function hasPath(doc: unknown, dotted: string) {
+/** The value that `dotted` leads to in `doc`, or undefined. Only own keys count. */
+function valueAt(doc: unknown, dotted: string): unknown {
   let value = doc;
   for (const key of dotted.split('.')) {
     if (typeof value !== 'object' || value === null || !Object.hasOwn(value, key)) {
-      return false;
+      return undefined;
     }
     // nosemgrep: prototype-pollution-loop -- reads only, and Object.hasOwn skips inherited keys.
     value = (value as Record<string, unknown>)[key];
   }
-  if (value === null || value === '') {
+  return value;
+}
+
+/** True when `value` is not empty: `{}`, `[]`, `''`, null and a missing value do not count. */
+function hasValue(value: unknown) {
+  if (value === undefined || value === null || value === '') {
     return false;
   }
   return typeof value !== 'object' || Object.keys(value).length > 0;
 }
+
+/** The items of `value` that `allowed` names: the value itself, or the items of a list. */
+const allowedIn = (value: unknown, allowed: ReadonlyArray<unknown>) =>
+  (Array.isArray(value) ? value : [value]).filter((item) => allowed.includes(item));
 
 /** The factory tree root from the project root, or a result that says why it is unknown. */
 async function factoryRoot(ctx: Context): Promise<string | RuleResult> {
@@ -222,11 +231,17 @@ const evaluators = {
     });
     return found.length > 0 ? pass(found) : fail;
   },
-  yaml: async (rule: { yaml: { file: string; path: string } }, ctx: Context) => {
-    const doc = await json(ctx, rule.yaml.file);
-    return doc && hasPath(doc, rule.yaml.path)
-      ? pass([`${rule.yaml.file} ${rule.yaml.path}`])
-      : fail;
+  yaml: async (
+    rule: { yaml: { file: string; path: string; in?: Array<string | number | boolean> } },
+    ctx: Context,
+  ) => {
+    const { file, path: dotted, in: allowed } = rule.yaml;
+    const value = valueAt(await json(ctx, file), dotted);
+    if (allowed === undefined) {
+      return hasValue(value) ? pass([`${file} ${dotted}`]) : fail;
+    }
+    const found = allowedIn(value, allowed);
+    return found.length > 0 ? pass([`${file} ${dotted}: ${found.join(', ')}`]) : fail;
   },
   // A remote probe reads GitHub, and only with --remote.
   remote: (rule: { remote: string }, ctx: Context) =>

@@ -27,7 +27,7 @@ export type Rule =
   | { script: string }
   | { target: string }
   | { workflow: WorkflowMatch }
-  | { yaml: { file: string; path: string } }
+  | { yaml: { file: string; path: string; in?: Array<string | number | boolean> } }
   | { remote: string }
   | { factory: 'agents' | 'check' }
   | { any: Array<Rule> }
@@ -73,9 +73,16 @@ const kindChecks: Record<string, (value: unknown) => string | undefined> = {
       ? undefined
       : `Expected one or more of ${workflowFields.join(', ')}.`,
   yaml: (value) =>
-    isObject(value) && text(value['file']) && text(value['path'])
+    isObject(value) &&
+    text(value['file']) &&
+    text(value['path']) &&
+    Object.keys(value).every((key) => ['file', 'path', 'in'].includes(key)) &&
+    (value['in'] === undefined ||
+      (Array.isArray(value['in']) &&
+        value['in'].length > 0 &&
+        value['in'].every((item) => ['string', 'number', 'boolean'].includes(typeof item))))
       ? undefined
-      : 'Expected { file: <path>, path: <dotted path> }.',
+      : 'Expected { file: <path>, path: <dotted path>, in: [<value>, ...] }, where in is optional.',
   remote: (value) => (text(value) ? undefined : 'Expected a probe name.'),
   factory: (value) =>
     value === 'agents' || value === 'check' ? undefined : 'Expected agents or check.',

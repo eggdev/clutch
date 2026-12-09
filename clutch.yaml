@@ -62,6 +62,12 @@ capabilities:
       reason: 'Runs as a T3 scheduled task on the Spark; host schedules are not visible to repository detection.',
     }
   factory_observability: adopted
+  ux_thesis: adopted
+  product_bar: adopted
+  screens_evidence: adopted
+  verification_enforced: adopted
+  copy_check: adopted
+  proposals_gate: adopted
 # bun run pr merge runs the judge in the session and merges as the user.
 automerge:
   mode: on
