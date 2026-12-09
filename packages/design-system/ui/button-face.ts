@@ -22,3 +22,25 @@ export function buttonFace(
     live: options.loadingLabel !== undefined || options.status !== undefined,
   } as const;
 }
+
+/** The variants whose fill would hide the error color, so a failed result keeps their own ink. */
+const filled = new Set(['primary', 'destructive']);
+/** The variants with no fill of their own, which stay bare when disabled. */
+const bare = new Set(['ghost', 'link']);
+
+/**
+ * The states a button draws beyond its variant: disabled (a quiet fill, or
+ * bare for ghost and link), busy while loading, and a failed result.
+ */
+export function buttonLook(
+  options: Pick<ButtonOptions<never>, 'disabled' | 'loading'> & ButtonResult,
+  variant: string,
+) {
+  const disabled = options.disabled === true;
+  return {
+    disabled,
+    bare: disabled && bare.has(variant),
+    busy: options.loading === true && !disabled,
+    failed: options.status === 'error' && options.loading !== true && !filled.has(variant),
+  };
+}

@@ -1,4 +1,4 @@
-import { buttonFace } from '@repo/design-system/ui/button-face';
+import { buttonFace, buttonLook } from '@repo/design-system/ui/button-face';
 import { buttonParts } from '@repo/design-system/ui/options';
 import type { ButtonOptions } from '@repo/design-system/ui/options';
 import { button } from '@repo/design-system/ui/styles/button';
@@ -10,8 +10,6 @@ import { Button as UiButton } from 'effect/ui/kit';
 import { Check, CircleAlert } from 'lucide';
 
 const results = { success: Check, error: CircleAlert } as const;
-/** The variants whose fill would hide the error color, so a failed result keeps their own ink. */
-const filled = new Set(['primary', 'destructive']);
 
 type Link<M> = ReturnType<Html.H<M>['a']['attr']>;
 type WebButton<M> = ReturnType<Html.H<M>['button']['attr']>;
@@ -32,14 +30,17 @@ export function Button<M>(h: Html.H<M>, options: ButtonOptions<M, Link<M>> = {})
       : options.element.on('click', options.onPress);
   };
   const element = target();
-  const failed = options.status === 'error' && options.loading !== true && !filled.has(variant);
+  const look = buttonLook(options, variant);
+  const { failed } = look;
   const styled = element
     .class(
       stylex.props(
         button.base,
         button[variant],
         button[size],
-        disabled && button.disabled,
+        look.disabled && button.disabled,
+        look.bare && button.disabledBare,
+        look.busy && button.busy,
         failed && button.errorBorder,
       ).className,
       options.className,

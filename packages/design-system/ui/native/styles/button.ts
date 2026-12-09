@@ -11,13 +11,13 @@ export const button = (t: NativePalette) =>
         alignItems: 'center',
         justifyContent: 'center',
         gap: nativeMetrics.spacing * 2,
-        borderRadius: nativeMetrics.spacing * 1.6,
+        borderRadius: nativeMetrics.radiusControl,
         flexDirection: 'row',
       },
       text: {
         fontFamily: nativeMetrics.fontFamily,
-        fontSize: nativeMetrics.spacing * 3.5,
-        lineHeight: nativeMetrics.spacing * 5,
+        fontSize: nativeMetrics.textLabel,
+        lineHeight: nativeMetrics.labelLineHeight,
         fontWeight: '500',
       },
     },
@@ -27,7 +27,7 @@ export const button = (t: NativePalette) =>
     },
     sm: {
       view: { height: nativeMetrics.spacing * 8, paddingHorizontal: nativeMetrics.spacing * 3 },
-      text: { fontSize: nativeMetrics.spacing * 3, lineHeight: nativeMetrics.spacing * 4 },
+      text: { fontSize: nativeMetrics.textCaption, lineHeight: nativeMetrics.captionLineHeight },
     },
     lg: {
       view: { height: nativeMetrics.spacing * 10, paddingHorizontal: nativeMetrics.spacing * 6 },
@@ -61,7 +61,15 @@ export const button = (t: NativePalette) =>
       view: { backgroundColor: 'transparent' },
       text: { color: t.accentText, textDecorationLine: 'none' },
     },
-    disabled: { view: { opacity: 0.4 }, text: {} },
+    disabled: {
+      view: { backgroundColor: t.press, borderColor: t.line },
+      text: { color: t.fgMuted },
+    },
+    disabledBare: {
+      view: { backgroundColor: 'transparent' },
+      text: { textDecorationLine: 'none' },
+    },
+    busy: { view: {}, text: {} },
     errorBorder: { view: { borderColor: t.errorFg }, text: {} },
     errorIcon: { view: {}, text: { color: t.errorFg } },
   }) as const;
