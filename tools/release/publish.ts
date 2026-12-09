@@ -60,9 +60,9 @@ async function must(command: Array<string>, cwd: string) {
  * Git with the repository's hooks off. The release commit holds only release
  * output of a branch whose checks already passed, and the pre-push hook would
  * run every test and journey again. GitHub pushes use the `gh` login as their
- * credential.
+ * credential. A Sprig landing (tools/github/land.ts) pushes with it too.
  */
-const git = (...args: Array<string>) => [
+export const git = (...args: Array<string>) => [
   'git',
   '-c',
   'core.hooksPath=/dev/null',
@@ -78,7 +78,7 @@ const git = (...args: Array<string>) => [
  * reject, or a ref that the remote updated at the same time. A tag that
  * already exists or a ruleset refusal is another failure.
  */
-const movedBranch =
+export const movedBranch =
   /\[rejected\].*\((fetch first|non-fast-forward)\)|\[remote rejected\].*(cannot lock ref|failed to update ref)/u;
 
 /** The default branch of `remote`, from its HEAD. */

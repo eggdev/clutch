@@ -70,6 +70,14 @@ const Input = Schema.Struct({
       owner: optional(string.check(Schema.isPattern(/^[a-z\d](?:[a-z\d-]{0,38})$/iu))),
     }),
   ),
+  // Read by tools/github/sprig-config.ts and the promoter in tools/sprig/. Without it, land is off.
+  sprig: optional(
+    Schema.Struct({
+      land: optional(Schema.Literals(['off', 'low', 'medium'])),
+      verified: optional(string.check(Schema.isPattern(/^[\w./-]+$/u))),
+      check: optional(Schema.Array(text).check(Schema.isMinLength(1))),
+    }),
+  ),
   autoRevert: optional(
     Schema.Struct({
       watch: Schema.Array(
