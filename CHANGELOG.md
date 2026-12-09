@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.43.2 (2026-12-09)
+
+### Fixes and maintenance
+
+- fix(cli): give the ticket dispatch tests a 30 s budget
+
 ## 2.43.1 (2026-12-09)
 
 ### Fixes and maintenance
