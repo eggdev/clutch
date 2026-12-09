@@ -20,9 +20,6 @@ import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { View } from 'effect/ui';
 import { ArrowLeft, ArrowRight, GripVertical } from 'lucide';
 
-/** Grows a move button's touch area to 44pt around its 28pt face. */
-const moveHitSlop = { top: 8, bottom: 8, left: 8, right: 8 };
-
 const KanbanControl = Native.component({
   ...kanbanSpec,
   reads: nativeThemeReads,
@@ -49,13 +46,7 @@ const KanbanControl = Native.component({
       (view, itemId: string, toColumnId: string, label: string, disabled: boolean) =>
         (disabled
           ? view
-          : Pressable(
-              { view },
-              {
-                onPress: kanbanMessage.MoveCard({ itemId, toColumnId }),
-                props: { hitSlop: moveHitSlop },
-              },
-            )
+          : Pressable({ view }, { onPress: kanbanMessage.MoveCard({ itemId, toColumnId }) })
         )
           .prop('accessible', true)
           .prop('accessibilityRole', 'button')
