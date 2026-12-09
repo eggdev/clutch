@@ -155,14 +155,7 @@
     "@repo/design-system/ui/native/area-chart": {
       "module": "packages/design-system/ui/area-chart",
       "host": "native",
-      "components": {
-        "AreaChart": [
-          { "prop": "variant", "values": ["stacked", "expanded"] },
-          { "prop": "frame", "values": ["card", "none"] },
-          { "prop": "status", "values": ["ready", "loading", "error"] },
-          { "prop": "curve", "values": ["natural", "monotone", "linear", "step"] }
-        ]
-      }
+      "components": { "AreaChart": [] }
     },
     "@repo/design-system/ui/native/aspect-ratio": {
       "module": "packages/design-system/ui/aspect-ratio",
@@ -208,14 +201,7 @@
     "@repo/design-system/ui/native/bar-chart": {
       "module": "packages/design-system/ui/bar-chart",
       "host": "native",
-      "components": {
-        "BarChart": [
-          { "prop": "variant", "values": ["grouped", "stacked"] },
-          { "prop": "frame", "values": ["card", "none"] },
-          { "prop": "status", "values": ["ready", "loading", "error"] },
-          { "prop": "orientation", "values": ["vertical", "horizontal"] }
-        ]
-      }
+      "components": { "BarChart": [] }
     },
     "@repo/design-system/ui/native/block-account-health": {
       "module": "packages/design-system/ui/block-account-health",
@@ -1689,14 +1675,7 @@
     "@repo/design-system/ui/native/line-chart": {
       "module": "packages/design-system/ui/line-chart",
       "host": "native",
-      "components": {
-        "LineChart": [
-          { "prop": "frame", "values": ["card", "none"] },
-          { "prop": "status", "values": ["ready", "loading", "error"] },
-          { "prop": "curve", "values": ["natural", "monotone", "linear", "step"] },
-          { "prop": "pointLabels", "values": ["none", "value", "category"] }
-        ]
-      }
+      "components": { "LineChart": [] }
     },
     "@repo/design-system/ui/native/list": {
       "module": "packages/design-system/ui/list",
@@ -2408,6 +2387,11 @@
         "TooltipProvider": []
       }
     },
+    "@repo/design-system/ui/native/tooltip-chart": {
+      "module": "packages/design-system/ui/tooltip-chart",
+      "host": "native",
+      "components": { "TooltipChart": [] }
+    },
     "@repo/design-system/ui/native/typography": {
       "module": "packages/design-system/ui/typography",
       "host": "native",
@@ -2590,14 +2574,7 @@
     "@repo/design-system/ui/web/area-chart": {
       "module": "packages/design-system/ui/area-chart",
       "host": "web",
-      "components": {
-        "AreaChart": [
-          { "prop": "variant", "values": ["stacked", "expanded"] },
-          { "prop": "frame", "values": ["card", "none"] },
-          { "prop": "status", "values": ["ready", "loading", "error"] },
-          { "prop": "curve", "values": ["natural", "monotone", "linear", "step"] }
-        ]
-      }
+      "components": { "AreaChart": [] }
     },
     "@repo/design-system/ui/web/aspect-ratio": {
       "module": "packages/design-system/ui/aspect-ratio",
@@ -2643,14 +2620,7 @@
     "@repo/design-system/ui/web/bar-chart": {
       "module": "packages/design-system/ui/bar-chart",
       "host": "web",
-      "components": {
-        "BarChart": [
-          { "prop": "variant", "values": ["grouped", "stacked"] },
-          { "prop": "frame", "values": ["card", "none"] },
-          { "prop": "status", "values": ["ready", "loading", "error"] },
-          { "prop": "orientation", "values": ["vertical", "horizontal"] }
-        ]
-      }
+      "components": { "BarChart": [] }
     },
     "@repo/design-system/ui/web/block-account-health": {
       "module": "packages/design-system/ui/block-account-health",
@@ -4124,14 +4094,7 @@
     "@repo/design-system/ui/web/line-chart": {
       "module": "packages/design-system/ui/line-chart",
       "host": "web",
-      "components": {
-        "LineChart": [
-          { "prop": "frame", "values": ["card", "none"] },
-          { "prop": "status", "values": ["ready", "loading", "error"] },
-          { "prop": "curve", "values": ["natural", "monotone", "linear", "step"] },
-          { "prop": "pointLabels", "values": ["none", "value", "category"] }
-        ]
-      }
+      "components": { "LineChart": [] }
     },
     "@repo/design-system/ui/web/list": {
       "module": "packages/design-system/ui/list",
@@ -4829,6 +4792,11 @@
         "TooltipProvider": []
       }
     },
+    "@repo/design-system/ui/web/tooltip-chart": {
+      "module": "packages/design-system/ui/tooltip-chart",
+      "host": "web",
+      "components": { "TooltipChart": [] }
+    },
     "@repo/design-system/ui/web/typography": {
       "module": "packages/design-system/ui/typography",
       "host": "web",
@@ -4860,8 +4828,21 @@
     }
   },
   "metas": {
-    "packages/design-system/ui/area-chart": [{ "component": "AreaChart", "instead": [] }],
-    "packages/design-system/ui/bar-chart": [{ "component": "BarChart", "instead": [] }],
+    "packages/design-system/ui/advanced-bar-chart": [
+      { "component": "AdvancedBarChart", "instead": [] }
+    ],
+    "packages/design-system/ui/advanced-pie-chart": [
+      { "component": "AdvancedPieChart", "instead": [] }
+    ],
+    "packages/design-system/ui/advanced-pie-legend": [
+      { "component": "AdvancedPieLegend", "instead": [] }
+    ],
+    "packages/design-system/ui/advanced-radar-chart": [
+      { "component": "AdvancedRadarChart", "instead": [] }
+    ],
+    "packages/design-system/ui/advanced-series-chart": [
+      { "component": "AdvancedSeriesChart", "instead": [] }
+    ],
     "packages/design-system/ui/button": [
       {
         "component": "Button",
@@ -4877,10 +4858,20 @@
         "replaces": ["button"]
       }
     ],
+    "packages/design-system/ui/dialog": [{ "component": "Dialog", "instead": [] }],
     "packages/design-system/ui/input-otp": [{ "component": "InputOTP", "instead": [] }],
     "packages/design-system/ui/kanban": [{ "component": "Kanban", "instead": [] }],
-    "packages/design-system/ui/line-chart": [{ "component": "LineChart", "instead": [] }],
+    "packages/design-system/ui/popover": [{ "component": "Popover", "instead": [] }],
+    "packages/design-system/ui/ring-chart": [{ "component": "RingChart", "instead": [] }],
+    "packages/design-system/ui/sankey-chart": [{ "component": "SankeyChart", "instead": [] }],
     "packages/design-system/ui/skeleton": [{ "component": "Skeleton", "instead": ["Button"] }],
+    "packages/design-system/ui/studio-member-chart": [
+      { "component": "StudioMemberChart", "instead": [] }
+    ],
+    "packages/design-system/ui/studio-plan-donut": [
+      { "component": "StudioPlanDonut", "instead": [] }
+    ],
+    "packages/design-system/ui/sunburst-chart": [{ "component": "SunburstChart", "instead": [] }],
     "packages/design-system/ui/text-area": [
       {
         "component": "TextArea",
