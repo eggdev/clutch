@@ -264,9 +264,6 @@
     "packages/design-system/ui/web/accordion.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/accordion.meta.ts": 1 }
     },
-    "packages/design-system/ui/web/advanced-bar-chart.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/advanced-bar-chart.meta.ts": 1 }
-    },
     "packages/design-system/ui/web/advanced-line-annotation.ts": {
       "design-system/missing-meta": {
         "packages/design-system/ui/advanced-line-annotation.meta.ts": 1
@@ -282,18 +279,6 @@
     },
     "packages/design-system/ui/web/advanced-pie-center.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/advanced-pie-center.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/advanced-pie-chart.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/advanced-pie-chart.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/advanced-pie-legend.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/advanced-pie-legend.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/advanced-radar-chart.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/advanced-radar-chart.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/advanced-series-chart.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/advanced-series-chart.meta.ts": 1 }
     },
     "packages/design-system/ui/web/agent-chat.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/agent-chat.meta.ts": 1 }
@@ -4280,14 +4265,8 @@
     "packages/design-system/ui/web/resizable.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/resizable.meta.ts": 1 }
     },
-    "packages/design-system/ui/web/ring-chart.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/ring-chart.meta.ts": 1 }
-    },
     "packages/design-system/ui/web/rolling-number.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/rolling-number.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/sankey-chart.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/sankey-chart.meta.ts": 1 }
     },
     "packages/design-system/ui/web/scatter-chart.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/scatter-chart.meta.ts": 1 }
@@ -4364,17 +4343,8 @@
     "packages/design-system/ui/web/streaming-text.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/streaming-text.meta.ts": 1 }
     },
-    "packages/design-system/ui/web/studio-member-chart.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/studio-member-chart.meta.ts": 1 }
-    },
     "packages/design-system/ui/web/studio-payments-chart.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/studio-payments-chart.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/studio-plan-donut.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/studio-plan-donut.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/sunburst-chart.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/sunburst-chart.meta.ts": 1 }
     },
     "packages/design-system/ui/web/switch.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/switch.meta.ts": 1 }

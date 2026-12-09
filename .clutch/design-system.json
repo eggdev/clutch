@@ -4828,6 +4828,21 @@
     }
   },
   "metas": {
+    "packages/design-system/ui/advanced-bar-chart": [
+      { "component": "AdvancedBarChart", "instead": [] }
+    ],
+    "packages/design-system/ui/advanced-pie-chart": [
+      { "component": "AdvancedPieChart", "instead": [] }
+    ],
+    "packages/design-system/ui/advanced-pie-legend": [
+      { "component": "AdvancedPieLegend", "instead": [] }
+    ],
+    "packages/design-system/ui/advanced-radar-chart": [
+      { "component": "AdvancedRadarChart", "instead": [] }
+    ],
+    "packages/design-system/ui/advanced-series-chart": [
+      { "component": "AdvancedSeriesChart", "instead": [] }
+    ],
     "packages/design-system/ui/button": [
       {
         "component": "Button",
@@ -4847,7 +4862,16 @@
     "packages/design-system/ui/input-otp": [{ "component": "InputOTP", "instead": [] }],
     "packages/design-system/ui/kanban": [{ "component": "Kanban", "instead": [] }],
     "packages/design-system/ui/popover": [{ "component": "Popover", "instead": [] }],
+    "packages/design-system/ui/ring-chart": [{ "component": "RingChart", "instead": [] }],
+    "packages/design-system/ui/sankey-chart": [{ "component": "SankeyChart", "instead": [] }],
     "packages/design-system/ui/skeleton": [{ "component": "Skeleton", "instead": ["Button"] }],
+    "packages/design-system/ui/studio-member-chart": [
+      { "component": "StudioMemberChart", "instead": [] }
+    ],
+    "packages/design-system/ui/studio-plan-donut": [
+      { "component": "StudioPlanDonut", "instead": [] }
+    ],
+    "packages/design-system/ui/sunburst-chart": [{ "component": "SunburstChart", "instead": [] }],
     "packages/design-system/ui/text-area": [
       {
         "component": "TextArea",
