@@ -25,7 +25,7 @@ A palette class compiles to nothing, and the element silently loses its color.
 A raw value misses the next restyle and the contrast that its role was measured for.
 
 Component-only primitives, such as `--sidebar-tint`, `--item-hover`, `--data-head` and `--field-border-focus`, belong to one component.
-About 40 of the variables in `:root` are like this. They are private to their component, not public roles, so product code renders the component instead.
+`theme.css` marks each group `@private <owner>`. They are not public roles, so product code renders the component instead: `known-tokens` refuses one outside `packages/design-system`, and `raw-style-values` refuses one in product code.
 
 Some roles share a value today but do different jobs. Pick by the job, never by the value:
 
@@ -106,9 +106,12 @@ Otherwise -> no border. Use space instead.
 
 ## Status and data colors
 
-- Status text and icons use `text-success-fg`, `text-warning-fg` and `text-error-fg`. Never a raw hex.
+- Status text and icons use `text-success-fg`, `text-warning-fg` and `text-error-fg`. Never a raw hex: the blocks' `#4ade80`, `#fbbf24` and `#f87171` become these three.
 - Presence dots render `StatusIndicator`. Never write `bg-status-*` in product code, because the owner decided those raw status colors become the `*-fg` roles.
-- Chart series get `--data-*` roles, a fill and an ink for each series, by the owner's decision. Until `theme.css` carries them, a chart component owns its colors. Product code passes a chart its data, never a color.
+- A series, a kind or a person's tint takes a categorical slot. `data-1-fill` to `data-9-fill` paint the mark, and the matching `data-N-ink` paints a line, a legend glyph, or text on its own tint. Give each entity a fixed slot in slot order, never one by rank, and fold a tenth series into "Other".
+- One measure, low to high, takes `data-scale-1` to `data-scale-5`: a heatmap cell, a choropleth region or a funnel step.
+- An icon on a data fill takes `on-data`. Never small text on a data fill, because it drops under WCAG AA on four slots.
+- Product code passes a chart its data, never a color. The chart picks the slots.
 - Trends in metrics: `text-trend-up` with `bg-trend-up-tint`, and `text-error-fg` with `bg-trend-down-tint`.
 - Solid status fills, `bg-success-fill` and `bg-warning-fill`, carry white text only. Render `Badge` with `variant: 'success'` or `'warning'`.
 - `rating-star`, `drawer-handle` and `panel-tint` belong to `Rating`, `Drawer` and the insight cards.
