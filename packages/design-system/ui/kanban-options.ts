@@ -40,7 +40,7 @@ export type KanbanLabels = {
 export const kanbanLabels: KanbanLabels = {
   empty: 'No cards',
   retry: 'Retry',
-  error: 'The board could not load.',
+  error: 'The board could not load. Check your connection and try again.',
   loading: 'Loading the board',
   hint: 'Drag a card, or press Space to pick it up, the arrow keys to move it, Space to drop it and Escape to cancel. Arrow keys move between cards.',
   moveTo: 'Move {item} to {column}',
@@ -64,7 +64,7 @@ export type KanbanOptions<M, T, Content = unknown> = {
   /**
    * A card was dragged, stepped with the keyboard or moved with a button. The
    * second argument is the board with the move applied; a caller that does not
-   * store it keeps the old order.
+   * store it keeps the old order. Without it the board is read-only.
    */
   readonly onMove?:
     | ((move: KanbanMove, next: ReadonlyArray<KanbanColumn<T>>) => M | undefined)

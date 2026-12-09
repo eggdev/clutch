@@ -98,7 +98,8 @@ export function Kanban<M, T, R = never>(
 ) {
   const styles = kanban(h.reads.theme);
   const labels: KanbanLabels = { ...kanbanLabels, ...options.labels };
-  const disabled = options.disabled === true;
+  // With no `onMove` nothing could store a move, so the board is read-only.
+  const disabled = options.disabled === true || options.onMove === undefined;
   const pending = options.pending ?? [];
   const layout = kanbanLayout(options.columns, options.getItemId);
   const frame = h.view.prop('accessibilityLabel', options.label).style(styles.root.view);

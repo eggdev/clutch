@@ -80,7 +80,8 @@ export function Kanban<M, T, R = never>(
   options: KanbanOptions<M, T, View.Content<M, R>>,
 ) {
   const labels: KanbanLabels = { ...kanbanLabels, ...options.labels };
-  const disabled = options.disabled === true;
+  // With no `onMove` nothing could store a move, so the board is read-only.
+  const disabled = options.disabled === true || options.onMove === undefined;
   const pending = options.pending ?? [];
   const layout = kanbanLayout(options.columns, options.getItemId);
   const names = new Map(

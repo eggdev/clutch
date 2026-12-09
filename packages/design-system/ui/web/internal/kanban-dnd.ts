@@ -260,9 +260,6 @@ export const kanbanDnd = Mount.makeStream(
         };
 
         const onKeyDown = (event: KeyboardEvent) => {
-          if (current.disabled) {
-            return;
-          }
           const card = findCardElement(event.target);
           const itemId = card?.dataset['value'];
           if (!card || !itemId) {
@@ -274,7 +271,11 @@ export const kanbanDnd = Mount.makeStream(
             focusNeighbour(node, card, walk);
             return;
           }
-          if (card.dataset['disabled'] === 'true') {
+          if (current.disabled) {
+            return;
+          }
+          // A held card that turned pending can still be dropped or put back.
+          if (card.dataset['disabled'] === 'true' && heldId !== itemId) {
             return;
           }
           if (event.key === ' ' || event.key === 'Enter') {

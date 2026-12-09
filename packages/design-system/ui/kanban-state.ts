@@ -300,9 +300,23 @@ export const kanbanState = {
         grabbedId === null || origin === null
           ? null
           : moveKanbanItemTo($.props.columns, grabbedId, origin.column.id, origin.itemIndex);
-      return back === null
-        ? $.evolve({ grabbedId: null, snapshot: null })
-        : moved($, back, null, 'cancelled');
+      if (back !== null) {
+        return moved($, back, null, 'cancelled');
+      }
+      const here = grabbedId === null ? null : findKanbanItem($.props.columns, grabbedId);
+      return $.evolve({
+        grabbedId: null,
+        snapshot: null,
+        announcement:
+          grabbedId === null || here === null
+            ? null
+            : {
+                kind: 'cancelled',
+                itemId: grabbedId,
+                columnId: here.column.id,
+                position: here.itemIndex + 1,
+              },
+      });
     },
     DragStart: ($: Update, { itemId }: Payload<'DragStart'>) =>
       movable($.props, itemId) ? $.evolve({ draggingId: itemId }) : $.model,
@@ -340,13 +354,20 @@ export const kanbanLayout = <T>(
     disabled: column.disabled === true,
   }));
 
-/** What the live region says about the last grab, drop, move or cancel. */
+/**
+ * What the live region says about the last grab, drop, move or cancel. A move
+ * is only said once the caller's columns show it, so a declined move says nothing.
+ */
 export function kanbanAnnouncementText(
   announcement: NonNullable<KanbanAnnouncement>,
   labels: KanbanLabels,
   layout: KanbanLayout,
   nameOf: (id: string) => string,
 ) {
+  const at = findKanbanItem(layout, announcement.itemId);
+  if (at === null || at.column.id !== announcement.columnId) {
+    return '';
+  }
   const column = layout.find((c) => c.id === announcement.columnId)?.title ?? announcement.columnId;
   return fillLabel(labels[announcement.kind], {
     item: nameOf(announcement.itemId),
