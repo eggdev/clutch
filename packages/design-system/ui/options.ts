@@ -9,8 +9,31 @@ export type Tone = 'neutral' | 'accent' | 'danger';
  */
 export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'destructive' | 'ghost' | 'link';
 
+/**
+ * The result of a button's last action, which the caller sets and clears; the
+ * button keeps no timer. `success` shows a check and `successLabel`, `error` an
+ * alert icon in the error color and `errorLabel`. Each result names what
+ * happened, such as `Draft saved` or `Retry save`, so its label is required.
+ */
+export type ButtonResult =
+  | {
+      readonly status?: 'idle' | undefined;
+      readonly successLabel?: string | undefined;
+      readonly errorLabel?: string | undefined;
+    }
+  | {
+      readonly status: 'success';
+      readonly successLabel: string;
+      readonly errorLabel?: string | undefined;
+    }
+  | {
+      readonly status: 'error';
+      readonly errorLabel: string;
+      readonly successLabel?: string | undefined;
+    };
+
 /** The options of the design-system components. Web and native take the same shape. */
-export type ButtonOptions<M, Element = never> = {
+export type ButtonOptions<M, Element = never> = ButtonResult & {
   readonly element?: Element | undefined;
   readonly className?: string | undefined;
   readonly loading?: boolean | undefined;
@@ -29,14 +52,6 @@ export type ButtonOptions<M, Element = never> = {
   readonly disabled?: boolean | undefined;
   /** The label while `loading`, such as `Saving…`; a screen reader hears it too. Default: the label. */
   readonly loadingLabel?: string | undefined;
-  /**
-   * The result of the button's last action, which the caller sets and clears:
-   * `success` shows a check and `successLabel` (default `Done`), `error` an
-   * alert icon and `errorLabel` (default `Try again`). The button keeps no timer.
-   */
-  readonly status?: 'idle' | 'success' | 'error' | undefined;
-  readonly successLabel?: string | undefined;
-  readonly errorLabel?: string | undefined;
   readonly variant?: ButtonVariant;
   /** A shorter control for a fine pointer. A touch screen keeps the full control height. */
   readonly small?: boolean;

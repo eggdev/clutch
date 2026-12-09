@@ -34,6 +34,9 @@ function locate(page: Page, target: Target) {
   if (target.kind === 'button') {
     return page.getByRole('button', { name: target.name });
   }
+  if (target.kind === 'link') {
+    return page.getByRole('link', { name: target.name });
+  }
   if (target.kind === 'heading') {
     const name = { name: target.name };
     return page.getByRole(

@@ -1,6 +1,6 @@
 # Component inventory
 
-Every module in `packages/design-system/ui/web/`, grouped by kind. The [chooser](./components.md) says which one a job takes. Only the interaction studies (`ix-*`) and the reference blocks (`block-*`) are template inventory, outside the system. Every other group is in the system.
+Every module in `packages/design-system/ui/web/`, grouped by kind. The [chooser](./components.md) says which one a job takes. Only the interaction studies (`ix-*`) are template inventory, outside the system. Every other group is in the system, the blocks too.
 
 **Core**, documented in the topic files:
 
@@ -17,7 +17,7 @@ code-tabs tag-input text text-area textarea text-field timeline toast toaster to
 toggle-group tooltip typography
 ```
 
-`accordion` and `collapsible` show and hide a section: `Collapsible` for one, `Accordion` for a set. `scroll-area` scrolls a fixed box. `command` and `command-search` build a command palette: open it with `CommandDialog`.
+`accordion` and `collapsible` show and hide a section: `Collapsible` for one, `Accordion` for a set. `Accordion` puts each trigger in a heading of `headingLevel` (3 by default, 2 under a page title; web only), and a trigger's `meta` shows a short note before the chevron, such as `3 files`. `scroll-area` scrolls a fixed box. `command` and `command-search` build a command palette: open it with `CommandDialog`.
 
 **Specialty inputs and data**:
 
@@ -72,4 +72,4 @@ ix-task-steps ix-text-reveal ix-tooltip-group ix-tree-view ix-typing-indicator i
 ix-wizard-steps
 ```
 
-**Reference blocks:** the 114 `block-*` modules. [Layout](./layout-and-shell.md#reference-blocks) names the ones to read first for each kind of screen. List them all with `ls packages/design-system/ui/web/block-*.ts`.
+**Blocks**, in the system: the 114 `block-*` modules. [Layout](./layout-and-shell.md#blocks) names the ones to read first for each kind of screen. List them all with `ls packages/design-system/ui/web/block-*.ts`.

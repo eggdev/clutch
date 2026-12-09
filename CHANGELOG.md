@@ -1,5 +1,35 @@
 # Changelog
 
+## 2.23.0 (2026-12-09)
+
+### Features
+
+- feat(design-system): fold ix-otp-input into InputOTP
+
+## 2.22.1 (2026-12-09)
+
+### Fixes and maintenance
+
+- fix(ui): compose product screens from the design system
+
+## 2.22.0 (2026-12-09)
+
+### Features
+
+- feat(design): a fixtures section that only samples load (CL-1152)
+
+## 2.21.0 (2026-12-09)
+
+### Features
+
+- feat(design): blocks join the design system (CL-1151)
+
+## 2.20.0 (2026-12-09)
+
+### Features
+
+- feat(design): data roles and private variables in theme.css (CL-1150)
+
 ## 2.19.0 (2026-12-09)
 
 ### Features

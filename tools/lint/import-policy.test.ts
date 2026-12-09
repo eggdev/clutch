@@ -117,6 +117,15 @@ test('a feature never imports another feature, and private sections stay in thei
   ).toEqual(['packages/notes/testing/notes.ts section-access']);
 });
 
+test('fixtures/ is a package section, so its imports pass the boundary rules', async () => {
+  expect(
+    await lint({
+      'apps/web/src/gallery-agents.ts': 'import "@repo/design-system/fixtures/agent-apps";',
+      'packages/design-system/fixtures/agent-apps.ts': 'import "@repo/design-system/ui/agent-kit";',
+    }),
+  ).toEqual([]);
+});
+
 test('client code never imports server code, and server code may', async () => {
   expect(
     await lint({

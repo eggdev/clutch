@@ -1,11 +1,12 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
 import { dialogSampleCopy as copy } from '@repo/application/ui/gallery-dialog';
-import { NativeThemeProvider } from '@repo/design-system/ui/native/theme';
+import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import { Locator, Play, TestHost } from 'effect/ui/testing';
 import { expect, test } from 'vitest';
 
+import { buttonStates } from '@/src/gallery-button-states';
 import { DialogStates } from '@/src/gallery-dialog-states';
 
 const Root = Native.component({
@@ -60,6 +61,49 @@ test('native whole dialogs: a small destructive confirm, and a large one only it
         ),
       ).toHaveLength(0);
       expect(texts(play.root.container, copy.saved)).toHaveLength(1);
+    }).pipe(Effect.scoped, provide),
+  );
+});
+
+const States = Native.component({
+  name: 'ButtonStatesSample',
+  model: Schema.Null,
+  message: Schema.Never,
+  reads: nativeThemeReads,
+}).make({
+  init: () => null,
+  update: {},
+  view: (h) => h.view.children(...buttonStates(h, undefined as never)),
+});
+/** The stroke colors of the icons inside a node. */
+const strokes = (node: Locator.Node) =>
+  Locator.elements(node).flatMap((el) =>
+    el.props?.['stroke'] === undefined ? [] : [el.props['stroke']],
+  );
+const StatesRoot = Native.component({
+  name: 'ButtonStatesRoot',
+  model: Schema.Null,
+  message: Schema.Never,
+}).make({
+  init: () => null,
+  update: {},
+  view: (h) => NativeThemeProvider(h, { view: () => States(h, {}) }),
+});
+
+test('native button results: the label names the result, and a failure shows the error color', async () => {
+  await Effect.runPromise(
+    Effect.gen(function* () {
+      const play = yield* Play.make(StatesRoot, {});
+      yield* TestHost.settle;
+      const saved = Locator.get(play.root.container, byLabel('Draft saved'));
+      const failed = Locator.get(play.root.container, byLabel('Retry save'));
+      expect(saved.props?.['accessibilityLiveRegion']).toBe('polite');
+      expect(failed.props?.['accessibilityLiveRegion']).toBe('polite');
+      const savedBorder = saved.props?.['borderColor'];
+      const failedBorder = failed.props?.['borderColor'];
+      expect(failedBorder).not.toBe(savedBorder);
+      expect(strokes(failed)).toContain(failedBorder);
+      expect(strokes(saved)).not.toContain(failedBorder);
     }).pipe(Effect.scoped, provide),
   );
 });

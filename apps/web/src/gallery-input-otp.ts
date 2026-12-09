@@ -3,6 +3,7 @@ import {
   otpSampleMessage,
   otpSampleSpec,
   otpSampleState,
+  otpSignInCopy,
 } from '@repo/application/ui/gallery-input-otp';
 import type { InputOTPContext } from '@repo/design-system/ui/input-otp-options';
 import { Button } from '@repo/design-system/ui/web/button';
@@ -43,6 +44,28 @@ const Demo = Html.component(otpSampleSpec).make({
         view: (otp) => [slots(otp, 0, 3), InputOTPSeparator(h), slots(otp, 3, 6)],
       }),
       h.p.class(stylex.props(layout.caption).className).children(lines.value),
+      InputOTP(h, {
+        key: 'sign-in',
+        maxLength: 6,
+        label: otpSignInCopy.label,
+        hint: otpSignInCopy.hint,
+        groupEvery: 3,
+        value: model.signIn,
+        status: model.signInStatus,
+        errorMessage: otpSignInCopy.errorMessage,
+        successMessage: otpSignInCopy.successMessage,
+        onChange: (value) => otpSampleMessage.SignInChanged({ value }),
+        onComplete: (value) => otpSampleMessage.SignInCompleted({ value }),
+      }),
+      InputOTP(h, {
+        key: 'recovery',
+        maxLength: 8,
+        mode: 'alphanumeric',
+        label: otpSignInCopy.recoveryLabel,
+        hint: otpSignInCopy.recoveryHint,
+        groupEvery: 4,
+        fill: true,
+      }),
       InputOTP(h, {
         key: 'pin',
         maxLength: 4,

@@ -1,4 +1,4 @@
-import { rng } from '@repo/design-system/ui/block-random';
+import { rng } from '@repo/design-system/fixtures/random';
 
 export const FORECAST_DAYS = 31;
 export const FORECAST_TODAY_DAY = 21;

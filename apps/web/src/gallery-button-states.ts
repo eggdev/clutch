@@ -20,7 +20,7 @@ export function buttonStates<M>(h: Html.H<M>, press: M) {
       variant: 'outline',
       label: 'Save draft',
       status: 'error',
-      errorLabel: 'Not saved, retry',
+      errorLabel: 'Retry save',
       onPress: press,
     }).key('failed'),
   ];

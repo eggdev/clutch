@@ -16,6 +16,7 @@ import { Empty } from '@repo/design-system/ui/web/empty';
 import { List, ListItem } from '@repo/design-system/ui/web/list';
 import { Screen } from '@repo/design-system/ui/web/screen';
 import { TextField } from '@repo/design-system/ui/web/text-field';
+import { H1 } from '@repo/design-system/ui/web/typography';
 import { maxTitleLength } from '@repo/notes/contract/notes';
 import { Component } from 'effect/ui';
 import { Html } from 'effect/ui/html';
@@ -34,9 +35,7 @@ export const NotesScreen = Html.component(notesDefinition)
             .children(
               h.section.class('flex flex-col gap-4 @xl:min-w-0 @xl:flex-1').children(
                 h.div.class('flex items-baseline justify-between gap-3').children(
-                  h.h1
-                    .class('text-heading font-semibold tracking-heading text-fg')
-                    .children(space?.name ?? 'General'),
+                  H1(h).children(space?.name ?? 'General'),
                   count !== undefined &&
                     Badge(h, {
                       label: count === 1 ? '1 note' : `${count} notes`,
@@ -48,7 +47,7 @@ export const NotesScreen = Html.component(notesDefinition)
                 !member &&
                   Alert(h, {
                     size: 'sm',
-                    description: 'You are not in this space. Join it below to see its notes.',
+                    description: 'You are not in this space. Join it in Spaces to see its notes.',
                   }),
                 Card(h, { layout: 'row', size: 'sm' })
                   .attr('aria-label', 'Note creation')
