@@ -361,7 +361,9 @@
     "@repo/design-system/ui/native/block-cohort-retention": {
       "module": "packages/design-system/ui/block-cohort-retention",
       "host": "native",
-      "components": { "BlockCohortRetention": [] }
+      "components": {
+        "BlockCohortRetention": [{ "prop": "defaultView", "values": ["heatmap", "curves"] }]
+      }
     },
     "@repo/design-system/ui/native/block-connected-scatter": {
       "module": "packages/design-system/ui/block-connected-scatter",
@@ -2785,7 +2787,9 @@
     "@repo/design-system/ui/web/block-cohort-retention": {
       "module": "packages/design-system/ui/block-cohort-retention",
       "host": "web",
-      "components": { "BlockCohortRetention": [] }
+      "components": {
+        "BlockCohortRetention": [{ "prop": "defaultView", "values": ["heatmap", "curves"] }]
+      }
     },
     "@repo/design-system/ui/web/block-connected-scatter": {
       "module": "packages/design-system/ui/block-connected-scatter",
@@ -4840,6 +4844,9 @@
   "metas": {
     "packages/design-system/ui/block-budget-variance": [
       { "component": "BlockBudgetVariance", "instead": [] }
+    ],
+    "packages/design-system/ui/block-cohort-retention": [
+      { "component": "BlockCohortRetention", "instead": [] }
     ],
     "packages/design-system/ui/block-kpi-drilldown": [
       { "component": "BlockKpiDrilldown", "instead": [] }
