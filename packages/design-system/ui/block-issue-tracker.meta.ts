@@ -1,0 +1,9 @@
+import type { ComponentMeta } from '@repo/design-system/ui/component-meta';
+
+export const blockIssueTrackerMeta = {
+  component: 'BlockIssueTracker',
+  whenNotToUse: [],
+  aliases: ['issue list', 'ticket table', 'bug list'],
+  example:
+    "BlockIssueTracker(h, { key: 'issue-tracker', label: 'Cycle 24 issues', issues: sampleIssues, emptyMessage: 'No issues in this cycle yet.', errorMessage: 'Could not load the issues. Check your connection and try again.', status: model.data.status, onOpen: (id) => sample.ask(Intent.Opened({ id })), onRetry: sample.ask(Intent.Retried()) })",
+} satisfies ComponentMeta;
