@@ -7,13 +7,6 @@ import { collect, main } from '@tools/journeys/run';
 import type { Sink } from '@tools/journeys/run';
 import { inRepo } from '@tools/testing/in-repo';
 
-/**
- * The tests that start Playwright in several processes. On a loaded 4-core
- * runner, such as a GitHub-hosted one during a full validate, one passes bun's
- * 5 s default.
- */
-const spawnBudget = 30_000;
-
 /** A web app: it depends on React, and it has a dev target. */
 const app = JSON.stringify({
   dependencies: { react: '19.2.3' },
@@ -204,54 +197,50 @@ test('several web apps and no journeys.webApp fail before any server starts', as
 /** The repository that holds this test, for the real Playwright binary and the real journeys config. */
 const repo = path.resolve(import.meta.dirname, '../..');
 
-test(
-  'a journey that fails its first run fails the run on each device, with no retry',
-  async () => {
-    // The real journeys config, with only its folders and its reporter moved to a scratch folder.
-    const config = [
-      "import path from 'node:path';",
-      `import config from '${repo}/tools/journeys/playwright.config.ts';`,
-      'const here = import.meta.dirname;',
-      "export default { ...config, testDir: here, testMatch: ['*.journey.ts'], outputDir: path.join(here, 'out'),",
-      "  reporter: [['json', { outputFile: path.join(here, 'report.json') }]] };",
-    ].join('\n');
-    // It fails on its first run, and passes on any later run.
-    const journeyFile = [
-      `import { expect, test } from '${repo}/node_modules/@playwright/test/index.mjs';`,
-      "test('passes only on a retry', ({}, info) => {",
-      '  expect(info.retry).toBeGreaterThan(0);',
-      '});',
-    ].join('\n');
-    await inRepo(
-      {
-        'package.json': JSON.stringify({ type: 'module' }),
-        'config.ts': config,
-        'once.journey.ts': journeyFile,
-      },
-      async (root) => {
-        const run = Bun.spawn(
-          [path.join(repo, 'node_modules/.bin/playwright'), 'test', '--config', 'config.ts'],
-          { cwd: root, stdout: 'ignore', stderr: 'ignore' },
-        );
-        expect(await run.exited).toBe(1);
-        const report = (await Bun.file(path.join(root, 'report.json')).json()) as {
-          suites: Array<{
-            specs: Array<{
-              tests: Array<{ results: Array<{ status: string }> }>;
-            }>;
+test('a journey that fails its first run fails the run on each device, with no retry', async () => {
+  // The real journeys config, with only its folders and its reporter moved to a scratch folder.
+  const config = [
+    "import path from 'node:path';",
+    `import config from '${repo}/tools/journeys/playwright.config.ts';`,
+    'const here = import.meta.dirname;',
+    "export default { ...config, testDir: here, testMatch: ['*.journey.ts'], outputDir: path.join(here, 'out'),",
+    "  reporter: [['json', { outputFile: path.join(here, 'report.json') }]] };",
+  ].join('\n');
+  // It fails on its first run, and passes on any later run.
+  const journeyFile = [
+    `import { expect, test } from '${repo}/node_modules/@playwright/test/index.mjs';`,
+    "test('passes only on a retry', ({}, info) => {",
+    '  expect(info.retry).toBeGreaterThan(0);',
+    '});',
+  ].join('\n');
+  await inRepo(
+    {
+      'package.json': JSON.stringify({ type: 'module' }),
+      'config.ts': config,
+      'once.journey.ts': journeyFile,
+    },
+    async (root) => {
+      const run = Bun.spawn(
+        [path.join(repo, 'node_modules/.bin/playwright'), 'test', '--config', 'config.ts'],
+        { cwd: root, stdout: 'ignore', stderr: 'ignore' },
+      );
+      expect(await run.exited).toBe(1);
+      const report = (await Bun.file(path.join(root, 'report.json')).json()) as {
+        suites: Array<{
+          specs: Array<{
+            tests: Array<{ results: Array<{ status: string }> }>;
           }>;
-        };
-        const runs = report.suites.flatMap((suite) =>
-          suite.specs.flatMap((spec) =>
-            spec.tests.map((item) => item.results.map((result) => result.status)),
-          ),
-        );
-        expect(runs).toEqual([['failed'], ['failed'], ['failed']]);
-      },
-    );
-  },
-  spawnBudget,
-);
+        }>;
+      };
+      const runs = report.suites.flatMap((suite) =>
+        suite.specs.flatMap((spec) =>
+          spec.tests.map((item) => item.results.map((result) => result.status)),
+        ),
+      );
+      expect(runs).toEqual([['failed'], ['failed'], ['failed']]);
+    },
+  );
+});
 
 const signInJourney = {
   id: 'sign-in',
