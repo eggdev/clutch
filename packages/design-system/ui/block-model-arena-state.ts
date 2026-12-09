@@ -1,24 +1,21 @@
-import { beatSubscription } from '@repo/design-system/ui/agent-kit';
+import { modelSlot } from '@repo/design-system/ui/block-ai-options';
 import {
-  ARENA_PRESETS,
-  ARENA_START,
-  ARENA_SWING,
-  ARENA_WORD_MS,
-  finishAt,
-  slotsOf,
-} from '@repo/design-system/ui/block-model-arena-data';
-import type { ArenaSlot } from '@repo/design-system/ui/block-model-arena-data';
-import { modelOf, words } from '@repo/design-system/ui/block-reply-data';
+  blockStatusProps,
+  count,
+  fill,
+  statusProps,
+  withLabels,
+} from '@repo/design-system/ui/block-analytics';
+import { blockModelArenaLabels } from '@repo/design-system/ui/block-model-arena-options';
+import type {
+  ArenaAnswer,
+  ArenaVote,
+  BlockModelArenaOptions,
+} from '@repo/design-system/ui/block-model-arena-options';
 import { Schema } from 'effect';
 import { Component, UiSchema } from 'effect/ui';
 
-const StandingSchema = Schema.Struct({
-  id: Schema.String,
-  rating: Schema.Number,
-  votes: Schema.Number,
-});
-
-const SideSchema = Schema.Literals(['a', 'b', 'tie']);
+const voteSchema = Schema.Literals(['a', 'b', 'tie']);
 
 export const BlockModelArenaMessage = UiSchema.TaggedEnum({
   Typed: { value: Schema.String },
@@ -26,223 +23,194 @@ export const BlockModelArenaMessage = UiSchema.TaggedEnum({
   HideChanged: { hide: Schema.Boolean },
   Ran: {},
   Stopped: {},
-  Tick: {},
-  Voted: { side: SideSchema },
+  Voted: { vote: voteSchema },
   NextRound: {},
+  Retried: {},
+});
+
+const Events = UiSchema.TaggedEnum({
+  Run: { prompt: Schema.String },
+  Stop: {},
+  Vote: { vote: voteSchema },
+  NextRound: {},
+  RetryAsked: {},
+});
+
+const answerSchema = Schema.Struct({
+  modelId: Schema.String,
+  text: Schema.String,
+  status: Schema.Literals(['thinking', 'writing', 'done', 'stopped', 'error']),
 });
 
 export const blockModelArenaSpec = {
   name: 'DesignSystemBlockModelArena',
   props: Schema.Struct({
     className: Schema.optional(Schema.String),
-    wordMs: Schema.optional(Schema.Number),
+    title: Schema.String,
+    subtitle: Schema.String,
+    models: Schema.Array(
+      Schema.Struct({
+        id: Schema.String,
+        name: Schema.String,
+        maker: Schema.String,
+        blurb: Schema.String,
+      }),
+    ),
+    standings: Schema.Array(
+      Schema.Struct({ modelId: Schema.String, rating: Schema.Number, votes: Schema.Number }),
+    ),
+    presets: Schema.Array(Schema.Struct({ label: Schema.String, prompt: Schema.String })),
+    round: Schema.NullOr(
+      Schema.Struct({ prompt: Schema.String, a: answerSchema, b: answerSchema }),
+    ),
+    vote: Schema.NullOr(voteSchema),
+    votePending: Schema.Boolean,
+    defaultPrompt: Schema.String,
+    defaultHideNames: Schema.Boolean,
+    ...blockStatusProps,
   }),
   model: Schema.Struct({
     prompt: Schema.String,
-    asked: Schema.String,
     hide: Schema.Boolean,
-    phase: Schema.Literals(['idle', 'live', 'done', 'stopped']),
-    tick: Schema.Number,
-    run: Schema.Number,
-    round: Schema.Number,
-    vote: Schema.Literals(['', 'a', 'b', 'tie']),
-    standings: Schema.Array(StandingSchema),
+    /** The vote last pressed, so its button alone shows the wait. */
+    pressed: Schema.NullOr(voteSchema),
   }),
   message: BlockModelArenaMessage,
+  events: Events,
 } as const;
 
-const definition = Component.define(blockModelArenaSpec);
-const Message = BlockModelArenaMessage;
-
-const state = {
-  init: definition.init(() => ({
-    prompt: ARENA_PRESETS[0]?.prompt ?? '',
-    asked: '',
-    hide: true,
-    phase: 'idle' as const,
-    tick: 0,
-    run: 0,
-    round: 0,
-    vote: '' as const,
-    standings: ARENA_START,
-  })),
-  update: definition.update({
-    Typed: ($, { value }) => $.evolve({ prompt: value }),
-    Preset: ($, { index }) => $.evolve({ prompt: ARENA_PRESETS[index]?.prompt ?? $.model.prompt }),
-    HideChanged: ($, { hide }) => $.evolve({ hide }),
-    Ran: ($) => {
-      const m = $.model;
-      const asked = m.prompt.trim();
-      if (asked === '' || m.phase === 'live') {
-        return m;
-      }
-      return $.evolve({
-        asked,
-        phase: 'live' as const,
-        tick: 0,
-        run: m.run + 1,
-        round: m.phase === 'idle' ? m.round : m.round + 1,
-        vote: '' as const,
-      });
-    },
-    Stopped: ($) => ($.model.phase === 'live' ? $.evolve({ phase: 'stopped' as const }) : $.model),
-    Tick: ($) => {
-      const m = $.model;
-      if (m.phase !== 'live') {
-        return m;
-      }
-      const next = m.tick + 1;
-      const total = finishAt(slotsOf(m.asked, m.round));
-      return next >= total
-        ? $.evolve({ phase: 'done' as const, tick: total })
-        : $.evolve({ tick: next });
-    },
-    Voted: ($, { side }) => {
-      const m = $.model;
-      if (m.phase !== 'done' || m.vote !== '') {
-        return m;
-      }
-      const [a, b] = slotsOf(m.asked, m.round);
-      const rating = (id: string) => m.standings.find((s) => s.id === id)?.rating ?? 1200;
-      const delta = (id: string, other: string) => {
-        if (side === 'tie') {
-          return Math.round((rating(other) - rating(id)) / 8);
-        }
-        return (side === 'a') === (id === a.id) ? ARENA_SWING : -ARENA_SWING;
-      };
-      return $.evolve({
-        vote: side,
-        standings: m.standings.map((s) => {
-          if (s.id === a.id) {
-            return { ...s, rating: s.rating + delta(a.id, b.id), votes: s.votes + 1 };
-          }
-          if (s.id === b.id) {
-            return { ...s, rating: s.rating + delta(b.id, a.id), votes: s.votes + 1 };
-          }
-          return s;
-        }),
-      });
-    },
-    NextRound: ($) =>
-      $.evolve({
-        phase: 'idle' as const,
-        tick: 0,
-        vote: '' as const,
-        asked: '',
-        round: $.model.round + 1,
-      }),
-  }),
-  subscriptions: definition.subscriptions(({ model, props }) => [
-    beatSubscription(
-      'block-model-arena-word',
-      model.phase === 'live',
-      [model.run, model.tick],
-      props.wordMs ?? ARENA_WORD_MS,
-      Message.Tick(),
-    ),
-  ]),
-};
-
+type Props = typeof blockModelArenaSpec.props.Type;
 type Model = typeof blockModelArenaSpec.model.Type;
-type Update = Component.Update<
-  Model,
-  typeof Message.Type,
-  never,
-  typeof blockModelArenaSpec.props.Type
->;
+type Message = typeof BlockModelArenaMessage.Type;
+type Update = Component.Update<Model, Message, typeof Events.Type, Props>;
 
-const blockModelArenaStateRaw = {
-  init: state.init,
-  subscriptions: state.subscriptions,
-  update: ($: Update, message: typeof Message.Type) => state.update($, message),
+const definition = Component.define(blockModelArenaSpec);
+
+/** Where the round on screen stands: none yet, answers coming, both in, or stopped. */
+export function arenaPhase(round: Props['round']): 'idle' | 'live' | 'done' | 'stopped' {
+  if (round === null) {
+    return 'idle';
+  }
+  const answers = [round.a, round.b];
+  if (answers.some((x) => x.status === 'thinking' || x.status === 'writing')) {
+    return 'live';
+  }
+  return answers.some((x) => x.status === 'stopped') ? 'stopped' : 'done';
+}
+
+const update = definition.update({
+  Typed: ($, { value }) => $.evolve({ prompt: value }),
+  Preset: ($, { index }) => $.evolve({ prompt: $.props.presets[index]?.prompt ?? $.model.prompt }),
+  HideChanged: ($, { hide }) => $.evolve({ hide }),
+  Ran: ($) => {
+    const prompt = $.model.prompt.trim();
+    return prompt === '' || arenaPhase($.props.round) === 'live'
+      ? $.model
+      : $.emit(Events.Run({ prompt }));
+  },
+  Stopped: ($) => (arenaPhase($.props.round) === 'live' ? $.emit(Events.Stop()) : $.model),
+  Voted: ($, { vote }) =>
+    arenaPhase($.props.round) !== 'done' || $.props.vote !== null || $.props.votePending
+      ? $.model
+      : $.evolve({ pressed: vote }).emit(Events.Vote({ vote })),
+  NextRound: ($) => $.emit(Events.NextRound()),
+  Retried: ($) => $.emit(Events.RetryAsked()),
+});
+
+export const blockModelArenaState = {
+  init: definition.init(($) => ({
+    prompt: $.props.defaultPrompt,
+    hide: $.props.defaultHideNames,
+    pressed: null,
+  })),
+  update: ($: Update, message: Message) => update($, message),
 };
 
-/** Derived view model for `BlockModelArena`, shared by web and native. */
-export function blockModelArenaView(model: Model) {
-  const live = model.phase === 'live';
-  const started = model.phase !== 'idle';
-  const slots = slotsOf(model.asked, model.round);
-  const revealed = model.vote !== '' || !model.hide;
-  const ranked = model.standings.toSorted((x, y) => y.rating - x.rating);
-  const top = ranked[0]?.rating ?? 1284;
-  const bottom = ranked.at(-1)?.rating ?? 1172;
-  const barWidth = (rating: number) =>
-    6 + Math.round(((rating - bottom) / Math.max(1, top - bottom)) * 26);
+/** What `BlockModelArena(h, options)` hands the component as props. */
+export const blockModelArenaProps = <M>(options: BlockModelArenaOptions<M>): Props => ({
+  ...(options.className === undefined ? {} : { className: options.className }),
+  title: options.title,
+  subtitle: options.subtitle ?? '',
+  models: options.models,
+  standings: options.standings,
+  presets: options.presets ?? [],
+  round: options.round ?? null,
+  vote: options.vote ?? null,
+  votePending: options.votePending === true,
+  defaultPrompt: options.defaultPrompt ?? '',
+  defaultHideNames: options.defaultHideNames ?? true,
+  ...statusProps(options),
+});
 
-  const statusText = (slot: ArenaSlot): string => {
-    if (!started) {
+/** The options' callbacks, bound to the component's events. */
+export const blockModelArenaEmit = <M>(options: BlockModelArenaOptions<M>) => ({
+  Run: ({ prompt }: { readonly prompt: string }) => options.onRun?.(prompt),
+  Stop: () => options.onStop?.(),
+  Vote: ({ vote }: { readonly vote: ArenaVote }) => options.onVote?.(vote),
+  NextRound: () => options.onNextRound?.(),
+  RetryAsked: () => options.onRetry?.(),
+});
+
+/** What both views read: the words, the phase, the ranked standings and each answer's state. */
+export function blockModelArenaView(props: Props, model: Model) {
+  const l = withLabels(blockModelArenaLabels, props.labels);
+  const phase = arenaPhase(props.round);
+  const live = phase === 'live';
+  const revealed = props.vote !== null || !model.hide;
+  const int = count(props.locale);
+  const nameOf = (id: string) => props.models.find((m) => m.id === id)?.name ?? id;
+  const ranked = props.standings.toSorted((x, y) => y.rating - x.rating);
+  const top = ranked[0]?.rating ?? 0;
+  const bottom = ranked.at(-1)?.rating ?? 0;
+  /** A bar's share of its track: the lowest rating keeps a sliver, the highest fills it. */
+  const barShare = (rating: number) =>
+    Math.round(10 + ((rating - bottom) / Math.max(1, top - bottom)) * 90);
+
+  const statusText = (answer: ArenaAnswer | undefined) => {
+    if (answer === undefined) {
       return '';
     }
-    if (model.phase === 'stopped') {
-      return 'Stopped';
-    }
-    if (model.phase === 'done') {
-      return 'Done';
-    }
-    return model.tick <= slot.lead ? 'Thinking' : 'Writing';
+    const words: Record<ArenaAnswer['status'], string> = {
+      thinking: l.thinking,
+      writing: l.writing,
+      done: l.done,
+      stopped: l.stopped,
+      error: l.failed,
+    };
+    return words[answer.status];
   };
 
-  const shownCount = (slot: ArenaSlot): number => {
-    if (!started) {
-      return 0;
-    }
-    if (model.phase === 'done') {
-      return slot.units;
-    }
-    return Math.max(0, Math.min(slot.units, model.tick - slot.lead));
-  };
-
-  const bodyText = (slot: ArenaSlot): string =>
-    started
-      ? words(slot.text).slice(0, shownCount(slot)).join('')
-      : 'Run a prompt to see this answer.';
-
+  const answers = props.round === null ? [] : [props.round.a, props.round.b];
   let verdict = '';
-  if (model.vote === 'tie') {
-    verdict = 'You called it a tie.';
-  } else if (model.vote === 'a') {
-    verdict = `You picked ${modelOf(slots[0].id).name}.`;
-  } else if (model.vote === 'b') {
-    verdict = `You picked ${modelOf(slots[1].id).name}.`;
+  if (props.vote === 'tie') {
+    verdict = l.votedTie;
+  } else if (props.vote !== null && props.round !== null) {
+    verdict = fill(l.votedFor, { model: nameOf(props.round[props.vote].modelId) });
   }
-
-  let liveAnnouncement = '';
+  let announcement = '';
   if (live) {
-    liveAnnouncement =
-      model.tick <= Math.min(slots[0].lead, slots[1].lead)
-        ? 'Both models are thinking'
-        : 'Both models are writing';
-  } else if (model.phase === 'done') {
-    liveAnnouncement =
-      model.vote === '' ? 'Both answers are ready. Vote for the better one.' : verdict;
-  } else if (model.phase === 'stopped') {
-    liveAnnouncement = 'Stopped';
+    announcement = answers.every((x) => x.status === 'thinking') ? l.bothThinking : l.bothWriting;
+  } else if (phase === 'done') {
+    announcement = props.vote === null ? l.ready : verdict;
+  } else if (phase === 'stopped') {
+    announcement = l.stopped;
   }
 
   return {
+    l,
+    phase,
     live,
-    started,
-    slots,
     revealed,
     ranked,
-    barWidth,
+    barShare,
     statusText,
-    shownCount,
-    bodyText,
     verdict,
-    liveAnnouncement,
+    announcement,
+    nameOf,
+    slotOf: (id: string) => modelSlot(props.models, id),
+    rankLabel: (s: (typeof ranked)[number]) =>
+      fill(l.rank, { model: nameOf(s.modelId), rating: int(s.rating), votes: int(s.votes) }),
+    rating: (n: number) => int(n),
+    canVote: phase === 'done' && props.vote === null && !props.votePending,
   };
 }
-
-type BlockModelArenaStateUpdate = Component.Update<
-  typeof blockModelArenaSpec.model.Type,
-  typeof blockModelArenaSpec.message.Type,
-  never,
-  typeof blockModelArenaSpec.props.Type
->;
-
-export const blockModelArenaState = {
-  ...blockModelArenaStateRaw,
-  update: ($: BlockModelArenaStateUpdate, message: typeof blockModelArenaSpec.message.Type) =>
-    blockModelArenaStateRaw.update($, message),
-};

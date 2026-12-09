@@ -531,7 +531,12 @@
     "@repo/design-system/ui/native/block-lead-scoring": {
       "module": "packages/design-system/ui/block-lead-scoring",
       "host": "native",
-      "components": { "BlockLeadScoring": [] }
+      "components": {
+        "BlockLeadScoring": [
+          { "prop": "defaultSort", "values": ["score", "newest"] },
+          { "prop": "rescoring", "values": [] }
+        ]
+      }
     },
     "@repo/design-system/ui/native/block-line-replay": {
       "module": "packages/design-system/ui/block-line-replay",
@@ -600,12 +605,17 @@
     "@repo/design-system/ui/native/block-model-arena": {
       "module": "packages/design-system/ui/block-model-arena",
       "host": "native",
-      "components": { "BlockModelArena": [] }
+      "components": {
+        "BlockModelArena": [
+          { "prop": "vote", "values": ["a", "b", "tie"] },
+          { "prop": "votePending", "values": [] }
+        ]
+      }
     },
     "@repo/design-system/ui/native/block-model-picker": {
       "module": "packages/design-system/ui/block-model-picker",
       "host": "native",
-      "components": { "BlockModelPicker": [] }
+      "components": { "BlockModelPicker": [{ "prop": "pending", "values": [] }] }
     },
     "@repo/design-system/ui/native/block-mrr-waterfall": {
       "module": "packages/design-system/ui/block-mrr-waterfall",
@@ -3058,7 +3068,12 @@
     "@repo/design-system/ui/web/block-lead-scoring": {
       "module": "packages/design-system/ui/block-lead-scoring",
       "host": "web",
-      "components": { "BlockLeadScoring": [] }
+      "components": {
+        "BlockLeadScoring": [
+          { "prop": "defaultSort", "values": ["score", "newest"] },
+          { "prop": "rescoring", "values": [] }
+        ]
+      }
     },
     "@repo/design-system/ui/web/block-line-replay": {
       "module": "packages/design-system/ui/block-line-replay",
@@ -3127,12 +3142,17 @@
     "@repo/design-system/ui/web/block-model-arena": {
       "module": "packages/design-system/ui/block-model-arena",
       "host": "web",
-      "components": { "BlockModelArena": [] }
+      "components": {
+        "BlockModelArena": [
+          { "prop": "vote", "values": ["a", "b", "tie"] },
+          { "prop": "votePending", "values": [] }
+        ]
+      }
     },
     "@repo/design-system/ui/web/block-model-picker": {
       "module": "packages/design-system/ui/block-model-picker",
       "host": "web",
-      "components": { "BlockModelPicker": [] }
+      "components": { "BlockModelPicker": [{ "prop": "pending", "values": [] }] }
     },
     "@repo/design-system/ui/web/block-mrr-waterfall": {
       "module": "packages/design-system/ui/block-mrr-waterfall",
@@ -5125,6 +5145,9 @@
     "packages/design-system/ui/block-kpi-drilldown": [
       { "component": "BlockKpiDrilldown", "instead": [] }
     ],
+    "packages/design-system/ui/block-lead-scoring": [
+      { "component": "BlockLeadScoring", "instead": [] }
+    ],
     "packages/design-system/ui/block-line-replay": [
       {
         "component": "BlockLineReplay",
@@ -5146,6 +5169,12 @@
     ],
     "packages/design-system/ui/block-metrics-dashboard": [
       { "component": "BlockMetricsDashboard", "instead": [] }
+    ],
+    "packages/design-system/ui/block-model-arena": [
+      { "component": "BlockModelArena", "instead": [] }
+    ],
+    "packages/design-system/ui/block-model-picker": [
+      { "component": "BlockModelPicker", "instead": [] }
     ],
     "packages/design-system/ui/block-mrr-waterfall": [
       { "component": "BlockMrrWaterfall", "instead": [] }

@@ -123,3 +123,5 @@ Before you design a full screen, read the matching `block-*` module in `packages
 - **Analytics and AI:** `block-metrics-dashboard`, `block-activity-feed`, `block-ai-chat`, `block-ai-composer`, `block-agent-tasks`
 
 A converted block takes its data as props, reports each intent as an event and has a meta. Until then it holds sample data: copy its structure and components, never its private styles.
+
+An AI block, such as `block-model-arena`, takes a stream from the caller: the text so far with a status (`thinking`, `writing`, `done`), grown on each chunk. It runs no timer. `Stop` and `Escape` send `onStop`, and the caller marks the answer `stopped`.

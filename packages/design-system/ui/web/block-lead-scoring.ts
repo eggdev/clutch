@@ -1,48 +1,41 @@
-import { hueColors, withAlpha } from '@repo/design-system/ui/block-colors';
-import {
-  LEADS,
-  LEAD_PARTS,
-  LEAD_STRONG,
-  leadAgeLabel,
-  leadOverall,
-  leadRingTone,
-} from '@repo/design-system/ui/block-lead-scoring-data';
-import type { Lead } from '@repo/design-system/ui/block-lead-scoring-data';
 import type { BlockLeadScoringOptions } from '@repo/design-system/ui/block-lead-scoring-options';
 import {
   BlockLeadScoringMessage as Message,
+  blockLeadScoringEmit,
+  blockLeadScoringProps,
   blockLeadScoringSpec,
   blockLeadScoringState,
+  blockLeadScoringView,
 } from '@repo/design-system/ui/block-lead-scoring-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
 import { Button } from '@repo/design-system/ui/web/button';
 import { Icon } from '@repo/design-system/ui/web/icon';
+import { StatusBody } from '@repo/design-system/ui/web/internal/block-analytics';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { blockLeadScoringWeb as web } from '@repo/design-system/ui/web/internal/block-lead-scoring.stylex';
 import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
-import { Check, ChevronDown, ChevronUp, RotateCw, Share2 } from 'lucide';
+import { Check, ChevronDown, ChevronUp, RotateCw, Share2, Square } from 'lucide';
 
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className;
 
 const RING_STROKE = {
   good: 'var(--success-fill)',
-  mid: 'var(--info-fill)',
+  mid: 'var(--accent)',
   low: 'var(--warning-fill)',
 } as const;
+
+const RING_RADIUS = 15;
+const RING_LENGTH = 2 * Math.PI * RING_RADIUS;
 
 const Control = Html.component(blockLeadScoringSpec).make({
   ...blockLeadScoringState,
   view: (h, model) => {
-    const rescoring = model.mode === 'rescoring';
-    const scores = model.parts.map(leadOverall);
-    const strong = scores.filter((s) => s >= LEAD_STRONG).length;
-    const subtitle = rescoring
-      ? `Rescoring ${LEADS.length} leads`
-      : `${LEADS.length} new this week, ${strong} strong fits`;
-    const reached = (i: number) => !rescoring || i < model.reached;
+    const { props } = h;
+    const v = blockLeadScoringView(props, model);
+    const { l } = v;
 
     const sortTab = (by: 'score' | 'newest', label: string) =>
       h.button
@@ -60,65 +53,62 @@ const Control = Html.component(blockLeadScoringSpec).make({
         .on('click', Message.Sort({ by }))
         .children(label);
 
-    const ring = (score: number, key: string, pending: boolean) => {
-      const radius = 15;
-      const circumference = 2 * Math.PI * radius;
-      const stroke = RING_STROKE[leadRingTone(score)];
-      return h.span
-        .key(`ring-${key}`)
-        .class(css(web.ringWrap, pending && web.ringPending))
+    const ring = (
+      id: string,
+      score: number,
+      band: 'good' | 'mid' | 'low',
+      scoring: boolean,
+      text: string,
+    ) =>
+      h.span
+        .key(`ring-${id}`)
+        .class(css(web.ringWrap, scoring && web.ringPending))
+        .attr('aria-busy', scoring ? 'true' : undefined)
         .children(
           h.svg
-            .attrs({
-              viewBox: '0 0 36 36',
-              class: css(web.ringSvg),
-              'aria-hidden': 'true',
-            })
+            .attrs({ viewBox: '0 0 36 36', class: css(web.ringSvg), 'aria-hidden': 'true' })
             .children(
               h.circle.attrs({
                 cx: '18',
                 cy: '18',
-                r: String(radius),
+                r: String(RING_RADIUS),
                 fill: 'none',
-                stroke,
+                stroke: RING_STROKE[band],
                 'stroke-width': '3',
                 'stroke-linecap': 'round',
-                'stroke-dasharray': String(circumference),
-                'stroke-dashoffset': String(circumference * (1 - Math.max(0.02, score / 100))),
+                'stroke-dasharray': String(RING_LENGTH),
+                'stroke-dashoffset': String(RING_LENGTH * (1 - Math.max(0.02, score / 100))),
               }),
             ),
-          RollingNumber(h, {
-            key: `score-${key}`,
-            text: String(score),
-            className: css(web.ringNum),
-          }),
-          h.span.class(css(blockChromeWeb.srOnly)).children(`Score ${score} out of 100.`),
+          h.span
+            .attr('aria-hidden', 'true')
+            .class(css(web.ringNum))
+            .children(RollingNumber(h, { key: `score-${id}`, text: String(score) })),
+          h.span.class(css(blockChromeWeb.srOnly)).children(text),
         );
-    };
 
-    const detail = (lead: Lead, i: number) => {
-      const parts = model.parts[i] ?? [];
-      const sent = model.sent.includes(lead.id);
-      const sending = model.sending === lead.id;
-      return h.div
+    const detail = (lead: (typeof props.leads)[number], r: ReturnType<typeof v.lead>) =>
+      h.div
         .key(`detail-${lead.id}`)
-        .attr('id', `lead-${lead.id}-detail`)
+        .attr('id', h.id(`lead-${lead.id}-detail`))
         .attr('role', 'region')
-        .attr('aria-label', `Why ${lead.name} scored ${scores[i] ?? 0}`)
+        .attr('aria-label', r.whyText)
         .class(css(web.detailWrap))
         .children(
-          h.ul
-            .class(css(web.tagsList))
-            .children(...lead.tags.map((t) => h.li.key(t).class(css(web.tagPill)).children(t))),
-          h.div.class(css(web.partsGrid)).children(
-            ...LEAD_PARTS.map((p, j) => {
-              const val = parts[j] ?? 0;
-              return h.div.key(p.label).children(
+          lead.tags.length === 0
+            ? undefined
+            : h.ul
+                .class(css(web.tagsList))
+                .children(...lead.tags.map((t) => h.li.key(t).class(css(web.tagPill)).children(t))),
+          h.dl.class(css(web.partsGrid)).children(
+            ...v.factors.map((f, j) => {
+              const val = lead.scores[j] ?? 0;
+              return h.div.key(f.label).children(
                 h.div
                   .class(css(web.partHead))
                   .children(
-                    h.span.class(css(web.partLabel)).children(p.label),
-                    h.span.class(css(web.partVal, blockChromeWeb.tabular)).children(String(val)),
+                    h.dt.class(css(web.partLabel)).children(f.label),
+                    h.dd.class(css(web.partVal, blockChromeWeb.tabular)).children(String(val)),
                   ),
                 h.div
                   .attr('aria-hidden', 'true')
@@ -126,62 +116,39 @@ const Control = Html.component(blockLeadScoringSpec).make({
                   .children(
                     h.div
                       .class(css(web.partFill))
-                      .style({ width: `${val}%`, backgroundColor: p.color }),
+                      .style({ width: `${val}%`, backgroundColor: `var(--data-${f.slot}-fill)` }),
                   ),
               );
             }),
           ),
           h.div.class(css(web.sendRow)).children(
             Button(h, {
-              variant: 'primary',
+              variant: 'secondary',
+              icon: r.sent ? Check : Share2,
+              label: r.send,
+              accessibleName: r.sendName,
+              loading: r.sending,
+              loadingLabel: r.sendingText,
+              disabled: r.sent,
               onPress: Message.Send({ id: lead.id }),
-              className: css(web.sendBtn, (sent || sending) && web.sendBtnDim),
-            })
-              .key(`send-${lead.id}`)
-              .attr(
-                'aria-label',
-                sent ? `${lead.name} was sent to Pipeway` : `Send ${lead.name} to Pipeway`,
-              )
-              .attr('aria-disabled', sent || sending || rescoring ? 'true' : undefined)
-              .children(
-                Icon(h, {
-                  icon: sent ? Check : Share2,
-                  size: 14,
-                }),
-                sent ? 'Sent to Pipeway' : 'Send to Pipeway',
-              ),
-            sent
-              ? h.span
-                  .attr('role', 'status')
-                  .class(css(web.sendStatus))
-                  .children('Deal created in the New leads stage')
-              : '',
-            sending
-              ? h.span
-                  .attr('role', 'status')
-                  .class(css(web.sendStatus))
-                  .children('Sending to Pipeway')
-              : '',
+            }).key(`send-${lead.id}`),
+            r.sent && props.sentNote !== ''
+              ? h.span.attr('role', 'status').class(css(web.sendStatus)).children(props.sentNote)
+              : undefined,
           ),
         );
-    };
 
-    const row = (i: number, idx: number) => {
-      const lead = LEADS[i];
-      if (lead === undefined) {
-        return null;
-      }
+    const row = (lead: (typeof props.leads)[number]) => {
+      const r = v.lead(lead);
       const isOpen = model.open === lead.id;
-      const hue = hueColors[lead.hue];
-      const isLast = idx === model.order.length - 1;
       return h.li
         .key(`lead-${lead.id}`)
-        .class(css(web.rowItem, isLast && web.rowItemLast))
+        .class(css(web.rowItem))
         .children(
           h.button
             .attr('type', 'button')
             .attr('aria-expanded', isOpen ? 'true' : 'false')
-            .attr('aria-controls', `lead-${lead.id}-detail`)
+            .attr('aria-controls', h.id(`lead-${lead.id}-detail`))
             .class(
               css(
                 web.rowBtn,
@@ -192,14 +159,7 @@ const Control = Html.component(blockLeadScoringSpec).make({
             )
             .on('click', Message.Toggled({ id: lead.id }))
             .children(
-              h.span
-                .class(css(web.avatar))
-                .attr('aria-hidden', 'true')
-                .style({
-                  backgroundColor: withAlpha(hue.fill, 0.18),
-                  color: hue.ink,
-                })
-                .children(lead.initials),
+              h.span.class(css(web.avatar)).attr('aria-hidden', 'true').children(r.initials),
               h.span
                 .class(css(web.leadBody))
                 .children(
@@ -211,69 +171,82 @@ const Control = Html.component(blockLeadScoringSpec).make({
                     ),
                   h.span.class(css(web.leadWhy)).children(lead.why),
                 ),
-              h.span
-                .class(css(web.leadAge, blockChromeWeb.tabular))
-                .children(leadAgeLabel(lead.age)),
-              ring(scores[i] ?? 0, lead.id, !reached(i)),
+              h.span.class(css(web.leadAge, blockChromeWeb.tabular)).children(r.age),
+              ring(lead.id, r.score, r.band, lead.scoring, r.scoreText),
               h.span
                 .attr('aria-hidden', 'true')
                 .class(css(web.chevron))
                 .children(Icon(h, { icon: isOpen ? ChevronUp : ChevronDown, size: 16 })),
             ),
-          isOpen ? detail(lead, i) : '',
+          isOpen ? detail(lead, r) : undefined,
         );
     };
 
     return h.section
-      .class(css(blockChrome.card))
-      .attr('aria-label', 'Lead scoring')
+      .class(css(blockChrome.card), props.className)
+      .attr('aria-labelledby', h.id('leads-title'))
+      .attr('aria-busy', props.status === 'loading' ? 'true' : undefined)
       .on(
         'keydown',
-        ({ key }) => {
-          let msg: typeof Message.Type | undefined;
-          if (key === 'Escape' && model.mode !== 'idle') {
-            msg = Message.Stopped();
-          }
-          return msg;
-        },
+        ({ key }: { readonly key: string }) =>
+          key === 'Escape' && props.rescoring ? Message.Stopped() : undefined,
         { preventDefault: false },
       )
       .children(
-        h.header.class(css(blockChrome.header)).children(
+        h.header.class(css(blockChrome.header, web.header)).children(
           h.div
             .class(css(blockChrome.headerLead))
             .children(
-              h.h2.class(css(blockChrome.title)).children('Inbound leads'),
-              h.p.attr('role', 'status').class(css(blockChrome.subtitle)).children(subtitle),
+              h.h2
+                .attr('id', h.id('leads-title'))
+                .class(css(blockChrome.title))
+                .children(props.title),
+              props.status === 'ready'
+                ? h.p.attr('role', 'status').class(css(blockChrome.subtitle)).children(v.summary)
+                : undefined,
             ),
           h.div.class(css(web.headerActions)).children(
             h.div
               .attr('role', 'group')
-              .attr('aria-label', 'Sort leads')
+              .attr('aria-label', l.sort)
               .class(css(web.sortGroup))
-              .children(sortTab('score', 'Score'), sortTab('newest', 'Newest')),
+              .children(sortTab('score', l.byScore), sortTab('newest', l.byNewest)),
             Button(h, {
               variant: 'outline',
-              onPress: rescoring ? Message.Stopped() : Message.Rescore(),
-              className: css(web.rescoreBtn),
-            })
-              .key('rescore')
-              .attr('aria-label', rescoring ? 'Stop rescoring' : 'Rescore the leads')
-              .attr('aria-disabled', model.mode === 'sending' ? 'true' : undefined)
-              .children(Icon(h, { icon: RotateCw, size: 14 }), rescoring ? 'Rescoring' : 'Rescore'),
+              icon: props.rescoring ? Square : RotateCw,
+              label: props.rescoring ? l.stop : l.rescore,
+              accessibleName: props.rescoring ? l.stop : l.rescoreName,
+              disabled: props.status !== 'ready' || props.leads.length === 0,
+              onPress: props.rescoring ? Message.Stopped() : Message.Rescore(),
+            }).key('rescore'),
           ),
         ),
-        h.ul
-          .attr('aria-label', 'Leads')
-          .class(css(web.list))
-          .children(...model.order.map(row)),
+        StatusBody(h, {
+          status: props.status,
+          errorMessage: props.errorMessage,
+          retry: props.canRetry ? Message.Retried() : undefined,
+          empty: props.empty,
+          isEmpty: props.leads.length === 0,
+          labels: l,
+          rows: 5,
+          ready: () =>
+            h.ul
+              .attr('aria-label', l.leads)
+              .class(css(web.list))
+              .children(...v.order.map(row)),
+        }),
       );
   },
 });
 
-export function BlockLeadScoring<M>(h: Html.H<M>, options: BlockLeadScoringOptions = {}) {
+/**
+ * Inbound leads ranked by a score, each with the factors behind it and a send
+ * to the sales tool. The caller scores the leads and answers rescore and send.
+ */
+export function BlockLeadScoring<M>(h: Html.H<M>, options: BlockLeadScoringOptions<M>) {
   return Control(h, {
-    key: options.key,
-    props: options.className === undefined ? {} : { className: options.className },
+    ...(options.key === undefined ? {} : { key: options.key }),
+    props: blockLeadScoringProps(options),
+    onEmit: blockLeadScoringEmit(options),
   });
 }
