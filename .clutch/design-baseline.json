@@ -340,9 +340,6 @@
     "packages/design-system/ui/web/badge.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/badge.meta.ts": 1 }
     },
-    "packages/design-system/ui/web/bar-chart.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/bar-chart.meta.ts": 1 }
-    },
     "packages/design-system/ui/web/block-account-health.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/block-account-health.meta.ts": 1 }
     },
@@ -4367,9 +4364,6 @@
     },
     "packages/design-system/ui/web/tool-chips.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/tool-chips.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/tooltip-chart.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/tooltip-chart.meta.ts": 1 }
     },
     "packages/design-system/ui/web/tooltip.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/tooltip.meta.ts": 1 }

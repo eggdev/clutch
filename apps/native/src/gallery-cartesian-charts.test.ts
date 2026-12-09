@@ -1,8 +1,9 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
+import { tooltipExamples } from '@repo/application/ui/gallery-bar-charts';
 import { AreaChart } from '@repo/design-system/ui/native/area-chart';
+import { BarChart } from '@repo/design-system/ui/native/bar-chart';
 import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
-import { TooltipChart } from '@repo/design-system/ui/native/tooltip-chart';
 import { Effect, Layer, Schema } from 'effect';
 import { Locator, Play, TestHost } from 'effect/ui/testing';
 import { expect, test } from 'vitest';
@@ -18,7 +19,7 @@ const Charts = Native.component({
   view: (h) =>
     h.view.children(
       AreaChart(h, { name: 'chart-area' }),
-      TooltipChart(h, { name: 'chart-tooltip-label-custom' }),
+      BarChart(h, { key: 'tooltip', ...tooltipExamples['chart-tooltip-label-custom'] }),
     ),
 });
 const Root = Native.component({
@@ -65,30 +66,29 @@ test('the area card puts the source description in the header and the date range
   );
 });
 
-test('a tooltip chart draws stacked bars without a footer and reports the touched day', async () => {
+test('a stacked bar chart with a fixed tooltip heading reports the touched day', async () => {
   await Effect.runPromise(
     Effect.gen(function* () {
-      const device = yield* TestDevice.TestDevice;
       const play = yield* Play.make(Root, {});
       yield* TestHost.settle;
-      yield* play.expect(Locator.text('Tooltip with custom label from chartConfig.')).toExist();
+      yield* play.expect(Locator.text('A fixed heading.')).toExist();
       // Only the area card has a trend footer.
       expect(
         texts(play.root.container).filter((t) => t === 'Trending up by 5.2% this month'),
       ).toHaveLength(1);
       const plot = byLabel('Tooltip - Custom label');
-      device.setMeasure(() => ({ x: 0, y: 0, width: 910, height: 512 }));
-      yield* play.fire(plot, 'press', { x: 80, y: 300 });
+      yield* play.fire(plot, 'layout', { layout: { x: 0, y: 0, width: 910, height: 512 } });
+      yield* play.fire(plot, 'pointerDown', { offsetX: 80, offsetY: 300 });
       yield* TestHost.settle;
       expect(play.root.get(plot).props?.['accessibilityValue']).toEqual({
-        text: '2024-07-15, Running: 450, Swimming: 300',
+        text: '2024-07-15, Running 450, Swimming 300',
       });
-      // The `labelKey` heading replaces the date in the tooltip.
+      // The fixed heading replaces the date in the tooltip.
       yield* play.expect(Locator.text('Activities')).toExist();
       yield* play.expect(Locator.text('450')).toExist();
       yield* play.fire(plot, 'accessibilityAction', { actionName: 'increment' });
       expect(play.root.get(plot).props?.['accessibilityValue']).toEqual({
-        text: '2024-07-16, Running: 380, Swimming: 420',
+        text: '2024-07-16, Running 380, Swimming 420',
       });
     }).pipe(
       Effect.scoped,

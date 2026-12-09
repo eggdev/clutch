@@ -1,13 +1,9 @@
+import { barChartNames, tooltipChartNames } from '@repo/application/ui/gallery-bar-charts';
 import { portedGalleryNames } from '@repo/application/ui/gallery-port-names';
-import {
-  areaChartNames,
-  barChartNames,
-  lineChartNames,
-} from '@repo/design-system/ui/classic-chart-names';
+import { areaChartNames, lineChartNames } from '@repo/design-system/ui/classic-chart-names';
 import { pieChartNames } from '@repo/design-system/ui/pie-chart';
 import { radarChartNames } from '@repo/design-system/ui/radar-chart';
 import { radialChartNames } from '@repo/design-system/ui/radial-chart';
-import { tooltipChartNames } from '@repo/design-system/ui/tooltip-chart';
 import { CircleAlert, FileText, Search, TriangleAlert } from 'lucide';
 
 export const galleryIcons = {
