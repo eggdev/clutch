@@ -42,6 +42,9 @@ test('native sidebar collapses, expands, and selects an item', async () => {
       yield* TestHost.settle;
       yield* play.fire(labelled('Calendar'), 'press');
       yield* TestHost.settle;
+      // A destination item opens a place, so it takes the link role; Account has no href.
+      expect(play.root.get(labelled('Calendar')).props?.['accessibilityRole']).toBe('link');
+      expect(play.root.get(labelled('Account')).props?.['accessibilityRole']).toBe('button');
       expect(play.root.get(labelled('Calendar')).props?.['accessibilityState']).toMatchObject({
         selected: true,
       });

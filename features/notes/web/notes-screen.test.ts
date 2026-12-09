@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test';
 
+import { notesHref } from '@features/notes/gate';
 import { NotesScreen } from '@features/notes/web/notes-screen';
 import { accessClient } from '@repo/access/runtime/client';
 import { createNote, noteRecord, renameNote } from '@repo/notes/contract/notes';
@@ -173,6 +174,62 @@ test('a warm notes view preserves space filtering, empty states, row identity an
           yield* TestHost.settle;
           expect(play.root.all(title).length).toBeGreaterThan(0);
           expect(play.root.all(title).length).toBeLessThanOrEqual(10);
+        }),
+      ).pipe(
+        Effect.provide(
+          Layer.mergeAll(
+            TestHost.layer(),
+            htmlHost,
+            ClientSync.layer(pool),
+            Router.memory({ routes, url: '/notes' }),
+          ),
+        ),
+      ),
+    ),
+  );
+});
+
+test('each space row opens its space and names it in its Join or Leave button', async () => {
+  const client = clientOf([accessClient, notesClient]);
+  const pool = createPool(
+    client.commands,
+    {
+      records: client.contracts.flatMap((contract) => contract.records),
+      commands: client.contracts.flatMap((contract) => contract.commands),
+    },
+    { stamps: testStamps() },
+  );
+  const at = '2026-10-28T12:00:00.000Z';
+  pool.load(
+    poolState({
+      lastSyncId: 1,
+      tables: {
+        Space: [
+          { id: 'design', name: 'Design', createdAt: at, updatedAt: at },
+          { id: 'ops', name: 'Ops', createdAt: at, updatedAt: at },
+        ],
+        Membership: [{ id: 'design:u', spaceId: 'design', userId: 'u', joinedAt: at }],
+      },
+      groups: ['space:general'],
+    }),
+  );
+  await withoutNetwork(() =>
+    Effect.runPromise(
+      Effect.scoped(
+        Effect.gen(function* () {
+          const play = yield* HtmlPlay.make(NotesScreen, { spaceId: 'design' });
+          const spaces = HtmlLocator.role('navigation', { name: 'Spaces' });
+          yield* play.expect(spaces).toExist();
+          // Each space is a link to its notes, so a modified click opens it in a new tab.
+          const design = HtmlLocator.role('link', { name: 'Design' });
+          expect(play.root.get(design).attrs?.['aria-current']).toBe('page');
+          expect(play.root.get(design).attrs?.['href']).toBe(notesHref('design'));
+          const general = HtmlLocator.role('link', { name: 'General' });
+          expect(play.root.get(general).attrs?.['aria-current']).toBeUndefined();
+          expect(play.root.get(general).attrs?.['href']).toBe(notesHref('general'));
+          yield* play.expect(HtmlLocator.role('button', { name: 'Leave Design' })).toExist();
+          yield* play.expect(HtmlLocator.role('button', { name: 'Join Ops' })).toExist();
+          expect(play.root.all(HtmlLocator.role('button', { name: 'Open' }))).toHaveLength(0);
         }),
       ).pipe(
         Effect.provide(

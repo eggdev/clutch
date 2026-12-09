@@ -6,6 +6,7 @@ import {
   NoteEditorMessage,
   RenameNote,
 } from '@features/notes/model/note-editor';
+import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
 import { Button } from '@repo/design-system/ui/native/button';
 import { TextField } from '@repo/design-system/ui/native/text-field';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
@@ -21,7 +22,13 @@ export const NoteRow = Native.component({
     ...editorLogic,
     view: (h, model) =>
       h.view
-        .style({ flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 8 })
+        .style({
+          flex: 1,
+          minWidth: 0,
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: nativeMetrics.spacing * 2,
+        })
         .children(
           TextField(h, {
             label: 'Note title',

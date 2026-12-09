@@ -9,6 +9,7 @@ import {
   fill,
   heading,
   holds,
+  link,
   onSecond,
   open,
   see,
@@ -64,6 +65,7 @@ test('a builder returns the step as data, with the target it names', () => {
     target: { kind: 'field', label: 'Email' },
   });
   expect(button('Add')).toEqual({ kind: 'button', name: 'Add' });
+  expect(link('Go home')).toEqual({ kind: 'link', name: 'Go home' });
   expect(text('Saved')).toEqual({ kind: 'text', text: 'Saved' });
 });
 

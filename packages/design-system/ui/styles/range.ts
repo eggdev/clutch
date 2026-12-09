@@ -21,7 +21,8 @@ export const range = stylex.create({
     right: 0,
     overflow: 'hidden',
     borderRadius: radius.pill,
-    backgroundColor: color.surface,
+    // The line role, which reads on bg, a card and a popover alike; surface vanished on a card.
+    backgroundColor: color.line,
   },
   fill: { position: 'absolute', top: 0, bottom: 0, backgroundColor: color.accent },
   thumb: {
@@ -96,7 +97,7 @@ export const range = stylex.create({
     top: 'calc(var(--spacing) * 2.25)',
     bottom: 'auto',
     height: 'calc(var(--spacing) * 2.5)',
-    backgroundColor: color.press,
+    backgroundColor: color.line,
     borderRadius: 'calc(var(--spacing) * 1.2)',
   },
   detentThumb: {
