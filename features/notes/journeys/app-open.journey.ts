@@ -6,15 +6,15 @@
  * Entry: the home route /.
  * Isolation and cleanup: the runner owns the browser context or simulator session; no records are changed.
  * Budget: 20 s
- * Proof: the landing heading and Open notes button are visible, with a screenshot.
+ * Proof: the landing heading and Open notes link are visible, with a screenshot.
  * Limits: launch only; no navigation, mutations or sync behavior is proved.
  */
 import { journey } from '@repo/journeys/testing/journey';
-import { button, heading, open, see, shot } from '@repo/journeys/testing/steps';
+import { heading, link, open, see, shot } from '@repo/journeys/testing/steps';
 
 export const appOpen = journey('opening the app shows the landing page', [
   open('/'),
   see(heading('Clutch', 1)),
-  see(button('Open notes')),
+  see(link('Open notes')),
   shot('landing'),
 ]);

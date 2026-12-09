@@ -3,6 +3,7 @@ import {
   apiKeyCopyState,
   apiKeyCopyView,
 } from '@repo/design-system/ui/block-api-keys-copy';
+import type { ApiKeyCopyLabels } from '@repo/design-system/ui/block-api-keys-copy';
 import { DANGER_INK, PILL } from '@repo/design-system/ui/block-api-keys-data';
 import type { PillTone } from '@repo/design-system/ui/block-api-keys-data';
 import { CopyMessage } from '@repo/design-system/ui/copy-state';
@@ -42,7 +43,7 @@ export const MonoTag = <M>(h: Html.H<M>) => h.span.class(css(s.tag));
 const Copier = Html.component(apiKeyCopySpec).make({
   ...apiKeyCopyState,
   view: (h, model) => {
-    const view = apiKeyCopyView(model, h.props.label);
+    const view = apiKeyCopyView(model, h.props.label, h.props.labels);
     const { ink: successInk } = PILL.success;
     let ink: string | undefined;
     let icon = Copy;
@@ -71,7 +72,13 @@ const Copier = Html.component(apiKeyCopySpec).make({
 /** A monospace row for a secret with a copy button at the end. */
 export const CodeRow = <M>(
   h: Html.H<M>,
-  options: { readonly key: string; readonly text: string; readonly label: string },
+  options: {
+    readonly key: string;
+    readonly text: string;
+    readonly label: string;
+    /** The button's words in each state; English by default. */
+    readonly labels?: ApiKeyCopyLabels | undefined;
+  },
 ) =>
   h.div
     .key(options.key)
@@ -80,6 +87,11 @@ export const CodeRow = <M>(
       h.span.class(css(f.codeText, blockChromeWeb.truncate)).children(options.text),
       Copier(h, {
         key: `${options.key}-copy`,
-        props: { value: options.text, label: options.label, writeText: writeWebClipboard },
+        props: {
+          value: options.text,
+          label: options.label,
+          ...(options.labels === undefined ? {} : { labels: options.labels }),
+          writeText: writeWebClipboard,
+        },
       }),
     );

@@ -63,6 +63,7 @@ each [component's metadata](../architecture/styling.md#component-metadata).
 | `no-restyle`             | A class, a style or a `className` on a component beyond layout: margin, width, flex and grid placement, `hidden`, `@container` and `tabular-nums`. A meta's `allowedClasses` and `allowedStyles` widen it |
 | `max-label-chars`        | A literal label or child longer than `limits.maxLabelChars`                                                                                                                                               |
 | `max-per-view`           | More calls in one file than `limits.maxPerView` allows, counting each listed value and each `or` match                                                                                                    |
+| `no-fixtures`            | An import of a package's `fixtures/` sample data outside a test, a gallery file, a journey or another fixture                                                                                             |
 | `require-button-variant` | A product `Button` without an explicit `variant`, so screens keep one primary action                                                                                                                      |
 
 `no-restyle`, the limits and `require-button-variant` cover `apps/` and
