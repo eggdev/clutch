@@ -63,7 +63,7 @@ test('sign-up validates short passwords, registers a user, signs out, and sign-i
         signUp.send(AuthMessage.TypedPassword({ value: 'short' }));
         signUp.send(AuthMessage.Submitted());
         yield* TestHost.settle;
-        expect(signUp.model()?.error).toBe('Password must be at least 8 characters.');
+        expect(signUp.model()?.error).toBe('Use at least 8 characters for your password.');
 
         signUp.send(AuthMessage.TypedPassword({ value: 'long-enough-password' }));
         signUp.send(AuthMessage.Submitted());

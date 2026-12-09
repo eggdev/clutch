@@ -46,7 +46,7 @@ export const signUp = journey(
     email(field('Email')),
     fill(field('Password'), 'short'),
     tap(button('Create account')),
-    see(text('Password must be at least 8 characters.')),
+    see(text('Use at least 8 characters for your password.')),
     shot('sign-up-weak-password', { style: runEmail }),
     fill(field('Password'), 'correct-horse-battery-staple'),
     tap(button('Create account')),

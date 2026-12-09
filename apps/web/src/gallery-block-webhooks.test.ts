@@ -56,7 +56,7 @@ test('web webhooks validates and adds a new endpoint', () =>
       const play = yield* HtmlPlay.make(Demo, {});
       yield* play.click(button('Add endpoint'));
       yield* play.fire(HtmlLocator.role('form', { name: 'Add an endpoint' }), 'submit');
-      expect(play.root.text()).toContain('Name the endpoint so you can find it in the list.');
+      expect(play.root.text()).toContain('Enter a name so you can find the endpoint in the list.');
 
       const inputs = play.root.all(HtmlLocator.role('textbox'));
       expect(inputs.length).toBe(2);

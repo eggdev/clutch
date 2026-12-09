@@ -178,7 +178,7 @@ const state = {
       const name = $.model.addName.trim();
       const url = $.model.addUrl.trim();
       if (name === '') {
-        return $.evolve({ addError: 'Name the endpoint so you can find it in the list.' });
+        return $.evolve({ addError: 'Enter a name so you can find the endpoint in the list.' });
       }
       if (!URL_OK.test(url)) {
         return $.evolve({

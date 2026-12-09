@@ -89,7 +89,7 @@ const update = definition.update({
     }
     const promo = PROMOS[code];
     if (promo === undefined) {
-      return $.evolve({ error: `${code} is not a valid code.` });
+      return $.evolve({ error: `${code} is not a valid code. Check it and try again.` });
     }
     return $.evolve({
       code,

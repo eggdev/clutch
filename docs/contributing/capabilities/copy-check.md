@@ -1,6 +1,6 @@
 # Copy check
 
-`check-copy` blocks filler and internal words in the strings of product UI source, such as "click here", "Oops" or "simply". Each finding names its reason and what to write instead.
+`check-copy` blocks filler and internal words in the strings of product UI source, such as "click here", "Oops" or "simply". It also blocks error copy that names no next step, such as "The issues could not load.". Each finding names its reason and what to write instead.
 
 ## Why
 
@@ -13,7 +13,7 @@ Each extra sentence costs a user attention and hides the one that matters, and a
 ## Adopt
 
 1. Take `tools/check-copy.ts` and `tools/copy-rules.yaml` from Clutch.
-2. Add the project's own phrases and internal words in `.clutch/copy-rules.yaml`.
+2. Add the project's own phrases and internal words in `.clutch/copy-rules.yaml`, and the project's own next steps under `error_copy.next_actions`.
 3. Add `check-copy` to `observedTargets` in `tools/validate.ts`, then move it to the `checks` target in a later PR, as [observed checks](../setup/checks.md#observed-checks) says.
 4. Set `copy_check` to `adopted` in `clutch.yaml`.
 

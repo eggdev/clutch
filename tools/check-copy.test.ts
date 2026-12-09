@@ -3,7 +3,14 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { checkCopy, copyStrings, findCopy, loadRules } from '@tools/check-copy';
+import {
+  checkCopy,
+  copyStrings,
+  findCopy,
+  isErrorKey,
+  loadRules,
+  namesNextAction,
+} from '@tools/check-copy';
 import { formatFinding } from '@tools/findings';
 
 let root = '';
@@ -123,4 +130,112 @@ test("the managed rules reject each filler word of the UX thesis's voice rules",
   }
   const source = "h.p.children('Simply paste the link');\nh.p.children('Easily share a note');\n";
   expect(findCopy('a.ts', source, rules).map((finding) => finding.line)).toEqual([1, 2]);
+});
+
+const errorRules = `${managed}
+error_copy:
+  reason: It says what failed but not what to do.
+  use_instead: End with the step that fixes it.
+  next_actions:
+    - try again
+    - check
+    - enter
+`;
+
+test('error keys are the keys that hold error copy, and not titles, tokens or lists', () => {
+  for (const key of ['error', 'errorMessage', 'errorText', 'loadError', 'codeError', 'url_error']) {
+    expect([key, isErrorKey(key)]).toEqual([key, true]);
+  }
+  for (const key of ['errorTitle', 'errorTint', 'errors', 'retry', 'failed', 'loadFailed']) {
+    expect([key, isErrorKey(key)]).toEqual([key, false]);
+  }
+});
+
+test('an error string that names no next step fails, with its reason and what to use instead', async () => {
+  await write({ 'tools/copy-rules.yaml': errorRules });
+  const { rules, error_copy: errorCopy } = await loadRules(root);
+  const source = [
+    'export const labels = {',
+    "  error: 'The issues could not load.',",
+    "  loading: 'Loading',",
+    '};',
+    "Card(h, { status: 'error', errorMessage: 'The visitor counts did not load.' });",
+    "$.evolve({ urlError: code === '' ? 'Enter a web address.' : 'That page is already a source.' });",
+    ['$.evolve({ codeError: `$', '{code} is not a valid code.` });'].join(''),
+    "const view = { loadError: options.loadError ?? 'Could not load' };",
+  ].join('\n');
+  expect(findCopy('a.ts', source, rules, errorCopy).map(formatFinding)).toEqual([
+    'a.ts:2: the error "The issues could not load." names no next step. It says what failed but not what to do. Use instead: End with the step that fixes it.',
+    'a.ts:5: the error "The visitor counts did not load." names no next step. It says what failed but not what to do. Use instead: End with the step that fixes it.',
+    'a.ts:6: the error "That page is already a source." names no next step. It says what failed but not what to do. Use instead: End with the step that fixes it.',
+    'a.ts:7: the error "{} is not a valid code." names no next step. It says what failed but not what to do. Use instead: End with the step that fixes it.',
+    'a.ts:8: the error "Could not load" names no next step. It says what failed but not what to do. Use instead: End with the step that fixes it.',
+  ]);
+  expect(findCopy('a.ts', source, rules, errorCopy)[0]?.id).toBe('check-copy/error-next-action');
+});
+
+test('an error string passes when a sentence starts with a next step, and code words, empty strings and other keys pass', async () => {
+  await write({ 'tools/copy-rules.yaml': errorRules });
+  const { rules, error_copy: errorCopy } = await loadRules(root);
+  const source = [
+    "a({ error: 'The list could not load. Check your connection.' });",
+    "a({ error: 'Could not load — try again' });",
+    "a({ errorMessage: 'Enter a promo code.' });",
+    "a({ error: 'That code is not right: check it and try again.' });",
+    ['a({ error: `$', '{name} did not save. $', '{}` });'].join(''),
+    "a({ error: '' });",
+    "a({ error: 'signature_mismatch' });",
+    "a({ error: 'error' });",
+    "a({ errorTitle: 'Could not load the notes' });",
+    "a({ description: 'The notes could not load.' });",
+    "a({ error: 'Checked twice, but the list did not load.' });",
+  ].join('\n');
+  expect(findCopy('a.ts', source, rules, errorCopy).map((finding) => finding.line)).toEqual([11]);
+});
+
+test('the project file adds next steps to the managed ones', async () => {
+  const source = "a({ error: 'The invoice did not send. Call the front desk.' });\n";
+  await write({ 'tools/copy-rules.yaml': errorRules });
+  const managedOnly = await loadRules(root);
+  expect(findCopy('a.ts', source, managedOnly.rules, managedOnly.error_copy)).toHaveLength(1);
+  await write({
+    '.clutch/copy-rules.yaml': 'error_copy:\n  next_actions:\n    - call\n',
+  });
+  const both = await loadRules(root);
+  expect(both.error_copy?.next_actions).toEqual(['try again', 'check', 'enter', 'call']);
+  expect(both.error_copy?.reason).toBe('It says what failed but not what to do.');
+  expect(findCopy('a.ts', source, both.rules, both.error_copy)).toEqual([]);
+});
+
+test('error_copy without a reason, or with no next steps, fails with the file and the fix', async () => {
+  await write({
+    'tools/copy-rules.yaml':
+      'error_copy:\n  use_instead: End with the step.\n  next_actions:\n    - retry\n',
+  });
+  await expect(loadRules(root)).rejects.toThrow(
+    'tools/copy-rules.yaml: `error_copy` needs `reason`, `use_instead` and at least one of `next_actions`.',
+  );
+  await write({
+    'tools/copy-rules.yaml':
+      'error_copy:\n  reason: Vague.\n  use_instead: Fix.\n  next_actions: retry\n',
+  });
+  await expect(loadRules(root)).rejects.toThrow(
+    'tools/copy-rules.yaml: `error_copy.next_actions` is a list.',
+  );
+});
+
+test('the managed rules accept the next steps that the design system writes', async () => {
+  const repo = path.resolve(import.meta.dir, '..');
+  const { error_copy: errorCopy } = await loadRules(repo);
+  for (const copy of [
+    'The rows could not load. Check your connection.',
+    'The chart did not load. Try again in a moment.',
+    'The server did not answer. Retry to ask again.',
+    'Could not load. Try again',
+    'Use capitals, digits and underscores, such as CLINIC_TIMEZONE.',
+    'Pick at least one environment.',
+  ]) {
+    expect([copy, namesNextAction(copy, errorCopy?.next_actions ?? [])]).toEqual([copy, true]);
+  }
+  expect(namesNextAction('The issues could not load.', errorCopy?.next_actions ?? [])).toBe(false);
 });

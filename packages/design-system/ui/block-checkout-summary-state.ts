@@ -43,7 +43,7 @@ const blockCheckoutSummaryStateRaw = {
         return $.evolve({ error: 'Enter a promo code.' });
       }
       if (PROMOS[code] === undefined) {
-        return $.evolve({ error: `${code} is not a valid code.` });
+        return $.evolve({ error: `${code} is not a valid code. Check it and try again.` });
       }
       return $.evolve({ applied: code, draft: '', error: null });
     },

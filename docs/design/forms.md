@@ -132,7 +132,7 @@ Switch(h, {
 - Group a form in a `Card` with `CardHeader`, `CardContent` and `CardFooter`, and `gap-4` between fields. Never a `List` with a divider between inputs.
 - Show a field's error under it through `Field`'s `error`. Show a failed submit in an `Alert` with `variant: 'destructive'` above the fields.
 - Validate a field on blur or on submit, never on each keystroke. Because: an error before the user finishes typing scolds them.
-- Write each error as the fix: "Password must be at least 8 characters." Never "Invalid input".
+- Write each error as the fix: "Use at least 8 characters for your password." Never "Invalid input".
 - The submit button is the form's one `primary`, at the bottom, with `loading` while it waits.
 - Wire `autocomplete` (`email`, `name`, `current-password`, `new-password`) and `type`, so password managers work.
 - On a touch screen, `apps/web/global.css` keeps every input at `16px`, so iOS Safari never zooms on focus.
