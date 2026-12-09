@@ -4,8 +4,14 @@ import {
   authScreenDefinition,
   authScreenLogic,
 } from '@features/auth/model/auth';
-import { authCanvas, authLoading, authTitle, brandMark } from '@features/auth/web/auth-frame';
-import { AppRoute } from '@repo/application/ui/routes';
+import {
+  authCanvas,
+  authDescription,
+  authLoading,
+  authSwitch,
+  authTitle,
+  brandMark,
+} from '@features/auth/web/auth-frame';
 import { appShortcuts } from '@repo/application/ui/shortcuts';
 import { Alert } from '@repo/design-system/ui/web/alert';
 import { Button } from '@repo/design-system/ui/web/button';
@@ -100,11 +106,7 @@ export const AuthScreen = Html.component(authScreenDefinition)
               Card(h).children(
                 CardHeader(h).children(
                   H1(h).children(title),
-                  CardDescription(h).children(
-                    isSignUp
-                      ? 'Create an account to sync your workspace across devices.'
-                      : 'Sign in with your email and password to continue.',
-                  ),
+                  CardDescription(h).children(authDescription(h.props.mode)),
                 ),
                 CardContent(h).children(
                   h.div.class('flex flex-col gap-4').children(
@@ -159,15 +161,7 @@ export const AuthScreen = Html.component(authScreenDefinition)
                 ),
               ),
             ),
-          h.div.class('flex items-center gap-1 text-caption text-fg-muted').children(
-            isSignUp ? 'Already have an account?' : 'Need an account?',
-            Button(h, {
-              label: isSignUp ? 'Sign in' : 'Sign up',
-              variant: 'link',
-              size: 'sm',
-              element: h.a.attr('href', isSignUp ? AppRoute.SignIn.href() : AppRoute.SignUp.href()),
-            }),
-          ),
+          authSwitch(h, h.props.mode),
         ),
       );
     },
