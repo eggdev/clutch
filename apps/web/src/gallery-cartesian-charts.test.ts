@@ -131,6 +131,10 @@ test('loading, error and empty each say what they are and draw no plot', async (
         yield* play.click(HtmlLocator.role('button', { name: 'Retry' }));
         expect(play.root.all(HtmlLocator.role('alert'))).toHaveLength(0);
         expect(play.root.all(HtmlLocator.role('application'))).toHaveLength(1);
+        // The empty chart's one next step widens the range, and the plot replaces it.
+        yield* play.click(HtmlLocator.role('button', { name: 'Show all months' }));
+        expect(play.root.text()).not.toContain('No visitors in these months');
+        expect(play.root.all(HtmlLocator.role('application'))).toHaveLength(2);
       }),
     ).pipe(Effect.provide(TestHost.layer())),
   );
