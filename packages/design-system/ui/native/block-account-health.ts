@@ -1,35 +1,29 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import {
-  ACCOUNT,
-  PERIODS,
-  SIGNALS,
-  SPARK,
-  band,
-  deltaText,
-  elapsedPercent,
-  scoreDrop,
-  sparkPath,
-} from '@repo/design-system/ui/block-account-health-data';
-import type { Signal } from '@repo/design-system/ui/block-account-health-data';
-import type { BlockAccountHealthOptions } from '@repo/design-system/ui/block-account-health-options';
+import { SPARK, sparkPath } from '@repo/design-system/ui/block-account-health-data';
+import type {
+  AccountSignal,
+  BlockAccountHealthOptions,
+} from '@repo/design-system/ui/block-account-health-options';
 import {
   BlockAccountHealthMessage as Message,
+  blockAccountHealthEmit,
+  blockAccountHealthProps,
   blockAccountHealthSpec,
   blockAccountHealthState,
   blockAccountHealthView,
 } from '@repo/design-system/ui/block-account-health-state';
-import { statusDot, statusLabel } from '@repo/design-system/ui/block-colors';
 import type { Status } from '@repo/design-system/ui/block-colors';
 import { BlockRangePicker } from '@repo/design-system/ui/native/block-range-picker';
 import { Icon } from '@repo/design-system/ui/native/icon';
-import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
+import { StatusBody } from '@repo/design-system/ui/native/internal/block-analytics';
 import {
   chartPath as path,
   chartSurface as surface,
 } from '@repo/design-system/ui/native/internal/chart-svg';
 import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import {
+  accountStatusDot,
   blockAccountHealth,
   blockAccountHealthNative,
 } from '@repo/design-system/ui/native/styles/block-account-health';
@@ -53,15 +47,15 @@ const Control = Native.component({ ...blockAccountHealthSpec, reads: nativeTheme
       notes: { ...own.notes, view: { ...own.notes.view, ...over.notes.view } },
       cellRule: { ...own.cellRule, view: { ...own.cellRule.view, ...over.cellRule.view } },
     };
-    const { period, summary, writing, added } = blockAccountHealthView(model);
-    const status = band(ACCOUNT.score);
-    const elapsed = elapsedPercent();
+    const p = h.props;
+    const v = blockAccountHealthView(p, model);
+    const { labels: words, period, status, statusWord, elapsed } = v;
+    const { summary, writing, taskAdded: added } = p;
+    const dots = accountStatusDot(theme);
     const dot = (value: Status) =>
-      h.view
-        .prop('accessible', false)
-        .style({ ...s.dot.view, backgroundColor: nativeColor(statusDot[value]) });
+      h.view.prop('accessible', false).style({ ...s.dot.view, ...dots[value].view });
 
-    const spark = (signal: Signal) =>
+    const spark = (signal: AccountSignal) =>
       surface
         .style({ ...s.spark.view, height: SPARK.height })
         .prop('vbWidth', SPARK.width)
@@ -70,22 +64,21 @@ const Control = Native.component({ ...blockAccountHealthSpec, reads: nativeTheme
         .prop('bbHeight', SPARK.height)
         .children(
           path
-            .prop('d', sparkPath(signal, period))
+            .prop('d', sparkPath(signal.trend))
             .prop('fill', 'none')
             .prop('stroke', theme.fgMuted)
-            .prop('strokeOpacity', 0.75)
             .prop('strokeWidth', 1.25),
         );
 
-    const signalRow = (signal: Signal) => {
-      const delta = signal.delta[period];
+    const signalRow = (signal: AccountSignal) => {
+      const delta = signal.change;
       const up = delta >= 0;
       return h.view
         .key(`signal-${signal.id}`)
         .prop('accessible', true)
         .prop(
           'accessibilityLabel',
-          `${signal.label}, ${signal.value}, ${up ? 'up' : 'down'} ${deltaText(delta)}, ${statusLabel[signal.status]}`,
+          `${signal.label}, ${signal.value}, ${up ? words.up : words.down} ${v.changeText(delta)}, ${statusWord[signal.status]}`,
         )
         .style(s.signal.view)
         .children(
@@ -99,7 +92,7 @@ const Control = Native.component({ ...blockAccountHealthSpec, reads: nativeTheme
               .style(s.statusCell.view)
               .children(
                 dot(signal.status),
-                h.text.style(s.statusText.text).children(statusLabel[signal.status]),
+                h.text.style(s.statusText.text).children(statusWord[signal.status]),
               ),
           ),
           h.view
@@ -116,7 +109,7 @@ const Control = Native.component({ ...blockAccountHealthSpec, reads: nativeTheme
                   h.text
                     .style(s.deltaText.text)
                     .children(
-                      RollingNumber(h, { key: `delta-${signal.id}`, text: deltaText(delta) }),
+                      RollingNumber(h, { key: `delta-${signal.id}`, text: v.changeText(delta) }),
                     ),
                 ),
             ),
@@ -139,55 +132,73 @@ const Control = Native.component({ ...blockAccountHealthSpec, reads: nativeTheme
     const iconColor = (look: { text: { color?: string | undefined } }) =>
       look.text.color ?? theme.fg;
 
+    const header = h.view.style(s.header.view).children(
+      h.view
+        .style(s.titleBlock.view)
+        .children(
+          h.text.prop('accessibilityRole', 'header').style(chrome.title.text).children(p.title),
+          p.subtitle !== '' && h.text.style(chrome.subtitle.text).children(p.subtitle),
+        ),
+      BlockRangePicker(h, {
+        key: 'account-health-period',
+        label: words.period,
+        options: p.periods,
+        value: period,
+        onChange: (value) => Message.ChangedPeriod({ value }),
+      }),
+    );
+    if (p.status !== 'ready' || p.signals.length === 0) {
+      return h.view
+        .key('account-health')
+        .prop('accessibilityState', { busy: p.status === 'loading' })
+        .style(chrome.card.view)
+        .children(
+          header,
+          StatusBody(h, {
+            status: p.status,
+            errorMessage: p.errorMessage,
+            retry: p.canRetry ? Message.Retried() : undefined,
+            empty: p.empty,
+            isEmpty: p.signals.length === 0,
+            labels: words,
+            rows: 5,
+            ready: () => null,
+          }),
+        );
+    }
+
     return h.view
       .key('account-health')
       .style(chrome.card.view)
       .children(
-        h.view.style(s.header.view).children(
-          h.view
-            .style(s.titleBlock.view)
-            .children(
-              h.text
-                .prop('accessibilityRole', 'header')
-                .style(chrome.title.text)
-                .children(ACCOUNT.name),
-              h.text.style(chrome.subtitle.text).children(ACCOUNT.plan),
-            ),
-          BlockRangePicker(h, {
-            key: 'account-health-period',
-            label: 'Trend period',
-            options: PERIODS,
-            value: period,
-            onChange: (value) => Message.ChangedPeriod({ value }),
-          }),
-        ),
+        header,
         h.view.style(s.score.view).children(
-          h.view.style(s.figure.view).children(
-            h.view
-              .style(s.figureLine.view)
-              .children(
-                h.text
-                  .style({ ...s.scoreNumber.text, fontVariant: ['tabular-nums'] })
-                  .children(String(ACCOUNT.score)),
-                h.text.style(s.ofHundred.text).children('of 100'),
-              ),
-            h.view
-              .prop('accessible', true)
-              .prop(
-                'accessibilityLabel',
-                `${statusLabel[status]}. Down ${scoreDrop(period)} points in ${period} days.`,
-              )
-              .style(s.statusLine.view)
-              .children(dot(status), h.text.style(s.statusText.text).children(statusLabel[status])),
-          ),
+          h.view
+            .style(s.figure.view)
+            .children(
+              h.view
+                .style(s.figureLine.view)
+                .children(
+                  h.text
+                    .style({ ...s.scoreNumber.text, fontVariant: ['tabular-nums'] })
+                    .children(v.score),
+                  h.text.style(s.ofHundred.text).children(words.ofHundred),
+                ),
+              h.view
+                .prop('accessible', true)
+                .prop('accessibilityLabel', `${statusWord[status]}. ${v.scoreSentence}`)
+                .style(s.statusLine.view)
+                .children(
+                  dot(status),
+                  h.text.style(s.statusText.text).children(statusWord[status]),
+                ),
+            ),
           h.view.style(s.renewal.view).children(
-            h.text
-              .style(s.renewText.text)
-              .children(`Renews ${ACCOUNT.renews.label}, ${ACCOUNT.renews.daysLeft} days left`),
+            h.text.style(s.renewText.text).children(v.renews),
             h.view
               .prop('accessible', true)
               .prop('accessibilityRole', 'image')
-              .prop('accessibilityLabel', `${elapsed.toFixed(0)}% of the plan term has passed`)
+              .prop('accessibilityLabel', v.termPassed)
               .style(s.track.view)
               .children(
                 h.view.style({ ...s.fill.view, width: `${elapsed}%` }),
@@ -196,9 +207,9 @@ const Control = Native.component({ ...blockAccountHealthSpec, reads: nativeTheme
           ),
         ),
         h.view
-          .prop('accessibilityLabel', 'Signals')
+          .prop('accessibilityLabel', words.signals)
           .style(s.signals.view)
-          .children(SIGNALS.map(signalRow)),
+          .children(p.signals.map(signalRow)),
         h.view.style(s.notes.view).children(
           h.view.style({ ...s.cell.view, ...s.cellRule.view }).children(
             h.view.style(s.summaryRow.view).children(
@@ -209,55 +220,56 @@ const Control = Native.component({ ...blockAccountHealthSpec, reads: nativeTheme
                 .children(summary),
             ),
             h.view.style(s.actions.view).children(
-              (writing
-                ? h.view
-                : Pressable(h, {
-                    onPress: Message.Rewrite(),
-                    props: { pressedStyle: { opacity: 0.85 } },
-                  })
-              )
-                .prop('accessible', true)
-                .prop('accessibilityRole', 'button')
-                .prop('accessibilityLabel', writing ? 'Writing a new summary' : 'Write again')
-                .prop('accessibilityState', { disabled: writing, busy: writing })
-                .style(writeLook.view)
-                .children(
-                  Icon(h, { icon: RotateCw, size: 16, color: iconColor(writeLook) }),
-                  h.text.style(writeLook.text).children(writing ? 'Writing' : 'Write again'),
-                ),
+              p.canRewrite &&
+                (writing
+                  ? h.view
+                  : Pressable(h, {
+                      onPress: Message.Rewrite(),
+                      props: { pressedStyle: { opacity: 0.85 } },
+                    })
+                )
+                  .prop('accessible', true)
+                  .prop('accessibilityRole', 'button')
+                  .prop('accessibilityLabel', writing ? words.writingSummary : words.writeAgain)
+                  .prop('accessibilityState', { disabled: writing, busy: writing })
+                  .style(writeLook.view)
+                  .children(
+                    Icon(h, { icon: RotateCw, size: 16, color: iconColor(writeLook) }),
+                    h.text
+                      .style(writeLook.text)
+                      .children(writing ? words.writing : words.writeAgain),
+                  ),
             ),
           ),
           h.view.style(s.cell.view).children(
-            h.text
-              .prop('accessibilityRole', 'header')
-              .style(s.nextStep.text)
-              .children(ACCOUNT.nextStep),
+            h.text.prop('accessibilityRole', 'header').style(s.nextStep.text).children(p.nextStep),
             h.view.style(s.actions.view).children(
-              added
-                ? h.view
-                    .key('added')
-                    .prop('accessible', true)
-                    .prop('accessibilityRole', 'button')
-                    .prop('accessibilityLabel', 'Added to my tasks')
-                    .prop('accessibilityState', { disabled: true })
-                    .style(addedLook.view)
-                    .children(
-                      Icon(h, { icon: Check, size: 16, color: iconColor(addedLook) }),
-                      h.text.style(addedLook.text).children('Added to my tasks'),
-                    )
-                : Pressable(h, {
-                    onPress: Message.AddedTask(),
-                    props: { pressedStyle: { opacity: 0.85 } },
-                  })
-                    .key('add')
-                    .prop('accessible', true)
-                    .prop('accessibilityRole', 'button')
-                    .prop('accessibilityLabel', 'Add to my tasks')
-                    .style(addLook.view)
-                    .children(
-                      Icon(h, { icon: Plus, size: 16, color: iconColor(addLook) }),
-                      h.text.style(addLook.text).children('Add to my tasks'),
-                    ),
+              (added || p.canAddTask) &&
+                (added
+                  ? h.view
+                      .key('added')
+                      .prop('accessible', true)
+                      .prop('accessibilityRole', 'button')
+                      .prop('accessibilityLabel', words.taskAdded)
+                      .prop('accessibilityState', { disabled: true })
+                      .style(addedLook.view)
+                      .children(
+                        Icon(h, { icon: Check, size: 16, color: iconColor(addedLook) }),
+                        h.text.style(addedLook.text).children(words.taskAdded),
+                      )
+                  : Pressable(h, {
+                      onPress: Message.AddedTask(),
+                      props: { pressedStyle: { opacity: 0.85 } },
+                    })
+                      .key('add')
+                      .prop('accessible', true)
+                      .prop('accessibilityRole', 'button')
+                      .prop('accessibilityLabel', words.addTask)
+                      .style(addLook.view)
+                      .children(
+                        Icon(h, { icon: Plus, size: 16, color: iconColor(addLook) }),
+                        h.text.style(addLook.text).children(words.addTask),
+                      )),
             ),
           ),
         ),
@@ -266,13 +278,13 @@ const Control = Native.component({ ...blockAccountHealthSpec, reads: nativeTheme
 });
 
 /**
- * One account's health: a score, the renewal date and five signals with a
- * trend each, a written summary and a next step. The 30 and 90 day picker
- * changes every figure and trend; "Write again" writes a new summary.
+ * One account's health: a score, the renewal date and its signals with a
+ * trend each over the period picked, a written summary and a next step.
  */
-export function BlockAccountHealth<M>(h: ThemedH<M>, options: BlockAccountHealthOptions = {}) {
+export function BlockAccountHealth<M>(h: ThemedH<M>, options: BlockAccountHealthOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: options.className === undefined ? {} : { className: options.className },
+    props: blockAccountHealthProps(options),
+    onEmit: blockAccountHealthEmit(options),
   });
 }

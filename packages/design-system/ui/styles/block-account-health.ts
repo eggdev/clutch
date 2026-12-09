@@ -193,3 +193,10 @@ export const blockAccountHealthNative = stylex.create({
   notes: { flexDirection: 'column' },
   cellRule: { borderRightWidth: 0, borderBottomWidth: 1 },
 });
+
+/** A dot's status role: good, watch or at risk. */
+export const accountStatusDot = stylex.create({
+  good: { backgroundColor: color.successFg },
+  watch: { backgroundColor: color.warningFg },
+  risk: { backgroundColor: color.errorFg },
+});
