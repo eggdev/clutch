@@ -113,8 +113,9 @@ export type BlockUsageForecastOptions<M> = BlockStatusOptions<M> & {
   readonly pendingBudget?: string | undefined;
   /**
    * A budget save the caller could not make: the meter's id and what to tell the
-   * person, such as `Could not save the budget. Try again.`. Shown beside that
-   * meter's budget; the block keeps the budget the caller passes.
+   * person, naming the meter, such as `Could not save the Reminders budget. Try
+   * again.`. The note shows whichever meter is on screen, and that meter's budget
+   * takes the error border; the block keeps the budget the caller passes.
    */
   readonly budgetError?: { readonly meter: string; readonly message: string } | undefined;
   readonly labels?: Partial<BlockUsageForecastLabels> | undefined;

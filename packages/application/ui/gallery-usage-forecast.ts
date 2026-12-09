@@ -39,7 +39,7 @@ export const usageInitial = {
 /** A save the billing server turned down, as the failed-save frame shows it. */
 export const usageSaveFailed = {
   meter: 'reminders',
-  message: 'Could not save the budget. It is still 8,000. Try again.',
+  message: 'Could not save the Reminders budget. It is still 8,000. Try again.',
 };
 
 /** The copy the gallery passes. */

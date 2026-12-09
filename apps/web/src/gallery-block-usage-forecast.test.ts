@@ -25,6 +25,8 @@ const run = <A>(body: Effect.Effect<A, unknown, Scope.Scope | TestHost.TestHost>
     Effect.scoped(body).pipe(Effect.provide(Layer.mergeAll(TestHost.layer(), TestClock.layer()))),
   );
 
+const last = (locator: Locator.Locator) =>
+  Locator.make(`last ${locator.description}`, (root) => locator.all(root).slice(-1));
 const first = (locator: Locator.Locator) =>
   Locator.make(`first ${locator.description}`, (root) => locator.all(root).slice(0, 1));
 
@@ -76,12 +78,23 @@ test('web usage forecast shows loading, an error that retries and an empty state
       expect(play.root.text()).toContain('Loading');
       expect(play.root.all(HtmlLocator.role('alert')).length).toBe(2);
       expect(play.root.text()).toContain(
-        'Could not save the budget. It is still 8,000. Try again.',
+        'Could not save the Reminders budget. It is still 8,000. Try again.',
       );
       const failedHandles = play.root
         .all(HtmlLocator.role('slider', { name: 'Budget' }))
         .filter((node) => node.attrs?.['aria-invalid'] === 'true');
       expect(failedHandles).toHaveLength(1);
+      // The handle points at the note that says why it is invalid.
+      const describedBy = failedHandles[0]?.attrs?.['aria-describedby'];
+      expect(describedBy).toBeDefined();
+      // On another meter the note still shows; only the failed meter's handle is invalid.
+      yield* play.click(last(HtmlLocator.role('radio', { name: 'Video' })));
+      expect(play.root.text()).toContain('Could not save the Reminders budget');
+      expect(
+        play.root
+          .all(HtmlLocator.role('slider', { name: 'Budget' }))
+          .filter((node) => node.attrs?.['aria-invalid'] === 'true'),
+      ).toHaveLength(0);
       expect(play.root.text()).toContain(
         'Could not load usage. Usage is still counted. Try again.',
       );

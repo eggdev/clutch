@@ -11,6 +11,7 @@ import {
   blockUsageForecastProps,
   blockUsageForecastSpec,
   budgetFailed,
+  budgetNoteShown,
   blockUsageForecastState,
   blockUsageForecastView,
 } from '@repo/design-system/ui/block-usage-forecast-state';
@@ -206,7 +207,7 @@ const Control = Native.component({ ...blockUsageForecastSpec, reads: nativeTheme
                   stepButton('budget-up', t.labels.increaseBudget, usage.step, Plus),
                 ),
             ),
-          budgetFailed(p, usage.id) &&
+          budgetNoteShown(p) &&
             h.view
               .prop('accessibilityLiveRegion', 'assertive')
               .style({ flexDirection: 'row', alignItems: 'center', gap: 6 })

@@ -7,6 +7,7 @@ import {
   blockUsageForecastProps,
   blockUsageForecastSpec,
   budgetFailed,
+  budgetNoteShown,
   blockUsageForecastState,
   blockUsageForecastView,
 } from '@repo/design-system/ui/block-usage-forecast-state';
@@ -55,6 +56,7 @@ const Control = Html.component(blockUsageForecastSpec).make({
           h.span.class(css(web.statSub)).children(sub),
         );
 
+    const errorId = h.id('budget-error');
     const ready = (x: NonNullable<typeof v>, f: NonNullable<typeof t>) => {
       const { usage } = x;
       return h.div.key('ready').children(
@@ -87,10 +89,16 @@ const Control = Html.component(blockUsageForecastSpec).make({
               true,
             ),
           ),
-        renderForecastChart(h, x, p.pendingBudget === x.usage.id, budgetFailed(p, x.usage.id)),
-        budgetFailed(p, x.usage.id) &&
+        renderForecastChart(
+          h,
+          x,
+          p.pendingBudget === x.usage.id,
+          budgetFailed(p, x.usage.id) ? errorId : undefined,
+        ),
+        budgetNoteShown(p) &&
           h.p
             .key('budget-error')
+            .attr('id', errorId)
             .attr('role', 'alert')
             .class(css(web.budgetError))
             .children(Icon(h, { icon: CircleAlert, size: 14 }), p.budgetError),

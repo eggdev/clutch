@@ -38,7 +38,7 @@ test('native usage forecast shows loading, an error that retries and an empty st
       const play = yield* Play.make(Root, {});
       expect(play.root.all(labelled('Loading')).length).toBe(1);
       expect(play.root.text()).toContain(
-        'Could not save the budget. It is still 8,000. Try again.',
+        'Could not save the Reminders budget. It is still 8,000. Try again.',
       );
       expect(play.root.text()).toContain(
         'Could not load usage. Usage is still counted. Try again.',

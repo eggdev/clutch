@@ -148,8 +148,8 @@ export function renderForecastChart(
   h: Html.H<typeof Message.Type>,
   v: UsageView,
   pending: boolean,
-  /** The last save of this meter's budget failed: the handle takes the error border. */
-  failed = false,
+  /** The id of the failed-save note when this meter's last save failed: the handle takes the error border and points at it. */
+  errorId?: string,
 ) {
   const { t, usage, rows, today, budget, crossing, ticks, activeIndex, activeRow, handleText } = v;
   const days = rows.length;
@@ -325,14 +325,15 @@ export function renderForecastChart(
               tabindex: '0',
               'aria-label': t.labels.budget,
               'aria-busy': pending ? 'true' : undefined,
-              'aria-invalid': failed ? 'true' : undefined,
+              'aria-invalid': errorId === undefined ? undefined : 'true',
+              'aria-describedby': errorId,
               'aria-orientation': 'vertical',
               'aria-valuemin': String(usage.step),
               'aria-valuemax': String(usage.top),
               'aria-valuenow': String(budget),
               'aria-valuetext': handleText,
             })
-            .class(css(web.handle, failed && web.handleError))
+            .class(css(web.handle, errorId !== undefined && web.handleError))
             .style({ top: `${budgetTopPct}%` })
             .onMount(budgetHandleDrag({ budget, top: usage.top, step: usage.step }))
             .on(

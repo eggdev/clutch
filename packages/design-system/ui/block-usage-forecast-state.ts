@@ -137,7 +137,6 @@ export const blockUsageForecastState = {
   },
 };
 
-/** What `BlockUsageForecast(h, options)` hands the component as props. */
 /** The meter's last budget save failed and no retry is on its way: the note and error border show. */
 export const budgetFailed = (
   props: {
@@ -148,6 +147,14 @@ export const budgetFailed = (
   meter: string,
 ) => props.budgetError !== '' && props.budgetErrorMeter === meter && props.pendingBudget !== meter;
 
+/** A failed save to tell the person about, whichever meter is on screen: none while its retry saves. */
+export const budgetNoteShown = (props: {
+  readonly budgetError: string;
+  readonly budgetErrorMeter: string;
+  readonly pendingBudget: string;
+}) => props.budgetError !== '' && props.pendingBudget !== props.budgetErrorMeter;
+
+/** What `BlockUsageForecast(h, options)` hands the component as props. */
 export const blockUsageForecastProps = <M>(options: BlockUsageForecastOptions<M>): Props => ({
   ...(options.className === undefined ? {} : { className: options.className }),
   title: options.title,
