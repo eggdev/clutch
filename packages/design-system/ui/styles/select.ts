@@ -22,17 +22,18 @@ export const select = stylex.create({
     borderColor: 'var(--line-strong)',
     backgroundColor: {
       default: 'var(--surface)',
-      ':hover': { default: null, '@media (hover: hover)': 'var(--hover)' },
+      ':enabled:hover': { default: null, '@media (hover: hover)': 'var(--hover)' },
+      ':disabled': 'var(--disabled)',
     },
     paddingInline: 'calc(var(--spacing) * 3)',
     fontFamily: 'var(--font-sans)',
     fontSize: 'var(--text-body)',
     lineHeight: 'var(--text-body--line-height)',
-    color: 'var(--fg)',
+    color: { default: 'var(--fg)', ':disabled': 'var(--disabled-fg)' },
+    cursor: { default: null, ':disabled': 'not-allowed' },
     transitionProperty: 'scale, opacity, background-color, border-color',
     outlineStyle: 'none',
     boxShadow: { default: null, ':focus-visible': 'var(--elevation-focus)' },
-    opacity: { default: null, ':disabled': 0.5 },
   },
   placeholder: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
   value: {
@@ -73,7 +74,7 @@ export const select = stylex.create({
     },
   },
   selected: { backgroundColor: 'var(--hover)', fontWeight: 'var(--font-weight-medium)' },
-  disabled: { opacity: 0.5 },
+  disabled: { color: 'var(--disabled-fg)', backgroundColor: 'transparent', cursor: 'not-allowed' },
   check: {
     fontSize: 'var(--text-caption)',
     lineHeight: 'var(--text-caption--line-height)',
@@ -82,4 +83,8 @@ export const select = stylex.create({
 });
 
 /** @public */
-export const selectNative = { placeholder: { textOverflow: null, whiteSpace: null } } as const;
+export const selectNative = {
+  // Native sets a disabled trigger's text color itself, since its styles cannot change text by state.
+  trigger: { color: 'var(--fg)' },
+  placeholder: { textOverflow: null, whiteSpace: null },
+} as const;

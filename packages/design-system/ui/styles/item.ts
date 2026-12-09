@@ -39,7 +39,8 @@ export const item = stylex.create({
     transitionProperty: 'background-color',
     transitionDuration: 'var(--speed-quick)',
   },
-  disabled: { pointerEvents: 'none', opacity: 0.5 },
+  // Disabled: the disabled label, never opacity.
+  disabled: { pointerEvents: 'none', color: color.disabledFg },
   divider: { borderBottomWidth: size.hairline, borderBottomColor: color.line },
   leading: {
     display: 'flex',

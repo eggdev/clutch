@@ -80,6 +80,23 @@ describe('maps web conditions to native states', () => {
     });
   });
 
+  test('an enabled-only hover drops and an enabled-only press is pressed', () => {
+    expect(
+      style({
+        backgroundColor: {
+          default: 'var(--accent)',
+          ':enabled:hover': { default: null, '@media (hover: hover)': 'var(--fg)' },
+          ':enabled:active': 'var(--accent-hover)',
+          ':disabled': 'var(--line)',
+        },
+      }),
+    ).toEqual({
+      view: { backgroundColor: 't.accent' },
+      text: {},
+      pressed: { backgroundColor: 't.accentHover' },
+      disabled: { backgroundColor: 't.line' },
+    });
+  });
   test('a coarse pointer applies, since native is touch', () => {
     expect(
       style({ height: { default: 'calc(var(--spacing) * 9)', '@media (pointer: coarse)': 44 } }),

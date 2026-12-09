@@ -43,7 +43,7 @@ export const menuParts = (t: NativePalette) =>
       },
     },
     marked: { view: { paddingLeft: nativeMetrics.spacing * 8 }, text: {} },
-    disabled: { view: { opacity: 0.5 }, text: {} },
+    disabled: { view: { backgroundColor: 'transparent' }, text: { color: t.disabledFg } },
     open: { view: { backgroundColor: t.hover }, text: {} },
     destructive: { view: {}, text: { color: t.errorFg } },
     label: {

@@ -56,7 +56,10 @@ export const checks = (t: NativePalette) =>
     },
     thumbOn: { view: {}, text: {} },
     path: { view: {}, text: {} },
-    disabled: { view: { opacity: 0.5 }, text: {} },
+    disabled: {
+      view: { backgroundColor: t.disabled, borderColor: t.line },
+      text: { color: t.disabledFg },
+    },
     group: {
       view: {
         flexDirection: 'column',

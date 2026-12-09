@@ -42,7 +42,7 @@ export function Item<M, R = never>(
     options.leading === undefined ? null : h.view.style(s.leading.view).children(options.leading),
     h.view.style(s.text.view).children(
       h.text
-        .style(s.title.text)
+        .style({ ...s.title.text, ...(disabled && s.disabled.text) })
         .prop('numberOfLines', options.wrap === true ? 0 : 1)
         .children(options.title),
       options.subtitle === undefined

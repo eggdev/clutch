@@ -48,7 +48,8 @@ export const tabs = stylex.create({
   },
   selected: { backgroundColor: color.bg, color: color.fg, boxShadow: 'var(--shadow-specimen)' },
   idle: { color: color.fgMuted },
-  disabled: { opacity: 0.5 },
+  // Disabled: the disabled label and no hover, never opacity.
+  disabled: { color: color.disabledFg, cursor: 'not-allowed' },
   panel: {
     marginTop: space[2],
     outlineStyle: 'none',

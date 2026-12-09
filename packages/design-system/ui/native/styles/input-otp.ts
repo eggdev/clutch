@@ -15,7 +15,7 @@ export const inputOtp = (t: NativePalette) =>
       },
       text: {},
     },
-    disabled: { view: { opacity: 0.5 }, text: {} },
+    disabled: { view: { backgroundColor: t.disabled }, text: { color: t.disabledFg } },
     fill: { view: { alignSelf: 'stretch' }, text: {} },
     fillGroup: { view: { flexGrow: 1, flexShrink: 1, flexBasis: 0 }, text: {} },
     fillSlot: { view: { flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: 0 }, text: {} },

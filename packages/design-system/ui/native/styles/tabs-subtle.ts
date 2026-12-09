@@ -35,7 +35,7 @@ export const tabsSubtle = (t: NativePalette) =>
     },
     selected: { view: {}, text: { color: t.fg } },
     idle: { view: {}, text: { color: t.fgMuted } },
-    disabled: { view: { opacity: 0.5 }, text: {} },
+    disabled: { view: {}, text: { color: t.disabledFg } },
     panel: { view: {}, text: {} },
   }) as const;
 /** The native style of `tabsSubtleNative`: `view` and `text` at rest, then each state. */

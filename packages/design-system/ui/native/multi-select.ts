@@ -68,7 +68,7 @@ const Control = Native.component({ ...multiSelectSpec, reads: nativeThemeReads }
           ...s.trigger.view,
           ...s.multi.view,
           ...(model.open && s.multiOpen.view),
-          ...(disabled ? s.dim.view : {}),
+          ...(disabled ? s.nativeDisabled.view : {}),
         })
         .children(
           h.view.style(s.chipList.view).children(chips),

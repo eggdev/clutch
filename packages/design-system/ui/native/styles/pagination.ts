@@ -80,7 +80,7 @@ export const pagination = (t: NativePalette) =>
       text: { fontSize: nativeMetrics.spacing * 3, lineHeight: nativeMetrics.spacing * 4 },
     },
     active: { view: { backgroundColor: t.accent }, text: { color: t.onAccent } },
-    disabled: { view: { opacity: 0.4 }, text: {} },
+    disabled: { view: {}, text: { color: t.disabledFg } },
     previous: { view: { paddingLeft: nativeMetrics.spacing * 2.5 }, text: {} },
     next: { view: { paddingRight: nativeMetrics.spacing * 2.5 }, text: {} },
     summary: {

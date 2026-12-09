@@ -67,13 +67,12 @@ export function NumberInput<M>(h: ThemedH<M>, options: NumberInputOptions<M> = {
       .style({
         ...style.step.view,
         ...(a.pill ? style.roundStep.view : side.view),
-        ...(blocked && style.step.disabled),
       })
       .children(
         Icon(h, {
           icon: decrease ? Minus : Plus,
           size: a.pill ? 16 : 14,
-          color: h.reads.theme.fgMuted,
+          color: blocked ? h.reads.theme.disabledFg : h.reads.theme.fgMuted,
         }),
       );
   };

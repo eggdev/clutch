@@ -48,7 +48,8 @@ export const menuParts = stylex.create({
     backgroundColor: { default: color.transparent, ':focus': color.hover },
   },
   marked: { paddingLeft: space[8] },
-  disabled: { opacity: 0.5, pointerEvents: 'none' },
+  // Disabled: the disabled label and no hover fill, never opacity.
+  disabled: { color: color.disabledFg, backgroundColor: 'transparent', pointerEvents: 'none' },
   open: { backgroundColor: color.hover },
   destructive: { color: color.errorFg },
   label: {

@@ -55,7 +55,7 @@ export const iconButton = (t: NativePalette) =>
       },
       text: { fontSize: nativeMetrics.spacing * 4 },
     },
-    disabled: { view: { opacity: 0.5 }, text: {} },
+    disabled: { view: { backgroundColor: t.disabled }, text: { color: t.disabledFg } },
     circle: { view: { borderRadius: nativeMetrics.radiusPill }, text: {} },
     default: { view: { backgroundColor: t.accent }, text: { color: t.onAccent } },
     secondary: {

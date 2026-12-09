@@ -48,6 +48,7 @@ export function ToggleGroup<M, R = never>(
               ...(toolbar && styles.toolbarItem.text),
               ...(checked && styles.on.text),
               ...(toolbar && checked && styles.toolbarOn.text),
+              ...(disabled && styles.disabled.text),
             })
             .forward((label) =>
               p

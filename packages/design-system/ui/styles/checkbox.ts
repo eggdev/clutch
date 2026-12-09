@@ -68,7 +68,13 @@ export const checks = stylex.create({
     transitionTimingFunction: 'ease-out',
     transitionDuration: 'var(--speed-slow)',
   },
-  disabled: { opacity: 0.5, cursor: 'not-allowed' },
+  // Disabled: the disabled fill, edge and label, never opacity.
+  disabled: {
+    backgroundColor: color.disabled,
+    borderColor: color.line,
+    color: color.disabledFg,
+    cursor: 'not-allowed',
+  },
   group: {
     display: 'inline-flex',
     flexDirection: 'column',

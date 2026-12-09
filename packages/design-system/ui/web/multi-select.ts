@@ -117,8 +117,12 @@ const Control = Html.component(multiSelectSpec).make({
       .children(
         h.div
           .class(
-            stylex.props(s.trigger, s.multi, model.open && s.multiOpen, disabled && s.dim)
-              .className,
+            stylex.props(
+              s.trigger,
+              s.multi,
+              model.open && s.multiOpen,
+              disabled && s.nativeDisabled,
+            ).className,
           )
           .children(
             h.button

@@ -38,7 +38,8 @@ export const range = stylex.create({
     outlineStyle: 'none',
     boxShadow: { default: null, ':focus-visible': shadow.focus },
   },
-  disabled: { opacity: 0.5 },
+  // A disabled thumb: the disabled fill and edge, never opacity.
+  disabled: { backgroundColor: color.disabled, borderColor: color.disabledFg },
   progress: {
     position: 'relative',
     height: space[4],

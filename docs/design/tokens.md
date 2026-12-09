@@ -122,7 +122,8 @@ Otherwise -> no border. Use space instead.
 - A popover, a menu or a dialog: `shadow-raised` on `bg-surface-raised` with `border-line`.
 - A focus ring: `shadow-focus`, or `shadow-ring-offset` for a `2px` ring with a `2px` offset.
 - Never write `outline-none` without a replacement ring. Because: a keyboard user loses their place.
-- A disabled control uses its component's `disabled` option. Never write `opacity-*` for a disabled look. Because: it drops the text below WCAG AA.
+- A disabled control uses its component's `disabled` option, which draws `bg-disabled` and `text-disabled-fg`. Never write `opacity-*` for a disabled look. Because: it drops the text below WCAG AA.
+- `disabled-fg` is 5.25:1 on surface, a step under `fg-muted`, and stays AA on every surface. `disabled` sits under `press` and `hover`, so a disabled control never reads as a hovered one.
 
 ## Add a role
 

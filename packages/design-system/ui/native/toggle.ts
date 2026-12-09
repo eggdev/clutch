@@ -40,7 +40,11 @@ const ToggleControl = Native.component({ ...toggleSpec, reads: nativeThemeReads 
       })
       .children(
         h.text
-          .style({ ...styles.base.text, ...(pressed && styles.selected.text) })
+          .style({
+            ...styles.base.text,
+            ...(pressed && styles.selected.text),
+            ...(disabled && styles.disabled.text),
+          })
           .children(h.slots.label),
       );
   },

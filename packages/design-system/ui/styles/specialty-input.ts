@@ -28,15 +28,15 @@ export const specialty = stylex.create({
       ':hover': { default: null, '@media (hover: hover)': 'var(--field-border-hover)' },
       ':focus-visible': color.fg,
     },
-    backgroundColor: { default: color.bg, ':disabled': color.press },
-    color: { default: color.fg, '::placeholder': color.fgMuted },
+    backgroundColor: { default: color.bg, ':disabled': color.disabled },
+    color: { default: color.fg, '::placeholder': color.fgMuted, ':disabled': color.disabledFg },
+    cursor: { default: null, ':disabled': 'not-allowed' },
     fontSize: 'calc(var(--spacing) * 3.5)',
     fontFamily: font.sans,
     lineHeight: space[5],
     paddingInline: space[3],
     paddingBlock: space[2],
     outlineStyle: 'none',
-    opacity: { default: 1, ':disabled': 0.7 },
     boxShadow: 'var(--shadow-field)',
     transitionProperty: 'border-color, box-shadow',
     transitionDuration: 'var(--speed-regular)',
@@ -95,7 +95,7 @@ export const specialty = stylex.create({
     outlineStyle: 'none',
   },
   tagEntry: { minWidth: 'calc(var(--spacing) * 30)' },
-  disabled: { opacity: 0.7, cursor: 'not-allowed' },
+  disabled: { backgroundColor: color.disabled, color: color.disabledFg, cursor: 'not-allowed' },
   boxed: { height: space[10], overflow: 'hidden' },
   step: {
     display: 'flex',
@@ -106,13 +106,14 @@ export const specialty = stylex.create({
     height: '100%',
     color: {
       default: color.fgMuted,
-      ':hover': { default: null, '@media (hover: hover)': color.fg },
+      ':enabled:hover': { default: null, '@media (hover: hover)': color.fg },
+      ':disabled': color.disabledFg,
     },
     backgroundColor: {
       default: 'transparent',
-      ':hover': { default: null, '@media (hover: hover)': color.press },
+      ':enabled:hover': { default: null, '@media (hover: hover)': color.press },
     },
-    opacity: { default: 1, ':disabled': 0.4 },
+    cursor: { default: null, ':disabled': 'not-allowed' },
   },
   minus: { borderRightWidth: 1, borderRightColor: color.line, borderStyle: 'solid' },
   plus: { borderLeftWidth: 1, borderLeftColor: color.line, borderStyle: 'solid' },
@@ -167,6 +168,9 @@ export const specialty = stylex.create({
 });
 /** @public */
 export const specialtyNative = {
+  // Native sets disabled text colors itself, since its styles cannot change text by state.
+  input: { color: { default: color.fg, '::placeholder': color.fgMuted } },
+  step: { color: color.fgMuted },
   left: { pointerEvents: null },
   number: { appearance: null },
   rollerEdit: { inset: null, caretColor: null },

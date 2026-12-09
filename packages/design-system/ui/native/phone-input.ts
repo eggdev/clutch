@@ -32,7 +32,9 @@ const Control = Native.component({ ...phoneInputSpec, reads: nativeThemeReads })
           .prop('accessibilityState', { disabled, expanded: model.open })
           .style({ ...styles.selector.view, ...dim })
           .children(
-            h.text.style(styles.selector.text).children(country.dial),
+            h.text
+              .style({ ...styles.selector.text, ...(disabled && styles.disabled.text) })
+              .children(country.dial),
             Icon(h, { icon: ChevronDown, size: 14, color: h.reads.theme.fgMuted }),
           ),
         h.input
@@ -43,7 +45,12 @@ const Control = Native.component({ ...phoneInputSpec, reads: nativeThemeReads })
           .prop('keyboardType', 'phone-pad')
           .prop('textContentType', 'telephoneNumber')
           .prop('editable', !disabled)
-          .style({ ...styles.field.view, ...styles.field.text, ...dim })
+          .style({
+            ...styles.field.view,
+            ...styles.field.text,
+            ...dim,
+            ...(disabled && styles.disabled.text),
+          })
           .on('input', ({ value: next }: { value: string }) => PhoneMessage.Typed({ value: next })),
         model.open &&
           h.view

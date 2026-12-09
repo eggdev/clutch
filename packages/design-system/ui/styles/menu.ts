@@ -13,19 +13,20 @@ export const menu = stylex.create({
     borderColor: 'var(--line)',
     backgroundColor: {
       default: 'var(--surface)',
-      ':hover': { default: null, '@media (hover: hover)': 'var(--hover)' },
-      ':active': 'var(--press)',
+      ':enabled:hover': { default: null, '@media (hover: hover)': 'var(--hover)' },
+      ':enabled:active': 'var(--press)',
+      ':disabled': 'var(--disabled)',
     },
     paddingInline: 'calc(var(--spacing) * 4)',
     fontFamily: 'var(--font-sans)',
     fontSize: 'var(--text-label)',
     lineHeight: 'var(--text-label--line-height)',
     fontWeight: 'var(--font-weight-semibold)',
-    color: 'var(--fg)',
+    color: { default: 'var(--fg)', ':disabled': 'var(--disabled-fg)' },
+    cursor: { default: null, ':disabled': 'not-allowed' },
     transitionProperty: 'scale, opacity, background-color, border-color',
     outlineStyle: 'none',
     boxShadow: { default: null, ':focus-visible': 'var(--elevation-focus)' },
-    opacity: { default: null, ':disabled': 0.5 },
   },
   positioner: { zIndex: '50' },
   popup: {
@@ -62,7 +63,7 @@ export const menu = stylex.create({
   },
   destructive: { color: 'var(--danger)' },
   label: { color: 'var(--fg)' },
-  disabled: { opacity: 0.5 },
+  disabled: { color: 'var(--disabled-fg)', backgroundColor: 'transparent', cursor: 'not-allowed' },
   shortcut: {
     fontFamily: 'var(--font-mono)',
     fontSize: 'var(--text-caption)',
@@ -70,3 +71,9 @@ export const menu = stylex.create({
     color: 'var(--fg-muted)',
   },
 });
+
+/**
+ * Native sets a disabled trigger's text color itself, since its styles cannot change text by state.
+ * @public
+ */
+export const menuNative = { trigger: { color: 'var(--fg)' } } as const;

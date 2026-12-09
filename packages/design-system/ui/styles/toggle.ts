@@ -36,8 +36,15 @@ export const toggle = stylex.create({
       ':hover': { '@media (hover: hover)': 'var(--hover)' },
     },
   },
-  disabled: { opacity: 0.5 },
+  // Disabled: the disabled label and no hover, never opacity.
+  disabled: { color: 'var(--disabled-fg)', pointerEvents: 'none' },
   regular: { height: 'calc(var(--spacing) * 10)', paddingInline: 'calc(var(--spacing) * 3)' },
   sm: { height: 'calc(var(--spacing) * 9)', paddingInline: 'calc(var(--spacing) * 2.5)' },
   lg: { height: 'calc(var(--spacing) * 11)', paddingInline: 'calc(var(--spacing) * 5)' },
 });
+
+/**
+ * A disabled native Pressable takes no press, so native needs no pointer rule.
+ * @public
+ */
+export const toggleNative = { disabled: { pointerEvents: null } } as const;

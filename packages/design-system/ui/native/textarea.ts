@@ -19,5 +19,6 @@ export function Textarea<M>(h: ThemedH<M>, options: TextareaOptions = {}) {
       ...styles['multiline'].view,
       ...(mono && styles.mono.text),
       ...(options.disabled && styles.field.disabled),
+      ...(options.disabled && { color: h.reads.theme.disabledFg }),
     });
 }

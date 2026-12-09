@@ -15,7 +15,14 @@ export function Menu<M>(h: ThemedH<M>, options: MenuOptions<M>) {
       .prop('accessibilityRole', 'button')
       .prop('accessibilityLabel', options.label)
       .style({ ...styles.trigger.view, ...(options.disabled && styles.trigger.disabled) })
-      .children(h.text.style(styles.trigger.text).children(options.label)),
+      .children(
+        h.text
+          .style({
+            ...styles.trigger.text,
+            ...(options.disabled && { color: h.reads.theme.disabledFg }),
+          })
+          .children(options.label),
+      ),
     options.open
       ? optionSheet(h, {
           onClose: options.onOpenChange(false),

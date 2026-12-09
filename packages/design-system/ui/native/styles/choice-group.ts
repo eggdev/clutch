@@ -83,7 +83,10 @@ export const choice = (t: NativePalette) =>
       text: {},
     },
     label: { view: { position: 'relative', zIndex: 1 }, text: {} },
-    disabled: { view: { opacity: 0.5 }, text: {} },
+    disabled: {
+      view: { backgroundColor: t.disabled, borderColor: t.line },
+      text: { color: t.disabledFg },
+    },
     demo: { view: { flexDirection: 'column', gap: nativeMetrics.spacing * 6 }, text: {} },
     demoRadio: { view: { gap: nativeMetrics.spacing * 8 }, text: {} },
     card: {

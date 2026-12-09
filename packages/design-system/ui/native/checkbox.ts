@@ -28,7 +28,11 @@ export const CheckControl = Native.component({ ...checkSpec, reads: nativeThemeR
     const id = props.id ?? props.attrs?.['id'];
     const description = props.attrs?.['aria-description'];
     const labelNode =
-      props.label === undefined ? null : h.text.style(styles.row.text).children(props.label);
+      props.label === undefined
+        ? null
+        : h.text
+            .style({ ...styles.row.text, ...(disabled && styles.disabled.text) })
+            .children(props.label);
     const boxNode = () =>
       h.view
         .style({
@@ -70,7 +74,9 @@ export const CheckControl = Native.component({ ...checkSpec, reads: nativeThemeR
           h.view
             .style(cardStyles.cardCopy.view)
             .children(
-              h.text.style(cardStyles.cardTitle.text).children(props.label ?? ''),
+              h.text
+                .style({ ...cardStyles.cardTitle.text, ...(disabled && cardStyles.disabled.text) })
+                .children(props.label ?? ''),
               props.description === undefined
                 ? null
                 : h.text.style(cardStyles.cardDescription.text).children(props.description),

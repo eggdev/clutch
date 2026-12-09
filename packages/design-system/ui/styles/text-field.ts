@@ -11,7 +11,7 @@ export const textField = stylex.create({
     fontFamily: font.sans,
     fontSize: 'calc(var(--spacing) * 3.5)',
     lineHeight: space[5],
-    color: { default: color.fg, '::placeholder': color.fgMuted },
+    color: { default: color.fg, '::placeholder': color.fgMuted, ':disabled': color.disabledFg },
     borderStyle: 'solid',
     borderWidth: 1,
     // A control the form or field marks `aria-invalid="true"` shows it on the
@@ -24,7 +24,9 @@ export const textField = stylex.create({
       ':is([aria-invalid="true"]):hover': color.danger,
       ':is([aria-invalid="true"]):focus-visible': color.danger,
     },
-    backgroundColor: { default: color.press, ':disabled': color.surface },
+    // Disabled: the quiet disabled fill and label, never opacity, which drops the text under AA.
+    backgroundColor: { default: color.press, ':disabled': color.disabled },
+    cursor: { default: null, ':disabled': 'not-allowed' },
     outlineStyle: 'none',
     // A control in a `Field` that shows an error keeps its red border on focus and draws no ring, as the source does.
     boxShadow: {
@@ -32,7 +34,6 @@ export const textField = stylex.create({
       ':focus-visible': 'var(--shadow-field-focus)',
       ':is([data-field-error]):focus-visible': 'none',
     },
-    opacity: { default: 1, ':disabled': 0.5 },
     transitionProperty: 'border-color,box-shadow',
     transitionDuration: 'var(--speed-quick)',
   },
@@ -47,7 +48,7 @@ export const textField = stylex.create({
     borderWidth: { default: 1, '::file-selector-button': 0 },
     backgroundColor: {
       default: color.press,
-      ':disabled': color.surface,
+      ':disabled': color.disabled,
       '::file-selector-button': 'transparent',
     },
     fontSize: {
@@ -61,6 +62,11 @@ export const textField = stylex.create({
 /** @public */
 export const textFieldNative = {
   // Native has no hover, focus-visible or attribute selectors; its fields draw the resting border.
-  field: { borderColor: color.line, boxShadow: null },
+  // Native sets a disabled field's text color itself, since its styles cannot change text by state.
+  field: {
+    borderColor: color.line,
+    boxShadow: null,
+    color: { default: color.fg, '::placeholder': color.fgMuted },
+  },
   file: { borderWidth: null, backgroundColor: null, fontSize: null, fontWeight: null },
 } as const;

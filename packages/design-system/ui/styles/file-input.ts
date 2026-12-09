@@ -18,7 +18,8 @@ export const fileInput = stylex.create({
     transitionProperty: 'background-color,border-color,box-shadow',
     transitionDuration: 'var(--speed-quick)',
   },
-  disabled: { opacity: 0.5, cursor: 'not-allowed' },
+  // Disabled: the disabled fill and label, never opacity.
+  disabled: { backgroundColor: color.disabled, color: color.disabledFg, cursor: 'not-allowed' },
   badge: {
     display: 'flex',
     alignItems: 'center',

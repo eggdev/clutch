@@ -11,7 +11,8 @@ export const inputOtp = stylex.create({
     alignItems: 'center',
     gap: space[2],
   },
-  disabled: { opacity: 0.5 },
+  // Disabled: the disabled fill and digits, never opacity.
+  disabled: { backgroundColor: color.disabled, color: color.disabledFg },
   /** The container, groups and slots of a `fill` field share the width. */
   fill: { alignSelf: 'stretch' },
   fillGroup: { flexGrow: 1, flexShrink: 1, flexBasis: 0 },

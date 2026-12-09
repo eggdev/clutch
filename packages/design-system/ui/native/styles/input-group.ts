@@ -22,7 +22,7 @@ export const inputGroup = (t: NativePalette) =>
     focused: { view: { borderColor: t.fg }, text: {} },
     small: { view: { borderRadius: nativeMetrics.spacing * 2 }, text: {} },
     error: { view: { borderColor: t.danger }, text: {} },
-    disabled: { view: { backgroundColor: t.press, opacity: 0.7 }, text: {} },
+    disabled: { view: { backgroundColor: t.disabled }, text: { color: t.disabledFg } },
     input: { view: { flex: 1, minWidth: 0, flexDirection: 'row' }, text: {} },
     control: {
       view: {

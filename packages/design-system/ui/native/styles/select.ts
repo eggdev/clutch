@@ -30,7 +30,6 @@ export const select = (t: NativePalette) =>
         backgroundColor: t.surface,
         paddingHorizontal: nativeMetrics.spacing * 3,
         flexDirection: 'row',
-        opacity: 1,
       },
       text: {
         fontFamily: nativeMetrics.fontFamily,
@@ -38,7 +37,7 @@ export const select = (t: NativePalette) =>
         lineHeight: nativeMetrics.bodyLineHeight,
         color: t.fg,
       },
-      disabled: { opacity: 0.5 },
+      disabled: { backgroundColor: t.disabled },
     },
     placeholder: { view: { overflow: 'hidden' }, text: {} },
     value: {
@@ -81,7 +80,7 @@ export const select = (t: NativePalette) =>
       },
     },
     selected: { view: { backgroundColor: t.hover }, text: { fontWeight: '500' } },
-    disabled: { view: { opacity: 0.5 }, text: {} },
+    disabled: { view: { backgroundColor: 'transparent' }, text: { color: t.disabledFg } },
     check: {
       view: {},
       text: {

@@ -61,7 +61,9 @@ export function RadioGroup<M, R = never>(
                 h.view
                   .style(styles.cardCopy.view)
                   .children(
-                    h.text.style(styles.cardTitle.text).children(opt.label ?? ''),
+                    h.text
+                      .style({ ...styles.cardTitle.text, ...(disabled && styles.disabled.text) })
+                      .children(opt.label ?? ''),
                     opt.description === undefined
                       ? null
                       : h.text.style(styles.cardDescription.text).children(opt.description),
@@ -74,7 +76,9 @@ export function RadioGroup<M, R = never>(
                 .style(row.view)
                 .children(
                   h.view.style(circle).children(dot),
-                  h.text.style(row.text).children(opt.label),
+                  h.text
+                    .style({ ...row.text, ...(disabled && styles.disabled.text) })
+                    .children(opt.label),
                 );
         },
       }),

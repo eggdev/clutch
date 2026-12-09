@@ -12,5 +12,6 @@ export function Input<M>(h: ThemedH<M>, options: InputOptions = {}) {
       ...styles.field.text,
       ...styles[options.size === 'sm' ? 'sm' : 'regular'].view,
       ...(options.disabled && styles.field.disabled),
+      ...(options.disabled && { color: h.reads.theme.disabledFg }),
     });
 }

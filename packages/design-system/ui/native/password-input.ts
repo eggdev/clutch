@@ -28,6 +28,7 @@ const Control = Native.component({ ...passwordSpec, reads: nativeThemeReads }).m
           ...style.input.text,
           ...style.password.view,
           ...(h.props.attrs['disabled'] !== undefined && style.input.disabled),
+          ...(h.props.attrs['disabled'] !== undefined && { color: h.reads.theme.disabledFg }),
         }),
       Pressable(h, { onPress: passwordMessage.Toggled(), props: { hitSlop: 8 } })
         .prop('accessible', true)

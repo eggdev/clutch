@@ -73,8 +73,11 @@ function compound<M, R>(h: Html.H<M>, options: Options<M, R>) {
               .trigger(h.button.attrs({ id: options.id, type: 'button', ...o.attrs }))
               .attr('data-state', state)
               .class(
-                stylex.props(s.trigger, o.size === 'sm' && s.small, options.disabled && s.dim)
-                  .className,
+                stylex.props(
+                  s.trigger,
+                  o.size === 'sm' && s.small,
+                  options.disabled && s.nativeDisabled,
+                ).className,
                 o.className,
               )
               .children(
