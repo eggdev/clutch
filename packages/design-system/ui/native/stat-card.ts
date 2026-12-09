@@ -1,4 +1,5 @@
 import { Icon } from '@repo/design-system/ui/native/icon';
+import { dataError } from '@repo/design-system/ui/native/internal/data-state';
 import { statCard } from '@repo/design-system/ui/native/styles/stat-card';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { statCardLabels, statCardValue } from '@repo/design-system/ui/stat-card-options';
@@ -10,9 +11,10 @@ const trendIcons = { up: ArrowUpRight, down: ArrowDownRight, neutral: Minus } as
 /**
  * One metric: its label, its value, and an optional change with an arrow and
  * a spoken trend. A number prints in `locale`; `loading` holds the value's
- * place with a placeholder.
+ * place with a placeholder, and `error` says why the value is missing, with
+ * Retry when `onRetry` is passed.
  */
-export function StatCard<M>(h: ThemedH<M>, options: StatCardOptions) {
+export function StatCard<M>(h: ThemedH<M>, options: StatCardOptions<M>) {
   const s = statCard(h.reads.theme);
   const labels = { ...statCardLabels, ...options.labels };
   const loading = options.status === 'loading';
@@ -25,7 +27,11 @@ export function StatCard<M>(h: ThemedH<M>, options: StatCardOptions) {
         .style(s.valueSkeleton.view);
     }
     return failed
-      ? h.text.style(s.label.text).children(labels.error)
+      ? dataError(h, {
+          message: options.errorMessage ?? labels.error,
+          retryLabel: labels.retry,
+          onRetry: options.onRetry?.(),
+        })
       : h.text.style(s.value.text).children(statCardValue(options.value, options.locale));
   };
   const { change } = options;

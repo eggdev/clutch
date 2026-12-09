@@ -7,6 +7,14 @@ import { expect, test } from 'vitest';
 
 import { galleryStatCard } from '@/src/gallery-stat-card';
 
+const retry = Locator.make('Retry', (root) =>
+  Locator.elements(root).filter(
+    (node) =>
+      node.props?.['accessibilityRole'] === 'button' &&
+      node.props?.['accessibilityLabel'] === 'Retry',
+  ),
+);
+
 const Samples = Native.component({
   name: 'StatCardGallerySamples',
   model: Schema.Null,
@@ -23,7 +31,7 @@ const Root = Native.component({
   view: (h) => NativeThemeProvider(h, { view: () => Samples(h, {}) }),
 });
 
-test('native stat card gallery renders all three original examples', async () => {
+test('native stat card gallery renders the examples and a failed card that retries', async () => {
   await Effect.runPromise(
     Effect.gen(function* () {
       const play = yield* Play.make(Root, {});
@@ -39,10 +47,16 @@ test('native stat card gallery renders all three original examples', async () =>
         'Occupancy',
         '94%',
         '0.0%',
-        'Could not load',
+        'This value could not load. Check your connection.',
       ]) {
         expect(Locator.textOf(play.root.get(Locator.text(text)))).toBe(text);
       }
+      // Retry on the failed card starts its load again.
+      yield* play.fire(retry, 'press');
+      yield* TestHost.settle;
+      expect(
+        play.root.all(Locator.text('This value could not load. Check your connection.')),
+      ).toHaveLength(0);
     }).pipe(
       Effect.scoped,
       Effect.provide(Layer.mergeAll(TestHost.layer(), TestDevice.layer('ios'))),

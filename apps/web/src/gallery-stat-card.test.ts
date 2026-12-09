@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 
 import { Effect, Layer, Schema } from 'effect';
 import { Html } from 'effect/ui/html';
-import { HtmlPlay } from 'effect/ui/html/testing';
+import { HtmlLocator, HtmlPlay } from 'effect/ui/html/testing';
 import { Locator, TestHost } from 'effect/ui/testing';
 
 import { galleryStatCard } from '@/src/gallery-stat-card';
@@ -17,7 +17,7 @@ const Samples = Html.component({
   view: (h) => galleryStatCard(h)['stat-card'](),
 });
 
-test('web stat card gallery renders the examples, spoken trends, a loading and a failed card', async () => {
+test('web stat card gallery renders the examples, spoken trends, a loading card and a failed card that retries', async () => {
   await Effect.runPromise(
     Effect.scoped(
       Effect.gen(function* () {
@@ -32,7 +32,7 @@ test('web stat card gallery renders the examples, spoken trends, a loading and a
           'since last week',
           'Occupancy',
           '94%',
-          'Could not load',
+          'This value could not load. Check your connection.',
         ]) {
           expect(Locator.textOf(play.root.get(Locator.text(text)))).toBe(text);
         }
@@ -43,6 +43,10 @@ test('web stat card gallery renders the examples, spoken trends, a loading and a
         expect(play.root.text()).toContain('Up +20.1%');
         expect(play.root.text()).toContain('Down -3.2%');
         expect(play.root.all(Locator.attr('aria-busy', 'true'))).toHaveLength(1);
+        // Retry on the failed card starts its load again.
+        yield* play.click(HtmlLocator.role('button', { name: 'Retry' }));
+        expect(play.root.text()).not.toContain('This value could not load.');
+        expect(play.root.all(Locator.attr('aria-busy', 'true'))).toHaveLength(2);
       }).pipe(Effect.scoped, Effect.provide(Layer.mergeAll(TestHost.layer()))),
     ),
   );
