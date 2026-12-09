@@ -28,6 +28,7 @@ import {
   loginNativeServerNote,
   loginNativeTextInput,
 } from '@repo/design-system/ui/native/internal/block-login-views';
+import { Spinner } from '@repo/design-system/ui/native/spinner';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -58,22 +59,29 @@ const Control = Native.component({ ...blockLoginSpec, reads: nativeThemeReads })
       color: theme.fgMuted,
     };
 
-    const linkBtn = (key: string, label: string, onPress: typeof Message.Type) =>
-      Pressable(h, {
-        onPress,
-        props: { pressedStyle: { opacity: 0.7 } },
-      })
+    // A link whose intent is pending draws a spinner, reads as busy and takes no press, as web's does.
+    const linkBtn = (key: string, label: string, onPress: typeof Message.Type, busy = false) =>
+      (busy
+        ? h.view
+        : Pressable(h, {
+            onPress,
+            props: { pressedStyle: { opacity: 0.7 } },
+          })
+      )
         .key(key)
         .prop('accessible', true)
         .prop('accessibilityRole', 'button')
         .prop('accessibilityLabel', label)
+        .prop('accessibilityState', { disabled: busy, busy })
+        .style({ flexDirection: 'row', alignItems: 'center', gap: 6 })
         .children(
+          busy ? Spinner(h, { size: 'sm', label }) : null,
           h.text
             .style({
               fontFamily: nativeMetrics.fontFamily,
               fontSize: 14,
               fontWeight: '600',
-              color: theme.accent,
+              color: busy ? theme.fgMuted : theme.accent,
             })
             .children(label),
         );
@@ -200,7 +208,7 @@ const Control = Native.component({ ...blockLoginSpec, reads: nativeThemeReads })
                     .key('resend-wait')
                     .style({ ...ledeText, fontVariant: ['tabular-nums'] })
                     .children(`${l.resendIn} ${props.resendInSeconds} ${l.seconds}`)
-                : linkBtn('resend-now', l.resend, Message.ResentCode()),
+                : linkBtn('resend-now', l.resend, Message.ResentCode(), pending('resend')),
             ),
         );
     };
@@ -252,7 +260,7 @@ const Control = Native.component({ ...blockLoginSpec, reads: nativeThemeReads })
                     checked: model.keep,
                     onCheckedChange: (on) => Message.Flagged({ field: 'keep', on }),
                   }),
-                  linkBtn('forgot-pw', l.forgot, Message.ForgotPassword()),
+                  linkBtn('forgot-pw', l.forgot, Message.ForgotPassword(), pending('reset')),
                 ),
               serverNote(),
               loginNativePrimaryBtn(
