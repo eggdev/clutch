@@ -2,6 +2,7 @@ import { readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 
 import { ignoredByGit } from '@tools/check-file-size';
+import { guidanceProblems } from '@tools/guidance-structure';
 import { sections } from '@tools/lint/import-policy.mjs';
 
 /**
@@ -11,7 +12,8 @@ import { sections } from '@tools/lint/import-policy.mjs';
  * rejects any other. An `AGENTS.md` file and its `CLAUDE.md` include can also
  * sit at the top. `check-journeys` checks the journeys, and `check-primitives`
  * checks that each one has a primitive. See
- * docs/contributing/architecture/index.md.
+ * docs/contributing/architecture/index.md. The run also checks the shape of
+ * the product-first guidance: see tools/guidance-structure.ts.
  */
 const projectFiles = new Set([
   'package.json',
@@ -98,19 +100,30 @@ export function checkStructure(root: string): Array<string> {
 }
 
 if (import.meta.main) {
-  const problems = checkStructure(process.cwd());
-  if (problems.length) {
+  const root = process.cwd();
+  const shapes = checkStructure(root);
+  const guidance = guidanceProblems(root);
+  if (shapes.length + guidance.length > 0) {
     console.error(
       [
-        `Structure check failed (${problems.length}).`,
-        'A generator makes each shape: `nx g @tools/generators:package` or `:feature`.',
-        'See docs/contributing/architecture/index.md.',
-        '',
-        ...problems,
+        `Structure check failed (${shapes.length + guidance.length}).`,
+        ...(shapes.length > 0
+          ? [
+              'A generator makes each shape: `nx g @tools/generators:package` or `:feature`.',
+              'See docs/contributing/architecture/index.md.',
+              '',
+              ...shapes,
+            ]
+          : []),
+        ...(guidance.length > 0
+          ? ['', 'The product-first guidance: see docs/principles/product-bar.md.', '', ...guidance]
+          : []),
       ].join('\n'),
     );
     process.exitCode = 1;
   } else {
-    console.log('Each package has only sections and each feature has its gate.');
+    console.log(
+      'Each package has only sections, each feature has its gate, and the guidance leads with the product.',
+    );
   }
 }

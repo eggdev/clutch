@@ -40,7 +40,7 @@ meets the product bar.
 | --------------------------------------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [Mobile first](./mobile-first.md)                   | Adding a screen, a component, a breakpoint or a fixed width                | `repo-layout/no-viewport-reads` (only a window width read outside the app shell)                                                                                          |
 | [Tokens for every visual value](./design-tokens.md) | Adding a color, a size, a radius, a shadow, a font or a theme              | `repo-classes/no-arbitrary-values`, `repo-classes/no-dark-variant`, `repo-classes/speed-tokens-only`, `declaration-property-value-disallowed-list`, `check-design-tokens` |
-| [Hold the product bar](./product-bar.md)            | Adding or changing anything a user sees or reads, or writing a design rule | Review only                                                                                                                                                               |
+| [Hold the product bar](./product-bar.md)            | Adding or changing anything a user sees or reads, or writing a design rule | `check-structure` (only that AGENTS.md leads with the product, the UX thesis keeps its sections and this page stays indexed)                                              |
 
 ## Everything else
 
@@ -57,7 +57,7 @@ meets the product bar.
 | [Two-way and one-way doors](./two-way-doors.md)                             | Changing a stored shape, a hard invariant, or anything a copy outlives                        | `check-contract`, `check-migrations` (only the contract and migrations)                     |
 | [Older copies always recover](./older-copies-recover.md)                    | Changing a server rule, a refusal, a retry, a queue, a cache or a stored shape                | `check-contract`, `check-migrations` (only the contract and migrations)                     |
 | [Examples over prose](./examples-over-prose.md)                             | Writing docs, skills or a procedure with more than one step                                   | `check-docs-file-refs` (only that cited paths exist)                                        |
-| [Keep agent context lean](./lean-agent-context.md)                          | Editing `AGENTS.md` or skills, or deciding where guidance goes                                | `check-file-size` (only the line budget of each AGENTS.md file)                             |
+| [Keep agent context lean](./lean-agent-context.md)                          | Editing `AGENTS.md` or skills, or deciding where guidance goes                                | `check-file-size` (only line budgets), `check-structure` (only root AGENTS.md links)        |
 | [No invasive test-only code in production](./no-invasive-test-only-code.md) | Adding test seams, test-only exports, env branches or fixture entrypoints                     | `repo-imports/testing-imports` (only production imports of testing folders)                 |
 | [Test the workflow](./test-the-workflow.md)                                 | Adding or changing tests, fakes or end-to-end journeys                                        | `repo-imports/no-internal-mocks`, `repo-tests/no-hidden-tests`                              |
 
