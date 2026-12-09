@@ -124,11 +124,7 @@ const priceOf = (b: Instrument | undefined) => b?.candles.at(-1)?.close ?? b?.pr
 const daysOf = (props: Props, symbol: string) => bookOf(props, symbol)?.candles.length ?? 0;
 /** The days the chart opens on until the person picks a range. */
 const OPENING_WINDOW = 65;
-/**
- * The days in view, read from the listings each time: 0 in the model means the
- * person has not picked a range, so listings that arrive after a loading mount
- * still open on three months.
- */
+/** The days in view: 0 in the model means no range picked yet, so late listings open on three months. */
 const winOf = (props: Props, model: { readonly symbol: string; readonly win: number }) =>
   Math.min(model.win > 0 ? model.win : OPENING_WINDOW, daysOf(props, model.symbol));
 
