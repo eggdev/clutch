@@ -113,8 +113,6 @@ export function loadingBody<M>(h: Html.H<M>, label: string) {
     .attrs({ role: 'status', 'aria-busy': 'true', 'aria-label': label })
     .class(cls(s.loading))
     .children(
-      Array.from({ length: 4 }, (_, index) =>
-        Skeleton(h, { className: cls(s.skeleton) }).key(`row-${index}`),
-      ),
+      Array.from({ length: 4 }, (_, index) => Skeleton(h, { height: 10 }).key(`row-${index}`)),
     );
 }

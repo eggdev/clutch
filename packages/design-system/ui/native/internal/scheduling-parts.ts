@@ -3,6 +3,7 @@ import type { SchedulingColor } from '@repo/design-system/ui/event-calendar-opti
 import { Button } from '@repo/design-system/ui/native/button';
 import { Icon } from '@repo/design-system/ui/native/icon';
 import { IconButton } from '@repo/design-system/ui/native/icon-button';
+import { Skeleton } from '@repo/design-system/ui/native/skeleton';
 import { button } from '@repo/design-system/ui/native/styles/button';
 import { scheduling } from '@repo/design-system/ui/native/styles/scheduling';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -135,6 +136,6 @@ export function loadingBody<M>(h: ThemedH<M>, label: string) {
     .prop('accessibilityState', { busy: true })
     .style(st.loading.view)
     .children(
-      Array.from({ length: 4 }, (_, index) => h.view.key(`row-${index}`).style(st.skeleton.view)),
+      Array.from({ length: 4 }, (_, index) => Skeleton(h, { height: 10 }).key(`row-${index}`)),
     );
 }

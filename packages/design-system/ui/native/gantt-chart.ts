@@ -1,10 +1,10 @@
 import * as Native from '@effect/ui-native/Native';
 import type { GanttChartOptions } from '@repo/design-system/ui/gantt-chart-options';
+import { ganttScales } from '@repo/design-system/ui/gantt-chart-scale';
 import {
   ganttBehavior,
   ganttBindings,
   ganttMessage as message,
-  ganttScales,
   ganttScene,
   ganttSpec,
 } from '@repo/design-system/ui/gantt-chart-state';

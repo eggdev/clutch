@@ -52,15 +52,6 @@ export const scheduling = (t: NativePalette) =>
       },
       text: {},
     },
-    skeleton: {
-      view: {
-        width: '100%',
-        height: nativeMetrics.spacing * 10,
-        borderRadius: nativeMetrics.radiusControl,
-        backgroundColor: t.panelTint,
-      },
-      text: {},
-    },
     rowLine: {
       view: {
         flexDirection: 'row',

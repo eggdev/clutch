@@ -24,6 +24,7 @@ Live samples are at `/gallery` in development.
 | On or off, applied at once             | `Switch`                                    | [forms](./forms.md)                   |
 | On or off, saved with the form         | `Checkbox`                                  | [forms](./forms.md)                   |
 | Filter chips over one list             | `ToggleGroup`, `variant: 'pill'`            | [forms](./forms.md)                   |
+| Rules that narrow a long list          | `FilterBuilder`                             | [schedules](./schedules.md)           |
 | Confirm a delete                       | `AlertDialog`                               | [overlays](./overlays.md)             |
 | A short task that needs full attention | `Dialog`                                    | [overlays](./overlays.md)             |
 | Details beside the page                | `Sheet`                                     | [overlays](./overlays.md)             |
@@ -42,6 +43,7 @@ Live samples are at `/gallery` in development.
 | A status label                         | `Badge`                                     | [lists and tables](./data-display.md) |
 | A count beside a title                 | Caption text with `tabular-nums`            | [lists and tables](./data-display.md) |
 | A metric                               | `StatCard`                                  | [lists and tables](./data-display.md) |
+| Events by day, or tasks over time      | `EventCalendar` or `GanttChart`             | [schedules](./schedules.md)           |
 | Cards moved between columns            | `Kanban`                                    | [boards](./boards.md)                 |
 | The frame of a screen                  | `Screen`                                    | [layout](./layout-and-shell.md)       |
 | The title of a screen                  | `H1` or `Heading(h, 1)`, never a raw `h.h1` | [type](./type-space-motion.md)        |

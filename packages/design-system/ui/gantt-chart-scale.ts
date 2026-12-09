@@ -1,0 +1,135 @@
+import type { GanttChartLabels, GanttScale } from '@repo/design-system/ui/gantt-chart-options';
+import {
+  atMinutes,
+  dayStart,
+  monthStart,
+  shiftDays,
+  shiftMonths,
+  weekStart,
+} from '@repo/design-system/ui/scheduling-time';
+import type { CalendarText } from '@repo/design-system/ui/scheduling-time';
+
+// The gantt chart's time scales: the window each scale shows, its title and its step.
+
+export const scaleNames = ['day', 'week', 'month', 'quarter', 'year'] as const;
+export const ganttScales: ReadonlyArray<GanttScale> = scaleNames;
+const quarterOf = (ms: number) => Math.floor(new Date(ms).getMonth() / 3) + 1;
+/** "Q3 2026", in the caller's words. */
+const quarterName = (labels: GanttChartLabels, t: CalendarText, ms: number) =>
+  labels.quarterName.replace('{quarter}', String(quarterOf(ms))).replace('{year}', t.year(ms));
+
+export type Span = { readonly start: number; readonly end: number; readonly label: string };
+const run = (
+  from: number,
+  to: number,
+  advance: (ms: number) => number,
+  name: (ms: number) => string,
+) => {
+  const spans: Array<Span> = [];
+  for (let ms = from; ms < to; ms = advance(ms)) {
+    spans.push({ start: ms, end: Math.min(advance(ms), to), label: name(ms) });
+  }
+  return spans;
+};
+const day = (ms: number) => shiftDays(ms, 1);
+const week = (ms: number) => shiftDays(ms, 7);
+const month = (ms: number) => shiftMonths(ms, 1);
+const quarter = (ms: number) => shiftMonths(ms, 3);
+const startOfQuarter = (ms: number) => shiftMonths(monthStart(ms), -(new Date(ms).getMonth() % 3));
+
+/** The timeline around an anchor day: heading spans over cells, and the width of one cell. */
+export function windowOf(
+  scale: GanttScale,
+  anchor: number,
+  t: CalendarText,
+  labels: GanttChartLabels,
+) {
+  const weekLabel = t.short;
+  const a = dayStart(anchor);
+  const weekOf = weekStart(a, 0);
+  switch (scale) {
+    case 'day': {
+      const start = shiftDays(a, -1);
+      const end = shiftDays(a, 2);
+      const hours = run(
+        start,
+        end,
+        (ms) => atMinutes(ms, new Date(ms).getHours() * 60 + 60),
+        t.hour,
+      );
+      return { start, end, cellPx: 56, cells: hours, groups: run(start, end, day, t.full) };
+    }
+    case 'week': {
+      const start = shiftDays(weekOf, -7);
+      const end = shiftDays(start, 21);
+      const days = run(start, end, day, t.weekdayDay);
+      return { start, end, cellPx: 56, cells: days, groups: run(start, end, week, weekLabel) };
+    }
+    case 'month': {
+      const start = shiftDays(weekOf, -14);
+      const end = shiftDays(start, 56);
+      const days = run(start, end, day, t.weekdayDay);
+      return { start, end, cellPx: 40, cells: days, groups: run(start, end, week, weekLabel) };
+    }
+    case 'quarter': {
+      const start = shiftMonths(startOfQuarter(a), -3);
+      const end = shiftMonths(start, 9);
+      const weeks = run(weekStart(start, 0), end, week, weekLabel).map((s) => ({
+        ...s,
+        start: Math.max(s.start, start),
+      }));
+      return {
+        start,
+        end,
+        cellPx: 72,
+        cells: weeks,
+        groups: run(start, end, month, t.monthLong),
+      };
+    }
+    case 'year': {
+      const start = shiftMonths(monthStart(a), -new Date(a).getMonth());
+      const end = shiftMonths(start, 24);
+      const quarters = run(start, end, quarter, (ms) => quarterName(labels, t, ms));
+      return {
+        start,
+        end,
+        cellPx: 80,
+        cells: run(start, end, month, t.monthShort),
+        groups: quarters,
+      };
+    }
+  }
+}
+
+export const titleOf = (
+  scale: GanttScale,
+  anchor: number,
+  t: CalendarText,
+  labels: GanttChartLabels,
+) => {
+  switch (scale) {
+    case 'day': {
+      return t.full(anchor);
+    }
+    case 'week': {
+      const first = weekStart(anchor, 0);
+      return t.range(first, shiftDays(first, 6));
+    }
+    case 'month': {
+      return t.monthYear(anchor);
+    }
+    case 'quarter': {
+      return quarterName(labels, t, anchor);
+    }
+    case 'year': {
+      return t.year(anchor);
+    }
+  }
+};
+export const steppers: Record<GanttScale, (anchor: number, direction: number) => number> = {
+  day: (anchor, direction) => shiftDays(anchor, direction),
+  week: (anchor, direction) => shiftDays(anchor, 7 * direction),
+  month: (anchor, direction) => shiftMonths(anchor, direction),
+  quarter: (anchor, direction) => shiftMonths(anchor, 3 * direction),
+  year: (anchor, direction) => shiftMonths(anchor, 12 * direction),
+};

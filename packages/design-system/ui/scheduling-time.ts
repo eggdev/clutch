@@ -1,0 +1,60 @@
+import {
+  addDays,
+  addMonths,
+  startOfDay,
+  startOfMonth,
+  startOfWeek,
+} from '@repo/design-system/ui/calendar-dates';
+
+// The scheduling views' day arithmetic and their date words, shared by the
+// event calendar and the gantt chart.
+
+export const dayStart = (ms: number) => startOfDay(new Date(ms)).getTime();
+export const shiftDays = (ms: number, n: number) => addDays(new Date(ms), n).getTime();
+export const shiftMonths = (ms: number, n: number) => addMonths(new Date(ms), n).getTime();
+export const monthStart = (ms: number) => startOfMonth(new Date(ms)).getTime();
+export const weekStart = (ms: number, weekStartsOn: number) =>
+  startOfWeek(new Date(ms), weekStartsOn).getTime();
+export const minutesOf = (ms: number) => {
+  const d = new Date(ms);
+  return d.getHours() * 60 + d.getMinutes();
+};
+export const atMinutes = (day: number, minutes: number) => {
+  const d = new Date(day);
+  d.setHours(0, minutes, 0, 0);
+  return d.getTime();
+};
+
+/** The calendar's date and time words in `locale`, such as `"de-DE"`; left out, the runtime's. */
+export function textFor(locale: string | undefined) {
+  const fmt = (options: Intl.DateTimeFormatOptions) => {
+    const f = new Intl.DateTimeFormat(locale, options);
+    return (ms: number) => f.format(ms);
+  };
+  const range = new Intl.DateTimeFormat(locale, {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  });
+  return {
+    weekday: fmt({ weekday: 'short' }),
+    weekdayLong: fmt({ weekday: 'long' }),
+    monthShort: fmt({ month: 'short' }),
+    monthLong: fmt({ month: 'long' }),
+    monthYear: fmt({ month: 'long', year: 'numeric' }),
+    day: fmt({ day: 'numeric' }),
+    year: fmt({ year: 'numeric' }),
+    full: fmt({ weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }),
+    /** `Dec 4`. */
+    short: fmt({ month: 'short', day: 'numeric' }),
+    /** `Fri 4`. */
+    weekdayDay: fmt({ weekday: 'short', day: 'numeric' }),
+    /** `9:30 AM`. */
+    time: fmt({ hour: 'numeric', minute: '2-digit' }),
+    /** `9 AM`. */
+    hour: fmt({ hour: 'numeric' }),
+    /** `Dec 1 – 7, 2026`, as short as the two days allow. */
+    range: (from: number, to: number) => range.formatRange(from, to),
+  };
+}
+export type CalendarText = ReturnType<typeof textFor>;
