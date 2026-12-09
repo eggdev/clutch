@@ -64,22 +64,23 @@ Live samples are at `/gallery` in development.
 
 Product code composes from the left column, never the right. An `ix-*` module on the right is template inventory. The others stay in the system.
 
-| Use                     | Not in product code                   |
-| ----------------------- | ------------------------------------- |
-| `Dialog`                | `IxModal`                             |
-| `DropdownMenu`          | `IxDropdown`, `Menu`, `GooeyDropdown` |
-| `Tabs`                  | `IxTabs`, `TabsSubtle`                |
-| `TextArea`              | `Textarea`                            |
-| `EmptyState`            | `Empty`                               |
-| `Toast`                 | `Sonner`                              |
-| `Button` with `loading` | `IxLoadingButton`                     |
-| `Drawer`                | `IxDrawer`                            |
-| `Popover`               | `IxPopover`                           |
-| `Accordion`             | `IxAccordion`                         |
-| `Pagination`            | `IxPagination`                        |
-| `InputOTP`              | `IxOtpInput`                          |
-| `Command`               | `IxCommandPalette`                    |
-| `ContextMenu`           | `IxContextMenu`                       |
+| Use                     | Not in product code     |
+| ----------------------- | ----------------------- |
+| `Dialog`                | `IxModal`               |
+| `DropdownMenu`          | `Menu`, `GooeyDropdown` |
+| `Select`                | `IxDropdown`            |
+| `Tabs`                  | `IxTabs`, `TabsSubtle`  |
+| `TextArea`              | `Textarea`              |
+| `EmptyState`            | `Empty`                 |
+| `Toast`                 | `Sonner`                |
+| `Button` with `loading` | `IxLoadingButton`       |
+| `Sheet`                 | `IxDrawer`              |
+| `Popover`               | `IxPopover`             |
+| `Accordion`             | `IxAccordion`           |
+| `Pagination`            | `IxPagination`          |
+| `InputOTP`              | `IxOtpInput`            |
+| `Command`               | `IxCommandPalette`      |
+| `ContextMenu`           | `IxContextMenu`         |
 
 ## Inventory
 
