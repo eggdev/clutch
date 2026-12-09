@@ -93,6 +93,8 @@
     "tools/native-styles.ts",
     "tools/style-tokens.ts",
     "tools/guidance-structure.ts",
+    "docs/design/ux.md",
+    "docs/principles/product-bar.md",
     "packages/design-system/ui/theme.css",
     "lemmascript.json",
     "LemmaScript-files.txt"
@@ -115,8 +117,6 @@
     "docs/principles/index.md": "check-docs-claims reads its Held by column to check that each principle page has a row and that each name in a cell exists. The column describes checks, and it sets no rule.",
     "packages/design-system/ui/native-tokens.ts": "Generated palette values, checked against theme.css; defines no independent rule.",
     "packages/design-system/ui/options.ts": "Shared design-system component options contract checked by tools/check-design-system.ts; defines no guardrail rule.",
-    "docs/design/ux.md": "check-structure reads its section headings and its kickoff slots, as tools/guidance-structure.ts says. It sets no check rule. The page itself says that its intent changes only with the owner's word.",
-    "docs/principles/product-bar.md": "check-structure checks that it exists and that the principles index lists it. It sets no check rule.",
     "DESIGN.md": "check-structure checks that the root AGENTS.md links it, and never reads it. It sets no check rule."
   }
 }
