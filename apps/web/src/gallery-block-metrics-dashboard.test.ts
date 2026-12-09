@@ -62,6 +62,12 @@ test('web metrics dashboard shows loading, an error that retries and an empty st
       expect(play.root.text()).toContain('Loading');
       expect(play.root.text()).toContain('Could not load the figures. Try again.');
       expect(play.root.text()).toContain('No figures yet');
+      // Every frame, with figures or not, shows the caller's range: 30 days.
+      const chosen = play.root
+        .all(HtmlLocator.role('radio', { name: /days/u }))
+        .filter((node) => node.attrs?.['aria-checked'] === 'true')
+        .map((node) => Locator.textOf(node));
+      expect(chosen).toEqual(['30 days', '30 days', '30 days', '30 days']);
 
       yield* play.click(HtmlLocator.role('button', { name: 'Retry' }));
       yield* wait;

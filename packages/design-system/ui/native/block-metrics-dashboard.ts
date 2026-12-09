@@ -277,7 +277,7 @@ const Control = Native.component({ ...blockMetricsDashboardSpec, reads: nativeTh
                 key: 'metrics-dashboard-range',
                 label: labels.range,
                 options: p.ranges,
-                value: view?.range ?? model.range,
+                value: p.range ?? model.range,
                 onChange: (r) => Message.PickedRange({ range: r }),
               }),
           ),
