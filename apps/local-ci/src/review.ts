@@ -7,7 +7,7 @@ import type { AgentReviewConfig } from '@/config';
 import { paths } from '@/config';
 import { api } from '@/github';
 import type { Outcome, Pull, Target } from '@/plan';
-import { agentCommand, reviewLog, reviewReason, runAgent } from '@/review-agent';
+import { agentCommand, reviewDetail, reviewLog, reviewReason, runAgent } from '@/review-agent';
 import type { Review } from '@/review-format';
 import { renderReview } from '@/review-format';
 import { craftPrompt, fetchRef, prepareScreens } from '@/review-screens';
@@ -269,7 +269,7 @@ export async function runReview(request: {
     };
   } catch (error) {
     const reason = reviewReason(error);
-    await reviewLog(logFile, reason);
+    await reviewLog(logFile, reason, reviewDetail(error));
     return { state: 'error', description: reason, ...(signal.aborted ? { cancelled: true } : {}) };
   } finally {
     await rm(work, { recursive: true, force: true });
