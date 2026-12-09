@@ -18,11 +18,6 @@ export const blockLoginWeb = stylex.create({
     fontFamily: font.sans,
   },
 
-
-
-
-
-
   columnWrap: {
     display: 'flex',
     justifyContent: 'center',
@@ -124,7 +119,6 @@ export const blockLoginWeb = stylex.create({
     fontSize: text12,
     color: color.successFg,
   },
-
 
   codeFooter: {
     marginTop: space[5],
