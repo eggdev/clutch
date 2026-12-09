@@ -65,6 +65,7 @@ Load only the file your current task needs:
 | Menus and popovers                    | [docs/design/menus-and-popovers.md](./docs/design/menus-and-popovers.md)                 | Adding a menu, a popover, a tooltip or a hover card                   |
 | Feedback: loading, empty, error       | [docs/design/feedback.md](./docs/design/feedback.md)                                     | Designing a loading, empty, error or success state                    |
 | Lists, tables, badges and data        | [docs/design/data-display.md](./docs/design/data-display.md)                             | Showing rows, columns, counts, statuses or metrics                    |
+| Tables                                | [docs/design/tables.md](./docs/design/tables.md)                                         | Showing rows compared in columns, sorted, filtered or paged           |
 | Boards                                | [docs/design/boards.md](./docs/design/boards.md)                                         | Showing cards that move between columns, such as a status board       |
 | Layout, shell and surfaces            | [docs/design/layout-and-shell.md](./docs/design/layout-and-shell.md)                     | Designing a new screen, a section, a card or a page frame             |
 | Navigation and tabs                   | [docs/design/navigation.md](./docs/design/navigation.md)                                 | Adding a destination, tabs, filters or a breadcrumb                   |
