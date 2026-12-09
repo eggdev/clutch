@@ -10,7 +10,7 @@ import { Subscription, UiSchema } from 'effect/ui';
  * out a step at a time. Each host mounts it with its own component, as
  * docs/contributing/architecture/component-contract.md#the-gallery-simulator shows.
  */
-export type Answer<Data, Intent> = {
+type Answer<Data, Intent> = {
   /** The data once the server has answered. */
   readonly data: Data;
   /** One more intent to answer after its own delay: the next chunk of a stream, the next step of a run. */
