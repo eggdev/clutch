@@ -8,7 +8,6 @@ import { Html } from 'effect/ui/html';
 import { HtmlLocator, HtmlPlay } from 'effect/ui/html/testing';
 import { Locator, TestHost } from 'effect/ui/testing';
 
-import { galleryDisclosures } from '@/src/gallery-disclosures';
 import { galleryOverlays } from '@/src/gallery-overlays';
 import { galleryPopovers } from '@/src/gallery-popovers';
 import { gallerySamples } from '@/src/gallery-samples';
@@ -74,24 +73,6 @@ test('a dialog that is not dismissible ignores the backdrop and closes from its 
       yield* play.click(button(copy.save));
       yield* play.expect(HtmlLocator.role('dialog', { name: copy.renameTitle })).toBeAbsent();
       expect(play.root.text()).toContain(copy.saved);
-    }),
-  ));
-
-test('an accordion at heading level 2 puts each trigger in an h2 with its meta', () =>
-  run(
-    Effect.gen(function* () {
-      const play = yield* HtmlPlay.make(
-        page('AccordionLevelTest', (h) => galleryDisclosures(h).accordion()),
-        {},
-      );
-      const meta = play.root.get(Locator.text('12 files'));
-      const source = Locator.all(play.root.container, Locator.tag('button')).find((node) =>
-        Locator.textOf(node).startsWith('Source'),
-      );
-      expect(source?.parent?.tag).toBe('h2');
-      expect(Locator.textOf(source ?? meta)).toContain('12 files');
-      const before = play.root.get(button('Is it accessible?'));
-      expect(before.parent?.tag).toBe('h3');
     }),
   ));
 

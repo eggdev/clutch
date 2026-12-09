@@ -4828,7 +4828,6 @@
     }
   },
   "metas": {
-    "packages/design-system/ui/accordion": [{ "component": "Accordion", "instead": [] }],
     "packages/design-system/ui/button": [
       {
         "component": "Button",

@@ -36,21 +36,6 @@ export const disclosure = stylex.create({
   },
   rotated: { transform: 'rotate(180deg)' },
   chevronMuted: { color: color.fgMuted },
-  /** A trigger's `meta` note and its chevron, at the end of the row. */
-  end: {
-    display: 'flex',
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space[3],
-    flexShrink: 0,
-  },
-  meta: {
-    color: color.fgMuted,
-    fontFamily: font.sans,
-    fontWeight: weight.normal,
-    fontSize: 'calc(var(--spacing) * 3.5)',
-    lineHeight: space[5],
-  },
   // Bordered: each item is its own rounded box with side padding.
   itemBordered: {
     borderWidth: 1,
