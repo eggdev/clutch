@@ -135,14 +135,7 @@
     "@repo/design-system/ui/native/alert-dialog": {
       "module": "packages/design-system/ui/alert-dialog",
       "host": "native",
-      "components": {
-        "AlertDialog": [
-          { "prop": "container", "values": ["viewport", "parent"] },
-          { "prop": "dismissible", "values": [] }
-        ],
-        "AlertDialogHeader": [],
-        "AlertDialogFooter": []
-      }
+      "components": { "AlertDialog": [], "AlertDialogHeader": [], "AlertDialogFooter": [] }
     },
     "@repo/design-system/ui/native/animated-signature": {
       "module": "packages/design-system/ui/animated-signature",
@@ -743,14 +736,7 @@
     "@repo/design-system/ui/native/block-two-factor-setup": {
       "module": "packages/design-system/ui/block-two-factor-setup",
       "host": "native",
-      "components": {
-        "BlockTwoFactorSetup": [
-          { "prop": "codeStatus", "values": ["idle", "error", "success"] },
-          { "prop": "verifyPending", "values": [] },
-          { "prop": "enabled", "values": [] },
-          { "prop": "enablePending", "values": [] }
-        ]
-      }
+      "components": { "BlockTwoFactorSetup": [] }
     },
     "@repo/design-system/ui/native/block-uptime-status": {
       "module": "packages/design-system/ui/block-uptime-status",
@@ -813,8 +799,18 @@
           { "prop": "size", "values": ["sm", "default", "lg", "icon", "icon-sm"] },
           {
             "prop": "variant",
-            "values": ["primary", "secondary", "outline", "destructive", "ghost", "link"]
+            "values": [
+              "default",
+              "primary",
+              "secondary",
+              "outline",
+              "destructive",
+              "danger",
+              "ghost",
+              "link"
+            ]
           },
+          { "prop": "primary", "values": [] },
           { "prop": "small", "values": [] }
         ]
       }
@@ -1058,10 +1054,10 @@
       "host": "native",
       "components": {
         "Drawer": [
-          { "prop": "container", "values": ["viewport", "parent"] },
           { "prop": "direction", "values": ["top", "right", "bottom", "left"] },
           { "prop": "dismissible", "values": [] },
-          { "prop": "handleOnly", "values": [] }
+          { "prop": "handleOnly", "values": [] },
+          { "prop": "snapToSequentialPoint", "values": [] }
         ],
         "DrawerHeader": [],
         "DrawerFooter": []
@@ -1075,22 +1071,12 @@
     "@repo/design-system/ui/native/empty": {
       "module": "packages/design-system/ui/empty",
       "host": "native",
-      "components": {
-        "Empty": [
-          { "prop": "tone", "values": ["neutral", "error"] },
-          { "prop": "headingLevel", "values": ["2", "3", "4"] }
-        ]
-      }
+      "components": { "Empty": [] }
     },
     "@repo/design-system/ui/native/empty-state": {
       "module": "packages/design-system/ui/empty-state",
       "host": "native",
-      "components": {
-        "EmptyState": [
-          { "prop": "tone", "values": ["neutral", "error"] },
-          { "prop": "headingLevel", "values": ["2", "3", "4"] }
-        ]
-      }
+      "components": { "EmptyState": [] }
     },
     "@repo/design-system/ui/native/event-calendar": {
       "module": "packages/design-system/ui/event-calendar",
@@ -1837,6 +1823,7 @@
       "module": "packages/design-system/ui/pagination",
       "host": "native",
       "components": {
+        "Pagination": [],
         "PaginationContent": [],
         "PaginationItem": [],
         "PaginationLink": [
@@ -1851,8 +1838,7 @@
           { "prop": "size", "values": ["sm", "default", "lg", "icon", "icon-sm"] },
           { "prop": "isActive", "values": [] }
         ],
-        "PaginationEllipsis": [],
-        "Pagination": []
+        "PaginationEllipsis": []
       }
     },
     "@repo/design-system/ui/native/password-input": {
@@ -1873,7 +1859,12 @@
     "@repo/design-system/ui/native/pipeline-board": {
       "module": "packages/design-system/ui/pipeline-board",
       "host": "native",
-      "components": { "PipelineBoard": [{ "prop": "defaultView", "values": ["kanban", "list"] }] }
+      "components": {
+        "PipelineBoard": [
+          { "prop": "defaultView", "values": ["kanban", "list"] },
+          { "prop": "status", "values": ["ready", "loading", "error"] }
+        ]
+      }
     },
     "@repo/design-system/ui/native/popover": {
       "module": "packages/design-system/ui/popover",
@@ -2025,14 +2016,7 @@
     "@repo/design-system/ui/native/sheet": {
       "module": "packages/design-system/ui/sheet",
       "host": "native",
-      "components": {
-        "Sheet": [
-          { "prop": "container", "values": ["viewport", "parent"] },
-          { "prop": "dismissible", "values": [] }
-        ],
-        "SheetHeader": [],
-        "SheetFooter": []
-      }
+      "components": { "Sheet": [], "SheetHeader": [], "SheetFooter": [] }
     },
     "@repo/design-system/ui/native/shimmering-text": {
       "module": "packages/design-system/ui/shimmering-text",
@@ -2291,7 +2275,7 @@
     "@repo/design-system/ui/native/textarea": {
       "module": "packages/design-system/ui/textarea",
       "host": "native",
-      "components": { "Textarea": [{ "prop": "mono", "values": [] }] }
+      "components": { "Textarea": [{ "prop": "size", "values": ["default", "sm"] }] }
     },
     "@repo/design-system/ui/native/theme": {
       "module": "packages/design-system/ui/theme",
@@ -2355,30 +2339,14 @@
         "Toast": [
           { "prop": "variant", "values": ["default", "destructive"] },
           { "prop": "swipeDirection", "values": ["up", "down", "left", "right"] },
-          { "prop": "type", "values": ["foreground", "background"] },
-          { "prop": "error", "values": [] }
+          { "prop": "type", "values": ["foreground", "background"] }
         ]
       }
     },
     "@repo/design-system/ui/native/toaster": {
       "module": "packages/design-system/ui/toaster",
       "host": "native",
-      "components": {
-        "Toaster": [
-          {
-            "prop": "position",
-            "values": [
-              "top-left",
-              "top-center",
-              "top-right",
-              "bottom-left",
-              "bottom-center",
-              "bottom-right"
-            ]
-          },
-          { "prop": "expand", "values": [] }
-        ]
-      }
+      "components": { "Toaster": [] }
     },
     "@repo/design-system/ui/native/toggle": {
       "module": "packages/design-system/ui/toggle",
@@ -2591,14 +2559,7 @@
     "@repo/design-system/ui/web/alert-dialog": {
       "module": "packages/design-system/ui/alert-dialog",
       "host": "web",
-      "components": {
-        "AlertDialog": [
-          { "prop": "container", "values": ["viewport", "parent"] },
-          { "prop": "dismissible", "values": [] }
-        ],
-        "AlertDialogHeader": [],
-        "AlertDialogFooter": []
-      }
+      "components": { "AlertDialog": [], "AlertDialogHeader": [], "AlertDialogFooter": [] }
     },
     "@repo/design-system/ui/web/animated-signature": {
       "module": "packages/design-system/ui/animated-signature",
@@ -3199,14 +3160,7 @@
     "@repo/design-system/ui/web/block-two-factor-setup": {
       "module": "packages/design-system/ui/block-two-factor-setup",
       "host": "web",
-      "components": {
-        "BlockTwoFactorSetup": [
-          { "prop": "codeStatus", "values": ["idle", "error", "success"] },
-          { "prop": "verifyPending", "values": [] },
-          { "prop": "enabled", "values": [] },
-          { "prop": "enablePending", "values": [] }
-        ]
-      }
+      "components": { "BlockTwoFactorSetup": [] }
     },
     "@repo/design-system/ui/web/block-uptime-status": {
       "module": "packages/design-system/ui/block-uptime-status",
@@ -3269,8 +3223,18 @@
           { "prop": "size", "values": ["sm", "default", "lg", "icon", "icon-sm"] },
           {
             "prop": "variant",
-            "values": ["primary", "secondary", "outline", "destructive", "ghost", "link"]
+            "values": [
+              "default",
+              "primary",
+              "secondary",
+              "outline",
+              "destructive",
+              "danger",
+              "ghost",
+              "link"
+            ]
           },
+          { "prop": "primary", "values": [] },
           { "prop": "small", "values": [] }
         ]
       }
@@ -3514,10 +3478,10 @@
       "host": "web",
       "components": {
         "Drawer": [
-          { "prop": "container", "values": ["viewport", "parent"] },
           { "prop": "direction", "values": ["top", "right", "bottom", "left"] },
           { "prop": "dismissible", "values": [] },
-          { "prop": "handleOnly", "values": [] }
+          { "prop": "handleOnly", "values": [] },
+          { "prop": "snapToSequentialPoint", "values": [] }
         ],
         "DrawerHeader": [],
         "DrawerFooter": []
@@ -3531,22 +3495,12 @@
     "@repo/design-system/ui/web/empty": {
       "module": "packages/design-system/ui/empty",
       "host": "web",
-      "components": {
-        "Empty": [
-          { "prop": "tone", "values": ["neutral", "error"] },
-          { "prop": "headingLevel", "values": ["2", "3", "4"] }
-        ]
-      }
+      "components": { "Empty": [] }
     },
     "@repo/design-system/ui/web/empty-state": {
       "module": "packages/design-system/ui/empty-state",
       "host": "web",
-      "components": {
-        "EmptyState": [
-          { "prop": "tone", "values": ["neutral", "error"] },
-          { "prop": "headingLevel", "values": ["2", "3", "4"] }
-        ]
-      }
+      "components": { "EmptyState": [] }
     },
     "@repo/design-system/ui/web/event-calendar": {
       "module": "packages/design-system/ui/event-calendar",
@@ -4284,6 +4238,7 @@
       "module": "packages/design-system/ui/pagination",
       "host": "web",
       "components": {
+        "Pagination": [],
         "PaginationContent": [],
         "PaginationItem": [],
         "PaginationLink": [
@@ -4298,8 +4253,7 @@
           { "prop": "size", "values": ["sm", "default", "lg", "icon", "icon-sm"] },
           { "prop": "isActive", "values": [] }
         ],
-        "PaginationEllipsis": [],
-        "Pagination": []
+        "PaginationEllipsis": []
       }
     },
     "@repo/design-system/ui/web/password-input": {
@@ -4320,7 +4274,12 @@
     "@repo/design-system/ui/web/pipeline-board": {
       "module": "packages/design-system/ui/pipeline-board",
       "host": "web",
-      "components": { "PipelineBoard": [{ "prop": "defaultView", "values": ["kanban", "list"] }] }
+      "components": {
+        "PipelineBoard": [
+          { "prop": "defaultView", "values": ["kanban", "list"] },
+          { "prop": "status", "values": ["ready", "loading", "error"] }
+        ]
+      }
     },
     "@repo/design-system/ui/web/popover": {
       "module": "packages/design-system/ui/popover",
@@ -4472,14 +4431,7 @@
     "@repo/design-system/ui/web/sheet": {
       "module": "packages/design-system/ui/sheet",
       "host": "web",
-      "components": {
-        "Sheet": [
-          { "prop": "container", "values": ["viewport", "parent"] },
-          { "prop": "dismissible", "values": [] }
-        ],
-        "SheetHeader": [],
-        "SheetFooter": []
-      }
+      "components": { "Sheet": [], "SheetHeader": [], "SheetFooter": [] }
     },
     "@repo/design-system/ui/web/shimmering-text": {
       "module": "packages/design-system/ui/shimmering-text",
@@ -4738,7 +4690,7 @@
     "@repo/design-system/ui/web/textarea": {
       "module": "packages/design-system/ui/textarea",
       "host": "web",
-      "components": { "Textarea": [{ "prop": "mono", "values": [] }] }
+      "components": { "Textarea": [{ "prop": "size", "values": ["default", "sm"] }] }
     },
     "@repo/design-system/ui/web/thinking-indicator": {
       "module": "packages/design-system/ui/thinking-indicator",
@@ -4797,30 +4749,14 @@
         "Toast": [
           { "prop": "variant", "values": ["default", "destructive"] },
           { "prop": "swipeDirection", "values": ["up", "down", "left", "right"] },
-          { "prop": "type", "values": ["foreground", "background"] },
-          { "prop": "error", "values": [] }
+          { "prop": "type", "values": ["foreground", "background"] }
         ]
       }
     },
     "@repo/design-system/ui/web/toaster": {
       "module": "packages/design-system/ui/toaster",
       "host": "web",
-      "components": {
-        "Toaster": [
-          {
-            "prop": "position",
-            "values": [
-              "top-left",
-              "top-center",
-              "top-right",
-              "bottom-left",
-              "bottom-center",
-              "bottom-right"
-            ]
-          },
-          { "prop": "expand", "values": [] }
-        ]
-      }
+      "components": { "Toaster": [] }
     },
     "@repo/design-system/ui/web/toggle": {
       "module": "packages/design-system/ui/toggle",
@@ -4902,39 +4838,27 @@
     }
   },
   "metas": {
-    "packages/design-system/ui/block-budget-variance": [
-      { "component": "BlockBudgetVariance", "instead": [] }
-    ],
-    "packages/design-system/ui/block-range-picker": [
-      { "component": "BlockRangePicker", "instead": [] }
-    ],
-    "packages/design-system/ui/block-two-factor-setup": [
-      { "component": "BlockTwoFactorSetup", "instead": [] }
-    ],
     "packages/design-system/ui/button": [
       {
         "component": "Button",
-        "instead": ["a link (Button with an h.a element and an href) or SidebarItem"],
-        "limits": { "maxPerView": { "prop": "variant", "value": "primary", "max": 1 } },
+        "instead": [],
+        "limits": {
+          "maxPerView": {
+            "prop": "variant",
+            "value": ["primary", "default"],
+            "or": [{ "prop": "primary", "value": true }],
+            "max": 1
+          }
+        },
         "replaces": ["button"]
       }
     ],
     "packages/design-system/ui/dialog": [{ "component": "Dialog", "instead": [] }],
-    "packages/design-system/ui/empty": [{ "component": "Empty", "instead": ["EmptyState"] }],
-    "packages/design-system/ui/empty-state": [{ "component": "EmptyState", "instead": [] }],
     "packages/design-system/ui/input-otp": [{ "component": "InputOTP", "instead": [] }],
     "packages/design-system/ui/kanban": [{ "component": "Kanban", "instead": [] }],
-    "packages/design-system/ui/pagination": [{ "component": "Pagination", "instead": [] }],
+    "packages/design-system/ui/pipeline-board": [{ "component": "PipelineBoard", "instead": [] }],
     "packages/design-system/ui/popover": [{ "component": "Popover", "instead": [] }],
-    "packages/design-system/ui/select": [{ "component": "Select", "instead": [] }],
-    "packages/design-system/ui/sheet": [{ "component": "Sheet", "instead": [] }],
     "packages/design-system/ui/skeleton": [{ "component": "Skeleton", "instead": ["Button"] }],
-    "packages/design-system/ui/sonner": [
-      {
-        "component": "Sonner",
-        "instead": ["Toaster and toast.success, toast.error or toast.promise"]
-      }
-    ],
     "packages/design-system/ui/text-area": [
       {
         "component": "TextArea",
@@ -4942,8 +4866,6 @@
         "replaces": ["textarea"]
       }
     ],
-    "packages/design-system/ui/textarea": [{ "component": "Textarea", "instead": ["TextArea"] }],
-    "packages/design-system/ui/toast": [{ "component": "Toast", "instead": [] }],
-    "packages/design-system/ui/toaster": [{ "component": "Toaster", "instead": [] }]
+    "packages/design-system/ui/textarea": [{ "component": "Textarea", "instead": ["TextArea"] }]
   }
 }

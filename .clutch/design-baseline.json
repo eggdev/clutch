@@ -4191,9 +4191,6 @@
     "packages/design-system/ui/web/pie-chart.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/pie-chart.meta.ts": 1 }
     },
-    "packages/design-system/ui/web/pipeline-board.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/pipeline-board.meta.ts": 1 }
-    },
     "packages/design-system/ui/web/progress.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/progress.meta.ts": 1 }
     },

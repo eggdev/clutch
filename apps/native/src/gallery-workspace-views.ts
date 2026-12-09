@@ -2,12 +2,7 @@ import type { DataGridColumn, DataGridRow } from '@repo/design-system/ui/data-gr
 import { sampleFilterFields } from '@repo/design-system/ui/filter-builder-options';
 import { DataGrid } from '@repo/design-system/ui/native/data-grid';
 import { FilterBuilder } from '@repo/design-system/ui/native/filter-builder';
-import { PipelineBoard } from '@repo/design-system/ui/native/pipeline-board';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import {
-  samplePipelineCards,
-  samplePipelineStages,
-} from '@repo/design-system/ui/pipeline-board-options';
 
 const columns: ReadonlyArray<DataGridColumn> = [
   { id: 'name', label: 'Name', kind: 'stack', secondary: 'email', sortable: true, width: 370 },
@@ -59,14 +54,6 @@ export function galleryWorkspaceViews<M>(h: ThemedH<M>) {
           { field: 'status', operator: 'any_of', values: ['in-progress', 'in-review'] },
           { field: 'priority', operator: 'any_of', values: ['urgent'] },
         ],
-      }),
-    'pipeline-board': () =>
-      PipelineBoard(h, {
-        key: 'workspace-pipeline-board',
-        title: 'Sales pipeline',
-        description: 'Move cards between stages with the arrows on each card.',
-        stages: samplePipelineStages,
-        cards: samplePipelineCards,
       }),
   };
 }
