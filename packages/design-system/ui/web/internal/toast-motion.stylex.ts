@@ -14,6 +14,8 @@ const exit = stylex.keyframes({
 });
 
 const tablet = '@media (min-width: 640px)';
+/** A collapsed stack spreads on hover, so it collapses only where a pointer can hover. */
+const hoverable = '@media (min-width: 640px) and (hover: hover)';
 const wide = '@media (min-width: 768px)';
 const reduced = '@media (prefers-reduced-motion: reduce)';
 const hover = '@media (hover: hover)';
@@ -154,39 +156,47 @@ export const toastWeb = stylex.create({
     flexDirection: { default: null, [tablet]: 'column-reverse' },
   },
   /**
-   * A collapsed stack, from a tablet up: every toast in one grid cell, the
-   * newest in front. A phone has no hover to spread it, so its toasts stay a
-   * list, each one readable with its action.
+   * A collapsed stack, where a pointer can hover: every toast in one grid
+   * cell, the newest in front. A touch screen has no hover to spread it, so
+   * its toasts stay a list, each one readable with its action.
    */
   stacked: {
-    display: { default: null, [tablet]: 'grid' },
-    alignItems: { default: null, [tablet]: 'end' },
+    display: { default: null, [hoverable]: 'grid' },
+    alignItems: { default: null, [hoverable]: 'end' },
   },
-  stackedTop: { alignItems: { default: null, [tablet]: 'start' } },
-  inStack: { gridArea: { default: null, [tablet]: '1 / 1' } },
+  stackedTop: { alignItems: { default: null, [hoverable]: 'start' } },
+  inStack: { gridArea: { default: null, [hoverable]: '1 / 1' } },
   front: { zIndex: 3 },
   /** The toasts behind the newest peek out by 10px each and shrink by 5%. */
   behind1: {
     zIndex: 2,
-    transform: { default: null, [tablet]: 'translateY(calc(var(--spacing) * -2.5)) scale(0.95)' },
+    // A card behind peeks out by its edge only: clipped to a short toast's height.
+    maxHeight: { default: null, [hoverable]: 'calc(var(--spacing) * 16)' },
+    overflow: { default: null, [hoverable]: 'hidden' },
+    transform: {
+      default: null,
+      [hoverable]: 'translateY(calc(var(--spacing) * -2.5)) scale(0.95)',
+    },
   },
   behind2: {
     zIndex: 1,
-    transform: { default: null, [tablet]: 'translateY(calc(var(--spacing) * -5)) scale(0.9)' },
+    maxHeight: { default: null, [hoverable]: 'calc(var(--spacing) * 16)' },
+    overflow: { default: null, [hoverable]: 'hidden' },
+    transform: { default: null, [hoverable]: 'translateY(calc(var(--spacing) * -5)) scale(0.9)' },
   },
   behind1Top: {
-    transform: { default: null, [tablet]: 'translateY(calc(var(--spacing) * 2.5)) scale(0.95)' },
+    transform: { default: null, [hoverable]: 'translateY(calc(var(--spacing) * 2.5)) scale(0.95)' },
   },
   behind2Top: {
-    transform: { default: null, [tablet]: 'translateY(calc(var(--spacing) * 5)) scale(0.9)' },
+    transform: { default: null, [hoverable]: 'translateY(calc(var(--spacing) * 5)) scale(0.9)' },
   },
   /** Past the third, a collapsed stack shows no more cards, so none paints over another. */
   beyond: {
-    opacity: { default: null, [tablet]: 0 },
-    pointerEvents: { default: null, [tablet]: 'none' },
+    opacity: { default: null, [hoverable]: 0 },
+    pointerEvents: { default: null, [hoverable]: 'none' },
   },
-  /** A toast behind the newest hides its text, so the stack reads as one card. */
-  muted: { opacity: { default: null, [tablet]: { default: 0.6, [reduced]: 1 } } },
+  /** A toast behind the newest fades, so the stack reads as one card; it spreads to be read. */
+  muted: { opacity: { default: null, [hoverable]: { default: 0.6, [reduced]: 1 } } },
   hidden: {
     position: 'fixed',
     border: 0,

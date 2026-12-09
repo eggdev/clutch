@@ -55,14 +55,20 @@ const toned =
   <H = never, P = never>(props: ToastInput<H, P>) =>
     show<H, P>({ ...props, tone, ...(tone === 'loading' ? { duration: Infinity } : {}) });
 
-/** Turns the loading toast into the success or the error toast once the task settles. */
+/**
+ * Replaces the loading toast with the success or the error toast once the
+ * task settles. The result is a toast of its own, so it shows even when the
+ * user closed the loading toast or a newer toast pushed it out of the stack.
+ */
 async function settleToast<T, H, P>(
   task: Promise<T>,
   messages: ToastPromiseInput<T, H, P>,
   shown: ReturnType<typeof show<H, P>>,
 ) {
-  const settle = (tone: ToastTone, next: ToastInput<H, P>) =>
-    shown.update({ duration: undefined, ...next, tone });
+  const settle = (tone: ToastTone, next: ToastInput<H, P>) => {
+    shown.dismiss();
+    return show<H, P>({ ...next, tone });
+  };
   try {
     const value = await task;
     settle(

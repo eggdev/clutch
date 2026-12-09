@@ -4,7 +4,7 @@ export const toastToneCopy = {
   failed: { title: 'Preview not made', description: 'The file is shared; it shows without one.' },
   uploading: { title: 'Uploading report.pdf' },
   uploaded: (name: string) => ({ title: `${name} uploaded`, description: 'Shared with the team.' }),
-  refused: { title: 'Upload paused', description: 'It goes on when the connection is back.' },
+  refused: { title: 'report.pdf not uploaded', description: 'It stays in your list to try again.' },
 };
 
 /** A gallery simulator: an upload that settles after a second and a half. */
