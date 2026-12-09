@@ -73,5 +73,11 @@ test('web market terminal shows loading, an error that retries, and an empty sta
       yield* TestClock.adjust('700 millis');
       yield* TestHost.settle;
       expect(play.root.all(button('Place buy order')).length).toBe(2);
+      // Each ticket's Shares label names its own input.
+      const ids = play.root
+        .all(HtmlLocator.role('textbox', { name: 'Shares' }))
+        .map((node) => node.attrs?.['id']);
+      expect(ids).toHaveLength(2);
+      expect(new Set(ids).size).toBe(2);
     }),
   ));

@@ -38,6 +38,9 @@ export function renderOrderTicket(
   },
 ) {
   const { words } = args;
+  // Ids from the component, so two terminals on one page keep their labels apart.
+  const sharesId = h.id('market-shares');
+  const priceId = h.id('market-price');
   return [
     h.form
       .key('order-form')
@@ -68,10 +71,10 @@ export function renderOrderTicket(
         ),
         h.div.class(css(web.orderGrid)).children(
           h.div.class(css(web.fieldCol)).children(
-            h.label.attr('for', 'market-shares').class(css(web.fieldLabel)).children(words.shares),
+            h.label.attr('for', sharesId).class(css(web.fieldLabel)).children(words.shares),
             Input(h, { className: css(web.orderInput) })
               .attrs({
-                id: 'market-shares',
+                id: sharesId,
                 type: 'text',
                 inputmode: 'numeric',
                 autocomplete: 'off',
@@ -82,13 +85,13 @@ export function renderOrderTicket(
           ),
           h.div.class(css(web.fieldCol)).children(
             h.label
-              .attr('for', 'market-price')
+              .attr('for', priceId)
               .class(css(web.fieldLabel))
               .children(args.kind === 'limit' ? words.limitPrice : words.marketPrice),
             args.kind === 'limit'
               ? Input(h, { className: css(web.orderInput) })
                   .attrs({
-                    id: 'market-price',
+                    id: priceId,
                     type: 'text',
                     inputmode: 'decimal',
                     autocomplete: 'off',
@@ -97,7 +100,7 @@ export function renderOrderTicket(
                   .value(args.limit)
                   .on('input', ({ value }) => Message.TypedLimit({ value }))
               : h.output
-                  .attr('id', 'market-price')
+                  .attr('id', priceId)
                   .class(css(web.marketOut))
                   .children(
                     RollingNumber(h, {
