@@ -90,7 +90,7 @@ test('an eased slide lands on its box, moves one way, and jumps with reduced mot
   expect(motion.run.between).toBeGreaterThan(0);
   expect(motion.run.durationMs).toBeGreaterThan(100);
   expect(motion.run.transitions).toBe(1);
-  expect(motion.reduced).toMatchObject({ between: 0, glideFrames: 0, to: 200, transitions: 0 });
+  expect(motion.reduced).toMatchObject({ between: 0, steps: 1, to: 200, transitions: 0 });
   // A jump lands between two frames, so it takes at most one frame.
   expect(motion.reduced.durationMs).toBeLessThan(20);
 }, 30_000);
@@ -106,7 +106,7 @@ test.each(['120ms', '200ms'])(
   'a speed of %s that ignores reduced motion fails with the fix',
   async (reduced) => {
     expect(await failure(page('ease-out', reduced))).toMatch(
-      /still animates with reduced motion \([1-9]\d* transitions, \d+ frames inside one move\)\. Zero its speed token/u,
+      /still animates with reduced motion \([1-9]\d* transitions, \d+ frames that moved\)\. Zero its speed token/u,
     );
   },
   30_000,
@@ -126,5 +126,5 @@ test('a resting box that settles before the jump still reads as a jump', async (
   const motion = await sheet(page('cubic-bezier(0.2, 0, 0, 1)', '0s'), true);
   expect(motion.reduced).toMatchObject({ from: 0, to: 200.3, transitions: 0 });
   expect(motion.reduced.between).toBeGreaterThan(0);
-  expect(motion.reduced.glideFrames).toBeLessThanOrEqual(1);
+  expect(motion.reduced.steps).toBe(2);
 }, 30_000);

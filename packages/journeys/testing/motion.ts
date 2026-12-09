@@ -14,10 +14,10 @@ type MotionRun = {
   frames: number;
   between: number;
   /**
-   * The most frames inside one move, where a move is a run of frames that each
-   * changed the box. A jump has 0. A state that lands across one frame boundary has 1.
+   * The frames that changed the box. A jump has 1. A layout that settles
+   * before the jump, or in its frame, adds 1.
    */
-  glideFrames: number;
+  steps: number;
   durationMs: number;
   from: number;
   to: number;
@@ -64,17 +64,12 @@ export function motionOf(
   const moved = frames.flatMap((frame, index) =>
     changed[index] ? [{ from: frames[index - 1]?.t ?? frame.t, to: frame.t }] : [],
   );
-  let [run, longest] = [0, 0];
-  for (const step of changed) {
-    run = step ? run + 1 : 0;
-    longest = Math.max(longest, run);
-  }
   // A press feedback travels about 1px, so any distinct value between the ends counts.
   const [lo, hi] = [Math.min(from, to) + 0.01, Math.max(from, to) - 0.01];
   return {
     frames: frames.length,
     between: values.filter((value) => value > lo && value < hi).length,
-    glideFrames: Math.max(0, longest - 1),
+    steps: moved.length,
     durationMs: round((moved.at(-1)?.to ?? 0) - (moved[0]?.from ?? 0)),
     from: round(from),
     to: round(to),
@@ -205,10 +200,10 @@ type MotionCase = {
 };
 
 /**
- * A run is instant when no geometry transition or animation ran, and no move
- * took more than the one frame that a state landing across a frame boundary can show.
+ * A run is instant when no geometry transition or animation ran, and the box
+ * changed on at most 2 frames: the jump, and a layout that settles around it.
  */
-const isInstant = (run: MotionRun) => run.transitions === 0 && run.glideFrames <= 1;
+const isInstant = (run: MotionRun) => run.transitions === 0 && run.steps <= 2;
 
 /** Each rule of `expectMotion` that `motion` breaks, as a sentence. */
 export function motionProblems({ name, axis, run, reduced }: Motion, instant = false) {
@@ -221,7 +216,7 @@ export function motionProblems({ name, axis, run, reduced }: Motion, instant = f
       isInstant(run) &&
       `${name} jumps from ${run.from} to ${run.to} on ${axis} with no animation.`,
     !isInstant(reduced) &&
-      `${name} still animates with reduced motion (${reduced.transitions} transitions, ${reduced.glideFrames} frames inside one move). Zero its speed token under prefers-reduced-motion.`,
+      `${name} still animates with reduced motion (${reduced.transitions} transitions, ${reduced.steps} frames that moved). Zero its speed token under prefers-reduced-motion.`,
   ].filter((problem): problem is string => typeof problem === 'string');
 }
 
