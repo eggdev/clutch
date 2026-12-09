@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.26.1 (2026-12-09)
+
+### Fixes and maintenance
+
+- refactor(design-system): env and webhook boxes move onto TextArea
+
 ## 2.26.0 (2026-12-09)
 
 ### Features

@@ -1556,7 +1556,6 @@
         "blockEnvVariablesWeb.editFieldCol.gap `6px`": 1,
         "blockEnvVariablesWeb.errorText.color `#f87171`": 1,
         "blockEnvVariablesWeb.fpChip.paddingBlock `2px`": 1,
-        "blockEnvVariablesWeb.importTextarea.height `10rem`": 1,
         "blockEnvVariablesWeb.linkBtn.textUnderlineOffset `4px`": 1,
         "blockEnvVariablesWeb.parsedList.maxHeight `10rem`": 1,
         "blockEnvVariablesWeb.searchWrap.width `14.5rem`": 1,
