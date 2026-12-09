@@ -25,7 +25,7 @@ export type ChartLabels = {
   readonly loading?: string;
   /** Spoken before the screen-reader data table. Default `Chart data`. */
   readonly table?: string;
-  /** The error state's sentence when the caller passes no `errorMessage`. Default `The chart did not load.` */
+  /** The error state's sentence when the caller passes no `errorMessage`. Default `The chart did not load. Try again in a moment.` */
   readonly error?: string;
   /** The table's category column. Default `Category`. */
   readonly category?: string;
