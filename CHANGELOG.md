@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.16.0 (2026-12-09)
+
+### Features
+
+- Teach `clutch doctor` the product and UX capabilities: ux_thesis, product_bar, screens_evidence, verification_enforced, copy_check, proposals_gate and design_metadata. A `yaml` detect rule takes an `in` list of the values that pass.
+
+## 2.15.0 (2026-12-09)
+
+### Features
+
+- Check in validate that AGENTS.md leads with the product links, the UX thesis keeps its sections, and the principles index lists the product bar.
+
 ## 2.14.0 (2026-12-09)
 
 ### Features

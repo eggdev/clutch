@@ -801,11 +801,15 @@ Each rule checks the files that git tracks. An untracked file never counts.
 | `script: <name>`                      | The root `package.json` has the script.                                   |
 | `target: <name>`                      | A `package.json` or `project.json` defines the Nx target.                 |
 | `workflow: { on, uses, run, pinned }` | One workflow file matches every given field.                              |
-| `yaml: { file, path }`                | The dotted path holds a value in the YAML or JSON file that is not empty. |
+| `yaml: { file, path, in }`            | The dotted path holds a value in the YAML or JSON file that is not empty. |
 | `remote: <probe>`                     | The GitHub setting holds. It is unknown without `--remote`.               |
 | `factory: agents`                     | Git tracks an `agents/*/agent.md` in the [factory tree](#factory) root.   |
 | `factory: check`                      | The factory tree has an agent and passes `clutch factory --check`.        |
 | `any` and `all`                       | They combine rules. An unknown rule inside `any` is skipped.              |
+
+A `yaml` rule with `in` passes only when the value at the path, or an item of
+a list there, is one of the listed values, such as
+`{ file: clutch.yaml, path: screens.gate, in: [observe, enforce] }`.
 
 The `remote: protected_main` probe passes when GitHub asks for pull requests
 and the `validate` check on the default branch. When

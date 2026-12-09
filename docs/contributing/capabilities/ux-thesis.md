@@ -1,0 +1,24 @@
+# UX thesis
+
+A UX thesis is one page that says how the product feels to use. It names the reference product, the job of each screen and the honest states. It also says what users never see, the voice, and when a visible change is done.
+
+## Why
+
+An agent with no written picture of the product builds a generic one. The page gives every agent the same picture before a visible change, so a screen does not drift from the product's intent. See [hold the product bar](../../principles/product-bar.md).
+
+## Detection
+
+`clutch doctor` reports this capability as present when git tracks `docs/design/ux.md` with its six sections in order. They are Reference product, Screens, Honest states, What users never see, Voice and copy, and Done. It is partial when the page exists without them. See the `ux_thesis` entry in [the registry](./registry.yaml).
+
+`check-structure` holds the same sections in `validate`, and fails on a kickoff slot in the page once `KICKOFF.md` is gone.
+
+## Adopt
+
+1. Copy `docs/design/ux.md` from the template.
+2. Run kickoff, or fill each kickoff slot by hand: the reference product, a row for each primary screen, the product's state ladder and its voice.
+3. Link the page from `AGENTS.md` above the process lines.
+4. Set `ux_thesis` to `adopted` in `clutch.yaml`.
+
+## Waive
+
+Set `ux_thesis` to `waived` in `clutch.yaml` with a reason. A waiver is reasonable when the repository has no user interface, such as a library or a service.

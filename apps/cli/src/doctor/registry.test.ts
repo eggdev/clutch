@@ -73,6 +73,24 @@ test('each bad rule names its path inside the entry', () => {
   ]);
 });
 
+/** The problems of an entry whose one detect rule is `yaml`. */
+const yamlProblems = (yaml: object) => problems([{ ...valid, detect: [{ yaml }] }]);
+
+test('a yaml rule takes an optional `in` list of plain values, and nothing else', () => {
+  expect(yamlProblems({ file: 'clutch.yaml', path: 'screens.gate' })).toEqual([]);
+  expect(
+    yamlProblems({ file: 'clutch.yaml', path: 'screens.gate', in: ['enforce', 1, true] }),
+  ).toEqual([]);
+  for (const bad of [
+    { file: 'clutch.yaml', path: 'screens.gate', in: [] },
+    { file: 'clutch.yaml', path: 'screens.gate', in: 'enforce' },
+    { file: 'clutch.yaml', path: 'screens.gate', in: [{ gate: 'enforce' }] },
+    { file: 'clutch.yaml', path: 'screens.gate', equals: 'enforce' },
+  ]) {
+    expect(yamlProblems(bad)).toEqual([['codeql_sast', 'detect[0].yaml']]);
+  }
+});
+
 test('a file without version 1 and a capabilities list is one error', () => {
   expect(validateRegistry({ capabilities: [] }).errors).toEqual([
     { id: '', field: '', message: 'Expected version: 1 and a capabilities list.' },

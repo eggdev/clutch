@@ -39,6 +39,12 @@ taste built into the materials, not from review alone.
 - **Machines hold the process.** `validate`, the merge gate and the deliver
   skill hold how work ships. Follow what they print. Because: attention spent
   on process is attention taken from the product.
+- **The guidance keeps its shape.** Root `AGENTS.md` links project intent,
+  the UX thesis, `DESIGN.md`, this page and the Add a feature recipe, with
+  the product links above the process lines. The UX thesis keeps its sections
+  in this order: Reference product, Screens, Honest states, What users never
+  see, Voice and copy, and Done. `check-structure` holds both. Because: a
+  guide that drifts stops being read before a change.
 
 ## Where each part lives
 
