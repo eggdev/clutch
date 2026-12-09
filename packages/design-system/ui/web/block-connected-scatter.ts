@@ -1,26 +1,9 @@
-import {
-  SCATTER_BAD,
-  SCATTER_CHANNEL_OPTIONS,
-  SCATTER_GOOD,
-  SCATTER_LAST,
-  SCATTER_MONTHS,
-  SCATTER_SKY,
-  SCATTER_TARGET_COST,
-  SCATTER_TARGET_MONTHS,
-  SCATTER_X,
-  SCATTER_Y,
-  SCATTER_ZONE_BG,
-  fmtDec,
-  fmtInt,
-  fmtUsd,
-  scatterCost,
-  scatterInTarget,
-  scatterPx,
-  scatterPy,
-} from '@repo/design-system/ui/block-connected-scatter-data';
+import { scatterCost } from '@repo/design-system/ui/block-connected-scatter-data';
 import type { BlockConnectedScatterOptions } from '@repo/design-system/ui/block-connected-scatter-options';
 import {
   BlockConnectedScatterMessage as Message,
+  blockConnectedScatterEmit,
+  blockConnectedScatterProps,
   blockConnectedScatterSpec,
   blockConnectedScatterState,
   blockConnectedScatterView,
@@ -29,6 +12,7 @@ import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
 import { BlockRangePicker } from '@repo/design-system/ui/web/block-range-picker';
 import { Button } from '@repo/design-system/ui/web/button';
 import { Icon } from '@repo/design-system/ui/web/icon';
+import { StatusBody } from '@repo/design-system/ui/web/internal/block-analytics';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { blockConnectedScatterWeb as web } from '@repo/design-system/ui/web/internal/block-connected-scatter.stylex';
 import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
@@ -43,21 +27,24 @@ const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undef
 const Control = Html.component(blockConnectedScatterSpec).make({
   ...blockConnectedScatterState,
   view: (h, model) => {
-    const { id, channel, rows, index, row, ok, points, monthLabel, description } =
-      blockConnectedScatterView(model);
+    const p = h.props;
+    const v = blockConnectedScatterView(p, model);
+    const { labels: words, id, rows, index, row, ok, points, monthLabel, description } = v;
+    const { px, py, fmtMoney, fmtInt, fmtDec } = v;
+    const titleId = h.id('connected-scatter-title');
 
     const pathD = (n: number) =>
       points
         .slice(0, n + 1)
-        .map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(3)} ${p.y.toFixed(3)}`)
+        .map((pt, i) => `${i === 0 ? 'M' : 'L'}${pt.x.toFixed(3)} ${pt.y.toFixed(3)}`)
         .join(' ');
 
-    const labelPill = (text: string, p: { readonly x: number; readonly y: number }, key: string) =>
+    const labelPill = (text: string, at: { readonly x: number; readonly y: number }, key: string) =>
       h.span
         .key(key)
         .attr('aria-hidden', 'true')
         .class(css(web.labelPill))
-        .style({ left: `${p.x}%`, top: `calc(${p.y}% + 10px)` })
+        .style({ left: `${at.x}%`, top: `calc(${at.y}% + 10px)` })
         .children(text);
 
     const stat = (label: string, value: string, key: string) =>
@@ -71,33 +58,50 @@ const Control = Html.component(blockConnectedScatterSpec).make({
         );
 
     const startPoint = points[0] ?? { x: 0, y: 0 };
-    const lastPoint = points[SCATTER_LAST] ?? startPoint;
+    const lastPoint = points[v.last] ?? startPoint;
     const currentPoint = points[index] ?? startPoint;
 
-    return h.section
-      .attr('aria-labelledby', 'connected-scatter-title')
-      .class(css(blockChrome.card))
-      .children(
-        h.div.class(css(blockChrome.header)).children(
-          h.div
-            .class(css(blockChrome.headerLead))
-            .children(
-              h.h2
-                .attr('id', 'connected-scatter-title')
-                .class(css(blockChrome.title))
-                .children('Cost of new clinics'),
-              h.p
-                .class(css(blockChrome.subtitle))
-                .children('Target: under $1,500, back in 12 months'),
-            ),
-          BlockRangePicker(h, {
-            key: 'connected-scatter-channel',
-            label: 'Channel',
-            options: SCATTER_CHANNEL_OPTIONS,
-            value: id,
-            onChange: (value) => Message.PickedChannel({ value }),
-          }),
+    const header = h.div.class(css(blockChrome.header)).children(
+      h.div
+        .class(css(blockChrome.headerLead))
+        .children(
+          h.h2.attr('id', titleId).class(css(blockChrome.title)).children(p.title),
+          p.subtitle === '' ? '' : h.p.class(css(blockChrome.subtitle)).children(p.subtitle),
         ),
+      p.channels.length > 1 &&
+        BlockRangePicker(h, {
+          key: 'connected-scatter-channel',
+          label: words.channel,
+          options: v.channelOptions,
+          value: id,
+          onChange: (value) => Message.PickedChannel({ value }),
+        }),
+    );
+    if (p.status !== 'ready' || v.isEmpty) {
+      return h.section
+        .attr('aria-labelledby', titleId)
+        .attr('aria-busy', p.status === 'loading' ? 'true' : 'false')
+        .class(css(blockChrome.card), p.className)
+        .children(
+          header,
+          StatusBody(h, {
+            status: p.status,
+            errorMessage: p.errorMessage,
+            retry: p.canRetry ? Message.Retried() : undefined,
+            empty: p.empty,
+            isEmpty: v.isEmpty,
+            labels: words,
+            rows: 6,
+            ready: () => h.div.key('none'),
+          }),
+        );
+    }
+
+    return h.section
+      .attr('aria-labelledby', titleId)
+      .class(css(blockChrome.card), p.className)
+      .children(
+        header,
         h.div
           .key('body')
           .class(css(web.body))
@@ -106,12 +110,12 @@ const Control = Html.component(blockConnectedScatterSpec).make({
               .key('chart')
               .class(css(web.chartCol))
               .children(
-                h.p.class(css(web.axisLabel)).children('Months to earn back'),
+                h.p.class(css(web.axisLabel)).children(words.months),
                 h.div
                   .class(css(web.plotRow))
                   .attrs({
                     role: 'img',
-                    'aria-label': `Cost per clinic against months to earn it back, month by month, for ${channel.label}. The axes start at ${fmtUsd(SCATTER_X.lo)} and ${SCATTER_Y.lo} months. ${description}`,
+                    'aria-label': v.chartLabel,
                   })
                   .children(
                     h.div
@@ -119,39 +123,32 @@ const Control = Html.component(blockConnectedScatterSpec).make({
                       .attr('aria-hidden', 'true')
                       .class(css(web.yAxis))
                       .children(
-                        ...SCATTER_Y.ticks.map((t) =>
+                        ...v.yTicks.map((t) =>
                           h.span
                             .key(`y-${t}`)
                             .class(css(web.yTick))
-                            .style({ top: `${scatterPy(t)}%` })
-                            .children(String(t)),
+                            .style({ top: `${py(t)}%` })
+                            .children(fmtDec(t)),
                         ),
                       ),
                     h.div
                       .key('plot')
                       .class(css(web.plot))
                       .children(
-                        ...SCATTER_Y.ticks.slice(0, -1).map((t) =>
+                        ...v.yTicks.slice(0, -1).map((t) =>
                           h.div
                             .key(`grid-${t}`)
                             .attr('aria-hidden', 'true')
                             .class(css(web.gridLine))
-                            .style({ top: `${scatterPy(t)}%` }),
+                            .style({ top: `${py(t)}%` }),
                         ),
                         h.div
                           .key('zone')
                           .attr('aria-hidden', 'true')
-                          .class(css(web.zone))
-                          .style({
-                            width: `${scatterPx(SCATTER_TARGET_COST)}%`,
-                            height: `${100 - scatterPy(SCATTER_TARGET_MONTHS)}%`,
-                            backgroundColor: SCATTER_ZONE_BG,
-                          })
+                          .class(css(web.zone, web.zoneFill))
+                          .style({ width: `${v.zone.width}%`, height: `${v.zone.height}%` })
                           .children(
-                            h.span
-                              .class(css(web.zoneLabel))
-                              .style({ color: SCATTER_GOOD })
-                              .children('Target zone'),
+                            h.span.class(css(web.zoneLabel, web.good)).children(words.targetZone),
                           ),
                         h.svg
                           .key('lines')
@@ -163,7 +160,7 @@ const Control = Html.component(blockConnectedScatterSpec).make({
                           })
                           .children(
                             h.path.key('ghost').attrs({
-                              d: pathD(SCATTER_LAST),
+                              d: pathD(v.last),
                               fill: 'none',
                               stroke: 'var(--fg-muted)',
                               'stroke-opacity': '0.45',
@@ -174,21 +171,21 @@ const Control = Html.component(blockConnectedScatterSpec).make({
                             h.path.key('trail').attrs({
                               d: pathD(index),
                               fill: 'none',
-                              stroke: SCATTER_SKY,
+                              stroke: 'var(--data-1-fill)',
                               'stroke-width': '1.5',
                               'stroke-linejoin': 'round',
                               'vector-effect': 'non-scaling-stroke',
                             }),
                           ),
-                        ...points.map((p, i) =>
+                        ...points.map((pt, i) =>
                           h.span
                             .key(`dot-${i}`)
                             .attr('aria-hidden', 'true')
                             .class(css(web.dot, i > index && web.dotFuture))
                             .style({
-                              left: `${p.x}%`,
-                              top: `${p.y}%`,
-                              backgroundColor: i > index ? 'var(--fg-muted)' : SCATTER_SKY,
+                              left: `${pt.x}%`,
+                              top: `${pt.y}%`,
+                              backgroundColor: i > index ? 'var(--fg-muted)' : 'var(--data-1-fill)',
                               opacity: i > index ? '0.65' : '1',
                               display: i === index ? 'none' : 'block',
                             }),
@@ -200,10 +197,10 @@ const Control = Html.component(blockConnectedScatterSpec).make({
                           .style({
                             left: `${currentPoint.x}%`,
                             top: `${currentPoint.y}%`,
-                            backgroundColor: SCATTER_SKY,
+                            backgroundColor: 'var(--data-1-fill)',
                           }),
-                        labelPill('Start', startPoint, 'start'),
-                        labelPill('Latest', lastPoint, 'latest'),
+                        labelPill(words.start, startPoint, 'start'),
+                        labelPill(words.latest, lastPoint, 'latest'),
                       ),
                   ),
                 h.div
@@ -211,22 +208,22 @@ const Control = Html.component(blockConnectedScatterSpec).make({
                   .attr('aria-hidden', 'true')
                   .class(css(web.xAxis))
                   .children(
-                    ...SCATTER_X.ticks.map((t, i) =>
+                    ...v.xAxis.ticks.map((t, i) =>
                       h.span
                         .key(`x-${t}`)
                         .class(
                           css(
                             web.xTick,
-                            i === SCATTER_X.ticks.length - 1
+                            i === v.xAxis.ticks.length - 1
                               ? web.xTickEnd
                               : i > 0 && web.xTickCenter,
                           ),
                         )
-                        .style({ left: `${scatterPx(t)}%` })
-                        .children(fmtUsd(t)),
+                        .style({ left: `${px(t)}%` })
+                        .children(fmtMoney(t)),
                     ),
                   ),
-                h.p.class(css(web.xCaption)).children('Cost per clinic'),
+                h.p.class(css(web.xCaption)).children(words.cost),
                 h.div
                   .key('scrub')
                   .class(css(web.scrubRow))
@@ -240,7 +237,7 @@ const Control = Html.component(blockConnectedScatterSpec).make({
                       .attr('aria-pressed', model.playing ? 'true' : 'false')
                       .children(
                         Icon(h, { icon: model.playing ? Pause : Play, size: 16 }),
-                        model.playing ? 'Pause' : 'Play',
+                        model.playing ? words.pause : words.play,
                       ),
                     h.div
                       .key('scrubber')
@@ -249,7 +246,7 @@ const Control = Html.component(blockConnectedScatterSpec).make({
                         h.div
                           .class(css(web.scrubHead))
                           .children(
-                            h.span.class(css(web.scrubLabel)).children('Month'),
+                            h.span.class(css(web.scrubLabel)).children(words.period),
                             h.span
                               .class(css(web.scrubMonth))
                               .attr('aria-hidden', 'true')
@@ -259,11 +256,11 @@ const Control = Html.component(blockConnectedScatterSpec).make({
                           key: 'connected-scatter-month',
                           value: [index],
                           min: 0,
-                          max: SCATTER_LAST,
+                          max: v.last,
                           step: 1,
                           onValueChange: ([next]) =>
                             next === undefined ? undefined : Message.Scrubbed({ index: next }),
-                          attrs: { 'aria-label': 'Month', 'aria-valuetext': monthLabel },
+                          attrs: { 'aria-label': words.period, 'aria-valuetext': monthLabel },
                         }),
                       ),
                   ),
@@ -275,23 +272,21 @@ const Control = Html.component(blockConnectedScatterSpec).make({
                 h.p.class(css(web.monthHeading)).children(monthLabel),
                 h.p
                   .key('status')
-                  .class(css(web.statusRow))
+                  .class(css(web.statusRow, ok ? web.good : web.bad))
                   .attr('aria-live', 'polite')
-                  .style({ color: ok ? SCATTER_GOOD : SCATTER_BAD })
                   .children(
                     h.span
                       .attr('aria-hidden', 'true')
-                      .class(css(web.statusDot))
-                      .style({ backgroundColor: ok ? SCATTER_GOOD : SCATTER_BAD }),
-                    ok ? 'In target' : 'Out of target',
+                      .class(css(web.statusDot, ok ? web.goodDot : web.badDot)),
+                    ok ? words.inTarget : words.outOfTarget,
                   ),
                 h.dl
                   .class(css(web.statList))
                   .children(
-                    stat('Spend', fmtUsd(row.spend), 'spend'),
-                    stat('Clinics won', fmtInt(row.won), 'won'),
-                    stat('Cost per clinic', fmtUsd(scatterCost(row)), 'cost'),
-                    stat('Months to earn back', fmtDec(row.months), 'months'),
+                    stat(words.spend, fmtMoney(row.spend), 'spend'),
+                    stat(words.won, fmtInt(row.won), 'won'),
+                    stat(words.cost, fmtMoney(scatterCost(row)), 'cost'),
+                    stat(words.months, fmtDec(row.months), 'months'),
                   ),
               ),
           ),
@@ -300,16 +295,16 @@ const Control = Html.component(blockConnectedScatterSpec).make({
           .key('table')
           .class(css(blockChromeWeb.srOnly))
           .children(
-            h.caption.children(`Each month for ${channel.label}`),
+            h.caption.children(v.caption),
             h.thead.children(
               h.tr.children(
                 ...[
-                  'Month',
-                  'Spend',
-                  'Clinics won',
-                  'Cost per clinic',
-                  'Months to earn back',
-                  'Target',
+                  words.period,
+                  words.spend,
+                  words.won,
+                  words.cost,
+                  words.months,
+                  words.target,
                 ].map((col) => h.th.key(col).attr('scope', 'col').children(col)),
               ),
             ),
@@ -318,12 +313,12 @@ const Control = Html.component(blockConnectedScatterSpec).make({
                 h.tr
                   .key(`row-${i}`)
                   .children(
-                    h.th.attr('scope', 'row').children(SCATTER_MONTHS[i] ?? ''),
-                    h.td.children(fmtUsd(r.spend)),
+                    h.th.attr('scope', 'row').children(v.periodLabel(r.period)),
+                    h.td.children(fmtMoney(r.spend)),
                     h.td.children(fmtInt(r.won)),
-                    h.td.children(fmtUsd(scatterCost(r))),
+                    h.td.children(fmtMoney(scatterCost(r))),
                     h.td.children(fmtDec(r.months)),
-                    h.td.children(scatterInTarget(r) ? 'In target' : 'Out of target'),
+                    h.td.children(v.inTarget(r) ? words.inTarget : words.outOfTarget),
                   ),
               ),
             ),
@@ -332,9 +327,15 @@ const Control = Html.component(blockConnectedScatterSpec).make({
   },
 });
 
-export function BlockConnectedScatter<M>(h: Html.H<M>, options: BlockConnectedScatterOptions = {}) {
+/**
+ * Each channel's cost to win a customer against the months to earn it back,
+ * period by period, as a connected scatter with a target zone. Play steps
+ * through the periods; the scrubber picks one.
+ */
+export function BlockConnectedScatter<M>(h: Html.H<M>, options: BlockConnectedScatterOptions<M>) {
   return Control(h, {
-    key: options.key,
-    props: options.className === undefined ? {} : { className: options.className },
+    ...(options.key === undefined ? {} : { key: options.key }),
+    props: blockConnectedScatterProps(options),
+    onEmit: blockConnectedScatterEmit(options),
   });
 }

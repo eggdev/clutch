@@ -1,67 +1,51 @@
-import * as Native from '@effect/ui-native/Native';
-import { TestDevice } from '@effect/ui-native/testing';
-import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
-import { Effect, Layer, Schema } from 'effect';
-import { TestClock } from 'effect/testing';
-import { Locator, Play, TestHost } from 'effect/ui/testing';
+import { Effect } from 'effect';
+import { Play } from 'effect/ui/testing';
 import { expect, test } from 'vitest';
 
 import { galleryBlockAccountHealth } from '@/src/gallery-block-account-health';
+import { first, galleryRoot, labelled, runNative, wait } from '@/src/gallery-block-testing';
 
-const Inner = Native.component({
-  name: 'NativeAccountHealthInner',
-  reads: nativeThemeReads,
-  model: Schema.Null,
-  message: Schema.Never,
-}).make({
-  init: () => null,
-  update: {},
-  view: (h) => galleryBlockAccountHealth(h)['block-account-health'](),
-});
-const Root = Native.component({
-  name: 'NativeAccountHealthTest',
-  model: Schema.Null,
-  message: Schema.Never,
-}).make({
-  init: () => null,
-  update: {},
-  view: (h) => NativeThemeProvider(h, { view: () => Inner(h, {}) }),
-});
+const Root = galleryRoot('NativeAccountHealthTest', (h) =>
+  galleryBlockAccountHealth(h)['block-account-health'](),
+);
 
-const labelled = (label: string) =>
-  Locator.make(label, (root) =>
-    Locator.elements(root).filter((n) => String(n.props?.['accessibilityLabel']).startsWith(label)),
-  );
-
-test('native account health switches the period, writes a summary and files a task', async () => {
-  await Effect.runPromise(
+test('native account health asks for a period, writes a summary and files a task', () =>
+  runNative(
     Effect.gen(function* () {
       const play = yield* Play.make(Root, {});
       expect(play.root.text()).toContain('Calder and Wren Physiotherapy');
       expect(play.root.text()).toContain('Renews Dec 12, 42 days left');
-      expect(play.root.get(labelled('Bookings made')).props?.['accessibilityLabel']).toBe(
-        'Bookings made, 395 a week, down 12.6%, At risk',
+      expect(play.root.all(labelled('Bookings made, 395 a week, Down 12.6%, At risk')).length).toBe(
+        1,
       );
 
-      yield* play.fire(labelled('90 days'), 'press');
-      expect(play.root.get(labelled('Bookings made')).props?.['accessibilityLabel']).toBe(
-        'Bookings made, 395 a week, down 26.2%, At risk',
+      yield* play.fire(first(labelled('90 days')), 'press');
+      yield* wait(700);
+      expect(play.root.all(labelled('Bookings made, 395 a week, Down 26.2%, At risk')).length).toBe(
+        1,
       );
-      expect(play.root.get(labelled('Watch. Down')).props?.['accessibilityLabel']).toContain(
-        'Down 9 points in 90 days',
-      );
+      expect(play.root.all(labelled('Watch. Down 9 points over 90 days.')).length).toBe(1);
 
       yield* play.fire(labelled('Write again'), 'press');
-      expect(play.root.text()).toContain('Writing');
-      yield* TestClock.adjust('1100 millis');
-      yield* TestHost.settle;
+      expect(play.root.all(labelled('Writing a new summary')).length).toBe(1);
+      yield* wait(1100);
       expect(play.root.text()).toContain('Staff sign-ins are down 26.3%');
 
       yield* play.fire(labelled('Add to my tasks'), 'press');
       expect(play.root.text()).toContain('Added to my tasks');
-    }).pipe(
-      Effect.scoped,
-      Effect.provide(Layer.mergeAll(TestHost.layer(), TestClock.layer(), TestDevice.layer('ios'))),
-    ),
-  );
-});
+    }),
+  ));
+
+test('native account health shows loading, an error that retries and an empty state', () =>
+  runNative(
+    Effect.gen(function* () {
+      const play = yield* Play.make(Root, {});
+      expect(play.root.all(labelled('Loading')).length).toBe(1);
+      expect(play.root.text()).toContain('Could not load the signals. Try again.');
+      expect(play.root.text()).toContain('No signals yet');
+
+      yield* play.fire(labelled('Retry'), 'press');
+      yield* wait(700);
+      expect(play.root.all(labelled('Signals')).length).toBe(2);
+    }),
+  ));

@@ -1,8 +1,11 @@
 import { expect, test } from 'bun:test';
 
-import { figures } from '@repo/design-system/ui/block-activity-terrain-data';
+import { terrainOptions } from '@repo/application/ui/gallery-activity-terrain';
+import { activityFigures, activityOpenHours } from '@repo/design-system/fixtures/activity-terrain';
+import { figureStats } from '@repo/design-system/ui/block-activity-terrain-data';
 import {
   BlockActivityTerrainMessage as Message,
+  blockActivityTerrainProps,
   blockActivityTerrainSpec,
   blockActivityTerrainState,
 } from '@repo/design-system/ui/block-activity-terrain-state';
@@ -21,7 +24,7 @@ import { TestClock } from 'effect/testing';
 import { UiSchema } from 'effect/ui';
 import { Html } from 'effect/ui/html';
 import { HtmlLocator, HtmlPlay } from 'effect/ui/html/testing';
-import { TestHost } from 'effect/ui/testing';
+import { Locator, TestHost } from 'effect/ui/testing';
 
 import { galleryBlockActivityTerrain } from '@/src/gallery-block-activity-terrain';
 
@@ -36,8 +39,10 @@ const Demo = Html.component({
 });
 
 const BOX = { width: 968, height: 528 };
+const counts = activityFigures[0]?.counts ?? [];
+const week = { counts, max: figureStats(counts).max, open: activityOpenHours };
 const scene = terrainScene({
-  figure: figures.bookings,
+  ...week,
   view: TERRAIN_VIEW,
   flat: 0,
   cell: '',
@@ -65,7 +70,7 @@ const bare = (hits: typeof scene.hits) => {
 };
 const ground = bare(scene.hits);
 const flownScene = terrainScene({
-  figure: figures.bookings,
+  ...week,
   view: {
     ...TERRAIN_VIEW,
     zoom: FLY_ZOOM,
@@ -114,13 +119,19 @@ const Probe = Html.component(blockActivityTerrainSpec).make({
     ),
 });
 
+const props = blockActivityTerrainProps(terrainOptions(), false);
+const reduced = blockActivityTerrainProps(terrainOptions(), true);
+
 const run = <A>(body: Effect.Effect<A, unknown, Scope.Scope | TestHost.TestHost>) =>
   Effect.runPromise(
     Effect.scoped(body).pipe(Effect.provide(Layer.mergeAll(TestHost.layer(), TestClock.layer()))),
   );
 
-const radio = (name: string) => HtmlLocator.role('radio', { name });
-const button = (name: string) => HtmlLocator.role('button', { name });
+/** The live block's control, the first of the frames on the page. */
+const first = (locator: Locator.Locator) =>
+  Locator.make(`first ${locator.description}`, (root) => locator.all(root).slice(0, 1));
+const radio = (name: string) => first(HtmlLocator.role('radio', { name }));
+const button = (name: string) => first(HtmlLocator.role('button', { name }));
 const state = (play: { readonly root: { text: () => string } }) => play.root.text();
 
 test('web terrain opens on the week of bookings with the plain-text table behind the canvas', () =>
@@ -164,7 +175,7 @@ test('web terrain figure picker swaps the figure, its totals and the fall arrow'
 test('web terrain eases the view toward a flown-in hour, then settles', () =>
   run(
     Effect.gen(function* () {
-      const play = yield* HtmlPlay.make(Probe, {});
+      const play = yield* HtmlPlay.make(Probe, props);
       yield* play.click(button('fly in'));
       expect(state(play)).toMatch(/terrain \| flown \| cell 2,9 \| zoom 1\.\d+ of 3\.40/u);
       yield* TestClock.adjust('200 millis');
@@ -186,7 +197,7 @@ test('web terrain eases the view toward a flown-in hour, then settles', () =>
 test('web terrain flattens to a heatmap and drops the fly-in', () =>
   run(
     Effect.gen(function* () {
-      const play = yield* HtmlPlay.make(Probe, {});
+      const play = yield* HtmlPlay.make(Probe, props);
       yield* play.click(button('fly in'));
       yield* play.click(button('heatmap'));
       expect(state(play)).toContain('heatmap | whole | cell 2,9');
@@ -203,7 +214,7 @@ test('web terrain flattens to a heatmap and drops the fly-in', () =>
 test('web terrain with reduced motion jumps to the view and never runs a frame loop', () =>
   run(
     Effect.gen(function* () {
-      const play = yield* HtmlPlay.make(Probe, { reduced: true });
+      const play = yield* HtmlPlay.make(Probe, reduced);
       yield* play.click(button('fly in'));
       expect(state(play)).toContain('zoom 3.40 of 3.40');
       yield* play.click(button('heatmap'));
@@ -215,7 +226,7 @@ test('web terrain tap flies to the column under the touch; ground and drags do n
   run(
     Effect.gen(function* () {
       expect(front).toBeDefined();
-      const play = yield* HtmlPlay.make(Probe, { reduced: true });
+      const play = yield* HtmlPlay.make(Probe, reduced);
       yield* play.click(button('measure'));
       yield* play.click(button('press ground'));
       yield* play.click(button('lift ground'));
@@ -249,7 +260,13 @@ const key = (cur: Parameters<typeof terrainKeyMessage>[0], name: string, shift =
   });
 
 test('web terrain keys: arrows pick hours, Enter flies in, Escape resets, plus zooms', () => {
-  const at = { mode: 'terrain', figure: 'bookings', cell: '', flown: false } as const;
+  const at = {
+    mode: 'terrain',
+    peakHour: 9,
+    open: activityOpenHours,
+    cell: '',
+    flown: false,
+  } as const;
   // The first arrow lands on the busiest hour of the week, Monday 09:00.
   expect(key(at, 'ArrowRight')).toEqual(Message.Highlight({ cell: '0,9' }));
   expect(key({ ...at, cell: '0,9' }, 'ArrowRight')).toEqual(Message.Highlight({ cell: '0,10' }));
@@ -271,3 +288,19 @@ test('web terrain keys: arrows pick hours, Enter flies in, Escape resets, plus z
   expect(key({ ...at, mode: 'heatmap' }, 'ArrowLeft', true)).toBeUndefined();
   expect(key(at, 'a')).toBeUndefined();
 });
+
+test('web terrain shows loading, an error that retries, and an empty state', () =>
+  run(
+    Effect.gen(function* () {
+      const play = yield* HtmlPlay.make(Demo, {});
+      expect(play.root.text()).toContain('Loading');
+      expect(play.root.text()).toContain('Could not load the activity. Try again.');
+      expect(play.root.text()).toContain('No activity yet');
+
+      yield* play.click(HtmlLocator.role('button', { name: 'Retry' }));
+      expect(play.root.text()).not.toContain('Could not load the activity');
+      yield* TestClock.adjust('700 millis');
+      yield* TestHost.settle;
+      expect(play.root.all(HtmlLocator.role('application')).length).toBe(2);
+    }),
+  ));

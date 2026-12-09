@@ -1,37 +1,17 @@
-import {
-  channelIds,
-  channels,
-  DROP_ORANGE,
-  DROP_TEXT,
-  dropNames,
-  dropNodes,
-  dropPercent,
-  fmt,
-  journeyCaption,
-  linkPath,
-  links,
-  MINUS,
-  NODE_W,
-  optionLabel,
-  percent,
-  sourceNodes,
-  STEP_GREEN,
-  STEP_TEXT,
-  stepNames,
-  stepNodes,
-  subPath,
-  totals,
-} from '@repo/design-system/ui/block-journey-flow-data';
+import { DROP_SLOT, NODE_W, STEP_SLOT } from '@repo/design-system/ui/block-journey-flow-data';
 import type { JourneyLink, JourneyNode } from '@repo/design-system/ui/block-journey-flow-data';
 import type { BlockJourneyFlowOptions } from '@repo/design-system/ui/block-journey-flow-options';
 import {
   BlockJourneyFlowMessage as Message,
+  blockJourneyFlowEmit,
+  blockJourneyFlowProps,
   blockJourneyFlowSpec,
   blockJourneyFlowState,
   blockJourneyFlowView,
 } from '@repo/design-system/ui/block-journey-flow-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
 import { BlockRangePicker } from '@repo/design-system/ui/web/block-range-picker';
+import { StatusBody } from '@repo/design-system/ui/web/internal/block-analytics';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { blockJourneyFlowWeb as web } from '@repo/design-system/ui/web/internal/block-journey-flow.stylex';
 import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
@@ -54,12 +34,18 @@ const NAV_KEYS = new Set([
   'Escape',
 ]);
 
-const optionId = (hit: string) => `journey-${hit.replace(':', '-')}`;
+const MINUS = '\u2212';
+const fillOf = (slot: number) => `var(--data-${slot}-fill)`;
+const inkOf = (slot: number) => `var(--data-${slot}-ink)`;
 
 const Control = Html.component(blockJourneyFlowSpec).make({
   ...blockJourneyFlowState,
   view: (h, model) => {
-    const { tab, trace, tracedChannel, visited, attended } = blockJourneyFlowView(model);
+    const p = h.props;
+    const v = blockJourneyFlowView(p, model);
+    const { j, labels: words, tab, trace, tracedChannel } = v;
+    const titleId = h.id('journey-flow-title');
+    const optionId = (hit: string) => h.id(`journey-${hit.replace(':', '-')}`);
 
     const lit = (l: JourneyLink): boolean => {
       if (trace === '') {
@@ -74,7 +60,7 @@ const Control = Html.component(blockJourneyFlowSpec).make({
       return l.from === trace || l.to === trace;
     };
 
-    const linkShapes = links.flatMap((l) => {
+    const linkShapes = j.links.flatMap((l) => {
       const full = lit(l);
       let dim = 0.12;
       if (trace === '') {
@@ -85,18 +71,18 @@ const Control = Html.component(blockJourneyFlowSpec).make({
       const shapes = [
         h.path
           .key(`link-${l.hit}-${l.to}`)
-          .attrs({ d: linkPath(l), fill: l.color, 'fill-opacity': String(dim) })
+          .attrs({ d: j.linkPath(l), fill: fillOf(l.slot), 'fill-opacity': String(dim) })
           .on('pointerenter', Message.Hovered({ hit: l.hit }))
           .on('pointerleave', Message.Hovered({ hit: '' }))
           .on('click', Message.Clicked({ hit: l.hit })),
       ];
       if (tracedChannel !== undefined) {
-        const d = subPath(l, tracedChannel);
+        const d = j.subPath(l, tracedChannel);
         if (d !== '') {
           shapes.push(
             h.path
               .key(`sub-${l.hit}-${l.to}`)
-              .attrs({ d, fill: l.color, 'fill-opacity': '0.55' })
+              .attrs({ d, fill: fillOf(l.slot), 'fill-opacity': '0.55' })
               .on('pointerenter', Message.Hovered({ hit: l.hit }))
               .on('pointerleave', Message.Hovered({ hit: '' }))
               .on('click', Message.Clicked({ hit: l.hit })),
@@ -111,7 +97,7 @@ const Control = Html.component(blockJourneyFlowSpec).make({
         .key(`node-${n.hit}`)
         .attr('id', optionId(n.hit))
         .attr('role', 'option')
-        .attr('aria-label', optionLabel(n.hit))
+        .attr('aria-label', j.optionLabel(n.hit))
         .attr('aria-selected', trace === n.hit ? 'true' : 'false')
         .class(css(web.nodeOption, model.focused && model.active === n.hit && web.nodeFocused))
         .style({
@@ -130,7 +116,7 @@ const Control = Html.component(blockJourneyFlowSpec).make({
         .class(css(web.valueLine))
         .children(
           h.span.class(css(web.valueCount)).children(count),
-          pct === undefined ? '' : h.span.class(css(web.valuePct)).children(`${pct}%`),
+          pct === undefined ? '' : h.span.class(css(web.valuePct)).children(pct),
         );
 
     const labelBox = (
@@ -157,11 +143,11 @@ const Control = Html.component(blockJourneyFlowSpec).make({
           value,
         );
 
-    const labels = [
-      ...channelIds.map((c, idx) => {
-        const n = sourceNodes[idx];
-        const { steps } = channels[c];
-        return n === undefined
+    const nodeLabels = [
+      ...j.channelIds.map((c, idx) => {
+        const n = j.sourceNodes[idx];
+        const ch = j.channels[c];
+        return n === undefined || ch === undefined
           ? ''
           : labelBox(
               n.hit,
@@ -171,13 +157,13 @@ const Control = Html.component(blockJourneyFlowSpec).make({
                 transform: 'translate(calc(-100% - 10px), -50%)',
               },
               true,
-              channels[c].name,
-              channels[c].text,
-              valueLine(fmt(steps[0]), percent(steps[0], totals[0])),
+              ch.name,
+              inkOf(ch.slot),
+              valueLine(j.fmt(ch.steps[0] ?? 0), j.percent(ch.steps[0] ?? 0, j.totals[0] ?? 0)),
             );
       }),
-      ...stepNodes.map((n, k) =>
-        k < 4
+      ...j.stepNodes.map((n, k) =>
+        k < j.last
           ? labelBox(
               n.hit,
               {
@@ -186,11 +172,11 @@ const Control = Html.component(blockJourneyFlowSpec).make({
                 transform: 'translate(-100%, calc(-100% - 6px))',
               },
               true,
-              stepNames[k] ?? '',
-              k === 0 ? undefined : STEP_TEXT,
+              j.stepNames[k] ?? '',
+              k === 0 ? undefined : inkOf(STEP_SLOT),
               valueLine(
-                fmt(totals[k] ?? 0),
-                k === 0 ? undefined : percent(totals[k] ?? 0, totals[0]),
+                j.fmt(j.totals[k] ?? 0),
+                k === 0 ? undefined : j.percent(j.totals[k] ?? 0, j.totals[0] ?? 0),
               ),
             )
           : labelBox(
@@ -201,12 +187,12 @@ const Control = Html.component(blockJourneyFlowSpec).make({
                 transform: 'translateY(-50%)',
               },
               false,
-              stepNames[k] ?? '',
-              STEP_TEXT,
-              valueLine(fmt(totals[k] ?? 0), percent(totals[k] ?? 0, totals[0])),
+              j.stepNames[k] ?? '',
+              inkOf(STEP_SLOT),
+              valueLine(j.fmt(j.totals[k] ?? 0), j.percent(j.totals[k] ?? 0, j.totals[0] ?? 0)),
             ),
       ),
-      ...dropNodes.map((n, k) =>
+      ...j.dropNodes.map((n, k) =>
         labelBox(
           n.hit,
           {
@@ -215,11 +201,11 @@ const Control = Html.component(blockJourneyFlowSpec).make({
             transform: 'translateY(-50%)',
           },
           false,
-          dropNames[k] ?? '',
-          DROP_TEXT,
+          j.dropNames[k] ?? '',
+          inkOf(DROP_SLOT),
           valueLine(
-            `${MINUS}${fmt((totals[k] ?? 0) - (totals[k + 1] ?? 0))}`,
-            dropPercent(totals[k + 1] ?? 0, totals[k] ?? 1),
+            `${MINUS}${j.fmt((j.totals[k] ?? 0) - (j.totals[k + 1] ?? 0))}`,
+            j.dropPercent(j.totals[k + 1] ?? 0, j.totals[k] ?? 1),
           ),
         ),
       ),
@@ -236,43 +222,58 @@ const Control = Html.component(blockJourneyFlowSpec).make({
             .children(RollingNumber(h, { key: `kpi-${key}`, text })),
         );
 
+    const header = h.header.class(css(blockChrome.header)).children(
+      h.div
+        .class(css(blockChrome.headerLead))
+        .children(
+          h.h2.attr('id', titleId).class(css(blockChrome.title)).children(p.title),
+          p.subtitle === '' ? '' : h.p.class(css(blockChrome.subtitle)).children(p.subtitle),
+        ),
+      p.channels.length > 1 &&
+        BlockRangePicker(h, {
+          key: 'journey-channel',
+          label: words.channel,
+          options: v.channelOptions,
+          value: tab,
+          onChange: (value) => Message.PickedChannel({ value }),
+        }),
+    );
+    if (p.status !== 'ready' || v.isEmpty) {
+      return h.section
+        .attr('role', 'region')
+        .attr('aria-labelledby', titleId)
+        .attr('aria-busy', p.status === 'loading' ? 'true' : 'false')
+        .class(css(blockChrome.card), p.className)
+        .children(
+          header,
+          StatusBody(h, {
+            status: p.status,
+            errorMessage: p.errorMessage,
+            retry: p.canRetry ? Message.Retried() : undefined,
+            empty: p.empty,
+            isEmpty: v.isEmpty,
+            labels: words,
+            rows: 4,
+            ready: () => h.div.key('none'),
+          }),
+        );
+    }
+
     return h.section
       .attr('role', 'region')
-      .attr('aria-labelledby', 'journey-flow-title')
-      .class(css(blockChrome.card))
+      .attr('aria-labelledby', titleId)
+      .class(css(blockChrome.card), p.className)
       .children(
-        h.header.class(css(blockChrome.header)).children(
-          h.div
-            .class(css(blockChrome.headerLead))
-            .children(
-              h.h2
-                .attr('id', 'journey-flow-title')
-                .class(css(blockChrome.title))
-                .children('Booking journey'),
-              h.p.class(css(blockChrome.subtitle)).children('Oct 2 to Oct 31'),
-            ),
-          BlockRangePicker(h, {
-            key: 'journey-channel',
-            label: 'Channel',
-            options: [
-              { value: 'all', label: 'All' },
-              { value: 'search', label: 'Search' },
-              { value: 'ads', label: 'Ads' },
-              { value: 'referral', label: 'Referral' },
-            ],
-            value: tab,
-            onChange: (value) => Message.PickedChannel({ value }),
-          }),
-        ),
+        header,
         h.div
           .key('kpis')
           .class(css(web.kpis))
           .children(
-            kpi('visited', 'Visited', fmt(visited), true),
-            kpi('attended', 'Attended', fmt(attended), true),
-            kpi('rate', 'Attendance rate', `${percent(attended, visited)}%`, false),
+            kpi('first', j.stepNames[0] ?? '', j.fmt(v.reached), true),
+            kpi('last', j.stepNames[j.last] ?? '', j.fmt(v.finished), true),
+            kpi('rate', words.conversion, j.percent(v.finished, v.reached), false),
           ),
-        h.p.key('caption').class(css(web.caption)).children(journeyCaption(trace)),
+        h.p.key('caption').class(css(web.caption)).children(j.journeyCaption(trace)),
         h.div
           .key('diagram')
           .class(css(web.diagram))
@@ -294,10 +295,7 @@ const Control = Html.component(blockJourneyFlowSpec).make({
                   .key('options')
                   .attr('role', 'listbox')
                   .attr('tabindex', '0')
-                  .attr(
-                    'aria-label',
-                    'Booking journey by channel. Use the arrow keys to trace a channel or a step, Enter to keep the trace, Escape to clear it.',
-                  )
+                  .attr('aria-label', `${p.diagramLabel}. ${words.keysHelp}`)
                   .attr(
                     'aria-activedescendant',
                     model.focused && model.active !== '' ? optionId(model.active) : '',
@@ -321,27 +319,31 @@ const Control = Html.component(blockJourneyFlowSpec).make({
                       .key('nodes')
                       .class(css(web.nodesWrap))
                       .children(
-                        ...sourceNodes.map((n, i) => {
-                          const chId = channelIds[i];
-                          return chId === undefined ? '' : nodeOption(n, channels[chId].node);
-                        }),
-                        ...stepNodes.map((n) => nodeOption(n, STEP_GREEN)),
-                        ...dropNodes.map((n) => nodeOption(n, DROP_ORANGE)),
+                        ...j.sourceNodes.map((n, i) =>
+                          nodeOption(n, fillOf(j.channels[j.channelIds[i] ?? '']?.slot ?? 1)),
+                        ),
+                        ...j.stepNodes.map((n) => nodeOption(n, fillOf(STEP_SLOT))),
+                        ...j.dropNodes.map((n) => nodeOption(n, fillOf(DROP_SLOT))),
                       ),
                   ),
                 h.div
                   .key('labels')
                   .class(css(web.labelsWrap))
-                  .children(...labels),
+                  .children(...nodeLabels),
               ),
           ),
       );
   },
 });
 
-export function BlockJourneyFlow<M>(h: Html.H<M>, options: BlockJourneyFlowOptions = {}) {
+/**
+ * A booking or sign-up funnel as a flow: people from each channel through
+ * each step, with the drop before each step. Arrow keys trace a node.
+ */
+export function BlockJourneyFlow<M>(h: Html.H<M>, options: BlockJourneyFlowOptions<M>) {
   return Control(h, {
-    key: options.key,
-    props: options.className === undefined ? {} : { className: options.className },
+    ...(options.key === undefined ? {} : { key: options.key }),
+    props: blockJourneyFlowProps(options),
+    onEmit: blockJourneyFlowEmit(options),
   });
 }

@@ -67,7 +67,7 @@ export const diffTable = (t: NativePalette) =>
       text: { color: t.fg, fontSize: nativeMetrics.textCaption },
     },
     sign: {
-      view: { width: nativeMetrics.spacing * 4 },
+      view: { width: nativeMetrics.spacing * 10, flexGrow: 0, flexBasis: 'auto' },
       text: { color: t.fgMuted, fontSize: nativeMetrics.textCaption, fontWeight: '500' },
     },
     removed: { view: {}, text: { color: t.errorFg } },

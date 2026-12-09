@@ -1,40 +1,16 @@
-import * as Native from '@effect/ui-native/Native';
-import { TestDevice } from '@effect/ui-native/testing';
-import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
-import { Effect, Layer, Schema } from 'effect';
-import { Locator, Play, TestHost } from 'effect/ui/testing';
+import { Effect } from 'effect';
+import { Play } from 'effect/ui/testing';
 import { expect, test } from 'vitest';
 
 import { galleryBlockExplodedView } from '@/src/gallery-block-exploded-view';
+import { galleryRoot, labelled, runNative, wait } from '@/src/gallery-block-testing';
 
-const Inner = Native.component({
-  name: 'NativeExplodedViewInner',
-  reads: nativeThemeReads,
-  model: Schema.Null,
-  message: Schema.Never,
-}).make({
-  init: () => null,
-  update: {},
-  view: (h) => galleryBlockExplodedView(h)['block-exploded-view'](),
-});
+const Root = galleryRoot('NativeExplodedViewTest', (h) =>
+  galleryBlockExplodedView(h)['block-exploded-view'](),
+);
 
-const Root = Native.component({
-  name: 'NativeExplodedViewTest',
-  model: Schema.Null,
-  message: Schema.Never,
-}).make({
-  init: () => null,
-  update: {},
-  view: (h) => NativeThemeProvider(h, { view: () => Inner(h, {}) }),
-});
-
-const labelled = (label: string) =>
-  Locator.make(label, (root) =>
-    Locator.elements(root).filter((n) => String(n.props?.['accessibilityLabel']).startsWith(label)),
-  );
-
-test('native exploded view renders layers and jumps between steps', async () => {
-  await Effect.runPromise(
+test('native exploded view renders layers and jumps between steps', () =>
+  runNative(
     Effect.gen(function* () {
       const play = yield* Play.make(Root, {});
       expect(play.root.text()).toContain('Inside the takings screen');
@@ -55,9 +31,19 @@ test('native exploded view renders layers and jumps between steps', async () => 
       expect(play.root.text()).toContain(
         'Together. The layers close and the screen stands up again.',
       );
-    }).pipe(
-      Effect.scoped,
-      Effect.provide(Layer.mergeAll(TestHost.layer(), TestDevice.layer('ios'))),
-    ),
-  );
-});
+    }),
+  ));
+
+test('native exploded view shows loading, an error that retries and an empty state', () =>
+  runNative(
+    Effect.gen(function* () {
+      const play = yield* Play.make(Root, {});
+      expect(play.root.all(labelled('Loading')).length).toBe(1);
+      expect(play.root.text()).toContain('Could not load the takings. Try again.');
+      expect(play.root.text()).toContain('Nothing on this screen yet');
+
+      yield* play.fire(labelled('Retry'), 'press');
+      yield* wait(700);
+      expect(play.root.all(labelled('Together')).length).toBe(2);
+    }),
+  ));
