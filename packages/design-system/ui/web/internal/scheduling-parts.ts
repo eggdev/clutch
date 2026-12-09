@@ -1,5 +1,6 @@
 import type { SchedulingColor } from '@repo/design-system/ui/event-calendar-options';
 import { fillLabel } from '@repo/design-system/ui/labels';
+import type { LoadingShape } from '@repo/design-system/ui/scheduling-time';
 import { scheduling as s } from '@repo/design-system/ui/styles/scheduling';
 import { Button } from '@repo/design-system/ui/web/button';
 import { Icon } from '@repo/design-system/ui/web/icon';
@@ -109,11 +110,15 @@ export function detail<M>(
 }
 
 /** Placeholder rows where the grid will be, named for a screen reader. */
-export function loadingBody<M>(h: Html.H<M>, label: string) {
+/** The grid's loading state: a block per heading and row, in the loaded grid's shape. Skeleton heights are spacing steps of 4px. */
+export function loadingBody<M>(h: Html.H<M>, label: string, shape: LoadingShape) {
   return h.div
     .attrs({ role: 'status', 'aria-busy': 'true', 'aria-label': label })
     .class(cls(s.loading))
     .children(
-      Array.from({ length: 4 }, (_, index) => Skeleton(h, { height: 10 }).key(`row-${index}`)),
+      shape.head === 0 ? null : Skeleton(h, { height: shape.head / 4 }).key('head'),
+      Array.from({ length: shape.rows }, (_, index) =>
+        Skeleton(h, { height: shape.row / 4 }).key(`row-${index}`),
+      ),
     );
 }

@@ -4,6 +4,7 @@ import { ganttScales } from '@repo/design-system/ui/gantt-chart-scale';
 import {
   ganttBehavior,
   ganttBindings,
+  ganttLoadingShape,
   ganttMessage as message,
   ganttScene,
   ganttSpec,
@@ -62,7 +63,9 @@ const Control = Native.component({ ...ganttSpec, reads: nativeThemeReads }).make
               onRetry: h.props.canRetry ? message.Retried() : undefined,
             })
           : null,
-        h.props.status === 'loading' ? loadingBody(h, scene.labels.loading) : null,
+        h.props.status === 'loading'
+          ? loadingBody(h, scene.labels.loading, ganttLoadingShape)
+          : null,
         h.props.status === 'ready' && h.props.tasks.length === 0
           ? EmptyState(h, {
               title: scene.labels.empty,

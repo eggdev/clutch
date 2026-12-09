@@ -8,6 +8,7 @@ import { Skeleton } from '@repo/design-system/ui/native/skeleton';
 import { button } from '@repo/design-system/ui/native/styles/button';
 import { scheduling } from '@repo/design-system/ui/native/styles/scheduling';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
+import type { LoadingShape } from '@repo/design-system/ui/scheduling-time';
 import { ChevronLeft, ChevronRight } from 'lucide';
 
 type Styles = ReturnType<typeof scheduling>;
@@ -128,7 +129,8 @@ export function detail<M>(
 }
 
 /** Placeholder rows where the grid will be, named for a screen reader. */
-export function loadingBody<M>(h: ThemedH<M>, label: string) {
+/** The grid's loading state: a block per heading and row, in the loaded grid's shape. Skeleton heights are spacing steps of 4pt. */
+export function loadingBody<M>(h: ThemedH<M>, label: string, shape: LoadingShape) {
   const st = scheduling(h.reads.theme);
   return h.view
     .prop('accessible', true)
@@ -137,6 +139,9 @@ export function loadingBody<M>(h: ThemedH<M>, label: string) {
     .prop('accessibilityState', { busy: true })
     .style(st.loading.view)
     .children(
-      Array.from({ length: 4 }, (_, index) => Skeleton(h, { height: 10 }).key(`row-${index}`)),
+      shape.head === 0 ? null : Skeleton(h, { height: shape.head / 4 }).key('head'),
+      Array.from({ length: shape.rows }, (_, index) =>
+        Skeleton(h, { height: shape.row / 4 }).key(`row-${index}`),
+      ),
     );
 }

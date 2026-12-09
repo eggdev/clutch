@@ -14,13 +14,28 @@ import {
   textFor,
   weekStart,
 } from '@repo/design-system/ui/scheduling-time';
-import type { CalendarText } from '@repo/design-system/ui/scheduling-time';
+import type { CalendarText, LoadingShape } from '@repo/design-system/ui/scheduling-time';
 import { Schema } from 'effect';
 import type { Component } from 'effect/ui';
 import { UiSchema } from 'effect/ui';
 
 const viewNames = ['month', 'week', 'day', 'agenda'] as const;
 export const HOUR_HEIGHT = 48;
+
+/** The loaded view's shape: hour rows for a week or a day, six weeks for a month, a list for the agenda. */
+export function eventCalendarLoadingShape(
+  view: EventCalendarView,
+  startHour: number,
+  endHour: number,
+): LoadingShape {
+  if (view === 'month') {
+    return { head: 24, rows: 6, row: 112 };
+  }
+  if (view === 'agenda') {
+    return { head: 0, rows: 6, row: 48 };
+  }
+  return { head: 48, rows: Math.max(1, endHour - startHour), row: HOUR_HEIGHT };
+}
 const AGENDA_DAYS = 30;
 const MONTH_CHIPS = 3;
 

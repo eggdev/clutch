@@ -2,6 +2,7 @@ import type { EventCalendarOptions } from '@repo/design-system/ui/event-calendar
 import {
   eventCalendarBehavior,
   eventCalendarBindings,
+  eventCalendarLoadingShape,
   eventCalendarMessage as message,
   eventCalendarScene,
   eventCalendarSpec,
@@ -56,7 +57,13 @@ const Control = Html.component(eventCalendarSpec).make({
               onRetry: h.props.canRetry ? message.Retried() : undefined,
             })
           : null,
-        h.props.status === 'loading' ? loadingBody(h, scene.labels.loading) : null,
+        h.props.status === 'loading'
+          ? loadingBody(
+              h,
+              scene.labels.loading,
+              eventCalendarLoadingShape(scene.view, h.props.dayStartHour, h.props.dayEndHour),
+            )
+          : null,
         h.props.status === 'ready' ? calendarBody(h, scene) : null,
         selected === null
           ? null

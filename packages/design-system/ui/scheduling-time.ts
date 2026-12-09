@@ -73,3 +73,6 @@ export function textFor(locale: string | undefined) {
 }
 
 export type CalendarText = ReturnType<typeof buildText>;
+
+/** A grid's shape in pixels: its heading and its rows. The loading state keeps it, so nothing moves when data arrives. */
+export type LoadingShape = { readonly head: number; readonly rows: number; readonly row: number };

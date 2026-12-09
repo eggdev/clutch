@@ -11,6 +11,8 @@ import { UiSchema } from 'effect/ui';
 /** Points or pixels of one row, and of each of the two heading rows. */
 export const ROW_HEIGHT = 40;
 export const HEAD_HEIGHT = 28;
+/** The loading chart keeps the two heading rows and six task rows. */
+export const ganttLoadingShape = { head: HEAD_HEIGHT * 2, rows: 6, row: ROW_HEIGHT } as const;
 
 const TaskSchema = Schema.Struct({
   id: Schema.String,
