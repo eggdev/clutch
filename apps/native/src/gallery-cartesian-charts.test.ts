@@ -92,6 +92,16 @@ test('a stacked bar chart with a fixed tooltip heading reports the touched day',
       expect(play.root.get(plot).props?.['accessibilityValue']).toEqual({
         text: '2024-07-16, Running 380, Swimming 420',
       });
+      // The plot's hint is its summary; the rows are their own element, read when asked for.
+      expect(String(play.root.get(plot).props?.['accessibilityHint'])).not.toContain('Running 450');
+      const table = Locator.elements(play.root.container).find((node) =>
+        String(node.props?.['accessibilityLabel']).startsWith(
+          'Chart data: Tooltip - Custom label.',
+        ),
+      );
+      expect(String(table?.props?.['accessibilityLabel'])).toContain(
+        '2024-07-15, Running 450, Swimming 300',
+      );
     }).pipe(
       Effect.scoped,
       Effect.provide(Layer.mergeAll(TestHost.layer(), TestDevice.layer('ios'))),

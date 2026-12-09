@@ -20,9 +20,9 @@ import { chartFrame } from '@repo/design-system/ui/chart-frame';
 import { dotPath } from '@repo/design-system/ui/chart-traces';
 import {
   chartCard,
+  chartTable,
   chartTooltip,
   plotBox,
-  tableText,
   themeRole,
   tipBox,
   tipEstimate,
@@ -174,12 +174,10 @@ export function traceChart<M>(
             .prop('accessible', true)
             .prop('accessibilityRole', 'adjustable')
             .prop('accessibilityLabel', options.title)
-            .prop(
-              'accessibilityHint',
-              `${options.labels?.summary ?? chartSummary(props, kind)} ${tableText(frame)}`,
-            )
+            .prop('accessibilityHint', options.labels?.summary ?? chartSummary(props, kind))
             .prop('accessibilityValue', { text: focus })
             .prop('accessibilityActions', [{ name: 'increment' }, { name: 'decrement' }]),
+          chartTable(h, frame, options.title),
           tip && parts.tip(tipBox(h, tip.style)).children(...tip.children),
         );
       },

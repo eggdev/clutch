@@ -115,7 +115,7 @@ function body<M, R>(
   }
 }
 
-/** The data table a screen reader reads in place of the plot. */
+/** The rows of the data table, as one sentence a screen reader reads. */
 export function tableText<M>(frame: ChartFrame<M>) {
   const [, ...series] = frame.table.head;
   return frame.table.rows
@@ -123,6 +123,19 @@ export function tableText<M>(frame: ChartFrame<M>) {
       [category, ...values.map((v, i) => `${series[i] ?? ''} ${v}`)].join(', '),
     )
     .join('; ');
+}
+
+/**
+ * The data table as its own element, which a screen reader reaches after the
+ * plot, as web's hidden table. The plot's hint keeps only the summary, so the
+ * rows are read once, when asked for, not each time the plot takes focus.
+ */
+export function chartTable<M>(h: ThemedH<M>, frame: ChartFrame<M>, title: string) {
+  return h.view
+    .key('chart-table')
+    .prop('accessible', true)
+    .prop('accessibilityLabel', `${frame.labels.table}: ${title}. ${tableText(frame)}`)
+    .style({ position: 'absolute', left: 0, bottom: 0, width: 1, height: 1 });
 }
 
 /** The caller's periods as chips; the chosen one is selected. */

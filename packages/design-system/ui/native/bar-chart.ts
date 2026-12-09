@@ -14,9 +14,9 @@ import {
 import { chartFrame } from '@repo/design-system/ui/chart-frame';
 import {
   chartCard,
+  chartTable,
   chartTooltip,
   plotBox,
-  tableText,
   themeRole,
   tipBox,
   tipEstimate,
@@ -145,12 +145,10 @@ export function BarChart<M>(h: ThemedH<M>, options: BarChartOptions<M>) {
             .prop('accessible', true)
             .prop('accessibilityRole', 'adjustable')
             .prop('accessibilityLabel', options.title)
-            .prop(
-              'accessibilityHint',
-              `${options.labels?.summary ?? chartSummary(props, 'Bar chart')} ${tableText(frame)}`,
-            )
+            .prop('accessibilityHint', options.labels?.summary ?? chartSummary(props, 'Bar chart'))
             .prop('accessibilityValue', { text: focus ?? '' })
             .prop('accessibilityActions', [{ name: 'increment' }, { name: 'decrement' }]),
+          chartTable(h, frame, options.title),
           tip && parts.tip(tipBox(h, tip.style)).children(...tip.children),
         );
       },
