@@ -248,6 +248,16 @@ the answer can come.
 `packages/journeys/testing/journey.browser.test.ts` proves the step in a real
 Chromium: it moves the clock past a timer of one minute.
 
+On web, `offline(true)` takes the browser context off the network. Chromium
+keeps an open WebSocket open and holds its traffic until `offline(false)`.
+WebKit lets that traffic through. So on WebKit the runner closes each open
+socket of the page, as a lost network does. The app opens it again when the
+network comes back. The runner leaves the hot-reload socket of the dev server
+open. When that socket closes, Vite's client reloads the page as soon as the
+server answers. A reload drops each transaction that waits for the server. No
+device in use has that socket. `journey.browser.test.ts` proves both in a
+real WebKit.
+
 The native run writes the flow to
 `test-results/journeys/native/runs/<time>-<platform>/<id>.maestro.yaml` and runs
 it on the opened device in parts. See [native journeys](#native-journeys).
