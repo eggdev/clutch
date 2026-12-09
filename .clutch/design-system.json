@@ -810,8 +810,8 @@
               "link"
             ]
           },
-          { "prop": "status", "values": ["idle", "success", "error"] },
-          { "prop": "primary", "values": [] }
+          { "prop": "primary", "values": [] },
+          { "prop": "small", "values": [] }
         ]
       }
     },
@@ -3224,8 +3224,8 @@
               "link"
             ]
           },
-          { "prop": "status", "values": ["idle", "success", "error"] },
-          { "prop": "primary", "values": [] }
+          { "prop": "primary", "values": [] },
+          { "prop": "small", "values": [] }
         ]
       }
     },
