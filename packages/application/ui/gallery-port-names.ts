@@ -7,7 +7,7 @@ export const portedGalleryNames = [
   'calendar-props',
   'calendar-variants',
   'date-picker',
-  'data-range-picker',
+  'date-range-picker',
   'time-picker',
   'dropdown-menu',
   'context-menu',

@@ -181,13 +181,22 @@ test('web date picker opens its calendar in a popover and shows the picked day',
     }),
   ));
 
-test('web data range picker keeps its own day and shows it as PPP', () =>
+test('web date range picker picks a range by two days or a preset, and clears it', () =>
   run(
     Effect.gen(function* () {
-      const play = yield* HtmlPlay.make(routeOf('data-range-picker'), {});
-      yield* play.click(Locator.text('Pick a date', { exact: true }));
-      yield* play.click(day('2026-12-10'));
-      expect(play.root.text()).toContain('December 10th, 2026');
+      const play = yield* HtmlPlay.make(routeOf('date-range-picker'), {});
+      yield* play.click(Locator.text('Pick a date range', { exact: true }));
+      yield* play.click(day('2026-12-07', 'range'));
+      yield* play.click(day('2026-12-10', 'range'));
+      expect(play.root.text()).toContain('Range: 2026-12-7 to 2026-12-10');
+      expect(play.root.text()).toContain('Dec 7 – 10, 2026');
+      expect(
+        play.root.all(Locator.attr('aria-label', 'Report period, Dec 7 – 10, 2026')),
+      ).toHaveLength(1);
+      yield* play.click(Locator.text('Last 7 days', { exact: true }));
+      expect(play.root.text()).toContain('Range: 2026-12-9 to 2026-12-15');
+      yield* play.click(Locator.text('Clear', { exact: true }));
+      expect(play.root.text()).toContain('Range: none to none');
     }),
   ));
 
