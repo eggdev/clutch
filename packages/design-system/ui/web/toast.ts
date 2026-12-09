@@ -180,6 +180,7 @@ export function Toast<M>(
                 toastMarker,
                 styles.card,
                 destructive && styles.destructive,
+                options.error === true && styles.errorCard,
                 toastWeb.card,
                 kit.open && toastWeb.open,
                 !kit.open && toastWeb.closed,

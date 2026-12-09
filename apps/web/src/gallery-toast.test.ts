@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test';
 
 import { toast as sonner } from '@repo/design-system/ui/sonner-store';
 import { toast as raise } from '@repo/design-system/ui/toast-store';
+import { Toaster } from '@repo/design-system/ui/web/toaster';
 import { Effect, Layer, Schema, Stream } from 'effect';
 import type { Scope } from 'effect';
 import { TestClock } from 'effect/testing';
@@ -292,7 +293,7 @@ test('web toast tones draw their icon, and a promise toast settles into its succ
       yield* play.click(button('Success'));
       expect(play.root.text()).toContain('Draft saved');
       yield* play.click(button('Error'));
-      expect(play.root.text()).toContain('Upload failed');
+      expect(play.root.text()).toContain('Preview not made');
       const icons = () =>
         play.root.all(Locator.and(Locator.tag('span'), Locator.attr('aria-hidden', 'true')));
       expect(icons().length).toBeGreaterThanOrEqual(2);
@@ -300,7 +301,7 @@ test('web toast tones draw their icon, and a promise toast settles into its succ
       const raised = raise.promise(upload, {
         loading: { title: 'Uploading notes.csv' },
         success: (name) => ({ title: `${name} uploaded` }),
-        error: { title: 'Upload stopped' },
+        error: { title: 'Upload paused' },
       });
       yield* TestHost.settle;
       expect(play.root.text()).toContain('Uploading notes.csv');
@@ -329,6 +330,28 @@ test('web toaster stacks the older toasts behind the newest until the pointer co
       expect(spread[1]).not.toBe(stacked[1]);
       yield* play.fire(HtmlLocator.role('region'), 'pointerleave');
       expect(classes()[1]).toBe(stacked[1]);
+    }),
+  );
+});
+
+const DefaultToaster = Html.component({
+  name: 'DefaultToasterTest',
+  model: Schema.Null,
+  message: Schema.Never,
+}).make({ init: () => null, update: {}, view: (h) => h.div.children(Toaster(h)) });
+
+test('a default Toaster keeps one toast: a second replaces the first', async () => {
+  await run(
+    Effect.gen(function* () {
+      const play = yield* HtmlPlay.make(DefaultToaster, {});
+      raise({ title: 'First toast' });
+      yield* TestHost.settle;
+      raise({ title: 'Second toast' });
+      yield* TestHost.settle;
+      expect(
+        play.root.all(item).filter((node) => node.attrs?.['data-state'] === 'open'),
+      ).toHaveLength(1);
+      expect(play.root.text()).toContain('Second toast');
     }),
   );
 });

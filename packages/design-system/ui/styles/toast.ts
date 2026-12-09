@@ -83,6 +83,8 @@ export const toast = stylex.create({
   info: { color: color.infoFg },
   warning: { color: color.warningFg },
   error: { color: color.errorFg },
+  /** An error toast's card: the third signal, with the icon and the text. */
+  errorCard: { borderColor: color.errorFg },
   loading: { color: color.fgMuted },
   /** The icon and the text, side by side. */
   lead: {

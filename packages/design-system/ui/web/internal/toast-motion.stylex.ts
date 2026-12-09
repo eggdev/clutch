@@ -153,18 +153,40 @@ export const toastWeb = stylex.create({
     right: { default: null, [tablet]: 0 },
     flexDirection: { default: null, [tablet]: 'column-reverse' },
   },
-  /** A collapsed stack: every toast in one grid cell, the newest in front. */
-  stacked: { display: 'grid', alignItems: 'end' },
-  stackedTop: { alignItems: 'start' },
-  inStack: { gridArea: '1 / 1' },
+  /**
+   * A collapsed stack, from a tablet up: every toast in one grid cell, the
+   * newest in front. A phone has no hover to spread it, so its toasts stay a
+   * list, each one readable with its action.
+   */
+  stacked: {
+    display: { default: null, [tablet]: 'grid' },
+    alignItems: { default: null, [tablet]: 'end' },
+  },
+  stackedTop: { alignItems: { default: null, [tablet]: 'start' } },
+  inStack: { gridArea: { default: null, [tablet]: '1 / 1' } },
   front: { zIndex: 3 },
   /** The toasts behind the newest peek out by 10px each and shrink by 5%. */
-  behind1: { zIndex: 2, transform: 'translateY(calc(var(--spacing) * -2.5)) scale(0.95)' },
-  behind2: { zIndex: 1, transform: 'translateY(calc(var(--spacing) * -5)) scale(0.9)' },
-  behind1Top: { transform: 'translateY(calc(var(--spacing) * 2.5)) scale(0.95)' },
-  behind2Top: { transform: 'translateY(calc(var(--spacing) * 5)) scale(0.9)' },
+  behind1: {
+    zIndex: 2,
+    transform: { default: null, [tablet]: 'translateY(calc(var(--spacing) * -2.5)) scale(0.95)' },
+  },
+  behind2: {
+    zIndex: 1,
+    transform: { default: null, [tablet]: 'translateY(calc(var(--spacing) * -5)) scale(0.9)' },
+  },
+  behind1Top: {
+    transform: { default: null, [tablet]: 'translateY(calc(var(--spacing) * 2.5)) scale(0.95)' },
+  },
+  behind2Top: {
+    transform: { default: null, [tablet]: 'translateY(calc(var(--spacing) * 5)) scale(0.9)' },
+  },
+  /** Past the third, a collapsed stack shows no more cards, so none paints over another. */
+  beyond: {
+    opacity: { default: null, [tablet]: 0 },
+    pointerEvents: { default: null, [tablet]: 'none' },
+  },
   /** A toast behind the newest hides its text, so the stack reads as one card. */
-  muted: { opacity: { default: 0.6, [reduced]: 1 } },
+  muted: { opacity: { default: null, [tablet]: { default: 0.6, [reduced]: 1 } } },
   hidden: {
     position: 'fixed',
     border: 0,

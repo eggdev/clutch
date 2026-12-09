@@ -127,6 +127,7 @@ const Control = Native.component({ ...toasterSpec, reads: nativeThemeReads }).ma
           className: toast.className,
           duration: toast.duration,
           type: toneKind(toast),
+          error: toast.tone === 'error',
           open: toast.open,
           onOpenChange: (next) => nothing(() => toast.onOpenChange?.(next)),
           onExited: () => ToasterMessage.Exited({ id: toast.id }),

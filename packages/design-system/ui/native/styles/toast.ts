@@ -94,6 +94,7 @@ export const toast = (t: NativePalette) =>
     info: { view: {}, text: { color: t.infoFg } },
     warning: { view: {}, text: { color: t.warningFg } },
     error: { view: {}, text: { color: t.errorFg } },
+    errorCard: { view: { borderColor: t.errorFg }, text: {} },
     loading: { view: {}, text: { color: t.fgMuted } },
     lead: {
       view: {

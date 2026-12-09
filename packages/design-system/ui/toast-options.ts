@@ -120,6 +120,8 @@ export type ToastOptions<M, Children, Parts> = {
   /** Milliseconds, in place of the provider's. */
   readonly duration?: number | undefined;
   readonly type?: ToastKind | undefined;
+  /** A failed result: the card's border takes the error color, beside the error icon and text. */
+  readonly error?: boolean | undefined;
   /** The toast's children. */
   readonly view: (toast: Parts) => Children;
 };

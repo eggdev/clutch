@@ -2334,7 +2334,8 @@
         "Toast": [
           { "prop": "variant", "values": ["default", "destructive"] },
           { "prop": "swipeDirection", "values": ["up", "down", "left", "right"] },
-          { "prop": "type", "values": ["foreground", "background"] }
+          { "prop": "type", "values": ["foreground", "background"] },
+          { "prop": "error", "values": [] }
         ]
       }
     },
@@ -4754,7 +4755,8 @@
         "Toast": [
           { "prop": "variant", "values": ["default", "destructive"] },
           { "prop": "swipeDirection", "values": ["up", "down", "left", "right"] },
-          { "prop": "type", "values": ["foreground", "background"] }
+          { "prop": "type", "values": ["foreground", "background"] },
+          { "prop": "error", "values": [] }
         ]
       }
     },

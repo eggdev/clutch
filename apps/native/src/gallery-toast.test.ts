@@ -1,6 +1,7 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
 import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import { Toaster } from '@repo/design-system/ui/native/toaster';
 import { toast as sonner } from '@repo/design-system/ui/sonner-store';
 import { toast as raise } from '@repo/design-system/ui/toast-store';
 import { Effect, Layer, Schema } from 'effect';
@@ -341,7 +342,7 @@ test('native toast tones draw their icon, hidden from the screen reader, beside 
       yield* play.fire(button('Success'), 'press');
       yield* play.expect(Locator.text('Draft saved')).toExist();
       yield* play.fire(button('Error'), 'press');
-      yield* play.expect(Locator.text('Upload failed')).toExist();
+      yield* play.expect(Locator.text('Preview not made')).toExist();
       const icons = Locator.elements(play.root.container).filter(
         (node) =>
           node.props?.['importantForAccessibility'] === 'no-hide-descendants' &&
@@ -351,3 +352,32 @@ test('native toast tones draw their icon, hidden from the screen reader, beside 
     }),
   );
 });
+
+const DefaultToaster = Native.component({
+  name: 'NativeDefaultToaster',
+  model: Schema.Null,
+  message: Schema.Never,
+  reads: nativeThemeReads,
+}).make({ init: () => null, update: {}, view: (h) => h.view.children(Toaster(h)) });
+const DefaultRoot = Native.component({
+  name: 'NativeDefaultToasterRoot',
+  model: Schema.Null,
+  message: Schema.Never,
+}).make({
+  init: () => null,
+  update: {},
+  view: (h) => NativeThemeProvider(h, { view: () => DefaultToaster(h, {}) }),
+});
+
+test('native default Toaster keeps one toast: a second replaces the first', () =>
+  run(
+    Effect.gen(function* () {
+      const play = yield* Play.make(DefaultRoot, {});
+      raise({ title: 'First toast' });
+      yield* TestHost.settle;
+      raise({ title: 'Second toast' });
+      yield* TestHost.settle;
+      expect(Locator.all(play.root.container, frame)).toHaveLength(1);
+      expect(Locator.all(play.root.container, Locator.text('Second toast'))).toHaveLength(1);
+    }),
+  ));

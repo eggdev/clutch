@@ -112,6 +112,7 @@ function stackClass(index: number, top: boolean) {
     toastWeb.muted,
     first ? toastWeb.behind1 : toastWeb.behind2,
     top && (first ? toastWeb.behind1Top : toastWeb.behind2Top),
+    index > 2 && toastWeb.beyond,
   ).className;
 }
 
@@ -137,6 +138,7 @@ const Control = Html.component(toasterSpec).make({
             .join(' '),
           duration: toast.duration,
           type: toneKind(toast),
+          error: toast.tone === 'error',
           open: toast.open,
           onOpenChange: (next) => nothing(() => toast.onOpenChange?.(next)),
           onExited: () => ToasterMessage.Exited({ id: toast.id }),
