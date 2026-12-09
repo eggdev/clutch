@@ -85,6 +85,10 @@ minutes), across service restarts, without rerunning the completed job.
 Use `<owner>/<repo>#main` with `rerun` to retry default-branch checks, regardless
 of the actual branch name. Omit `main` from config to disable push checks.
 
+A free slot goes to a waiting test-request job first, then to a main job, then
+to a pull request job. Sprig waits on the main run to verify each landing, so
+the main run never queues behind a backlog of pull requests.
+
 ### Test a default-branch commit
 
 ```sh
