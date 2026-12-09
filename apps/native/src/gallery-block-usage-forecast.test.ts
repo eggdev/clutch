@@ -40,6 +40,13 @@ test('native usage forecast shows loading, an error that retries and an empty st
       expect(play.root.text()).toContain(
         'Could not save the Reminders budget. It is still 8,000. Try again.',
       );
+      // The failed budget's control says why when a screen reader focuses it.
+      expect(
+        play.root
+          .all(labelled('Budget'))
+          .map((node) => node.props?.['accessibilityHint'])
+          .filter(Boolean),
+      ).toEqual(['Could not save the Reminders budget. It is still 8,000. Try again.']);
       expect(play.root.text()).toContain(
         'Could not load usage. Usage is still counted. Try again.',
       );

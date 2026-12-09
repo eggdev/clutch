@@ -163,6 +163,7 @@ const Control = Native.component({ ...blockUsageForecastSpec, reads: nativeTheme
                 .prop('accessible', true)
                 .prop('accessibilityRole', 'adjustable')
                 .prop('accessibilityLabel', t.labels.budget)
+                .prop('accessibilityHint', budgetFailed(p, usage.id) ? p.budgetError : undefined)
                 .prop('accessibilityState', { busy: p.pendingBudget === usage.id })
                 .prop('accessibilityValue', {
                   min: usage.step,
