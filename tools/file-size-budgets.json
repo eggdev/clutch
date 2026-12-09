@@ -31,7 +31,15 @@
     },
     "tools/lint/ui-mistakes-policy.mjs": {
       "lines": 500,
-      "reason": "One oxlint plugin. Its five rules share the Effect UI call model (element chains, component options, call arguments) and the ratchet reader, and a plugin imports no other file of this repository, so a split would copy that model into each file."
+      "reason": "One oxlint plugin. Its five rules share the Effect UI call model (element chains, component options, call arguments) and the baseline reader, and a plugin cannot import another file of the repository (see layout-policy.mjs), so a split would copy that model into each file."
+    },
+    "tools/lint/component-policy.mjs": {
+      "lines": 680,
+      "reason": "One oxlint plugin. Its five design-system rules share the system index, the baseline reader and the call walker, and a plugin cannot import another file of the repository (see layout-policy.mjs)."
+    },
+    "tools/lint/class-policy.mjs": {
+      "lines": 790,
+      "reason": "One oxlint plugin. Its token rules share the theme roles, the color and size distance behind each suggestion and the baseline reader, and tools/style-tokens.ts imports its value rules. A plugin cannot import another file of the repository (see layout-policy.mjs)."
     }
   }
 }

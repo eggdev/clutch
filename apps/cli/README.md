@@ -544,6 +544,8 @@ screens: # optional
   gate: enforce # off, observe or enforce (the default): what bun run pr merge does with a visible change that shows no screens
   paths: [apps/app/src/**] # optional: the files a user can see. The default is in tools/github/screens-gate.ts
   exclude: ['**/*.test.ts'] # optional: files that paths takes but a user cannot see
+proposals: # optional
+  gate: enforce # off, observe or enforce (the default): what bun run pr merge does with a visible change whose Intent names no direction
 pr_size: # optional
   warn: 300 # the default: clutch labels warns above it
   max: 1000 # a PR above it fails check-scope and splits

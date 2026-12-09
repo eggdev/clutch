@@ -1,388 +1,254 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
+import {
+  compareBaseline,
+  formatJson,
+  lintFindings,
+  readBaseline,
+  ruleTotals,
+  tally,
+  writeBaseline,
+} from '@tools/design-system/baseline';
+import type { Counts, Located, Stale } from '@tools/design-system/baseline';
+import { designDocs, docsFindings, metaFindings } from '@tools/design-system/checks';
+import { checkParity } from '@tools/design-system/parity';
+import { componentsSection, systemIndex, systemModules } from '@tools/design-system/system';
+import type { SystemModule } from '@tools/design-system/system';
 import { formatFinding } from '@tools/findings';
 import type { Finding } from '@tools/findings';
-import ts from 'typescript';
+import { baselineFile, indexFile } from '@tools/lint/component-policy.mjs';
 
 /**
- * Verifies cross-platform adapter parity between `packages/design-system/ui/web/`
- * and `packages/design-system/ui/native/`, and ensures shared component options
- * come from shared contracts in `packages/design-system/ui/*-options.ts`.
- * See docs/contributing/decisions/0013-effectcn-adapter-design-system.md.
+ * The design-system validator. It checks what needs the whole system: web and
+ * native parity, a meta for every component, metas that read as data, and
+ * design docs that name only real components. It writes
+ * `.clutch/design-system.json`, the index that the design lint reads, and
+ * keeps `.clutch/design-baseline.json` for the lint and itself. A local run
+ * lowers the baseline; CI fails on a new finding, on a baseline entry above
+ * what is still there and on a stale index. `--hook <file>...` checks only
+ * what the edited files touch. `--write-baseline` records every finding, once,
+ * when a project adopts the checks. See docs/contributing/setup/checks.md#design-system.
  */
-const webDir = 'packages/design-system/ui/web';
-const nativeDir = 'packages/design-system/ui/native';
-const optionsFile = 'packages/design-system/ui/options.ts';
-const optionsSpecifierPrefix = '@repo/design-system/ui/';
-const optionsSpecifier = '@repo/design-system/ui/*-options';
 
-/** Documented platform-only modules that do not need a counterpart on the other host. */
-export const webOnlyFiles = new Set<string>();
-export const nativeOnlyFiles = new Set<string>(['theme.ts', 'option-sheet.ts']);
-
-/** Documented platform-only value exports inside shared modules. */
-export const webOnlyExports = new Set<string>();
-export const nativeOnlyExports = new Set<string>(['ListRow']);
-
-type ParamInfo = {
-  readonly optional: boolean;
-  readonly typeText: string;
-  readonly optionsType: string | null;
-  readonly isPrimitive: boolean;
+export type Options = {
+  /** Fail instead of writing: CI, or `--check`. */
+  readonly ci: boolean;
+  /** Record every current finding as the baseline. */
+  readonly writeBaseline?: boolean;
+  /** Check only these edited files, from the repository root. */
+  readonly hook?: ReadonlyArray<string>;
 };
 
-type ComponentExport = {
-  readonly name: string;
-  readonly line: number;
-  readonly paramCount: number;
-  readonly secondParam: ParamInfo | null;
+export type Result = {
+  readonly errors: Array<Finding>;
+  readonly added: Array<Located>;
+  readonly stale: Array<Stale>;
+  readonly baseline: Counts;
+  readonly wrote: Array<string>;
 };
 
-const isExported = (node: ts.Node) =>
-  ts.canHaveModifiers(node) &&
-  (ts.getModifiers(node)?.some((modifier) => modifier.kind === ts.SyntaxKind.ExportKeyword) ??
-    false);
-
-/** Whether a TypeScript type node is a simple primitive or literal union (such as `1 | 2`). */
-function isPrimitiveType(typeNode: ts.TypeNode): boolean {
-  if (
-    typeNode.kind === ts.SyntaxKind.StringKeyword ||
-    typeNode.kind === ts.SyntaxKind.NumberKeyword ||
-    typeNode.kind === ts.SyntaxKind.BooleanKeyword ||
-    ts.isLiteralTypeNode(typeNode)
-  ) {
-    return true;
-  }
-  if (ts.isUnionTypeNode(typeNode)) {
-    return typeNode.types.every(isPrimitiveType);
-  }
-  return false;
-}
-
-/** Collects local alias -> owning module and exported symbol for shared option imports. */
-type OptionIdentity = { readonly module: string; readonly symbol: string };
-
-function optionsImports(source: ts.SourceFile): Map<string, OptionIdentity> {
-  const imported = new Map<string, OptionIdentity>();
-  for (const statement of source.statements) {
-    if (
-      !ts.isImportDeclaration(statement) ||
-      !ts.isStringLiteral(statement.moduleSpecifier) ||
-      !statement.moduleSpecifier.text.startsWith(optionsSpecifierPrefix)
-    ) {
-      continue;
-    }
-    const bindings = statement.importClause?.namedBindings;
-    if (bindings && ts.isNamedImports(bindings)) {
-      for (const element of bindings.elements) {
-        imported.set(element.name.text, {
-          module: statement.moduleSpecifier.text.slice(optionsSpecifierPrefix.length),
-          symbol: element.propertyName?.text ?? element.name.text,
-        });
-      }
-    }
-  }
-  return imported;
-}
-
-function readParam(
-  parameter: ts.ParameterDeclaration,
-  source: ts.SourceFile,
-  importedOptions: Map<string, OptionIdentity>,
-): ParamInfo {
-  const optional = parameter.questionToken !== undefined || parameter.initializer !== undefined;
-  const typeNode = parameter.type;
-  if (!typeNode) {
-    return { optional, typeText: '', optionsType: null, isPrimitive: false };
-  }
-  const typeText = typeNode.getText(source).replaceAll(/\s+/gu, ' ').trim();
-  const identity =
-    ts.isTypeReferenceNode(typeNode) && ts.isIdentifier(typeNode.typeName)
-      ? (importedOptions.get(typeNode.typeName.text) ?? null)
-      : null;
-  const optionsType = identity ? `${identity.module}#${identity.symbol}` : null;
-  return { optional, typeText, optionsType, isPrimitive: isPrimitiveType(typeNode) };
-}
-
-function exportedComponents(filePath: string): Map<string, ComponentExport> {
-  const text = readFileSync(filePath, 'utf-8');
-  const source = ts.createSourceFile(filePath, text, ts.ScriptTarget.Latest, true);
-  const importedOptions = optionsImports(source);
-  const exports = new Map<string, ComponentExport>();
-
-  const record = (
-    name: string,
-    node: ts.Node,
-    parameters: ts.NodeArray<ts.ParameterDeclaration>,
-  ) => {
-    const { line } = source.getLineAndCharacterOfPosition(node.getStart(source));
-    const second = parameters[1];
-    exports.set(name, {
-      name,
-      line: line + 1,
-      paramCount: parameters.length,
-      secondParam: second ? readParam(second, source, importedOptions) : null,
-    });
-  };
-
-  for (const statement of source.statements) {
-    if (!isExported(statement)) {
-      continue;
-    }
-    if (ts.isFunctionDeclaration(statement) && statement.name) {
-      record(statement.name.text, statement, statement.parameters);
-    } else if (ts.isVariableStatement(statement)) {
-      for (const declaration of statement.declarationList.declarations) {
-        if (!ts.isIdentifier(declaration.name)) {
-          continue;
-        }
-        const init = declaration.initializer;
-        if (init && (ts.isArrowFunction(init) || ts.isFunctionExpression(init))) {
-          record(declaration.name.text, declaration, init.parameters);
-        } else {
-          const { line } = source.getLineAndCharacterOfPosition(declaration.getStart(source));
-          exports.set(declaration.name.text, {
-            name: declaration.name.text,
-            line: line + 1,
-            paramCount: 0,
-            secondParam: null,
-          });
-        }
-      }
-    }
-  }
-  return exports;
-}
-
-function exportedOptionTypes(uiDir: string): Set<string> {
-  const files = [
-    path.join(uiDir, 'options.ts'),
-    ...readdirSync(uiDir)
-      .filter((name) => name.endsWith('-options.ts'))
-      .map((name) => path.join(uiDir, name)),
-  ];
-  const names = new Set<string>();
-  for (const filePath of files) {
-    const text = readFileSync(filePath, 'utf-8');
-    const source = ts.createSourceFile(filePath, text, ts.ScriptTarget.Latest, true);
-    for (const statement of source.statements) {
-      if (
-        isExported(statement) &&
-        (ts.isTypeAliasDeclaration(statement) || ts.isInterfaceDeclaration(statement))
-      ) {
-        names.add(`${path.basename(filePath, '.ts')}#${statement.name.text}`);
-      }
-    }
-  }
-  return names;
-}
-
-function componentFiles(dir: string): Array<string> {
-  return readdirSync(dir, { withFileTypes: true })
-    .filter(
-      (entry) =>
-        entry.isFile() && entry.name.endsWith('.ts') && !/\.(?:test|spec)\.ts$/u.test(entry.name),
+/** The design docs and the files of the system folders and packages, which a hook run checks. */
+export function isDesignFile(root: string, file: string) {
+  const { folders } = componentsSection(root);
+  return (
+    file.endsWith('.meta.ts') ||
+    file === 'DESIGN.md' ||
+    file.startsWith('docs/design/') ||
+    folders.some(
+      (folder) => file.startsWith(`${folder}/`) || file.startsWith(`${path.dirname(folder)}/`),
     )
-    .map((entry) => entry.name)
-    .toSorted();
+  );
 }
 
-function compareShared(
-  name: string,
-  webFile: string,
-  nativeFile: string,
-  web: ComponentExport,
-  native: ComponentExport,
-  declaredOptions: Set<string>,
-): Array<Finding> {
-  const findings: Array<Finding> = [];
-  if (web.paramCount !== native.paramCount) {
-    findings.push({
-      id: 'design-system/parameter-mismatch',
-      file: nativeFile,
-      line: native.line,
-      problem: `\`${name}\` takes ${web.paramCount} parameters on web and ${native.paramCount} on native.`,
-      fix: `Give \`${name}\` the same parameter list on both hosts, backed by a shared type from \`${optionsSpecifier}\`.`,
-    });
-    return findings;
-  }
-  const webParam = web.secondParam;
-  const nativeParam = native.secondParam;
-  if (webParam === null && nativeParam === null) {
-    return findings;
-  }
-  if (webParam === null || nativeParam === null) {
-    const missingFile = webParam === null ? webFile : nativeFile;
-    const line = webParam === null ? web.line : native.line;
-    findings.push({
-      id: 'design-system/parameter-mismatch',
-      file: missingFile,
-      line,
-      problem: `\`${name}\` takes different parameters on web and native.`,
-      fix: `Give \`${name}\` the same second parameter on both hosts, backed by a shared type from \`${optionsSpecifier}\`.`,
-    });
-    return findings;
-  }
-  if (webParam.optional !== nativeParam.optional) {
-    findings.push({
-      id: 'design-system/parameter-mismatch',
-      file: nativeFile,
-      line: native.line,
-      problem: `\`${name}\` has optional options on one host and required options on the other.`,
-      fix: `Make the second parameter of \`${name}\` match on both web and native.`,
-    });
-  }
-  if (webParam.isPrimitive && nativeParam.isPrimitive) {
-    if (webParam.typeText !== nativeParam.typeText) {
-      findings.push({
-        id: 'design-system/options-type-mismatch',
-        file: nativeFile,
-        line: native.line,
-        problem: `\`${name}\` accepts \`${webParam.typeText}\` on web and \`${nativeParam.typeText}\` on native.`,
-        fix: `Align the parameter type of \`${name}\` across \`${webFile}\` and \`${nativeFile}\`.`,
-      });
-    }
-    return findings;
-  }
-  if (webParam.optionsType === null || !declaredOptions.has(webParam.optionsType)) {
-    findings.push({
-      id: 'design-system/unshared-options',
-      file: webFile,
-      line: web.line,
-      problem: `\`${name}\` does not type its options with a shared type from \`${optionsSpecifier}\`.`,
-      fix: `Declare the options type in its owning \`${optionsSpecifier}\` module and import it directly in both adapters.`,
-    });
-  }
-  if (nativeParam.optionsType === null || !declaredOptions.has(nativeParam.optionsType)) {
-    findings.push({
-      id: 'design-system/unshared-options',
-      file: nativeFile,
-      line: native.line,
-      problem: `\`${name}\` does not type its options with a shared type from \`${optionsSpecifier}\`.`,
-      fix: `Declare the options type in its owning \`${optionsSpecifier}\` module and import it directly in both adapters.`,
-    });
-  }
-  if (
-    webParam.optionsType !== null &&
-    nativeParam.optionsType !== null &&
-    webParam.optionsType !== nativeParam.optionsType
-  ) {
-    findings.push({
-      id: 'design-system/options-type-mismatch',
-      file: nativeFile,
-      line: native.line,
-      problem: `\`${name}\` uses \`${webParam.optionsType}\` on web and \`${nativeParam.optionsType}\` on native.`,
-      fix: `Use the same exported type from the same owning \`${optionsSpecifier}\` module on both hosts.`,
-    });
-  }
-  return findings;
-}
-
-/** Checks design-system adapter parity and shared option contracts under `root`. */
-export function checkDesignSystem(root: string): Array<Finding> {
-  const designSystemDir = path.join(root, 'packages/design-system/ui');
-  if (!existsSync(designSystemDir)) {
+/**
+ * The token problems of the web-only `*.stylex.ts` files of the design system
+ * (or of `files`), which tools/design-tokens.ts reads with its StyleX shim.
+ */
+function stylexFindings(root: string, files: ReadonlyArray<string>): Array<Located> {
+  if (!existsSync(path.join(root, 'tools/design-tokens.ts'))) {
     return [];
   }
-  const findings: Array<Finding> = [];
-  for (const entry of [webDir, nativeDir, optionsFile]) {
-    if (!existsSync(path.join(root, entry))) {
-      findings.push({
-        id: 'design-system/missing-file',
-        file: entry,
-        problem: `\`${entry}\` is missing.`,
-        fix: `Keep \`${webDir}/\`, \`${nativeDir}/\` and \`${optionsFile}\` in \`packages/design-system/ui/\`.`,
-      });
-    }
+  const run = Bun.spawnSync(['bun', 'tools/design-tokens.ts', '--stylex-problems', ...files], {
+    cwd: root,
+  });
+  if (run.exitCode !== 0) {
+    throw new Error(`tools/design-tokens.ts --stylex-problems failed: ${run.stderr.toString()}`);
   }
-  if (findings.length > 0) {
-    return findings;
+  return (JSON.parse(run.stdout.toString()) as Array<{ file: string; problem: string }>).map(
+    ({ file, problem }) => ({
+      file,
+      rule: 'design-system/stylex-tokens',
+      text: `${problem.split(': ')[0]} ${/`[^`]*`/u.exec(problem)?.[0] ?? problem}`,
+      problem,
+      fix: 'Read a token of tokens.stylex.ts, so the value follows theme.css. See docs/principles/design-tokens.md.',
+    }),
+  );
+}
+
+/** A finding of the validator itself, in the shape the shared findings use. */
+const asFinding = ({ file, rule, line, problem, fix }: Located): Finding => ({
+  id: rule,
+  file,
+  ...(line === undefined ? {} : { line }),
+  problem,
+  fix,
+});
+
+/** Writes the index that the lint reads, or in CI reports that it is stale. */
+function syncIndex(root: string, modules: ReadonlyArray<SystemModule>, ci: boolean) {
+  const index = formatJson(indexFile, systemIndex(root, modules));
+  const indexPath = path.join(root, indexFile);
+  if ((existsSync(indexPath) ? readFileSync(indexPath, 'utf-8') : '') === index) {
+    return { errors: [], wrote: [] };
   }
-
-  const webFiles = new Set(componentFiles(path.join(root, webDir)));
-  const nativeFiles = new Set(componentFiles(path.join(root, nativeDir)));
-  const declaredOptions = exportedOptionTypes(path.join(root, 'packages/design-system/ui'));
-
-  for (const file of webFiles) {
-    if (webOnlyFiles.has(file)) {
-      continue;
-    }
-    const webRel = `${webDir}/${file}`;
-    const nativeRel = `${nativeDir}/${file}`;
-    if (!nativeFiles.has(file)) {
-      findings.push({
-        id: 'design-system/missing-native-file',
-        file: webRel,
-        problem: `\`${webRel}\` has no native counterpart at \`${nativeRel}\`.`,
-        fix: `Add \`${nativeRel}\` implementing the same shared exports with types from their owning \`${optionsSpecifier}\` modules.`,
-      });
-      continue;
-    }
-    const webExports = exportedComponents(path.join(root, webRel));
-    const nativeExports = exportedComponents(path.join(root, nativeRel));
-    for (const [name, web] of webExports) {
-      if (webOnlyExports.has(name)) {
-        continue;
-      }
-      const native = nativeExports.get(name);
-      if (!native) {
-        findings.push({
-          id: 'design-system/missing-native-export',
-          file: webRel,
-          line: web.line,
-          problem: `\`${name}\` is exported from \`${webRel}\` with no native counterpart in \`${nativeRel}\`.`,
-          fix: `Export \`${name}\` from \`${nativeRel}\` with the same type from its owning \`${optionsSpecifier}\` module.`,
-        });
-        continue;
-      }
-      findings.push(...compareShared(name, webRel, nativeRel, web, native, declaredOptions));
-    }
-    for (const [name, native] of nativeExports) {
-      if (nativeOnlyExports.has(name) || webExports.has(name)) {
-        continue;
-      }
-      findings.push({
-        id: 'design-system/missing-web-export',
-        file: nativeRel,
-        line: native.line,
-        problem: `\`${name}\` is exported from \`${nativeRel}\` with no web counterpart in \`${webRel}\`.`,
-        fix: `Export \`${name}\` from \`${webRel}\`, or document it as native-only in \`tools/check-design-system.ts\`.`,
-      });
-    }
+  if (ci) {
+    const error: Finding = {
+      id: 'design-system/stale-index',
+      file: indexFile,
+      problem: 'The index of the design system does not match the code.',
+      fix: 'Run `bun tools/check-design-system.ts` and commit the index.',
+    };
+    return { errors: [error], wrote: [] };
   }
+  writeFileSync(indexPath, index);
+  return { errors: [], wrote: [indexFile] };
+}
 
-  for (const file of nativeFiles) {
-    if (nativeOnlyFiles.has(file) || webFiles.has(file)) {
-      continue;
-    }
-    const nativeRel = `${nativeDir}/${file}`;
-    findings.push({
-      id: 'design-system/missing-web-file',
-      file: nativeRel,
-      problem: `\`${nativeRel}\` has no web counterpart at \`${webDir}/${file}\`.`,
-      fix: `Add \`${webDir}/${file}\`, or document \`${file}\` as native-only in \`tools/check-design-system.ts\`.`,
-    });
+/**
+ * The validator's own findings: the errors that always fail, and the findings
+ * that the baseline may hold. A hook run looks only at the edited files.
+ */
+function ownFindings(
+  root: string,
+  modules: ReadonlyArray<SystemModule>,
+  hook: ReadonlyArray<string> | undefined,
+) {
+  const touched = (files: ReadonlyArray<string>) =>
+    !hook || files.some((file) => hook.includes(file));
+  const metas = metaFindings(root, modules);
+  const metaFiles = new Set(
+    modules
+      .map((module) => [module.metaFile, ...module.files.map(({ file }) => file)])
+      .filter(touched)
+      .flat(),
+  );
+  const inScope = (finding: { file: string }) => !hook || metaFiles.has(finding.file);
+  const stylexFiles = hook?.filter((file) => file.endsWith('.stylex.ts')) ?? [];
+  const own: Array<Located> = [
+    ...(hook
+      ? []
+      : checkParity(root).map((finding) => ({
+          file: finding.file,
+          rule: finding.id,
+          text: finding.problem,
+          line: finding.line,
+          problem: finding.problem,
+          fix: finding.fix,
+        }))),
+    ...metas.baselined.filter(inScope),
+    ...docsFindings(
+      root,
+      modules,
+      designDocs(root).filter((file) => touched([file])),
+    ),
+    ...(!hook || stylexFiles.length > 0 ? stylexFindings(root, stylexFiles) : []),
+  ];
+  return { errors: metas.errors.filter(inScope), own, touched };
+}
+
+/** Runs the validator on `root`. */
+export function validateDesignSystem(root: string, options: Options): Result {
+  const modules = systemModules(root);
+  const index = syncIndex(root, modules, options.ci);
+  const wrote = [...index.wrote];
+  const hook = options.hook?.filter((file) => isDesignFile(root, file));
+  const { errors, own, touched } = ownFindings(root, modules, hook);
+  const baseline = readBaseline(root);
+  const lintFiles = options.writeBaseline
+    ? ['apps', 'features', 'packages']
+    : Object.keys(baseline).filter(
+        (file) =>
+          !hook &&
+          Object.keys(baseline[file] ?? {}).some((rule) => !rule.startsWith('design-system/')),
+      );
+  const lint = lintFiles.length > 0 ? lintFindings(root, lintFiles) : [];
+  if (options.writeBaseline) {
+    const counts = tally([...own, ...lint]);
+    writeBaseline(root, counts);
+    return {
+      errors: [...index.errors, ...errors],
+      added: [],
+      stale: [],
+      baseline: counts,
+      wrote: [...wrote, baselineFile],
+    };
   }
-
-  return findings;
+  const linted = new Set(lintFiles);
+  const checked = (file: string, rule: string) =>
+    rule.startsWith('design-system/') ? touched([file]) : linted.has(file);
+  const { added, stale, next } = compareBaseline(baseline, [...own, ...lint], checked);
+  const ownAdded = added.filter(({ rule }) => rule.startsWith('design-system/'));
+  const lower = stale.length > 0 && !options.ci && !hook;
+  if (lower) {
+    writeBaseline(root, next);
+    wrote.push(baselineFile);
+  }
+  return {
+    errors: [...index.errors, ...errors, ...ownAdded.map(asFinding)],
+    added: ownAdded,
+    stale: options.ci && !hook ? stale : [],
+    baseline: lower ? next : baseline,
+    wrote,
+  };
 }
 
 if (import.meta.main) {
-  const findings = checkDesignSystem(process.cwd());
-  if (findings.length > 0) {
+  const args = process.argv.slice(2);
+  const hookAt = args.indexOf('--hook');
+  const hook =
+    hookAt === -1 ? undefined : args.slice(hookAt + 1).filter((item) => !item.startsWith('--'));
+  const root = process.cwd();
+  if (hook && !hook.some((file) => isDesignFile(root, file))) {
+    process.exit(0);
+  }
+  const result = validateDesignSystem(root, {
+    ci: Boolean(process.env['CI']) || args.includes('--check'),
+    writeBaseline: args.includes('--write-baseline'),
+    ...(hook ? { hook } : {}),
+  });
+  const totals = ruleTotals(result.baseline);
+  const entries = totals.reduce((sum, [, count]) => sum + count, 0);
+  const problems = [
+    ...result.errors.map(formatFinding),
+    ...result.stale.map(
+      ({ file, rule, text, from, to }) =>
+        `${baselineFile}: ${file} ${rule} \`${text}\` counts ${from}, and ${to} remain. Run \`bun tools/check-design-system.ts\` and commit the smaller baseline.`,
+    ),
+  ];
+  if (problems.length > 0) {
     console.error(
       [
-        `Design system parity check failed (${findings.length}).`,
-        'See docs/contributing/architecture/styling.md and docs/contributing/decisions/0013-effectcn-adapter-design-system.md.',
+        `The design-system check failed (${problems.length}).`,
+        'Each line names the file, the problem and the fix. See docs/contributing/setup/checks.md#design-system.',
         '',
-        ...findings.map(formatFinding),
+        ...problems,
       ].join('\n'),
     );
-    process.exitCode = 1;
-  } else {
+    process.exitCode = hook ? 2 : 1;
+  } else if (!hook) {
     console.log(
-      'Web and native design-system adapters export matching component files, exports and options contracts.',
+      [
+        ...result.wrote.map((file) => `Wrote ${file}.`),
+        `The design system passes. The baseline holds ${entries} old findings${
+          totals.length > 0
+            ? `; most in ${totals
+                .slice(0, 3)
+                .map(([rule, count]) => `${rule} (${count})`)
+                .join(', ')}`
+            : ''
+        }.`,
+      ].join('\n'),
     );
   }
 }

@@ -25,22 +25,63 @@ the class, component and layout rules.
 ## Tailwind classes
 
 [Class policy tests](../../../tools/lint/class-policy.test.ts) exercise token
-use, motion, variant selectors and fallback behavior.
+use, motion, variant selectors and fallback behavior. The rules read classes
+in JSX attributes, class helpers, `.class(…)` calls and `className:` or
+`class:` options.
+
+`repo-classes/known-tokens` checks each color, type, radius, shadow and size
+class against `theme-roles.json`, which `bun run tokens` writes from theme.css.
+A class that names no role renders nothing, so the message names the nearest
+roles. A Tailwind default such as `bg-gray-500` or `text-sm` is compared by
+value, and any other class by name. Several close roles are all listed, and
+the message asks to choose by job. A role that theme.css marks
+`@deprecated use <role>` names its replacement. A test holds the rule to what
+Tailwind renders with the theme.
+
+`repo-classes/raw-style-values` checks the literal values of `.style({…})`,
+`style:` and `StyleSheet.create` in `apps/` and `features/`. A raw color names
+the role within the merge threshold of
+[Styling](../architecture/styling.md#theme-roles), and a raw number names the
+`nativeMetrics` token equal to it. [`tools/style-tokens.ts`](../../../tools/style-tokens.ts)
+holds StyleX files to the same value rules.
 
 ## Design-system components
 
 A raw control loses the behavior of its design-system wrapper. If no variant
 fits a real use case, improve the component instead of replacing it in a
-feature. Every product `Button` passes an explicit `variant` through
-`repo-components/require-button-variant` so screens keep one primary action.
-[Component policy tests](../../../tools/lint/component-policy.test.ts)
-cover these rules.
+feature. [Component policy tests](../../../tools/lint/component-policy.test.ts)
+cover these rules. They read `.clutch/design-system.json`, which
+[`check-design-system`](./checks.md#design-system) writes from the code and
+each [component's metadata](../architecture/styling.md#component-metadata).
+
+| Rule                     | Reports                                                                                                                                                                                                   |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `design-system-only`     | A raw element that a component replaces: the built-in list, after each meta's `replaces`. It names the component for the platform of the file                                                             |
+| `no-restyle`             | A class, a style or a `className` on a component beyond layout: margin, width, flex and grid placement, `hidden`, `@container` and `tabular-nums`. A meta's `allowedClasses` and `allowedStyles` widen it |
+| `max-label-chars`        | A literal label or child longer than `limits.maxLabelChars`                                                                                                                                               |
+| `max-per-view`           | More calls in one file than `limits.maxPerView` allows, counting each listed value and each `or` match                                                                                                    |
+| `require-button-variant` | A product `Button` without an explicit `variant`, so screens keep one primary action                                                                                                                      |
+
+`no-restyle`, the limits and `require-button-variant` cover `apps/` and
+`features/`, not tests or gallery demos. A restyle message names the fix.
+It offers the props that choose the component's look, from its options type.
+It adds the classes its meta allows, its `instead` components, and a layout
+wrapper. A component with
+no metadata yet still gets its props, and the message ends with "See DESIGN.md
+and the component's .meta.ts."
+
+### Old findings
+
+The design rules hold their old findings in the
+[design baseline](./checks.md#design-baseline), by file, rule and text. A rule
+reports a finding only beyond its file's count, so a new finding in an old
+file still fails in the same turn.
 
 ### Ratchet a rule
 
-Use `mise exec -- bun run clutch ratchet --help`. To count a plugin's
-violations, use [lint-counts](../../../tools/lint/lint-counts.ts). An existing
-ratchet's count can only go down.
+For any other rule, use `mise exec -- bun run clutch ratchet --help`. To count
+a plugin's violations, use [lint-counts](../../../tools/lint/lint-counts.ts).
+An existing ratchet's count can only go down.
 
 ## Common UI mistakes
 
