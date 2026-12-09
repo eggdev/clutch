@@ -78,7 +78,7 @@ Nothing else exists.
 
 - **Loading:** pass `loading: true` while a write waits for the server. The button disables itself, shows a spinner in place of its icon and sets `aria-busy`. Keep the label, or pass `loadingLabel` (such as "Saving…"), which is spoken where it changes. `IxLoadingButton` is template inventory: never use it.
 - **Result:** pass `status: 'success'` with a `successLabel` that names the result, such as "Draft saved", or `status: 'error'` with an `errorLabel` that starts with the retry, such as "Retry save". Both labels are required. The button shows a check, or an alert icon and a border in the error color (the icon keeps the fill's ink on `primary` and `destructive`), and speaks the label. It keeps no timer, so set `status` back to `'idle'` yourself.
-- **Disabled:** pass `disabled`. Never style a disabled look with classes.
+- **Disabled:** pass `disabled`. The button draws a quiet `press` fill with `fg-muted` text (ghost and link stay bare), which keeps its label above WCAG AA, and takes no press. Never style a disabled look with classes or opacity. A loading button keeps its own look.
 - **Icon:** pass `icon` with a Lucide icon. Never nest an `Icon` in the children.
 - **Shortcut:** pass `shortcut` when one exists, so the title and `aria-keyshortcuts` match it.
 
