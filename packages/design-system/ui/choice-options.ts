@@ -38,7 +38,8 @@ export type CheckboxGroupContent<M, R = never> =
 
 /**
  * The visible title of a choice group, which names it, and a note under the title. A caller that
- * draws its own title ties it through `attrs['aria-labelledby']` instead.
+ * draws its own title ties it through `attrs['aria-labelledby']` instead. Given both `label` and
+ * `attrs['aria-label']`, the title names the group on both hosts.
  */
 export type GroupCaption = {
   readonly label?: string;

@@ -130,6 +130,11 @@ test('web budget variance prints figures in the caller locale and labels', () =>
     }),
   ));
 
+const ariaStarting = (start: string) =>
+  Locator.make(start, (root) =>
+    Locator.elements(root).filter((n) => String(n.attrs?.['aria-label'] ?? '').startsWith(start)),
+  );
+
 const Edges = Html.component({
   name: 'BlockBudgetVarianceEdgesTest',
   model: Schema.Null,
@@ -165,5 +170,11 @@ test('web budget variance names spend on budget and spend with no budget', () =>
       expect(play.root.text()).toContain('on budget');
       expect(play.root.text()).toContain('no budget');
       expect(play.root.text()).not.toMatch(/(^|\D)0\.0% over/u);
+      expect(play.root.get(ariaStarting('Rent,')).attrs?.['aria-label']).toBe(
+        'Rent, $1.0K of $1.0K, on budget',
+      );
+      expect(play.root.get(ariaStarting('Repairs,')).attrs?.['aria-label']).toBe(
+        'Repairs, $400 of $0, no budget',
+      );
     }),
   ));

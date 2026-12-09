@@ -10,6 +10,8 @@ export type Sprig = {
   land: 'low' | 'medium';
   /** The branch on origin that the promoter moves to each verified commit. */
   verified: string;
+  /** The checks beside the required ones that verify a commit, such as journeys. */
+  mainChecks: Array<string>;
 };
 
 /**
@@ -19,6 +21,6 @@ export type Sprig = {
  * throws.
  */
 export function sprigOf(text: string | null): Sprig | null {
-  const { land, verified } = parseSprig(text ?? undefined);
-  return land === 'off' ? null : { land, verified };
+  const { land, verified, mainChecks } = parseSprig(text ?? undefined);
+  return land === 'off' ? null : { land, verified, mainChecks };
 }

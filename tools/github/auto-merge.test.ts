@@ -154,7 +154,7 @@ test('every failed condition gives its own reason, and a red main blocks everyth
     'The risk tier is medium, not low.',
     'The required check validate is failure.',
     'The required check agent-review is missing.',
-    'The required check validate is red on main. Nothing merges until it is green.',
+    'The check validate is red on main. Nothing merges until it is green.',
   ]);
 });
 
@@ -244,7 +244,7 @@ test('on never queues while a required check is red on main', async () => {
     { headRefName: 'gardening/2026-11-02', author: app },
   );
   const [line] = await decide(gh, { mode: 'on', step: 'bots' });
-  expect(line).toContain('The required check validate is red on main.');
+  expect(line).toContain('The check validate is red on main.');
   expect(merges(gh.calls)).toEqual([]);
 });
 

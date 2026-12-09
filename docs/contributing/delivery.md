@@ -115,6 +115,30 @@ deploys only verified commits. It reverts a landing that breaks `main`.
 `land` itself never releases or deploys, and neither does `pr merge` while
 Sprig is on.
 
+## Checks
+
+A PR merges on two checks. `validate` runs on what the PR changes, and it is
+the one required status check of the `main` ruleset. Local CI's
+[agent review](./agent-review.md) of the head must be finished with no blocking
+finding. `pr open` writes the verification record and captures the screens of
+a visible change in the session, and `pr merge` refuses a head without them.
+None of these wait in local CI's queue behind other PRs' journeys.
+
+`journeys`, `secrets`, `commits` and `sast` run after the merge. Local CI runs
+them on each push to `main` (`main.checks` in its config), and
+`sprig.main_checks` in `clutch.yaml` names them. The Sprig promoter judges
+each commit of `main` on the required checks and those. It promotes, releases
+and deploys only a commit where all of them passed. A red check gets
+a rerun, then a bisect, then a revert of the change that broke it, with a
+comment on its PR. While a check of `main` is red, the merge judge merges
+nothing but a revert. When the promoter cannot revert, it asks the owner and
+promotes nothing until `main` is green. See [Sprig](./operations/sprig.md).
+
+The pre-push hook runs `validate --changed` against the pushed base. `pr wait`
+and `pr merge` read the full status at the start and at the end. In between
+they read one GraphQL query, a minute apart at first and up to 5 minutes apart.
+So many sessions can share the GitHub rate limit.
+
 ## Pull requests
 
 The [pull request procedure](../../.agents/skills/deliver/references/pull-requests.md)

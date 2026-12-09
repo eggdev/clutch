@@ -1,22 +1,31 @@
-import {
-  DATA_HUES,
-  dotHue,
-  mapNode,
-  mapPercent,
-  projects,
-  rightText,
-  teams,
-} from '@repo/design-system/ui/block-semantic-zoom-data';
+import { slotAt } from '@repo/design-system/ui/block-analytics';
+import type { WorkStatus } from '@repo/design-system/ui/block-semantic-zoom-options';
 import { TEAM_FONT } from '@repo/design-system/ui/block-semantic-zoom-state';
 import type { BlockSemanticZoomMessage as Message } from '@repo/design-system/ui/block-semantic-zoom-state';
+import { mapPercent } from '@repo/design-system/ui/block-semantic-zoom-world';
+import type { MapNode, SemanticWorld } from '@repo/design-system/ui/block-semantic-zoom-world';
 import type { Html } from 'effect/ui/html';
 
 export const svgAttrs = (attrs: Record<string, string | number>): Record<string, string> =>
   Object.fromEntries(Object.entries(attrs).map(([k, v]) => [k, String(v)]));
 
-export function renderSemanticZoomSvgNodes(h: Html.H<typeof Message.Type>, selectedId: string) {
-  const teamEls = teams.map((t) => {
-    const hue = DATA_HUES[t.team] ?? DATA_HUES[0];
+/** A team's categorical slot as its fill. */
+const teamFill = (team: number) => `var(--data-${slotAt(team)}-fill)`;
+/** A task's status role. */
+const STATUS_FILL: Readonly<Record<WorkStatus, string>> = {
+  open: 'var(--data-1-fill)',
+  done: 'var(--success-fg)',
+  blocked: 'var(--warning-fg)',
+};
+
+export function renderSemanticZoomSvgNodes(
+  h: Html.H<typeof Message.Type>,
+  w: SemanticWorld,
+  selectedId: string,
+  rightText: (n: MapNode) => string,
+) {
+  const teamEls = w.teams.map((t) => {
+    const hue = teamFill(t.team);
     const picked = t.id === selectedId;
     return h.g
       .key(t.id)
@@ -64,8 +73,8 @@ export function renderSemanticZoomSvgNodes(h: Html.H<typeof Message.Type>, selec
       );
   });
 
-  const projectEls = projects.map((p) => {
-    const hue = DATA_HUES[p.team] ?? DATA_HUES[0];
+  const projectEls = w.projects.map((p) => {
+    const hue = teamFill(p.team);
     const picked = p.id === selectedId;
     const font = Math.min(10, 0.055 * p.w);
     return h.g
@@ -127,13 +136,13 @@ export function renderSemanticZoomSvgNodes(h: Html.H<typeof Message.Type>, selec
       );
   });
 
-  const taskEls = projects.map((p) =>
+  const taskEls = w.projects.map((p) =>
     h.g
       .key(`rows-${p.id}`)
       .attrs(svgAttrs({ 'data-lod': 'tasks', 'data-u': p.w }))
       .children(
         ...p.children.map((id) => {
-          const t = mapNode(id);
+          const t = w.mapNode(id);
           const picked = id === selectedId;
           const status = t.task?.status ?? 'open';
           return h.g
@@ -158,7 +167,7 @@ export function renderSemanticZoomSvgNodes(h: Html.H<typeof Message.Type>, selec
                   cx: t.x + t.h / 2,
                   cy: t.y + t.h / 2,
                   r: 0.18 * t.h,
-                  fill: dotHue(status),
+                  fill: STATUS_FILL[status],
                   'pointer-events': 'none',
                 }),
               ),

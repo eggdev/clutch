@@ -1,15 +1,12 @@
 import { beatSubscription } from '@repo/design-system/ui/agent-kit';
 import {
-  CITIES,
-  HQ_UNIT,
-  NOW,
-  PAYMENTS,
-  REGIONS,
-  clock,
-  hourly,
-  tally,
-  usd,
-} from '@repo/design-system/ui/block-revenue-globe-data';
+  blockStatusProps,
+  count,
+  fill,
+  statusProps,
+  withLabels,
+} from '@repo/design-system/ui/block-analytics';
+import { globeOf } from '@repo/design-system/ui/block-revenue-globe-day';
 import {
   LAND_DOTS,
   clamp,
@@ -17,6 +14,8 @@ import {
   slerp,
   unit,
 } from '@repo/design-system/ui/block-revenue-globe-geo';
+import { revenueGlobeLabels } from '@repo/design-system/ui/block-revenue-globe-options';
+import type { BlockRevenueGlobeOptions } from '@repo/design-system/ui/block-revenue-globe-options';
 import { Schema } from 'effect';
 import { Component, UiSchema } from 'effect/ui';
 
@@ -34,11 +33,38 @@ export const BlockRevenueGlobeMessage = UiSchema.TaggedEnum({
   Turned: { dyaw: Schema.Number, dpitch: Schema.Number },
   Zoom: { dir: Schema.String },
   Reset: {},
+  Retried: {},
+});
+
+const BlockRevenueGlobeEvents = UiSchema.TaggedEnum({
+  CitySelected: { city: Schema.String },
+  RetryAsked: {},
 });
 
 export const blockRevenueGlobeSpec = {
   name: 'DesignSystemBlockRevenueGlobe',
-  props: Schema.Struct({ className: Schema.optional(Schema.String) }),
+  props: Schema.Struct({
+    className: Schema.optional(Schema.String),
+    title: Schema.String,
+    subtitle: Schema.String,
+    regions: Schema.Array(Schema.Struct({ id: Schema.String, label: Schema.String })),
+    cities: Schema.Array(
+      Schema.Struct({
+        id: Schema.String,
+        name: Schema.String,
+        lon: Schema.Number,
+        lat: Schema.Number,
+        region: Schema.String,
+      }),
+    ),
+    payments: Schema.Array(
+      Schema.Struct({ city: Schema.String, at: Schema.Number, amount: Schema.Number }),
+    ),
+    headOffice: Schema.Struct({ name: Schema.String, lon: Schema.Number, lat: Schema.Number }),
+    now: Schema.Number,
+    currency: Schema.String,
+    ...blockStatusProps,
+  }),
   model: Schema.Struct({
     t: Schema.Number,
     replaying: Schema.Boolean,
@@ -49,16 +75,35 @@ export const blockRevenueGlobeSpec = {
     zoom: Schema.Number,
   }),
   message: BlockRevenueGlobeMessage,
+  events: BlockRevenueGlobeEvents,
 } as const;
 
+type Props = typeof blockRevenueGlobeSpec.props.Type;
+/** The day as the globe reads it, worked out once per payments list. */
+const globes = new WeakMap<object, ReturnType<typeof globeOf>>();
+export const globeFor = (props: Props) => {
+  let globe = globes.get(props.payments);
+  if (globe === undefined || globe.cities !== props.cities) {
+    globe = globeOf(props);
+    globes.set(props.payments, globe);
+  }
+  return globe;
+};
+
 const definition = Component.define(blockRevenueGlobeSpec);
+type Model = typeof blockRevenueGlobeSpec.model.Type;
 const Message = BlockRevenueGlobeMessage;
 
-const cityIndex = (name: string) => CITIES.findIndex((c) => c.name === name);
+type Update = Component.Update<
+  Model,
+  typeof Message.Type,
+  typeof BlockRevenueGlobeEvents.Type,
+  Props
+>;
 
 const state = {
-  init: definition.init(() => ({
-    t: NOW,
+  init: definition.init(($) => ({
+    t: $.props.now,
     replaying: false,
     spin: true,
     city: '',
@@ -66,47 +111,49 @@ const state = {
     pitch: GLOBE_HOME.pitch,
     zoom: GLOBE_HOME.zoom,
   })),
-  update: definition.update({
-    Select: ($, { city }) => {
-      const ci = cityIndex(city);
-      const c = CITIES[ci];
-      if (ci < 0 || c === undefined) {
-        return $.evolve({ city: '', zoom: GLOBE_HOME.zoom });
-      }
-      return $.evolve({
-        city,
-        yaw: (-c.lon * Math.PI) / 180,
-        pitch: (clamp(c.lat, -60, 60) * Math.PI) / 180,
-        zoom: FOCUS_ZOOM,
-      });
-    },
-    Replay: ($) => $.evolve({ t: 0, replaying: true }),
-    ReplayTick: ($) => {
-      if (!$.model.replaying) {
-        return $.model;
-      }
-      const next = $.model.t + REPLAY_STEP_MIN;
-      return next >= NOW ? $.evolve({ t: NOW, replaying: false }) : $.evolve({ t: next });
-    },
-    Seek: ($, { to }) => $.evolve({ t: clamp(Math.round(to), 0, NOW), replaying: false }),
-    ToggleSpin: ($) => $.evolve({ spin: !$.model.spin }),
-    Turned: ($, { dyaw, dpitch }) =>
-      $.evolve({
-        yaw: $.model.yaw + dyaw,
-        pitch: clamp($.model.pitch + dpitch, -1.25, 1.25),
-      }),
-    Zoom: ($, { dir }) =>
-      $.evolve({
-        zoom: clamp($.model.zoom * (dir === 'in' ? 1.3 : 1 / 1.3), 0.8, 3),
-      }),
-    Reset: ($) =>
-      $.evolve({
-        city: '',
-        yaw: GLOBE_HOME.yaw,
-        pitch: GLOBE_HOME.pitch,
-        zoom: GLOBE_HOME.zoom,
-      }),
-  }),
+  update: ($: Update, message: typeof Message.Type) =>
+    Message.match(message, {
+      Select: ({ city }) => {
+        const c = $.props.cities.find((x) => x.id === city);
+        if (c === undefined) {
+          return $.evolve({ city: '', zoom: GLOBE_HOME.zoom });
+        }
+        return $.evolve({
+          city,
+          yaw: (-c.lon * Math.PI) / 180,
+          pitch: (clamp(c.lat, -60, 60) * Math.PI) / 180,
+          zoom: FOCUS_ZOOM,
+        }).emit(BlockRevenueGlobeEvents.CitySelected({ city }));
+      },
+      Replay: () => $.evolve({ t: 0, replaying: true }),
+      ReplayTick: () => {
+        if (!$.model.replaying) {
+          return $.model;
+        }
+        const next = $.model.t + REPLAY_STEP_MIN;
+        const { now } = $.props;
+        return next >= now ? $.evolve({ t: now, replaying: false }) : $.evolve({ t: next });
+      },
+      Seek: ({ to }) => $.evolve({ t: clamp(Math.round(to), 0, $.props.now), replaying: false }),
+      ToggleSpin: () => $.evolve({ spin: !$.model.spin }),
+      Retried: () => $.emit(BlockRevenueGlobeEvents.RetryAsked()),
+      Turned: ({ dyaw, dpitch }) =>
+        $.evolve({
+          yaw: $.model.yaw + dyaw,
+          pitch: clamp($.model.pitch + dpitch, -1.25, 1.25),
+        }),
+      Zoom: ({ dir }) =>
+        $.evolve({
+          zoom: clamp($.model.zoom * (dir === 'in' ? 1.3 : 1 / 1.3), 0.8, 3),
+        }),
+      Reset: () =>
+        $.evolve({
+          city: '',
+          yaw: GLOBE_HOME.yaw,
+          pitch: GLOBE_HOME.pitch,
+          zoom: GLOBE_HOME.zoom,
+        }),
+    }),
   subscriptions: definition.subscriptions(({ model }) => [
     beatSubscription(
       'block-revenue-globe-replay',
@@ -118,39 +165,32 @@ const state = {
   ]),
 };
 
-type Model = typeof blockRevenueGlobeSpec.model.Type;
-type Update = Component.Update<
-  Model,
-  typeof Message.Type,
-  never,
-  typeof blockRevenueGlobeSpec.props.Type
->;
-
-const blockRevenueGlobeStateRaw = {
-  init: state.init,
-  subscriptions: state.subscriptions,
-  update: ($: Update, message: typeof Message.Type) => state.update($, message),
-};
-
 export type GlobeScene = {
   readonly cx: number;
   readonly cy: number;
   readonly radius: number;
   readonly dots: ReadonlyArray<{ readonly x: number; readonly y: number; readonly alpha: number }>;
-  readonly arcs: ReadonlyArray<{ readonly d: string; readonly color: string }>;
+  readonly arcs: ReadonlyArray<{ readonly d: string; readonly slot: number }>;
   readonly cities: ReadonlyArray<{
+    readonly id: string;
     readonly name: string;
     readonly x: number;
     readonly y: number;
     readonly r: number;
-    readonly color: string;
+    readonly slot: number;
     readonly chosen: boolean;
     readonly dim: boolean;
   }>;
   readonly hq: { readonly x: number; readonly y: number } | null;
 };
 
-export function buildGlobeScene(model: Model, width: number, height: number): GlobeScene {
+export function buildGlobeScene(
+  props: Props,
+  model: Model,
+  width: number,
+  height: number,
+): GlobeScene {
+  const globe = globeFor(props);
   const cx = width / 2;
   const cy = height / 2;
   const radius = Math.min(width, height) * 0.44 * model.zoom;
@@ -172,13 +212,15 @@ export function buildGlobeScene(model: Model, width: number, height: number): Gl
     });
   }
 
-  const totals = tally(model.t);
+  const totals = globe.tally(model.t);
   const most = Math.max(1, ...totals.byCity.map((c) => c.revenue));
 
-  const recentPayments = PAYMENTS.filter((p) => p.at <= model.t && p.at > model.t - 90).slice(-8);
-  const arcs: Array<{ readonly d: string; readonly color: string }> = [];
+  const recentPayments = globe.payments
+    .filter((p) => p.at <= model.t && p.at > model.t - 90)
+    .slice(-8);
+  const arcs: Array<{ readonly d: string; readonly slot: number }> = [];
   for (const p of recentPayments) {
-    const c = CITIES[p.city];
+    const c = props.cities[p.city];
     if (c === undefined) {
       continue;
     }
@@ -186,37 +228,38 @@ export function buildGlobeScene(model: Model, width: number, height: number): Gl
     const pts: Array<string> = [];
     for (let k = 0; k <= 12; k++) {
       const s = k / 12;
-      const pt = proj(slerp(from, HQ_UNIT, s), 1 + 0.16 * Math.sin(Math.PI * s));
+      const pt = proj(slerp(from, globe.hqUnit, s), 1 + 0.16 * Math.sin(Math.PI * s));
       if (pt.z > 0) {
         pts.push(`${pt.x.toFixed(1)},${pt.y.toFixed(1)}`);
       }
     }
     if (pts.length > 1) {
-      arcs.push({ d: `M ${pts.join(' L ')}`, color: REGIONS[c.region].color });
+      arcs.push({ d: `M ${pts.join(' L ')}`, slot: globe.slotOf(c.region) });
     }
   }
 
   const cityDots: Array<GlobeScene['cities'][number]> = [];
-  for (const [i, c] of CITIES.entries()) {
+  for (const [i, c] of props.cities.entries()) {
     const p = proj(unit(c.lon, c.lat));
     if (p.z <= 0.04) {
       continue;
     }
     const rev = totals.byCity[i]?.revenue ?? 0;
     const r = 2.6 + 2.6 * Math.sqrt(rev / most);
-    const chosen = model.city === c.name;
+    const chosen = model.city === c.id;
     cityDots.push({
+      id: c.id,
       name: c.name,
       x: p.x,
       y: p.y,
       r,
-      color: REGIONS[c.region].color,
+      slot: globe.slotOf(c.region),
       chosen,
       dim: model.city !== '' && !chosen,
     });
   }
 
-  const hqProj = proj(HQ_UNIT);
+  const hqProj = proj(globe.hqUnit);
   return {
     cx,
     cy,
@@ -228,41 +271,90 @@ export function buildGlobeScene(model: Model, width: number, height: number): Gl
   };
 }
 
-export function blockRevenueGlobeView(model: Model) {
+/** What `BlockRevenueGlobe(h, options)` hands the component as props. */
+export const blockRevenueGlobeProps = <M>(options: BlockRevenueGlobeOptions<M>): Props => ({
+  ...(options.className === undefined ? {} : { className: options.className }),
+  title: options.title,
+  subtitle: options.subtitle ?? '',
+  regions: options.regions,
+  cities: options.cities,
+  payments: options.payments,
+  headOffice: options.headOffice,
+  now: options.now,
+  currency: options.currency,
+  ...statusProps(options),
+});
+
+/** The options' callbacks, bound to the component's events. */
+export const blockRevenueGlobeEmit = <M>(options: BlockRevenueGlobeOptions<M>) => ({
+  CitySelected: ({ city }: { readonly city: string }) => options.onCitySelect?.(city),
+  RetryAsked: () => options.onRetry?.(),
+});
+
+export function blockRevenueGlobeView(props: Props, model: Model) {
+  const labels = withLabels(revenueGlobeLabels, props.labels);
+  const globe = globeFor(props);
+  const money = new Intl.NumberFormat(props.locale, {
+    style: 'currency',
+    currency: props.currency,
+    maximumFractionDigits: 0,
+  });
+  const fmtMoney = (n: number) => money.format(Math.round(n));
+  const fmtCount = count(props.locale);
+  const clockFmt = new Intl.DateTimeFormat(props.locale, { hour: '2-digit', minute: '2-digit' });
+  const clock = (minutes: number) => {
+    const m = ((Math.floor(minutes) % 1440) + 1440) % 1440;
+    return clockFmt.format(new Date(2024, 0, 1, Math.floor(m / 60), m % 60));
+  };
   const { t } = model;
-  const totals = tally(t);
-  const ranked = CITIES.map((c, i) => ({
-    c,
-    i,
-    revenue: totals.byCity[i]?.revenue ?? 0,
-    count: totals.byCity[i]?.count ?? 0,
-  })).toSorted((a, b) => b.revenue - a.revenue || a.i - b.i);
+  const totals = globe.tally(t);
+  const ranked = props.cities
+    .map((c, i) => ({
+      c,
+      i,
+      revenue: totals.byCity[i]?.revenue ?? 0,
+      count: totals.byCity[i]?.count ?? 0,
+    }))
+    .toSorted((a, b) => b.revenue - a.revenue || a.i - b.i);
   const top = ranked.slice(0, 6);
   const topMax = Math.max(1, top[0]?.revenue ?? 1);
-  const hours = hourly(t);
-  const hourMax = Math.max(1, ...hourly(NOW).sums);
-  const chosen = cityIndex(model.city);
-  const inReplay = model.replaying || t < NOW;
+  const hours = globe.hourly(t);
+  const hourMax = Math.max(1, ...globe.hourly(props.now).sums);
+  const chosen = props.cities.findIndex((c) => c.id === model.city);
+  const inReplay = model.replaying || t < props.now;
   const chosenStats = totals.byCity[chosen];
-  let status = `${top[0]?.c.name ?? 'London'} has sent the most so far. ${usd(totals.revenue)} by ${clock(t)}.`;
-  if (chosen >= 0 && chosenStats !== undefined) {
-    status = `${model.city} selected. ${usd(chosenStats.revenue)} from ${chosenStats.count} payments by ${clock(t)}.`;
+  let status = fill(labels.leading, {
+    city: top[0]?.c.name ?? '',
+    revenue: fmtMoney(totals.revenue),
+    time: clock(t),
+  });
+  if (chosen !== -1 && chosenStats !== undefined) {
+    status = fill(labels.selected, {
+      city: props.cities[chosen]?.name ?? '',
+      revenue: fmtMoney(chosenStats.revenue),
+      count: fmtCount(chosenStats.count),
+      time: clock(t),
+    });
   } else if (totals.count === 0) {
-    status = `No payments yet at ${clock(t)}.`;
+    status = fill(labels.none, { time: clock(t) });
   }
-
-  return { t, totals, ranked, top, topMax, hours, hourMax, inReplay, status };
+  return {
+    labels,
+    t,
+    totals,
+    ranked,
+    top,
+    topMax,
+    hours,
+    hourMax,
+    inReplay,
+    status,
+    clock,
+    fmtMoney,
+    fmtCount,
+    slotOf: globe.slotOf,
+    isEmpty: props.cities.length === 0,
+  };
 }
 
-type BlockRevenueGlobeStateUpdate = Component.Update<
-  typeof blockRevenueGlobeSpec.model.Type,
-  typeof blockRevenueGlobeSpec.message.Type,
-  never,
-  typeof blockRevenueGlobeSpec.props.Type
->;
-
-export const blockRevenueGlobeState = {
-  ...blockRevenueGlobeStateRaw,
-  update: ($: BlockRevenueGlobeStateUpdate, message: typeof blockRevenueGlobeSpec.message.Type) =>
-    blockRevenueGlobeStateRaw.update($, message),
-};
+export const blockRevenueGlobeState = state;

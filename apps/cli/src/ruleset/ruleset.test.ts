@@ -184,7 +184,7 @@ test('a required check pinned to an app differs from an unpinned one on GitHub',
   expect(rulesetDifferences(want, pinned)).toEqual([]);
 });
 
-test('the main ruleset lets only the admin role bypass, and pins no app on a required check', async () => {
+test('the main ruleset lets only the admin role bypass, requires only validate, and pins no app', async () => {
   const shipped = path.resolve(import.meta.dir, '../../../../.github/rulesets/main.json');
   const main = JSON.parse(await readFile(shipped, 'utf-8')) as {
     bypass_actors: Array<unknown>;
@@ -202,7 +202,12 @@ test('the main ruleset lets only the admin role bypass, and pins no app on a req
   ]);
   const checks = defined(main.rules.find((rule) => rule.type === 'required_status_checks'));
   expect(checks.parameters?.strict_required_status_checks_policy).toBe(false);
-  expect(checks.parameters?.required_status_checks).toEqual(
-    ['validate', 'journeys', 'secrets', 'commits', 'sast'].map((context) => ({ context })),
-  );
+  // A PR waits for validate and its agent review. The other checks run on main, after the merge.
+  expect(checks.parameters?.required_status_checks).toEqual([{ context: 'validate' }]);
+  expect(main.rules.map((rule) => rule.type)).toEqual([
+    'deletion',
+    'non_fast_forward',
+    'pull_request',
+    'required_status_checks',
+  ]);
 });
