@@ -71,6 +71,7 @@ const RecordsDemo = Native.component({
   view: (h, model) =>
     RecordsTable(h, {
       label: 'Companies',
+      noun: { one: 'company', many: 'companies' },
       records: sampleRecords,
       search: model.search,
       filter: model.filter,
@@ -86,12 +87,18 @@ export const galleryRecordsComparison = <M>(h: ThemedH<M>) => ({
     galleryStates(h, RecordsDemo(h, { key: 'gallery-records-table' }), [
       {
         label: 'Loading',
-        view: RecordsTable(h, { label: 'Companies', records: [], status: 'loading' }),
+        view: RecordsTable(h, {
+          label: 'Companies',
+          noun: { one: 'company', many: 'companies' },
+          records: [],
+          status: 'loading',
+        }),
       },
       {
         label: 'Error',
         view: RecordsTable(h, {
           label: 'Companies',
+          noun: { one: 'company', many: 'companies' },
           records: [],
           status: 'error',
           labels: { error: 'Could not load companies. Check your connection.' },
