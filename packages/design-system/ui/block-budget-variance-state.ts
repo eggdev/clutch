@@ -155,6 +155,17 @@ const shareText = (f: Figures, pct: (n: number) => string, labels: BlockBudgetVa
   return `${pct(f.pct)} ${f.over ? labels.over : labels.under}`;
 };
 
+/** How a row stands against its budget, in the words its visible text uses. */
+const standing = (f: Figures, money: (n: number) => string, labels: BlockBudgetVarianceLabels) => {
+  if (f.budget === 0 && f.actual > 0) {
+    return labels.noBudget;
+  }
+  if (f.variance === 0) {
+    return labels.onBudget;
+  }
+  return `${money(Math.abs(f.variance))} ${f.over ? labels.overBudget : labels.underBudget}`;
+};
+
 const figureText =
   (money: (n: number) => string, pct: (n: number) => string, labels: BlockBudgetVarianceLabels) =>
   (f: Figures, name: string): FigureText => ({
@@ -163,7 +174,7 @@ const figureText =
     signed:
       f.variance === 0 ? money(0) : `${f.variance < 0 ? '−' : '+'}${money(Math.abs(f.variance))}`,
     share: shareText(f, pct, labels),
-    summary: `${name}, ${money(f.actual)} ${labels.of} ${money(f.budget)}, ${money(Math.abs(f.variance))} ${f.over ? labels.overBudget : labels.underBudget}`,
+    summary: `${name}, ${money(f.actual)} ${labels.of} ${money(f.budget)}, ${standing(f, money, labels)}`,
   });
 
 /** The period, the total, each team with its slot, figures and lines, and the axis labels. */

@@ -1,22 +1,19 @@
-import {
-  DATA_HUES,
-  WORLD_H,
-  WORLD_W,
-  describeNode,
-  mapNode,
-  mapPercent,
-  pathTo,
-} from '@repo/design-system/ui/block-semantic-zoom-data';
 import type { BlockSemanticZoomOptions } from '@repo/design-system/ui/block-semantic-zoom-options';
 import {
   BlockSemanticZoomMessage as Message,
+  blockSemanticZoomEmit,
+  blockSemanticZoomProps,
   blockSemanticZoomSpec,
   blockSemanticZoomState,
+  blockSemanticZoomView,
 } from '@repo/design-system/ui/block-semantic-zoom-state';
+import { WORLD_H, WORLD_W, mapPercent } from '@repo/design-system/ui/block-semantic-zoom-world';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
 import { Icon } from '@repo/design-system/ui/web/icon';
+import { StatusBody } from '@repo/design-system/ui/web/internal/block-analytics';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { SemanticZoomCamera } from '@repo/design-system/ui/web/internal/block-semantic-zoom-camera';
+import { setSemanticWorld } from '@repo/design-system/ui/web/internal/block-semantic-zoom-registry';
 import {
   renderSemanticZoomSvgNodes,
   svgAttrs,
@@ -30,15 +27,25 @@ import { ChevronRight, Minus, Play, Plus, Square } from 'lucide';
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className;
 
-const TITLE = 'semantic-zoom-title';
-const STATUS = 'semantic-zoom-status';
-
 const Control = Html.component(blockSemanticZoomSpec).make({
   ...blockSemanticZoomState,
   view: (h, model) => {
-    const info = describeNode(model.selected);
-    const crumbs = pathTo(model.focus);
-    const { teamEls, projectEls, taskEls } = renderSemanticZoomSvgNodes(h, model.selected);
+    const p = h.props;
+    const v = blockSemanticZoomView(p);
+    const { labels: words } = v;
+    const w = v.world;
+    const TITLE = h.id('semantic-zoom-title');
+    const STATUS = h.id('semantic-zoom-status');
+    const worldId = h.id('semantic-zoom-world');
+    setSemanticWorld(worldId, w);
+    const info = v.describe(model.selected);
+    const crumbs = w.pathTo(model.focus);
+    const { teamEls, projectEls, taskEls } = renderSemanticZoomSvgNodes(
+      h,
+      w,
+      model.selected,
+      v.rightText,
+    );
 
     const crumbEls: Array<View.Content<typeof Message.Type>> = [];
     for (const [i, n] of crumbs.entries()) {
@@ -75,7 +82,7 @@ const Control = Html.component(blockSemanticZoomSpec).make({
     }
 
     const outline = (id: string): View.Content<typeof Message.Type> => {
-      const n = mapNode(id);
+      const n = w.mapNode(id);
       let label = n.name;
       if (n.kind === 'team') {
         label = `${n.name}, ${mapPercent(n)}% done`;
@@ -99,20 +106,42 @@ const Control = Html.component(blockSemanticZoomSpec).make({
           h.dd.class(css(web.statDef, blockChromeWeb.tabular)).children(String(value)),
         );
 
+    if (p.status !== 'ready' || v.isEmpty) {
+      return h.section
+        .attr('aria-labelledby', TITLE)
+        .attr('aria-busy', p.status === 'loading' ? 'true' : 'false')
+        .class(css(blockChrome.card), p.className)
+        .children(
+          h.header
+            .class(css(web.header))
+            .children(
+              h.div.children(
+                h.h2.attr('id', TITLE).class(css(blockChrome.title)).children(p.title),
+                p.subtitle === '' ? '' : h.p.class(css(blockChrome.subtitle)).children(p.subtitle),
+              ),
+            ),
+          StatusBody(h, {
+            status: p.status,
+            errorMessage: p.errorMessage,
+            retry: p.canRetry ? Message.Retried() : undefined,
+            empty: p.empty,
+            isEmpty: v.isEmpty,
+            labels: words,
+            rows: 6,
+            ready: () => h.div.key('none'),
+          }),
+        );
+    }
+
     return h.section
       .attr('aria-labelledby', TITLE)
-      .class(css(blockChrome.card, web.shell), h.props.className)
-      .onMount(SemanticZoomCamera({}))
+      .class(css(blockChrome.card, web.shell), p.className)
+      .onMount(SemanticZoomCamera({ world: worldId }))
       .children(
         h.header.class(css(web.header)).children(
           h.div.children(
-            h.h2
-              .attr('id', TITLE)
-              .class(css(blockChrome.title))
-              .children('Fernhill at every scale'),
-            h.p
-              .class(css(blockChrome.subtitle))
-              .children('5 teams, 17 projects and 83 tasks on one map.'),
+            h.h2.attr('id', TITLE).class(css(blockChrome.title)).children(p.title),
+            p.subtitle === '' ? '' : h.p.class(css(blockChrome.subtitle)).children(p.subtitle),
           ),
           h.button
             .attr('type', 'button')
@@ -131,11 +160,11 @@ const Control = Html.component(blockSemanticZoomSpec).make({
             .on('click', Message.ToggleTour())
             .children(
               Icon(h, { icon: model.touring ? Square : Play, size: 14 }),
-              model.touring ? 'Stop tour' : 'Take the tour',
+              model.touring ? words.stopTour : words.tour,
             ),
         ),
         h.nav
-          .attr('aria-label', 'Map level')
+          .attr('aria-label', words.mapLevel)
           .class(css(web.breadcrumbs))
           .children(...crumbEls),
         h.div.class(css(web.grid)).children(
@@ -177,7 +206,7 @@ const Control = Html.component(blockSemanticZoomSpec).make({
                     h.button
                       .attr('type', 'button')
                       .attr('data-cmd', 'zoomOut')
-                      .attr('aria-label', 'Zoom out')
+                      .attr('aria-label', words.zoomOut)
                       .class(
                         css(
                           blockChrome.button,
@@ -200,7 +229,7 @@ const Control = Html.component(blockSemanticZoomSpec).make({
                     h.button
                       .attr('type', 'button')
                       .attr('data-cmd', 'zoomIn')
-                      .attr('aria-label', 'Zoom in')
+                      .attr('aria-label', words.zoomIn)
                       .class(
                         css(
                           blockChrome.button,
@@ -227,17 +256,17 @@ const Control = Html.component(blockSemanticZoomSpec).make({
             h.dl
               .class(css(web.statsDl))
               .children(
-                stat('Open tasks', info.open),
-                stat('Blocked', info.blocked),
-                stat('Next due', info.nextDue),
+                stat(words.openTasksLabel, info.open),
+                stat(words.blocked, info.blocked),
+                stat(words.nextDue, info.nextDue),
               ),
             h.div.class(css(web.progressWrap)).children(
               h.div
                 .class(css(web.progressHead))
-                .children(h.span.children('Progress'), h.span.children(info.progress)),
+                .children(h.span.children(words.progressLabel), h.span.children(info.progress)),
               h.div
                 .attr('role', 'progressbar')
-                .attr('aria-label', 'Progress')
+                .attr('aria-label', words.progressLabel)
                 .attr('aria-valuemin', '0')
                 .attr('aria-valuemax', '100')
                 .attr('aria-valuenow', String(info.percent))
@@ -245,19 +274,19 @@ const Control = Html.component(blockSemanticZoomSpec).make({
                 .children(
                   h.div
                     .class(css(web.progressFill))
-                    .style({ width: `${info.percent}%`, backgroundColor: DATA_HUES[0] }),
+                    .style({ width: `${info.percent}%`, backgroundColor: 'var(--data-1-fill)' }),
                 ),
             ),
             h.div.class(css(web.peopleWrap)).children(
-              h.span.class(css(web.statTerm)).children('People'),
+              h.span.class(css(web.statTerm)).children(words.people),
               h.ul.class(css(web.peopleList)).children(
-                info.people.map((p) =>
+                info.people.map((person) =>
                   h.li
-                    .key(p.initials)
+                    .key(person.initials)
                     .class(css(web.personBadge))
                     .children(
-                      h.span.attr('aria-hidden', 'true').children(p.initials),
-                      h.span.class(css(blockChromeWeb.srOnly)).children(p.name),
+                      h.span.attr('aria-hidden', 'true').children(person.initials),
+                      h.span.class(css(blockChromeWeb.srOnly)).children(person.name),
                     ),
                 ),
               ),
@@ -267,13 +296,21 @@ const Control = Html.component(blockSemanticZoomSpec).make({
         h.div
           .class(css(blockChromeWeb.srOnly))
           .children(
-            h.p.children('Outline of the map'),
-            h.ul.children(mapNode('root').children.map(outline)),
+            h.p.children(words.outline),
+            h.ul.children(w.mapNode('root').children.map(outline)),
           ),
       );
   },
 });
 
-export function BlockSemanticZoom<M>(h: Html.H<M>, options: BlockSemanticZoomOptions = {}) {
-  return Control(h, { key: options.key, props: { className: options.className } });
+/**
+ * A company's work as a map that shows more as you zoom: teams, then
+ * projects, then tasks. Arrow keys move between items, Enter zooms in.
+ */
+export function BlockSemanticZoom<M>(h: Html.H<M>, options: BlockSemanticZoomOptions<M>) {
+  return Control(h, {
+    ...(options.key === undefined ? {} : { key: options.key }),
+    props: blockSemanticZoomProps(options),
+    onEmit: blockSemanticZoomEmit(options),
+  });
 }

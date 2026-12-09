@@ -1,9 +1,23 @@
 name: CI
 
+# GitHub Actions runs this workflow. A PR runs validate on what it changes, and
+# local CI runs agent review beside it. Those two are the checks before a merge.
+# journeys, secrets and commits run on each push to main, after the merge, where
+# the Sprig promoter verifies main and reverts a change that breaks it. See
+# docs/contributing/delivery.md#checks and decision record 0016.
 on:
   pull_request:
   push:
     branches: [main]
+  # Runs validate on a branch head that no pull_request event checked, such as
+  # a PR opened while Actions was off: gh workflow run ci.yml --ref <branch>.
+  workflow_dispatch:
+
+# A new push to a PR cancels its older run. Each run on main finishes, so the
+# promoter gets a verdict for each commit that it judges.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # Least privilege. A job that needs more grants it in its own permissions block.
 permissions:
@@ -15,7 +29,7 @@ env:
 
 jobs:
   validate:
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -101,11 +115,14 @@ jobs:
         continue-on-error: true
         run: bun tools/run-quarantined.ts
 
-  # Checks each commit subject of a PR against Conventional Commits. The
-  # commit-msg hook checks them too, but --no-verify or another machine skips it.
+  # Checks each commit subject of a push to main against Conventional Commits.
+  # The commit-msg hook checks them too, but --no-verify or another machine
+  # skips it. A push names the commit before it; a run with no such commit,
+  # such as a local CI test of one commit, checks the commits that the pushed
+  # commit merged, or the pushed commit itself.
   commits:
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-26.04
+    if: github.event_name == 'push'
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -116,20 +133,24 @@ jobs:
           install_args: bun
       - name: Conventional commit subjects
         env:
-          CHECK_BASE: origin/${{ github.base_ref }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BEFORE: ${{ github.event.before }}
         run: |
+          base=HEAD^1
+          if git rev-parse --verify --quiet "$BEFORE^{commit}" >/dev/null; then
+            base="$BEFORE"
+          fi
           status=0
-          for sha in $(git rev-list --no-merges "$CHECK_BASE..$HEAD_SHA"); do
+          for sha in $(git rev-list --no-merges "$base..HEAD"); do
             git log -1 --format=%B "$sha" > "$RUNNER_TEMP/message"
-            bun tools/hooks/commit-msg.ts "$RUNNER_TEMP/message" || { echo "::error title=Commit $sha::Reword it with git rebase."; status=1; }
+            bun tools/hooks/commit-msg.ts "$RUNNER_TEMP/message" || { echo "::error title=Commit $sha::The subject is not a Conventional Commit. Revert or fix forward on main."; status=1; }
           done
           exit "$status"
 
-  # Scans the commits of the change for secrets. Pre-commit scans each commit
-  # too, but a commit made with --no-verify or on another machine skips it.
+  # Scans the commits of a push to main for secrets. Pre-commit scans each
+  # commit too, but a commit made with --no-verify or on another machine skips it.
   secrets:
-    runs-on: ubuntu-26.04
+    if: github.event_name == 'push'
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -140,9 +161,9 @@ jobs:
           install_args: gitleaks
       - name: gitleaks
         env:
-          CHECK_BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || github.event.before }}
+          CHECK_BASE: ${{ github.event.before }}
         run: |
-          # A new branch or a force push has no usable base, so scan the whole history.
+          # A run with no commit before the push, such as local CI, scans the whole history.
           if git rev-parse --verify --quiet "$CHECK_BASE^{commit}" >/dev/null; then
             gitleaks git --redact --no-banner --log-opts="$CHECK_BASE..HEAD"
           else
@@ -151,10 +172,12 @@ jobs:
 
   # Journeys drive the web app in a browser against the dev servers, so they
   # run in their own job and not in validate. Each web journey runs on a phone
-  # (390 x 844), a tablet (820 x 1180) and a desktop (1440 x 900), on every PR.
+  # (390 x 844), a tablet (820 x 1180) and a desktop (1440 x 900), on each push
+  # to main. A PR runs the journeys of its change in the session, at pr open.
   # See docs/contributing/end-to-end-testing.md#devices.
   journeys:
-    runs-on: ubuntu-26.04
+    if: github.event_name == 'push'
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -230,7 +253,7 @@ jobs:
   # native check to local CI, and that check reads these outputs. See
   # docs/contributing/end-to-end-testing.md#native-journeys.
   reach:
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
       native: ${{ steps.reach.outputs.native }}

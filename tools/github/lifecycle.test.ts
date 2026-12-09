@@ -104,15 +104,42 @@ test('a required check that has not started is pending, so the PR is not ready',
   expect(status).toMatchObject({ counts: { pending: 1 }, dryRun: null, ready: false });
 });
 
+/** The one GraphQL query of a wait tick, with the head and the checks of a `gh pr view` answer. */
+const light = (answer: Partial<Result>): Partial<Result> => {
+  const pr = JSON.parse(answer.out ?? '{}') as {
+    headRefOid: string;
+    headRefName?: string;
+    statusCheckRollup: Array<object>;
+  };
+  const rollup = { statusCheckRollup: { contexts: { nodes: pr.statusCheckRollup } } };
+  const pullRequest = {
+    headRefOid: pr.headRefOid,
+    headRefName: pr.headRefName ?? '',
+    commits: { nodes: [{ commit: rollup }] },
+  };
+  return { out: JSON.stringify({ data: { repository: { pullRequest } } }) };
+};
+
 test('wait polls until no check is pending, and stops at the timeout', async () => {
   const pending = view([check('validate', '', 'IN_PROGRESS'), check('agent-review', 'SUCCESS')]);
   const done = view([check('validate', 'FAILURE'), check('agent-review', 'SUCCESS')]);
-  const gh = fake([['gh pr view 7', [pending, pending, done]], rules, comments()]);
+  const gh = fake([
+    ['gh pr view 7', [pending, done]],
+    ['gh api graphql', [light(pending), light(done)]],
+    rules,
+    comments(),
+  ]);
   const clock = fakeClock();
   expect(await runPr(['wait', '7', '--json'], gh.run, noWrite, clock)).toBe(1);
-  expect(clock.slept).toBe(40_000);
+  // A minute, then twice as long.
+  expect(clock.slept).toBe(180_000);
 
-  const stuck = fake([['gh pr view 7', pending], rules, comments()]);
+  const stuck = fake([
+    ['gh pr view 7', pending],
+    ['gh api graphql', light(pending)],
+    rules,
+    comments(),
+  ]);
   expect(await runPr(['wait', '7', '--timeout', '60s'], stuck.run, noWrite, fakeClock())).toBe(2);
 });
 
@@ -275,6 +302,7 @@ test('wait keeps waiting while GitHub still shows an older head than the checkou
   const gh = fake([
     ...trustReview({ number: '7', head: newer, index: 2 }),
     ['gh pr view 7', [{ out: JSON.stringify(old) }, { out: JSON.stringify(fresh) }]],
+    ['gh api graphql', light({ out: JSON.stringify(fresh) })],
     rules,
     comments(agentReview(head), agentReview(newer)),
     ['git branch --show-current', { out: 'clutch/cl-122-x\n' }],
@@ -288,8 +316,8 @@ test('wait keeps waiting while GitHub still shows an older head than the checkou
   } finally {
     console.log = original;
   }
-  // The first poll saw the old head, so wait slept once before it trusted the checks.
-  expect(clock.slept).toBe(20_000);
+  // The first read saw the old head, so wait paused once, a minute, before it trusted the checks.
+  expect(clock.slept).toBe(60_000);
 });
 
 test('a required code-owner review keeps a green PR from ready', async () => {

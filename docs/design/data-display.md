@@ -125,10 +125,18 @@ Badge(h, { variant: 'red', className: 'size-2' });
 - Never use `IxPagination` or `IxLoadMore`, which are gallery studies.
 - `RecordsTable` is a company grid with search, a strength filter and selection, which the caller owns. See [tables](./tables.md#recordstable).
 
+## Charts
+
+`BarChart`, `LineChart` and `AreaChart` draw the caller's rows: `data`, `xKey` and `series`, where each series names a field, a label and a `data-N` token. Formatters and `locale` print the numbers. The caller owns the hover through `hoveredIndex`, the picked series through `activeSeries` and the period through `range`.
+
+- `status: 'loading'` draws skeleton bars. `status: 'error'` shows `errorMessage`, or a default that names the next step, with Retry when `onRetry` is passed.
+- No rows show the required `emptyMessage` in `EmptyState`. `emptyAction`, a `label` and an `onPress`, adds one secondary button for the next step, such as "Show all months".
+- A screen reader hears a summary and reads the rows as a table.
+
 ## Other data parts
 
 - **StatCard:** `label`, `value` (a number prints in `locale`), `change` with `trend` `up`, `down` or `neutral` (spoken through `labels`), `description` and `icon`. `status` `loading` holds the value's place. `error` shows `errorMessage`, or a default that names the next step, with Retry when `onRetry` is passed. Its value sets `tabular-nums`.
 - **Timeline:** items with `title`, `date`, `description`, and `variant` `default`, `success`, `warning` or `destructive`. `label` names the list, such as "Order history".
 - **Avatar:** parts `root`, `image` and `fallback`. One size, `40px`. `AvatarGroup` stacks them. **Kbd** is one key, such as `Kbd(h).children('Enter')`.
-- **Work tracking blocks:** `BlockIssueTracker` takes `issues` (`id` such as `ENG-142`, `title`, the team's own `status` word, `done`, `priority`, `assignee`), a `label`, an `emptyMessage`, and `status` with `errorMessage` and `onRetry`. Generic words come through `labels`. `onOpen` makes each title a 44px button that opens its issue, and `href` makes it a link that opens in a new tab. `emptyAction` gives the empty state one next action, such as Create issue.
+- **Work tracking blocks:** `BlockIssueTracker` takes `issues`: `id` such as `ENG-142`, `title`, the team's own `status` word, `done`, `priority` and `assignee`. It also takes a `label`, an `emptyMessage`, and `status` with `errorMessage` and `onRetry`. Generic words come through `labels`. `onOpen` makes each title a 44px button that opens its issue, and `href` makes it a link that opens in a new tab. `emptyAction` gives the empty state one next action, such as Create issue.
 - `BlockPriorityBadge` shows one `priority` on Badge's status roles: urgent `destructive-light`, high `warning-light`, medium `secondary`, low `outline`. Never color a priority by hand.

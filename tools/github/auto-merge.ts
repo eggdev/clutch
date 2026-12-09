@@ -22,6 +22,7 @@ import { gh, must } from '@tools/github/github';
 import { requiredChecks } from '@tools/github/main-checks';
 import { majorChange } from '@tools/github/major-change';
 import { autoMerged } from '@tools/github/revert';
+import { parseSprig } from '@tools/github/sprig-config';
 import type { Run } from '@tools/github/stack';
 
 /**
@@ -30,7 +31,8 @@ import type { Run } from '@tools/github/stack';
  * takes Renovate and gardening PRs that pass the bot rule, `low` also takes
  * low-risk agent PRs, and `medium` also takes medium-risk ones. `on` merges
  * each PR that may merge, as the session's `gh` user, and never while a
- * required check is red on the default branch, except for a revert. `dry-run`
+ * check of main (a required check or one of `sprig.main_checks`) is red on
+ * the default branch, except for a revert. `dry-run`
  * and `on` comment a verdict once for each head commit of an agent PR, so the
  * owner can grade it: at the step for `dry-run`, and at the next step for
  * `on`. `off` only prints. The approval of `automerge.owner` on the head lifts
@@ -70,11 +72,13 @@ function parseConfig(text: string | undefined): Config {
   const owner =
     typeof automerge.owner === 'string' && automerge.owner ? automerge.owner : undefined;
   const branchPrefix = configuredBranchPrefix(config);
+  const { mainChecks } = parseSprig(text);
   return {
     mode: mode as Mode,
     step: step as Step,
     ...(owner === undefined ? {} : { owner }),
     ...(branchPrefix === undefined ? {} : { branchPrefix }),
+    ...(mainChecks.length === 0 ? {} : { mainChecks }),
   };
 }
 
@@ -255,7 +259,14 @@ export async function judge(
     breaks: await contractBreaks(run, repo, changed, pr.headRefOid),
     major: await majorChange(run, repo, target.pr, changed),
     botProblems,
-    mainRed: await redOn(run, repo, defaultBranch, names, login),
+    // A check that runs only after the merge, such as journeys, holds merges while it is red on main too.
+    mainRed: await redOn(
+      run,
+      repo,
+      defaultBranch,
+      [...new Set([...names, ...(config.mainChecks ?? [])])],
+      login,
+    ),
     ownerApproved: approved,
     ...(config.branchPrefix === undefined ? {} : { branchPrefix: config.branchPrefix }),
   };

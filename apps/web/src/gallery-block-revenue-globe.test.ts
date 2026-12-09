@@ -54,3 +54,19 @@ test('web revenue globe selects a city, replays the day and toggles spin', () =>
       expect(play.root.text()).toContain('Live');
     }),
   ));
+
+test('web revenue globe shows loading, an error that retries, and an empty state', () =>
+  run(
+    Effect.gen(function* () {
+      const play = yield* HtmlPlay.make(Demo, {});
+      expect(play.root.text()).toContain('Loading');
+      expect(play.root.text()).toContain('Could not load the payments. Try again.');
+      expect(play.root.text()).toContain('No payments yet today');
+
+      yield* play.click(HtmlLocator.role('button', { name: 'Retry' }));
+      expect(play.root.text()).not.toContain('Could not load the payments');
+      yield* TestClock.adjust('700 millis');
+      yield* TestHost.settle;
+      expect(play.root.all(HtmlLocator.role('button', { name: 'Replay today' })).length).toBe(2);
+    }),
+  ));

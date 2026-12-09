@@ -1,5 +1,33 @@
 # Changelog
 
+## 2.42.0 (2026-12-09)
+
+### Features
+
+- feat(ci): gate PRs on validate and agent review, and run journeys, secrets, commits and sast on main
+- feat(design-system): a chart's empty state takes a next action
+
+### Fixes and maintenance
+
+- fix(design-system): answer the diff and records table review notes
+
+## 2.41.0 (2026-12-09)
+
+### Features
+
+- feat(design-system): BlockHorizonChart takes its series (CL-1180)
+- feat(design-system): BlockJourneyFlow takes its channels (CL-1181)
+- feat(design-system): BlockAccountHealth takes its account (CL-1182)
+- feat(design-system): BlockActivityTerrain takes its week (CL-1183)
+- feat(design-system): BlockConnectedScatter takes its channels (CL-1184)
+- feat(design-system): BlockExplodedView takes its screen (CL-1185)
+- feat(design-system): BlockLineReplay takes its day (CL-1186)
+- feat(design-system): BlockMetricExplorer takes its metrics (CL-1187)
+
+### Fixes and maintenance
+
+- fix(design-system): give the records table honest states and targets
+
 ## 2.40.0 (2026-12-09)
 
 ### Features

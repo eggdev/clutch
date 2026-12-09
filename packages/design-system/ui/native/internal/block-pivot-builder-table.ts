@@ -1,6 +1,8 @@
 import { Pressable } from '@effect/ui-native/kit';
+import { fill } from '@repo/design-system/ui/block-analytics';
+import { withAlpha } from '@repo/design-system/ui/block-colors';
 import type { MeasureId, RowNode } from '@repo/design-system/ui/block-pivot-builder-data';
-import { FIELD_INFO } from '@repo/design-system/ui/block-pivot-builder-data';
+import type { BlockPivotBuilderLabels } from '@repo/design-system/ui/block-pivot-builder-options';
 import { BlockPivotBuilderMessage as Message } from '@repo/design-system/ui/block-pivot-builder-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
 import { Button } from '@repo/design-system/ui/native/button';
@@ -22,10 +24,9 @@ type TableViewData = {
   ) => number;
   readonly formatMeasure: (m: MeasureId, n: number) => string;
   readonly shadeRatio: (m: MeasureId, n: number) => number;
+  readonly labels: BlockPivotBuilderLabels;
+  readonly labelOf: (field: string) => string;
 };
-
-const shadeColor = (pct: number) =>
-  pct > 0 ? `rgba(96, 165, 250, ${(pct / 100).toFixed(2)})` : 'transparent';
 
 export function renderPivotTableNative(
   h: ThemedH<typeof Message.Type>,
@@ -63,21 +64,17 @@ export function renderPivotTableNative(
       .children(
         h.text
           .style({ ...mutedText, textAlign: 'center' })
-          .children(
-            data.values.length === 0
-              ? 'Open a field menu to place it into Values.'
-              : 'Nothing to show.',
-          ),
+          .children(data.values.length === 0 ? data.labels.touchHint : data.labels.nothing),
         Button(h, {
           variant: 'outline',
           size: 'sm',
           onPress: Message.Restored(),
         })
-          .prop('accessibilityLabel', 'Restore the table')
+          .prop('accessibilityLabel', data.labels.restore)
           .children(
             h.text
               .style({ fontFamily: nativeMetrics.fontFamily, fontSize: 13, color: theme.fg })
-              .children('Restore the table'),
+              .children(data.labels.restore),
           ),
       );
   }
@@ -101,7 +98,7 @@ export function renderPivotTableNative(
             paddingVertical: 8,
             alignItems: 'flex-end',
             justifyContent: 'center',
-            backgroundColor: shadeColor(pct),
+            backgroundColor: pct > 0 ? withAlpha(theme.data1Fill, pct / 100) : 'transparent',
           })
           .children(
             h.text
@@ -128,8 +125,8 @@ export function renderPivotTableNative(
         data.values.map((m) => {
           const isTotal = col.length === 0;
           const label = isTotal
-            ? `Total ${FIELD_INFO[m].label}`
-            : `${col.join(' ')} ${FIELD_INFO[m].label}`;
+            ? fill(data.labels.totalOf, { measure: data.labelOf(m) })
+            : `${col.join(' ')} ${data.labelOf(m)}`;
           return h.view
             .key(`h-${ci}-${m}`)
             .style({ width: colWidth, paddingHorizontal: 8, alignItems: 'flex-end' })
@@ -159,7 +156,10 @@ export function renderPivotTableNative(
         })
           .prop('accessible', true)
           .prop('accessibilityRole', 'button')
-          .prop('accessibilityLabel', `${isFolded ? 'Unfold' : 'Fold'} ${node.label}`)
+          .prop(
+            'accessibilityLabel',
+            fill(isFolded ? data.labels.unfold : data.labels.fold, { name: node.label }),
+          )
           .style({
             width: leadWidth,
             flexDirection: 'row',
@@ -197,7 +197,9 @@ export function renderPivotTableNative(
     .children(
       h.view
         .style({ width: leadWidth, paddingHorizontal: 8, paddingVertical: 8 })
-        .children(h.text.style({ ...cellText, fontWeight: '600' }).children('Grand total')),
+        .children(
+          h.text.style({ ...cellText, fontWeight: '600' }).children(data.labels.grandTotal),
+        ),
       ...rowCells([], true, false),
     );
 

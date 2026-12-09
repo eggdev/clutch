@@ -1,6 +1,6 @@
 # Merge queue / merge trains
 
-GitHub merge queues are retired here. `bun run pr merge` runs the judge in the session, merges as the user, then releases and deploys.
+GitHub merge queues are retired here. `bun run pr merge` runs the judge in the session and merges as the user once `validate` and the agent review pass on the head. The checks that a queue would run on the merged result, `journeys`, `secrets`, `commits` and `sast`, run on `main` after the merge. The Sprig promoter verifies each commit there, reverts the change that breaks it, and then releases and deploys. See [delivery](../delivery.md#checks).
 
 ## Detection and waiver
 

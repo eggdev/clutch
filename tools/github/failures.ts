@@ -1,4 +1,5 @@
 import { logOf, logRoot } from '@tools/github/local-ci';
+import type { Run } from '@tools/github/stack';
 import type { Check } from '@tools/github/status';
 import { Option } from 'effect';
 
@@ -102,26 +103,61 @@ export function readJobLog(log: string, lines = 40) {
   return { ...(step === undefined ? {} : { step }), tasks, tail };
 }
 
+/** The job of a GitHub Actions check run, from its details link. */
+const actionsJob = /^https:\/\/[^/]+\/[^/]+\/[^/]+\/actions\/runs\/\d+\/job\/(\d+)/u;
+
 /**
- * The failed checks of a PR, each with the end of its local CI log. The logs
- * are on the machine that runs local CI, so a session elsewhere reads none.
+ * The failed steps of a GitHub Actions job, from `gh run view --log-failed`,
+ * as the act log of local CI reads: each line is `<job>\t<step>\t<time> <text>`,
+ * and Actions writes a group as `##[group]`.
+ */
+export function actionsLog(out: string) {
+  const rows = out
+    .split('\n')
+    .filter(Boolean)
+    .map((line) => line.split('\t'));
+  const step = rows.at(-1)?.[1];
+  const text = rows
+    .map((row) => (row.slice(2).join('\t') || '').replace(/^\S+Z ?/u, ''))
+    .map((line) =>
+      line.replace(/^##\[group\]/u, '::group::').replace(/^##\[endgroup\]/u, '::endgroup::'),
+    )
+    .join('\n');
+  return { ...readJobLog(text), ...(step ? { step } : {}) };
+}
+
+/**
+ * The failed checks of a PR, each with the end of its log. A local CI log is
+ * on the machine that runs local CI. A GitHub Actions job, with `run`, is read
+ * from GitHub with `gh run view --log-failed`.
  */
 export async function failures(
   checks: Array<Check>,
-  where: { repo: string; sha: string; root?: string },
+  where: { repo: string; sha: string; root?: string; run?: Run },
 ): Promise<Array<Failure>> {
   const found: Array<Failure> = [];
   for (const check of checks.filter((item) => item.state === 'fail')) {
     const log = logOf(where.root ?? logRoot(), where.repo, where.sha, check.name);
     const file = Bun.file(log);
+    const job = actionsJob.exec(check.url)?.[1];
+    if (await file.exists()) {
+      found.push({ check: check.name, log, ...readJobLog(await file.text()) });
+      continue;
+    }
+    const read =
+      job && where.run
+        ? await where.run(['gh', 'run', 'view', '--repo', where.repo, '--job', job, '--log-failed'])
+        : undefined;
     found.push(
-      (await file.exists())
-        ? { check: check.name, log, ...readJobLog(await file.text()) }
+      read?.ok
+        ? { check: check.name, log: check.url, ...actionsLog(read.out) }
         : {
             check: check.name,
             log,
             tasks: [],
-            tail: 'No local CI log on this machine. Read it on the machine that runs local CI.',
+            tail: job
+              ? `GitHub has no failed-step log for ${check.url}: ${read?.err.trim() || 'gh did not run'}`
+              : 'No local CI log on this machine. Read it on the machine that runs local CI.',
           },
     );
   }

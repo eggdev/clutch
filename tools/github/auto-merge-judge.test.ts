@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test';
 
+import { trunkConfig } from '@tools/github/auto-merge';
 import {
   app,
   ciUser,
@@ -190,4 +191,56 @@ test('a failed or running native journey holds, and a skipped one does not', () 
   expect(blockers(facts({ native: { 'native-ios': 'failure' } }), 'medium')).toEqual([
     'The native journey native-ios is failure.',
   ]);
+});
+
+test('a check that runs only after the merge holds merges while it is red on main', async () => {
+  const gh = fake(
+    [
+      [
+        'gh api --paginate repos/eggdev/clutch/commits/mainsha',
+        {
+          out: [
+            { id: 8, context: 'validate', state: 'success', creator: 'eggdev' },
+            { id: 9, context: 'journeys', state: 'failure', creator: 'eggdev' },
+          ]
+            .map((status) => JSON.stringify(status))
+            .join('\n'),
+        },
+      ],
+    ],
+    { headRefName: 'gardening/2026-11-02', author: app },
+  );
+  const [line] = await decide(gh, { mode: 'on', step: 'bots', mainChecks: ['journeys'] });
+  expect(line).toContain('The check journeys is red on main.');
+  expect(merges(gh.calls)).toEqual([]);
+  // Without journeys in sprig.main_checks, only the required checks hold merges.
+  const plain = fake(
+    [
+      [
+        'gh api --paginate repos/eggdev/clutch/commits/mainsha',
+        {
+          out: JSON.stringify({ id: 9, context: 'journeys', state: 'failure', creator: 'eggdev' }),
+        },
+      ],
+    ],
+    { headRefName: 'gardening/2026-11-02', author: app },
+  );
+  const [merged] = await decide(plain, { mode: 'on', step: 'bots' });
+  expect(merged).not.toContain('is red on main');
+});
+
+test('the judge reads sprig.main_checks from the default branch with its automerge settings', async () => {
+  const gh = fake([
+    [
+      'git show origin/main:clutch.yaml',
+      {
+        out: 'automerge:\n  mode: on\n  step: low\nsprig:\n  land: medium\n  main_checks: [journeys, sast]\n',
+      },
+    ],
+  ]);
+  expect(await trunkConfig(gh.run, 'main')).toEqual({
+    mode: 'on',
+    step: 'low',
+    mainChecks: ['journeys', 'sast'],
+  });
 });

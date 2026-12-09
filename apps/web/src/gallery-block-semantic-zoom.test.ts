@@ -41,3 +41,19 @@ test('web semantic zoom renders map, breadcrumbs, and tour controls', () =>
       expect(play.root.text()).toContain('Platform');
     }),
   ));
+
+test('web semantic zoom shows loading, an error that retries, and an empty state', () =>
+  run(
+    Effect.gen(function* () {
+      const play = yield* HtmlPlay.make(Demo, {});
+      expect(play.root.text()).toContain('Loading');
+      expect(play.root.text()).toContain('Could not load the work. Try again.');
+      expect(play.root.text()).toContain('No work on the map yet');
+
+      yield* play.click(button('Retry'));
+      expect(play.root.text()).not.toContain('Could not load the work');
+      yield* TestClock.adjust('700 millis');
+      yield* TestHost.settle;
+      expect(play.root.all(button('Take the tour')).length).toBe(2);
+    }),
+  ));

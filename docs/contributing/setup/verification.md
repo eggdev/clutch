@@ -183,9 +183,12 @@ web flow. Replace the draft goal with the real one before the feature ships.
 Journeys need a browser and the dev servers, so `validate` does not run them.
 They run in these places:
 
-- The pre-push hook runs the `journeys` target when a push changes code.
-- CI runs `bun run journey --all` in the `journeys` job. The job caches
-  Chromium for each Playwright version.
+- `pr open` and `pr shots` run the journeys of each touched feature, in the
+  session, to capture the screens of a visible change. See
+  [screens](../../../.agents/skills/deliver/references/pull-requests.md#screens).
+- GitHub Actions runs `bun run journey --all` in the `journeys` job on each
+  push to `main`, after the merge. The job caches Chromium for each Playwright
+  version. A red run sends the Sprig promoter to rerun, bisect and revert.
 - The nightly flake hunt runs `bun run journey --hunt 20`. Each web journey
   runs 20 times on each device with no retry, and the step summary counts the
   first runs that failed. See

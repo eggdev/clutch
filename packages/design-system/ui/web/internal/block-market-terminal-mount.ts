@@ -1,4 +1,4 @@
-import { clamp } from '@repo/design-system/ui/block-market-terminal-data';
+import { clamp } from '@repo/design-system/ui/block-market-terminal-format';
 import { BlockMarketTerminalMessage as Message } from '@repo/design-system/ui/block-market-terminal-state';
 import { Effect, Queue, Schema, Stream } from 'effect';
 import { Mount } from 'effect/ui';

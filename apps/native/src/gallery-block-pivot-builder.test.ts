@@ -1,40 +1,16 @@
-import * as Native from '@effect/ui-native/Native';
-import { TestDevice } from '@effect/ui-native/testing';
-import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
-import { Effect, Layer, Schema } from 'effect';
-import { Locator, Play, TestHost } from 'effect/ui/testing';
+import { Effect } from 'effect';
+import { Play } from 'effect/ui/testing';
 import { expect, test } from 'vitest';
 
 import { galleryBlockPivotBuilder } from '@/src/gallery-block-pivot-builder';
+import { galleryRoot, labelled, runNative, wait } from '@/src/gallery-block-testing';
 
-const Inner = Native.component({
-  name: 'NativePivotBuilderInner',
-  reads: nativeThemeReads,
-  model: Schema.Null,
-  message: Schema.Never,
-}).make({
-  init: () => null,
-  update: {},
-  view: (h) => galleryBlockPivotBuilder(h)['block-pivot-builder'](),
-});
+const Root = galleryRoot('NativePivotBuilderTest', (h) =>
+  galleryBlockPivotBuilder(h)['block-pivot-builder'](),
+);
 
-const Root = Native.component({
-  name: 'NativePivotBuilderTest',
-  model: Schema.Null,
-  message: Schema.Never,
-}).make({
-  init: () => null,
-  update: {},
-  view: (h) => NativeThemeProvider(h, { view: () => Inner(h, {}) }),
-});
-
-const labelled = (label: string) =>
-  Locator.make(label, (root) =>
-    Locator.elements(root).filter((n) => String(n.props?.['accessibilityLabel']).startsWith(label)),
-  );
-
-test('native pivot builder renders totals, folds rows, clears and restores', async () => {
-  await Effect.runPromise(
+test('native pivot builder renders totals, folds rows, clears and restores', () =>
+  runNative(
     Effect.gen(function* () {
       const play = yield* Play.make(Root, {});
       expect(play.root.text()).toContain('Bookings pivot');
@@ -46,12 +22,25 @@ test('native pivot builder renders totals, folds rows, clears and restores', asy
 
       yield* play.fire(labelled('Clear the table'), 'press');
       expect(play.root.text()).toContain('Add a figure to Values to see totals.');
+      // A cleared zone on native says how it stands, with no drag wording.
+      expect(play.root.text()).toContain('No fields placed');
+      expect(play.root.text()).not.toContain('Drop a field here');
 
       yield* play.fire(labelled('Restore the table'), 'press');
       expect(play.root.text()).toContain('5,398 bookings in total.');
-    }).pipe(
-      Effect.scoped,
-      Effect.provide(Layer.mergeAll(TestHost.layer(), TestDevice.layer('ios'))),
-    ),
-  );
-});
+    }),
+  ));
+
+test('native pivot builder shows loading, an error that retries and an empty state', () =>
+  runNative(
+    Effect.gen(function* () {
+      const play = yield* Play.make(Root, {});
+      expect(play.root.all(labelled('Loading')).length).toBe(1);
+      expect(play.root.text()).toContain('Could not load the bookings. Try again.');
+      expect(play.root.text()).toContain('No bookings yet');
+
+      yield* play.fire(labelled('Retry'), 'press');
+      yield* wait(700);
+      expect(play.root.all(labelled('Clear the table')).length).toBe(2);
+    }),
+  ));

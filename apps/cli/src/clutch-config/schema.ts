@@ -76,6 +76,7 @@ const Input = Schema.Struct({
       land: optional(Schema.Literals(['off', 'low', 'medium'])),
       verified: optional(string.check(Schema.isPattern(/^[\w./-]+$/u))),
       check: optional(Schema.Array(text).check(Schema.isMinLength(1))),
+      main_checks: optional(Schema.Array(text).check(Schema.isMinLength(1))),
     }),
   ),
   autoRevert: optional(
@@ -124,6 +125,16 @@ const Input = Schema.Struct({
       exceptions: optional(
         Schema.Array(
           Schema.Struct({ repository: repo, pr: positive, max: positive, reason: text }),
+        ),
+      ),
+      // Read by tools/check-scope.ts: the maximum of a PR whose every changed file matches `paths`.
+      path_limits: optional(
+        Schema.Array(
+          Schema.Struct({
+            max: positive,
+            paths: Schema.Array(text).check(Schema.isMinLength(1)),
+            reason: text,
+          }),
         ),
       ),
       exclude: strings.pipe(Schema.withDecodingDefaultKey(Effect.sync(() => []))),

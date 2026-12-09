@@ -29,11 +29,13 @@ required check reaches each project. This repository's file is the example.
 2. Allow merge commits only, so the rule matches `bun run pr merge`.
    Do not require review threads to be resolved. An open thread is advice, and the
    [babysitter](../../../.agents/skills/babysit-pr/SKILL.md) still answers each one.
-3. Require the status checks that run the canonical check command. This
-   repository requires `validate`, `journeys`, `secrets` and `commits`, plus
-   `sast` (see [CodeQL / SAST](./codeql-sast.md)). No GitHub Actions workflow
-   runs them. Local runners post each one as a commit status with the owner's
-   login, so the file pins no app with `integration_id`. This is a weaker
+3. Require the status check that runs the canonical check command. This
+   repository requires only `validate`, which runs on what the PR changes;
+   `pr merge` also needs the agent review of the head. `journeys`, `secrets`,
+   `commits` and `sast` run on `main` after the merge, where the Sprig
+   promoter reverts a change that breaks them (see
+   [delivery](../delivery.md#checks)). GitHub Actions runs them. The file pins no app with `integration_id`, so a commit status with the owner's
+   login also passes, as local CI posts for a rerun. This is a weaker
    proof, and the owner accepts it. Any login with write access can post a
    status of the same name and pass the rule.
 4. Block force pushes and branch deletion.

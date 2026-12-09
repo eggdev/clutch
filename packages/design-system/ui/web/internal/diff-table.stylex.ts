@@ -13,7 +13,10 @@ export const diffTableWeb = stylex.create({
     outlineStyle: 'none',
     /** A table row grows to this, so a row is a 44px target on a touch screen. */
     height: { default: null, '@media (pointer: coarse)': space[11] },
-    backgroundColor: { default: null, ':hover': color.hover },
+    backgroundColor: {
+      default: null,
+      ':hover': { default: null, '@media (hover: hover)': color.hover },
+    },
     boxShadow: { default: 'none', ':focus-visible': 'var(--shadow-ring)' },
     transitionProperty: { default: 'background-color', [reduce]: 'none' },
     transitionDuration: 'var(--speed-quick)',
