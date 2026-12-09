@@ -6,6 +6,9 @@ export const pagination = stylex.create({
   content: {
     display: 'flex',
     flexDirection: 'row',
+    // Up to nine cells: on a phone the row wraps rather than run off the screen.
+    flexWrap: 'wrap',
+    justifyContent: 'center',
     alignItems: 'center',
     gap: space[1],
     listStyle: 'none',

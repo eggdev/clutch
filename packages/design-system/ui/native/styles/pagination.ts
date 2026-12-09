@@ -9,6 +9,8 @@ export const pagination = (t: NativePalette) =>
     content: {
       view: {
         flexDirection: 'row',
+        flexWrap: 'wrap',
+        justifyContent: 'center',
         alignItems: 'center',
         gap: nativeMetrics.spacing * 1,
         margin: 0,
