@@ -4,6 +4,12 @@ import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Schema } from 'effect';
 
+const frameworkCopy = {
+  label: 'Framework',
+  placeholder: 'Select framework...',
+  searchPlaceholder: 'Search framework...',
+  emptyText: 'No framework found.',
+};
 const frameworks = [
   { value: 'next.js', label: 'Next.js' },
   { value: 'sveltekit', label: 'SvelteKit' },
@@ -23,8 +29,8 @@ const Demo = Native.component({
     h.view
       .style({ height: 360, gap: 32 })
       .children(
-        Combobox(h, { key: 'first', options: frameworks }),
-        Combobox(h, { key: 'second', options: frameworks }),
+        Combobox(h, { key: 'first', ...frameworkCopy, options: frameworks }),
+        Combobox(h, { key: 'second', ...frameworkCopy, options: frameworks }),
       ),
 });
 export function galleryCombobox<M>(h: ThemedH<M>) {

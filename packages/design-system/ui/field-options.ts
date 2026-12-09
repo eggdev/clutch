@@ -11,6 +11,14 @@ export type FieldOptions<Control> = LabelOptions & {
   readonly required?: boolean;
   readonly optional?: boolean;
   readonly attrs?: Readonly<Record<string, string | undefined>>;
+  /** The generic words, in English by default: `(optional)` beside the label, and `Required` and `Optional` in the native hint. */
+  readonly labels?:
+    | {
+        readonly optional?: string | undefined;
+        readonly required?: string | undefined;
+        readonly optionalHint?: string | undefined;
+      }
+    | undefined;
   readonly children: Control;
 };
 export type FormValues = Readonly<Record<string, unknown>>;

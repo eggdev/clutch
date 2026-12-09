@@ -1,9 +1,11 @@
 import {
+  comboboxBindings,
   comboboxMessage,
   comboboxSpec,
   comboboxState,
+  comboboxValue,
 } from '@repo/design-system/ui/combobox-state';
-import type { ComboboxDemoOptions, ComboboxOptions } from '@repo/design-system/ui/select-options';
+import type { ComboboxOptions } from '@repo/design-system/ui/select-options';
 import { combobox as styles } from '@repo/design-system/ui/styles/combobox';
 import { selectInput } from '@repo/design-system/ui/styles/select-input';
 import { Button } from '@repo/design-system/ui/web/button';
@@ -17,7 +19,8 @@ import { Check, ChevronsUpDown, Search } from 'lucide';
 const Control = Html.component(comboboxSpec).make({
   ...comboboxState,
   view: (h, model) => {
-    const { options, placeholder, searchPlaceholder, emptyText, className } = h.props;
+    const { options, placeholder, searchPlaceholder, emptyText, className, label } = h.props;
+    const current = comboboxValue(h.props, model);
     const matches = options.filter((o) =>
       o.label.toLowerCase().includes(model.query.toLowerCase()),
     );
@@ -43,12 +46,12 @@ const Control = Html.component(comboboxSpec).make({
             .class(stylex.props(styles.trigger).className, className)
             .attrs({
               role: 'combobox',
-              'aria-label': options.find((o) => o.value === model.value)?.label ?? placeholder,
+              'aria-label': `${label}: ${options.find((o) => o.value === current)?.label ?? placeholder}`,
               'aria-haspopup': 'dialog',
               'aria-expanded': model.open ? 'true' : 'false',
             })
             .children(
-              options.find((o) => o.value === model.value)?.label ?? placeholder,
+              options.find((o) => o.value === current)?.label ?? placeholder,
               h.span
                 .class(stylex.props(selectInput.chevron).className)
                 .children(Icon(h, { icon: ChevronsUpDown, size: 16 })),
@@ -57,7 +60,7 @@ const Control = Html.component(comboboxSpec).make({
             p.positioner(h.div.class(stylex.props(styles.positioner).className)).children(
               p
                 .popup(h.div.class(stylex.props(styles.box).className))
-                .attr('aria-label', placeholder)
+                .attr('aria-label', label)
                 .children(
                   h.div.class(stylex.props(styles.searchRow).className).children(
                     h.span
@@ -79,7 +82,7 @@ const Control = Html.component(comboboxSpec).make({
                       .on('input', ({ value }) => comboboxMessage.Query({ value })),
                   ),
                   h.div
-                    .attrs({ role: 'listbox', id: listId, 'aria-label': placeholder })
+                    .attrs({ role: 'listbox', id: listId, 'aria-label': label })
                     .class(stylex.props(styles.group).className)
                     .children(
                       matches.map((o) =>
@@ -88,14 +91,14 @@ const Control = Html.component(comboboxSpec).make({
                           .attrs({
                             type: 'button',
                             role: 'option',
-                            'aria-selected': model.value === o.value ? 'true' : 'false',
+                            'aria-selected': current === o.value ? 'true' : 'false',
                           })
                           .class(stylex.props(styles.choice).className)
                           .on('click', comboboxMessage.Pick({ value: o.value }))
                           .children(
                             h.span
                               .class(
-                                stylex.props(styles.check, model.value !== o.value && styles.hidden)
+                                stylex.props(styles.check, current !== o.value && styles.hidden)
                                   .className,
                               )
                               .children(Icon(h, { icon: Check, size: 16 })),
@@ -115,25 +118,6 @@ const Control = Html.component(comboboxSpec).make({
     });
   },
 });
-export function Combobox<M>(h: Html.H<M>, options: ComboboxOptions) {
-  return Control(h, {
-    key: options.key,
-    props: {
-      options: options.options.map((x) => ({ ...x })),
-      placeholder: options.placeholder ?? 'Select framework...',
-      searchPlaceholder: options.searchPlaceholder ?? 'Search framework...',
-      emptyText: options.emptyText ?? 'No framework found.',
-      className: options.className,
-    },
-  });
+export function Combobox<M>(h: Html.H<M>, options: ComboboxOptions<M>) {
+  return Control(h, comboboxBindings(options));
 }
-
-export const frameworks = [
-  { value: 'next.js', label: 'Next.js' },
-  { value: 'sveltekit', label: 'SvelteKit' },
-  { value: 'nuxt.js', label: 'Nuxt.js' },
-  { value: 'remix', label: 'Remix' },
-  { value: 'astro', label: 'Astro' },
-] as const;
-export const ComboboxDemo = <M>(h: Html.H<M>, options: ComboboxDemoOptions = {}) =>
-  Combobox(h, { ...options, options: frameworks });

@@ -15,7 +15,7 @@ export const clipboardSamples = {
   repository: {
     key: 'repo',
     id: 'repo',
+    label: 'Repository',
     value: 'git@example.com:lv/clutch.git',
-    attrs: { 'aria-label': 'Repository' },
   },
 } as const;

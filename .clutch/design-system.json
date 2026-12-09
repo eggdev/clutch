@@ -956,7 +956,7 @@
     "@repo/design-system/ui/native/combobox": {
       "module": "packages/design-system/ui/combobox",
       "host": "native",
-      "components": { "Combobox": [], "ComboboxDemo": [] }
+      "components": { "Combobox": [] }
     },
     "@repo/design-system/ui/native/command": {
       "module": "packages/design-system/ui/command",
@@ -3370,7 +3370,7 @@
     "@repo/design-system/ui/web/combobox": {
       "module": "packages/design-system/ui/combobox",
       "host": "web",
-      "components": { "Combobox": [], "ComboboxDemo": [] }
+      "components": { "Combobox": [] }
     },
     "@repo/design-system/ui/web/command": {
       "module": "packages/design-system/ui/command",

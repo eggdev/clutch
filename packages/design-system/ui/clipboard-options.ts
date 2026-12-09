@@ -13,12 +13,19 @@ export type CopyButtonOptions<M = never> = {
   readonly onClick?: () => M | undefined;
   readonly attrs?: Readonly<Record<string, string>>;
   readonly writeText?: (value: string) => Promise<unknown>;
+  /** The word spoken and shown after a copy, in English by default: `Copied`. */
+  readonly labels?: { readonly copied?: string | undefined } | undefined;
 };
 export type InputCopyOptions = {
   readonly key: string;
   readonly writeText?: (value: string) => Promise<unknown>;
   readonly value: string;
-  readonly label?: string;
+  /** The visible label above the field, such as `API key`, which names it too. */
+  readonly label: string;
+  /** The generic words, in English by default: `Copy to clipboard` and `Copied`. */
+  readonly labels?:
+    | { readonly copy?: string | undefined; readonly copied?: string | undefined }
+    | undefined;
   readonly id?: string;
   readonly copiedTimeoutMs?: number;
   readonly disabled?: boolean;

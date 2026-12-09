@@ -5,6 +5,12 @@ import { Html } from 'effect/ui/html';
 
 import { selectGallery as layout } from '@/src/gallery-select-layout';
 
+const frameworkCopy = {
+  label: 'Framework',
+  placeholder: 'Select framework...',
+  searchPlaceholder: 'Search framework...',
+  emptyText: 'No framework found.',
+};
 const frameworks = [
   { value: 'next.js', label: 'Next.js' },
   { value: 'sveltekit', label: 'SvelteKit' },
@@ -23,8 +29,8 @@ const Demo = Html.component({
     h.div
       .class(stylex.props(layout.combo).className)
       .children(
-        Combobox(h, { key: 'first', options: frameworks }),
-        Combobox(h, { key: 'second', options: frameworks }),
+        Combobox(h, { key: 'first', ...frameworkCopy, options: frameworks }),
+        Combobox(h, { key: 'second', ...frameworkCopy, options: frameworks }),
       ),
 });
 export function galleryCombobox<M>(h: Html.H<M>) {

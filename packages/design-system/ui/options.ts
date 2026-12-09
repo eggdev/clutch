@@ -189,6 +189,8 @@ export type NotificationOptions<M, Content = undefined> = SurfacePartOptions & {
   readonly onDismiss?: (() => M | undefined) | undefined;
   readonly variant?: 'default' | 'success' | 'warning' | 'destructive' | undefined;
   readonly unread?: boolean | undefined;
+  /** The generic words, in English by default: `Dismiss`. */
+  readonly labels?: { readonly dismiss?: string | undefined } | undefined;
 };
 
 export type MenuItemOption = {
