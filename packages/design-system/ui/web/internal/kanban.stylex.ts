@@ -34,34 +34,17 @@ export const kanbanWeb = stylex.create({
     transitionDuration: 'var(--speed-quick)',
     transitionTimingFunction: 'var(--ease-out)',
   },
-  cardGrabbing: {
-    cursor: 'grabbing',
-    boxShadow: shadow.raised,
-  },
-  cardLocked: {
-    cursor: 'default',
-  },
-  cardStatic: {
-    cursor: 'auto',
-    userSelect: 'text',
-  },
+  cardGrabbing: { cursor: 'grabbing', boxShadow: shadow.raised },
+  cardLocked: { cursor: 'default' },
+  cardStatic: { cursor: 'auto', userSelect: 'text' },
   moveButton: {
     cursor: 'pointer',
     outlineStyle: 'none',
-    minWidth: {
-      default: space[7],
-      '@media (pointer: coarse)': space[11],
-    },
-    minHeight: {
-      default: space[7],
-      '@media (pointer: coarse)': space[11],
-    },
+    minWidth: { default: space[7], '@media (pointer: coarse)': space[11] },
+    minHeight: { default: space[7], '@media (pointer: coarse)': space[11] },
     backgroundColor: { default: color.surface, ':hover': color.hover, ':active': color.press },
     color: { default: color.fgMuted, ':hover': color.fg },
-    boxShadow: {
-      default: 'none',
-      ':focus-visible': 'var(--shadow-ring-offset)',
-    },
+    boxShadow: { default: 'none', ':focus-visible': 'var(--shadow-ring-offset)' },
     transitionProperty: {
       default: 'background-color, color, box-shadow',
       '@media (prefers-reduced-motion: reduce)': 'none',
@@ -69,14 +52,7 @@ export const kanbanWeb = stylex.create({
     transitionDuration: 'var(--speed-quick)',
     transitionTimingFunction: 'var(--ease-out)',
   },
-  moveButtonDisabled: {
-    cursor: 'not-allowed',
-    pointerEvents: 'none',
-  },
-  wrap: {
-    overflowWrap: 'anywhere',
-  },
-  tabular: {
-    fontVariantNumeric: 'tabular-nums',
-  },
+  moveButtonDisabled: { cursor: 'not-allowed', pointerEvents: 'none' },
+  wrap: { overflowWrap: 'anywhere' },
+  tabular: { fontVariantNumeric: 'tabular-nums' },
 });
