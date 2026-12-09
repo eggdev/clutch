@@ -22,15 +22,4 @@ export const rollingNumberWeb = stylex.create({
     transitionDuration: 'var(--speed-drawer)',
     transitionTimingFunction: 'var(--ease-out)',
   },
-  srOnly: {
-    position: 'absolute',
-    width: '1px',
-    height: '1px',
-    margin: '-1px',
-    padding: 0,
-    overflow: 'hidden',
-    clipPath: 'inset(50%)',
-    whiteSpace: 'nowrap',
-    borderWidth: 0,
-  },
 });

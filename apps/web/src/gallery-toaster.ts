@@ -1,3 +1,4 @@
+import { simulatedUpload, toastToneCopy } from '@repo/application/ui/gallery-toast-tones';
 import { dismissToast, toast } from '@repo/design-system/ui/toast-store';
 import { Button } from '@repo/design-system/ui/web/button';
 import { Toaster } from '@repo/design-system/ui/web/toaster';
@@ -32,6 +33,9 @@ const kinds = [
   'rich',
   'view',
   'background',
+  'success',
+  'error',
+  'promise',
   'dismiss',
 ] as const;
 type Kind = (typeof kinds)[number];
@@ -101,6 +105,19 @@ const raise = (kind: Kind) => {
         duration: LONG,
       });
     }
+    case 'success': {
+      return toast.success(toastToneCopy.saved);
+    }
+    case 'error': {
+      return toast.error(toastToneCopy.failed);
+    }
+    case 'promise': {
+      return toast.promise(simulatedUpload(), {
+        loading: toastToneCopy.uploading,
+        success: toastToneCopy.uploaded,
+        error: toastToneCopy.refused,
+      });
+    }
     case 'dismiss': {
       return dismissToast();
     }
@@ -118,6 +135,9 @@ const labels: ReadonlyArray<readonly [Kind, string]> = [
   ['rich', 'Rich content'],
   ['view', 'Action view'],
   ['background', 'Background'],
+  ['success', 'Success'],
+  ['error', 'Error'],
+  ['promise', 'Promise'],
   ['dismiss', 'Dismiss'],
 ];
 
@@ -140,7 +160,7 @@ const Demo = Html.component({
             ),
           ),
         h.p.class(stylex.props(styles.note).className).children('Toasts appear in the corner.'),
-        Toaster(h),
+        Toaster(h, { visibleToasts: 3 }),
       ),
 });
 

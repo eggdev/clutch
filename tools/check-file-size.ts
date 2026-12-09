@@ -9,9 +9,23 @@ import type { Finding } from '@tools/findings';
  * budget, because agents load it on every task in its scope
  * (docs/principles/lean-agent-context.md). Source and test files have one
  * limit. A file can pass it only with an entry in tools/file-size-budgets.json
- * that gives a line budget and the reason the file stays deep.
+ * that gives a line budget and the reason the file stays deep. The design
+ * docs have fixed budgets too: an agent reads DESIGN.md before every UI change
+ * and a topic page of docs/design/ for each component it picks.
  */
 export const agentsFiles = { pattern: '**/AGENTS.md', budget: 20 };
+export const designDocs = [
+  {
+    pattern: 'DESIGN.md',
+    budget: 99,
+    fix: 'Move detail to the topic page in docs/design/ that owns it.',
+  },
+  {
+    pattern: 'docs/design/*.md',
+    budget: 149,
+    fix: 'Split the topic, or move detail to the page that owns it.',
+  },
+];
 const sources = '{apps,features,packages,tools}/**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}';
 
 type Budgets = {
@@ -115,6 +129,19 @@ export async function checkFileSize(root: string): Promise<Array<Finding>> {
         problem: `${lines} lines, budget ${agentsFiles.budget}.`,
         fix: 'Move detail to the page that owns it.',
       });
+    }
+  }
+  for (const { pattern, budget, fix } of designDocs) {
+    for await (const file of new Bun.Glob(pattern).scan({ cwd: root })) {
+      const lines = await countLines(path.join(root, file));
+      if (lines > budget) {
+        errors.push({
+          id: `${check}/design-doc-over-budget`,
+          file,
+          problem: `${lines} lines, budget ${budget}.`,
+          fix,
+        });
+      }
     }
   }
   const budgetsFile = path.join(root, 'tools/file-size-budgets.json');

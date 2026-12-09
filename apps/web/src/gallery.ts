@@ -1,12 +1,15 @@
 import { galleryNames, hasGallerySample } from '@repo/application/ui/gallery';
+import { Alert } from '@repo/design-system/ui/web/alert';
 import { AspectRatio } from '@repo/design-system/ui/web/aspect-ratio';
 import { Button } from '@repo/design-system/ui/web/button';
 import { Separator } from '@repo/design-system/ui/web/separator';
 import { SidebarGroupLabel } from '@repo/design-system/ui/web/sidebar';
+import { Skeleton } from '@repo/design-system/ui/web/skeleton';
 import * as stylex from '@stylexjs/stylex';
 import { Schema } from 'effect';
-import { UiSchema } from 'effect/ui';
+import { Component, UiSchema } from 'effect/ui';
 import { Html } from 'effect/ui/html';
+import { CircleAlert } from 'lucide';
 
 import { gallerySamples } from '@/src/gallery-samples';
 
@@ -208,7 +211,49 @@ const demos = {
 };
 const hasDemo = (name: string): name is keyof typeof demos => Object.hasOwn(demos, name);
 
+/**
+ * Design proposals, at /gallery/proposal-<slug>. Development only, so a
+ * production build never ships them. See .agents/skills/design-proposal/SKILL.md.
+ */
+const NotesListProposal = import.meta.env.DEV
+  ? Component.lazy('NotesListProposal', async () => {
+      const loaded = await import('@/src/proposals/notes-list');
+      return loaded.NotesListProposal;
+    })
+  : undefined;
+function proposal<M>(h: Html.H<M>, name: string | undefined) {
+  if (NotesListProposal === undefined || name !== 'proposal-notes-list') {
+    return null;
+  }
+  return NotesListProposal(h, {
+    // The stage the proposal opens in, holding the shape of its header until the chunk loads.
+    fallback: (result) =>
+      h.main.class(stylex.props(styles.stage).className).children(
+        result._tag === 'Failure'
+          ? Alert(h, {
+              variant: 'destructive',
+              icon: CircleAlert,
+              title: 'Could not load the proposal',
+              description: 'Reload the page to try again.',
+            })
+          : h.div
+              .attr('role', 'status')
+              .attr('aria-label', 'Loading proposal')
+              .class('flex max-w-xl flex-col gap-3')
+              .children(
+                Skeleton(h, { height: 7, width: 80, className: 'max-w-full' }),
+                Skeleton(h, { height: 5 }),
+                Skeleton(h, { height: 5, width: '66%' }),
+              ),
+      ),
+  });
+}
+
 function gallery<M>(h: Html.H<M>, name?: string) {
+  const choosing = proposal(h, name);
+  if (choosing) {
+    return choosing;
+  }
   const demo = name && hasDemo(name) ? demos[name] : undefined;
   return h.main.class(stylex.props(styles.stage).className).children(
     name === undefined

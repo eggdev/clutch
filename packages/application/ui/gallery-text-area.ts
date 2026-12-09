@@ -1,0 +1,49 @@
+import { Schema } from 'effect';
+import { UiSchema } from 'effect/ui';
+
+/** The words of the text-area sample: shared so both hosts show the same copy. */
+export const textAreaSampleCopy = {
+  label: 'Reply',
+  description: 'The customer gets this reply by email.',
+  placeholder: 'Thanks for writing in. ',
+  empty: 'Write a reply before you send it.',
+  send: 'Send reply',
+  noteLabel: 'Internal note',
+  note: 'Refund approved by finance on Monday.',
+  maxLength: 280,
+  bioLabel: 'Public bio',
+  bio: 'Ada writes the support macros and keeps the refund policy current.',
+  bioError:
+    'A public bio cannot name a customer. Remove the name, or move the note to the internal note below.',
+};
+
+export const textAreaSampleMessage = UiSchema.TaggedEnum({
+  Edited: { value: Schema.String },
+  Sent: {},
+});
+export const textAreaSampleSpec = {
+  name: 'GalleryTextArea',
+  model: Schema.Struct({
+    reply: Schema.String,
+    sent: Schema.Number,
+    error: Schema.NullOr(Schema.String),
+  }),
+  message: textAreaSampleMessage,
+} as const;
+type Model = typeof textAreaSampleSpec.model.Type;
+
+export const textAreaSampleState = {
+  init: (): Model => ({ reply: '', sent: 0, error: null }),
+  update: ($: { readonly model: Model }, message: typeof textAreaSampleMessage.Type): Model =>
+    textAreaSampleMessage.match(message, {
+      Edited: ({ value }) => ({ ...$.model, reply: value, error: null }),
+      Sent: () =>
+        $.model.reply.trim() === ''
+          ? { ...$.model, error: textAreaSampleCopy.empty }
+          : { reply: '', sent: $.model.sent + 1, error: null },
+    }),
+};
+
+/** The line under the sample: how many replies went out. */
+export const textAreaSampleSent = (model: Model) =>
+  model.sent === 1 ? '1 reply sent' : `${model.sent} replies sent`;

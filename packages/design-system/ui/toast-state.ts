@@ -21,8 +21,8 @@ const swipe = Schema.Struct({
 const TICK = 100;
 /** Radix's `TOAST_REMOVE_DELAY`: a closed toast leaves the store after this long. */
 export const TOAST_REMOVE_DELAY = 1_000_000;
-/** The toasts the Toaster keeps at once: `TOAST_LIMIT`. */
-const TOAST_LIMIT = 1;
+/** The toasts a Toaster keeps at once: its `visibleToasts`, 1 by default as shadcn's `TOAST_LIMIT`. */
+const visibleCount = (visible: number | undefined) => Math.max(1, Math.trunc(visible ?? 1));
 
 export const ToastMessage = UiSchema.TaggedEnum({
   Closed: {},
@@ -180,13 +180,31 @@ export const ToasterMessage = UiSchema.TaggedEnum({
   Removed: { id: Schema.String },
   /** A closed toast finished its exit animation. */
   Exited: { id: Schema.String },
+  /** The pointer or focus came onto the stack, or left it. */
+  Expanded: { expanded: Schema.Boolean },
 });
 export const toasterSpec = {
   name: 'DesignSystemToaster',
+  props: Schema.Struct({
+    position: Schema.optional(
+      Schema.Literals([
+        'top-left',
+        'top-center',
+        'top-right',
+        'bottom-left',
+        'bottom-center',
+        'bottom-right',
+      ]),
+    ),
+    visibleToasts: Schema.optional(Schema.Number),
+    expand: Schema.optional(Schema.Boolean),
+  }),
   model: Schema.Struct({
     toasts: Schema.Array(toastSchema),
     /** The toasts that closed and finished their exit animation. */
     exited: Schema.Array(Schema.String),
+    /** A stacked Toaster spreads its toasts out while the pointer or focus is on them. */
+    expanded: Schema.Boolean,
   }),
   message: ToasterMessage,
 } as const;
@@ -195,7 +213,7 @@ type ToasterUpdate = Component.Update<
   ToasterModel,
   typeof ToasterMessage.Type,
   never,
-  Record<string, never>
+  typeof toasterSpec.props.Type
 >;
 
 /** A toast the store forgot, or opened again, can leave the list. */
@@ -221,10 +239,10 @@ function toasterMessage(event: ToastEvent) {
 }
 
 export const toasterState = {
-  init: (): ToasterModel => ({ toasts: [], exited: [] }),
+  init: (): ToasterModel => ({ toasts: [], exited: [], expanded: false }),
   update: {
     Added: ($: ToasterUpdate, { toast }: { readonly toast: ToasterToast }) =>
-      settle($, [toast, ...$.model.toasts].slice(0, TOAST_LIMIT)),
+      settle($, [toast, ...$.model.toasts].slice(0, visibleCount($.props.visibleToasts))),
     Updated: (
       $: ToasterUpdate,
       { toast }: { readonly toast: Partial<ToasterToast> & { readonly id: string } },
@@ -247,6 +265,8 @@ export const toasterState = {
       ),
     Exited: ($: ToasterUpdate, { id }: { readonly id: string }) =>
       $.model.exited.includes(id) ? $.model : $.evolve({ exited: [...$.model.exited, id] }),
+    Expanded: ($: ToasterUpdate, { expanded }: { readonly expanded: boolean }) =>
+      $.model.expanded === expanded ? $.model : $.evolve({ expanded }),
   },
   subscriptions: ({ model }: { readonly model: ToasterModel }) => [
     Subscription.make(
@@ -273,3 +293,14 @@ export const toasterState = {
       ),
   ],
 };
+
+/** The toasts a Toaster shows: open or still leaving, newest first, at most `visible`. */
+export function shownToasts(model: ToasterModel, visible?: number) {
+  return model.toasts
+    .filter((toast) => !model.exited.includes(toast.id))
+    .slice(0, visibleCount(visible));
+}
+
+/** How a toast of this tone is announced: an error at once, the others politely. */
+export const toneKind = (toast: ToasterToast): ToastKind =>
+  toast.type ?? (toast.tone === undefined || toast.tone === 'error' ? 'foreground' : 'background');

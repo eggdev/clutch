@@ -11,6 +11,8 @@ export const menuParts = stylex.create({
   popup: {
     zIndex: 50,
     minWidth: 'calc(var(--spacing) * 32)',
+    // Never wider than the screen, so a long item wraps inside it.
+    maxWidth: 'calc(100dvw - var(--spacing) * 8)',
     overflow: 'hidden',
     outlineStyle: 'none',
     borderWidth: 1,
@@ -30,13 +32,19 @@ export const menuParts = stylex.create({
     cursor: 'default',
     userSelect: 'none',
     borderRadius: 'calc(var(--spacing) * 1.2)',
+    // A 44px row on a touch screen, so a thumb never lands on the next item.
+    minHeight: { default: null, '@media (pointer: coarse)': 'var(--spacing-control)' },
     paddingInline: space[2],
     paddingBlock: 'calc(var(--spacing) * 1.5)',
     fontFamily: font.sans,
     fontSize: 'calc(var(--spacing) * 3.5)',
     lineHeight: space[5],
     color: color.fg,
-    outlineStyle: 'none',
+    outlineStyle: { default: 'none', ':focus-visible': 'solid' },
+    outlineWidth: 'calc(var(--spacing) * 0.5)',
+    // Inset, so the ring stays inside the popup's padding.
+    outlineOffset: 'calc(var(--spacing) * -0.5)',
+    outlineColor: color.focus,
     backgroundColor: { default: color.transparent, ':focus': color.hover },
   },
   marked: { paddingLeft: space[8] },
@@ -86,6 +94,7 @@ export const menuParts = stylex.create({
  * @public
  */
 export const menuPartsNative = {
+  popup: { maxWidth: null },
   scope: { display: null },
   disabled: { pointerEvents: null },
   dot: { backgroundColor: null },

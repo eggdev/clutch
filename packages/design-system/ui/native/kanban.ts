@@ -13,14 +13,12 @@ import {
 import { fillLabel } from '@repo/design-system/ui/labels';
 import { Icon } from '@repo/design-system/ui/native/icon';
 import { dataError } from '@repo/design-system/ui/native/internal/data-state';
+import { Spinner } from '@repo/design-system/ui/native/spinner';
 import { kanban } from '@repo/design-system/ui/native/styles/kanban';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { View } from 'effect/ui';
 import { ArrowLeft, ArrowRight, GripVertical } from 'lucide';
-
-/** Grows a move button's touch area to 44pt around its 28pt face. */
-const moveHitSlop = { top: 8, bottom: 8, left: 8, right: 8 };
 
 const KanbanControl = Native.component({
   ...kanbanSpec,
@@ -35,12 +33,6 @@ const KanbanControl = Native.component({
         ? next
         : next.viewTransition([LayoutAnimation.spring]);
     },
-    StepCard: ($, payload) => {
-      const next = kanbanState.update.StepCard($, payload);
-      return $.reads.theme.reducedMotion || !('viewTransition' in next)
-        ? next
-        : next.viewTransition([LayoutAnimation.spring]);
-    },
   },
   parts: (p) => ({
     moveButton: p.part(
@@ -48,13 +40,7 @@ const KanbanControl = Native.component({
       (view, itemId: string, toColumnId: string, label: string, disabled: boolean) =>
         (disabled
           ? view
-          : Pressable(
-              { view },
-              {
-                onPress: kanbanMessage.MoveCard({ itemId, toColumnId }),
-                props: { hitSlop: moveHitSlop },
-              },
-            )
+          : Pressable({ view }, { onPress: kanbanMessage.MoveCard({ itemId, toColumnId }) })
         )
           .prop('accessible', true)
           .prop('accessibilityRole', 'button')
@@ -195,11 +181,12 @@ export function Kanban<M, T, R = never>(
                                   ),
                               h.view.style(styles.cardBody.view).children(options.renderItem(item)),
                             ),
-                            readOnly || (before === null && after === null)
+                            readOnly || (before === null && after === null && !busy)
                               ? null
                               : h.view
                                   .style(styles.cardActions.view)
                                   .children(
+                                    busy ? Spinner(h, { size: 'sm', label: labels.saving }) : null,
                                     before === null
                                       ? null
                                       : moveButton(itemId, itemLabel, before, locked, ArrowLeft),

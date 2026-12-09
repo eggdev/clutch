@@ -21,6 +21,16 @@ export const button = stylex.create({
     transitionDuration: 'var(--speed-quick)',
     scale: { default: null, ':active': '.98' },
     filter: { default: null, ':active': 'brightness(0.95)' },
+    // On a touch screen, a hit area at least 44px each way that keeps the drawn size.
+    '::after': {
+      content: { default: null, '@media (pointer: coarse)': '""' },
+      position: 'absolute',
+      left: '50%',
+      top: '50%',
+      width: 'max(100%, var(--spacing-control))',
+      height: 'max(100%, var(--spacing-control))',
+      translate: '-50% -50%',
+    },
   },
   regular: { height: space[9], paddingInline: space[4] },
   sm: { height: space[8], paddingInline: space[3], fontSize: space[3], lineHeight: space[4] },
@@ -75,12 +85,15 @@ export const button = stylex.create({
     textDecorationLine: { default: 'none', ':hover': { '@media (hover: hover)': 'underline' } },
   },
   disabled: { opacity: 0.4, cursor: 'not-allowed' },
+  // A failed result: the error color on the border, where the variant draws one, and on the icon.
+  errorBorder: { borderColor: color.errorFg },
+  errorIcon: { color: color.errorFg },
 });
 /**
  * Pressable owns native touch feedback. Web renders its underline offset and pressed transform.
  * @public
  */
 export const buttonNative = {
-  base: { whiteSpace: null, scale: null, filter: null },
+  base: { whiteSpace: null, scale: null, filter: null, '::after': null },
   link: { textUnderlineOffset: null },
 } as const;

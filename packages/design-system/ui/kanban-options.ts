@@ -35,6 +35,8 @@ export type KanbanLabels = {
   readonly moved: string;
   readonly cancelled: string;
   readonly card: string;
+  /** The busy mark on a card whose move is being saved. */
+  readonly saving: string;
 };
 
 export const kanbanLabels: KanbanLabels = {
@@ -49,6 +51,7 @@ export const kanbanLabels: KanbanLabels = {
   moved: '{item} moved to {column}, position {position}.',
   cancelled: 'Move cancelled. {item} is back in {column}.',
   card: 'sortable card',
+  saving: 'Saving',
 };
 
 export type KanbanOptions<M, T, Content = unknown> = {

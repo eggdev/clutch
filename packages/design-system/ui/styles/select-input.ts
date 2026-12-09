@@ -31,6 +31,13 @@ export const selectInput = stylex.create({
   dim: { opacity: 0.5 },
   muted: { color: color.fgMuted },
   chevron: { flexShrink: 0, opacity: 0.5 },
+  // A long value stays on one line in the trigger's fixed height, and ends in an ellipsis.
+  value: {
+    minWidth: 0,
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap',
+  },
   backdrop: {
     position: 'fixed',
     top: 0,
@@ -56,6 +63,8 @@ export const selectInput = stylex.create({
   popup: {
     maxHeight: 'calc(var(--spacing) * 96)',
     minWidth: 'calc(var(--spacing) * 32)',
+    // Never wider than the screen, so a long item wraps inside it.
+    maxWidth: 'calc(100dvw - var(--spacing) * 8)',
     overflow: 'auto',
     borderRadius: space[2],
     backgroundColor: color.surfaceRaised,
@@ -76,6 +85,8 @@ export const selectInput = stylex.create({
     paddingLeft: space[8],
     paddingRight: space[2],
     paddingBlock: 'calc(var(--spacing) * 1.5)',
+    // A 44px option on a touch screen, so a thumb never picks the next one.
+    minHeight: { default: null, '@media (pointer: coarse)': 'var(--spacing-control)' },
     width: '100%',
     cursor: 'default',
     borderRadius: 'calc(var(--spacing) * 1.2)',
@@ -83,7 +94,11 @@ export const selectInput = stylex.create({
     fontFamily: font.sans,
     fontSize: 'calc(var(--spacing) * 3.5)',
     lineHeight: space[5],
-    outlineStyle: 'none',
+    outlineStyle: { default: 'none', ':focus-visible': 'solid' },
+    outlineWidth: 'calc(var(--spacing) * 0.5)',
+    // Inset, so the ring stays inside the popup's padding.
+    outlineOffset: 'calc(var(--spacing) * -0.5)',
+    outlineColor: color.focus,
     backgroundColor: { default: color.transparent, ':focus': color.hover },
   },
   itemMark: {
@@ -275,8 +290,9 @@ export const selectInputNative = {
   chevronUp: { transform: null },
   scope: { display: null },
   native: { appearance: null },
+  value: { overflow: null, textOverflow: null, whiteSpace: null },
   overlayChevron: { transform: null, pointerEvents: null },
-  popup: { overflow: 'hidden' },
+  popup: { overflow: 'hidden', maxWidth: null },
   backdrop: { position: 'absolute' },
   positioner: { width: null },
   search: { borderBottomStyle: null },

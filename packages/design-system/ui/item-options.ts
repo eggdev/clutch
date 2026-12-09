@@ -2,6 +2,8 @@ import type { View } from 'effect/ui';
 
 export type ItemOptions<M, Content = View.Input<M>, Element = never> = {
   readonly title: string;
+  /** The title wraps onto more lines instead of ending in an ellipsis. Use it when the title is the whole content, such as a note. */
+  readonly wrap?: boolean | undefined;
   readonly subtitle?: string | undefined;
   /** An icon or avatar in the tile before the text. */
   readonly leading?: Content | undefined;

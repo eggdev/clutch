@@ -29,6 +29,7 @@ export const menuParts = (t: NativePalette) =>
         position: 'relative',
         alignItems: 'center',
         borderRadius: nativeMetrics.spacing * 1.2,
+        minHeight: nativeMetrics.controlHeight,
         paddingHorizontal: nativeMetrics.spacing * 2,
         paddingVertical: nativeMetrics.spacing * 1.5,
         backgroundColor: 'transparent',

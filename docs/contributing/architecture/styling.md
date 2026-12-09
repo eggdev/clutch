@@ -25,6 +25,14 @@ list of its own. Mark a role deprecated with a comment on its line or the line
 above, such as `/* @deprecated use surface */`. The lint then names `surface`
 in its place.
 
+Each role of `@theme inline` sits under a comment that names its job and has a
+`Use:` line. `tools/theme-roles.test.ts` fails on a color or shadow role
+without one. A comment heads the run of declarations below it, up to the next
+blank line. A `:root` group under `/* @private <owner>: … */` belongs to that
+component. `theme-roles.json` lists it under `private`. `known-tokens` refuses
+it outside `packages/design-system`, and `raw-style-values` refuses it in
+product code.
+
 Two colors are close enough to be one role within 0.02 in OKLCH lightness
 and chroma and 10 degrees of hue. Below 0.02 chroma, any hue counts. Two sizes
 are one role within 1px. The lint names a role for a raw color only within

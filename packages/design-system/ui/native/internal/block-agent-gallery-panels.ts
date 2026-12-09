@@ -1,5 +1,6 @@
 import { Pressable } from '@effect/ui-native/kit';
-import { app, toneColors } from '@repo/design-system/ui/agent-kit';
+import { app } from '@repo/design-system/fixtures/agent-apps';
+import { toneColors } from '@repo/design-system/ui/agent-kit';
 import { BEATS_PER_STEP, WHERES, whereName } from '@repo/design-system/ui/block-agent-gallery-data';
 import type { Agent } from '@repo/design-system/ui/block-agent-gallery-data';
 import { GalleryMessage as Message } from '@repo/design-system/ui/block-agent-gallery-state';

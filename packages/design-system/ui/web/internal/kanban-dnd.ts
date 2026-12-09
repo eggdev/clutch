@@ -265,7 +265,8 @@ export const kanbanDnd = Mount.makeStream(
           if (!card || !itemId) {
             return;
           }
-          const walk = keyDirection(event.key);
+          // Arrows walk the cards only from a card itself, so a field inside a card keeps its caret keys.
+          const walk = event.target === card ? keyDirection(event.key) : undefined;
           if (walk && heldId === null) {
             event.preventDefault();
             focusNeighbour(node, card, walk);
@@ -274,7 +275,7 @@ export const kanbanDnd = Mount.makeStream(
           if (current.disabled) {
             return;
           }
-          // A held card that turned pending can still be dropped or put back.
+          // A held card that turned pending can still be let go.
           if (card.dataset['disabled'] === 'true' && heldId !== itemId) {
             return;
           }
@@ -299,10 +300,7 @@ export const kanbanDnd = Mount.makeStream(
           const direction = keyDirection(event.key);
           if (direction && heldId === itemId) {
             event.preventDefault();
-            Queue.offerUnsafe(
-              queue,
-              kanbanMessage.StepCard({ itemId, direction, keepGrabbed: true }),
-            );
+            Queue.offerUnsafe(queue, kanbanMessage.StepCard({ itemId, direction }));
             keepFocus = itemId;
           }
         };
