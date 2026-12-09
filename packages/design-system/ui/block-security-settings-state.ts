@@ -219,7 +219,7 @@ const state = {
         return $.evolve({ passwordError: 'Enter your current password.' });
       }
       if ($.model.next.length < 10) {
-        return $.evolve({ passwordError: 'The new password needs at least 10 characters.' });
+        return $.evolve({ passwordError: 'Use at least 10 characters for the new password.' });
       }
       return $.evolve({
         passwordOpen: false,

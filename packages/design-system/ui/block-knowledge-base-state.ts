@@ -213,7 +213,7 @@ const blockKnowledgeBaseStateRaw = {
         return $.evolve({ urlError: 'Enter a web address such as help.example.com/guide.' });
       }
       if ($.model.sources.some((s) => s.name === clean)) {
-        return $.evolve({ urlError: 'That page is already a source.' });
+        return $.evolve({ urlError: 'That page is already a source. Enter a different address.' });
       }
       const id = $.model.nextId;
       const tone = KB_TONES[id % KB_TONES.length] ?? 'blue';

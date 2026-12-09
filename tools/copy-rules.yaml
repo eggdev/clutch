@@ -5,6 +5,11 @@
 # Each rule has a `phrase`, a `reason` and a `use_instead`, and the check prints all three.
 # A phrase matches whole words in any case. `whole: true` matches only a string that says
 # the phrase and nothing more, such as a bare "Something went wrong.".
+#
+# `error_copy` holds error copy to a next step. A string under an error key, such as `error`,
+# `errorMessage`, `loadError` or `codeError`, passes when one of its sentences starts with one
+# of `next_actions`, such as "The list could not load. Check your connection.". A project adds
+# its own steps in .clutch/copy-rules.yaml under `error_copy.next_actions`.
 
 # Product UI source, as globs from the repository root.
 paths:
@@ -13,6 +18,7 @@ paths:
   - features/*/web/**/*.{ts,tsx}
   - features/*/native/**/*.{ts,tsx}
   - features/*/model/**/*.{ts,tsx}
+  - packages/design-system/ui/**/*.{ts,tsx}
 
 # Never product copy: tests, stories, fixtures, journeys and the design-system gallery.
 skip:
@@ -56,3 +62,28 @@ rules:
   - phrase: easily
     reason: It promises ease the screen has to prove, and adds a word to read.
     use_instead: Drop the word and state what the person can do.
+
+error_copy:
+  reason: It says what failed but not what to do, so the person has to guess how to recover.
+  use_instead: End with the step that fixes it, such as "The list could not load. Check your connection and try again." or "Enter your email."
+  next_actions:
+    - try
+    - retry
+    - check
+    - refresh
+    - reload
+    - reconnect
+    - sign in
+    - contact
+    - ask
+    - wait
+    - enter
+    - choose
+    - pick
+    - select
+    - use
+    - add
+    - set
+    - edit
+    - remove
+    - open

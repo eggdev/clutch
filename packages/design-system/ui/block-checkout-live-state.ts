@@ -84,7 +84,10 @@ const blockCheckoutLiveStateRaw = {
       const code = $.model.couponDraft.trim().toUpperCase();
       if (COUPONS[code] === undefined) {
         return $.evolve({
-          couponError: code === '' ? 'Enter a coupon code.' : 'That coupon is not valid.',
+          couponError:
+            code === ''
+              ? 'Enter a coupon code.'
+              : 'That coupon is not valid. Check it and try again.',
         });
       }
       return $.evolve({ coupon: code, couponOpen: false, couponDraft: '', couponError: null });

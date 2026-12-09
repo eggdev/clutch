@@ -132,20 +132,20 @@ export const authScreenLogic = {
       if ($.props.mode === 'sign-up') {
         const name = $.model.name.trim();
         if (!name) {
-          return $.evolve({ error: 'Name is required.' });
+          return $.evolve({ error: 'Enter your name.' });
         }
         if (!email) {
-          return $.evolve({ error: 'Email is required.' });
+          return $.evolve({ error: 'Enter your email.' });
         }
         if (password.length < 8) {
-          return $.evolve({ error: 'Password must be at least 8 characters.' });
+          return $.evolve({ error: 'Use at least 8 characters for your password.' });
         }
         return $.evolve({ busy: true, error: null }).run(
           RunAuthAction.make({ action: { kind: 'sign-up', name, email, password } }),
         );
       }
       if (!email || !password) {
-        return $.evolve({ error: 'Email and password are required.' });
+        return $.evolve({ error: 'Enter your email and password.' });
       }
       return $.evolve({ busy: true, error: null }).run(
         RunAuthAction.make({ action: { kind: 'sign-in', email, password } }),

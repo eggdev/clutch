@@ -53,8 +53,6 @@ toward the state after it.
   so `check-copy` stops it the next time.
 - Raw error strings: a stack trace, an error class, a status code or a vendor
   message. Log those for operators.
-- Error copy names what happened and the next action, in that order, such as
-  "Could not save the note. Check your connection and try again."
 
 ## Voice and copy
 
@@ -73,6 +71,11 @@ These rules hold in every voice:
   to write instead. Add a phrase the team keeps seeing to
   `.clutch/copy-rules.yaml`, never to this page, so the prose and the list
   cannot drift apart.
+- Error copy names what happened, then the next action, such as "Could not
+  save the note. Check your connection and try again." Because: an error
+  that stops at what failed leaves the person to guess how to recover.
+  `check-copy` fails a string under an error key when no sentence starts with
+  a step from `error_copy.next_actions`; add a project's own steps there.
 - A consequence stays visible: a permission, a cost, a limit or what a
   destructive action removes. Never put it only in a tooltip or on hover.
 - Sentence case for titles, labels and buttons.

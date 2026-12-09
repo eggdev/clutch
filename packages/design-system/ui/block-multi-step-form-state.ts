@@ -120,7 +120,7 @@ const state = {
             return $.evolve({ daysError: 'Pick at least one day.' });
           }
           if (m.opens >= m.closes) {
-            return $.evolve({ hoursError: 'The clinic has to close after it opens.' });
+            return $.evolve({ hoursError: 'Set a closing time after the opening time.' });
           }
           return $.evolve({ index: 2, furthest: Math.max(m.furthest, 2) });
         }
