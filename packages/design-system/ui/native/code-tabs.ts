@@ -5,7 +5,7 @@ import { Tabs } from '@repo/design-system/ui/native/tabs';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
 /** Tabs of code listings, and a button that copies the open one. */
-export const CodeTabs = <M>(h: ThemedH<M>, options: CodeTabsOptions) => {
+export const CodeTabs = <M>(h: ThemedH<M>, options: CodeTabsOptions<M>) => {
   const s = codeTabs(h.reads.theme);
   const last = Math.max(0, options.tabs.length - 1);
   const first = Math.max(0, Math.min(last, options.defaultTab ?? 0));
@@ -28,6 +28,8 @@ export const CodeTabs = <M>(h: ThemedH<M>, options: CodeTabsOptions) => {
             CopyButton(h, {
               key: `${options.key ?? 'code-tabs'}-copy`,
               value: options.tabs[Number(p.value)]?.code ?? '',
+              label: options.copyLabel ?? 'Copy',
+              ...(options.onCopy === undefined ? {} : { onClick: options.onCopy }),
               ...(options.writeText === undefined ? {} : { writeText: options.writeText }),
             }),
           ),

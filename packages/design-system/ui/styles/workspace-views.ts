@@ -268,6 +268,9 @@ export const workspaceViews = stylex.create({
     borderColor: color.line,
     borderRadius: radius.control,
   },
+  cardPending: {
+    opacity: 0.6,
+  },
   cardBody: { display: 'flex', flexDirection: 'column', gap: space[1], flexShrink: 1, minWidth: 0 },
   cardName: {
     color: color.fg,

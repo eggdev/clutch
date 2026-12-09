@@ -1,3 +1,9 @@
+import {
+  loadingSampleMessage,
+  loadingSampleSeconds,
+  loadingSampleSpec,
+  loadingSampleState,
+} from '@repo/application/ui/gallery-loading-state';
 import { color, space } from '@repo/design-system/ui/tokens.stylex';
 import { Button } from '@repo/design-system/ui/web/button';
 import { Icon } from '@repo/design-system/ui/web/icon';
@@ -5,8 +11,6 @@ import { Item, ItemList } from '@repo/design-system/ui/web/item';
 import { LoadingState } from '@repo/design-system/ui/web/loading-state';
 import { ToggleGroup } from '@repo/design-system/ui/web/toggle-group';
 import * as stylex from '@stylexjs/stylex';
-import { Schema } from 'effect';
-import { UiSchema } from 'effect/ui';
 import { Html } from 'effect/ui/html';
 import {
   Bold,
@@ -85,30 +89,25 @@ function itemDemo<M>(h: Html.H<M>) {
   );
 }
 
-const Started = UiSchema.TaggedEnum({ Started: {} });
-// The elapsed counter ticks from mount, so the loaders mount on a click and a check can
-// read them at known moments after it.
-const LoadingDemo = Html.component({
-  name: 'GalleryLoadingState',
-  model: Schema.Struct({ started: Schema.Boolean }),
-  message: Started,
-}).make({
-  init: () => ({ started: false }),
-  update: { Started: ($) => $.evolve({ started: true }) },
+// The loaders mount on a click; the gallery's clock then passes the seconds to the first one.
+const LoadingDemo = Html.component(loadingSampleSpec).make({
+  ...loadingSampleState,
   view: (h, model) =>
     model.started
-      ? h.div
-          .class(stylex.props(layout.loaders).className)
-          .children(
-            LoadingState(h, { key: 'churning', label: 'Churning' }),
-            LoadingState(h, { key: 'reading', label: 'Reading files', variant: 'Dots' }),
-            LoadingState(h, { key: 'indexing', label: 'Indexing', variant: 'Orbit' }),
-          )
+      ? h.div.class(stylex.props(layout.loaders).className).children(
+          LoadingState(h, {
+            key: 'churning',
+            label: 'Churning',
+            elapsed: loadingSampleSeconds(model),
+          }),
+          LoadingState(h, { key: 'reading', label: 'Reading files', variant: 'Dots' }),
+          LoadingState(h, { key: 'indexing', label: 'Indexing', variant: 'Orbit' }),
+        )
       : Button(h, {
           variant: 'outline',
           size: 'sm',
           label: 'Start',
-          onPress: Started.Started(),
+          onPress: loadingSampleMessage.Started(),
         }),
 });
 

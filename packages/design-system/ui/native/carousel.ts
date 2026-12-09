@@ -1,5 +1,6 @@
 import { Animation, Pan, Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
+import { carouselLabels } from '@repo/design-system/ui/carousel-options';
 import type { CarouselOptions, CarouselParts } from '@repo/design-system/ui/carousel-options';
 import {
   carouselBehavior,
@@ -69,6 +70,7 @@ export function Carousel<M>(
   options: CarouselOptions<M, Parts<M>, ReadonlyArray<Native.NoTextInput<M>>>,
 ) {
   const styles = carousel(h.reads.theme);
+  const labels = { ...carouselLabels, ...options.labels };
   return Control(h, {
     ...carouselBindings(options),
     view: ({ scene, content, slide, gesture, press }) => {
@@ -97,11 +99,23 @@ export function Carousel<M>(
               .style({ ...styles.item.view, ...(vertical && styles.itemVertical.view) }),
           ),
         previous: (o) =>
-          carouselControl(h, 'previous', scene.canPrevious, o, (b) =>
-            press(b, true, scene.canPrevious),
+          carouselControl(
+            h,
+            'previous',
+            scene.canPrevious,
+            o,
+            (b) => press(b, true, scene.canPrevious),
+            labels.previous,
           ),
         next: (o) =>
-          carouselControl(h, 'next', scene.canNext, o, (b) => press(b, false, scene.canNext)),
+          carouselControl(
+            h,
+            'next',
+            scene.canNext,
+            o,
+            (b) => press(b, false, scene.canNext),
+            labels.next,
+          ),
       };
       return h.view
         .prop('role', 'region')

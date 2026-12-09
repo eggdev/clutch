@@ -1,4 +1,7 @@
+import { fillLabel } from '@repo/design-system/ui/labels';
+import { pipelineBoardLabels } from '@repo/design-system/ui/pipeline-board-options';
 import type {
+  PipelineBoardLabels,
   PipelineBoardOptions,
   PipelineMove,
   PipelineView,
@@ -24,12 +27,29 @@ export const pipelineBoardMessage = UiSchema.TaggedEnum({
   Dropped: { id: Schema.String, to: Schema.String, before: Schema.String },
   /** A card moved one stage over: `-1` toward the first stage, `1` toward the last. */
   Stepped: { id: Schema.String, delta: Schema.Number },
+  Retried: {},
 });
 
 const pipelineBoardEvents = UiSchema.TaggedEnum({
   ViewChanged: { view: Schema.String },
   CardMoved: { id: Schema.String, from: Schema.String, to: Schema.String, index: Schema.Number },
+  RetryPressed: {},
 });
+
+const labelsSchema = Schema.Struct({
+  views: Schema.String,
+  kanban: Schema.String,
+  list: Schema.String,
+  filter: Schema.String,
+  stage: Schema.String,
+  empty: Schema.String,
+  noMatches: Schema.String,
+  moveTo: Schema.String,
+  moved: Schema.String,
+  retry: Schema.String,
+  error: Schema.String,
+  loading: Schema.String,
+}) satisfies Schema.Codec<PipelineBoardLabels>;
 
 export const pipelineBoardSpec = {
   name: 'DesignSystemPipelineBoard',
@@ -39,16 +59,23 @@ export const pipelineBoardSpec = {
     stages: Schema.Array(stageSchema),
     cards: Schema.Array(cardSchema),
     defaultView: Schema.String,
-    label: Schema.String,
+    status: Schema.Literals(['ready', 'loading', 'error']),
+    errorMessage: Schema.String,
+    pending: Schema.Array(Schema.String),
+    /** No `onMove`: nothing could store a move, so cards do not move. */
+    readOnly: Schema.Boolean,
+    /** The caller passed `onRetry`, so the error state offers Retry. */
+    canRetry: Schema.Boolean,
+    labels: labelsSchema,
     className: Schema.String,
   }),
   model: Schema.Struct({
     view: Schema.String,
-    /** The cards of each stage, in order. */
-    layout: Schema.Array(columnSchema),
     query: Schema.String,
-    /** What the last move did, for a screen reader. */
-    announce: Schema.String,
+    /** The last move, which a screen reader hears once the caller's cards show it. */
+    moved: Schema.NullOr(
+      Schema.Struct({ id: Schema.String, to: Schema.String, index: Schema.Number }),
+    ),
   }),
   message: pipelineBoardMessage,
   events: pipelineBoardEvents,
@@ -59,7 +86,14 @@ type Props = typeof pipelineBoardSpec.props.Type;
 type Msg = typeof pipelineBoardMessage.Type;
 type Update = Component.Update<Model, Msg, typeof pipelineBoardEvents.Type, Props>;
 export type PipelineCardProps = Props['cards'][number];
-type Layout = Model['layout'];
+type Layout = ReadonlyArray<typeof columnSchema.Type>;
+
+/** The cards of each stage, in order, from the caller's cards. */
+export const pipelineLayout = (props: Props): Layout =>
+  props.stages.map((s) => ({
+    id: s.id,
+    cardIds: props.cards.filter((c) => c.stage === s.id).map((c) => c.id),
+  }));
 
 /** Moves card `id` into stage `to` at `index` (clamped); null when nothing changes. */
 export function pipelineMove(layout: Layout, id: string, to: string, index: number) {
@@ -81,27 +115,44 @@ export function pipelineMove(layout: Layout, id: string, to: string, index: numb
 }
 
 const moved = ($: Update, id: string, result: ReturnType<typeof pipelineMove>) => {
-  if (result === null) {
+  if (result === null || $.props.pending.includes(id)) {
     return $.model;
   }
-  const name = $.props.cards.find((c) => c.id === id)?.name ?? id;
   const { move } = result;
-  const stage = $.props.stages.find((s) => s.id === move.to)?.label ?? move.to;
-  return $.evolve({
-    layout: result.layout,
-    announce: `${name} moved to ${stage}, position ${move.index + 1}.`,
-  }).emit(pipelineBoardEvents.CardMoved(move));
+  return $.evolve({ moved: { id: move.id, to: move.to, index: move.index } }).emit(
+    pipelineBoardEvents.CardMoved(move),
+  );
 };
+
+/** What the live region says: the last move, once the caller's cards show it; a declined move says nothing. */
+export function pipelineAnnouncement(props: Props, model: Model) {
+  const { moved: last } = model;
+  const card = last === null ? undefined : props.cards.find((c) => c.id === last.id);
+  const index =
+    card === undefined ? -1 : props.cards.filter((c) => c.stage === card.stage).indexOf(card);
+  // Said once the caller's cards show the move and its write is no longer pending.
+  if (
+    last === null ||
+    card === undefined ||
+    card.stage !== last.to ||
+    index !== last.index ||
+    props.pending.includes(card.id)
+  ) {
+    return '';
+  }
+  const stage = props.stages.find((s) => s.id === last.to)?.label ?? last.to;
+  return fillLabel(props.labels.moved, {
+    item: card.name,
+    column: stage,
+    position: last.index + 1,
+  });
+}
 
 export const pipelineBoardState = {
   init: Component.define(pipelineBoardSpec).init(($): Model => ({
     view: $.props.defaultView,
-    layout: $.props.stages.map((s) => ({
-      id: s.id,
-      cardIds: $.props.cards.filter((c) => c.stage === s.id).map((c) => c.id),
-    })),
     query: '',
-    announce: '',
+    moved: null,
   })),
   update: ($: Update, message: Msg) => {
     if (message._tag === 'ViewChosen') {
@@ -114,25 +165,25 @@ export const pipelineBoardState = {
     if (message._tag === 'Searched') {
       return $.evolve({ query: message.query });
     }
+    if (message._tag === 'Retried') {
+      return $.emit(pipelineBoardEvents.RetryPressed());
+    }
+    const layout = pipelineLayout($.props);
     if (message._tag === 'Dropped') {
-      const column = $.model.layout.find((c) => c.id === message.to);
+      const column = layout.find((c) => c.id === message.to);
       const rest = (column?.cardIds ?? []).filter((x) => x !== message.id);
       const at = message.before === '' ? rest.length : rest.indexOf(message.before);
       return moved(
         $,
         message.id,
-        pipelineMove($.model.layout, message.id, message.to, at === -1 ? rest.length : at),
+        pipelineMove(layout, message.id, message.to, at === -1 ? rest.length : at),
       );
     }
-    const at = $.model.layout.findIndex((c) => c.cardIds.includes(message.id));
-    const target = $.model.layout[at + message.delta];
+    const at = layout.findIndex((c) => c.cardIds.includes(message.id));
+    const target = layout[at + message.delta];
     return target === undefined || at === -1
       ? $.model
-      : moved(
-          $,
-          message.id,
-          pipelineMove($.model.layout, message.id, target.id, target.cardIds.length),
-        );
+      : moved($, message.id, pipelineMove(layout, message.id, target.id, target.cardIds.length));
   },
 };
 
@@ -143,7 +194,7 @@ export function pipelineVisible(props: Props, model: Model) {
   return props.stages.map((stage) => ({
     id: stage.id,
     label: stage.label,
-    cards: (model.layout.find((c) => c.id === stage.id)?.cardIds ?? [])
+    cards: (pipelineLayout(props).find((c) => c.id === stage.id)?.cardIds ?? [])
       .map((id) => byId.get(id))
       .filter((c): c is PipelineCardProps => c !== undefined)
       .filter((c) => q === '' || `${c.name} ${c.detail} ${c.note}`.toLowerCase().includes(q)),
@@ -169,11 +220,11 @@ export function pipelineDropMessage(
   );
 }
 
-export const pipelineViews: ReadonlyArray<{ readonly view: PipelineView; readonly label: string }> =
+export const pipelineViews = (labels: PipelineBoardLabels) =>
   [
-    { view: 'kanban', label: 'Kanban' },
-    { view: 'list', label: 'List' },
-  ];
+    { view: 'kanban', label: labels.kanban },
+    { view: 'list', label: labels.list },
+  ] as const satisfies ReadonlyArray<{ readonly view: PipelineView; readonly label: string }>;
 
 /** What the options hand the component as props. */
 export const pipelineBoardProps = <M>(options: PipelineBoardOptions<M>): Props => ({
@@ -189,7 +240,12 @@ export const pipelineBoardProps = <M>(options: PipelineBoardOptions<M>): Props =
     note: c.note ?? '',
   })),
   defaultView: options.defaultView ?? 'kanban',
-  label: options.label ?? 'Pipeline view',
+  status: options.status ?? 'ready',
+  errorMessage: options.errorMessage ?? '',
+  pending: [...(options.pending ?? [])],
+  readOnly: options.onMove === undefined,
+  canRetry: options.onRetry !== undefined,
+  labels: { ...pipelineBoardLabels, ...options.labels },
   className: options.className ?? '',
 });
 
@@ -198,4 +254,5 @@ export const pipelineBoardEmit = <M>(options: PipelineBoardOptions<M>) => ({
   ViewChanged: ({ view }: { view: string }) =>
     options.onViewChange?.(view === 'list' ? 'list' : 'kanban'),
   CardMoved: (move: PipelineMove) => options.onMove?.(move),
+  RetryPressed: () => options.onRetry?.(),
 });

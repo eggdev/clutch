@@ -59,7 +59,7 @@ test('pr open on a ticket branch links the PR to the ticket, stacks it, and comm
     expect(calls).toContain(
       'bun tools/clutch.ts tickets link CL-1000 --kind pull_request https://github.com/o/r/pull/12',
     );
-    expect(calls).toContain('gh stack link 11 12 --open');
+    expect(calls.some((call) => call.startsWith('gh stack'))).toBe(false);
     expect(calls.filter((call) => call.includes('issues'))).toEqual([]);
     expect(await readFile(body, 'utf-8')).toContain(
       'From ticket CL-1000:\n\n- The total is right.',

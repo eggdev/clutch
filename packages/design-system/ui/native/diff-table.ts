@@ -1,118 +1,108 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import type { DiffCells, DiffTableOptions } from '@repo/design-system/ui/diff-table-options';
+import type { DiffTableOptions } from '@repo/design-system/ui/diff-table-options';
 import {
-  DiffTableMessage,
-  isTinted,
-  showsAdded,
-  tableProps,
-  tableSpec,
-  tableState,
+  changeWord,
+  diffTableMessage as Message,
+  diffTableProps,
+  diffTableRows,
+  diffTableSpec,
+  diffTableState,
 } from '@repo/design-system/ui/diff-table-state';
 import { diffTable } from '@repo/design-system/ui/native/styles/diff-table';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
-const widths = ['34%', '30%', '36%'] as const;
+const signs = { added: '+', removed: '−', unchanged: '' } as const;
 
-const Control = Native.component({ ...tableSpec, reads: nativeThemeReads }).make({
-  ...tableState,
+const Control = Native.component({ ...diffTableSpec, reads: nativeThemeReads }).make({
+  ...diffTableState,
   view: (h, model) => {
     const s = diffTable(h.reads.theme);
-    const { title, rows, added, columns } = h.props;
-    const renderCells = (cells: DiffCells, state: 'header' | 'added' | 'removed' | 'normal') => {
-      const header = state === 'header';
-      const removed = state === 'removed';
-      const addedRow = state === 'added';
-      return cells.map((value, i) =>
-        h.view
-          .key(String(i))
-          .style({ ...s.cell.view, width: widths[i] })
+    const { title, columns, labels } = h.props;
+    const rows = diffTableRows(h.props, model);
+    return h.view.style({ ...s.root.view, ...s.card.view }).children(
+      h.view.style(s.heading.view).children(
+        h.text.style({ ...s.title.view, ...s.title.text }).children(title),
+        Pressable(h, { onPress: Message.ToggledFilter(), props: { hitSlop: 6 } })
+          .prop('accessible', true)
+          .prop('accessibilityRole', 'button')
+          .prop('accessibilityLabel', labels.changedOnly)
+          .prop('accessibilityState', { selected: model.changedOnly })
+          .style({
+            ...s.filter.view,
+            justifyContent: 'center',
+            ...(model.changedOnly && s.active.view),
+          })
           .children(
-            i === 1 && !header
-              ? h.view
-                  .style({
-                    ...s.pill.view,
-                    ...(addedRow && s.addedPill.view),
-                    alignSelf: 'flex-start',
-                    opacity: removed ? 0.55 : 1,
-                  })
-                  .children(
-                    h.view.style({
-                      ...s.dot.view,
-                      ...(value === 'Classic' && s.dotClassic.view),
-                      ...(value === 'Seasonal' && s.dotSeasonal.view),
-                    }),
-                    h.text.style(s.pillLabel.text).children(value),
-                  )
-              : h.text
-                  .style({
-                    ...s.cell.text,
-                    ...(i === 0 && s.name.text),
-                    ...(i === 2 && s.supplier.text),
-                    ...(header && s.headCell.text),
-                    ...(addedRow && s.added.text),
-                    ...(removed && s.removed.text),
-                    textDecorationLine: removed && i === 2 ? 'line-through' : 'none',
-                  })
-                  .children(value),
+            h.text
+              .style({ ...s.filter.text, ...(model.changedOnly && s.active.text) })
+              .children(labels.changedOnly),
           ),
-      );
-    };
-
-    const row = (cells: DiffCells, state: 'header' | 'added' | 'removed' | 'normal') => {
-      const removed = state === 'removed';
-      const addedRow = state === 'added';
-      const selected = state !== 'header' && model.selectedRow === cells[0];
-      const rowStyle = {
-        ...s.heading.view,
-        paddingHorizontal: 0,
-        paddingVertical: 0,
-        ...(removed && s.removedRow.view),
-        ...(addedRow && s.addedRow.view),
-        ...(selected && s.selectedRow.view),
-      };
-      if (state === 'header') {
-        return h.view.key(`header-${cells[0]}`).style(rowStyle).children(renderCells(cells, state));
-      }
-      return Pressable(h, { onPress: DiffTableMessage.SelectRow({ key: cells[0] }) })
-        .key(`${state}-${cells[0]}`)
-        .prop('accessibilityRole', 'button')
-        .prop('accessibilityLabel', cells[0])
-        .prop('accessibilityState', { selected })
-        .style(rowStyle)
-        .children(renderCells(cells, state));
-    };
-
-    return h.view
-      .prop('className', h.props.className)
-      .style({ ...s.root.view, ...s.card.view })
-      .children(
-        h.view.style(s.heading.view).children(
-          h.text.style(s.title.text).children(title),
-          Pressable(h, { onPress: DiffTableMessage.ToggleFilter() })
-            .prop('accessibilityRole', 'togglebutton')
-            .prop('accessibilityLabel', 'Changed only')
-            .prop('accessibilityState', { checked: model.changedOnly })
-            .style({ ...s.filter.view, ...(model.changedOnly && s.active.view) })
-            .children(
-              h.text
-                .style({ ...s.filter.text, ...(model.changedOnly && s.active.text) })
-                .children('Changed only'),
-            ),
+      ),
+      h.view.style(s.row.view).children(
+        h.view.style(s.sign.view),
+        columns.map((column) =>
+          h.view
+            .key(column.id)
+            .style(s.cell.view)
+            .children(h.text.style({ ...s.cell.text, ...s.headCell.text }).children(column.label)),
         ),
-        row(columns, 'header'),
-        rows
-          .filter((r) => !model.changedOnly || Boolean(r.removed))
-          .map((r) => row(r.cells, r.removed && isTinted(model.stage) ? 'removed' : 'normal')),
-        showsAdded(model.stage) ? row(added, 'added') : null,
-      );
+      ),
+      rows.length === 0
+        ? h.text.style({ ...s.empty.view, ...s.empty.text }).children(labels.empty)
+        : rows.map((row) => {
+            const selected = model.selected === row.id;
+            const removed = row.change === 'removed';
+            const added = row.change === 'added';
+            const word = changeWord(labels, row.change);
+            const first = row.cells[columns[0]?.id ?? ''] ?? '';
+            const tone = { ...(removed && s.removed.text), ...(added && s.added.text) };
+            return Pressable(h, { onPress: Message.Selected({ id: row.id }) })
+              .key(row.id)
+              .prop('accessible', true)
+              .prop('accessibilityRole', 'button')
+              .prop('accessibilityLabel', word === '' ? first : `${word}: ${first}`)
+              .prop('accessibilityState', { selected })
+              .style({
+                ...s.row.view,
+                ...(removed && s.removedRow.view),
+                ...(added && s.addedRow.view),
+                ...(selected && s.selectedRow.view),
+              })
+              .children(
+                h.view
+                  .style({ ...s.cell.view, ...s.sign.view })
+                  .children(h.text.style({ ...s.sign.text, ...tone }).children(signs[row.change])),
+                columns.map((column) =>
+                  h.view
+                    .key(column.id)
+                    .style(s.cell.view)
+                    .children(
+                      h.text
+                        .style({
+                          ...s.cell.text,
+                          ...tone,
+                          textDecorationLine: removed ? 'line-through' : 'none',
+                        })
+                        .children(row.cells[column.id] ?? ''),
+                    ),
+                ),
+              );
+          }),
+    );
   },
 });
 
-export function DiffTable<M>(h: ThemedH<M>, options: DiffTableOptions = {}) {
+/**
+ * Proposed edits to a table: added rows in green with a plus, removed rows
+ * struck through in red with a minus, and "Added" or "Removed" in each row's
+ * accessible name. A toggle shows only the changed rows; a row selects on press.
+ */
+export function DiffTable<M>(h: ThemedH<M>, options: DiffTableOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: tableProps(options),
+    props: diffTableProps(options),
+    onEmit: { SelectionChanged: ({ id }) => options.onRowSelect?.(id) },
   });
 }

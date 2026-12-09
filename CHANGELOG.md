@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.37.1 (2026-12-09)
+
+### Fixes and maintenance
+
+- fix(local-ci): say why the agent review CLI failed
+
 ## 2.37.0 (2026-12-09)
 
 ### Features

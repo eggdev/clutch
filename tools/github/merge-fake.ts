@@ -65,7 +65,7 @@ export const trusted = (sha: string, state = 'success'): Array<[string, Partial<
 /** A merge of PR 17 at `headSha`, and the reviews that the owner has left. */
 export function mergingWithFinding(
   reviews: Array<Reviewed>,
-  first: Array<[string, Partial<Result>]> = [],
+  first: Array<[string, Partial<Result> | Array<Partial<Result>>]> = [],
 ) {
   return fake([
     ...first,
@@ -76,4 +76,16 @@ export function mergingWithFinding(
     ['gh pr list --state open --base cl-027', { out: '[]' }],
     reviewsOf('17', ...reviews),
   ]);
+}
+
+/** Runs `pr merge` and keeps what it printed. */
+export async function printing(run: () => Promise<number>) {
+  const printed: Array<string> = [];
+  const { log } = console;
+  console.log = (line: string) => printed.push(line);
+  try {
+    return { code: await run(), printed };
+  } finally {
+    console.log = log;
+  }
 }

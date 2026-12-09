@@ -42,18 +42,14 @@ const rowByText = (text: string) =>
     ),
   );
 
-test('web diff table rests on the completed diff, filters changed rows, and selects rows', async () => {
+test('web diff table shows the proposed changes, filters changed rows, and selects rows', async () => {
   await run(
     Effect.gen(function* () {
       const play = yield* HtmlPlay.make(DiffTableDemo, {});
-      const before = play.root.text();
-      expect(before).toContain('Rocky Road');
-      expect(before).toContain('Mint Chip');
-      expect(before).toContain('Supplier');
-
-      yield* TestClock.adjust('3 seconds');
-      yield* TestHost.settle;
       const completed = play.root.text();
+      expect(completed).toContain('Supplier');
+      expect(completed).toContain('Removed: Rocky Road');
+      expect(completed).toContain('Added: Pistachio');
       expect(completed).toContain('Rocky Road');
       expect(completed).toContain('Mint Chip');
       expect(completed).toContain('Pistachio');

@@ -6,7 +6,10 @@ import type { NativePalette } from '@repo/design-system/ui/native-tokens';
 export const calendar = (t: NativePalette) =>
   ({
     root: { view: { padding: nativeMetrics.spacing * 3 }, text: {} },
-    months: { view: { flexDirection: 'row' }, text: {} },
+    months: {
+      view: { flexDirection: 'row', flexWrap: 'wrap', rowGap: nativeMetrics.spacing * 4 },
+      text: {},
+    },
     monthsGap: { view: { marginRight: nativeMetrics.spacing * 4 }, text: {} },
     monthGap: { view: { marginBottom: nativeMetrics.spacing * 4 }, text: {} },
     monthCaption: {

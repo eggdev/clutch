@@ -37,13 +37,13 @@ test('native steps expose completed and current labels in both orientations', as
     Effect.gen(function* () {
       const play = yield* Play.make(Root, {});
 
-      yield* play.expect(labelled('Account, Create a login, completed')).toExist();
-      const property = labelled('Property, Pick a building, current step');
+      yield* play.expect(labelled('Account, Create a login, Completed')).toExist();
+      const property = labelled('Property, Pick a building, Current step');
       yield* play.expect(property).toExist();
       expect(play.root.get(property).props?.['accessibilityState']).toMatchObject({
         selected: true,
       });
-      yield* play.expect(labelled('Lease, Review terms, current step')).toExist();
+      yield* play.expect(labelled('Lease, Review terms, Current step')).toExist();
     }).pipe(
       Effect.scoped,
       Effect.provide(Layer.mergeAll(TestHost.layer(), TestDevice.layer('ios'))),

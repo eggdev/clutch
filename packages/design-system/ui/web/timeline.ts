@@ -17,7 +17,7 @@ export function Timeline<M, R = never>(
 ) {
   return h.div
     .class(stylex.props(timeline.root).className, options.className)
-    .attrs({ role: 'list', 'aria-label': 'Timeline' })
+    .attrs({ role: 'list', 'aria-label': options.label ?? 'Timeline' })
     .children(
       options.items.map((item: TimelineItem<M, View.Input<M, R>>, index) => {
         const last = index === options.items.length - 1;
