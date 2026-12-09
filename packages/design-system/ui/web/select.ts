@@ -83,7 +83,7 @@ function compound<M, R>(h: Html.H<M>, options: Options<M, R>) {
                   .icon(h.span.class(stylex.props(s.chevron).className))
                   .children(Icon(h, { icon: selectChevron, size: 16 })),
               ),
-          value: () => p.value(h.span),
+          value: () => p.value(h.span.class(stylex.props(s.value).className)),
           content: (o = {}, ...children) =>
             p.mounted
               ? h.div

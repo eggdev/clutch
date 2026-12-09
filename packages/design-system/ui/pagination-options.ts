@@ -24,8 +24,12 @@ export type PaginationRangeItem = number | 'gap-start' | 'gap-end';
 export type PaginationLabels = {
   /** The name of the navigation landmark. Default `Pagination`. */
   readonly nav?: string | undefined;
+  /** The visible words of the steps. Default `Previous` and `Next`. */
   readonly previous?: string | undefined;
   readonly next?: string | undefined;
+  /** The spoken names of the steps, as the parts speak them. Default `Go to previous page` and `Go to next page`. */
+  readonly previousPage?: string | undefined;
+  readonly nextPage?: string | undefined;
   /** The spoken name of a page link. Default `Page 3`. */
   readonly page?: ((page: string) => string) | undefined;
   /** The spoken word for a gap. Default `More pages`. */

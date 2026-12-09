@@ -167,7 +167,13 @@ function wholePagination<M>(h: ThemedH<M>, options: PaginationOptions<M>) {
             ...(flags.disabled ? s.disabled.view : {}),
           });
       const text = (value: string, active = false) =>
-        h.text.style({ ...s.link.text, ...(active ? s.active.text : {}) }).children(value);
+        h.text
+          .style({
+            ...s.link.text,
+            ...(active ? s.active.text : {}),
+            fontVariant: ['tabular-nums'],
+          })
+          .children(value);
       return h.view
         .prop('role', 'navigation')
         .prop('accessibilityLabel', labels.nav)
@@ -177,7 +183,7 @@ function wholePagination<M>(h: ThemedH<M>, options: PaginationOptions<M>) {
             PaginationItem(h)
               .key('previous')
               .children(
-                link(p.page - 1, labels.previous, { active: false, disabled: p.page <= 1 })
+                link(p.page - 1, labels.previousPage, { active: false, disabled: p.page <= 1 })
                   .style({ ...s.sizeDefault.view, ...s.previous.view })
                   .children(
                     Icon(h, { icon: ChevronLeft, size: 16, color: muted }),
@@ -193,7 +199,7 @@ function wholePagination<M>(h: ThemedH<M>, options: PaginationOptions<M>) {
                         active: item === p.page,
                         disabled: false,
                       })
-                        .style(s.sizeIcon.view)
+                        .style(s.sizePage.view)
                         .children(text(format.format(item), item === p.page)),
                     )
                 : PaginationItem(h)
@@ -203,7 +209,7 @@ function wholePagination<M>(h: ThemedH<M>, options: PaginationOptions<M>) {
             PaginationItem(h)
               .key('next')
               .children(
-                link(p.page + 1, labels.next, { active: false, disabled: p.page >= last })
+                link(p.page + 1, labels.nextPage, { active: false, disabled: p.page >= last })
                   .style({ ...s.sizeDefault.view, ...s.next.view })
                   .children(
                     text(labels.next),

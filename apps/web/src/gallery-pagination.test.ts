@@ -158,14 +158,16 @@ test('a whole pagination draws the range with gaps and keeps its page inside', (
         yield* play.expect(results).toExist();
         const current = Locator.inside(results, HtmlLocator.role('button', { name: 'Page 12' }));
         expect(play.root.get(current).attrs?.['aria-current']).toBe('page');
-        yield* play.click(Locator.inside(results, HtmlLocator.role('button', { name: 'Next' })));
+        yield* play.click(
+          Locator.inside(results, HtmlLocator.role('button', { name: 'Go to next page' })),
+        );
         expect(
           play.root.get(Locator.inside(results, HtmlLocator.role('button', { name: 'Page 13' })))
             .attrs?.['aria-current'],
         ).toBe('page');
         yield* play.click(Locator.inside(results, HtmlLocator.role('button', { name: 'Page 24' })));
         yield* play
-          .expect(Locator.inside(results, HtmlLocator.role('button', { name: 'Next' })))
+          .expect(Locator.inside(results, HtmlLocator.role('button', { name: 'Go to next page' })))
           .toBeDisabled();
         yield* play
           .expect(Locator.inside(results, HtmlLocator.role('button', { name: 'Page 21' })))

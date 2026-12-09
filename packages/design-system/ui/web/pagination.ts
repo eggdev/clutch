@@ -100,7 +100,7 @@ function wholePagination<M>(h: Html.H<M>, options: PaginationOptions<M>) {
   return Control(h, {
     ...paginationBindings(options),
     view: (p) => {
-      const step = (to: number, label: string, side: 'previous' | 'next') => {
+      const step = (to: number, label: string, name: string, side: 'previous' | 'next') => {
         const disabled = to < 1 || to > last;
         const chevron = Icon(h, {
           icon: side === 'previous' ? ChevronLeft : ChevronRight,
@@ -109,7 +109,11 @@ function wholePagination<M>(h: Html.H<M>, options: PaginationOptions<M>) {
         return PaginationItem(h).children(
           p
             .go(h.button, Math.min(Math.max(to, 1), last))
-            .attrs({ type: 'button', 'aria-disabled': disabled ? 'true' : undefined })
+            .attrs({
+              type: 'button',
+              'aria-label': name,
+              'aria-disabled': disabled ? 'true' : undefined,
+            })
             .disabled(disabled)
             .class(
               stylex.props(
@@ -127,7 +131,7 @@ function wholePagination<M>(h: Html.H<M>, options: PaginationOptions<M>) {
         .class(stylex.props(pagination.root).className, options.className)
         .children(
           PaginationContent(h).children(
-            step(p.page - 1, labels.previous, 'previous'),
+            step(p.page - 1, labels.previous, labels.previousPage, 'previous'),
             paginationRange(last, p.page, options.siblings, options.boundaries).map((item) =>
               typeof item === 'number'
                 ? PaginationItem(h)
@@ -143,7 +147,7 @@ function wholePagination<M>(h: Html.H<M>, options: PaginationOptions<M>) {
                         .class(
                           stylex.props(
                             pagination.link,
-                            pagination.sizeIcon,
+                            pagination.sizePage,
                             item === p.page && pagination.active,
                           ).className,
                         )
@@ -153,7 +157,7 @@ function wholePagination<M>(h: Html.H<M>, options: PaginationOptions<M>) {
                     .key(item)
                     .children(PaginationEllipsis(h, { label: labels.more })),
             ),
-            step(p.page + 1, labels.next, 'next'),
+            step(p.page + 1, labels.next, labels.nextPage, 'next'),
           ),
         );
     },

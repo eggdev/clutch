@@ -63,6 +63,10 @@ export const pagination = (t: NativePalette) =>
       },
       text: {},
     },
+    sizePage: {
+      view: { minWidth: nativeMetrics.spacing * 9, paddingHorizontal: nativeMetrics.spacing * 2 },
+      text: {},
+    },
     sizeIconSmall: {
       view: {
         width: nativeMetrics.spacing * 8,

@@ -32,14 +32,15 @@ export function paginationRange(
   if (last <= 2 * boundaries + 2 * siblings + 3) {
     return span(1, last);
   }
-  if (current < boundaries + siblings + 2) {
+  // Inclusive edges, so a gap never stands for one page where the page itself would fit.
+  if (current <= boundaries + siblings + 2) {
     return [
       ...span(1, 2 * siblings + boundaries + 2),
       'gap-end',
       ...span(last - boundaries + 1, last),
     ];
   }
-  if (current > last - boundaries - siblings - 1) {
+  if (current >= last - boundaries - siblings - 1) {
     return [
       ...span(1, boundaries),
       'gap-start',
@@ -61,6 +62,8 @@ export function paginationLabels(labels: PaginationLabels = {}) {
     nav: labels.nav ?? 'Pagination',
     previous: labels.previous ?? 'Previous',
     next: labels.next ?? 'Next',
+    previousPage: labels.previousPage ?? 'Go to previous page',
+    nextPage: labels.nextPage ?? 'Go to next page',
     page: labels.page ?? ((page: string) => `Page ${page}`),
     more: labels.more ?? 'More pages',
   };

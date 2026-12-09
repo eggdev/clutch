@@ -52,6 +52,8 @@ export const pagination = stylex.create({
   },
   sizeLg: { minWidth: space[10], height: space[10], paddingInline: space[6] },
   sizeIcon: { width: space[9], minWidth: space[9], paddingInline: 0 },
+  // A page number: at least the icon cell, and wider for a large number. The link's digits are tabular.
+  sizePage: { minWidth: space[9], paddingInline: space[2] },
   sizeIconSmall: {
     width: space[8],
     minWidth: space[8],

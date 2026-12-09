@@ -7,6 +7,11 @@ test('paginationRange shows every page when they fit, and gaps around the curren
   expect(paginationRange(24, 1)).toEqual([1, 2, 3, 4, 5, 'gap-end', 24]);
   expect(paginationRange(24, 12)).toEqual([1, 'gap-start', 11, 12, 13, 'gap-end', 24]);
   expect(paginationRange(24, 24)).toEqual([1, 'gap-start', 20, 21, 22, 23, 24]);
+  // A gap never stands for one page where the page itself would fit.
+  expect(paginationRange(24, 4)).toEqual([1, 2, 3, 4, 5, 'gap-end', 24]);
+  expect(paginationRange(24, 5)).toEqual([1, 'gap-start', 4, 5, 6, 'gap-end', 24]);
+  expect(paginationRange(24, 21)).toEqual([1, 'gap-start', 20, 21, 22, 23, 24]);
+  expect(paginationRange(24, 20)).toEqual([1, 'gap-start', 19, 20, 21, 'gap-end', 24]);
   expect(paginationRange(24, 12, 2, 2)).toEqual([
     1,
     2,
