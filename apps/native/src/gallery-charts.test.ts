@@ -125,7 +125,6 @@ test('the native radar gallery renders polygon series, axis labels and legend ic
 test('the interactive native bar chart changes series and exposes each date to assistive technology', async () => {
   await Effect.runPromise(
     Effect.gen(function* () {
-      const device = yield* TestDevice.TestDevice;
       const play = yield* Play.make(Root, {});
       yield* TestHost.settle;
       yield* play.expect(Locator.text('24,880')).toExist();
@@ -133,14 +132,14 @@ test('the interactive native bar chart changes series and exposes each date to a
       const plot = byLabel('Bar Chart - Interactive');
       yield* play.fire(plot, 'accessibilityAction', { actionName: 'increment' });
       expect(play.root.get(plot).props?.['accessibilityValue']).toEqual({
-        text: '2024-04-01, Desktop: 240',
+        text: 'Apr 1, Desktop 240',
       });
-      yield* play.fire(byLabel('Mobile'), 'press');
-      device.setMeasure(() => ({ x: 0, y: 0, width: 910, height: 250 }));
-      yield* play.fire(plot, 'press', { x: 456, y: 130 });
+      yield* play.fire(byLabel('Mobile 18,051'), 'press');
+      yield* play.fire(plot, 'layout', { layout: { x: 0, y: 0, width: 910, height: 250 } });
+      yield* play.fire(plot, 'pointerDown', { offsetX: 456, offsetY: 130 });
       yield* TestHost.settle;
       expect(play.root.get(plot).props?.['accessibilityValue']).toEqual({
-        text: '2024-05-16, Mobile: 195',
+        text: 'May 16, Mobile 195',
       });
     }).pipe(
       Effect.scoped,

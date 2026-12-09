@@ -205,3 +205,36 @@ describe('hover', () => {
     expect(scene({ hoveredIndex: null }).focus).toBeUndefined();
   });
 });
+describe('the tooltip', () => {
+  test('sits 10px past the hovered band centre and flips at the plot edges', () => {
+    const at = { width: 140, height: 80 };
+    const first = scene({ hoveredIndex: 0 });
+    expect(barTooltip(first, at)).toMatchObject({
+      x: first.box.left + first.band / 2,
+      right: false,
+    });
+    const last = scene({ hoveredIndex: 2 });
+    expect(barTooltip(last, at)?.right).toBe(true);
+    // Once drawn, the measured box decides the flip, not the estimate.
+    const measured = barScene(barChartProps({ ...base, hoveredIndex: 1 }, false), {
+      ...model,
+      y: 280,
+      tip: { width: 10, height: 10 },
+    });
+    expect(barTooltip(measured, at)).toMatchObject({ right: false, bottom: false });
+    expect(barTooltip(scene({}), at)).toBeUndefined();
+  });
+  test('a horizontal chart follows the pointer along the bars', () => {
+    const s = barScene(
+      barChartProps({ ...base, orientation: 'horizontal', hoveredIndex: 1 }, false),
+      {
+        ...model,
+        x: 200,
+      },
+    );
+    expect(barTooltip(s, { width: 140, height: 80 })).toMatchObject({
+      x: 200,
+      y: s.box.top + 1.5 * s.band,
+    });
+  });
+});
