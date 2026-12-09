@@ -201,7 +201,14 @@
     "@repo/design-system/ui/native/bar-chart": {
       "module": "packages/design-system/ui/bar-chart",
       "host": "native",
-      "components": { "BarChart": [] }
+      "components": {
+        "BarChart": [
+          { "prop": "variant", "values": ["grouped", "stacked"] },
+          { "prop": "frame", "values": ["card", "none"] },
+          { "prop": "status", "values": ["ready", "loading", "error"] },
+          { "prop": "orientation", "values": ["vertical", "horizontal"] }
+        ]
+      }
     },
     "@repo/design-system/ui/native/block-account-health": {
       "module": "packages/design-system/ui/block-account-health",
@@ -2387,11 +2394,6 @@
         "TooltipProvider": []
       }
     },
-    "@repo/design-system/ui/native/tooltip-chart": {
-      "module": "packages/design-system/ui/tooltip-chart",
-      "host": "native",
-      "components": { "TooltipChart": [] }
-    },
     "@repo/design-system/ui/native/typography": {
       "module": "packages/design-system/ui/typography",
       "host": "native",
@@ -2620,7 +2622,14 @@
     "@repo/design-system/ui/web/bar-chart": {
       "module": "packages/design-system/ui/bar-chart",
       "host": "web",
-      "components": { "BarChart": [] }
+      "components": {
+        "BarChart": [
+          { "prop": "variant", "values": ["grouped", "stacked"] },
+          { "prop": "frame", "values": ["card", "none"] },
+          { "prop": "status", "values": ["ready", "loading", "error"] },
+          { "prop": "orientation", "values": ["vertical", "horizontal"] }
+        ]
+      }
     },
     "@repo/design-system/ui/web/block-account-health": {
       "module": "packages/design-system/ui/block-account-health",
@@ -4792,11 +4801,6 @@
         "TooltipProvider": []
       }
     },
-    "@repo/design-system/ui/web/tooltip-chart": {
-      "module": "packages/design-system/ui/tooltip-chart",
-      "host": "web",
-      "components": { "TooltipChart": [] }
-    },
     "@repo/design-system/ui/web/typography": {
       "module": "packages/design-system/ui/typography",
       "host": "web",
@@ -4828,6 +4832,7 @@
     }
   },
   "metas": {
+    "packages/design-system/ui/bar-chart": [{ "component": "BarChart", "instead": [] }],
     "packages/design-system/ui/button": [
       {
         "component": "Button",
