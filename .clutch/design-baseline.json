@@ -497,9 +497,6 @@
     "packages/design-system/ui/web/block-lead-scoring.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/block-lead-scoring.meta.ts": 1 }
     },
-    "packages/design-system/ui/web/block-line-replay.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/block-line-replay.meta.ts": 1 }
-    },
     "packages/design-system/ui/web/block-login.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/block-login.meta.ts": 1 }
     },
@@ -1734,28 +1731,6 @@
         "blockLeadScoringWeb.tagPill.paddingBlock `2px`": 1,
         "blockLeadScoringWeb.tagPill.paddingInline `0.625rem`": 1,
         "blockLeadScoringWeb.tagsList.marginTop `0.375rem`": 1
-      }
-    },
-    "packages/design-system/ui/web/internal/block-line-replay.stylex.ts": {
-      "design-system/stylex-tokens": {
-        "blockLineReplayWeb.bodyGrid.gridTemplateColumns `minmax(0, 1fr) 15.75rem`": 1,
-        "blockLineReplayWeb.chartBox.height `16rem`": 1,
-        "blockLineReplayWeb.legendItem.gap `0.375rem`": 1,
-        "blockLineReplayWeb.markPin.boxShadow `0 0 0 2px var(--surface)`": 1,
-        "blockLineReplayWeb.markPin.color `#000`": 1,
-        "blockLineReplayWeb.markPin.fontSize `10px`": 1,
-        "blockLineReplayWeb.markPin.height `18px`": 1,
-        "blockLineReplayWeb.markPin.lineHeight `1`": 1,
-        "blockLineReplayWeb.markPin.width `18px`": 1,
-        "blockLineReplayWeb.momentBadge.height `22px`": 1,
-        "blockLineReplayWeb.momentBadge.marginTop `1px`": 1,
-        "blockLineReplayWeb.momentBadge.width `22px`": 1,
-        "blockLineReplayWeb.momentBadgeReached.color `#000`": 1,
-        "blockLineReplayWeb.playhead.width `1px`": 1,
-        "blockLineReplayWeb.statValue.fontSize `1.25rem`": 1,
-        "blockLineReplayWeb.tipLegend.gap `0.375rem`": 1,
-        "blockLineReplayWeb.tipTime.marginBottom `0.375rem`": 1,
-        "blockLineReplayWeb.tooltip.width `8.5rem`": 1
       }
     },
     "packages/design-system/ui/web/internal/block-login.stylex.ts": {

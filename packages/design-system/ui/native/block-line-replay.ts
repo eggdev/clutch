@@ -1,30 +1,19 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import {
-  REPLAY_BLUE,
-  REPLAY_LAST,
-  REPLAY_MOMENTS,
-  REPLAY_ORANGE,
-  REPLAY_SPEEDS,
-  REPLAY_TODAY,
-  REPLAY_TYPICAL_PATH,
-  fmtReplayInt,
-  fmtReplaySignedPct,
-  hhmm,
-  px,
-  py,
-  smoothSpline,
-} from '@repo/design-system/ui/block-line-replay-data';
+import { fill } from '@repo/design-system/ui/block-analytics';
+import { REPLAY_SPEEDS } from '@repo/design-system/ui/block-line-replay-data';
 import type { BlockLineReplayOptions } from '@repo/design-system/ui/block-line-replay-options';
 import {
   BlockLineReplayMessage as Message,
   blockLineReplaySpec,
   blockLineReplayState,
+  blockLineReplayEmit,
+  blockLineReplayProps,
   blockLineReplayView,
 } from '@repo/design-system/ui/block-line-replay-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
 import { Icon } from '@repo/design-system/ui/native/icon';
-import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
+import { StatusBody } from '@repo/design-system/ui/native/internal/block-analytics';
 import { chartPath, chartSurface } from '@repo/design-system/ui/native/internal/chart-svg';
 import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { Slider } from '@repo/design-system/ui/native/slider';
@@ -38,17 +27,16 @@ const circlePath = (cx: number, cy: number, r: number) =>
 
 const Control = Native.component({ ...blockLineReplaySpec, reads: nativeThemeReads }).make({
   ...blockLineReplayState,
-  view: (h: ThemedH<typeof Message.Type>, model) => {
+  view: (h, model) => {
     const { theme } = h.reads;
     const chrome = blockChrome(theme);
-    const blue = nativeColor(REPLAY_BLUE);
-    const orange = nativeColor(REPLAY_ORANGE);
-    const { step, now, base, against, peak, peakVal, reached, current } =
-      blockLineReplayView(model);
-
-    const slice = REPLAY_TODAY.slice(0, step + 1).map((v, i) => [px(i), py(v)] as const);
-    const line = smoothSpline(slice);
-    const area = slice.length > 1 ? `${line} L ${px(step).toFixed(3)} 100 L 0 100 Z` : '';
+    const blue = theme.data1Fill;
+    const orange = theme.data6Fill;
+    const p = h.props;
+    const v = blockLineReplayView(p, model);
+    const { labels: words, step, now, base, against, peak, peakVal, reached, current } = v;
+    const { line, px, py, timeAt, int } = v;
+    const area = step > 0 ? `${line} L ${px(step).toFixed(3)} 100 L 0 100 Z` : '';
     const x = px(step);
     const y = py(now);
 
@@ -87,41 +75,57 @@ const Control = Native.component({ ...blockLineReplaySpec, reads: nativeThemeRea
           ),
         );
 
-    return h.view.style(chrome.card.view).children(
-      h.view
-        .style({
-          ...chrome.header.view,
-          flexDirection: 'column',
-          alignItems: 'flex-start',
-          gap: 6,
-        })
-        .children(
-          h.text
-            .prop('accessibilityRole', 'header')
-            .style(chrome.title.text)
-            .children('Booking page, Thursday replay'),
-          h.text
-            .style(chrome.subtitle.text)
-            .children('People on the page every ten minutes, against a typical Thursday'),
-          h.view.style({ flexDirection: 'row', gap: 14, marginTop: 4 }).children(
-            h.view
-              .style({ flexDirection: 'row', alignItems: 'center', gap: 6 })
-              .children(
-                h.view.style({ width: 12, height: 2, backgroundColor: blue }),
-                h.text.style({ fontSize: 12, color: theme.fgMuted }).children('Today'),
-              ),
-            h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 6 }).children(
-              h.view.style({
-                width: 12,
-                height: 0,
-                borderTopWidth: 1,
-                borderStyle: 'dashed',
-                borderColor: theme.fgMuted,
-              }),
-              h.text.style({ fontSize: 12, color: theme.fgMuted }).children('Typical'),
+    const header = h.view
+      .style({
+        ...chrome.header.view,
+        flexDirection: 'column',
+        alignItems: 'flex-start',
+        gap: 6,
+      })
+      .children(
+        h.text.prop('accessibilityRole', 'header').style(chrome.title.text).children(p.title),
+        p.subtitle !== '' && h.text.style(chrome.subtitle.text).children(p.subtitle),
+        h.view.style({ flexDirection: 'row', gap: 14, marginTop: 4 }).children(
+          h.view
+            .style({ flexDirection: 'row', alignItems: 'center', gap: 6 })
+            .children(
+              h.view.style({ width: 12, height: 2, backgroundColor: blue }),
+              h.text.style({ fontSize: 12, color: theme.fgMuted }).children(words.today),
             ),
+          h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 6 }).children(
+            h.view.style({
+              width: 12,
+              height: 0,
+              borderTopWidth: 1,
+              borderStyle: 'dashed',
+              borderColor: theme.fgMuted,
+            }),
+            h.text.style({ fontSize: 12, color: theme.fgMuted }).children(words.typical),
           ),
         ),
+      );
+    if (p.status !== 'ready' || v.isEmpty) {
+      return h.view
+        .prop('accessibilityLabel', p.title)
+        .prop('accessibilityState', { busy: p.status === 'loading' })
+        .style(chrome.card.view)
+        .children(
+          header,
+          StatusBody(h, {
+            status: p.status,
+            errorMessage: p.errorMessage,
+            retry: p.canRetry ? Message.Retried() : undefined,
+            empty: p.empty,
+            isEmpty: v.isEmpty,
+            labels: words,
+            rows: 6,
+            ready: () => null,
+          }),
+        );
+    }
+
+    return h.view.style(chrome.card.view).children(
+      header,
       h.view
         .style({
           flexDirection: 'row',
@@ -130,16 +134,13 @@ const Control = Native.component({ ...blockLineReplaySpec, reads: nativeThemeRea
           borderColor: theme.line,
         })
         .children(
-          statCell('Time', RollingNumber(h, { key: 'lr-time', text: hhmm(step) })),
-          statCell('On page', RollingNumber(h, { key: 'lr-now', text: fmtReplayInt(now) })),
+          statCell(words.time, RollingNumber(h, { key: 'lr-time', text: timeAt(step) })),
+          statCell(words.now, RollingNumber(h, { key: 'lr-now', text: int(now) })),
+          statCell(words.against, RollingNumber(h, { key: 'lr-against', text: v.signed(against) })),
           statCell(
-            'Vs typical',
-            RollingNumber(h, { key: 'lr-against', text: fmtReplaySignedPct(against) }),
-          ),
-          statCell(
-            'Peak',
-            RollingNumber(h, { key: 'lr-peak', text: fmtReplayInt(peakVal) }),
-            `at ${hhmm(peak)}`,
+            words.peak,
+            RollingNumber(h, { key: 'lr-peak', text: int(peakVal) }),
+            fill(words.peakAt, { time: timeAt(peak) }),
           ),
         ),
       h.view.style({ padding: 16, gap: 12 }).children(
@@ -151,7 +152,7 @@ const Control = Native.component({ ...blockLineReplaySpec, reads: nativeThemeRea
           .prop('bbHeight', 180)
           .children(
             chartPath
-              .prop('d', REPLAY_TYPICAL_PATH)
+              .prop('d', v.typicalPath)
               .prop('fill', 'none')
               .prop('stroke', theme.fgMuted)
               .prop('strokeWidth', 1.25),
@@ -173,11 +174,11 @@ const Control = Native.component({ ...blockLineReplaySpec, reads: nativeThemeRea
               .prop('stroke', theme.fg)
               .prop('strokeOpacity', 0.35)
               .prop('strokeWidth', 0.8),
-            ...REPLAY_MOMENTS.map((m, i) =>
+            ...p.moments.map((m, i) =>
               reached[i]
                 ? chartPath
                     .key(`dot-${i}`)
-                    .prop('d', circlePath(px(m.step), py(REPLAY_TODAY[m.step] ?? 0), 2.4))
+                    .prop('d', circlePath(px(m.at), py(p.today[m.at] ?? 0), 2.4))
                     .prop('fill', orange)
                 : null,
             ),
@@ -197,11 +198,11 @@ const Control = Native.component({ ...blockLineReplaySpec, reads: nativeThemeRea
             backgroundColor: theme.panelTint,
           })
           .children(
-            h.text.style({ fontSize: 12, color: theme.fgMuted }).children(hhmm(step)),
-            h.text.style({ fontSize: 12, color: theme.fg }).children(`Today: ${fmtReplayInt(now)}`),
+            h.text.style({ fontSize: 12, color: theme.fgMuted }).children(timeAt(step)),
+            h.text.style({ fontSize: 12, color: theme.fg }).children(`${words.today}: ${int(now)}`),
             h.text
               .style({ fontSize: 12, color: theme.fgMuted })
-              .children(`Typical: ${fmtReplayInt(base)}`),
+              .children(`${words.typical}: ${int(base)}`),
           ),
         h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 12 }).children(
           Pressable(h, {
@@ -211,7 +212,7 @@ const Control = Native.component({ ...blockLineReplaySpec, reads: nativeThemeRea
             .key('play-toggle')
             .prop('accessible', true)
             .prop('accessibilityRole', 'button')
-            .prop('accessibilityLabel', model.playing ? 'Pause' : 'Play')
+            .prop('accessibilityLabel', model.playing ? words.pause : words.play)
             .style({ ...chrome.button.view, ...chrome.primary.view, width: 36, height: 36 })
             .children(
               Icon(h, { icon: model.playing ? Pause : Play, size: 16, color: theme.onAccent }),
@@ -221,10 +222,10 @@ const Control = Native.component({ ...blockLineReplaySpec, reads: nativeThemeRea
               key: 'line-replay-scrub',
               value: [step],
               min: 0,
-              max: REPLAY_LAST,
+              max: v.last,
               step: 1,
-              onValueChange: (v) => Message.Seeked({ to: v[0] ?? 0 }),
-              attrs: { 'aria-label': `Time of day, ${hhmm(step)}` },
+              onValueChange: (to) => Message.Seeked({ to: to[0] ?? 0 }),
+              attrs: { 'aria-label': fill(words.scrub, { time: timeAt(step) }) },
             }),
           ),
           h.view.style(chrome.picker.view).children(
@@ -237,7 +238,7 @@ const Control = Native.component({ ...blockLineReplaySpec, reads: nativeThemeRea
                 .key(`speed-${opt.value}`)
                 .prop('accessible', true)
                 .prop('accessibilityRole', 'button')
-                .prop('accessibilityLabel', `${opt.label} speed`)
+                .prop('accessibilityLabel', fill(words.speedOption, { speed: opt.label }))
                 .prop('accessibilityState', { selected: active })
                 .style({
                   ...chrome.pickerItem.view,
@@ -272,8 +273,8 @@ const Control = Native.component({ ...blockLineReplaySpec, reads: nativeThemeRea
                 fontWeight: '500',
                 color: theme.fg,
               })
-              .children('Key moments'),
-            ...REPLAY_MOMENTS.map((m, i) =>
+              .children(words.moments),
+            ...p.moments.map((m, i) =>
               Pressable(h, {
                 onPress: Message.Jumped({ index: i }),
                 props: { pressedStyle: { opacity: 0.75 } },
@@ -281,7 +282,7 @@ const Control = Native.component({ ...blockLineReplaySpec, reads: nativeThemeRea
                 .key(`moment-${i}`)
                 .prop('accessible', true)
                 .prop('accessibilityRole', 'button')
-                .prop('accessibilityLabel', `${hhmm(m.step)} ${m.title}`)
+                .prop('accessibilityLabel', `${timeAt(m.at)} ${m.title}`)
                 .prop('accessibilityState', { selected: current === i })
                 .style({
                   flexDirection: 'row',
@@ -319,7 +320,7 @@ const Control = Native.component({ ...blockLineReplaySpec, reads: nativeThemeRea
                         fontWeight: reached[i] ? '500' : '400',
                         color: theme.fg,
                       })
-                      .children(`${hhmm(m.step)} ${m.title}`),
+                      .children(`${timeAt(m.at)} ${m.title}`),
                     reached[i]
                       ? h.text
                           .style({
@@ -338,9 +339,14 @@ const Control = Native.component({ ...blockLineReplaySpec, reads: nativeThemeRea
   },
 });
 
-export function BlockLineReplay<M>(h: ThemedH<M>, options: BlockLineReplayOptions = {}) {
+/**
+ * A day's series against a typical day, replayed point by point. Playback
+ * stops at each key moment; the scrubber and the moment list jump.
+ */
+export function BlockLineReplay<M>(h: ThemedH<M>, options: BlockLineReplayOptions<M>) {
   return Control(h, {
-    key: options.key,
-    props: options.className === undefined ? {} : { className: options.className },
+    ...(options.key === undefined ? {} : { key: options.key }),
+    props: blockLineReplayProps(options),
+    onEmit: blockLineReplayEmit(options),
   });
 }
