@@ -4843,8 +4843,13 @@
         "replaces": ["button"]
       }
     ],
+    "packages/design-system/ui/carousel": [{ "component": "Carousel", "instead": [] }],
     "packages/design-system/ui/input-otp": [{ "component": "InputOTP", "instead": [] }],
     "packages/design-system/ui/kanban": [{ "component": "Kanban", "instead": [] }],
+    "packages/design-system/ui/onboarding-stepper": [
+      { "component": "OnboardingStepper", "instead": [] }
+    ],
+    "packages/design-system/ui/resizable": [{ "component": "ResizablePanelGroup", "instead": [] }],
     "packages/design-system/ui/skeleton": [
       { "component": "Skeleton", "instead": ["Button"], "allowedClasses": ["h-*", "size-*"] }
     ],

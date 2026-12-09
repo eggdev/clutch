@@ -751,9 +751,6 @@
     "packages/design-system/ui/web/card.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/card.meta.ts": 1 }
     },
-    "packages/design-system/ui/web/carousel.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/carousel.meta.ts": 1 }
-    },
     "packages/design-system/ui/web/chart-chrome.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/chart-chrome.meta.ts": 1 }
     },
@@ -4239,9 +4236,6 @@
     "packages/design-system/ui/web/number-input.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/number-input.meta.ts": 1 }
     },
-    "packages/design-system/ui/web/onboarding-stepper.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/onboarding-stepper.meta.ts": 1 }
-    },
     "packages/design-system/ui/web/orbs.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/orbs.meta.ts": 1 }
     },
@@ -4283,9 +4277,6 @@
     },
     "packages/design-system/ui/web/records-table.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/records-table.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/resizable.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/resizable.meta.ts": 1 }
     },
     "packages/design-system/ui/web/ring-chart.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/ring-chart.meta.ts": 1 }

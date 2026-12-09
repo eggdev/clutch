@@ -49,6 +49,7 @@ export function carouselControl<M>(
   enabled: boolean,
   options: CarouselButtonOptions | undefined,
   press: (element: Box<M>) => Box<M>,
+  label: string,
 ) {
   const styles = button(h.reads.theme);
   const edge = carousel(h.reads.theme);
@@ -57,7 +58,6 @@ export function carouselControl<M>(
     size: options?.size ?? 'icon',
   });
   const extent = styles[size].view.height ?? 0;
-  const label = side === 'previous' ? 'Previous slide' : 'Next slide';
   const tone = styles[variant];
   return h.view
     .style({ ...edge.control.view, ...edge[side].view, marginTop: -extent / 2 })
