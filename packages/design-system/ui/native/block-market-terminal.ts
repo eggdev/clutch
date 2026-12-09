@@ -1,13 +1,12 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import { withLabels } from '@repo/design-system/ui/block-analytics';
+import { fill } from '@repo/design-system/ui/block-analytics';
 import {
   MARKET_MIN_WINDOW,
   MARKET_RANGES,
   clamp,
   marketFormats,
 } from '@repo/design-system/ui/block-market-terminal-format';
-import { marketTerminalLabels } from '@repo/design-system/ui/block-market-terminal-options';
 import type { BlockMarketTerminalOptions } from '@repo/design-system/ui/block-market-terminal-options';
 import {
   BlockMarketTerminalMessage as Message,
@@ -63,6 +62,8 @@ const Control = Native.component({ ...blockMarketTerminalSpec, reads: nativeThem
       valid,
       total,
       isEmpty,
+      notice,
+      labels: words,
     } = blockMarketTerminalView(p, model);
 
     const greenHex = theme.successFg;
@@ -129,7 +130,7 @@ const Control = Native.component({ ...blockMarketTerminalSpec, reads: nativeThem
           retry: p.canRetry ? Message.Retried() : undefined,
           empty: p.empty,
           isEmpty,
-          labels: withLabels(marketTerminalLabels, p.labels),
+          labels: words,
           rows: 8,
           ready: () => null,
         }),
@@ -159,16 +160,16 @@ const Control = Native.component({ ...blockMarketTerminalSpec, reads: nativeThem
                   .children(RollingNumber(h, { key: 'mt-price', text: f.money(price) })),
                 h.text
                   .style({ ...bodyText, color: toneHex, fontVariant: ['tabular-nums'] })
-                  .children(`${f.change(change)} (${f.pct(pct)}) today`),
+                  .children(fill(words.today, { change: f.change(change), pct: f.pct(pct) })),
               ),
             h.view
               .style({ flexDirection: 'row', flexWrap: 'wrap', gap: 16, marginTop: 4 })
               .children(
                 ...[
-                  ['Open', f.money(day.open)],
-                  ['High', f.money(day.high)],
-                  ['Low', f.money(day.low)],
-                  ['Volume', f.volume(day.volume)],
+                  [words.open, f.money(day.open)],
+                  [words.high, f.money(day.high)],
+                  [words.low, f.money(day.low)],
+                  [words.volume, f.volume(day.volume)],
                 ].map(([k, v]) =>
                   h.view
                     .key(k ?? '')
@@ -201,12 +202,12 @@ const Control = Native.component({ ...blockMarketTerminalSpec, reads: nativeThem
                 borderRadius: 3,
                 backgroundColor: p.live ? greenHex : theme.fgMuted,
               }),
-              h.text.style(bodyText).children('Live'),
+              h.text.style(bodyText).children(words.live),
               Switch(h, {
                 key: 'market-live',
                 checked: p.live,
                 onCheckedChange: (on) => Message.Lived({ on }),
-                attrs: { 'aria-label': 'Live prices' },
+                attrs: { 'aria-label': words.livePrices },
               }),
             ),
         ),
@@ -216,16 +217,16 @@ const Control = Native.component({ ...blockMarketTerminalSpec, reads: nativeThem
           .children(
             nativePillPicker(
               h,
-              'Range',
-              MARKET_RANGES.map(([value]) => ({ value, label: value })),
+              words.range,
+              MARKET_RANGES.map(([value]) => ({ value, label: words[value] })),
               activeRange,
               (value) => {
                 const found = MARKET_RANGES.find(([v]) => v === value);
                 return Message.Ranged({ win: found ? found[1] : 65 });
               },
             ),
-            maPill('10 day average', model.ma10, theme.data1Fill, '10'),
-            maPill('40 day average', model.ma40, theme.data2Fill, '40'),
+            maPill(words.average10, model.ma10, theme.data1Fill, '10'),
+            maPill(words.average40, model.ma40, theme.data2Fill, '40'),
             Pressable(h, {
               onPress:
                 model.win <= MARKET_MIN_WINDOW
@@ -235,7 +236,7 @@ const Control = Native.component({ ...blockMarketTerminalSpec, reads: nativeThem
             })
               .prop('accessible', true)
               .prop('accessibilityRole', 'button')
-              .prop('accessibilityLabel', 'Zoom in')
+              .prop('accessibilityLabel', words.zoomIn)
               .style({ padding: 6, opacity: model.win <= MARKET_MIN_WINDOW ? 0.4 : 1 })
               .children(Icon(h, { icon: ZoomIn, size: 16, color: theme.fgMuted })),
             Pressable(h, {
@@ -245,19 +246,24 @@ const Control = Native.component({ ...blockMarketTerminalSpec, reads: nativeThem
             })
               .prop('accessible', true)
               .prop('accessibilityRole', 'button')
-              .prop('accessibilityLabel', 'Zoom out')
+              .prop('accessibilityLabel', words.zoomOut)
               .style({ padding: 6, opacity: model.win >= days ? 0.4 : 1 })
               .children(Icon(h, { icon: ZoomOut, size: 16, color: theme.fgMuted })),
           ),
-        h.text
-          .style({ ...smallMuted, fontVariant: ['tabular-nums'] })
-          .children(
-            `${f.monthDay(read.date)}  O ${f.money(read.open)}  H ${f.money(read.high)}  L ${f.money(read.low)}  C ${f.money(read.close)}  ${f.pct(readPct)}`,
-          ),
+        h.text.style({ ...smallMuted, fontVariant: ['tabular-nums'] }).children(
+          fill(words.readout, {
+            date: f.monthDay(read.date),
+            open: f.money(read.open),
+            high: f.money(read.high),
+            low: f.money(read.low),
+            close: f.money(read.close),
+            pct: f.pct(readPct),
+          }),
+        ),
         h.view
           .style({ height: MARKET_CHART_HEIGHT })
           .prop('accessible', true)
-          .prop('accessibilityLabel', `Candlestick chart for ${book.id}`)
+          .prop('accessibilityLabel', fill(words.chart, { symbol: book.id }))
           .on('layout', ({ layout }) => Message.MeasuredChart({ width: layout.width }))
           .on('pointerDown', ({ offsetX }) => Message.Hovered({ index: candleAtX(offsetX) }))
           .children(
@@ -287,8 +293,8 @@ const Control = Native.component({ ...blockMarketTerminalSpec, reads: nativeThem
           gap: 8,
         })
         .children(
-          h.text.style({ ...bodyText, fontWeight: '500' }).children('Watchlist'),
-          ...p.instruments.map((b) => renderNativeWatchlistRow(h, b, b.id === book.id, f)),
+          h.text.style({ ...bodyText, fontWeight: '500' }).children(words.watchlist),
+          ...p.instruments.map((b) => renderNativeWatchlistRow(h, b, b.id === book.id, f, words)),
           ...renderNativeOrderTicket(h, {
             symbol: book.id,
             side: model.side,
@@ -301,7 +307,10 @@ const Control = Native.component({ ...blockMarketTerminalSpec, reads: nativeThem
             valid,
             total,
             orders: p.orders,
+            pending: p.pendingOrder,
+            notice,
             f,
+            words,
           }),
         ),
     );

@@ -1,9 +1,12 @@
 export const MARKET_MIN_WINDOW = 8;
-export const MARKET_RANGES: ReadonlyArray<readonly [string, number]> = [
-  ['1M', 22],
-  ['3M', 65],
-  ['6M', 130],
-  ['1Y', 250],
+/** The chart's ranges in trading days, by the label that names each. */
+export const MARKET_RANGES: ReadonlyArray<
+  readonly ['month1' | 'month3' | 'month6' | 'year1', number]
+> = [
+  ['month1', 22],
+  ['month3', 65],
+  ['month6', 130],
+  ['year1', 250],
 ];
 
 export type MarketRow = {
@@ -44,6 +47,11 @@ export function marketFormats(locale: string | undefined, currency: string) {
     maximumFractionDigits: 2,
     signDisplay: 'always',
   });
+  const share = new Intl.NumberFormat(locale, {
+    style: 'percent',
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
   const volume = new Intl.NumberFormat(locale, { notation: 'compact', maximumFractionDigits: 1 });
   const plain = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
   const monthDay = new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric' });
@@ -51,6 +59,8 @@ export function marketFormats(locale: string | undefined, currency: string) {
     money: (n: number) => money.format(n),
     change: (n: number) => change.format(n),
     pct: (n: number) => pct.format(n / 100),
+    /** A move's size, without its sign: `0.53%`. */
+    share: (n: number) => share.format(Math.abs(n) / 100),
     volume: (n: number) => volume.format(n),
     plain: (n: number) => plain.format(n),
     monthDay: (d: Date) => monthDay.format(d),
@@ -69,39 +79,35 @@ export function nicePriceTicks(lo: number, hi: number): ReadonlyArray<number> {
   return out;
 }
 
-export function sharesError(text: string, maxShares: number, max: string): string | null {
+/** What is wrong with the shares typed, as the label that says it, or null. */
+export function sharesError(text: string, maxShares: number) {
   if (text.trim() === '') {
-    return 'Enter a number of shares.';
+    return 'sharesEmpty' as const;
   }
   const n = Number(text);
   if (!Number.isFinite(n)) {
-    return 'Shares must be a number.';
+    return 'sharesNumber' as const;
   }
   if (!Number.isInteger(n)) {
-    return 'Shares must be a whole number.';
+    return 'sharesWhole' as const;
   }
   if (n < 1) {
-    return 'Shares must be at least 1.';
+    return 'sharesMin' as const;
   }
-  if (n > maxShares) {
-    return `Orders are limited to ${max} shares.`;
-  }
-  return null;
+  return n > maxShares ? ('sharesMax' as const) : null;
 }
 
-export function limitError(text: string): string | null {
+/** What is wrong with the limit price typed, as the label that says it, or null. */
+export function limitError(text: string) {
   if (text.trim() === '') {
-    return 'Enter a limit price.';
+    return 'limitEmpty' as const;
   }
   const n = Number(text);
   if (!Number.isFinite(n)) {
-    return 'The limit price must be a number.';
+    return 'limitNumber' as const;
   }
   if (n <= 0) {
-    return 'The limit price must be above zero.';
+    return 'limitPositive' as const;
   }
-  if (!/^\d+(\.\d{1,2})?$/u.test(text.trim())) {
-    return 'Use at most two decimal places.';
-  }
-  return null;
+  return /^\d+(\.\d{1,2})?$/u.test(text.trim()) ? null : ('limitCents' as const);
 }

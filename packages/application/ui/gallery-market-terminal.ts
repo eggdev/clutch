@@ -46,10 +46,13 @@ const Model = Schema.Struct({
     Schema.Struct({ id: Schema.Number, request: Schema.Struct(requestFields) }),
   ),
   nextId: Schema.Number,
+  notice: Schema.String,
 });
 type Model = typeof Model.Type;
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
+const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+const sideWord = (side: 'buy' | 'sell') => (side === 'buy' ? 'Buy' : 'Sell');
 const baseOf = (b: MarketInstrument | undefined) => b?.candles.at(-1)?.close ?? 0;
 
 const initial: Model = {
@@ -68,6 +71,7 @@ const initial: Model = {
   orders: [],
   waiting: [],
   nextId: 1,
+  notice: '',
 };
 
 const priceIn = (model: Model, symbol: string) =>
@@ -89,15 +93,17 @@ const ticked = (model: Model): Model => {
       recent: [...q.recent.slice(-39), price],
     };
   });
+  let { notice } = model;
   const next = { ...model, tick, quotes };
   const orders = model.orders.map((o) => {
     const p = priceIn(next, o.symbol);
     if (o.status !== 'open' || (o.side === 'buy' ? p > o.price : p < o.price)) {
       return o;
     }
+    notice = `${sideWord(o.side)} order for ${o.shares} ${o.symbol} filled at ${usd.format(p)}.`;
     return { ...o, price: p, status: 'filled' as const };
   });
-  return { ...next, orders };
+  return { ...next, orders, notice };
 };
 
 /** The exchange answers an order: a market order fills now, a limit order fills if it crosses. */
@@ -123,6 +129,7 @@ const answered = (model: Model, id: number): Model => {
     ...model,
     orders: [order, ...model.orders].slice(0, 8),
     waiting: model.waiting.filter((w) => w !== entry),
+    notice: `${sideWord(r.side)} order for ${r.shares} ${r.symbol} ${fills ? 'filled' : 'placed'}.`,
   };
 };
 
@@ -170,6 +177,8 @@ export const marketSimulator = (name: string) => ({
     }),
     orders: model.orders,
     live: model.live,
+    pendingOrder: model.waiting.length > 0,
+    notice: model.notice,
     onLiveChange: (live: boolean) => MarketIntent.LiveChanged({ live }),
     onPlaceOrder: ({ limit, ...order }: MarketOrderRequest) =>
       MarketIntent.OrderPlaced({ ...order, ...(limit === undefined ? {} : { limit }) }),
