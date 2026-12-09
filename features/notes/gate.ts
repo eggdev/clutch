@@ -24,3 +24,7 @@ export class OpenNotes extends Command.Service<OpenNotes>()('notes/OpenNotes', {
     }),
   );
 }
+
+/** The address of a space's notes, for a link that opens it. */
+export const notesHref = (spaceId: string) =>
+  AppRoute.Notes.href({ search: { space: spaceId || generalSpaceId } });

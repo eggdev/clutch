@@ -1,4 +1,4 @@
-import { rng } from '@repo/design-system/ui/block-random';
+import { rng } from '@repo/design-system/fixtures/random';
 
 /**
  * A week of hourly counts for three figures. Each day's total and busiest hour

@@ -201,22 +201,16 @@ export function Slider<M>(
           dir: options.dir,
         })
         .children(
-          // The source's track is a `span.bg-secondary`; its steps click that class.
-          h.span
-            .class(
-              stylex.props(range.track, !!detent && range.detentTrack).className,
-              'bg-secondary',
-            )
-            .children(
-              h.span
-                .class(stylex.props(range.fill).className)
-                // The source's fill is `h-full` with no width, so a vertical slider shows none.
-                .style(
-                  vertical
-                    ? { top: `${low}%`, bottom: `${high}%` }
-                    : { left: `${low}%`, right: `${high}%` },
-                ),
-            ),
+          h.span.class(stylex.props(range.track, !!detent && range.detentTrack).className).children(
+            h.span
+              .class(stylex.props(range.fill).className)
+              // The source's fill is `h-full` with no width, so a vertical slider shows none.
+              .style(
+                vertical
+                  ? { top: `${low}%`, bottom: `${high}%` }
+                  : { left: `${low}%`, right: `${high}%` },
+              ),
+          ),
           ...positions.slice(0, drawn).map((position, index) => {
             const at = reversed ? 100 - position : position;
             const size = detent ? 18 : 20;
