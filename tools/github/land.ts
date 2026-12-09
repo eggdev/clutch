@@ -14,7 +14,7 @@ import {
 import type { Reviewer } from '@tools/github/land-gates';
 import { landable, parseSprig } from '@tools/github/sprig-config';
 import type { Run } from '@tools/github/stack';
-import { movedBranch, git as pushGit } from '@tools/release/publish';
+import { ghGit as pushGit, movedBranch } from '@tools/release/publish';
 
 /**
  * `bun run pr land`: Sprig's landing. From an agent's task branch, it merges

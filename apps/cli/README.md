@@ -780,6 +780,10 @@ mise exec -- bun run clutch metrics --verdicts
   the version of the rules, so a reader such as C-Suite can pin what each
   number means. `clutch metrics --repo eggdev/neighborhood --json | jq .factory`
   reads them for one project.
+- The Sprig row counts the commits on the default branch with a `Sprig-Land`
+  or a `Sprig-Revert` trailer, and the minutes since the oldest commit that
+  the `verified` branch does not hold yet. `--json` has them in `sprig`. See
+  [Sprig](../../docs/contributing/operations/sprig.md).
 - A revert PR labelled `drill` is a rehearsal. It is counted as a drill, not a
   revert, in the reverts and the revert rate. `--json` has `reverts.drills`.
 - `--json` prints the report for a digest. A section that GitHub does not

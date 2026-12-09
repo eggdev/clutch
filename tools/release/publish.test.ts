@@ -248,3 +248,16 @@ test('a refused push that is not a race fails, and lands nothing', async () => {
   expect(remoteRef('main')).toBe(before);
   expect(git(root, 'worktree', 'list').split('\n')).toHaveLength(1);
 });
+
+test('a release that expects another commit than the branch tip lands nothing', async () => {
+  await land(changeset('fix: first'), 'fix: first');
+  const verified = git(remote, 'rev-parse', 'main');
+  // A landing arrives after the promoter verified `verified`.
+  await land(changeset('fix: unverified'), 'fix: unverified');
+  const result = await release({ root, log: quiet, expect: verified });
+  expect(result.outcome).toBe('raced');
+  expect(subject()).toBe('fix: unverified');
+  expect(remoteRef('refs/tags/v1.0.1')).toBeNull();
+  const tip = git(remote, 'rev-parse', 'main');
+  expect(await release({ root, log: quiet, expect: tip })).toMatchObject({ outcome: 'released' });
+});
