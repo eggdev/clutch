@@ -5,5 +5,5 @@ export const barChartMeta = {
   whenNotToUse: [],
   aliases: ['bar graph', 'column chart', 'histogram', 'stacked bars'],
   example:
-    "BarChart(h, { key: 'visitors', title: 'Visitors', data: monthlyVisitors, xKey: 'month', series: [{ key: 'desktop', label: 'Desktop', token: 'data-1' }], emptyMessage: 'No visitors in these months', emptyAction: { label: 'Show all months', onPress: BarStatesMessage.Widened() } })",
+    "BarChart(h, { key: 'visitors', title: 'Visitors', data: model.visits, xKey: 'month', series: [{ key: 'desktop', label: 'Desktop', token: 'data-1' }], emptyMessage: 'No visitors in these months', emptyAction: { label: 'Show all months', onPress: VisitsMessage.ShowedAllMonths() } })",
 } satisfies ComponentMeta;
