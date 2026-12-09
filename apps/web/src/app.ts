@@ -3,6 +3,7 @@ import { signInPage, signUpPage } from '@features/auth/web/pages';
 import { Home, notesPage } from '@features/notes/web/pages';
 import { AppRoute } from '@repo/application/ui/routes';
 import { appShortcuts } from '@repo/application/ui/shortcuts';
+import { Alert } from '@repo/design-system/ui/web/alert';
 import { Button } from '@repo/design-system/ui/web/button';
 import { Empty } from '@repo/design-system/ui/web/empty';
 import { Screen } from '@repo/design-system/ui/web/screen';
@@ -16,6 +17,7 @@ import {
   SidebarItem,
   SidebarTitle,
 } from '@repo/design-system/ui/web/sidebar';
+import { Skeleton } from '@repo/design-system/ui/web/skeleton';
 import { Reports } from '@repo/sync/ui/reports';
 import { Effect, Layer, Schema } from 'effect';
 import { AsyncResult } from 'effect/reactivity';
@@ -27,22 +29,39 @@ const Gallery = Component.lazy('ComponentGallery', async () => {
   const { Gallery: loaded } = await import('@/src/gallery');
   return loaded;
 });
+/** A skeleton block: `height` on its row, `width` on the block, so the block stays a layout child. */
+const block = <M>(h: Html.H<M>, height: string, width: string) =>
+  h.div.class(`flex ${height}`).children(Skeleton(h, { className: width }));
+
+/** The gallery in its own shape while its code loads: the title, the summary and a grid of cards. */
+const galleryLoading = <M>(h: Html.H<M>) =>
+  h.div
+    .attr('role', 'status')
+    .class('flex min-h-dvh flex-col gap-4 p-10')
+    .children(
+      h.span.class('sr-only').children('Loading gallery…'),
+      block(h, 'h-10', 'w-80 max-w-full'),
+      block(h, 'h-5', 'w-xl max-w-full'),
+      h.div
+        .class('grid grid-cols-1 gap-4 pt-4 sm:grid-cols-2 xl:grid-cols-3')
+        .children([0, 1, 2, 3, 4, 5].map((index) => block(h, 'h-40', 'flex-1').key(String(index)))),
+    );
+
 function gallery<M>(h: Html.H<M>, onRetry: M, name?: string) {
   return Gallery(h, {
     props: { name },
     fallback: (result) =>
       result._tag === 'Failure'
-        ? h.div
-            .attr('role', 'alert')
-            .class('flex min-h-dvh flex-col items-start gap-3 p-10 text-label text-fg')
-            .children(
-              h.p.children('Could not load the gallery. Try reloading.'),
-              Button(h, { label: 'Retry', variant: 'secondary', size: 'sm', onPress: onRetry }),
-            )
-        : h.div
-            .attr('role', 'status')
-            .class('min-h-dvh p-10 text-label text-fg-muted')
-            .children('Loading gallery…'),
+        ? h.div.class('flex min-h-dvh flex-col items-start gap-3 p-10').children(
+            Alert(h, {
+              variant: 'destructive',
+              title: 'Could not load the gallery',
+              description: 'Try reloading.',
+              className: 'max-w-md',
+            }),
+            Button(h, { label: 'Retry', variant: 'secondary', size: 'sm', onPress: onRetry }),
+          )
+        : galleryLoading(h),
   });
 }
 
@@ -142,7 +161,7 @@ export const App = Html.component({
                 label: 'Go home',
                 variant: 'primary',
                 size: 'sm',
-                onPress: AppMessage.ClickedHome(),
+                element: h.a.attr('href', AppRoute.Home.href()),
               }),
             }),
           ),
@@ -267,21 +286,21 @@ export const App = Html.component({
                       variant: 'ghost',
                       size: 'sm',
                       className: 'desktop:hidden',
-                      onPress: AppMessage.ClickedGallery(),
+                      element: h.a.attr('href', AppRoute.Gallery.href()),
                     }),
                   Button(h, {
                     label: 'Sign in',
                     variant: 'ghost',
                     size: 'sm',
                     shortcut: appShortcuts['auth.signIn'].display,
-                    onPress: AppMessage.ClickedSignIn(),
+                    element: h.a.attr('href', AppRoute.SignIn.href()),
                   }),
                   Button(h, {
                     label: 'Sign up',
                     variant: 'secondary',
                     size: 'sm',
                     shortcut: appShortcuts['auth.signUp'].display,
-                    onPress: AppMessage.ClickedSignUp(),
+                    element: h.a.attr('href', AppRoute.SignUp.href()),
                   }),
                 ),
             ),
