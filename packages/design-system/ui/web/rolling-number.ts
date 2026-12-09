@@ -1,5 +1,6 @@
 import type { RollingNumberOptions } from '@repo/design-system/ui/rolling-number-options';
 import { rollingNumberWeb } from '@repo/design-system/ui/web/internal/rolling-number.stylex';
+import { a11y } from '@repo/design-system/ui/web/internal/visually-hidden';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 
@@ -17,7 +18,10 @@ export function RollingNumber<M>(h: Html.H<M>, options: RollingNumberOptions) {
     .key(options.key)
     .class(css(rollingNumberWeb.root), options.className)
     .children(
-      h.span.key(`${options.key}-text`).class(css(rollingNumberWeb.srOnly)).children(options.text),
+      h.span
+        .key(`${options.key}-text`)
+        .class(stylex.props(a11y.hidden).className)
+        .children(options.text),
       h.span
         .key(`${options.key}-visual`)
         .attr('aria-hidden', 'true')
