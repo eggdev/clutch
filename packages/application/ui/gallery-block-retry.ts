@@ -3,7 +3,7 @@ import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
 
 /** What a failed block asks its stand-in server: load again. */
-export const RetryIntent = UiSchema.TaggedEnum({ Retried: {} });
+const RetryIntent = UiSchema.TaggedEnum({ Retried: {} });
 
 const RetryData = Schema.Struct({ status: Schema.Literals(['ready', 'loading', 'error']) });
 

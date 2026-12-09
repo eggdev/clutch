@@ -59,7 +59,7 @@ const leadOf = (id: string) => {
 /** Points a vote moves between the two models. */
 const SWING = 12;
 /** The time between two words of a streamed answer. */
-export const ARENA_WORD_MS = 46;
+const ARENA_WORD_MS = 46;
 
 const words = (text: string): ReadonlyArray<string> => text.match(/\s*\S+\s*/gu) ?? [];
 
