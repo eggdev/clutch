@@ -8,9 +8,10 @@ Environment=PATH=%h/.local/share/mise/shims:%h/.local/bin:/usr/local/bin:/usr/bi
 WorkingDirectory=%h/.local/share/sprig/clutch
 # Each start runs the promoter code of the verified branch, so a landing that
 # breaks tools/sprig/ takes effect only after it is verified. Before the first
-# promotion, the branch does not exist, and it runs origin/main.
+# promotion, or while the verified commit predates the promoter, it runs
+# origin/main.
 ExecStartPre=/usr/bin/git fetch --quiet --prune origin
-ExecStartPre=/bin/sh -c '/usr/bin/git switch --quiet --detach --force origin/verified || /usr/bin/git switch --quiet --detach --force origin/main'
+ExecStartPre=/bin/sh -c '/usr/bin/git switch --quiet --detach --force origin/verified && test -f tools/sprig/sprig.ts || /usr/bin/git switch --quiet --detach --force origin/main'
 ExecStartPre=/usr/bin/git clean --quiet -fdx --exclude=node_modules
 ExecStartPre=%h/.local/share/mise/shims/bun install --frozen-lockfile --ignore-scripts
 # watch stops between two ticks after an hour, and the restart picks up a new
