@@ -13,6 +13,8 @@ import { Sheet, SheetFooter, SheetHeader } from '@repo/design-system/ui/web/shee
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 
+import { DialogStates } from '@/src/gallery-dialog-states';
+
 const view = stylex.create({
   row: { display: 'flex', gap: 16, flexWrap: 'wrap' },
   flow: { display: 'contents' },
@@ -34,6 +36,17 @@ const view = stylex.create({
     outlineColor: 'color-mix(in oklab, var(--accent) 50%, transparent)',
   },
   body: { fontSize: 14, lineHeight: '20px', paddingBlock: 16 },
+  pane: {
+    position: 'relative',
+    overflow: 'hidden',
+    width: '100%',
+    height: 320,
+    padding: 16,
+    borderWidth: 1,
+    borderStyle: 'solid',
+    borderColor: 'var(--line)',
+    borderRadius: 'var(--radius-surface)',
+  },
 });
 const description = 'Make changes to your profile here. Click save when you are done.';
 const discard =
@@ -44,6 +57,7 @@ export function galleryOverlays<M>(h: Html.H<M>) {
   return {
     dialog: () =>
       h.div.class(stylex.props(view.row).className).children(
+        DialogStates(h, { key: 'dialog-states' }),
         Dialog(h, {
           key: 'profile',
           view: (d) =>
@@ -126,6 +140,28 @@ export function galleryOverlays<M>(h: Html.H<M>) {
                       ),
                       h.div.class(stylex.props(view.body).className).children('Sheet body'),
                       SheetFooter(h).children(d.close().class(primary).children('Save changes')),
+                    ),
+                ),
+          }),
+        ),
+        h.div.class(stylex.props(view.pane).className).children(
+          Sheet(h, {
+            key: 'pane',
+            container: 'parent',
+            dismissible: false,
+            view: (d) =>
+              h.div
+                .class(stylex.props(view.flow).className)
+                .children(
+                  d.trigger().class(outline).children('Open in pane'),
+                  d
+                    .content({ side: 'right', size: 'sm' })
+                    ?.children(
+                      SheetHeader(h).children(
+                        d.title().children('Filters'),
+                        d.description().children('Only this pane dims; the page stays usable.'),
+                      ),
+                      SheetFooter(h).children(d.close().class(primary).children('Done')),
                     ),
                 ),
           }),

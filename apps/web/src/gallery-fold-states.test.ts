@@ -1,0 +1,122 @@
+import { expect, test } from 'bun:test';
+
+import { dialogSampleCopy as copy } from '@repo/application/ui/gallery-dialog';
+import { Effect, Schema } from 'effect';
+import type { Scope } from 'effect';
+import { UiSchema } from 'effect/ui';
+import { Html } from 'effect/ui/html';
+import { HtmlLocator, HtmlPlay } from 'effect/ui/html/testing';
+import { Locator, TestHost } from 'effect/ui/testing';
+
+import { galleryOverlays } from '@/src/gallery-overlays';
+import { galleryPopovers } from '@/src/gallery-popovers';
+import { gallerySamples } from '@/src/gallery-samples';
+
+const page = (name: string, view: (h: Html.H<never>) => ReturnType<Html.H<never>['div']['attr']>) =>
+  Html.component({ name, model: Schema.Null, message: Schema.Never }).make({
+    init: () => null,
+    update: {},
+    view: (h) => view(h),
+  });
+
+const Pressed = UiSchema.TaggedEnum({ Pressed: {} });
+const ButtonStates = Html.component({
+  name: 'ButtonStatesTest',
+  model: Schema.Null,
+  message: Pressed,
+}).make({
+  init: () => null,
+  update: { Pressed: ($) => $.model },
+  view: (h) => gallerySamples(h, Pressed.Pressed(), false, () => Pressed.Pressed()).button(),
+});
+
+const run = (effect: Effect.Effect<void, unknown, Scope.Scope | TestHost.TestHost>) =>
+  Effect.runPromise(Effect.scoped(effect).pipe(Effect.provide(TestHost.layer())));
+const button = (name: string) => HtmlLocator.role('button', { name });
+
+test('a whole dialog of size sm focuses Cancel first and confirms with a destructive button', () =>
+  run(
+    Effect.gen(function* () {
+      const play = yield* HtmlPlay.make(
+        page('DialogStatesTest', (h) => galleryOverlays(h).dialog()),
+        {},
+      );
+      yield* play.click(button(copy.deleteTrigger));
+      const dialog = play.root.get(HtmlLocator.role('dialog', { name: copy.deleteTitle }));
+      expect(Locator.textOf(dialog)).toContain(copy.deleteText);
+      const cancel = Locator.get(dialog, HtmlLocator.role('button', { name: copy.cancel }));
+      expect(cancel.attrs?.['autofocus']).toBeDefined();
+      yield* play.click(Locator.inside(HtmlLocator.role('dialog'), button(copy.deleteTrigger)));
+      // The delete is pending: the confirm is busy, and nothing closes the dialog until the answer.
+      const pending = play.root.get(HtmlLocator.role('dialog', { name: copy.deleteTitle }));
+      expect(Locator.get(pending, button(copy.cancel)).attrs?.['disabled']).toBeDefined();
+      expect(Locator.get(pending, button(copy.deleteTrigger)).attrs?.['aria-busy']).toBe('true');
+      yield* play.click(Locator.attr('data-dialog-backdrop'));
+      yield* play.expect(HtmlLocator.role('dialog', { name: copy.deleteTitle })).toExist();
+      yield* play.click(button(copy.answer));
+      yield* play.expect(HtmlLocator.role('dialog', { name: copy.deleteTitle })).toBeAbsent();
+      expect(play.root.text()).toContain(copy.deleted);
+    }),
+  ));
+
+test('a dialog that is not dismissible ignores the backdrop and closes from its footer', () =>
+  run(
+    Effect.gen(function* () {
+      const play = yield* HtmlPlay.make(
+        page('DialogFooterTest', (h) => galleryOverlays(h).dialog()),
+        {},
+      );
+      yield* play.click(button(copy.renameTrigger));
+      yield* play.click(Locator.attr('data-dialog-backdrop'));
+      yield* play.expect(HtmlLocator.role('dialog', { name: copy.renameTitle })).toExist();
+      yield* play.expect(button('Close')).toBeAbsent();
+      yield* play.click(button(copy.save));
+      yield* play.expect(HtmlLocator.role('dialog', { name: copy.renameTitle })).toBeAbsent();
+      expect(play.root.text()).toContain(copy.saved);
+    }),
+  ));
+
+test('a popover with an arrow draws it on the edge that faces the trigger', () =>
+  run(
+    Effect.gen(function* () {
+      const play = yield* HtmlPlay.make(
+        page('PopoverArrowTest', (h) => galleryPopovers(h).popover()),
+        {},
+      );
+      yield* play.click(button('With arrow'));
+      const popup = Locator.all(play.root.container, Locator.attr('data-state', 'open')).find(
+        (node) => node.tag === 'div',
+      );
+      expect(Locator.textOf(popup ?? play.root.container)).toContain('Points at its trigger');
+      const arrow = (popup?.children ?? []).find((node) => node.attrs?.['aria-hidden'] === 'true');
+      expect(arrow?.tag).toBe('div');
+    }),
+  ));
+
+/** The class of the first icon inside a node. */
+const iconClass = (node: Locator.Node) =>
+  Locator.elements(node).find((el) => el.tag === 'svg')?.attrs?.['class'];
+
+test('a button speaks its loading label and the result of its last action', () =>
+  run(
+    Effect.gen(function* () {
+      const play = yield* HtmlPlay.make(ButtonStates, {});
+      // A loading label speaks for itself, so only a bare loading button sets aria-busy.
+      const saving = play.root.get(button('Saving draft…'));
+      expect(saving.attrs?.['aria-busy']).toBeUndefined();
+      expect(play.root.get(button('Saving')).attrs?.['aria-busy']).toBe('true');
+      yield* play.expect(button('Saving draft…')).toBeDisabled();
+      yield* play.expect(button('Draft saved')).toExist();
+      yield* play.expect(button('Retry save')).toExist();
+      const live = Locator.all(play.root.container, Locator.attr('aria-live', 'polite')).map(
+        (node) => Locator.textOf(node),
+      );
+      expect(live).toEqual(['Saving', 'Saving draft…', 'Draft saved', 'Retry save']);
+      // A failure adds the error color to the border and the icon; a success keeps the variant's.
+      const saved = play.root.get(button('Draft saved'));
+      const failed = play.root.get(button('Retry save'));
+      expect(failed.attrs?.['class']).not.toBe(saved.attrs?.['class']);
+      expect(iconClass(saved)).toBeUndefined();
+      expect(iconClass(failed)).toBeDefined();
+    }),
+  ));

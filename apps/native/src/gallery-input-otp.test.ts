@@ -37,9 +37,15 @@ const fields = [
   ['Pasted code', 6],
   ['Plain code', 4],
   ['Locked code', 4],
+  ['Code under check', 6],
   ['Digits only', 6],
 ] as const;
 type Field = (typeof fields)[number][0];
+/** The fields that start with a value: the locked code, and the code under check. */
+const filled: Partial<Record<Field, string>> = {
+  'Locked code': '12',
+  'Code under check': otpSampleCode,
+};
 
 const field = (label: Field) =>
   Locator.make(label, (node) =>
@@ -89,7 +95,7 @@ test('native input-otp draws every variant as slots over one labelled number-pad
       yield* TestHost.settle;
       for (const [label, count] of fields) {
         expect(slotsOf(play, label).length).toBe(count);
-        expect(chars(slotsOf(play, label)).join('')).toBe(label === 'Locked code' ? '12' : '');
+        expect(chars(slotsOf(play, label)).join('')).toBe(filled[label] ?? '');
       }
       const code = Locator.get(play.root.container, field('Verification code')).props;
       expect(code?.['keyboardType']).toBe('number-pad');
@@ -233,6 +239,7 @@ const Checking = Native.component({
         maxLength: 6,
         label: 'Checked code',
         value: '123456',
+        status: 'error',
         pending: true,
       }),
       InputOTP(h, { key: 'pin', maxLength: 4, label: 'Card PIN', attrs: { autocomplete: 'off' } }),
@@ -264,6 +271,12 @@ test('native input-otp says it is busy and takes no edit while its code is check
       expect(checked?.['accessibilityState']).toEqual({ disabled: false, busy: true });
       expect(checked?.['accessibilityHint']).toBe('Checking the code…');
       expect(checked?.['textContentType']).toBe('oneTimeCode');
+      // The code under check drops the red of the one before it: its slots match the idle PIN's.
+      const boxes = Locator.elements(play.root.container).filter(
+        (el) => el.props?.['importantForAccessibility'] === 'no-hide-descendants',
+      );
+      expect(boxes).toHaveLength(10);
+      expect(boxes[1]?.props?.['borderColor']).toBe(boxes[7]?.props?.['borderColor']);
       const pin = Locator.get(play.root.container, input('Card PIN')).props;
       expect(pin?.['textContentType']).toBe('none');
       expect(pin?.['accessibilityState']).toEqual({ disabled: false, busy: false });

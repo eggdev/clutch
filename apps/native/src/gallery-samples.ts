@@ -23,7 +23,6 @@ import {
 } from '@repo/design-system/ui/native/card';
 import { ColorSwatch, ColorPalette } from '@repo/design-system/ui/native/color-swatch';
 import { Empty } from '@repo/design-system/ui/native/empty';
-import { EmptyState } from '@repo/design-system/ui/native/empty-state';
 import { Icon } from '@repo/design-system/ui/native/icon';
 import { Input } from '@repo/design-system/ui/native/input';
 import { Kbd } from '@repo/design-system/ui/native/kbd';
@@ -37,6 +36,7 @@ import { Typography } from '@repo/design-system/ui/native/typography';
 
 import { galleryAvatar } from '@/src/gallery-avatar';
 import { galleryAvatarGroup } from '@/src/gallery-avatar-group';
+import { galleryButton } from '@/src/gallery-button-states';
 import { galleryChartPorts } from '@/src/gallery-chart-ports';
 import { galleryChecks } from '@/src/gallery-checks';
 import { galleryChoiceGroups } from '@/src/gallery-choice-groups';
@@ -44,6 +44,7 @@ import { galleryClipboard } from '@/src/gallery-clipboard';
 import { galleryCombobox } from '@/src/gallery-combobox';
 import { galleryDisclosures } from '@/src/gallery-disclosures';
 import { galleryDrawer } from '@/src/gallery-drawer';
+import { emptyStates } from '@/src/gallery-empty-states';
 import { galleryFields } from '@/src/gallery-fields';
 import { galleryGauge } from '@/src/gallery-gauge';
 import { galleryIconButton } from '@/src/gallery-icon-button';
@@ -75,6 +76,7 @@ export function gallerySamples<M>(
   onPressedChange: (value: boolean) => M,
 ) {
   return {
+    ...galleryButton(h, press),
     ...gallerySpecialtyInputs(h),
     ...galleryRanges(h),
     ...galleryTable(h),
@@ -199,30 +201,6 @@ export function gallerySamples<M>(
             .style({ minHeight: 112 })
             .value('Ship the port before Friday.'),
         ),
-    button: () =>
-      h.view.style({ gap: 16 }).children(
-        ...(['default', 'secondary', 'outline', 'ghost', 'destructive', 'link'] as const).map(
-          (variant) =>
-            h.view
-              .style({ flexDirection: 'row', flexWrap: 'wrap', gap: 12 })
-              .key(variant)
-              .children(
-                ...(['sm', 'default', 'lg'] as const).map((size) =>
-                  Button(h, { variant, size, label: `${variant} ${size}`, onPress: press }).key(
-                    size,
-                  ),
-                ),
-                Button(h, { variant, size: 'icon', onPress: press, label: '+' }),
-              ),
-        ),
-        h.view
-          .style({ flexDirection: 'row', flexWrap: 'wrap', gap: 12 })
-          .children(
-            Button(h, { loading: true, label: 'Saving' }),
-            Button(h, { disabled: true, label: 'Disabled' }),
-            Button(h, { label: 'Custom width', onPress: press }),
-          ),
-      ),
     badge: () =>
       h.view
         .style({ flexDirection: 'column', gap: 16 })
@@ -279,16 +257,7 @@ export function gallerySamples<M>(
           }),
         }),
       ),
-    'empty-state': () =>
-      h.view.children(
-        EmptyState(h, {
-          title: 'No files yet',
-          icon: Icon(h, { icon: galleryIcons.emptyState, size: 24, color: h.reads.theme.fgMuted }),
-          description: 'Upload a file to get started.',
-          action: Button(h, { label: 'Upload', small: true, onPress: press }),
-        }),
-        EmptyState(h, { title: 'Nothing here', description: 'This list has no items.' }),
-      ),
+    'empty-state': () => h.view.children(...emptyStates(h, press)),
     kbd: () =>
       h.view
         .style({ flexDirection: 'column', gap: 12 })

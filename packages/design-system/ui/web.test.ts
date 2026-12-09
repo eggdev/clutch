@@ -13,6 +13,7 @@ import { List, ListHeader, ListItem, ListNote } from '@repo/design-system/ui/web
 import { Menu } from '@repo/design-system/ui/web/menu';
 import { Screen } from '@repo/design-system/ui/web/screen';
 import { Select } from '@repo/design-system/ui/web/select';
+import { Skeleton } from '@repo/design-system/ui/web/skeleton';
 import { Spinner } from '@repo/design-system/ui/web/spinner';
 import { Steps } from '@repo/design-system/ui/web/steps';
 import { Switch } from '@repo/design-system/ui/web/switch';
@@ -347,6 +348,37 @@ test('web timeline exposes event labels and hides decorative rail elements', asy
         yield* play
           .expect(HtmlLocator.role('listitem', { name: 'Rejected, Invalid file.' }))
           .toExist();
+      }),
+    ).pipe(Effect.provide(Layer.mergeAll(TestHost.layer()))),
+  );
+});
+
+const SkeletonFixture = Html.component({
+  name: 'WebSkeletonFixture',
+  model: Schema.Null,
+  message: Schema.Never,
+}).make({
+  init: () => null,
+  update: {},
+  view: (h) =>
+    h.div.children(
+      Skeleton(h, { height: 9, width: '50%' }),
+      Skeleton(h, { height: 12, width: 12, round: true }),
+      Skeleton(h, { className: 'w-full' }),
+    ),
+});
+
+test('web skeleton takes its size from height and width, in spacing steps or a percent', async () => {
+  await Effect.runPromise(
+    Effect.scoped(
+      Effect.gen(function* () {
+        const play = yield* HtmlPlay.make(SkeletonFixture, {});
+        const [line, avatar, bare] = play.root.container.children?.[0]?.children ?? [];
+        expect(line?.attrs?.['style']).toMatch(/height:\s*calc\(var\(--spacing\) \* 9\)/u);
+        expect(line?.attrs?.['style']).toMatch(/width:\s*50%/u);
+        expect(avatar?.attrs?.['style']).toMatch(/width:\s*calc\(var\(--spacing\) \* 12\)/u);
+        expect(avatar?.attrs?.['class']).not.toBe(line?.attrs?.['class']);
+        expect(bare?.attrs?.['style']).toBeUndefined();
       }),
     ).pipe(Effect.provide(Layer.mergeAll(TestHost.layer()))),
   );
