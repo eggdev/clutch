@@ -150,8 +150,8 @@ export function loadingRows(h: ProposalH, shape: 'list' | 'items', label: string
             .key(width)
             .class('flex flex-col gap-0.5 px-4 py-3')
             .children(
-              Skeleton(h, { className: `h-5 ${width}` }),
-              Skeleton(h, { className: 'h-4 w-24' }),
+              Skeleton(h, { height: 5, className: width }),
+              Skeleton(h, { height: 4, width: 24 }),
             ),
         ),
       );
@@ -167,8 +167,8 @@ export function loadingRows(h: ProposalH, shape: 'list' | 'items', label: string
             h.div
               .class('flex flex-1 flex-col items-start gap-2 py-3')
               .children(
-                Skeleton(h, { className: `h-4 ${width}` }),
-                Skeleton(h, { className: 'h-3 w-16' }),
+                Skeleton(h, { height: 4, className: width }),
+                Skeleton(h, { height: 3, width: 16 }),
               ),
           ),
       ),
@@ -245,7 +245,7 @@ export function title(h: ProposalH, text: string, state?: State) {
         .children(countLabel(count));
     }
     return state === 'loading'
-      ? Skeleton(h, { className: 'h-4.5 w-12' })
+      ? Skeleton(h, { height: 4.5, width: 12 })
       : h.span.attr('aria-hidden', 'true').class('inline-block h-4.5 w-12');
   };
   return h.div
