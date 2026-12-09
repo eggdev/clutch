@@ -25,10 +25,21 @@ import { ArrowDown, ArrowUp, Maximize2, X } from 'lucide';
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className;
 
+/** A delta as a screen reader hears it: signed, or the no-before word. */
+const signed = (d: Delta) => (d.comparable ? `${d.up ? '+' : '−'}${d.text}` : d.text);
+
+/** The badge's tone: neutral with nothing before, else good or bad by the metric's way. */
+function toneOf(d: Delta) {
+  if (d.comparable) {
+    return d.favorable ? web.deltaGood : web.deltaBad;
+  }
+  return web.deltaNeutral;
+}
+
 function deltaBadge(h: Html.H<typeof Message.Type>, d: Delta) {
   return h.span
-    .class(css(web.deltaBadge, blockChromeWeb.tabular, d.favorable ? web.deltaGood : web.deltaBad))
-    .children(Icon(h, { icon: d.up ? ArrowUp : ArrowDown, size: 12 }), d.text);
+    .class(css(web.deltaBadge, blockChromeWeb.tabular, toneOf(d)))
+    .children(d.comparable && Icon(h, { icon: d.up ? ArrowUp : ArrowDown, size: 12 }), d.text);
 }
 
 type Row = {
@@ -120,7 +131,7 @@ const Control = Html.component(blockKpiDrilldownSpec).make({
                 viewBox: '0 0 100 100',
                 preserveAspectRatio: 'none',
                 role: 'img',
-                'aria-label': `${d.metric.label}, ${p.subtitle}: ${d.totalText}, ${d.delta.up ? '+' : '−'}${d.delta.text}`,
+                'aria-label': `${d.metric.label}${p.subtitle === '' ? '' : `, ${p.subtitle}`}: ${d.totalText}, ${signed(d.delta)}`,
                 class: css(web.chartSvg),
               })
               .children(
@@ -193,8 +204,9 @@ const Control = Html.component(blockKpiDrilldownSpec).make({
                   blockChromeWeb.buttonReset,
                   blockChromeWeb.interactive,
                   blockChromeWeb.hoverFill,
-                  i % 2 === 0 && web.tileBorderR,
-                  i < tiles.length - 2 && web.tileBorderB,
+                  i % 2 === 0 && i + 1 < tiles.length && web.tileBorderR,
+                  Math.floor(i / 2) < Math.floor((tiles.length - 1) / 2) && web.tileBorderB,
+                  i === tiles.length - 1 && i % 2 === 0 && web.tileWide,
                 ),
               )
               .on('click', Message.Opened({ id: t.metric.id }))

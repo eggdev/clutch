@@ -1,5 +1,7 @@
 import { expect, test } from 'bun:test';
 
+import { kpiMetricsFor, kpiRanges } from '@repo/design-system/fixtures/kpi-drilldown';
+import { BlockKpiDrilldown } from '@repo/design-system/ui/web/block-kpi-drilldown';
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
 import { TestClock } from 'effect/testing';
@@ -80,5 +82,37 @@ test('web kpi drilldown shows loading, an error that retries, and an empty state
       expect(play.root.text()).not.toContain('The diary did not answer');
       yield* wait(700);
       expect(play.root.all(button(/^Bookings/u)).length).toBe(2);
+    }),
+  ));
+
+/** A first period: the metrics have nothing before to compare against. */
+const FirstPeriod = Html.component({
+  name: 'BlockKpiDrilldownFirstPeriodTest',
+  model: Schema.Null,
+  message: UiSchema.TaggedEnum({}),
+}).make({
+  init: () => null,
+  update: {},
+  view: (h) =>
+    BlockKpiDrilldown(h, {
+      key: 'first',
+      title: 'Clinic activity',
+      locale: 'en-US',
+      metrics: kpiMetricsFor(30).map((m) => ({ ...m, before: m.before.map(() => 0) })),
+      ranges: kpiRanges,
+      range: '30',
+      breakdownTitle: 'By clinic',
+      breakdownLabel: 'Clinic',
+      breakdownTotalLabel: 'All clinics',
+      empty: { title: 'No activity yet' },
+    }),
+});
+
+test('web kpi drilldown marks a metric with nothing before as new', () =>
+  run(
+    Effect.gen(function* () {
+      const play = yield* HtmlPlay.make(FirstPeriod, {});
+      expect(play.root.text()).toContain('New');
+      expect(play.root.text()).not.toContain('0.0%');
     }),
   ));

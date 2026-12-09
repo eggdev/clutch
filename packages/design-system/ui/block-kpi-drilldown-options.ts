@@ -34,6 +34,8 @@ export type BlockKpiDrilldownLabels = BlockStatusLabels & {
   readonly openDetail: string;
   /** After a tile's delta. */
   readonly vsBefore: string;
+  /** The badge when there was nothing before to compare against. */
+  readonly noBefore: string;
   /** Around the total of the period before: `vs 5,155 before`. */
   readonly vs: string;
   readonly before: string;
@@ -52,6 +54,7 @@ export const kpiDrilldownLabels: BlockKpiDrilldownLabels = {
   close: 'Close',
   openDetail: 'Open the detail view',
   vsBefore: 'vs before',
+  noBefore: 'New',
   vs: 'vs',
   before: 'before',
   peakedOn: 'peaked on',

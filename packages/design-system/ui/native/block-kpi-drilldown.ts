@@ -106,7 +106,7 @@ const Control = Native.component({ ...blockKpiDrilldownSpec, reads: nativeThemeR
                         .prop('accessibilityRole', 'button')
                         .prop(
                           'accessibilityLabel',
-                          `${k.label}: ${t.totalText}, ${t.delta.up ? '+' : '−'}${t.delta.text} ${labels.vsBefore}`,
+                          `${k.label}: ${t.totalText}, ${t.delta.comparable ? `${t.delta.up ? '+' : '−'}${t.delta.text} ${labels.vsBefore}` : t.delta.text}`,
                         )
                         .prop('accessibilityHint', labels.openDetail)
                         .style({
@@ -126,7 +126,9 @@ const Control = Native.component({ ...blockKpiDrilldownSpec, reads: nativeThemeR
                             })
                             .children(
                               h.text
+                                .prop('numberOfLines', 1)
                                 .style({
+                                  flexShrink: 1,
                                   fontFamily: nativeMetrics.fontFamily,
                                   fontSize: 14,
                                   color: theme.fgMuted,

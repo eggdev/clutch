@@ -153,8 +153,13 @@ const dayOf = (iso: string) => {
   return new Date(y, m - 1, d);
 };
 
-/** A delta: favorable when it moves the good way. */
-export type Delta = { readonly up: boolean; readonly favorable: boolean; readonly text: string };
+/** A delta: favorable when it moves the good way; not comparable when nothing came before. */
+export type Delta = {
+  readonly up: boolean;
+  readonly favorable: boolean;
+  readonly comparable: boolean;
+  readonly text: string;
+};
 
 /** The tiles, the open metric's chart and table, and the words they print. */
 export function blockKpiDrilldownView(props: Props, model: BlockKpiDrilldownModel) {
@@ -166,9 +171,13 @@ export function blockKpiDrilldownView(props: Props, model: BlockKpiDrilldownMode
     month: 'short',
     day: 'numeric',
   });
-  const delta = (change: number, good: KpiMetric['good']): Delta => {
+  const delta = (now: number, was: number, good: KpiMetric['good']): Delta => {
+    if (was === 0) {
+      return { up: true, favorable: true, comparable: false, text: labels.noBefore };
+    }
+    const change = pctChange(now, was);
     const up = change >= 0;
-    return { up, favorable: up === (good === 'up'), text: pct(Math.abs(change)) };
+    return { up, favorable: up === (good === 'up'), comparable: true, text: pct(Math.abs(change)) };
   };
   const tiles = props.metrics.map((metric) => {
     const total = Math.round(sum(metric.current));
@@ -181,7 +190,7 @@ export function blockKpiDrilldownView(props: Props, model: BlockKpiDrilldownMode
       total,
       totalBefore,
       totalText: int(total),
-      delta: delta(pctChange(total, totalBefore), metric.good),
+      delta: delta(total, totalBefore, metric.good),
       sparkPath: linePath(metric.current, lo - span * 0.25, hi + span * 0.25),
     };
   });
@@ -207,7 +216,7 @@ export function blockKpiDrilldownView(props: Props, model: BlockKpiDrilldownMode
             name,
             now: int(now),
             was: int(was),
-            delta: delta(pctChange(now, was), metric.good),
+            delta: delta(now, was, metric.good),
             share: pct((share ?? 1) * 100),
             width: share === null ? null : (share / maxShare) * 100,
           });

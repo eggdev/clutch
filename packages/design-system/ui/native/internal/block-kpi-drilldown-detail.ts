@@ -19,9 +19,13 @@ export function kpiNativeDeltaBadge(
   theme: NativePalette,
   d: Delta,
 ) {
-  const { up, favorable } = d;
-  const fg = favorable ? theme.successFg : theme.errorFg;
-  const bg = favorable ? theme.successTint : theme.errorTint;
+  const { up, favorable, comparable } = d;
+  let fg = theme.fgMuted;
+  let bg = theme.surfaceRaised;
+  if (comparable) {
+    fg = favorable ? theme.successFg : theme.errorFg;
+    bg = favorable ? theme.successTint : theme.errorTint;
+  }
   return h.view
     .style({
       flexDirection: 'row',
@@ -33,7 +37,7 @@ export function kpiNativeDeltaBadge(
       backgroundColor: bg,
     })
     .children(
-      Icon(h, { icon: up ? ArrowUp : ArrowDown, size: 12, color: fg }),
+      comparable && Icon(h, { icon: up ? ArrowUp : ArrowDown, size: 12, color: fg }),
       h.text
         .style({
           fontFamily: nativeMetrics.fontFamily,

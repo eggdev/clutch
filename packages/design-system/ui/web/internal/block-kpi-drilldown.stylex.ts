@@ -35,6 +35,10 @@ export const blockKpiDrilldownWeb = stylex.create({
     backgroundColor: 'transparent',
     borderColor: color.line,
   },
+  /** A last tile with no neighbour spans the row, so no half cell is left empty. */
+  tileWide: {
+    gridColumn: '1 / -1',
+  },
   tileBorderR: {
     borderRightWidth: 1,
     borderRightStyle: 'solid',
@@ -87,6 +91,10 @@ export const blockKpiDrilldownWeb = stylex.create({
     paddingBlock: 'calc(var(--spacing) * 0.5)',
     fontSize: text12,
     fontWeight: weight.medium,
+  },
+  deltaNeutral: {
+    backgroundColor: color.surfaceRaised,
+    color: color.fgMuted,
   },
   deltaGood: {
     backgroundColor: color.successTint,
