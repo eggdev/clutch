@@ -24,7 +24,7 @@ toggle-group tooltip typography
 ```text
 calendar date-picker data-range-picker time-picker event-calendar wheel-picker phone-input
 file-input input-copy inline-edit rating filter-builder comparison-table diff-table file-diff
-code-block pipeline-board gantt-chart onboarding-stepper resizable carousel scroll-fade-list
+code-block kanban pipeline-board gantt-chart onboarding-stepper resizable carousel scroll-fade-list
 color-swatch icon-tile icon-stack tooltip-chart
 ```
 
@@ -62,7 +62,7 @@ magnetic-drop-zone orbs rolling-number scramble-text shimmering-text slide-to-un
 ```text
 ix-accordion ix-blur-up-image ix-collapsible-banner ix-command-palette ix-context-menu
 ix-drawer ix-dropdown ix-expanding-search ix-filter-grid ix-floating-label ix-hide-on-scroll
-ix-icon-morph ix-inline-validation ix-kanban ix-lightbox ix-like-burst ix-live-activity
+ix-icon-morph ix-inline-validation ix-lightbox ix-like-burst ix-live-activity
 ix-loading-button ix-load-more ix-logo-marquee ix-modal ix-new-items-pill ix-otp-input
 ix-pagination ix-password-strength ix-poll-results ix-popover ix-presence-avatars
 ix-progress-bar ix-reading-progress ix-reorder-list ix-scroll-spy ix-segmented-control

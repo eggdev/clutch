@@ -1409,11 +1409,6 @@
         ]
       }
     },
-    "@repo/design-system/ui/native/ix-kanban": {
-      "module": "packages/design-system/ui/ix-kanban",
-      "host": "native",
-      "components": { "IxKanban": [] }
-    },
     "@repo/design-system/ui/native/ix-lightbox": {
       "module": "packages/design-system/ui/ix-lightbox",
       "host": "native",
@@ -1656,6 +1651,11 @@
       "module": "packages/design-system/ui/ix-wizard-steps",
       "host": "native",
       "components": { "IxWizardSteps": [{ "prop": "complete", "values": [] }] }
+    },
+    "@repo/design-system/ui/native/kanban": {
+      "module": "packages/design-system/ui/kanban",
+      "host": "native",
+      "components": { "Kanban": [] }
     },
     "@repo/design-system/ui/native/kbd": {
       "module": "packages/design-system/ui/kbd",
@@ -3823,11 +3823,6 @@
         ]
       }
     },
-    "@repo/design-system/ui/web/ix-kanban": {
-      "module": "packages/design-system/ui/ix-kanban",
-      "host": "web",
-      "components": { "IxKanban": [] }
-    },
     "@repo/design-system/ui/web/ix-lightbox": {
       "module": "packages/design-system/ui/ix-lightbox",
       "host": "web",
@@ -4070,6 +4065,11 @@
       "module": "packages/design-system/ui/ix-wizard-steps",
       "host": "web",
       "components": { "IxWizardSteps": [{ "prop": "complete", "values": [] }] }
+    },
+    "@repo/design-system/ui/web/kanban": {
+      "module": "packages/design-system/ui/kanban",
+      "host": "web",
+      "components": { "Kanban": [] }
     },
     "@repo/design-system/ui/web/kbd": {
       "module": "packages/design-system/ui/kbd",
@@ -4833,6 +4833,7 @@
         "replaces": ["button"]
       }
     ],
+    "packages/design-system/ui/kanban": [{ "component": "Kanban", "instead": [] }],
     "packages/design-system/ui/skeleton": [
       { "component": "Skeleton", "instead": ["Button"], "allowedClasses": ["h-*", "size-*"] }
     ]

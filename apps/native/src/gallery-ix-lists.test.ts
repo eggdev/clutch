@@ -8,7 +8,7 @@ import { expect, test } from 'vitest';
 
 import { galleryIxLists } from '@/src/gallery-ix-lists';
 
-const route = (name: 'ix-kanban' | 'ix-reorder-list' | 'ix-load-more') => {
+const route = (name: 'kanban' | 'ix-reorder-list' | 'ix-load-more') => {
   const Inner = Native.component({
     name: `NativeGalleryIxListsInner-${name}`,
     reads: nativeThemeReads,
@@ -50,10 +50,10 @@ const firstLoadMore = Locator.make('first Load more', (root) =>
     .slice(0, 1),
 );
 
-test('native ix-kanban moves cards across columns via accessible controls', () =>
+test('native kanban moves cards across columns via accessible controls', () =>
   run(
     Effect.gen(function* () {
-      const play = yield* Play.make(route('ix-kanban'), {});
+      const play = yield* Play.make(route('kanban'), {});
       yield* TestHost.settle;
 
       expect(
