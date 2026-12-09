@@ -6,53 +6,62 @@ import {
   spaceRowLogic,
   SpaceRowMessage,
 } from '@features/notes/model/space-row';
+import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
 import { Button } from '@repo/design-system/ui/native/button';
-import { ListItem } from '@repo/design-system/ui/native/list';
-import { Text } from '@repo/design-system/ui/native/text';
+import { SidebarItem } from '@repo/design-system/ui/native/sidebar';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import { AsyncResult } from 'effect/reactivity';
 import { Component } from 'effect/ui';
 
+/**
+ * One space in the spaces panel: the row opens the space, and its button joins
+ * or leaves it. The row is a 44pt touch target, and the item stretches to fill it.
+ */
 export const SpaceRow = Native.component({ ...spaceRowDefinition, reads: nativeThemeReads })
   .make({
     ...spaceRowLogic,
     view: (h) => {
       const result = h.queries.space;
+      if (!AsyncResult.isSuccess(result) || !result.value) {
+        return h.view;
+      }
+      const { name } = result.value;
       const member =
         AsyncResult.isSuccess(h.queries.membership) && h.queries.membership.value.length > 0;
       const pending =
         h.isRunning(ChangeMembership) ||
         (AsyncResult.isSuccess(h.queries.pending) && h.queries.pending.value);
-      return ListItem(h)
-        .style({ flexWrap: 'wrap', paddingVertical: 8 })
+      const leaveLabel = pending ? 'Leaving…' : 'Leave';
+      const joinLabel = pending ? 'Joining…' : 'Join';
+      return h.view
+        .style({
+          flexDirection: 'row',
+          minHeight: nativeMetrics.controlHeight,
+          gap: nativeMetrics.spacing,
+        })
         .children(
-          AsyncResult.isSuccess(result) &&
-            result.value &&
-            Text(h).style({ flexGrow: 1, flexBasis: 128 }).children(result.value.name),
+          SidebarItem(h, {
+            label: name,
+            active: h.props.current,
+            onPress: SpaceRowMessage.ClickedOpen(),
+          }).style({ flex: 1, minWidth: 0 }),
           member
-            ? [
-                Button(h, {
-                  label: 'Open',
-                  variant: 'ghost',
-                  size: 'sm',
-                  disabled: h.props.current,
-                  onPress: SpaceRowMessage.ClickedOpen(),
-                }),
-                Button(h, {
-                  label: pending ? 'Leaving…' : 'Leave',
-                  variant: 'ghost',
-                  size: 'sm',
-                  disabled: pending,
-                  onPress: SpaceRowMessage.ClickedLeave(),
-                }),
-              ]
+            ? Button(h, {
+                label: leaveLabel,
+                variant: 'ghost',
+                size: 'sm',
+                loading: pending,
+                accessibleName: `${leaveLabel} ${name}`,
+                onPress: SpaceRowMessage.ClickedLeave(),
+              }).style({ alignSelf: 'center' })
             : Button(h, {
-                label: pending ? 'Joining…' : 'Join',
+                label: joinLabel,
                 variant: 'secondary',
                 size: 'sm',
-                disabled: pending,
+                loading: pending,
+                accessibleName: `${joinLabel} ${name}`,
                 onPress: SpaceRowMessage.ClickedJoin(),
-              }),
+              }).style({ alignSelf: 'center' }),
         );
     },
   })

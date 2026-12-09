@@ -3,7 +3,6 @@
   "about": "Old design findings by file, rule and text. `bun tools/check-design-system.ts` lowers each count; it never raises one. See docs/contributing/setup/checks.md#design-baseline.",
   "findings": {
     "apps/native/src/app.ts": {
-      "repo-classes/raw-style-values": { "gap: 16": 1, "padding: 32": 1 },
       "repo-components/no-restyle": { "style({ paddingHorizontal: nativeMetrics.spacing * 4 })": 1 }
     },
     "apps/native/src/gallery-ai-visuals.ts": {
@@ -139,8 +138,7 @@
     },
     "apps/web/src/app.ts": {
       "repo-classes/raw-style-values": { "bottom: 'max(1rem, env(safe-area-inset-bottom))'": 1 },
-      "repo-components/design-system-only": { "h.p": 3 },
-      "repo-ui/no-loading-text": { "'Loading gallery…'": 1 }
+      "repo-components/design-system-only": { "h.p": 2 }
     },
     "apps/web/src/gallery-advanced-pie.ts": {
       "repo-classes/no-arbitrary-values": { "text-[0.875rem]": 1 }
@@ -205,10 +203,7 @@
     "apps/web/src/gallery-ranges.ts": { "repo-components/design-system-only": { "h.p": 1 } },
     "apps/web/src/gallery-resizable.ts": { "repo-components/design-system-only": { "h.p": 3 } },
     "apps/web/src/gallery-scroll-area.ts": { "repo-components/design-system-only": { "h.h4": 1 } },
-    "apps/web/src/gallery-select.ts": {
-      "repo-classes/known-tokens": { "rounded-lg": 1, "rounded-xl": 1 },
-      "repo-components/design-system-only": { "h.p": 1 }
-    },
+    "apps/web/src/gallery-select.ts": { "repo-components/design-system-only": { "h.p": 1 } },
     "apps/web/src/gallery-sonner.ts": { "repo-components/design-system-only": { "h.p": 1 } },
     "apps/web/src/gallery-specialty-inputs.ts": {
       "repo-components/design-system-only": { "h.p": 1 }
@@ -216,57 +211,6 @@
     "apps/web/src/gallery-toaster.ts": { "repo-components/design-system-only": { "h.p": 2 } },
     "apps/web/src/gallery.ts": {
       "repo-components/design-system-only": { "h.h1": 1, "h.li": 1, "h.p": 2, "h.ul": 1 }
-    },
-    "features/auth/web/auth-screens.ts": {
-      "repo-components/design-system-only": { "h.h1": 3, "h.p": 2 },
-      "repo-components/no-restyle": { "class('break-all text-label text-fg')": 1 },
-      "repo-ui/no-loading-text": { "'Loading…'": 1 }
-    },
-    "features/auth/web/pages.ts": {
-      "repo-components/design-system-only": { "h.p": 1 },
-      "repo-ui/no-loading-text": { "'Loading…'": 1 }
-    },
-    "features/notes/native/note-row.ts": { "repo-classes/raw-style-values": { "gap: 8": 1 } },
-    "features/notes/native/notes-screen.ts": {
-      "repo-classes/raw-style-values": { "gap: 12": 1, "padding: 16": 2 },
-      "repo-components/no-restyle": {
-        "style({ color: h.reads.theme.errorFg })": 1,
-        "style({ color: h.reads.theme.fgMuted })": 1
-      }
-    },
-    "features/notes/native/pages.ts": {
-      "repo-classes/raw-style-values": { "gap: 16": 1, "padding: 32": 1 }
-    },
-    "features/notes/native/space-row.ts": {
-      "repo-classes/raw-style-values": { "flexBasis: 128": 1, "paddingVertical: 8": 1 },
-      "repo-components/no-restyle": { "style({ flexWrap: 'wrap', paddingVertical: 8 })": 1 }
-    },
-    "features/notes/native/spaces-panel.ts": {
-      "repo-classes/raw-style-values": { "gap: 12": 1, "paddingVertical: 8": 1 },
-      "repo-components/no-restyle": { "style({ flexWrap: 'wrap', paddingVertical: 8 })": 1 }
-    },
-    "features/notes/web/notes-screen.ts": { "repo-components/design-system-only": { "h.h1": 1 } },
-    "features/notes/web/pages.ts": {
-      "repo-components/design-system-only": { "h.h1": 1, "h.h2": 1, "h.p": 3 },
-      "repo-components/no-restyle": {
-        "className: 'p-3 pb-1'": 1,
-        "className: 'px-3 pt-0 pb-3'": 1
-      },
-      "repo-ui/no-loading-text": { "'Loading notes…'": 1 }
-    },
-    "features/notes/web/space-row.ts": {
-      "repo-components/no-restyle": {
-        "class( h.props.current ? 'flex-wrap gap-y-2 bg-press py-2' : 'flex-wrap gap-y-2 py-2 hover:bg-hover', )": 1,
-        "class( h.props.current ? 'min-w-0 grow basis-28 font-medium text-accent-text' : 'min-w-0 grow basis-28 text-fg', )": 1
-      }
-    },
-    "features/notes/web/spaces-panel.ts": {
-      "repo-components/design-system-only": { "h.h2": 1 },
-      "repo-components/no-restyle": {
-        "class( isGeneral ? 'flex-wrap gap-y-2 bg-press py-2' : 'flex-wrap gap-y-2 py-2 hover:bg-hover', )": 1,
-        "class( isGeneral ? 'min-w-0 grow basis-28 font-medium text-accent-text' : 'min-w-0 grow basis-28 text-fg', )": 1,
-        "class('flex flex-col gap-3')": 1
-      }
     },
     "packages/application/ui/web.ts": { "repo-components/design-system-only": { "h.p": 1 } },
     "packages/design-system/ui/block-account-health-data.ts": {
@@ -4419,8 +4363,7 @@
       "design-system/missing-meta": { "packages/design-system/ui/slide-to-unlock.meta.ts": 1 }
     },
     "packages/design-system/ui/web/slider.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/slider.meta.ts": 1 },
-      "repo-classes/known-tokens": { "bg-secondary": 1 }
+      "design-system/missing-meta": { "packages/design-system/ui/slider.meta.ts": 1 }
     },
     "packages/design-system/ui/web/sonner.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/sonner.meta.ts": 1 }
