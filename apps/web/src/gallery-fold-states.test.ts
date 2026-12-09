@@ -118,6 +118,9 @@ test('a button speaks its loading label and the result of its last action', () =
       const saved = play.root.get(button('Draft saved'));
       const failed = play.root.get(button('Retry save'));
       expect(failed.attrs?.['class']).not.toBe(saved.attrs?.['class']);
+      // A success is a status: it keeps its focus but says it takes no press.
+      expect(saved.attrs?.['aria-disabled']).toBe('true');
+      expect(failed.attrs?.['aria-disabled']).toBeUndefined();
       expect(iconClass(saved)).toBeUndefined();
       expect(iconClass(failed)).toBeDefined();
     }),

@@ -13,37 +13,59 @@ const results = { success: Check, error: CircleAlert } as const;
 
 type Link<M> = ReturnType<Html.H<M>['a']['attr']>;
 type WebButton<M> = ReturnType<Html.H<M>['button']['attr']>;
+/** The button's classes: its variant and size, then its states. */
+function buttonClass(
+  variant: ReturnType<typeof buttonParts>['variant'],
+  size: ReturnType<typeof buttonParts>['size'],
+  look: ReturnType<typeof buttonLook>,
+  resting: boolean,
+) {
+  return stylex.props(
+    button.base,
+    button[variant],
+    button[size],
+    look.disabled && button.disabled,
+    look.bare && button.disabledBare,
+    look.busy && button.busy,
+    resting && button.resting,
+    look.failed && button.errorBorder,
+  ).className;
+}
+
+/** The element a button draws on, with its press: off while disabled, and resting on a success. */
+function target<M>(
+  h: Html.H<M>,
+  element: Link<M> | undefined,
+  state: { readonly disabled: boolean; readonly resting: boolean; readonly onPress: M | undefined },
+) {
+  const { disabled, resting, onPress } = state;
+  if (!element) {
+    // A resting success keeps its focus: the kit marks it aria-disabled, not disabled.
+    return UiButton(h, {
+      onPress,
+      props: resting ? { disabled: true, focusableWhenDisabled: true } : { disabled },
+    });
+  }
+  if (disabled) {
+    return element.attrs({ 'aria-disabled': 'true', tabindex: '-1', href: undefined });
+  }
+  if (resting) {
+    return element.attrs({ 'aria-disabled': 'true', href: undefined });
+  }
+  return onPress === undefined ? element : element.on('click', onPress);
+}
+
 export function Button<M>(h: Html.H<M>, options?: ButtonOptions<M>): WebButton<M>;
 export function Button<M>(h: Html.H<M>, options: ButtonOptions<M, Link<M>>): WebButton<M> | Link<M>;
 export function Button<M>(h: Html.H<M>, options: ButtonOptions<M, Link<M>> = {}) {
   const { size, variant } = buttonParts(options);
   const disabled = options.loading === true || options.disabled === true;
-  const { face, shown, onPress } = buttonState(options);
-  const target = () => {
-    if (!options.element) {
-      return UiButton(h, { onPress, props: { disabled } });
-    }
-    if (disabled) {
-      return options.element.attrs({ 'aria-disabled': 'true', tabindex: '-1', href: undefined });
-    }
-    return onPress === undefined ? options.element : options.element.on('click', onPress);
-  };
-  const element = target();
+  const { face, shown, resting, onPress } = buttonState(options);
+  const element = target(h, options.element, { disabled, resting, onPress });
   const look = buttonLook(options, variant);
   const { failed } = look;
   const styled = element
-    .class(
-      stylex.props(
-        button.base,
-        button[variant],
-        button[size],
-        look.disabled && button.disabled,
-        look.bare && button.disabledBare,
-        look.busy && button.busy,
-        failed && button.errorBorder,
-      ).className,
-      options.className,
-    )
+    .class(buttonClass(variant, size, look, resting), options.className)
     // A busy region holds its live announcements, so a loading label that speaks for itself
     // goes without aria-busy; a bare loading button keeps it as its only signal.
     .attr('aria-busy', options.loading && options.loadingLabel === undefined ? 'true' : undefined)

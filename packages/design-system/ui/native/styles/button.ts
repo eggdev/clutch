@@ -70,6 +70,7 @@ export const button = (t: NativePalette) =>
       text: { textDecorationLine: 'none' },
     },
     busy: { view: {}, text: {} },
+    resting: { view: {}, text: {} },
     errorBorder: { view: { borderColor: t.errorFg }, text: {} },
     errorIcon: { view: {}, text: { color: t.errorFg } },
   }) as const;

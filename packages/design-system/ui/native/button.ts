@@ -25,6 +25,27 @@ function spokenName(
     ? (options.accessibleName ?? face.label)
     : (face.label ?? options.accessibleName);
 }
+type Styles = ReturnType<typeof button>;
+type Parts = ReturnType<typeof buttonParts>;
+
+/** The control's view style: its variant and size, then its states. */
+function viewStyle(
+  styles: Styles,
+  variant: Parts['variant'],
+  size: Parts['size'],
+  look: ReturnType<typeof buttonLook>,
+) {
+  return {
+    ...styles.base.view,
+    ...styles[variant].view,
+    ...styles[size].view,
+    ...(look.disabled && styles.disabled.view),
+    ...(look.bare && styles.disabledBare.view),
+    ...(look.busy && styles.busy.view),
+    ...(look.failed && styles.errorBorder.view),
+  };
+}
+
 export function Button<M>(h: ThemedH<M>, options: ButtonOptions<M, Target<M>> = {}) {
   const { variant, size } = buttonParts(options);
   const styles = button(h.reads.theme);
@@ -33,9 +54,9 @@ export function Button<M>(h: ThemedH<M>, options: ButtonOptions<M, Target<M>> = 
   const { failed } = look;
   const compact = options.small === true || size === 'sm' || size === 'iconSmall';
   const target = options.element ?? h.view;
-  const { face, shown, onPress } = buttonState(options);
+  const { face, shown, resting, onPress } = buttonState(options);
   const baseControl = (
-    disabled
+    disabled || resting
       ? target
       : Pressable(h, {
           element: target,
@@ -47,15 +68,8 @@ export function Button<M>(h: ThemedH<M>, options: ButtonOptions<M, Target<M>> = 
     .prop('accessibilityRole', 'button')
     .prop('accessibilityLabel', spokenName(options))
     .prop('accessibilityLiveRegion', face.live ? 'polite' : undefined)
-    .style({
-      ...styles.base.view,
-      ...styles[variant].view,
-      ...styles[size].view,
-      ...(look.disabled && styles.disabled.view),
-      ...(look.bare && styles.disabledBare.view),
-      ...(failed && styles.errorBorder.view),
-    })
-    .prop('accessibilityState', { disabled, busy: options.loading === true });
+    .style(viewStyle(styles, variant, size, look))
+    .prop('accessibilityState', { disabled: disabled || resting, busy: options.loading === true });
   const control = compact
     ? baseControl.prop('hitSlop', { top: 8, bottom: 8, left: 8, right: 8 })
     : baseControl;
@@ -64,6 +78,7 @@ export function Button<M>(h: ThemedH<M>, options: ButtonOptions<M, Target<M>> = 
     ...styles[variant].text,
     ...styles[size].text,
     ...(look.disabled && styles.disabled.text),
+    ...(look.bare && styles.disabledBare.text),
   };
   const icon = face.lead === 'icon' ? options.icon : face.lead !== 'spinner' && results[face.lead];
   const lead =

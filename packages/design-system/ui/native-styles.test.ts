@@ -179,7 +179,9 @@ const expected = (t: NativePalette) => {
         fontSize: small ? 13 : 15,
         lineHeight: small ? 18 : 22,
         fontWeight: '500',
-        ...(variant === 'link' ? { textDecorationLine: 'none' } : {}),
+        ...(variant === 'link' || (disabled && variant === 'ghost')
+          ? { textDecorationLine: 'none' }
+          : {}),
       },
     })),
     list: {

@@ -131,6 +131,8 @@ test('native button results: the label names the result, and a failure shows the
       const saved = Locator.get(play.root.container, byLabel('Draft saved'));
       const failed = Locator.get(play.root.container, byLabel('Retry save'));
       expect(saved.props?.['accessibilityLiveRegion']).toBe('polite');
+      // A success is a status, so it takes no press.
+      expect(saved.props?.['accessibilityState']).toMatchObject({ disabled: true });
       expect(failed.props?.['accessibilityLiveRegion']).toBe('polite');
       const savedBorder = saved.props?.['borderColor'];
       const failedBorder = failed.props?.['borderColor'];

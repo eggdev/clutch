@@ -110,6 +110,8 @@ export const button = stylex.create({
   disabledBare: { backgroundColor: 'transparent', textDecorationLine: 'none' },
   // A loading button keeps its look and says it is busy.
   busy: { cursor: 'progress' },
+  // A success is a status: no press, so no pointer.
+  resting: { cursor: 'default' },
   // A failed result: the error color on the border, where the variant draws one, and on the icon.
   errorBorder: { borderColor: color.errorFg },
   errorIcon: { color: color.errorFg },
