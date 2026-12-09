@@ -139,7 +139,7 @@ policy. A working preview deployment is not permission to retain a local server.
 Continue only through authorized destinations. When `sprig.land` in `clutch.yaml`
 is not `off`, a change at or below its tier that a user cannot see lands with
 `mise exec -- bun run pr land`: see [land](./references/pull-requests.md#land).
-Commit the task as `done` on the branch first. Run `land --dry-run` when you
+Commit the task as `done` and a changeset on the branch first. Run `land --dry-run` when you
 want the gates without the push. When `land` refuses a change, follow what it
 prints: it names the next step. A one-way-door path, a visible change, a change
 that the owner decides on and any change that the owner wants to see goes

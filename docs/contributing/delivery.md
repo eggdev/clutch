@@ -78,7 +78,8 @@ mise exec -- bun run pr land [--issue CL-123] [--dry-run]
 ```
 
 Run it from the task branch, after the task's own proof. Commit the task as
-`done` on the branch first, because the landing is its merge. `land` does
+`done` on the branch first, because the landing is its merge. Commit a
+changeset too: `land` writes none, and `validate` refuses a change without one. `land` does
 these steps in a temporary checkout of `origin/main`:
 
 1. It refuses a dirty checkout, a run on the default branch, `sprig.land: off`

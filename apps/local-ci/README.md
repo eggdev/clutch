@@ -118,6 +118,12 @@ malformed output or timeout reports an error. The check posts its findings list
 and fails for blocking findings. Draft PRs skip it. See
 [the review format](../../docs/contributing/agent-review.md).
 
+`src/review-diff.ts` runs the same review on one diff, outside the service, with
+no PR. `bun run pr land` runs it on the merge commit of a Sprig landing. It reads
+`agent_review` of the repository from this config when the host has one, and
+prints the review as JSON. See
+[land](../../.agents/skills/deliver/references/pull-requests.md#land).
+
 After saving config, run `systemctl --user restart local-ci`. Inspect
 `journalctl --user -u local-ci` for queued PR and push checks, then the commit's
 job logs for results. Configuration is loaded on service startup.

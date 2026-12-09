@@ -491,6 +491,9 @@ need a PR. Land it from the task branch:
 mise exec -- bun run pr land [--issue CL-123] [--dry-run]
 ```
 
+Commit the task as `done` and a changeset in `.changeset/` on the branch first.
+`land` writes neither, and `validate` refuses a change with no changeset.
+
 `land` (`tools/github/land.ts`) builds a merge commit of the branch on
 `origin/main` in a temporary checkout, so your checkout stays as it is. Its
 message is `Land <branch>: <first subject>`, with the trailers
