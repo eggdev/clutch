@@ -56,8 +56,10 @@ export type InputOTPOptions<M, Content> = {
   readonly hint?: string | undefined;
   /** Default `idle`. `error` and `success` color the slots and show their message. */
   readonly status?: InputOTPStatus | undefined;
-  /** Shown under the slots, with an icon, while `status` is `error`. */
+  /** Shown under the slots, with an icon, while `status` is `error`. Default: `labels.error`. */
   readonly errorMessage?: string | undefined;
+  /** The generic words the field shows, in English by default: `error` when no `errorMessage` says why. */
+  readonly labels?: { readonly error?: string | undefined } | undefined;
   /** Shown under the slots while `status` is `success`. */
   readonly successMessage?: string | undefined;
   /**

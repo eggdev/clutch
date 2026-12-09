@@ -45,7 +45,7 @@ export const inputOtp = (t: NativePalette) =>
         fontWeight: '500',
       },
     },
-    active: { view: { zIndex: 10, borderColor: t.fg }, text: {} },
+    active: { view: { zIndex: 10, borderColor: t.fg, borderWidth: 2 }, text: {} },
     error: { view: { borderColor: t.danger }, text: {} },
     success: { view: { borderColor: t.successFg }, text: {} },
     successNote: { view: {}, text: { color: t.successFg } },

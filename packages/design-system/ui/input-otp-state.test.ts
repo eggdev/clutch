@@ -22,8 +22,12 @@ test('otpNote shows the status message over the hint, and the hint without one',
   expect(otpNote({ ...copy, status: 'success' })).toEqual({ tone: 'success', text: 'Accepted' });
   expect(otpNote({ ...copy, status: 'idle' })).toEqual({ tone: 'hint', text: 'Sent by email' });
   expect(otpNote({ hint: 'Sent by email', status: 'error' })).toEqual({
-    tone: 'hint',
-    text: 'Sent by email',
+    tone: 'error',
+    text: 'That code is not right. Check it and try again.',
+  });
+  expect(otpNote({ status: 'error', labels: { error: 'Falscher Code.' } })).toEqual({
+    tone: 'error',
+    text: 'Falscher Code.',
   });
   expect(otpNote({})).toBeUndefined();
 });

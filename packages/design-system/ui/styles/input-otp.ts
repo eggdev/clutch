@@ -67,3 +67,11 @@ export const inputOtp = stylex.create({
     padding: 0,
   },
 });
+
+/**
+ * Native draws no focus shadow, so the active slot's thicker border marks
+ * focus as well as its color.
+ *
+ * @public
+ */
+export const inputOtpNative = { active: { borderWidth: 2 } } as const;

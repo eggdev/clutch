@@ -73,15 +73,25 @@ export const otpPattern = (options: Pick<InputOTPOptions<never, never>, 'pattern
 export const otpInputMode = (options: Pick<InputOTPOptions<never, never>, 'inputMode' | 'mode'>) =>
   options.inputMode ?? (options.mode === 'alphanumeric' ? 'text' : 'numeric');
 
-/** The note under the slots: the status message, or else the hint. */
+/** The error a field shows when its caller names none: an error always carries its words. */
+export const otpDefaultLabels = { error: 'That code is not right. Check it and try again.' };
+
+/**
+ * The note under the slots: the status message, or else the hint. An error
+ * without a message of its own shows the `labels.error` default, so the error
+ * keeps its icon and words, not only the red border.
+ */
 export function otpNote(
   options: Pick<
     InputOTPOptions<never, never>,
-    'status' | 'errorMessage' | 'successMessage' | 'hint'
+    'status' | 'errorMessage' | 'successMessage' | 'hint' | 'labels'
   >,
 ): { readonly tone: 'error' | 'success' | 'hint'; readonly text: string } | undefined {
-  if (options.status === 'error' && options.errorMessage) {
-    return { tone: 'error', text: options.errorMessage };
+  if (options.status === 'error') {
+    return {
+      tone: 'error',
+      text: options.errorMessage || options.labels?.error || otpDefaultLabels.error,
+    };
   }
   if (options.status === 'success' && options.successMessage) {
     return { tone: 'success', text: options.successMessage };
