@@ -130,7 +130,7 @@ const Control = Native.component({ ...blockCatchUpSpec, reads: nativeThemeReads 
         .children(TOOLS.map(toolCard)),
       idle
         ? Button(h, {
-            variant: 'default',
+            variant: 'primary',
             label: 'Catch me up',
             onPress: Message.Started(),
           }).children(Icon(h, { icon: Sparkles, size: 16, color: theme.onAccent }))

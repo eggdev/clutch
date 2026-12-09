@@ -35,7 +35,7 @@ const Control = Html.component(eventCalendarSpec).make({
           })),
           extra: [
             Button(h, {
-              variant: 'default',
+              variant: 'primary',
               size: 'sm',
               label: 'New event',
               onPress: message.Created(),

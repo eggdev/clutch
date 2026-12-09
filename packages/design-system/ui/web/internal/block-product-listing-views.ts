@@ -91,7 +91,7 @@ export function filterPanelWeb(
           h.div.class(css(web.wrapRow)).children(
             SIZE_ORDER.map((size) =>
               Button(h, {
-                variant: model.sizes.includes(size) ? 'default' : 'outline',
+                variant: model.sizes.includes(size) ? 'primary' : 'outline',
                 size: 'sm',
                 onPress: Message.ToggledSize({ size }),
               })

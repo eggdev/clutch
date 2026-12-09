@@ -123,7 +123,7 @@ const Control = Html.component(blockEvalSuiteSpec).make({
           .on('keydown', escape, { preventDefault: false })
           .children(StopGlyph(h, 10), 'Stop')
       : Button(h, {
-          variant: 'default',
+          variant: 'primary',
           onPress: Message.Start(),
         })
           .key('action')

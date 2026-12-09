@@ -33,6 +33,7 @@ import { galleryIxPopups } from '@/src/gallery-ix-popups';
 import { galleryIxProgress } from '@/src/gallery-ix-progress';
 import { galleryIxScroll } from '@/src/gallery-ix-scroll';
 import { galleryIxText } from '@/src/gallery-ix-text';
+import { galleryKanban } from '@/src/gallery-kanban';
 import { galleryMenus } from '@/src/gallery-menus';
 import { galleryMicroCraft } from '@/src/gallery-micro-craft';
 import { galleryNavigation } from '@/src/gallery-navigation';
@@ -105,6 +106,7 @@ export function galleryUiPorts<M>(h: ThemedH<M>) {
     ...galleryIxActions(h),
     ...galleryIxData(h),
     ...galleryIxLists(h),
+    ...galleryKanban(h),
     ...galleryIxCards(h),
     ...galleryIxProgress(h),
     ...galleryIxLive(h),

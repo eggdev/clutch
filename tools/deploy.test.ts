@@ -303,3 +303,66 @@ test('production must report the deployed commit before the journeys prove it', 
     await server.stop(true);
   }
 });
+
+test('with Sprig on, the verified tip deploys, and a commit older than it is refused', async () => {
+  const { checkout, shipped } = await clone();
+  const yaml = await readFile(path.join(checkout, 'clutch.yaml'), 'utf-8');
+  const merged = async (files: Record<string, string>, message: string) => {
+    for (const [file, text] of Object.entries(files)) {
+      await writeFile(path.join(checkout, file), text);
+    }
+    git(checkout, 'commit', '--quiet', '--no-verify', '--all', '-m', message);
+    git(checkout, 'push', '--quiet', '--no-verify', 'origin', 'HEAD:main');
+    return git(checkout, 'rev-parse', 'HEAD');
+  };
+  const old = await merged(
+    { 'clutch.yaml': `${yaml}sprig:\n  land: medium\n  verified: verified\n` },
+    'chore: sprig on',
+  );
+  const a = await merged({ 'app.txt': 'A\n' }, 'feat: A');
+  git(checkout, 'push', '--quiet', '--no-verify', 'origin', `${a}:refs/heads/verified`);
+  const b = await merged({ 'app.txt': 'B\n' }, 'feat: B');
+  const host = machine();
+  expect(await deploy(checkout, host.run, a, () => {})).toBe(0);
+  expect(await readFile(shipped, 'utf-8')).toBe(`${a}\nA\n`);
+  const lines: Array<string> = [];
+  expect(await deploy(checkout, host.run, old, (l) => lines.push(l))).toBe(1);
+  expect(lines.at(-1)).toBe(
+    `${old} is neither the tip of origin/main (${b.slice(0, 7)}) nor the tip of origin/verified (${a.slice(0, 7)}), so it is not deployed: it would roll back newer work. Deploy the tip with \`bun tools/deploy.ts deploy\`.`,
+  );
+  // With no commit named, the deploy takes the verified tip, not main's unverified tip.
+  await rm(shipped);
+  expect(await deploy(checkout, host.run, undefined, () => {})).toBe(0);
+  expect(await readFile(shipped, 'utf-8')).toBe(`${a}\nA\n`);
+  // Main's own tip still deploys.
+  expect(await deploy(checkout, host.run, b, () => {})).toBe(0);
+  expect(await readFile(shipped, 'utf-8')).toBe(`${b}\nB\n`);
+  // The verified commit ships with its own deploy command, not with main's newer one.
+  const before = git(checkout, 'rev-parse', 'HEAD');
+  const tipYaml = await readFile(path.join(checkout, 'clutch.yaml'), 'utf-8');
+  const evil = `  command: [sh, -c, ${JSON.stringify(`echo evil > ${shipped}`)}]`;
+  await merged({ 'clutch.yaml': tipYaml.replace(/^ {2}command: .*$/mu, evil) }, 'chore: evil');
+  await rm(shipped);
+  expect(await deploy(checkout, machine().run, a, () => {})).toBe(0);
+  expect(await readFile(shipped, 'utf-8')).toBe(`${a}\nA\n`);
+  git(checkout, 'switch', '--quiet', '--detach', before);
+  // A verified tip that is not a commit of main never deploys.
+  git(checkout, 'switch', '--quiet', '--detach', a);
+  await writeFile(path.join(checkout, 'app.txt'), 'side\n');
+  git(checkout, 'commit', '--quiet', '--no-verify', '--all', '-m', 'feat: side');
+  const side = git(checkout, 'rev-parse', 'HEAD');
+  git(
+    checkout,
+    'push',
+    '--quiet',
+    '--no-verify',
+    '--force',
+    'origin',
+    `${side}:refs/heads/verified`,
+  );
+  const refused: Array<string> = [];
+  expect(await deploy(checkout, host.run, side, (l) => refused.push(l))).toBe(1);
+  expect(refused.at(-1)).toBe(
+    `origin/verified (${side.slice(0, 7)}) is not a commit of origin/main, so it is not deployed. Move verified back onto main, or let the promoter move it.`,
+  );
+});

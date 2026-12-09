@@ -63,6 +63,7 @@
       "name": "@repo/local-ci",
       "bin": {
         "local-ci": "src/main.ts",
+        "local-ci-review": "src/review-diff.ts",
       },
       "dependencies": {
         "yaml": "2.9.1",

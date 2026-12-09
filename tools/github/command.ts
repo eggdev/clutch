@@ -5,10 +5,10 @@ import type { Run } from '@tools/github/stack';
 
 const root = path.resolve(import.meta.dir, '../..');
 
-/** Runs a command at the repository root and returns its output. */
+/** Runs a command at the repository root, or at `cwd`, and returns its output. */
 export const runCommand: Run = async (command, options) => {
   const proc = Bun.spawn(command, {
-    cwd: root,
+    cwd: options?.cwd ?? root,
     ...(options?.env ? { env: { ...process.env, ...options.env } } : {}),
     stdout: options?.inherit ? 'inherit' : 'pipe',
     stderr: options?.inherit ? 'inherit' : 'pipe',

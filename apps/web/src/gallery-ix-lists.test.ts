@@ -9,7 +9,7 @@ import { Locator, TestHost } from 'effect/ui/testing';
 
 import { galleryIxLists } from '@/src/gallery-ix-lists';
 
-const route = (name: 'kanban' | 'ix-reorder-list' | 'ix-load-more') =>
+const route = (name: 'ix-reorder-list' | 'ix-load-more') =>
   Html.component({
     name: `GalleryIxListsTest-${name}`,
     model: Schema.Null,
@@ -23,50 +23,11 @@ const route = (name: 'kanban' | 'ix-reorder-list' | 'ix-load-more') =>
 const run = <A>(body: Effect.Effect<A, unknown, Scope.Scope | TestHost.TestHost>) =>
   Effect.runPromise(Effect.scoped(body).pipe(Effect.provide(Layer.mergeAll(TestHost.layer()))));
 
-const columnById = (id: string) =>
-  Locator.make(`column ${id}`, (root) =>
-    Locator.elements(root).filter(
-      (node) => node.attrs?.['data-slot'] === 'kanban-column' && node.attrs?.['data-value'] === id,
-    ),
-  );
-
 const firstLoadMoreButton = Locator.make('first Load more button', (root) =>
   Locator.elements(root)
     .filter((node) => node.tag === 'button' && node.attrs?.['aria-busy'] === 'false')
     .slice(0, 1),
 );
-
-test('web kanban moves cards across columns via accessible move controls', () =>
-  run(
-    Effect.gen(function* () {
-      const play = yield* HtmlPlay.make(route('kanban'), {});
-      expect(play.root.text()).toContain('Research competitors');
-      expect(play.root.text()).toContain('Design empty states');
-
-      expect(
-        play.root.all(Locator.inside(columnById('backlog'), Locator.text('Research competitors'))),
-      ).toHaveLength(1);
-      expect(
-        play.root.all(Locator.inside(columnById('progress'), Locator.text('Research competitors'))),
-      ).toHaveLength(0);
-
-      yield* play.click(
-        HtmlLocator.role('button', { name: 'Move Research competitors to In progress' }),
-      );
-
-      expect(
-        play.root.all(Locator.inside(columnById('backlog'), Locator.text('Research competitors'))),
-      ).toHaveLength(0);
-      expect(
-        play.root.all(Locator.inside(columnById('progress'), Locator.text('Research competitors'))),
-      ).toHaveLength(1);
-
-      yield* play.click(HtmlLocator.role('button', { name: 'Move Research competitors to Done' }));
-      expect(
-        play.root.all(Locator.inside(columnById('done'), Locator.text('Research competitors'))),
-      ).toHaveLength(1);
-    }),
-  ));
 
 test('web ix-reorder-list moves items up and down and commits the new order', () =>
   run(
