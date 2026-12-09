@@ -24,7 +24,7 @@ const Size = { width: Schema.Number, height: Schema.Number };
 const Point = { x: Schema.Number, y: Schema.Number };
 
 export const cartesianProps = Schema.Struct({
-  kind: Schema.Literals(['bar']),
+  kind: Schema.Literals(['bar', 'line', 'area']),
   title: Schema.String,
   rows: Schema.Array(Row),
   series: Schema.Array(Series),
@@ -41,6 +41,16 @@ export const cartesianProps = Schema.Struct({
   negativeToken: Schema.optional(Schema.String),
   selectedIndex: Schema.optional(Schema.Int),
   radius: Schema.Number,
+  /** Lines and areas: the curve between points, the point marks and the point labels. */
+  curve: Schema.Literals(['natural', 'monotone', 'linear', 'step']),
+  dots: Schema.Boolean,
+  pointLabels: Schema.Literals(['none', 'value', 'category']),
+  /** Areas: each category's piles fill the height, as shares of its total. */
+  expanded: Schema.Boolean,
+  /** Areas: the fill fades toward the baseline. */
+  gradient: Schema.Boolean,
+  /** A prefix that keeps the chart's gradient ids apart from another chart's. */
+  id: Schema.String,
   /** The hovered category when the caller controls it; -1 for none. */
   hovered: Schema.optional(Schema.Int),
   reducedMotion: Schema.Boolean,
@@ -79,6 +89,10 @@ export const cartesianSpec = {
 
 /** The draw-in lasts this long; a reduced-motion viewer sees the end at once. */
 export const BAR_DRAW_MS = 400;
+/** A line takes longer to draw in than a bar takes to rise. */
+export const TRACE_DRAW_MS = 900;
+export const drawMs = (props: { readonly kind: string }) =>
+  props.kind === 'bar' ? BAR_DRAW_MS : TRACE_DRAW_MS;
 
 export const hoverOf = (props: CartesianProps, model: CartesianModel) =>
   props.hovered ?? model.hover;
@@ -128,14 +142,14 @@ export const cartesianInit = definition.init(({ props }) => ({
   x: 0,
   y: 0,
   widths: {},
-  elapsed: props.reducedMotion ? BAR_DRAW_MS : 0,
+  elapsed: props.reducedMotion ? drawMs(props) : 0,
   hover: -1,
   tip: { width: 0, height: 0 },
 }));
 
 export const cartesianSubscriptions = definition.subscriptions(({ model, props }) => [
   !props.reducedMotion &&
-    model.elapsed < BAR_DRAW_MS &&
+    model.elapsed < drawMs(props) &&
     chartFrames((elapsed) => CartesianMessage.Frame({ elapsed })),
 ]);
 
@@ -186,6 +200,16 @@ export function chartFormat<M>(options: CartesianChartOptions<M>) {
   return { value, category, tick: options.formatTick ?? category };
 }
 
+/** The trace settings a bar chart leaves at rest. */
+export const traceDefaults = (id: string) => ({
+  curve: 'natural' as const,
+  dots: false,
+  pointLabels: 'none' as const,
+  expanded: false,
+  gradient: false,
+  id,
+});
+
 /** The caller's options as the component's plain props: rows of numbers and their texts. */
 export function barChartProps<M>(
   options: BarChartOptions<M>,
@@ -232,6 +256,7 @@ export function barChartProps<M>(
     ...(options.negativeToken !== undefined && { negativeToken: options.negativeToken }),
     ...(options.selectedIndex !== undefined && { selectedIndex: options.selectedIndex }),
     radius: options.radius ?? (series.length > 1 ? 4 : 8),
+    ...traceDefaults(options.key),
     ...(options.hoveredIndex !== undefined && { hovered: options.hoveredIndex ?? -1 }),
     reducedMotion,
   };
