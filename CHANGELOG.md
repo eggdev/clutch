@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.20.0 (2026-12-09)
+
+### Features
+
+- feat(design): data roles and private variables in theme.css (CL-1150)
+
 ## 2.19.0 (2026-12-09)
 
 ### Features
