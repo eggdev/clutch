@@ -1,4 +1,4 @@
-import { rng } from '@repo/design-system/ui/block-random';
+import { rng } from '@repo/design-system/fixtures/random';
 import { Schema } from 'effect';
 
 /** What a key may do, and how the form words each scope. */
