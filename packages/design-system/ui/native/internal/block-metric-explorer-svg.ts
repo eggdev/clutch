@@ -1,6 +1,5 @@
-import { METRIC_BLUE, metricChartPaths } from '@repo/design-system/ui/block-metric-explorer-data';
+import { metricChartPaths } from '@repo/design-system/ui/block-metric-explorer-data';
 import { dotPath } from '@repo/design-system/ui/chart-traces';
-import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
 import { chartPath, chartSurface } from '@repo/design-system/ui/native/internal/chart-svg';
 
 export const METRIC_CHART_HEIGHT = 180;
@@ -17,6 +16,8 @@ export function metricExplorerChartSvg(args: {
   readonly lineColor: string;
   readonly fgColor: string;
   readonly surfaceColor: string;
+  /** The metric's line: the `data-1` fill. */
+  readonly seriesColor: string;
 }) {
   const safeW = Math.max(120, args.width);
   const safeH = METRIC_CHART_HEIGHT;
@@ -27,7 +28,7 @@ export function metricExplorerChartSvg(args: {
     safeW,
     safeH,
   );
-  const blueHex = nativeColor(METRIC_BLUE);
+  const blueHex = args.seriesColor;
   const gridD = args.ticks.map((t) => `M0,${yOf(t).toFixed(1)} H${safeW}`).join(' ');
 
   const pinX = args.pin === null ? 0 : xOf(args.pin);

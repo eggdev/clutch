@@ -4914,6 +4914,12 @@
         "instead": ["A line chart, or a KPI drilldown for a series against the period before."]
       }
     ],
+    "packages/design-system/ui/block-metric-explorer": [
+      {
+        "component": "BlockMetricExplorer",
+        "instead": ["A KPI drilldown, which sets a range against the period before."]
+      }
+    ],
     "packages/design-system/ui/block-metrics-dashboard": [
       { "component": "BlockMetricsDashboard", "instead": [] }
     ],
