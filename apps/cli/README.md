@@ -525,6 +525,10 @@ automerge: # optional
   mode: dry-run # off (the default), dry-run or on
   step: low # bots (the default), low or medium: how far auto-merge reaches
   owner: eggdev # optional: the login whose reactions grade the dry-run verdicts
+sprig: # optional
+  land: medium # off (the default), low or medium: the highest risk tier that bun run pr land pushes to main
+  verified: verified # the default: the branch that the promoter moves to the newest verified commit
+  check: [mise, exec, --, bun, run, validate] # the default: the check that land runs on the merged tree
 deploy: # optional: the production deploy and the URL that proves it
   command: [bun, run, deploy]
   url: https://example.com
@@ -583,6 +587,14 @@ fleet: # optional: the repositories the weekly digest reads
 `automerge.mode` tells the session judge what to do, and `automerge.step`
 how far it reaches: bot PRs, then low-risk agent PRs, then medium-risk ones. See
 [auto-merge](../../.agents/skills/deliver/references/pull-requests.md#auto-merge).
+
+`sprig.land` sets the highest risk tier that `bun run pr land` merges and
+pushes straight to `main`, with no PR. Without the block it is `off`, and
+`bun run pr merge` releases and deploys after each merge. With it on, the
+promoter in `tools/sprig/` verifies `main`, moves `sprig.verified`, and
+releases and deploys only verified commits. `sprig.check` is the command that
+`land` runs on the merged tree. Kickoff removes the block from a new project.
+See [land](../../.agents/skills/deliver/references/pull-requests.md#land).
 
 `verification.gate` tells `bun run pr open` what to do with a change that has
 no passing verify receipt for a flow that the feature map asks for. `enforce`

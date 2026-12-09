@@ -62,7 +62,58 @@ PR is declared ready. Local CI on the owner's machine runs the checks; the
 repository runs no GitHub Actions. `bun run pr merge` then runs the auto-merge
 judge in the session, which decides the merge by risk tier. The owner
 merges one-way-door PRs, PRs that weaken a journey, contract breaks and major
-changes. Each merge is a release.
+changes. Without Sprig, each merge is a release. With Sprig, the promoter
+releases and deploys the default branch after it verifies it. See [land](#land).
+
+## Land
+
+With Sprig on, the default destination of a change is `bun run pr land`, not a
+PR. `sprig.land` in `clutch.yaml` sets the highest risk tier that lands:
+`off`, `low` or `medium`. A project without the `sprig` block has `land: off`
+and merges through PRs. Kickoff removes the block from a new project, and the
+project turns it on in `clutch.yaml`.
+
+```sh
+mise exec -- bun run pr land [--issue CL-123] [--dry-run]
+```
+
+Run it from the task branch, after the task's own proof. Commit the task as
+`done` on the branch first, because the landing is its merge. Commit a
+changeset too: `land` writes none, and `validate` refuses a change without one. `land` does
+these steps in a temporary checkout of `origin/main`:
+
+1. It refuses a dirty checkout, a run on the default branch, `sprig.land: off`
+   and a branch with no commits ahead of `origin/main`.
+2. It builds a merge commit of the branch, `Land <branch>: <first subject>`,
+   with the trailers `Sprig-Land`, `Risk` and `Issue`. A merge conflict
+   refuses the landing: merge `origin/main` into the branch, then run `land`
+   again.
+3. It refuses a change above `sprig.land`, by the rules of the
+   [auto-merge judge](../../.agents/skills/deliver/references/pull-requests.md#auto-merge).
+   It also refuses a change that the judge holds for the owner: a weaker
+   journey, a contract break or a major change.
+4. It refuses a change that a user can see. The screens and direction gates
+   stay in the PR flow.
+5. It runs `sprig.check` on the merged tree, by default
+   `mise exec -- bun run validate`.
+6. It runs the [agent review](./review.md) of local CI on the landing's diff,
+   with the host's agent. A blocking finding or an owner finding refuses the
+   landing. A note prints and does not block. With no agent on the host,
+   nothing lands.
+7. It pushes the merge to `main`. When `main` moved, it merges again on the
+   new tip, up to 5 times, with no new checks. It never force-pushes.
+8. It deletes the remote task branch, and writes a local record under
+   `<git common dir>/sprig/landings/<sha>.json`.
+
+`--dry-run` does every step but the push. A refusal names the next step. A
+change that `land` refuses goes through a PR, as do one-way-door paths, visible
+changes and any change that the owner wants to see.
+
+The promoter in `tools/sprig/` verifies `main` after each landing. It moves the
+`sprig.verified` branch to the newest verified commit, then releases and
+deploys only verified commits. It reverts a landing that breaks `main`.
+`land` itself never releases or deploys, and neither does `pr merge` while
+Sprig is on.
 
 ## Pull requests
 
@@ -70,6 +121,7 @@ The [pull request procedure](../../.agents/skills/deliver/references/pull-reques
 owns how a PR opens, stacks and merges. `mise exec -- bun run pr` runs each
 GitHub step with the user's own `gh` login, so every session does the same
 thing. Each PR opens ready for review. A PR that builds on another open PR joins its linear GitHub stack.
+With Sprig on, a PR is for a change that `land` refuses.
 
 ## Evidence before handoff
 

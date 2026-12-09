@@ -86,7 +86,7 @@ owner: <agent | the owner's handle>
 Session: <session link or identifier>
 Checkout: <path, branch and Sprig task ID when used>
 Requested: <timestamp>
-Destination: <working preview | PR | merge | release; name the target>
+Destination: <working preview | landing | PR | merge | release; name the target>
 Authorization: <what the owner requested; cite the message or issue>
 
 ## Brief
