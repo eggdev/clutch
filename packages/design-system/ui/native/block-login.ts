@@ -59,7 +59,8 @@ const Control = Native.component({ ...blockLoginSpec, reads: nativeThemeReads })
       color: theme.fgMuted,
     };
 
-    // A link whose intent is pending draws a spinner, reads as busy and takes no press, as web's does.
+    // A link is 44pt high, as touch needs. While its intent is pending it draws a spinner,
+    // reads as busy and takes no press, as web's does.
     const linkBtn = (key: string, label: string, onPress: typeof Message.Type, busy = false) =>
       (busy
         ? h.view
@@ -73,7 +74,12 @@ const Control = Native.component({ ...blockLoginSpec, reads: nativeThemeReads })
         .prop('accessibilityRole', 'button')
         .prop('accessibilityLabel', label)
         .prop('accessibilityState', { disabled: busy, busy })
-        .style({ flexDirection: 'row', alignItems: 'center', gap: 6 })
+        .style({
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 6,
+          minHeight: nativeMetrics.spacing * 11,
+        })
         .children(
           busy ? Spinner(h, { size: 'sm', label }) : null,
           h.text

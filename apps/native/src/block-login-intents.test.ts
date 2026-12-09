@@ -95,6 +95,8 @@ test('native Resend code and Forgot password read as busy while their intent is 
         const [link] = play.root.all(labelled(label));
         expect(link?.props?.['accessibilityState']).toEqual({ disabled: true, busy: true });
         expect(link?.props?.['onPress']).toBeUndefined();
+        // A link keeps its 44pt target while it waits.
+        expect(link?.props?.['minHeight']).toBe(44);
       }).pipe(Effect.scoped, provide),
     );
   }
