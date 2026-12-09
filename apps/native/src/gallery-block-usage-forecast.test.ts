@@ -38,12 +38,22 @@ test('native usage forecast shows loading, an error that retries and an empty st
       const play = yield* Play.make(Root, {});
       expect(play.root.all(labelled('Loading')).length).toBe(1);
       expect(play.root.text()).toContain(
+        'Could not save the Reminders budget. It is still 8,000. Try again.',
+      );
+      // The failed budget's control says why when a screen reader focuses it.
+      expect(
+        play.root
+          .all(labelled('Budget'))
+          .map((node) => node.props?.['accessibilityHint'])
+          .filter(Boolean),
+      ).toEqual(['Could not save the Reminders budget. It is still 8,000. Try again.']);
+      expect(play.root.text()).toContain(
         'Could not load usage. Usage is still counted. Try again.',
       );
       expect(play.root.text()).toContain('Nothing metered yet');
 
       yield* play.fire(labelled('Retry'), 'press');
       yield* wait(700);
-      expect(play.root.all(labelled('Increase budget')).length).toBe(2);
+      expect(play.root.all(labelled('Increase budget')).length).toBe(3);
     }),
   ));

@@ -9,6 +9,7 @@ import {
   BudgetIntent,
   budgetSimulator,
   savingMeter,
+  usageSaveFailed,
   metersWith,
   usageCopy,
   usageInitial,
@@ -48,17 +49,21 @@ const Failing = Native.component({ ...meters.spec, reads: nativeThemeReads }).ma
     }),
 });
 
-/** The forecast with budgets that save through the simulator, then its loading, error and empty states. */
+/** The forecast with budgets that save through the simulator, then its loading, error, empty and failed-save states. */
 export function galleryBlockUsageForecast<M>(h: ThemedH<M>) {
   return {
     'block-usage-forecast': () =>
-      h.view
-        .style({ gap: nativeMetrics.spacing * 6 })
-        .children(
-          Live(h, { key: 'live', props: usageInitial }),
-          BlockUsageForecast(h, { key: 'loading', ...usageCopy, meters: [], status: 'loading' }),
-          Failing(h, { key: 'error', props: loadInitial('meters', 'error') }),
-          BlockUsageForecast(h, { key: 'empty', ...usageCopy, meters: [] }),
-        ),
+      h.view.style({ gap: nativeMetrics.spacing * 6 }).children(
+        Live(h, { key: 'live', props: usageInitial }),
+        BlockUsageForecast(h, { key: 'loading', ...usageCopy, meters: [], status: 'loading' }),
+        Failing(h, { key: 'error', props: loadInitial('meters', 'error') }),
+        BlockUsageForecast(h, { key: 'empty', ...usageCopy, meters: [] }),
+        BlockUsageForecast(h, {
+          key: 'save-failed',
+          ...usageCopy,
+          meters: metersWith(usageInitial.initial.budgets),
+          budgetError: usageSaveFailed,
+        }),
+      ),
   };
 }

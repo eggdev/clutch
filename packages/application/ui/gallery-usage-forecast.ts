@@ -36,6 +36,12 @@ export const usageInitial = {
   initial: { budgets: Object.fromEntries(usageMeters.map((m) => [m.id, m.budget])) },
 };
 
+/** A save the billing server turned down, as the failed-save frame shows it. */
+export const usageSaveFailed = {
+  meter: 'reminders',
+  message: 'Could not save the Reminders budget. It is still 8,000. Try again.',
+};
+
 /** The copy the gallery passes. */
 export const usageCopy = {
   title: 'Usage this billing period',
