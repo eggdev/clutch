@@ -1,23 +1,18 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import {
-  KPIS,
-  KPI_RANGES,
-  kpiAddDays,
-  kpiEndDate,
-  kpiFmtInt,
-  kpiFmtMonthDay,
-  kpiLinePath,
-  kpiWindowOf,
-} from '@repo/design-system/ui/block-kpi-drilldown-data';
 import type { BlockKpiDrilldownOptions } from '@repo/design-system/ui/block-kpi-drilldown-options';
 import {
   BlockKpiDrilldownMessage as Message,
+  blockKpiDrilldownEmit,
+  blockKpiDrilldownProps,
   blockKpiDrilldownSpec,
   blockKpiDrilldownState,
+  blockKpiDrilldownView,
 } from '@repo/design-system/ui/block-kpi-drilldown-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import { BlockRangePicker } from '@repo/design-system/ui/native/block-range-picker';
 import { Icon } from '@repo/design-system/ui/native/icon';
+import { StatusBody } from '@repo/design-system/ui/native/internal/block-analytics';
 import {
   kpiNativeDeltaBadge,
   kpiNativeDetailView,
@@ -32,160 +27,160 @@ import { Maximize2 } from 'lucide';
 
 const Control = Native.component({ ...blockKpiDrilldownSpec, reads: nativeThemeReads }).make({
   ...blockKpiDrilldownState,
-  view: (h: ThemedH<typeof Message.Type>, model) => {
+  view: (h, model) => {
     const { theme } = h.reads;
     const chrome = blockChrome(theme);
-    const range = KPI_RANGES.find((r) => r.value === model.range) ?? KPI_RANGES[1];
-    const first = kpiAddDays(kpiEndDate, -(range.days - 1));
-    const openKpi = model.open === null ? null : KPIS[model.open];
+    const p = h.props;
+    const { range, labels, tiles, detail, beforeText } = blockKpiDrilldownView(p, model);
 
-    return h.view.style(chrome.card.view).children(
-      h.view
-        .style({
-          ...chrome.header.view,
-          flexDirection: 'column',
-          alignItems: 'flex-start',
-          gap: 10,
-        })
-        .children(
-          h.view
-            .style({ gap: 2 })
-            .children(
-              h.text
-                .prop('accessibilityRole', 'header')
-                .style(chrome.title.text)
-                .children('Clinic activity'),
-              h.text
-                .style(chrome.subtitle.text)
-                .children(
-                  `${kpiFmtMonthDay(first)} to ${kpiFmtMonthDay(kpiEndDate)}, five clinics`,
-                ),
-            ),
-          h.view
-            .style({
-              flexDirection: 'row',
-              flexWrap: 'wrap',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: 10,
-              width: '100%',
-            })
-            .children(
-              Switch(h, {
-                key: 'kpi-drilldown-before',
-                label: 'Show period before',
-                checked: model.before,
-                onCheckedChange: (on) => Message.ToggledBefore({ on }),
-              }),
-              h.view.style(chrome.picker.view).children(
-                KPI_RANGES.map((opt) => {
-                  const active = model.range === opt.value;
-                  return Pressable(h, {
-                    onPress: Message.PickedRange({ range: opt.value }),
-                    props: { pressedStyle: { opacity: 0.8 } },
-                  })
-                    .key(`range-${opt.value}`)
-                    .prop('accessible', true)
-                    .prop('accessibilityRole', 'button')
-                    .prop('accessibilityLabel', opt.label)
-                    .prop('accessibilityState', { selected: active })
-                    .style({
-                      ...chrome.pickerItem.view,
-                      paddingHorizontal: 10,
-                      paddingVertical: 6,
-                      ...(active ? chrome.pickerItemOn.view : {}),
-                    })
-                    .children(
-                      h.text
-                        .style({
-                          ...chrome.pickerItem.text,
-                          ...(active ? chrome.pickerLabelOn.text : {}),
-                        })
-                        .children(opt.label),
-                    );
-                }),
+    return h.view
+      .prop('accessibilityLabel', p.title)
+      .prop('accessibilityState', { busy: p.status === 'loading' })
+      .style(chrome.card.view)
+      .children(
+        h.view
+          .style({
+            ...chrome.header.view,
+            flexDirection: 'column',
+            alignItems: 'flex-start',
+            gap: 10,
+          })
+          .children(
+            h.view
+              .style({ gap: 2 })
+              .children(
+                h.text
+                  .prop('accessibilityRole', 'header')
+                  .style(chrome.title.text)
+                  .children(p.title),
+                p.subtitle !== '' && h.text.style(chrome.subtitle.text).children(p.subtitle),
               ),
-            ),
-        ),
-      openKpi === undefined || openKpi === null || model.open === null
-        ? h.view
-            .key('tiles')
-            .style({ padding: 8, gap: 8 })
-            .children(
-              ...KPIS.map((k, i) => {
-                const w = kpiWindowOf(k, range.days);
-                const lo = Math.min(...w.current);
-                const hi = Math.max(...w.current);
-                const span = Math.max(hi - lo, 1);
-                const sparkPath = kpiLinePath(w.current, lo - span * 0.25, hi + span * 0.25);
-                return Pressable(h, {
-                  onPress: Message.Opened({ index: i }),
-                  props: { pressedStyle: { opacity: 0.85 } },
-                })
-                  .key(k.id)
-                  .prop('accessible', true)
-                  .prop('accessibilityRole', 'button')
-                  .prop('accessibilityLabel', `${k.label}: ${kpiFmtInt(w.total)}`)
-                  .style({
-                    padding: 16,
-                    borderRadius: 10,
-                    borderWidth: 1,
-                    borderStyle: 'solid',
-                    borderColor: theme.line,
-                    gap: 6,
-                  })
+            h.view
+              .style({
+                flexDirection: 'row',
+                flexWrap: 'wrap',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 10,
+                width: '100%',
+              })
+              .children(
+                Switch(h, {
+                  key: 'kpi-drilldown-before',
+                  label: labels.showBefore,
+                  checked: model.before,
+                  onCheckedChange: (on) => Message.ToggledBefore({ on }),
+                }),
+                p.ranges.length > 1 &&
+                  BlockRangePicker(h, {
+                    key: 'kpi-drilldown-range',
+                    label: labels.range,
+                    options: p.ranges,
+                    value: range,
+                    onChange: (value) => Message.PickedRange({ range: value }),
+                  }),
+              ),
+          ),
+        StatusBody(h, {
+          status: p.status,
+          errorMessage: p.errorMessage,
+          retry: p.canRetry ? Message.Retried() : undefined,
+          empty: p.empty,
+          isEmpty: tiles.length === 0,
+          labels,
+          rows: 4,
+          ready: () =>
+            detail === null
+              ? h.view
+                  .key('tiles')
+                  .style({ padding: 8, gap: 8 })
                   .children(
-                    h.view
-                      .style({
-                        flexDirection: 'row',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
+                    ...tiles.map((t) => {
+                      const k = t.metric;
+                      return Pressable(h, {
+                        onPress: Message.Opened({ id: k.id }),
+                        props: { pressedStyle: { opacity: 0.85 } },
                       })
-                      .children(
-                        h.text
-                          .style({
-                            fontFamily: nativeMetrics.fontFamily,
-                            fontSize: 14,
-                            color: theme.fgMuted,
-                          })
-                          .children(k.label),
-                        Icon(h, { icon: Maximize2, size: 14, color: theme.fgMuted }),
-                      ),
-                    RollingNumber(h, { key: `${k.id}-value`, text: kpiFmtInt(w.total) }),
-                    h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 8 }).children(
-                      kpiNativeDeltaBadge(h, theme, w.pct, k.good),
-                      h.text
+                        .key(k.id)
+                        .prop('accessible', true)
+                        .prop('accessibilityRole', 'button')
+                        .prop(
+                          'accessibilityLabel',
+                          `${k.label}: ${t.totalText}, ${t.delta.up ? '+' : '−'}${t.delta.text} ${labels.vsBefore}`,
+                        )
+                        .prop('accessibilityHint', labels.openDetail)
                         .style({
-                          fontFamily: nativeMetrics.fontFamily,
-                          fontSize: 12,
-                          color: theme.fgMuted,
+                          padding: 16,
+                          borderRadius: 10,
+                          borderWidth: 1,
+                          borderStyle: 'solid',
+                          borderColor: theme.line,
+                          gap: 6,
                         })
-                        .children('vs before'),
-                    ),
-                    chartSurface
-                      .style({ width: '100%', height: 40, marginTop: 6 })
-                      .prop('vbWidth', 100)
-                      .prop('vbHeight', 100)
-                      .prop('bbWidth', 280)
-                      .prop('bbHeight', 40)
-                      .children(
-                        chartPath
-                          .prop('d', sparkPath)
-                          .prop('fill', 'none')
-                          .prop('stroke', theme.fgMuted)
-                          .prop('strokeWidth', 1.25),
-                      ),
-                  );
-              }),
-            )
-        : kpiNativeDetailView(h, theme, openKpi, range.days, model.before),
-    );
+                        .children(
+                          h.view
+                            .style({
+                              flexDirection: 'row',
+                              alignItems: 'center',
+                              justifyContent: 'space-between',
+                            })
+                            .children(
+                              h.text
+                                .style({
+                                  fontFamily: nativeMetrics.fontFamily,
+                                  fontSize: 14,
+                                  color: theme.fgMuted,
+                                })
+                                .children(k.label),
+                              Icon(h, { icon: Maximize2, size: 14, color: theme.fgMuted }),
+                            ),
+                          RollingNumber(h, { key: `${k.id}-value`, text: t.totalText }),
+                          h.view
+                            .style({ flexDirection: 'row', alignItems: 'center', gap: 8 })
+                            .children(
+                              kpiNativeDeltaBadge(h, theme, t.delta),
+                              h.text
+                                .style({
+                                  fontFamily: nativeMetrics.fontFamily,
+                                  fontSize: 12,
+                                  color: theme.fgMuted,
+                                })
+                                .children(labels.vsBefore),
+                            ),
+                          chartSurface
+                            .style({ width: '100%', height: 40, marginTop: 6 })
+                            .prop('vbWidth', 100)
+                            .prop('vbHeight', 100)
+                            .prop('bbWidth', 280)
+                            .prop('bbHeight', 40)
+                            .children(
+                              chartPath
+                                .prop('d', t.sparkPath)
+                                .prop('fill', 'none')
+                                .prop('stroke', theme.fgMuted)
+                                .prop('strokeWidth', 1.25),
+                            ),
+                        );
+                    }),
+                  )
+              : kpiNativeDetailView(h, theme, detail, labels, {
+                  before: `${labels.vs} ${beforeText(detail.totalBefore)} ${labels.before}`,
+                  breakdownTitle: p.breakdownTitle,
+                }),
+        }),
+      );
   },
 });
 
-export function BlockKpiDrilldown<M>(h: ThemedH<M>, options: BlockKpiDrilldownOptions = {}) {
+/**
+ * Clinic activity at a glance: a tile per metric with its total, its change
+ * against the period before and a sparkline. A tile opens its chart against
+ * the period before and a list of its parts; Close goes back.
+ */
+export function BlockKpiDrilldown<M>(h: ThemedH<M>, options: BlockKpiDrilldownOptions<M>) {
   return Control(h, {
-    key: options.key,
-    props: options.className === undefined ? {} : { className: options.className },
+    ...(options.key === undefined ? {} : { key: options.key }),
+    props: blockKpiDrilldownProps(options),
+    onEmit: blockKpiDrilldownEmit(options),
   });
 }

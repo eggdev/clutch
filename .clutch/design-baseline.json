@@ -533,9 +533,6 @@
     "packages/design-system/ui/web/block-knowledge-base.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/block-knowledge-base.meta.ts": 1 }
     },
-    "packages/design-system/ui/web/block-kpi-drilldown.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/block-kpi-drilldown.meta.ts": 1 }
-    },
     "packages/design-system/ui/web/block-layout-morph.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/block-layout-morph.meta.ts": 1 }
     },
@@ -1884,20 +1881,6 @@
         "blockKnowledgeBaseWeb.stageBars.width `176px`": 1,
         "blockKnowledgeBaseWeb.undoBar.paddingBlock `10px`": 1,
         "blockKnowledgeBaseWeb.webInput.maxWidth `386px`": 1
-      }
-    },
-    "packages/design-system/ui/web/internal/block-kpi-drilldown.stylex.ts": {
-      "design-system/stylex-tokens": {
-        "blockKpiDrilldownWeb.chartBox.height `13.5rem`": 1,
-        "blockKpiDrilldownWeb.deltaBadge.gap `3px`": 1,
-        "blockKpiDrilldownWeb.deltaBadge.paddingBlock `2px`": 1,
-        "blockKpiDrilldownWeb.detailVal.fontSize `2rem`": 1,
-        "blockKpiDrilldownWeb.detailWrap.minHeight `48.5rem`": 1,
-        "blockKpiDrilldownWeb.shareTrack.height `6px`": 1,
-        "blockKpiDrilldownWeb.sparkWrap.height `44px`": 1,
-        "blockKpiDrilldownWeb.thHeadShare.width `17rem`": 1,
-        "blockKpiDrilldownWeb.tilesGrid.minHeight `48.5rem`": 1,
-        "blockKpiDrilldownWeb.tileVal.fontSize `2rem`": 1
       }
     },
     "packages/design-system/ui/web/internal/block-layout-morph.stylex.ts": {
