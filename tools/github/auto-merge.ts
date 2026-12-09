@@ -262,7 +262,8 @@ export async function judge(
   const reasons = blockers(facts, step);
   const verdict = verdictText(reasons, step, facts.ownerApproved);
   if (mode === 'on' && reasons.length === 0) {
-    await mergeJudged(run, repo, target.pr, pr.headRefOid, step);
+    const judged = { number: target.pr, head: pr.headRefOid, branch: pr.headRefName };
+    await mergeJudged(run, repo, { ...judged, trunk: defaultBranch }, step, log);
     log(`${verdict}\nMerged.`);
     return true;
   }

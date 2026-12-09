@@ -5,7 +5,7 @@ import { defaultBranch, must } from '@tools/github/github';
 import type { Clock } from '@tools/github/github';
 import { requiredChecks } from '@tools/github/main-checks';
 import { reviewRefusal, visibleChangeGates } from '@tools/github/merge-gates';
-import { stackedAdvice, unstackAdvice } from '@tools/github/stack';
+import { mergeAtHead, ontoTrunk } from '@tools/github/stack';
 import type { Run } from '@tools/github/stack';
 import { waitForChecks } from '@tools/github/status';
 import type { Released } from '@tools/release/publish';
@@ -46,19 +46,15 @@ function reviewProblem(number: string, pr: Review) {
 
 /**
  * Merges PR `number` with the session's own login, on the owner's word, with
- * a plain merge pinned to `head`, the checked commit. A stack merge would
- * not keep that pin, so a PR that GitHub refuses for its stack is refused
- * here too. Returns the merge commit.
+ * a plain merge pinned to `head`, the checked commit, and unlinks its GitHub
+ * stack first when GitHub asks for that. Returns the merge commit.
  */
-async function mergeAsOwner(run: Run, number: string, pr: { trunk: string; head: string }) {
-  const { trunk, head } = pr;
-  const plain = await run(['gh', 'pr', 'merge', number, '--merge', '--match-head-commit', head]);
-  if (!plain.ok && /stack/iu.test(`${plain.err}${plain.out}`)) {
-    throw new Error(unstackAdvice(number, trunk));
-  }
-  if (!plain.ok) {
-    throw new Error(`gh pr merge ${number} failed: ${plain.err || plain.out}`);
-  }
+async function mergeAsOwner(
+  run: Run,
+  number: string,
+  pr: { trunk: string; head: string; branch: string },
+) {
+  await mergeAtHead(run, { repo: '{owner}/{repo}', number, ...pr }, console.log);
   return must(run, [
     'gh',
     'pr',
@@ -187,7 +183,7 @@ async function mergeOpen(
   }
   const trunk = await defaultBranch(run);
   if (baseRefName !== trunk) {
-    throw new Error(stackedAdvice(number, baseRefName, trunk));
+    await ontoTrunk(run, { number, base: baseRefName, trunk }, { clock, ...timing });
   }
   // The owner's word skips the judge, never the checks.
   const { status, code } = await waitForChecks(run, number, clock, timing);
@@ -211,7 +207,7 @@ async function mergeOpen(
   }
   if (options.owner) {
     await trustedGreen(run, number, trunk, pr.headRefOid);
-    return mergeAsOwner(run, number, { trunk, head: pr.headRefOid });
+    return mergeAsOwner(run, number, { trunk, head: pr.headRefOid, branch: pr.headRefName });
   }
   // The judge reads its settings from the default branch, so this PR cannot change them.
   const merged = await judge(
@@ -310,7 +306,10 @@ async function ship(run: Run, after: AfterMerge, trunk: string) {
  * the PR through. When the judge holds the PR, it prints the verdict and
  * returns `heldCode`. With `owner`, because the owner told the session to
  * merge, it merges without the judge. Either way it makes only a plain merge
- * pinned to the checked head, and refuses a PR in the middle of a stack.
+ * pinned to the checked head. It refuses a PR above the bottom of its stack,
+ * points the bottom PR at the default branch when its base already merged,
+ * unlinks a linked GitHub stack, and after the merge points the next PR at
+ * the default branch. See `mergeAtHead` in stack.ts.
  * After the merge it releases the default branch and deploys its tip,
  * through `after`, then reports local CI's latest result on the default
  * branch, without waiting for it. It returns 1 when the release or the

@@ -69,7 +69,7 @@ changes. Each merge is a release.
 The [pull request procedure](../../.agents/skills/deliver/references/pull-requests.md)
 owns how a PR opens, stacks and merges. `mise exec -- bun run pr` runs each
 GitHub step with the user's own `gh` login, so every session does the same
-thing. Each PR opens ready for review. A PR that builds on another open PR joins its linear GitHub stack.
+thing. Each PR opens ready for review. A PR that builds on another open PR takes that PR's branch as its base. The bases form a linear stack with no GitHub stack link, and `pr merge` merges it from the bottom up.
 
 ## Evidence before handoff
 
