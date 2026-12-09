@@ -1,7 +1,13 @@
-export type TaskStatus = 'open' | 'done' | 'blocked';
-export type RawTask = readonly [name: string, status: TaskStatus, due: string | null, who: string];
+import type {
+  WorkPerson,
+  WorkStatus,
+  WorkTeam,
+} from '@repo/design-system/ui/block-semantic-zoom-options';
 
-export const SEMANTIC_ZOOM_PEOPLE: Readonly<Record<string, string>> = {
+/** Sample work across Fernhill's five teams for BlockSemanticZoom: teams, projects, tasks. */
+type RawTask = readonly [name: string, status: WorkStatus, due: string | null, who: string];
+
+const PEOPLE: Readonly<Record<string, string>> = {
   IM: 'Iris Moon',
   CD: 'Cara Doyle',
   DP: 'Dev Patel',
@@ -15,9 +21,9 @@ export const SEMANTIC_ZOOM_PEOPLE: Readonly<Record<string, string>> = {
   LF: 'Lena Ford',
 };
 
-export const TEAM_NAMES = ['Booking', 'Clinic success', 'Platform', 'Growth', 'Payments'] as const;
+const TEAM_NAMES = ['Booking', 'Clinic success', 'Platform', 'Growth', 'Payments'] as const;
 
-export const RAW_TEAMS: ReadonlyArray<
+const RAW_TEAMS: ReadonlyArray<
   ReadonlyArray<readonly [name: string, tasks: ReadonlyArray<RawTask>]>
 > = [
   [
@@ -199,3 +205,29 @@ export const RAW_TEAMS: ReadonlyArray<
     ],
   ],
 ];
+
+/** `20 Nov` as an ISO date in 2026. */
+const isoOf = (due: string) => {
+  const [day = '1', month = 'Nov'] = due.split(' ');
+  return `2026-${month === 'Dec' ? '12' : '11'}-${day.padStart(2, '0')}`;
+};
+
+export const workPeople: ReadonlyArray<WorkPerson> = Object.entries(PEOPLE).map(
+  ([initials, name]) => ({ id: initials, name, initials }),
+);
+
+export const workTeams: ReadonlyArray<WorkTeam> = RAW_TEAMS.map((team, ti) => ({
+  id: `team-${ti}`,
+  name: TEAM_NAMES[ti] ?? `Team ${ti + 1}`,
+  projects: team.map(([name, tasks], pi) => ({
+    id: `team-${ti}-p${pi}`,
+    name,
+    tasks: tasks.map(([task, status, due, who], k) => ({
+      id: `team-${ti}-p${pi}-t${k}`,
+      name: task,
+      status,
+      due: due === null ? null : isoOf(due),
+      owner: who,
+    })),
+  })),
+}));

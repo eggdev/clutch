@@ -4953,6 +4953,12 @@
         "instead": ["A ranked bar list of cities, or the choropleth explorer for regions."]
       }
     ],
+    "packages/design-system/ui/block-semantic-zoom": [
+      {
+        "component": "BlockSemanticZoom",
+        "instead": ["A task table or a board with the same tasks."]
+      }
+    ],
     "packages/design-system/ui/block-small-multiples": [
       { "component": "BlockSmallMultiples", "instead": [] }
     ],
