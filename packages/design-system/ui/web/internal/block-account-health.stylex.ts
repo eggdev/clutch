@@ -6,7 +6,7 @@ const motion = '@media (prefers-reduced-motion: reduce)';
 export const blockAccountHealthWeb = stylex.create({
   scoreTracking: { letterSpacing: 'var(--tracking-tight)', fontVariantNumeric: 'tabular-nums' },
   sparkSvg: { display: 'block', overflow: 'visible' },
-  sparkLine: { stroke: 'var(--fg-muted)', strokeOpacity: 0.75 },
+  sparkLine: { stroke: 'var(--fg-muted)' },
   fade: {
     transitionProperty: { default: 'opacity', [motion]: 'none' },
     transitionDuration: 'var(--speed-quick)',

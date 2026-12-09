@@ -1,21 +1,17 @@
-import { hueColors } from '@repo/design-system/ui/block-colors';
-import {
-  EXPLODED_BAR_HUES,
-  EXPLODED_DAYS,
-  EXPLODED_LAYERS,
-  EXPLODED_PAYMENTS,
-  EXPLODED_STEPS,
-  explodedClamp,
-} from '@repo/design-system/ui/block-exploded-view-data';
+import { explodedClamp } from '@repo/design-system/ui/block-exploded-view-data';
 import type { BlockExplodedViewOptions } from '@repo/design-system/ui/block-exploded-view-options';
 import {
   BlockExplodedViewMessage as Message,
+  blockExplodedViewEmit,
+  blockExplodedViewProps,
   blockExplodedViewSpec,
   blockExplodedViewState,
+  blockExplodedViewView,
 } from '@repo/design-system/ui/block-exploded-view-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
 import { Button } from '@repo/design-system/ui/web/button';
 import { Icon } from '@repo/design-system/ui/web/icon';
+import { StatusBody } from '@repo/design-system/ui/web/internal/block-analytics';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import {
   explodedFocusWhen,
@@ -37,15 +33,17 @@ const LAYER_SPOTS: ReadonlyArray<stylex.StyleXStyles> = [
   stylex.create({ s: { bottom: '0.5rem' } }).s,
 ];
 
-const SECTION = 'exploded-view-title';
-const LIVE = 'exploded-view-live';
-const goToStep = (to: number) =>
-  Message.StepChosen({ step: explodedClamp(to, 0, EXPLODED_STEPS.length - 1), focus: true });
-
 const Control = Html.component(blockExplodedViewSpec).make({
   ...blockExplodedViewState,
   view: (h, model) => {
-    const current = EXPLODED_STEPS[model.step] ?? EXPLODED_STEPS[0] ?? { label: '', text: '' };
+    const p = h.props;
+    const { screen } = p;
+    const v = blockExplodedViewView(p, model);
+    const { labels: words, current } = v;
+    const SECTION = h.id('exploded-view-title');
+    const LIVE = h.id('exploded-view-live');
+    const goToStep = (to: number) =>
+      Message.StepChosen({ step: explodedClamp(to, 0, v.lastStep), focus: true });
 
     const faces = [
       h.div
@@ -53,7 +51,7 @@ const Control = Html.component(blockExplodedViewSpec).make({
         .children(
           h.div
             .class(css(web.statusBar))
-            .children(h.span.children('09:41'), h.span.children('Harbour Street')),
+            .children(h.span.children(screen.clock), h.span.children(screen.place)),
         ),
       h.div
         .class(css(web.takingsFace))
@@ -61,48 +59,45 @@ const Control = Html.component(blockExplodedViewSpec).make({
           h.div
             .class(css(web.periodSwitch))
             .children(
-              h.span.class(css(web.periodOn)).children('Week'),
-              h.span.class(css(web.periodOff)).children('Month'),
+              h.span.class(css(web.periodOn)).children(screen.periods[0]),
+              h.span.class(css(web.periodOff)).children(screen.periods[1]),
             ),
-          h.span.class(css(web.takingsLabel)).children('Takings this week'),
-          h.span.class(css(web.takingsValue)).children('$4,820'),
+          h.span.class(css(web.takingsLabel)).children(screen.totalLabel),
+          h.span.class(css(web.takingsValue, blockChromeWeb.tabular)).children(v.total),
         ),
       h.div.class(css(web.chartFace)).children(
-        EXPLODED_DAYS.map((d, i) => {
-          const hue = EXPLODED_BAR_HUES[i % EXPLODED_BAR_HUES.length] ?? 'sky';
-          return h.div
+        screen.bars.map((d, i) =>
+          h.div
             .key(`day-${i}`)
             .class(css(web.dayCol))
             .children(
-              h.span
-                .class(css(web.dayBar))
-                .style({ height: `${d.value}%`, backgroundColor: hueColors[hue].fill }),
-              h.span.class(css(web.dayLabel)).children(d.day),
-            );
-        }),
+              h.span.class(css(web.dayBar)).style({ height: `${v.heights[i] ?? 0}%` }),
+              h.span.class(css(web.dayLabel)).children(d.label),
+            ),
+        ),
       ),
       h.ul.class(css(web.paymentsFace)).children(
-        EXPLODED_PAYMENTS.map((p) =>
+        screen.items.map((item) =>
           h.li
-            .key(p.who)
+            .key(item.id)
             .class(css(web.paymentItem))
             .children(
               h.span
                 .class(css(web.paymentWho))
                 .children(
-                  h.span.class(css(web.paymentName)).children(p.who),
-                  h.span.class(css(web.paymentWhat)).children(p.what),
+                  h.span.class(css(web.paymentName)).children(item.who),
+                  h.span.class(css(web.paymentWhat)).children(item.what),
                 ),
-              h.span.class(css(web.paymentAmt, blockChromeWeb.tabular)).children(p.amount),
+              h.span
+                .class(css(web.paymentAmt, blockChromeWeb.tabular))
+                .children(v.amount(item.amount)),
             ),
         ),
       ),
-      h.div
-        .class(css(web.noticeFace))
-        .children(Icon(h, { icon: Check, size: 14 }), 'Deposit of $30 received from A. Mistry'),
+      h.div.class(css(web.noticeFace)).children(Icon(h, { icon: Check, size: 14 }), screen.notice),
     ];
 
-    const layerEls = EXPLODED_LAYERS.map((layer, i) =>
+    const layerEls = p.layers.map((layer, i) =>
       h.div
         .key(`layer-${i}`)
         .attr('data-layer', String(i))
@@ -127,27 +122,43 @@ const Control = Html.component(blockExplodedViewSpec).make({
         ),
     );
 
+    const header = h.header
+      .class(css(web.header))
+      .children(
+        h.h2.attr('id', SECTION).class(css(blockChrome.title)).children(p.title),
+        p.subtitle === '' ? '' : h.p.class(css(blockChrome.subtitle)).children(p.subtitle),
+      );
+    if (p.status !== 'ready' || v.isEmpty) {
+      return h.section
+        .attr('aria-labelledby', SECTION)
+        .attr('aria-busy', p.status === 'loading' ? 'true' : 'false')
+        .class(css(blockChrome.card), p.className)
+        .children(
+          header,
+          StatusBody(h, {
+            status: p.status,
+            errorMessage: p.errorMessage,
+            retry: p.canRetry ? Message.Retried() : undefined,
+            empty: p.empty,
+            isEmpty: v.isEmpty,
+            labels: words,
+            rows: 6,
+            ready: () => h.div.key('none'),
+          }),
+        );
+    }
+
     return h.section
       .attr('aria-labelledby', SECTION)
-      .class(css(blockChrome.card))
+      .class(css(blockChrome.card), p.className)
       .onMount(explodedFocusWhen({ token: model.focusToken, selector: model.focusSelector }))
       .children(
-        h.header
-          .class(css(web.header))
-          .children(
-            h.h2
-              .attr('id', SECTION)
-              .class(css(blockChrome.title))
-              .children('Inside the takings screen'),
-            h.p
-              .class(css(blockChrome.subtitle))
-              .children('Scroll the frame to take the screen apart, layer by layer.'),
-          ),
+        header,
         h.div
           .attrs({
             tabindex: '0',
             role: 'region',
-            'aria-label': 'Exploded view. Scroll to move through the story.',
+            'aria-label': words.frame,
             'aria-describedby': LIVE,
           })
           .class(css(web.frame))
@@ -176,10 +187,10 @@ const Control = Html.component(blockExplodedViewSpec).make({
               ` ${current.text}`,
             ),
           h.div
-            .attrs({ role: 'group', 'aria-label': 'Jump to a step' })
+            .attrs({ role: 'group', 'aria-label': words.jump })
             .class(css(web.stepBar))
             .children(
-              ...EXPLODED_STEPS.map((s, i) =>
+              ...p.steps.map((s, i) =>
                 Button(h, {
                   variant: i === model.step ? 'secondary' : 'ghost',
                   size: 'sm',
@@ -192,13 +203,13 @@ const Control = Html.component(blockExplodedViewSpec).make({
                   .on('keydown', ({ key }: { readonly key: string }) => {
                     let msg: typeof Message.Type | undefined;
                     if (key === 'ArrowRight' || key === 'ArrowDown') {
-                      msg = goToStep(Math.min(EXPLODED_STEPS.length - 1, i + 1));
+                      msg = goToStep(Math.min(v.lastStep, i + 1));
                     } else if (key === 'ArrowLeft' || key === 'ArrowUp') {
                       msg = goToStep(Math.max(0, i - 1));
                     } else if (key === 'Home') {
                       msg = goToStep(0);
                     } else if (key === 'End') {
-                      msg = goToStep(EXPLODED_STEPS.length - 1);
+                      msg = goToStep(v.lastStep);
                     }
                     return msg;
                   })
@@ -207,17 +218,21 @@ const Control = Html.component(blockExplodedViewSpec).make({
             ),
           h.ul
             .class(css(blockChromeWeb.srOnly))
-            .children(
-              ...EXPLODED_LAYERS.map((l) => h.li.key(l.name).children(`${l.name}: ${l.blurb}`)),
-            ),
+            .children(...p.layers.map((l) => h.li.key(l.name).children(`${l.name}: ${l.blurb}`))),
         ),
       );
   },
 });
 
-export function BlockExplodedView<M>(h: Html.H<M>, options: BlockExplodedViewOptions = {}) {
+/**
+ * A screen taken apart layer by layer as the frame scrolls: it tilts, its
+ * layers spread and each is named, then it closes again. The step bar jumps
+ * through the story; each step has a caption.
+ */
+export function BlockExplodedView<M>(h: Html.H<M>, options: BlockExplodedViewOptions<M>) {
   return Control(h, {
-    key: options.key,
-    props: options.className === undefined ? {} : { className: options.className },
+    ...(options.key === undefined ? {} : { key: options.key }),
+    props: blockExplodedViewProps(options),
+    onEmit: blockExplodedViewEmit(options),
   });
 }

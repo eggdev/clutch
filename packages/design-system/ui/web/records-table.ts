@@ -61,7 +61,7 @@ export const RecordsTable = <M>(h: Html.H<M>, options: RecordsTableOptions<M>) =
       ),
       h.select
         .attr('aria-label', labels.filterBy)
-        .class(cls(s.control, recordsTableWeb.focus))
+        .class(cls(s.control, recordsTableWeb.focus, recordsTableWeb.target))
         .on('change', ({ value }) => (isFilter(value) ? options.onFilter?.(value) : undefined))
         .children(
           (['all', ...recordStrengths] as const).map((value) =>
@@ -136,12 +136,14 @@ export const RecordsTable = <M>(h: Html.H<M>, options: RecordsTableOptions<M>) =
                       .children(
                         options.onSelect === undefined
                           ? null
-                          : h.input
-                              .attr('type', 'checkbox')
-                              .attr('aria-label', fillLabel(labels.selectRow, { name: row.name }))
-                              .attr('checked', isSelected ? 'checked' : undefined)
-                              .class(cls(recordsTableWeb.checkbox))
-                              .on('change', ({ checked }) => options.onSelect?.(row.id, checked)),
+                          : h.label.class(cls(recordsTableWeb.checkTarget)).children(
+                              h.input
+                                .attr('type', 'checkbox')
+                                .attr('aria-label', fillLabel(labels.selectRow, { name: row.name }))
+                                .attr('checked', isSelected ? 'checked' : undefined)
+                                .class(cls(recordsTableWeb.checkbox))
+                                .on('change', ({ checked }) => options.onSelect?.(row.id, checked)),
+                            ),
                         row.name,
                       ),
                     cell().children(
@@ -161,9 +163,11 @@ export const RecordsTable = <M>(h: Html.H<M>, options: RecordsTableOptions<M>) =
                   .attr('colspan', String(columns.length))
                   .class(cls(s.cell, s.muted))
                   .children(
-                    fillLabel(rows.length === 1 ? labels.countOne : labels.count, {
-                      count: rows.length,
-                    }),
+                    loading
+                      ? ''
+                      : fillLabel(rows.length === 1 ? labels.countOne : labels.count, {
+                          count: rows.length,
+                        }),
                   ),
               ),
             ),

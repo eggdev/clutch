@@ -39,6 +39,8 @@ test('native records and comparison tables expose plan and feature text', () =>
         const play = yield* Play.make(Root, {});
         yield* TestHost.settle;
         yield* play.expect(Locator.text('Aurora Scoops, Reykjavik')).toExist();
+        expect(play.root.text()).toContain('The records could not load. Check your connection.');
+        expect(play.root.text()).not.toContain('0 records');
         expect(play.root.text()).toContain('Enterprise');
         expect(play.root.text()).toContain('Unlimited projects');
       }),

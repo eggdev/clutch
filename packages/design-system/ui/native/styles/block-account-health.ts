@@ -2,6 +2,13 @@
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
 import type { NativePalette } from '@repo/design-system/ui/native-tokens';
 
+/** The native style of `accountStatusDot`: `view` and `text` at rest, then each state. */
+export const accountStatusDot = (t: NativePalette) =>
+  ({
+    good: { view: { backgroundColor: t.successFg }, text: {} },
+    watch: { view: { backgroundColor: t.warningFg }, text: {} },
+    risk: { view: { backgroundColor: t.errorFg }, text: {} },
+  }) as const;
 /** The native style of `blockAccountHealth`: `view` and `text` at rest, then each state. */
 export const blockAccountHealth = (t: NativePalette) =>
   ({

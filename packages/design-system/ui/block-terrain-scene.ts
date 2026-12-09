@@ -1,5 +1,6 @@
-import { DAY_SHORT, hourLabel, isOpen } from '@repo/design-system/ui/block-activity-terrain-data';
-import type { Figure } from '@repo/design-system/ui/block-activity-terrain-data';
+import { isOpenAt } from '@repo/design-system/ui/block-activity-terrain-data';
+import type { OpenHours } from '@repo/design-system/ui/block-activity-terrain-data';
+import { converter, parse } from 'culori';
 
 /**
  * The 3D scene of the activity terrain, with no host in it: a pinhole camera,
@@ -38,9 +39,12 @@ const DIST = 60;
 
 // Color ------------------------------------------------------------------------
 
-const hexRgb = (value: string): RGB => {
-  const n = Number.parseInt(value.slice(1), 16);
-  return [Math.floor(n / 65_536) % 256, Math.floor(n / 256) % 256, n % 256];
+const toRgb = converter('rgb');
+/** Any CSS color the host resolved, as 0–255 channels; black when it does not parse. */
+const rgbOf = (value: string): RGB => {
+  const parsed = parse(value);
+  const c = parsed === undefined ? undefined : toRgb(parsed);
+  return c === undefined ? [0, 0, 0] : [c.r * 255, c.g * 255, c.b * 255];
 };
 const mixRgb = (a: RGB, b: RGB, t: number): RGB => [
   lerp(a[0], b[0], t),
@@ -53,14 +57,14 @@ const shade = (c: RGB, f: number): RGB => [
   clamp(c[2] * f, 0, 255),
 ];
 
-/** The showcase's data palette, fewer to more: green, cyan, blue, lavender, pink. */
-export const HEAT_HEX = ['#5dd39a', '#12c8dd', '#6eb6ff', '#a99cff', '#fb8cc6'] as const;
-const HEAT_STOPS: ReadonlyArray<RGB> = HEAT_HEX.map(hexRgb);
-
-function ramp(t: number): RGB {
-  const x = clamp(t, 0, 1) * (HEAT_STOPS.length - 1);
-  const i = Math.min(HEAT_STOPS.length - 2, Math.floor(x));
-  return mixRgb(HEAT_STOPS[i] ?? [0, 0, 0], HEAT_STOPS[i + 1] ?? [0, 0, 0], x - i);
+/** The color `t` of the way along the stops, fewer to more. */
+function ramp(stops: ReadonlyArray<RGB>, t: number): RGB {
+  if (stops.length < 2) {
+    return stops[0] ?? [0, 0, 0];
+  }
+  const x = clamp(t, 0, 1) * (stops.length - 1);
+  const i = Math.min(stops.length - 2, Math.floor(x));
+  return mixRgb(stops[i] ?? [0, 0, 0], stops[i + 1] ?? [0, 0, 0], x - i);
 }
 
 export const rgba = (c: RGB) =>
@@ -112,26 +116,16 @@ type Cell = {
   readonly color: RGB;
 };
 
-const cellCache = new Map<string, ReadonlyArray<Cell>>();
-function cellsOf(figure: Figure): ReadonlyArray<Cell> {
-  const cached = cellCache.get(figure.id);
-  if (cached !== undefined) {
-    return cached;
-  }
+function cellsOf(input: SceneInput, stops: ReadonlyArray<RGB>): ReadonlyArray<Cell> {
   const out: Array<Cell> = [];
-  for (const [day, row] of figure.grid.entries()) {
+  for (const [day, row] of input.counts.entries()) {
     for (const [hour, value] of row.entries()) {
-      if (isOpen(day, hour)) {
-        out.push({
-          day,
-          hour,
-          n: value / figure.max,
-          color: ramp((value / figure.max) ** 0.8),
-        });
+      if (isOpenAt(input.open, day, hour)) {
+        const n = value / input.max;
+        out.push({ day, hour, n, color: ramp(stops, n ** 0.8) });
       }
     }
   }
-  cellCache.set(figure.id, out);
   return out;
 }
 
@@ -204,8 +198,25 @@ export function parseCell(cell: string): { readonly day: number; readonly hour: 
 
 // The scene ---------------------------------------------------------------------
 
+/** The colors and axis words of a drawn scene; hit testing needs none of them. */
+export type ScenePaint = {
+  /** CSS colors of the scale, fewer to more. */
+  readonly stops: ReadonlyArray<string>;
+  /** What the other columns dim toward when the view is flown in: the surface. */
+  readonly dimTo: string;
+  /** Short day names, Monday first. */
+  readonly days: ReadonlyArray<string>;
+  /** The axis name of an hour. */
+  readonly hour: (hour: number) => string;
+};
+
 export type SceneInput = {
-  readonly figure: Figure;
+  /** Counts by day, Monday first, and hour. */
+  readonly counts: ReadonlyArray<ReadonlyArray<number>>;
+  /** The largest count, the height of the tallest column. */
+  readonly max: number;
+  readonly open: OpenHours;
+  readonly paint?: ScenePaint | undefined;
   readonly view: View;
   /** 0 for the terrain, 1 for the heatmap, between while it flattens. */
   readonly flat: number;
@@ -236,18 +247,36 @@ export type Scene = {
   readonly labels: ReadonlyArray<SceneLabel>;
 };
 
-/** What the columns dim toward when the view is flown in. */
-const DIM_TO: RGB = [16, 17, 20];
+/** The axis labels at the foot of the grid: the days and a few hours. */
+function axisLabels(
+  project: ReturnType<typeof makeProjector>,
+  paint: ScenePaint | undefined,
+): ReadonlyArray<SceneLabel> {
+  if (paint === undefined) {
+    return [];
+  }
+  const labels: Array<SceneLabel> = [];
+  for (const [day, text] of paint.days.entries()) {
+    const p = project(worldX(-1.4), 0, worldZ(day));
+    labels.push({ text, x: p.sx, y: p.sy, anchor: 'end' });
+  }
+  for (const hour of [0, 6, 12, 18, 23]) {
+    const p = project(worldX(hour), 0, worldZ(6) + 1.9);
+    labels.push({ text: paint.hour(hour), x: p.sx, y: p.sy, anchor: 'middle' });
+  }
+  return labels;
+}
 
 export function terrainScene(input: SceneInput): Scene {
-  const { figure, view, flat, width, height, cell, dim } = input;
+  const { view, flat, width, height, cell, dim, paint } = input;
+  const dimTo = rgbOf(paint?.dimTo ?? '#000');
   const unit = Math.min(width / 29, height / 13.5);
   const project = makeProjector(view, width / 2, height / 2 + 4, unit);
   const normals = FACES.map((f) => rotate(f.n[0], f.n[1], f.n[2], view.yaw, view.pitch));
   const sel = parseCell(cell);
 
   // Far columns first.
-  const order = cellsOf(figure)
+  const order = cellsOf(input, (paint?.stops ?? []).map(rgbOf))
     .map((c) => ({ c, z: project(worldX(c.hour), 0, worldZ(c.day)).depth }))
     .toSorted((a, b) => a.z - b.z);
 
@@ -261,7 +290,7 @@ export function terrainScene(input: SceneInput): Scene {
     const isSel = sel !== null && sel.day === c.day && sel.hour === c.hour;
     const key = cellKey(c.day, c.hour);
     const polys: Array<Poly> = [];
-    const base = dim && !isSel ? mixRgb(c.color, DIM_TO, 0.74) : c.color;
+    const base = dim && !isSel ? mixRgb(c.color, dimTo, 0.74) : c.color;
     for (const [fi, face] of FACES.entries()) {
       const n = normals[fi] ?? face.n;
       if ((fi > 0 && top < 0.03) || n[2] <= 0.001) {
@@ -281,17 +310,7 @@ export function terrainScene(input: SceneInput): Scene {
     hits.push({ day: c.day, hour: c.hour, polys });
   }
 
-  // Axis labels at the foot of the grid.
-  const labels: Array<SceneLabel> = [];
-  for (const [day, text] of DAY_SHORT.entries()) {
-    const p = project(worldX(-1.4), 0, worldZ(day));
-    labels.push({ text, x: p.sx, y: p.sy, anchor: 'end' });
-  }
-  for (const hour of [0, 6, 12, 18, 23]) {
-    const p = project(worldX(hour), 0, worldZ(6) + 1.9);
-    labels.push({ text: hourLabel(hour), x: p.sx, y: p.sy, anchor: 'middle' });
-  }
-  return { faces, outlines, hits, labels };
+  return { faces, outlines, hits, labels: axisLabels(project, paint) };
 }
 
 /** The column under a point: the nearest one wins, as it is drawn last. */
