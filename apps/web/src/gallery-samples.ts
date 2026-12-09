@@ -23,7 +23,6 @@ import {
 } from '@repo/design-system/ui/web/card';
 import { ColorSwatch, ColorPalette } from '@repo/design-system/ui/web/color-swatch';
 import { Empty } from '@repo/design-system/ui/web/empty';
-import { EmptyState } from '@repo/design-system/ui/web/empty-state';
 import { Icon } from '@repo/design-system/ui/web/icon';
 import { Input } from '@repo/design-system/ui/web/input';
 import { SectionHeader } from '@repo/design-system/ui/web/section-header';
@@ -43,6 +42,7 @@ import { galleryClipboard } from '@/src/gallery-clipboard';
 import { galleryCombobox } from '@/src/gallery-combobox';
 import { galleryDisclosures } from '@/src/gallery-disclosures';
 import { galleryDrawer } from '@/src/gallery-drawer';
+import { emptyStates } from '@/src/gallery-empty-states';
 import { galleryFields } from '@/src/gallery-fields';
 import { galleryGauge } from '@/src/gallery-gauge';
 import { galleryIconButton } from '@/src/gallery-icon-button';
@@ -311,23 +311,7 @@ export function gallerySamples<M>(
         }),
       ),
     'empty-state': () =>
-      h.div.class(stylex.props(layout.empty).className).children(
-        EmptyState(h, {
-          title: 'No files yet',
-          icon: Icon(h, { icon: galleryIcons.emptyState, size: 24 }),
-          description: 'Upload a file to get started.',
-          action: Button(h, { label: 'Upload', small: true, onPress: press }),
-        }),
-        EmptyState(h, { title: 'Nothing here', description: 'This list has no items.' }),
-        EmptyState(h, {
-          tone: 'error',
-          headingLevel: 3,
-          title: 'Files did not load',
-          icon: Icon(h, { icon: galleryIcons.error, size: 24 }),
-          description: 'The connection dropped. Your files are safe.',
-          action: Button(h, { label: 'Retry', variant: 'outline', small: true, onPress: press }),
-        }),
-      ),
+      h.div.class(stylex.props(layout.empty).className).children(...emptyStates(h, press)),
     'section-header': () =>
       h.div.class(stylex.props(layout.section).className).children(
         SectionHeader(h, {
