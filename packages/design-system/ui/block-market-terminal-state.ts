@@ -1,4 +1,10 @@
-import { blockStatusProps, count, statusProps } from '@repo/design-system/ui/block-analytics';
+import {
+  blockStatusProps,
+  count,
+  fill,
+  statusProps,
+  withLabels,
+} from '@repo/design-system/ui/block-analytics';
 import {
   MARKET_MIN_WINDOW,
   MARKET_RANGES,
@@ -9,6 +15,7 @@ import {
   sharesError,
 } from '@repo/design-system/ui/block-market-terminal-format';
 import type { MarketRow } from '@repo/design-system/ui/block-market-terminal-format';
+import { marketTerminalLabels } from '@repo/design-system/ui/block-market-terminal-options';
 import type { BlockMarketTerminalOptions } from '@repo/design-system/ui/block-market-terminal-options';
 import { Schema } from 'effect';
 import { Component, UiSchema } from 'effect/ui';
@@ -84,6 +91,8 @@ export const blockMarketTerminalSpec = {
     live: Schema.Boolean,
     defaultSymbol: Schema.String,
     maxShares: Schema.Number,
+    pendingOrder: Schema.Boolean,
+    notice: Schema.String,
     ...blockStatusProps,
   }),
   model: Schema.Struct({
@@ -143,7 +152,7 @@ function computeOrderSummary(
   model: typeof blockMarketTerminalSpec.model.Type,
   price: number,
 ) {
-  const sErr = sharesError(model.shares, props.maxShares, count(props.locale)(props.maxShares));
+  const sErr = sharesError(model.shares, props.maxShares);
   const lErr = model.kind === 'limit' ? limitError(model.limit) : null;
   const valid = sErr === null && lErr === null;
   let unit = price;
@@ -220,15 +229,16 @@ const blockMarketTerminalStateRaw = {
     TypedLimit: ($, { value }) => $.evolve({ limit: value }),
     Placed: ($) => {
       const m = $.model;
+      const words = withLabels(marketTerminalLabels, $.props.labels);
       const { valid } = computeOrderSummary($.props, m, 0);
-      if (!valid) {
+      if (!valid || $.props.pendingOrder) {
         return $.model;
       }
       const side = m.side === 'sell' ? 'sell' : 'buy';
       const kind = m.kind === 'limit' ? 'limit' : 'market';
       const shares = Number(m.shares);
       return $.evolve({
-        notice: `${side === 'buy' ? 'Buy' : 'Sell'} order for ${shares} ${m.symbol} sent.`,
+        notice: fill(words.sent, { side: words[side], shares: String(shares), symbol: m.symbol }),
       }).emit(
         BlockMarketTerminalEvents.OrderPlaced({
           symbol: m.symbol,
@@ -299,7 +309,9 @@ export function blockMarketTerminalView(props: Props, model: BlockMarketTerminal
   const priceMin = loPrice - padPrice;
   const priceMax = hiPrice + padPrice;
   const priceTicks = nicePriceTicks(priceMin, priceMax);
+  const words = withLabels(marketTerminalLabels, props.labels);
   const { sErr, lErr, valid, total } = computeOrderSummary(props, model, price);
+  const max = count(props.locale)(props.maxShares);
 
   return {
     book,
@@ -318,11 +330,14 @@ export function blockMarketTerminalView(props: Props, model: BlockMarketTerminal
     priceMin,
     priceMax,
     priceTicks,
-    sErr,
-    lErr,
+    labels: words,
+    sErr: sErr === null ? null : fill(words[sErr], { max }),
+    lErr: lErr === null ? null : words[lErr],
     valid,
     total,
     isEmpty: props.instruments.length === 0,
+    /** The caller's announcement, or the ticket's own. */
+    notice: props.notice === '' ? model.notice : props.notice,
   };
 }
 
@@ -335,6 +350,8 @@ export const blockMarketTerminalProps = <M>(options: BlockMarketTerminalOptions<
   live: options.live,
   defaultSymbol: options.defaultSymbol ?? '',
   maxShares: options.maxShares ?? 100_000,
+  pendingOrder: options.pendingOrder === true,
+  notice: options.notice ?? '',
   ...statusProps(options),
 });
 

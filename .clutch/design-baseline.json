@@ -486,9 +486,6 @@
     "packages/design-system/ui/web/block-magic-link.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/block-magic-link.meta.ts": 1 }
     },
-    "packages/design-system/ui/web/block-market-terminal.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/block-market-terminal.meta.ts": 1 }
-    },
     "packages/design-system/ui/web/block-mcp-servers.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/block-mcp-servers.meta.ts": 1 }
     },
@@ -1706,32 +1703,6 @@
         "blockMagicLinkWeb.submitBtn.marginTop `0.9375rem`": 1,
         "blockMagicLinkWeb.suggestBtn.textUnderlineOffset `4px`": 1,
         "blockMagicLinkWeb.title.letterSpacing `-0.015em`": 1
-      }
-    },
-    "packages/design-system/ui/web/internal/block-market-terminal.stylex.ts": {
-      "design-system/stylex-tokens": {
-        "blockMarketTerminalWeb.bigPrice.fontSize `1.875rem`": 1,
-        "blockMarketTerminalWeb.bigPrice.lineHeight `2.25rem`": 1,
-        "blockMarketTerminalWeb.bodyGrid.gridTemplateColumns `minmax(0, 1fr) 19rem`": 1,
-        "blockMarketTerminalWeb.candleSvg.height `20rem`": 1,
-        "blockMarketTerminalWeb.errText.marginTop `-8px`": 1,
-        "blockMarketTerminalWeb.fieldCol.gap `6px`": 1,
-        "blockMarketTerminalWeb.liveDot.height `6px`": 1,
-        "blockMarketTerminalWeb.liveDot.width `6px`": 1,
-        "blockMarketTerminalWeb.livePill.gap `10px`": 1,
-        "blockMarketTerminalWeb.livePill.paddingLeft `14px`": 1,
-        "blockMarketTerminalWeb.maDot.height `10px`": 1,
-        "blockMarketTerminalWeb.maDot.width `10px`": 1,
-        "blockMarketTerminalWeb.maPill.gap `10px`": 1,
-        "blockMarketTerminalWeb.orderItem.paddingBlock `10px`": 1,
-        "blockMarketTerminalWeb.orderStatus.paddingBlock `2px`": 1,
-        "blockMarketTerminalWeb.statCol.gap `2px`": 1,
-        "blockMarketTerminalWeb.watchBtn.gridTemplateColumns `minmax(0, 1fr) 4rem auto`": 1,
-        "blockMarketTerminalWeb.watchBtn.paddingBlock `10px`": 1,
-        "blockMarketTerminalWeb.watchList.marginInline `-12px`": 1,
-        "blockMarketTerminalWeb.watchPill.paddingBlock `2px`": 1,
-        "blockMarketTerminalWeb.watchPill.paddingInline `6px`": 1,
-        "blockMarketTerminalWeb.watchRight.gap `2px`": 1
       }
     },
     "packages/design-system/ui/web/internal/block-mcp-servers.stylex.ts": {

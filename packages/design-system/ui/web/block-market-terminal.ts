@@ -1,10 +1,9 @@
-import { withLabels } from '@repo/design-system/ui/block-analytics';
+import { fill } from '@repo/design-system/ui/block-analytics';
 import {
   MARKET_MIN_WINDOW,
   MARKET_RANGES,
   marketFormats,
 } from '@repo/design-system/ui/block-market-terminal-format';
-import { marketTerminalLabels } from '@repo/design-system/ui/block-market-terminal-options';
 import type { BlockMarketTerminalOptions } from '@repo/design-system/ui/block-market-terminal-options';
 import {
   BlockMarketTerminalMessage as Message,
@@ -68,6 +67,8 @@ const Control = Html.component(blockMarketTerminalSpec).make({
       valid,
       total,
       isEmpty,
+      notice,
+      labels: words,
     } = blockMarketTerminalView(p, model);
 
     const tone = up ? UP : DOWN;
@@ -112,14 +113,14 @@ const Control = Html.component(blockMarketTerminalSpec).make({
         .attr('aria-busy', p.status === 'loading' ? 'true' : 'false')
         .class(css(blockChrome.card), p.className)
         .children(
-          h.h2.attr('id', titleId).class(css(blockChromeWeb.srOnly)).children('Market'),
+          h.h2.attr('id', titleId).class(css(blockChromeWeb.srOnly)).children(words.title),
           StatusBody(h, {
             status: p.status,
             errorMessage: p.errorMessage,
             retry: p.canRetry ? Message.Retried() : undefined,
             empty: p.empty,
             isEmpty,
-            labels: withLabels(marketTerminalLabels, p.labels),
+            labels: words,
             rows: 8,
             ready: () => h.div.key('none'),
           }),
@@ -149,17 +150,19 @@ const Control = Html.component(blockMarketTerminalSpec).make({
                 .class(css(web.changeText))
                 .style({ color: tone })
                 .children(
-                  h.span.class(css(blockChromeWeb.srOnly)).children(up ? 'Up ' : 'Down '),
-                  `${f.change(change)} (${f.pct(pct)}) today`,
+                  h.span
+                    .class(css(blockChromeWeb.srOnly))
+                    .children(`${up ? words.up : words.down} `),
+                  fill(words.today, { change: f.change(change), pct: f.pct(pct) }),
                 ),
             ),
             h.div
               .class(css(web.statsRow))
               .children(
-                stat('Open', f.money(day.open)),
-                stat('High', f.money(day.high)),
-                stat('Low', f.money(day.low)),
-                stat('Volume', f.volume(day.volume)),
+                stat(words.open, f.money(day.open)),
+                stat(words.high, f.money(day.high)),
+                stat(words.low, f.money(day.low)),
+                stat(words.volume, f.volume(day.volume)),
               ),
           ),
           h.div.class(css(web.livePill)).children(
@@ -167,23 +170,23 @@ const Control = Html.component(blockMarketTerminalSpec).make({
               .attr('aria-hidden', 'true')
               .class(css(web.liveDot))
               .style(p.live ? { background: UP } : {}),
-            'Live',
+            words.live,
             Switch(h, {
               key: 'market-live',
               checked: p.live,
               onCheckedChange: (on) => Message.Lived({ on }),
-              attrs: { 'aria-label': 'Live prices' },
+              attrs: { 'aria-label': words.livePrices },
             }),
           ),
         ),
-        h.p.attr('role', 'status').class(css(blockChromeWeb.srOnly)).children(model.notice),
+        h.p.attr('role', 'status').class(css(blockChromeWeb.srOnly)).children(notice),
         h.div.class(css(web.bodyGrid)).children(
           h.div.class(css(web.chartPane)).children(
             h.div.class(css(web.toolbar)).children(
               marketPillPicker(
                 h,
-                'Range',
-                MARKET_RANGES.map(([value]) => ({ value, label: value })),
+                words.range,
+                MARKET_RANGES.map(([value]) => ({ value, label: words[value] })),
                 activeRange,
                 (value) => {
                   const found = MARKET_RANGES.find(([v]) => v === value);
@@ -191,16 +194,16 @@ const Control = Html.component(blockMarketTerminalSpec).make({
                 },
               ),
               h.div.class(css(web.toolbarRight)).children(
-                maPill('10 day average', model.ma10, MA10, '10'),
-                maPill('40 day average', model.ma40, MA40, '40'),
+                maPill(words.average10, model.ma10, MA10, '10'),
+                maPill(words.average40, model.ma40, MA40, '40'),
                 Button(h, {
                   variant: 'ghost',
                   size: 'icon',
                   disabled: model.win <= MARKET_MIN_WINDOW,
                   onPress: Message.Zoomed({ factor: 0.7, anchor: 0.5 }),
                 })
-                  .key('Zoom in')
-                  .attr('aria-label', 'Zoom in')
+                  .key('zoom-in')
+                  .attr('aria-label', words.zoomIn)
                   .children(Icon(h, { icon: ZoomIn, size: 16 })),
                 Button(h, {
                   variant: 'ghost',
@@ -208,8 +211,8 @@ const Control = Html.component(blockMarketTerminalSpec).make({
                   disabled: model.win >= days,
                   onPress: Message.Zoomed({ factor: 1 / 0.7, anchor: 0.5 }),
                 })
-                  .key('Zoom out')
-                  .attr('aria-label', 'Zoom out')
+                  .key('zoom-out')
+                  .attr('aria-label', words.zoomOut)
                   .children(Icon(h, { icon: ZoomOut, size: 16 })),
               ),
             ),
@@ -219,23 +222,23 @@ const Control = Html.component(blockMarketTerminalSpec).make({
               .children(
                 h.span.class(css(web.readoutFg)).children(f.monthDay(read.date)),
                 h.span.children(
-                  'Open ',
+                  `${words.open} `,
                   h.span.class(css(web.readoutFg)).children(f.money(read.open)),
                 ),
                 h.span.children(
-                  'High ',
+                  `${words.high} `,
                   h.span.class(css(web.readoutFg)).children(f.money(read.high)),
                 ),
                 h.span.children(
-                  'Low ',
+                  `${words.low} `,
                   h.span.class(css(web.readoutFg)).children(f.money(read.low)),
                 ),
                 h.span.children(
-                  'Close ',
+                  `${words.close} `,
                   h.span.class(css(web.readoutFg)).children(f.money(read.close)),
                 ),
                 h.span.children(
-                  'Volume ',
+                  `${words.volume} `,
                   h.span.class(css(web.readoutFg)).children(f.volume(read.volume)),
                 ),
                 h.span.style({ color: readPct >= 0 ? UP : DOWN }).children(f.pct(readPct)),
@@ -244,10 +247,7 @@ const Control = Html.component(blockMarketTerminalSpec).make({
               .class(css(web.chartBox))
               .attr('tabindex', '0')
               .attr('role', 'application')
-              .attr(
-                'aria-label',
-                `Candlestick chart for ${book.id}. Left and right arrows move along the candles, plus and minus zoom, page up and page down pan, zero resets.`,
-              )
+              .attr('aria-label', `${fill(words.chart, { symbol: book.id })}. ${words.chartKeys}`)
               .onMount(marketChartInteract({ shown: rows.length, start }))
               .children(
                 renderCandlestickSvg(h, {
@@ -263,10 +263,12 @@ const Control = Html.component(blockMarketTerminalSpec).make({
               ),
           ),
           h.div.class(css(web.aside)).children(
-            h.h3.class(css(web.sectionHeading)).children('Watchlist'),
+            h.h3.class(css(web.sectionHeading)).children(words.watchlist),
             h.ul
               .class(css(web.watchList))
-              .children(p.instruments.map((b) => renderWatchlistRow(h, b, b.id === book.id, f))),
+              .children(
+                p.instruments.map((b) => renderWatchlistRow(h, b, b.id === book.id, f, words)),
+              ),
             ...renderOrderTicket(h, {
               symbol: book.id,
               side: model.side,
@@ -279,7 +281,9 @@ const Control = Html.component(blockMarketTerminalSpec).make({
               valid,
               total,
               orders: p.orders,
+              pending: p.pendingOrder,
               f,
+              words,
             }),
           ),
         ),
