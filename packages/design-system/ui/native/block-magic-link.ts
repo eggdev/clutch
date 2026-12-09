@@ -8,6 +8,7 @@ import {
   blockMagicLinkSpec,
   blockMagicLinkState,
   magicLinkLabels,
+  magicLinkView,
 } from '@repo/design-system/ui/block-magic-link-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
 import { Alert } from '@repo/design-system/ui/native/alert';
@@ -99,7 +100,7 @@ const Control = Native.component({ ...blockMagicLinkSpec, reads: nativeThemeRead
       loading = false,
     ) => h.view.key(key).children(Button(h, { variant: 'outline', icon, label, loading, onPress }));
 
-    const { error } = model;
+    const { copyWord, error, serverError } = magicLinkView(model, props, l);
     const hasError = error !== null;
     const hasSuggestion = model.suggestion !== null;
 
@@ -219,14 +220,14 @@ const Control = Native.component({ ...blockMagicLinkSpec, reads: nativeThemeRead
             return h.view.style({ minHeight: 20 });
           })(),
         ),
-        props.error === ''
+        serverError === ''
           ? null
           : h.view.style({ marginTop: 8 }).children(
               Alert(h, {
                 variant: 'destructive',
                 size: 'sm',
                 icon: CircleAlert,
-                description: props.error,
+                description: serverError,
               }),
             ),
         h.view.style({ marginTop: 14 }).children(
@@ -251,14 +252,11 @@ const Control = Native.component({ ...blockMagicLinkSpec, reads: nativeThemeRead
               .children(`${l.legalLead} ${l.terms} ${l.and} ${l.privacy}.`),
       );
 
-    const copyBtn = () => {
-      if (model.copied === 'idle') {
-        return outlineBtn('copy', l.copySubject, Copy, Message.CopyPressed());
-      }
-      return model.copied === 'copied'
-        ? outlineBtn('copy', l.copied, CircleCheck, Message.CopyPressed())
-        : outlineBtn('copy', l.copyFailed, CircleX, Message.CopyPressed());
-    };
+    const copyIcon = { idle: Copy, copied: CircleCheck, failed: CircleX }[model.copied];
+    const sentActions = [
+      props.hasOpenMail ? outlineBtn('mail', l.openMail, MailOpen, Message.OpenedMail()) : null,
+      props.subject === '' ? null : outlineBtn('copy', copyWord, copyIcon, Message.CopyPressed()),
+    ].filter((node) => node !== null);
 
     const sentView = h.view
       .key('sent')
@@ -271,12 +269,22 @@ const Control = Native.component({ ...blockMagicLinkSpec, reads: nativeThemeRead
         h.text
           .style({ ...ledeText, marginTop: 4, textAlign: 'center' })
           .children(`${l.sentLede} ${props.sentTo ?? ''}. ${l.sentLedeEnd}`),
-        h.view
-          .style({ gap: 8, marginTop: 20 })
-          .children(
-            outlineBtn('mail', l.openMail, MailOpen, Message.OpenedMail()),
-            props.subject === '' ? null : copyBtn(),
-          ),
+        sentActions.length === 0
+          ? null
+          : h.view.style({ gap: 8, marginTop: 20 }).children(...sentActions),
+        serverError === ''
+          ? null
+          : h.view
+              .key('sent-error')
+              .style({ marginTop: 16 })
+              .children(
+                Alert(h, {
+                  variant: 'destructive',
+                  size: 'sm',
+                  icon: CircleAlert,
+                  description: serverError,
+                }),
+              ),
         props.notice === ''
           ? undefined
           : h.text
@@ -299,39 +307,24 @@ const Control = Native.component({ ...blockMagicLinkSpec, reads: nativeThemeRead
             gap: 12,
           })
           .children(
-            Pressable(h, {
+            Button(h, {
+              variant: 'link',
+              label: l.changeEmail,
               onPress: Message.ChangedEmail(),
-              props: { pressedStyle: { opacity: 0.7 } },
-            })
-              .prop('accessible', true)
-              .prop('accessibilityRole', 'button')
-              .prop('accessibilityLabel', l.changeEmail)
-              .style({ minHeight: nativeMetrics.spacing * 11, justifyContent: 'center' })
-              .children(
-                h.text
-                  .style({ ...ledeText, color: theme.fg, fontWeight: '600' })
-                  .children(l.changeEmail),
-              ),
+            }),
             props.resendInSeconds > 0
               ? h.text
                   .key('wait')
                   .style({ ...ledeText, fontVariant: ['tabular-nums'] })
                   .children(`${l.resendIn} ${props.resendInSeconds} ${l.seconds}`)
-              : Pressable(h, {
-                  onPress: Message.ResentLink(),
-                  props: { pressedStyle: { opacity: 0.7 } },
-                })
-                  .key('resend')
-                  .prop('accessible', true)
-                  .prop('accessibilityRole', 'button')
-                  .prop('accessibilityLabel', l.resend)
-                  .prop('accessibilityState', { busy: props.pending === 'resend' })
-                  .style({ minHeight: nativeMetrics.spacing * 11, justifyContent: 'center' })
-                  .children(
-                    h.text
-                      .style({ ...ledeText, color: theme.fg, fontWeight: '600' })
-                      .children(l.resend),
-                  ),
+              : h.view.key('resend').children(
+                  Button(h, {
+                    variant: 'link',
+                    label: l.resend,
+                    loading: props.pending === 'resend',
+                    onPress: Message.ResentLink(),
+                  }),
+                ),
           ),
       );
 
@@ -382,7 +375,9 @@ const Control = Native.component({ ...blockMagicLinkSpec, reads: nativeThemeRead
 export function BlockMagicLink<M>(h: ThemedH<M>, options: BlockMagicLinkOptions<M> = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: blockMagicLinkProps(options),
+    props: blockMagicLinkProps(options, {
+      labels: { keepTyped: '? Tap the button again to keep what you typed.' },
+    }),
     onEmit: blockMagicLinkEmit(options),
   });
 }

@@ -161,6 +161,9 @@ export const blockMagicLinkWeb = stylex.create({
     width: 'calc(var(--spacing) * 24)',
     height: 'calc(var(--spacing) * 18)',
   },
+  sentAlert: {
+    marginTop: space[4],
+  },
   notice: {
     margin: 0,
     marginTop: space[4],

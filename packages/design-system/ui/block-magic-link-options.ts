@@ -16,6 +16,7 @@ export const blockMagicLinkLabels = {
   and: 'and the',
   privacy: 'privacy notice',
   didYouMean: 'Did you mean',
+  /** On native, defaults to `'? Tap the button again to keep what you typed.'`. */
   keepTyped: '? Press Enter again to keep what you typed.',
   sentTitle: 'Check your inbox',
   sentLede: 'We sent a sign-in link to',
@@ -23,7 +24,7 @@ export const blockMagicLinkLabels = {
   openMail: 'Open your mail app',
   copySubject: 'Copy the subject',
   copied: 'Copied',
-  copyFailed: 'Copy failed',
+  copyFailed: 'Copy failed. Try again.',
   changeEmail: 'Use a different email',
   resend: 'Resend link',
   resendIn: 'Resend in',
@@ -52,7 +53,7 @@ export type BlockMagicLinkOptions<M> = {
   readonly legal?: { readonly termsHref: string; readonly privacyHref: string } | undefined;
   /** Seconds until another link can be sent; the caller counts them down. Default 0. */
   readonly resendInSeconds?: number | undefined;
-  /** The server refused the address, in the user's words. */
+  /** The server refused the address or resend, in the user's words. */
   readonly error?: string | undefined;
   /** What the server did, such as sending the link again. */
   readonly notice?: string | undefined;
@@ -70,6 +71,6 @@ export type BlockMagicLinkOptions<M> = {
   readonly onWorkAccount?: (() => M | undefined) | undefined;
   readonly onSso?: (() => M | undefined) | undefined;
   readonly onCopySubject?: (() => M | undefined) | undefined;
-  /** Native: open the mail app. Web links to `mailto:` itself. */
+  /** Native: open the mail app. Left out on native, the button hides. Web links to `mailto:` itself. */
   readonly onOpenMail?: (() => M | undefined) | undefined;
 };

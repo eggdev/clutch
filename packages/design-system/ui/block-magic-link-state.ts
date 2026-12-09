@@ -131,6 +131,7 @@ export const blockMagicLinkSpec = {
     notice: Schema.String,
     pending: Schema.String,
     done: Schema.Boolean,
+    hasOpenMail: Schema.Boolean,
     labels: Schema.Record(Schema.String, Schema.String),
     writeText: Schema.optional(ClipboardWriter),
   }),
@@ -142,7 +143,8 @@ export const blockMagicLinkSpec = {
     suggestionFor: Schema.NullOr(Schema.String),
     copied: Schema.Literals(['idle', 'copied', 'failed']),
     copyGeneration: Schema.Number,
-    focusSeq: Schema.Number,
+    /** The address whose server refusal is current; null hides a refusal from an earlier step. */
+    lastSubmitted: Schema.NullOr(Schema.String),
   }),
   message: Message,
   events: blockMagicLinkEvents,
@@ -193,7 +195,7 @@ const update = definition.update({
     }
     return busy($.props)
       ? $.model
-      : $.evolve({ email, suggestion: null, error: null, focusSeq: $.model.focusSeq + 1 }).emit(
+      : $.evolve({ email, suggestion: null, error: null, lastSubmitted: email }).emit(
           Events.Submit({ email }),
         );
   },
@@ -210,20 +212,25 @@ const update = definition.update({
     $.props.resendInSeconds > 0 || busy($.props)
       ? $.model
       : $.emit(Events.Resend({ email: $.props.sentTo ?? $.model.email })),
-  ChangedEmail: ($) =>
-    $.evolve({ copied: 'idle', focusSeq: $.model.focusSeq + 1 }).emit(Events.ChangeEmail()),
+  ChangedEmail: ($) => $.evolve({ copied: 'idle', lastSubmitted: null }).emit(Events.ChangeEmail()),
   CopyPressed: ($) =>
     $.run(copySubject.make({ value: $.props.subject, writeText: $.props.writeText })),
-  Copied: ($, { ok }) =>
-    $.evolve({
+  Copied: ($, { ok }) => {
+    const next = $.evolve({
       copied: ok ? 'copied' : 'failed',
       copyGeneration: $.model.copyGeneration + 1,
-    }).emit(Events.CopySubject()),
+    });
+    return ok ? next.emit(Events.CopySubject()) : next;
+  },
   CopyReset: ($, { generation }) =>
     generation === $.model.copyGeneration ? $.evolve({ copied: 'idle' }) : $.model,
   OpenedMail: ($) => $.emit(Events.OpenMail()),
-  UsedWorkAccount: ($) => (busy($.props) ? $.model : $.emit(Events.WorkAccount())),
-  UsedSso: ($) => (busy($.props) ? $.model : $.emit(Events.Sso())),
+  UsedWorkAccount: ($) =>
+    busy($.props)
+      ? $.model
+      : $.evolve({ lastSubmitted: $.model.email.trim() }).emit(Events.WorkAccount()),
+  UsedSso: ($) =>
+    busy($.props) ? $.model : $.evolve({ lastSubmitted: $.model.email.trim() }).emit(Events.Sso()),
 });
 
 export const blockMagicLinkState = {
@@ -234,7 +241,7 @@ export const blockMagicLinkState = {
     suggestionFor: null,
     copied: 'idle',
     copyGeneration: 0,
-    focusSeq: 0,
+    lastSubmitted: '',
   })),
   update: ($: Update, message: typeof Message.Type) => update($, message),
   /** "Copied" goes back a moment later; a newer copy restarts the wait. */
@@ -251,21 +258,29 @@ export const blockMagicLinkState = {
 /** What `BlockMagicLink(h, options)` hands the component as props. */
 export const blockMagicLinkProps = <M>(
   options: BlockMagicLinkOptions<M>,
-  writeText = options.writeText,
-): Props => ({
-  ...(options.className === undefined ? {} : { className: options.className }),
-  ...(options.sentTo === undefined ? {} : { sentTo: options.sentTo }),
-  subject: options.subject ?? '',
-  termsHref: options.legal?.termsHref ?? '',
-  privacyHref: options.legal?.privacyHref ?? '',
-  resendInSeconds: options.resendInSeconds ?? 0,
-  error: options.error ?? '',
-  notice: options.notice ?? '',
-  pending: options.pending ?? '',
-  done: options.done === true,
-  labels: withLabels(blockMagicLinkLabels, options.labels),
-  ...(writeText === undefined ? {} : { writeText }),
-});
+  defaults: {
+    readonly writeText?: BlockMagicLinkOptions<M>['writeText'];
+    readonly labels?: Partial<BlockMagicLinkLabels>;
+    readonly hasOpenMail?: boolean;
+  } = {},
+): Props => {
+  const writeText = options.writeText ?? defaults.writeText;
+  return {
+    ...(options.className === undefined ? {} : { className: options.className }),
+    ...(options.sentTo === undefined ? {} : { sentTo: options.sentTo }),
+    subject: options.subject ?? '',
+    termsHref: options.legal?.termsHref ?? '',
+    privacyHref: options.legal?.privacyHref ?? '',
+    resendInSeconds: options.resendInSeconds ?? 0,
+    error: options.error ?? '',
+    notice: options.notice ?? '',
+    pending: options.pending ?? '',
+    done: options.done === true,
+    hasOpenMail: defaults.hasOpenMail ?? options.onOpenMail !== undefined,
+    labels: withLabels(blockMagicLinkLabels, { ...defaults.labels, ...options.labels }),
+    ...(writeText === undefined ? {} : { writeText }),
+  };
+};
 
 /** The options' callbacks, bound to the component's events. */
 export const blockMagicLinkEmit = <M>(options: BlockMagicLinkOptions<M>) => ({
@@ -278,11 +293,25 @@ export const blockMagicLinkEmit = <M>(options: BlockMagicLinkOptions<M>) => ({
   OpenMail: () => options.onOpenMail?.(),
 });
 
-/** The copy button's word, and the device check on the address. The server's refusal is its own alert. */
-export function magicLinkView(model: BlockMagicLinkModel, l: BlockMagicLinkLabels) {
+/** The copy button's word, the device check, the active server refusal, and the active step. */
+export function magicLinkView(model: BlockMagicLinkModel, props: Props, l: BlockMagicLinkLabels) {
   let copyWord = l.copySubject;
   if (model.copied !== 'idle') {
     copyWord = model.copied === 'copied' ? l.copied : l.copyFailed;
   }
-  return { copyWord, error: model.error };
+  let serverError = '';
+  if (
+    props.error !== '' &&
+    props.pending === '' &&
+    (props.sentTo !== undefined || model.email.trim() === model.lastSubmitted)
+  ) {
+    serverError = props.error;
+  }
+  let step = 'ask';
+  if (props.done) {
+    step = 'done';
+  } else if (props.sentTo !== undefined) {
+    step = `sent:${props.sentTo}`;
+  }
+  return { copyWord, error: model.error, serverError, step };
 }

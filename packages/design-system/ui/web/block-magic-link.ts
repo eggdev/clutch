@@ -107,7 +107,7 @@ const Control = Html.component(blockMagicLinkSpec).make({
     const legal = (label: string, href: string) =>
       h.a.attr('href', href).class(css(web.legalLink, blockChromeWeb.hoverInk)).children(label);
 
-    const { copyWord, error } = magicLinkView(model, l);
+    const { copyWord, error, serverError, step } = magicLinkView(model, props, l);
     const hasSuggestion = model.suggestion !== null;
     const hasError = error !== null;
     const inputId = h.id('magic-link-email');
@@ -185,13 +185,13 @@ const Control = Html.component(blockMagicLinkSpec).make({
             .attr('role', msgRole)
             .children(hasError ? error : (detailNode ?? '')),
         ),
-        props.error === ''
+        serverError === ''
           ? ''
           : Alert(h, {
               variant: 'destructive',
               size: 'sm',
               icon: CircleAlert,
-              description: props.error,
+              description: serverError,
             }),
         Button(h, {
           variant: 'primary',
@@ -265,6 +265,15 @@ const Control = Html.component(blockMagicLinkSpec).make({
                 h.span.attr('aria-live', 'polite').children(copyWord),
               ),
         ),
+        serverError === ''
+          ? ''
+          : Alert(h, {
+              variant: 'destructive',
+              size: 'sm',
+              icon: CircleAlert,
+              description: serverError,
+              className: css(web.sentAlert),
+            }).key('sent-error'),
         props.notice === ''
           ? ''
           : h.p.key('notice').class(css(web.notice)).attr('role', 'status').children(props.notice),
@@ -296,7 +305,7 @@ const Control = Html.component(blockMagicLinkSpec).make({
     return h.section
       .class(css(web.card), props.className)
       .attr('aria-labelledby', titleId)
-      .onMount(magicLinkFocusTitle({ seq: model.focusSeq }))
+      .onMount(magicLinkFocusTitle({ step }))
       .children(props.done ? doneView : sentOrAsk);
   },
 });
@@ -309,7 +318,7 @@ const Control = Html.component(blockMagicLinkSpec).make({
 export function BlockMagicLink<M>(h: Html.H<M>, options: BlockMagicLinkOptions<M> = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: blockMagicLinkProps(options, options.writeText ?? writeWebClipboard),
+    props: blockMagicLinkProps(options, { writeText: writeWebClipboard }),
     onEmit: blockMagicLinkEmit(options),
   });
 }
