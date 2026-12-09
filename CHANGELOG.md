@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.31.0 (2026-12-09)
+
+### Features
+
+- feat(design-system): give TextArea a monospace face
+
 ## 2.30.0 (2026-12-09)
 
 ### Features
