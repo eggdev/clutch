@@ -1,3 +1,6 @@
+import { dataColors, withAlpha } from '@repo/design-system/ui/block-colors';
+import type { DataSlot } from '@repo/design-system/ui/block-colors';
+import { nativeTokens } from '@repo/design-system/ui/native-tokens';
 import type { IconOptions } from '@repo/design-system/ui/options';
 import { Effect, Stream } from 'effect';
 import { Subscription } from 'effect/ui';
@@ -27,7 +30,7 @@ export const tokenize = (text: string): ReadonlyArray<string> => text.match(/\S+
 export const revealed = (tokens: ReadonlyArray<string>, count: number): string =>
   tokens.slice(0, Math.max(0, count)).join('');
 
-/** Data colors that have no token: the dot, the tile and the bar of a person, app or category. */
+/** The data color of a person, an app or a category: the dot, the tile and the bar. */
 export type Tone = 'blue' | 'green' | 'orange' | 'violet' | 'pink' | 'lilac' | 'amber';
 
 export type ToneColors = {
@@ -37,14 +40,30 @@ export type ToneColors = {
   readonly dim: string;
 };
 
+/** The categorical slot of theme.css that each tone reads, and its strength. `lilac` is violet's ink. */
+export const toneSlot: Readonly<Record<Tone, readonly [DataSlot, 'fill' | 'ink']>> = {
+  blue: [1, 'fill'],
+  green: [9, 'fill'],
+  orange: [6, 'fill'],
+  violet: [4, 'fill'],
+  pink: [8, 'fill'],
+  lilac: [4, 'ink'],
+  amber: [2, 'fill'],
+};
+
+const tone = ([slot, strength]: readonly [DataSlot, 'fill' | 'ink']): ToneColors => {
+  const solid = dataColors(slot)[strength];
+  return { solid, dim: withAlpha(solid, 0.3) };
+};
+
 export const toneColors: Readonly<Record<Tone, ToneColors>> = {
-  blue: { solid: '#51a2ff', dim: '#51a2ff4d' },
-  green: { solid: '#05df72', dim: '#05df724d' },
-  orange: { solid: '#ff8904', dim: '#ff89044d' },
-  violet: { solid: '#a684ff', dim: '#a684ff4d' },
-  pink: { solid: '#fb64b6', dim: '#fb64b64d' },
-  lilac: { solid: '#c4b4ff', dim: '#c4b4ff4d' },
-  amber: { solid: '#ffb900', dim: '#ffb9004d' },
+  blue: tone(toneSlot.blue),
+  green: tone(toneSlot.green),
+  orange: tone(toneSlot.orange),
+  violet: tone(toneSlot.violet),
+  pink: tone(toneSlot.pink),
+  lilac: tone(toneSlot.lilac),
+  amber: tone(toneSlot.amber),
 };
 
 export type App = {
@@ -87,6 +106,7 @@ export const beatSubscription = <M>(
   active &&
   Subscription.make(name, key, () => Stream.fromEffect(Effect.sleep(ms)).pipe(Stream.as(beat)));
 
-/** The ink of an app tile's icon (black at 70%) and its hairline ring (white at 10%). */
-export const tileInk = '#000000b3';
-export const tileRing = '#ffffff1a';
+/** The ink of an app tile's icon: the `on-data` role. */
+export const tileInk = nativeTokens.dark.onData;
+/** The hairline ring inside an app tile, on web: private to the tile in theme.css. */
+export const tileRing = 'var(--data-tile-ring)';

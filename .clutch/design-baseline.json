@@ -351,6 +351,396 @@
     "packages/design-system/ui/web/bar-chart.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/bar-chart.meta.ts": 1 }
     },
+    "packages/design-system/ui/web/block-account-health.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-account-health.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-activity-feed.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-activity-feed.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-activity-terrain.ts": {
+      "design-system/missing-meta": {
+        "packages/design-system/ui/block-activity-terrain.meta.ts": 1
+      }
+    },
+    "packages/design-system/ui/web/block-agent-approvals.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-agent-approvals.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-agent-builder.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-agent-builder.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-agent-gallery.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-agent-gallery.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-agent-memory.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-agent-memory.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-agent-orchestrator.ts": {
+      "design-system/missing-meta": {
+        "packages/design-system/ui/block-agent-orchestrator.meta.ts": 1
+      }
+    },
+    "packages/design-system/ui/web/block-agent-routines.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-agent-routines.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-agent-run.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-agent-run.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-agent-tasks.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-agent-tasks.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-ai-answer.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-ai-answer.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-ai-chat.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-ai-chat.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-ai-composer.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-ai-composer.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-ai-feature-launch.ts": {
+      "design-system/missing-meta": {
+        "packages/design-system/ui/block-ai-feature-launch.meta.ts": 1
+      }
+    },
+    "packages/design-system/ui/web/block-ai-inline-edit.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-ai-inline-edit.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-ai-insight-card.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-ai-insight-card.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-ai-search-bar.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-ai-search-bar.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-ai-setup-wizard.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-ai-setup-wizard.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-ai-side-panel.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-ai-side-panel.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-api-keys.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-api-keys.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-availability-picker.ts": {
+      "design-system/missing-meta": {
+        "packages/design-system/ui/block-availability-picker.meta.ts": 1
+      }
+    },
+    "packages/design-system/ui/web/block-billing-overview.ts": {
+      "design-system/missing-meta": {
+        "packages/design-system/ui/block-billing-overview.meta.ts": 1
+      }
+    },
+    "packages/design-system/ui/web/block-budget-variance.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-budget-variance.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-call-insights.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-call-insights.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-cancel-flow.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-cancel-flow.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-cart-drawer.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-cart-drawer.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-catch-up.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-catch-up.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-checkout-live.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-checkout-live.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-checkout-summary.ts": {
+      "design-system/missing-meta": {
+        "packages/design-system/ui/block-checkout-summary.meta.ts": 1
+      }
+    },
+    "packages/design-system/ui/web/block-choropleth-explorer.ts": {
+      "design-system/missing-meta": {
+        "packages/design-system/ui/block-choropleth-explorer.meta.ts": 1
+      }
+    },
+    "packages/design-system/ui/web/block-cohort-retention.ts": {
+      "design-system/missing-meta": {
+        "packages/design-system/ui/block-cohort-retention.meta.ts": 1
+      }
+    },
+    "packages/design-system/ui/web/block-connected-scatter.ts": {
+      "design-system/missing-meta": {
+        "packages/design-system/ui/block-connected-scatter.meta.ts": 1
+      }
+    },
+    "packages/design-system/ui/web/block-credit-topup.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-credit-topup.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-customer-galaxy.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-customer-galaxy.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-cycle-progress.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-cycle-progress.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-delivery-tracker.ts": {
+      "design-system/missing-meta": {
+        "packages/design-system/ui/block-delivery-tracker.meta.ts": 1
+      }
+    },
+    "packages/design-system/ui/web/block-document-extract.ts": {
+      "design-system/missing-meta": {
+        "packages/design-system/ui/block-document-extract.meta.ts": 1
+      }
+    },
+    "packages/design-system/ui/web/block-domain-verify.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-domain-verify.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-env-variables.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-env-variables.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-eval-suite.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-eval-suite.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-exploded-view.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-exploded-view.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-feature-voting.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-feature-voting.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-feedback-board.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-feedback-board.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-gantt-timeline.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-gantt-timeline.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-goal-tracker.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-goal-tracker.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-help-center.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-help-center.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-horizon-chart.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-horizon-chart.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-inbox-triage.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-inbox-triage.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-integrations.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-integrations.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-invite-people.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-invite-people.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-invoice-studio.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-invoice-studio.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-issue-tracker.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-issue-tracker.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-journey-flow.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-journey-flow.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-kanban-board.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-kanban-board.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-knowledge-base.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-knowledge-base.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-kpi-drilldown.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-kpi-drilldown.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-layout-morph.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-layout-morph.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-lead-scoring.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-lead-scoring.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-line-replay.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-line-replay.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-login.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-login.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-magic-link.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-magic-link.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-market-terminal.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-market-terminal.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-mcp-servers.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-mcp-servers.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-media-player.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-media-player.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-metric-explorer.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-metric-explorer.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-metrics-dashboard.ts": {
+      "design-system/missing-meta": {
+        "packages/design-system/ui/block-metrics-dashboard.meta.ts": 1
+      }
+    },
+    "packages/design-system/ui/web/block-model-arena.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-model-arena.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-model-picker.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-model-picker.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-mrr-waterfall.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-mrr-waterfall.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-multi-step-form.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-multi-step-form.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-onboarding-illustration.ts": {
+      "design-system/missing-meta": {
+        "packages/design-system/ui/block-onboarding-illustration.meta.ts": 1
+      }
+    },
+    "packages/design-system/ui/web/block-onboarding-survey.ts": {
+      "design-system/missing-meta": {
+        "packages/design-system/ui/block-onboarding-survey.meta.ts": 1
+      }
+    },
+    "packages/design-system/ui/web/block-pivot-builder.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-pivot-builder.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-pricing-calculator.ts": {
+      "design-system/missing-meta": {
+        "packages/design-system/ui/block-pricing-calculator.meta.ts": 1
+      }
+    },
+    "packages/design-system/ui/web/block-priority-badges.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-priority-badges.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-product-detail.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-product-detail.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-product-listing.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-product-listing.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-profile-page.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-profile-page.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-project-board.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-project-board.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-project-overview.ts": {
+      "design-system/missing-meta": {
+        "packages/design-system/ui/block-project-overview.meta.ts": 1
+      }
+    },
+    "packages/design-system/ui/web/block-prompt-studio.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-prompt-studio.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-range-picker.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-range-picker.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-release-readiness.ts": {
+      "design-system/missing-meta": {
+        "packages/design-system/ui/block-release-readiness.meta.ts": 1
+      }
+    },
+    "packages/design-system/ui/web/block-research-run.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-research-run.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-revenue-explorer.ts": {
+      "design-system/missing-meta": {
+        "packages/design-system/ui/block-revenue-explorer.meta.ts": 1
+      }
+    },
+    "packages/design-system/ui/web/block-revenue-globe.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-revenue-globe.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-roles-permissions.ts": {
+      "design-system/missing-meta": {
+        "packages/design-system/ui/block-roles-permissions.meta.ts": 1
+      }
+    },
+    "packages/design-system/ui/web/block-search-results.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-search-results.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-seat-manager.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-seat-manager.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-seat-map.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-seat-map.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-security-settings.ts": {
+      "design-system/missing-meta": {
+        "packages/design-system/ui/block-security-settings.meta.ts": 1
+      }
+    },
+    "packages/design-system/ui/web/block-selection-toolbar.ts": {
+      "design-system/missing-meta": {
+        "packages/design-system/ui/block-selection-toolbar.meta.ts": 1
+      }
+    },
+    "packages/design-system/ui/web/block-semantic-zoom.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-semantic-zoom.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-settings-command.ts": {
+      "design-system/missing-meta": {
+        "packages/design-system/ui/block-settings-command.meta.ts": 1
+      }
+    },
+    "packages/design-system/ui/web/block-settings-page.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-settings-page.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-sidebar.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-sidebar.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-small-multiples.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-small-multiples.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-smart-scheduler.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-smart-scheduler.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-spend-alert.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-spend-alert.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-support-conversation.ts": {
+      "design-system/missing-meta": {
+        "packages/design-system/ui/block-support-conversation.meta.ts": 1
+      }
+    },
+    "packages/design-system/ui/web/block-support-widget.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-support-widget.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-task-breakdown.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-task-breakdown.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-team-directory.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-team-directory.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-team-members.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-team-members.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-two-factor-setup.ts": {
+      "design-system/missing-meta": {
+        "packages/design-system/ui/block-two-factor-setup.meta.ts": 1
+      }
+    },
+    "packages/design-system/ui/web/block-uptime-status.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-uptime-status.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-usage-billing.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-usage-billing.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-usage-forecast.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-usage-forecast.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-usage-pricing.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-usage-pricing.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-wallet-card.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-wallet-card.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-webhook-tester.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-webhook-tester.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-webhooks.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-webhooks.meta.ts": 1 }
+    },
+    "packages/design-system/ui/web/block-week-calendar.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/block-week-calendar.meta.ts": 1 }
+    },
     "packages/design-system/ui/web/breadcrumb.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/breadcrumb.meta.ts": 1 }
     },
