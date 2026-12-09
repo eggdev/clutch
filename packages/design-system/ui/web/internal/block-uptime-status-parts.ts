@@ -1,7 +1,12 @@
 import { fill as fillIn } from '@repo/design-system/ui/block-analytics';
 import type { Status } from '@repo/design-system/ui/block-colors';
 import type { UptimeData } from '@repo/design-system/ui/block-uptime-status-dataset';
-import { clockAdd, responsePaths } from '@repo/design-system/ui/block-uptime-status-format';
+import {
+  averagedParts,
+  clockAdd,
+  midPoint,
+  responsePaths,
+} from '@repo/design-system/ui/block-uptime-status-format';
 import type { PlacedIncident } from '@repo/design-system/ui/block-uptime-status-format';
 import type { UptimeService } from '@repo/design-system/ui/block-uptime-status-options';
 import { BlockUptimeStatusMessage as Message } from '@repo/design-system/ui/block-uptime-status-state';
@@ -76,9 +81,9 @@ export function renderResponsePane(
       h.p
         .class(css(web.avgLine))
         .children(
-          `${fillIn(d.labels.averaged, { service: service.name })} `,
-          RollingNumber(h, { key: 'avg', text: d.count(avgMs) }),
-          ' ms over 24 hours.',
+          ...averagedParts(d.labels.averaged, service.name).map((part) =>
+            part === '{ms}' ? RollingNumber(h, { key: 'avg', text: d.count(avgMs) }) : part,
+          ),
         ),
       h.div.class(css(web.chartRow)).children(
         h.div
@@ -99,7 +104,7 @@ export function renderResponsePane(
             .attrs({
               role: 'application',
               tabindex: '0',
-              'aria-roledescription': 'response time chart',
+              'aria-roledescription': d.labels.chartRole,
               'aria-label': fillIn(d.labels.chartHelp, { service: service.name }),
             })
             .class(css(web.plot))
@@ -187,8 +192,8 @@ export function renderResponsePane(
               h.span
                 .key('t1')
                 .class(css(web.timeMid))
-                .style({ left: `${xOf(24)}%` })
-                .children(d.pointTime(Math.floor((series.length - 1) / 2)).clock),
+                .style({ left: `${xOf(midPoint(series.length))}%` })
+                .children(d.pointTime(midPoint(series.length)).clock),
               h.span
                 .key('t2')
                 .class(css(web.timeEnd))
@@ -261,7 +266,11 @@ export function renderIncidentsPane(
             .key('list')
             .children(
               h.h3.class(css(web.sectionHeading)).children(d.labels.incidents),
-              h.div.class(css(web.incList)).children(listed.map(listRow)),
+              listed.length === 0
+                ? h.p
+                    .class(css(web.detailEffect))
+                    .children(fillIn(d.labels.noIncidents, { days: String(d.days) }))
+                : h.div.class(css(web.incList)).children(listed.map(listRow)),
             )
         : h.div.key('detail').children(
             h.button
@@ -288,7 +297,12 @@ export function renderIncidentsPane(
                 detailRow(d.labels.service, d.serviceByIndex(opened.service).name),
                 detailRow(d.labels.date, d.incidentDateText(opened)),
                 detailRow(d.labels.started, opened.started),
-                detailRow(d.labels.resolved, clockAdd(opened.started, opened.minutes)),
+                detailRow(
+                  d.labels.resolved,
+                  opened.ongoing === true
+                    ? d.labels.ongoing
+                    : clockAdd(opened.started, opened.minutes),
+                ),
                 detailRow(d.labels.length, d.minutes(opened.minutes)),
                 detailRow(d.labels.statusWord, d.statusLabel[opened.status]),
               ),

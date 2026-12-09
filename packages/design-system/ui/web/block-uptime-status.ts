@@ -88,7 +88,7 @@ const Control = Html.component(blockUptimeStatusSpec).make({
         .attrs({
           role: 'application',
           tabindex: '0',
-          'aria-roledescription': 'daily status strip',
+          'aria-roledescription': labels.stripRole,
           'aria-label': fill(labels.stripHelp, {
             service: d.serviceByIndex(i).name,
             days: String(d.days),
@@ -206,21 +206,18 @@ const Control = Html.component(blockUptimeStatusSpec).make({
         ? `${d.serviceByIndex(barService).name}, ${d.longDay(d.dayDate(barDay))}: ${d.statusLabel[d.statusOn(barService, barDay)]}${activeBarIncident ? `, ${activeBarIncident.title}, ${fill(labels.minutesLong, { minutes: String(activeBarIncident.minutes) })}` : ''}.`
         : '';
 
-    const header = h.header
-      .class(css(web.header, analytics.header))
-      .children(
-        h.div
-          .class(css(web.headerLead, analytics.headerLead))
-          .children(
-            statusMark(h, v.headStatus, 20, web.headerMark),
-            h.div
-              .class(css(blockChrome.headerLead))
-              .children(
-                h.h2.attr('id', titleId).class(css(web.title)).children(v.headline),
-                p.subtitle !== '' && h.p.class(css(blockChrome.subtitle)).children(p.subtitle),
-              ),
-          ),
-      );
+    const header = h.header.class(css(web.header, analytics.header)).children(
+      h.div.class(css(web.headerLead, analytics.headerLead)).children(
+        ok && statusMark(h, v.headStatus, 20, web.headerMark),
+        h.div.class(css(blockChrome.headerLead)).children(
+          h.h2
+            .attr('id', titleId)
+            .class(css(web.title))
+            .children(ok ? v.headline : labels.title),
+          p.subtitle !== '' && h.p.class(css(blockChrome.subtitle)).children(p.subtitle),
+        ),
+      ),
+    );
     if (!ok) {
       return h.section
         .attr('aria-labelledby', titleId)

@@ -112,6 +112,11 @@ export function renderNativeIncidentsPane(
             .key('list')
             .children(
               h.text.style({ ...bodyText, fontWeight: '500' }).children(d.labels.incidents),
+              listed.length === 0
+                ? h.text
+                    .style(mutedText)
+                    .children(fill(d.labels.noIncidents, { days: String(d.days) }))
+                : null,
               ...listed.map(listRow),
             )
         : h.view
@@ -150,7 +155,12 @@ export function renderNativeIncidentsPane(
                   detailRow(d.labels.service, d.serviceByIndex(opened.service).name),
                   detailRow(d.labels.date, d.incidentDateText(opened)),
                   detailRow(d.labels.started, opened.started),
-                  detailRow(d.labels.resolved, clockAdd(opened.started, opened.minutes)),
+                  detailRow(
+                    d.labels.resolved,
+                    opened.ongoing === true
+                      ? d.labels.ongoing
+                      : clockAdd(opened.started, opened.minutes),
+                  ),
                   detailRow(d.labels.length, d.minutes(opened.minutes)),
                   detailRow(d.labels.statusWord, d.statusLabel[opened.status]),
                 ),

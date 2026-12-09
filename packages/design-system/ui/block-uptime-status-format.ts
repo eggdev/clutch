@@ -1,5 +1,15 @@
+import { fill as fillIn } from '@repo/design-system/ui/block-analytics';
 import type { UptimeIncident } from '@repo/design-system/ui/block-uptime-status-options';
 import { area, curveLinear, line } from 'd3-shape';
+
+/** The middle point of a series, where the chart's middle time sits. */
+export const midPoint = (length: number) => Math.floor((length - 1) / 2);
+
+/** The average line split around its `{ms}` slot, so the figure can roll on its own. */
+export const averagedParts = (template: string, service: string) =>
+  fillIn(template, { service })
+    .split(/(\{ms\})/u)
+    .filter((part) => part !== '');
 
 export const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
 

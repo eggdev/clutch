@@ -26,6 +26,8 @@ export type UptimeIncident = {
   /** Its start time of day, `HH:MM`. */
   readonly started: string;
   readonly effect: string;
+  /** Still open: it has no resolution time yet, and `minutes` counts so far. */
+  readonly ongoing?: boolean | undefined;
 };
 
 /**
@@ -56,6 +58,11 @@ export type BlockUptimeStatusLabels = BlockStatusLabels & {
   readonly length: string;
   readonly statusWord: string;
   readonly showInChart: string;
+  readonly title: string;
+  readonly ongoing: string;
+  readonly noIncidents: string;
+  readonly stripRole: string;
+  readonly chartRole: string;
 };
 
 export const uptimeStatusLabels: BlockUptimeStatusLabels = {
@@ -73,7 +80,7 @@ export const uptimeStatusLabels: BlockUptimeStatusLabels = {
   minutesShort: '{minutes} min',
   minutesLong: '{minutes} minutes',
   responseTime: 'Response time',
-  averaged: '{service} averaged',
+  averaged: '{service} averaged {ms} ms over 24 hours.',
   chartHelp: '{service} response time. Use the arrow keys to read each point.',
   incidents: 'Incidents',
   allIncidents: 'All incidents',
@@ -84,6 +91,11 @@ export const uptimeStatusLabels: BlockUptimeStatusLabels = {
   length: 'Length',
   statusWord: 'Status',
   showInChart: 'Show {service} in the chart',
+  title: 'Service status',
+  ongoing: 'Ongoing',
+  noIncidents: 'No incidents in the last {days} days.',
+  stripRole: 'daily status strip',
+  chartRole: 'response time chart',
 };
 
 /**

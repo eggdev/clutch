@@ -23,6 +23,7 @@ test('native uptime status takes a simulated outage and opens incident details',
 
       yield* play.fire(first(labelled(/^Simulated outage/u)), 'press');
       expect(play.root.text()).toContain('This is a simulation. No clinic is affected.');
+      expect(play.root.text()).toContain('Ongoing');
 
       yield* play.fire(first(labelled('All incidents')), 'press');
       expect(play.root.text()).toContain('Reminder texts sent late');
@@ -40,6 +41,8 @@ test('native uptime status shows loading, an error that retries and an empty sta
       expect(play.root.all(labelled('Loading')).length).toBe(1);
       expect(play.root.text()).toContain('Could not load the status. Try again.');
       expect(play.root.text()).toContain('No services yet');
+      expect(play.root.text()).toContain('Service status');
+      expect(play.root.text()).not.toContain('All 0 services good');
 
       yield* play.fire(labelled('Retry'), 'press');
       yield* wait(700);

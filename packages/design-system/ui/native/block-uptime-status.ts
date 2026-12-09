@@ -2,7 +2,7 @@ import { Pan, Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import { fill } from '@repo/design-system/ui/block-analytics';
 import type { Status } from '@repo/design-system/ui/block-colors';
-import { clamp } from '@repo/design-system/ui/block-uptime-status-format';
+import { averagedParts, clamp, midPoint } from '@repo/design-system/ui/block-uptime-status-format';
 import type { BlockUptimeStatusOptions } from '@repo/design-system/ui/block-uptime-status-options';
 import {
   BlockUptimeStatusMessage as Message,
@@ -182,7 +182,7 @@ const Control = Native.component({ ...blockUptimeStatusSpec, reads: nativeThemeR
       })
       .children(
         h.view.style({ flexDirection: 'row', alignItems: 'flex-start', gap: 10 }).children(
-          nativeStatusMark(h, v.headStatus, 20),
+          ok && nativeStatusMark(h, v.headStatus, 20),
           h.view.style({ flex: 1, minWidth: 0 }).children(
             h.text
               .prop('accessibilityRole', 'header')
@@ -193,7 +193,7 @@ const Control = Native.component({ ...blockUptimeStatusSpec, reads: nativeThemeR
                 fontWeight: '600',
                 color: theme.fg,
               })
-              .children(v.headline),
+              .children(ok ? v.headline : labels.title),
             p.subtitle !== '' && h.text.style(chrome.subtitle.text).children(p.subtitle),
           ),
         ),
@@ -252,9 +252,9 @@ const Control = Native.component({ ...blockUptimeStatusSpec, reads: nativeThemeR
           h.text
             .style(mutedText)
             .children(
-              `${fill(labels.averaged, { service: service.name })} `,
-              RollingNumber(h, { key: 'avg', text: d.count(avgMs) }),
-              ' ms over 24 hours.',
+              ...averagedParts(labels.averaged, service.name).map((part) =>
+                part === '{ms}' ? RollingNumber(h, { key: 'avg', text: d.count(avgMs) }) : part,
+              ),
             ),
           h.view.style({ flexDirection: 'row', gap: 8 }).children(
             h.view
@@ -303,9 +303,7 @@ const Control = Native.component({ ...blockUptimeStatusSpec, reads: nativeThemeR
                 .style({ flexDirection: 'row', justifyContent: 'space-between' })
                 .children(
                   h.text.style(smallMuted).children(d.pointTime(0).long),
-                  h.text
-                    .style(smallMuted)
-                    .children(d.pointTime(Math.floor((series.length - 1) / 2)).clock),
+                  h.text.style(smallMuted).children(d.pointTime(midPoint(series.length)).clock),
                   h.text.style(smallMuted).children(d.pointTime(series.length - 1).clock),
                 ),
             ),

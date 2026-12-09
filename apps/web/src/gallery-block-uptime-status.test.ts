@@ -1,5 +1,7 @@
 import { expect, test } from 'bun:test';
 
+import { uptimeOptions } from '@repo/application/ui/gallery-uptime-status';
+import { BlockUptimeStatus } from '@repo/design-system/ui/web/block-uptime-status';
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
 import { TestClock } from 'effect/testing';
@@ -48,6 +50,11 @@ test('web uptime status takes a simulated outage from its data and back', () =>
       expect(play.root.text()).toContain('Reminders averaged');
       expect(play.root.text()).toContain('99.89');
 
+      yield* play.click(button(/Simulated outage/u));
+      expect(play.root.text()).toContain('Ongoing');
+      expect(play.root.text()).not.toContain('13:58');
+      yield* play.click(button('All incidents'));
+
       yield* play.click(button('End simulation'));
       yield* wait(300);
       expect(play.root.text()).toContain('All 5 services good');
@@ -80,9 +87,30 @@ test('web uptime status shows loading, an error that retries and an empty state'
       expect(play.root.text()).toContain('Loading');
       expect(play.root.text()).toContain('Could not load the status. Try again.');
       expect(play.root.text()).toContain('No services yet');
+      expect(play.root.text()).toContain('Service status');
+      expect(play.root.text()).not.toContain('All 0 services good');
 
       yield* play.click(HtmlLocator.role('button', { name: 'Retry' }));
       yield* wait(700);
       expect(play.root.all(HtmlLocator.role('radiogroup')).length).toBe(2);
+    }),
+  ));
+
+/** Healthy services with no incidents in the window. */
+const Quiet = Html.component({
+  name: 'BlockUptimeStatusQuietTest',
+  model: Schema.Null,
+  message: UiSchema.TaggedEnum({}),
+}).make({
+  init: () => null,
+  update: {},
+  view: (h) => BlockUptimeStatus(h, { key: 'quiet', ...uptimeOptions(false), incidents: [] }),
+});
+
+test('web uptime status says when the window had no incidents', () =>
+  run(
+    Effect.gen(function* () {
+      const play = yield* HtmlPlay.make(Quiet, {});
+      expect(play.root.text()).toContain('No incidents in the last 90 days.');
     }),
   ));

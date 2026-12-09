@@ -111,6 +111,7 @@ const SIMULATED: SampleIncident = {
   minutes: 38,
   started: '13:20',
   effect: 'This is a simulation. No clinic is affected.',
+  ongoing: true,
 };
 
 function fitted(
