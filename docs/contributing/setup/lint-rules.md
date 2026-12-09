@@ -35,11 +35,14 @@ A class that names no role renders nothing, so the message names the nearest
 roles. A Tailwind default such as `bg-gray-500` or `text-sm` is compared by
 value, and any other class by name. Several close roles are all listed, and
 the message asks to choose by job. A role that theme.css marks
-`@deprecated use <role>` names its replacement. A test holds the rule to what
-Tailwind renders with the theme.
+`@deprecated use <role>` names its replacement. A class that reads a variable
+theme.css marks `@private <owner>`, such as `bg-(--sidebar-tint)`, fails
+outside `packages/design-system` and names the owner. A test holds the rule to
+what Tailwind renders with the theme.
 
 `repo-classes/raw-style-values` checks the literal values of `.style({…})`,
-`style:` and `StyleSheet.create` in `apps/` and `features/`. A raw color names
+`style:` and `StyleSheet.create` in `apps/` and `features/`. A read of a
+private variable names its owner. A raw color names
 the role within the merge threshold of
 [Styling](../architecture/styling.md#theme-roles), and a raw number names the
 `nativeMetrics` token equal to it. [`tools/style-tokens.ts`](../../../tools/style-tokens.ts)

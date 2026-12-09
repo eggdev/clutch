@@ -30,7 +30,7 @@ const nativeOnlyColors = [
   'drawer-scrim',
 ];
 const camel = (name: string) =>
-  name.replaceAll(/-([a-z])/gu, (_, letter: string) => letter.toUpperCase());
+  name.replaceAll(/-([a-z\d])/gu, (_, letter: string) => letter.toUpperCase());
 const value = (name: string) => {
   const raw = source.match(new RegExp(`--${name}:\\s*([^;]+);`, 'u'))?.[1];
   if (!raw) {

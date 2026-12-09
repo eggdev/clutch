@@ -52,10 +52,10 @@ Live samples are at `/gallery` in development.
 
 ## Rules for the whole inventory
 
-- **Template inventory stays in the repository, outside the system.** Product code never imports it. It is every `block-*` and `ix-*` module, and nothing else.
-- **Every other module is in the system**, the showcase modules too: `advanced-*`, `aicss-*`, `studio-*` and the novelty set.
+- **Template inventory stays in the repository, outside the system.** Product code never imports it. It is every `ix-*` module, and nothing else.
+- **Every other module is in the system**, the blocks and the showcase modules too: `block-*`, `advanced-*`, `aicss-*`, `studio-*` and the novelty set.
 - **The losing side of a duplicate** below stays in the system when it is not an `ix-*` module. Product code still never picks it.
-- **`block-*` modules are finished reference screens with sample data.** Read one before you design a screen, then build it from the system.
+- **A `block-*` module is a whole screen or panel built from the system.** It takes its data as props and reports each intent as an event. A block that still holds its own sample data is mid-conversion: read it as a reference, and never import it until its meta lands.
 - **A job that only an `ix-*` module does** needs a design proposal, such as a tree view or a reorderable list. The proposal brings a component into the system.
 - **A specialty component** below may be used when its job comes up. Read its options file first, because these have no topic file.
 - **A novelty component** is for marketing pages and demos. Never use it in the workspace.
