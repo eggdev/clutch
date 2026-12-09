@@ -65,11 +65,13 @@ test('web budget variance asks for a period, loads, then shows its figures', () 
     Effect.gen(function* () {
       const play = yield* HtmlPlay.make(Demo, {});
       expect(play.root.all(team('Operations, \\$93\\.4K of \\$101\\.0K')).length).toBe(1);
+      const statuses = play.root.all(HtmlLocator.role('status')).length;
 
       yield* play.click(first(HtmlLocator.role('radio', { name: 'Quarter' })));
       expect(play.root.text()).toContain('Fernhill operating spend, July to October 2026');
       expect(play.root.query(team('Operations,'))).toBeUndefined();
-      expect(play.root.all(HtmlLocator.role('status')).length).toBe(2);
+      // The live block now shows its loading status too.
+      expect(play.root.all(HtmlLocator.role('status')).length).toBe(statuses + 1);
 
       yield* wait(700);
       expect(play.root.all(team('Operations, \\$394\\.5K of \\$404\\.0K')).length).toBe(1);
