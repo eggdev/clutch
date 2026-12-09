@@ -73,10 +73,11 @@ export const blockIssueTrackerWeb = stylex.create({
     color: color.fgMuted,
     textDecorationLine: 'line-through',
   },
-  // A long or translated status wraps inside its cap, so the title keeps its room.
+  // A long or translated status wraps at its spaces inside the cap, so the title keeps its room.
   statusCell: {
+    minWidth: space[12],
     maxWidth: 'calc(var(--spacing) * 24)',
-    overflowWrap: 'anywhere',
+    overflowWrap: 'break-word',
     paddingBlock: space[2],
     paddingInlineEnd: space[2],
     textAlign: 'end',

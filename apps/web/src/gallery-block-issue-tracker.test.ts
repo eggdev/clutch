@@ -22,6 +22,19 @@ const Demo = Html.component({
   view: (h) => galleryBlockIssueTracker(h)['block-issue-tracker'](),
 });
 
+/** A primary click with modifier keys, as the browser sends it. */
+const clickWith = (keys: { readonly ctrl?: boolean }) => ({
+  button: 0,
+  x: 0,
+  y: 0,
+  shift: false,
+  ctrl: keys.ctrl ?? false,
+  alt: false,
+  meta: false,
+  pointerId: 1,
+  pointerType: 'mouse' as const,
+});
+
 const run = <A>(body: Effect.Effect<A, unknown, Scope.Scope | TestHost.TestHost>) =>
   Effect.runPromise(
     Effect.scoped(body).pipe(Effect.provide(Layer.mergeAll(TestHost.layer(), TestClock.layer()))),
@@ -39,8 +52,29 @@ test('web issue tracker lists the issues and opens one on press', () =>
       yield* play.expect(HtmlLocator.role('img', { name: 'Assigned to Maya Chen' })).toExist();
       expect(play.root.text()).toContain('Unassigned');
 
-      yield* play.click(HtmlLocator.role('button', { name: 'Fix sidebar scroll on mobile' }));
+      const link = HtmlLocator.role('link', { name: 'Fix sidebar scroll on mobile' });
+      expect(play.root.get(link).attrs?.['href']).toBe('#issue-ENG-141');
+      yield* play.fire(link, 'click', clickWith({ ctrl: true }));
+      yield* play.expectIgnored();
+      expect(play.root.text()).not.toContain('Opened ENG-141');
+      yield* play.fire(link, 'click', clickWith({}));
       expect(play.root.text()).toContain('Opened ENG-141');
+    }),
+  ));
+
+test('web issue tracker offers Create issue when the cycle is empty', () =>
+  run(
+    Effect.gen(function* () {
+      const play = yield* HtmlPlay.make(Demo, {});
+      expect(play.root.text()).toContain('No issues in this cycle yet.');
+      yield* play.click(HtmlLocator.role('button', { name: 'Create issue' }));
+      yield* TestClock.adjust('700 millis');
+      yield* TestHost.settle;
+      expect(play.root.text()).not.toContain('No issues in this cycle yet.');
+      expect(
+        Locator.all(play.root.container, HtmlLocator.role('table', { name: 'Cycle 24 issues' }))
+          .length,
+      ).toBe(2);
     }),
   ));
 
