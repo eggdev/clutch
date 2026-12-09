@@ -483,6 +483,17 @@ repository and PR number. Each entry requires `repository`, `pr`, `max` and a
 nonblank `reason`. CI supplies the repository and `SCOPE_PR`; other PRs retain
 the `pr_size.max` budget for added lines. The exception changes only the line budget, not other scope checks.
 
+A `pr_size.path_limits` entry sets the maximum of a PR whose every changed file
+matches one of its `paths` globs. Each entry requires `max`, `paths` and a
+nonblank `reason`. A file that the count skips, such as the tracker, a lockfile
+or a `pr_size.exclude` glob, matches any entry. One file outside the globs gives
+the PR the `pr_size.max` budget again, and an exception for the PR wins over
+both. This repository allows 4,000 added lines for a bundle of design-system
+conversion blocks. Such a PR changes only files under `packages/design-system/`
+and `docs/design/`, and the gallery files of `apps/web/src`, `apps/native/src`
+and `packages/application/ui`. Its changeset, its issue and the friction log
+count as part of the bundle.
+
 <!-- kickoff: The globs of the project's payment and billing code, as the paths of the billing rule in .clutch/risk.yaml. Leave the list empty when the product bills nothing. -->
 
 <!-- kickoff: The globs of the project's deploy config, infrastructure code and secret handling, as the paths of the infra, deploy and secrets rule in .clutch/risk.yaml. Leave the list empty when the project has none. -->

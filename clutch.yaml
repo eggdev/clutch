@@ -126,6 +126,20 @@ pr_size:
     - packages/design-system/ui/native-tokens.ts
     - packages/design-system/ui/tokens.stylex.ts
     - packages/design-system/ui/native/styles/**
+  # A PR whose every changed file matches the paths of an entry takes its max. Files that
+  # exclude and the check already skip, such as the tracker and lockfiles, match any entry.
+  path_limits:
+    - max: 4000
+      paths:
+        - packages/design-system/**
+        - apps/web/src/gallery*
+        - apps/native/src/gallery*
+        - packages/application/ui/gallery*
+        - docs/design/**
+        - .changeset/**
+        - .clutch/issues/**
+        - .clutch/friction.jsonl
+      reason: Owner decided on 2026-12-09 to bundle 3 to 5 design-system conversion blocks per PR, so about 110 conversion PRs share fewer CI runs and reviews.
   # Owner-approved exceptions, each for one PR. Other PRs keep the default.
   exceptions:
     - repository: eggdev/clutch
