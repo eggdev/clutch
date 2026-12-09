@@ -149,6 +149,10 @@ export const blockUsageForecastWeb = stylex.create({
   captionForecast: {
     paddingLeft: space[2],
   },
+  /** A budget whose last save failed: the error border joins the note's icon and text. */
+  handleError: {
+    borderColor: color.errorFg,
+  },
   handle: {
     position: 'absolute',
     left: 'calc(var(--spacing) * 2.5)',

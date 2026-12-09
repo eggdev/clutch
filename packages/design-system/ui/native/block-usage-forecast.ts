@@ -182,7 +182,10 @@ const Control = Native.component({ ...blockUsageForecastSpec, reads: nativeTheme
                   height: 32,
                   borderRadius: nativeMetrics.radiusPill,
                   borderWidth: 1,
-                  borderColor: theme.line,
+                  borderColor:
+                    p.budgetError !== '' && p.budgetErrorMeter === usage.id
+                      ? theme.errorFg
+                      : theme.line,
                   backgroundColor: theme.bg,
                 })
                 .children(

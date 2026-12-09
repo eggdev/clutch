@@ -86,7 +86,12 @@ const Control = Html.component(blockUsageForecastSpec).make({
               true,
             ),
           ),
-        renderForecastChart(h, x, p.pendingBudget === x.usage.id),
+        renderForecastChart(
+          h,
+          x,
+          p.pendingBudget === x.usage.id,
+          p.budgetError !== '' && p.budgetErrorMeter === x.usage.id,
+        ),
         p.budgetError !== '' &&
           p.budgetErrorMeter === x.usage.id &&
           h.p
