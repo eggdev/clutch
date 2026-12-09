@@ -1,76 +1,57 @@
-import * as Native from '@effect/ui-native/Native';
-import { TestDevice } from '@effect/ui-native/testing';
-import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
-import { Effect, Layer, Schema } from 'effect';
-import { Locator, Play, TestHost } from 'effect/ui/testing';
+import { Effect } from 'effect';
+import { Play } from 'effect/ui/testing';
 import { expect, test } from 'vitest';
 
 import { galleryBlockBudgetVariance } from '@/src/gallery-block-budget-variance';
+import { first, galleryRoot, labelled, runNative, wait } from '@/src/gallery-block-testing';
 
-const Inner = Native.component({
-  name: 'NativeBudgetVarianceInner',
-  reads: nativeThemeReads,
-  model: Schema.Null,
-  message: Schema.Never,
-}).make({
-  init: () => null,
-  update: {},
-  view: (h) => galleryBlockBudgetVariance(h)['block-budget-variance'](),
-});
+const Root = galleryRoot('NativeBudgetVarianceTest', (h) =>
+  galleryBlockBudgetVariance(h)['block-budget-variance'](),
+);
 
-const Root = Native.component({
-  name: 'NativeBudgetVarianceTest',
-  model: Schema.Null,
-  message: Schema.Never,
-}).make({
-  init: () => null,
-  update: {},
-  view: (h) => NativeThemeProvider(h, { view: () => Inner(h, {}) }),
-});
-
-const labelled = (label: RegExp | string) =>
-  Locator.make(String(label), (root) =>
-    Locator.elements(root).filter((n) => {
-      const name = n.props?.['accessibilityLabel'];
-      return (
-        typeof name === 'string' && (typeof label === 'string' ? name === label : label.test(name))
-      );
-    }),
-  );
-
-test('native budget variance opens one team at a time', async () => {
-  await Effect.runPromise(
+test('native budget variance opens one team at a time', () =>
+  runNative(
     Effect.gen(function* () {
       const play = yield* Play.make(Root, {});
       expect(play.root.text()).toContain('Fernhill operating spend, October 2026');
       expect(play.root.text()).toContain('Cloud hosting');
       expect(play.root.text()).not.toContain('Paid search');
 
-      yield* play.fire(labelled(/^Growth, /u), 'press');
+      yield* play.fire(first(labelled(/^Growth, /u)), 'press');
       expect(play.root.text()).toContain('Paid search');
       expect(play.root.text()).not.toContain('Cloud hosting');
 
-      yield* play.fire(labelled(/^Growth, /u), 'press');
+      yield* play.fire(first(labelled(/^Growth, /u)), 'press');
       expect(play.root.text()).not.toContain('Paid search');
-    }).pipe(
-      Effect.scoped,
-      Effect.provide(Layer.mergeAll(TestHost.layer(), TestDevice.layer('ios'))),
-    ),
-  );
-});
+    }),
+  ));
 
-test('native budget variance rescales every team to the picked period', async () => {
-  await Effect.runPromise(
+test('native budget variance asks for a period, loads, then shows its figures', () =>
+  runNative(
     Effect.gen(function* () {
       const play = yield* Play.make(Root, {});
       expect(play.root.text()).toContain('$93.4K of $101.0K');
 
-      yield* play.fire(labelled('Quarter'), 'press');
+      yield* play.fire(first(labelled('Quarter')), 'press');
       expect(play.root.text()).toContain('July to October 2026');
+      expect(play.root.text()).not.toContain('$93.4K of $101.0K');
+
+      yield* wait(700);
       expect(play.root.text()).toContain('$394.5K of $404.0K');
-    }).pipe(
-      Effect.scoped,
-      Effect.provide(Layer.mergeAll(TestHost.layer(), TestDevice.layer('ios'))),
-    ),
-  );
-});
+    }),
+  ));
+
+test('native budget variance shows loading, an error that retries, and an empty state', () =>
+  runNative(
+    Effect.gen(function* () {
+      const play = yield* Play.make(Root, {});
+      expect(play.root.all(labelled('Loading')).length).toBe(1);
+      expect(play.root.text()).toContain('The ledger did not answer. Your figures are safe.');
+      expect(play.root.text()).toContain('No budgets yet');
+
+      yield* play.fire(labelled('Retry'), 'press');
+      expect(play.root.text()).not.toContain('The ledger did not answer');
+      yield* wait(700);
+      expect(play.root.all(labelled(/^Growth, /u)).length).toBe(2);
+    }),
+  ));

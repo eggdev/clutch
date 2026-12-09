@@ -1,11 +1,14 @@
 import { expect, test } from 'bun:test';
 
+import { PERIODS, teamsFor } from '@repo/design-system/fixtures/budget-variance';
+import { BlockBudgetVariance } from '@repo/design-system/ui/web/block-budget-variance';
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
+import { TestClock } from 'effect/testing';
 import { UiSchema } from 'effect/ui';
 import { Html } from 'effect/ui/html';
 import { HtmlLocator, HtmlPlay } from 'effect/ui/html/testing';
-import { TestHost } from 'effect/ui/testing';
+import { Locator, TestHost } from 'effect/ui/testing';
 
 import { galleryBlockBudgetVariance } from '@/src/gallery-block-budget-variance';
 
@@ -20,9 +23,20 @@ const Demo = Html.component({
 });
 
 const run = <A>(body: Effect.Effect<A, unknown, Scope.Scope | TestHost.TestHost>) =>
-  Effect.runPromise(Effect.scoped(body).pipe(Effect.provide(Layer.mergeAll(TestHost.layer()))));
+  Effect.runPromise(
+    Effect.scoped(body).pipe(Effect.provide(Layer.mergeAll(TestHost.layer(), TestClock.layer()))),
+  );
 
 const team = (name: string) => HtmlLocator.role('button', { name: new RegExp(`^${name}`, 'u') });
+/** The live block's control, the first of the frames on the page. */
+const first = (locator: Locator.Locator) =>
+  Locator.make(`first ${locator.description}`, (root) => locator.all(root).slice(0, 1));
+const wait = (ms: number) =>
+  Effect.gen(function* () {
+    yield* TestClock.adjust(`${ms} millis`);
+    yield* TestHost.settle;
+  });
+
 test('web budget variance opens one team at a time', () =>
   run(
     Effect.gen(function* () {
@@ -46,17 +60,65 @@ test('web budget variance opens one team at a time', () =>
     }),
   ));
 
-test('web budget variance rescales a team to the picked period', () =>
+test('web budget variance asks for a period, loads, then shows its figures', () =>
   run(
     Effect.gen(function* () {
       const play = yield* HtmlPlay.make(Demo, {});
-      expect(() => play.root.get(team('Operations, \\$93\\.4K of \\$101\\.0K'))).not.toThrow();
+      expect(play.root.all(team('Operations, \\$93\\.4K of \\$101.0K')).length).toBe(1);
 
-      yield* play.click(HtmlLocator.role('radio', { name: 'Quarter' }));
+      yield* play.click(first(HtmlLocator.role('radio', { name: 'Quarter' })));
       expect(play.root.text()).toContain('Fernhill operating spend, July to October 2026');
-      expect(() => play.root.get(team('Operations, \\$394\\.5K of \\$404\\.0K'))).not.toThrow();
+      expect(play.root.query(team('Operations,'))).toBeUndefined();
+      expect(play.root.all(HtmlLocator.role('status')).length).toBe(2);
 
-      yield* play.click(HtmlLocator.role('radio', { name: 'Year to date' }));
-      expect(play.root.text()).toContain('January to October 2026');
+      yield* wait(700);
+      expect(play.root.all(team('Operations, \\$394\\.5K of \\$404.0K')).length).toBe(1);
+    }),
+  ));
+
+test('web budget variance shows loading, an error that retries, and an empty state', () =>
+  run(
+    Effect.gen(function* () {
+      const play = yield* HtmlPlay.make(Demo, {});
+      expect(play.root.text()).toContain('Loading');
+      expect(play.root.text()).toContain('The ledger did not answer. Your figures are safe.');
+      expect(play.root.text()).toContain('No budgets yet');
+
+      yield* play.click(HtmlLocator.role('button', { name: 'Retry' }));
+      expect(play.root.text()).not.toContain('The ledger did not answer');
+      yield* wait(700);
+      expect(play.root.all(team('Growth,')).length).toBe(2);
+    }),
+  ));
+
+const Localized = Html.component({
+  name: 'BlockBudgetVarianceLocaleTest',
+  model: Schema.Null,
+  message: UiSchema.TaggedEnum({}),
+}).make({
+  init: () => null,
+  update: {},
+  view: (h) =>
+    BlockBudgetVariance(h, {
+      title: 'Budget gegen Ist',
+      totalLabel: 'Gesamt',
+      currency: 'EUR',
+      locale: 'de-DE',
+      teams: teamsFor('month'),
+      periods: PERIODS,
+      empty: { title: 'Keine Budgets' },
+      labels: { of: 'von', overBudget: 'über Budget', underBudget: 'unter Budget' },
+    }),
+});
+
+test('web budget variance prints figures in the caller locale and labels', () =>
+  run(
+    Effect.gen(function* () {
+      const play = yield* HtmlPlay.make(Localized, {});
+      expect(
+        play.root.all(
+          team('Operations, 93\\.400,0\\s€ von 101\\.000,0\\s€, 7600,0\\s€ unter Budget'),
+        ).length,
+      ).toBe(1);
     }),
   ));

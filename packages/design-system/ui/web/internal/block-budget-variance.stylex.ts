@@ -36,6 +36,8 @@ export const blockBudgetVarianceWeb = stylex.create({
   panelOpen: { gridTemplateRows: '1fr' },
   panelClosed: { gridTemplateRows: '0fr' },
   clip: { overflow: 'hidden', minHeight: 0 },
+  /** The 50% and 125% labels, which crowd the 0% and 100% ones on a phone. */
+  axisWide: { display: { default: null, '@media (max-width: 40rem)': 'none' } },
   centered: { transform: 'translateX(-50%)' },
   flushEnd: { transform: 'translateX(-100%)' },
 });

@@ -1,16 +1,19 @@
-import { AXIS, PERIODS, summary } from '@repo/design-system/ui/block-budget-variance-data';
 import type { BlockBudgetVarianceOptions } from '@repo/design-system/ui/block-budget-variance-options';
 import {
   BlockBudgetVarianceMessage as Message,
+  blockBudgetVarianceEmit,
+  blockBudgetVarianceProps,
   blockBudgetVarianceSpec,
   blockBudgetVarianceState,
   blockBudgetVarianceView,
 } from '@repo/design-system/ui/block-budget-variance-state';
+import { blockAnalytics as analytics } from '@repo/design-system/ui/styles/block-analytics';
 import { blockBudgetVariance as s } from '@repo/design-system/ui/styles/block-budget-variance';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
 import { BlockRangePicker } from '@repo/design-system/ui/web/block-range-picker';
 import { Icon } from '@repo/design-system/ui/web/icon';
 import { css } from '@repo/design-system/ui/web/internal/agent-kit';
+import { StatusBody } from '@repo/design-system/ui/web/internal/block-analytics';
 import {
   Bar,
   FigureBlock,
@@ -26,12 +29,14 @@ const align = { start: null, center: web.centered, end: web.flushEnd } as const;
 const Control = Html.component(blockBudgetVarianceSpec).make({
   ...blockBudgetVarianceState,
   view: (h, model) => {
-    const { period, name, total, teams } = blockBudgetVarianceView(model);
+    const p = h.props;
+    const { period, labels, total, totalText, teams, axis } = blockBudgetVarianceView(p, model);
+    const titleId = h.id('budget-variance-title');
 
     const totalCard = h.div
       .key('total')
       .attr('role', 'group')
-      .attr('aria-label', `${summary(total, 'Total operating spend')} for ${name}`)
+      .attr('aria-label', totalText.summary)
       .class(css(s.total))
       .children(
         h.div
@@ -40,19 +45,16 @@ const Control = Html.component(blockBudgetVarianceSpec).make({
             h.div
               .class(css(s.lead))
               .children(
-                h.p
-                  .attr('aria-hidden', 'true')
-                  .class(css(s.totalName))
-                  .children('Total operating spend'),
-                SubLine(h, 'total', total),
+                h.p.attr('aria-hidden', 'true').class(css(s.totalName)).children(p.totalLabel),
+                SubLine(h, 'total', totalText, labels.of),
               ),
-            FigureBlock(h, 'total', total),
+            FigureBlock(h, 'total', total, totalText),
           ),
-        Bar(h, { ratio: total.actual / total.budget, color: null, size: 'total' }),
+        Bar(h, { figures: total, slot: null, size: 'total' }),
       );
 
-    const teamRow = ({ team, figures, open, lines }: (typeof teams)[number]) => {
-      const bodyId = `budget-variance-${team.id}`;
+    const teamRow = ({ team, slot, figures, text, open, lines }: (typeof teams)[number]) => {
+      const bodyId = h.id(`budget-variance-${team.id}`);
       return h.div
         .key(team.id)
         .class(css(s.team))
@@ -66,7 +68,7 @@ const Control = Html.component(blockBudgetVarianceSpec).make({
             .on('click', Message.Toggled({ id: team.id }))
             .children(
               // The name comes from this text: a label would not hold the text the figures show.
-              h.span.class(css(blockChromeWeb.srOnly)).children(summary(figures, team.name)),
+              h.span.class(css(blockChromeWeb.srOnly)).children(text.summary),
               h.span
                 .attr('aria-hidden', 'true')
                 .class(css(s.top))
@@ -75,34 +77,34 @@ const Control = Html.component(blockBudgetVarianceSpec).make({
                     .class(css(s.lead))
                     .children(
                       h.span.class(css(s.name)).children(team.name),
-                      SubLine(h, team.id, figures),
+                      SubLine(h, team.id, text, labels.of),
                     ),
                   h.span
                     .class(css(s.trail))
                     .children(
-                      FigureBlock(h, team.id, figures),
+                      FigureBlock(h, team.id, figures, text),
                       h.span
                         .class(css(s.chevron, web.turn, open && web.turned))
                         .children(Icon(h, { icon: ChevronDown, size: 16 })),
                     ),
                 ),
-              Bar(h, { ratio: figures.actual / figures.budget, color: team.color, size: 'thick' }),
+              Bar(h, { figures, slot, size: 'thick' }),
             ),
           h.div
             .key('body')
             .attr('id', bodyId)
             .attr('role', 'region')
-            .attr('aria-label', `${team.name} lines`)
+            .attr('aria-label', `${team.name} ${labels.lines}`)
             .attr('inert', open ? undefined : '')
             .class(css(web.panel, open ? web.panelOpen : web.panelClosed))
             .children(
               h.div.class(css(web.clip)).children(
                 h.ul.class(css(s.lines, web.listReset)).children(
-                  lines.map(({ line, figures: lf }) => {
+                  lines.map(({ line, figures: lf, text: lt }) => {
                     const id = `${team.id}-${line.name}`;
                     return h.li
                       .key(line.name)
-                      .attr('aria-label', summary(lf, line.name))
+                      .attr('aria-label', lt.summary)
                       .class(css(s.line))
                       .children(
                         h.div
@@ -113,11 +115,11 @@ const Control = Html.component(blockBudgetVarianceSpec).make({
                               .class(css(s.lead))
                               .children(
                                 h.span.class(css(s.name)).children(line.name),
-                                SubLine(h, id, lf),
+                                SubLine(h, id, lt, labels.of),
                               ),
-                            FigureBlock(h, id, lf),
+                            FigureBlock(h, id, lf, lt),
                           ),
-                        Bar(h, { ratio: lf.actual / lf.budget, color: team.color, size: 'thin' }),
+                        Bar(h, { figures: lf, slot, size: 'thin' }),
                       );
                   }),
                 ),
@@ -127,57 +129,72 @@ const Control = Html.component(blockBudgetVarianceSpec).make({
     };
 
     return h.section
-      .attr('aria-labelledby', 'budget-variance-title')
-      .class(css(blockChrome.card), h.props.className)
+      .attr('aria-labelledby', titleId)
+      .attr('aria-busy', p.status === 'loading' ? 'true' : undefined)
+      .class(css(blockChrome.card), p.className)
       .children(
-        h.header.class(css(blockChrome.header)).children(
+        h.header.class(css(blockChrome.header, analytics.header)).children(
           h.div
-            .class(css(blockChrome.headerLead))
+            .class(css(blockChrome.headerLead, analytics.headerLead))
             .children(
-              h.h2
-                .attr('id', 'budget-variance-title')
-                .class(css(blockChrome.title))
-                .children('Budget against actual'),
-              h.p.class(css(blockChrome.subtitle)).children(`Fernhill operating spend, ${name}`),
+              h.h2.attr('id', titleId).class(css(blockChrome.title)).children(p.title),
+              p.subtitle !== '' && h.p.class(css(blockChrome.subtitle)).children(p.subtitle),
             ),
-          h.div.class(css(s.controls)).children(
-            BlockRangePicker(h, {
-              key: 'budget-variance-period',
-              label: 'Period',
-              options: PERIODS,
-              value: period,
-              onChange: (value) => Message.PickedPeriod({ period: value }),
-            }),
-          ),
+          p.periods.length > 1 &&
+            h.div.class(css(s.controls)).children(
+              BlockRangePicker(h, {
+                key: 'budget-variance-period',
+                label: labels.period,
+                options: p.periods,
+                value: period,
+                onChange: (value) => Message.PickedPeriod({ period: value }),
+              }),
+            ),
         ),
-        h.div.class(css(s.body)).children(
-          h.div
-            .attr('aria-hidden', 'true')
-            .class(css(s.axis))
-            .children(
-              AXIS.map((tick) =>
-                h.span
-                  .key(tick.label)
-                  .class(css(s.axisLabel, align[tick.align]))
-                  .style({ left: `${tick.at}%` })
-                  .children(tick.label),
+        StatusBody(h, {
+          status: p.status,
+          errorMessage: p.errorMessage,
+          retry: p.canRetry ? Message.Retried() : undefined,
+          empty: p.empty,
+          isEmpty: teams.length === 0,
+          labels,
+          rows: 5,
+          ready: () =>
+            h.div
+              .key('ready')
+              .class(css(s.body))
+              .children(
+                h.div
+                  .attr('aria-hidden', 'true')
+                  .class(css(s.axis))
+                  .children(
+                    axis.map((tick) =>
+                      h.span
+                        .key(String(tick.at))
+                        .class(
+                          css(s.axisLabel, align[tick.align], tick.at % 80 !== 0 && web.axisWide),
+                        )
+                        .style({ left: `${tick.at}%` })
+                        .children(tick.label),
+                    ),
+                  ),
+                totalCard,
+                h.div.class(css(s.teams)).children(teams.map(teamRow)),
               ),
-            ),
-          totalCard,
-          h.div.class(css(s.teams)).children(teams.map(teamRow)),
-        ),
+        }),
       );
   },
 });
 
 /**
  * Budget against actual: each team's spend as a bar against its budget (the
- * tick is 100%, anything past it turns coral), for a month, a quarter or the
- * year to date. A team opens to show its lines; one team is open at a time.
+ * tick is 100%, anything past it takes the warning fill) for the period the
+ * caller passes. A team opens to show its lines; one team is open at a time.
  */
-export function BlockBudgetVariance<M>(h: Html.H<M>, options: BlockBudgetVarianceOptions = {}) {
+export function BlockBudgetVariance<M>(h: Html.H<M>, options: BlockBudgetVarianceOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: options.className === undefined ? {} : { className: options.className },
+    props: blockBudgetVarianceProps(options),
+    onEmit: blockBudgetVarianceEmit(options),
   });
 }
