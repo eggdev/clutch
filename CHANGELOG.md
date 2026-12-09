@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.33.0 (2026-12-09)
+
+### Features
+
+- feat(design-system): fold ix pagination and dropdown into the winners
+
 ## 2.32.0 (2026-12-09)
 
 ### Features
