@@ -89,6 +89,13 @@ test('a status from another login neither promotes nor reverts', async () => {
   w.post(b, 'validate', 'error', { description: 'Cancelled by a newer commit' });
   await tick(w.context);
   expect(w.tests).toEqual([]);
+  // Nor is a fault of local CI itself, however often it repeats: it never reverts.
+  for (let round = 0; round < 3; round += 1) {
+    w.post(b, 'validate', 'error', { description: 'Local CI could not run the job' });
+    await tick(w.context);
+  }
+  expect(w.tests).toEqual([]);
+  expect(w.verified()).toBe(start);
 });
 
 test('a trusted release commit inherits its parent, so it promotes with no CI run', async () => {

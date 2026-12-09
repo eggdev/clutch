@@ -94,12 +94,12 @@ these steps in a temporary checkout of `origin/main`:
    journey, a contract break or a major change.
 4. It refuses a change that a user can see. The screens and direction gates
    stay in the PR flow.
-5. It runs `sprig.check` on the merged tree, by default
+5. It runs the [agent review](./review.md) of local CI on the landing's diff,
+   with the host's agent, from the checkout of `main`. A blocking finding or an
+   owner finding refuses the landing. A note prints and does not block. With no
+   agent on the host, nothing lands.
+6. It runs `sprig.check` on the merged tree, by default
    `mise exec -- bun run validate`.
-6. It runs the [agent review](./review.md) of local CI on the landing's diff,
-   with the host's agent. A blocking finding or an owner finding refuses the
-   landing. A note prints and does not block. With no agent on the host,
-   nothing lands.
 7. It pushes the merge to `main`. When `main` moved, it merges again on the
    new tip, up to 5 times, with no new checks. It never force-pushes.
 8. It deletes the remote task branch, and writes a local record under

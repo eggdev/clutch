@@ -313,6 +313,15 @@ async function runTip(
       return 1;
     }
     const { commit } = target;
+    // The commit that ships also names how it ships, so an unverified tip never
+    // changes the deploy of a verified commit.
+    const own = commit === tip ? yaml : await clutchYamlAt(run, root, commit);
+    const shipped =
+      own === null ? null : ((parse(own) as { deploy?: Deploy } | null)?.deploy ?? null);
+    if (!shipped) {
+      log(`clutch.yaml at ${commit.slice(0, 7)} names no \`deploy:\`. Nothing deployed.`);
+      return 0;
+    }
     // Exactly the commit: no uncommitted change of the checkout ships.
     await must(run, ['git', '-C', root, 'worktree', 'add', '--quiet', '--detach', dir, commit]);
     const installed = await run(['bun', 'install', '--frozen-lockfile', '--ignore-scripts'], {
@@ -324,7 +333,7 @@ async function runTip(
       );
     }
     return await shipAndProve(run, {
-      config,
+      config: shipped,
       dir,
       repo,
       sha: commit,

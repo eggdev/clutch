@@ -33,7 +33,12 @@ only verified commits. A red commit gets a rerun, then a bisect, then a revert.
 sprig:
   land: medium # off | low | medium
   verified: verified # the branch on origin that the promoter moves
+  check: [mise, exec, --, bun, run, validate] # what `pr land` runs on the merged tree
 ```
+
+A local CI `error` status, such as Docker down or a secret it cannot read,
+is no verdict. The commit stays pending, and the promoter neither promotes
+nor reverts it. `bun run sprig status` shows it.
 
 With no `sprig:` block, or with `land: off`, Sprig is off. Then the promoter
 does nothing, and `bun run pr merge` releases and deploys after each merge.

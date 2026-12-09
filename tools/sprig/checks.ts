@@ -35,8 +35,11 @@ type Context = {
 };
 
 /**
- * The state of a status. An error that a newer commit cancelled is no
- * verdict: local CI stopped the run before it finished.
+ * The state of a status. Only a `failure` is red: the job ran and failed. An
+ * `error` is no verdict. Local CI posts it for a cancelled run and for a
+ * fault of its own, such as Docker down or a secret it cannot read, and a
+ * fault must never revert an innocent landing. The commit stays pending, and
+ * `sprig status` shows the error.
  */
 function stateOf(context: Context): CheckState {
   const state = context.state.toLowerCase();
@@ -45,9 +48,6 @@ function stateOf(context: Context): CheckState {
   }
   if (state === 'failure') {
     return 'failure';
-  }
-  if (state === 'error') {
-    return /cancel/iu.test(context.description ?? '') ? 'pending' : 'failure';
   }
   return 'pending';
 }

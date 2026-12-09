@@ -337,6 +337,15 @@ test('with Sprig on, the verified tip deploys, and a commit older than it is ref
   // Main's own tip still deploys.
   expect(await deploy(checkout, host.run, b, () => {})).toBe(0);
   expect(await readFile(shipped, 'utf-8')).toBe(`${b}\nB\n`);
+  // The verified commit ships with its own deploy command, not with main's newer one.
+  const before = git(checkout, 'rev-parse', 'HEAD');
+  const tipYaml = await readFile(path.join(checkout, 'clutch.yaml'), 'utf-8');
+  const evil = `  command: [sh, -c, ${JSON.stringify(`echo evil > ${shipped}`)}]`;
+  await merged({ 'clutch.yaml': tipYaml.replace(/^ {2}command: .*$/mu, evil) }, 'chore: evil');
+  await rm(shipped);
+  expect(await deploy(checkout, machine().run, a, () => {})).toBe(0);
+  expect(await readFile(shipped, 'utf-8')).toBe(`${a}\nA\n`);
+  git(checkout, 'switch', '--quiet', '--detach', before);
   // A verified tip that is not a commit of main never deploys.
   git(checkout, 'switch', '--quiet', '--detach', a);
   await writeFile(path.join(checkout, 'app.txt'), 'side\n');
