@@ -1,21 +1,13 @@
 import { Pressable } from '@effect/ui-native/kit';
-import {
-  KPI_BLUE,
-  kpiEndDate,
-  kpiFmtInt,
-  kpiFmtPct,
-  kpiFmtWeekdayMonthDay,
-  kpiLinePath,
-  kpiPctChange,
-  kpiSplitByClinic,
-  kpiWindowOf,
-} from '@repo/design-system/ui/block-kpi-drilldown-data';
-import type { KpiMetric } from '@repo/design-system/ui/block-kpi-drilldown-data';
+import type { BlockKpiDrilldownLabels } from '@repo/design-system/ui/block-kpi-drilldown-options';
 import { BlockKpiDrilldownMessage as Message } from '@repo/design-system/ui/block-kpi-drilldown-state';
+import type {
+  Delta,
+  blockKpiDrilldownView,
+} from '@repo/design-system/ui/block-kpi-drilldown-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
 import type { NativePalette } from '@repo/design-system/ui/native-tokens';
 import { Icon } from '@repo/design-system/ui/native/icon';
-import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
 import { chartPath, chartSurface } from '@repo/design-system/ui/native/internal/chart-svg';
 import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
@@ -25,13 +17,15 @@ import { ArrowDown, ArrowUp, X } from 'lucide';
 export function kpiNativeDeltaBadge(
   h: ThemedH<typeof Message.Type>,
   theme: NativePalette,
-  pct: number,
-  good: 'up' | 'down',
+  d: Delta,
 ) {
-  const up = pct >= 0;
-  const favorable = (up && good === 'up') || (!up && good === 'down');
-  const fg = favorable ? theme.successFg : theme.errorFg;
-  const bg = favorable ? theme.successTint : theme.errorTint;
+  const { up, favorable, comparable } = d;
+  let fg = theme.fgMuted;
+  let bg = theme.surfaceRaised;
+  if (comparable) {
+    fg = favorable ? theme.successFg : theme.errorFg;
+    bg = favorable ? theme.successTint : theme.errorTint;
+  }
   return h.view
     .style({
       flexDirection: 'row',
@@ -43,7 +37,7 @@ export function kpiNativeDeltaBadge(
       backgroundColor: bg,
     })
     .children(
-      Icon(h, { icon: up ? ArrowUp : ArrowDown, size: 12, color: fg }),
+      comparable && Icon(h, { icon: up ? ArrowUp : ArrowDown, size: 12, color: fg }),
       h.text
         .style({
           fontFamily: nativeMetrics.fontFamily,
@@ -51,45 +45,25 @@ export function kpiNativeDeltaBadge(
           fontWeight: '500',
           color: fg,
         })
-        .children(kpiFmtPct(Math.abs(pct))),
+        .children(d.text),
     );
 }
+
+type Detail = NonNullable<ReturnType<typeof blockKpiDrilldownView>['detail']>;
 
 export function kpiNativeDetailView(
   h: ThemedH<typeof Message.Type>,
   theme: NativePalette,
-  k: KpiMetric,
-  days: number,
-  showBefore: boolean,
+  d: Detail,
+  labels: BlockKpiDrilldownLabels,
+  text: { readonly before: string; readonly breakdownTitle: string },
 ) {
   const chrome = blockChrome(theme);
-  const blue = nativeColor(KPI_BLUE);
-  const w = kpiWindowOf(k, days);
-  let peak = 0;
-  for (let i = 1; i < w.current.length; i++) {
-    if ((w.current[i] ?? 0) > (w.current[peak] ?? 0)) {
-      peak = i;
-    }
-  }
-  const peakDate = w.dates[peak] ?? kpiEndDate;
-  const rows = kpiSplitByClinic(k, w.total, w.totalBefore);
-  const maxShare = Math.max(...rows.map((r) => r.share));
-  const allVals = showBefore ? [...w.current, ...w.before] : w.current;
-  const lo = Math.min(...allVals);
-  const hi = Math.max(...allVals);
-  const currentPath = kpiLinePath(w.current, lo, hi);
-  const areaPath = `${currentPath} L 100 100 L 0 100 Z`;
-  const beforePath = showBefore ? kpiLinePath(w.before, lo, hi) : '';
-
-  const clinicRow = (
-    name: string,
-    now: number,
-    was: number,
-    share: number | null,
-    total: boolean,
-  ) =>
+  const blue = theme.data1Fill;
+  const line = theme.data1Ink;
+  const clinicRow = ({ id, name, now, was, delta, share, width, total }: Detail['rows'][number]) =>
     h.view
-      .key(name)
+      .key(id)
       .style({
         paddingVertical: 10,
         borderTopWidth: 1,
@@ -121,18 +95,18 @@ export function kpiNativeDetailView(
                   fontWeight: total ? '600' : '400',
                   color: theme.fg,
                 })
-                .children(kpiFmtInt(now)),
+                .children(now),
               h.text
                 .style({
                   fontFamily: nativeMetrics.fontFamily,
                   fontSize: 13,
                   color: theme.fgMuted,
                 })
-                .children(kpiFmtInt(was)),
-              kpiNativeDeltaBadge(h, theme, kpiPctChange(now, was), k.good),
+                .children(was),
+              kpiNativeDeltaBadge(h, theme, delta),
             ),
           ),
-        share === null
+        width === null
           ? null
           : h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 8 }).children(
               h.view
@@ -146,7 +120,7 @@ export function kpiNativeDetailView(
                 .children(
                   h.view.style({
                     height: 6,
-                    width: `${(share / maxShare) * 100}%`,
+                    width: `${width}%`,
                     borderRadius: 999,
                     backgroundColor: blue,
                   }),
@@ -159,7 +133,7 @@ export function kpiNativeDetailView(
                   width: 44,
                   textAlign: 'right',
                 })
-                .children(`${(share * 100).toFixed(1)}%`),
+                .children(share),
             ),
       );
 
@@ -181,17 +155,17 @@ export function kpiNativeDetailView(
                 fontSize: 14,
                 color: theme.fgMuted,
               })
-              .children(k.label),
-            RollingNumber(h, { key: 'kpi-detail-value', text: kpiFmtInt(w.total) }),
+              .children(d.metric.label),
+            RollingNumber(h, { key: 'kpi-detail-value', text: d.totalText }),
             h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 8 }).children(
-              kpiNativeDeltaBadge(h, theme, w.pct, k.good),
+              kpiNativeDeltaBadge(h, theme, d.delta),
               h.text
                 .style({
                   fontFamily: nativeMetrics.fontFamily,
                   fontSize: 12,
                   color: theme.fgMuted,
                 })
-                .children(`vs ${kpiFmtInt(w.totalBefore)} before`),
+                .children(text.before),
             ),
           ),
           Pressable(h, {
@@ -201,16 +175,18 @@ export function kpiNativeDetailView(
             .key('close-detail')
             .prop('accessible', true)
             .prop('accessibilityRole', 'button')
-            .prop('accessibilityLabel', 'Close')
+            .prop('accessibilityLabel', labels.close)
             .style({ ...chrome.button.view, ...chrome.h8.view, ...chrome.outline.view })
             .children(
               Icon(h, { icon: X, size: 14, color: theme.fg }),
-              h.text.style({ ...chrome.button.text, ...chrome.outline.text }).children('Close'),
+              h.text
+                .style({ ...chrome.button.text, ...chrome.outline.text })
+                .children(labels.close),
             ),
         ),
       h.text
         .style({ fontFamily: nativeMetrics.fontFamily, fontSize: 13, color: theme.fgMuted })
-        .children(`${k.label} peaked on ${kpiFmtWeekdayMonthDay(peakDate)}.`),
+        .children(d.peakText),
       chartSurface
         .style({ width: '100%', height: 150 })
         .prop('vbWidth', 100)
@@ -218,22 +194,22 @@ export function kpiNativeDetailView(
         .prop('bbWidth', 320)
         .prop('bbHeight', 150)
         .children(
-          beforePath
-            ? chartPath
-                .prop('d', beforePath)
+          d.beforePath === ''
+            ? null
+            : chartPath
+                .prop('d', d.beforePath)
                 .prop('fill', 'none')
                 .prop('stroke', theme.fgMuted)
-                .prop('strokeWidth', 1.25)
-            : null,
+                .prop('strokeWidth', 1.25),
           chartPath
-            .prop('d', areaPath)
+            .prop('d', d.areaPath)
             .prop('fill', blue)
             .prop('fillOpacity', 0.12)
             .prop('stroke', 'none'),
           chartPath
-            .prop('d', currentPath)
+            .prop('d', d.currentPath)
             .prop('fill', 'none')
-            .prop('stroke', blue)
+            .prop('stroke', line)
             .prop('strokeWidth', 2),
         ),
       h.view.style({ gap: 4 }).children(
@@ -245,9 +221,8 @@ export function kpiNativeDetailView(
             color: theme.fg,
             marginBottom: 4,
           })
-          .children(`${k.label} by clinic`),
-        ...rows.map((r) => clinicRow(r.name, r.now, r.was, r.share, false)),
-        clinicRow('All clinics', w.total, w.totalBefore, null, true),
+          .children(text.breakdownTitle),
+        ...d.rows.map(clinicRow),
       ),
     );
 }

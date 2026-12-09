@@ -1,21 +1,12 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import {
-  BAD_COLOR,
-  FLAT_BELOW,
-  GOOD_COLOR,
-  SCALE_OPTIONS,
-  SORT_OPTIONS,
-  WEEKS,
-  cellGeometry,
-  fmtInt,
-  fmtPct,
-  weekLabel,
-} from '@repo/design-system/ui/block-small-multiples-data';
+import { cellGeometry } from '@repo/design-system/ui/block-small-multiples-data';
 import type { Clinic } from '@repo/design-system/ui/block-small-multiples-data';
 import type { BlockSmallMultiplesOptions } from '@repo/design-system/ui/block-small-multiples-options';
 import {
   BlockSmallMultiplesMessage as Message,
+  blockSmallMultiplesEmit,
+  blockSmallMultiplesProps,
   blockSmallMultiplesSpec,
   blockSmallMultiplesState,
   blockSmallMultiplesView,
@@ -24,7 +15,7 @@ import { dotPath } from '@repo/design-system/ui/chart-traces';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
 import { BlockRangePicker } from '@repo/design-system/ui/native/block-range-picker';
 import { Icon } from '@repo/design-system/ui/native/icon';
-import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
+import { StatusBody } from '@repo/design-system/ui/native/internal/block-analytics';
 import { chartPath, chartSurface } from '@repo/design-system/ui/native/internal/chart-svg';
 import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
@@ -42,27 +33,29 @@ const Control = Native.component({ ...blockSmallMultiplesSpec, reads: nativeThem
   view: (h, model) => {
     const { theme } = h.reads;
     const chrome = blockChrome(theme);
-    const { order, at, total, shared } = blockSmallMultiplesView(model);
-    const first = weekLabel(0);
-    const last = weekLabel(WEEKS - 1);
-    const goodColor = nativeColor(GOOD_COLOR);
-    const badColor = nativeColor(BAD_COLOR);
+    const p = h.props;
+    const v = blockSmallMultiplesView(p, model);
+    const { labels, order, at, total, shared } = v;
+    const goodColor = theme.successFg;
+    const badColor = theme.errorFg;
 
     const renderCell = (c: Clinic, index: number) => {
-      const geom = cellGeometry(c, shared, PLOT_W, PLOT_H);
-      const value = c.series[at] ?? 0;
-      const flat = Math.abs(c.growth) < FLAT_BELOW;
+      const geom = cellGeometry(c, v.all, shared, PLOT_W, PLOT_H);
+      const value = c.values[at] ?? 0;
+      const flat = Math.abs(c.growth) < p.flatBelow;
       const up = c.growth >= 0;
-      const colorHex = nativeColor(c.color);
+      const slot = v.slot(c.index);
+      const colorHex = theme[`data${slot}Ink`];
+      const fillHex = theme[`data${slot}Fill`];
       const cx = geom.x(at);
       const cy = geom.y(value);
 
       return h.view
-        .key(c.name)
+        .key(c.id)
         .prop('accessible', true)
         .prop(
           'accessibilityLabel',
-          `${c.name}, ${fmtInt(value)}, ${up ? 'up' : 'down'} ${fmtPct(Math.abs(c.growth), 1)}`,
+          `${c.name}, ${v.int(value)}, ${up ? labels.up : labels.down} ${v.pct(Math.abs(c.growth))} ${labels.overPeriod}`,
         )
         .style({
           width: '50%',
@@ -100,7 +93,7 @@ const Control = Native.component({ ...blockSmallMultiplesSpec, reads: nativeThem
                   fontVariant: ['tabular-nums'],
                   color: theme.fg,
                 })
-                .children(RollingNumber(h, { key: `${c.name}-v`, text: fmtInt(value) })),
+                .children(RollingNumber(h, { key: `${c.id}-v`, text: v.int(value) })),
             ),
           h.view
             .style({ flexDirection: 'row', alignItems: 'center', gap: sp, marginTop: 2 })
@@ -118,7 +111,7 @@ const Control = Native.component({ ...blockSmallMultiplesSpec, reads: nativeThem
                   fontVariant: ['tabular-nums'],
                   color: up ? goodColor : badColor,
                 })
-                .children(fmtPct(Math.abs(c.growth), 1)),
+                .children(v.pct(Math.abs(c.growth))),
             ),
           h.view
             .style({
@@ -138,7 +131,7 @@ const Control = Native.component({ ...blockSmallMultiplesSpec, reads: nativeThem
                   chartPath
                     .key('area')
                     .prop('d', geom.areaD)
-                    .prop('fill', colorHex)
+                    .prop('fill', fillHex)
                     .prop('fillOpacity', 0.14)
                     .prop('stroke', 'none'),
                   chartPath
@@ -189,7 +182,7 @@ const Control = Native.component({ ...blockSmallMultiplesSpec, reads: nativeThem
                     fontVariant: ['tabular-nums'],
                     color: theme.fgMuted,
                   })
-                  .children(fmtInt(geom.hi)),
+                  .children(v.int(geom.hi)),
                 h.text
                   .style({
                     fontFamily: nativeMetrics.fontFamily,
@@ -197,7 +190,7 @@ const Control = Native.component({ ...blockSmallMultiplesSpec, reads: nativeThem
                     fontVariant: ['tabular-nums'],
                     color: theme.fgMuted,
                   })
-                  .children(fmtInt(geom.lo)),
+                  .children(v.int(geom.lo)),
               ),
             ),
         );
@@ -205,6 +198,8 @@ const Control = Native.component({ ...blockSmallMultiplesSpec, reads: nativeThem
 
     return h.view
       .key('small-multiples')
+      .prop('accessibilityLabel', p.title)
+      .prop('accessibilityState', { busy: p.status === 'loading' })
       .style(chrome.card.view)
       .children(
         h.view
@@ -216,8 +211,8 @@ const Control = Native.component({ ...blockSmallMultiplesSpec, reads: nativeThem
                 h.text
                   .prop('accessibilityRole', 'header')
                   .style(chrome.title.text)
-                  .children('Bookings by clinic'),
-                h.text.style(chrome.subtitle.text).children(`Weekly bookings, ${first} to ${last}`),
+                  .children(p.title),
+                p.subtitle !== '' && h.text.style(chrome.subtitle.text).children(p.subtitle),
               ),
           ),
         h.view
@@ -231,15 +226,15 @@ const Control = Native.component({ ...blockSmallMultiplesSpec, reads: nativeThem
           .children(
             BlockRangePicker(h, {
               key: 'small-multiples-sort',
-              label: 'Sort clinics by:',
-              options: SORT_OPTIONS,
+              label: labels.sortBy,
+              options: v.sorts,
               value: model.sort,
               onChange: (sort) => Message.PickedSort({ sort }),
             }),
             BlockRangePicker(h, {
               key: 'small-multiples-scale',
-              label: 'Scale:',
-              options: SCALE_OPTIONS,
+              label: labels.scale,
+              options: v.scales,
               value: model.scale,
               onChange: (scale) => Message.PickedScale({ scale }),
             }),
@@ -256,103 +251,114 @@ const Control = Native.component({ ...blockSmallMultiplesSpec, reads: nativeThem
                     fontSize: 14,
                     color: theme.fgMuted,
                   })
-                  .children('Dim flat trends'),
+                  .children(labels.dimFlat),
                 Switch(h, {
                   key: 'small-multiples-dim',
-                  label: 'Dim flat trends',
+                  label: labels.dimFlat,
                   checked: model.dim,
                   onCheckedChange: (on) => Message.DimmedFlat({ on }),
                 }),
               ),
           ),
-        h.view
-          .style({
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            paddingHorizontal: sp * 5,
-            paddingVertical: sp * 3,
-            borderBottomWidth: 1,
-            borderColor: theme.line,
-          })
-          .children(
-            h.view
-              .prop('accessibilityLiveRegion', 'polite')
-              .style({ flexDirection: 'row', alignItems: 'baseline', gap: sp * 2 })
-              .children(
-                h.text
-                  .style({
-                    fontFamily: nativeMetrics.fontFamily,
-                    fontSize: 14,
-                    fontWeight: '500',
-                    color: theme.fg,
-                  })
-                  .children(
-                    model.hover < 0
-                      ? `Latest week ${weekLabel(WEEKS - 1)}`
-                      : `Week of ${weekLabel(model.hover)}`,
+        StatusBody(h, {
+          status: p.status,
+          errorMessage: p.errorMessage,
+          retry: p.canRetry ? Message.Retried() : undefined,
+          empty: p.empty,
+          isEmpty: order.length === 0 || p.periods.length === 0,
+          labels,
+          rows: 4,
+          ready: () =>
+            h.view.key('ready').children(
+              h.view
+                .style({
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  paddingHorizontal: sp * 5,
+                  paddingVertical: sp * 3,
+                  borderBottomWidth: 1,
+                  borderColor: theme.line,
+                })
+                .children(
+                  h.view
+                    .prop('accessibilityLiveRegion', 'polite')
+                    .style({ flexDirection: 'row', alignItems: 'baseline', gap: sp * 2 })
+                    .children(
+                      h.text
+                        .style({
+                          fontFamily: nativeMetrics.fontFamily,
+                          fontSize: 14,
+                          fontWeight: '500',
+                          color: theme.fg,
+                        })
+                        .children(v.summary),
+                      h.text
+                        .style({
+                          fontFamily: nativeMetrics.fontFamily,
+                          fontSize: 14,
+                          color: theme.fgMuted,
+                        })
+                        .children(labels.total),
+                      h.text
+                        .style({
+                          fontFamily: nativeMetrics.fontFamily,
+                          fontSize: 14,
+                          fontWeight: '500',
+                          color: theme.fg,
+                        })
+                        .children(
+                          RollingNumber(h, { key: 'small-multiples-total', text: v.int(total) }),
+                        ),
+                    ),
+                  h.view.style({ flexDirection: 'row', gap: sp * 1.5 }).children(
+                    Pressable(h, { onPress: Message.Nudged({ delta: -1 }) })
+                      .prop('accessible', true)
+                      .prop('accessibilityRole', 'button')
+                      .prop('accessibilityLabel', labels.previous)
+                      .style({ ...chrome.button.view, ...chrome.h8.view, ...chrome.outline.view })
+                      .children(Icon(h, { icon: ChevronLeft, size: 14, color: theme.fg })),
+                    Pressable(h, { onPress: Message.Nudged({ delta: 1 }) })
+                      .prop('accessible', true)
+                      .prop('accessibilityRole', 'button')
+                      .prop('accessibilityLabel', labels.next)
+                      .style({ ...chrome.button.view, ...chrome.h8.view, ...chrome.outline.view })
+                      .children(Icon(h, { icon: ChevronRight, size: 14, color: theme.fg })),
                   ),
-                h.text
-                  .style({
-                    fontFamily: nativeMetrics.fontFamily,
-                    fontSize: 14,
-                    color: theme.fgMuted,
-                  })
-                  .children('Total'),
-                h.text
-                  .style({
-                    fontFamily: nativeMetrics.fontFamily,
-                    fontSize: 14,
-                    fontWeight: '500',
-                    color: theme.fg,
-                  })
-                  .children(
-                    RollingNumber(h, { key: 'small-multiples-total', text: fmtInt(total) }),
-                  ),
-              ),
-            h.view.style({ flexDirection: 'row', gap: sp * 1.5 }).children(
-              Pressable(h, { onPress: Message.Nudged({ delta: -1 }) })
-                .prop('accessible', true)
-                .prop('accessibilityRole', 'button')
-                .prop('accessibilityLabel', 'Previous week')
-                .style({ ...chrome.button.view, ...chrome.h8.view, ...chrome.outline.view })
-                .children(Icon(h, { icon: ChevronLeft, size: 14, color: theme.fg })),
-              Pressable(h, { onPress: Message.Nudged({ delta: 1 }) })
-                .prop('accessible', true)
-                .prop('accessibilityRole', 'button')
-                .prop('accessibilityLabel', 'Next week')
-                .style({ ...chrome.button.view, ...chrome.h8.view, ...chrome.outline.view })
-                .children(Icon(h, { icon: ChevronRight, size: 14, color: theme.fg })),
+                ),
+              h.view
+                .style({ flexDirection: 'row', flexWrap: 'wrap' })
+                .children(...order.map((c, i) => renderCell(c, i))),
+              h.view
+                .style({
+                  paddingHorizontal: sp * 5,
+                  paddingVertical: sp * 3.5,
+                  borderTopWidth: 1,
+                  borderColor: theme.line,
+                })
+                .children(
+                  h.text
+                    .style({
+                      fontFamily: nativeMetrics.fontFamily,
+                      fontSize: 12,
+                      color: theme.fgMuted,
+                    })
+                    .children(v.flatNote),
+                ),
             ),
-          ),
-        h.view
-          .style({ flexDirection: 'row', flexWrap: 'wrap' })
-          .children(...order.map((c, i) => renderCell(c, i))),
-        h.view
-          .style({
-            paddingHorizontal: sp * 5,
-            paddingVertical: sp * 3.5,
-            borderTopWidth: 1,
-            borderColor: theme.line,
-          })
-          .children(
-            h.text
-              .style({ fontFamily: nativeMetrics.fontFamily, fontSize: 12, color: theme.fgMuted })
-              .children(
-                `Flat means bookings moved less than ${FLAT_BELOW.toFixed(1)}% over the half year.`,
-              ),
-          ),
+        }),
       );
   },
 });
 
 /**
- * Small multiples: weekly bookings at eight clinics in eight small charts
- * that share one crosshair, a sort, an own or shared scale, and flat-trend dimming.
+ * Small multiples: one small chart per series that share one crosshair, a
+ * sort, an own or shared scale, and flat-trend dimming.
  */
-export function BlockSmallMultiples<M>(h: ThemedH<M>, options: BlockSmallMultiplesOptions = {}) {
+export function BlockSmallMultiples<M>(h: ThemedH<M>, options: BlockSmallMultiplesOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: options.className === undefined ? {} : { className: options.className },
+    props: blockSmallMultiplesProps(options),
+    onEmit: blockSmallMultiplesEmit(options),
   });
 }

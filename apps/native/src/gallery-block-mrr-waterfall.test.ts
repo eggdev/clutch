@@ -1,58 +1,44 @@
-import * as Native from '@effect/ui-native/Native';
-import { TestDevice } from '@effect/ui-native/testing';
-import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
-import { Effect, Layer, Schema } from 'effect';
-import { Locator, Play, TestHost } from 'effect/ui/testing';
+import { Effect } from 'effect';
+import { Play } from 'effect/ui/testing';
 import { expect, test } from 'vitest';
 
 import { galleryBlockMrrWaterfall } from '@/src/gallery-block-mrr-waterfall';
+import { first, galleryRoot, labelled, runNative, wait } from '@/src/gallery-block-testing';
 
-const Inner = Native.component({
-  name: 'NativeMrrWaterfallInner',
-  reads: nativeThemeReads,
-  model: Schema.Null,
-  message: Schema.Never,
-}).make({
-  init: () => null,
-  update: {},
-  view: (h) => galleryBlockMrrWaterfall(h)['block-mrr-waterfall'](),
-});
+const Root = galleryRoot('NativeMrrWaterfallTest', (h) =>
+  galleryBlockMrrWaterfall(h)['block-mrr-waterfall'](),
+);
 
-const Root = Native.component({
-  name: 'NativeMrrWaterfallTest',
-  model: Schema.Null,
-  message: Schema.Never,
-}).make({
-  init: () => null,
-  update: {},
-  view: (h) => NativeThemeProvider(h, { view: () => Inner(h, {}) }),
-});
-
-const labelled = (label: string) =>
-  Locator.make(label, (root) =>
-    Locator.elements(root).filter((n) => String(n.props?.['accessibilityLabel']).startsWith(label)),
-  );
-
-test('native mrr waterfall switches period, unit, and selected bar', async () => {
-  await Effect.runPromise(
+test('native mrr waterfall picks a bar, loads a period, and switches unit', () =>
+  runNative(
     Effect.gen(function* () {
       const play = yield* Play.make(Root, {});
       expect(play.root.text()).toContain('Revenue bridge');
       expect(play.root.text()).toContain('Recurring revenue, September 2026');
       expect(play.root.text()).toContain('Calder Physio');
 
-      yield* play.fire(labelled('Upgrades:'), 'press');
+      yield* play.fire(first(labelled(/^Upgrades: /u)), 'press');
       expect(play.root.text()).toContain('Accounts that upgraded');
       expect(play.root.text()).toContain('Hollin Dental');
 
-      yield* play.fire(labelled('Q3'), 'press');
+      yield* play.fire(first(labelled('Q3')), 'press');
       expect(play.root.text()).toContain('Recurring revenue, the third quarter of 2026');
-
-      yield* play.fire(labelled('Percent'), 'press');
+      yield* wait(700);
+      yield* play.fire(first(labelled('Percent')), 'press');
       expect(play.root.text()).toContain('%');
-    }).pipe(
-      Effect.scoped,
-      Effect.provide(Layer.mergeAll(TestHost.layer(), TestDevice.layer('ios'))),
-    ),
-  );
-});
+    }),
+  ));
+
+test('native mrr waterfall shows loading, an error that retries and an empty state', () =>
+  runNative(
+    Effect.gen(function* () {
+      const play = yield* Play.make(Root, {});
+      expect(play.root.all(labelled('Loading')).length).toBe(1);
+      expect(play.root.text()).toContain('Could not load the revenue. Try again.');
+      expect(play.root.text()).toContain('No revenue yet');
+
+      yield* play.fire(labelled('Retry'), 'press');
+      yield* wait(700);
+      expect(play.root.all(labelled(/^Upgrades: /u)).length).toBe(2);
+    }),
+  ));

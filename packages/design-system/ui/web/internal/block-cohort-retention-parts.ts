@@ -1,17 +1,13 @@
 import {
-  COHORT_BLUE,
-  COHORT_MONTHS,
-  COHORT_SHADES,
-  COHORTS,
+  SHADE_LABELS,
+  curveGeoOf,
   curveXOf,
   curveYOf,
-  fmtPct,
   pctOf,
-  roundedPct,
   shadeOf,
 } from '@repo/design-system/ui/block-cohort-retention-data';
-import type { CohortSegment } from '@repo/design-system/ui/block-cohort-retention-data';
 import { BlockCohortRetentionMessage as Message } from '@repo/design-system/ui/block-cohort-retention-state';
+import type { CohortView } from '@repo/design-system/ui/block-cohort-retention-state';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import {
   cohortCurveHover,
@@ -28,11 +24,12 @@ type H = Html.H<typeof Message.Type>;
 
 function renderCohortTooltip(
   h: H,
+  v: CohortView,
   summary: {
     readonly title: string;
     readonly month: string;
     readonly pctText: string;
-    readonly clinicsText: string;
+    readonly keptText: string;
   },
 ) {
   return h.div.children(
@@ -40,44 +37,31 @@ function renderCohortTooltip(
     h.div
       .class(css(web.tipRow))
       .children(
-        h.span.class(css(web.tipLabel)).children('Month'),
+        h.span.class(css(web.tipLabel)).children(v.labels.month),
         h.span.class(css(web.tipVal)).children(summary.month),
       ),
     h.div
       .class(css(web.tipRow))
       .children(
-        h.span.class(css(web.tipLabel)).children('Still booking'),
-        h.span.class(css(web.tipVal)).style({ color: COHORT_BLUE }).children(summary.pctText),
+        h.span.class(css(web.tipLabel)).children(v.labels.retained),
+        h.span.class(css(web.tipVal, web.tipAccent)).children(summary.pctText),
       ),
     h.div
       .class(css(web.tipRow))
       .children(
-        h.span.class(css(web.tipLabel)).children('Clinics'),
-        h.span.class(css(web.tipVal)).children(summary.clinicsText),
+        h.span.class(css(web.tipLabel)).children(v.labels.size),
+        h.span.class(css(web.tipVal)).children(summary.keptText),
       ),
   );
 }
 
 export function renderCohortHeatmap(
   h: H,
-  args: {
-    readonly seg: CohortSegment;
-    readonly headline: string;
-    readonly heatCohort: number;
-    readonly heatMonth: number;
-    readonly heatFocused: boolean;
-    readonly summaryFor: (
-      cohort: number,
-      month: number,
-    ) => {
-      readonly title: string;
-      readonly month: string;
-      readonly pctText: string;
-      readonly clinicsText: string;
-    };
-  },
+  v: CohortView,
+  heat: { readonly cohort: number; readonly month: number },
 ) {
-  const { seg, headline, heatCohort, heatMonth, heatFocused, summaryFor } = args;
+  const { cohorts, months, headline, heatFocused, summaryFor } = v;
+  const columns = `1fr calc(var(--spacing) * 15) calc(var(--spacing) * 1.75) repeat(${months}, calc(var(--spacing) * 19))`;
   return h.div
     .key('heatmap')
     .class(css(web.panel))
@@ -87,23 +71,24 @@ export function renderCohortHeatmap(
         .class(css(web.gridWrap))
         .attrs({
           role: 'grid',
-          'aria-label': `${seg.label} clinics still booking, by signup month and months since signup`,
+          'aria-label': v.gridLabel,
         })
-        .onMount(cohortGridKeys({ segment: seg.id }))
+        .onMount(cohortGridKeys({ months }))
         .children(
           h.div
             .key('head')
             .attr('role', 'row')
             .class(css(web.gridHeadRow))
+            .style({ gridTemplateColumns: columns })
             .children(
-              h.span.key('signed').attr('role', 'columnheader').children('Signed up'),
+              h.span.key('signed').attr('role', 'columnheader').children(v.labels.cohortColumn),
               h.span
                 .key('clinics')
                 .attr('role', 'columnheader')
                 .class(css(web.colRight))
-                .children('Clinics'),
+                .children(v.labels.size),
               h.span.key('gap').attr('aria-hidden', 'true'),
-              ...Array.from({ length: COHORT_MONTHS }, (_, m) =>
+              ...Array.from({ length: months }, (_, m) =>
                 h.span
                   .key(`m${m}`)
                   .attr('role', 'columnheader')
@@ -111,35 +96,36 @@ export function renderCohortHeatmap(
                   .children(String(m)),
               ),
             ),
-          ...COHORTS.map((cohort, r) =>
+          ...cohorts.map((cohort, r) =>
             h.div
-              .key(cohort)
+              .key(cohort.id)
               .attr('role', 'row')
               .class(css(web.gridRow))
+              .style({ gridTemplateColumns: columns })
               .children(
                 h.span
                   .key('name')
                   .attr('role', 'rowheader')
                   .class(css(web.rowName))
-                  .children(cohort),
+                  .children(cohort.label),
                 h.span
                   .key('size')
                   .attr('role', 'gridcell')
                   .class(css(web.rowSize))
-                  .children(String(seg.size[r] ?? 0)),
+                  .children(v.int(cohort.size)),
                 h.span.key('gap').attr('aria-hidden', 'true'),
-                ...Array.from({ length: COHORT_MONTHS }, (_, m) => {
-                  const keptVal = seg.kept[r]?.[m];
+                ...Array.from({ length: months }, (_, m) => {
+                  const keptVal = cohort.kept[m];
                   if (keptVal === undefined) {
                     return h.span
                       .key(`m${m}`)
                       .attr('role', 'gridcell')
                       .children(
-                        h.span.class(css(blockChromeWeb.srOnly)).children('Not reached yet'),
+                        h.span.class(css(blockChromeWeb.srOnly)).children(v.labels.notReached),
                       );
                   }
-                  const pct = pctOf(seg, r, m);
-                  const active = heatFocused && heatCohort === r && heatMonth === m;
+                  const pct = pctOf(cohorts, r, m);
+                  const active = heatFocused && heat.cohort === r && heat.month === m;
                   return h.div
                     .key(`m${m}`)
                     .attr('role', 'gridcell')
@@ -152,21 +138,21 @@ export function renderCohortHeatmap(
                           'data-r': String(r),
                           'data-c': String(m),
                           tabindex: r === 0 && m === 0 ? '0' : '-1',
-                          'aria-label': `${cohort} signups, month ${m}: ${fmtPct(pct, 1)} still booking, ${keptVal} of ${seg.size[r] ?? 0} clinics`,
+                          'aria-label': v.cellLabel(r, m),
                         })
                         .class(css(web.cellBtn))
-                        .style({ background: shadeOf(pct) })
+                        .style({ background: `var(--data-scale-${shadeOf(pct)})` })
                         .on('pointerenter', Message.CellFocused({ cohort: r, month: m }))
                         .on('focus', Message.CellFocused({ cohort: r, month: m }))
                         .on('pointerleave', Message.CellFocused({ cohort: -1, month: -1 }))
                         .on('blur', Message.CellFocused({ cohort: -1, month: -1 }))
-                        .children(roundedPct(pct)),
+                        .children(v.whole(pct)),
                       active
                         ? h.div
                             .key('tip')
                             .attr('role', 'tooltip')
-                            .class(css(web.tipBox, m >= 5 ? web.tipLeft : web.tipRight))
-                            .children(renderCohortTooltip(h, summaryFor(r, m)))
+                            .class(css(web.tipBox, m >= months / 2 ? web.tipLeft : web.tipRight))
+                            .children(renderCohortTooltip(h, v, summaryFor(r, m)))
                         : null,
                     );
                 }),
@@ -177,13 +163,16 @@ export function renderCohortHeatmap(
         .class(css(web.legend))
         .attr('aria-hidden', 'true')
         .children(
-          ...COHORT_SHADES.map((s) =>
+          ...SHADE_LABELS.map((label, i) =>
             h.span
-              .key(s.label)
+              .key(label)
               .class(css(web.legendItem))
               .children(
-                h.span.key('sw').class(css(web.legendSwatch)).style({ background: s.color }),
-                s.label,
+                h.span
+                  .key('sw')
+                  .class(css(web.legendSwatch))
+                  .style({ background: `var(--data-scale-${i + 1})` }),
+                label,
               ),
           ),
         ),
@@ -208,26 +197,13 @@ const movedCurveKey = ({ key }: { readonly key: string }) => {
 
 export function renderCohortCurves(
   h: H,
-  args: {
-    readonly seg: CohortSegment;
-    readonly headline: string;
-    readonly cohort: number;
-    readonly month: number;
-    readonly curveFocused: boolean;
-    readonly summaryFor: (
-      cohort: number,
-      month: number,
-    ) => {
-      readonly title: string;
-      readonly month: string;
-      readonly pctText: string;
-      readonly clinicsText: string;
-    };
-  },
+  v: CohortView,
+  focus: { readonly cohort: number; readonly month: number },
 ) {
-  const { seg, headline, cohort, month, curveFocused, summaryFor } = args;
-  const fx = curveFocused ? curveXOf(month) : 0;
-  const fy = curveFocused ? curveYOf(pctOf(seg, cohort, month)) : 0;
+  const { cohorts, months, headline, curveFocused, summaryFor } = v;
+  const { cohort, month } = focus;
+  const fx = curveFocused ? curveXOf(month, months) : 0;
+  const fy = curveFocused ? curveYOf(pctOf(cohorts, cohort, month)) : 0;
   const ticks = [100, 80, 60, 40, 20];
 
   return h.div
@@ -242,13 +218,12 @@ export function renderCohortCurves(
           .attrs({
             role: 'application',
             tabindex: '0',
-            'aria-label':
-              'Retention curves, one per signup month. Arrow keys move between months and curves.',
+            'aria-label': v.labels.curvesHelp,
           })
           .on('keydown', movedCurveKey, { preventDefault: true })
           .on('focus', Message.CurveMoved({ dCohort: 0, dMonth: 0 }))
           .on('blur', Message.CurveLeft())
-          .onMount(cohortCurveHover({ segment: seg.id }))
+          .onMount(cohortCurveHover({ geo: curveGeoOf(cohorts) }))
           .children(
             ...ticks.map((t) =>
               h.div
@@ -266,15 +241,15 @@ export function renderCohortCurves(
                 class: css(web.svgLines),
               })
               .children(
-                ...seg.kept
-                  .map((row, i) => ({ row, i }))
+                ...cohorts
+                  .map((c, i) => ({ row: c.kept, i }))
                   .toSorted((a, b) => Number(a.i === cohort) - Number(b.i === cohort))
                   .map(({ row, i }) => {
                     const baseOpacity = cohort >= 0 ? '0.4' : '0.75';
-                    return h.path.key(COHORTS[i] ?? String(i)).attrs({
-                      d: `M ${row.map((_, m) => `${curveXOf(m) * 100} ${curveYOf(pctOf(seg, i, m)) * 100}`).join(' L ')}`,
+                    return h.path.key(cohorts[i]?.id ?? String(i)).attrs({
+                      d: `M ${row.map((_, m) => `${curveXOf(m, months) * 100} ${curveYOf(pctOf(cohorts, i, m)) * 100}`).join(' L ')}`,
                       fill: 'none',
-                      stroke: i === cohort ? COHORT_BLUE : 'var(--fg-muted)',
+                      stroke: i === cohort ? 'var(--data-1-ink)' : 'var(--fg-muted)',
                       'stroke-opacity': i === cohort ? '1' : baseOpacity,
                       'stroke-width': i === cohort ? '2.25' : '1',
                       'stroke-linejoin': 'round',
@@ -290,19 +265,19 @@ export function renderCohortCurves(
                 .style({ top: `${curveYOf(t) * 100}%` })
                 .children(`${t}%`),
             ),
-            ...Array.from({ length: COHORT_MONTHS }, (_, m) =>
+            ...Array.from({ length: months }, (_, m) =>
               h.span
                 .key(`xlabel-${m}`)
                 .attr('aria-hidden', 'true')
                 .class(css(web.xLabel))
-                .style({ left: `${curveXOf(m) * 100}%` })
+                .style({ left: `${curveXOf(m, months) * 100}%` })
                 .children(String(m)),
             ),
             h.span
               .key('axis-caption')
               .attr('aria-hidden', 'true')
               .class(css(web.axisCaption))
-              .children('Months since signup'),
+              .children(v.labels.monthsSince),
             curveFocused
               ? h.div
                   .key('cross')
@@ -315,7 +290,7 @@ export function renderCohortCurves(
                   .key('dot')
                   .attr('aria-hidden', 'true')
                   .class(css(web.focusDot))
-                  .style({ left: `${fx * 100}%`, top: `${fy * 100}%`, borderColor: COHORT_BLUE })
+                  .style({ left: `${fx * 100}%`, top: `${fy * 100}%` })
               : null,
             curveFocused
               ? h.div
@@ -327,7 +302,7 @@ export function renderCohortCurves(
                     top: `max(0px, calc(${fy * 100}% - 60px))`,
                     transform: fx > 0.6 ? 'translateX(-100%)' : undefined,
                   })
-                  .children(renderCohortTooltip(h, summaryFor(cohort, month)))
+                  .children(renderCohortTooltip(h, v, summaryFor(cohort, month)))
               : null,
           ),
       ),
