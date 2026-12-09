@@ -1,11 +1,40 @@
+import {
+  LoadIntent,
+  loadInitial,
+  loadSimulator,
+  loadStatus,
+} from '@repo/application/ui/gallery-analytics';
+import { scatterOptions } from '@repo/application/ui/gallery-connected-scatter';
 import { BlockConnectedScatter } from '@repo/design-system/ui/web/block-connected-scatter';
-import type { Html } from 'effect/ui/html';
+import { Html } from 'effect/ui/html';
 
-import { blockFrame } from '@/src/gallery-block-frame-core';
+import { blockStates } from '@/src/gallery-block-states';
 
+const clinics = loadSimulator('GalleryBlockConnectedScatter');
+
+/** The clinics failed to load; Retry loads them. */
+const Failing = Html.component(clinics.spec).make({
+  ...clinics.state,
+  view: (h, model) =>
+    BlockConnectedScatter(h, {
+      key: 'connected-scatter',
+      ...scatterOptions(model.data.status === 'ready'),
+      status: loadStatus(model.data.status),
+      errorMessage: 'Could not load the clinics. Try again.',
+      onRetry: () => clinics.ask(LoadIntent.Retried()),
+    }),
+});
+
+/** The scatter with sample channels, then its loading, error and empty states. */
 export function galleryBlockConnectedScatter<M>(h: Html.H<M>) {
   return {
     'block-connected-scatter': () =>
-      blockFrame(h).children(BlockConnectedScatter(h, { key: 'connected-scatter' })),
+      blockStates(
+        h,
+        BlockConnectedScatter(h, { key: 'connected-scatter', ...scatterOptions() }),
+        BlockConnectedScatter(h, { key: 'loading', ...scatterOptions(false), status: 'loading' }),
+        Failing(h, { key: 'error', props: loadInitial('clinics', 'error') }),
+        BlockConnectedScatter(h, { key: 'empty', ...scatterOptions(false) }),
+      ),
   };
 }

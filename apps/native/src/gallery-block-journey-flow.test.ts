@@ -1,55 +1,42 @@
-import * as Native from '@effect/ui-native/Native';
-import { TestDevice } from '@effect/ui-native/testing';
-import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
-import { Effect, Layer, Schema } from 'effect';
-import { Locator, Play, TestHost } from 'effect/ui/testing';
+import { Effect } from 'effect';
+import { Play } from 'effect/ui/testing';
 import { expect, test } from 'vitest';
 
 import { galleryBlockJourneyFlow } from '@/src/gallery-block-journey-flow';
+import { first, galleryRoot, labelled, runNative, wait } from '@/src/gallery-block-testing';
 
-const Inner = Native.component({
-  name: 'NativeJourneyFlowInner',
-  reads: nativeThemeReads,
-  model: Schema.Null,
-  message: Schema.Never,
-}).make({
-  init: () => null,
-  update: {},
-  view: (h) => galleryBlockJourneyFlow(h)['block-journey-flow'](),
-});
+const Root = galleryRoot('NativeJourneyFlowTest', (h) =>
+  galleryBlockJourneyFlow(h)['block-journey-flow'](),
+);
 
-const Root = Native.component({
-  name: 'NativeJourneyFlowTest',
-  model: Schema.Null,
-  message: Schema.Never,
-}).make({
-  init: () => null,
-  update: {},
-  view: (h) => NativeThemeProvider(h, { view: () => Inner(h, {}) }),
-});
-
-const labelled = (label: string) =>
-  Locator.make(label, (root) =>
-    Locator.elements(root).filter((n) => String(n.props?.['accessibilityLabel']).startsWith(label)),
-  );
-
-test('native journey flow switches channels and traces a step', async () => {
-  await Effect.runPromise(
+test('native journey flow switches channels and traces a step', () =>
+  runNative(
     Effect.gen(function* () {
       const play = yield* Play.make(Root, {});
       expect(play.root.text()).toContain('Booking journey');
       expect(play.root.text()).toContain('8,000');
       expect(play.root.text()).toContain('3,030');
+      expect(play.root.text()).toContain('Attendance rate');
 
-      yield* play.fire(labelled('Search'), 'press');
+      yield* play.fire(first(labelled('Search')), 'press');
       expect(play.root.text()).toContain('4,200');
       expect(play.root.text()).toContain('1,722');
 
-      yield* play.fire(labelled('Visited:'), 'press');
+      yield* play.fire(labelled(/^Visited:/u), 'press');
       expect(play.root.text()).toContain('Visited: 8,000 people from all channels.');
-    }).pipe(
-      Effect.scoped,
-      Effect.provide(Layer.mergeAll(TestHost.layer(), TestDevice.layer('ios'))),
-    ),
-  );
-});
+    }),
+  ));
+
+test('native journey flow shows loading, an error that retries and an empty state', () =>
+  runNative(
+    Effect.gen(function* () {
+      const play = yield* Play.make(Root, {});
+      expect(play.root.all(labelled('Loading')).length).toBe(1);
+      expect(play.root.text()).toContain('Could not load the visits. Try again.');
+      expect(play.root.text()).toContain('No visits yet');
+
+      yield* play.fire(labelled('Retry'), 'press');
+      yield* wait(700);
+      expect(play.root.all(labelled(/^Booking journey by channel\./u)).length).toBe(2);
+    }),
+  ));
