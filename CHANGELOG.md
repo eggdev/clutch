@@ -1,5 +1,20 @@
 # Changelog
 
+## 2.39.0 (2026-12-09)
+
+### Features
+
+- feat(design-system): give RadioGroup and CheckboxGroup a visible title. CommandSearch shows no placeholder unless the caller passes one.
+- feat(design-system): a data API for the cartesian charts
+- feat(design-system): the web and native frame of a chart
+- feat(design-system): BarChart takes data, series and states
+- feat(design-system): a line and area scene on the chart data API
+- feat(design-system): shared chart tooltip and trace renderers
+- feat(design-system): LineChart and AreaChart take data
+- feat(design-system): scale charts read the data-scale roles
+- feat(design-system): metas for ten chart components
+- feat(design-system): login takes its layout and emits its intents
+
 ## 2.38.0 (2026-12-09)
 
 ### Features
