@@ -92,6 +92,13 @@ export type CartesianChartOptions<M> = {
    */
   readonly activeSeries?: string;
   readonly onActiveSeriesChange?: (key: string) => M;
+  /**
+   * Periods the caller can show, as chips in the header, such as the last 7
+   * days. The caller owns the choice and passes the rows of that period.
+   */
+  readonly ranges?: ReadonlyArray<{ readonly value: string; readonly label: string }>;
+  readonly range?: string;
+  readonly onRangeChange?: (value: string) => M;
   readonly status?: ChartStatus;
   /** What went wrong and what to do, shown in the error state. Default: `labels.error`. */
   readonly errorMessage?: string;
@@ -116,4 +123,27 @@ export type BarChartOptions<M> = CartesianChartOptions<M> & {
   readonly selectedIndex?: number;
   /** The corner radius in px. Default 8, 4 for stacked or grouped series. */
   readonly radius?: number;
+};
+
+/** How a line or an area runs between its points. */
+export type ChartCurve = 'natural' | 'monotone' | 'linear' | 'step';
+
+export type LineChartOptions<M> = CartesianChartOptions<M> & {
+  /** Default `natural`. */
+  readonly curve?: ChartCurve;
+  /** A mark on each point. */
+  readonly dots?: boolean;
+  /** Prints each point's value, or its category, above it, for the first series. */
+  readonly pointLabels?: 'none' | 'value' | 'category';
+  /** A row field that holds a DataToken, to color each point. */
+  readonly colorKey?: string;
+};
+
+export type AreaChartOptions<M> = CartesianChartOptions<M> & {
+  /** Default `natural`. */
+  readonly curve?: ChartCurve;
+  /** `stacked` (default) piles the series; `expanded` makes each category's piles fill the height as shares. */
+  readonly variant?: 'stacked' | 'expanded';
+  /** The fill fades toward the baseline. */
+  readonly gradient?: boolean;
 };

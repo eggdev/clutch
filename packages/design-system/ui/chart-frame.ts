@@ -37,6 +37,16 @@ export function chartFrame<M>(options: CartesianChartOptions<M>) {
           active: s.key === options.activeSeries,
           onPress: pick(s.key),
         }));
+  const choose = options.onRangeChange;
+  const ranges =
+    choose === undefined || options.range === undefined
+      ? []
+      : (options.ranges ?? []).map((r) => ({
+          key: r.value,
+          label: r.label,
+          active: r.value === options.range,
+          onPress: choose(r.value),
+        }));
   const table = {
     head: [labels.category, ...shown.map((s) => s.label)],
     rows: options.data.map((row) => [
@@ -53,6 +63,7 @@ export function chartFrame<M>(options: CartesianChartOptions<M>) {
     /** What the error state says: the caller's message, or the default. */
     errorText: options.errorMessage ?? labels.error,
     picker,
+    ranges,
     table,
     legend: options.legend === true ? shown : [],
     card: options.frame !== 'none',
