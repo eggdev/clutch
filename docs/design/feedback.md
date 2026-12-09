@@ -56,10 +56,11 @@ A failed read says what failed and offers a retry: "Could not load notes." and a
 
 ## EmptyState
 
-Use `EmptyState` when a read worked and found nothing.
-`Empty` takes the same options. It stays in the system, but product code never picks it.
-`apps/web/src/app.ts` and `features/notes/web/notes-screen.ts` still render `Empty`. Do not copy them.
-`EmptyState` takes `title`, `description`, `icon` and `action`. It has no variant.
+Use `EmptyState` when a read worked and found nothing, or with `tone: 'error'` when a load failed and the place stays empty.
+`Empty` takes the same options. It stays in the system until its retirement, but product code never picks it.
+`EmptyState` takes `title`, `description`, `icon`, `action`, `headingLevel` and `tone`.
+`headingLevel` makes the title a heading, for a state that stands for a section.
+`tone: 'error'` is for a load that failed. It draws the error border, an alert icon when none is given, and the error title color, and is spoken at once (`role="alert"`). Without a tone, the state is a `role="status"`.
 
 - `title` says what is empty, in the user's words.
 - `description` says why, or what fills it, in one sentence.
@@ -80,16 +81,16 @@ h.p.class('text-fg-muted').children('No items');
 
 ## Skeleton and Spinner
 
-- **Skeleton:** one block with no size of its own. Size it with classes in the shape of the content it stands for. Show it only for data the device does not have. Because: local data renders at once, and a flash of skeleton is noise.
+- **Skeleton:** one block in the shape of the content it stands for. Pass `height`, and `width` when it is not the container's, in spacing steps (`9` is 36px) or as a percent (`'66%'`). `round` draws a circle for an avatar. Never size it with classes. Show it only for data the device does not have. Because: local data renders at once, and a flash of skeleton is noise.
 - **Spinner:** a ring with `role="status"`. `size` is `sm` (`16px`), `md` (`20px`, the default), `lg` (`24px`) or `xl` (`32px`). `small` and `large` are aliases. Never pass them.
 - **LoadingState:** an animated "working" line for an agent task, such as "Reading files". Never use it for a data load.
 - **Progress:** a bar with `value` from 0 to 100. `size` is `sm` (`4px`), `md` (`8px`) or `lg` (`12px`). Use `sm`. It draws no label, so put the label and the percent beside it.
 
 ```ts
-// Correct: from features/auth/web/auth-screens.ts. Two bars in the shape of the two fields.
+// Correct: from features/auth/web/auth-frame.ts. A bar in the shape of each field, then the button.
 h.div
-  .class('flex flex-col gap-3')
-  .children(Skeleton(h, { className: 'h-9 w-full' }), Skeleton(h, { className: 'h-9 w-full' }));
+  .class('flex flex-col gap-4')
+  .children(Skeleton(h, { height: 14 }), Skeleton(h, { height: 14 }), Skeleton(h, { height: 9 }));
 
 // Incorrect: a spinner for a whole screen. The layout jumps when the content arrives.
 Screen(h).children(Spinner(h, { size: 'xl' }));
@@ -124,5 +125,5 @@ toast({
 | ------------ | ------------------- | ------------------------------------------------------------------ |
 | `Skeleton`   | `IxSkeletonSwap`    | A gallery study of a swap with no shift. Size the Skeleton instead |
 | `Progress`   | `IxProgressBar`     | A gallery study with its own label row                             |
-| `EmptyState` | `Empty`             | One empty state per product. `Empty` stays in the system           |
+| `EmptyState` | `Empty`             | One empty state per product. `Empty` stays until it is retired     |
 | `Toast`      | `Sonner`            | One toast style per product                                        |

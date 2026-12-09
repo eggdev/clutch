@@ -1,4 +1,5 @@
-import { app, toneColors } from '@repo/design-system/ui/agent-kit';
+import { app } from '@repo/design-system/fixtures/agent-apps';
+import { toneColors } from '@repo/design-system/ui/agent-kit';
 import {
   TEAMS,
   inTeam,

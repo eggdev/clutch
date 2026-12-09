@@ -3,7 +3,6 @@
   "about": "Old design findings by file, rule and text. `bun tools/check-design-system.ts` lowers each count; it never raises one. See docs/contributing/setup/checks.md#design-baseline.",
   "findings": {
     "apps/native/src/app.ts": {
-      "repo-classes/raw-style-values": { "gap: 16": 1, "padding: 32": 1 },
       "repo-components/no-restyle": { "style({ paddingHorizontal: nativeMetrics.spacing * 4 })": 1 }
     },
     "apps/native/src/gallery-ai-visuals.ts": {
@@ -139,8 +138,7 @@
     },
     "apps/web/src/app.ts": {
       "repo-classes/raw-style-values": { "bottom: 'max(1rem, env(safe-area-inset-bottom))'": 1 },
-      "repo-components/design-system-only": { "h.p": 3 },
-      "repo-ui/no-loading-text": { "'Loading gallery…'": 1 }
+      "repo-components/design-system-only": { "h.p": 2 }
     },
     "apps/web/src/gallery-advanced-pie.ts": {
       "repo-classes/no-arbitrary-values": { "text-[0.875rem]": 1 }
@@ -205,10 +203,7 @@
     "apps/web/src/gallery-ranges.ts": { "repo-components/design-system-only": { "h.p": 1 } },
     "apps/web/src/gallery-resizable.ts": { "repo-components/design-system-only": { "h.p": 3 } },
     "apps/web/src/gallery-scroll-area.ts": { "repo-components/design-system-only": { "h.h4": 1 } },
-    "apps/web/src/gallery-select.ts": {
-      "repo-classes/known-tokens": { "rounded-lg": 1, "rounded-xl": 1 },
-      "repo-components/design-system-only": { "h.p": 1 }
-    },
+    "apps/web/src/gallery-select.ts": { "repo-components/design-system-only": { "h.p": 1 } },
     "apps/web/src/gallery-sonner.ts": { "repo-components/design-system-only": { "h.p": 1 } },
     "apps/web/src/gallery-specialty-inputs.ts": {
       "repo-components/design-system-only": { "h.p": 1 }
@@ -217,58 +212,52 @@
     "apps/web/src/gallery.ts": {
       "repo-components/design-system-only": { "h.h1": 1, "h.li": 1, "h.p": 2, "h.ul": 1 }
     },
-    "features/auth/web/auth-screens.ts": {
-      "repo-components/design-system-only": { "h.h1": 3, "h.p": 2 },
-      "repo-components/no-restyle": { "class('break-all text-label text-fg')": 1 },
-      "repo-ui/no-loading-text": { "'Loading…'": 1 }
-    },
-    "features/auth/web/pages.ts": {
-      "repo-components/design-system-only": { "h.p": 1 },
-      "repo-ui/no-loading-text": { "'Loading…'": 1 }
-    },
-    "features/notes/native/note-row.ts": { "repo-classes/raw-style-values": { "gap: 8": 1 } },
-    "features/notes/native/notes-screen.ts": {
-      "repo-classes/raw-style-values": { "gap: 12": 1, "padding: 16": 2 },
-      "repo-components/no-restyle": {
-        "style({ color: h.reads.theme.errorFg })": 1,
-        "style({ color: h.reads.theme.fgMuted })": 1
-      }
-    },
-    "features/notes/native/pages.ts": {
-      "repo-classes/raw-style-values": { "gap: 16": 1, "padding: 32": 1 }
-    },
-    "features/notes/native/space-row.ts": {
-      "repo-classes/raw-style-values": { "flexBasis: 128": 1, "paddingVertical: 8": 1 },
-      "repo-components/no-restyle": { "style({ flexWrap: 'wrap', paddingVertical: 8 })": 1 }
-    },
-    "features/notes/native/spaces-panel.ts": {
-      "repo-classes/raw-style-values": { "gap: 12": 1, "paddingVertical: 8": 1 },
-      "repo-components/no-restyle": { "style({ flexWrap: 'wrap', paddingVertical: 8 })": 1 }
-    },
-    "features/notes/web/notes-screen.ts": { "repo-components/design-system-only": { "h.h1": 1 } },
-    "features/notes/web/pages.ts": {
-      "repo-components/design-system-only": { "h.h1": 1, "h.h2": 1, "h.p": 3 },
-      "repo-components/no-restyle": {
-        "className: 'p-3 pb-1'": 1,
-        "className: 'px-3 pt-0 pb-3'": 1
-      },
-      "repo-ui/no-loading-text": { "'Loading notes…'": 1 }
-    },
-    "features/notes/web/space-row.ts": {
-      "repo-components/no-restyle": {
-        "class( h.props.current ? 'flex-wrap gap-y-2 bg-press py-2' : 'flex-wrap gap-y-2 py-2 hover:bg-hover', )": 1,
-        "class( h.props.current ? 'min-w-0 grow basis-28 font-medium text-accent-text' : 'min-w-0 grow basis-28 text-fg', )": 1
-      }
-    },
-    "features/notes/web/spaces-panel.ts": {
-      "repo-components/design-system-only": { "h.h2": 1 },
-      "repo-components/no-restyle": {
-        "class( isGeneral ? 'flex-wrap gap-y-2 bg-press py-2' : 'flex-wrap gap-y-2 py-2 hover:bg-hover', )": 1,
-        "class( isGeneral ? 'min-w-0 grow basis-28 font-medium text-accent-text' : 'min-w-0 grow basis-28 text-fg', )": 1,
-        "class('flex flex-col gap-3')": 1
-      }
-    },
     "packages/application/ui/web.ts": { "repo-components/design-system-only": { "h.p": 1 } },
+    "packages/design-system/ui/block-account-health-data.ts": {
+      "repo-components/no-fixtures": { "'@repo/design-system/fixtures/random'": 1 }
+    },
+    "packages/design-system/ui/block-activity-terrain-data.ts": {
+      "repo-components/no-fixtures": { "'@repo/design-system/fixtures/random'": 1 }
+    },
+    "packages/design-system/ui/block-agent-gallery-data.ts": {
+      "repo-components/no-fixtures": { "'@repo/design-system/fixtures/agent-apps'": 1 }
+    },
+    "packages/design-system/ui/block-agent-gallery-state.ts": {
+      "repo-components/no-fixtures": { "'@repo/design-system/fixtures/agent-apps'": 1 }
+    },
+    "packages/design-system/ui/block-api-keys-data.ts": {
+      "repo-components/no-fixtures": { "'@repo/design-system/fixtures/random'": 1 }
+    },
+    "packages/design-system/ui/block-market-terminal-data.ts": {
+      "repo-components/no-fixtures": { "'@repo/design-system/fixtures/random'": 1 }
+    },
+    "packages/design-system/ui/block-market-terminal-state.ts": {
+      "repo-components/no-fixtures": { "'@repo/design-system/fixtures/random'": 1 }
+    },
+    "packages/design-system/ui/block-metric-explorer-data.ts": {
+      "repo-components/no-fixtures": { "'@repo/design-system/fixtures/random'": 1 }
+    },
+    "packages/design-system/ui/block-small-multiples-data.ts": {
+      "repo-components/no-fixtures": { "'@repo/design-system/fixtures/random'": 1 }
+    },
+    "packages/design-system/ui/block-uptime-status-data.ts": {
+      "repo-components/no-fixtures": { "'@repo/design-system/fixtures/random'": 1 }
+    },
+    "packages/design-system/ui/block-usage-forecast-data.ts": {
+      "repo-components/no-fixtures": { "'@repo/design-system/fixtures/random'": 1 }
+    },
+    "packages/design-system/ui/native/block-agent-builder.ts": {
+      "repo-components/no-fixtures": { "'@repo/design-system/fixtures/agent-apps'": 1 }
+    },
+    "packages/design-system/ui/native/block-agent-gallery.ts": {
+      "repo-components/no-fixtures": { "'@repo/design-system/fixtures/agent-apps'": 1 }
+    },
+    "packages/design-system/ui/native/block-agent-routines.ts": {
+      "repo-components/no-fixtures": { "'@repo/design-system/fixtures/agent-apps'": 1 }
+    },
+    "packages/design-system/ui/native/internal/block-agent-gallery-panels.ts": {
+      "repo-components/no-fixtures": { "'@repo/design-system/fixtures/agent-apps'": 1 }
+    },
     "packages/design-system/ui/native/theme.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/theme.meta.ts": 1 }
     },
@@ -369,10 +358,12 @@
       "design-system/missing-meta": { "packages/design-system/ui/block-agent-approvals.meta.ts": 1 }
     },
     "packages/design-system/ui/web/block-agent-builder.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/block-agent-builder.meta.ts": 1 }
+      "design-system/missing-meta": { "packages/design-system/ui/block-agent-builder.meta.ts": 1 },
+      "repo-components/no-fixtures": { "'@repo/design-system/fixtures/agent-apps'": 1 }
     },
     "packages/design-system/ui/web/block-agent-gallery.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/block-agent-gallery.meta.ts": 1 }
+      "design-system/missing-meta": { "packages/design-system/ui/block-agent-gallery.meta.ts": 1 },
+      "repo-components/no-fixtures": { "'@repo/design-system/fixtures/agent-apps'": 1 }
     },
     "packages/design-system/ui/web/block-agent-memory.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/block-agent-memory.meta.ts": 1 }
@@ -383,7 +374,8 @@
       }
     },
     "packages/design-system/ui/web/block-agent-routines.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/block-agent-routines.meta.ts": 1 }
+      "design-system/missing-meta": { "packages/design-system/ui/block-agent-routines.meta.ts": 1 },
+      "repo-components/no-fixtures": { "'@repo/design-system/fixtures/agent-apps'": 1 }
     },
     "packages/design-system/ui/web/block-agent-run.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/block-agent-run.meta.ts": 1 }
@@ -825,9 +817,6 @@
     "packages/design-system/ui/web/date-picker.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/date-picker.meta.ts": 1 }
     },
-    "packages/design-system/ui/web/dialog.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/dialog.meta.ts": 1 }
-    },
     "packages/design-system/ui/web/diff-table.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/diff-table.meta.ts": 1 }
     },
@@ -836,12 +825,6 @@
     },
     "packages/design-system/ui/web/dropdown-menu.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/dropdown-menu.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/empty-state.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/empty-state.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/empty.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/empty.meta.ts": 1 }
     },
     "packages/design-system/ui/web/event-calendar.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/event-calendar.meta.ts": 1 }
@@ -921,9 +904,6 @@
     "packages/design-system/ui/web/input-group.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/input-group.meta.ts": 1 }
     },
-    "packages/design-system/ui/web/input-otp.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/input-otp.meta.ts": 1 }
-    },
     "packages/design-system/ui/web/input.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/input.meta.ts": 1 }
     },
@@ -998,17 +978,6 @@
         "agentChatWeb.resolving.filter `blur(0.5px)`": 1
       }
     },
-    "packages/design-system/ui/web/internal/agent-kit.stylex.ts": {
-      "design-system/stylex-tokens": {
-        "agentKitWeb.caret.height `1.05em`": 1,
-        "agentKitWeb.caret.transform `translateY(0.2em)`": 1,
-        "agentKitWeb.caret.width `1`": 1,
-        "agentKitWeb.srOnly.height `1`": 1,
-        "agentKitWeb.srOnly.margin `-1`": 1,
-        "agentKitWeb.srOnly.width `1`": 1,
-        "agentKitWeb.title.letterSpacing `-0.01em`": 1
-      }
-    },
     "packages/design-system/ui/web/internal/ai-agent-input.stylex.ts": {
       "design-system/stylex-tokens": {
         "aiAgentInputWeb.enhancingText.animationDuration `1.6s`": 1,
@@ -1053,6 +1022,9 @@
         "blockAgentBuilderWeb.title.letterSpacing `-0.01em`": 1,
         "blockAgentBuilderWeb.trackOff.backgroundColor `color-mix(in oklab, var(--fg-muted) 35%, transparent)`": 1
       }
+    },
+    "packages/design-system/ui/web/internal/block-agent-gallery-panels.ts": {
+      "repo-components/no-fixtures": { "'@repo/design-system/fixtures/agent-apps'": 1 }
     },
     "packages/design-system/ui/web/internal/block-agent-gallery.stylex.ts": {
       "design-system/stylex-tokens": {
@@ -1379,13 +1351,6 @@
         "blockChoroplethExplorerWeb.tip.width `108px`": 1
       }
     },
-    "packages/design-system/ui/web/internal/block-chrome.stylex.ts": {
-      "design-system/stylex-tokens": {
-        "blockChromeWeb.srOnly.height `1px`": 1,
-        "blockChromeWeb.srOnly.margin `-1px`": 1,
-        "blockChromeWeb.srOnly.width `1px`": 1
-      }
-    },
     "packages/design-system/ui/web/internal/block-cohort-retention.stylex.ts": {
       "design-system/stylex-tokens": {
         "blockCohortRetentionWeb.axisCaption.left `-2px`": 1,
@@ -1585,7 +1550,6 @@
         "blockEnvVariablesWeb.editFieldCol.gap `6px`": 1,
         "blockEnvVariablesWeb.errorText.color `#f87171`": 1,
         "blockEnvVariablesWeb.fpChip.paddingBlock `2px`": 1,
-        "blockEnvVariablesWeb.importTextarea.height `10rem`": 1,
         "blockEnvVariablesWeb.linkBtn.textUnderlineOffset `4px`": 1,
         "blockEnvVariablesWeb.parsedList.maxHeight `10rem`": 1,
         "blockEnvVariablesWeb.searchWrap.width `14.5rem`": 1,
@@ -4260,9 +4224,6 @@
     "packages/design-system/ui/web/pipeline-board.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/pipeline-board.meta.ts": 1 }
     },
-    "packages/design-system/ui/web/popover.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/popover.meta.ts": 1 }
-    },
     "packages/design-system/ui/web/progress.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/progress.meta.ts": 1 }
     },
@@ -4326,9 +4287,6 @@
     "packages/design-system/ui/web/shadcn-chart-showcase.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/shadcn-chart-showcase.meta.ts": 1 }
     },
-    "packages/design-system/ui/web/sheet.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/sheet.meta.ts": 1 }
-    },
     "packages/design-system/ui/web/shimmering-text.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/shimmering-text.meta.ts": 1 }
     },
@@ -4342,8 +4300,7 @@
       "design-system/missing-meta": { "packages/design-system/ui/slide-to-unlock.meta.ts": 1 }
     },
     "packages/design-system/ui/web/slider.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/slider.meta.ts": 1 },
-      "repo-classes/known-tokens": { "bg-secondary": 1 }
+      "design-system/missing-meta": { "packages/design-system/ui/slider.meta.ts": 1 }
     },
     "packages/design-system/ui/web/sonner.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/sonner.meta.ts": 1 }

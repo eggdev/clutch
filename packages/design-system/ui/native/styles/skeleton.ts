@@ -9,4 +9,5 @@ export const skeleton = (t: NativePalette) =>
       view: { borderRadius: nativeMetrics.spacing * 1.5, backgroundColor: t.hover },
       text: {},
     },
+    round: { view: { borderRadius: nativeMetrics.radiusPill }, text: {} },
   }) as const;

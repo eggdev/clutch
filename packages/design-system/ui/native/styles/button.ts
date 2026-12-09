@@ -62,4 +62,6 @@ export const button = (t: NativePalette) =>
       text: { color: t.accentText, textDecorationLine: 'none' },
     },
     disabled: { view: { opacity: 0.4 }, text: {} },
+    errorBorder: { view: { borderColor: t.errorFg }, text: {} },
+    errorIcon: { view: {}, text: { color: t.errorFg } },
   }) as const;

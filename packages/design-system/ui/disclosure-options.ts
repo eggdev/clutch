@@ -1,5 +1,12 @@
 import type { SurfacePartOptions } from '@repo/design-system/ui/options';
 
+/** The width of a dialog's panel: `sm` for a confirmation, `md` by default, `lg` for a form. */
+export type DialogSize = 'sm' | 'md' | 'lg';
+
+/**
+ * A dialog the component draws whole: the title, the description, the
+ * caller's content and a row of actions, Close and an optional confirm.
+ */
 export type LegacyDialogOptions<M, Content = undefined> = {
   readonly key?: string;
   readonly open: boolean;
@@ -11,6 +18,28 @@ export type LegacyDialogOptions<M, Content = undefined> = {
   readonly onConfirm?: M;
   readonly destructive?: boolean;
   readonly content?: Content;
+  /** Default `md`. */
+  readonly size?: DialogSize | undefined;
+  /**
+   * Default `true`: Escape, a press on the backdrop and Android's back
+   * request close the dialog. `false` leaves the buttons, for a dialog that
+   * holds unsaved input.
+   */
+  readonly dismissible?: boolean | undefined;
+  /**
+   * The control that takes focus as the dialog opens on web: `confirm`, or
+   * `close` for a destructive confirm the user should not hit by reflex.
+   * Default: the first control in the dialog.
+   */
+  readonly initialFocus?: 'close' | 'confirm' | undefined;
+  /**
+   * The confirm action is running: its button shows a spinner and takes no
+   * press, and nothing closes the dialog (Close, Escape, the backdrop or back)
+   * until the caller turns it off on the server's answer.
+   */
+  readonly pending?: boolean | undefined;
+  /** Replaces the row of Close and confirm, for actions of the caller's own. */
+  readonly footer?: Content | undefined;
 };
 
 export type AccordionItemParts<Box, Trigger> = {
@@ -66,7 +95,6 @@ export type OverlaySide = 'top' | 'right' | 'bottom' | 'left';
 export type DrawerSnapPoint = number | `${number}px`;
 export type DrawerOptions<M, Parts, Content> = OverlayOptions<M, Parts, Content> & {
   readonly direction?: OverlaySide;
-  readonly dismissible?: boolean;
   readonly snapPoints?: ReadonlyArray<DrawerSnapPoint>;
   readonly activeSnapPoint?: DrawerSnapPoint | null;
   readonly onSnapPointChange?: (point: DrawerSnapPoint | null) => M | undefined;
@@ -82,6 +110,8 @@ export type DrawerOptions<M, Parts, Content> = OverlayOptions<M, Parts, Content>
 export type OverlayContentOptions = SurfacePartOptions & {
   readonly showCloseButton?: boolean;
   readonly side?: OverlaySide;
+  /** A left or right sheet's width: `sm` 20rem, `md` 24rem (the default), `lg` 32rem, never past 75% of the screen. */
+  readonly size?: 'sm' | 'md' | 'lg' | undefined;
 };
 export type OverlayParts<Box, Trigger, Title, Description> = {
   readonly open: boolean;
@@ -99,6 +129,14 @@ export type OverlayOptions<M, Parts, Content> = {
   readonly defaultOpen?: boolean;
   readonly onOpenChange?: (open: boolean) => M | undefined;
   readonly modal?: boolean | 'trap-focus';
+  /**
+   * Default `viewport`: the overlay covers the screen. `parent` draws it in
+   * place, over the nearest positioned parent only, as a side panel of one
+   * pane, and leaves the rest of the screen usable.
+   */
+  readonly container?: 'viewport' | 'parent' | undefined;
+  /** Default `true`: Escape and a press outside close it. `false` leaves its own buttons. */
+  readonly dismissible?: boolean | undefined;
   readonly view: (parts: Parts) => Content;
 };
 

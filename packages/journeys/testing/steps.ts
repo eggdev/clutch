@@ -16,6 +16,11 @@ export function button(name: string): Target {
   return { kind: 'button', name };
 }
 
+/** A link, by its accessible name. On native, where a link is a pressable, it matches by text like a button. */
+export function link(name: string): Target {
+  return { kind: 'link', name };
+}
+
 /** A heading, by its accessible name and its level when the page has more than one. */
 export function heading(name: string, level?: number): Target {
   return level === undefined ? { kind: 'heading', name } : { kind: 'heading', name, level };

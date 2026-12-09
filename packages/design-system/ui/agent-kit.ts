@@ -4,16 +4,6 @@ import { nativeTokens } from '@repo/design-system/ui/native-tokens';
 import type { IconOptions } from '@repo/design-system/ui/options';
 import { Effect, Stream } from 'effect';
 import { Subscription } from 'effect/ui';
-import {
-  BookOpen,
-  Calendar,
-  Database,
-  FolderOpen,
-  Mail,
-  MessageSquare,
-  Users,
-  Wallet,
-} from 'lucide';
 
 /** `1,234` */
 export const fmt = (n: number) => Math.round(n).toLocaleString('en-US');
@@ -66,6 +56,7 @@ export const toneColors: Readonly<Record<Tone, ToneColors>> = {
   amber: tone(toneSlot.amber),
 };
 
+/** A tool an agent can reach. A block takes its apps as data; sample apps live in fixtures/agent-apps.ts. */
 export type App = {
   readonly id: string;
   readonly name: string;
@@ -73,28 +64,16 @@ export type App = {
   readonly tone: Tone;
 };
 
-/** The tools an agent can reach. */
-const diary: App = { id: 'diary', name: 'Fernhill Diary', icon: Calendar, tone: 'blue' };
-
-const APPS: Readonly<Record<string, App>> = {
-  diary,
-  records: { id: 'records', name: 'Patient records', icon: Database, tone: 'orange' },
-  inbox: { id: 'inbox', name: 'Front desk inbox', icon: Mail, tone: 'green' },
-  ledger: { id: 'ledger', name: 'Ledger', icon: Wallet, tone: 'pink' },
-  payments: { id: 'payments', name: 'Clinic payments', icon: Wallet, tone: 'pink' },
-  chat: { id: 'chat', name: 'Team chat', icon: MessageSquare, tone: 'blue' },
-  rota: { id: 'rota', name: 'Staff rota', icon: Users, tone: 'violet' },
-  files: { id: 'files', name: 'Shared files', icon: FolderOpen, tone: 'green' },
-  handbook: { id: 'handbook', name: 'Clinic handbook', icon: BookOpen, tone: 'pink' },
-};
-
-export const app = (id: string): App => APPS[id] ?? diary;
-
 /**
  * One beat of a block's run. A block keeps a `beat` count in its model and asks
  * for the next beat only while it runs, so the subscription restarts at every
  * beat and stops at once when the run does. Nothing polls and no timer is set:
  * a pause before a message is an Effect sleep that the runtime interrupts.
+ *
+ * @deprecated A component runs no server of its own. A converted block emits an
+ * intent and takes the run as props; the gallery simulator plays the server. See
+ * docs/contributing/architecture/component-contract.md#the-gallery-simulator.
+ * It goes when the last block stops calling it.
  */
 export const beatSubscription = <M>(
   name: string,

@@ -1,3 +1,4 @@
+import { notesHref } from '@features/notes/gate';
 import {
   ChangeMembership,
   spaceRowDefinition,
@@ -6,12 +7,16 @@ import {
   SpaceRowMessage,
 } from '@features/notes/model/space-row';
 import { Button } from '@repo/design-system/ui/web/button';
-import { ListItem } from '@repo/design-system/ui/web/list';
-import { Text } from '@repo/design-system/ui/web/text';
+import { SidebarItem } from '@repo/design-system/ui/web/sidebar';
 import { AsyncResult } from 'effect/reactivity';
 import { Component } from 'effect/ui';
 import { Html } from 'effect/ui/html';
 
+/**
+ * One space in the spaces panel: the row opens the space, and its button joins
+ * or leaves it. On a touch screen the row is at least 44px tall, and the item
+ * stretches to fill it.
+ */
 export const SpaceRow = Html.component(spaceRowDefinition)
   .make({
     ...spaceRowLogic,
@@ -20,51 +25,44 @@ export const SpaceRow = Html.component(spaceRowDefinition)
       if (!AsyncResult.isSuccess(result) || !result.value) {
         return h.text('');
       }
+      const { name } = result.value;
       const member =
         AsyncResult.isSuccess(h.queries.membership) && h.queries.membership.value.length > 0;
       const pending =
         h.isRunning(ChangeMembership) ||
         (AsyncResult.isSuccess(h.queries.pending) && h.queries.pending.value);
-      return ListItem(h)
-        .class(
-          h.props.current
-            ? 'flex-wrap gap-y-2 bg-press py-2'
-            : 'flex-wrap gap-y-2 py-2 hover:bg-hover',
-        )
+      const leaveLabel = pending ? 'Leaving…' : 'Leave';
+      const joinLabel = pending ? 'Joining…' : 'Join';
+      return h.div
+        .attr('role', 'listitem')
+        .class('flex gap-1 pointer-coarse:min-h-11')
         .children(
-          Text(h)
-            .class(
-              h.props.current
-                ? 'min-w-0 grow basis-28 font-medium text-accent-text'
-                : 'min-w-0 grow basis-28 text-fg',
-            )
-            .children(result.value.name),
-          h.div.class('flex gap-1').children(
-            member
-              ? [
-                  Button(h, {
-                    label: 'Open',
-                    variant: 'ghost',
-                    size: 'sm',
-                    disabled: h.props.current,
-                    onPress: SpaceRowMessage.ClickedOpen(),
-                  }),
-                  Button(h, {
-                    label: pending ? 'Leaving…' : 'Leave',
-                    variant: 'ghost',
-                    size: 'sm',
-                    disabled: pending,
-                    onPress: SpaceRowMessage.ClickedLeave(),
-                  }).attr('aria-busy', pending ? 'true' : 'false'),
-                ]
-              : Button(h, {
-                  label: pending ? 'Joining…' : 'Join',
-                  variant: 'secondary',
-                  size: 'sm',
-                  disabled: pending,
-                  onPress: SpaceRowMessage.ClickedJoin(),
-                }).attr('aria-busy', pending ? 'true' : 'false'),
-          ),
+          SidebarItem(h, {
+            label: name,
+            active: h.props.current,
+            className: 'min-w-0 flex-1',
+            href: notesHref(h.props.id),
+            onPress: SpaceRowMessage.ClickedOpen(),
+          }),
+          member
+            ? Button(h, {
+                label: leaveLabel,
+                variant: 'ghost',
+                size: 'sm',
+                loading: pending,
+                accessibleName: `${leaveLabel} ${name}`,
+                className: 'self-center',
+                onPress: SpaceRowMessage.ClickedLeave(),
+              })
+            : Button(h, {
+                label: joinLabel,
+                variant: 'secondary',
+                size: 'sm',
+                loading: pending,
+                accessibleName: `${joinLabel} ${name}`,
+                className: 'self-center',
+                onPress: SpaceRowMessage.ClickedJoin(),
+              }),
         );
     },
   })
