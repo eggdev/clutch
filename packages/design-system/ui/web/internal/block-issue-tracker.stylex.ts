@@ -78,7 +78,11 @@ export const blockIssueTrackerWeb = stylex.create({
     color: color.fgMuted,
     textDecorationLine: 'line-through',
   },
+  // A long or translated status ends in an ellipsis, so the title keeps its room.
   statusCell: {
+    maxWidth: space[16],
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
     whiteSpace: 'nowrap',
     paddingBlock: space[2],
     paddingInlineEnd: space[2],

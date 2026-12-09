@@ -110,7 +110,10 @@ export function BlockIssueTracker<M>(h: ThemedH<M>, options: BlockIssueTrackerOp
           ...(done ? { textDecorationLine: 'line-through' as const } : {}),
         })
         .children(issue.title),
-      h.text.style({ ...caption, color: theme.fgMuted }).children(issue.status),
+      h.text
+        .prop('numberOfLines', 1)
+        .style({ ...caption, maxWidth: sp * 16, flexShrink: 1, color: theme.fgMuted })
+        .children(issue.status),
       issue.assignee === undefined
         ? h.view.style({ width: sp * 6 })
         : Avatar(h, {

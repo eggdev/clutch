@@ -77,7 +77,9 @@ export function BlockIssueTracker<M>(h: Html.H<M>, options: BlockIssueTrackerOpt
             ),
         ),
         TableCell(h, { className: css(web.titleCell) }).children(title(issue)),
-        TableCell(h, { className: css(web.statusCell) }).children(issue.status),
+        TableCell(h, { className: css(web.statusCell) })
+          .attr('title', issue.status)
+          .children(issue.status),
         TableCell(h, { className: css(web.avatarCell) }).children(
           issue.assignee === undefined
             ? h.span.class(css(blockChromeWeb.srOnly)).children(l.unassigned)
