@@ -17,6 +17,7 @@ import {
   fill,
   gone,
   heading,
+  link,
   motion,
   open,
   see,
@@ -30,8 +31,8 @@ import { notesOf } from '@repo/notes/contract/notes';
 
 export const notesCrud = journey('a member creates, reads, edits and deletes a note', [
   open('/'),
-  see(button('Open notes')),
-  tap(button('Open notes')),
+  see(link('Open notes')),
+  tap(link('Open notes')),
   see(heading('General', 1)),
   motion('the Add press feedback', button('Add'), 'width'),
   fill(field('New note'), 'CRUD note'),

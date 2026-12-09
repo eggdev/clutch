@@ -5,9 +5,10 @@
  * a journey without a browser. See docs/contributing/end-to-end-testing.md#data-journeys.
  */
 
-/** What a step acts on or checks: a button, a heading, a field, or a text. */
+/** What a step acts on or checks: a button, a link, a heading, a field, or a text. */
 export type Target =
   | { readonly kind: 'button'; readonly name: string }
+  | { readonly kind: 'link'; readonly name: string }
   | { readonly kind: 'heading'; readonly name: string; readonly level?: number }
   | { readonly kind: 'field'; readonly label: string; readonly value?: string }
   | { readonly kind: 'text'; readonly text: string };
