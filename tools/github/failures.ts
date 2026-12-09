@@ -106,10 +106,13 @@ export function readJobLog(log: string, lines = 40) {
 /** The job of a GitHub Actions check run, from its details link. */
 const actionsJob = /^https:\/\/[^/]+\/[^/]+\/[^/]+\/actions\/runs\/\d+\/job\/(\d+)/u;
 
+/** A color code as `gh run view --log-failed` prints it: `^[[2m`, with a caret and a bracket, not an escape. */
+const shownAnsi = /\^\[\[[0-9;]*[A-Za-z]/gu;
+
 /**
  * The failed steps of a GitHub Actions job, from `gh run view --log-failed`,
  * as the act log of local CI reads: each line is `<job>\t<step>\t<time> <text>`,
- * and Actions writes a group as `##[group]`.
+ * Actions writes a group as `##[group]`, and gh shows each color code as text.
  */
 export function actionsLog(out: string) {
   const rows = out
@@ -118,7 +121,7 @@ export function actionsLog(out: string) {
     .map((line) => line.split('\t'));
   const step = rows.at(-1)?.[1];
   const text = rows
-    .map((row) => (row.slice(2).join('\t') || '').replace(/^\S+Z ?/u, ''))
+    .map((row) => (row.slice(2).join('\t') || '').replace(/^\S+Z ?/u, '').replaceAll(shownAnsi, ''))
     .map((line) =>
       line.replace(/^##\[group\]/u, '::group::').replace(/^##\[endgroup\]/u, '::endgroup::'),
     )

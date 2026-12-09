@@ -2,4 +2,4 @@
 'clutch': patch
 ---
 
-fix(ci): say that a waiting main run gives way to a newer push
+fix(cli): budget the CLI-spawning tests, read gh's Actions logs, and fix the CI concurrency comment

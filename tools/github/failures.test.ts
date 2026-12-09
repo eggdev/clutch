@@ -30,6 +30,19 @@ test('an Actions log gives the failed step and each failed Nx task with its outp
   });
 });
 
+test('an Actions log as gh shows it, with each color code as text, still gives the failed task', () => {
+  const shown = [
+    'validate\tvalidate\t2026-12-09T20:41:28.0361333Z ##[group]❌ ^[[2m> ^[[22m^[[2mnx run^[[22m clutch:test-tools-core',
+    'validate\tvalidate\t2026-12-09T20:41:28.0614972Z ^[[0m^[[31m✗^[[0m a test failed',
+    'validate\tvalidate\t2026-12-09T20:41:28.0616928Z ##[endgroup]',
+    'validate\tvalidate\t2026-12-09T20:41:28.0848994Z ^[[2mFailed tasks:^[[22m',
+    'validate\tvalidate\t2026-12-09T20:41:28.0849000Z ^[[2m-^[[22m clutch:test-tools-core',
+  ].join('\n');
+  expect(actionsLog(shown).tasks).toEqual([
+    { name: 'clutch:test-tools-core', output: '✗ a test failed', observed: false },
+  ]);
+});
+
 test('a failed Actions check with no local CI log reads its failed steps from GitHub', async () => {
   const gh = fake([['gh run view --repo acme/shop --job 22 --log-failed', { out: failed }]]);
   const found = await failures([{ name: 'validate', state: 'fail', url: job }], {
