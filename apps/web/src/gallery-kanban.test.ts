@@ -58,7 +58,7 @@ test('web kanban moves a card when the caller stores the move', () =>
     }),
   ));
 
-test('web kanban shows its loading, error and pending states', () =>
+test('web kanban shows its loading, error, pending, empty and long-text states', () =>
   run(
     Effect.gen(function* () {
       const play = yield* HtmlPlay.make(Route, {});
@@ -72,6 +72,13 @@ test('web kanban shows its loading, error and pending states', () =>
         ),
       );
       expect(busy.length).toBeGreaterThan(0);
+
+      const empty = Locator.inside(
+        Locator.attr('data-gallery-state', 'Empty'),
+        Locator.text('No cards'),
+      );
+      expect(play.root.all(empty)).toHaveLength(3);
+      expect(play.root.text()).toContain('Rename internationalization-configuration-loader');
 
       yield* play.click(HtmlLocator.role('button', { name: 'Retry' }));
       expect(play.root.text()).not.toContain('The sprint could not load.');

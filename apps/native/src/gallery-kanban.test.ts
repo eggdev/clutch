@@ -55,6 +55,11 @@ test('native kanban moves a card when the caller stores the move', () =>
       expect(
         play.root.all(Locator.inside(labelled('Backlog'), Locator.text('Research competitors'))),
       ).toHaveLength(1);
+      expect(
+        play.root.all(
+          Locator.inside(labelled('In progress'), Locator.text('Research competitors')),
+        ),
+      ).toHaveLength(0);
 
       yield* play.fire(labelled('Move Research competitors to In progress'), 'press');
       yield* TestHost.settle;

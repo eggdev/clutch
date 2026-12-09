@@ -30,3 +30,25 @@ export const sampleKanbanColumns: ReadonlyArray<KanbanColumn<SampleTask>> = [
     ],
   },
 ];
+
+/** The same columns with no cards, for the empty state. */
+export const sampleKanbanEmptyColumns: ReadonlyArray<KanbanColumn<SampleTask>> =
+  sampleKanbanColumns.map((column) => ({ ...column, items: [] }));
+
+/** Long and unbroken text, to show how titles, cards and tags wrap. */
+export const sampleKanbanLongColumns: ReadonlyArray<KanbanColumn<SampleTask>> = [
+  {
+    id: 'long-backlog',
+    title: 'Waiting on legal and procurement sign-off before scheduling',
+    items: [
+      {
+        id: 'long-1',
+        title:
+          'Migrate the customer notification preferences to the new consent model without losing opt-outs',
+        tag: 'Compliance and privacy',
+      },
+      { id: 'long-2', title: 'Rename internationalization-configuration-loader', tag: 'Build' },
+    ],
+  },
+  { id: 'long-done', title: 'Done', items: [] },
+];

@@ -1,5 +1,9 @@
 import * as Native from '@effect/ui-native/Native';
-import { sampleKanbanColumns } from '@repo/design-system/fixtures/kanban';
+import {
+  sampleKanbanColumns,
+  sampleKanbanEmptyColumns,
+  sampleKanbanLongColumns,
+} from '@repo/design-system/fixtures/kanban';
 import type { SampleTask } from '@repo/design-system/fixtures/kanban';
 import type { KanbanOptions } from '@repo/design-system/ui/kanban-options';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
@@ -31,7 +35,10 @@ const taskRow = <M>(h: ThemedH<M>, task: SampleTask) =>
       justifyContent: 'space-between',
       gap: nativeMetrics.spacing * 2,
     })
-    .children(Small(h).children(task.title), Muted(h).children(task.tag));
+    .children(
+      h.view.style({ flexShrink: 1, flexGrow: 1 }).children(Small(h).children(task.title)),
+      Muted(h).children(task.tag),
+    );
 
 /** The caller side of the board: it stores each move, and Retry clears the error. */
 const NativeKanbanDemo = Native.component({
@@ -52,18 +59,24 @@ const NativeKanbanDemo = Native.component({
         KanbanOptions<typeof KanbanDemoMessage.Type, SampleTask>,
         'status' | 'errorMessage' | 'onRetry' | 'pending'
       > = {},
+      columns: ReadonlyArray<(typeof model.columns)[number]> = model.columns,
     ) =>
       Kanban<typeof KanbanDemoMessage.Type, SampleTask>(h, {
         key,
         label: 'Sprint tasks',
-        columns: model.columns,
+        columns,
         getItemId: (task) => task.id,
         getItemLabel: (task) => task.title,
         renderItem: (task) => taskRow(h, task),
-        onMove: (_move, columns) =>
-          KanbanDemoMessage.Moved({
-            columns: columns.map((c) => ({ id: c.id, title: c.title, items: [...c.items] })),
-          }),
+        // Only the boards of the stored sprint take moves; the sample boards are read-only.
+        ...(columns === model.columns
+          ? {
+              onMove: (_move: unknown, next: typeof columns) =>
+                KanbanDemoMessage.Moved({
+                  columns: next.map((c) => ({ id: c.id, title: c.title, items: [...c.items] })),
+                }),
+            }
+          : {}),
         ...extra,
       });
     return galleryStates(h, board('gallery-kanban'), [
@@ -79,6 +92,8 @@ const NativeKanbanDemo = Native.component({
           : board('gallery-kanban-retried'),
       },
       { label: 'A move in flight', view: board('gallery-kanban-pending', { pending: ['t4'] }) },
+      { label: 'Empty', view: board('gallery-kanban-empty', {}, sampleKanbanEmptyColumns) },
+      { label: 'Long text', view: board('gallery-kanban-long', {}, sampleKanbanLongColumns) },
     ]);
   },
 });

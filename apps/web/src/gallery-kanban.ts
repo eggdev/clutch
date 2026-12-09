@@ -1,4 +1,8 @@
-import { sampleKanbanColumns } from '@repo/design-system/fixtures/kanban';
+import {
+  sampleKanbanColumns,
+  sampleKanbanEmptyColumns,
+  sampleKanbanLongColumns,
+} from '@repo/design-system/fixtures/kanban';
 import type { SampleTask } from '@repo/design-system/fixtures/kanban';
 import type { KanbanOptions } from '@repo/design-system/ui/kanban-options';
 import { color, font, space, text, weight } from '@repo/design-system/ui/tokens.stylex';
@@ -75,18 +79,24 @@ const KanbanDemo = Html.component({
         KanbanOptions<typeof KanbanDemoMessage.Type, SampleTask>,
         'status' | 'errorMessage' | 'onRetry' | 'pending'
       > = {},
+      columns: ReadonlyArray<(typeof model.columns)[number]> = model.columns,
     ) =>
       Kanban<typeof KanbanDemoMessage.Type, SampleTask>(h, {
         key,
         label: 'Sprint tasks',
-        columns: model.columns,
+        columns,
         getItemId: (task) => task.id,
         getItemLabel: (task) => task.title,
         renderItem: (task) => taskRow(h, task),
-        onMove: (_move, columns) =>
-          KanbanDemoMessage.Moved({
-            columns: columns.map((c) => ({ id: c.id, title: c.title, items: [...c.items] })),
-          }),
+        // Only the boards of the stored sprint take moves; the sample boards are read-only.
+        ...(columns === model.columns
+          ? {
+              onMove: (_move: unknown, next: typeof columns) =>
+                KanbanDemoMessage.Moved({
+                  columns: next.map((c) => ({ id: c.id, title: c.title, items: [...c.items] })),
+                }),
+            }
+          : {}),
         ...extra,
       });
     return h.div.class(stylex.props(layout.frame).className).children(
@@ -103,6 +113,8 @@ const KanbanDemo = Html.component({
             : board('gallery-kanban-retried'),
         },
         { label: 'A move in flight', view: board('gallery-kanban-pending', { pending: ['t4'] }) },
+        { label: 'Empty', view: board('gallery-kanban-empty', {}, sampleKanbanEmptyColumns) },
+        { label: 'Long text', view: board('gallery-kanban-long', {}, sampleKanbanLongColumns) },
       ]),
     );
   },
