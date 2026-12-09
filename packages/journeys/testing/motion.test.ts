@@ -13,6 +13,7 @@ test('a slide that eases onto its target is monotonic, animated and on target', 
   expect(motionOf(slide(0, 0, 40, 70, 90, 98, 100, 100, 100), 'x', box(100))).toEqual({
     frames: 9,
     between: 4,
+    glideFrames: 4,
     durationMs: 80,
     from: 0,
     to: 100,
@@ -28,22 +29,36 @@ test('an overshoot shows as a reversal, and a short landing as distance from the
   expect(short.offTargetPx).toBe(3);
 });
 
+/** Frames 16 ms apart of a button 32px tall whose width takes each value in turn. */
+const press = (...widths: Array<number>): Array<MotionFrame> =>
+  widths.map((width, index) => ({ t: index * 16, x: 0, y: 0, width, height: 32 }));
+const pressed = { x: 0, y: 0, width: 46.1, height: 32 };
+
 test('a jump has no frame between its ends, and a press of about 1px still counts each step', () => {
-  expect(motionOf(slide(0, 0, 100, 100), 'x', box(100)).between).toBe(0);
-  const press = [47, 47, 46.8, 46.5, 46.3, 46.1, 46.1].map((width, index) => ({
-    t: index * 16,
-    x: 0,
-    y: 0,
-    width,
-    height: 32,
-  }));
-  expect(motionOf(press, 'width', { x: 0, y: 0, width: 46.1, height: 32 }).between).toBe(3);
+  expect(motionOf(slide(0, 0, 100, 100), 'x', box(100))).toMatchObject({
+    between: 0,
+    glideFrames: 0,
+  });
+  expect(motionOf(press(47, 47, 46.8, 46.5, 46.3, 46.1, 46.1), 'width', pressed)).toMatchObject({
+    between: 3,
+    glideFrames: 3,
+  });
+});
+
+// The Tablet flake of notes-crud: the box at rest settled 0.23px before the press jumped.
+test('a resting box that settles before a jump is two jumps, not a glide', () => {
+  const apart = motionOf(press(47.2, 47.2, 47, 47, 47, 46.1, 46.1), 'width', pressed);
+  expect(apart).toMatchObject({ between: 3, glideFrames: 0 });
+  // The two land on neighbouring frames: one frame inside the move.
+  const together = motionOf(press(47.2, 47.2, 46.3, 46.1, 46.1), 'width', pressed);
+  expect(together).toMatchObject({ between: 1, glideFrames: 1 });
 });
 
 const report = (run: Partial<Motion['run']>, reduced: Partial<Motion['reduced']> = {}): Motion => {
   const still = {
     frames: 4,
     between: 0,
+    glideFrames: 0,
     durationMs: 0,
     from: 0,
     to: 100,
@@ -54,25 +69,38 @@ const report = (run: Partial<Motion['run']>, reduced: Partial<Motion['reduced']>
   return {
     name: 'the sheet',
     axis: 'x',
-    run: { ...still, frames: 12, between: 6, durationMs: 150, ...run },
+    run: { ...still, frames: 12, between: 6, glideFrames: 6, durationMs: 150, ...run },
     reduced: { ...still, ...reduced },
   };
 };
 
 test('each broken rule is one sentence with the numbers that broke it', () => {
   expect(motionProblems(report({}))).toEqual([]);
-  expect(motionProblems(report({ offTargetPx: 3, reversalPx: 4, between: 0 }), false)).toEqual([
+  const jump = { between: 0, glideFrames: 0 };
+  expect(motionProblems(report({ offTargetPx: 3, reversalPx: 4, ...jump }), false)).toEqual([
     'the sheet ends 3px from the box it ends on with no motion.',
     'the sheet moves back 4px on x: an overshoot or a bounce.',
     'the sheet jumps from 0 to 100 on x with no animation.',
   ]);
-  expect(motionProblems(report({}, { between: 5 }))).toEqual([
-    'the sheet still animates with reduced motion (5 frames between, 0 transitions). Zero its speed token under prefers-reduced-motion.',
+  expect(motionProblems(report({}, { between: 5, glideFrames: 5 }))).toEqual([
+    'the sheet still animates with reduced motion (0 transitions, 5 frames inside one move). Zero its speed token under prefers-reduced-motion.',
   ]);
-  expect(motionProblems(report({ between: 0 }), true)).toEqual([]);
+  expect(motionProblems(report(jump), true)).toEqual([]);
   // A busy runner can skip every frame of a short press, and the transition still counts.
-  expect(motionProblems(report({ between: 0, transitions: 1 }))).toEqual([]);
+  expect(motionProblems(report({ ...jump, transitions: 1 }))).toEqual([]);
   expect(motionProblems(report({}, { transitions: 1 }))).toHaveLength(1);
+});
+
+test('reduced motion allows a state that lands across one frame boundary, and no more', () => {
+  // Frames between the ends alone, as a resting box that settles before the jump leaves, are no glide.
+  expect(motionProblems(report({}, { between: 6, glideFrames: 0 }))).toEqual([]);
+  expect(motionProblems(report({}, { between: 1, glideFrames: 1 }))).toEqual([]);
+  expect(motionProblems(report({}, { between: 2, glideFrames: 2 }))).toHaveLength(1);
+  // A move of 2 frames with no transition is a script animation, so the full run animates.
+  expect(motionProblems(report({ between: 2, glideFrames: 2 }))).toEqual([]);
+  expect(motionProblems(report({ between: 1, glideFrames: 1 }))).toEqual([
+    'the sheet jumps from 0 to 100 on x with no animation.',
+  ]);
 });
 
 test('the motion step presses its target, on web only', () => {

@@ -195,8 +195,15 @@ It runs the press twice, the second time with `prefers-reduced-motion: reduce`. 
 
 - It lands on the box that the reduced run ends on, within half a pixel.
 - It moves one way on `axis`, so a retreat past half a pixel fails as an overshoot or a bounce.
-- It animates: a frame between its start and its end, or a geometry transition that the browser ran. A busy runner can skip every frame of a short press.
-- With reduced motion it jumps, with no frame between and no transition.
+- It animates: the browser ran a geometry transition or animation, or one move took more than one frame between its ends. A busy runner can skip every frame of a short press, so the transition counts on its own.
+- With reduced motion it jumps: no geometry transition or animation ran, CSS or script, and no move took more than one frame between its ends.
+
+A move is a run of frames that each changed the box, and `glideFrames` counts the frames inside the longest one.
+A jump has none. A busy page can draw a state change across one frame boundary.
+A layout that settles in the same frame as the press does that, and shows one frame inside the move.
+A reduced speed of 120ms, the shortest token, shows a transition and several frames, so it still fails.
+`between` counts every frame strictly between the first and the last box. It is a number to quote, not a rule.
+A resting box that settles a fraction of a pixel before the press lands between the ends, and that is two jumps.
 
 The step runs on web only, because a device has no frame sampler.
 The measures keep each report under `motion`. Quote its numbers in the pull request of a motion change.
