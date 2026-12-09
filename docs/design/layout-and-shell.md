@@ -112,9 +112,9 @@ h.a.attr('href', '/notes').children(Card(h).children(/* ... */));
 `orientation` is `horizontal` (the default) or `vertical`. `decorative` defaults to `true`, so screen readers skip it.
 Pass `decorative: false` only when the break separates content a screen reader should hear as two parts.
 
-## Reference blocks
+## Blocks
 
-Before you design a full screen, read the matching `block-*` module in `packages/design-system/ui/web/`. Each one is a finished screen on the real components.
+Before you design a full screen, read the matching `block-*` module in `packages/design-system/ui/web/`. Each one is a whole screen on the real components, and it is in the system.
 
 - **Shells and settings:** `block-sidebar`, `block-settings-page`, `block-settings-command`, `block-profile-page`
 - **Auth and onboarding:** `block-login`, `block-magic-link`, `block-two-factor-setup`, `block-onboarding-survey`
@@ -122,4 +122,4 @@ Before you design a full screen, read the matching `block-*` module in `packages
 - **Team and billing:** `block-team-members`, `block-roles-permissions`, `block-invite-people`, `block-billing-overview`, `block-usage-pricing`
 - **Analytics and AI:** `block-metrics-dashboard`, `block-activity-feed`, `block-ai-chat`, `block-ai-composer`, `block-agent-tasks`
 
-A block styles itself with StyleX and its own sample data. Copy its structure and components, never its private styles.
+A converted block takes its data as props, reports each intent as an event and has a meta. Until then it holds sample data: copy its structure and components, never its private styles.

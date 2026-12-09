@@ -1,7 +1,19 @@
+import { nativeTokens } from '@repo/design-system/ui/native-tokens';
 import { formatHex8, parse } from 'culori';
 
-/** A block's data color as the hex that Fabric reads: the CSS `oklch()` strings the web takes do not parse natively. */
+const palette: Readonly<Record<string, string>> = nativeTokens.dark;
+const camel = (name: string) =>
+  name.replaceAll(/-([a-z\d])/gu, (_, letter: string) => letter.toUpperCase());
+
+/**
+ * A block's data color as the hex that Fabric reads. A role read such as
+ * `var(--data-1-fill)` takes its palette value, and a CSS color that Fabric
+ * does not parse, such as the `oklch()` that block data still writes, becomes
+ * its hex. The block-colors map already holds palette hex values.
+ */
 export function nativeColor(css: string): string {
-  const parsed = parse(css);
-  return parsed === undefined ? css : formatHex8(parsed);
+  const role = /^var\(--([\w-]+)\)$/u.exec(css.trim())?.[1];
+  const value = role === undefined ? css : (palette[camel(role)] ?? css);
+  const parsed = parse(value);
+  return parsed === undefined ? value : formatHex8(parsed);
 }
