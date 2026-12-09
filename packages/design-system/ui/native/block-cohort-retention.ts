@@ -136,13 +136,7 @@ const Control = Native.component({ ...blockCohortRetentionSpec, reads: nativeThe
                     .style({ flexDirection: 'row', alignItems: 'center', gap: 4, height: 32 })
                     .children(
                       h.text
-                        .style({
-                          fontFamily: nativeMetrics.fontFamily,
-                          fontSize: 12,
-                          fontWeight: '500',
-                          color: theme.fg,
-                          width: 72,
-                        })
+                        .style({ ...muted12, fontWeight: '500', color: theme.fg, width: 72 })
                         .children(cohort.label),
                       h.text
                         .style({
@@ -218,6 +212,8 @@ const Control = Native.component({ ...blockCohortRetentionSpec, reads: nativeThe
       const px = (m: number) => PAD_L + curveXOf(m, months) * plotW;
       const py = (pct: number) => PAD_T + curveYOf(pct) * plotH;
       const ticks = [100, 80, 60, 40, 20];
+      /** The other curves step back while one is picked. */
+      const idleOpacity = model.cohort >= 0 ? 0.35 : 0.75;
       return h.view
         .key('curves')
         .style({ gap: 12, paddingBottom: 16 })
@@ -256,15 +252,7 @@ const Control = Native.component({ ...blockCohortRetentionSpec, reads: nativeThe
                     .prop('fill', 'none')
                     .prop('stroke', i === model.cohort ? blue : theme.fgMuted)
                     .prop('strokeWidth', i === model.cohort ? 2.5 : 1.2)
-                    .prop(
-                      'strokeOpacity',
-                      (() => {
-                        if (i === model.cohort) {
-                          return 1;
-                        }
-                        return model.cohort >= 0 ? 0.35 : 0.75;
-                      })(),
-                    ),
+                    .prop('strokeOpacity', i === model.cohort ? 1 : idleOpacity),
                 ),
               ),
           ),
