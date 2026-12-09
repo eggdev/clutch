@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 
-import { issueText, nextId, parseRange } from '@/issues/new';
+import { issueText, nextId, nextPhaseId, parseRange } from '@/issues/new';
 import { parseIssue } from '@/issues/parse';
 
 test('the next id is one above the highest taken in the range, never a gap', () => {
@@ -13,6 +13,16 @@ test('a full range is an error that names it', () => {
   expect(() => nextId(new Set([120]), { low: 118, high: 120 })).toThrow(
     'No free id in CL-118..CL-120.',
   );
+});
+
+test('a phase takes its own range first, then the shared overflow range once it is full', () => {
+  expect(nextPhaseId(new Set([901, 1152]), 'later')).toBe('CL-902');
+  expect(nextPhaseId(new Set([998, 999, 1152]), 'later')).toBe('CL-9000');
+  expect(nextPhaseId(new Set([499, 9000]), 'P4')).toBe('CL-9001');
+  expect(() => nextPhaseId(new Set([999, 9999]), 'later')).toThrow(
+    'No free id in CL-9000..CL-9999.',
+  );
+  expect(() => nextPhaseId(new Set(), 'P9')).toThrow('No issue range for phase P9.');
 });
 
 test('a range reads CL-NNN..CL-NNN, low to high', () => {
