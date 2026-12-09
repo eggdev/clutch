@@ -58,11 +58,13 @@ If one is false, use Path B. Migrations only move forward. See
    PR, run `bun run pr revert <number>`. See
    [revert a merged pull request](#revert-a-merged-pull-request).
 2. Merge it with `bun run pr merge <number>` when CI passes. It deploys the
-   merge commit and proves it.
+   merge commit and proves it. With [Sprig](./sprig.md) on, the promoter
+   deploys the fix once its checks pass on the default branch.
 3. Check that health reports the new SHA.
 
 To put a known-good commit live, make it the head of the main branch. Do not
-deploy an old SHA by hand.
+deploy an old SHA by hand. With Sprig on, the deploy also accepts the tip of the
+verified branch, and refuses each older commit.
 
 ### Revert a merged pull request
 
@@ -94,7 +96,12 @@ forward.
 
 ### Auto-revert
 
-Nothing reverts a PR on its own. The session that merged a PR owns `main` after it. `bun run pr merge` prints
+With [Sprig](./sprig.md) on, the promoter reverts on its own. It reruns a red
+check once, bisects to the culprit, and pushes its revert straight to `main`.
+A revert it cannot make asks the owner. The rest of this section is for Sprig
+off.
+
+With Sprig off, nothing reverts a PR on its own. The session that merged a PR owns `main` after it. `bun run pr merge` prints
 local CI's latest status of each required check on `main` after the merge.
 Local CI's push mode posts those statuses on each new commit of the default
 branch. `merge` does not wait for them.
@@ -125,7 +132,8 @@ the owner and offers `pr revert` or a forward fix.
 ### Tighten after a revert
 
 When `pr revert` reverts a PR that auto-merge merged, it also files a
-`risk-tighten` issue, unless the PR is a drill. The issue lists the PR's files with their risk tiers.
+`risk-tighten` issue, unless the PR is a drill. The Sprig promoter files one for
+each revert it pushes, of a landing or of a PR merge. The issue lists the PR's files with their risk tiers.
 It proposes to tighten the path that broke: a one-way-door rule in
 `.clutch/risk.yaml`, or a check that catches the break. `clutch metrics` lists
 the open `risk-tighten` issues under Watch, so the weekly digest shows them.
@@ -158,5 +166,6 @@ A drill does not count toward the revert metric.
 
 ## Related
 
+- [Sprig](./sprig.md)
 - [Secret rotation](./secret-rotation.md)
 - [Fail loudly in the right module](../../principles/fail-loudly.md)

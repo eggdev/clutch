@@ -8,7 +8,7 @@ import { expect, test } from 'vitest';
 
 import { galleryIxLists } from '@/src/gallery-ix-lists';
 
-const route = (name: 'kanban' | 'ix-reorder-list' | 'ix-load-more') => {
+const route = (name: 'ix-reorder-list' | 'ix-load-more') => {
   const Inner = Native.component({
     name: `NativeGalleryIxListsInner-${name}`,
     reads: nativeThemeReads,
@@ -49,35 +49,6 @@ const firstLoadMore = Locator.make('first Load more', (root) =>
     .filter((node) => node.props?.['accessibilityLabel'] === 'Load more')
     .slice(0, 1),
 );
-
-test('native kanban moves cards across columns via accessible controls', () =>
-  run(
-    Effect.gen(function* () {
-      const play = yield* Play.make(route('kanban'), {});
-      yield* TestHost.settle;
-
-      expect(
-        play.root.all(Locator.inside(labelled('Backlog'), Locator.text('Research competitors'))),
-      ).toHaveLength(1);
-      expect(
-        play.root.all(
-          Locator.inside(labelled('In progress'), Locator.text('Research competitors')),
-        ),
-      ).toHaveLength(0);
-
-      yield* play.fire(labelled('Move Research competitors to In progress'), 'press');
-      yield* TestHost.settle;
-
-      expect(
-        play.root.all(Locator.inside(labelled('Backlog'), Locator.text('Research competitors'))),
-      ).toHaveLength(0);
-      expect(
-        play.root.all(
-          Locator.inside(labelled('In progress'), Locator.text('Research competitors')),
-        ),
-      ).toHaveLength(1);
-    }),
-  ));
 
 test('native ix-reorder-list moves items up and down and commits the new order', () =>
   run(

@@ -44,13 +44,13 @@ const Control = Native.component({ ...inlineEditSpec, reads: nativeThemeReads })
           Pressable(h, { onPress: EditMessage.Confirmed() })
             .prop('accessible', true)
             .prop('accessibilityRole', 'button')
-            .prop('accessibilityLabel', 'Confirm')
+            .prop('accessibilityLabel', h.props.confirmLabel)
             .style({ ...styles.action.view, ...styles.confirm.view })
             .children(Icon(h, { icon: Check, size: 14, color: theme.onAccent })),
           Pressable(h, { onPress: EditMessage.Cancelled() })
             .prop('accessible', true)
             .prop('accessibilityRole', 'button')
-            .prop('accessibilityLabel', 'Cancel')
+            .prop('accessibilityLabel', h.props.cancelLabel)
             .style({ ...styles.action.view, ...styles.cancel.view })
             .children(Icon(h, { icon: X, size: 14, color: theme.fgMuted })),
         );
@@ -84,6 +84,8 @@ export function InlineEdit<M>(h: ThemedH<M>, options: InlineEditOptions<M, Host,
     props: {
       value: options.value,
       placeholder: options.placeholder ?? 'Click to edit',
+      confirmLabel: options.labels?.confirm ?? 'Confirm',
+      cancelLabel: options.labels?.cancel ?? 'Cancel',
       disabled: options.disabled === true,
       ...(options.className === undefined ? {} : { className: options.className }),
       ...(options.inputClassName === undefined ? {} : { inputClassName: options.inputClassName }),

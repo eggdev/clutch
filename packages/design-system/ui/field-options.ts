@@ -11,6 +11,14 @@ export type FieldOptions<Control> = LabelOptions & {
   readonly required?: boolean | undefined;
   readonly optional?: boolean | undefined;
   readonly attrs?: Readonly<Record<string, string | undefined>>;
+  /** The generic words, in English by default: `(optional)` beside the label, and `Required` and `Optional` in the native hint. */
+  readonly labels?:
+    | {
+        readonly optional?: string | undefined;
+        readonly required?: string | undefined;
+        readonly optionalHint?: string | undefined;
+      }
+    | undefined;
   /** A short count at the end of the note row, such as `12/280` for a text area with a limit. */
   readonly count?: string | undefined;
   readonly children: Control;

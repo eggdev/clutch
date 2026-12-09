@@ -53,7 +53,7 @@ const Control = Html.component(blockKanbanBoardSpec).make({
         getItemId: (c: KanbanCard) => c.id,
         getItemLabel: (c: KanbanCard) => `${c.id}, ${c.title}`,
         renderItem: (c: KanbanCard) => kanbanCardView(h, c, (id) => Message.Opened({ id })),
-        onColumnsChange: (next) =>
+        onMove: (_move, next) =>
           Message.ColumnsChanged({
             layout: next.map((col) => ({
               id: col.id,

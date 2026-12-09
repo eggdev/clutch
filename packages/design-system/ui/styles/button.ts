@@ -1,4 +1,12 @@
-import { color, font, space, weight } from '@repo/design-system/ui/tokens.stylex';
+import {
+  color,
+  font,
+  leading,
+  radius,
+  space,
+  text,
+  weight,
+} from '@repo/design-system/ui/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
 
 export const button = stylex.create({
@@ -9,10 +17,10 @@ export const button = stylex.create({
     justifyContent: 'center',
     gap: space[2],
     whiteSpace: 'nowrap',
-    borderRadius: 'calc(var(--spacing) * 1.6)',
+    borderRadius: radius.control,
     fontFamily: font.sans,
-    fontSize: 'calc(var(--spacing) * 3.5)',
-    lineHeight: space[5],
+    fontSize: text.label,
+    lineHeight: leading.label,
     fontWeight: weight.medium,
     outlineStyle: 'solid',
     outlineColor: { default: 'transparent', ':focus-visible': color.focus },
@@ -33,7 +41,12 @@ export const button = stylex.create({
     },
   },
   regular: { height: space[9], paddingInline: space[4] },
-  sm: { height: space[8], paddingInline: space[3], fontSize: space[3], lineHeight: space[4] },
+  sm: {
+    height: space[8],
+    paddingInline: space[3],
+    fontSize: text.caption,
+    lineHeight: leading.caption,
+  },
   lg: { height: space[10], paddingInline: space[6] },
   icon: { height: space[9], width: space[9] },
   iconSmall: { height: space[8], width: space[8] },
@@ -84,7 +97,21 @@ export const button = stylex.create({
     textUnderlineOffset: space[1],
     textDecorationLine: { default: 'none', ':hover': { '@media (hover: hover)': 'underline' } },
   },
-  disabled: { opacity: 0.4, cursor: 'not-allowed' },
+  // A disabled control: a quiet fill and muted text (6.7:1), never opacity, which drops the
+  // label under WCAG AA. The block chrome's button draws the same look.
+  disabled: {
+    backgroundColor: color.press,
+    borderColor: color.line,
+    color: color.fgMuted,
+    boxShadow: 'none',
+    cursor: 'not-allowed',
+  },
+  // The text variants keep no fill when disabled.
+  disabledBare: { backgroundColor: 'transparent', textDecorationLine: 'none' },
+  // A loading button keeps its look and says it is busy.
+  busy: { cursor: 'progress' },
+  // A success is a status: no press, so no pointer.
+  resting: { cursor: 'default' },
   // A failed result: the error color on the border, where the variant draws one, and on the icon.
   errorBorder: { borderColor: color.errorFg },
   errorIcon: { color: color.errorFg },

@@ -1,4 +1,8 @@
 import * as Native from '@effect/ui-native/Native';
+import {
+  commandSearchSample,
+  commandSearchTasks,
+} from '@repo/application/ui/gallery-command-search';
 import { Button } from '@repo/design-system/ui/native/button';
 import { Command, CommandDialog, CommandShortcut } from '@repo/design-system/ui/native/command';
 import { CommandSearch } from '@repo/design-system/ui/native/command-search';
@@ -132,13 +136,11 @@ export function galleryCommand<M>(h: ThemedH<M>) {
   return {
     command: () => Demo(h, { key: 'gallery-command' }),
     'command-search': () =>
-      h.view.style({ gap: 24, padding: 16, alignItems: 'center' }).children(
-        CommandSearch(h, { key: 'default' }),
-        CommandSearch(h, {
-          key: 'custom',
-          suggestions: ['Find suppliers', 'Audit costs', 'Review menu', 'Plan launch'],
-          placeholder: 'Search tasks',
-        }),
-      ),
+      h.view
+        .style({ gap: 24, padding: 16, alignItems: 'center' })
+        .children(
+          CommandSearch(h, { key: 'default', ...commandSearchSample }),
+          CommandSearch(h, { key: 'custom', ...commandSearchTasks }),
+        ),
   };
 }

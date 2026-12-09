@@ -121,7 +121,7 @@ export function nativeFilterPanel(
         h.view.style({ flexDirection: 'row', flexWrap: 'wrap', gap: sp * 2 }).children(
           SIZE_ORDER.map((size) =>
             Button(h, {
-              variant: model.sizes.includes(size) ? 'default' : 'outline',
+              variant: model.sizes.includes(size) ? 'primary' : 'outline',
               size: 'sm',
               onPress: Message.ToggledSize({ size }),
             })

@@ -44,9 +44,7 @@ const Control = Html.component(fileInputSpec).make({
             h.div
               .class(stylex.props(fileInput.copy).className)
               .children(
-                h.p
-                  .class(stylex.props(fileInput.title).className)
-                  .children('Click to upload or drag and drop'),
+                h.p.class(stylex.props(fileInput.title).className).children(h.props.prompt),
                 accept && h.p.class(stylex.props(fileInput.hint).className).children(accept),
                 maxSize !== undefined &&
                   h.p.class(stylex.props(fileInput.hint).className).children(maxSizeLabel(maxSize)),
@@ -109,6 +107,7 @@ export function FileInput<M>(h: Html.H<M>, options: FileInputOptions<M, File> = 
     props: {
       ...(options.accept === undefined ? {} : { accept: options.accept }),
       multiple: options.multiple === true,
+      prompt: options.labels?.prompt ?? 'Click to upload or drag and drop',
       disabled: options.disabled === true,
       ...(options.maxSize === undefined ? {} : { maxSize: options.maxSize }),
       ...(options.className === undefined ? {} : { className: options.className }),

@@ -743,7 +743,14 @@
     "@repo/design-system/ui/native/block-two-factor-setup": {
       "module": "packages/design-system/ui/block-two-factor-setup",
       "host": "native",
-      "components": { "BlockTwoFactorSetup": [] }
+      "components": {
+        "BlockTwoFactorSetup": [
+          { "prop": "codeStatus", "values": ["idle", "error", "success"] },
+          { "prop": "verifyPending", "values": [] },
+          { "prop": "enabled", "values": [] },
+          { "prop": "enablePending", "values": [] }
+        ]
+      }
     },
     "@repo/design-system/ui/native/block-uptime-status": {
       "module": "packages/design-system/ui/block-uptime-status",
@@ -806,18 +813,8 @@
           { "prop": "size", "values": ["sm", "default", "lg", "icon", "icon-sm"] },
           {
             "prop": "variant",
-            "values": [
-              "default",
-              "primary",
-              "secondary",
-              "outline",
-              "destructive",
-              "danger",
-              "ghost",
-              "link"
-            ]
+            "values": ["primary", "secondary", "outline", "destructive", "ghost", "link"]
           },
-          { "prop": "primary", "values": [] },
           { "prop": "small", "values": [] }
         ]
       }
@@ -963,7 +960,7 @@
     "@repo/design-system/ui/native/combobox": {
       "module": "packages/design-system/ui/combobox",
       "host": "native",
-      "components": { "Combobox": [], "ComboboxDemo": [] }
+      "components": { "Combobox": [] }
     },
     "@repo/design-system/ui/native/command": {
       "module": "packages/design-system/ui/command",
@@ -1677,7 +1674,7 @@
     "@repo/design-system/ui/native/kanban": {
       "module": "packages/design-system/ui/kanban",
       "host": "native",
-      "components": { "Kanban": [] }
+      "components": { "Kanban": [{ "prop": "status", "values": ["ready", "loading", "error"] }] }
     },
     "@repo/design-system/ui/native/kbd": {
       "module": "packages/design-system/ui/kbd",
@@ -1840,7 +1837,6 @@
       "module": "packages/design-system/ui/pagination",
       "host": "native",
       "components": {
-        "Pagination": [],
         "PaginationContent": [],
         "PaginationItem": [],
         "PaginationLink": [
@@ -1855,7 +1851,8 @@
           { "prop": "size", "values": ["sm", "default", "lg", "icon", "icon-sm"] },
           { "prop": "isActive", "values": [] }
         ],
-        "PaginationEllipsis": []
+        "PaginationEllipsis": [],
+        "Pagination": []
       }
     },
     "@repo/design-system/ui/native/password-input": {
@@ -2294,7 +2291,7 @@
     "@repo/design-system/ui/native/textarea": {
       "module": "packages/design-system/ui/textarea",
       "host": "native",
-      "components": { "Textarea": [{ "prop": "size", "values": ["default", "sm"] }] }
+      "components": { "Textarea": [{ "prop": "mono", "values": [] }] }
     },
     "@repo/design-system/ui/native/theme": {
       "module": "packages/design-system/ui/theme",
@@ -3202,7 +3199,14 @@
     "@repo/design-system/ui/web/block-two-factor-setup": {
       "module": "packages/design-system/ui/block-two-factor-setup",
       "host": "web",
-      "components": { "BlockTwoFactorSetup": [] }
+      "components": {
+        "BlockTwoFactorSetup": [
+          { "prop": "codeStatus", "values": ["idle", "error", "success"] },
+          { "prop": "verifyPending", "values": [] },
+          { "prop": "enabled", "values": [] },
+          { "prop": "enablePending", "values": [] }
+        ]
+      }
     },
     "@repo/design-system/ui/web/block-uptime-status": {
       "module": "packages/design-system/ui/block-uptime-status",
@@ -3265,18 +3269,8 @@
           { "prop": "size", "values": ["sm", "default", "lg", "icon", "icon-sm"] },
           {
             "prop": "variant",
-            "values": [
-              "default",
-              "primary",
-              "secondary",
-              "outline",
-              "destructive",
-              "danger",
-              "ghost",
-              "link"
-            ]
+            "values": ["primary", "secondary", "outline", "destructive", "ghost", "link"]
           },
-          { "prop": "primary", "values": [] },
           { "prop": "small", "values": [] }
         ]
       }
@@ -3422,7 +3416,7 @@
     "@repo/design-system/ui/web/combobox": {
       "module": "packages/design-system/ui/combobox",
       "host": "web",
-      "components": { "Combobox": [], "ComboboxDemo": [] }
+      "components": { "Combobox": [] }
     },
     "@repo/design-system/ui/web/command": {
       "module": "packages/design-system/ui/command",
@@ -4136,7 +4130,7 @@
     "@repo/design-system/ui/web/kanban": {
       "module": "packages/design-system/ui/kanban",
       "host": "web",
-      "components": { "Kanban": [] }
+      "components": { "Kanban": [{ "prop": "status", "values": ["ready", "loading", "error"] }] }
     },
     "@repo/design-system/ui/web/kbd": {
       "module": "packages/design-system/ui/kbd",
@@ -4290,7 +4284,6 @@
       "module": "packages/design-system/ui/pagination",
       "host": "web",
       "components": {
-        "Pagination": [],
         "PaginationContent": [],
         "PaginationItem": [],
         "PaginationLink": [
@@ -4305,7 +4298,8 @@
           { "prop": "size", "values": ["sm", "default", "lg", "icon", "icon-sm"] },
           { "prop": "isActive", "values": [] }
         ],
-        "PaginationEllipsis": []
+        "PaginationEllipsis": [],
+        "Pagination": []
       }
     },
     "@repo/design-system/ui/web/password-input": {
@@ -4744,7 +4738,7 @@
     "@repo/design-system/ui/web/textarea": {
       "module": "packages/design-system/ui/textarea",
       "host": "web",
-      "components": { "Textarea": [{ "prop": "size", "values": ["default", "sm"] }] }
+      "components": { "Textarea": [{ "prop": "mono", "values": [] }] }
     },
     "@repo/design-system/ui/web/thinking-indicator": {
       "module": "packages/design-system/ui/thinking-indicator",
@@ -4908,21 +4902,20 @@
     }
   },
   "metas": {
+    "packages/design-system/ui/block-budget-variance": [
+      { "component": "BlockBudgetVariance", "instead": [] }
+    ],
     "packages/design-system/ui/block-range-picker": [
       { "component": "BlockRangePicker", "instead": [] }
+    ],
+    "packages/design-system/ui/block-two-factor-setup": [
+      { "component": "BlockTwoFactorSetup", "instead": [] }
     ],
     "packages/design-system/ui/button": [
       {
         "component": "Button",
-        "instead": [],
-        "limits": {
-          "maxPerView": {
-            "prop": "variant",
-            "value": ["primary", "default"],
-            "or": [{ "prop": "primary", "value": true }],
-            "max": 1
-          }
-        },
+        "instead": ["a link (Button with an h.a element and an href) or SidebarItem"],
+        "limits": { "maxPerView": { "prop": "variant", "value": "primary", "max": 1 } },
         "replaces": ["button"]
       }
     ],
@@ -4933,7 +4926,9 @@
     "packages/design-system/ui/empty-state": [{ "component": "EmptyState", "instead": [] }],
     "packages/design-system/ui/input-otp": [{ "component": "InputOTP", "instead": [] }],
     "packages/design-system/ui/kanban": [{ "component": "Kanban", "instead": [] }],
+    "packages/design-system/ui/pagination": [{ "component": "Pagination", "instead": [] }],
     "packages/design-system/ui/popover": [{ "component": "Popover", "instead": [] }],
+    "packages/design-system/ui/select": [{ "component": "Select", "instead": [] }],
     "packages/design-system/ui/sheet": [{ "component": "Sheet", "instead": [] }],
     "packages/design-system/ui/skeleton": [{ "component": "Skeleton", "instead": ["Button"] }],
     "packages/design-system/ui/sonner": [

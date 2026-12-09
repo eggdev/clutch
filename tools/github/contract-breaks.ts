@@ -4,6 +4,27 @@ import type { Run } from '@tools/github/stack';
 const isString = (value: unknown): value is string => typeof value === 'string';
 
 /**
+ * The names under `breaks` of the contract snapshot `text` at `sha`. A
+ * snapshot whose `breaks` is not a list of strings is refused.
+ * `contractBreaks` and a Sprig landing (tools/github/land.ts) read it.
+ */
+export function breaksOf(text: string, sha: string) {
+  const snapshot: unknown = JSON.parse(text);
+  const breaks =
+    typeof snapshot === 'object' && snapshot !== null && 'breaks' in snapshot
+      ? snapshot.breaks
+      : undefined;
+  if (!Array.isArray(breaks)) {
+    throw new TypeError(`contract.json at ${sha}: \`breaks\` is not a list of strings.`);
+  }
+  const names = breaks.filter(isString);
+  if (names.length !== breaks.length) {
+    throw new TypeError(`contract.json at ${sha}: \`breaks\` is not a list of strings.`);
+  }
+  return names;
+}
+
+/**
  * The one-way changes that the contract snapshot at `sha` names under `breaks`,
  * when the pull request's `changed` files include `contract.json`. A pull
  * request that leaves the file alone has none, so a break counts only in the
@@ -28,17 +49,5 @@ export async function contractBreaks(
     }
     throw new Error(`gh api ${endpoint} failed: ${result.err || result.out}`);
   }
-  const snapshot: unknown = JSON.parse(result.out);
-  const breaks =
-    typeof snapshot === 'object' && snapshot !== null && 'breaks' in snapshot
-      ? snapshot.breaks
-      : undefined;
-  if (!Array.isArray(breaks)) {
-    throw new TypeError(`contract.json at ${sha}: \`breaks\` is not a list of strings.`);
-  }
-  const names = breaks.filter(isString);
-  if (names.length !== breaks.length) {
-    throw new TypeError(`contract.json at ${sha}: \`breaks\` is not a list of strings.`);
-  }
-  return names;
+  return breaksOf(result.out, sha);
 }

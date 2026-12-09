@@ -1,6 +1,7 @@
 import {
   color,
   font,
+  leading,
   radius,
   size,
   space,
@@ -70,10 +71,11 @@ export const blockChrome = stylex.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: space[2],
-    borderRadius: radiusMd,
+    // The radius and label of Button, so a block's button matches the system's.
+    borderRadius: radius.control,
     fontFamily: font.sans,
-    fontSize: text14,
-    lineHeight: space[5],
+    fontSize: text.label,
+    lineHeight: leading.label,
     fontWeight: weight.medium,
     // On a touch screen, at least 44px each way, as a touch target needs.
     minWidth: { default: null, '@media (pointer: coarse)': size.control },

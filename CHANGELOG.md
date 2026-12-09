@@ -1,5 +1,75 @@
 # Changelog
 
+## 2.37.0 (2026-12-09)
+
+### Features
+
+- feat(design-system): give Kanban its gallery page with every state
+
+## 2.36.0 (2026-12-09)
+
+### Features
+
+- feat(pr): `bun run pr land` lands a verified low or medium-risk change straight on main under Sprig, and `pr merge` leaves the release and deploy to the promoter while Sprig is on
+- feat(local-ci): finish moved main runs, coalesce to the newest head, and test one main commit on request
+- Add the Sprig promoter: `bun run sprig tick | watch | status` moves the verified branch to each commit that local CI passed, deploys it, releases on quiet green, and reruns, bisects and reverts a red commit. `clutch metrics` gains a Sprig row.
+
+### Fixes and maintenance
+
+- Local CI gives a free slot to a main job before any pull request job, so Sprig's verification of a landing never waits behind a backlog of pull requests.
+- The Sprig service runs `origin/main` while the verified commit predates the promoter, so its first start does not fail.
+- The Sprig install guide says the promoter service runs the code of the verified branch.
+
+## 2.35.0 (2026-12-09)
+
+### Features
+
+- feat(design-system): take overridable labels for the generic words
+
+## 2.34.0 (2026-12-09)
+
+### Features
+
+- feat(design-system): one Button name per look, a disabled look, and Button's radius and label on the role scale (8px, 15px) everywhere
+
+## 2.33.0 (2026-12-09)
+
+### Features
+
+- feat(design-system): fold ix pagination and dropdown into the winners
+
+## 2.32.0 (2026-12-09)
+
+### Features
+
+- feat(design-system): BlockBudgetVariance takes its spend (CL-1171)
+- feat(design-system): two-factor setup takes data and emits intents
+
+## 2.31.0 (2026-12-09)
+
+### Features
+
+- feat(design-system): give TextArea a monospace face
+
+## 2.30.0 (2026-12-09)
+
+### Features
+
+- feat(design-system): give Kanban the component contract
+
+Kanban callers change: `onColumnsChange(columns)` becomes
+`onMove(move, columns)`, where `move` (`KanbanMove`, formerly `KanbanMoveInfo`)
+names the card, its column and index before and after. `label` is
+required and names the board. A board without `onMove` is read-only. New props:
+`status`, `errorMessage` and `onRetry` for loading and error, `pending` for
+cards whose move waits for an answer, and `labels` for the generic words.
+
+## 2.29.1 (2026-12-09)
+
+### Fixes and maintenance
+
+- fix(design-system): read tokens in four L1 web style files
+
 ## 2.29.0 (2026-12-09)
 
 ### Features
