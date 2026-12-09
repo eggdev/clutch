@@ -46,11 +46,11 @@ test('native budget variance shows loading, an error that retries, and an empty 
     Effect.gen(function* () {
       const play = yield* Play.make(Root, {});
       expect(play.root.all(labelled('Loading')).length).toBe(1);
-      expect(play.root.text()).toContain('The ledger did not answer. Your figures are safe.');
+      expect(play.root.text()).toContain('Could not load the spend. Try again.');
       expect(play.root.text()).toContain('No budgets yet');
 
       yield* play.fire(labelled('Retry'), 'press');
-      expect(play.root.text()).not.toContain('The ledger did not answer');
+      expect(play.root.text()).not.toContain('Could not load the spend');
       yield* wait(700);
       expect(play.root.all(labelled(/^Growth, /u)).length).toBe(2);
     }),

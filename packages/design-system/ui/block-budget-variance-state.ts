@@ -126,7 +126,9 @@ export const TICK_AT = 80;
 
 /** The filled share up to the budget and the share past it, each in percent of the track. */
 export function barShares(f: Figures): { readonly fill: number; readonly over: number } {
-  const ratio = f.budget === 0 ? 0 : f.actual / f.budget;
+  // Spend with no budget at all is wholly over it: the bar runs to the end of the track.
+  const unbudgeted = f.actual > 0 ? TRACK_MAX : 0;
+  const ratio = f.budget === 0 ? unbudgeted : f.actual / f.budget;
   return {
     fill: (Math.min(ratio, 1) / TRACK_MAX) * 100,
     over: (Math.max(0, Math.min(ratio, TRACK_MAX) - 1) / TRACK_MAX) * 100,
@@ -143,13 +145,24 @@ export type FigureText = {
   readonly summary: string;
 };
 
+const shareText = (f: Figures, pct: (n: number) => string, labels: BlockBudgetVarianceLabels) => {
+  if (f.budget === 0) {
+    return f.actual > 0 ? labels.noBudget : labels.onBudget;
+  }
+  if (f.variance === 0) {
+    return labels.onBudget;
+  }
+  return `${pct(f.pct)} ${f.over ? labels.over : labels.under}`;
+};
+
 const figureText =
   (money: (n: number) => string, pct: (n: number) => string, labels: BlockBudgetVarianceLabels) =>
   (f: Figures, name: string): FigureText => ({
     actual: money(f.actual),
     budget: money(f.budget),
-    signed: `${f.variance < 0 ? '−' : '+'}${money(Math.abs(f.variance))}`,
-    share: `${pct(f.pct)} ${f.over ? labels.over : labels.under}`,
+    signed:
+      f.variance === 0 ? money(0) : `${f.variance < 0 ? '−' : '+'}${money(Math.abs(f.variance))}`,
+    share: shareText(f, pct, labels),
     summary: `${name}, ${money(f.actual)} ${labels.of} ${money(f.budget)}, ${money(Math.abs(f.variance))} ${f.over ? labels.overBudget : labels.underBudget}`,
   });
 
@@ -185,11 +198,11 @@ export function blockBudgetVarianceView(props: Props, model: Model) {
     sum(teams.map((t) => t.figures.budget)),
   );
   const whole = percent(props.locale, 0);
+  // The same three labels at every width: 125% at the track's end would crowd 100% on a phone.
   const axis = [
     { label: whole(0), at: 0, align: 'start' },
     { label: whole(50), at: 40, align: 'center' },
     { label: whole(100), at: 80, align: 'center' },
-    { label: whole(125), at: 100, align: 'end' },
   ] as const;
   return { period, labels, total, totalText: text(total, props.totalLabel), teams, axis };
 }
