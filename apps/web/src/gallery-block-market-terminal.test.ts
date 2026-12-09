@@ -46,9 +46,11 @@ test('web market terminal switches symbol, toggles range, validates and places o
       yield* play.type(HtmlLocator.role('textbox', { name: 'Shares' }), '5');
       yield* play.click(button('Place buy order'));
       expect(play.root.text()).toContain('Buy order for 5 MDBK sent.');
+      expect(play.root.get(button('Place buy order')).attrs?.['disabled']).toBeDefined();
       yield* TestClock.adjust('700 millis');
       yield* TestHost.settle;
       expect(play.root.text()).toContain('Buy 5 MDBK');
+      expect(play.root.text()).toContain('Buy order for 5 MDBK filled.');
     }),
   ));
 

@@ -1,6 +1,8 @@
 import { Pressable } from '@effect/ui-native/kit';
+import { fill } from '@repo/design-system/ui/block-analytics';
 import type { MarketFormats } from '@repo/design-system/ui/block-market-terminal-format';
 import type {
+  BlockMarketTerminalLabels,
   MarketInstrument,
   MarketOrder,
 } from '@repo/design-system/ui/block-market-terminal-options';
@@ -13,8 +15,6 @@ import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
 type H = ThemedH<typeof Message.Type>;
-
-const capWord = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 export function nativePillPicker(
   h: H,
@@ -65,6 +65,7 @@ export function renderNativeWatchlistRow(
   b: MarketInstrument,
   selected: boolean,
   f: MarketFormats,
+  words: BlockMarketTerminalLabels,
 ) {
   const { theme } = h.reads;
   const price = b.candles.at(-1)?.close ?? b.previousClose;
@@ -91,7 +92,16 @@ export function renderNativeWatchlistRow(
     .key(b.id)
     .prop('accessible', true)
     .prop('accessibilityRole', 'button')
-    .prop('accessibilityLabel', `${b.id}, ${b.name}`)
+    .prop(
+      'accessibilityLabel',
+      fill(words.watchRow, {
+        symbol: b.id,
+        name: b.name,
+        price: f.money(price),
+        direction: ch >= 0 ? words.upWord : words.downWord,
+        pct: f.share(ch),
+      }),
+    )
     .style({
       flexDirection: 'row',
       alignItems: 'center',
@@ -136,9 +146,13 @@ export function renderNativeOrderTicket(
     readonly valid: boolean;
     readonly total: number;
     readonly orders: ReadonlyArray<MarketOrder>;
+    readonly pending: boolean;
+    readonly notice: string;
     readonly f: MarketFormats;
+    readonly words: BlockMarketTerminalLabels;
   },
 ) {
+  const { words } = args;
   const { theme } = h.reads;
   const chrome = blockChrome(theme);
   const bodyText = {
@@ -154,6 +168,7 @@ export function renderNativeOrderTicket(
     color: theme.fgMuted,
   };
   const coralHex = theme.errorFg;
+  const ready = args.valid && !args.pending;
 
   return [
     h.view
@@ -165,44 +180,46 @@ export function renderNativeOrderTicket(
         gap: 12,
       })
       .children(
-        h.text.style({ ...bodyText, fontWeight: '500' }).children(`Order ${args.symbol}`),
+        h.text
+          .style({ ...bodyText, fontWeight: '500' })
+          .children(fill(words.order, { symbol: args.symbol })),
         nativePillPicker(
           h,
-          'Side',
+          words.side,
           [
-            { value: 'buy', label: 'Buy' },
-            { value: 'sell', label: 'Sell' },
+            { value: 'buy', label: words.buy },
+            { value: 'sell', label: words.sell },
           ],
           args.side,
           (side) => Message.Sided({ side }),
         ),
         nativePillPicker(
           h,
-          'Order type',
+          words.orderType,
           [
-            { value: 'market', label: 'Market' },
-            { value: 'limit', label: 'Limit' },
+            { value: 'market', label: words.market },
+            { value: 'limit', label: words.limit },
           ],
           args.kind,
           (kind) => Message.Kinded({ kind }),
         ),
         h.view.style({ flexDirection: 'row', gap: 12 }).children(
           h.view.style({ flex: 1, gap: 6 }).children(
-            h.text.style(smallMuted).children('Shares'),
+            h.text.style(smallMuted).children(words.shares),
             Input(h, {})
               .prop('keyboardType', 'numeric')
-              .prop('accessibilityLabel', 'Shares')
+              .prop('accessibilityLabel', words.shares)
               .prop('value', args.shares)
               .on('input', ({ value }) => Message.TypedShares({ value })),
           ),
           h.view.style({ flex: 1, gap: 6 }).children(
             h.text
               .style(smallMuted)
-              .children(args.kind === 'limit' ? 'Limit price' : 'Market price'),
+              .children(args.kind === 'limit' ? words.limitPrice : words.marketPrice),
             args.kind === 'limit'
               ? Input(h, {})
                   .prop('keyboardType', 'decimal-pad')
-                  .prop('accessibilityLabel', 'Limit price')
+                  .prop('accessibilityLabel', words.limitPrice)
                   .prop('value', args.limit)
                   .on('input', ({ value }) => Message.TypedLimit({ value }))
               : h.view.style({ height: 40, justifyContent: 'center' }).children(
@@ -224,41 +241,45 @@ export function renderNativeOrderTicket(
         h.view
           .style({ flexDirection: 'row', justifyContent: 'space-between' })
           .children(
-            h.text.style({ ...bodyText, color: theme.fgMuted }).children('Estimated total'),
+            h.text.style({ ...bodyText, color: theme.fgMuted }).children(words.estimatedTotal),
             h.text
               .style({ ...bodyText, fontWeight: '500' })
               .children(RollingNumber(h, { key: 'mt-total', text: args.f.money(args.total) })),
           ),
         Pressable(h, {
-          onPress: args.valid ? Message.Placed() : undefined,
+          onPress: ready ? Message.Placed() : undefined,
           props: { pressedStyle: { opacity: 0.9 } },
         })
           .prop('accessible', true)
           .prop('accessibilityRole', 'button')
-          .prop('accessibilityLabel', `Place ${args.side} order`)
-          .prop('accessibilityState', { disabled: !args.valid })
+          .prop('accessibilityLabel', args.side === 'sell' ? words.placeSell : words.placeBuy)
+          .prop('accessibilityState', { disabled: !ready, busy: args.pending })
           .style({
             ...chrome.button.view,
             ...chrome.h9.view,
             ...chrome.primary.view,
-            opacity: args.valid ? 1 : 0.4,
+            opacity: ready ? 1 : 0.4,
             width: '100%',
           })
           .children(
             h.text
               .style({ ...chrome.button.text, ...chrome.primary.text })
-              .children(`Place ${args.side} order`),
+              .children(args.side === 'sell' ? words.placeSell : words.placeBuy),
           ),
       ),
     h.view
       .key('orders-wrap')
       .style({ paddingTop: 14, gap: 8 })
       .children(
-        h.text.style({ ...bodyText, fontWeight: '500' }).children('Orders'),
+        h.text.style({ ...bodyText, fontWeight: '500' }).children(words.orders),
+        args.notice === ''
+          ? null
+          : h.text
+              .prop('accessibilityLiveRegion', 'polite')
+              .style(smallMuted)
+              .children(args.notice),
         args.orders.length === 0
-          ? h.text
-              .style({ ...bodyText, color: theme.fgMuted })
-              .children('No orders yet. Place one above.')
+          ? h.text.style({ ...bodyText, color: theme.fgMuted }).children(words.noOrders)
           : args.orders.map((o) =>
               h.view
                 .key(`order-${o.id}`)
@@ -274,14 +295,21 @@ export function renderNativeOrderTicket(
                 })
                 .children(
                   h.view.children(
-                    h.text
-                      .style({ ...bodyText, fontWeight: '500' })
-                      .children(`${capWord(o.side)} ${o.shares} ${o.symbol}`),
-                    h.text
-                      .style({ ...smallMuted, fontVariant: ['tabular-nums'] })
-                      .children(
-                        `${o.kind === 'limit' && o.status === 'open' ? 'Limit ' : 'At '}${args.f.money(o.price)}`,
+                    h.text.style({ ...bodyText, fontWeight: '500' }).children(
+                      fill(words.orderLine, {
+                        side: o.side === 'buy' ? words.buy : words.sell,
+                        shares: String(o.shares),
+                        symbol: o.symbol,
+                      }),
+                    ),
+                    h.text.style({ ...smallMuted, fontVariant: ['tabular-nums'] }).children(
+                      fill(
+                        o.kind === 'limit' && o.status === 'open' ? words.limitAt : words.filledAt,
+                        {
+                          price: args.f.money(o.price),
+                        },
                       ),
+                    ),
                   ),
                   h.text
                     .style({
@@ -289,7 +317,7 @@ export function renderNativeOrderTicket(
                       fontWeight: '500',
                       color: o.status === 'filled' ? theme.successFg : theme.warningFg,
                     })
-                    .children(o.status === 'filled' ? 'Filled' : 'Open'),
+                    .children(o.status === 'filled' ? words.filled : words.waiting),
                 ),
             ),
       ),

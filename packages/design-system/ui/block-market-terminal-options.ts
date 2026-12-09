@@ -45,8 +45,68 @@ export type MarketOrderRequest = {
   readonly limit?: number | undefined;
 };
 
-/** The words of the block, with English defaults. */
-export const marketTerminalLabels = { ...blockStatusLabels };
+/** The words of the block, with English defaults. A template fills its `{name}` slots. */
+export const marketTerminalLabels = {
+  ...blockStatusLabels,
+  title: 'Market',
+  up: 'Up',
+  down: 'Down',
+  upWord: 'up',
+  downWord: 'down',
+  today: '{change} ({pct}) today',
+  open: 'Open',
+  high: 'High',
+  low: 'Low',
+  close: 'Close',
+  volume: 'Volume',
+  readout: '{date}  O {open}  H {high}  L {low}  C {close}  {pct}',
+  live: 'Live',
+  livePrices: 'Live prices',
+  range: 'Range',
+  month1: '1M',
+  month3: '3M',
+  month6: '6M',
+  year1: '1Y',
+  average10: '10 day average',
+  average40: '40 day average',
+  zoomIn: 'Zoom in',
+  zoomOut: 'Zoom out',
+  chart: 'Candlestick chart for {symbol}',
+  chartKeys:
+    'Left and right arrows move along the candles, plus and minus zoom, page up and page down pan, zero resets.',
+  watchlist: 'Watchlist',
+  watchRow: '{symbol}, {name}, {price}, {direction} {pct}',
+  order: 'Order {symbol}',
+  side: 'Side',
+  buy: 'Buy',
+  sell: 'Sell',
+  orderType: 'Order type',
+  market: 'Market',
+  limit: 'Limit',
+  shares: 'Shares',
+  limitPrice: 'Limit price',
+  marketPrice: 'Market price',
+  estimatedTotal: 'Estimated total',
+  placeBuy: 'Place buy order',
+  placeSell: 'Place sell order',
+  orders: 'Orders',
+  noOrders: 'No orders yet. Place one above.',
+  orderLine: '{side} {shares} {symbol}',
+  limitAt: 'Limit {price}',
+  filledAt: 'At {price}',
+  filled: 'Filled',
+  waiting: 'Open',
+  sent: '{side} order for {shares} {symbol} sent.',
+  sharesEmpty: 'Enter a number of shares.',
+  sharesNumber: 'Shares must be a number.',
+  sharesWhole: 'Shares must be a whole number.',
+  sharesMin: 'Shares must be at least 1.',
+  sharesMax: 'Orders are limited to {max} shares.',
+  limitEmpty: 'Enter a limit price.',
+  limitNumber: 'The limit price must be a number.',
+  limitPositive: 'The limit price must be above zero.',
+  limitCents: 'Use at most two decimal places.',
+};
 export type BlockMarketTerminalLabels = typeof marketTerminalLabels;
 
 /**
@@ -69,6 +129,10 @@ export type BlockMarketTerminalOptions<M> = BlockStatusOptions<M> & {
   readonly defaultSymbol?: string | undefined;
   /** The most shares one order may ask for. Defaults to 100,000. */
   readonly maxShares?: number | undefined;
+  /** An order is on its way: the ticket waits. */
+  readonly pendingOrder?: boolean | undefined;
+  /** What the caller announces, such as an order that filled. */
+  readonly notice?: string | undefined;
   readonly onSymbolChange?: ((symbol: string) => M | undefined) | undefined;
   readonly onLiveChange?: ((live: boolean) => M | undefined) | undefined;
   readonly onPlaceOrder?: ((order: MarketOrderRequest) => M | undefined) | undefined;

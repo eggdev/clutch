@@ -1,5 +1,9 @@
+import { fill } from '@repo/design-system/ui/block-analytics';
 import type { MarketFormats, MarketRow } from '@repo/design-system/ui/block-market-terminal-format';
-import type { MarketInstrument } from '@repo/design-system/ui/block-market-terminal-options';
+import type {
+  BlockMarketTerminalLabels,
+  MarketInstrument,
+} from '@repo/design-system/ui/block-market-terminal-options';
 import { BlockMarketTerminalMessage as Message } from '@repo/design-system/ui/block-market-terminal-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
@@ -232,7 +236,13 @@ export function renderCandlestickSvg(
     );
 }
 
-export function renderWatchlistRow(h: H, b: MarketInstrument, selected: boolean, f: MarketFormats) {
+export function renderWatchlistRow(
+  h: H,
+  b: MarketInstrument,
+  selected: boolean,
+  f: MarketFormats,
+  words: BlockMarketTerminalLabels,
+) {
   const price = b.candles.at(-1)?.close ?? b.previousClose;
   const history = b.recent;
   const ch = b.previousClose === 0 ? 0 : ((price - b.previousClose) / b.previousClose) * 100;
@@ -253,7 +263,13 @@ export function renderWatchlistRow(h: H, b: MarketInstrument, selected: boolean,
       .attr('aria-pressed', selected ? 'true' : 'false')
       .attr(
         'aria-label',
-        `${b.id}, ${b.name}, ${f.money(price)}, ${ch >= 0 ? 'up' : 'down'} ${f.pct(Math.abs(ch))}`,
+        fill(words.watchRow, {
+          symbol: b.id,
+          name: b.name,
+          price: f.money(price),
+          direction: ch >= 0 ? words.upWord : words.downWord,
+          pct: f.share(ch),
+        }),
       )
       .class(
         css(
