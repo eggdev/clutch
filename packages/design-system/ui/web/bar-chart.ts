@@ -1,6 +1,5 @@
 import type { BarChartOptions } from '@repo/design-system/ui/cartesian-chart-options';
 import { barScene, barTooltip, locateBar, stepBar } from '@repo/design-system/ui/cartesian-scene';
-import type { BarScene } from '@repo/design-system/ui/cartesian-scene';
 import {
   CartesianMessage,
   barChartProps,
@@ -11,9 +10,14 @@ import {
   chartSummary,
   dataRole,
 } from '@repo/design-system/ui/cartesian-state';
-import type { CartesianProps } from '@repo/design-system/ui/cartesian-state';
 import { chartFrame } from '@repo/design-system/ui/chart-frame';
-import { chartCard, plotBox, roleColor } from '@repo/design-system/ui/web/internal/chart-frame';
+import {
+  chartCard,
+  chartTooltip,
+  plotBox,
+  roleColor,
+  tipEstimate,
+} from '@repo/design-system/ui/web/internal/chart-frame';
 import { chartFrameStyles as styles } from '@repo/design-system/ui/web/internal/chart-frame.stylex';
 import {
   measureChartTip,
@@ -65,56 +69,6 @@ const BarControl = Html.component(cartesianSpec).make({
   },
 });
 
-/** The hovered category's tooltip: where it sits and what it lists. */
-function tooltip<M>(h: Html.H<M>, options: BarChartOptions<M>, props: CartesianProps, s: BarScene) {
-  const row = s.focus;
-  const settings = options.tooltip === false ? undefined : (options.tooltip ?? {});
-  if (row === undefined || settings === undefined) {
-    return null;
-  }
-  const indicator = settings.indicator ?? 'dot';
-  const heading = settings.heading === false ? undefined : (settings.heading ?? row.heading);
-  const place = barTooltip(s, { width: 140, height: 24 + 20 * (row.values.length + 1) });
-  if (place === undefined) {
-    return null;
-  }
-  return {
-    style: {
-      [place.right ? 'right' : 'left']: `${(place.right ? s.width - place.x : place.x) + 10}px`,
-      [place.bottom ? 'bottom' : 'top']: `${(place.bottom ? s.height - place.y : place.y) + 10}px`,
-    },
-    children: [
-      heading !== undefined && h.div.class(css(styles.tipHeading)).children(heading),
-      props.series.map((series, j) => {
-        const fill = roleColor(dataRole(row.token ?? series.token));
-        return h.div
-          .key(series.label)
-          .class(css(styles.tipLine))
-          .children(
-            h.span
-              .class(css(styles.key, styles.muted))
-              .children(
-                indicator !== 'none' &&
-                  h.span
-                    .class(
-                      css(
-                        styles.swatch,
-                        indicator === 'line' && styles.line,
-                        indicator === 'dashed' && styles.dashed,
-                      ),
-                    )
-                    .style(
-                      indicator === 'dashed' ? { borderColor: fill } : { backgroundColor: fill },
-                    ),
-                series.label,
-              ),
-            h.span.class(css(styles.value)).children(row.texts[j] ?? ''),
-          );
-      }),
-    ],
-  };
-}
-
 /**
  * Bars of one or more series across categories, grouped or stacked, upright
  * or along the categories. The caller owns the data, the hover and the
@@ -132,7 +86,14 @@ export function BarChart<M>(h: Html.H<M>, options: BarChartOptions<M>) {
       },
       view: (parts) => {
         const s = parts.scene;
-        const tip = tooltip(h, options, props, s);
+        const tip = chartTooltip(
+          h,
+          options,
+          props.series,
+          s.focus,
+          s.focus && barTooltip(s, tipEstimate(s.focus)),
+          s,
+        );
         return parts.plot(plotBox(h, options.height)).children(
           parts
             .svg(

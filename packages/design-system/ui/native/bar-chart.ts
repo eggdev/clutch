@@ -1,7 +1,6 @@
 import * as Native from '@effect/ui-native/Native';
 import type { BarChartOptions } from '@repo/design-system/ui/cartesian-chart-options';
 import { barScene, barTooltip, locateBar, stepBar } from '@repo/design-system/ui/cartesian-scene';
-import type { BarScene } from '@repo/design-system/ui/cartesian-scene';
 import {
   CartesianMessage,
   barChartProps,
@@ -12,14 +11,15 @@ import {
   chartSummary,
   dataRole,
 } from '@repo/design-system/ui/cartesian-state';
-import type { CartesianProps } from '@repo/design-system/ui/cartesian-state';
 import { chartFrame } from '@repo/design-system/ui/chart-frame';
 import {
   chartCard,
-  chartLabel,
+  chartTooltip,
   plotBox,
   tableText,
   themeRole,
+  tipBox,
+  tipEstimate,
 } from '@repo/design-system/ui/native/internal/chart-frame';
 import {
   chartPath,
@@ -64,58 +64,6 @@ const BarControl = Native.component({ ...cartesianSpec, reads: nativeThemeReads 
   },
 });
 
-function tooltip<M>(
-  h: ThemedH<M>,
-  options: BarChartOptions<M>,
-  props: CartesianProps,
-  s: BarScene,
-) {
-  const t = h.reads.theme;
-  const row = s.focus;
-  const settings = options.tooltip === false ? undefined : (options.tooltip ?? {});
-  const place = barTooltip(s, { width: 140, height: 24 + 20 * ((row?.values.length ?? 0) + 1) });
-  if (row === undefined || settings === undefined || place === undefined) {
-    return;
-  }
-  const indicator = settings.indicator ?? 'dot';
-  const heading = settings.heading === false ? undefined : (settings.heading ?? row.heading);
-  return {
-    style: {
-      ...(place.right ? { right: s.width - place.x + 10 } : { left: place.x + 10 }),
-      ...(place.bottom ? { bottom: s.height - place.y + 10 } : { top: place.y + 10 }),
-    },
-    children: [
-      heading !== undefined && chartLabel(h, heading, t.fg).style({ fontWeight: '500' }),
-      ...props.series.map((series, j) => {
-        const fill = themeRole(t, dataRole(row.token ?? series.token));
-        let mark = null;
-        if (indicator === 'dot') {
-          mark = h.view.style({ width: 8, height: 8, borderRadius: 2, backgroundColor: fill });
-        } else if (indicator === 'line') {
-          mark = h.view.style({ width: 2, height: 10, backgroundColor: fill });
-        } else if (indicator === 'dashed') {
-          mark = h.view.style({
-            width: 0,
-            height: 10,
-            borderLeftWidth: 2,
-            borderStyle: 'dashed',
-            borderColor: fill,
-          });
-        }
-        return h.view
-          .key(series.label)
-          .style({ flexDirection: 'row', alignItems: 'center', gap: 12 })
-          .children(
-            h.view
-              .style({ flexDirection: 'row', alignItems: 'center', gap: 6, flexGrow: 1 })
-              .children(mark, chartLabel(h, series.label, t.fgMuted)),
-            chartLabel(h, row.texts[j] ?? '', t.fg).style({ fontWeight: '500' }),
-          );
-      }),
-    ],
-  };
-}
-
 /**
  * Bars of one or more series across categories, grouped or stacked, upright
  * or along the categories. The caller owns the data, the hover and the
@@ -134,7 +82,14 @@ export function BarChart<M>(h: ThemedH<M>, options: BarChartOptions<M>) {
       },
       view: (parts) => {
         const s = parts.scene;
-        const tip = tooltip(h, options, props, s);
+        const tip = chartTooltip(
+          h,
+          options,
+          props.series,
+          s.focus,
+          s.focus && barTooltip(s, tipEstimate(s.focus)),
+          s,
+        );
         const focus =
           s.focus === undefined
             ? undefined
@@ -196,24 +151,7 @@ export function BarChart<M>(h: ThemedH<M>, options: BarChartOptions<M>) {
             )
             .prop('accessibilityValue', { text: focus ?? '' })
             .prop('accessibilityActions', [{ name: 'increment' }, { name: 'decrement' }]),
-          tip &&
-            parts
-              .tip(
-                h.view.style({
-                  position: 'absolute',
-                  pointerEvents: 'none',
-                  borderWidth: 1,
-                  borderColor: t.line,
-                  backgroundColor: t.bg,
-                  borderRadius: 8,
-                  paddingHorizontal: 12,
-                  paddingVertical: 8,
-                  gap: 4,
-                  minWidth: 128,
-                  ...tip.style,
-                }),
-              )
-              .children(...tip.children),
+          tip && parts.tip(tipBox(h, tip.style)).children(...tip.children),
         );
       },
     }),

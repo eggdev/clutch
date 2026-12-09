@@ -237,7 +237,8 @@ export function makeTraces(
   return { paths: [], labels: [], dots: [] };
 }
 
-export function dotPath(dot: Dot) {
+/** The outline of a dot, as one SVG path. The charts and the analytics blocks draw their marks with it. */
+export function dotPath<D extends Pick<Dot, 'x' | 'y' | 'r' | 'kind'>>(dot: D) {
   const { x, y, r } = dot;
   const circle = `M ${x - r},${y} a ${r},${r} 0 1 0 ${2 * r},0 a ${r},${r} 0 1 0 ${-2 * r},0 Z`;
   return dot.kind === 'commit' ? `${circle} M ${x},${y - 9} v 6 M ${x},${y + 3} v 6` : circle;
