@@ -305,7 +305,7 @@ const Control = Html.component(blockPromptStudioSpec).make({
       ),
       h.div.class(css(web.runRow)).children(
         Button(h, {
-          variant: 'default',
+          variant: 'primary',
           size: 'sm',
           onPress: live ? Message.Stopped() : Message.Ran(),
         })
@@ -354,7 +354,7 @@ const Control = Html.component(blockPromptStudioSpec).make({
           ),
         ),
       h.div.class(css(web.prodRow)).children(
-        Button(h, { variant: 'default', size: 'sm', disabled: isProd, onPress: Message.Promoted() })
+        Button(h, { variant: 'primary', size: 'sm', disabled: isProd, onPress: Message.Promoted() })
           .key('studio-promote')
           .attr('type', 'button')
           .children(

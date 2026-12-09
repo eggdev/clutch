@@ -209,7 +209,7 @@ const Control = Html.component(blockLayoutMorphSpec).make({
                     h.dd.key('seats').class(css(web.dialogDd)).children(String(openRoom.seats)),
                   ),
                 Button(h, {
-                  variant: requested ? 'secondary' : 'default',
+                  variant: requested ? 'secondary' : 'primary',
                   onPress: Message.Requested({ index: model.open }),
                   className: css(web.requestBtn),
                 })

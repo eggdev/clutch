@@ -25,12 +25,10 @@ const byProp = (name: string, value: string): Locator.Locator =>
 const byLabel = (label: string) => byProp('accessibilityLabel', label);
 
 const variants: ReadonlyArray<ButtonVariant> = [
-  'default',
   'primary',
   'secondary',
   'outline',
   'destructive',
-  'danger',
   'ghost',
   'link',
 ];
@@ -95,22 +93,18 @@ const StyleRoot = Native.component({
 /** The style each control drew before StyleX generated it, for each palette. */
 const expected = (t: NativePalette) => {
   const foreground: Record<ButtonVariant, string> = {
-    default: t.onAccent,
     primary: t.onAccent,
     secondary: t.secondaryFg,
     outline: t.fg,
     destructive: t.cardFg,
-    danger: t.cardFg,
     ghost: t.fgMuted,
     link: t.accentText,
   };
   const background: Record<ButtonVariant, string> = {
-    default: t.accent,
     primary: t.accent,
     secondary: t.press,
     outline: 'transparent',
     destructive: t.danger,
-    danger: t.danger,
     ghost: 'transparent',
     link: 'transparent',
   };

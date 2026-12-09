@@ -227,7 +227,7 @@ export function gallerySamples<M>(
         ),
     button: () =>
       h.div.class(stylex.props(layout.column).className).children(
-        ...(['default', 'secondary', 'outline', 'ghost', 'destructive', 'link'] as const).map(
+        ...(['primary', 'secondary', 'outline', 'ghost', 'destructive', 'link'] as const).map(
           (variant) =>
             h.div
               .class(stylex.props(layout.toggleRow).className)

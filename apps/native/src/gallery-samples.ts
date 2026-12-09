@@ -202,7 +202,7 @@ export function gallerySamples<M>(
         ),
     button: () =>
       h.view.style({ gap: 16 }).children(
-        ...(['default', 'secondary', 'outline', 'ghost', 'destructive', 'link'] as const).map(
+        ...(['primary', 'secondary', 'outline', 'ghost', 'destructive', 'link'] as const).map(
           (variant) =>
             h.view
               .style({ flexDirection: 'row', flexWrap: 'wrap', gap: 12 })

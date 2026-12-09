@@ -234,7 +234,7 @@ const Control = Native.component({ ...blockMultiStepFormSpec, reads: nativeTheme
                           ]
                         : actionLabel;
                       return Button(h, {
-                        variant: 'default',
+                        variant: 'primary',
                         disabled: busy,
                         onPress: Message.Continue(),
                       })
