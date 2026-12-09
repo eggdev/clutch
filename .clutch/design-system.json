@@ -1156,7 +1156,8 @@
       "components": {
         "EventCalendar": [
           { "prop": "defaultView", "values": ["month", "week", "day", "agenda"] },
-          { "prop": "weekStartsOn", "values": ["0", "1", "2", "3", "4", "5", "6"] }
+          { "prop": "weekStartsOn", "values": ["0", "1", "2", "3", "4", "5", "6"] },
+          { "prop": "status", "values": ["ready", "loading", "error"] }
         ]
       }
     },
@@ -1214,7 +1215,8 @@
       "host": "native",
       "components": {
         "GanttChart": [
-          { "prop": "defaultScale", "values": ["day", "week", "month", "quarter", "year"] }
+          { "prop": "defaultScale", "values": ["day", "week", "month", "quarter", "year"] },
+          { "prop": "status", "values": ["ready", "loading", "error"] }
         ]
       }
     },
@@ -3681,7 +3683,8 @@
       "components": {
         "EventCalendar": [
           { "prop": "defaultView", "values": ["month", "week", "day", "agenda"] },
-          { "prop": "weekStartsOn", "values": ["0", "1", "2", "3", "4", "5", "6"] }
+          { "prop": "weekStartsOn", "values": ["0", "1", "2", "3", "4", "5", "6"] },
+          { "prop": "status", "values": ["ready", "loading", "error"] }
         ]
       }
     },
@@ -3739,7 +3742,8 @@
       "host": "web",
       "components": {
         "GanttChart": [
-          { "prop": "defaultScale", "values": ["day", "week", "month", "quarter", "year"] }
+          { "prop": "defaultScale", "values": ["day", "week", "month", "quarter", "year"] },
+          { "prop": "status", "values": ["ready", "loading", "error"] }
         ]
       }
     },
@@ -5227,11 +5231,13 @@
     "packages/design-system/ui/dropdown-menu": [{ "component": "DropdownMenu", "instead": [] }],
     "packages/design-system/ui/empty": [{ "component": "Empty", "instead": ["EmptyState"] }],
     "packages/design-system/ui/empty-state": [{ "component": "EmptyState", "instead": [] }],
+    "packages/design-system/ui/event-calendar": [{ "component": "EventCalendar", "instead": [] }],
     "packages/design-system/ui/field": [{ "component": "Field", "instead": [] }],
     "packages/design-system/ui/file-diff": [{ "component": "FileDiff", "instead": [] }],
     "packages/design-system/ui/file-input": [{ "component": "FileInput", "instead": [] }],
     "packages/design-system/ui/filter-table": [{ "component": "FilterTable", "instead": [] }],
     "packages/design-system/ui/form": [{ "component": "Form", "instead": [] }],
+    "packages/design-system/ui/gantt-chart": [{ "component": "GanttChart", "instead": [] }],
     "packages/design-system/ui/heading": [
       {
         "component": "Heading",

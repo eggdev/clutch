@@ -4,7 +4,7 @@ import type {
   DateRange,
   Matcher,
 } from '@repo/design-system/ui/calendar-options';
-import { knownLocale } from '@repo/design-system/ui/date-picker-state';
+import { formatSpan, knownLocale } from '@repo/design-system/ui/date-picker-state';
 import { dateRangePickerLabels } from '@repo/design-system/ui/date-range-picker-options';
 import type {
   DateRangePickerLabels,
@@ -134,7 +134,7 @@ export function formatDateRange(
   }
   return range.to === undefined
     ? format.format(range.from)
-    : format.formatRange(range.from, range.to);
+    : formatSpan(format, range.from, range.to);
 }
 
 /** Whether `range` spans exactly the days of `preset`. */

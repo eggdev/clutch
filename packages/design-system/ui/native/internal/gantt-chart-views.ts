@@ -4,6 +4,7 @@ import {
   ganttMessage as message,
 } from '@repo/design-system/ui/gantt-chart-state';
 import type { GanttRow, GanttScene } from '@repo/design-system/ui/gantt-chart-state';
+import { fillLabel } from '@repo/design-system/ui/labels';
 import { Icon } from '@repo/design-system/ui/native/icon';
 import { fills, press, textStyle } from '@repo/design-system/ui/native/internal/scheduling-parts';
 import { scheduling } from '@repo/design-system/ui/native/styles/scheduling';
@@ -14,7 +15,7 @@ type H = ThemedH<typeof message.Type>;
 /** Points of indent for each level of the tree. */
 const INDENT = 16;
 
-function treeRow(h: H, row: GanttRow) {
+function treeRow(h: H, row: GanttRow, labels: GanttScene['labels']) {
   const st = scheduling(h.reads.theme);
   return h.view
     .key(row.id)
@@ -29,7 +30,7 @@ function treeRow(h: H, row: GanttRow) {
         ? press(
             h,
             message.Toggled({ id: row.id }),
-            `${row.collapsed ? 'Expand' : 'Collapse'} ${row.title}`,
+            fillLabel(row.collapsed ? labels.expand : labels.collapse, { title: row.title }),
           )
             .prop('accessibilityState', { expanded: !row.collapsed })
             .style(st.toggle.view)
@@ -122,12 +123,12 @@ export function ganttBody(h: H, scene: GanttScene) {
     .children(
       h.view
         .style(st.tree.view)
-        .prop('accessibilityLabel', scene.resourcesLabel)
+        .prop('accessibilityLabel', scene.labels.resources)
         .children(
           h.view
             .style({ ...st.treeHead.view, height: HEAD_HEIGHT * 2 })
-            .children(h.text.style(textStyle(st.treeHead)).children(scene.resourcesLabel)),
-          scene.rows.map((row) => treeRow(h, row)),
+            .children(h.text.style(textStyle(st.treeHead)).children(scene.labels.resources)),
+          scene.rows.map((row) => treeRow(h, row, scene.labels)),
         ),
       h.scroll
         .horizontal()

@@ -587,9 +587,6 @@
     "packages/design-system/ui/web/cursor.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/cursor.meta.ts": 1 }
     },
-    "packages/design-system/ui/web/event-calendar.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/event-calendar.meta.ts": 1 }
-    },
     "packages/design-system/ui/web/filter-builder.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/filter-builder.meta.ts": 1 }
     },
@@ -598,9 +595,6 @@
     },
     "packages/design-system/ui/web/funnel-chart.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/funnel-chart.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/gantt-chart.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/gantt-chart.meta.ts": 1 }
     },
     "packages/design-system/ui/web/gauge-chart.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/gauge-chart.meta.ts": 1 }

@@ -1,16 +1,25 @@
 import type { GanttChartOptions } from '@repo/design-system/ui/gantt-chart-options';
+import { ganttScales } from '@repo/design-system/ui/gantt-chart-scale';
 import {
   ganttBehavior,
   ganttBindings,
+  ganttLoadingShape,
   ganttMessage as message,
-  ganttScales,
   ganttScene,
   ganttSpec,
 } from '@repo/design-system/ui/gantt-chart-state';
+import { fillLabel } from '@repo/design-system/ui/labels';
 import { scheduling as s } from '@repo/design-system/ui/styles/scheduling';
 import { Button } from '@repo/design-system/ui/web/button';
+import { EmptyState } from '@repo/design-system/ui/web/empty-state';
+import { dataError } from '@repo/design-system/ui/web/internal/data-state';
 import { ganttBody } from '@repo/design-system/ui/web/internal/gantt-chart-views';
-import { cls, detail, toolbar } from '@repo/design-system/ui/web/internal/scheduling-parts';
+import {
+  cls,
+  detail,
+  loadingBody,
+  toolbar,
+} from '@repo/design-system/ui/web/internal/scheduling-parts';
 import { Html } from 'effect/ui/html';
 
 const Control = Html.component(ganttSpec).make({
@@ -34,22 +43,54 @@ const Control = Html.component(ganttSpec).make({
           title: scene.title,
           today: message.WentToday(),
           step: (direction) => message.Stepped({ direction }),
-          viewsLabel: 'Scale',
+          viewsLabel: scene.labels.views,
+          words: scene.labels,
           views: ganttScales.map((scale) => ({
-            label: scale.label,
-            active: scale.value === scene.scale,
-            press: message.ScaleChosen({ scale: scale.value }),
+            label: scene.labels[scale],
+            active: scale === scene.scale,
+            press: message.ScaleChosen({ scale }),
           })),
-          extra: [zoom('Zoom out', 1, scene.canZoomOut), zoom('Zoom in', -1, scene.canZoomIn)],
+          extra: [
+            zoom(scene.labels.zoomOut, 1, scene.canZoomOut),
+            zoom(scene.labels.zoomIn, -1, scene.canZoomIn),
+          ],
         }),
-        ganttBody(h, scene),
+        h.props.status === 'error'
+          ? dataError(h, {
+              message: h.props.errorMessage === '' ? scene.labels.error : h.props.errorMessage,
+              retryLabel: scene.labels.retry,
+              onRetry: h.props.canRetry ? message.Retried() : undefined,
+            })
+          : null,
+        h.props.status === 'loading'
+          ? loadingBody(h, scene.labels.loading, ganttLoadingShape)
+          : null,
+        h.props.status === 'ready' && h.props.tasks.length === 0
+          ? EmptyState(h, {
+              title: scene.labels.empty,
+              description: scene.labels.emptyDescription,
+              action:
+                h.props.emptyActionLabel === ''
+                  ? undefined
+                  : Button(h, {
+                      label: h.props.emptyActionLabel,
+                      variant: 'primary',
+                      onPress: message.EmptyActionPressed(),
+                    }),
+            })
+          : null,
+        h.props.status === 'ready' && h.props.tasks.length > 0 ? ganttBody(h, scene) : null,
         selected === null
           ? null
           : detail(h, {
               color: selected.color,
               title: selected.title,
-              lines: [selected.range, `${selected.progress}% complete`],
+              lines: [
+                selected.range,
+                fillLabel(scene.labels.complete, { percent: selected.progress }),
+              ],
               close: message.Selected({ id: selected.id }),
+              words: scene.labels,
             }),
       );
   },

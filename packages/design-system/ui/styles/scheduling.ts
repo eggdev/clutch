@@ -48,6 +48,7 @@ export const scheduling = stylex.create({
     minWidth: space[12],
   },
   body: { display: 'flex', flexDirection: 'column', width: '100%' },
+  loading: { display: 'flex', flexDirection: 'column', gap: space[2], padding: space[3] },
   // Month
   rowLine: {
     display: 'flex',
