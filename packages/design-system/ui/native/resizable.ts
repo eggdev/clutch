@@ -134,7 +134,7 @@ export function ResizablePanelGroup<M, R = never>(
           return handle(h.view, id, disabled)
             .prop('accessible', true)
             .prop('accessibilityRole', 'adjustable')
-            .prop('accessibilityLabel', o.label)
+            .prop('accessibilityLabel', o.label ?? 'Resize')
             .prop('accessibilityState', { disabled })
             .prop(
               'accessibilityValue',
