@@ -253,10 +253,11 @@ function inventoryNames(cell: string, components: ReadonlySet<string>) {
 
 /**
  * Each component that a design doc names and the system does not have. A doc
- * names a component three ways: by import path into a system folder, as a
- * call (`Stack(h, …)`) or element (`<Stack />`) in code, or in a list of
- * backticked names that holds a real component, such as an inventory row.
- * A name followed by `(planned` is skipped.
+ * names a component four ways: by import path into a system folder, as a
+ * call (`Stack(h, …)`) or element (`<Stack />`) in code, as the backticked
+ * name that starts a table cell, such as a chooser row, or in a list of
+ * backticked names that holds a real component. A name followed by
+ * `(planned` is skipped.
  */
 export function docsFindings(
   root: string,
@@ -313,7 +314,12 @@ export function docsFindings(
         ].map(([, name = '']) => name),
       );
       const inInventory = line.split('|').flatMap((cell) => inventoryNames(cell, components));
-      for (const name of new Set([...codeNames, ...inInventory])) {
+      const cells = line.startsWith('|') ? line.split('|') : [];
+      const inCells = cells.flatMap((cell) => {
+        const [, name = '', planned] = /^\s*`([^`]+)`(\s*_?\(planned)?/u.exec(cell) ?? [];
+        return identifier.test(name) && !planned ? [name] : [];
+      });
+      for (const name of new Set([...codeNames, ...inCells, ...inInventory])) {
         if (!known.has(name)) {
           flag(file, index + 1, name, `\`${name}\` is not a component of the design system.`);
         }

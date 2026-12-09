@@ -11,6 +11,7 @@ import {
   selectSpec,
   selectState,
 } from '@repo/design-system/ui/select-state';
+import { field } from '@repo/design-system/ui/styles/field';
 import { selectInput as s } from '@repo/design-system/ui/styles/select-input';
 import { Icon } from '@repo/design-system/ui/web/icon';
 import { selectOpening } from '@repo/design-system/ui/web/internal/select-opening';
@@ -79,7 +80,7 @@ function compound<M, R>(h: Html.H<M>, options: Options<M, R>) {
                   .icon(h.span.class(stylex.props(s.chevron).className))
                   .children(Icon(h, { icon: selectChevron, size: 16 })),
               ),
-          value: () => p.value(h.span),
+          value: () => p.value(h.span.class(stylex.props(s.value).className)),
           content: (o = {}, ...children) =>
             p.mounted
               ? h.div
@@ -160,8 +161,9 @@ export function Select<M, R = never>(
     onOpenChange: options.onOpenChange,
     onValueChange: options.onSelect,
     view: (p) =>
-      h.div.children(
-        h.div.class(stylex.props(s.label).className).children(options.label),
+      h.div.class(stylex.props(field.item).className).children(
+        // The visible label of a field: the same style as Field's label, not the popup's group heading.
+        h.div.class(stylex.props(field.label).className).children(options.label),
         p.trigger({ attrs: { 'aria-label': options.label } }, p.value()),
         p.content({}, ...options.options.map((item) => p.item({ value: item.value }))),
       ),

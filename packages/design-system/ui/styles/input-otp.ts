@@ -39,6 +39,8 @@ export const inputOtp = stylex.create({
     transitionDuration: 'var(--speed-quick)',
   },
   active: { zIndex: 10, borderColor: color.fg, boxShadow: 'var(--shadow-input-group-focus)' },
+  /** Native draws no focus shadow, so its active slot's thicker border marks focus as well as its color. */
+  activeNative: { borderWidth: 2 },
   error: { borderColor: color.danger },
   success: { borderColor: color.successFg },
   successNote: { color: color.successFg },
@@ -67,11 +69,3 @@ export const inputOtp = stylex.create({
     padding: 0,
   },
 });
-
-/**
- * Native draws no focus shadow, so the active slot's thicker border marks
- * focus as well as its color.
- *
- * @public
- */
-export const inputOtpNative = { active: { borderWidth: 2 } } as const;

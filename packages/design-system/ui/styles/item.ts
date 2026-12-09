@@ -1,4 +1,12 @@
-import { color, font, size, space, weight } from '@repo/design-system/ui/tokens.stylex';
+import {
+  color,
+  font,
+  leading,
+  size,
+  space,
+  text,
+  weight,
+} from '@repo/design-system/ui/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
 
 export const item = stylex.create({
@@ -16,7 +24,12 @@ export const item = stylex.create({
   interactive: {
     cursor: 'pointer',
     borderRadius: 'calc(var(--spacing) * 2.5)',
-    outlineStyle: 'none',
+    // A 2px ring with a 2px offset, as every control draws. The focus tint alone
+    // is too close to the surface for a keyboard user to see.
+    outlineStyle: 'solid',
+    outlineWidth: 'calc(var(--spacing) * 0.5)',
+    outlineOffset: 'calc(var(--spacing) * 0.5)',
+    outlineColor: { default: 'transparent', ':focus-visible': color.focus },
     backgroundColor: {
       default: null,
       ':hover': { default: null, '@media (hover: hover)': 'var(--item-hover)' },
@@ -58,14 +71,16 @@ export const item = stylex.create({
     fontWeight: weight.medium,
     lineHeight: 'calc(var(--spacing) * 4.8125)',
   },
+  titleWrap: { overflow: 'visible', textOverflow: 'clip', whiteSpace: 'normal' },
   subtitle: {
     overflow: 'hidden',
     textOverflow: 'ellipsis',
     whiteSpace: 'nowrap',
     color: color.fgMuted,
     fontFamily: font.sans,
-    fontSize: space[3],
-    lineHeight: 'calc(var(--spacing) * 4.125)',
+    // The caption role: the smallest text the product shows.
+    fontSize: text.caption,
+    lineHeight: leading.caption,
   },
   trailing: {
     display: 'flex',
@@ -86,5 +101,6 @@ export const itemNative = {
   interactive: { backgroundColor: null },
   disabled: { pointerEvents: null },
   title: { overflow: null, textOverflow: null, whiteSpace: null },
+  titleWrap: { overflow: null, textOverflow: null, whiteSpace: null },
   subtitle: { overflow: null, textOverflow: null, whiteSpace: null },
 } as const;

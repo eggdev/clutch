@@ -109,6 +109,7 @@ export function InputOTPSlot<M>(
       ...styles.slot.view,
       ...(otp.fill === true && styles.fillSlot.view),
       ...(isActive && styles.active.view),
+      ...(isActive && styles.activeNative.view),
       ...(otp.status === 'error' && styles.error.view),
       ...(otp.status === 'success' && styles.success.view),
     })

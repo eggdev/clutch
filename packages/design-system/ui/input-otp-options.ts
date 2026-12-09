@@ -63,8 +63,10 @@ export type InputOTPOptions<M, Content> = {
   /** Shown under the slots while `status` is `success`. */
   readonly successMessage?: string | undefined;
   /**
-   * Default `numeric`: digits and a number pad. `alphanumeric` takes letters
-   * and digits and a text keyboard. `pattern` and `inputMode` override it.
+   * `numeric` takes digits and asks for a number pad; `alphanumeric` takes
+   * letters and digits and asks for a text keyboard. Left out, the field
+   * takes any character and asks for a number pad. `pattern` and `inputMode`
+   * override it.
    */
   readonly mode?: InputOTPMode | undefined;
   /** Without a `view`, the slots split into groups of this many, with a separator between. */

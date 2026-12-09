@@ -1299,6 +1299,7 @@
       "host": "native",
       "components": {
         "Item": [
+          { "prop": "wrap", "values": [] },
           { "prop": "interactive", "values": [] },
           { "prop": "divider", "values": [] }
         ],
@@ -2031,7 +2032,10 @@
         "SidebarFooter": [],
         "SidebarGroup": [{ "prop": "spaced", "values": [] }],
         "SidebarGroupLabel": [],
-        "SidebarItem": [{ "prop": "collapsed", "values": [] }]
+        "SidebarItem": [
+          { "prop": "wrap", "values": [] },
+          { "prop": "collapsed", "values": [] }
+        ]
       }
     },
     "@repo/design-system/ui/native/sidebar-nav": {
@@ -3714,6 +3718,7 @@
       "host": "web",
       "components": {
         "Item": [
+          { "prop": "wrap", "values": [] },
           { "prop": "interactive", "values": [] },
           { "prop": "divider", "values": [] }
         ],
@@ -4437,7 +4442,10 @@
         "SidebarFooter": [],
         "SidebarGroup": [{ "prop": "spaced", "values": [] }],
         "SidebarGroupLabel": [],
-        "SidebarItem": [{ "prop": "collapsed", "values": [] }]
+        "SidebarItem": [
+          { "prop": "wrap", "values": [] },
+          { "prop": "collapsed", "values": [] }
+        ]
       }
     },
     "@repo/design-system/ui/web/sidebar-nav": {
@@ -4836,6 +4844,9 @@
       }
     ],
     "packages/design-system/ui/input-otp": [{ "component": "InputOTP", "instead": [] }],
-    "packages/design-system/ui/kanban": [{ "component": "Kanban", "instead": [] }]
+    "packages/design-system/ui/kanban": [{ "component": "Kanban", "instead": [] }],
+    "packages/design-system/ui/skeleton": [
+      { "component": "Skeleton", "instead": ["Button"], "allowedClasses": ["h-*", "size-*"] }
+    ]
   }
 }
