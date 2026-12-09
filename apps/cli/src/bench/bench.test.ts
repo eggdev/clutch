@@ -12,6 +12,13 @@ import { gitOrThrow } from '@/git';
 import { defined } from '@/testing/defined';
 import { gitRepo } from '@/testing/git-repo';
 
+/**
+ * The tests that start the CLI and git in several processes. On a loaded 4-core
+ * runner, such as a GitHub-hosted one during a full validate, one passes bun's
+ * 5 s default.
+ */
+const spawnBudget = 30_000;
+
 const main = path.join(import.meta.dir, '..', 'main.ts');
 const summary = JSON.stringify({
   type: 'result',
@@ -141,101 +148,115 @@ async function clutch(cwd: string, bin: string, ...args: Array<string>) {
   return { stdout, stderr, code };
 }
 
-test('a whole run grades each pair, writes the result and removes each clone', async () => {
-  const { repo, commit } = await project();
-  await using _ = repo;
-  await using fake = await fakeClaude(
-    `model=$(echo "$@" | sed 's/.*--model \\([a-z]*\\).*/\\1/'); echo "$model" > answer.txt; echo '${summary}'`,
-  );
-  const run = await clutch(repo.root, fake.dir, 'demo');
-  expect(run.stderr).toBe('');
-  expect(run.code).toBe(0);
-  const head = await gitOrThrow(repo.root, 'rev-parse', 'HEAD');
-  const folder = path.join(repo.root, 'factory/benchmarks/demo/results');
-  const [name] = await readdir(folder);
-  expect(name).toMatch(new RegExp(`^\\d{4}-\\d{2}-\\d{2}-${head.slice(0, 7)}\\.json$`, 'u'));
-  const result = JSON.parse(await readFile(path.join(folder, defined(name)), 'utf-8'));
-  expect(result).toMatchObject({ benchmark: 'demo', commit: head, agent: 'implement', limits });
-  const pairs = result.runs.map(
-    (pair: Record<string, unknown>) =>
-      `${pair['task']} ${pair['config']} ${pair['pass']} ${pair['exit']}`,
-  );
-  expect(pairs).toEqual([
-    'alpha big true done',
-    'alpha small true done',
-    'beta big true done',
-    'beta small false done',
-  ]);
-  // answer.txt, and the file that each of the two setups writes.
-  expect(result.runs[0]).toMatchObject({ model: 'big', lines: 1, files: 3, turns: 4 });
-  expect(run.stdout).toContain('Task   Config  Result  Exit  Time  Lines  Turns');
-  expect(run.stdout).toContain('small   small  1/2');
-  expect(run.stdout).toContain('Wrote factory/benchmarks/demo/results/');
+test(
+  'a whole run grades each pair, writes the result and removes each clone',
+  async () => {
+    const { repo, commit } = await project();
+    await using _ = repo;
+    await using fake = await fakeClaude(
+      `model=$(echo "$@" | sed 's/.*--model \\([a-z]*\\).*/\\1/'); echo "$model" > answer.txt; echo '${summary}'`,
+    );
+    const run = await clutch(repo.root, fake.dir, 'demo');
+    expect(run.stderr).toBe('');
+    expect(run.code).toBe(0);
+    const head = await gitOrThrow(repo.root, 'rev-parse', 'HEAD');
+    const folder = path.join(repo.root, 'factory/benchmarks/demo/results');
+    const [name] = await readdir(folder);
+    expect(name).toMatch(new RegExp(`^\\d{4}-\\d{2}-\\d{2}-${head.slice(0, 7)}\\.json$`, 'u'));
+    const result = JSON.parse(await readFile(path.join(folder, defined(name)), 'utf-8'));
+    expect(result).toMatchObject({ benchmark: 'demo', commit: head, agent: 'implement', limits });
+    const pairs = result.runs.map(
+      (pair: Record<string, unknown>) =>
+        `${pair['task']} ${pair['config']} ${pair['pass']} ${pair['exit']}`,
+    );
+    expect(pairs).toEqual([
+      'alpha big true done',
+      'alpha small true done',
+      'beta big true done',
+      'beta small false done',
+    ]);
+    // answer.txt, and the file that each of the two setups writes.
+    expect(result.runs[0]).toMatchObject({ model: 'big', lines: 1, files: 3, turns: 4 });
+    expect(run.stdout).toContain('Task   Config  Result  Exit  Time  Lines  Turns');
+    expect(run.stdout).toContain('small   small  1/2');
+    expect(run.stdout).toContain('Wrote factory/benchmarks/demo/results/');
 
-  const calls = await fake.calls();
-  expect(calls).toHaveLength(4);
-  for (const call of calls) {
-    expect(call.args).toStartWith('--print --model ');
-    expect(call.args).toContain(`--max-turns ${limits.turns}`);
-    expect(call.prompt).toStartWith('Do the work.');
-    expect(call.prompt).toContain(`a scratch clone of commit ${commit}`);
-    expect(call.prompt).toEndWith(issue.trim());
-    expect({ remotes: call.remotes, commits: call.commits, key: call.key }).toEqual({
-      remotes: '',
-      commits: '1',
-      key: 'none',
+    const calls = await fake.calls();
+    expect(calls).toHaveLength(4);
+    for (const call of calls) {
+      expect(call.args).toStartWith('--print --model ');
+      expect(call.args).toContain(`--max-turns ${limits.turns}`);
+      expect(call.prompt).toStartWith('Do the work.');
+      expect(call.prompt).toContain(`a scratch clone of commit ${commit}`);
+      expect(call.prompt).toEndWith(issue.trim());
+      expect({ remotes: call.remotes, commits: call.commits, key: call.key }).toEqual({
+        remotes: '',
+        commits: '1',
+        key: 'none',
+      });
+      expect(await exists(call.cwd)).toBe(false);
+    }
+
+    expect(await clutch(repo.root, fake.dir, 'demo')).toMatchObject({ code: 0 });
+    const both = await readdir(folder);
+    expect(both.toSorted()).toEqual([defined(name).replace('.json', '-2.json'), defined(name)]);
+  },
+  spawnBudget,
+);
+
+test(
+  '--task and --config run some pairs and write no result',
+  async () => {
+    const { repo } = await project();
+    await using _ = repo;
+    await using fake = await fakeClaude(`echo big > answer.txt; echo '${summary}'`);
+    const run = await clutch(repo.root, fake.dir, 'demo', '--task', 'beta', '--config', 'small');
+    expect(run.code).toBe(0);
+    expect(run.stdout).toContain('beta with small: pass (done');
+    expect(run.stdout).toContain('A run with --config or --task writes no result file.');
+    expect(await fake.calls()).toHaveLength(1);
+    const results = await readdir(path.join(repo.root, 'factory/benchmarks/demo')).then((items) =>
+      items.includes('results'),
+    );
+    expect(results).toBe(false);
+    const json = await clutch(repo.root, fake.dir, 'demo', '--task', 'alpha', '--json');
+    expect(JSON.parse(json.stdout).runs).toHaveLength(2);
+  },
+  spawnBudget,
+);
+
+test(
+  'a wrong name, a wrong flag value or a harness bench cannot run is an error',
+  async () => {
+    const { repo, commit } = await project();
+    await using _ = repo;
+    await using fake = await fakeClaude(`echo '${summary}'`);
+    expect(await clutch(repo.root, fake.dir, 'nope')).toMatchObject({
+      code: 1,
+      stderr: expect.stringContaining('No benchmarks/nope/benchmark.md. The suites: demo.'),
     });
-    expect(await exists(call.cwd)).toBe(false);
-  }
-
-  expect(await clutch(repo.root, fake.dir, 'demo')).toMatchObject({ code: 0 });
-  const both = await readdir(folder);
-  expect(both.toSorted()).toEqual([defined(name).replace('.json', '-2.json'), defined(name)]);
-});
-
-test('--task and --config run some pairs and write no result', async () => {
-  const { repo } = await project();
-  await using _ = repo;
-  await using fake = await fakeClaude(`echo big > answer.txt; echo '${summary}'`);
-  const run = await clutch(repo.root, fake.dir, 'demo', '--task', 'beta', '--config', 'small');
-  expect(run.code).toBe(0);
-  expect(run.stdout).toContain('beta with small: pass (done');
-  expect(run.stdout).toContain('A run with --config or --task writes no result file.');
-  expect(await fake.calls()).toHaveLength(1);
-  const results = await readdir(path.join(repo.root, 'factory/benchmarks/demo')).then((items) =>
-    items.includes('results'),
-  );
-  expect(results).toBe(false);
-  const json = await clutch(repo.root, fake.dir, 'demo', '--task', 'alpha', '--json');
-  expect(JSON.parse(json.stdout).runs).toHaveLength(2);
-});
-
-test('a wrong name, a wrong flag value or a harness bench cannot run is an error', async () => {
-  const { repo, commit } = await project();
-  await using _ = repo;
-  await using fake = await fakeClaude(`echo '${summary}'`);
-  expect(await clutch(repo.root, fake.dir, 'nope')).toMatchObject({
-    code: 1,
-    stderr: expect.stringContaining('No benchmarks/nope/benchmark.md. The suites: demo.'),
-  });
-  expect(await clutch(repo.root, fake.dir, 'demo', '--config', 'huge')).toMatchObject({
-    code: 1,
-    stderr: expect.stringContaining('No config named huge. Pass --config with one of: big, small.'),
-  });
-  await repo.write({
-    'factory/benchmarks/demo/benchmark.md': benchmark(commit, ['big', 'local']),
-  });
-  expect(await clutch(repo.root, fake.dir, 'demo')).toMatchObject({
-    code: 1,
-    stderr: expect.stringContaining('clutch bench runs only claude models today.'),
-  });
-  await repo.write({ 'factory/benchmarks/demo/benchmark.md': benchmark(commit, ['big']) });
-  expect(await clutch(repo.root, fake.dir, 'demo')).toMatchObject({
-    code: 1,
-    stderr: expect.stringContaining('The factory tree has problems.'),
-  });
-  expect(await fake.calls()).toEqual([]);
-});
+    expect(await clutch(repo.root, fake.dir, 'demo', '--config', 'huge')).toMatchObject({
+      code: 1,
+      stderr: expect.stringContaining(
+        'No config named huge. Pass --config with one of: big, small.',
+      ),
+    });
+    await repo.write({
+      'factory/benchmarks/demo/benchmark.md': benchmark(commit, ['big', 'local']),
+    });
+    expect(await clutch(repo.root, fake.dir, 'demo')).toMatchObject({
+      code: 1,
+      stderr: expect.stringContaining('clutch bench runs only claude models today.'),
+    });
+    await repo.write({ 'factory/benchmarks/demo/benchmark.md': benchmark(commit, ['big']) });
+    expect(await clutch(repo.root, fake.dir, 'demo')).toMatchObject({
+      code: 1,
+      stderr: expect.stringContaining('The factory tree has problems.'),
+    });
+    expect(await fake.calls()).toEqual([]);
+  },
+  spawnBudget,
+);
 
 const saved = { ...limits };
 const savedPath = process.env['PATH'];

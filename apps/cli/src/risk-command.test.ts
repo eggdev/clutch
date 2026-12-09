@@ -6,6 +6,13 @@ import { cliRoot } from '@/format';
 import { gitOrThrow } from '@/git';
 import { commitAll, gitRepo } from '@/testing/git-repo';
 
+/**
+ * The tests that start the CLI in several processes. On a loaded 4-core
+ * runner, such as a GitHub-hosted one during a full validate, one passes bun's
+ * 5 s default.
+ */
+const spawnBudget = 30_000;
+
 const main = path.join(import.meta.dir, 'main.ts');
 
 async function clutchRisk(root: string, ...args: Array<string>) {
@@ -56,105 +63,125 @@ async function riskOf(files: Array<string> | Record<string, string>) {
 const eachAt = (paths: ReadonlyArray<string>, tier: string) =>
   Object.fromEntries(paths.map((file) => [file, tier]));
 
-test('a docs-only change is low', async () => {
-  const risk = await riskOf([
-    'docs/contributing/review-notes.md',
-    '.changeset/quiet-fox.md',
-    'apps/cli/README.md',
-  ]);
-  expect(risk.tier).toBe('low');
-});
+test(
+  'a docs-only change is low',
+  async () => {
+    const risk = await riskOf([
+      'docs/contributing/review-notes.md',
+      '.changeset/quiet-fox.md',
+      'apps/cli/README.md',
+    ]);
+    expect(risk.tier).toBe('low');
+  },
+  spawnBudget,
+);
 
-test('tests alone are low, and app code is medium', async () => {
-  const tests = await riskOf(['apps/cli/src/risk/tiers.test.ts']);
-  expect(tests.tier).toBe('low');
-  const code = await riskOf(['apps/cli/src/worktree/new.ts', 'docs/a.md']);
-  expect(code.tier).toBe('medium');
-});
+test(
+  'tests alone are low, and app code is medium',
+  async () => {
+    const tests = await riskOf(['apps/cli/src/risk/tiers.test.ts']);
+    expect(tests.tier).toBe('low');
+    const code = await riskOf(['apps/cli/src/worktree/new.ts', 'docs/a.md']);
+    expect(code.tier).toBe('medium');
+  },
+  spawnBudget,
+);
 
 // One run gives the tier of each path on its own, so a path that changes tier shows by name.
-test('what cannot be paid back is a one-way door, and the merge gate and policy docs are not', async () => {
-  const hardCore = {
-    '.gitleaks.toml': 'changed\n',
-    '.gitleaksignore': 'changed\n',
-    '.mcp.json': 'changed\n',
-    '.cursor/mcp.json': 'changed\n',
-    'packages/identity/service/actors.ts': 'changed\n',
-    'packages/access/service/access.ts': 'changed\n',
-    'apps/api/src/auth/session.ts': 'changed\n',
-    'packages/access/repo/migrations/20261030000000_x/migration.sql': 'DROP TABLE "a";\n',
-  };
-  const medium = [
-    '.github/rulesets/main.json',
-    '.github/CODEOWNERS',
-    'tools/codeowners.ts',
-    'tools/github/auto-merge.ts',
-    'tools/github/auto-merge-rules.ts',
-    'tools/github/bot-rule.ts',
-    'tools/github/weaker-journeys.ts',
-    '.github/workflows/ci.yml',
-    '.github/workflows/sast.yml',
-    'apps/cli/src/risk/tiers.ts',
-    'apps/cli/src/risk-command.ts',
-  ];
-  const harmless = 'packages/notes/repo/migrations/20261030000000_y/migration.sql';
-  const low = [
-    'docs/contributing/project-intent.md',
-    'docs/contributing/review.md',
-    'docs/contributing/decisions/0001-a.md',
-    'docs/principles/fail-loudly.md',
-    '.clutch/PLAN.md',
-  ];
-  const risk = await riskOf({
-    ...hardCore,
-    ...Object.fromEntries([...medium, ...low].map((file) => [file, 'changed\n'])),
-    [harmless]: 'ALTER TABLE "a" ADD COLUMN "b" text;\n',
-  });
-  expect(risk.files).toEqual({
-    ...eachAt(Object.keys(hardCore), 'one-way-door'),
-    ...eachAt([...medium, harmless], 'medium'),
-    ...eachAt(low, 'low'),
-  });
-  expect(risk.tier).toBe('one-way-door');
-});
+test(
+  'what cannot be paid back is a one-way door, and the merge gate and policy docs are not',
+  async () => {
+    const hardCore = {
+      '.gitleaks.toml': 'changed\n',
+      '.gitleaksignore': 'changed\n',
+      '.mcp.json': 'changed\n',
+      '.cursor/mcp.json': 'changed\n',
+      'packages/identity/service/actors.ts': 'changed\n',
+      'packages/access/service/access.ts': 'changed\n',
+      'apps/api/src/auth/session.ts': 'changed\n',
+      'packages/access/repo/migrations/20261030000000_x/migration.sql': 'DROP TABLE "a";\n',
+    };
+    const medium = [
+      '.github/rulesets/main.json',
+      '.github/CODEOWNERS',
+      'tools/codeowners.ts',
+      'tools/github/auto-merge.ts',
+      'tools/github/auto-merge-rules.ts',
+      'tools/github/bot-rule.ts',
+      'tools/github/weaker-journeys.ts',
+      '.github/workflows/ci.yml',
+      '.github/workflows/sast.yml',
+      'apps/cli/src/risk/tiers.ts',
+      'apps/cli/src/risk-command.ts',
+    ];
+    const harmless = 'packages/notes/repo/migrations/20261030000000_y/migration.sql';
+    const low = [
+      'docs/contributing/project-intent.md',
+      'docs/contributing/review.md',
+      'docs/contributing/decisions/0001-a.md',
+      'docs/principles/fail-loudly.md',
+      '.clutch/PLAN.md',
+    ];
+    const risk = await riskOf({
+      ...hardCore,
+      ...Object.fromEntries([...medium, ...low].map((file) => [file, 'changed\n'])),
+      [harmless]: 'ALTER TABLE "a" ADD COLUMN "b" text;\n',
+    });
+    expect(risk.files).toEqual({
+      ...eachAt(Object.keys(hardCore), 'one-way-door'),
+      ...eachAt([...medium, harmless], 'medium'),
+      ...eachAt(low, 'low'),
+    });
+    expect(risk.tier).toBe('one-way-door');
+  },
+  spawnBudget,
+);
 
-test('skills, check scripts, lint config, workflows and any unlisted path are medium or low', async () => {
-  const medium = [
-    '.github/workflows/ci.yml',
-    'tools/check-workflows.ts',
-    'tools/github/pr.ts',
-    'oxlint.config.ts',
-    'package.json',
-    'apps/web/src/app.tsx',
-    'packages/sync/service/push.ts',
-    'bun.lock',
-    'vite.config.ts',
-  ];
-  const low = ['docs/a.md', 'AGENTS.md', '.agents/skills/deliver/SKILL.md'];
-  const risk = await riskOf([...medium, ...low]);
-  expect(risk.files).toEqual({ ...eachAt(medium, 'medium'), ...eachAt(low, 'low') });
-  expect(risk.tier).toBe('medium');
-});
+test(
+  'skills, check scripts, lint config, workflows and any unlisted path are medium or low',
+  async () => {
+    const medium = [
+      '.github/workflows/ci.yml',
+      'tools/check-workflows.ts',
+      'tools/github/pr.ts',
+      'oxlint.config.ts',
+      'package.json',
+      'apps/web/src/app.tsx',
+      'packages/sync/service/push.ts',
+      'bun.lock',
+      'vite.config.ts',
+    ];
+    const low = ['docs/a.md', 'AGENTS.md', '.agents/skills/deliver/SKILL.md'];
+    const risk = await riskOf([...medium, ...low]);
+    expect(risk.files).toEqual({ ...eachAt(medium, 'medium'), ...eachAt(low, 'low') });
+    expect(risk.tier).toBe('medium');
+  },
+  spawnBudget,
+);
 
-test("a workflow line that gives a grant, and the owner's login, are a one-way door", async () => {
-  const held = {
-    '.github/workflows/write-all.yml': 'permissions: write-all\n',
-    '.github/workflows/contents.yml': '      contents: write\n',
-    '.github/workflows/environment.yml': '    environment: release\n',
-    '.github/workflows/secret.yml': '        token: secrets.T\n',
-    '.github/workflows/workflow-run.yml': '  workflow_run:\n',
-    'clutch.yaml': 'automerge:\n  owner: someone\n',
-  };
-  const readOnly = {
-    '.github/workflows/ci.yml': 'jobs:\n  a:\n    runs-on: x\n',
-    '.github/workflows/read.yml': 'permissions:\n  contents: read\n',
-  };
-  const risk = await riskOf({ ...held, ...readOnly });
-  expect(risk.files).toEqual({
-    ...eachAt(Object.keys(held), 'one-way-door'),
-    ...eachAt(Object.keys(readOnly), 'medium'),
-  });
-});
+test(
+  "a workflow line that gives a grant, and the owner's login, are a one-way door",
+  async () => {
+    const held = {
+      '.github/workflows/write-all.yml': 'permissions: write-all\n',
+      '.github/workflows/contents.yml': '      contents: write\n',
+      '.github/workflows/environment.yml': '    environment: release\n',
+      '.github/workflows/secret.yml': '        token: secrets.T\n',
+      '.github/workflows/workflow-run.yml': '  workflow_run:\n',
+      'clutch.yaml': 'automerge:\n  owner: someone\n',
+    };
+    const readOnly = {
+      '.github/workflows/ci.yml': 'jobs:\n  a:\n    runs-on: x\n',
+      '.github/workflows/read.yml': 'permissions:\n  contents: read\n',
+    };
+    const risk = await riskOf({ ...held, ...readOnly });
+    expect(risk.files).toEqual({
+      ...eachAt(Object.keys(held), 'one-way-door'),
+      ...eachAt(Object.keys(readOnly), 'medium'),
+    });
+  },
+  spawnBudget,
+);
 
 test('the text output names the files at the change tier and the pattern that set it', async () => {
   await using repo = await changeOf(['apps/web/src/app.ts', 'docs/a.md']);

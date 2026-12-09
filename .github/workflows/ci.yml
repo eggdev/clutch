@@ -13,8 +13,10 @@ on:
   # a PR opened while Actions was off: gh workflow run ci.yml --ref <branch>.
   workflow_dispatch:
 
-# A new push to a PR cancels its older run. Each run on main finishes, so the
-# promoter gets a verdict for each commit that it judges.
+# A new push to a PR cancels its older run. A run on main that started
+# finishes. A run on main that still waits gives way to the run of a newer
+# push, so that commit has no checks of its own, and the promoter judges the
+# newer one.
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
