@@ -100,3 +100,16 @@ export function chartArcText(pathName: string, text: string, color: string, size
       textPath.prop('href', pathName).prop('startOffset', 0).children(tspan.prop('content', text)),
     );
 }
+
+/**
+ * A chart color as Fabric paints it: a role read such as `var(--data-scale-2)`
+ * takes the current theme's value, and any other color passes through.
+ */
+export function themePaint(theme: Readonly<Record<string, unknown>>, color: string): string {
+  const role = /^var\(--([\w-]+)\)$/u.exec(color.trim())?.[1];
+  if (role === undefined) {
+    return color;
+  }
+  const value = theme[role.replaceAll(/-([a-z\d])/gu, (_, c: string) => c.toUpperCase())];
+  return typeof value === 'string' ? value : color;
+}

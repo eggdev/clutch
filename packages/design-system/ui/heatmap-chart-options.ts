@@ -46,10 +46,20 @@ export type HeatmapChartOptions = {
   readonly palette?: ReadonlyArray<string>;
 };
 
-/** Dark Linear 5-step indigo activity ramp (levels 0..4), WCAG AA distinct on #08090a/#0d0e11. */
-export const HEATMAP_PALETTE = ['#16171b', '#2d3260', '#434c96', '#5e6ad2', '#8c98f2'] as const;
+/** The activity ramp (levels 0..4): an empty cell in `hover`, then the one-measure scale from low to high. */
+export const HEATMAP_PALETTE = [
+  'var(--hover)',
+  'var(--data-scale-2)',
+  'var(--data-scale-3)',
+  'var(--data-scale-4)',
+  'var(--data-scale-5)',
+] as const;
 
-export const HEATMAP_SKELETON_PALETTE = ['#16171b', '#1d1e22', '#24262b'] as const;
+export const HEATMAP_SKELETON_PALETTE = [
+  'var(--hover)',
+  'var(--press)',
+  'var(--surface-raised)',
+] as const;
 
 const START = new Date(2025, 0, 5);
 
