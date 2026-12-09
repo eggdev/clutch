@@ -1,22 +1,18 @@
-import {
-  FORECAST_DAYS,
-  FORECAST_TODAY_DAY,
-  FORECAST_USAGES,
-  fmtInt,
-  fmtMonthDay,
-  fmtPct,
-  fmtUsd2,
-  forecastDayDate,
-} from '@repo/design-system/ui/block-usage-forecast-data';
+import { withLabels } from '@repo/design-system/ui/block-analytics';
+import { usageForecastLabels } from '@repo/design-system/ui/block-usage-forecast-options';
 import type { BlockUsageForecastOptions } from '@repo/design-system/ui/block-usage-forecast-options';
 import {
   BlockUsageForecastMessage as Message,
+  blockUsageForecastEmit,
+  blockUsageForecastProps,
   blockUsageForecastSpec,
   blockUsageForecastState,
   blockUsageForecastView,
 } from '@repo/design-system/ui/block-usage-forecast-state';
+import { blockAnalytics as analytics } from '@repo/design-system/ui/styles/block-analytics';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
 import { BlockRangePicker } from '@repo/design-system/ui/web/block-range-picker';
+import { StatusBody } from '@repo/design-system/ui/web/internal/block-analytics';
 import { renderForecastChart } from '@repo/design-system/ui/web/internal/block-usage-forecast-chart';
 import { blockUsageForecastWeb as web } from '@repo/design-system/ui/web/internal/block-usage-forecast.stylex';
 import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
@@ -29,25 +25,19 @@ const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undef
 const Control = Html.component(blockUsageForecastSpec).make({
   ...blockUsageForecastState,
   view: (h, model) => {
-    const {
-      usage,
-      rows,
-      budget,
-      crossing,
-      headline,
-      usedPct,
-      costMid,
-      costLow,
-      costHigh,
-      noExtra,
-      ticks,
-      activeIndex,
-      activeRow,
-      handleText,
-    } = blockUsageForecastView(model);
-
-    const lastDate = rows[FORECAST_DAYS - 1]?.date ?? forecastDayDate(FORECAST_DAYS);
-    const stat = (id: string, label: string, value: string, sub: string, last = false) =>
+    const p = h.props;
+    const v = blockUsageForecastView(p, model);
+    const t = v?.t;
+    const labels = withLabels(usageForecastLabels, p.labels);
+    const titleId = h.id('usage-forecast-title');
+    const stat = (
+      id: string,
+      label: string,
+      value: string,
+      sub: string,
+      unit: string,
+      last = false,
+    ) =>
       h.div
         .key(id)
         .class(css(web.stat, !last && web.statRule))
@@ -57,65 +47,79 @@ const Control = Html.component(blockUsageForecastSpec).make({
             .class(css(web.statValue))
             .children(
               RollingNumber(h, { key: `usage-${id}`, text: value }),
-              id === 'cost' ? undefined : h.span.key('unit').children(` ${usage.unit}`),
+              unit === '' ? undefined : h.span.key('unit').children(` ${unit}`),
             ),
           h.span.class(css(web.statSub)).children(sub),
         );
 
+    const ready = (x: NonNullable<typeof v>, f: NonNullable<typeof t>) => {
+      const { usage } = x;
+      return h.div
+        .key('ready')
+        .children(
+          h.h3.attr('aria-live', 'polite').class(css(web.headline)).children(x.headline),
+          h.div
+            .class(css(web.stats))
+            .children(
+              stat(
+                'used',
+                f.labels.usedSoFar,
+                f.int(usage.used),
+                `${f.pct(x.usedPct)} ${f.labels.ofBudget}`,
+                usage.unit,
+              ),
+              stat(
+                'projected',
+                `${f.labels.by} ${f.monthDay(x.lastDate)}`,
+                f.int(usage.projected),
+                `${f.int(usage.low)} ${f.labels.to} ${f.int(usage.high)}`,
+                usage.unit,
+              ),
+              stat(
+                'cost',
+                f.labels.extraCost,
+                f.money(x.costMid),
+                x.noExtra
+                  ? f.labels.noneExpected
+                  : `${f.money(x.costLow)} ${f.labels.to} ${f.money(x.costHigh)}`,
+                '',
+                true,
+              ),
+            ),
+          renderForecastChart(h, x, p.pendingBudget === x.usage.id),
+        );
+    };
+
     return h.section
-      .attr('aria-labelledby', 'usage-forecast-title')
-      .class(css(blockChrome.card), h.props.className)
+      .attr('aria-labelledby', titleId)
+      .attr('aria-busy', p.status === 'loading' ? 'true' : undefined)
+      .class(css(blockChrome.card), p.className)
       .children(
         h.header.class(css(web.header)).children(
           h.div
-            .class(css(blockChrome.headerLead))
+            .class(css(blockChrome.headerLead, analytics.headerLead))
             .children(
-              h.h2
-                .attr('id', 'usage-forecast-title')
-                .class(css(blockChrome.title))
-                .children('Usage this billing period'),
-              h.p
-                .class(css(blockChrome.subtitle))
-                .children(
-                  `Day ${FORECAST_TODAY_DAY} of ${FORECAST_DAYS}, ends ${fmtMonthDay(lastDate)}`,
-                ),
+              h.h2.attr('id', titleId).class(css(blockChrome.title)).children(p.title),
+              p.subtitle !== '' && h.p.class(css(blockChrome.subtitle)).children(p.subtitle),
             ),
-          BlockRangePicker(h, {
-            key: 'usage-forecast-tabs',
-            label: 'Usage',
-            options: FORECAST_USAGES.map((x) => ({ value: x.id, label: x.tab })),
-            value: usage.id,
-            onChange: (value) => Message.PickedTab({ tab: value }),
-          }),
+          p.meters.length > 1 &&
+            BlockRangePicker(h, {
+              key: 'usage-forecast-tabs',
+              label: labels.meter,
+              options: p.meters.map((m) => ({ value: m.id, label: m.label })),
+              value: v?.usage.id ?? model.tab,
+              onChange: (value) => Message.PickedTab({ tab: value }),
+            }),
         ),
-        h.h3.attr('aria-live', 'polite').class(css(web.headline)).children(headline),
-        h.div
-          .class(css(web.stats))
-          .children(
-            stat('used', 'Used so far', fmtInt(usage.used), `${fmtPct(usedPct)} of budget`),
-            stat(
-              'projected',
-              `By ${fmtMonthDay(lastDate)}`,
-              fmtInt(usage.projected),
-              `${fmtInt(usage.low)} to ${fmtInt(usage.high)}`,
-            ),
-            stat(
-              'cost',
-              'Extra cost',
-              fmtUsd2(costMid),
-              noExtra ? 'None expected' : `${fmtUsd2(costLow)} to ${fmtUsd2(costHigh)}`,
-              true,
-            ),
-          ),
-        renderForecastChart(h, {
-          usage,
-          rows,
-          budget,
-          crossing,
-          ticks,
-          activeIndex,
-          activeRow,
-          handleText,
+        StatusBody(h, {
+          status: p.status,
+          errorMessage: p.errorMessage,
+          retry: p.canRetry ? Message.Retried() : undefined,
+          empty: p.empty,
+          isEmpty: v === null || t === undefined,
+          labels,
+          rows: 4,
+          ready: () => (v === null || t === undefined ? h.div.key('none') : ready(v, t)),
         }),
       );
   },
@@ -123,11 +127,13 @@ const Control = Html.component(blockUsageForecastSpec).make({
 
 /**
  * Usage forecast: cumulative usage so far, linear projection with confidence band,
- * and a draggable budget line that updates crossing date and extra cost.
+ * and a draggable budget line. The caller owns each budget and answers
+ * `onBudgetChange`; the crossing date and extra cost follow it.
  */
-export function BlockUsageForecast<M>(h: Html.H<M>, options: BlockUsageForecastOptions = {}) {
+export function BlockUsageForecast<M>(h: Html.H<M>, options: BlockUsageForecastOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: options.className === undefined ? {} : { className: options.className },
+    props: blockUsageForecastProps(options),
+    onEmit: blockUsageForecastEmit(options),
   });
 }
