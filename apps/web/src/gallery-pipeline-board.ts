@@ -1,9 +1,13 @@
 import {
   samplePipelineCards,
+  samplePipelineLongCards,
   samplePipelineStages,
 } from '@repo/design-system/fixtures/pipeline-board';
 import { applyPipelineMove } from '@repo/design-system/ui/pipeline-board-options';
-import type { PipelineBoardOptions } from '@repo/design-system/ui/pipeline-board-options';
+import type {
+  PipelineBoardOptions,
+  PipelineMove,
+} from '@repo/design-system/ui/pipeline-board-options';
 import { color, font, space } from '@repo/design-system/ui/tokens.stylex';
 import { PipelineBoard } from '@repo/design-system/ui/web/pipeline-board';
 import * as stylex from '@stylexjs/stylex';
@@ -63,14 +67,18 @@ const PipelineDemo = Html.component({
         PipelineBoardOptions<Msg>,
         'status' | 'errorMessage' | 'onRetry' | 'pending' | 'defaultView'
       > = {},
+      cards: ReadonlyArray<(typeof model.cards)[number]> = model.cards,
     ) =>
       PipelineBoard(h, {
         key,
         title: 'Sales pipeline',
         description: 'Drag cards. Keyboard: press Space or Enter, then use arrows to move.',
         stages: samplePipelineStages,
-        cards: model.cards,
-        onMove: (move) => PipelineDemoMessage.Moved({ move }),
+        cards,
+        // Only the stored leads take moves; the sample boards are read-only.
+        ...(cards === model.cards
+          ? { onMove: (move: PipelineMove) => PipelineDemoMessage.Moved({ move }) }
+          : {}),
         ...extra,
       });
     return h.div.class(stylex.props(layout.frame).className).children(
@@ -89,6 +97,11 @@ const PipelineDemo = Html.component({
         {
           label: 'A move in flight',
           view: board('pipeline-pending', { pending: ['c4'], defaultView: 'list' }),
+        },
+        { label: 'Empty', view: board('pipeline-empty', {}, []) },
+        {
+          label: 'Long text',
+          view: board('pipeline-long', { defaultView: 'list' }, samplePipelineLongCards),
         },
       ]),
     );

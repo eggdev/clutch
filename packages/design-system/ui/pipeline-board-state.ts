@@ -64,6 +64,8 @@ export const pipelineBoardSpec = {
     pending: Schema.Array(Schema.String),
     /** No `onMove`: nothing could store a move, so cards do not move. */
     readOnly: Schema.Boolean,
+    /** The caller passed `onRetry`, so the error state offers Retry. */
+    canRetry: Schema.Boolean,
     labels: labelsSchema,
     className: Schema.String,
   }),
@@ -126,7 +128,9 @@ const moved = ($: Update, id: string, result: ReturnType<typeof pipelineMove>) =
 export function pipelineAnnouncement(props: Props, model: Model) {
   const { moved: last } = model;
   const card = last === null ? undefined : props.cards.find((c) => c.id === last.id);
-  if (last === null || card === undefined || card.stage !== last.to) {
+  const index =
+    card === undefined ? -1 : props.cards.filter((c) => c.stage === card.stage).indexOf(card);
+  if (last === null || card === undefined || card.stage !== last.to || index !== last.index) {
     return '';
   }
   const stage = props.stages.find((s) => s.id === last.to)?.label ?? last.to;
@@ -233,6 +237,7 @@ export const pipelineBoardProps = <M>(options: PipelineBoardOptions<M>): Props =
   errorMessage: options.errorMessage ?? '',
   pending: [...(options.pending ?? [])],
   readOnly: options.onMove === undefined,
+  canRetry: options.onRetry !== undefined,
   labels: { ...pipelineBoardLabels, ...options.labels },
   className: options.className ?? '',
 });

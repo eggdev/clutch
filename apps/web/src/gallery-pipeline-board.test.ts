@@ -45,6 +45,7 @@ test('web pipeline board filters cards and moves a card the caller stores', () =
     Effect.gen(function* () {
       const play = yield* HtmlPlay.make(Board, {});
       const liveText = () => Locator.textOf(play.root.get(live));
+      expect(liveText()).toContain('Sales pipeline');
       for (const stage of ['To call', 'Called', 'Qualified']) {
         expect(liveText()).toContain(stage);
       }
@@ -57,6 +58,9 @@ test('web pipeline board filters cards and moves a card the caller stores', () =
       yield* play.type(filter, '');
 
       yield* play.click(inLive(HtmlLocator.role('radio', { name: 'List' })));
+      expect(
+        play.root.get(inLive(HtmlLocator.role('radio', { name: 'List' }))).attrs?.['aria-checked'],
+      ).toBe('true');
       yield* play.click(inLive(HtmlLocator.role('button', { name: 'Move Maren Voss to Called' })));
       expect(liveText()).toContain('Maren Voss moved to Called, position 3.');
       yield* play.click(
@@ -80,6 +84,13 @@ test('web pipeline board shows loading, error with Retry, and a pending card', (
         ),
       );
       expect(pendingMove.attrs?.['disabled']).toBe('');
+
+      const empty = Locator.inside(
+        first(Locator.attr('data-gallery-state', 'Empty')),
+        Locator.text('No cards'),
+      );
+      expect(play.root.all(empty)).toHaveLength(3);
+      expect(play.root.text()).toContain('Bartholomew Featherstonehaugh-Montgomery');
 
       yield* play.click(HtmlLocator.role('button', { name: 'Retry' }));
       expect(play.root.text()).not.toContain('The pipeline could not load.');
@@ -148,6 +159,9 @@ test('a move is announced once the cards show it, and a board without onMove is 
   expect(props.readOnly).toBe(true);
   const model = { view: 'list', query: '', moved: { id: 'c1', to: 'called', index: 0 } };
   expect(pipelineAnnouncement(props, model)).toBe('');
+  // A declined reorder inside one stage keeps the card where it was: silent too.
+  const reorder = { view: 'list', query: '', moved: { id: 'c2', to: 'new', index: 0 } };
+  expect(pipelineAnnouncement(props, reorder)).toBe('');
   const stored = pipelineBoardProps({
     title: 'Sales pipeline',
     stages: samplePipelineStages,
@@ -160,5 +174,6 @@ test('a move is announced once the cards show it, and a board without onMove is 
     onMove: (move) => move,
   });
   expect(stored.readOnly).toBe(false);
+  expect(stored.canRetry).toBe(false);
   expect(pipelineAnnouncement(stored, model)).toBe('Maren Voss moved to Called, position 1.');
 });

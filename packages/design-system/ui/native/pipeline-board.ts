@@ -1,5 +1,6 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
+import type { KanbanColumn, KanbanMove } from '@repo/design-system/ui/kanban-options';
 import { fillLabel } from '@repo/design-system/ui/labels';
 import { Icon } from '@repo/design-system/ui/native/icon';
 import { dataError, dataLoading } from '@repo/design-system/ui/native/internal/data-state';
@@ -111,7 +112,7 @@ const Control = Native.component({ ...pipelineBoardSpec, reads: nativeThemeReads
         return dataError(h, {
           message: h.props.errorMessage === '' ? labels.error : h.props.errorMessage,
           retryLabel: labels.retry,
-          onRetry: Message.Retried(),
+          onRetry: h.props.canRetry ? Message.Retried() : undefined,
         });
       }
       if (h.props.status === 'loading' && model.view === 'list') {
@@ -129,9 +130,14 @@ const Control = Native.component({ ...pipelineBoardSpec, reads: nativeThemeReads
         getItemLabel: (card) => card.name,
         renderItem: cardBody,
         pending,
-        disabled: h.props.readOnly,
         labels: { empty: emptyText, moveTo: labels.moveTo, loading: labels.loading },
-        onMove: (move, next) => pipelineDropMessage(next, move),
+        // A read-only pipeline gives the board no onMove, so it draws plain columns.
+        ...(h.props.readOnly
+          ? {}
+          : {
+              onMove: (move: KanbanMove, next: ReadonlyArray<KanbanColumn<PipelineCardProps>>) =>
+                pipelineDropMessage(next, move),
+            }),
       });
     };
 

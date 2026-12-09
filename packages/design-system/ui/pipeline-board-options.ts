@@ -58,7 +58,7 @@ export const pipelineBoardLabels: PipelineBoardLabels = {
   moveTo: 'Move {item} to {column}',
   moved: '{item} moved to {column}, position {position}.',
   retry: 'Retry',
-  error: 'The pipeline could not load. Check your connection and try again.',
+  error: 'The pipeline could not load. Check your connection.',
   loading: 'Loading the pipeline',
 };
 

@@ -1,3 +1,4 @@
+import type { KanbanColumn, KanbanMove } from '@repo/design-system/ui/kanban-options';
 import { fillLabel } from '@repo/design-system/ui/labels';
 import type { PipelineBoardOptions } from '@repo/design-system/ui/pipeline-board-options';
 import {
@@ -107,7 +108,7 @@ const Control = Html.component(pipelineBoardSpec).make({
         return dataError(h, {
           message: h.props.errorMessage === '' ? labels.error : h.props.errorMessage,
           retryLabel: labels.retry,
-          onRetry: Message.Retried(),
+          onRetry: h.props.canRetry ? Message.Retried() : undefined,
         });
       }
       if (h.props.status === 'loading' && list) {
@@ -125,9 +126,14 @@ const Control = Html.component(pipelineBoardSpec).make({
         getItemLabel: (card) => card.name,
         renderItem: cardBody,
         pending,
-        disabled: h.props.readOnly,
         labels: { empty: emptyText, moveTo: labels.moveTo, loading: labels.loading },
-        onMove: (move, next) => pipelineDropMessage(next, move),
+        // A read-only pipeline gives the board no onMove, so it draws plain columns.
+        ...(h.props.readOnly
+          ? {}
+          : {
+              onMove: (move: KanbanMove, next: ReadonlyArray<KanbanColumn<PipelineCardProps>>) =>
+                pipelineDropMessage(next, move),
+            }),
       });
     };
 

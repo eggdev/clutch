@@ -1,13 +1,17 @@
 import * as Native from '@effect/ui-native/Native';
 import {
   samplePipelineCards,
+  samplePipelineLongCards,
   samplePipelineStages,
 } from '@repo/design-system/fixtures/pipeline-board';
 import { PipelineBoard } from '@repo/design-system/ui/native/pipeline-board';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { applyPipelineMove } from '@repo/design-system/ui/pipeline-board-options';
-import type { PipelineBoardOptions } from '@repo/design-system/ui/pipeline-board-options';
+import type {
+  PipelineBoardOptions,
+  PipelineMove,
+} from '@repo/design-system/ui/pipeline-board-options';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
 
@@ -53,14 +57,18 @@ const NativePipelineDemo = Native.component({
         PipelineBoardOptions<Msg>,
         'status' | 'errorMessage' | 'onRetry' | 'pending' | 'defaultView'
       > = {},
+      cards: ReadonlyArray<(typeof model.cards)[number]> = model.cards,
     ) =>
       PipelineBoard(h, {
         key,
         title: 'Sales pipeline',
         description: 'Move cards between stages with the arrows on each card.',
         stages: samplePipelineStages,
-        cards: model.cards,
-        onMove: (move) => PipelineDemoMessage.Moved({ move }),
+        cards,
+        // Only the stored leads take moves; the sample boards are read-only.
+        ...(cards === model.cards
+          ? { onMove: (move: PipelineMove) => PipelineDemoMessage.Moved({ move }) }
+          : {}),
         ...extra,
       });
     return galleryStates(h, board('workspace-pipeline-board'), [
@@ -78,6 +86,11 @@ const NativePipelineDemo = Native.component({
       {
         label: 'A move in flight',
         view: board('pipeline-pending', { pending: ['c4'], defaultView: 'list' }),
+      },
+      { label: 'Empty', view: board('pipeline-empty', {}, []) },
+      {
+        label: 'Long text',
+        view: board('pipeline-long', { defaultView: 'list' }, samplePipelineLongCards),
       },
     ]);
   },

@@ -44,3 +44,15 @@ export const samplePipelineCards: ReadonlyArray<PipelineCard> = [
   },
   { id: 'c7', stage: 'qualified', name: 'Sofia Lind', detail: '+1 555 0107', age: '6d' },
 ];
+
+/** A lead with long, unbroken text, to show how cards wrap. */
+export const samplePipelineLongCards: ReadonlyArray<PipelineCard> = [
+  {
+    id: 'long-1',
+    stage: 'new',
+    name: 'Bartholomew Featherstonehaugh-Montgomery',
+    detail: 'Northwind Logistics and Cold Chain Holdings International',
+    age: '12d',
+    note: 'Asked whether the evening sessions can move to the warehouse district location on Thursdays',
+  },
+];
