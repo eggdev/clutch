@@ -19,10 +19,10 @@ Every date control takes `today` from the caller. Because: a view never reads th
 
 ## DatePicker and DateRangePicker
 
-A button that names the chosen date and opens a calendar, in a popover on web and a modal on native.
+A button that names the chosen date and opens a calendar, in a popover on web and a modal on native. `DateRangePicker` takes a required `label`, such as "Report period", which starts the trigger's accessible name.
 
 - `value` with `onChange` is controlled: the caller stores each pick. `value` alone seeds the picker's own.
-- `DateRangePicker` takes `presets`, each `{ label, range: { from, to } }`. The caller builds them from `today`.
+- `DateRangePicker` takes `presets`, each `{ label, range: { from, to } }`, in a row above the calendar. The caller builds them from `today`.
 - `DateRangePicker` takes `min` and `max` to bound the days a user can pick. It shows 2 months on web and 1 on native; `numberOfMonths` changes it.
 - `locale` is a BCP 47 tag, such as `"de-DE"`, for the trigger's words. An unknown tag falls back to English.
 - `DatePicker` takes `placeholder`. `DateRangePicker` takes `labels` for its placeholder, the preset list's name and Clear. Both default to English.
@@ -31,6 +31,7 @@ A button that names the chosen date and opens a calendar, in a popover on web an
 // Correct: from apps/web/src/gallery-calendar.ts
 DateRangePicker(h, {
   key: 'main',
+  label: 'Report period',
   today,
   value: range,
   onChange: (value) => Message.PickedRange({ range: value }),

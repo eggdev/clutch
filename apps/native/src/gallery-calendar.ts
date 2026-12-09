@@ -131,6 +131,7 @@ const RangeDemo = Native.component({
     return h.view.style({ width: 300, gap: 16, padding: 16 }).children(
       DateRangePicker(h, {
         key: 'main',
+        label: 'Report period',
         today,
         value: range,
         onChange: (value) => Message.PickedRange({ range: value }),
@@ -139,6 +140,7 @@ const RangeDemo = Native.component({
       }),
       DateRangePicker(h, {
         key: 'locked',
+        label: 'Billing period',
         today,
         value: rangePresets(today)[0]?.range,
         disabled: true,

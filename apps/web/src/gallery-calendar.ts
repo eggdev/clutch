@@ -125,6 +125,7 @@ const DateRangeDemo = Html.component({
     return h.div.class(stylex.props(pickers.dates).className).children(
       DateRangePicker(h, {
         key: 'main',
+        label: 'Report period',
         today,
         value: range,
         onChange: (value) => Message.PickedRange({ range: value }),
@@ -133,6 +134,7 @@ const DateRangeDemo = Html.component({
       }),
       DateRangePicker(h, {
         key: 'locked',
+        label: 'Billing period',
         today,
         value: rangePresets(today)[0]?.range,
         disabled: true,

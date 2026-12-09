@@ -20,9 +20,11 @@ const RangeSchema = Schema.Struct({
 });
 
 export const dateRangePickerMessage = UiSchema.TaggedEnum({
-  /** The calendar, a preset or Clear picked `range`. */
+  /** The calendar or Clear picked `range`; the months on view stay put. */
   Picked: { range: Schema.UndefinedOr(RangeSchema) },
-  /** The calendar paged to `month`, or a preset brought its start into view. */
+  /** A preset picked `range` and brings its first day into view. */
+  Preset: { range: Schema.Struct({ from: DateSchema, to: DateSchema }) },
+  /** The calendar paged to `month`. */
   Paged: { month: DateSchema },
   /** Native opens and closes its modal; the web popover keeps its own open state. */
   SetOpen: { open: Schema.Boolean },
@@ -35,6 +37,7 @@ const dateRangePickerEvents = UiSchema.TaggedEnum({
 export const dateRangePickerSpec = {
   name: 'DesignSystemDateRangePicker',
   props: Schema.Struct({
+    label: Schema.String,
     today: DateSchema,
     value: Schema.UndefinedOr(RangeSchema),
     /** The caller hears changes and owns `value`. */
@@ -87,11 +90,12 @@ export const dateRangePickerState = {
   update: {
     Picked: ($: Update, { range }: { readonly range: DateRange | undefined }) => {
       const next = range === undefined ? undefined : { from: range.from, to: range.to };
-      return $.evolve({
-        range: next,
-        ...(next?.from === undefined ? {} : { month: next.from }),
-      }).emit(dateRangePickerEvents.Changed({ range: next }));
+      return $.evolve({ range: next }).emit(dateRangePickerEvents.Changed({ range: next }));
     },
+    Preset: (
+      $: Update,
+      { range }: { readonly range: { readonly from: Date; readonly to: Date } },
+    ) => $.evolve({ range, month: range.from }).emit(dateRangePickerEvents.Changed({ range })),
     Paged: ($: Update, { month }: { readonly month: Date }) => $.evolve({ month }),
     SetOpen: ($: Update, { open }: { readonly open: boolean }) =>
       $.props.disabled && open ? $.model : $.evolve({ open }),
@@ -140,6 +144,7 @@ export const isPresetRange = (range: DateRange | undefined, preset: DateRange) =
 
 /** What the options hand the component as props. */
 export const dateRangePickerProps = <M>(options: DateRangePickerOptions<M>): Props => ({
+  label: options.label,
   today: options.today,
   value:
     options.value === undefined ? undefined : { from: options.value.from, to: options.value.to },

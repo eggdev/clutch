@@ -190,6 +190,9 @@ test('web date range picker picks a range by two days or a preset, and clears it
       yield* play.click(day('2026-12-10', 'range'));
       expect(play.root.text()).toContain('Range: 2026-12-7 to 2026-12-10');
       expect(play.root.text()).toContain('Dec 7 – 10, 2026');
+      expect(
+        play.root.all(Locator.attr('aria-label', 'Report period, Dec 7 – 10, 2026')),
+      ).toHaveLength(1);
       yield* play.click(Locator.text('Last 7 days', { exact: true }));
       expect(play.root.text()).toContain('Range: 2026-12-9 to 2026-12-15');
       yield* play.click(Locator.text('Clear', { exact: true }));

@@ -3,6 +3,7 @@ import { expect, test } from 'bun:test';
 import { dateRangePickerLabels } from '@repo/design-system/ui/date-range-picker-options';
 import {
   dateRangePickerProps,
+  dateRangePickerState,
   formatDateRange,
   isPresetRange,
   rangeLimits,
@@ -22,13 +23,20 @@ test('the trigger words the range in the locale, and an unknown tag in English',
 });
 
 test('a caller with onChange owns the range; value alone only seeds it', () => {
-  const owned = dateRangePickerProps({ today, value: lastWeek, onChange: (range) => range });
+  const owned = dateRangePickerProps({
+    label: 'Period',
+    today,
+    value: lastWeek,
+    onChange: (range) => range,
+  });
   expect(owned.controlled).toBe(true);
   expect(shownRange(owned, kept)).toEqual(lastWeek);
-  const seeded = dateRangePickerProps({ today, value: lastWeek });
+  const seeded = dateRangePickerProps({ label: 'Period', today, value: lastWeek });
   expect(seeded.controlled).toBe(false);
   expect(shownRange(seeded, kept)).toEqual(kept.range);
-  expect(dateRangePickerProps({ today, labels: { clear: 'Leeren' } }).labels).toEqual({
+  expect(
+    dateRangePickerProps({ label: 'Period', today, labels: { clear: 'Leeren' } }).labels,
+  ).toEqual({
     ...dateRangePickerLabels,
     clear: 'Leeren',
   });
@@ -39,4 +47,22 @@ test('min and max become calendar limits, and a preset matches by day', () => {
   expect(rangeLimits(lastWeek.from, today)).toEqual([{ before: lastWeek.from }, { after: today }]);
   expect(isPresetRange({ from: new Date(2026, 1, 3, 15), to: today }, lastWeek)).toBe(true);
   expect(isPresetRange({ from: today, to: today }, lastWeek)).toBe(false);
+});
+
+test('a day pick keeps the months on view, and a preset brings its first day into view', () => {
+  type Step = { readonly model: { readonly month: Date } };
+  const start = { range: undefined, month: today, open: false };
+  const evolve = (patch: object) => {
+    const model = { ...start, ...patch };
+    return { model, emit: () => ({ model }) };
+  };
+  const $ = { model: start, evolve } as never;
+  const picked = dateRangePickerState.update.Picked($, {
+    range: { from: lastWeek.from, to: undefined },
+  });
+  const preset = dateRangePickerState.update.Preset($, {
+    range: { from: new Date(2026, 0, 5), to: today },
+  });
+  expect((picked as Step).model.month).toEqual(today);
+  expect((preset as Step).model.month).toEqual(new Date(2026, 0, 5));
 });

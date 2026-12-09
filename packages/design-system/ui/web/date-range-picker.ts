@@ -49,6 +49,7 @@ const Control = Html.component(dateRangePickerSpec).make({
               { disabled },
             )
             .class(className)
+            .attr('aria-label', `${c.props.label}, ${formatDateRange(range, locale, labels)}`)
             .children(
               Icon(c, { icon: CalendarIcon, size: 16, className: css(styles.icon) }),
               formatDateRange(range, locale, labels),
@@ -67,7 +68,7 @@ const Control = Html.component(dateRangePickerSpec).make({
                           .key(preset.label)
                           .attrs({ type: 'button', 'aria-pressed': on ? 'true' : 'false' })
                           .class(css(styles.preset, web.preset, on && styles.presetOn))
-                          .on('click', Message.Picked({ range: preset.range }))
+                          .on('click', Message.Preset({ range: preset.range }))
                           .children(preset.label);
                       }),
                     ),
@@ -105,7 +106,7 @@ const Control = Html.component(dateRangePickerSpec).make({
 
 /**
  * A button that opens a range calendar in a popover, with the caller's
- * presets beside it on a wide screen and above it on a phone. The first day
+ * presets in a row above it. The first day
  * picked starts the range and the second ends it. The caller owns `value`
  * and hears each change as `onChange`; `min` and `max` bound the days.
  */

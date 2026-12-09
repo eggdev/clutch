@@ -36,7 +36,7 @@ const Control = Native.component({ ...dateRangePickerSpec, reads: nativeThemeRea
       trigger
         .prop('accessible', true)
         .prop('accessibilityRole', 'button')
-        .prop('accessibilityLabel', label)
+        .prop('accessibilityLabel', `${h.props.label}, ${label}`)
         .prop('accessibilityState', { disabled, expanded: model.open })
         .style({
           ...b.base.view,
@@ -87,7 +87,7 @@ const Control = Native.component({ ...dateRangePickerSpec, reads: nativeThemeRea
                             presets.map((preset) => {
                               const on = isPresetRange(range, preset.range);
                               return Pressable(h, {
-                                onPress: Message.Picked({ range: preset.range }),
+                                onPress: Message.Preset({ range: preset.range }),
                                 props: { hitSlop: 6 },
                               })
                                 .key(preset.label)
