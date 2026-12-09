@@ -117,3 +117,23 @@ test('the Claude Code matcher of guard-dev-servers must name each iOS Simulator 
     '.claude/settings.json: the PreToolUse matcher of guard-dev-servers misses `mcp__Claude_Code_iOS_Simulator__control`. Add it, so the hook sees each simulator call.',
   ]);
 });
+
+test('a Claude Code subagent runs the end-of-turn checks, with no Codex match', async () => {
+  expect(
+    await inRepo(
+      {
+        ...valid,
+        [configs.claude]: config('claude', [...pairs, ['SubagentStop', 'end-of-turn']]),
+      },
+      checkAgentHooks,
+    ),
+  ).toEqual([]);
+  expect(
+    await inRepo(
+      { ...valid, [configs.codex]: config('codex', [...pairs, ['SubagentStop', 'end-of-turn']]) },
+      checkAgentHooks,
+    ),
+  ).toEqual([
+    '.claude/settings.json: register the SubagentStop end-of-turn hook that .codex/hooks.json has.',
+  ]);
+});

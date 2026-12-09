@@ -11,6 +11,11 @@ import { codeownersFile, expectedCodeowners } from '@tools/codeowners';
  * one-way-door tier of .clutch/risk.yaml, which holds the guardrail list. See docs/contributing/harness-engineering.md#agent-hooks.
  */
 export const configs = { claude: '.claude/settings.json', codex: '.codex/hooks.json' } as const;
+/**
+ * Events that only Claude Code has, so Codex registers no match: a subagent of
+ * Claude Code ends with `SubagentStop`, and it runs the end-of-turn checks too.
+ */
+export const claudeOnlyEvents = new Set(['SubagentStop']);
 const scripts = '.agents/hooks';
 const script = /\.agents\/hooks\/([\w-]+)\.ts\s+(\w+)/u;
 
@@ -93,7 +98,9 @@ export async function checkAgentHooks(root: string): Promise<Array<string>> {
     found[agent] = result.pairs;
   }
   const { claude = new Set<string>(), codex = new Set<string>() } = found;
-  for (const pair of [...claude].filter((item) => !codex.has(item))) {
+  for (const pair of [...claude].filter(
+    (item) => !codex.has(item) && !claudeOnlyEvents.has(item.split(' ')[0] ?? ''),
+  )) {
     problems.push(`${configs.codex}: register the ${pair} hook that ${configs.claude} has.`);
   }
   for (const pair of [...codex].filter((item) => !claude.has(item))) {

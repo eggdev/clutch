@@ -100,6 +100,44 @@ test('after an edit, a lint problem goes back to the agent with exit 2, and a cl
   ).toEqual({ exitCode: 0 });
 });
 
+test('after an edit to a design file, the design-system validator runs before the lint', async () => {
+  const outcome = await inRepo(
+    {
+      '.clutch/design-system.json': JSON.stringify({ packageRoots: ['packages/kit'] }),
+      'packages/kit/ui/button.meta.ts': 'export const buttonMeta = {};',
+      'features/notes/web/screen.ts': 'export const view = 1;',
+      'docs/design/buttons.md': '# Buttons',
+    },
+    (root) => {
+      const failing = fakeRunner([
+        {
+          exitCode: 2,
+          output: 'packages/kit/ui/button.meta.ts: The meta has no `component` name.',
+        },
+      ]);
+      const edit = (file: string) => ({
+        tool_name: 'Edit',
+        tool_input: { file_path: path.join(root, file) },
+      });
+      const meta = afterEdit(edit('packages/kit/ui/button.meta.ts'), root, failing.runner);
+      const quiet = fakeRunner([]);
+      afterEdit(edit('features/notes/web/screen.ts'), root, quiet.runner);
+      afterEdit(edit('docs/design/buttons.md'), root, quiet.runner);
+      return { meta, commands: failing.commands, quiet: quiet.commands };
+    },
+  );
+  expect(outcome.commands).toEqual([
+    'bun tools/check-design-system.ts --hook packages/kit/ui/button.meta.ts',
+    'oxlint packages/kit/ui/button.meta.ts',
+  ]);
+  expect(outcome.meta.exitCode).toBe(2);
+  expect(outcome.meta.stderr).toContain('The meta has no `component` name.');
+  expect(outcome.quiet).toEqual([
+    'oxlint features/notes/web/screen.ts',
+    'bun tools/check-design-system.ts --hook docs/design/buttons.md',
+  ]);
+});
+
 test('the end of a turn runs the checks once, and never loops', () => {
   const continued = fakeRunner([]);
   expect(endOfTurn({ stop_hook_active: true }, repo, continued.runner)).toEqual({ exitCode: 0 });

@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
 import { editedFiles, run, tail } from '@tools/agent-hooks/payload';
@@ -8,15 +8,44 @@ const lintable = /\.[cm]?[jt]sx?$/u;
 const styles = /\.css$/u;
 
 /**
- * After an edit, lint the edited files only, so the agent sees a problem
- * before its next edit. Silent on success. On a problem, exit 2: Claude Code
- * and Codex both show stderr to the agent after the tool ran.
+ * The edited files that the design-system validator reads: metadata, the
+ * design docs, and the packages that hold the system, as the index that
+ * tools/check-design-system.ts writes names them.
+ */
+function designFiles(files: ReadonlyArray<string>, root: string) {
+  const index = path.join(root, '.clutch/design-system.json');
+  const packageRoots: Array<string> = existsSync(index)
+    ? ((JSON.parse(readFileSync(index, 'utf-8')) as { packageRoots?: Array<string> })
+        .packageRoots ?? [])
+    : [];
+  return files.filter(
+    (file) =>
+      file.endsWith('.meta.ts') ||
+      file === 'DESIGN.md' ||
+      file.startsWith('docs/design/') ||
+      packageRoots.some((dir) => file.startsWith(`${dir}/`)),
+  );
+}
+
+/**
+ * After an edit, check the edited files only, so the agent sees a problem
+ * before its next edit: the design-system validator for a design file (it
+ * also refreshes the index the design lint reads), then the lint. Silent on
+ * success. On a problem, exit 2: Claude Code and Codex both show stderr to the
+ * agent after the tool ran.
  */
 export function afterEdit(payload: Payload, root: string, runner: Run = run): Outcome {
   const files = editedFiles(payload, root).filter(
     (file) => !file.split('/').includes('node_modules') && existsSync(path.join(root, file)),
   );
   const problems: Array<string> = [];
+  const design = designFiles(files, root);
+  if (design.length) {
+    const result = runner(['bun', 'tools/check-design-system.ts', '--hook', ...design], root);
+    if (result.exitCode !== 0) {
+      problems.push(result.output);
+    }
+  }
   const code = files.filter((file) => lintable.test(file));
   if (code.length) {
     const result = runner([path.join(root, 'node_modules/.bin/oxlint'), ...code], root);
