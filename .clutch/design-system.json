@@ -162,7 +162,14 @@
     "@repo/design-system/ui/native/area-chart": {
       "module": "packages/design-system/ui/area-chart",
       "host": "native",
-      "components": { "AreaChart": [] }
+      "components": {
+        "AreaChart": [
+          { "prop": "variant", "values": ["stacked", "expanded"] },
+          { "prop": "frame", "values": ["card", "none"] },
+          { "prop": "status", "values": ["ready", "loading", "error"] },
+          { "prop": "curve", "values": ["natural", "monotone", "linear", "step"] }
+        ]
+      }
     },
     "@repo/design-system/ui/native/aspect-ratio": {
       "module": "packages/design-system/ui/aspect-ratio",
@@ -208,7 +215,14 @@
     "@repo/design-system/ui/native/bar-chart": {
       "module": "packages/design-system/ui/bar-chart",
       "host": "native",
-      "components": { "BarChart": [] }
+      "components": {
+        "BarChart": [
+          { "prop": "variant", "values": ["grouped", "stacked"] },
+          { "prop": "frame", "values": ["card", "none"] },
+          { "prop": "status", "values": ["ready", "loading", "error"] },
+          { "prop": "orientation", "values": ["vertical", "horizontal"] }
+        ]
+      }
     },
     "@repo/design-system/ui/native/block-account-health": {
       "module": "packages/design-system/ui/block-account-health",
@@ -513,7 +527,26 @@
     "@repo/design-system/ui/native/block-login": {
       "module": "packages/design-system/ui/block-login",
       "host": "native",
-      "components": { "BlockLogin": [] }
+      "components": {
+        "BlockLogin": [
+          { "prop": "layout", "values": ["code", "centred", "split", "immersive", "signup"] },
+          { "prop": "codeStatus", "values": ["idle", "error", "success"] },
+          {
+            "prop": "pending",
+            "values": [
+              "email",
+              "code",
+              "resend",
+              "passkey",
+              "workAccount",
+              "sso",
+              "password",
+              "reset"
+            ]
+          },
+          { "prop": "done", "values": [] }
+        ]
+      }
     },
     "@repo/design-system/ui/native/block-magic-link": {
       "module": "packages/design-system/ui/block-magic-link",
@@ -1692,7 +1725,14 @@
     "@repo/design-system/ui/native/line-chart": {
       "module": "packages/design-system/ui/line-chart",
       "host": "native",
-      "components": { "LineChart": [] }
+      "components": {
+        "LineChart": [
+          { "prop": "frame", "values": ["card", "none"] },
+          { "prop": "status", "values": ["ready", "loading", "error"] },
+          { "prop": "curve", "values": ["natural", "monotone", "linear", "step"] },
+          { "prop": "pointLabels", "values": ["none", "value", "category"] }
+        ]
+      }
     },
     "@repo/design-system/ui/native/list": {
       "module": "packages/design-system/ui/list",
@@ -2434,11 +2474,6 @@
         "TooltipProvider": []
       }
     },
-    "@repo/design-system/ui/native/tooltip-chart": {
-      "module": "packages/design-system/ui/tooltip-chart",
-      "host": "native",
-      "components": { "TooltipChart": [] }
-    },
     "@repo/design-system/ui/native/typography": {
       "module": "packages/design-system/ui/typography",
       "host": "native",
@@ -2628,7 +2663,14 @@
     "@repo/design-system/ui/web/area-chart": {
       "module": "packages/design-system/ui/area-chart",
       "host": "web",
-      "components": { "AreaChart": [] }
+      "components": {
+        "AreaChart": [
+          { "prop": "variant", "values": ["stacked", "expanded"] },
+          { "prop": "frame", "values": ["card", "none"] },
+          { "prop": "status", "values": ["ready", "loading", "error"] },
+          { "prop": "curve", "values": ["natural", "monotone", "linear", "step"] }
+        ]
+      }
     },
     "@repo/design-system/ui/web/aspect-ratio": {
       "module": "packages/design-system/ui/aspect-ratio",
@@ -2674,7 +2716,14 @@
     "@repo/design-system/ui/web/bar-chart": {
       "module": "packages/design-system/ui/bar-chart",
       "host": "web",
-      "components": { "BarChart": [] }
+      "components": {
+        "BarChart": [
+          { "prop": "variant", "values": ["grouped", "stacked"] },
+          { "prop": "frame", "values": ["card", "none"] },
+          { "prop": "status", "values": ["ready", "loading", "error"] },
+          { "prop": "orientation", "values": ["vertical", "horizontal"] }
+        ]
+      }
     },
     "@repo/design-system/ui/web/block-account-health": {
       "module": "packages/design-system/ui/block-account-health",
@@ -2979,7 +3028,26 @@
     "@repo/design-system/ui/web/block-login": {
       "module": "packages/design-system/ui/block-login",
       "host": "web",
-      "components": { "BlockLogin": [] }
+      "components": {
+        "BlockLogin": [
+          { "prop": "layout", "values": ["code", "centred", "split", "immersive", "signup"] },
+          { "prop": "codeStatus", "values": ["idle", "error", "success"] },
+          {
+            "prop": "pending",
+            "values": [
+              "email",
+              "code",
+              "resend",
+              "passkey",
+              "workAccount",
+              "sso",
+              "password",
+              "reset"
+            ]
+          },
+          { "prop": "done", "values": [] }
+        ]
+      }
     },
     "@repo/design-system/ui/web/block-magic-link": {
       "module": "packages/design-system/ui/block-magic-link",
@@ -4158,7 +4226,14 @@
     "@repo/design-system/ui/web/line-chart": {
       "module": "packages/design-system/ui/line-chart",
       "host": "web",
-      "components": { "LineChart": [] }
+      "components": {
+        "LineChart": [
+          { "prop": "frame", "values": ["card", "none"] },
+          { "prop": "status", "values": ["ready", "loading", "error"] },
+          { "prop": "curve", "values": ["natural", "monotone", "linear", "step"] },
+          { "prop": "pointLabels", "values": ["none", "value", "category"] }
+        ]
+      }
     },
     "@repo/design-system/ui/web/list": {
       "module": "packages/design-system/ui/list",
@@ -4886,11 +4961,6 @@
         "TooltipProvider": []
       }
     },
-    "@repo/design-system/ui/web/tooltip-chart": {
-      "module": "packages/design-system/ui/tooltip-chart",
-      "host": "web",
-      "components": { "TooltipChart": [] }
-    },
     "@repo/design-system/ui/web/typography": {
       "module": "packages/design-system/ui/typography",
       "host": "web",
@@ -4923,15 +4993,33 @@
   },
   "metas": {
     "packages/design-system/ui/accordion": [{ "component": "Accordion", "instead": [] }],
+    "packages/design-system/ui/advanced-bar-chart": [
+      { "component": "AdvancedBarChart", "instead": [] }
+    ],
+    "packages/design-system/ui/advanced-pie-chart": [
+      { "component": "AdvancedPieChart", "instead": [] }
+    ],
+    "packages/design-system/ui/advanced-pie-legend": [
+      { "component": "AdvancedPieLegend", "instead": [] }
+    ],
+    "packages/design-system/ui/advanced-radar-chart": [
+      { "component": "AdvancedRadarChart", "instead": [] }
+    ],
+    "packages/design-system/ui/advanced-series-chart": [
+      { "component": "AdvancedSeriesChart", "instead": [] }
+    ],
     "packages/design-system/ui/alert": [{ "component": "Alert", "instead": [] }],
     "packages/design-system/ui/alert-dialog": [{ "component": "AlertDialog", "instead": [] }],
+    "packages/design-system/ui/area-chart": [{ "component": "AreaChart", "instead": [] }],
     "packages/design-system/ui/aspect-ratio": [{ "component": "AspectRatio", "instead": [] }],
     "packages/design-system/ui/avatar": [{ "component": "Avatar", "instead": [] }],
     "packages/design-system/ui/avatar-group": [{ "component": "AvatarGroup", "instead": [] }],
     "packages/design-system/ui/badge": [{ "component": "Badge", "instead": [] }],
+    "packages/design-system/ui/bar-chart": [{ "component": "BarChart", "instead": [] }],
     "packages/design-system/ui/block-budget-variance": [
       { "component": "BlockBudgetVariance", "instead": [] }
     ],
+    "packages/design-system/ui/block-login": [{ "component": "BlockLogin", "instead": [] }],
     "packages/design-system/ui/block-range-picker": [
       { "component": "BlockRangePicker", "instead": [] }
     ],
@@ -5007,6 +5095,7 @@
     "packages/design-system/ui/label": [
       { "component": "Label", "instead": [], "replaces": ["label"] }
     ],
+    "packages/design-system/ui/line-chart": [{ "component": "LineChart", "instead": [] }],
     "packages/design-system/ui/list": [
       { "component": "List", "instead": ["SidebarItem, or MobileTabBar on a phone"] }
     ],
@@ -5036,7 +5125,9 @@
     "packages/design-system/ui/rating": [{ "component": "Rating", "instead": [] }],
     "packages/design-system/ui/records-table": [{ "component": "RecordsTable", "instead": [] }],
     "packages/design-system/ui/resizable": [{ "component": "ResizablePanelGroup", "instead": [] }],
+    "packages/design-system/ui/ring-chart": [{ "component": "RingChart", "instead": [] }],
     "packages/design-system/ui/rolling-number": [{ "component": "RollingNumber", "instead": [] }],
+    "packages/design-system/ui/sankey-chart": [{ "component": "SankeyChart", "instead": [] }],
     "packages/design-system/ui/screen": [{ "component": "Screen", "instead": [] }],
     "packages/design-system/ui/scroll-area": [{ "component": "ScrollArea", "instead": [] }],
     "packages/design-system/ui/search-input": [{ "component": "SearchInput", "instead": [] }],
@@ -5062,6 +5153,13 @@
       { "component": "StatusIndicator", "instead": [] }
     ],
     "packages/design-system/ui/steps": [{ "component": "Steps", "instead": [] }],
+    "packages/design-system/ui/studio-member-chart": [
+      { "component": "StudioMemberChart", "instead": [] }
+    ],
+    "packages/design-system/ui/studio-plan-donut": [
+      { "component": "StudioPlanDonut", "instead": [] }
+    ],
+    "packages/design-system/ui/sunburst-chart": [{ "component": "SunburstChart", "instead": [] }],
     "packages/design-system/ui/switch": [
       { "component": "Switch", "instead": ["Switch with a visible label tied to the row title"] }
     ],

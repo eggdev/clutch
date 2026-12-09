@@ -3,6 +3,7 @@ import { expect, test } from 'bun:test';
 import { advancedRadarScene } from '@repo/design-system/ui/advanced-radar-chart-scene';
 import { choroplethColors } from '@repo/design-system/ui/choropleth-chart-options';
 import { choroplethScene } from '@repo/design-system/ui/choropleth-chart-scene';
+import { nativeTokens } from '@repo/design-system/ui/native-tokens';
 import { ringChartScene } from '@repo/design-system/ui/ring-chart-scene';
 import { sankeyChartScene } from '@repo/design-system/ui/sankey-chart-scene';
 import {
@@ -242,7 +243,7 @@ test('the specialty scenes hold their geometry, hits and keyboard steps', () => 
   expect(zoomed.width).toBeLessThan(map.width);
   const europe = map.regions.find((region) => region.id === 'eu');
   expect(europe?.points.length).toBeGreaterThan(3);
-  expect(map.regions.find((region) => region.id === 'na')?.color).toBe(choroplethColors[4]);
+  expect(map.regions.find((region) => region.id === 'na')?.color).toBe(choroplethColors.at(-1));
 
   expect(stepIndex(null, 'ArrowLeft', 3)).toBe(2);
   expect(stepIndex(2, 'ArrowRight', 3)).toBe(0);
@@ -250,9 +251,18 @@ test('the specialty scenes hold their geometry, hits and keyboard steps', () => 
   expect(stepIndex(1, 'constructor', 3)).toBe(false);
 });
 
+// A role read takes the dark palette value, as the page shows it.
+const role = (color: string) =>
+  Reflect.get(
+    nativeTokens.dark,
+    color
+      .replace(/^var\(--(.+)\)$/u, '$1')
+      .replaceAll(/-([a-z\d])/gu, (_, c: string) => c.toUpperCase()),
+  ) ?? color;
+
 test('the specialty colors meet WCAG AA against the dark page', () => {
   const page = '#08090a';
-  for (const color of [...specialtyPalette, ...choroplethColors]) {
+  for (const color of [...specialtyPalette, ...choroplethColors].map((c) => String(role(c)))) {
     // Graphics need 3:1 against the page.
     expect(wcagContrast(color, page)).toBeGreaterThanOrEqual(3);
   }

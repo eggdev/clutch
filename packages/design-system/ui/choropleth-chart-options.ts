@@ -40,7 +40,12 @@ export type ChoroplethChartOptions<Message = unknown> = {
 };
 
 /** A sequential indigo ramp; every step keeps 3:1 against the dark page. */
-export const choroplethColors = ['#4f5aa8', '#5e6ad2', '#7480e0', '#929cec', '#b9c0f6'] as const;
+export const choroplethColors = [
+  'var(--data-scale-2)',
+  'var(--data-scale-3)',
+  'var(--data-scale-4)',
+  'var(--data-scale-5)',
+] as const;
 
 /**
  * A small hand-drawn world map: 14 coarse regions, local so the gallery loads no map from the

@@ -28,33 +28,37 @@ const Root = Native.component({
   view: (h) => NativeThemeProvider(h, { view: () => Inner(h, {}) }),
 });
 
+/** The first match: the gallery stacks the layouts in order, code first. */
 const labelled = (label: string) =>
   Locator.make(label, (root) =>
-    Locator.elements(root).filter((n) => String(n.props?.['accessibilityLabel']) === label),
+    Locator.elements(root)
+      .filter((n) => String(n.props?.['accessibilityLabel']) === label)
+      .slice(0, 1),
+  );
+const input = (placeholder: string) =>
+  Locator.make(placeholder, (root) =>
+    Locator.elements(root)
+      .filter((n) => n.props?.['placeholder'] === placeholder)
+      .slice(0, 1),
   );
 
-test('native login validates email, continues to code step, and switches layouts', async () => {
+test('native login checks the address on the device and shows each layout', async () => {
   await Effect.runPromise(
     Effect.gen(function* () {
       const play = yield* Play.make(Root, {});
-      expect(play.root.text()).toContain('Sign in to Fernhill');
+      expect(play.root.text()).toContain('Welcome back');
+      expect(play.root.text()).toContain(
+        'That email and password do not match. Check them and try again.',
+      );
+      expect(play.root.text()).toContain('Check your email');
+      expect(play.root.text()).toContain('Resend in 24 s');
+      expect(play.root.text()).toContain('Create your account');
 
       yield* play.fire(labelled('Continue'), 'press');
       expect(play.root.text()).toContain('Enter your work email.');
-
-      const emailInput = Locator.make('email-input', (root) =>
-        Locator.elements(root).filter((n) => n.props?.['placeholder'] === 'name@yourclinic.org'),
-      );
-      yield* play.fire(emailInput, 'input', { value: 'ada@fernhill.org' });
+      yield* play.fire(input('name@example.com'), 'input', { value: 'ada@' });
       yield* play.fire(labelled('Continue'), 'press');
-      expect(play.root.text()).toContain('Check your email');
-      expect(play.root.text()).toContain('ada@fernhill.org');
-
-      yield* play.fire(Locator.text('Centred'), 'press');
-      expect(play.root.text()).toContain('Welcome back');
-
-      yield* play.fire(Locator.text('Sign up'), 'press');
-      expect(play.root.text()).toContain('Create your Fernhill account');
+      expect(play.root.text()).toContain('Add the @ and the domain');
     }).pipe(
       Effect.scoped,
       Effect.provide(Layer.mergeAll(TestHost.layer(), TestDevice.layer('ios'))),

@@ -1,3 +1,4 @@
+import { themePaint } from '@repo/design-system/ui/native/internal/chart-svg';
 import { chartsSpecialty } from '@repo/design-system/ui/native/styles/charts-specialty';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { PlacedTip, Size } from '@repo/design-system/ui/specialty-chart-shared';
@@ -88,7 +89,10 @@ export function specialtyLegendView<M>(
         .key(item.label)
         .style(s.tipRow.view)
         .children(
-          h.view.style({ ...s.swatch.view, backgroundColor: item.color }),
+          h.view.style({
+            ...s.swatch.view,
+            backgroundColor: themePaint(h.reads.theme, item.color),
+          }),
           h.text.style(s.tipLabel.text).children(item.label),
         ),
     ),
