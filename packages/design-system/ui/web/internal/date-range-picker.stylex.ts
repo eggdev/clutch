@@ -5,6 +5,8 @@ import * as stylex from '@stylexjs/stylex';
 export const dateRangePickerWeb = stylex.create({
   body: {
     flexDirection: { default: 'column', '@media (min-width: 40rem)': 'row' },
+    /** On a phone the popup never passes the screen's edges, so its months wrap. */
+    maxWidth: 'calc(100dvw - var(--spacing) * 8)',
   },
   presets: {
     flexDirection: { default: 'row', '@media (min-width: 40rem)': 'column' },
