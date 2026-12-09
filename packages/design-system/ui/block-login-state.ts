@@ -2,7 +2,7 @@ import {
   LOGIN_CODE,
   LOGIN_RESEND_SECONDS,
   loginEmailProblem,
-} from '@repo/design-system/ui/block-login-art';
+} from '@repo/design-system/ui/block-login-data';
 import { Schema, Stream } from 'effect';
 import { Component, Subscription, UiSchema } from 'effect/ui';
 

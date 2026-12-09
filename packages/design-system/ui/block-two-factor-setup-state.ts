@@ -30,7 +30,6 @@ export const BlockTwoFactorSetupMessage = UiSchema.TaggedEnum({
 
 const blockTwoFactorSetupEvents = UiSchema.TaggedEnum({
   Verify: { code: Schema.String },
-  CodeChange: { code: Schema.String },
   Enable: {},
   Retry: {},
 });
@@ -52,6 +51,7 @@ export const blockTwoFactorSetupSpec = {
     verifyPending: Schema.Boolean,
     enabled: Schema.Boolean,
     enablePending: Schema.Boolean,
+    enableError: Schema.String,
     locale: Schema.optional(Schema.String),
     labels: Schema.Record(Schema.String, Schema.String),
     writeText: Schema.optional(ClipboardWriter),
@@ -105,7 +105,7 @@ const definition = Component.define(blockTwoFactorSetupSpec);
 
 /** The server's answer for the code on screen: `idle` once the user edits it. */
 export const twoFactorAnswer = (props: Props, model: Model) =>
-  model.code === model.sentCode ? props.codeStatus : 'idle';
+  model.code === model.sentCode && !props.verifyPending ? props.codeStatus : 'idle';
 
 /** The step on screen: turned on shows the last one, and a sent code waits on step 1 until it is accepted. */
 export function twoFactorStep(props: Props, model: Model): 0 | 1 | 2 | 3 {
@@ -120,8 +120,7 @@ export function twoFactorStep(props: Props, model: Model): 0 | 1 | 2 | 3 {
 
 const update = definition.update({
   Continued: ($) => $.evolve({ step: 1, incomplete: false }),
-  CodeEdited: ($, { value }) =>
-    $.evolve({ code: value, step: 1, incomplete: false }).emit(Events.CodeChange({ code: value })),
+  CodeEdited: ($, { value }) => $.evolve({ code: value, step: 1, incomplete: false }),
   Verified: ($, { value }) => {
     const code = value ?? $.model.code;
     if ($.props.verifyPending) {
@@ -207,6 +206,7 @@ export const blockTwoFactorSetupProps = <M>(
   verifyPending: options.verifyPending === true,
   enabled: options.enabled === true,
   enablePending: options.enablePending === true,
+  enableError: options.enableError ?? '',
   ...(options.locale === undefined ? {} : { locale: options.locale }),
   labels: withLabels(blockTwoFactorSetupLabels, options.labels),
   ...(writeText === undefined ? {} : { writeText }),
@@ -215,7 +215,6 @@ export const blockTwoFactorSetupProps = <M>(
 /** The options' callbacks, bound to the component's events. */
 export const blockTwoFactorSetupEmit = <M>(options: BlockTwoFactorSetupOptions<M>) => ({
   Verify: ({ code }: { readonly code: string }) => options.onVerify?.(code),
-  CodeChange: ({ code }: { readonly code: string }) => options.onCodeChange?.(code),
   Enable: () => options.onEnable?.(),
   Retry: () => options.onRetry?.(),
 });

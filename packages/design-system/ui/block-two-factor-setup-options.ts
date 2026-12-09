@@ -23,7 +23,7 @@ export const blockTwoFactorSetupLabels = {
   copyAll: 'Copy all',
   copied: 'Copied',
   copyFailed: 'Copy failed',
-  continue: 'I added it, continue',
+  continue: 'Continue',
   confirmTitle: 'Enter the code from the app',
   confirmLede: 'The app now shows a six-digit code for this account. Type it before it changes.',
   codeLabel: 'Six-digit code from your authenticator app',
@@ -81,6 +81,8 @@ export type BlockTwoFactorSetupOptions<M> = {
   readonly enabled?: boolean | undefined;
   /** Turning it on waits for the server's answer. */
   readonly enablePending?: boolean | undefined;
+  /** Why the server did not turn it on, in the user's words, next to Turn on. */
+  readonly enableError?: string | undefined;
   /** The locale the count of codes prints in. Default: the runtime's. */
   readonly locale?: string | undefined;
   readonly labels?: Partial<BlockTwoFactorSetupLabels> | undefined;
@@ -88,8 +90,6 @@ export type BlockTwoFactorSetupOptions<M> = {
   readonly writeText?: ((value: string) => Promise<unknown>) | undefined;
   /** A full code to check. Answer with `codeStatus`. */
   readonly onVerify?: ((code: string) => M | undefined) | undefined;
-  /** The user edited the code: the last answer no longer applies to it. */
-  readonly onCodeChange?: ((code: string) => M | undefined) | undefined;
   /** The user saved the codes and asked to turn two-factor on. Answer with `enabled`. */
   readonly onEnable?: (() => M | undefined) | undefined;
   readonly onRetry?: (() => M | undefined) | undefined;

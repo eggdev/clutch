@@ -276,6 +276,9 @@ const Control = Html.component(blockTwoFactorSetupSpec).make({
             label: l.turnOn,
           }),
         ),
+        props.enableError === ''
+          ? ''
+          : h.p.attr('role', 'alert').class(css(web.enableError)).children(props.enableError),
       );
 
     const done = h.div
@@ -302,18 +305,7 @@ const Control = Html.component(blockTwoFactorSetupSpec).make({
       .attr('aria-busy', 'true')
       .children(
         Skeleton(h, { className: css(web.skeletonTitle) }),
-        h.div
-          .class(css(web.scanRow))
-          .children(
-            Skeleton(h, { className: css(web.skeletonQr) }),
-            h.div
-              .class(css(web.tipList))
-              .children(
-                Skeleton(h, { className: css(web.skeletonLine) }),
-                Skeleton(h, { className: css(web.skeletonLine) }),
-                Skeleton(h, { className: css(web.skeletonLine) }),
-              ),
-          ),
+        h.div.class(css(web.scanRow)).children(Skeleton(h, { className: css(web.skeletonQr) })),
         Skeleton(h, { className: css(web.skeletonPanel) }),
       );
 
@@ -333,13 +325,16 @@ const Control = Html.component(blockTwoFactorSetupSpec).make({
 
     return h.section
       .class(css(blockChrome.card, web.card), props.className)
-      .attr('aria-labelledby', 'two-factor-title')
+      .attr('aria-labelledby', h.id('two-factor-title'))
       .onMount(FocusTitle({ seq: model.focusSeq * 4 + step }))
       .children(
         h.header
           .class(css(web.header))
           .children(
-            h.h1.attr('id', 'two-factor-title').class(css(blockChrome.title)).children(l.title),
+            h.h1
+              .attr('id', h.id('two-factor-title'))
+              .class(css(blockChrome.title))
+              .children(l.title),
             progress,
           ),
         h.div.class(css(web.body)).children(body()),

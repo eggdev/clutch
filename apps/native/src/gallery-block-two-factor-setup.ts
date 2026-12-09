@@ -18,10 +18,10 @@ const Live = Native.component({ ...sample.spec, reads: nativeThemeReads }).make(
       codeStatus: model.data.codeStatus,
       codeError: model.data.codeError,
       enabled: model.data.enabled,
+      enableError: model.data.enableError,
       verifyPending: sample.pending(model, (intent) => intent._tag === 'Verify'),
       enablePending: sample.pending(model, (intent) => intent._tag === 'Enable'),
       onVerify: (code) => sample.ask(Intent.Verify({ code })),
-      onCodeChange: (code) => sample.ask(Intent.CodeChange({ code })),
       onEnable: () => sample.ask(Intent.Enable()),
     }),
 });

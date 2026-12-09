@@ -49,6 +49,7 @@ test('native two-factor setup copies the key, checks the code with the server an
   await Effect.runPromise(
     Effect.gen(function* () {
       const play = yield* Play.make(Root, {});
+      expect(play.root.text()).toContain('Two-factor sign-in');
       expect(play.root.text()).toContain('FHLC 7Q2M WX4K RZTA');
 
       yield* play.fire(labelled('Copy'), 'press');
@@ -57,7 +58,7 @@ test('native two-factor setup copies the key, checks the code with the server an
       yield* wait(1800);
       expect(play.root.text()).not.toContain('Copied');
 
-      yield* play.fire(labelled('I added it, continue'), 'press');
+      yield* play.fire(labelled('Continue'), 'press');
       expect(play.root.text()).toContain('Enter the code from the app');
 
       yield* play.fire(otpInput, 'input', { value: '111111' });
@@ -74,6 +75,8 @@ test('native two-factor setup copies the key, checks the code with the server an
       expect(
         play.root.get(labelled('Turn on two-factor')).props?.['accessibilityState'],
       ).toMatchObject({ busy: true });
+      yield* wait(700);
+      yield* play.fire(labelled('Turn on two-factor'), 'press');
       yield* wait(700);
       expect(play.root.text()).toContain('Two-factor sign-in is on');
     }).pipe(

@@ -4,12 +4,12 @@ import {
   LOGIN_DAYS,
   LOGIN_HOUR_LINES,
   LOGIN_SCHEDULE,
-} from '@repo/design-system/ui/block-login-art';
+} from '@repo/design-system/ui/block-login-data';
 import type {
   LoginFlagField,
   LoginFlow,
   LoginTextField,
-} from '@repo/design-system/ui/block-login-art';
+} from '@repo/design-system/ui/block-login-data';
 import { BlockLoginMessage as Message } from '@repo/design-system/ui/block-login-state';
 import type { BlockLoginModel } from '@repo/design-system/ui/block-login-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';

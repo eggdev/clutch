@@ -1,4 +1,4 @@
-import { LOGIN_LAYOUTS } from '@repo/design-system/ui/block-login-art';
+import { LOGIN_LAYOUTS } from '@repo/design-system/ui/block-login-data';
 import type { BlockLoginOptions } from '@repo/design-system/ui/block-login-options';
 import {
   BlockLoginMessage as Message,

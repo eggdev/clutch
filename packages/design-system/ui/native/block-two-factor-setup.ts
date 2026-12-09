@@ -310,6 +310,12 @@ const Control = Native.component({ ...blockTwoFactorSetupSpec, reads: nativeThem
               onPress: Message.TurnedOn(),
             }),
           ),
+        props.enableError === ''
+          ? null
+          : h.text
+              .prop('accessibilityRole', 'alert')
+              .style({ marginTop: sp * 3, fontSize: sp * 3.5, color: theme.errorFg })
+              .children(props.enableError),
       );
 
     const done = h.view

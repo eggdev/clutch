@@ -27,6 +27,7 @@ const run = <A>(body: Effect.Effect<A, unknown, Scope.Scope | TestHost.TestHost>
   );
 
 const button = (name: string) => HtmlLocator.role('button', { name });
+const CODE = 'Six-digit code from your authenticator app';
 const wait = (ms: number) =>
   Effect.gen(function* () {
     yield* TestClock.adjust(`${ms} millis`);
@@ -40,15 +41,9 @@ test('web two-factor setup checks the code with the server, then turns two-facto
       expect(play.root.text()).toContain('Two-factor sign-in');
       expect(play.root.text()).toContain('FHLC 7Q2M WX4K RZTA');
 
-      yield* play.click(button('I added it, continue'));
+      yield* play.click(button('Continue'));
       expect(play.root.text()).toContain('Enter the code from the app');
-      expect(
-        play.root.get(
-          HtmlLocator.role('textbox', {
-            name: 'Six-digit code from your authenticator app',
-          }),
-        ),
-      ).toBeDefined();
+      yield* play.expect(HtmlLocator.role('textbox', { name: CODE })).toExist();
 
       yield* play.click(button('Confirm code'));
       expect(play.root.text()).toContain('Enter all six digits.');
@@ -74,10 +69,12 @@ test('web two-factor setup checks the code with the server, then turns two-facto
       expect(play.root.text()).not.toContain('Code accepted.');
       yield* play.mounted(OtpInput, { _tag: 'Changed', value: '482913' });
       yield* play.mounted(OtpInput, { _tag: 'Completed', value: '482913' });
-      expect(play.root.get(button('Confirm code')).attrs?.['aria-busy']).toBe('true');
-      yield* wait(700);
+      expect(play.root.text()).toContain('Save your backup codes');
       yield* play.click(turnOn);
       expect(play.root.get(turnOn).attrs?.['aria-busy']).toBe('true');
+      yield* wait(700);
+      expect(play.root.text()).toContain('We could not turn on two-factor. Try again.');
+      yield* play.click(turnOn);
       yield* wait(700);
       expect(play.root.text()).toContain('Two-factor sign-in is on');
       expect(play.root.text()).toContain('Backup codes left: 10');

@@ -13,7 +13,6 @@ import { UiSchema } from 'effect/ui';
 /** What the two-factor sample asks its stand-in server. */
 export const TwoFactorIntent = UiSchema.TaggedEnum({
   Verify: { code: Schema.String },
-  CodeChange: { code: Schema.String },
   Enable: {},
 });
 
@@ -21,6 +20,7 @@ const TwoFactorData = Schema.Struct({
   codeStatus: Schema.Literals(['idle', 'error', 'success']),
   codeError: Schema.String,
   enabled: Schema.Boolean,
+  enableError: Schema.String,
 });
 type Data = typeof TwoFactorData.Type;
 
@@ -38,19 +38,23 @@ export const twoFactorSample = simulator({
   name: 'GalleryBlockTwoFactorSetup',
   data: TwoFactorData,
   intent: TwoFactorIntent,
-  delayMs: (intent) => (intent._tag === 'CodeChange' ? 0 : 700),
+  delayMs: 700,
   asked: (data, intent): Data =>
     intent._tag === 'Enable' ? data : { ...data, codeStatus: 'idle', codeError: '' },
   answer: (data, intent) =>
     TwoFactorIntent.match(intent, {
       Verify: ({ code }) => ({ data: checked(data, code) }),
-      CodeChange: () => ({ data }),
-      Enable: () => ({ data: { ...data, enabled: true } }),
+      Enable: () => ({
+        data:
+          data.enableError === ''
+            ? { ...data, enableError: 'We could not turn on two-factor. Try again.' }
+            : { ...data, enabled: true, enableError: '' },
+      }),
     }),
 });
 
 export const twoFactorInitial: typeof twoFactorSample.spec.props.Type = {
-  initial: { codeStatus: 'idle', codeError: '', enabled: false },
+  initial: { codeStatus: 'idle', codeError: '', enabled: false, enableError: '' },
 };
 
 export const twoFactorData = {
@@ -60,6 +64,3 @@ export const twoFactorData = {
   codesHeading: CODES_HEADING,
   codesFileName: CODES_FILE_NAME,
 };
-
-export const twoFactorLoadError =
-  'We could not make a setup key. Check your connection and try again.';
