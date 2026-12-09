@@ -2130,7 +2130,7 @@
     "@repo/design-system/ui/native/stat-card": {
       "module": "packages/design-system/ui/stat-card",
       "host": "native",
-      "components": { "StatCard": [{ "prop": "status", "values": ["ready", "loading"] }] }
+      "components": { "StatCard": [{ "prop": "status", "values": ["ready", "loading", "error"] }] }
     },
     "@repo/design-system/ui/native/stat-flow-chart": {
       "module": "packages/design-system/ui/stat-flow-chart",
@@ -4577,7 +4577,7 @@
     "@repo/design-system/ui/web/stat-card": {
       "module": "packages/design-system/ui/stat-card",
       "host": "web",
-      "components": { "StatCard": [{ "prop": "status", "values": ["ready", "loading"] }] }
+      "components": { "StatCard": [{ "prop": "status", "values": ["ready", "loading", "error"] }] }
     },
     "@repo/design-system/ui/web/stat-flow-chart": {
       "module": "packages/design-system/ui/stat-flow-chart",
