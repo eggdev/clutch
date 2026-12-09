@@ -4861,6 +4861,12 @@
     "packages/design-system/ui/block-horizon-chart": [
       { "component": "BlockHorizonChart", "instead": [] }
     ],
+    "packages/design-system/ui/block-journey-flow": [
+      {
+        "component": "BlockJourneyFlow",
+        "instead": ["A bar list or KPI row of each step and its drop."]
+      }
+    ],
     "packages/design-system/ui/block-kpi-drilldown": [
       { "component": "BlockKpiDrilldown", "instead": [] }
     ],

@@ -507,9 +507,6 @@
     "packages/design-system/ui/web/block-issue-tracker.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/block-issue-tracker.meta.ts": 1 }
     },
-    "packages/design-system/ui/web/block-journey-flow.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/block-journey-flow.meta.ts": 1 }
-    },
     "packages/design-system/ui/web/block-kanban-board.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/block-kanban-board.meta.ts": 1 }
     },
@@ -1758,19 +1755,6 @@
         "blockIssueTrackerWeb.statusCell.paddingBlock `8.5px`": 1,
         "blockIssueTrackerWeb.statusCell.width `6rem`": 1,
         "blockIssueTrackerWeb.titleCell.paddingBlock `8.5px`": 1
-      }
-    },
-    "packages/design-system/ui/web/internal/block-journey-flow.stylex.ts": {
-      "design-system/stylex-tokens": {
-        "blockJourneyFlowWeb.diagram.height `327px`": 1,
-        "blockJourneyFlowWeb.diagram.marginTop `53px`": 1,
-        "blockJourneyFlowWeb.kpiValue.fontSize `1.75rem`": 1,
-        "blockJourneyFlowWeb.listbox.borderRadius `6px`": 1,
-        "blockJourneyFlowWeb.listbox.inset `-0.5rem`": 1,
-        "blockJourneyFlowWeb.nodeFocused.outlineOffset `2px`": 1,
-        "blockJourneyFlowWeb.nodeFocused.outlineWidth `2px`": 1,
-        "blockJourneyFlowWeb.plot.left `6rem`": 1,
-        "blockJourneyFlowWeb.plot.right `6.9rem`": 1
       }
     },
     "packages/design-system/ui/web/internal/block-kanban-board.stylex.ts": {

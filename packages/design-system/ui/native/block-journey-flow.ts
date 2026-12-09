@@ -1,35 +1,20 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import {
-  channelIds,
-  channels,
-  DROP_ORANGE,
-  dropNodes,
-  fmt,
-  journeyCaption,
-  linkPath,
-  links,
-  NODE_W,
-  optionLabel,
-  percent,
-  sourceNodes,
-  STEP_GREEN,
-  stepNames,
-  stepNodes,
-  subPath,
-  totals,
-} from '@repo/design-system/ui/block-journey-flow-data';
+import type { DataSlot } from '@repo/design-system/ui/block-colors';
+import { DROP_SLOT, NODE_W, STEP_SLOT } from '@repo/design-system/ui/block-journey-flow-data';
 import type { JourneyLink } from '@repo/design-system/ui/block-journey-flow-data';
 import type { BlockJourneyFlowOptions } from '@repo/design-system/ui/block-journey-flow-options';
 import {
   BlockJourneyFlowMessage as Message,
+  blockJourneyFlowEmit,
+  blockJourneyFlowProps,
   blockJourneyFlowSpec,
   blockJourneyFlowState,
   blockJourneyFlowView,
 } from '@repo/design-system/ui/block-journey-flow-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
 import { BlockRangePicker } from '@repo/design-system/ui/native/block-range-picker';
-import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
+import { StatusBody } from '@repo/design-system/ui/native/internal/block-analytics';
 import { chartPath, chartSurface } from '@repo/design-system/ui/native/internal/chart-svg';
 import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
@@ -45,7 +30,10 @@ const Control = Native.component({ ...blockJourneyFlowSpec, reads: nativeThemeRe
     const { theme } = h.reads;
     const chrome = blockChrome(theme);
     const sp = nativeMetrics.spacing;
-    const { tab, trace, tracedChannel, visited, attended } = blockJourneyFlowView(model);
+    const p = h.props;
+    const v = blockJourneyFlowView(p, model);
+    const { j, labels: words, tab, trace, tracedChannel } = v;
+    const fillOf = (slot: DataSlot) => theme[`data${slot}Fill`];
 
     const lit = (l: JourneyLink): boolean => {
       if (trace === '') {
@@ -61,7 +49,7 @@ const Control = Native.component({ ...blockJourneyFlowSpec, reads: nativeThemeRe
     };
 
     const shapes = [
-      ...links.flatMap((l) => {
+      ...j.links.flatMap((l) => {
         const full = lit(l);
         let dim = 0.12;
         if (trace === '') {
@@ -72,39 +60,38 @@ const Control = Native.component({ ...blockJourneyFlowSpec, reads: nativeThemeRe
         const list = [
           chartPath
             .key(`link-${l.hit}-${l.to}`)
-            .prop('d', linkPath(l))
-            .prop('fill', nativeColor(l.color))
+            .prop('d', j.linkPath(l))
+            .prop('fill', fillOf(l.slot))
             .prop('fillOpacity', dim),
         ];
         if (tracedChannel !== undefined) {
-          const d = subPath(l, tracedChannel);
+          const d = j.subPath(l, tracedChannel);
           if (d !== '') {
             list.push(
               chartPath
                 .key(`sub-${l.hit}-${l.to}`)
                 .prop('d', d)
-                .prop('fill', nativeColor(l.color))
+                .prop('fill', fillOf(l.slot))
                 .prop('fillOpacity', 0.55),
             );
           }
         }
         return list;
       }),
-      ...sourceNodes.map((n, i) => {
-        const chId = channelIds[i];
-        return rectShape(
+      ...j.sourceNodes.map((n, i) =>
+        rectShape(
           n.x,
           n.top,
           NODE_W,
           n.height,
-          chId === undefined ? theme.accent : nativeColor(channels[chId].node),
-        ).key(`src-${n.hit}`);
-      }),
-      ...stepNodes.map((n) =>
-        rectShape(n.x, n.top, NODE_W, n.height, nativeColor(STEP_GREEN)).key(`step-${n.hit}`),
+          fillOf(j.channels[j.channelIds[i] ?? '']?.slot ?? 1),
+        ).key(`src-${n.hit}`),
       ),
-      ...dropNodes.map((n) =>
-        rectShape(n.x, n.top, NODE_W, n.height, nativeColor(DROP_ORANGE)).key(`drop-${n.hit}`),
+      ...j.stepNodes.map((n) =>
+        rectShape(n.x, n.top, NODE_W, n.height, fillOf(STEP_SLOT)).key(`step-${n.hit}`),
+      ),
+      ...j.dropNodes.map((n) =>
+        rectShape(n.x, n.top, NODE_W, n.height, fillOf(DROP_SLOT)).key(`drop-${n.hit}`),
       ),
     ];
 
@@ -126,34 +113,57 @@ const Control = Native.component({ ...blockJourneyFlowSpec, reads: nativeThemeRe
           RollingNumber(h, {
             key: `kpi-${key}`,
             text,
-          }).style({ fontSize: 22, fontWeight: '600', color: theme.fg }),
+          }).style({
+            fontSize: 22,
+            fontWeight: '600',
+            fontVariant: ['tabular-nums'],
+            color: theme.fg,
+          }),
         );
 
+    const header = h.view.style(chrome.header.view).children(
+      h.view
+        .style(chrome.headerLead.view)
+        .children(
+          h.text.prop('accessibilityRole', 'header').style(chrome.title.text).children(p.title),
+          p.subtitle !== '' && h.text.style(chrome.subtitle.text).children(p.subtitle),
+        ),
+      p.channels.length > 1 &&
+        BlockRangePicker(h, {
+          key: 'journey-channel',
+          label: words.channel,
+          options: v.channelOptions,
+          value: tab,
+          onChange: (value) => Message.PickedChannel({ value }),
+        }),
+    );
+    if (p.status !== 'ready' || v.isEmpty) {
+      return h.view
+        .key('journey-flow')
+        .prop('accessibilityLabel', p.title)
+        .prop('accessibilityState', { busy: p.status === 'loading' })
+        .style(chrome.card.view)
+        .children(
+          header,
+          StatusBody(h, {
+            status: p.status,
+            errorMessage: p.errorMessage,
+            retry: p.canRetry ? Message.Retried() : undefined,
+            empty: p.empty,
+            isEmpty: v.isEmpty,
+            labels: words,
+            rows: 4,
+            ready: () => null,
+          }),
+        );
+    }
+
     return h.view
-      .prop('accessible', true)
-      .prop('accessibilityLabel', 'Booking journey')
+      .key('journey-flow')
+      .prop('accessibilityLabel', p.title)
       .style(chrome.card.view)
       .children(
-        h.view.style(chrome.header.view).children(
-          h.view
-            .style(chrome.headerLead.view)
-            .children(
-              h.text.style(chrome.title.text).children('Booking journey'),
-              h.text.style(chrome.subtitle.text).children('Oct 2 to Oct 31'),
-            ),
-          BlockRangePicker(h, {
-            key: 'journey-channel',
-            label: 'Channel',
-            options: [
-              { value: 'all', label: 'All' },
-              { value: 'search', label: 'Search' },
-              { value: 'ads', label: 'Ads' },
-              { value: 'referral', label: 'Referral' },
-            ],
-            value: tab,
-            onChange: (value) => Message.PickedChannel({ value }),
-          }),
-        ),
+        header,
         h.view
           .style({
             flexDirection: 'row',
@@ -162,15 +172,17 @@ const Control = Native.component({ ...blockJourneyFlowSpec, reads: nativeThemeRe
             borderColor: theme.line,
           })
           .children(
-            kpi('visited', 'Visited', fmt(visited)),
-            kpi('attended', 'Attended', fmt(attended)),
-            kpi('rate', 'Attendance rate', `${percent(attended, visited)}%`, true),
+            kpi('first', j.stepNames[0] ?? '', j.fmt(v.reached)),
+            kpi('last', j.stepNames[j.last] ?? '', j.fmt(v.finished)),
+            kpi('rate', words.conversion, j.percent(v.finished, v.reached), true),
           ),
         h.view.style({ paddingHorizontal: sp * 5, paddingTop: sp * 4, gap: sp * 3 }).children(
           h.text
             .style({ fontFamily: nativeMetrics.fontFamily, fontSize: 13, color: theme.fgMuted })
-            .children(journeyCaption(trace)),
+            .children(j.journeyCaption(trace)),
           chartSurface
+            .prop('accessible', true)
+            .prop('accessibilityLabel', `${p.diagramLabel}. ${j.journeyCaption('')}`)
             .prop('vbWidth', 100)
             .prop('vbHeight', 100)
             .prop('bbWidth', '100%')
@@ -180,7 +192,7 @@ const Control = Native.component({ ...blockJourneyFlowSpec, reads: nativeThemeRe
           h.view
             .style({ flexDirection: 'row', flexWrap: 'wrap', gap: sp * 2, paddingBottom: sp * 4 })
             .children(
-              ...stepNodes.map((n, k) => {
+              ...j.stepNodes.map((n, k) => {
                 const selected = trace === n.hit;
                 return Pressable(h, {
                   onPress: Message.Clicked({ hit: n.hit }),
@@ -195,7 +207,7 @@ const Control = Native.component({ ...blockJourneyFlowSpec, reads: nativeThemeRe
                     backgroundColor: selected ? theme.press : 'transparent',
                   })
                   .key(n.hit)
-                  .prop('accessibilityLabel', optionLabel(n.hit))
+                  .prop('accessibilityLabel', j.optionLabel(n.hit))
                   .prop('accessibilityState', { selected })
                   .children(
                     h.text
@@ -204,7 +216,7 @@ const Control = Native.component({ ...blockJourneyFlowSpec, reads: nativeThemeRe
                         fontSize: 12,
                         color: selected ? theme.fg : theme.fgMuted,
                       })
-                      .children(`${stepNames[k] ?? ''}: ${fmt(totals[k] ?? 0)}`),
+                      .children(`${j.stepNames[k] ?? ''}: ${j.fmt(j.totals[k] ?? 0)}`),
                   );
               }),
             ),
@@ -213,9 +225,14 @@ const Control = Native.component({ ...blockJourneyFlowSpec, reads: nativeThemeRe
   },
 });
 
-export function BlockJourneyFlow<M>(h: ThemedH<M>, options: BlockJourneyFlowOptions = {}) {
+/**
+ * A booking or sign-up funnel as a flow: people from each channel through
+ * each step, with the drop before each step. A step chip traces its node.
+ */
+export function BlockJourneyFlow<M>(h: ThemedH<M>, options: BlockJourneyFlowOptions<M>) {
   return Control(h, {
-    key: options.key,
-    props: options.className === undefined ? {} : { className: options.className },
+    ...(options.key === undefined ? {} : { key: options.key }),
+    props: blockJourneyFlowProps(options),
+    onEmit: blockJourneyFlowEmit(options),
   });
 }
