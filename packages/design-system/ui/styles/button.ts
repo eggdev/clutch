@@ -85,6 +85,9 @@ export const button = stylex.create({
     textDecorationLine: { default: 'none', ':hover': { '@media (hover: hover)': 'underline' } },
   },
   disabled: { opacity: 0.4, cursor: 'not-allowed' },
+  // A failed result: the error color on the border, where the variant draws one, and on the icon.
+  errorBorder: { borderColor: color.errorFg },
+  errorIcon: { color: color.errorFg },
 });
 /**
  * Pressable owns native touch feedback. Web renders its underline offset and pressed transform.

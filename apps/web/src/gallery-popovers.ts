@@ -62,6 +62,7 @@ function simple<M>(
   label: string,
   text: string,
   position: PopoverPlacement,
+  arrow = false,
 ) {
   return Popover(h, {
     key,
@@ -72,7 +73,7 @@ function simple<M>(
         .children(
           p.trigger(Button(h, { variant: 'outline' })).children(label),
           p
-            .content({ width: 224 })
+            .content({ width: 224, arrow })
             ?.children(h.p.class(props(view.small).className).children(text)),
         ),
   });
@@ -135,6 +136,14 @@ function popover<M>(h: Html.H<M>) {
         align: 'end',
         sideOffset: 12,
       }),
+      simple(
+        h,
+        'arrow',
+        'With arrow',
+        'Points at its trigger and keeps 8px from the screen edge.',
+        { sideOffset: 8, collisionPadding: 8 },
+        true,
+      ),
     ),
     Button(h, { variant: 'secondary' }).class(props(view.outside).className).children('Outside'),
   );

@@ -817,9 +817,6 @@
     "packages/design-system/ui/web/date-picker.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/date-picker.meta.ts": 1 }
     },
-    "packages/design-system/ui/web/dialog.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/dialog.meta.ts": 1 }
-    },
     "packages/design-system/ui/web/diff-table.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/diff-table.meta.ts": 1 }
     },
@@ -4259,9 +4256,6 @@
     },
     "packages/design-system/ui/web/pipeline-board.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/pipeline-board.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/popover.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/popover.meta.ts": 1 }
     },
     "packages/design-system/ui/web/progress.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/progress.meta.ts": 1 }
