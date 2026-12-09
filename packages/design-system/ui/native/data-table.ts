@@ -1,5 +1,6 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
+import { dataTableLabels } from '@repo/design-system/ui/data-table-options';
 import type { DataTableCell, DataTableOptions } from '@repo/design-system/ui/data-table-options';
 import {
   DataTableMessage,
@@ -9,7 +10,9 @@ import {
   dataTableSpec,
   dataTableState,
 } from '@repo/design-system/ui/data-table-state';
+import { fillLabel } from '@repo/design-system/ui/labels';
 import { Icon } from '@repo/design-system/ui/native/icon';
+import { dataError } from '@repo/design-system/ui/native/internal/data-state';
 import { dataTable } from '@repo/design-system/ui/native/styles/data-table';
 import { specialty } from '@repo/design-system/ui/native/styles/specialty-input';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -50,8 +53,25 @@ export function DataTable<M, T extends Record<string, DataTableCell>>(
   h: ThemedH<M>,
   options: DataTableOptions<M, T, Native.NoTextInput<M, never>>,
 ) {
+  const labels = { ...dataTableLabels, ...options.labels };
+  if (options.status === 'error') {
+    return h.view.children(
+      dataError(h, {
+        message: options.errorMessage ?? labels.error,
+        retryLabel: labels.retry,
+        onRetry: options.onRetry?.(),
+      }),
+    );
+  }
+  const loading = options.status === 'loading';
   return TableState(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
+    onEmit: {
+      SortChanged: ({ key, direction }) => options.onSortChange?.({ key, direction }),
+      SearchChanged: ({ query }) => options.onSearchChange?.(query),
+      SelectionChanged: ({ keys }) => options.onSelectionChange?.(keys),
+      PageChanged: ({ page }) => options.onPageChange?.(page),
+    },
     view: (table) => {
       const { theme } = h.reads;
       const s = dataTable(theme);
@@ -76,8 +96,8 @@ export function DataTable<M, T extends Record<string, DataTableCell>>(
                 ? h.view.style({ ...searchStyle.relative.view, ...s.search.view }).children(
                     table
                       .search(h.input)
-                      .prop('accessibilityLabel', 'Search rows')
-                      .prop('placeholder', 'Search rows…')
+                      .prop('accessibilityLabel', labels.search)
+                      .prop('placeholder', labels.searchPlaceholder)
                       .prop('placeholderTextColor', searchStyle.input.placeholderTextColor)
                       .prop('returnKeyType', 'search')
                       .style({
@@ -97,21 +117,24 @@ export function DataTable<M, T extends Record<string, DataTableCell>>(
                           .clearSearch(h.view)
                           .prop('accessible', true)
                           .prop('accessibilityRole', 'button')
-                          .prop('accessibilityLabel', 'Clear search')
+                          .prop('accessibilityLabel', labels.clearSearch)
                           .style({ ...searchStyle.adorn.view, ...searchStyle.right.view })
                           .children(Icon(h, { icon: X, size: 16, color: theme.fgMuted }))
                       : null,
                   )
                 : null,
               options.selectable
-                ? h.text.style(s.selection.text).children(`${model.selected.length} selected`)
+                ? h.text
+                    .style(s.selection.text)
+                    .children(fillLabel(labels.selected, { count: model.selected.length }))
                 : null,
             )
           : null,
         h.view
           .prop('accessible', true)
           .prop('role', 'table')
-          .prop('accessibilityLabel', 'Data table')
+          .prop('accessibilityLabel', options.label)
+          .prop('accessibilityState', { busy: loading })
           .children(
             h.view
               .prop('role', 'row')
@@ -125,7 +148,7 @@ export function DataTable<M, T extends Record<string, DataTableCell>>(
                 options.selectable
                   ? h.view
                       .style(s.checkboxCell.view)
-                      .children(h.text.style(s.head.text).children('Select'))
+                      .children(h.text.style(s.head.text).children(labels.select))
                   : null,
                 ...options.columns.map((column) => {
                   const active = model.sortKey === column.key;
@@ -164,8 +187,16 @@ export function DataTable<M, T extends Record<string, DataTableCell>>(
                         );
                 }),
               ),
-            ...shown.map((row, index) => {
-              const id = dataTableRowKey(row, options.columns, index);
+            ...(loading
+              ? Array.from({ length: options.pageSize ?? 5 }, (_, index) =>
+                  h.view
+                    .key(`skeleton-${index}`)
+                    .style({ ...s.row.view, ...s.cell.view })
+                    .children(h.view.style(s.skeletonRow.view)),
+                )
+              : []),
+            ...(loading ? [] : shown).map((row, index) => {
+              const id = dataTableRowKey(row, options.columns, index, options.rowKey);
               const checked = model.selected.includes(id);
               return h.view
                 .key(id)
@@ -185,7 +216,7 @@ export function DataTable<M, T extends Record<string, DataTableCell>>(
                         .select(h.view, id)
                         .prop('accessible', true)
                         .prop('accessibilityRole', 'checkbox')
-                        .prop('accessibilityLabel', checked ? `Deselect ${id}` : `Select ${id}`)
+                        .prop('accessibilityLabel', fillLabel(labels.selectRow, { row: id }))
                         .prop('accessibilityState', { checked })
                         .style(s.checkboxCell.view)
                         .children(h.text.style(s.cell.text).children(checked ? '✓' : '○'))
@@ -212,38 +243,40 @@ export function DataTable<M, T extends Record<string, DataTableCell>>(
                   ),
                 );
             }),
-            shown.length === 0
+            !loading && shown.length === 0
               ? h.text
                   .style({ ...s.empty.view, ...s.empty.text })
-                  .children(query ? 'No matching rows' : 'No data available')
+                  .children(query ? fillLabel(labels.noMatches, { query }) : labels.empty)
               : null,
           ),
         paged
           ? h.view.style(s.footer.view).children(
-              h.text.style(s.footer.text).children(`${rangeStart}–${rangeEnd} of ${total}`),
+              h.text
+                .style(s.footer.text)
+                .children(fillLabel(labels.range, { start: rangeStart, end: rangeEnd, total })),
               h.view.style(s.pager.view).children(
                 table
                   .goToPage(h.view, Math.max(0, page - 1), prevDisabled)
                   .prop('accessible', true)
                   .prop('accessibilityRole', 'button')
-                  .prop('accessibilityLabel', 'Previous page')
+                  .prop('accessibilityLabel', labels.previousPage)
                   .prop('accessibilityState', { disabled: prevDisabled })
                   .style({
                     ...s.pageButton.view,
                     ...(prevDisabled ? s.pageButtonDisabled.view : {}),
                   })
-                  .children(h.text.style(s.pageButton.text).children('Previous')),
+                  .children(h.text.style(s.pageButton.text).children(labels.previous)),
                 table
                   .goToPage(h.view, Math.min(pages - 1, page + 1), nextDisabled)
                   .prop('accessible', true)
                   .prop('accessibilityRole', 'button')
-                  .prop('accessibilityLabel', 'Next page')
+                  .prop('accessibilityLabel', labels.nextPage)
                   .prop('accessibilityState', { disabled: nextDisabled })
                   .style({
                     ...s.pageButton.view,
                     ...(nextDisabled ? s.pageButtonDisabled.view : {}),
                   })
-                  .children(h.text.style(s.pageButton.text).children('Next')),
+                  .children(h.text.style(s.pageButton.text).children(labels.next)),
               ),
             )
           : null,

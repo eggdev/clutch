@@ -64,9 +64,10 @@ export const filterTable = stylex.create({
     borderRadius: radius.pill,
     flexShrink: 0,
   },
-  dotTodo: { backgroundColor: color.warningFill },
-  dotProgress: { backgroundColor: color.accent },
-  dotDone: { backgroundColor: color.successFill },
+  dotWarning: { backgroundColor: color.warningFill },
+  dotInfo: { backgroundColor: color.accent },
+  dotSuccess: { backgroundColor: color.successFill },
+  dotNeutral: { backgroundColor: color.fgMuted },
   count: {
     paddingInline: space[1],
     borderRadius: 'calc(var(--spacing) * 1)',
@@ -106,22 +107,15 @@ export const filterTable = stylex.create({
     fontWeight: weight.medium,
     backgroundColor: color.transparent,
   },
-  task: {
-    flexGrow: 13,
-    flexBasis: 0,
-    minWidth: 0,
-    fontWeight: weight.medium,
-    color: color.fg,
-  },
-  date: {
-    flexGrow: 6,
+  cell: {
+    flexGrow: 1,
+    flexShrink: 1,
     flexBasis: 0,
     minWidth: 0,
     color: color.fgMuted,
     fontVariantNumeric: 'tabular-nums',
   },
-  status: { flexGrow: 10, flexBasis: 0, minWidth: 0 },
-  owner: { flexGrow: 9, flexBasis: 0, minWidth: 0, color: color.fgMuted },
+  primary: { fontWeight: weight.medium, color: color.fg },
   pill: {
     display: 'inline-flex',
     flexDirection: 'row',
@@ -132,20 +126,27 @@ export const filterTable = stylex.create({
     fontSize: 'calc(var(--spacing) * 2.75)',
     fontWeight: weight.medium,
   },
-  pillTodo: { backgroundColor: color.warningTint, color: color.warningFg },
-  pillProgress: { backgroundColor: color.infoTint, color: color.infoFg },
-  pillDone: { backgroundColor: color.successTint, color: color.successFg },
+  pillWarning: { backgroundColor: color.warningTint, color: color.warningFg },
+  pillInfo: { backgroundColor: color.infoTint, color: color.infoFg },
+  pillSuccess: { backgroundColor: color.successTint, color: color.successFg },
+  pillNeutral: { backgroundColor: color.press, color: color.fgMuted },
   empty: {
     padding: space[6],
     color: color.fgMuted,
     fontSize: text.caption,
     textAlign: 'center',
   },
+  skeleton: {
+    width: '100%',
+    height: space[4],
+    borderRadius: radius.control,
+    backgroundColor: color.panelTint,
+  },
 });
 
 /** @public */
 export const filterTableNative = {
   count: { fontVariantNumeric: null },
-  date: { fontVariantNumeric: null },
+  cell: { fontVariantNumeric: null },
   row: { borderBottomStyle: null },
 } as const;

@@ -169,6 +169,12 @@ export const dataTable = stylex.create({
   /** The source tunes a column's weight and alignment through a class on the column. */
   medium: { fontWeight: weight.medium },
   end: { textAlign: 'right' },
+  skeletonRow: {
+    width: '100%',
+    height: space[5],
+    borderRadius: radius.control,
+    backgroundColor: color.panelTint,
+  },
 });
 
 /** @public */
