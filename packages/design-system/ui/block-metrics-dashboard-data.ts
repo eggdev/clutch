@@ -15,8 +15,10 @@ export type MetricWindow = {
   readonly total: number;
   readonly totalBefore: number;
   readonly pct: number;
-  /** Something came before to compare against; without it there is no trend to show. */
+  /** A period before exists to compare against; without it there is no trend to show. */
   readonly comparable: boolean;
+  /** The period before summed to zero: a share of it means nothing, so the tile says from 0. */
+  readonly fromZero: boolean;
 };
 
 /** `2026-10-31` as a local date. */
@@ -40,7 +42,8 @@ export const windowOf = (metric: DashboardMetric): MetricWindow => {
     total,
     totalBefore,
     pct: pctChange(total, totalBefore),
-    comparable: totalBefore !== 0,
+    comparable: before.length > 0,
+    fromZero: before.length > 0 && totalBefore === 0,
   };
 };
 

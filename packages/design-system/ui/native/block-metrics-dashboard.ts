@@ -12,6 +12,7 @@ import {
   blockMetricsDashboardSpec,
   blockMetricsDashboardState,
   blockMetricsDashboardView,
+  deltaOf,
 } from '@repo/design-system/ui/block-metrics-dashboard-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
 import { BlockRangePicker } from '@repo/design-system/ui/native/block-range-picker';
@@ -98,10 +99,11 @@ const Control = Native.component({ ...blockMetricsDashboardSpec, reads: nativeTh
         h.view.style({ borderBottomWidth: 1, borderColor: theme.line }).children(
           v.tiles.map(({ m, win }, i) => {
             const on = m.id === metric.id;
-            const up = win.pct >= 0;
+            const delta = deltaOf(win, labels, v.pct);
+            const { up } = delta;
             const isGood = m.good === (up ? 'up' : 'down');
             let deltaColor = isGood ? theme.successFg : theme.errorFg;
-            if (!win.comparable) {
+            if (delta.neutral) {
               deltaColor = theme.fgMuted;
             }
             return Pressable(h, {
@@ -147,7 +149,7 @@ const Control = Native.component({ ...blockMetricsDashboardSpec, reads: nativeTh
                       m.unit === '' ? '' : ` ${m.unit}`,
                     ),
                   h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 4 }).children(
-                    win.comparable &&
+                    !delta.neutral &&
                       Icon(h, {
                         icon: up ? ArrowUp : ArrowDown,
                         size: 12,
@@ -160,7 +162,7 @@ const Control = Native.component({ ...blockMetricsDashboardSpec, reads: nativeTh
                         color: deltaColor,
                         fontVariant: ['tabular-nums'],
                       })
-                      .children(win.comparable ? v.pct(Math.abs(win.pct)) : labels.noBefore),
+                      .children(delta.text),
                   ),
                 ),
                 dashboardSparklineSvg(win.current, on ? theme.data1Ink : theme.fgMuted),

@@ -90,16 +90,21 @@ const FirstPeriod = Html.component({
     return BlockMetricsDashboard(h, {
       key: 'first',
       ...options,
-      metrics: options.metrics.map((m) => ({ ...m, before: m.before.map(() => 0) })),
+      metrics: options.metrics.map((m, i) => ({
+        ...m,
+        before: i === 0 ? [] : m.before.map(() => 0),
+      })),
     });
   },
 });
 
-test('web metrics dashboard marks a figure with nothing before as new', () =>
+test('web metrics dashboard marks a figure with no period before as new, and one from zero as from 0', () =>
   run(
     Effect.gen(function* () {
       const play = yield* HtmlPlay.make(FirstPeriod, {});
+      // The first figure has no period before; the others had one that summed to zero.
       expect(play.root.text()).toContain('New');
+      expect(play.root.text()).toContain('from 0');
       expect(play.root.text()).not.toContain('0.0%');
     }),
   ));
