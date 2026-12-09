@@ -1,8 +1,11 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
+import { sampleIssues } from '@repo/design-system/fixtures/issue-tracker';
+import { BlockIssueTracker } from '@repo/design-system/ui/native/block-issue-tracker';
 import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import { TestClock } from 'effect/testing';
+import { UiSchema } from 'effect/ui';
 import { Locator, Play, TestHost } from 'effect/ui/testing';
 import { expect, test } from 'vitest';
 
@@ -77,5 +80,46 @@ test('native issue tracker shows loading, an error that retries, and empty', () 
       yield* TestHost.settle;
       expect(play.root.text()).not.toContain('Could not load the issues.');
       expect(Locator.all(play.root.container, labelled('Cycle 24 issues')).length).toBe(2);
+    }).pipe(Effect.scoped, Effect.provide(layers)),
+  ));
+
+const FailedInner = Native.component({
+  name: 'NativeIssueTrackerFailedInner',
+  reads: nativeThemeReads,
+  model: Schema.Struct({ retries: Schema.Number }),
+  message: UiSchema.TaggedEnum({ Retried: {} }),
+}).make({
+  init: () => ({ retries: 0 }),
+  update: { Retried: ($) => $.evolve({ retries: $.model.retries + 1 }) },
+  view: (h, model) =>
+    h.view.children(
+      BlockIssueTracker(h, {
+        label: 'Cycle 24 issues',
+        issues: sampleIssues,
+        emptyMessage: 'No issues in this cycle yet.',
+        status: 'error',
+        onRetry: { _tag: 'Retried' },
+      }),
+      h.text.children(`Retries: ${model.retries}`),
+    ),
+});
+
+const Failed = Native.component({
+  name: 'NativeIssueTrackerFailedTest',
+  model: Schema.Null,
+  message: Schema.Never,
+}).make({
+  init: () => null,
+  update: {},
+  view: (h) => NativeThemeProvider(h, { view: () => FailedInner(h, {}) }),
+});
+
+test('native issue tracker names a load error with no message and retries it', () =>
+  run(
+    Effect.gen(function* () {
+      const play = yield* Play.make(Failed, {});
+      expect(play.root.text()).toContain('The issues could not load.');
+      yield* play.fire(labelled('Try again'), 'press');
+      expect(play.root.text()).toContain('Retries: 1');
     }).pipe(Effect.scoped, Effect.provide(layers)),
   ));

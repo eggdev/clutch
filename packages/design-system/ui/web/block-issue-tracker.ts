@@ -33,7 +33,10 @@ export function BlockIssueTracker<M>(h: Html.H<M>, options: BlockIssueTrackerOpt
   if (status === 'error') {
     return keyed.children(
       EmptyState(h, {
-        title: options.errorMessage ?? '',
+        title:
+          options.errorMessage === undefined || options.errorMessage === ''
+            ? l.error
+            : options.errorMessage,
         tone: 'error',
         action:
           options.onRetry === undefined

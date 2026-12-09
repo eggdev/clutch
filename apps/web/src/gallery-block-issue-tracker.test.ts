@@ -1,5 +1,7 @@
 import { expect, test } from 'bun:test';
 
+import { sampleIssues } from '@repo/design-system/fixtures/issue-tracker';
+import { BlockIssueTracker } from '@repo/design-system/ui/web/block-issue-tracker';
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
 import { TestClock } from 'effect/testing';
@@ -56,5 +58,36 @@ test('web issue tracker shows loading, an error that retries, and empty', () =>
       yield* TestHost.settle;
       expect(play.root.text()).not.toContain('Could not load the issues.');
       expect(Locator.all(play.root.container, HtmlLocator.role('table')).length).toBe(3);
+    }),
+  ));
+
+const Failed = Html.component({
+  name: 'BlockIssueTrackerFailedTest',
+  model: Schema.Struct({ retries: Schema.Number }),
+  message: UiSchema.TaggedEnum({ Retried: {} }),
+}).make({
+  init: () => ({ retries: 0 }),
+  update: { Retried: ($) => $.evolve({ retries: $.model.retries + 1 }) },
+  view: (h, model) =>
+    h.div.children(
+      BlockIssueTracker(h, {
+        label: 'Cycle 24 issues',
+        issues: sampleIssues,
+        emptyMessage: 'No issues in this cycle yet.',
+        status: 'error',
+        onRetry: { _tag: 'Retried' },
+      }),
+      h.p.children(`Retries: ${model.retries}`),
+    ),
+});
+
+test('web issue tracker names a load error with no message and retries it', () =>
+  run(
+    Effect.gen(function* () {
+      const play = yield* HtmlPlay.make(Failed, {});
+      yield* play.expect(HtmlLocator.role('alert')).toExist();
+      expect(play.root.text()).toContain('The issues could not load.');
+      yield* play.click(HtmlLocator.role('button', { name: 'Try again' }));
+      expect(play.root.text()).toContain('Retries: 1');
     }),
   ));

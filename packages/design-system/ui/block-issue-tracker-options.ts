@@ -23,6 +23,7 @@ export const blockIssueTrackerLabels = {
   assignee: 'Assigned to {name}',
   unassigned: 'Unassigned',
   loading: 'Loading issues',
+  error: 'The issues could not load.',
   retry: 'Try again',
 };
 export type BlockIssueTrackerLabels = {
@@ -41,6 +42,7 @@ export type BlockIssueTrackerOptions<M> = {
   readonly emptyMessage: string;
   /** Default `ready`. `loading` draws skeleton rows, `error` the message with a retry. */
   readonly status?: BlockStatus | undefined;
+  /** What went wrong and what to do, in the user's words. Default: `labels.error`. */
   readonly errorMessage?: string | undefined;
   readonly onRetry?: M | undefined;
   /** The user opened an issue. Without it the titles are plain text. */
