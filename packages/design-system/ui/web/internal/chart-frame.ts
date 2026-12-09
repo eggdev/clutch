@@ -65,7 +65,11 @@ function body<M, R>(
         .children(
           Alert(h, { variant: 'destructive', icon: TriangleAlert, title: frame.errorText }),
           options.onRetry !== undefined &&
-            Button(h, { label: frame.labels.retry, onPress: options.onRetry }),
+            Button(h, {
+              label: frame.labels.retry,
+              variant: 'secondary',
+              onPress: options.onRetry,
+            }),
         );
     }
     case 'empty': {
