@@ -29,6 +29,10 @@ export type BlockBudgetVarianceLabels = BlockStatusLabels & {
   readonly under: string;
   readonly overBudget: string;
   readonly underBudget: string;
+  /** In place of a share when spend matches the budget. */
+  readonly onBudget: string;
+  /** In place of a share when a line has spend and no budget. */
+  readonly noBudget: string;
   /** After a team's name, for its list of lines. */
   readonly lines: string;
 };
@@ -41,6 +45,8 @@ export const budgetVarianceLabels: BlockBudgetVarianceLabels = {
   under: 'under',
   overBudget: 'over budget',
   underBudget: 'under budget',
+  onBudget: 'on budget',
+  noBudget: 'no budget',
   lines: 'lines',
 };
 

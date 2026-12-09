@@ -41,7 +41,7 @@ const Live = Native.component({ ...spend.spec, reads: nativeThemeReads }).make({
       key: 'budget-variance',
       ...options(teamsFor(period), period),
       status: loadStatus(model.data.status),
-      errorMessage: 'The ledger did not answer. Your figures are safe.',
+      errorMessage: 'Could not load the spend. Try again.',
       onPeriodChange: (view) => spend.ask(LoadIntent.Changed({ view })),
       onRetry: () => spend.ask(LoadIntent.Retried()),
     });
