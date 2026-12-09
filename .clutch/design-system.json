@@ -4884,6 +4884,12 @@
     "packages/design-system/ui/block-cohort-retention": [
       { "component": "BlockCohortRetention", "instead": [] }
     ],
+    "packages/design-system/ui/block-connected-scatter": [
+      {
+        "component": "BlockConnectedScatter",
+        "instead": ["A line chart or a KPI tile with a sparkline."]
+      }
+    ],
     "packages/design-system/ui/block-horizon-chart": [
       { "component": "BlockHorizonChart", "instead": [] }
     ],

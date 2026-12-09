@@ -427,11 +427,6 @@
         "packages/design-system/ui/block-choropleth-explorer.meta.ts": 1
       }
     },
-    "packages/design-system/ui/web/block-connected-scatter.ts": {
-      "design-system/missing-meta": {
-        "packages/design-system/ui/block-connected-scatter.meta.ts": 1
-      }
-    },
     "packages/design-system/ui/web/block-credit-topup.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/block-credit-topup.meta.ts": 1 }
     },
@@ -1289,22 +1284,6 @@
         "blockChoroplethExplorerWeb.tip.paddingBlock `6px`": 1,
         "blockChoroplethExplorerWeb.tip.transform `translate(-50%, calc(-100% - 10px))`": 1,
         "blockChoroplethExplorerWeb.tip.width `108px`": 1
-      }
-    },
-    "packages/design-system/ui/web/internal/block-connected-scatter.stylex.ts": {
-      "design-system/stylex-tokens": {
-        "blockConnectedScatterWeb.body.gridTemplateColumns `1fr 288px`": 1,
-        "blockConnectedScatterWeb.dotCurrent.height `14px`": 1,
-        "blockConnectedScatterWeb.dotCurrent.width `14px`": 1,
-        "blockConnectedScatterWeb.dotFuture.height `6px`": 1,
-        "blockConnectedScatterWeb.dotFuture.width `6px`": 1,
-        "blockConnectedScatterWeb.labelPill.backgroundColor `color-mix(in oklch, var(--bg) 80%, transparent)`": 1,
-        "blockConnectedScatterWeb.labelPill.borderRadius `4px`": 1,
-        "blockConnectedScatterWeb.playBtn.width `96px`": 1,
-        "blockConnectedScatterWeb.plot.height `382px`": 1,
-        "blockConnectedScatterWeb.statValue.letterSpacing `-0.02em`": 1,
-        "blockConnectedScatterWeb.yAxis.height `382px`": 1,
-        "blockConnectedScatterWeb.yTick.lineHeight `1`": 1
       }
     },
     "packages/design-system/ui/web/internal/block-credit-topup.stylex.ts": {
