@@ -105,6 +105,10 @@ test('a popover with an arrow draws it on the edge that faces the trigger', () =
     }),
   ));
 
+/** The class of the first icon inside a node. */
+const iconClass = (node: Locator.Node) =>
+  Locator.elements(node).find((el) => el.tag === 'svg')?.attrs?.['class'];
+
 test('a button speaks its loading label and the result of its last action', () =>
   run(
     Effect.gen(function* () {
@@ -113,10 +117,16 @@ test('a button speaks its loading label and the result of its last action', () =
       expect(saving.attrs?.['aria-busy']).toBe('true');
       yield* play.expect(button('Saving draft…')).toBeDisabled();
       yield* play.expect(button('Draft saved')).toExist();
-      yield* play.expect(button('Not saved, retry')).toExist();
+      yield* play.expect(button('Retry save')).toExist();
       const live = Locator.all(play.root.container, Locator.attr('aria-live', 'polite')).map(
         (node) => Locator.textOf(node),
       );
-      expect(live).toEqual(['Saving', 'Saving draft…', 'Draft saved', 'Not saved, retry']);
+      expect(live).toEqual(['Saving', 'Saving draft…', 'Draft saved', 'Retry save']);
+      // A failure adds the error color to the border and the icon; a success keeps the variant's.
+      const saved = play.root.get(button('Draft saved'));
+      const failed = play.root.get(button('Retry save'));
+      expect(failed.attrs?.['class']).not.toBe(saved.attrs?.['class']);
+      expect(iconClass(saved)).toBeUndefined();
+      expect(iconClass(failed)).toBeDefined();
     }),
   ));
