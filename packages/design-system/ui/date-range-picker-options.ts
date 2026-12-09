@@ -24,7 +24,7 @@ export const dateRangePickerLabels: DateRangePickerLabels = {
 /** A button that opens a range calendar, with optional presets, in a popover (web) or a modal (native). */
 export type DateRangePickerOptions<M> = {
   readonly key?: string | undefined;
-  /** What the range is for, such as "Report period". The trigger's accessible name starts with it. */
+  /** What the range is for, such as "Report period". It shows above the trigger, and the trigger's accessible name starts with it. */
   readonly label: string;
   /** The current day. The caller passes it in, so a view never reads the clock. */
   readonly today: Date;

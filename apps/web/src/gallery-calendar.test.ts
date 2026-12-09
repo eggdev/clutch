@@ -185,6 +185,12 @@ test('web date range picker picks a range by two days or a preset, and clears it
   run(
     Effect.gen(function* () {
       const play = yield* HtmlPlay.make(routeOf('date-range-picker'), {});
+      // Each picker shows its label above the trigger, and the label names the trigger.
+      const label = play.root.get(Locator.text('Report period', { exact: true }));
+      expect(label.tag).toBe('label');
+      const trigger = play.root.all(Locator.attr('id', String(label.attrs?.['for'])));
+      expect(trigger.map((node) => node.tag)).toEqual(['button']);
+      expect(play.root.text()).toContain('Billing period');
       yield* play.click(Locator.text('Pick a date range', { exact: true }));
       yield* play.click(day('2026-12-07', 'range'));
       yield* play.click(day('2026-12-10', 'range'));

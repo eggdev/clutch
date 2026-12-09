@@ -15,8 +15,10 @@ import {
 import { Button } from '@repo/design-system/ui/native/button';
 import { Calendar } from '@repo/design-system/ui/native/calendar';
 import { Icon } from '@repo/design-system/ui/native/icon';
+import { Label } from '@repo/design-system/ui/native/label';
 import { button } from '@repo/design-system/ui/native/styles/button';
 import { datePicker } from '@repo/design-system/ui/native/styles/date-picker';
+import { field } from '@repo/design-system/ui/native/styles/field';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Calendar as CalendarIcon } from 'lucide';
@@ -32,8 +34,12 @@ const Control = Native.component({ ...dateRangePickerSpec, reads: nativeThemeRea
     const range = shownRange(h.props, model);
     const label = formatDateRange(range, locale, labels);
     const trigger = disabled ? h.view : Pressable(h, { onPress: Message.SetOpen({ open: true }) });
-    return h.view.children(
+    const id = h.id('date-range-picker');
+    // The label shows above the trigger, as a form field's does.
+    return h.view.style(field(theme).item.view).children(
+      Label(h, { htmlFor: id, disabled }).children(h.props.label),
       trigger
+        .prop('nativeID', id)
         .prop('accessible', true)
         .prop('accessibilityRole', 'button')
         .prop('accessibilityLabel', `${h.props.label}, ${label}`)

@@ -129,6 +129,9 @@ test('native date range picker picks a range by two days or a preset', async () 
     Effect.gen(function* () {
       const play = yield* Play.make(root('date-range-picker'), {});
       yield* TestHost.settle;
+      // Each picker shows its label above the trigger.
+      yield* play.expect(Locator.text('Report period')).toExist();
+      yield* play.expect(Locator.text('Billing period')).toExist();
       yield* play.fire(labelled('Report period, Pick a date range'), 'press');
       yield* play.fire(labelled('Monday, December 7th, 2026'), 'press');
       yield* play.fire(labelled('Thursday, December 10th, 2026'), 'press');

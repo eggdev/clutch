@@ -19,7 +19,7 @@ Every date control takes `today` from the caller. Because: a view never reads th
 
 ## DatePicker and DateRangePicker
 
-A button that names the chosen date and opens a calendar, in a popover on web and a modal on native. `DateRangePicker` takes a required `label`, such as "Report period", which starts the trigger's accessible name.
+A button that names the chosen date and opens a calendar, in a popover on web and a modal on native. `DateRangePicker` takes a required `label`, such as "Report period". It shows above the trigger, as a field's label does, and starts the trigger's accessible name.
 
 - `value` with `onChange` is controlled: the caller stores each pick. `value` alone seeds the picker's own.
 - `DateRangePicker` takes `presets`, each `{ label, range: { from, to } }`, in a row above the calendar. The caller builds them from `today`.
