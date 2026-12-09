@@ -1,5 +1,6 @@
+import { fill } from '@repo/design-system/ui/block-analytics';
 import type { MeasureId, RowNode } from '@repo/design-system/ui/block-pivot-builder-data';
-import { FIELD_INFO } from '@repo/design-system/ui/block-pivot-builder-data';
+import type { BlockPivotBuilderLabels } from '@repo/design-system/ui/block-pivot-builder-options';
 import { BlockPivotBuilderMessage as Message } from '@repo/design-system/ui/block-pivot-builder-state';
 import { Button } from '@repo/design-system/ui/web/button';
 import { Icon } from '@repo/design-system/ui/web/icon';
@@ -30,6 +31,8 @@ type TableViewData = {
   ) => number;
   readonly formatMeasure: (m: MeasureId, n: number) => string;
   readonly shadeRatio: (m: MeasureId, n: number) => number;
+  readonly labels: BlockPivotBuilderLabels;
+  readonly labelOf: (field: string) => string;
 };
 
 export function renderPivotTableWeb(
@@ -44,16 +47,12 @@ export function renderPivotTableWeb(
       .children(
         h.p
           .class(css(web.emptyText))
-          .children(
-            data.values.length === 0
-              ? 'Drag a field into a box, or open its menu to place it.'
-              : 'Nothing to show.',
-          ),
+          .children(data.values.length === 0 ? data.labels.hint : data.labels.nothing),
         Button(h, {
           variant: 'outline',
           size: 'sm',
           onPress: Message.Restored(),
-        }).children('Restore the table'),
+        }).children(data.labels.restore),
       );
   }
 
@@ -63,7 +62,7 @@ export function renderPivotTableWeb(
       return td
         .attr(
           'style',
-          `background:color-mix(in oklch, oklch(0.62 0.12 250) ${shadePct}%, transparent)`,
+          `background:color-mix(in oklch, var(--data-1-fill) ${shadePct}%, transparent)`,
         )
         .children(text);
     }
@@ -137,7 +136,7 @@ export function renderPivotTableWeb(
       scope: 'colgroup',
     })
     .class(css(web.thGroup))
-    .children('Total');
+    .children(data.labels.total);
 
   const h0Cells = [cornerCell, ...(data.hasColumns ? groupHeaders(0) : []), totalCell];
   const subRows = Array.from({ length: Math.max(data.colDimsCount - 1, 0) }, (_, l) =>
@@ -152,7 +151,7 @@ export function renderPivotTableWeb(
             .key(`m-${ci}-${m}`)
             .attr('scope', 'col')
             .class(css(web.thMeasure))
-            .children(FIELD_INFO[m].label),
+            .children(data.labelOf(m)),
         ),
       ),
     );
@@ -187,7 +186,9 @@ export function renderPivotTableWeb(
               h.button
                 .attrs({
                   type: 'button',
-                  'aria-label': `${isFolded ? 'Unfold' : 'Fold'} ${node.label}`,
+                  'aria-label': fill(isFolded ? data.labels.unfold : data.labels.fold, {
+                    name: node.label,
+                  }),
                   'aria-expanded': isFolded ? 'false' : 'true',
                 })
                 .class(css(web.foldBtn, blockChromeWeb.interactive, blockChromeWeb.hoverInk))

@@ -4938,6 +4938,12 @@
     "packages/design-system/ui/block-mrr-waterfall": [
       { "component": "BlockMrrWaterfall", "instead": [] }
     ],
+    "packages/design-system/ui/block-pivot-builder": [
+      {
+        "component": "BlockPivotBuilder",
+        "instead": ["A data table with the totals already grouped."]
+      }
+    ],
     "packages/design-system/ui/block-range-picker": [
       { "component": "BlockRangePicker", "instead": [] }
     ],
