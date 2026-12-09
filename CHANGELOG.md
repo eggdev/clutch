@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.25.0 (2026-12-09)
+
+### Features
+
+- feat(design-system): SidebarItem links, Slider track and Skeleton sizes
+
 ## 2.24.2 (2026-12-09)
 
 ### Fixes and maintenance
