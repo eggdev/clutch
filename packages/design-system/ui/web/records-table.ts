@@ -1,5 +1,5 @@
 import { fillLabel } from '@repo/design-system/ui/labels';
-import { recordsTableLabels } from '@repo/design-system/ui/records-table-options';
+import { recordsTableWords } from '@repo/design-system/ui/records-table-options';
 import type {
   RecordsTableOptions,
   RecordStrength,
@@ -26,7 +26,7 @@ const isFilter = (value: string): value is RecordStrength | 'all' =>
  * records, the search, the filter and the selection.
  */
 export const RecordsTable = <M>(h: Html.H<M>, options: RecordsTableOptions<M>) => {
-  const labels = { ...recordsTableLabels, ...options.labels };
+  const labels = recordsTableWords(options);
   const selected = options.selected ?? [];
   const filter = options.filter ?? 'all';
   const columns = [

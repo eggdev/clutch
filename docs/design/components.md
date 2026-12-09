@@ -24,6 +24,7 @@ Live samples are at `/gallery` in development.
 | On or off, applied at once             | `Switch`                                    | [forms](./forms.md)                   |
 | On or off, saved with the form         | `Checkbox`                                  | [forms](./forms.md)                   |
 | Filter chips over one list             | `ToggleGroup`, `variant: 'pill'`            | [forms](./forms.md)                   |
+| Rules that narrow a long list          | `FilterBuilder`                             | [schedules](./schedules.md)           |
 | A day in a form                        | `DatePicker`                                | [dates](./dates.md)                   |
 | A span of days                         | `DateRangePicker`                           | [dates](./dates.md)                   |
 | A time of day                          | `TimePicker`                                | [dates](./dates.md)                   |
