@@ -1,5 +1,6 @@
 import * as Native from '@effect/ui-native/Native';
 import {
+  otpSampleCode,
   otpSampleLines,
   otpSampleMessage,
   otpSampleSpec,
@@ -100,6 +101,13 @@ const Demo = Native.component({ ...otpSampleSpec, reads: nativeThemeReads }).mak
         disabled: true,
         attrs: { 'aria-label': 'Locked code' },
         view: (otp) => slots(otp, 0, 4),
+      }),
+      InputOTP(h, {
+        key: 'checking',
+        maxLength: 6,
+        value: otpSampleCode,
+        label: 'Code under check',
+        pending: true,
       }),
       InputOTP(h, {
         key: 'digits',
