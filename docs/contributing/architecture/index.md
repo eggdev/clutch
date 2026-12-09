@@ -138,6 +138,8 @@ feature folder with other parts. The
   check for each one
 - [Styling](./styling.md): the token roles, the theme, the platforms and the
   styling checks
+- [Component contract](./component-contract.md): data in, events out, sample
+  data in fixtures, and the gallery simulator that answers each event
 - [Factory tree](./factory-tree.md): the agent, automation, runner, scorer
   and model files, and `check-factory`, which rejects a bad tree
 
