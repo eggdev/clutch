@@ -1,19 +1,14 @@
-import {
-  DASHBOARD_BLUE,
-  DASHBOARD_MUTED_LINE,
-  linePath,
-} from '@repo/design-system/ui/block-metrics-dashboard-data';
+import { linePath } from '@repo/design-system/ui/block-metrics-dashboard-data';
 import { dotPath } from '@repo/design-system/ui/chart-traces';
-import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
 import { chartPath, chartSurface } from '@repo/design-system/ui/native/internal/chart-svg';
 
-export function dashboardSparklineSvg(series: ReadonlyArray<number>, active: boolean) {
+/** `color` is the theme color of the line: the series ink when picked, muted otherwise. */
+export function dashboardSparklineSvg(series: ReadonlyArray<number>, color: string) {
   const w = 72;
   const h = 28;
   const lo = Math.min(...series);
   const hi = Math.max(...series);
   const { stroke } = linePath(series, lo, hi, w, h);
-  const strokeHex = nativeColor(active ? DASHBOARD_BLUE : DASHBOARD_MUTED_LINE);
 
   return chartSurface
     .style({ width: w, height: h })
@@ -26,7 +21,7 @@ export function dashboardSparklineSvg(series: ReadonlyArray<number>, active: boo
         .key('spark')
         .prop('d', stroke)
         .prop('fill', 'none')
-        .prop('stroke', strokeHex)
+        .prop('stroke', color)
         .prop('strokeWidth', 1.5),
     );
 }
@@ -43,6 +38,10 @@ export function dashboardTrendSvg(args: {
   readonly lineColor: string;
   readonly fgColor: string;
   readonly surfaceColor: string;
+  /** The series' fill and line, and the period before's line: theme roles. */
+  readonly fill: string;
+  readonly ink: string;
+  readonly muted: string;
 }) {
   const w = Math.max(120, args.width);
   const h = Math.max(120, args.height);
@@ -50,8 +49,6 @@ export function dashboardTrendSvg(args: {
   const bef = args.compare
     ? linePath(args.before, args.domainLow, args.domainHigh, w, h)
     : undefined;
-  const blueHex = nativeColor(DASHBOARD_BLUE);
-  const mutedHex = nativeColor(DASHBOARD_MUTED_LINE);
   const gridPath = [0, 0.333, 0.667, 1]
     .map((f) => `M0,${(f * h).toFixed(1)} H${w.toFixed(1)}`)
     .join(' ');
@@ -78,15 +75,15 @@ export function dashboardTrendSvg(args: {
             .key('before')
             .prop('d', bef.stroke)
             .prop('fill', 'none')
-            .prop('stroke', mutedHex)
+            .prop('stroke', args.muted)
             .prop('strokeWidth', 1.5)
             .prop('strokeDasharray', [4, 4]),
-      chartPath.key('fill').prop('d', cur.fill).prop('fill', blueHex).prop('fillOpacity', 0.16),
+      chartPath.key('fill').prop('d', cur.fill).prop('fill', args.fill).prop('fillOpacity', 0.16),
       chartPath
         .key('stroke')
         .prop('d', cur.stroke)
         .prop('fill', 'none')
-        .prop('stroke', blueHex)
+        .prop('stroke', args.ink)
         .prop('strokeWidth', 2),
       args.chartAt >= 0 && activeVal !== undefined
         ? chartPath
@@ -111,7 +108,7 @@ export function dashboardTrendSvg(args: {
                 active: true,
               }),
             )
-            .prop('fill', blueHex)
+            .prop('fill', args.ink)
             .prop('stroke', args.surfaceColor)
             .prop('strokeWidth', 2)
         : undefined,

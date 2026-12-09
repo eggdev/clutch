@@ -557,11 +557,6 @@
     "packages/design-system/ui/web/block-metric-explorer.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/block-metric-explorer.meta.ts": 1 }
     },
-    "packages/design-system/ui/web/block-metrics-dashboard.ts": {
-      "design-system/missing-meta": {
-        "packages/design-system/ui/block-metrics-dashboard.meta.ts": 1
-      }
-    },
     "packages/design-system/ui/web/block-model-arena.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/block-model-arena.meta.ts": 1 }
     },
@@ -2060,23 +2055,6 @@
         "blockMetricExplorerWeb.yAxis.top `6px`": 1,
         "blockMetricExplorerWeb.yAxis.width `44px`": 1,
         "blockMetricExplorerWeb.yLabel.right `8px`": 1
-      }
-    },
-    "packages/design-system/ui/web/internal/block-metrics-dashboard.stylex.ts": {
-      "design-system/stylex-tokens": {
-        "blockMetricsDashboardWeb.deltaBad.color `oklch(0.8 0.12 45)`": 1,
-        "blockMetricsDashboardWeb.deltaGood.color `oklch(0.8 0.13 152)`": 1,
-        "blockMetricsDashboardWeb.midGrid.gridTemplateColumns `272px 1fr`": 1,
-        "blockMetricsDashboardWeb.plotBox.height `280px`": 1,
-        "blockMetricsDashboardWeb.sparkWrap.height `32px`": 1,
-        "blockMetricsDashboardWeb.sparkWrap.width `80px`": 1,
-        "blockMetricsDashboardWeb.tileMark.backgroundColor `oklch(0.707 0.165 254.6)`": 1,
-        "blockMetricsDashboardWeb.tileMark.width `2px`": 1,
-        "blockMetricsDashboardWeb.tileValueRow.fontSize `24px`": 1,
-        "blockMetricsDashboardWeb.tileValueRow.gap `6px`": 1,
-        "blockMetricsDashboardWeb.tileValueRow.lineHeight `32px`": 1,
-        "blockMetricsDashboardWeb.yAxis.height `280px`": 1,
-        "blockMetricsDashboardWeb.yAxis.width `44px`": 1
       }
     },
     "packages/design-system/ui/web/internal/block-model-arena.stylex.ts": {
