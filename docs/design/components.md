@@ -43,6 +43,7 @@ Live samples are at `/gallery` in development.
 | Rows that open on press                | `ItemList` + `Item`                         | [lists and tables](./data-display.md) |
 | Rows compared in columns               | `DataTable`                                 | [tables](./tables.md)                 |
 | Rows filtered by status                | `FilterTable`                               | [tables](./tables.md)                 |
+| Companies with a strength filter       | `RecordsTable`                              | [tables](./tables.md)                 |
 | A status label                         | `Badge`                                     | [lists and tables](./data-display.md) |
 | A count beside a title                 | Caption text with `tabular-nums`            | [lists and tables](./data-display.md) |
 | A metric                               | `StatCard`                                  | [lists and tables](./data-display.md) |

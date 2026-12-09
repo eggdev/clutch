@@ -1,6 +1,6 @@
 # Tables
 
-Source of truth: [data-table-options.ts](../../packages/design-system/ui/data-table-options.ts), [filter-table-options.ts](../../packages/design-system/ui/filter-table-options.ts), [data-grid-options.ts](../../packages/design-system/ui/data-grid-options.ts) and [table.ts](../../packages/design-system/ui/web/table.ts).
+Source of truth: [data-table-options.ts](../../packages/design-system/ui/data-table-options.ts), [filter-table-options.ts](../../packages/design-system/ui/filter-table-options.ts), [data-grid-options.ts](../../packages/design-system/ui/data-grid-options.ts), [records-table-options.ts](../../packages/design-system/ui/records-table-options.ts) and [table.ts](../../packages/design-system/ui/web/table.ts).
 
 ## Choose the table
 
@@ -11,6 +11,8 @@ Rows with one status each, filtered by status chips and a search?
  └── FilterTable
 Paged by the server, with number or currency columns?
  └── DataGrid
+Companies with tags, a connection strength and bulk actions?
+ └── RecordsTable
 Static rows with custom cells?
  └── Table parts
 ```
@@ -41,6 +43,12 @@ Incorrect: a table built from `div` rows with `flex` columns. A screen reader ca
 
 `columns` (`{ id, label, grow }`), `rows` (`{ id, cells, status }`) and `statuses` (`{ id, label, tone }`), with `tone` `neutral`, `info`, `success` or `warning`.
 Each status becomes a filter chip with a colored dot, after All, and each row shows its status as a pill. `defaultFilter` picks the first chip. `onFilterChange` and `onSearchChange` report each change. The status column sizes to its pill. An empty body says whether there are no rows yet, none with the chosen status, or none for the search.
+
+## RecordsTable
+
+A CRM grid of companies. `records` holds `{ id, name, tags, last, strength, website }`, with `strength` `strong`, `weak`, `veryweak` or `none`.
+The caller owns the search, the strength filter and the selection. It passes `search`, `filter` (a strength or `'all'`) and `selected` (row ids), and hears `onSearch`, `onFilter` and `onSelect`.
+`onBulkAction` adds an Actions button for the selected rows. Without it, the table draws no button. `status`, `errorMessage` and `onRetry` work as in the other tables.
 
 ## DataGrid and Table parts
 
