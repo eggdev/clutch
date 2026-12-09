@@ -25,4 +25,6 @@ export type FileInputOptions<M, F extends PickedFile = PickedFile> = {
    * files. Left out, native asks the `DeviceFilePicker` the application provides.
    */
   readonly pickFiles?: (() => Promise<ReadonlyArray<F>>) | undefined;
+  /** The generic words, in English by default: the drop area's prompt (`Click to upload or drag and drop`, native `Tap to upload`). */
+  readonly labels?: { readonly prompt?: string | undefined } | undefined;
 };

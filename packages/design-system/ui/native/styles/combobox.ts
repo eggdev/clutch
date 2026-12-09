@@ -9,6 +9,7 @@ export const combobox = (t: NativePalette) =>
       view: { width: nativeMetrics.spacing * 50, justifyContent: 'space-between' },
       text: {},
     },
+    disabled: { view: { backgroundColor: t.press }, text: { color: t.fgMuted } },
     positioner: { view: { zIndex: 50 }, text: {} },
     box: {
       view: {
