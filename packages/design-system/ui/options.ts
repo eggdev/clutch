@@ -1,4 +1,5 @@
 import type { CompoundTabsOptions } from '@repo/design-system/ui/tabs-options';
+import type { TextAreaFieldOptions } from '@repo/design-system/ui/text-area-options';
 /** The semantic tone of an inline status element such as a Badge or Alert. */
 export type Tone = 'neutral' | 'accent' | 'danger';
 
@@ -51,15 +52,8 @@ export type TextFieldOptions<M> = {
   readonly disabled?: boolean;
 };
 
-export type TextAreaOptions<M> = {
-  readonly label: string;
-  readonly value: string;
-  readonly onUpdate: (value: string) => M;
-  readonly placeholder?: string;
-  readonly rows?: number;
-  readonly maxLength?: number;
-  readonly disabled?: boolean;
-};
+/** The options of `TextArea`, declared with its count helper in text-area-options.ts. */
+export type TextAreaOptions<M> = TextAreaFieldOptions<M>;
 
 export type CheckboxOptions<M> = {
   readonly key?: string;
