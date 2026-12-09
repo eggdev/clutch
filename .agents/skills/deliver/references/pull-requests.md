@@ -183,7 +183,7 @@ section, so the direction comes before the code. Write one of these lines:
 - `Proposal: docs/design/proposals/<slug>.md`, for the PR that opens,
   iterates or adopts a proposal. It changes that record, which stays
   `proposed` or becomes `adopted`. Each visible file that it changes sits in
-  the folder of the record's `prototype`.
+  the folder of the record's `prototype`, which is a `proposals/` folder.
 - `routine: <reason>`, for a routine change, such as
   `routine: copy fix inside the adopted settings spec`.
 

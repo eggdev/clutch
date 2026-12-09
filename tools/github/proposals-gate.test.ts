@@ -143,6 +143,22 @@ test('a proposal PR passes: it changes its record, which stays proposed or becom
   expect(
     proposalsDecision('enforce', { ...pr, visible: prototype, body, changesRecord: true }).refuse,
   ).toContain(`it names ${file}, which it deletes.`);
+  // A prototype outside a proposals/ folder frees no files: at the root, or among a feature's screens.
+  for (const elsewhere of ['notes-list.ts', 'features/notes/web/notes-list.ts']) {
+    const head = parseProposal(
+      file,
+      `---\ntitle: Notes\nstatus: proposed\ndate: 2026-12-01\nprototype: ${elsewhere}\ndirections: [today, a, b]\n---\n`,
+    );
+    expect(
+      proposalsDecision('enforce', {
+        ...pr,
+        visible: ['features/notes/web/notes-list.ts'],
+        body,
+        head,
+        changesRecord: true,
+      }).refuse,
+    ).toContain(`its prototype ${elsewhere} sits in no proposals/ folder.`);
+  }
 });
 test('a PR with no direction is refused under enforce with the fix, and noticed under observe', () => {
   const refused = proposalsDecision('enforce', { ...pr, body: intent('') });

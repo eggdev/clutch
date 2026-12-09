@@ -145,15 +145,15 @@ function proposalProblem(
   if (head.status !== 'proposed' && head.status !== 'adopted') {
     return `it names ${file} as a proposal, and the record is ${head.status ?? 'missing a status'} at the head. A proposal PR leaves it proposed or adopted.`;
   }
-  const folder = head.prototype
-    ? `${head.prototype.slice(0, head.prototype.lastIndexOf('/') + 1)}`
-    : undefined;
-  const outside = pr.visible.filter(
-    (visible) => folder === undefined || !visible.startsWith(folder),
-  );
+  // Only a folder named proposals/ counts, so a prototype at the root or in a feature's screens frees nothing.
+  const folder = head.prototype?.slice(0, head.prototype.lastIndexOf('/') + 1);
+  if (!folder || !/(?:^|\/)proposals\/$/u.test(folder)) {
+    return `it names ${file} as a proposal, and its prototype ${head.prototype ?? '(none)'} sits in no proposals/ folder. Put the prototype in a development-only proposals/ folder, as the design-proposal skill says.`;
+  }
+  const outside = pr.visible.filter((visible) => !visible.startsWith(folder));
   return outside.length === 0
     ? null
-    : `it names ${file} as a proposal, and changes visible files outside its prototype folder ${folder ?? '(no prototype)'}: ${outside.slice(0, 3).join(', ')}. Build product screens in a PR that names the adopted direction, or give a routine reason.`;
+    : `it names ${file} as a proposal, and changes visible files outside its prototype folder ${folder}: ${outside.slice(0, 3).join(', ')}. Build product screens in a PR that names the adopted direction, or give a routine reason.`;
 }
 
 /**
