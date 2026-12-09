@@ -80,6 +80,7 @@ export default defineConfig({
     { name: 'repo-features', specifier: './tools/lint/feature-policy.mjs' },
     { name: 'repo-determinism', specifier: './tools/lint/determinism-policy.mjs' },
     { name: 'repo-layout', specifier: './tools/lint/layout-policy.mjs' },
+    { name: 'repo-ui', specifier: './tools/lint/ui-mistakes-policy.mjs' },
   ],
   rules: {
     // Function declarations read as the module's API and hoist. Arrow
@@ -202,6 +203,23 @@ export default defineConfig({
           'error',
           { shell: ['apps/web/src/app.ts', 'apps/native/src/app.ts'] },
         ],
+      },
+    },
+    {
+      // The common UI mistakes that a machine can see, in product screens.
+      // The design system and tests are exempt. See
+      // docs/contributing/setup/lint-rules.md#common-ui-mistakes.
+      files: [
+        '**/apps/web/**/*.{ts,tsx}',
+        '**/apps/native/**/*.{ts,tsx}',
+        '**/features/**/*.{ts,tsx}',
+      ],
+      rules: {
+        'repo-ui/no-loading-text': 'error',
+        'repo-ui/placeholder-label': 'error',
+        'repo-ui/icon-button-name': 'error',
+        'repo-ui/control-label': 'error',
+        'repo-ui/vague-action-label': 'error',
       },
     },
     {
@@ -333,6 +351,7 @@ export default defineConfig({
         'tools/lint/feature-policy.mjs',
         'tools/lint/determinism-policy.mjs',
         'tools/lint/layout-policy.mjs',
+        'tools/lint/ui-mistakes-policy.mjs',
       ],
       rules: { 'import/no-default-export': 'off' },
     },

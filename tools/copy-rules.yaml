@@ -50,3 +50,9 @@ rules:
     whole: true
     reason: It gives no detail, so the person cannot tell what failed or what to do.
     use_instead: Say what failed and the next step, such as "The note did not save. Try again."
+  - phrase: simply
+    reason: It calls a step easy, which makes a person who finds it hard feel slow, and adds a word to read.
+    use_instead: Drop the word and state the step, such as "Paste the link".
+  - phrase: easily
+    reason: It promises ease the screen has to prove, and adds a word to read.
+    use_instead: Drop the word and state what the person can do.

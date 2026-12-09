@@ -128,6 +128,10 @@ These terms come from the
 | Device pool        | The shared iOS simulators and Android emulators of the owner's machines. A session leases one with T3 Code's `device_open`.                         | simulator farm                           |
 | Build machine      | The Mac with Xcode that makes native builds over ssh. `~/.config/clutch/build-machine.json` names it.                                               | build server                             |
 | Native fingerprint | A hash of each input that goes into a native binary. `native:build` keeps one build of each fingerprint.                                            | build hash                               |
+| UX thesis          | `docs/design/ux.md`: how the product feels to use. It names the reference product, each screen's job, the honest states and the voice.              | experience doc, UX guide                 |
+| Product bar        | The bar a feature meets before it is done: each state designed and shown, plain copy. See [the product bar](../principles/product-bar.md).          | demo bar                                 |
+| Design proposal    | A record in `docs/design/proposals/` with today's screen and 2 or 3 directions. The owner adopts one before the build.                              | mockup (for this)                        |
+| Direction          | The line in a PR's Intent that names the adopted proposal it builds, the proposal itself, or `routine: <reason>`.                                   | design note                              |
 
 ## Words with one meaning only
 

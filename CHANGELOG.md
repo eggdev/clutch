@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.17.0 (2026-12-09)
+
+### Features
+
+- Lint the common UI mistakes that a machine can see in product code: loading as plain text, a placeholder as the only label, an icon button with no name, a switch named only by aria-label beside a title, and vague button labels. check-copy also rejects "simply" and "easily".
+
+## 2.16.0 (2026-12-09)
+
+### Features
+
+- Teach `clutch doctor` the product and UX capabilities: ux_thesis, product_bar, screens_evidence, verification_enforced, copy_check, proposals_gate and design_metadata. A `yaml` detect rule takes an `in` list of the values that pass.
+
 ## 2.15.0 (2026-12-09)
 
 ### Features
