@@ -566,7 +566,12 @@
     "@repo/design-system/ui/native/block-magic-link": {
       "module": "packages/design-system/ui/block-magic-link",
       "host": "native",
-      "components": { "BlockMagicLink": [] }
+      "components": {
+        "BlockMagicLink": [
+          { "prop": "pending", "values": ["email", "resend", "workAccount", "sso"] },
+          { "prop": "done", "values": [] }
+        ]
+      }
     },
     "@repo/design-system/ui/native/block-market-terminal": {
       "module": "packages/design-system/ui/block-market-terminal",
@@ -3094,7 +3099,12 @@
     "@repo/design-system/ui/web/block-magic-link": {
       "module": "packages/design-system/ui/block-magic-link",
       "host": "web",
-      "components": { "BlockMagicLink": [] }
+      "components": {
+        "BlockMagicLink": [
+          { "prop": "pending", "values": ["email", "resend", "workAccount", "sso"] },
+          { "prop": "done", "values": [] }
+        ]
+      }
     },
     "@repo/design-system/ui/web/block-market-terminal": {
       "module": "packages/design-system/ui/block-market-terminal",
@@ -5134,6 +5144,9 @@
       }
     ],
     "packages/design-system/ui/block-login": [{ "component": "BlockLogin", "instead": [] }],
+    "packages/design-system/ui/block-magic-link": [
+      { "component": "BlockMagicLink", "instead": [] }
+    ],
     "packages/design-system/ui/block-market-terminal": [
       {
         "component": "BlockMarketTerminal",
