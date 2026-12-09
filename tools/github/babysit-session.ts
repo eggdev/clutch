@@ -10,7 +10,7 @@ import { decisionsNow, ownerAsk, ownerEvidence, ownerLeft } from '@tools/github/
 import { readPr } from '@tools/github/babysit-read';
 import { branchPrefix } from '@tools/github/branch';
 import { defaultBranch, must, prWithBase, prWithHead } from '@tools/github/github';
-import { stackAbove, stackChain } from '@tools/github/stack';
+import { openBelow, stackAbove } from '@tools/github/stack';
 import type { Run } from '@tools/github/stack';
 import { ownerLogin } from '@tools/github/status';
 
@@ -134,16 +134,14 @@ async function babysitApply(
 
 /**
  * Each open PR of the stack that holds PR `number`, from the bottom up. A PR
- * with no stack is a stack of one. When a PR below has no open PR, the stack
- * starts at `number`.
+ * with no stack is a stack of one. The stack starts at the lowest open PR,
+ * even when that PR's base is the branch of a merged PR.
  */
 async function stackOf(run: Run, number: string) {
   const view = ['gh', 'pr', 'view', number, '--json', 'headRefName,baseRefName'];
   const pr = JSON.parse(await must(run, view)) as { headRefName: string; baseRefName: string };
   const trunk = await defaultBranch(run);
-  const below = await stackChain(pr.baseRefName, trunk, (head) => prWithHead(run, head)).catch(
-    () => [],
-  );
+  const { below } = await openBelow(pr.baseRefName, trunk, (head) => prWithHead(run, head));
   const above = await stackAbove(pr.headRefName, (head) => prWithBase(run, head));
   return [...below, Number(number), ...above];
 }

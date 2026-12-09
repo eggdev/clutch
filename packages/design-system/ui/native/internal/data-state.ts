@@ -26,3 +26,22 @@ export function dataError<M>(
         }),
   );
 }
+
+/** Placeholder rows in the shape of the content, named for a screen reader. */
+export function dataLoading<M>(
+  h: ThemedH<M>,
+  options: { readonly label: string; readonly rows: number },
+) {
+  const styles = dataState(h.reads.theme);
+  return h.view
+    .prop('accessible', true)
+    .prop('accessibilityRole', 'progressbar')
+    .prop('accessibilityLabel', options.label)
+    .prop('accessibilityState', { busy: true })
+    .style(styles.loading.view)
+    .children(
+      Array.from({ length: options.rows }, (_, index) =>
+        h.view.key(`row-${index}`).style(styles.bar.view),
+      ),
+    );
+}

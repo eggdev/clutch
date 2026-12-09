@@ -1,6 +1,6 @@
 import { Modal, Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import { formatLongDate, formatPPP } from '@repo/design-system/ui/date-picker-state';
+import { formatLongDate } from '@repo/design-system/ui/date-picker-state';
 import { Calendar } from '@repo/design-system/ui/native/calendar';
 import { Icon } from '@repo/design-system/ui/native/icon';
 import { button } from '@repo/design-system/ui/native/styles/button';
@@ -10,7 +10,7 @@ import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
 import { Calendar as CalendarIcon } from 'lucide';
 
-// Both native pickers: a button that opens a single-day calendar in a modal.
+// The native date picker: a button that opens a single-day calendar in a modal.
 // A tap on the scrim or the back request closes it; a pick keeps it open, as
 // the web popover does, and updates the button.
 
@@ -29,9 +29,8 @@ export const DatePickerControl = Native.component({
     today: DateSchema,
     value: Schema.UndefinedOr(DateSchema),
     placeholder: Schema.String,
+    locale: Schema.UndefinedOr(Schema.String),
     disabled: Schema.Boolean,
-    /** `date-picker`: the caller owns the day. `data-range-picker`: the picker keeps it. */
-    kind: Schema.Literals(['date-picker', 'data-range-picker']),
     /** The caller hears picks, so the calendar shows `value`, not its own selection. */
     controlled: Schema.Boolean,
   }),
@@ -45,15 +44,13 @@ export const DatePickerControl = Native.component({
     Picked: ($, { date }) => $.evolve({ date }).emit(events.Changed({ date })),
   },
   view: (h, model) => {
-    const { id, today, placeholder, disabled, kind, controlled } = h.props;
+    const { id, today, placeholder, disabled, controlled } = h.props;
     const { theme } = h.reads;
     const s = datePicker(theme);
     const b = button(theme);
-    const keeps = kind === 'data-range-picker';
-    const shown = keeps ? model.date : h.props.value;
-    const variant = keeps ? b.outline : b.secondary;
-    const format = keeps ? formatPPP : formatLongDate;
-    const label = shown === undefined ? placeholder : format(shown);
+    const shown = h.props.value;
+    const variant = b.secondary;
+    const label = shown === undefined ? placeholder : formatLongDate(shown, h.props.locale);
     const trigger = disabled ? h.view : Pressable(h, { onPress: message.SetOpen({ open: true }) });
     return h.view.children(
       trigger
@@ -66,7 +63,6 @@ export const DatePickerControl = Native.component({
           ...variant.view,
           ...b.regular.view,
           ...s.trigger.view,
-          ...(keeps ? s.rangeTrigger.view : {}),
           ...(disabled ? b.disabled.view : {}),
         })
         .children(
@@ -106,7 +102,7 @@ export const DatePickerControl = Native.component({
                       mode: 'single',
                       today,
                       selected: shown,
-                      ...(keeps || controlled
+                      ...(controlled
                         ? {
                             onSelect: (date) =>
                               message.Picked({ date: date instanceof Date ? date : undefined }),

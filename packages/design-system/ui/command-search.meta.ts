@@ -1,0 +1,8 @@
+import type { ComponentMeta } from '@repo/design-system/ui/component-meta';
+
+export const commandSearchMeta = {
+  component: 'CommandSearch',
+  whenNotToUse: [],
+  aliases: ['search palette'],
+  example: "CommandSearch(h, { key: 'default' })",
+} satisfies ComponentMeta;

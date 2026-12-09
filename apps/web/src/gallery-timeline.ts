@@ -11,6 +11,7 @@ export function galleryTimeline<M>(h: Html.H<M>) {
     timeline: () =>
       h.div.class(stylex.props(layout.root).className).children(
         Timeline(h, {
+          label: 'Order history',
           items: [
             {
               title: 'Order placed',

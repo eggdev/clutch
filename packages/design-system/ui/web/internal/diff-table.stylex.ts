@@ -1,47 +1,31 @@
-import { color } from '@repo/design-system/ui/tokens.stylex';
+import { color, space } from '@repo/design-system/ui/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
 
 const reduce = '@media (prefers-reduced-motion: reduce)';
 
-/** Web only: the table layout, the row hover, the tint fade and the added row that expands in. */
+/** Web only: the table layout, the hover and focus of a row, and the struck text of a removal. */
 export const diffTableWeb = stylex.create({
-  table: { width: '100%', tableLayout: 'fixed', borderCollapse: 'collapse', textAlign: 'start' },
-  nameColumn: { width: '34%' },
-  categoryColumn: { width: '30%' },
-  supplierColumn: { width: '36%' },
-  headRow: { borderBottomWidth: 1, borderBottomColor: color.line },
+  scroll: { overflowX: 'auto' },
+  table: { width: '100%', borderCollapse: 'collapse', textAlign: 'start' },
   row: {
-    borderBottomWidth: 1,
-    borderBottomColor: color.line,
-    backgroundColor: {
-      default: color.transparent,
-      ':hover': { default: null, '@media (hover: hover)': color.hover },
-    },
-    transitionProperty: 'background-color, color, opacity',
-    transitionDuration: { default: 'var(--speed-slow)', [reduce]: '0s' },
+    display: 'table-row',
+    cursor: 'pointer',
+    outlineStyle: 'none',
+    /** A table row grows to this, so a row is a 44px target on a touch screen. */
+    height: { default: null, '@media (pointer: coarse)': space[11] },
+    backgroundColor: { default: null, ':hover': color.hover },
+    boxShadow: { default: 'none', ':focus-visible': 'var(--shadow-ring)' },
+    transitionProperty: { default: 'background-color', [reduce]: 'none' },
+    transitionDuration: 'var(--speed-quick)',
   },
-  selectable: { cursor: 'pointer' },
-  button: { borderWidth: 0, cursor: 'pointer' },
-  tinted: { backgroundColor: color.errorTint },
+  cell: { display: 'table-cell', overflowWrap: 'anywhere', fontVariantNumeric: 'tabular-nums' },
   struck: { textDecorationLine: 'line-through', textDecorationColor: color.errorFg },
-  faded: { opacity: 0.55 },
-  nowrap: { whiteSpace: 'nowrap' },
-  flush: { padding: 0 },
-  reveal: {
-    display: 'grid',
-    gridTemplateRows: '0fr',
-    opacity: 0,
-    transitionProperty: 'grid-template-rows, opacity',
-    transitionDuration: { default: 'var(--speed-slow)', [reduce]: '0s' },
-    transitionTimingFunction: 'cubic-bezier(0.23, 1, 0.32, 1)',
-  },
-  revealed: { gridTemplateRows: '1fr', opacity: 1 },
-  clip: { overflow: 'hidden', minHeight: 0 },
-  addedGrid: {
-    display: 'grid',
-    gridTemplateColumns: '34% 30% 36%',
-    alignItems: 'center',
-    borderTopWidth: 1,
-    borderTopColor: color.line,
+  filter: {
+    cursor: 'pointer',
+    borderWidth: 0,
+    flexShrink: 0,
+    outlineStyle: 'none',
+    minHeight: { default: space[8], '@media (pointer: coarse)': space[11] },
+    boxShadow: { default: 'none', ':focus-visible': 'var(--shadow-ring-offset)' },
   },
 });

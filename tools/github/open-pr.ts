@@ -1,10 +1,9 @@
 import path from 'node:path';
 
 import { markBranchDone, recordForkPoint } from '@tools/github/branch';
-import { defaultBranch, must, prWithBase, prWithHead, setBody } from '@tools/github/github';
+import { defaultBranch, must, prWithHead, setBody } from '@tools/github/github';
 import { keepScreens, screensOnOpen } from '@tools/github/screens';
 import type { Camera } from '@tools/github/screens-capture';
-import { stackAbove, stackChain } from '@tools/github/stack';
 import type { Run } from '@tools/github/stack';
 import { linkPullRequest, stampTicket } from '@tools/github/ticket';
 import { recordVerification } from '@tools/github/verification-record';
@@ -14,7 +13,8 @@ import { bumpOf, changesetDir, changesetText, packageName } from '@tools/release
 
 /**
  * `bun run pr open`: opens the branch's PR ready for review, or replaces the
- * body of its open PR, and keeps a stacked PR in its linear GitHub stack. See
+ * body of its open PR. A PR on another open PR's branch joins a plain chain
+ * of bases, never a linked GitHub stack. See
  * .agents/skills/deliver/references/pull-requests.md#open-a-pull-request.
  */
 
@@ -59,6 +59,57 @@ async function ensureChangeset(
     '--',
     file,
   ]);
+}
+
+/**
+ * Refuses a base that a stack cannot take: a branch that no open PR has as its
+ * head, or one that another open PR already sits on. A stack is linear, so
+ * `pr merge` takes it from the bottom up and points each next PR at the
+ * default branch.
+ */
+async function checkStackBase(run: Run, pr: { branch: string; base: string; trunk: string }) {
+  const { branch, base, trunk } = pr;
+  if (!(await prWithHead(run, base))) {
+    throw new Error(
+      `No open PR has the head ${base}. Open that PR first, or pass --base ${trunk}.`,
+    );
+  }
+  const out = await must(run, [
+    'gh',
+    'pr',
+    'list',
+    '--state',
+    'open',
+    '--base',
+    base,
+    '--json',
+    'number,headRefName',
+  ]);
+  const other = (JSON.parse(out || '[]') as Array<{ number: number; headRefName: string }>).find(
+    (each) => each.headRefName !== branch,
+  );
+  if (other) {
+    throw new Error(
+      `#${other.number} already sits on ${base}. Two open PRs on one base make no linear stack: rebase this branch onto the top branch of that stack, and pass that branch as --base.`,
+    );
+  }
+}
+
+/**
+ * Replaces the body of the branch's open PR and keeps its screens. A branch
+ * rebased onto another one moves its PR there with an explicit `--base`.
+ */
+async function updatePr(
+  run: Run,
+  existing: { number: number; base: string },
+  update: { root: string; bodyFile: string; base: string | undefined },
+) {
+  const number = String(existing.number);
+  await keepScreens(run, number, path.resolve(update.root, update.bodyFile));
+  await setBody(run, number, update.bodyFile);
+  if (update.base !== undefined && existing.base !== update.base) {
+    await must(run, ['gh', 'pr', 'edit', number, '--base', update.base]);
+  }
 }
 
 /** Opens a new PR as the user, with their `gh` login. */
@@ -109,6 +160,12 @@ export async function open(
       `Switch to the branch for this PR. The current branch is ${branch || 'detached'}.`,
     );
   }
+  // The PR's link is known only once the PR exists, so a first open marks the issue done without it.
+  const existing = await prWithHead(run, branch);
+  // A sync keeps the PR's base, even one whose PR has merged since.
+  if (base !== trunk && existing?.base !== base) {
+    await checkStackBase(run, { branch, base, trunk });
+  }
   await recordVerification(run, root, {
     base,
     bodyFile,
@@ -117,8 +174,6 @@ export async function open(
   });
   const ticket = await stampTicket(run, branch, path.resolve(root, bodyFile));
   await ensureChangeset(run, tools.write, { root, base, branch, title });
-  // The PR's link is known only once the PR exists, so a first open marks the issue done without it.
-  const existing = await prWithHead(run, branch);
   // Before the push: a merge can come as soon as the checks pass, so the head must already say done.
   await markBranchDone(run, root, branch, existing?.url);
   // After the last commit, so the screens name the head that the push sends.
@@ -142,8 +197,7 @@ export async function open(
   }
   let opened = existing;
   if (existing) {
-    await keepScreens(run, String(existing.number), path.resolve(root, bodyFile));
-    await setBody(run, String(existing.number), bodyFile);
+    await updatePr(run, existing, { root, bodyFile, base: options.base });
   } else {
     opened = await createPr(run, { branch, base, title, bodyFile });
   }
@@ -151,20 +205,11 @@ export async function open(
     throw new Error(`GitHub has no open PR for ${branch} after the create.`);
   }
   await linkPullRequest(run, ticket, opened.url);
-  if (base === trunk) {
-    if (opened.isDraft) {
-      await must(run, ['gh', 'pr', 'ready', String(opened.number)]);
-    }
-  } else {
+  if (opened.isDraft) {
+    await must(run, ['gh', 'pr', 'ready', String(opened.number)]);
+  }
+  if (base !== trunk) {
     await recordForkPoint(run, branch, base);
-    const below = await stackChain(base, trunk, (head) => prWithHead(run, head));
-    // A PR in the middle keeps the PRs above it in the stack.
-    const above = await stackAbove(branch, (head) => prWithBase(run, head));
-    await must(
-      run,
-      ['gh', 'stack', 'link', ...[...below, opened.number, ...above].map(String), '--open'],
-      { inherit: true },
-    );
   }
   console.log(opened.url);
   return 0;

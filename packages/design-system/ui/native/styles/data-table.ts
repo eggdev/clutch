@@ -150,4 +150,13 @@ export const dataTable = (t: NativePalette) =>
     pageButtonDisabled: { view: { opacity: 0.45 }, text: {} },
     medium: { view: {}, text: { fontWeight: '500' } },
     end: { view: {}, text: { textAlign: 'right' } },
+    skeletonRow: {
+      view: {
+        width: '100%',
+        height: nativeMetrics.spacing * 5,
+        borderRadius: nativeMetrics.radiusControl,
+        backgroundColor: t.panelTint,
+      },
+      text: {},
+    },
   }) as const;
