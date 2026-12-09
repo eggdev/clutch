@@ -183,7 +183,7 @@ export async function runPr(
           '--jq',
           '.nameWithOwner',
         ]);
-        console.log(renderFailures(await failures(status.checks, { repo, sha: status.head })));
+        console.log(renderFailures(await failures(status.checks, { repo, sha: status.head, run })));
         return 0;
       },
     ],

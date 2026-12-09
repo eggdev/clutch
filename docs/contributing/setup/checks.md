@@ -75,8 +75,10 @@ Lint fixes run before formatting, because a lint fix can leave code unformatted.
 Never skip a hook with `--no-verify`. When `pre-commit` or `pre-push` fails,
 fix what it found. When a hook is wrong, fix the hook in its own change.
 
-Local sessions run the Git hooks when committing and pushing. Local CI runs
-`ci.yml` and `sast.yml` through act and publishes commit statuses. T3 scheduled
+Local sessions run the Git hooks when committing and pushing. GitHub Actions
+runs `ci.yml` and `sast.yml`. Local CI runs the agent review of each PR. It
+also runs, through act, the jobs that the Sprig promoter asks to rerun, and
+posts commit statuses. T3 scheduled
 tasks own maintenance; `pr merge` owns release and deploy.
 
 ## Checks
@@ -189,7 +191,7 @@ reports, run the check on `main`:
 mise exec -- bun tools/<name>.ts
 ```
 
-Then read the local CI log under
+Then read the job log on GitHub Actions, or, for a rerun on local CI, under
 `~/.local/state/local-ci/logs/<owner>__<repo>/<commit>/validate.log`.
 
 `check-scope` holds this rule on a pull request. It fails when the pull request
@@ -446,11 +448,13 @@ mise exec -- bun run format   # write formatting
 
 ## CI
 
-A PR gets two checks from local CI: the `validate` job and the agent review.
+A PR gets two checks: the `validate` job on GitHub Actions and the agent review on local CI.
 On a PR, `validate` runs `bun run validate --changed` against the PR's target
 branch, so it checks only what the PR affects. See
 [only what changed](#only-what-changed). A PR whose base is all zeros runs the
-full `validate`. `validate` is the one required check of the `main` ruleset,
+full `validate`. A branch head that no pull request event checked, such as a
+PR opened while Actions was off, runs the full `validate` with
+`gh workflow run ci.yml --ref <branch>`. `validate` is the one required check of the `main` ruleset,
 and `pr merge` also needs an agent review of the head with no blocking finding.
 See [delivery](../delivery.md#checks).
 
@@ -516,8 +520,9 @@ starts with the project's `pr.branchPrefix` in `clutch.yaml`, such as
 still meets the bot rule. It acts on `automerge.mode` and `automerge.step` in
 the default branch's `clutch.yaml`, and merges as the session's `gh` user.
 
-- Each job names its runner image, `ubuntu-26.04`, not `ubuntu-latest`. A
-  new image then arrives in a reviewed PR, not on GitHub's schedule.
+- Each job names its runner image, `ubuntu-24.04`, not `ubuntu-latest`. A
+  new image then arrives in a reviewed PR, not on GitHub's schedule. It is a
+  GitHub-hosted label, since GitHub Actions runs the jobs.
 - Each action runs on the Node.js 24 runtime. GitHub ends Node.js 20 for
   actions, and no action offers Node.js 26 yet.
 - Each `uses:` pins a full commit SHA, with the release tag in a comment, such
