@@ -91,6 +91,10 @@ Tabs(h, { tabs: ['Notes', 'Billing', 'Team'], view: (t) => /* ... */ });
 Parts: `Breadcrumb`, `BreadcrumbList`, `BreadcrumbItem`, `BreadcrumbLink`, `BreadcrumbPage`, `BreadcrumbSeparator` and `BreadcrumbEllipsis`.
 The last item is a `BreadcrumbPage`, which sets `aria-current="page"`. Collapse the middle into `BreadcrumbEllipsis` past 4 levels.
 
+## Steps
+
+`Steps` takes `steps` (`{ title, description }`), `currentStep` and `orientation`. Each step's title carries its state for a screen reader: Completed, Current or Not started, from `labels`, which also names the list.
+
 ## Mobile
 
 Below `64rem`, the desktop sidebar is hidden and nothing replaces it yet.

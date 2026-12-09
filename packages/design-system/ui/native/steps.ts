@@ -1,17 +1,18 @@
 import { Icon } from '@repo/design-system/ui/native/icon';
 import { steps } from '@repo/design-system/ui/native/styles/steps';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { stepState } from '@repo/design-system/ui/steps-options';
+import { stepState, stepStateLabel, stepsLabels } from '@repo/design-system/ui/steps-options';
 import type { Step, StepsOptions } from '@repo/design-system/ui/steps-options';
 import { Check } from 'lucide';
 
 export function Steps<M>(h: ThemedH<M>, options: StepsOptions) {
+  const labels = { ...stepsLabels, ...options.labels };
   const horizontal = (options.orientation ?? 'horizontal') === 'horizontal';
   const s = steps(h.reads.theme);
   return h.view
     .style({ ...s.root.view, ...(horizontal ? {} : s.verticalRoot.view) })
     .prop('accessibilityRole', 'list')
-    .prop('accessibilityLabel', 'Steps')
+    .prop('accessibilityLabel', labels.list)
     .children(
       options.steps.map((step: Step, index) => {
         const state = stepState(index, options.currentStep);
@@ -19,9 +20,7 @@ export function Steps<M>(h: ThemedH<M>, options: StepsOptions) {
         const current = state === 'current';
         const last = index === options.steps.length - 1;
         const markerState = s[state].view;
-        const status = { completed: 'completed', current: 'current step', inactive: 'upcoming' }[
-          state
-        ];
+        const status = stepStateLabel(labels, state);
         return h.view
           .prop('role', 'listitem')
           .prop('accessibilityState', { selected: current })

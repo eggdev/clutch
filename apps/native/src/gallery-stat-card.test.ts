@@ -33,12 +33,13 @@ test('native stat card gallery renders all three original examples', async () =>
         '+20.1%',
         'from last month',
         'Active residents',
-        '2350',
+        '2,350',
         '-3.2%',
         'since last week',
         'Occupancy',
         '94%',
         '0.0%',
+        'Could not load',
       ]) {
         expect(Locator.textOf(play.root.get(Locator.text(text)))).toBe(text);
       }
