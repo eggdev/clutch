@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.46.0 (2026-12-09)
+
+### Features
+
+- feat(design-system): usage forecast says a save failed (CL-1989)
+
+### Fixes and maintenance
+
+- fix(design-system): new tiles, locale uptime, named sizes (CL-1990)
+- fix(design-system): scatter opens late, adding a task waits (CL-1991)
+- fix(design-system): honest states for the last L7 blocks (CL-1992)
+
 ## 2.45.0 (2026-12-09)
 
 ### Features
