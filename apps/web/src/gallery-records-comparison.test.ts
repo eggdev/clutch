@@ -1,11 +1,12 @@
 import { expect, test } from 'bun:test';
 
-import { ComparisonTable } from '@repo/design-system/ui/web/comparison-table';
 import { RecordsTable } from '@repo/design-system/ui/web/records-table';
 import { Effect, Layer, Schema } from 'effect';
 import { Html } from 'effect/ui/html';
 import { HtmlLocator, HtmlPlay } from 'effect/ui/html/testing';
 import { TestHost } from 'effect/ui/testing';
+
+import { galleryRecordsComparison } from '@/src/gallery-records-comparison';
 
 const Root = Html.component({
   name: 'RecordsComparisonTest',
@@ -14,7 +15,7 @@ const Root = Html.component({
 }).make({
   init: () => null,
   update: {},
-  view: (h) => h.div.children(RecordsTable(h), ComparisonTable(h)),
+  view: (h) => h.div.children(RecordsTable(h), galleryRecordsComparison(h)['comparison-table']()),
 });
 
 test('web records and comparison tables render accessible features and tiers', () =>
@@ -27,6 +28,7 @@ test('web records and comparison tables render accessible features and tiers', (
         expect(play.root.text()).toContain('Enterprise');
         expect(play.root.text()).toContain('Unlimited projects');
         expect(play.root.text()).toContain('×');
+        expect(play.root.text()).toContain('Not included');
       }),
     ).pipe(Effect.provide(Layer.mergeAll(TestHost.layer()))),
   ));

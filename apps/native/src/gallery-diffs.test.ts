@@ -40,24 +40,22 @@ test('native diff samples preserve defaults and support filter, mode, and row in
       const play = yield* Play.make(GalleryRoot, {});
       expect(play.root.text()).toContain('Rocky Road');
       expect(play.root.text()).toContain('Mint Chip');
-      expect(play.root.text()).not.toContain('Pistachio');
+      expect(play.root.text()).toContain('Pistachio');
       expect(play.root.text()).toContain('+3');
       expect(play.root.text()).toContain('-1');
       expect(play.root.text()).toContain('cookies.get');
       expect(play.root.text()).not.toContain('Before');
-
-      yield* TestClock.adjust('3 seconds');
-      yield* TestHost.settle;
-      expect(play.root.text()).toContain('Pistachio');
 
       yield* play.fire(labelled('Changed only'), 'press');
       yield* TestHost.settle;
       expect(play.root.text()).not.toContain('Mint Chip');
       expect(play.root.text()).toContain('Rocky Road');
 
-      yield* play.fire(labelled('Rocky Road'), 'press');
+      yield* play.fire(labelled('Removed: Rocky Road'), 'press');
       yield* TestHost.settle;
-      expect(play.root.get(labelled('Rocky Road')).props?.['accessibilityState']).toMatchObject({
+      expect(
+        play.root.get(labelled('Removed: Rocky Road')).props?.['accessibilityState'],
+      ).toMatchObject({
         selected: true,
       });
 
