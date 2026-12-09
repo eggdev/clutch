@@ -40,6 +40,16 @@ export const field = (t: NativePalette) =>
       },
     },
     error: { view: {}, text: { color: t.errorFg } },
+    noteRow: {
+      view: {
+        flexDirection: 'row',
+        alignItems: 'flex-start',
+        justifyContent: 'space-between',
+        gap: nativeMetrics.spacing * 3,
+      },
+      text: {},
+    },
+    count: { view: {}, text: {} },
     invalid: { view: { borderColor: t.danger }, text: {} },
     errorRow: {
       view: { flexDirection: 'row', alignItems: 'center', gap: nativeMetrics.spacing * 1 },

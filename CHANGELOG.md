@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.19.0 (2026-12-09)
+
+### Features
+
+- feat(design-system): fold textarea into TextArea
+
 ## 2.18.1 (2026-12-09)
 
 ### Fixes and maintenance
