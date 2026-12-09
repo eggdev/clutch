@@ -5,5 +5,5 @@ export const numberInputMeta = {
   whenNotToUse: [],
   aliases: ['stepper', 'quantity input'],
   example:
-    "NumberInput(h, { value: model.quantity, min: 1, max: 9, attrs: { 'aria-label': 'Quantity' }, onChange: (value) => Message.SetQuantity({ value }) })",
+    "Field(h, { label: 'Quantity', children: NumberInput(h, { value: model.quantity, min: 1, max: 9, onChange: (value) => Message.SetQuantity({ value }) }) })",
 } satisfies ComponentMeta;

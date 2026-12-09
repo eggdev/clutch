@@ -5,5 +5,5 @@ export const inputGroupMeta = {
   whenNotToUse: [],
   aliases: ['input addon', 'prefixed input'],
   example:
-    "InputGroup(h, { prefix: '$', children: Input(h).attrs({ id: 'amount', inputmode: 'decimal' }) })",
+    "Field(h, { label: 'Amount', htmlFor: 'amount', children: InputGroup(h, { prefix: '$', children: Input(h).attrs({ id: 'amount', inputmode: 'decimal' }) }) })",
 } satisfies ComponentMeta;

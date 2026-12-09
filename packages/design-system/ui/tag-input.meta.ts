@@ -5,5 +5,5 @@ export const tagInputMeta = {
   whenNotToUse: [],
   aliases: ['chips input', 'token input'],
   example:
-    "TagInput(h, { key: 'labels', value: model.labels, placeholder: 'Add a label', maxTags: 5, attrs: { 'aria-label': 'Labels' }, onChange: (tags) => Message.SetLabels({ tags }) })",
+    "Field(h, { label: 'Labels', children: TagInput(h, { key: 'labels', value: model.labels, placeholder: 'Add a label', maxTags: 5, onChange: (tags) => Message.SetLabels({ tags }) }) })",
 } satisfies ComponentMeta;

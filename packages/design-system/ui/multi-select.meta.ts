@@ -5,5 +5,5 @@ export const multiSelectMeta = {
   whenNotToUse: [],
   aliases: ['tag select', 'multiple select'],
   example:
-    "MultiSelect(h, { key: 'flavors', options, value: model.flavors, placeholder: 'Pick flavors', onChange: (value) => Message.SetFlavors({ value }) })",
+    "Field(h, { label: 'Flavors', children: MultiSelect(h, { key: 'flavors', options, value: model.flavors, placeholder: 'Pick flavors', onChange: (value) => Message.SetFlavors({ value }) }) })",
 } satisfies ComponentMeta;

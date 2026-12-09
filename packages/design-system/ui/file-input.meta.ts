@@ -5,5 +5,5 @@ export const fileInputMeta = {
   whenNotToUse: [],
   aliases: ['file picker', 'upload input'],
   example:
-    "FileInput(h, { key: 'avatar', attrs: { 'aria-label': 'Profile photo', accept: 'image/*' } })",
+    "Field(h, { label: 'Profile photo', children: FileInput(h, { key: 'avatar', attrs: { accept: 'image/*' } }) })",
 } satisfies ComponentMeta;

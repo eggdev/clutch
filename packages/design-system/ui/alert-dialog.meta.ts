@@ -5,5 +5,5 @@ export const alertDialogMeta = {
   whenNotToUse: [],
   aliases: ['confirm', 'destructive confirmation'],
   example:
-    "AlertDialog(h, { key: 'discard', view: (d) => h.div.children(d.trigger().children('Discard draft'), d.content()?.children(AlertDialogHeader(h).children(d.title().children('Are you absolutely sure?'), d.description().children(discard)), AlertDialogFooter(h).children(d.cancel().children('Cancel'), d.action().children('Continue')))) })",
+    "AlertDialog(h, { key: 'discard', view: (d) => h.div.children(d.trigger().children('Discard draft'), d.content()?.children(AlertDialogHeader(h).children(d.title().children('Discard this draft?'), d.description().children(discard)), AlertDialogFooter(h).children(d.cancel().children('Keep editing'), d.action().children('Discard draft')))) })",
 } satisfies ComponentMeta;

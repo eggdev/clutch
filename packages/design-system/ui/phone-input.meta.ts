@@ -5,5 +5,5 @@ export const phoneInputMeta = {
   whenNotToUse: [],
   aliases: ['telephone input'],
   example:
-    "PhoneInput(h, { key: 'phone', value: model.phone, onChange: (value) => Message.SetPhone({ value }) })",
+    "Field(h, { label: 'Phone', children: PhoneInput(h, { key: 'phone', value: model.phone, onChange: (value) => Message.SetPhone({ value }) }) })",
 } satisfies ComponentMeta;

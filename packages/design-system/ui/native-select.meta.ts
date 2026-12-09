@@ -6,5 +6,5 @@ export const nativeSelectMeta = {
   aliases: ['system select', 'html select'],
   replaces: ['select'],
   example:
-    "NativeSelect(h, { key: 'country', value: model.country, attrs: { 'aria-label': 'Country' }, onChange: (value) => Message.SetCountry({ value }), children: countries })",
+    "Field(h, { label: 'Country', children: NativeSelect(h, { key: 'country', value: model.country, onChange: (value) => Message.SetCountry({ value }), children: countries }) })",
 } satisfies ComponentMeta;

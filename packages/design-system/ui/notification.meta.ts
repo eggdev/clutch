@@ -5,5 +5,5 @@ export const notificationMeta = {
   whenNotToUse: [],
   aliases: ['inbox item', 'alert card'],
   example:
-    "Notification(h, { title: 'Failed to sync', description: 'Try again from settings.', variant: 'destructive', onDismiss: () => dismiss('sync') })",
+    "Notification(h, { title: 'Could not save your notes', description: 'Check your connection and try again.', variant: 'destructive', onDismiss: () => dismiss('save') })",
 } satisfies ComponentMeta;

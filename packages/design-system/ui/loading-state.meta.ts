@@ -4,5 +4,5 @@ export const loadingStateMeta = {
   component: 'LoadingState',
   whenNotToUse: [],
   aliases: ['busy indicator', 'thinking label'],
-  example: "LoadingState(h, { key: 'sync', label: 'Syncing your notes' })",
+  example: "LoadingState(h, { key: 'save', label: 'Saving your notes' })",
 } satisfies ComponentMeta;

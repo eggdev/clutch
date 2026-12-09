@@ -4,5 +4,5 @@ export const spinnerMeta = {
   component: 'Spinner',
   whenNotToUse: [],
   aliases: ['loader', 'activity indicator'],
-  example: "Spinner(h, { label: 'Syncing', size: 'sm' })",
+  example: "Spinner(h, { label: 'Saving', size: 'sm' })",
 } satisfies ComponentMeta;

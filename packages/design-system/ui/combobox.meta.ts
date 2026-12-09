@@ -5,5 +5,5 @@ export const comboboxMeta = {
   whenNotToUse: [],
   aliases: ['autocomplete', 'searchable select', 'typeahead'],
   example:
-    "Combobox(h, { key: 'framework', options: frameworks, placeholder: 'Select framework', searchPlaceholder: 'Search framework', emptyText: 'No framework found.' })",
+    "Field(h, { label: 'Framework', children: Combobox(h, { key: 'framework', options: frameworks, placeholder: 'Select framework', searchPlaceholder: 'Search framework', emptyText: 'No framework found.' }) })",
 } satisfies ComponentMeta;

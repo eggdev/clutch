@@ -4886,9 +4886,6 @@
     "packages/design-system/ui/input-group": [{ "component": "InputGroup", "instead": [] }],
     "packages/design-system/ui/input-otp": [{ "component": "InputOTP", "instead": [] }],
     "packages/design-system/ui/item": [{ "component": "Item", "instead": [] }],
-    "packages/design-system/ui/ix-slider-detents": [
-      { "component": "SliderDetents", "instead": [] }
-    ],
     "packages/design-system/ui/kanban": [{ "component": "Kanban", "instead": [] }],
     "packages/design-system/ui/kbd": [{ "component": "Kbd", "instead": [] }],
     "packages/design-system/ui/label": [
