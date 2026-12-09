@@ -166,7 +166,7 @@ const Control = Native.component({ ...blockPivotBuilderSpec, reads: nativeThemeR
                   .children(
                     h.text.style({ ...bodyText, fontWeight: '600' }).children(words[zone]),
                     list.length === 0
-                      ? h.text.style(mutedText).children(words.dropHere)
+                      ? h.text.style(mutedText).children(words.noFields)
                       : h.view
                           .style({ flexDirection: 'row', flexWrap: 'wrap', gap: 8 })
                           .children(list.map((f) => chip(zone, f))),

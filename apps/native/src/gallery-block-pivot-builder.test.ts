@@ -22,6 +22,9 @@ test('native pivot builder renders totals, folds rows, clears and restores', () 
 
       yield* play.fire(labelled('Clear the table'), 'press');
       expect(play.root.text()).toContain('Add a figure to Values to see totals.');
+      // A cleared zone on native says how it stands, with no drag wording.
+      expect(play.root.text()).toContain('No fields placed');
+      expect(play.root.text()).not.toContain('Drop a field here');
 
       yield* play.fire(labelled('Restore the table'), 'press');
       expect(play.root.text()).toContain('5,398 bookings in total.');

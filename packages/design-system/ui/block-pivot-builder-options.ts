@@ -78,6 +78,8 @@ export const pivotBuilderLabels = {
   shade: 'Shade cells',
   table: 'Pivot table',
   dropHere: 'Drop a field here',
+  /** An empty zone on native, which places fields from a menu, not by drag. */
+  noFields: 'No fields placed',
   empty: 'empty',
   restore: 'Restore the table',
   nothing: 'Nothing to show.',
