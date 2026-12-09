@@ -172,10 +172,10 @@ export const blockMetricsDashboardEmit = <M>(options: BlockMetricsDashboardOptio
   RetryAsked: () => options.onRetry?.(),
 });
 
-/** Derived view model for `BlockMetricsDashboard`, shared by web and native. Null when there is no figure. */
+/** Derived view model for `BlockMetricsDashboard`, shared by web and native. Null when there is no figure, or the picked one has no days. */
 export function blockMetricsDashboardView(props: Props, model: Model) {
   const metric = metricOf(props, model.metric);
-  if (metric === undefined) {
+  if (metric === undefined || windowOf(metric).current.length === 0) {
     return null;
   }
   const labels = withLabels(metricsDashboardLabels, props.labels);

@@ -100,7 +100,7 @@ const Control = Native.component({ ...blockMetricsDashboardSpec, reads: nativeTh
             const on = m.id === metric.id;
             const up = win.pct >= 0;
             const isGood = m.good === (up ? 'up' : 'down');
-            const deltaColor = isGood ? '#4ade80' : '#fb923c';
+            const deltaColor = isGood ? theme.successFg : theme.errorFg;
             return Pressable(h, {
               onPress: Message.PickedMetric({ id: m.id }),
               props: { pressedStyle: { opacity: 0.85 } },

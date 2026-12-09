@@ -70,7 +70,11 @@ export type BlockMetricsDashboardOptions<M> = BlockStatusOptions<M> & {
   readonly metrics: ReadonlyArray<DashboardMetric>;
   readonly splits?: ReadonlyArray<DashboardSplit> | undefined;
   readonly ranges: ReadonlyArray<BlockRangeOption>;
-  /** The range shown. Left out, the block keeps its own, starting at `defaultRange`. */
+  /**
+   * The range shown. Left out, the block keeps its own, starting at `defaultRange`;
+   * then set `status: 'loading'` in `onRangeChange` until that range's figures arrive,
+   * so the picker never sits over the last range's figures.
+   */
   readonly range?: string | undefined;
   readonly defaultRange?: string | undefined;
   readonly onRangeChange?: ((range: string) => M | undefined) | undefined;
