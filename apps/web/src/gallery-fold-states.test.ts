@@ -1,12 +1,14 @@
 import { expect, test } from 'bun:test';
 
 import { dialogSampleCopy as copy } from '@repo/application/ui/gallery-dialog';
+import { Button } from '@repo/design-system/ui/web/button';
 import { Effect, Schema } from 'effect';
 import type { Scope } from 'effect';
 import { UiSchema } from 'effect/ui';
 import { Html } from 'effect/ui/html';
 import { HtmlLocator, HtmlPlay } from 'effect/ui/html/testing';
 import { Locator, TestHost } from 'effect/ui/testing';
+import { Upload } from 'lucide';
 
 import { galleryOverlays } from '@/src/gallery-overlays';
 import { galleryPopovers } from '@/src/gallery-popovers';
@@ -118,5 +120,27 @@ test('a button speaks its loading label and the result of its last action', () =
       expect(failed.attrs?.['class']).not.toBe(saved.attrs?.['class']);
       expect(iconClass(saved)).toBeUndefined();
       expect(iconClass(failed)).toBeDefined();
+    }),
+  ));
+
+const IconLoading = page('IconLoadingTest', (h) =>
+  h.div.children(
+    Button(h, {
+      variant: 'ghost',
+      size: 'icon',
+      icon: Upload,
+      accessibleName: 'Upload file',
+      loading: true,
+      loadingLabel: 'Uploading…',
+    }),
+  ),
+);
+
+test('an icon-only button speaks its loading label as its name and draws no text', () =>
+  run(
+    Effect.gen(function* () {
+      const play = yield* HtmlPlay.make(IconLoading, {});
+      const upload = play.root.get(button('Uploading…'));
+      expect(Locator.textOf(upload)).not.toContain('Uploading…');
     }),
   ));

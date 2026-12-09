@@ -1,5 +1,5 @@
 import { Pressable } from '@effect/ui-native/kit';
-import { buttonFace, buttonLook } from '@repo/design-system/ui/button-face';
+import { buttonFace, buttonLook, buttonState } from '@repo/design-system/ui/button-face';
 import { Icon } from '@repo/design-system/ui/native/icon';
 import { Spinner } from '@repo/design-system/ui/native/spinner';
 import { button } from '@repo/design-system/ui/native/styles/button';
@@ -33,19 +33,20 @@ export function Button<M>(h: ThemedH<M>, options: ButtonOptions<M, Target<M>> = 
   const { failed } = look;
   const compact = options.small === true || size === 'sm' || size === 'iconSmall';
   const target = options.element ?? h.view;
+  const { face, shown, onPress } = buttonState(options);
   const baseControl = (
     disabled
       ? target
       : Pressable(h, {
           element: target,
-          onPress: options.onPress,
+          onPress,
           props: { pressedStyle: { opacity: 0.95 } },
         })
   )
     .prop('accessible', true)
     .prop('accessibilityRole', 'button')
     .prop('accessibilityLabel', spokenName(options))
-    .prop('accessibilityLiveRegion', buttonFace(options).live ? 'polite' : undefined)
+    .prop('accessibilityLiveRegion', face.live ? 'polite' : undefined)
     .style({
       ...styles.base.view,
       ...styles[variant].view,
@@ -64,7 +65,6 @@ export function Button<M>(h: ThemedH<M>, options: ButtonOptions<M, Target<M>> = 
     ...styles[size].text,
     ...(look.disabled && styles.disabled.text),
   };
-  const face = buttonFace(options);
   const icon = face.lead === 'icon' ? options.icon : face.lead !== 'spinner' && results[face.lead];
   const lead =
     face.lead === 'spinner'
@@ -72,5 +72,5 @@ export function Button<M>(h: ThemedH<M>, options: ButtonOptions<M, Target<M>> = 
       : icon &&
         Icon(h, { icon, size: 16, color: failed ? h.reads.theme.errorFg : textStyle.color });
   const label = h.text.style(textStyle).forward((text) => control.children(lead, text));
-  return face.label === undefined ? label : label.children(face.label);
+  return shown === undefined ? label : label.children(shown);
 }

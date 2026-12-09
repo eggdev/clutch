@@ -44,3 +44,20 @@ export function buttonLook(
     failed: options.status === 'error' && options.loading !== true && !filled.has(variant),
   };
 }
+
+/**
+ * What a button draws and does in its state: the label it shows (none on an
+ * icon-only button, whose state label is spoken only), and its press, which
+ * a success takes away, since a success is a status, not an action.
+ */
+export function buttonState<M>(
+  options: Pick<ButtonOptions<M>, 'label' | 'loading' | 'loadingLabel' | 'onPress'> & ButtonResult,
+) {
+  const face = buttonFace(options);
+  const resting = options.status === 'success' && options.loading !== true;
+  return {
+    face,
+    shown: options.label === undefined && face.lead !== 'icon' ? undefined : face.label,
+    onPress: resting ? undefined : options.onPress,
+  };
+}

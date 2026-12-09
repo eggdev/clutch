@@ -137,8 +137,9 @@ test('native button results: the label names the result, and a failure shows the
       expect(failedBorder).not.toBe(savedBorder);
       expect(strokes(failed)).toContain(failedBorder);
       expect(strokes(saved)).not.toContain(failedBorder);
-      // An icon button with an accessible name still speaks its loading label.
+      // An icon button with an accessible name speaks its loading label and draws no text.
       expect(Locator.all(play.root.container, byLabel('Uploading…'))).toHaveLength(1);
+      expect(texts(play.root.container, 'Uploading…')).toHaveLength(0);
     }).pipe(Effect.scoped, provide),
   );
 });
