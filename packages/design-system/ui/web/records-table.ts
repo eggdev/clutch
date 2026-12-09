@@ -77,7 +77,7 @@ export const RecordsTable = <M>(h: Html.H<M>, options: RecordsTableOptions<M>) =
         : h.button
             .attr('type', 'button')
             .attr('disabled', selected.length === 0 ? '' : undefined)
-            .class(cls(s.action, recordsTableWeb.focus))
+            .class(cls(s.action, recordsTableWeb.action, recordsTableWeb.focus))
             .on('click', options.onBulkAction())
             .children(fillLabel(labels.actions, { count: selected.length })),
     ),

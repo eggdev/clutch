@@ -83,7 +83,8 @@ export const recordsTable = stylex.create({
   },
 });
 
-/** @public */
+/** Native gives the Actions button a 44pt face, as touch needs. @public */
 export const recordsTableNative = {
   cell: { fontVariantNumeric: null },
+  action: { minHeight: space[11] },
 } as const;

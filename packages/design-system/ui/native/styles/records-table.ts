@@ -97,7 +97,7 @@ export const recordsTable = (t: NativePalette) =>
     strong: { view: {}, text: { color: t.successFg } },
     action: {
       view: {
-        minHeight: nativeMetrics.spacing * 9,
+        minHeight: nativeMetrics.spacing * 11,
         paddingHorizontal: nativeMetrics.spacing * 3,
         paddingVertical: nativeMetrics.spacing * 2,
         borderRadius: nativeMetrics.spacing * 2,
