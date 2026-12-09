@@ -5,5 +5,5 @@ export const inputMeta = {
   whenNotToUse: [],
   aliases: ['text input', 'text box'],
   replaces: ['input'],
-  example: 'Input(h, { disabled: model.busy })',
+  example: "Field(h, { label: 'Name', children: Input(h, { disabled: model.busy }) })",
 } satisfies ComponentMeta;

@@ -5,7 +5,7 @@ export const listMeta = {
   whenNotToUse: [
     {
       when: 'Navigation drawn as list rows with a per-row "Open" button',
-      why: 'a row of Open buttons reads as a demo, not a product, and loses the navigation shell (DESIGN.md rule 5)',
+      why: 'a row of Open buttons reads as a demo, not a product, and loses the navigation shell (DESIGN.md, Start inside the workspace shell)',
       instead: 'SidebarItem, or MobileTabBar on a phone',
     },
   ],
