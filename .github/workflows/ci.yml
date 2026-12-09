@@ -9,6 +9,9 @@ on:
   pull_request:
   push:
     branches: [main]
+  # Runs validate on a branch head that no pull_request event checked, such as
+  # a PR opened while Actions was off: gh workflow run ci.yml --ref <branch>.
+  workflow_dispatch:
 
 # A new push to a PR cancels its older run. Each run on main finishes, so the
 # promoter gets a verdict for each commit that it judges.

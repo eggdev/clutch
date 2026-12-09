@@ -452,7 +452,9 @@ A PR gets two checks: the `validate` job on GitHub Actions and the agent review 
 On a PR, `validate` runs `bun run validate --changed` against the PR's target
 branch, so it checks only what the PR affects. See
 [only what changed](#only-what-changed). A PR whose base is all zeros runs the
-full `validate`. `validate` is the one required check of the `main` ruleset,
+full `validate`. A branch head that no pull request event checked, such as a
+PR opened while Actions was off, runs the full `validate` with
+`gh workflow run ci.yml --ref <branch>`. `validate` is the one required check of the `main` ruleset,
 and `pr merge` also needs an agent review of the head with no blocking finding.
 See [delivery](../delivery.md#checks).
 
