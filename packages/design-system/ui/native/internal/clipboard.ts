@@ -22,6 +22,8 @@ export const NativeCopyControl = Native.component({
     timeout: Schema.Number,
     disabled: Schema.Boolean,
     label: Schema.String,
+    copyLabel: Schema.String,
+    copiedLabel: Schema.String,
     mode: Schema.Literals(['button', 'input']),
     id: Schema.String,
     writeText: Schema.optional(ClipboardWriter),
@@ -52,11 +54,12 @@ export const NativeCopyControl = Native.component({
   subscriptions: ({ model, props }) => copySubscriptions(model, props.timeout),
   view: (h, model) => {
     const styles = copy(h.reads.theme);
+    const { copiedLabel, copyLabel: inputCopyLabel } = h.props;
     let copyLabel = h.props.label;
     if (model.copied) {
-      copyLabel = 'Copied';
+      copyLabel = copiedLabel;
     } else if (h.props.mode === 'input') {
-      copyLabel = 'Copy to clipboard';
+      copyLabel = inputCopyLabel;
     }
     let trigger = Pressable(h, {
       onPress: CopyMessage.Pressed(),

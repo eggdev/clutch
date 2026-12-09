@@ -10,6 +10,8 @@ export const CopyButton = <M>(h: ThemedH<M>, options: CopyButtonOptions<M>) =>
       timeout: options.timeout ?? 2000,
       disabled: options.disabled ?? false,
       label: options.label ?? 'Copy to clipboard',
+      copyLabel: options.label ?? 'Copy to clipboard',
+      copiedLabel: options.labels?.copied ?? 'Copied',
       mode: 'button',
       id: '',
       writeText: options.writeText,

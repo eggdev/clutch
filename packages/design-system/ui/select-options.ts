@@ -96,13 +96,29 @@ export type MultiSelectOptions<M> = {
   readonly className?: string;
   readonly disabled?: boolean;
 };
-export type ComboboxDemoOptions = { readonly key?: string };
 
-export type ComboboxOptions = {
+/** A select with a search box over its options: the pick is the caller's, or kept inside. */
+export type ComboboxOptions<M = never> = {
   readonly key?: string;
   readonly options: ReadonlyArray<SelectOption>;
+  /** The visible name of the control, such as `Framework`, drawn above it and spoken with the pick. Domain copy, so required. */
+  readonly label: string;
+  /** The picked value; `''` is no pick. Controlled; leave it out to keep the pick inside. */
+  readonly value?: string | undefined;
+  readonly defaultValue?: string | undefined;
+  /** The new pick, or `''` when the user picks the current one again to clear it. */
+  readonly onChange?: ((value: string) => M | undefined) | undefined;
+  /** The trigger's text before a pick. Default `Select…`. */
   readonly placeholder?: string;
+  /** Default `Search…`. */
   readonly searchPlaceholder?: string;
+  /** The row a search that matches nothing shows. Default `No results.` */
   readonly emptyText?: string;
+  /** Turns the trigger off, so the list does not open. */
+  readonly disabled?: boolean;
+  /** What is wrong with the pick: drawn under the control with its icon, with the error border on the trigger. */
+  readonly error?: string;
   readonly className?: string;
+  /** The generic words, in English by default: native's `Cancel`. */
+  readonly labels?: { readonly cancel?: string | undefined } | undefined;
 };
