@@ -18,7 +18,7 @@ import {
   kanbanModeSwitch,
 } from '@repo/design-system/ui/web/internal/block-kanban-board-views';
 import { blockKanbanBoardWeb as web } from '@repo/design-system/ui/web/internal/block-kanban-board.stylex';
-import { IxKanban } from '@repo/design-system/ui/web/ix-kanban';
+import { Kanban } from '@repo/design-system/ui/web/kanban';
 import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
@@ -46,7 +46,7 @@ const Control = Html.component(blockKanbanBoardSpec).make({
       });
 
     const renderBoard = (keySuffix: string, urgentFilter: boolean | null) =>
-      IxKanban(h, {
+      Kanban(h, {
         key: `kanban-${keySuffix}`,
         label: 'Clinic app board',
         columns: buildColumns(urgentFilter),

@@ -1,5 +1,5 @@
-import { ixKanbanMessage } from '@repo/design-system/ui/ix-kanban-state';
-import type { IxKanbanMessage } from '@repo/design-system/ui/ix-kanban-state';
+import { kanbanMessage } from '@repo/design-system/ui/kanban-state';
+import type { KanbanMessage } from '@repo/design-system/ui/kanban-state';
 import { Effect, Queue, Schema, Stream } from 'effect';
 import { Mount } from 'effect/ui';
 
@@ -95,8 +95,8 @@ function keyDirection(key: string): 'up' | 'down' | 'left' | 'right' | undefined
   }
 }
 
-export const ixKanbanDnd = Mount.makeStream(
-  'IxKanbanDnd',
+export const kanbanDnd = Mount.makeStream(
+  'KanbanDnd',
   {
     args: {
       disabled: Schema.Boolean,
@@ -104,7 +104,7 @@ export const ixKanbanDnd = Mount.makeStream(
     },
   },
   (node: unknown, args, changes) =>
-    Stream.callback<IxKanbanMessage>((queue) =>
+    Stream.callback<KanbanMessage>((queue) =>
       Effect.gen(function* () {
         if (!(node instanceof HTMLElement)) {
           return;
@@ -131,7 +131,7 @@ export const ixKanbanDnd = Mount.makeStream(
               return;
             }
             drag.active = true;
-            Queue.offerUnsafe(queue, ixKanbanMessage.DragStart({ itemId: drag.itemId }));
+            Queue.offerUnsafe(queue, kanbanMessage.DragStart({ itemId: drag.itemId }));
           }
           if (!isReducedMotion()) {
             drag.el.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
@@ -141,7 +141,7 @@ export const ixKanbanDnd = Mount.makeStream(
           const overId = hit?.id ?? null;
           if (overId !== drag.lastOver) {
             drag.lastOver = overId;
-            Queue.offerUnsafe(queue, ixKanbanMessage.DragOver({ columnId: overId }));
+            Queue.offerUnsafe(queue, kanbanMessage.DragOver({ columnId: overId }));
           }
         };
 
@@ -163,7 +163,7 @@ export const ixKanbanDnd = Mount.makeStream(
             if (hit) {
               Queue.offerUnsafe(
                 queue,
-                ixKanbanMessage.MoveCard({
+                kanbanMessage.MoveCard({
                   itemId: finished.itemId,
                   toColumnId: hit.id,
                   toIndex: hit.index,
@@ -171,7 +171,7 @@ export const ixKanbanDnd = Mount.makeStream(
               );
             }
           }
-          Queue.offerUnsafe(queue, ixKanbanMessage.DragEnd());
+          Queue.offerUnsafe(queue, kanbanMessage.DragEnd());
         };
 
         const onPointerDown = (event: PointerEvent) => {
@@ -209,17 +209,17 @@ export const ixKanbanDnd = Mount.makeStream(
             event.preventDefault();
             if (heldId === itemId) {
               heldId = null;
-              Queue.offerUnsafe(queue, ixKanbanMessage.Drop());
+              Queue.offerUnsafe(queue, kanbanMessage.Drop());
             } else {
               heldId = itemId;
-              Queue.offerUnsafe(queue, ixKanbanMessage.Grab({ itemId }));
+              Queue.offerUnsafe(queue, kanbanMessage.Grab({ itemId }));
             }
             return;
           }
           if (event.key === 'Escape' && heldId !== null) {
             event.preventDefault();
             heldId = null;
-            Queue.offerUnsafe(queue, ixKanbanMessage.Cancel());
+            Queue.offerUnsafe(queue, kanbanMessage.Cancel());
             return;
           }
           const direction = keyDirection(event.key);
@@ -227,7 +227,7 @@ export const ixKanbanDnd = Mount.makeStream(
             event.preventDefault();
             Queue.offerUnsafe(
               queue,
-              ixKanbanMessage.StepCard({ itemId, direction, keepGrabbed: true }),
+              kanbanMessage.StepCard({ itemId, direction, keepGrabbed: true }),
             );
           }
         };

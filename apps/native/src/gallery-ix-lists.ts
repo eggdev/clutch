@@ -4,9 +4,9 @@ import {
   ixLoadMoreHookInit,
   ixLoadMoreHookSchema,
 } from '@repo/design-system/ui/ix-load-more-state';
-import { IxKanban } from '@repo/design-system/ui/native/ix-kanban';
 import { IxLoadMore } from '@repo/design-system/ui/native/ix-load-more';
 import { IxReorderList } from '@repo/design-system/ui/native/ix-reorder-list';
+import { Kanban } from '@repo/design-system/ui/native/kanban';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Effect, Schema } from 'effect';
@@ -59,7 +59,7 @@ const KanbanDemoMessage = UiSchema.TaggedEnum({
 });
 
 const NativeKanbanDemo = Native.component({
-  name: 'NativeGalleryIxKanbanDemo',
+  name: 'NativeGalleryKanbanDemo',
   reads: nativeThemeReads,
   model: Schema.Struct({ columns: Schema.Array(KanbanColumnSchema) }),
   message: KanbanDemoMessage,
@@ -69,7 +69,7 @@ const NativeKanbanDemo = Native.component({
     ColumnsChanged: ($, { columns }) => $.evolve({ columns }),
   },
   view: (h, model) =>
-    IxKanban(h, {
+    Kanban(h, {
       key: 'gallery-kanban',
       label: 'Sprint tasks',
       columns: model.columns,
@@ -282,7 +282,7 @@ const NativeLoadMoreDemo = Native.component({
 
 export function galleryIxLists<M>(h: ThemedH<M>) {
   return {
-    'ix-kanban': () => NativeKanbanDemo(h, { key: 'gallery-ix-kanban' }),
+    kanban: () => NativeKanbanDemo(h, { key: 'gallery-kanban' }),
     'ix-reorder-list': () => NativeReorderDemo(h, { key: 'gallery-ix-reorder-list' }),
     'ix-load-more': () => NativeLoadMoreDemo(h, { key: 'gallery-ix-load-more' }),
   };

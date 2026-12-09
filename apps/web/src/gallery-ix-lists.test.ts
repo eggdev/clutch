@@ -9,7 +9,7 @@ import { Locator, TestHost } from 'effect/ui/testing';
 
 import { galleryIxLists } from '@/src/gallery-ix-lists';
 
-const route = (name: 'ix-kanban' | 'ix-reorder-list' | 'ix-load-more') =>
+const route = (name: 'kanban' | 'ix-reorder-list' | 'ix-load-more') =>
   Html.component({
     name: `GalleryIxListsTest-${name}`,
     model: Schema.Null,
@@ -36,10 +36,10 @@ const firstLoadMoreButton = Locator.make('first Load more button', (root) =>
     .slice(0, 1),
 );
 
-test('web ix-kanban moves cards across columns via accessible move controls', () =>
+test('web kanban moves cards across columns via accessible move controls', () =>
   run(
     Effect.gen(function* () {
-      const play = yield* HtmlPlay.make(route('ix-kanban'), {});
+      const play = yield* HtmlPlay.make(route('kanban'), {});
       expect(play.root.text()).toContain('Research competitors');
       expect(play.root.text()).toContain('Design empty states');
 

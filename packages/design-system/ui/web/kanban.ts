@@ -1,23 +1,23 @@
-import type { IxKanbanOptions } from '@repo/design-system/ui/ix-kanban-options';
+import type { KanbanOptions } from '@repo/design-system/ui/kanban-options';
 import {
   adjacentKanbanColumn,
   applyKanbanLayout,
-  ixKanbanEvents,
-  ixKanbanMessage,
-  ixKanbanSpec,
+  kanbanEvents,
+  kanbanMessage,
+  kanbanSpec,
   moveKanbanItemTo,
   stepKanbanItem,
-} from '@repo/design-system/ui/ix-kanban-state';
-import { ixKanban } from '@repo/design-system/ui/styles/ix-kanban';
+} from '@repo/design-system/ui/kanban-state';
+import { kanban } from '@repo/design-system/ui/styles/kanban';
 import { Icon } from '@repo/design-system/ui/web/icon';
-import { ixKanbanDnd } from '@repo/design-system/ui/web/internal/ix-kanban-dnd';
 import { ixListsWeb } from '@repo/design-system/ui/web/internal/ix-lists.stylex';
+import { kanbanDnd } from '@repo/design-system/ui/web/internal/kanban-dnd';
 import * as stylex from '@stylexjs/stylex';
 import type { View } from 'effect/ui';
 import { Html } from 'effect/ui/html';
 import { ArrowLeft, ArrowRight, GripVertical } from 'lucide';
 
-const IxKanbanControl = Html.component(ixKanbanSpec).make({
+const KanbanControl = Html.component(kanbanSpec).make({
   init: () => ({
     grabbedId: null,
     draggingId: null,
@@ -47,7 +47,7 @@ const IxKanbanControl = Html.component(ixKanbanSpec).make({
         snapshot: null,
         announcement: 'Cancelled card move.',
       });
-      return previous ? base.emit(ixKanbanEvents.LayoutChanged({ columns: previous })) : base;
+      return previous ? base.emit(kanbanEvents.LayoutChanged({ columns: previous })) : base;
     },
     DragStart: ($, { itemId }) =>
       $.evolve({
@@ -72,7 +72,7 @@ const IxKanbanControl = Html.component(ixKanbanSpec).make({
       return $.evolve({
         grabbedId: keepGrabbed ? $.model.grabbedId : null,
         announcement: `Moved card to ${targetTitle}, position ${moved.info.toIndex + 1}.`,
-      }).emit(ixKanbanEvents.LayoutChanged({ columns: moved.layout, info: moved.info }));
+      }).emit(kanbanEvents.LayoutChanged({ columns: moved.layout, info: moved.info }));
     },
     StepCard: ($, { itemId, direction, keepGrabbed }) => {
       if ($.props.disabled) {
@@ -88,7 +88,7 @@ const IxKanbanControl = Html.component(ixKanbanSpec).make({
       return $.evolve({
         grabbedId: keepGrabbed ? $.model.grabbedId : null,
         announcement: `Moved card to ${targetTitle}, position ${moved.info.toIndex + 1}.`,
-      }).emit(ixKanbanEvents.LayoutChanged({ columns: moved.layout, info: moved.info }));
+      }).emit(kanbanEvents.LayoutChanged({ columns: moved.layout, info: moved.info }));
     },
   },
   parts: (p, model) => ({
@@ -98,17 +98,17 @@ const IxKanbanControl = Html.component(ixKanbanSpec).make({
     announcement: model.announcement,
     hintId: p.id('hint'),
     root: p.part('div', (el) =>
-      el.onMount(ixKanbanDnd({ disabled: p.props.disabled, grabbedId: model.grabbedId })),
+      el.onMount(kanbanDnd({ disabled: p.props.disabled, grabbedId: model.grabbedId })),
     ),
     moveButton: p.part('button', (btn, itemId: string, toColumnId: string) =>
-      btn.on('click', ixKanbanMessage.MoveCard({ itemId, toColumnId })),
+      btn.on('click', kanbanMessage.MoveCard({ itemId, toColumnId })),
     ),
   }),
 });
 
-export function IxKanban<M, T, R = never>(
+export function Kanban<M, T, R = never>(
   h: Html.H<M>,
-  options: IxKanbanOptions<M, T, View.Content<M, R>>,
+  options: KanbanOptions<M, T, View.Content<M, R>>,
 ) {
   const disabled = options.disabled === true;
   const layout = options.columns.map((col) => ({
@@ -118,7 +118,7 @@ export function IxKanban<M, T, R = never>(
     disabled: col.disabled === true,
   }));
 
-  return IxKanbanControl(h, {
+  return KanbanControl(h, {
     key: options.key,
     props: { columns: layout, disabled },
     onEmit: {
@@ -137,12 +137,12 @@ export function IxKanban<M, T, R = never>(
               'aria-label': options.label ?? 'Kanban board',
               'data-slot': 'kanban',
             })
-            .class(stylex.props(ixKanban.root).className, options.className),
+            .class(stylex.props(kanban.root).className, options.className),
         )
         .children(
           h.div
             .attr('data-slot', 'kanban-board')
-            .class(stylex.props(ixKanban.board, ixListsWeb.kanbanBoardGrid).className)
+            .class(stylex.props(kanban.board, ixListsWeb.kanbanBoardGrid).className)
             .children(
               options.columns.map((column) => {
                 const colDisabled = disabled || column.disabled === true;
@@ -159,36 +159,34 @@ export function IxKanban<M, T, R = never>(
                   })
                   .class(
                     stylex.props(
-                      ixKanban.column,
+                      kanban.column,
                       ixListsWeb.kanbanColumn,
-                      isOver && ixKanban.columnOver,
-                      colDisabled && ixKanban.columnDisabled,
+                      isOver && kanban.columnOver,
+                      colDisabled && kanban.columnDisabled,
                     ).className,
                   )
                   .children(
                     h.div
-                      .class(stylex.props(ixKanban.columnHeader).className)
+                      .class(stylex.props(kanban.columnHeader).className)
                       .children(
                         h.div
-                          .class(stylex.props(ixKanban.columnTitleRow).className)
+                          .class(stylex.props(kanban.columnTitleRow).className)
                           .children(
                             h.span
-                              .class(stylex.props(ixKanban.columnTitle).className)
+                              .class(stylex.props(kanban.columnTitle).className)
                               .children(column.title),
                             h.span
-                              .class(
-                                stylex.props(ixKanban.columnCount, ixListsWeb.tabular).className,
-                              )
+                              .class(stylex.props(kanban.columnCount, ixListsWeb.tabular).className)
                               .children(`${column.items.length}`),
                           ),
                       ),
                     h.div
                       .attr('data-slot', 'kanban-column-content')
-                      .class(stylex.props(ixKanban.columnContent).className)
+                      .class(stylex.props(kanban.columnContent).className)
                       .children(
                         column.items.length === 0
                           ? h.div
-                              .class(stylex.props(ixKanban.emptyHint).className)
+                              .class(stylex.props(kanban.emptyHint).className)
                               .children('No items')
                           : column.items.map((item) => {
                               const itemId = options.getItemId(item);
@@ -211,71 +209,69 @@ export function IxKanban<M, T, R = never>(
                                 })
                                 .class(
                                   stylex.props(
-                                    ixKanban.card,
+                                    kanban.card,
                                     ixListsWeb.kanbanCard,
                                     (grabbed || dragging) && ixListsWeb.kanbanCardGrabbing,
-                                    grabbed && ixKanban.cardActive,
-                                    dragging && ixKanban.cardDragging,
+                                    grabbed && kanban.cardActive,
+                                    dragging && kanban.cardDragging,
                                   ).className,
                                 )
                                 .children(
-                                  h.div.class(stylex.props(ixKanban.cardRow).className).children(
+                                  h.div.class(stylex.props(kanban.cardRow).className).children(
                                     h.span
                                       .attr('aria-hidden', 'true')
-                                      .class(stylex.props(ixKanban.grip).className)
+                                      .class(stylex.props(kanban.grip).className)
                                       .children(Icon(h, { icon: GripVertical, size: 14 })),
                                     h.div
-                                      .class(stylex.props(ixKanban.cardBody).className)
+                                      .class(stylex.props(kanban.cardBody).className)
                                       .children(options.renderItem(item)),
                                   ),
-                                  h.div
-                                    .class(stylex.props(ixKanban.cardActions).className)
-                                    .children(
-                                      prevCol
-                                        ? parts
-                                            .moveButton(
-                                              h.button
-                                                .attrs({
-                                                  type: 'button',
-                                                  'aria-label': `Move ${itemLabel} to ${prevCol.title}`,
-                                                  disabled: colDisabled ? '' : undefined,
-                                                })
-                                                .class(
-                                                  stylex.props(
-                                                    ixKanban.moveButton,
-                                                    ixListsWeb.actionButton,
-                                                    colDisabled && ixKanban.moveButtonDisabled,
-                                                    colDisabled && ixListsWeb.actionButtonDisabled,
-                                                  ).className,
-                                                ),
-                                              itemId,
-                                              prevCol.id,
-                                            )
-                                            .children(Icon(h, { icon: ArrowLeft, size: 12 }))
-                                        : null,
-                                      nextCol
-                                        ? parts
-                                            .moveButton(
-                                              h.button
-                                                .attrs({
-                                                  type: 'button',
-                                                  'aria-label': `Move ${itemLabel} to ${nextCol.title}`,
-                                                  disabled: colDisabled ? '' : undefined,
-                                                })
-                                                .class(
-                                                  stylex.props(
-                                                    ixKanban.moveButton,
-                                                    ixListsWeb.actionButton,
-                                                    colDisabled && ixKanban.moveButtonDisabled,
-                                                    colDisabled && ixListsWeb.actionButtonDisabled,
-                                                  ).className,
-                                                ),
-                                              itemId,
-                                              nextCol.id,
-                                            )
-                                            .children(Icon(h, { icon: ArrowRight, size: 12 }))
-                                        : null,
-                                    ),
+                                  h.div.class(stylex.props(kanban.cardActions).className).children(
+                                    prevCol
+                                      ? parts
+                                          .moveButton(
+                                            h.button
+                                              .attrs({
+                                                type: 'button',
+                                                'aria-label': `Move ${itemLabel} to ${prevCol.title}`,
+                                                disabled: colDisabled ? '' : undefined,
+                                              })
+                                              .class(
+                                                stylex.props(
+                                                  kanban.moveButton,
+                                                  ixListsWeb.actionButton,
+                                                  colDisabled && kanban.moveButtonDisabled,
+                                                  colDisabled && ixListsWeb.actionButtonDisabled,
+                                                ).className,
+                                              ),
+                                            itemId,
+                                            prevCol.id,
+                                          )
+                                          .children(Icon(h, { icon: ArrowLeft, size: 12 }))
+                                      : null,
+                                    nextCol
+                                      ? parts
+                                          .moveButton(
+                                            h.button
+                                              .attrs({
+                                                type: 'button',
+                                                'aria-label': `Move ${itemLabel} to ${nextCol.title}`,
+                                                disabled: colDisabled ? '' : undefined,
+                                              })
+                                              .class(
+                                                stylex.props(
+                                                  kanban.moveButton,
+                                                  ixListsWeb.actionButton,
+                                                  colDisabled && kanban.moveButtonDisabled,
+                                                  colDisabled && ixListsWeb.actionButtonDisabled,
+                                                ).className,
+                                              ),
+                                            itemId,
+                                            nextCol.id,
+                                          )
+                                          .children(Icon(h, { icon: ArrowRight, size: 12 }))
+                                      : null,
+                                  ),
                                 );
                             }),
                       ),

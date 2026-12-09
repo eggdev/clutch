@@ -1,24 +1,24 @@
 import { LayoutAnimation, Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import type { IxKanbanOptions } from '@repo/design-system/ui/ix-kanban-options';
+import type { KanbanOptions } from '@repo/design-system/ui/kanban-options';
 import {
   adjacentKanbanColumn,
   applyKanbanLayout,
-  ixKanbanEvents,
-  ixKanbanMessage,
-  ixKanbanSpec,
+  kanbanEvents,
+  kanbanMessage,
+  kanbanSpec,
   moveKanbanItemTo,
   stepKanbanItem,
-} from '@repo/design-system/ui/ix-kanban-state';
+} from '@repo/design-system/ui/kanban-state';
 import { Icon } from '@repo/design-system/ui/native/icon';
-import { ixKanban } from '@repo/design-system/ui/native/styles/ix-kanban';
+import { kanban } from '@repo/design-system/ui/native/styles/kanban';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { View } from 'effect/ui';
 import { ArrowLeft, ArrowRight, GripVertical } from 'lucide';
 
-const IxKanbanControl = Native.component({
-  ...ixKanbanSpec,
+const KanbanControl = Native.component({
+  ...kanbanSpec,
   reads: nativeThemeReads,
 }).make({
   init: () => ({
@@ -43,9 +43,7 @@ const IxKanbanControl = Native.component({
       if (!moved) {
         return $.model;
       }
-      const next = $.emit(
-        ixKanbanEvents.LayoutChanged({ columns: moved.layout, info: moved.info }),
-      );
+      const next = $.emit(kanbanEvents.LayoutChanged({ columns: moved.layout, info: moved.info }));
       return $.reads.theme.reducedMotion ? next : next.viewTransition([LayoutAnimation.spring]);
     },
     StepCard: ($, { itemId, direction }) => {
@@ -56,9 +54,7 @@ const IxKanbanControl = Native.component({
       if (!moved) {
         return $.model;
       }
-      const next = $.emit(
-        ixKanbanEvents.LayoutChanged({ columns: moved.layout, info: moved.info }),
-      );
+      const next = $.emit(kanbanEvents.LayoutChanged({ columns: moved.layout, info: moved.info }));
       return $.reads.theme.reducedMotion ? next : next.viewTransition([LayoutAnimation.spring]);
     },
   },
@@ -68,7 +64,7 @@ const IxKanbanControl = Native.component({
       (view, itemId: string, toColumnId: string, label: string, disabled: boolean) =>
         (disabled
           ? view
-          : Pressable({ view }, { onPress: ixKanbanMessage.MoveCard({ itemId, toColumnId }) })
+          : Pressable({ view }, { onPress: kanbanMessage.MoveCard({ itemId, toColumnId }) })
         )
           .prop('accessible', true)
           .prop('accessibilityRole', 'button')
@@ -78,11 +74,11 @@ const IxKanbanControl = Native.component({
   }),
 });
 
-export function IxKanban<M, T, R = never>(
+export function Kanban<M, T, R = never>(
   h: ThemedH<M>,
-  options: IxKanbanOptions<M, T, Exclude<View.Content<M, R>, View.Text>>,
+  options: KanbanOptions<M, T, Exclude<View.Content<M, R>, View.Text>>,
 ) {
-  const styles = ixKanban(h.reads.theme);
+  const styles = kanban(h.reads.theme);
   const disabled = options.disabled === true;
   const layout = options.columns.map((col) => ({
     id: col.id,
@@ -91,7 +87,7 @@ export function IxKanban<M, T, R = never>(
     disabled: col.disabled === true,
   }));
 
-  return IxKanbanControl(h, {
+  return KanbanControl(h, {
     key: options.key,
     props: { columns: layout, disabled },
     onEmit: {

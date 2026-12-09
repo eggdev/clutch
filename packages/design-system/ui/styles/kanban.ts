@@ -9,7 +9,7 @@ import {
 } from '@repo/design-system/ui/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
 
-export const ixKanban = stylex.create({
+export const kanban = stylex.create({
   root: {
     display: 'flex',
     flexDirection: 'column',
