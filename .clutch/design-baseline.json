@@ -3676,7 +3676,6 @@
     "packages/design-system/ui/web/internal/ix-lists.stylex.ts": {
       "design-system/stylex-tokens": {
         "ixListsWeb.actionButton.boxShadow `0 0 0 0.125rem var(--focus)`": 1,
-        "ixListsWeb.kanbanCard.boxShadow `0 0 0 0.125rem var(--focus)`": 1,
         "ixListsWeb.loadMoreButton.boxShadow `0 0 0 0.125rem var(--focus)`": 1,
         "ixListsWeb.reorderRow.boxShadow `0 0 0 0.125rem var(--focus)`": 1,
         "ixListsWeb.srOnly.height `1`": 1,
