@@ -1,11 +1,53 @@
+import {
+  LoadIntent,
+  loadInitial,
+  loadSimulator,
+  loadStatus,
+} from '@repo/application/ui/gallery-analytics';
+import { marketOptions, marketSimulator } from '@repo/application/ui/gallery-market-terminal';
 import { BlockMarketTerminal } from '@repo/design-system/ui/web/block-market-terminal';
-import type { Html } from 'effect/ui/html';
+import { Html } from 'effect/ui/html';
 
-import { blockFrame } from '@/src/gallery-block-frame-core';
+import { blockStates } from '@/src/gallery-block-states';
 
+const market = marketSimulator('GalleryBlockMarketTerminal');
+
+/** Prices that stream from the simulated feed, and orders the simulated exchange answers. */
+const Live = Html.component(market.spec).make({
+  ...market.state,
+  view: (h, model) =>
+    BlockMarketTerminal(h, {
+      key: 'market-terminal',
+      ...marketOptions(),
+      ...market.optionsOf(model),
+    }),
+});
+
+const listings = loadSimulator('GalleryBlockMarketTerminalLoad');
+
+/** The listings failed to load; Retry loads them. */
+const Failing = Html.component(listings.spec).make({
+  ...listings.state,
+  view: (h, model) =>
+    BlockMarketTerminal(h, {
+      key: 'market-terminal',
+      ...marketOptions(model.data.status === 'ready'),
+      status: loadStatus(model.data.status),
+      errorMessage: 'Could not load the listings. Try again.',
+      onRetry: () => listings.ask(LoadIntent.Retried()),
+    }),
+});
+
+/** The terminal on a live feed, then its loading, error and empty states. */
 export function galleryBlockMarketTerminal<M>(h: Html.H<M>) {
   return {
     'block-market-terminal': () =>
-      blockFrame(h).children(BlockMarketTerminal(h, { key: 'market-terminal' })),
+      blockStates(
+        h,
+        Live(h, { key: 'live', props: {} }),
+        BlockMarketTerminal(h, { key: 'loading', ...marketOptions(false), status: 'loading' }),
+        Failing(h, { key: 'error', props: loadInitial('listings', 'error') }),
+        BlockMarketTerminal(h, { key: 'empty', ...marketOptions(false) }),
+      ),
   };
 }
