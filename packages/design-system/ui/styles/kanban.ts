@@ -49,14 +49,8 @@ export const kanban = stylex.create({
     paddingInline: space[1],
     paddingBlock: space[1],
   },
-  columnTitleRow: {
-    display: 'flex',
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space[2],
-    minWidth: 0,
-  },
   columnTitle: {
+    minWidth: 0,
     color: color.fg,
     fontFamily: font.sans,
     fontSize: text.label,
@@ -99,6 +93,21 @@ export const kanban = stylex.create({
   cardDragging: {
     opacity: 0.55,
   },
+  cardPending: {
+    opacity: 0.6,
+  },
+  skeletonTitle: {
+    width: '40%',
+    height: space[5],
+    borderRadius: radius.control,
+    backgroundColor: color.panelTint,
+  },
+  skeletonCard: {
+    width: '100%',
+    height: space[16],
+    borderRadius: radius.control,
+    backgroundColor: color.panelTint,
+  },
   cardRow: {
     display: 'flex',
     flexDirection: 'row',
@@ -119,7 +128,7 @@ export const kanban = stylex.create({
     flexShrink: 0,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingTop: 'calc(var(--spacing) * 0.5)',
+    paddingTop: space[1],
     color: color.fgMuted,
   },
   cardActions: {
@@ -142,13 +151,6 @@ export const kanban = stylex.create({
     borderStyle: 'solid',
     borderColor: color.line,
     backgroundColor: color.surface,
-    color: color.fgMuted,
-    fontFamily: font.sans,
-    fontSize: text.caption,
-    fontWeight: weight.medium,
-    lineHeight: space[4],
-  },
-  moveButtonText: {
     color: color.fgMuted,
     fontFamily: font.sans,
     fontSize: text.caption,

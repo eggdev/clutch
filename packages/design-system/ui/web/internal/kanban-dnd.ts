@@ -95,6 +95,38 @@ function keyDirection(key: string): 'up' | 'down' | 'left' | 'right' | undefined
   }
 }
 
+const cardsOf = (column: Element) => [
+  ...column.querySelectorAll<HTMLElement>('[data-slot="kanban-item"]'),
+];
+
+/** Moves focus to the card next to `card`: in its column, or in the column beside it. */
+function focusNeighbour(
+  root: HTMLElement,
+  card: HTMLElement,
+  direction: 'up' | 'down' | 'left' | 'right',
+) {
+  const column = card.closest('[data-slot="kanban-column"]');
+  if (!column) {
+    return;
+  }
+  const index = cardsOf(column).indexOf(card);
+  if (direction === 'up' || direction === 'down') {
+    cardsOf(column)[index + (direction === 'up' ? -1 : 1)]?.focus();
+    return;
+  }
+  const columns = [...root.querySelectorAll('[data-slot="kanban-column"]')];
+  const step = direction === 'left' ? -1 : 1;
+  for (let at = columns.indexOf(column) + step; at >= 0 && at < columns.length; at += step) {
+    const next = columns[at];
+    const cards = next ? cardsOf(next) : [];
+    const target = cards[Math.min(index, cards.length - 1)];
+    if (target) {
+      target.focus();
+      return;
+    }
+  }
+}
+
 export const kanbanDnd = Mount.makeStream(
   'KanbanDnd',
   {
@@ -202,7 +234,16 @@ export const kanbanDnd = Mount.makeStream(
           }
           const card = findCardElement(event.target);
           const itemId = card?.dataset['value'];
-          if (!card || !itemId || card.dataset['disabled'] === 'true') {
+          if (!card || !itemId) {
+            return;
+          }
+          const walk = keyDirection(event.key);
+          if (walk && heldId === null) {
+            event.preventDefault();
+            focusNeighbour(node, card, walk);
+            return;
+          }
+          if (card.dataset['disabled'] === 'true') {
             return;
           }
           if (event.key === ' ' || event.key === 'Enter') {

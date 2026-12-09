@@ -39,17 +39,8 @@ export const kanban = (t: NativePalette) =>
       },
       text: {},
     },
-    columnTitleRow: {
-      view: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: nativeMetrics.spacing * 2,
-        minWidth: 0,
-      },
-      text: {},
-    },
     columnTitle: {
-      view: {},
+      view: { minWidth: 0 },
       text: {
         color: t.fg,
         fontFamily: nativeMetrics.fontFamily,
@@ -97,6 +88,25 @@ export const kanban = (t: NativePalette) =>
     },
     cardActive: { view: { borderColor: t.focus, opacity: 0.9 }, text: {} },
     cardDragging: { view: { opacity: 0.55 }, text: {} },
+    cardPending: { view: { opacity: 0.6 }, text: {} },
+    skeletonTitle: {
+      view: {
+        width: '40%',
+        height: nativeMetrics.spacing * 5,
+        borderRadius: nativeMetrics.radiusControl,
+        backgroundColor: t.panelTint,
+      },
+      text: {},
+    },
+    skeletonCard: {
+      view: {
+        width: '100%',
+        height: nativeMetrics.spacing * 16,
+        borderRadius: nativeMetrics.radiusControl,
+        backgroundColor: t.panelTint,
+      },
+      text: {},
+    },
     cardRow: {
       view: {
         flexDirection: 'row',
@@ -114,7 +124,7 @@ export const kanban = (t: NativePalette) =>
       view: {
         alignItems: 'center',
         justifyContent: 'center',
-        paddingTop: nativeMetrics.spacing * 0.5,
+        paddingTop: nativeMetrics.spacing * 1,
         flexDirection: 'row',
       },
       text: { color: t.fgMuted },
@@ -142,16 +152,6 @@ export const kanban = (t: NativePalette) =>
         borderColor: t.line,
         backgroundColor: t.surface,
       },
-      text: {
-        color: t.fgMuted,
-        fontFamily: nativeMetrics.fontFamily,
-        fontSize: nativeMetrics.textCaption,
-        fontWeight: '500',
-        lineHeight: nativeMetrics.spacing * 4,
-      },
-    },
-    moveButtonText: {
-      view: {},
       text: {
         color: t.fgMuted,
         fontFamily: nativeMetrics.fontFamily,
