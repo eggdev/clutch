@@ -80,7 +80,7 @@ h.p.class('text-fg-muted').children('No items');
 
 ## Skeleton and Spinner
 
-- **Skeleton:** one block in the shape of the content it stands for. Pass `height`, and `width` when it is not the container's, in spacing steps (`9` is 36px) or as a percent (`'66%'`). `round` draws a circle for an avatar. Never size it with classes. Show it only for data the device does not have. Because: local data renders at once, and a flash of skeleton is noise.
+- **Skeleton:** one block in the shape of the content it stands for. Pass `height`, and `width` when it is not the container's, in spacing steps (`9` is 36px) or as a percent (`'66%'`). `round` draws a circle for an avatar. Never set its height with a class; a width class is layout, which stays allowed. Show it only for data the device does not have. Because: local data renders at once, and a flash of skeleton is noise.
 - **Spinner:** a ring with `role="status"`. `size` is `sm` (`16px`), `md` (`20px`, the default), `lg` (`24px`) or `xl` (`32px`). `small` and `large` are aliases. Never pass them.
 - **LoadingState:** an animated "working" line for an agent task, such as "Reading files". Never use it for a data load.
 - **Progress:** a bar with `value` from 0 to 100. `size` is `sm` (`4px`), `md` (`8px`) or `lg` (`12px`). Use `sm`. It draws no label, so put the label and the percent beside it.
