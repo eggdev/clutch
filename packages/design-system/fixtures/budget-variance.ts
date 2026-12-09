@@ -36,7 +36,7 @@ type Team = {
   readonly lines: ReadonlyArray<Line>;
 };
 
-export const TEAMS: ReadonlyArray<Team> = [
+const TEAMS: ReadonlyArray<Team> = [
   {
     id: 'product',
     name: 'Product and engineering',
