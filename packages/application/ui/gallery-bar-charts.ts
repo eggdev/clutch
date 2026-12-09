@@ -146,7 +146,7 @@ export const barStateExamples = (model: typeof barStatesSpec.model.Type) => [
     title: 'Visitors - Error',
     series: [desktop],
     status: model.retried ? ('ready' as const) : ('error' as const),
-    errorMessage: 'The visitor counts did not load.',
+    errorMessage: 'The visitor counts did not load. Try again.',
     onRetry: BarStatesMessage.Retried(),
   },
   { ...months, key: 'empty', title: 'Visitors - Empty', series: [desktop], data: [] },
