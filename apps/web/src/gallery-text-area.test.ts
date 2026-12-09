@@ -100,6 +100,7 @@ test('web text-area mono draws code in the mono face with no spell check', () =>
       const note = play.root.get(byId('gallery-text-area-note'));
       expect(env.attrs?.['spellcheck']).toBe('false');
       expect(env.attrs?.['autocapitalize']).toBe('off');
+      expect(env.attrs?.['autocorrect']).toBe('off');
       expect(env.attrs?.['class']).not.toBe(note.attrs?.['class']);
       expect(note.attrs?.['spellcheck']).toBeUndefined();
     }),
