@@ -4838,6 +4838,14 @@
     "packages/design-system/ui/select": [{ "component": "Select", "instead": [] }],
     "packages/design-system/ui/skeleton": [
       { "component": "Skeleton", "instead": ["Button"], "allowedClasses": ["h-*", "size-*"] }
-    ]
+    ],
+    "packages/design-system/ui/text-area": [
+      {
+        "component": "TextArea",
+        "instead": ["TextArea with its visible label"],
+        "replaces": ["textarea"]
+      }
+    ],
+    "packages/design-system/ui/textarea": [{ "component": "Textarea", "instead": ["TextArea"] }]
   }
 }
