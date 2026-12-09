@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.25.1 (2026-12-09)
+
+### Fixes and maintenance
+
+- docs(design): name Select over IxDropdown and Sheet over IxDrawer
+
 ## 2.25.0 (2026-12-09)
 
 ### Features
