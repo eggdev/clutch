@@ -1873,7 +1873,12 @@
     "@repo/design-system/ui/native/pipeline-board": {
       "module": "packages/design-system/ui/pipeline-board",
       "host": "native",
-      "components": { "PipelineBoard": [{ "prop": "defaultView", "values": ["kanban", "list"] }] }
+      "components": {
+        "PipelineBoard": [
+          { "prop": "defaultView", "values": ["kanban", "list"] },
+          { "prop": "status", "values": ["ready", "loading", "error"] }
+        ]
+      }
     },
     "@repo/design-system/ui/native/popover": {
       "module": "packages/design-system/ui/popover",
@@ -4320,7 +4325,12 @@
     "@repo/design-system/ui/web/pipeline-board": {
       "module": "packages/design-system/ui/pipeline-board",
       "host": "web",
-      "components": { "PipelineBoard": [{ "prop": "defaultView", "values": ["kanban", "list"] }] }
+      "components": {
+        "PipelineBoard": [
+          { "prop": "defaultView", "values": ["kanban", "list"] },
+          { "prop": "status", "values": ["ready", "loading", "error"] }
+        ]
+      }
     },
     "@repo/design-system/ui/web/popover": {
       "module": "packages/design-system/ui/popover",
@@ -4925,6 +4935,7 @@
     "packages/design-system/ui/input-otp": [{ "component": "InputOTP", "instead": [] }],
     "packages/design-system/ui/kanban": [{ "component": "Kanban", "instead": [] }],
     "packages/design-system/ui/pagination": [{ "component": "Pagination", "instead": [] }],
+    "packages/design-system/ui/pipeline-board": [{ "component": "PipelineBoard", "instead": [] }],
     "packages/design-system/ui/popover": [{ "component": "Popover", "instead": [] }],
     "packages/design-system/ui/select": [{ "component": "Select", "instead": [] }],
     "packages/design-system/ui/sheet": [{ "component": "Sheet", "instead": [] }],
