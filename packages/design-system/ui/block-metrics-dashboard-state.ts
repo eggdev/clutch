@@ -176,7 +176,6 @@ export const blockMetricsDashboardEmit = <M>(options: BlockMetricsDashboardOptio
   RetryAsked: () => options.onRetry?.(),
 });
 
-/** Derived view model for `BlockMetricsDashboard`, shared by web and native. Null when there is no figure, or the picked one has no days. */
 /**
  * A tile's change in words: New with no period before, No change or from 0
  * when that period summed to zero, else its share. Neutral ones take no
@@ -198,6 +197,7 @@ export const deltaOf = (
   return { neutral: false, up: win.pct >= 0, text: pct(Math.abs(win.pct)) };
 };
 
+/** Derived view model for `BlockMetricsDashboard`, shared by web and native. Null when there is no figure, or the picked one has no days. */
 export function blockMetricsDashboardView(props: Props, model: Model) {
   const metric = metricOf(props, model.metric);
   if (metric === undefined || windowOf(metric).current.length === 0) {
