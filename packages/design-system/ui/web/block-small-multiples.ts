@@ -1,27 +1,19 @@
-import {
-  BAD_COLOR,
-  BLUE,
-  FLAT_BELOW,
-  GOOD_COLOR,
-  SCALE_OPTIONS,
-  SORT_OPTIONS,
-  WEEKS,
-  cellGeometry,
-  fmtInt,
-  fmtPct,
-  weekLabel,
-} from '@repo/design-system/ui/block-small-multiples-data';
+import { cellGeometry } from '@repo/design-system/ui/block-small-multiples-data';
 import type { Clinic } from '@repo/design-system/ui/block-small-multiples-data';
 import type { BlockSmallMultiplesOptions } from '@repo/design-system/ui/block-small-multiples-options';
 import {
   BlockSmallMultiplesMessage as Message,
+  blockSmallMultiplesEmit,
+  blockSmallMultiplesProps,
   blockSmallMultiplesSpec,
   blockSmallMultiplesState,
   blockSmallMultiplesView,
 } from '@repo/design-system/ui/block-small-multiples-state';
+import { blockAnalytics as analytics } from '@repo/design-system/ui/styles/block-analytics';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
 import { BlockRangePicker } from '@repo/design-system/ui/web/block-range-picker';
 import { Icon } from '@repo/design-system/ui/web/icon';
+import { StatusBody } from '@repo/design-system/ui/web/internal/block-analytics';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import {
   plotPointer,
@@ -37,54 +29,58 @@ import { ArrowDown, ArrowUp } from 'lucide';
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className;
 
-const onGridKeys = ({ key, shift }: { readonly key: string; readonly shift: boolean }) => {
-  const step = shift ? 4 : 1;
-  let msg: typeof Message.Type | undefined;
-  switch (key) {
-    case 'ArrowLeft':
-    case 'ArrowDown': {
-      msg = Message.Nudged({ delta: -step });
-      break;
+const onGridKeys =
+  (last: number) =>
+  ({ key, shift }: { readonly key: string; readonly shift: boolean }) => {
+    const step = shift ? 4 : 1;
+    let msg: typeof Message.Type | undefined;
+    switch (key) {
+      case 'ArrowLeft':
+      case 'ArrowDown': {
+        msg = Message.Nudged({ delta: -step });
+        break;
+      }
+      case 'ArrowRight':
+      case 'ArrowUp': {
+        msg = Message.Nudged({ delta: step });
+        break;
+      }
+      case 'Home': {
+        msg = Message.Hovered({ week: 0 });
+        break;
+      }
+      case 'End': {
+        msg = Message.Hovered({ week: last });
+        break;
+      }
+      case 'Escape': {
+        msg = Message.Hovered({ week: -1 });
+        break;
+      }
+      default: {
+        break;
+      }
     }
-    case 'ArrowRight':
-    case 'ArrowUp': {
-      msg = Message.Nudged({ delta: step });
-      break;
-    }
-    case 'Home': {
-      msg = Message.Hovered({ week: 0 });
-      break;
-    }
-    case 'End': {
-      msg = Message.Hovered({ week: WEEKS - 1 });
-      break;
-    }
-    case 'Escape': {
-      msg = Message.Hovered({ week: -1 });
-      break;
-    }
-    default: {
-      break;
-    }
-  }
-  return msg;
-};
+    return msg;
+  };
 
 const Control = Html.component(blockSmallMultiplesSpec).make({
   ...blockSmallMultiplesState,
   view: (h, model) => {
-    const { order, at, total, shared } = blockSmallMultiplesView(model);
-    const first = weekLabel(0);
-    const last = weekLabel(WEEKS - 1);
+    const p = h.props;
+    const v = blockSmallMultiplesView(p, model);
+    const { labels, order, at, total, shared } = v;
+    const titleId = h.id('small-multiples-title');
 
     const renderCell = (c: Clinic) => {
-      const geom = cellGeometry(c, shared, 100, 100);
-      const value = c.series[at] ?? 0;
-      const flat = Math.abs(c.growth) < FLAT_BELOW;
+      const geom = cellGeometry(c, v.all, shared, 100, 100);
+      const value = c.values[at] ?? 0;
+      const flat = Math.abs(c.growth) < p.flatBelow;
+      const slot = v.slot(c.index);
       const up = c.growth >= 0;
       return h.div
-        .key(c.name)
-        .attr('data-cell', c.name)
+        .key(c.id)
+        .attr('data-cell', c.id)
         .class(css(web.cell, model.dim && flat && web.cellDim))
         .children(
           h.div
@@ -93,21 +89,20 @@ const Control = Html.component(blockSmallMultiplesSpec).make({
               h.span.class(css(web.cellName, blockChromeWeb.truncate)).children(c.name),
               h.span
                 .class(css(web.cellValue, blockChromeWeb.tabular))
-                .children(RollingNumber(h, { key: `${c.name}-v`, text: fmtInt(value) })),
+                .children(RollingNumber(h, { key: `${c.id}-v`, text: v.int(value) })),
             ),
           h.span
-            .class(css(web.delta, blockChromeWeb.tabular))
-            .style({ color: up ? GOOD_COLOR : BAD_COLOR })
+            .class(css(web.delta, blockChromeWeb.tabular, up ? web.deltaUp : web.deltaDown))
             .children(
               Icon(h, { icon: up ? ArrowUp : ArrowDown, size: 12 }),
-              h.span.class(css(blockChromeWeb.srOnly)).children(up ? 'Up' : 'Down'),
-              fmtPct(Math.abs(c.growth), 1),
-              h.span.class(css(blockChromeWeb.srOnly)).children(' over the half year'),
+              h.span.class(css(blockChromeWeb.srOnly)).children(up ? labels.up : labels.down),
+              v.pct(Math.abs(c.growth)),
+              h.span.class(css(blockChromeWeb.srOnly)).children(` ${labels.overPeriod}`),
             ),
           h.div.class(css(web.plotRow)).children(
             h.div
               .class(css(web.plotWrap))
-              .onMount(plotPointer({ weeks: WEEKS }))
+              .onMount(plotPointer({ weeks: v.last + 1 }))
               .children(
                 h.svg
                   .attrs({
@@ -119,7 +114,7 @@ const Control = Html.component(blockSmallMultiplesSpec).make({
                   .children(
                     h.path.key('area').attrs({
                       d: geom.areaD,
-                      fill: c.color,
+                      fill: `var(--data-${slot}-fill)`,
                       'fill-opacity': '0.14',
                       stroke: 'none',
                     }),
@@ -135,7 +130,7 @@ const Control = Html.component(blockSmallMultiplesSpec).make({
                     h.path.key('line').attrs({
                       d: geom.lineD,
                       fill: 'none',
-                      stroke: c.color,
+                      stroke: `var(--data-${slot}-ink)`,
                       'stroke-width': '1.75',
                       'stroke-linejoin': 'round',
                       'vector-effect': 'non-scaling-stroke',
@@ -154,79 +149,32 @@ const Control = Html.component(blockSmallMultiplesSpec).make({
                   .style({
                     left: `${geom.x(at)}%`,
                     top: `${geom.y(value)}%`,
-                    backgroundColor: c.color,
+                    backgroundColor: `var(--data-${slot}-ink)`,
                   }),
               ),
             h.div
               .attr('aria-hidden', 'true')
               .class(css(web.yTicks, blockChromeWeb.tabular))
               .children(
-                h.span.key('hi').children(fmtInt(geom.hi)),
-                h.span.key('lo').children(fmtInt(geom.lo)),
+                h.span.key('hi').children(v.int(geom.hi)),
+                h.span.key('lo').children(v.int(geom.lo)),
               ),
           ),
         );
     };
 
-    return h.section
-      .attr('aria-labelledby', 'small-multiples-title')
-      .class(css(blockChrome.card), h.props.className)
-      .children(
-        h.header
-          .class(css(blockChrome.header))
-          .children(
-            h.div
-              .class(css(blockChrome.headerLead))
-              .children(
-                h.h2
-                  .attr('id', 'small-multiples-title')
-                  .class(css(blockChrome.title))
-                  .children('Bookings by clinic'),
-                h.p
-                  .class(css(blockChrome.subtitle))
-                  .children(`Weekly bookings, ${first} to ${last}`),
-              ),
-          ),
-        h.div.class(css(web.controlsBar)).children(
-          BlockRangePicker(h, {
-            key: 'small-multiples-sort',
-            label: 'Sort clinics by:',
-            options: SORT_OPTIONS,
-            value: model.sort,
-            onChange: (sort) => Message.PickedSort({ sort }),
-          }),
-          BlockRangePicker(h, {
-            key: 'small-multiples-scale',
-            label: 'Scale:',
-            options: SCALE_OPTIONS,
-            value: model.scale,
-            onChange: (scale) => Message.PickedScale({ scale }),
-          }),
-          h.label.class(css(web.dimLabel)).children(
-            'Dim flat trends',
-            Switch(h, {
-              key: 'small-multiples-dim',
-              checked: model.dim,
-              onCheckedChange: (on) => Message.DimmedFlat({ on }),
-            }),
-          ),
-        ),
+    const ready = () =>
+      h.div.key('ready').children(
         h.div.class(css(web.summaryBar)).children(
           h.p
             .attr('aria-live', 'polite')
             .class(css(web.summaryLead))
             .children(
+              h.span.class(css(web.summaryStrong)).children(v.summary),
+              h.span.class(css(web.summaryMuted)).children(labels.total),
               h.span
                 .class(css(web.summaryStrong))
-                .children(
-                  model.hover < 0
-                    ? `Latest week ${weekLabel(WEEKS - 1)}`
-                    : `Week of ${weekLabel(model.hover)}`,
-                ),
-              h.span.class(css(web.summaryMuted)).children('Total'),
-              h.span
-                .class(css(web.summaryStrong))
-                .children(RollingNumber(h, { key: 'small-multiples-total', text: fmtInt(total) })),
+                .children(RollingNumber(h, { key: 'small-multiples-total', text: v.int(total) })),
             ),
           h.p
             .attr('aria-hidden', 'true')
@@ -234,24 +182,20 @@ const Control = Html.component(blockSmallMultiplesSpec).make({
             .children(
               h.span
                 .class(css(web.legendItem))
-                .children(
-                  h.span.class(css(web.legendSolid)).style({ borderColor: BLUE }),
-                  'Clinic',
-                ),
+                .children(h.span.class(css(web.legendSolid)), p.seriesLabel),
               h.span
                 .class(css(web.legendItem))
-                .children(h.span.class(css(web.legendDashed)), 'All clinics, scaled to fit'),
+                .children(h.span.class(css(web.legendDashed)), p.totalLabel),
             ),
         ),
         h.div
           .attrs({
             role: 'application',
             tabindex: '0',
-            'aria-label':
-              'Weekly bookings at eight clinics. Use the arrow keys to move a week in every chart.',
+            'aria-label': `${p.gridLabel}. ${labels.keysHelp}`,
           })
           .class(css(web.gridFocus))
-          .on('keydown', onGridKeys, { preventDefault: true })
+          .on('keydown', onGridKeys(v.last), { preventDefault: true })
           .on('blur', Message.Hovered({ week: -1 }))
           .children(
             h.div
@@ -260,29 +204,82 @@ const Control = Html.component(blockSmallMultiplesSpec).make({
               .children(
                 ...order.map((c, i) =>
                   h.div
-                    .key(c.name)
-                    .attr('data-cell', c.name)
-                    .class(css(i % 4 !== 3 && web.cellBorderRight, i < 4 && web.cellBorderBottom))
+                    .key(c.id)
+                    .attr('data-cell', c.id)
+                    .class(
+                      css(
+                        i % 4 !== 3 && web.cellBorderRight,
+                        i < order.length - 4 && web.cellBorderBottom,
+                      ),
+                    )
                     .children(renderCell(c)),
                 ),
               ),
           ),
-        h.p
-          .class(css(web.footer))
+        h.p.class(css(web.footer)).children(v.flatNote),
+      );
+
+    return h.section
+      .attr('aria-labelledby', titleId)
+      .attr('aria-busy', p.status === 'loading' ? 'true' : undefined)
+      .class(css(blockChrome.card), p.className)
+      .children(
+        h.header
+          .class(css(blockChrome.header, analytics.header))
           .children(
-            `Flat means bookings moved less than ${FLAT_BELOW.toFixed(1)}% over the half year.`,
+            h.div
+              .class(css(blockChrome.headerLead, analytics.headerLead))
+              .children(
+                h.h2.attr('id', titleId).class(css(blockChrome.title)).children(p.title),
+                p.subtitle !== '' && h.p.class(css(blockChrome.subtitle)).children(p.subtitle),
+              ),
           ),
+        h.div.class(css(web.controlsBar)).children(
+          BlockRangePicker(h, {
+            key: 'small-multiples-sort',
+            label: labels.sortBy,
+            options: v.sorts,
+            value: model.sort,
+            onChange: (sort) => Message.PickedSort({ sort }),
+          }),
+          BlockRangePicker(h, {
+            key: 'small-multiples-scale',
+            label: labels.scale,
+            options: v.scales,
+            value: model.scale,
+            onChange: (scale) => Message.PickedScale({ scale }),
+          }),
+          h.label.class(css(web.dimLabel)).children(
+            labels.dimFlat,
+            Switch(h, {
+              key: 'small-multiples-dim',
+              checked: model.dim,
+              onCheckedChange: (on) => Message.DimmedFlat({ on }),
+            }),
+          ),
+        ),
+        StatusBody(h, {
+          status: p.status,
+          errorMessage: p.errorMessage,
+          retry: p.canRetry ? Message.Retried() : undefined,
+          empty: p.empty,
+          isEmpty: order.length === 0 || p.periods.length === 0,
+          labels,
+          rows: 4,
+          ready,
+        }),
       );
   },
 });
 
 /**
- * Small multiples: weekly bookings at eight clinics in eight small charts
- * that share one crosshair, a sort, an own or shared scale, and flat-trend dimming.
+ * Small multiples: one small chart per series that share one crosshair, a
+ * sort, an own or shared scale, and flat-trend dimming.
  */
-export function BlockSmallMultiples<M>(h: Html.H<M>, options: BlockSmallMultiplesOptions = {}) {
+export function BlockSmallMultiples<M>(h: Html.H<M>, options: BlockSmallMultiplesOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: options.className === undefined ? {} : { className: options.className },
+    props: blockSmallMultiplesProps(options),
+    onEmit: blockSmallMultiplesEmit(options),
   });
 }

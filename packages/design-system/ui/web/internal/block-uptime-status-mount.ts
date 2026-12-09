@@ -1,4 +1,4 @@
-import { UPTIME_POINTS, clamp } from '@repo/design-system/ui/block-uptime-status-data';
+import { clamp } from '@repo/design-system/ui/block-uptime-status-format';
 import { BlockUptimeStatusMessage as Message } from '@repo/design-system/ui/block-uptime-status-state';
 import { Effect, Queue, Schema, Stream } from 'effect';
 import { Component, Mount } from 'effect/ui';
@@ -71,8 +71,8 @@ export const uptimeBarTrack = Mount.makeStream(
 /** Tracks pointer hover across the 24-hour response time chart. */
 export const uptimeChartTrack = Mount.makeStream(
   'BlockUptimeChartTrack',
-  { args: { on: Schema.String } },
-  (node: unknown, _first, changes) =>
+  { args: { points: Schema.Number } },
+  (node: unknown, first, changes) =>
     Stream.callback<typeof Message.Type>((queue) =>
       Effect.gen(function* () {
         if (!(node instanceof HTMLElement)) {
@@ -81,6 +81,7 @@ export const uptimeChartTrack = Mount.makeStream(
         const abort = new AbortController();
         const listen = { signal: abort.signal };
         let last = -1;
+        let { points } = first;
 
         const onMove = (event: PointerEvent) => {
           const box = node.getBoundingClientRect();
@@ -88,11 +89,7 @@ export const uptimeChartTrack = Mount.makeStream(
             return;
           }
           const x = clamp(event.clientX - box.left, 0, box.width);
-          const index = clamp(
-            Math.round((x / box.width) * (UPTIME_POINTS - 1)),
-            0,
-            UPTIME_POINTS - 1,
-          );
+          const index = clamp(Math.round((x / box.width) * (points - 1)), 0, points - 1);
           if (index !== last) {
             last = index;
             Queue.offerUnsafe(queue, Message.ChartHovered({ index }));
@@ -110,7 +107,11 @@ export const uptimeChartTrack = Mount.makeStream(
         node.addEventListener('pointerleave', onLeave, listen);
 
         yield* Effect.addFinalizer(() => Effect.sync(() => abort.abort()));
-        yield* Stream.runDrain(changes);
+        yield* Stream.runForEach(changes, (next) =>
+          Effect.sync(() => {
+            ({ points } = next);
+          }),
+        );
       }),
     ),
 );

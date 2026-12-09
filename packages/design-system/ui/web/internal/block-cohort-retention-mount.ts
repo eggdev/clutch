@@ -1,8 +1,4 @@
-import {
-  COHORT_MONTHS,
-  clamp,
-  curveGeoFor,
-} from '@repo/design-system/ui/block-cohort-retention-data';
+import { clamp } from '@repo/design-system/ui/block-cohort-retention-data';
 import { BlockCohortRetentionMessage as Message } from '@repo/design-system/ui/block-cohort-retention-state';
 import { Effect, Queue, Schema, Stream } from 'effect';
 import { Mount } from 'effect/ui';
@@ -10,8 +6,8 @@ import { Mount } from 'effect/ui';
 /** Arrow-key navigation across the cohort retention triangle grid. */
 export const cohortGridKeys = Mount.makeStream(
   'BlockCohortGridKeys',
-  { args: { segment: Schema.String } },
-  (node: unknown, _first, changes) =>
+  { args: { months: Schema.Number } },
+  (node: unknown, first, changes) =>
     Stream.callback<typeof Message.Type>(() =>
       Effect.gen(function* () {
         if (!(node instanceof HTMLElement)) {
@@ -20,8 +16,9 @@ export const cohortGridKeys = Mount.makeStream(
         const root: HTMLElement = node;
         const cell = (r: number, c: number) =>
           root.querySelector<HTMLElement>(`[data-r="${r}"][data-c="${c}"]`);
+        let { months } = first;
         const lastCol = (r: number) => {
-          let c = COHORT_MONTHS - 1;
+          let c = months - 1;
           while (c > 0 && cell(r, c) === null) {
             c--;
           }
@@ -72,7 +69,11 @@ export const cohortGridKeys = Mount.makeStream(
           Effect.sync(() => root.addEventListener('keydown', onKey)),
           () => Effect.sync(() => root.removeEventListener('keydown', onKey)),
         );
-        yield* Stream.runForEach(changes, () => Effect.void);
+        yield* Stream.runForEach(changes, (next) =>
+          Effect.sync(() => {
+            ({ months } = next);
+          }),
+        );
       }),
     ),
 );
@@ -80,7 +81,7 @@ export const cohortGridKeys = Mount.makeStream(
 /** Pointer hover across the cohort retention curves plot. */
 export const cohortCurveHover = Mount.makeStream(
   'BlockCohortCurveHover',
-  { args: { segment: Schema.String } },
+  { args: { geo: Schema.Array(Schema.Array(Schema.Number)) } },
   (node: unknown, first, changes) =>
     Stream.callback<typeof Message.Type>((queue) =>
       Effect.gen(function* () {
@@ -88,7 +89,7 @@ export const cohortCurveHover = Mount.makeStream(
           return;
         }
         const root: HTMLElement = node;
-        let geo = curveGeoFor(first.segment);
+        let { geo } = first;
         const onMove = (event: PointerEvent) => {
           const box = root.getBoundingClientRect();
           if (box.width <= 0 || box.height <= 0) {
@@ -96,7 +97,8 @@ export const cohortCurveHover = Mount.makeStream(
           }
           const fx = clamp((event.clientX - box.left) / box.width, 0, 1);
           const fy = (event.clientY - box.top) / box.height;
-          const month = clamp(Math.round(fx * (COHORT_MONTHS - 1)), 0, COHORT_MONTHS - 1);
+          const last = Math.max(1, ...geo.map((row) => row.length)) - 1;
+          const month = clamp(Math.round(fx * last), 0, last);
           let best = -1;
           let gap = Infinity;
           for (const [i, row] of geo.entries()) {
@@ -132,7 +134,7 @@ export const cohortCurveHover = Mount.makeStream(
         );
         yield* Stream.runForEach(changes, (next) =>
           Effect.sync(() => {
-            geo = curveGeoFor(next.segment);
+            ({ geo } = next);
           }),
         );
       }),

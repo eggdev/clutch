@@ -1,14 +1,6 @@
-import {
-  DASHBOARD_BLUE,
-  DASHBOARD_MUTED_LINE,
-  fmtMonthDay,
-  linePath,
-} from '@repo/design-system/ui/block-metrics-dashboard-data';
-import type {
-  DashboardMetric,
-  MetricWindow,
-} from '@repo/design-system/ui/block-metrics-dashboard-data';
+import { linePath } from '@repo/design-system/ui/block-metrics-dashboard-data';
 import { BlockMetricsDashboardMessage as Message } from '@repo/design-system/ui/block-metrics-dashboard-state';
+import type { DashboardView } from '@repo/design-system/ui/block-metrics-dashboard-state';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { blockMetricsDashboardWeb as web } from '@repo/design-system/ui/web/internal/block-metrics-dashboard.stylex';
 import * as stylex from '@stylexjs/stylex';
@@ -67,39 +59,14 @@ export function renderDashboardSparkline<M>(
       h.path.attrs({
         d: stroke,
         fill: 'none',
-        stroke: active ? DASHBOARD_BLUE : DASHBOARD_MUTED_LINE,
+        stroke: active ? 'var(--data-1-ink)' : 'var(--fg-muted)',
         'stroke-width': '1.5',
       }),
     );
 }
 
-export function renderDashboardTrendChart(
-  h: H,
-  args: {
-    readonly metric: DashboardMetric;
-    readonly w: MetricWindow;
-    readonly compare: boolean;
-    readonly domainLow: number;
-    readonly domainHigh: number;
-    readonly ticks: ReadonlyArray<number>;
-    readonly money: (v: number) => string;
-    readonly chartAt: number;
-    readonly activeCurrent: number | undefined;
-    readonly activeText: string;
-  },
-) {
-  const {
-    metric,
-    w,
-    compare,
-    domainLow,
-    domainHigh,
-    ticks,
-    money,
-    chartAt,
-    activeCurrent,
-    activeText,
-  } = args;
+export function renderDashboardTrendChart(h: H, v: DashboardView, compare: boolean) {
+  const { w, domainLow, domainHigh, ticks, money, chartAt, activeCurrent, activeText } = v;
   const cur = linePath(w.current, domainLow, domainHigh, 100, 100);
   const bef = compare ? linePath(w.before, domainLow, domainHigh, 100, 100) : undefined;
   const firstDate = w.dates[0];
@@ -117,7 +84,7 @@ export function renderDashboardTrendChart(
           .attrs({
             role: 'application',
             tabindex: '0',
-            'aria-label': `${metric.noun} over ${w.days} days. Arrow keys inspect each day.`,
+            'aria-label': v.chartLabel,
             'data-count': String(w.current.length),
           })
           .class(css(web.plotBox))
@@ -156,20 +123,21 @@ export function renderDashboardTrendChart(
                   : h.path.attrs({
                       d: bef.stroke,
                       fill: 'none',
-                      stroke: DASHBOARD_MUTED_LINE,
+                      stroke: 'var(--fg-muted)',
                       'stroke-width': '1.5',
                       'stroke-dasharray': '4 4',
                       'vector-effect': 'non-scaling-stroke',
                     }),
                 h.path.attrs({
                   d: cur.fill,
-                  fill: 'oklch(0.707 0.165 254.6 / 0.16)',
+                  fill: 'var(--data-1-fill)',
+                  'fill-opacity': '0.16',
                   stroke: 'none',
                 }),
                 h.path.attrs({
                   d: cur.stroke,
                   fill: 'none',
-                  stroke: DASHBOARD_BLUE,
+                  stroke: 'var(--data-1-ink)',
                   'stroke-width': '2',
                   'vector-effect': 'non-scaling-stroke',
                 }),
@@ -190,9 +158,9 @@ export function renderDashboardTrendChart(
           .attr('aria-hidden', 'true')
           .class(css(web.xAxis))
           .children(
-            h.span.children(firstDate ? fmtMonthDay(firstDate) : ''),
-            h.span.children(midDate ? fmtMonthDay(midDate) : ''),
-            h.span.children(lastDate ? fmtMonthDay(lastDate) : ''),
+            h.span.children(firstDate ? v.monthDay(firstDate) : ''),
+            h.span.children(midDate ? v.monthDay(midDate) : ''),
+            h.span.children(lastDate ? v.monthDay(lastDate) : ''),
           ),
       ),
     ),
