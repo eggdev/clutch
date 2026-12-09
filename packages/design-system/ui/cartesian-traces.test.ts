@@ -88,6 +88,12 @@ describe('lines', () => {
   });
 });
 
+test('the end ticks move in to fit instead of dropping', () => {
+  const s = traceScene(lineChartProps(base, false), model);
+  expect(s.texts.map((t) => t.text)).toEqual(['Jan', 'Feb', 'Mar']);
+  expect(s.texts[0]?.x).toBeGreaterThanOrEqual(('Jan'.length * 6.8) / 2);
+});
+
 describe('areas', () => {
   test('stacked series sit on the series below, with a fill and an edge each', () => {
     const props = areaChartProps(base, false);

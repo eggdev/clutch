@@ -69,6 +69,7 @@ export const chartFrameStyles = stylex.create({
     outlineOffset: unit(0.5),
     outlineColor: color.focus,
   },
+  chip: { flexGrow: 0, flexBasis: 'auto', alignContent: 'center' },
   chosen: { backgroundColor: color.surfaceRaised, borderColor: color.lineStrong },
   choiceLabel: { fontSize: text.caption, lineHeight: leading.caption, color: color.fgMuted },
   choiceTotal: {
