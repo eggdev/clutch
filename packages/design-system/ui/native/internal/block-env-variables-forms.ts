@@ -16,7 +16,7 @@ import { Checkbox } from '@repo/design-system/ui/native/checkbox';
 import { Icon } from '@repo/design-system/ui/native/icon';
 import { Input } from '@repo/design-system/ui/native/input';
 import { PillTabs } from '@repo/design-system/ui/native/internal/agent-kit';
-import { Textarea } from '@repo/design-system/ui/native/textarea';
+import { TextArea } from '@repo/design-system/ui/native/text-area';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Check, CircleCheck, TriangleAlert } from 'lucide';
 
@@ -119,12 +119,6 @@ export function renderNativeEnvImportForm(
   const parsed = parseEnv(model.importText);
   const ready = parsed.filter((e) => e.problem === null);
   const envLabel = ENVS.find((e) => e.id === model.importEnv)?.label ?? '';
-  const bodyText = {
-    fontFamily: nativeMetrics.fontFamily,
-    fontSize: 14,
-    lineHeight: 20,
-    color: theme.fg,
-  };
   const smallMuted = {
     fontFamily: nativeMetrics.fontFamily,
     fontSize: 12,
@@ -142,12 +136,13 @@ export function renderNativeEnvImportForm(
       gap: 12,
     })
     .children(
-      h.text.style({ ...bodyText, fontWeight: '500' }).children('Paste a .env file'),
-      Textarea(h, {})
-        .prop('accessibilityLabel', 'Paste a .env file')
-        .prop('placeholder', 'KEY=value')
-        .prop('value', model.importText)
-        .on('input', ({ value }: { readonly value: string }) => Message.TypedImport({ value })),
+      TextArea(h, {
+        label: 'Paste a .env file',
+        placeholder: 'KEY=value',
+        rows: 6,
+        value: model.importText,
+        onUpdate: (value) => Message.TypedImport({ value }),
+      }),
       h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 12 }).children(
         Button(h, {
           variant: 'outline',
