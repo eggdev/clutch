@@ -1,11 +1,4 @@
-import { hueColors, withAlpha } from '@repo/design-system/ui/block-colors';
-import {
-  MONTHS,
-  clamp,
-  fmtMonthYear,
-  fmtPct,
-  monthDate,
-} from '@repo/design-system/ui/block-revenue-explorer-data';
+import { clamp } from '@repo/design-system/ui/block-revenue-explorer-data';
 import {
   BlockRevenueExplorerMessage as Message,
   nudgeWindow,
@@ -24,14 +17,13 @@ import { ArrowDown, ArrowUp } from 'lucide';
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className;
 
-export function deltaBadge<M>(h: Html.H<M>, pctValue: number, good: 'up' | 'down') {
+/** A change against the period before: its arrow, its share, and a status role for good or bad. */
+export function deltaBadge<M>(h: Html.H<M>, pctValue: number, good: 'up' | 'down', text: string) {
   const up = pctValue >= 0;
   const favorable = good === 'up' ? up : !up;
-  const tone = favorable ? hueColors.emerald : hueColors.rose;
   return h.span
-    .class(css(web.deltaBadge, blockChromeWeb.tabular))
-    .style({ backgroundColor: withAlpha(tone.fill, 0.16), color: tone.ink })
-    .children(Icon(h, { icon: up ? ArrowUp : ArrowDown, size: 12 }), fmtPct(pctValue, 1));
+    .class(css(web.deltaBadge, blockChromeWeb.tabular, favorable ? web.favorable : web.unfavorable))
+    .children(Icon(h, { icon: up ? ArrowUp : ArrowDown, size: 12 }), text);
 }
 
 export function statCell<M>(
@@ -57,7 +49,7 @@ export function statCell<M>(
 
 export const BrushDrag = Mount.makeStream(
   'RevenueExplorerBrush',
-  { args: { start: Schema.Number, end: Schema.Number } },
+  { args: { start: Schema.Number, end: Schema.Number, count: Schema.Number } },
   (node: unknown, first, changes) =>
     Stream.callback<typeof Message.Type>((queue) =>
       Effect.gen(function* () {
@@ -73,9 +65,9 @@ export const BrushDrag = Mount.makeStream(
         const monthAt = (event: PointerEvent) => {
           const box = root.getBoundingClientRect();
           return clamp(
-            Math.round(((event.clientX - box.left) / Math.max(1, box.width)) * (MONTHS - 1)),
+            Math.round(((event.clientX - box.left) / Math.max(1, box.width)) * (cur.count - 1)),
             0,
-            MONTHS - 1,
+            cur.count - 1,
           );
         };
         const down = (event: PointerEvent) => {
@@ -93,7 +85,7 @@ export const BrushDrag = Mount.makeStream(
             anchor = at;
           } else {
             const len = cur.end - cur.start;
-            const start = clamp(at - Math.floor(len / 2), 0, MONTHS - 1 - len);
+            const start = clamp(at - Math.floor(len / 2), 0, cur.count - 1 - len);
             part = 'body';
             s0 = start;
             e0 = start + len;
@@ -108,7 +100,7 @@ export const BrushDrag = Mount.makeStream(
             return;
           }
           const delta = monthAt(event) - anchor;
-          const next = nudgeWindow(s0, e0, part, delta);
+          const next = nudgeWindow(s0, e0, part, delta, cur.count);
           if (next.start !== cur.start || next.end !== cur.end) {
             Queue.offerUnsafe(queue, Message.SetWindow({ start: next.start, end: next.end }));
           }
@@ -156,15 +148,16 @@ export function brushKeydown(
     return Message.Nudged({ part, delta: step });
   }
   if (key === 'Home') {
-    return Message.Nudged({ part, delta: -MONTHS });
+    return Message.Nudged({ part, delta: -Number.MAX_SAFE_INTEGER });
   }
-  return key === 'End' ? Message.Nudged({ part, delta: MONTHS }) : undefined;
+  return key === 'End' ? Message.Nudged({ part, delta: Number.MAX_SAFE_INTEGER }) : undefined;
 }
 
 export function brushHandle<M>(
   h: Html.H<M>,
   part: 'start' | 'end',
   index: number,
+  at: { readonly count: number; readonly name: string; readonly month: string },
   onKey: (key: string, shift: boolean) => M | undefined,
 ) {
   return h.div
@@ -173,15 +166,15 @@ export function brushHandle<M>(
       'data-part': part,
       role: 'slider',
       tabindex: '0',
-      'aria-label': part === 'start' ? 'Start of range' : 'End of range',
+      'aria-label': at.name,
       'aria-orientation': 'horizontal',
       'aria-valuemin': '0',
-      'aria-valuemax': String(MONTHS - 1),
+      'aria-valuemax': String(at.count - 1),
       'aria-valuenow': String(index),
-      'aria-valuetext': fmtMonthYear(monthDate(index)),
+      'aria-valuetext': at.month,
     })
     .class(css(web.stripHandle))
-    .style({ left: `${(index / (MONTHS - 1)) * 100}%` })
+    .style({ left: `${(index / Math.max(1, at.count - 1)) * 100}%` })
     .on(
       'keydown',
       ({ key, shift }: { readonly key: string; readonly shift: boolean }) => onKey(key, shift),

@@ -1,4 +1,10 @@
-import { unit } from '@repo/design-system/ui/block-revenue-globe-geo';
+import type {
+  GlobeCity,
+  GlobePayment,
+  GlobeRegion,
+} from '@repo/design-system/ui/block-revenue-globe-options';
+
+/** Sample day of card payments to a clinic group's head office, for BlockRevenueGlobe. */
 
 const rng = (seed: number) => {
   let a = seed >>> 0;
@@ -11,17 +17,9 @@ const rng = (seed: number) => {
   };
 };
 
-export type RegionId = 'europe' | 'americas' | 'mea' | 'asia' | 'oceania';
+type RegionId = 'europe' | 'americas' | 'mea' | 'asia' | 'oceania';
 
-export const REGIONS: Record<RegionId, { readonly label: string; readonly color: string }> = {
-  europe: { label: 'Europe', color: '#6eb6ff' },
-  americas: { label: 'The Americas', color: '#5dd39a' },
-  mea: { label: 'Middle East and Africa', color: '#ff8f6b' },
-  asia: { label: 'Asia', color: '#a99cff' },
-  oceania: { label: 'Oceania', color: '#fb8cc6' },
-};
-
-export type City = {
+type City = {
   readonly name: string;
   readonly lon: number;
   readonly lat: number;
@@ -31,17 +29,16 @@ export type City = {
   readonly count: number;
 };
 
-export type Payment = {
+type Payment = {
   readonly city: number;
   readonly at: number;
   readonly amount: number;
 };
 
 const HEAD_OFFICE = { name: 'Larkfield', lon: -1.1, lat: 51.15 };
-export const HQ_UNIT = unit(HEAD_OFFICE.lon, HEAD_OFFICE.lat);
-export const NOW = 16 * 60 + 41;
+const NOW = 16 * 60 + 41;
 
-export const CITIES: ReadonlyArray<City> = [
+const CITIES: ReadonlyArray<City> = [
   { name: 'London', lon: -0.13, lat: 51.5, offset: 0, region: 'europe', total: 3585, count: 38 },
   {
     name: 'Manchester',
@@ -146,7 +143,7 @@ const times = (n: number, from: number, to: number, rand: () => number) => {
 
 const span = (from: number, to: number) => [Math.max(0, from), Math.min(NOW, to)] as const;
 
-export const PAYMENTS: ReadonlyArray<Payment> = (() => {
+const PAYMENTS: ReadonlyArray<Payment> = (() => {
   const out: Array<Payment> = [];
   for (const [ci, city] of CITIES.entries()) {
     const rand = rng(1000 + ci * 37);
@@ -174,66 +171,30 @@ export const PAYMENTS: ReadonlyArray<Payment> = (() => {
   return out.toSorted((x, y) => x.at - y.at);
 })();
 
-export type Tally = {
-  readonly revenue: number;
-  readonly count: number;
-  readonly byCity: ReadonlyArray<{ readonly revenue: number; readonly count: number }>;
-};
+/** The head office the payments arrive at. */
+export const globeHeadOffice = HEAD_OFFICE;
 
-export const tally = (t: number): Tally => {
-  const byCity = CITIES.map(() => ({ revenue: 0, count: 0 }));
-  let revenue = 0;
-  let count = 0;
-  for (const p of PAYMENTS) {
-    if (p.at > t) {
-      break;
-    }
-    const bucket = byCity[p.city];
-    if (bucket !== undefined) {
-      bucket.revenue += p.amount;
-      bucket.count++;
-    }
-    revenue += p.amount;
-    count++;
-  }
-  return { revenue, count, byCity };
-};
+/** The time of day the sample stops: 16:41, in minutes after midnight. */
+export const globeNow = NOW;
 
-export const hourly = (t: number) => {
-  const sums = Array.from({ length: 24 }, () => 0);
-  const regions = Array.from({ length: 24 }, () => new Map<RegionId, number>());
-  for (const p of PAYMENTS) {
-    if (p.at > t) {
-      break;
-    }
-    const hr = Math.min(23, Math.floor(p.at / 60));
-    sums[hr] = (sums[hr] ?? 0) + p.amount;
-    const city = CITIES[p.city];
-    if (city !== undefined) {
-      const map = regions[hr];
-      if (map !== undefined) {
-        map.set(city.region, (map.get(city.region) ?? 0) + p.amount);
-      }
-    }
-  }
-  const lead = regions.map((map) => {
-    let best: RegionId = 'europe';
-    let top = -1;
-    for (const [r, v] of map.entries()) {
-      if (v > top) {
-        best = r;
-        top = v;
-      }
-    }
-    return best;
-  });
-  return { sums, lead };
-};
+export const globeRegions: ReadonlyArray<GlobeRegion> = [
+  { id: 'europe', label: 'Europe' },
+  { id: 'americas', label: 'The Americas' },
+  { id: 'mea', label: 'Middle East and Africa' },
+  { id: 'asia', label: 'Asia' },
+  { id: 'oceania', label: 'Oceania' },
+];
 
-export const clock = (minutes: number) => {
-  const m = ((Math.floor(minutes) % 1440) + 1440) % 1440;
-  return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
-};
+export const globeCities: ReadonlyArray<GlobeCity> = CITIES.map((c) => ({
+  id: c.name,
+  name: c.name,
+  lon: c.lon,
+  lat: c.lat,
+  region: c.region,
+}));
 
-export const usd = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`;
-export const fmtInt = (n: number) => Math.round(n).toLocaleString('en-US');
+export const globePayments: ReadonlyArray<GlobePayment> = PAYMENTS.map((p) => ({
+  city: CITIES[p.city]?.name ?? '',
+  at: p.at,
+  amount: p.amount,
+}));
