@@ -51,16 +51,6 @@ export type TextFieldOptions<M> = {
   readonly disabled?: boolean;
 };
 
-export type TextAreaOptions<M> = {
-  readonly label: string;
-  readonly value: string;
-  readonly onUpdate: (value: string) => M;
-  readonly placeholder?: string;
-  readonly rows?: number;
-  readonly maxLength?: number;
-  readonly disabled?: boolean;
-};
-
 export type CheckboxOptions<M> = {
   readonly key?: string;
   readonly label: string;

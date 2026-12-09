@@ -2237,7 +2237,13 @@
     "@repo/design-system/ui/native/text-area": {
       "module": "packages/design-system/ui/text-area",
       "host": "native",
-      "components": { "TextArea": [] }
+      "components": {
+        "TextArea": [
+          { "prop": "optional", "values": [] },
+          { "prop": "showCount", "values": [] },
+          { "prop": "hideLabel", "values": [] }
+        ]
+      }
     },
     "@repo/design-system/ui/native/text-field": {
       "module": "packages/design-system/ui/text-field",
@@ -4638,7 +4644,13 @@
     "@repo/design-system/ui/web/text-area": {
       "module": "packages/design-system/ui/text-area",
       "host": "web",
-      "components": { "TextArea": [] }
+      "components": {
+        "TextArea": [
+          { "prop": "optional", "values": [] },
+          { "prop": "showCount", "values": [] },
+          { "prop": "hideLabel", "values": [] }
+        ]
+      }
     },
     "@repo/design-system/ui/web/text-field": {
       "module": "packages/design-system/ui/text-field",
@@ -4824,6 +4836,10 @@
         },
         "replaces": ["button"]
       }
-    ]
+    ],
+    "packages/design-system/ui/text-area": [
+      { "component": "TextArea", "instead": [], "replaces": ["textarea"] }
+    ],
+    "packages/design-system/ui/textarea": [{ "component": "Textarea", "instead": ["TextArea"] }]
   }
 }

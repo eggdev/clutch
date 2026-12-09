@@ -1,0 +1,56 @@
+import {
+  textAreaSampleCopy,
+  textAreaSampleMessage,
+  textAreaSampleSent,
+  textAreaSampleSpec,
+  textAreaSampleState,
+} from '@repo/application/ui/gallery-text-area';
+import { Button } from '@repo/design-system/ui/web/button';
+import { Text } from '@repo/design-system/ui/web/text';
+import { TextArea } from '@repo/design-system/ui/web/text-area';
+import * as stylex from '@stylexjs/stylex';
+import { Html } from 'effect/ui/html';
+
+const layout = stylex.create({
+  stack: { display: 'flex', flexDirection: 'column', gap: 16, width: '100%', maxWidth: 420 },
+  row: { display: 'flex', alignItems: 'center', gap: 12 },
+});
+
+const Demo = Html.component(textAreaSampleSpec).make({
+  ...textAreaSampleState,
+  view: (h, model) =>
+    h.div.class(stylex.props(layout.stack).className).children(
+      TextArea(h, {
+        id: 'gallery-text-area-reply',
+        label: textAreaSampleCopy.label,
+        description: textAreaSampleCopy.description,
+        placeholder: textAreaSampleCopy.placeholder,
+        value: model.reply,
+        maxLength: textAreaSampleCopy.maxLength,
+        error: model.error ?? undefined,
+        required: true,
+        onUpdate: (value) => textAreaSampleMessage.Edited({ value }),
+        onSubmit: textAreaSampleMessage.Sent(),
+      }),
+      h.div.class(stylex.props(layout.row).className).children(
+        Button(h, {
+          label: textAreaSampleCopy.send,
+          variant: 'primary',
+          onPress: textAreaSampleMessage.Sent(),
+        }),
+        Text(h).children(textAreaSampleSent(model)),
+      ),
+      TextArea(h, {
+        id: 'gallery-text-area-note',
+        label: textAreaSampleCopy.noteLabel,
+        value: textAreaSampleCopy.note,
+        rows: 2,
+        disabled: true,
+        onUpdate: (value) => textAreaSampleMessage.Edited({ value }),
+      }),
+    ),
+});
+
+export function galleryTextArea<M>(h: Html.H<M>) {
+  return { 'text-area': () => Demo(h, { key: 'gallery-text-area' }) };
+}

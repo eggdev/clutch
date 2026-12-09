@@ -7,12 +7,28 @@ import { CircleAlert } from 'lucide';
 
 type Control<M> = ReturnType<ThemedH<M>['input']['attr']>;
 export function Field<M>(h: ThemedH<M>, options: FieldOptions<Control<M>>) {
-  const { label, htmlFor, description, error, required, optional, disabled, children } = options;
+  const { label, htmlFor, description, error, required, optional, disabled, count, children } =
+    options;
   const id = htmlFor ?? h.id('field', label);
   const style = field(h.reads.theme);
-  const hint = [required && 'Required', !required && optional && 'Optional', error ?? description]
+  const hint = [
+    required && 'Required',
+    !required && optional && 'Optional',
+    error ?? description,
+    count,
+  ]
     .filter(Boolean)
     .join('. ');
+  const note = error
+    ? h.view.style(style.errorRow.view).children(
+        Icon(h, { icon: CircleAlert, size: 12, color: h.reads.theme.errorFg }),
+        h.text
+          .prop('accessibilityLiveRegion', 'polite')
+          .style({ ...style.note.text, ...style.error.text })
+          .children(error),
+      )
+    : Boolean(description) && h.text.style(style.note.text).children(description);
+  const control = label === undefined ? children : children.prop('accessibilityLabel', label);
   return h.view.style(style.item.view).children(
     Boolean(label) &&
       h.view.style(style.caption.view).children(
@@ -26,20 +42,20 @@ export function Field<M>(h: ThemedH<M>, options: FieldOptions<Control<M>>) {
               .children('*')
           : optional && h.text.style(style.optional.text).children('(optional)'),
       ),
-    children
+    control
       .prop('nativeID', id)
-      .prop('accessibilityLabel', label)
       .prop('accessibilityLabelledBy', label ? `${id}-label` : undefined)
       .prop('accessibilityHint', hint || undefined)
       .style(error ? style.invalid.view : {}),
-    error
-      ? h.view.style(style.errorRow.view).children(
-          Icon(h, { icon: CircleAlert, size: 12, color: h.reads.theme.errorFg }),
+    count
+      ? h.view.style(style.noteRow.view).children(
+          note || h.view,
           h.text
-            .prop('accessibilityLiveRegion', 'polite')
-            .style({ ...style.note.text, ...style.error.text })
-            .children(error),
+            .prop('accessibilityElementsHidden', true)
+            .prop('importantForAccessibility', 'no')
+            .style({ ...style.note.text, ...style.count.view, fontVariant: ['tabular-nums'] })
+            .children(count),
         )
-      : Boolean(description) && h.text.style(style.note.text).children(description),
+      : note,
   );
 }

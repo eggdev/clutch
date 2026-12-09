@@ -30,6 +30,15 @@ export const field = stylex.create({
     fontFamily: font.sans,
   },
   error: { color: color.errorFg },
+  /** The note and a count share one row: the note starts it, the count ends it. */
+  noteRow: {
+    display: 'flex',
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    gap: space[3],
+  },
+  count: { flexShrink: 0 },
   // Native draws this; the web text field reads `aria-invalid` itself (styles/text-field.ts).
   invalid: {
     borderColor: {

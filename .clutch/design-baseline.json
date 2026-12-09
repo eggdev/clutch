@@ -4584,9 +4584,6 @@
     "packages/design-system/ui/web/task-rows.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/task-rows.meta.ts": 1 }
     },
-    "packages/design-system/ui/web/text-area.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/text-area.meta.ts": 1 }
-    },
     "packages/design-system/ui/web/text-field.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/text-field.meta.ts": 1 }
     },
@@ -4598,9 +4595,6 @@
     },
     "packages/design-system/ui/web/text.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/text.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/textarea.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/textarea.meta.ts": 1 }
     },
     "packages/design-system/ui/web/thinking-indicator.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/thinking-indicator.meta.ts": 1 }
