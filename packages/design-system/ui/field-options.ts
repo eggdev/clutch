@@ -5,11 +5,11 @@ export type LabelOptions = SurfacePartOptions & {
   readonly disabled?: boolean | undefined;
 };
 export type FieldOptions<Control> = LabelOptions & {
-  readonly label?: string;
-  readonly description?: string;
-  readonly error?: string;
-  readonly required?: boolean;
-  readonly optional?: boolean;
+  readonly label?: string | undefined;
+  readonly description?: string | undefined;
+  readonly error?: string | undefined;
+  readonly required?: boolean | undefined;
+  readonly optional?: boolean | undefined;
   readonly attrs?: Readonly<Record<string, string | undefined>>;
   /** The generic words, in English by default: `(optional)` beside the label, and `Required` and `Optional` in the native hint. */
   readonly labels?:
@@ -19,6 +19,8 @@ export type FieldOptions<Control> = LabelOptions & {
         readonly optionalHint?: string | undefined;
       }
     | undefined;
+  /** A short count at the end of the note row, such as `12/280` for a text area with a limit. */
+  readonly count?: string | undefined;
   readonly children: Control;
 };
 export type FormValues = Readonly<Record<string, unknown>>;

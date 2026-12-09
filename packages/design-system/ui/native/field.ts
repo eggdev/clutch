@@ -9,20 +9,32 @@ type Control<M> = ReturnType<ThemedH<M>['input']['attr']>;
 
 /** What native reads after the label: required or optional, then the error or the description. */
 function fieldHint<C>(options: FieldOptions<C>) {
-  const { required, optional, error, description, labels } = options;
+  const { required, optional, error, description, count, labels } = options;
   return [
     required && (labels?.required ?? 'Required'),
     !required && optional && (labels?.optionalHint ?? 'Optional'),
     error ?? description,
+    count,
   ]
     .filter(Boolean)
     .join('. ');
 }
 export function Field<M>(h: ThemedH<M>, options: FieldOptions<Control<M>>) {
-  const { label, htmlFor, description, error, required, optional, disabled, children } = options;
+  const { label, htmlFor, description, error, required, optional, disabled, count, children } =
+    options;
   const id = htmlFor ?? h.id('field', label);
   const style = field(h.reads.theme);
   const hint = fieldHint(options);
+  const note = error
+    ? h.view.style(style.errorRow.view).children(
+        Icon(h, { icon: CircleAlert, size: 12, color: h.reads.theme.errorFg }),
+        h.text
+          .prop('accessibilityLiveRegion', 'polite')
+          .style({ ...style.note.text, ...style.error.text })
+          .children(error),
+      )
+    : Boolean(description) && h.text.style(style.note.text).children(description);
+  const control = label === undefined ? children : children.prop('accessibilityLabel', label);
   return h.view.style(style.item.view).children(
     Boolean(label) &&
       h.view.style(style.caption.view).children(
@@ -37,20 +49,25 @@ export function Field<M>(h: ThemedH<M>, options: FieldOptions<Control<M>>) {
           : optional &&
               h.text.style(style.optional.text).children(options.labels?.optional ?? '(optional)'),
       ),
-    children
+    control
       .prop('nativeID', id)
-      .prop('accessibilityLabel', label)
       .prop('accessibilityLabelledBy', label ? `${id}-label` : undefined)
       .prop('accessibilityHint', hint || undefined)
       .style(error ? style.invalid.view : {}),
-    error
-      ? h.view.style(style.errorRow.view).children(
-          Icon(h, { icon: CircleAlert, size: 12, color: h.reads.theme.errorFg }),
+    count
+      ? h.view.style(style.noteRow.view).children(
+          h.view.style({ flexShrink: 1, flexGrow: 1 }).children(note),
           h.text
-            .prop('accessibilityLiveRegion', 'polite')
-            .style({ ...style.note.text, ...style.error.text })
-            .children(error),
+            .prop('accessibilityElementsHidden', true)
+            .prop('importantForAccessibility', 'no')
+            .style({
+              ...style.note.text,
+              ...style.count.view,
+              flexShrink: 0,
+              fontVariant: ['tabular-nums'],
+            })
+            .children(count),
         )
-      : Boolean(description) && h.text.style(style.note.text).children(description),
+      : note,
   );
 }
