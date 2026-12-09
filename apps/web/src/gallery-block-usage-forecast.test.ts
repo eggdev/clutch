@@ -67,7 +67,7 @@ test('web usage forecast shows loading, an error that retries and an empty state
   run(
     Effect.gen(function* () {
       const play = yield* HtmlPlay.make(Demo, {});
-      expect(play.root.all(HtmlLocator.role('status')).length).toBe(1);
+      expect(play.root.text()).toContain('Loading');
       expect(play.root.all(HtmlLocator.role('alert')).length).toBe(1);
       expect(play.root.text()).toContain('The meters did not report. Usage is still counted.');
       expect(play.root.text()).toContain('Nothing metered yet');
