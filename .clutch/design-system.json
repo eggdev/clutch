@@ -4854,6 +4854,9 @@
     "packages/design-system/ui/block-metrics-dashboard": [
       { "component": "BlockMetricsDashboard", "instead": [] }
     ],
+    "packages/design-system/ui/block-mrr-waterfall": [
+      { "component": "BlockMrrWaterfall", "instead": [] }
+    ],
     "packages/design-system/ui/block-range-picker": [
       { "component": "BlockRangePicker", "instead": [] }
     ],
