@@ -34,8 +34,11 @@ export type FunnelChartOptions = {
   readonly hoveredIndex?: number | null;
 };
 
-/** Dark Linear funnel stage ramp. */
-export const FUNNEL_PALETTE = ['#5e6ad2', '#525ec4', '#4851ad', '#3e4696', '#343b7f'] as const;
+/**
+ * The stage fills: the two darkest steps of the one-measure scale, in turn, so
+ * the white stage label stays above 4.5:1 on each.
+ */
+export const FUNNEL_PALETTE = ['var(--data-scale-2)', 'var(--data-scale-1)'] as const;
 
 export const funnelDemoDatasets = {
   base: [
@@ -62,13 +65,13 @@ export const funnelGradientStages: ReadonlyArray<FunnelStage> = [
     label: 'Leads',
     value: 800,
     gradient: [
-      { offset: 0, color: '#8b5cf6' },
-      { offset: 1, color: '#3b82f6' },
+      { offset: 0, color: 'var(--data-4-fill)' },
+      { offset: 1, color: 'var(--data-1-fill)' },
     ],
   },
-  { label: 'Calls', value: 520, color: '#34d399' },
-  { label: 'Offers', value: 300, color: '#fbbf24' },
-  { label: 'Won', value: 140, displayValue: '140 deals', color: '#5e6ad2' },
+  { label: 'Calls', value: 520, color: 'var(--data-5-fill)' },
+  { label: 'Offers', value: 300, color: 'var(--data-2-fill)' },
+  { label: 'Won', value: 140, displayValue: '140 deals', color: 'var(--data-7-fill)' },
 ];
 
 export const FunnelPropsSchema = Schema.Struct({
@@ -113,7 +116,7 @@ export function funnelProps(options: FunnelChartOptions): FunnelProps {
     data: options.data.map((stage, i) => ({
       label: stage.label,
       value: stage.value,
-      color: stage.color ?? FUNNEL_PALETTE[i % FUNNEL_PALETTE.length] ?? '#5e6ad2',
+      color: stage.color ?? FUNNEL_PALETTE[i % FUNNEL_PALETTE.length] ?? 'var(--data-scale-2)',
       displayValue: stage.displayValue ?? null,
       gradient: stage.gradient ? stage.gradient.map((s) => ({ ...s })) : [],
     })),
