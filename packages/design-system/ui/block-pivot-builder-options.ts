@@ -111,5 +111,7 @@ export type BlockPivotBuilderOptions<M> = BlockStatusOptions<M> & {
   readonly defaultZones: PivotZones;
   /** The table as CSV text when the person downloads it; the web block also saves it as `labels.fileName`. */
   readonly onDownload?: ((csv: string) => M | undefined) | undefined;
+  /** The layout after the person moves, swaps, clears or restores fields, for the caller to keep. */
+  readonly onLayoutChange?: ((zones: PivotZones) => M | undefined) | undefined;
   readonly labels?: Partial<BlockPivotBuilderLabels> | undefined;
 };
