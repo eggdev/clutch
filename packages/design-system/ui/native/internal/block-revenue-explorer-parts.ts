@@ -1,27 +1,25 @@
 import type * as Native from '@effect/ui-native/Native';
-import { hueColors, withAlpha } from '@repo/design-system/ui/block-colors';
-import { BLUE, CORAL, GREEN, fmtPct } from '@repo/design-system/ui/block-revenue-explorer-data';
 import type { ExplorerGeometry } from '@repo/design-system/ui/block-revenue-explorer-data';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
 import { Icon } from '@repo/design-system/ui/native/icon';
-import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
 import { chartPath, chartSurface } from '@repo/design-system/ui/native/internal/chart-svg';
 import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { ArrowDown, ArrowUp } from 'lucide';
 
-export function nativeDeltaBadge<M>(h: ThemedH<M>, pct: number, good: 'up' | 'down') {
+/** A change against the period before: its arrow, its share, and a status role for good or bad. */
+export function nativeDeltaBadge<M>(h: ThemedH<M>, pct: number, good: 'up' | 'down', text: string) {
+  const { theme } = h.reads;
   const up = pct >= 0;
   const favorable = good === 'up' ? up : !up;
-  const tone = favorable ? hueColors.emerald : hueColors.rose;
-  const ink = nativeColor(tone.ink);
+  const ink = favorable ? theme.successFg : theme.errorFg;
   return h.view
     .style({
       flexDirection: 'row',
       alignItems: 'center',
       gap: 3,
       borderRadius: 9999,
-      backgroundColor: nativeColor(withAlpha(tone.fill, 0.16)),
+      backgroundColor: favorable ? theme.successTint : theme.errorTint,
       paddingHorizontal: 8,
       paddingVertical: 2,
     })
@@ -34,7 +32,7 @@ export function nativeDeltaBadge<M>(h: ThemedH<M>, pct: number, good: 'up' | 'do
           fontWeight: '500',
           color: ink,
         })
-        .children(fmtPct(pct, 1)),
+        .children(text),
     );
 }
 
@@ -95,9 +93,9 @@ export function nativeExplorerPlot<M>(
   },
 ) {
   const { theme } = h.reads;
-  const blue = nativeColor(BLUE);
-  const green = nativeColor(GREEN);
-  const coral = nativeColor(CORAL);
+  const blue = theme.data1Fill;
+  const green = theme.data2Fill;
+  const coral = theme.data6Fill;
   return chartSurface
     .style({ width: opts.width, height: opts.height })
     .prop('vbWidth', opts.width)

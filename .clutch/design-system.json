@@ -5118,6 +5118,12 @@
     "packages/design-system/ui/block-range-picker": [
       { "component": "BlockRangePicker", "instead": [] }
     ],
+    "packages/design-system/ui/block-revenue-explorer": [
+      {
+        "component": "BlockRevenueExplorer",
+        "instead": ["BlockMrrWaterfall for one period from its start to its end."]
+      }
+    ],
     "packages/design-system/ui/block-small-multiples": [
       { "component": "BlockSmallMultiples", "instead": [] }
     ],
