@@ -86,8 +86,35 @@ test('web issue tracker names a load error with no message and retries it', () =
     Effect.gen(function* () {
       const play = yield* HtmlPlay.make(Failed, {});
       yield* play.expect(HtmlLocator.role('alert')).toExist();
-      expect(play.root.text()).toContain('The issues could not load.');
+      expect(play.root.text()).toContain('The issues could not load. Try again.');
       yield* play.click(HtmlLocator.role('button', { name: 'Try again' }));
       expect(play.root.text()).toContain('Retries: 1');
+    }),
+  ));
+
+const Offline = Html.component({
+  name: 'BlockIssueTrackerOfflineTest',
+  model: Schema.Null,
+  message: UiSchema.TaggedEnum({}),
+}).make({
+  init: () => null,
+  update: {},
+  view: (h) =>
+    BlockIssueTracker(h, {
+      label: 'Cycle 24 issues',
+      issues: sampleIssues,
+      emptyMessage: 'No issues in this cycle yet.',
+      status: 'error',
+    }),
+});
+
+test('web issue tracker with no retry names another next step', () =>
+  run(
+    Effect.gen(function* () {
+      const play = yield* HtmlPlay.make(Offline, {});
+      expect(play.root.text()).toContain(
+        'The issues could not load. Check your connection, then open this page again.',
+      );
+      expect(Locator.all(play.root.container, HtmlLocator.role('button')).length).toBe(0);
     }),
   ));

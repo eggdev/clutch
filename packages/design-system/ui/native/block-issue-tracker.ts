@@ -1,5 +1,9 @@
 import { Pressable } from '@effect/ui-native/kit';
-import { blockIssueTrackerLabels } from '@repo/design-system/ui/block-issue-tracker-options';
+import {
+  ISSUE_PRIORITY_ICON,
+  blockIssueTrackerLabels,
+  issueErrorTitle,
+} from '@repo/design-system/ui/block-issue-tracker-options';
 import type {
   BlockIssueTrackerOptions,
   Issue,
@@ -11,6 +15,7 @@ import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
 import { Avatar } from '@repo/design-system/ui/native/avatar';
 import { Button } from '@repo/design-system/ui/native/button';
 import { EmptyState } from '@repo/design-system/ui/native/empty-state';
+import { Icon } from '@repo/design-system/ui/native/icon';
 import { Skeleton } from '@repo/design-system/ui/native/skeleton';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
@@ -42,6 +47,7 @@ export function BlockIssueTracker<M>(h: ThemedH<M>, options: BlockIssueTrackerOp
     flexDirection: 'row' as const,
     alignItems: 'center' as const,
     minHeight: nativeMetrics.controlHeight,
+    paddingVertical: sp,
     paddingHorizontal: sp * 2,
     gap: sp * 2,
   };
@@ -49,10 +55,7 @@ export function BlockIssueTracker<M>(h: ThemedH<M>, options: BlockIssueTrackerOp
   if (status === 'error') {
     return keyed.children(
       EmptyState(h, {
-        title:
-          options.errorMessage === undefined || options.errorMessage === ''
-            ? l.error
-            : options.errorMessage,
+        title: issueErrorTitle(options, l),
         tone: 'error',
         action:
           options.onRetry === undefined
@@ -90,17 +93,18 @@ export function BlockIssueTracker<M>(h: ThemedH<M>, options: BlockIssueTrackerOp
         ? l.unassigned
         : fillLabel(l.assignee, { name: issue.assignee.name });
     const children = [
-      h.view.style({ width: 72, flexDirection: 'row', alignItems: 'center', gap: sp * 2 }).children(
-        h.view.style({
-          width: sp * 2,
-          height: sp * 2,
-          borderRadius: nativeMetrics.radiusPill,
-          backgroundColor: dotColor[issue.priority],
-        }),
-        h.text
-          .style({ ...caption, fontFamily: nativeMetrics.monoFamily, color: theme.fgMuted })
-          .children(issue.id),
-      ),
+      h.view
+        .style({ width: 72, flexDirection: 'row', alignItems: 'center', gap: sp * 2 })
+        .children(
+          Icon(h, {
+            icon: ISSUE_PRIORITY_ICON[issue.priority],
+            size: 14,
+            color: dotColor[issue.priority],
+          }),
+          h.text
+            .style({ ...caption, fontFamily: nativeMetrics.monoFamily, color: theme.fgMuted })
+            .children(issue.id),
+        ),
       h.text
         .style({
           ...caption,
@@ -111,8 +115,7 @@ export function BlockIssueTracker<M>(h: ThemedH<M>, options: BlockIssueTrackerOp
         })
         .children(issue.title),
       h.text
-        .prop('numberOfLines', 1)
-        .style({ ...caption, maxWidth: sp * 16, flexShrink: 1, color: theme.fgMuted })
+        .style({ ...caption, maxWidth: sp * 24, flexShrink: 1, color: theme.fgMuted })
         .children(issue.status),
       issue.assignee === undefined
         ? h.view.style({ width: sp * 6 })

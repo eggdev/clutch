@@ -1,5 +1,6 @@
 import type { BlockStatus } from '@repo/design-system/ui/block-labels';
 import type { Priority } from '@repo/design-system/ui/block-priority-badges-options';
+import { ChevronDown, ChevronUp, ChevronsUp, Equal } from 'lucide';
 
 /** One issue row. The caller's words name the status, since every team's workflow differs. */
 export type Issue = {
@@ -23,7 +24,8 @@ export const blockIssueTrackerLabels = {
   assignee: 'Assigned to {name}',
   unassigned: 'Unassigned',
   loading: 'Loading issues',
-  error: 'The issues could not load.',
+  error: 'The issues could not load. Try again.',
+  errorNoRetry: 'The issues could not load. Check your connection, then open this page again.',
   retry: 'Try again',
 };
 export type BlockIssueTrackerLabels = {
@@ -42,10 +44,29 @@ export type BlockIssueTrackerOptions<M> = {
   readonly emptyMessage: string;
   /** Default `ready`. `loading` draws skeleton rows, `error` the message with a retry. */
   readonly status?: BlockStatus | undefined;
-  /** What went wrong and what to do, in the user's words. Default: `labels.error`. */
+  /** What went wrong and what to do, in the user's words. Default: `labels.error`, or `labels.errorNoRetry` with no `onRetry`. */
   readonly errorMessage?: string | undefined;
   readonly onRetry?: M | undefined;
   /** The user opened an issue. Without it the titles are plain text. */
   readonly onOpen?: ((id: string) => M) | undefined;
   readonly labels?: Partial<BlockIssueTrackerLabels> | undefined;
+};
+
+/** Each priority has a shape as well as a color, so it never reads by color alone. */
+export const ISSUE_PRIORITY_ICON = {
+  urgent: ChevronsUp,
+  high: ChevronUp,
+  medium: Equal,
+  low: ChevronDown,
+} as const;
+
+/** The error title: the caller's message, else a default whose next step fits the retry on offer. */
+export const issueErrorTitle = (
+  options: { readonly errorMessage?: string | undefined; readonly onRetry?: unknown },
+  l: BlockIssueTrackerLabels,
+) => {
+  if (options.errorMessage !== undefined && options.errorMessage !== '') {
+    return options.errorMessage;
+  }
+  return options.onRetry === undefined ? l.errorNoRetry : l.error;
 };

@@ -118,8 +118,46 @@ test('native issue tracker names a load error with no message and retries it', (
   run(
     Effect.gen(function* () {
       const play = yield* Play.make(Failed, {});
-      expect(play.root.text()).toContain('The issues could not load.');
+      expect(play.root.text()).toContain('The issues could not load. Try again.');
       yield* play.fire(labelled('Try again'), 'press');
       expect(play.root.text()).toContain('Retries: 1');
+    }).pipe(Effect.scoped, Effect.provide(layers)),
+  ));
+
+const OfflineInner = Native.component({
+  name: 'NativeIssueTrackerOfflineInner',
+  reads: nativeThemeReads,
+  model: Schema.Null,
+  message: Schema.Never,
+}).make({
+  init: () => null,
+  update: {},
+  view: (h) =>
+    BlockIssueTracker(h, {
+      label: 'Cycle 24 issues',
+      issues: sampleIssues,
+      emptyMessage: 'No issues in this cycle yet.',
+      status: 'error',
+    }),
+});
+
+const Offline = Native.component({
+  name: 'NativeIssueTrackerOfflineTest',
+  model: Schema.Null,
+  message: Schema.Never,
+}).make({
+  init: () => null,
+  update: {},
+  view: (h) => NativeThemeProvider(h, { view: () => OfflineInner(h, {}) }),
+});
+
+test('native issue tracker with no retry names another next step', () =>
+  run(
+    Effect.gen(function* () {
+      const play = yield* Play.make(Offline, {});
+      expect(play.root.text()).toContain(
+        'The issues could not load. Check your connection, then open this page again.',
+      );
+      expect(play.root.text()).not.toContain('Try again');
     }).pipe(Effect.scoped, Effect.provide(layers)),
   ));

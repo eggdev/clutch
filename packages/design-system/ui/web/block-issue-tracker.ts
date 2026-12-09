@@ -1,4 +1,8 @@
-import { blockIssueTrackerLabels } from '@repo/design-system/ui/block-issue-tracker-options';
+import {
+  ISSUE_PRIORITY_ICON,
+  blockIssueTrackerLabels,
+  issueErrorTitle,
+} from '@repo/design-system/ui/block-issue-tracker-options';
 import type {
   BlockIssueTrackerOptions,
   Issue,
@@ -8,6 +12,7 @@ import { fillLabel } from '@repo/design-system/ui/labels';
 import { Avatar } from '@repo/design-system/ui/web/avatar';
 import { Button } from '@repo/design-system/ui/web/button';
 import { EmptyState } from '@repo/design-system/ui/web/empty-state';
+import { Icon } from '@repo/design-system/ui/web/icon';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { blockIssueTrackerWeb as web } from '@repo/design-system/ui/web/internal/block-issue-tracker.stylex';
 import { Skeleton } from '@repo/design-system/ui/web/skeleton';
@@ -33,10 +38,7 @@ export function BlockIssueTracker<M>(h: Html.H<M>, options: BlockIssueTrackerOpt
   if (status === 'error') {
     return keyed.children(
       EmptyState(h, {
-        title:
-          options.errorMessage === undefined || options.errorMessage === ''
-            ? l.error
-            : options.errorMessage,
+        title: issueErrorTitle(options, l),
         tone: 'error',
         action:
           options.onRetry === undefined
@@ -71,15 +73,15 @@ export function BlockIssueTracker<M>(h: Html.H<M>, options: BlockIssueTrackerOpt
           h.div
             .class(css(web.keyWrap))
             .children(
-              h.span.class(css(web.dot, web[issue.priority])).attr('aria-hidden', 'true'),
+              h.span
+                .class(css(web.priority, web[issue.priority]))
+                .children(Icon(h, { icon: ISSUE_PRIORITY_ICON[issue.priority], size: 14 })),
               h.span.class(css(blockChromeWeb.srOnly)).children(l[issue.priority]),
               h.span.class(css(web.keyText)).children(issue.id),
             ),
         ),
         TableCell(h, { className: css(web.titleCell) }).children(title(issue)),
-        TableCell(h, { className: css(web.statusCell) })
-          .attr('title', issue.status)
-          .children(issue.status),
+        TableCell(h, { className: css(web.statusCell) }).children(issue.status),
         TableCell(h, { className: css(web.avatarCell) }).children(
           issue.assignee === undefined
             ? h.span.class(css(blockChromeWeb.srOnly)).children(l.unassigned)

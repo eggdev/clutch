@@ -34,23 +34,18 @@ export const blockIssueTrackerWeb = stylex.create({
     alignItems: 'center',
     gap: space[2],
   },
-  dot: {
-    width: space[2],
-    height: space[2],
-    flexShrink: 0,
-    borderRadius: radius.pill,
-  },
-  urgent: { backgroundColor: color.errorFg },
-  high: { backgroundColor: color.warningFg },
-  medium: { backgroundColor: color.infoFg },
-  low: { backgroundColor: color.fgMuted },
+  priority: { display: 'inline-flex', flexShrink: 0 },
+  urgent: { color: color.errorFg },
+  high: { color: color.warningFg },
+  medium: { color: color.infoFg },
+  low: { color: color.fgMuted },
   keyText: {
     fontFamily: font.mono,
     fontSize: text.caption,
     color: color.fgMuted,
   },
   titleCell: {
-    paddingBlock: 0,
+    paddingBlock: space[1],
     paddingInline: space[2],
   },
   // The whole cell opens the issue, so the target stays 44px tall.
@@ -78,12 +73,10 @@ export const blockIssueTrackerWeb = stylex.create({
     color: color.fgMuted,
     textDecorationLine: 'line-through',
   },
-  // A long or translated status ends in an ellipsis, so the title keeps its room.
+  // A long or translated status wraps inside its cap, so the title keeps its room.
   statusCell: {
-    maxWidth: space[16],
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    whiteSpace: 'nowrap',
+    maxWidth: 'calc(var(--spacing) * 24)',
+    overflowWrap: 'anywhere',
     paddingBlock: space[2],
     paddingInlineEnd: space[2],
     textAlign: 'end',
