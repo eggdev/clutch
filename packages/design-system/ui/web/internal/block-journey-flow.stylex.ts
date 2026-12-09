@@ -1,4 +1,4 @@
-import { color, space, text, weight } from '@repo/design-system/ui/tokens.stylex';
+import { color, radius, space, text, weight } from '@repo/design-system/ui/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
 
 export const blockJourneyFlowWeb = stylex.create({
@@ -28,7 +28,7 @@ export const blockJourneyFlowWeb = stylex.create({
   },
   kpiValue: {
     margin: 0,
-    fontSize: '1.75rem',
+    fontSize: text.heading,
     fontWeight: weight.semibold,
     lineHeight: space[9],
     color: color.fg,
@@ -45,15 +45,15 @@ export const blockJourneyFlowWeb = stylex.create({
     position: 'relative',
     marginInline: space[5],
     marginBottom: space[9],
-    marginTop: '53px',
-    height: '327px',
+    marginTop: 'calc(var(--spacing) * 13)',
+    height: 'calc(var(--spacing) * 82)',
   },
   plot: {
     position: 'absolute',
     top: 0,
     bottom: 0,
-    left: '6rem',
-    right: '6.9rem',
+    left: 'calc(var(--spacing) * 24)',
+    right: 'calc(var(--spacing) * 28)',
   },
   svg: {
     position: 'absolute',
@@ -64,8 +64,8 @@ export const blockJourneyFlowWeb = stylex.create({
   },
   listbox: {
     position: 'absolute',
-    inset: '-0.5rem',
-    borderRadius: '6px',
+    inset: 'calc(var(--spacing) * -2)',
+    borderRadius: radius.control,
     outline: 'none',
     pointerEvents: 'none',
   },
@@ -79,10 +79,7 @@ export const blockJourneyFlowWeb = stylex.create({
     cursor: 'pointer',
   },
   nodeFocused: {
-    outlineWidth: '2px',
-    outlineStyle: 'solid',
-    outlineOffset: '2px',
-    outlineColor: color.fg,
+    boxShadow: 'var(--shadow-ring-offset)',
   },
   labelsWrap: {
     position: 'absolute',

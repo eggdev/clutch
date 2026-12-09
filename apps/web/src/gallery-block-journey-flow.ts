@@ -1,11 +1,40 @@
+import {
+  LoadIntent,
+  loadInitial,
+  loadSimulator,
+  loadStatus,
+} from '@repo/application/ui/gallery-analytics';
+import { journeyFlowOptions } from '@repo/application/ui/gallery-journey-flow';
 import { BlockJourneyFlow } from '@repo/design-system/ui/web/block-journey-flow';
-import type { Html } from 'effect/ui/html';
+import { Html } from 'effect/ui/html';
 
-import { blockFrame } from '@/src/gallery-block-frame-core';
+import { blockStates } from '@/src/gallery-block-states';
 
+const visits = loadSimulator('GalleryBlockJourneyFlow');
+
+/** The visits failed to load; Retry loads them. */
+const Failing = Html.component(visits.spec).make({
+  ...visits.state,
+  view: (h, model) =>
+    BlockJourneyFlow(h, {
+      key: 'journey-flow',
+      ...journeyFlowOptions(model.data.status === 'ready'),
+      status: loadStatus(model.data.status),
+      errorMessage: 'Could not load the visits. Try again.',
+      onRetry: () => visits.ask(LoadIntent.Retried()),
+    }),
+});
+
+/** The funnel with sample visits, then its loading, error and empty states. */
 export function galleryBlockJourneyFlow<M>(h: Html.H<M>) {
   return {
     'block-journey-flow': () =>
-      blockFrame(h).children(BlockJourneyFlow(h, { key: 'journey-flow' })),
+      blockStates(
+        h,
+        BlockJourneyFlow(h, { key: 'journey-flow', ...journeyFlowOptions() }),
+        BlockJourneyFlow(h, { key: 'loading', ...journeyFlowOptions(false), status: 'loading' }),
+        Failing(h, { key: 'error', props: loadInitial('visits', 'error') }),
+        BlockJourneyFlow(h, { key: 'empty', ...journeyFlowOptions(false) }),
+      ),
   };
 }
