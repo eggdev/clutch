@@ -28,12 +28,12 @@ import { Option } from 'effect';
 
 /**
  * The pull request commands that every project uses. They open each PR ready
- * for review, keep stacked PRs in one linear GitHub stack, and merge in order.
- * `land` merges a task branch straight into the default branch under Sprig.
- * See .agents/skills/deliver/references/pull-requests.md.
+ * for review, keep stacked PRs in one linear chain of bases, and merge a stack
+ * from the bottom up. `land` merges a task branch straight into the default
+ * branch under Sprig. See .agents/skills/deliver/references/pull-requests.md.
  */
 export const usage = [
-  'Usage: bun run pr doctor [--fix]',
+  'Usage: bun run pr doctor',
   '       bun run pr open --title TEXT --body-file FILE [--base BRANCH] [--force] [--unverified REASON]',
   '       bun run pr body <number> <file> [--unverified REASON]',
   '       bun run pr shots <number>',
@@ -93,7 +93,6 @@ export async function runPr(
     args,
     allowPositionals: true,
     options: {
-      fix: { type: 'boolean' },
       title: { type: 'string' },
       'body-file': { type: 'string' },
       force: { type: 'boolean' },
@@ -122,7 +121,7 @@ export async function runPr(
     console.log(values.json ? JSON.stringify(status) : renderStatus(status as PrStatus));
   /** Each command, with the count of arguments it takes. */
   const commands: Record<string, [number, (rest: Array<string>) => Promise<number>]> = {
-    doctor: [0, () => prDoctor(run, root, values.fix === true)],
+    doctor: [0, () => prDoctor(run, root)],
     open: [0, () => open(run, root, values, { write, camera, usage })],
     body: [
       2,
