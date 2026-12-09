@@ -18,6 +18,7 @@ import { kanbanDnd } from '@repo/design-system/ui/web/internal/kanban-dnd';
 import { kanbanWeb as web } from '@repo/design-system/ui/web/internal/kanban.stylex';
 import { a11y } from '@repo/design-system/ui/web/internal/visually-hidden';
 import { Skeleton } from '@repo/design-system/ui/web/skeleton';
+import { Spinner } from '@repo/design-system/ui/web/spinner';
 import * as stylex from '@stylexjs/stylex';
 import type { View } from 'effect/ui';
 import { Html } from 'effect/ui/html';
@@ -274,6 +275,9 @@ export function Kanban<M, T, R = never>(
                                   : h.div
                                       .class(css(kanban.cardActions))
                                       .children(
+                                        flags.busy
+                                          ? Spinner(h, { size: 'sm', label: labels.saving })
+                                          : null,
                                         before === null
                                           ? null
                                           : moveButton(

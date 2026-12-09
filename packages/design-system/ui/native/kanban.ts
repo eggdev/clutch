@@ -13,6 +13,7 @@ import {
 import { fillLabel } from '@repo/design-system/ui/labels';
 import { Icon } from '@repo/design-system/ui/native/icon';
 import { dataError } from '@repo/design-system/ui/native/internal/data-state';
+import { Spinner } from '@repo/design-system/ui/native/spinner';
 import { kanban } from '@repo/design-system/ui/native/styles/kanban';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -200,6 +201,7 @@ export function Kanban<M, T, R = never>(
                               : h.view
                                   .style(styles.cardActions.view)
                                   .children(
+                                    busy ? Spinner(h, { size: 'sm', label: labels.saving }) : null,
                                     before === null
                                       ? null
                                       : moveButton(itemId, itemLabel, before, locked, ArrowLeft),
