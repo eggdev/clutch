@@ -32,7 +32,7 @@ export type UptimeIncident = {
 
 /**
  * The words of the block, with English defaults. A template fills `{service}`,
- * `{n}`, `{days}`, `{date}`, `{minutes}` and `{ms}`.
+ * `{n}`, `{days}`, `{minutes}` and `{ms}`.
  */
 export type BlockUptimeStatusLabels = BlockStatusLabels & {
   readonly good: string;
