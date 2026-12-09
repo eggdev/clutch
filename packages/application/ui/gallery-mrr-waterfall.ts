@@ -8,7 +8,9 @@ export const waterfallOptions = (period: string, loaded = true) => {
     subtitle: `Recurring revenue, ${data.periodName}`,
     periodName: data.periodName,
     start: loaded ? data.start : 0,
-    accounts: data.accounts,
+    accounts: loaded
+      ? data.accounts
+      : { new: [], upgrades: [], returned: [], downgrades: [], left: [] },
     currency: 'USD',
     locale: 'en-US',
     periods: waterfallPeriods,

@@ -155,7 +155,10 @@ export function blockMrrWaterfallView(props: Props, model: Model) {
     title: labels[`${k}Title`],
   }));
   const p = periodOf(props.start, props.accounts);
-  const percent = model.unit === 'percent';
+  /** Empty only when the read found no revenue and no account moved. */
+  const isEmpty = p.start === 0 && WATERFALL_KIND_IDS.every((k) => p.accounts[k].length === 0);
+  /** A share of nothing means nothing: with no starting revenue the bars stay in money. */
+  const percent = model.unit === 'percent' && p.start > 0;
   const steps = stepsOf(p, kinds, { start: labels.start, end: labels.end });
   const scale = (v: number) => (percent ? (v / (p.start === 0 ? 1 : p.start)) * 100 : v);
   const show = (v: number) => (percent ? pct(v) : f.money(v));
@@ -195,6 +198,9 @@ export function blockMrrWaterfallView(props: Props, model: Model) {
     kinds,
     range: props.period ?? model.period,
     p,
+    isEmpty,
+    /** Shares of the start mean something only once there was revenue to start from. */
+    hasStart: p.start > 0,
     percent,
     steps,
     scale,

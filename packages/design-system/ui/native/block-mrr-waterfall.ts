@@ -126,19 +126,21 @@ const Control = Native.component({ ...blockMrrWaterfallSpec, reads: nativeThemeR
               value: v.range,
               onChange: (id) => Message.PickedPeriod({ id }),
             }),
-          BlockRangePicker(h, {
-            key: 'mrr-waterfall-unit',
-            label: labels.unit,
-            options: [
-              { value: 'money', label: labels.money },
-              { value: 'percent', label: labels.percent },
-            ],
-            value: model.unit,
-            onChange: (id) => Message.PickedUnit({ id }),
-          }),
+          props.status === 'ready' &&
+            p.start > 0 &&
+            BlockRangePicker(h, {
+              key: 'mrr-waterfall-unit',
+              label: labels.unit,
+              options: [
+                { value: 'money', label: labels.money },
+                { value: 'percent', label: labels.percent },
+              ],
+              value: model.unit,
+              onChange: (id) => Message.PickedUnit({ id }),
+            }),
         ),
       );
-    if (props.status !== 'ready' || p.start === 0) {
+    if (props.status !== 'ready' || v.isEmpty) {
       return h.view
         .key('mrr-waterfall')
         .prop('accessibilityLabel', props.title)
@@ -151,7 +153,7 @@ const Control = Native.component({ ...blockMrrWaterfallSpec, reads: nativeThemeR
             errorMessage: props.errorMessage,
             retry: props.canRetry ? Message.Retried() : undefined,
             empty: props.empty,
-            isEmpty: p.start === 0,
+            isEmpty: v.isEmpty,
             labels,
             rows: 6,
             ready: () => null,
@@ -170,22 +172,23 @@ const Control = Native.component({ ...blockMrrWaterfallSpec, reads: nativeThemeR
             'ending',
             labels.ending,
             f.money(p.end),
-            h.view
-              .style({ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 })
-              .children(
-                Icon(h, { icon: deltaUp ? ArrowUp : ArrowDown, size: 12, color: deltaColor }),
-                h.text
-                  .style({
-                    ...smallMuted,
-                    fontWeight: '500',
-                    color: deltaColor,
-                    fontVariant: ['tabular-nums'],
-                  })
-                  .children(f.pct(Math.abs(endingDeltaPct))),
-              ),
+            v.hasStart &&
+              h.view
+                .style({ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 })
+                .children(
+                  Icon(h, { icon: deltaUp ? ArrowUp : ArrowDown, size: 12, color: deltaColor }),
+                  h.text
+                    .style({
+                      ...smallMuted,
+                      fontWeight: '500',
+                      color: deltaColor,
+                      fontVariant: ['tabular-nums'],
+                    })
+                    .children(f.pct(Math.abs(endingDeltaPct))),
+                ),
           ),
-          stat('keptplus', labels.keptPlus, f.pct(keptPlus)),
-          stat('kept', labels.kept, f.pct(kept)),
+          stat('keptplus', labels.keptPlus, v.hasStart ? f.pct(keptPlus) : labels.notMeasured),
+          stat('kept', labels.kept, v.hasStart ? f.pct(kept) : labels.notMeasured),
           stat('gain', labels.gainToLoss, `${gain.toFixed(1)}×`, undefined, true),
         ),
         h.view.style({ padding: 20, gap: 12 }).children(

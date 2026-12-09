@@ -279,19 +279,21 @@ const Control = Html.component(blockMrrWaterfallSpec).make({
             value: v.range,
             onChange: (id) => Message.PickedPeriod({ id }),
           }),
-        BlockRangePicker(h, {
-          key: 'mrr-waterfall-unit',
-          label: labels.unit,
-          options: [
-            { value: 'money', label: labels.money },
-            { value: 'percent', label: labels.percent },
-          ],
-          value: model.unit,
-          onChange: (id) => Message.PickedUnit({ id }),
-        }),
+        props.status === 'ready' &&
+          p.start > 0 &&
+          BlockRangePicker(h, {
+            key: 'mrr-waterfall-unit',
+            label: labels.unit,
+            options: [
+              { value: 'money', label: labels.money },
+              { value: 'percent', label: labels.percent },
+            ],
+            value: model.unit,
+            onChange: (id) => Message.PickedUnit({ id }),
+          }),
       ),
     );
-    if (props.status !== 'ready' || p.start === 0) {
+    if (props.status !== 'ready' || v.isEmpty) {
       return h.section
         .attr('aria-labelledby', titleId)
         .attr('aria-busy', props.status === 'loading' ? 'true' : undefined)
@@ -303,7 +305,7 @@ const Control = Html.component(blockMrrWaterfallSpec).make({
             errorMessage: props.errorMessage,
             retry: props.canRetry ? Message.Retried() : undefined,
             empty: props.empty,
-            isEmpty: p.start === 0,
+            isEmpty: v.isEmpty,
             labels,
             rows: 6,
             ready: () => h.div.key('none'),
@@ -319,9 +321,9 @@ const Control = Html.component(blockMrrWaterfallSpec).make({
         h.div
           .class(css(web.statsGrid))
           .children(
-            stat('ending', labels.ending, f.money(p.end), deltaNode),
-            stat('keptplus', labels.keptPlus, f.pct(keptPlus)),
-            stat('kept', labels.kept, f.pct(kept)),
+            stat('ending', labels.ending, f.money(p.end), v.hasStart ? deltaNode : undefined),
+            stat('keptplus', labels.keptPlus, v.hasStart ? f.pct(keptPlus) : labels.notMeasured),
+            stat('kept', labels.kept, v.hasStart ? f.pct(kept) : labels.notMeasured),
             stat('gain', labels.gainToLoss, `${gain.toFixed(1)}×`, undefined, true),
           ),
         h.div.class(css(web.mainGrid)).children(

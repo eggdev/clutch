@@ -1,5 +1,7 @@
 import { expect, test } from 'bun:test';
 
+import { waterfallOptions } from '@repo/application/ui/gallery-mrr-waterfall';
+import { BlockMrrWaterfall } from '@repo/design-system/ui/web/block-mrr-waterfall';
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
 import { TestClock } from 'effect/testing';
@@ -66,5 +68,27 @@ test('web mrr waterfall shows loading, an error that retries and an empty state'
       yield* play.click(HtmlLocator.role('button', { name: 'Retry' }));
       yield* wait;
       expect(play.root.all(HtmlLocator.role('button', { name: /^Upgrades:/u })).length).toBe(2);
+    }),
+  ));
+
+/** A first month: no revenue to start from, but accounts that arrived. */
+const FirstMonth = Html.component({
+  name: 'BlockMrrWaterfallFirstMonthTest',
+  model: Schema.Null,
+  message: UiSchema.TaggedEnum({}),
+}).make({
+  init: () => null,
+  update: {},
+  view: (h) => BlockMrrWaterfall(h, { key: 'first', ...waterfallOptions('sep'), start: 0 }),
+});
+
+test('web mrr waterfall shows a first month that starts at nothing', () =>
+  run(
+    Effect.gen(function* () {
+      const play = yield* HtmlPlay.make(FirstMonth, {});
+      expect(play.root.text()).not.toContain('No revenue yet');
+      expect(play.root.text()).toContain('Calder Physio');
+      expect(play.root.text()).toContain('Not measured');
+      expect(play.root.text()).not.toContain('Percent');
     }),
   ));

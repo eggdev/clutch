@@ -20,6 +20,8 @@ export type BlockMrrWaterfallLabels = BlockStatusLabels & {
   readonly period: string;
   readonly unit: string;
   readonly money: string;
+  /** A share of starting revenue when the period started at none. */
+  readonly notMeasured: string;
   readonly percent: string;
   readonly start: string;
   readonly end: string;
@@ -56,7 +58,8 @@ export const mrrWaterfallLabels: BlockMrrWaterfallLabels = {
   ...blockStatusLabels,
   period: 'Period',
   unit: 'Unit',
-  money: 'Dollars',
+  money: 'Amount',
+  notMeasured: 'Not measured',
   percent: 'Percent',
   start: 'Start',
   end: 'End',
