@@ -4,6 +4,7 @@ import type {
   DateRange,
   Matcher,
 } from '@repo/design-system/ui/calendar-options';
+import { knownLocale } from '@repo/design-system/ui/date-picker-state';
 import { dateRangePickerLabels } from '@repo/design-system/ui/date-range-picker-options';
 import type {
   DateRangePickerLabels,
@@ -113,13 +114,13 @@ export function rangeLimits(min: Date | undefined, max: Date | undefined): Reado
 export const asPickedRange = (selected: CalendarSelection) =>
   isRange(selected) ? { from: selected.from, to: selected.to } : undefined;
 
-/** The trigger's text: "Jan 20 – Feb 9, 2026" in the caller's locale, or the placeholder. */
+/** The trigger's text: "Jan 20 – Feb 9, 2026" in the caller's locale (English for an unknown tag), or the placeholder. */
 export function formatDateRange(
   range: DateRange | undefined,
   locale: string | undefined,
   labels: DateRangePickerLabels,
 ) {
-  const format = new Intl.DateTimeFormat(locale, {
+  const format = new Intl.DateTimeFormat(knownLocale(locale), {
     month: 'short',
     day: 'numeric',
     year: 'numeric',
