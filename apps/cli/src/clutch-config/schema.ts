@@ -127,6 +127,16 @@ const Input = Schema.Struct({
           Schema.Struct({ repository: repo, pr: positive, max: positive, reason: text }),
         ),
       ),
+      // Read by tools/check-scope.ts: the maximum of a PR whose every changed file matches `paths`.
+      path_limits: optional(
+        Schema.Array(
+          Schema.Struct({
+            max: positive,
+            paths: Schema.Array(text).check(Schema.isMinLength(1)),
+            reason: text,
+          }),
+        ),
+      ),
       exclude: strings.pipe(Schema.withDecodingDefaultKey(Effect.sync(() => []))),
     }),
   ),

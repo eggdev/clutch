@@ -215,6 +215,65 @@ test('size exceptions are confined to the approved repository and PR', () => {
   ).toBe(5);
 });
 
+/** The design-system bundle rule of this repository's clutch.yaml, as the check reads it. */
+const bundle = {
+  max: 1000,
+  path_limits: [
+    {
+      max: 4000,
+      paths: [
+        'packages/design-system/**',
+        'apps/web/src/gallery*',
+        '.changeset/**',
+        '.clutch/issues/**',
+      ],
+      reason: 'The owner bundles 3 to 5 design-system conversion blocks per PR.',
+    },
+  ],
+};
+
+test('a PR whose every file is in a path limit takes its maximum, and any other file keeps the default', () => {
+  const ds = ['packages/design-system/ui/web/card.tsx', 'apps/web/src/gallery-card.test.ts'];
+  expect(
+    sizeLimit(bundle, 'acme/shop', '9', [...ds, '.changeset/x.md', '.clutch/issues/CL-1.md']),
+  ).toBe(4000);
+  // A generated or skipped file, such as the tracker or a lockfile, never breaks the bundle.
+  expect(sizeLimit(bundle, 'acme/shop', '9', [...ds, '.clutch/TRACKER.md', 'bun.lock'])).toBe(4000);
+  expect(sizeLimit(bundle, 'acme/shop', '9', [...ds, 'tools/check-scope.ts'])).toBe(1000);
+  expect(sizeLimit(bundle, 'acme/shop', '9', ['bun.lock'])).toBe(1000);
+  expect(sizeLimit(bundle, 'acme/shop', '9', [])).toBe(1000);
+  // An owner's exception for the PR still wins, and a rule without a reason never applies.
+  const excepted = {
+    ...bundle,
+    exceptions: [{ repository: 'acme/shop', pr: 9, max: 9000, reason: 'r' }],
+  };
+  expect(sizeLimit(excepted, 'acme/shop', '9', ds)).toBe(9000);
+  const reasonless = { ...bundle, path_limits: [{ ...bundle.path_limits[0], reason: ' ' }] };
+  expect(sizeLimit(reasonless as typeof bundle, 'acme/shop', '9', ds)).toBe(1000);
+});
+
+/** A limit of 5 lines, or 10 for a PR inside packages/design-system. */
+const scopedMax = (files: ReadonlyArray<string>) =>
+  sizeLimit(
+    { max: 5, path_limits: [{ max: 10, paths: ['packages/design-system/**'], reason: 'r' }] },
+    'a/b',
+    '1',
+    files,
+  );
+
+test('the check counts a bundle against its path limit and a mixed PR against the default', async () => {
+  await write('packages/design-system/ui/card.tsx', 'x\n'.repeat(8));
+  git('add', '-A');
+  git('commit', '-qm', 'card');
+  expect(checkScope(root, 'HEAD~1', { max: scopedMax, exclude: [] })).toEqual([]);
+  await write('tools/x.ts', 'y\n');
+  git('add', '-A');
+  git('commit', '-qm', 'tool');
+  expect(checkScope(root, 'HEAD~2', { max: scopedMax, exclude: [] })).toEqual([
+    'The PR adds 9 lines, over the limit of 5. Split it.',
+  ]);
+});
+
 test('new web and native views require hand_test', async () => {
   await write('KICKOFF.md', '# Kickoff\n');
   commit('kickoff');
