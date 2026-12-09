@@ -455,9 +455,6 @@
     "packages/design-system/ui/web/block-eval-suite.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/block-eval-suite.meta.ts": 1 }
     },
-    "packages/design-system/ui/web/block-exploded-view.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/block-exploded-view.meta.ts": 1 }
-    },
     "packages/design-system/ui/web/block-feature-voting.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/block-feature-voting.meta.ts": 1 }
     },
@@ -1503,35 +1500,6 @@
         "blockEvalSuiteWeb.statRight.paddingTop `17px`": 1,
         "blockEvalSuiteWeb.statsGrid.minHeight `137px`": 1,
         "blockEvalSuiteWeb.title.letterSpacing `-0.01em`": 1
-      }
-    },
-    "packages/design-system/ui/web/internal/block-exploded-view.stylex.ts": {
-      "design-system/stylex-tokens": {
-        "blockExplodedViewWeb.chartFace.gap `6px`": 1,
-        "blockExplodedViewWeb.chartFace.height `5rem`": 1,
-        "blockExplodedViewWeb.chartFace.top `8rem`": 1,
-        "blockExplodedViewWeb.dayBar.borderTopLeftRadius `6px`": 1,
-        "blockExplodedViewWeb.dayBar.borderTopRightRadius `6px`": 1,
-        "blockExplodedViewWeb.frame.backgroundColor `color-mix(in oklch, var(--surface-raised) 40%, transparent)`": 1,
-        "blockExplodedViewWeb.frame.boxShadow `0 0 0 0.125rem var(--focus)`": 1,
-        "blockExplodedViewWeb.frame.height `28rem`": 1,
-        "blockExplodedViewWeb.labelChip.boxShadow `0 0 0 0.125rem var(--focus)`": 1,
-        "blockExplodedViewWeb.labelChip.paddingBlock `2px`": 1,
-        "blockExplodedViewWeb.labelLine.height `1px`": 1,
-        "blockExplodedViewWeb.layer.transform `translateZ(var(--lift, 0rem))`": 1,
-        "blockExplodedViewWeb.layer.transitionDuration `150ms`": 1,
-        "blockExplodedViewWeb.paymentItem.paddingBlock `6px`": 1,
-        "blockExplodedViewWeb.paymentsFace.gap `6px`": 1,
-        "blockExplodedViewWeb.paymentsFace.top `14rem`": 1,
-        "blockExplodedViewWeb.periodOff.paddingBlock `2px`": 1,
-        "blockExplodedViewWeb.periodOn.paddingBlock `2px`": 1,
-        "blockExplodedViewWeb.periodSwitch.padding `2px`": 1,
-        "blockExplodedViewWeb.stage.height `24rem`": 1,
-        "blockExplodedViewWeb.stage.transform `translateX(-2rem) scale(var(--size, 1)) rotateX(var(--tilt, 0deg)) rotateZ(var(--turn, 0deg))`": 1,
-        "blockExplodedViewWeb.stage.width `12rem`": 1,
-        "blockExplodedViewWeb.sticky.height `28rem`": 1,
-        "blockExplodedViewWeb.surfaceFace.borderRadius `24px`": 1,
-        "blockExplodedViewWeb.takingsValue.letterSpacing `-0.02em`": 1
       }
     },
     "packages/design-system/ui/web/internal/block-feature-voting.stylex.ts": {
