@@ -603,9 +603,6 @@
     "packages/design-system/ui/web/block-prompt-studio.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/block-prompt-studio.meta.ts": 1 }
     },
-    "packages/design-system/ui/web/block-range-picker.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/block-range-picker.meta.ts": 1 }
-    },
     "packages/design-system/ui/web/block-release-readiness.ts": {
       "design-system/missing-meta": {
         "packages/design-system/ui/block-release-readiness.meta.ts": 1
@@ -762,12 +759,6 @@
     },
     "packages/design-system/ui/web/diff-table.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/diff-table.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/empty-state.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/empty-state.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/empty.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/empty.meta.ts": 1 }
     },
     "packages/design-system/ui/web/event-calendar.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/event-calendar.meta.ts": 1 }
@@ -4145,17 +4136,11 @@
     "packages/design-system/ui/web/shadcn-chart-showcase.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/shadcn-chart-showcase.meta.ts": 1 }
     },
-    "packages/design-system/ui/web/sheet.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/sheet.meta.ts": 1 }
-    },
     "packages/design-system/ui/web/shimmering-text.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/shimmering-text.meta.ts": 1 }
     },
     "packages/design-system/ui/web/slide-to-unlock.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/slide-to-unlock.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/sonner.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/sonner.meta.ts": 1 }
     },
     "packages/design-system/ui/web/sparkline-chart.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/sparkline-chart.meta.ts": 1 }
@@ -4222,12 +4207,6 @@
     },
     "packages/design-system/ui/web/timeline.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/timeline.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/toast.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/toast.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/toaster.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/toaster.meta.ts": 1 }
     },
     "packages/design-system/ui/web/tool-chips.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/tool-chips.meta.ts": 1 }
