@@ -1,4 +1,5 @@
 import type { PopoverAlign, PopoverSide } from '@repo/design-system/ui/popover-options';
+import { popoverArrow } from '@repo/design-system/ui/web/internal/popover-arrow.stylex';
 import {
   motion,
   origin,
@@ -19,6 +20,8 @@ export type PlacedParts<M> = {
   readonly portal: (element: Div<M>) => Div<M> | undefined;
   readonly positioner: (element: Div<M>) => Div<M>;
   readonly popup: (element: Div<M>) => Div<M>;
+  /** The kit's arrow part, which it positions along the popup's edge. */
+  readonly arrow?: ((element: Div<M>) => Div<M>) | undefined;
 };
 
 /** The side the popup ended up on, after it flipped, with the writing direction resolved. */
@@ -131,6 +134,8 @@ export function popperContent<M>(
     readonly extra?: string | undefined;
     /** The popup's width in pixels, in place of its default. */
     readonly width?: number | undefined;
+    /** Draw the kit's arrow on the edge that faces the trigger. */
+    readonly arrow?: boolean | undefined;
     readonly select?: boolean;
   },
 ) {
@@ -144,7 +149,18 @@ export function popperContent<M>(
     )
     .attr('data-state', kit.open ? 'open' : 'closed')
     .style(options.width === undefined ? {} : { width: `${options.width}px` });
-  const selecting = options.select ? popup.onMount(SelectOnFirstFocus()) : popup;
+  const arrow =
+    options.arrow === true && kit.arrow !== undefined
+      ? kit.arrow(
+          h.div
+            .attr('aria-hidden', 'true')
+            .class(
+              stylex.props(popoverArrow.arrow, popoverArrow[physicalSide(kit.side)]).className,
+            ),
+        )
+      : undefined;
+  const arrowed = arrow === undefined ? popup : popup.children(arrow);
+  const selecting = options.select ? arrowed.onMount(SelectOnFirstFocus()) : arrowed;
   return selecting.forward((node) =>
     portal.children(
       kit.positioner(h.div.class(positionerClass()).onMount(SnapToPixel())).children(node),

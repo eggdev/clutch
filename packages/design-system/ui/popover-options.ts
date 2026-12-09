@@ -16,6 +16,8 @@ export type PopoverPlacement = {
   readonly sideOffset?: number | undefined;
   /** How far the popup moves along the side, in pixels. */
   readonly alignOffset?: number | undefined;
+  /** The space, in pixels, the popup keeps from the edges of the screen as it flips and shifts. Default 0. */
+  readonly collisionPadding?: number | undefined;
 };
 
 /** The controllable open state every popup shares. */
@@ -34,6 +36,8 @@ export type PopoverOpenOptions<M> = {
  */
 export type PopupContentOptions = SurfacePartOptions & {
   readonly width?: number | undefined;
+  /** Web: a small arrow on the edge that faces the trigger, which follows a flip. Native draws a modal without one. */
+  readonly arrow?: boolean | undefined;
 };
 
 export type PopoverTriggerOptions = {

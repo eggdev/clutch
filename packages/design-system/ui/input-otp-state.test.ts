@@ -5,6 +5,7 @@ import {
   otpInputMode,
   otpNote,
   otpPattern,
+  otpStatus,
 } from '@repo/design-system/ui/input-otp-state';
 
 test('otpGroups splits the slots into groups of groupEvery, the last one shorter', () => {
@@ -34,6 +35,12 @@ test('otpNote shows the status message over the hint, and the hint without one',
     tone: 'hint',
     text: 'Checking the code…',
   });
+});
+
+test('otpStatus draws no status while a check is pending', () => {
+  expect(otpStatus({ status: 'error' })).toBe('error');
+  expect(otpStatus({ status: 'error', pending: true })).toBe('idle');
+  expect(otpStatus({ status: 'success', pending: false })).toBe('success');
 });
 
 test('the mode names a pattern and a keyboard unless the field sets its own', () => {
