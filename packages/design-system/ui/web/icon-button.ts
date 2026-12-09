@@ -4,6 +4,16 @@ import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 
 type Target<M> = ReturnType<Html.H<M>['a']['attr']>;
+type WebButton<M> = ReturnType<Html.H<M>['button']['attr']>;
+/** With no `href` and no `element`, the icon button is a `button`, so it can open a menu. */
+export function IconButton<M>(
+  h: Html.H<M>,
+  options?: IconButtonOptions<M> & { readonly href?: undefined },
+): WebButton<M>;
+export function IconButton<M>(
+  h: Html.H<M>,
+  options: IconButtonOptions<M, Target<M>>,
+): WebButton<M> | Target<M>;
 export function IconButton<M>(h: Html.H<M>, options: IconButtonOptions<M, Target<M>> = {}) {
   const size = options.size ?? 'default';
   const variant = options.variant ?? 'ghost';

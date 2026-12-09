@@ -85,7 +85,7 @@ export const SidebarItem = <M>(h: ThemedH<M>, options: SidebarItemOptions<M>) =>
         ? null
         : h.text
             .key('label')
-            .prop('numberOfLines', 1)
+            .prop('numberOfLines', options.wrap === true ? 0 : 1)
             .style({ ...s.item.text, ...text, ...s.itemLabel.view })
             .children(label),
     );
