@@ -4,6 +4,8 @@ import * as stylex from '@stylexjs/stylex';
 const motion = '@media (prefers-reduced-motion: reduce)';
 
 export const blockRevenueGlobeWeb = stylex.create({
+  /** The card the main grid answers to: globe and sidebar side by side only when the card is wide. */
+  container: { containerType: 'inline-size' },
   header: {
     display: 'flex',
     flexWrap: 'wrap',
@@ -37,7 +39,10 @@ export const blockRevenueGlobeWeb = stylex.create({
   },
   mainGrid: {
     display: 'grid',
-    gridTemplateColumns: 'minmax(0, 1fr) calc(var(--spacing) * 70)',
+    gridTemplateColumns: {
+      default: 'minmax(0, 1fr)',
+      '@container (min-width: 48rem)': 'minmax(0, 1fr) calc(var(--spacing) * 70)',
+    },
     alignItems: 'center',
     gap: 'calc(var(--spacing) * 2)',
     paddingInline: 'calc(var(--spacing) * 5)',
@@ -74,7 +79,8 @@ export const blockRevenueGlobeWeb = stylex.create({
     display: 'flex',
     flexDirection: 'column',
     gap: 'calc(var(--spacing) * 5)',
-    paddingLeft: 'calc(var(--spacing) * 4)',
+    paddingLeft: { default: 0, '@container (min-width: 48rem)': 'calc(var(--spacing) * 4)' },
+    paddingBottom: { default: 'calc(var(--spacing) * 5)', '@container (min-width: 48rem)': 0 },
   },
   kpisRow: { display: 'flex', gap: 'calc(var(--spacing) * 8)' },
   kpiLabel: {

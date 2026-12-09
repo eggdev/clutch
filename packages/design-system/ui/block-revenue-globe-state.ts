@@ -79,14 +79,34 @@ export const blockRevenueGlobeSpec = {
 } as const;
 
 type Props = typeof blockRevenueGlobeSpec.props.Type;
-/** The day as the globe reads it, worked out once per payments list. */
-const globes = new WeakMap<object, ReturnType<typeof globeOf>>();
-export const globeFor = (props: Props) => {
-  let globe = globes.get(props.payments);
-  if (globe === undefined || globe.cities !== props.cities) {
-    globe = globeOf(props);
-    globes.set(props.payments, globe);
+const globes = new WeakMap<
+  object,
+  {
+    readonly globe: ReturnType<typeof globeOf>;
+    readonly cities: Props['cities'];
+    readonly regions: Props['regions'];
+    readonly headOffice: Props['headOffice'];
   }
+>();
+/** The day worked out once per payments list, and again when its cities, regions or head office change. */
+export const globeFor = (props: Props) => {
+  const hit = globes.get(props.payments);
+  if (
+    hit !== undefined &&
+    hit.cities === props.cities &&
+    hit.regions === props.regions &&
+    hit.headOffice.lon === props.headOffice.lon &&
+    hit.headOffice.lat === props.headOffice.lat
+  ) {
+    return hit.globe;
+  }
+  const globe = globeOf(props);
+  globes.set(props.payments, {
+    globe,
+    cities: props.cities,
+    regions: props.regions,
+    headOffice: props.headOffice,
+  });
   return globe;
 };
 
@@ -306,6 +326,21 @@ export function blockRevenueGlobeView(props: Props, model: Model) {
     const m = ((Math.floor(minutes) % 1440) + 1440) % 1440;
     return clockFmt.format(new Date(2024, 0, 1, Math.floor(m / 60), m % 60));
   };
+  const twelveHour = ['h11', 'h12'].includes(clockFmt.resolvedOptions().hourCycle ?? 'h23');
+  const hourFmt = new Intl.DateTimeFormat(props.locale, { hour: 'numeric' });
+  /** An hour on the axis: `06:00` and `24:00` on a 24-hour clock, `6 AM` on a 12-hour one, so it fits its slot. */
+  const axisHour = (hr: number) => {
+    if (twelveHour) {
+      return hourFmt.format(new Date(2024, 0, 1, hr % 24));
+    }
+    if (hr < 24) {
+      return clock(hr * 60);
+    }
+    return clockFmt
+      .formatToParts(new Date(2024, 0, 1, 0, 0))
+      .map((part) => (part.type === 'hour' ? '24' : part.value))
+      .join('');
+  };
   const { t } = model;
   const totals = globe.tally(t);
   const ranked = props.cities
@@ -350,6 +385,7 @@ export function blockRevenueGlobeView(props: Props, model: Model) {
     inReplay,
     status,
     clock,
+    axisHour,
     fmtMoney,
     fmtCount,
     slotOf: globe.slotOf,

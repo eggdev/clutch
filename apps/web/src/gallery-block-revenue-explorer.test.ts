@@ -1,5 +1,7 @@
 import { expect, test } from 'bun:test';
 
+import { revenueOptions } from '@repo/application/ui/gallery-revenue-explorer';
+import { BlockRevenueExplorer } from '@repo/design-system/ui/web/block-revenue-explorer';
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
 import { TestClock } from 'effect/testing';
@@ -68,5 +70,33 @@ test('web revenue explorer shows loading, an error that retries, and an empty st
       expect(
         play.root.all(HtmlLocator.role('switch', { name: 'Show earlier months' })).length,
       ).toBe(2);
+    }),
+  ));
+
+/** Two billed months: revenue exists, but not yet enough to draw. */
+const ShortHistory = Html.component({
+  name: 'BlockRevenueExplorerShortTest',
+  model: Schema.Null,
+  message: UiSchema.TaggedEnum({}),
+}).make({
+  init: () => null,
+  update: {},
+  view: (h) => {
+    const options = revenueOptions();
+    return BlockRevenueExplorer(h, {
+      key: 'short',
+      ...options,
+      months: options.months.slice(0, 2),
+    });
+  },
+});
+
+test('web revenue explorer says when there is not enough history yet', () =>
+  run(
+    Effect.gen(function* () {
+      const play = yield* HtmlPlay.make(ShortHistory, {});
+      expect(play.root.text()).toContain('Not enough history yet');
+      expect(play.root.text()).not.toContain('No revenue yet');
+      expect(play.root.all(HtmlLocator.role('radiogroup'))).toHaveLength(0);
     }),
   ));

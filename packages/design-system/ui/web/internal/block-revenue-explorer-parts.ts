@@ -1,8 +1,10 @@
 import { clamp } from '@repo/design-system/ui/block-revenue-explorer-data';
+import type { blockRevenueExplorerView } from '@repo/design-system/ui/block-revenue-explorer-state';
 import {
   BlockRevenueExplorerMessage as Message,
   nudgeWindow,
 } from '@repo/design-system/ui/block-revenue-explorer-state';
+import { BlockRangePicker } from '@repo/design-system/ui/web/block-range-picker';
 import { Icon } from '@repo/design-system/ui/web/icon';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { blockRevenueExplorerWeb as web } from '@repo/design-system/ui/web/internal/block-revenue-explorer.stylex';
@@ -181,3 +183,19 @@ export function brushHandle<M>(
       { preventDefault: true },
     );
 }
+
+/** The range picker; Custom names a window the brush made, so picking it changes nothing. */
+export const rangePicker = (
+  h: Html.H<typeof Message.Type>,
+  label: string,
+  options: ReturnType<typeof blockRevenueExplorerView>['rangeOptions'],
+  value: string,
+) =>
+  BlockRangePicker(h, {
+    key: 'revenue-explorer-range',
+    label,
+    options,
+    value,
+    onChange: (picked) =>
+      picked === 'custom' ? Message.Ignored() : Message.PickedRange({ months: Number(picked) }),
+  });

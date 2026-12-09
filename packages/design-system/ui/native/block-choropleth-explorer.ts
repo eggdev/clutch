@@ -260,12 +260,13 @@ const Control = Native.component({ ...blockChoroplethExplorerSpec, reads: native
           ),
         );
 
+    const ready = p.status === 'ready' && !v.isEmpty;
     const header = h.view.style({ ...chrome.header.view, flexWrap: 'wrap', gap: 12 }).children(
       h.view
         .style(chrome.headerLead.view)
         .children(
           h.text.prop('accessibilityRole', 'header').style(chrome.title.text).children(p.title),
-          h.text.style(chrome.subtitle.text).children(metric.summary),
+          ready && h.text.style(chrome.subtitle.text).children(metric.summary),
         ),
       h.view
         .style({
@@ -287,7 +288,7 @@ const Control = Native.component({ ...blockChoroplethExplorerSpec, reads: native
           ),
         ),
     );
-    if (p.status !== 'ready' || v.isEmpty) {
+    if (!ready) {
       return h.view
         .prop('accessibilityLabel', p.title)
         .prop('accessibilityState', { busy: p.status === 'loading' })

@@ -14,7 +14,6 @@ import {
   blockRevenueExplorerView,
 } from '@repo/design-system/ui/block-revenue-explorer-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { BlockRangePicker } from '@repo/design-system/ui/web/block-range-picker';
 import { StatusBody } from '@repo/design-system/ui/web/internal/block-analytics';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import {
@@ -22,6 +21,7 @@ import {
   brushHandle,
   brushKeydown,
   deltaBadge,
+  rangePicker,
   statCell,
 } from '@repo/design-system/ui/web/internal/block-revenue-explorer-parts';
 import { blockRevenueExplorerWeb as web } from '@repo/design-system/ui/web/internal/block-revenue-explorer.stylex';
@@ -72,23 +72,19 @@ const Control = Html.component(blockRevenueExplorerSpec).make({
     const activeRow = model.hoverIndex >= 0 ? rows[model.hoverIndex] : undefined;
     const badge = (value: number, good: 'up' | 'down') => deltaBadge(h, value, good, fmtPct(value));
 
-    const header = h.div.class(css(blockChrome.header)).children(
-      h.div
-        .class(css(blockChrome.headerLead))
-        .children(
-          h.h2.attr('id', titleId).class(css(blockChrome.title)).children(p.title),
-          subtitleOf(h, v.windowText),
-        ),
-      BlockRangePicker(h, {
-        key: 'revenue-explorer-range',
-        label: words.range,
-        options: v.rangeOptions,
-        value: activeRange,
-        onChange: (value) =>
-          value === 'custom' ? Message.Ignored() : Message.PickedRange({ months: Number(value) }),
-      }),
-    );
-    if (p.status !== 'ready' || v.isEmpty) {
+    const { ready } = v;
+    const header = h.div
+      .class(css(blockChrome.header))
+      .children(
+        h.div
+          .class(css(blockChrome.headerLead))
+          .children(
+            h.h2.attr('id', titleId).class(css(blockChrome.title)).children(p.title),
+            subtitleOf(h, v.windowText),
+          ),
+        ready && rangePicker(h, words.range, v.rangeOptions, activeRange),
+      );
+    if (!ready) {
       return h.section
         .class(css(blockChrome.card), p.className)
         .attr('aria-labelledby', titleId)
@@ -99,7 +95,7 @@ const Control = Html.component(blockRevenueExplorerSpec).make({
             status: p.status,
             errorMessage: p.errorMessage,
             retry: p.canRetry ? Message.Retried() : undefined,
-            empty: p.empty,
+            empty: v.empty,
             isEmpty: v.isEmpty,
             labels: words,
             rows: 6,

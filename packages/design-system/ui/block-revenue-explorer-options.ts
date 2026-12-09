@@ -17,6 +17,10 @@ export type BlockRevenueExplorerLabels = BlockStatusLabels & {
   readonly range: string;
   readonly rangeMonths: string;
   readonly custom: string;
+  /** The state for fewer billed months than the explorer draws. */
+  readonly shortTitle: string;
+  /** Its help: `{n}` is the months it needs. */
+  readonly shortHelp: string;
   readonly window: string;
   readonly latest: string;
   readonly since: string;
@@ -44,6 +48,8 @@ export const revenueExplorerLabels: BlockRevenueExplorerLabels = {
   range: 'Range',
   rangeMonths: '{n}M',
   custom: 'Custom',
+  shortTitle: 'Not enough history yet',
+  shortHelp: 'Revenue shows here once {n} months are billed.',
   window: '{from} to {to}, {n} months',
   latest: 'Latest month',
   since: 'since {month}',

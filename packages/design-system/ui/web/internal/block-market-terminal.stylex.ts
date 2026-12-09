@@ -5,6 +5,8 @@ const text14 = 'calc(var(--spacing) * 3.5)';
 const text12 = 'calc(var(--spacing) * 3)';
 
 export const blockMarketTerminalWeb = stylex.create({
+  /** The card the body grid answers to: chart and aside side by side only when the card is wide. */
+  container: { containerType: 'inline-size' },
   headerRow: {
     display: 'flex',
     alignItems: 'flex-start',
@@ -95,7 +97,10 @@ export const blockMarketTerminalWeb = stylex.create({
   },
   bodyGrid: {
     display: 'grid',
-    gridTemplateColumns: 'minmax(0, 1fr) calc(var(--spacing) * 76)',
+    gridTemplateColumns: {
+      default: 'minmax(0, 1fr)',
+      '@container (min-width: 48rem)': 'minmax(0, 1fr) calc(var(--spacing) * 76)',
+    },
   },
   chartPane: {
     minWidth: 0,
@@ -168,7 +173,8 @@ export const blockMarketTerminalWeb = stylex.create({
     minWidth: 0,
     flexDirection: 'column',
     borderWidth: 0,
-    borderLeftWidth: 1,
+    borderTopWidth: { default: 1, '@container (min-width: 48rem)': 0 },
+    borderLeftWidth: { default: 0, '@container (min-width: 48rem)': 1 },
     borderStyle: 'solid',
     borderColor: color.line,
     paddingInline: space[5],
