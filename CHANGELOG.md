@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.44.0 (2026-12-09)
+
+### Features
+
+- feat(copy): check-copy fails error copy that names no next step, and scans the design system
+
+### Fixes and maintenance
+
+- fix(cli): budget the CLI-spawning tests, read gh's Actions logs, and fix the CI concurrency comment
+
 ## 2.43.2 (2026-12-09)
 
 ### Fixes and maintenance
