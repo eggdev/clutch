@@ -1712,10 +1712,7 @@
       "module": "packages/design-system/ui/loading-state",
       "host": "native",
       "components": {
-        "LoadingState": [
-          { "prop": "variant", "values": ["Drive", "Dots", "Orbit"] },
-          { "prop": "showElapsed", "values": [] }
-        ]
+        "LoadingState": [{ "prop": "variant", "values": ["Drive", "Dots", "Orbit"] }]
       }
     },
     "@repo/design-system/ui/native/logo-trace-loader": {
@@ -4117,10 +4114,7 @@
       "module": "packages/design-system/ui/loading-state",
       "host": "web",
       "components": {
-        "LoadingState": [
-          { "prop": "variant", "values": ["Drive", "Dots", "Orbit"] },
-          { "prop": "showElapsed", "values": [] }
-        ]
+        "LoadingState": [{ "prop": "variant", "values": ["Drive", "Dots", "Orbit"] }]
       }
     },
     "@repo/design-system/ui/web/logo-trace-loader": {
