@@ -981,17 +981,6 @@
         "agentChatWeb.resolving.filter `blur(0.5px)`": 1
       }
     },
-    "packages/design-system/ui/web/internal/agent-kit.stylex.ts": {
-      "design-system/stylex-tokens": {
-        "agentKitWeb.caret.height `1.05em`": 1,
-        "agentKitWeb.caret.transform `translateY(0.2em)`": 1,
-        "agentKitWeb.caret.width `1`": 1,
-        "agentKitWeb.srOnly.height `1`": 1,
-        "agentKitWeb.srOnly.margin `-1`": 1,
-        "agentKitWeb.srOnly.width `1`": 1,
-        "agentKitWeb.title.letterSpacing `-0.01em`": 1
-      }
-    },
     "packages/design-system/ui/web/internal/ai-agent-input.stylex.ts": {
       "design-system/stylex-tokens": {
         "aiAgentInputWeb.enhancingText.animationDuration `1.6s`": 1,
@@ -1363,13 +1352,6 @@
         "blockChoroplethExplorerWeb.tip.paddingBlock `6px`": 1,
         "blockChoroplethExplorerWeb.tip.transform `translate(-50%, calc(-100% - 10px))`": 1,
         "blockChoroplethExplorerWeb.tip.width `108px`": 1
-      }
-    },
-    "packages/design-system/ui/web/internal/block-chrome.stylex.ts": {
-      "design-system/stylex-tokens": {
-        "blockChromeWeb.srOnly.height `1px`": 1,
-        "blockChromeWeb.srOnly.margin `-1px`": 1,
-        "blockChromeWeb.srOnly.width `1px`": 1
       }
     },
     "packages/design-system/ui/web/internal/block-cohort-retention.stylex.ts": {

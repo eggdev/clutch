@@ -1,4 +1,12 @@
-import { color, font, radius, space, text, weight } from '@repo/design-system/ui/tokens.stylex';
+import {
+  color,
+  font,
+  radius,
+  size,
+  space,
+  text,
+  weight,
+} from '@repo/design-system/ui/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
 
 /** The source's radii: `rounded-md` is 6.4 px, `rounded-xl` 11.2 px and `rounded-2xl` 14.4 px. */
@@ -67,6 +75,9 @@ export const blockChrome = stylex.create({
     fontSize: text14,
     lineHeight: space[5],
     fontWeight: weight.medium,
+    // On a touch screen, at least 44px each way, as a touch target needs.
+    minWidth: { default: null, '@media (pointer: coarse)': size.control },
+    minHeight: { default: null, '@media (pointer: coarse)': size.control },
   },
   semibold: { fontWeight: weight.semibold },
   h8: { height: space[8], paddingInline: space[3] },
@@ -94,7 +105,16 @@ export const blockChrome = stylex.create({
     backgroundColor: color.press,
     color: color.secondaryFg,
   },
-  disabled: { opacity: 0.4 },
+  /**
+   * A control that does nothing yet: a quiet fill and muted text, which keeps
+   * 6.6:1 on press. Never opacity, which drops the label under WCAG AA.
+   */
+  disabled: {
+    backgroundColor: color.press,
+    borderColor: color.line,
+    color: color.fgMuted,
+    boxShadow: 'none',
+  },
   picker: {
     display: 'flex',
     flexDirection: 'row',
@@ -115,6 +135,9 @@ export const blockChrome = stylex.create({
     lineHeight: space[5],
     fontWeight: weight.medium,
     color: color.fgMuted,
+    // On a touch screen, at least 44px each way, as a touch target needs.
+    minWidth: { default: null, '@media (pointer: coarse)': size.control },
+    minHeight: { default: null, '@media (pointer: coarse)': size.control },
   },
   pickerItemOn: { color: color.fg },
   pickerIndicator: {

@@ -81,16 +81,16 @@ h.p.class('text-fg-muted').children('No items');
 
 ## Skeleton and Spinner
 
-- **Skeleton:** one block with no size of its own. Size it with classes in the shape of the content it stands for. Show it only for data the device does not have. Because: local data renders at once, and a flash of skeleton is noise.
+- **Skeleton:** one block in the shape of the content it stands for. Pass `height`, and `width` when it is not the container's, in spacing steps (`9` is 36px) or as a percent (`'66%'`). `round` draws a circle for an avatar. Never size it with classes. Show it only for data the device does not have. Because: local data renders at once, and a flash of skeleton is noise.
 - **Spinner:** a ring with `role="status"`. `size` is `sm` (`16px`), `md` (`20px`, the default), `lg` (`24px`) or `xl` (`32px`). `small` and `large` are aliases. Never pass them.
 - **LoadingState:** an animated "working" line for an agent task, such as "Reading files". Never use it for a data load.
 - **Progress:** a bar with `value` from 0 to 100. `size` is `sm` (`4px`), `md` (`8px`) or `lg` (`12px`). Use `sm`. It draws no label, so put the label and the percent beside it.
 
 ```ts
-// Correct: from features/auth/web/auth-screens.ts. Two bars in the shape of the two fields.
+// Correct: from features/auth/web/auth-frame.ts. A bar in the shape of each field, then the button.
 h.div
-  .class('flex flex-col gap-3')
-  .children(Skeleton(h, { className: 'h-9 w-full' }), Skeleton(h, { className: 'h-9 w-full' }));
+  .class('flex flex-col gap-4')
+  .children(Skeleton(h, { height: 14 }), Skeleton(h, { height: 14 }), Skeleton(h, { height: 9 }));
 
 // Incorrect: a spinner for a whole screen. The layout jumps when the content arrives.
 Screen(h).children(Spinner(h, { size: 'xl' }));
