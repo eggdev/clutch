@@ -147,7 +147,7 @@ const Control = Html.component(blockOnboardingIllustrationSpec).make({
                 .key('back')
                 .children('Back'),
               Button(h, {
-                variant: 'default',
+                variant: 'primary',
                 size: 'sm',
                 onPress: Message.Next(),
               })

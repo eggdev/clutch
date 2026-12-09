@@ -813,18 +813,8 @@
           { "prop": "size", "values": ["sm", "default", "lg", "icon", "icon-sm"] },
           {
             "prop": "variant",
-            "values": [
-              "default",
-              "primary",
-              "secondary",
-              "outline",
-              "destructive",
-              "danger",
-              "ghost",
-              "link"
-            ]
+            "values": ["primary", "secondary", "outline", "destructive", "ghost", "link"]
           },
-          { "prop": "primary", "values": [] },
           { "prop": "small", "values": [] }
         ]
       }
@@ -3279,18 +3269,8 @@
           { "prop": "size", "values": ["sm", "default", "lg", "icon", "icon-sm"] },
           {
             "prop": "variant",
-            "values": [
-              "default",
-              "primary",
-              "secondary",
-              "outline",
-              "destructive",
-              "danger",
-              "ghost",
-              "link"
-            ]
+            "values": ["primary", "secondary", "outline", "destructive", "ghost", "link"]
           },
-          { "prop": "primary", "values": [] },
           { "prop": "small", "values": [] }
         ]
       }
@@ -4934,15 +4914,8 @@
     "packages/design-system/ui/button": [
       {
         "component": "Button",
-        "instead": [],
-        "limits": {
-          "maxPerView": {
-            "prop": "variant",
-            "value": ["primary", "default"],
-            "or": [{ "prop": "primary", "value": true }],
-            "max": 1
-          }
-        },
+        "instead": ["a link (Button with an h.a element and an href) or SidebarItem"],
+        "limits": { "maxPerView": { "prop": "variant", "value": "primary", "max": 1 } },
         "replaces": ["button"]
       }
     ],

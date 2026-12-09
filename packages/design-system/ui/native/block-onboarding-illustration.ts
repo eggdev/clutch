@@ -171,7 +171,7 @@ const Control = Native.component({
                   .prop('accessibilityLabel', 'Back')
                   .children(h.text.style(bodyText).children('Back')),
                 Button(h, {
-                  variant: 'default',
+                  variant: 'primary',
                   size: 'sm',
                   onPress: Message.Next(),
                 })
