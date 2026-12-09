@@ -74,8 +74,11 @@ cannot become a pass because another check is green.
 
 ## 6. Reach the destination
 
-Follow [delivery](./delivery.md) to finish the authorized preview, PR, merge or
-release and verify the destination itself. Keep a review environment available
+Follow [delivery](./delivery.md) to finish the authorized preview, landing, PR,
+merge or release and verify the destination itself. With Sprig on, a low or
+medium-risk change that a user cannot see lands with `bun run pr land`. A PR
+holds one-way-door paths, visible changes and any change that the owner wants
+to see. See [land](./delivery.md#land). Keep a review environment available
 when that is the requested result. A request for a preview does not authorize
 landing; a verified preview can be complete without an extra approval.
 
@@ -115,8 +118,9 @@ missing platform does not prevent work that does not depend on it.
   enabling the route. A prepared or disabled route is not live dispatch.
 - **Merge or release:** Auto-merge merges an agent PR when its risk tier allows.
   The owner merges one-way-door PRs, PRs that weaken a journey, contract breaks
-  and major changes. Each merge to `main` is a release, and the release
-  follows it. Independent review must actually complete on the relevant
+  and major changes. Without Sprig, each merge to `main` is a release, and the
+  release follows it. With Sprig, `bun run pr land` pushes a verified change
+  to `main`, and the promoter releases only the commits that it verified. Independent review must actually complete on the relevant
   revision; requesting a review is not a passing result.
 
 `clutch worktree` owns task environments. It uses plain git worktrees. Sprig is
