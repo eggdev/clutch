@@ -171,9 +171,7 @@ const Control = Html.component(blockBudgetVarianceSpec).make({
                     axis.map((tick) =>
                       h.span
                         .key(String(tick.at))
-                        .class(
-                          css(s.axisLabel, align[tick.align], tick.at % 80 !== 0 && web.axisWide),
-                        )
+                        .class(css(s.axisLabel, align[tick.align]))
                         .style({ left: `${tick.at}%` })
                         .children(tick.label),
                     ),

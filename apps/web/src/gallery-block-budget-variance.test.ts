@@ -64,7 +64,7 @@ test('web budget variance asks for a period, loads, then shows its figures', () 
   run(
     Effect.gen(function* () {
       const play = yield* HtmlPlay.make(Demo, {});
-      expect(play.root.all(team('Operations, \\$93\\.4K of \\$101.0K')).length).toBe(1);
+      expect(play.root.all(team('Operations, \\$93\\.4K of \\$101\\.0K')).length).toBe(1);
 
       yield* play.click(first(HtmlLocator.role('radio', { name: 'Quarter' })));
       expect(play.root.text()).toContain('Fernhill operating spend, July to October 2026');
@@ -72,7 +72,12 @@ test('web budget variance asks for a period, loads, then shows its figures', () 
       expect(play.root.all(HtmlLocator.role('status')).length).toBe(2);
 
       yield* wait(700);
-      expect(play.root.all(team('Operations, \\$394\\.5K of \\$404.0K')).length).toBe(1);
+      expect(play.root.all(team('Operations, \\$394\\.5K of \\$404\\.0K')).length).toBe(1);
+
+      yield* play.click(first(HtmlLocator.role('radio', { name: 'Year to date' })));
+      expect(play.root.text()).toContain('Fernhill operating spend, January to October 2026');
+      yield* wait(700);
+      expect(play.root.all(team('Operations, \\$1\\.06M of \\$1\\.01M')).length).toBe(1);
     }),
   ));
 
@@ -81,11 +86,11 @@ test('web budget variance shows loading, an error that retries, and an empty sta
     Effect.gen(function* () {
       const play = yield* HtmlPlay.make(Demo, {});
       expect(play.root.text()).toContain('Loading');
-      expect(play.root.text()).toContain('The ledger did not answer. Your figures are safe.');
+      expect(play.root.text()).toContain('Could not load the spend. Try again.');
       expect(play.root.text()).toContain('No budgets yet');
 
       yield* play.click(HtmlLocator.role('button', { name: 'Retry' }));
-      expect(play.root.text()).not.toContain('The ledger did not answer');
+      expect(play.root.text()).not.toContain('Could not load the spend');
       yield* wait(700);
       expect(play.root.all(team('Growth,')).length).toBe(2);
     }),
@@ -120,5 +125,43 @@ test('web budget variance prints figures in the caller locale and labels', () =>
           team('Operations, 93\\.400,0\\s€ von 101\\.000,0\\s€, 7600,0\\s€ unter Budget'),
         ).length,
       ).toBe(1);
+    }),
+  ));
+
+const Edges = Html.component({
+  name: 'BlockBudgetVarianceEdgesTest',
+  model: Schema.Null,
+  message: UiSchema.TaggedEnum({}),
+}).make({
+  init: () => null,
+  update: {},
+  view: (h) =>
+    BlockBudgetVariance(h, {
+      title: 'Budget against actual',
+      totalLabel: 'Total',
+      currency: 'USD',
+      locale: 'en-US',
+      teams: [
+        {
+          id: 'ops',
+          name: 'Operations',
+          lines: [
+            { name: 'Rent', budget: 1000, actual: 1000 },
+            { name: 'Repairs', budget: 0, actual: 400 },
+          ],
+        },
+      ],
+      periods: PERIODS,
+      empty: { title: 'No budgets yet' },
+    }),
+});
+
+test('web budget variance names spend on budget and spend with no budget', () =>
+  run(
+    Effect.gen(function* () {
+      const play = yield* HtmlPlay.make(Edges, {});
+      expect(play.root.text()).toContain('on budget');
+      expect(play.root.text()).toContain('no budget');
+      expect(play.root.text()).not.toMatch(/(^|\D)0\.0% over/u);
     }),
   ));
