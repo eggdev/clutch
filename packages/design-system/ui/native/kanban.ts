@@ -99,7 +99,8 @@ export function Kanban<M, T, R = never>(
   const styles = kanban(h.reads.theme);
   const labels: KanbanLabels = { ...kanbanLabels, ...options.labels };
   // With no `onMove` nothing could store a move, so the board is read-only.
-  const disabled = options.disabled === true || options.onMove === undefined;
+  const readOnly = options.onMove === undefined;
+  const disabled = options.disabled === true || readOnly;
   const pending = options.pending ?? [];
   const layout = kanbanLayout(options.columns, options.getItemId);
   const frame = h.view.prop('accessibilityLabel', options.label).style(styles.root.view);
@@ -128,7 +129,7 @@ export function Kanban<M, T, R = never>(
       frame.children(
         h.view.style(styles.board.view).children(
           options.columns.map((column) => {
-            const columnDisabled = disabled || column.disabled === true;
+            const columnDisabled = options.disabled === true || column.disabled === true;
             const before = adjacentKanbanColumn(layout, column.id, -1);
             const after = adjacentKanbanColumn(layout, column.id, 1);
             const moveButton = (
@@ -175,7 +176,7 @@ export function Kanban<M, T, R = never>(
                         const itemId = options.getItemId(item);
                         const itemLabel = options.getItemLabel(item);
                         const busy = pending.includes(itemId);
-                        const locked = columnDisabled || busy;
+                        const locked = columnDisabled || readOnly || busy;
                         return h.view
                           .key(itemId)
                           .prop('accessibilityLabel', itemLabel)
@@ -183,16 +184,18 @@ export function Kanban<M, T, R = never>(
                           .style({ ...styles.card.view, ...(busy && styles.cardPending.view) })
                           .children(
                             h.view.style(styles.cardRow.view).children(
-                              h.view.style(styles.grip.view).children(
-                                Icon(h, {
-                                  icon: GripVertical,
-                                  size: 14,
-                                  color: h.reads.theme.fgMuted,
-                                }),
-                              ),
+                              readOnly
+                                ? null
+                                : h.view.style(styles.grip.view).children(
+                                    Icon(h, {
+                                      icon: GripVertical,
+                                      size: 14,
+                                      color: h.reads.theme.fgMuted,
+                                    }),
+                                  ),
                               h.view.style(styles.cardBody.view).children(options.renderItem(item)),
                             ),
-                            before === null && after === null
+                            readOnly || (before === null && after === null)
                               ? null
                               : h.view
                                   .style(styles.cardActions.view)

@@ -61,6 +61,51 @@ const skeletonColumns = <M>(h: Html.H<M>, label: string) =>
       ),
     );
 
+type CardFlags = {
+  readonly busy: boolean;
+  readonly locked: boolean;
+  readonly readOnly: boolean;
+  readonly grabbed: boolean;
+  readonly dragging: boolean;
+};
+
+const cardClass = (f: CardFlags) =>
+  css(
+    kanban.card,
+    web.card,
+    f.locked && !f.readOnly && web.cardLocked,
+    f.readOnly && web.cardStatic,
+    f.busy && kanban.cardPending,
+    (f.grabbed || f.dragging) && web.cardGrabbing,
+    f.grabbed && kanban.cardActive,
+    f.dragging && kanban.cardDragging,
+  );
+
+/** A card's attributes: a sortable group the drag helper finds by `data-value`, or a plain group when read-only. */
+const cardAttrs = (
+  f: CardFlags,
+  card: {
+    readonly itemId: string;
+    readonly itemLabel: string;
+    readonly focusable: boolean;
+    readonly role: string;
+    readonly hintId: string;
+  },
+) =>
+  ({
+    role: 'group',
+    tabindex: card.focusable ? '0' : '-1',
+    'aria-roledescription': f.readOnly ? undefined : card.role,
+    'aria-label': card.itemLabel,
+    'aria-describedby': f.readOnly ? undefined : card.hintId,
+    'aria-disabled': f.locked ? 'true' : undefined,
+    'aria-busy': f.busy ? 'true' : undefined,
+    'data-grabbed': f.grabbed ? 'true' : 'false',
+    'data-slot': 'kanban-item',
+    'data-value': card.itemId,
+    'data-disabled': f.locked ? 'true' : undefined,
+  }) as const;
+
 const announce = (
   announcement: KanbanAnnouncement,
   labels: KanbanLabels,
@@ -80,8 +125,9 @@ export function Kanban<M, T, R = never>(
   options: KanbanOptions<M, T, View.Content<M, R>>,
 ) {
   const labels: KanbanLabels = { ...kanbanLabels, ...options.labels };
-  // With no `onMove` nothing could store a move, so the board is read-only.
-  const disabled = options.disabled === true || options.onMove === undefined;
+  // With no `onMove` nothing could store a move: the board reads as a plain list of columns.
+  const readOnly = options.onMove === undefined;
+  const disabled = options.disabled === true || readOnly;
   const pending = options.pending ?? [];
   const layout = kanbanLayout(options.columns, options.getItemId);
   const names = new Map(
@@ -121,7 +167,8 @@ export function Kanban<M, T, R = never>(
           .class(css(kanban.board, web.boardGrid))
           .children(
             options.columns.map((column) => {
-              const columnDisabled = disabled || column.disabled === true;
+              const columnDisabled = options.disabled === true || column.disabled === true;
+              const columnLocked = columnDisabled || readOnly;
               const before = adjacentKanbanColumn(layout, column.id, -1);
               const after = adjacentKanbanColumn(layout, column.id, 1);
               const moveButton = (
@@ -190,46 +237,39 @@ export function Kanban<M, T, R = never>(
                             const itemId = options.getItemId(item);
                             const itemLabel = options.getItemLabel(item);
                             const busy = pending.includes(itemId);
-                            const locked = columnDisabled || busy;
-                            const grabbed = parts.grabbedId === itemId;
-                            const dragging = parts.draggingId === itemId;
+                            const locked = columnLocked || busy;
+                            const flags: CardFlags = {
+                              busy,
+                              locked,
+                              readOnly,
+                              grabbed: parts.grabbedId === itemId,
+                              dragging: parts.draggingId === itemId,
+                            };
                             return h.div
                               .key(itemId)
-                              .attrs({
-                                role: 'group',
-                                tabindex: columnDisabled ? '-1' : '0',
-                                'aria-roledescription': labels.card,
-                                'aria-label': itemLabel,
-                                'aria-describedby': parts.hintId,
-                                'aria-disabled': locked ? 'true' : undefined,
-                                'aria-busy': busy ? 'true' : undefined,
-                                'data-grabbed': grabbed ? 'true' : 'false',
-                                'data-slot': 'kanban-item',
-                                'data-value': itemId,
-                                'data-disabled': locked ? 'true' : undefined,
-                              })
-                              .class(
-                                css(
-                                  kanban.card,
-                                  web.card,
-                                  locked && web.cardLocked,
-                                  busy && kanban.cardPending,
-                                  (grabbed || dragging) && web.cardGrabbing,
-                                  grabbed && kanban.cardActive,
-                                  dragging && kanban.cardDragging,
-                                ),
+                              .attrs(
+                                cardAttrs(flags, {
+                                  itemId,
+                                  itemLabel,
+                                  focusable: !columnDisabled,
+                                  role: labels.card,
+                                  hintId: parts.hintId,
+                                }),
                               )
+                              .class(cardClass(flags))
                               .children(
                                 h.div.class(css(kanban.cardRow)).children(
-                                  h.span
-                                    .attr('aria-hidden', 'true')
-                                    .class(css(kanban.grip))
-                                    .children(Icon(h, { icon: GripVertical, size: 14 })),
+                                  readOnly
+                                    ? null
+                                    : h.span
+                                        .attr('aria-hidden', 'true')
+                                        .class(css(kanban.grip))
+                                        .children(Icon(h, { icon: GripVertical, size: 14 })),
                                   h.div
                                     .class(css(kanban.cardBody))
                                     .children(options.renderItem(item)),
                                 ),
-                                before === null && after === null
+                                readOnly || (before === null && after === null)
                                   ? null
                                   : h.div
                                       .class(css(kanban.cardActions))

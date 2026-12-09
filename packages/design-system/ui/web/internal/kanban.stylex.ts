@@ -41,6 +41,10 @@ export const kanbanWeb = stylex.create({
   cardLocked: {
     cursor: 'default',
   },
+  cardStatic: {
+    cursor: 'auto',
+    userSelect: 'text',
+  },
   moveButton: {
     cursor: 'pointer',
     outlineStyle: 'none',
