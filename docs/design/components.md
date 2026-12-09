@@ -25,6 +25,9 @@ Live samples are at `/gallery` in development.
 | On or off, saved with the form         | `Checkbox`                                  | [forms](./forms.md)                   |
 | Filter chips over one list             | `ToggleGroup`, `variant: 'pill'`            | [forms](./forms.md)                   |
 | Rules that narrow a long list          | `FilterBuilder`                             | [schedules](./schedules.md)           |
+| A day in a form                        | `DatePicker`                                | [dates](./dates.md)                   |
+| A span of days                         | `DateRangePicker`                           | [dates](./dates.md)                   |
+| A time of day                          | `TimePicker`                                | [dates](./dates.md)                   |
 | Confirm a delete                       | `AlertDialog`                               | [overlays](./overlays.md)             |
 | A short task that needs full attention | `Dialog`                                    | [overlays](./overlays.md)             |
 | Details beside the page                | `Sheet`                                     | [overlays](./overlays.md)             |
@@ -39,12 +42,17 @@ Live samples are at `/gallery` in development.
 | A wait inside a button                 | `Button`, `loading: true`                   | [buttons](./buttons.md)               |
 | Rows that hold their own controls      | `List` + `ListItem`                         | [lists and tables](./data-display.md) |
 | Rows that open on press                | `ItemList` + `Item`                         | [lists and tables](./data-display.md) |
-| Rows compared in columns               | `DataTable`                                 | [lists and tables](./data-display.md) |
+| Rows compared in columns               | `DataTable`                                 | [tables](./tables.md)                 |
+| Rows filtered by status                | `FilterTable`                               | [tables](./tables.md)                 |
+| Companies with a strength filter       | `RecordsTable`                              | [tables](./tables.md)                 |
 | A status label                         | `Badge`                                     | [lists and tables](./data-display.md) |
 | A count beside a title                 | Caption text with `tabular-nums`            | [lists and tables](./data-display.md) |
 | A metric                               | `StatCard`                                  | [lists and tables](./data-display.md) |
 | Events by day, or tasks over time      | `EventCalendar` or `GanttChart`             | [schedules](./schedules.md)           |
+| Plans compared by feature              | `ComparisonTable`                           | [comparisons](./comparisons.md)       |
+| Proposed edits to rows, or to a file   | `DiffTable` or `FileDiff`                   | [comparisons](./comparisons.md)       |
 | Cards moved between columns            | `Kanban`                                    | [boards](./boards.md)                 |
+| A sales pipeline of leads or deals     | `PipelineBoard`                             | [boards](./boards.md)                 |
 | The frame of a screen                  | `Screen`                                    | [layout](./layout-and-shell.md)       |
 | The title of a screen                  | `H1` or `Heading(h, 1)`, never a raw `h.h1` | [type](./type-space-motion.md)        |
 | A section title with an action         | `SectionHeader`                             | [layout](./layout-and-shell.md)       |

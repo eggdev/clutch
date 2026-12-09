@@ -1,3 +1,4 @@
+import { carouselLabels } from '@repo/design-system/ui/carousel-options';
 import type {
   CarouselButtonOptions,
   CarouselOptions,
@@ -40,6 +41,7 @@ export function Carousel<M, R = never>(
   h: Html.H<M>,
   options: CarouselOptions<M, Parts<M>, ReadonlyArray<View.Content<M, R>>>,
 ) {
+  const labels = { ...carouselLabels, ...options.labels };
   return Control(h, {
     ...carouselBindings(options),
     view: ({ scene, viewport, previous, next }) => {
@@ -57,9 +59,7 @@ export function Carousel<M, R = never>(
               .attr('type', 'button')
               .children(
                 Icon(h, { icon: side === 'previous' ? ChevronLeft : ChevronRight, size: 16 }),
-                h.span
-                  .class(stylex.props(a11y.hidden).className)
-                  .children(side === 'previous' ? 'Previous slide' : 'Next slide'),
+                h.span.class(stylex.props(a11y.hidden).className).children(labels[side]),
               ),
           );
       };
@@ -87,7 +87,7 @@ export function Carousel<M, R = never>(
             ),
         item: (o = {}) =>
           h.div
-            .attrs({ role: 'group', 'aria-roledescription': 'slide' })
+            .attrs({ role: 'group', 'aria-roledescription': labels.slide })
             .class(
               stylex.props(carousel.item, vertical && carousel.itemVertical).className,
               o.className,
@@ -99,7 +99,7 @@ export function Carousel<M, R = never>(
         .class(stylex.props(carousel.root).className, options.className)
         .attrs({
           role: 'region',
-          'aria-roledescription': 'carousel',
+          'aria-roledescription': labels.carousel,
           'aria-label': options.label,
         })
         .children(...options.view(parts));

@@ -41,7 +41,7 @@ const Control = Native.component({ ...eventCalendarSpec, reads: nativeThemeReads
           })),
           extra: [
             Button(h, {
-              variant: 'secondary',
+              variant: 'primary',
               size: 'sm',
               label: scene.labels.newEvent,
               onPress: message.Created(),

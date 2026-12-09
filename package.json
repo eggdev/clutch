@@ -1,6 +1,6 @@
 {
   "name": "clutch",
-  "version": "2.30.0",
+  "version": "2.39.0",
   "private": true,
   "license": "UNLICENSED",
   "workspaces": [
@@ -28,6 +28,7 @@
     "recap:upsert": "bun tools/recap/upsert-recap-block.ts",
     "clutch": "bun tools/clutch.ts",
     "pr": "bun tools/github/pr.ts",
+    "sprig": "bun tools/sprig/sprig.ts",
     "release": "bun tools/release/publish.ts",
     "visual": "bun tools/journeys/visual-pull.ts",
     "port:styles": "bun tools/port-effect-styles.ts",

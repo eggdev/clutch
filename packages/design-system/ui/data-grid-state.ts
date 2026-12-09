@@ -1,8 +1,10 @@
+import { dataGridLabels } from '@repo/design-system/ui/data-grid-options';
 import type {
   DataGridColumn,
   DataGridOptions,
   DataGridValue,
 } from '@repo/design-system/ui/data-grid-options';
+import { fillLabel } from '@repo/design-system/ui/labels';
 import { Schema } from 'effect';
 import { Component, UiSchema } from 'effect/ui';
 import { ArrowDown, ArrowUp, ChevronsUpDown } from 'lucide';
@@ -20,11 +22,13 @@ export const dataGridMessage = UiSchema.TaggedEnum({
   Sorted: { column: Schema.String },
   WentTo: { page: Schema.Number },
   ResizedPage: { size: Schema.Number },
+  Retried: {},
 });
 
 const dataGridEvents = UiSchema.TaggedEnum({
   SortChanged: { column: Schema.String, direction: Schema.String },
   PageChanged: { page: Schema.Number, size: Schema.Number },
+  RetryPressed: {},
 });
 
 export const dataGridSpec = {
@@ -37,6 +41,22 @@ export const dataGridSpec = {
     defaultSortColumn: Schema.String,
     defaultSortDirection: Schema.String,
     label: Schema.String,
+    locale: Schema.UndefinedOr(Schema.String),
+    currency: Schema.String,
+    status: Schema.Literals(['ready', 'loading', 'error']),
+    errorMessage: Schema.String,
+    canRetry: Schema.Boolean,
+    labels: Schema.Struct({
+      empty: Schema.String,
+      rowsPerPage: Schema.String,
+      previousPage: Schema.String,
+      nextPage: Schema.String,
+      goToPage: Schema.String,
+      range: Schema.String,
+      retry: Schema.String,
+      error: Schema.String,
+      loading: Schema.String,
+    }),
     className: Schema.String,
   }),
   model: Schema.Struct({
@@ -74,6 +94,9 @@ export const dataGridState = {
     size: $.props.defaultPageSize,
   })),
   update: ($: Update, message: Msg) => {
+    if (message._tag === 'Retried') {
+      return $.emit(dataGridEvents.RetryPressed());
+    }
     if (message._tag === 'Sorted') {
       // Ascending, then descending, then off.
       const direction = nextDirection(
@@ -116,7 +139,13 @@ export const dataGridProps = <M>(options: DataGridOptions<M>): Props => ({
   defaultPageSize: options.defaultPageSize ?? options.pageSizes?.[0] ?? 5,
   defaultSortColumn: options.defaultSort?.column ?? '',
   defaultSortDirection: options.defaultSort?.direction ?? 'asc',
-  label: options.label ?? 'Data grid',
+  label: options.label,
+  locale: options.locale,
+  currency: options.currency ?? 'USD',
+  status: options.status ?? 'ready',
+  errorMessage: options.errorMessage ?? '',
+  canRetry: options.onRetry !== undefined,
+  labels: { ...dataGridLabels, ...options.labels },
   className: options.className ?? '',
 });
 
@@ -128,9 +157,8 @@ export const dataGridEmit = <M>(options: DataGridOptions<M>) => ({
       direction: direction === 'desc' || direction === 'asc' ? direction : '',
     }),
   PageChanged: (change: { page: number; size: number }) => options.onPageChange?.(change),
+  RetryPressed: () => options.onRetry?.(),
 });
-
-const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
 
 const compare = (a: DataGridValue | undefined, b: DataGridValue | undefined): number =>
   typeof a === 'number' && typeof b === 'number'
@@ -152,10 +180,11 @@ export function dataGridPage(props: Props, model: Model) {
   const pages = pageCount(props.rows.length, model.size);
   const page = Math.min(model.page, pages - 1);
   const from = page * model.size;
-  const range =
-    props.rows.length === 0
-      ? '0 of 0'
-      : `${from + 1} - ${Math.min(props.rows.length, from + model.size)} of ${props.rows.length}`;
+  const range = fillLabel(props.labels.range, {
+    start: props.rows.length === 0 ? 0 : from + 1,
+    end: Math.min(props.rows.length, from + model.size),
+    total: props.rows.length,
+  });
   return { visible: sorted.slice(from, from + model.size), pages, page, range };
 }
 
@@ -166,14 +195,24 @@ export function dataGridWindow(page: number, pages: number): ReadonlyArray<numbe
   return Array.from({ length: count }, (_, i) => start + i);
 }
 
-/** A cell's text: a currency column prints dollars, the others print the value. */
+/** A cell's text: a currency or number column prints in the locale, the others print the value. */
 export function dataGridText(
   column: DataGridColumnProps | DataGridColumn,
   value: DataGridValue | undefined,
+  format?: { readonly locale: string | undefined; readonly currency: string },
 ) {
-  return column.kind === 'currency' && typeof value === 'number'
-    ? money.format(value)
-    : String(value ?? '');
+  if (typeof value !== 'number') {
+    return String(value ?? '');
+  }
+  if (column.kind === 'currency') {
+    return new Intl.NumberFormat(format?.locale, {
+      style: 'currency',
+      currency: format?.currency ?? 'USD',
+    }).format(value);
+  }
+  return column.kind === 'number'
+    ? new Intl.NumberFormat(format?.locale).format(value)
+    : String(value);
 }
 
 /** `ascending`, `descending` or `none` for a sortable column header. */

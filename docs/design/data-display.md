@@ -6,9 +6,7 @@ Source of truth: [list.ts](../../packages/design-system/ui/web/list.ts), [item-o
 
 ```text
 Does each row compare 3 or more values in columns?
- ├── Sorting, search, selection or paging on the device -> DataTable
- ├── Paged by the server, with number or currency columns -> DataGrid
- └── Static rows with custom cells -> Table parts
+ └── Yes -> a table (see tables)
 Is each row one thing with a title, and pressing the row opens it?
  └── Yes -> ItemList with Item
 Does each row hold its own controls, such as an inline editor or row buttons?
@@ -75,25 +73,9 @@ ItemList(h).children(
 );
 ```
 
-## DataTable, DataGrid and Table
+## Tables
 
-- **DataTable:** typed rows with `columns`, `data`, `pageSize`, `searchable` and `selectable`. A column takes `align: 'end'` for numbers. Numeric cells set `tabular-nums`.
-- **DataGrid:** untyped rows keyed by `id`. A column `kind` is `text` (the default), `stack`, `number` or `currency`. It emits sort and page changes for the server.
-- **Table:** the parts `Table`, `TableHeader`, `TableBody`, `TableRow`, `TableHead`, `TableCell`, `TableFooter` and `TableCaption`, with no state. `TableRow` takes `selected`.
-
-```ts
-// Correct: from apps/web/src/gallery-data-tables.ts
-DataTable(h, {
-  key: 'properties',
-  data: rows,
-  pageSize: 3,
-  searchable: true,
-  selectable: true,
-  columns: [{ key: 'name', header: 'Name', sortable: true } /* ... */],
-});
-```
-
-Incorrect: a table built from `div` rows with `flex` columns. A screen reader cannot read it as a table, and the columns drift.
+`DataTable`, `DataGrid`, `FilterTable` and the `Table` parts are in [tables](./tables.md).
 
 ## Badge
 
@@ -139,11 +121,12 @@ Badge(h, { variant: 'red', className: 'size-2' });
 ## Pagination and more rows
 
 - A product list virtualizes and shows every row. `DataTable` pages on the device with `pageSize`, and `DataGrid` draws its own footer.
-- `Pagination` parts are for result pages that each have a URL.
-- Never use `IxPagination` or `IxLoadMore`, which are gallery studies, or `RecordsTable` or `FilterTable`, which draw fixed sample data.
+- `Pagination(h, { count, page, onPageChange })` draws a whole pagination: Previous, the page range with gaps (`paginationRange`), and Next, at one width as the page moves. Leave out `page` to keep the page inside, from `defaultPage`. The `Pagination` parts are for result pages that each have a URL.
+- Never use `IxPagination` or `IxLoadMore`, which are gallery studies.
+- `RecordsTable` is a company grid with search, a strength filter and selection, which the caller owns. See [tables](./tables.md#recordstable).
 
 ## Other data parts
 
-- **StatCard:** `label`, `value`, `change` with `trend` `up`, `down` or `neutral`, `description` and `icon`. Its value sets `tabular-nums`.
-- **Timeline:** items with `title`, `date`, `description`, and `variant` `default`, `success`, `warning` or `destructive`.
+- **StatCard:** `label`, `value` (a number prints in `locale`), `change` with `trend` `up`, `down` or `neutral` (spoken through `labels`), `description` and `icon`. `status` `loading` holds the value's place. `error` shows `errorMessage`, or a default that names the next step, with Retry when `onRetry` is passed. Its value sets `tabular-nums`.
+- **Timeline:** items with `title`, `date`, `description`, and `variant` `default`, `success`, `warning` or `destructive`. `label` names the list, such as "Order history".
 - **Avatar:** parts `root`, `image` and `fallback`. One size, `40px`. `AvatarGroup` stacks them. **Kbd** is one key, such as `Kbd(h).children('Enter')`.

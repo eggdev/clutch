@@ -38,12 +38,14 @@ export function Notification<M, R = never>(
         ),
       options.onDismiss &&
         h.button
-          .attrs({ type: 'button', 'aria-label': 'Dismiss' })
+          .attrs({ type: 'button', 'aria-label': options.labels?.dismiss ?? 'Dismiss' })
           .class(stylex.props(styles.dismiss, ink).className)
           .on('click', options.onDismiss)
           .children(
             Icon(h, { icon: X, size: 16 }),
-            h.span.class(stylex.props(a11y.hidden).className).children('Dismiss'),
+            h.span
+              .class(stylex.props(a11y.hidden).className)
+              .children(options.labels?.dismiss ?? 'Dismiss'),
           ),
     );
 }

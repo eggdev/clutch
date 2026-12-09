@@ -63,6 +63,7 @@ export const statCard = (t: NativePalette) =>
     change: {
       view: {
         alignItems: 'center',
+        gap: nativeMetrics.spacing * 1,
         borderRadius: nativeMetrics.radiusPill,
         paddingVertical: nativeMetrics.spacing * 0.5,
         paddingHorizontal: nativeMetrics.spacing * 1.5,
@@ -84,5 +85,14 @@ export const statCard = (t: NativePalette) =>
         fontSize: nativeMetrics.spacing * 3,
         lineHeight: nativeMetrics.spacing * 4,
       },
+    },
+    valueSkeleton: {
+      view: {
+        width: nativeMetrics.spacing * 16,
+        height: nativeMetrics.spacing * 8,
+        borderRadius: nativeMetrics.radiusControl,
+        backgroundColor: t.panelTint,
+      },
+      text: {},
     },
   }) as const;

@@ -1,3 +1,7 @@
+import {
+  commandSearchSample,
+  commandSearchTasks,
+} from '@repo/application/ui/gallery-command-search';
 import { Button } from '@repo/design-system/ui/web/button';
 import { Command, CommandDialog, CommandShortcut } from '@repo/design-system/ui/web/command';
 import { CommandSearch } from '@repo/design-system/ui/web/command-search';
@@ -129,13 +133,11 @@ export function galleryCommand<M>(h: Html.H<M>) {
   return {
     command: () => Demo(h, { key: 'gallery-command' }),
     'command-search': () =>
-      h.div.class(stylex.props(view.row).className).children(
-        CommandSearch(h, { key: 'default' }),
-        CommandSearch(h, {
-          key: 'custom',
-          suggestions: ['Find suppliers', 'Audit costs', 'Review menu', 'Plan launch'],
-          placeholder: 'Search tasks',
-        }),
-      ),
+      h.div
+        .class(stylex.props(view.row).className)
+        .children(
+          CommandSearch(h, { key: 'default', ...commandSearchSample }),
+          CommandSearch(h, { key: 'custom', ...commandSearchTasks }),
+        ),
   };
 }

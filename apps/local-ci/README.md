@@ -11,7 +11,8 @@ repository. It runs a pull request only when the head branch is in the watched
 repository and the author is in `authors`. A fork never runs. For each new head
 commit, it runs each job in `checks`. The job definition is the one in
 `.github/workflows/` at that commit, and [act](https://github.com/nektos/act) runs it.
-The status `context` is the job name. A newer commit cancels the jobs of the older one.
+The status `context` is the job name. A newer pull request head cancels the jobs of the older one.
+A run on a default-branch commit or for a `local-ci test` request is never cancelled; see [Push mode](#push-mode).
 The service calls GitHub with its user's `gh` login. A job gets that token, or the one in `job_token_file`.
 
 Each job runs in a new container of [`image/Dockerfile`](./image/Dockerfile).
@@ -69,14 +70,44 @@ not be named `main`. The event supplies `ref`, `after` and repository metadata.
 Only workflows accepting `push` supply these jobs. PR checks continue to use
 `act pull_request`. Both modes share job limits, slots, secrets and logs.
 
-A newer default-branch head cancels the older run. Polling observes the latest
-head; it can coalesce merges between polls. Completed checks survive restarts. A commit and job shared by PR and main
+A newer default-branch head never cancels a main run. Each repository has at
+most one main run in flight. When the branch moves during that run, the new
+head waits (the log says `coalesced`). When the run ends, the next poll starts
+the head of that moment and skips the heads that waited (the log names them).
+Polling observes the latest head, so it can also coalesce commits between polls.
+The state file keeps the commit of the current main run as `<owner>/<repo>#main`.
+After a restart, the service first finishes the jobs of that run that had not
+ended, then moves to the newest head. Completed checks survive restarts. A commit and job shared by PR and main
 run once, with one log and status; the first observed event supplies the job
 plan. Infrastructure errors retry on the next poll. Final status delivery is persisted
 before posting; failed GitHub posts retry with exponential backoff (up to five
 minutes), across service restarts, without rerunning the completed job.
 Use `<owner>/<repo>#main` with `rerun` to retry default-branch checks, regardless
 of the actual branch name. Omit `main` from config to disable push checks.
+
+A free slot goes to a waiting test-request job first, then to a main job, then
+to a pull request job. Sprig waits on the main run to verify each landing, so
+the main run never queues behind a backlog of pull requests.
+
+### Test a default-branch commit
+
+```sh
+~/.local/share/local-ci/local-ci test <owner>/<repo> <sha> [job...]
+```
+
+The command checks that `<sha>` is a full 40-character commit id and leaves a
+request in `~/.local/state/local-ci/test/`. At its next poll, the service
+refuses the request when the repository has no `main.checks`, a named job is not
+in them, or the commit is not in the default branch's history. Otherwise it runs
+the named jobs, or every main check, with `act push` at that commit, and posts
+their statuses on that commit with the same contexts as main runs. A request
+runs its jobs again even when they have a result at that commit, such as a red
+main head, so it can tell a flaky failure from a real one. Test jobs
+take normal slots, queue ahead of every other waiting job, and do not count as
+the repository's main run. The request file stays until its jobs end, so a
+restart picks it up again without repeating finished jobs. An accepted request
+file ends in `.accepted`. The log says
+`test request queued`, `refused`, `started` and `finished`.
 
 ## Add a repository
 
@@ -118,6 +149,12 @@ malformed output or timeout reports an error. The check posts its findings list
 and fails for blocking findings. Draft PRs skip it. See
 [the review format](../../docs/contributing/agent-review.md).
 
+`src/review-diff.ts` runs the same review on one diff, outside the service, with
+no PR. `bun run pr land` runs it on the merge commit of a Sprig landing. It reads
+`agent_review` of the repository from this config when the host has one, and
+prints the review as JSON. See
+[land](../../.agents/skills/deliver/references/pull-requests.md#land).
+
 After saving config, run `systemctl --user restart local-ci`. Inspect
 `journalctl --user -u local-ci` for queued PR and push checks, then the commit's
 job logs for results. Configuration is loaded on service startup.
@@ -127,3 +164,4 @@ job logs for results. Configuration is loaded on service startup.
 - Service state and log: `systemctl --user status local-ci` and `journalctl --user -u local-ci`.
 - Job logs and artifacts, kept for `log_days` days: `~/.local/state/local-ci/logs/<owner>__<repo>/<commit>/`.
 - Run a check again: `~/.local/share/local-ci/local-ci rerun <owner>/<repo>#<number> [job]`.
+- Test one default-branch commit, such as for a bisect: `~/.local/share/local-ci/local-ci test <owner>/<repo> <sha> [job...]`.

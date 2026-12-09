@@ -120,9 +120,27 @@ export const routes: Record<string, unknown> = {
     },
   ],
   [`repos/${repo}/commits`]: [
-    { sha: 'm2', parents: [{ sha: 'm1' }], commit: { message: 'Revert "feat: add x"' } },
-    { sha: 'm1', parents: [{ sha: 'm0' }], commit: { message: 'feat: add x' } },
+    {
+      sha: 'm2',
+      parents: [{ sha: 'm1' }],
+      commit: { message: 'Revert "feat: add x"\n\nSprig-Revert: m1\nReason: validate red at m1' },
+    },
+    {
+      sha: 'm1',
+      parents: [{ sha: 'm0' }],
+      commit: { message: 'feat: add x\n\nSprig-Land: clutch/x\nRisk: low\nIssue: CL-1' },
+    },
   ],
+  [`repos/${repo}/commits/main`]: { sha: 'm2' },
+  [`repos/${repo}/compare/verified...m2`]: {
+    commits: [
+      {
+        sha: 'm2',
+        parents: [{ sha: 'm1' }],
+        commit: { message: 'Revert', committer: { date: '2026-10-14T23:30:00Z' } },
+      },
+    ],
+  },
   [`repos/${repo}/commits/m0/statuses`]: [],
   [`repos/${repo}/commits/m1/statuses`]: [
     { id: 1, context: 'validate', state: 'failure', created_at: '2026-10-10T01:00:00Z' },

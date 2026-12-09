@@ -342,6 +342,7 @@ export const workspaceViews = (t: NativePalette) =>
       },
       text: {},
     },
+    cardPending: { view: { opacity: 0.6 }, text: {} },
     cardBody: {
       view: { flexDirection: 'column', gap: nativeMetrics.spacing * 1, flexShrink: 1, minWidth: 0 },
       text: {},

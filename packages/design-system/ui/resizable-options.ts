@@ -23,7 +23,7 @@ export type ResizableHandleOptions<M> = {
   /** A small grip in the middle of the separator. */
   readonly withHandle?: boolean | undefined;
   readonly className?: string | undefined;
-  /** The separator's accessible name. */
+  /** The separator's accessible name. Default "Resize". */
   readonly label?: string | undefined;
   readonly disabled?: boolean | undefined;
   /** How far from the separator a fine or coarse pointer still takes it, in pixels: 5 and 15 by default. */

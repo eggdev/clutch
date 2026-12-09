@@ -8,6 +8,7 @@ export function galleryTimeline<M>(h: ThemedH<M>) {
     timeline: () =>
       h.view.style({ width: 420, maxWidth: '100%' }).children(
         Timeline(h, {
+          label: 'Order history',
           items: [
             {
               title: 'Order placed',

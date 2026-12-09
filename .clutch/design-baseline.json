@@ -61,7 +61,7 @@
       "repo-components/design-system-only": { "h.text": 1 }
     },
     "apps/native/src/gallery-ix-lists.ts": {
-      "repo-components/design-system-only": { "h.text": 8 }
+      "repo-components/design-system-only": { "h.text": 6 }
     },
     "apps/native/src/gallery-ix-live.ts": { "repo-components/design-system-only": { "h.text": 3 } },
     "apps/native/src/gallery-ix-media.ts": {
@@ -258,15 +258,6 @@
     "packages/design-system/ui/native/internal/block-agent-gallery-panels.ts": {
       "repo-components/no-fixtures": { "'@repo/design-system/fixtures/agent-apps'": 1 }
     },
-    "packages/design-system/ui/native/theme.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/theme.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/accordion.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/accordion.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/advanced-bar-chart.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/advanced-bar-chart.meta.ts": 1 }
-    },
     "packages/design-system/ui/web/advanced-line-annotation.ts": {
       "design-system/missing-meta": {
         "packages/design-system/ui/advanced-line-annotation.meta.ts": 1
@@ -283,18 +274,6 @@
     "packages/design-system/ui/web/advanced-pie-center.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/advanced-pie-center.meta.ts": 1 }
     },
-    "packages/design-system/ui/web/advanced-pie-chart.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/advanced-pie-chart.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/advanced-pie-legend.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/advanced-pie-legend.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/advanced-radar-chart.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/advanced-radar-chart.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/advanced-series-chart.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/advanced-series-chart.meta.ts": 1 }
-    },
     "packages/design-system/ui/web/agent-chat.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/agent-chat.meta.ts": 1 }
     },
@@ -310,12 +289,6 @@
     "packages/design-system/ui/web/aicss-streaming-text.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/aicss-streaming-text.meta.ts": 1 }
     },
-    "packages/design-system/ui/web/alert-dialog.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/alert-dialog.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/alert.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/alert.meta.ts": 1 }
-    },
     "packages/design-system/ui/web/animated-signature.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/animated-signature.meta.ts": 1 }
     },
@@ -324,24 +297,6 @@
     },
     "packages/design-system/ui/web/approval-card.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/approval-card.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/area-chart.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/area-chart.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/aspect-ratio.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/aspect-ratio.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/avatar-group.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/avatar-group.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/avatar.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/avatar.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/badge.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/badge.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/bar-chart.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/bar-chart.meta.ts": 1 }
     },
     "packages/design-system/ui/web/block-account-health.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/block-account-health.meta.ts": 1 }
@@ -424,9 +379,6 @@
       "design-system/missing-meta": {
         "packages/design-system/ui/block-billing-overview.meta.ts": 1
       }
-    },
-    "packages/design-system/ui/web/block-budget-variance.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/block-budget-variance.meta.ts": 1 }
     },
     "packages/design-system/ui/web/block-call-insights.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/block-call-insights.meta.ts": 1 }
@@ -547,9 +499,6 @@
     },
     "packages/design-system/ui/web/block-line-replay.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/block-line-replay.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/block-login.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/block-login.meta.ts": 1 }
     },
     "packages/design-system/ui/web/block-magic-link.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/block-magic-link.meta.ts": 1 }
@@ -704,11 +653,6 @@
     "packages/design-system/ui/web/block-team-members.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/block-team-members.meta.ts": 1 }
     },
-    "packages/design-system/ui/web/block-two-factor-setup.ts": {
-      "design-system/missing-meta": {
-        "packages/design-system/ui/block-two-factor-setup.meta.ts": 1
-      }
-    },
     "packages/design-system/ui/web/block-uptime-status.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/block-uptime-status.meta.ts": 1 }
     },
@@ -733,59 +677,14 @@
     "packages/design-system/ui/web/block-week-calendar.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/block-week-calendar.meta.ts": 1 }
     },
-    "packages/design-system/ui/web/breadcrumb.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/breadcrumb.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/button-group.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/button-group.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/calendar.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/calendar.meta.ts": 1 }
-    },
     "packages/design-system/ui/web/candlestick-chart.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/candlestick-chart.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/card.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/card.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/carousel.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/carousel.meta.ts": 1 }
     },
     "packages/design-system/ui/web/chart-chrome.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/chart-chrome.meta.ts": 1 }
     },
-    "packages/design-system/ui/web/checkbox-group.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/checkbox-group.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/checkbox.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/checkbox.meta.ts": 1 }
-    },
     "packages/design-system/ui/web/choropleth-chart.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/choropleth-chart.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/code-block.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/code-block.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/code-tabs.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/code-tabs.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/collapsible.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/collapsible.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/color-swatch.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/color-swatch.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/combobox.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/combobox.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/command-search.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/command-search.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/command.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/command.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/comparison-table.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/comparison-table.meta.ts": 1 }
     },
     "packages/design-system/ui/web/composed-chart.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/composed-chart.meta.ts": 1 }
@@ -793,53 +692,11 @@
     "packages/design-system/ui/web/context-cards.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/context-cards.meta.ts": 1 }
     },
-    "packages/design-system/ui/web/context-menu.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/context-menu.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/copy-button.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/copy-button.meta.ts": 1 }
-    },
     "packages/design-system/ui/web/cursor.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/cursor.meta.ts": 1 }
     },
-    "packages/design-system/ui/web/data-grid.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/data-grid.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/data-range-picker.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/data-range-picker.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/data-table.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/data-table.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/date-picker.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/date-picker.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/diff-table.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/diff-table.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/drawer.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/drawer.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/dropdown-menu.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/dropdown-menu.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/field.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/field.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/file-diff.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/file-diff.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/file-input.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/file-input.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/filter-table.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/filter-table.meta.ts": 1 }
-    },
     "packages/design-system/ui/web/fine-tune-card.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/fine-tune-card.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/form.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/form.meta.ts": 1 }
     },
     "packages/design-system/ui/web/funnel-chart.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/funnel-chart.meta.ts": 1 }
@@ -853,47 +710,17 @@
     "packages/design-system/ui/web/gooey-dropdown.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/gooey-dropdown.meta.ts": 1 }
     },
-    "packages/design-system/ui/web/heading.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/heading.meta.ts": 1 }
-    },
     "packages/design-system/ui/web/heatmap-chart.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/heatmap-chart.meta.ts": 1 }
     },
     "packages/design-system/ui/web/holo-sticker.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/holo-sticker.meta.ts": 1 }
     },
-    "packages/design-system/ui/web/hover-card.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/hover-card.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/icon-button.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/icon-button.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/icon-stack.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/icon-stack.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/icon-tile.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/icon-tile.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/icon.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/icon.meta.ts": 1 }
-    },
     "packages/design-system/ui/web/image-generation.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/image-generation.meta.ts": 1 }
     },
     "packages/design-system/ui/web/inline-citations.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/inline-citations.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/inline-edit.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/inline-edit.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/input-copy.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/input-copy.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/input-group.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/input-group.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/input.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/input.meta.ts": 1 }
     },
     "packages/design-system/ui/web/insight-cards.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/insight-cards.meta.ts": 1 }
@@ -1936,31 +1763,7 @@
       }
     },
     "packages/design-system/ui/web/internal/block-login.stylex.ts": {
-      "design-system/stylex-tokens": {
-        "blockLoginWeb.acceptRow.gap `0.625rem`": 1,
-        "blockLoginWeb.calBody.height `11.75rem`": 1,
-        "blockLoginWeb.calDays.fontSize `10px`": 1,
-        "blockLoginWeb.calLine.height `1px`": 1,
-        "blockLoginWeb.calWrap.width `20rem`": 1,
-        "blockLoginWeb.colCentred.maxWidth `23.5rem`": 1,
-        "blockLoginWeb.colCode.maxWidth `21rem`": 1,
-        "blockLoginWeb.colSignup.maxWidth `25rem`": 1,
-        "blockLoginWeb.dividerLine.height `1px`": 1,
-        "blockLoginWeb.doneBadge.height `2.75rem`": 1,
-        "blockLoginWeb.doneBadge.width `2.75rem`": 1,
-        "blockLoginWeb.fieldLabel.lineHeight `1`": 1,
-        "blockLoginWeb.fieldMsg.paddingTop `0.375rem`": 1,
-        "blockLoginWeb.fieldMt35.marginTop `0.875rem`": 1,
-        "blockLoginWeb.immersiveCard.maxWidth `24rem`": 1,
-        "blockLoginWeb.immersiveWrap.backgroundColor `#1e293b`": 1,
-        "blockLoginWeb.immersiveWrap.minHeight `36rem`": 1,
-        "blockLoginWeb.ledeMax.maxWidth `20rem`": 1,
-        "blockLoginWeb.logoTile.borderRadius `10px`": 1,
-        "blockLoginWeb.splitFormBox.maxWidth `20.75rem`": 1,
-        "blockLoginWeb.splitGrid.minHeight `29.7rem`": 1,
-        "blockLoginWeb.submitBtn.marginTop `0.9375rem`": 1,
-        "blockLoginWeb.title.letterSpacing `-0.015em`": 1
-      }
+      "design-system/stylex-tokens": { "blockLoginWeb.fieldLabel.lineHeight `1`": 1 }
     },
     "packages/design-system/ui/web/internal/block-magic-link.stylex.ts": {
       "design-system/stylex-tokens": {
@@ -3320,21 +3123,6 @@
         "blockTeamMembersWeb.section.borderBottomWidth `1px`": 1
       }
     },
-    "packages/design-system/ui/web/internal/block-two-factor-setup.stylex.ts": {
-      "design-system/stylex-tokens": {
-        "blockTwoFactorSetupWeb.card.maxWidth `32rem`": 1,
-        "blockTwoFactorSetupWeb.codesGrid.borderWidth `1px`": 1,
-        "blockTwoFactorSetupWeb.doneCopy.maxWidth `24rem`": 1,
-        "blockTwoFactorSetupWeb.header.borderBottomWidth `1px`": 1,
-        "blockTwoFactorSetupWeb.keyPanel.borderWidth `1px`": 1,
-        "blockTwoFactorSetupWeb.progressFill.transitionDuration `var(--speed-slow, 300ms)`": 1,
-        "blockTwoFactorSetupWeb.progressTrack.height `3px`": 1,
-        "blockTwoFactorSetupWeb.qrBox.backgroundColor `#ffffff`": 1,
-        "blockTwoFactorSetupWeb.qrPath.fill `#000000`": 1,
-        "blockTwoFactorSetupWeb.secretCode.letterSpacing `0.025em`": 1,
-        "blockTwoFactorSetupWeb.stepTitle.letterSpacing `-0.015em`": 1
-      }
-    },
     "packages/design-system/ui/web/internal/block-uptime-status.stylex.ts": {
       "design-system/stylex-tokens": {
         "blockUptimeStatusWeb.axisRow.gridTemplateColumns `20rem minmax(0, 1fr)`": 1,
@@ -3525,12 +3313,6 @@
     },
     "packages/design-system/ui/web/internal/cursor.stylex.ts": {
       "design-system/stylex-tokens": { "cursorWeb.caretBlink.animationDuration `1.2s`": 1 }
-    },
-    "packages/design-system/ui/web/internal/diff-table.stylex.ts": {
-      "design-system/stylex-tokens": {
-        "diffTableWeb.reveal.transitionDuration `0s`": 1,
-        "diffTableWeb.row.transitionDuration `0s`": 1
-      }
     },
     "packages/design-system/ui/web/internal/file-diff.stylex.ts": {
       "design-system/stylex-tokens": { "fileDiffWeb.gutter.width `1`": 1 }
@@ -4136,29 +3918,11 @@
         "workspaceViewsWeb.rowButton.transitionDuration `0s`": 1
       }
     },
-    "packages/design-system/ui/web/item.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/item.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/kbd.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/kbd.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/label.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/label.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/line-chart.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/line-chart.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/list.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/list.meta.ts": 1 }
-    },
     "packages/design-system/ui/web/live-line-chart.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/live-line-chart.meta.ts": 1 }
     },
     "packages/design-system/ui/web/liveline.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/liveline.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/loading-state.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/loading-state.meta.ts": 1 }
     },
     "packages/design-system/ui/web/logo-trace-loader.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/logo-trace-loader.meta.ts": 1 }
@@ -4166,53 +3930,11 @@
     "packages/design-system/ui/web/magnetic-drop-zone.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/magnetic-drop-zone.meta.ts": 1 }
     },
-    "packages/design-system/ui/web/mega-menu.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/mega-menu.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/menu.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/menu.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/menubar.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/menubar.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/multi-select.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/multi-select.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/native-select.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/native-select.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/navigation-menu.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/navigation-menu.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/notification.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/notification.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/number-input.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/number-input.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/onboarding-stepper.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/onboarding-stepper.meta.ts": 1 }
-    },
     "packages/design-system/ui/web/orbs.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/orbs.meta.ts": 1 }
     },
-    "packages/design-system/ui/web/pagination.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/pagination.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/password-input.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/password-input.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/phone-input.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/phone-input.meta.ts": 1 }
-    },
     "packages/design-system/ui/web/pie-chart.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/pie-chart.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/pipeline-board.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/pipeline-board.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/progress.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/progress.meta.ts": 1 }
     },
     "packages/design-system/ui/web/radar-chart.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/radar-chart.meta.ts": 1 }
@@ -4220,29 +3942,8 @@
     "packages/design-system/ui/web/radial-chart.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/radial-chart.meta.ts": 1 }
     },
-    "packages/design-system/ui/web/radio-group.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/radio-group.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/rating.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/rating.meta.ts": 1 }
-    },
     "packages/design-system/ui/web/recommendation-card.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/recommendation-card.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/records-table.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/records-table.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/resizable.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/resizable.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/ring-chart.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/ring-chart.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/rolling-number.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/rolling-number.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/sankey-chart.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/sankey-chart.meta.ts": 1 }
     },
     "packages/design-system/ui/web/scatter-chart.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/scatter-chart.meta.ts": 1 }
@@ -4250,26 +3951,8 @@
     "packages/design-system/ui/web/scramble-text.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/scramble-text.meta.ts": 1 }
     },
-    "packages/design-system/ui/web/screen.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/screen.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/scroll-area.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/scroll-area.meta.ts": 1 }
-    },
     "packages/design-system/ui/web/scroll-fade-list.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/scroll-fade-list.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/search-input.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/search-input.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/section-header.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/section-header.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/select.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/select.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/separator.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/separator.meta.ts": 1 }
     },
     "packages/design-system/ui/web/shadcn-chart-showcase.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/shadcn-chart-showcase.meta.ts": 1 }
@@ -4277,35 +3960,14 @@
     "packages/design-system/ui/web/shimmering-text.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/shimmering-text.meta.ts": 1 }
     },
-    "packages/design-system/ui/web/sidebar-nav.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/sidebar-nav.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/sidebar.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/sidebar.meta.ts": 1 }
-    },
     "packages/design-system/ui/web/slide-to-unlock.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/slide-to-unlock.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/slider.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/slider.meta.ts": 1 }
     },
     "packages/design-system/ui/web/sparkline-chart.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/sparkline-chart.meta.ts": 1 }
     },
-    "packages/design-system/ui/web/spinner.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/spinner.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/stat-card.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/stat-card.meta.ts": 1 }
-    },
     "packages/design-system/ui/web/stat-flow-chart.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/stat-flow-chart.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/status-indicator.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/status-indicator.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/steps.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/steps.meta.ts": 1 }
     },
     "packages/design-system/ui/web/streaming-code.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/streaming-code.meta.ts": 1 }
@@ -4313,32 +3975,8 @@
     "packages/design-system/ui/web/streaming-text.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/streaming-text.meta.ts": 1 }
     },
-    "packages/design-system/ui/web/studio-member-chart.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/studio-member-chart.meta.ts": 1 }
-    },
     "packages/design-system/ui/web/studio-payments-chart.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/studio-payments-chart.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/studio-plan-donut.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/studio-plan-donut.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/sunburst-chart.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/sunburst-chart.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/switch.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/switch.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/table.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/table.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/tabs-subtle.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/tabs-subtle.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/tabs.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/tabs.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/tag-input.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/tag-input.meta.ts": 1 }
     },
     "packages/design-system/ui/web/task-list.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/task-list.meta.ts": 1 }
@@ -4346,17 +3984,11 @@
     "packages/design-system/ui/web/task-rows.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/task-rows.meta.ts": 1 }
     },
-    "packages/design-system/ui/web/text-field.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/text-field.meta.ts": 1 }
-    },
     "packages/design-system/ui/web/text-flip.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/text-flip.meta.ts": 1 }
     },
     "packages/design-system/ui/web/text-response.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/text-response.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/text.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/text.meta.ts": 1 }
     },
     "packages/design-system/ui/web/thinking-indicator.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/thinking-indicator.meta.ts": 1 }
@@ -4373,29 +4005,8 @@
     "packages/design-system/ui/web/thinking-trace.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/thinking-trace.meta.ts": 1 }
     },
-    "packages/design-system/ui/web/time-picker.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/time-picker.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/timeline.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/timeline.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/toggle-group.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/toggle-group.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/toggle.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/toggle.meta.ts": 1 }
-    },
     "packages/design-system/ui/web/tool-chips.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/tool-chips.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/tooltip-chart.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/tooltip-chart.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/tooltip.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/tooltip.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/typography.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/typography.meta.ts": 1 }
     },
     "packages/design-system/ui/web/web-search.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/web-search.meta.ts": 1 }

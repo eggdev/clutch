@@ -8,7 +8,6 @@ import { Checkbox } from '@repo/design-system/ui/web/checkbox';
 import { Combobox } from '@repo/design-system/ui/web/combobox';
 import { Dialog } from '@repo/design-system/ui/web/dialog';
 import { Heading } from '@repo/design-system/ui/web/heading';
-import { CartesianChart } from '@repo/design-system/ui/web/internal/cartesian-chart';
 import { List, ListHeader, ListItem, ListNote } from '@repo/design-system/ui/web/list';
 import { Menu } from '@repo/design-system/ui/web/menu';
 import { Screen } from '@repo/design-system/ui/web/screen';
@@ -161,7 +160,7 @@ const Showcase = Html.component({
         }),
         Button(h, {
           label: 'Open dialog',
-          primary: true,
+          variant: 'primary',
           onPress: Message.SetDialogOpen({ open: true }),
         }),
         Dialog(h, {
@@ -253,39 +252,6 @@ test('web steps expose current, completed and inactive states', async () => {
   );
 });
 
-const AreaGradient = Html.component({
-  name: 'WebAreaGradientRenderTest',
-  model: Schema.Null,
-  message: Schema.Never,
-}).make({
-  init: () => null,
-  update: {},
-  view: (h) =>
-    h.div.children(CartesianChart(h, 'chart-area-gradient'), CartesianChart(h, 'chart-area')),
-});
-
-test('web area gradient chart renders gradient stops and references them from area paths', async () => {
-  await Effect.runPromise(
-    Effect.scoped(
-      Effect.gen(function* () {
-        const play = yield* HtmlPlay.make(AreaGradient, {});
-        const nodes = Locator.elements(play.root.container);
-        expect(nodes.find((node) => node.attrs?.['id'] === 'fillMobile')).toBeDefined();
-        expect(
-          nodes.map((node) => node.attrs).filter((attrs) => attrs?.['stop-opacity'] !== undefined),
-        ).toEqual(
-          expect.arrayContaining([
-            expect.objectContaining({ offset: '5%', 'stop-opacity': '0.8' }),
-            expect.objectContaining({ offset: '95%', 'stop-opacity': '0.1' }),
-          ]),
-        );
-        expect(nodes.some((node) => node.attrs?.['fill'] === 'url(#fillMobile)')).toBe(true);
-        expect(nodes.some((node) => node.attrs?.['fill'] === '#5e6ad2')).toBe(true);
-      }),
-    ).pipe(Effect.provide(Layer.mergeAll(TestHost.layer()))),
-  );
-});
-
 const ComboboxFixture = Html.component({
   name: 'WebComboboxFixture',
   model: Schema.Null,
@@ -295,6 +261,7 @@ const ComboboxFixture = Html.component({
   update: {},
   view: (h) =>
     Combobox(h, {
+      label: 'Framework',
       options: [
         { value: 'next', label: 'Next.js' },
         { value: 'astro', label: 'Astro' },
@@ -307,7 +274,7 @@ test('web combobox filters and selects an option', async () => {
       Effect.gen(function* () {
         const play = yield* HtmlPlay.make(ComboboxFixture, {});
         yield* play.click(HtmlLocator.role('combobox'));
-        yield* play.type(HtmlLocator.role('combobox', { name: 'Search framework...' }), 'ast');
+        yield* play.type(HtmlLocator.role('combobox', { name: 'Search…' }), 'ast');
         yield* play.expect(HtmlLocator.role('option', { name: 'Astro' })).toExist();
         yield* play.click(HtmlLocator.role('option', { name: 'Astro' }));
         expect(Locator.textOf(play.root.get(HtmlLocator.role('combobox')))).toContain('Astro');

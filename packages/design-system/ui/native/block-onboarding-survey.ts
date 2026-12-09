@@ -265,7 +265,7 @@ const Control = Native.component({ ...blockOnboardingSurveySpec, reads: nativeTh
               .prop('accessibilityLabel', 'Skip')
               .children(h.text.style(bodyText).children('Skip')),
             Button(h, {
-              variant: 'default',
+              variant: 'primary',
               disabled: picked < 0,
               onPress: Message.Continued(),
             })
@@ -295,7 +295,7 @@ const Control = Native.component({ ...blockOnboardingSurveySpec, reads: nativeTh
         .children(
           h.text.style(mutedText).children(model.opening ? 'Opening your workspace.' : ''),
           Button(h, {
-            variant: 'default',
+            variant: 'primary',
             disabled: model.opening,
             onPress: Message.Opened(),
           })

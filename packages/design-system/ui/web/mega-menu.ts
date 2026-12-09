@@ -164,7 +164,7 @@ const view = <M>(h: Html.H<M>, options: MegaMenuOptions) =>
       return h.div.class(cls(megaMenuStyle.frame)).children(
         parts.root(h.div.class(cls(megaMenuStyle.root))).children(
           h.nav
-            .attr('aria-label', 'Main menu')
+            .attr('aria-label', options.label ?? 'Main menu')
             .class(cls(megaMenuStyle.bar))
             .children(
               active === null

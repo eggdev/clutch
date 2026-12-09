@@ -1,5 +1,99 @@
 # Changelog
 
+## 2.39.0 (2026-12-09)
+
+### Features
+
+- feat(design-system): give RadioGroup and CheckboxGroup a visible title. CommandSearch shows no placeholder unless the caller passes one.
+- feat(design-system): a data API for the cartesian charts
+- feat(design-system): the web and native frame of a chart
+- feat(design-system): BarChart takes data, series and states
+- feat(design-system): a line and area scene on the chart data API
+- feat(design-system): shared chart tooltip and trace renderers
+- feat(design-system): LineChart and AreaChart take data
+- feat(design-system): scale charts read the data-scale roles
+- feat(design-system): metas for ten chart components
+- feat(design-system): login takes its layout and emits its intents
+
+## 2.38.0 (2026-12-09)
+
+### Features
+
+- feat(design-system): SidebarNav and LoadingState take caller data
+- feat(design-system): add metadata for the core primitives and menus
+- feat(design-system): fold ix-accordion into Accordion
+- feat(design-system): make pipeline-board a controlled component
+- feat(design-system): make DataTable and FilterTable usable components
+- feat(design-system): make comparison, diff table and file diff usable
+- feat(design-system): make RecordsTable, DataGrid and Table usable
+- feat(design-system): give carousel, resizable and onboarding metas
+- feat(design-system): give code, stat, steps and timeline modules metas
+- feat(design-system): give the calendar pickers metas, labels and locales
+- feat(design-system): turn data-range-picker into a date-range-picker
+
+### Fixes and maintenance
+
+- fix(design-system): keep a toast.promise result, stack on hover only
+- fix(journeys): judge reduced motion by the frames that moved
+- fix(github): merge a stack's bottom PR with no manual unstack
+
+## 2.37.1 (2026-12-09)
+
+### Fixes and maintenance
+
+- fix(local-ci): say why the agent review CLI failed
+
+## 2.37.0 (2026-12-09)
+
+### Features
+
+- feat(design-system): give Kanban its gallery page with every state
+
+## 2.36.0 (2026-12-09)
+
+### Features
+
+- feat(pr): `bun run pr land` lands a verified low or medium-risk change straight on main under Sprig, and `pr merge` leaves the release and deploy to the promoter while Sprig is on
+- feat(local-ci): finish moved main runs, coalesce to the newest head, and test one main commit on request
+- Add the Sprig promoter: `bun run sprig tick | watch | status` moves the verified branch to each commit that local CI passed, deploys it, releases on quiet green, and reruns, bisects and reverts a red commit. `clutch metrics` gains a Sprig row.
+
+### Fixes and maintenance
+
+- Local CI gives a free slot to a main job before any pull request job, so Sprig's verification of a landing never waits behind a backlog of pull requests.
+- The Sprig service runs `origin/main` while the verified commit predates the promoter, so its first start does not fail.
+- The Sprig install guide says the promoter service runs the code of the verified branch.
+
+## 2.35.0 (2026-12-09)
+
+### Features
+
+- feat(design-system): take overridable labels for the generic words
+
+## 2.34.0 (2026-12-09)
+
+### Features
+
+- feat(design-system): one Button name per look, a disabled look, and Button's radius and label on the role scale (8px, 15px) everywhere
+
+## 2.33.0 (2026-12-09)
+
+### Features
+
+- feat(design-system): fold ix pagination and dropdown into the winners
+
+## 2.32.0 (2026-12-09)
+
+### Features
+
+- feat(design-system): BlockBudgetVariance takes its spend (CL-1171)
+- feat(design-system): two-factor setup takes data and emits intents
+
+## 2.31.0 (2026-12-09)
+
+### Features
+
+- feat(design-system): give TextArea a monospace face
+
 ## 2.30.0 (2026-12-09)
 
 ### Features

@@ -51,9 +51,10 @@ export const filterTable = (t: NativePalette) =>
       },
       text: {},
     },
-    dotTodo: { view: { backgroundColor: t.warningFill }, text: {} },
-    dotProgress: { view: { backgroundColor: t.accent }, text: {} },
-    dotDone: { view: { backgroundColor: t.successFill }, text: {} },
+    dotWarning: { view: { backgroundColor: t.warningFill }, text: {} },
+    dotInfo: { view: { backgroundColor: t.accent }, text: {} },
+    dotSuccess: { view: { backgroundColor: t.successFill }, text: {} },
+    dotNeutral: { view: { backgroundColor: t.fgMuted }, text: {} },
     count: {
       view: {
         paddingHorizontal: nativeMetrics.spacing * 1,
@@ -90,13 +91,12 @@ export const filterTable = (t: NativePalette) =>
       view: { backgroundColor: 'transparent' },
       text: { color: t.fgMuted, fontWeight: '500' },
     },
-    task: {
-      view: { flexGrow: 13, flexBasis: 0, minWidth: 0 },
-      text: { fontWeight: '500', color: t.fg },
+    cell: {
+      view: { flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: 0 },
+      text: { color: t.fgMuted },
     },
-    date: { view: { flexGrow: 6, flexBasis: 0, minWidth: 0 }, text: { color: t.fgMuted } },
-    status: { view: { flexGrow: 10, flexBasis: 0, minWidth: 0 }, text: {} },
-    owner: { view: { flexGrow: 9, flexBasis: 0, minWidth: 0 }, text: { color: t.fgMuted } },
+    statusCell: { view: { flexGrow: 0, flexBasis: nativeMetrics.spacing * 28 }, text: {} },
+    primary: { view: {}, text: { fontWeight: '500', color: t.fg } },
     pill: {
       view: {
         flexDirection: 'row',
@@ -107,11 +107,21 @@ export const filterTable = (t: NativePalette) =>
       },
       text: { fontSize: nativeMetrics.spacing * 2.75, fontWeight: '500' },
     },
-    pillTodo: { view: { backgroundColor: t.warningTint }, text: { color: t.warningFg } },
-    pillProgress: { view: { backgroundColor: t.infoTint }, text: { color: t.infoFg } },
-    pillDone: { view: { backgroundColor: t.successTint }, text: { color: t.successFg } },
+    pillWarning: { view: { backgroundColor: t.warningTint }, text: { color: t.warningFg } },
+    pillInfo: { view: { backgroundColor: t.infoTint }, text: { color: t.infoFg } },
+    pillSuccess: { view: { backgroundColor: t.successTint }, text: { color: t.successFg } },
+    pillNeutral: { view: { backgroundColor: t.press }, text: { color: t.fgMuted } },
     empty: {
       view: { padding: nativeMetrics.spacing * 6 },
       text: { color: t.fgMuted, fontSize: nativeMetrics.textCaption, textAlign: 'center' },
+    },
+    skeleton: {
+      view: {
+        width: '100%',
+        height: nativeMetrics.spacing * 4,
+        borderRadius: nativeMetrics.radiusControl,
+        backgroundColor: t.panelTint,
+      },
+      text: {},
     },
   }) as const;

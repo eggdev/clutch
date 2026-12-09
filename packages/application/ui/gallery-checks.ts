@@ -99,7 +99,7 @@ export function demoGroups<Content>(
 ) {
   const group = (key: 'fruit' | 'days' | 'channels', label: string) => ({
     key,
-    attrs: { 'aria-label': label },
+    label,
     value: model[key],
     onValueChange: (value: Array<string>) => Message.ChangedGroup({ group: key, value }),
   });

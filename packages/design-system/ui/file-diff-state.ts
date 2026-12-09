@@ -1,10 +1,9 @@
-import { defaultFileDiffName, defaultFileDiffRows } from '@repo/design-system/ui/file-diff-options';
+import { fileDiffLabels } from '@repo/design-system/ui/file-diff-options';
 import type { FileDiffOptions, FileDiffRow } from '@repo/design-system/ui/file-diff-options';
 import { Schema } from 'effect';
-import type { Component } from 'effect/ui';
-import { UiSchema } from 'effect/ui';
+import { Component, UiSchema } from 'effect/ui';
 
-export const modes = ['Unified', 'Split'] as const;
+export const modes = ['unified', 'split'] as const;
 const mode = Schema.Literals(modes);
 
 export const FileMessage = UiSchema.TaggedEnum({
@@ -12,12 +11,27 @@ export const FileMessage = UiSchema.TaggedEnum({
   SelectRow: { index: Schema.Number },
 });
 
+const fileEvents = UiSchema.TaggedEnum({
+  LineSelected: { index: Schema.UndefinedOr(Schema.Number) },
+});
+
 export const fileSpec = {
   name: 'FileDiffView',
   message: FileMessage,
+  events: fileEvents,
   model: Schema.Struct({ mode, selectedIndex: Schema.NullOr(Schema.Number) }),
   props: Schema.Struct({
     file: Schema.String,
+    defaultMode: mode,
+    labels: Schema.Struct({
+      unified: Schema.String,
+      split: Schema.String,
+      before: Schema.String,
+      after: Schema.String,
+      lines: Schema.String,
+      linesSplit: Schema.String,
+      line: Schema.String,
+    }),
     className: Schema.optional(Schema.String),
     rows: Schema.Array(
       Schema.Struct({
@@ -33,23 +47,32 @@ export const fileSpec = {
 type Update = Component.Update<
   typeof fileSpec.model.Type,
   typeof FileMessage.Type,
-  never,
+  typeof fileEvents.Type,
   typeof fileSpec.props.Type
 >;
 
 export const fileState = {
-  init: (): typeof fileSpec.model.Type => ({ mode: 'Unified', selectedIndex: null }),
+  init: Component.define(fileSpec).init(($): typeof fileSpec.model.Type => ({
+    mode: $.props.defaultMode,
+    selectedIndex: null,
+  })),
   update: {
-    Select: ($: Update, msg: { readonly mode: 'Unified' | 'Split' }) =>
+    Select: ($: Update, msg: { readonly mode: (typeof modes)[number] }) =>
       $.evolve({ mode: msg.mode, selectedIndex: null }),
-    SelectRow: ($: Update, { index }: { readonly index: number }) =>
-      $.evolve({ selectedIndex: $.model.selectedIndex === index ? null : index }),
+    SelectRow: ($: Update, { index }: { readonly index: number }) => {
+      const selectedIndex = $.model.selectedIndex === index ? null : index;
+      return $.evolve({ selectedIndex }).emit(
+        fileEvents.LineSelected({ index: selectedIndex ?? undefined }),
+      );
+    },
   },
 };
 
-export const fileProps = (options: FileDiffOptions) => ({
-  file: options.file ?? defaultFileDiffName,
-  rows: options.rows ?? defaultFileDiffRows,
+export const fileProps = <M>(options: FileDiffOptions<M>) => ({
+  file: options.file,
+  rows: options.rows,
+  defaultMode: options.defaultMode ?? 'unified',
+  labels: { ...fileDiffLabels, ...options.labels },
   ...(options.className === undefined ? {} : { className: options.className }),
 });
 

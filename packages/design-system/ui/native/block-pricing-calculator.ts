@@ -170,7 +170,7 @@ const Control = Native.component({ ...blockPricingCalculatorSpec, reads: nativeT
                   );
               } else if (card.isChosen) {
                 actionBtn = Button(h, {
-                  variant: 'default',
+                  variant: 'primary',
                 })
                   .prop('accessibilityLabel', `${card.plan.name} chosen`)
                   .children(

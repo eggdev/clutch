@@ -14,6 +14,10 @@ export type InlineEditOptions<M, Host, Content> = {
   readonly disabled?: boolean | undefined;
   readonly className?: string | undefined;
   readonly inputClassName?: string | undefined;
+  /** The generic words, in English by default: `Confirm` and `Cancel`. */
+  readonly labels?:
+    | { readonly confirm?: string | undefined; readonly cancel?: string | undefined }
+    | undefined;
   /** Builds the shown value with the component's own view helper. */
   readonly renderValue?: ((h: Host, value: string) => Content) | undefined;
 };

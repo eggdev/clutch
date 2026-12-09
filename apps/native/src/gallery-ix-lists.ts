@@ -6,94 +6,10 @@ import {
 } from '@repo/design-system/ui/ix-load-more-state';
 import { IxLoadMore } from '@repo/design-system/ui/native/ix-load-more';
 import { IxReorderList } from '@repo/design-system/ui/native/ix-reorder-list';
-import { Kanban } from '@repo/design-system/ui/native/kanban';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Effect, Schema } from 'effect';
 import { Command, UiSchema } from 'effect/ui';
-
-const TaskSchema = Schema.Struct({
-  id: Schema.String,
-  title: Schema.String,
-  tag: Schema.String,
-});
-type Task = typeof TaskSchema.Type;
-
-const KanbanColumnSchema = Schema.Struct({
-  id: Schema.String,
-  title: Schema.String,
-  items: Schema.Array(TaskSchema),
-});
-type KanbanColumn = typeof KanbanColumnSchema.Type;
-
-const initialColumns: ReadonlyArray<KanbanColumn> = [
-  {
-    id: 'backlog',
-    title: 'Backlog',
-    items: [
-      { id: 't1', title: 'Research competitors', tag: 'Research' },
-      { id: 't2', title: 'Draft launch brief', tag: 'Writing' },
-      { id: 't3', title: 'Audit onboarding', tag: 'UX' },
-    ],
-  },
-  {
-    id: 'progress',
-    title: 'In progress',
-    items: [
-      { id: 't4', title: 'Design empty states', tag: 'Design' },
-      { id: 't5', title: 'Build import flow', tag: 'Build' },
-    ],
-  },
-  {
-    id: 'done',
-    title: 'Done',
-    items: [
-      { id: 't6', title: 'Set up analytics', tag: 'Data' },
-      { id: 't7', title: 'Write changelog', tag: 'Writing' },
-    ],
-  },
-];
-
-const KanbanDemoMessage = UiSchema.TaggedEnum({
-  ColumnsChanged: { columns: Schema.Array(KanbanColumnSchema) },
-});
-
-const NativeKanbanDemo = Native.component({
-  name: 'NativeGalleryKanbanDemo',
-  reads: nativeThemeReads,
-  model: Schema.Struct({ columns: Schema.Array(KanbanColumnSchema) }),
-  message: KanbanDemoMessage,
-}).make({
-  init: () => ({ columns: initialColumns }),
-  update: {
-    ColumnsChanged: ($, { columns }) => $.evolve({ columns }),
-  },
-  view: (h, model) =>
-    Kanban(h, {
-      key: 'gallery-kanban',
-      label: 'Sprint tasks',
-      columns: model.columns,
-      getItemId: (task) => task.id,
-      getItemLabel: (task) => task.title,
-      renderItem: (task: Task) =>
-        h.view
-          .style({ flexDirection: 'row', justifyContent: 'space-between', gap: 8 })
-          .children(
-            h.text
-              .style({ color: h.reads.theme.fg, fontSize: 14, fontWeight: '500' })
-              .children(task.title),
-            h.text.style({ color: h.reads.theme.fgMuted, fontSize: 12 }).children(task.tag),
-          ),
-      onMove: (_move, next) =>
-        KanbanDemoMessage.ColumnsChanged({
-          columns: next.map((col) => ({
-            id: col.id,
-            title: col.title,
-            items: [...col.items],
-          })),
-        }),
-    }),
-});
 
 const scheduleItems = [
   { id: 'walk', title: 'Unit walkthrough', meta: '9:00' },
@@ -282,7 +198,6 @@ const NativeLoadMoreDemo = Native.component({
 
 export function galleryIxLists<M>(h: ThemedH<M>) {
   return {
-    kanban: () => NativeKanbanDemo(h, { key: 'gallery-kanban' }),
     'ix-reorder-list': () => NativeReorderDemo(h, { key: 'gallery-ix-reorder-list' }),
     'ix-load-more': () => NativeLoadMoreDemo(h, { key: 'gallery-ix-load-more' }),
   };

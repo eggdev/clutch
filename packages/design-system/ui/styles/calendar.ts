@@ -10,7 +10,14 @@ const ring = '0 0 0 calc(var(--spacing) * 0.5) var(--focus)';
 
 export const calendar = stylex.create({
   root: { padding: space[3] },
-  months: { position: 'relative', display: 'flex', flexDirection: 'row' },
+  /** Months sit side by side and wrap to a column where the screen is too narrow. */
+  months: {
+    position: 'relative',
+    display: 'flex',
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    rowGap: space[4],
+  },
   /** `space-x-4` on each child of the months but the last. */
   monthsGap: { marginInlineEnd: space[4] },
   /** `space-y-4` on each child of a month but the last. */

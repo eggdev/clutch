@@ -11,6 +11,7 @@ import {
 } from '@repo/design-system/ui/command-search-state';
 import { Icon } from '@repo/design-system/ui/native/icon';
 import { commandSearch as styles } from '@repo/design-system/ui/native/styles/command-search';
+import { field } from '@repo/design-system/ui/native/styles/field';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import { X } from 'lucide';
@@ -18,17 +19,19 @@ import { X } from 'lucide';
 const Control = Native.component({ ...commandSearchSpec, reads: nativeThemeReads }).make({
   ...commandSearchState,
   view: (h, model) => {
-    const { suggestions, placeholder } = h.props;
+    const { suggestions, label, placeholder } = h.props;
     const s = styles(h.reads.theme);
     const { results, empty } = commandSearchResults(suggestions, model.query);
     return h.view.style(s.root.view).children(
+      // The visible name stays when the placeholder goes; the box speaks it as its own.
+      h.text.prop('accessible', false).style(field(h.reads.theme).label.text).children(label),
       h.view.style(s.card.view).children(
         h.view.style(s.row.view).children(
           Icon(h, { icon: commandSearchGlyph, size: 14, color: s.glyph.text.color }),
           h.input
-            .prop('placeholder', placeholder)
+            .prop('placeholder', placeholder || undefined)
             .prop('placeholderTextColor', s.input.placeholderTextColor)
-            .prop('accessibilityLabel', placeholder)
+            .prop('accessibilityLabel', label)
             .prop('autoCorrect', false)
             .prop('autoCapitalize', 'none')
             .prop('returnKeyType', 'search')
@@ -39,7 +42,7 @@ const Control = Native.component({ ...commandSearchSpec, reads: nativeThemeReads
             ? Pressable(h, { onPress: commandSearchMessage.Cleared() })
                 .prop('accessible', true)
                 .prop('accessibilityRole', 'button')
-                .prop('accessibilityLabel', 'Clear search')
+                .prop('accessibilityLabel', h.props.clearLabel)
                 .style(s.clear.view)
                 .children(
                   Icon(h, { icon: X, size: 11, strokeWidth: 2.2, color: s.clear.text.color }),
@@ -59,15 +62,13 @@ const Control = Native.component({ ...commandSearchSpec, reads: nativeThemeReads
                     color: s.emptyIcon.text.color,
                   }),
                 ),
-                h.text.style({ ...s.title.view, ...s.title.text }).children('No results found'),
-                h.text
-                  .style({ ...s.hint.view, ...s.hint.text })
-                  .children('Adjust your search to try again'),
+                h.text.style({ ...s.title.view, ...s.title.text }).children(h.props.noResults),
+                h.text.style({ ...s.hint.view, ...s.hint.text }).children(h.props.noResultsHint),
               )
           : h.view
               .key('results')
               .prop('accessibilityRole', 'list')
-              .prop('accessibilityLabel', 'Suggestions')
+              .prop('accessibilityLabel', h.props.suggestionsLabel)
               .style(s.results.view)
               .children(
                 results.map((item) =>
@@ -90,10 +91,9 @@ const Control = Native.component({ ...commandSearchSpec, reads: nativeThemeReads
  * empty state.
  *
  * ```ts
- * CommandSearch(h, {})
- * CommandSearch(h, { suggestions: ['Find suppliers'], onSelect: (s) => Message.Ran({ s }) })
+ * CommandSearch(h, { label: 'Search suppliers', suggestions: model.suggestions, onSelect: (s) => Message.Ran({ s }) })
  * ```
  */
-export function CommandSearch<M>(h: ThemedH<M>, options: CommandSearchOptions<M> = {}) {
+export function CommandSearch<M>(h: ThemedH<M>, options: CommandSearchOptions<M>) {
   return Control(h, commandSearchBindings(options));
 }

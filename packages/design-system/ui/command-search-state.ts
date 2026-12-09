@@ -14,8 +14,13 @@ export const commandSearchSpec = {
   name: 'DesignSystemCommandSearch',
   props: Schema.Struct({
     suggestions: Schema.Array(Schema.String),
+    label: Schema.String,
     placeholder: Schema.String,
     className: Schema.optional(Schema.String),
+    clearLabel: Schema.String,
+    noResults: Schema.String,
+    noResultsHint: Schema.String,
+    suggestionsLabel: Schema.String,
   }),
   model: Schema.Struct({ query: Schema.String }),
   message: commandSearchMessage,
@@ -43,24 +48,19 @@ export const commandSearchState = {
   },
 };
 
-const defaultSuggestions = [
-  'Forecast summer demand',
-  'Find waffle cone suppliers',
-  'Compare seasonal flavors',
-  'Draft flavor launch plan',
-  'Check cold-chain status',
-  'Audit sugar costs',
-  'Retire low sellers',
-];
-
 /** The props and events a command search binds from its options. */
 export function commandSearchBindings<M>(options: CommandSearchOptions<M>) {
   return {
     key: options.key,
     props: {
-      suggestions: options.suggestions ?? defaultSuggestions,
-      placeholder: options.placeholder ?? 'Search flavors',
+      suggestions: options.suggestions,
+      label: options.label,
+      placeholder: options.placeholder ?? '',
       className: options.className,
+      clearLabel: options.labels?.clear ?? 'Clear search',
+      noResults: options.labels?.noResults ?? 'No results found',
+      noResultsHint: options.labels?.noResultsHint ?? 'Adjust your search to try again',
+      suggestionsLabel: options.labels?.suggestions ?? 'Suggestions',
     },
     onEmit: {
       Selected: ({ suggestion }: { readonly suggestion: string }) => options.onSelect?.(suggestion),

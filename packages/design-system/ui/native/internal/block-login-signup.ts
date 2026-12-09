@@ -1,13 +1,14 @@
+import type { BlockLoginLabels } from '@repo/design-system/ui/block-login-options';
 import { BlockLoginMessage as Message } from '@repo/design-system/ui/block-login-state';
 import type { BlockLoginModel } from '@repo/design-system/ui/block-login-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
 import type { NativePalette } from '@repo/design-system/ui/native-tokens';
 import { Checkbox } from '@repo/design-system/ui/native/checkbox';
 import {
-  loginNativeDoneView,
   loginNativeField,
   loginNativePasswordInput,
   loginNativePrimaryBtn,
+  loginNativeServerNote,
   loginNativeTextInput,
 } from '@repo/design-system/ui/native/internal/block-login-views';
 import type { LoginNativeH } from '@repo/design-system/ui/native/internal/block-login-views';
@@ -16,17 +17,11 @@ export function loginNativeSignupFlow(
   h: LoginNativeH,
   theme: NativePalette,
   model: BlockLoginModel,
+  l: BlockLoginLabels,
+  pending: boolean,
+  server: { readonly error: string; readonly notice: string },
 ) {
   const err = (key: string) => model.errors[key];
-  if (model.done['signup'] !== undefined) {
-    return loginNativeDoneView(
-      h,
-      theme,
-      'signup',
-      'Your account is ready',
-      `Welcome to Fernhill${model.suName.trim() === '' ? '' : `, ${model.suName.trim()}`}. We sent a confirmation to ${model.suEmail.trim()}.`,
-    );
-  }
   return h.view
     .key('signup-form')
     .style({ gap: 0 })
@@ -39,7 +34,7 @@ export function loginNativeSignupFlow(
           fontWeight: '500',
           color: theme.fg,
         })
-        .children('Create your Fernhill account'),
+        .children(l.signupTitle),
       h.text
         .style({
           fontFamily: nativeMetrics.fontFamily,
@@ -48,7 +43,7 @@ export function loginNativeSignupFlow(
           color: theme.fgMuted,
           marginTop: 4,
         })
-        .children('Free for 14 days. Bring your rooms and your team later.'),
+        .children(l.signupLede),
       h.view
         .style({ flexDirection: 'row', gap: 12, marginTop: 16 })
         .children(
@@ -58,7 +53,7 @@ export function loginNativeSignupFlow(
               loginNativeField(
                 h,
                 theme,
-                { label: 'Your name', error: err('suName') },
+                { label: l.name, error: err('suName') },
                 loginNativeTextInput(h, 'suName', model.suName),
               ),
             ),
@@ -68,7 +63,7 @@ export function loginNativeSignupFlow(
               loginNativeField(
                 h,
                 theme,
-                { label: 'Clinic name', note: '(optional)' },
+                { label: l.organization, note: l.optional },
                 loginNativeTextInput(h, 'suClinic', model.suClinic),
               ),
             ),
@@ -76,24 +71,24 @@ export function loginNativeSignupFlow(
       loginNativeField(
         h,
         theme,
-        { label: 'Work email', error: err('suEmail'), marginTop: 6 },
-        loginNativeTextInput(h, 'suEmail', model.suEmail, 'name@yourclinic.org'),
+        { label: l.workEmail, error: err('suEmail'), marginTop: 6 },
+        loginNativeTextInput(h, 'suEmail', model.suEmail, l.emailPlaceholder),
       ),
       loginNativeField(
         h,
         theme,
         {
-          label: 'Password',
+          label: l.password,
           error: err('suPw'),
-          hint: 'At least 8 characters. Mix in capitals, digits or symbols.',
+          hint: l.passwordHint,
           marginTop: 6,
         },
-        loginNativePasswordInput(h, theme, model, 'suPw', model.suPw, model.suShow, 'suShow'),
+        loginNativePasswordInput(h, theme, 'suPw', model.suPw, model.suShow, 'suShow', l),
       ),
       h.view.style({ marginTop: 6 }).children(
         Checkbox(h, {
           key: 'login-su-accept',
-          label: 'I accept the terms of service and the data processing agreement.',
+          label: l.accept,
           checked: model.suAccept,
           onCheckedChange: (on) => Message.Flagged({ field: 'suAccept', on }),
         }),
@@ -101,13 +96,14 @@ export function loginNativeSignupFlow(
       h.text
         .style({ minHeight: 16, fontSize: 12, color: theme.errorFg, marginTop: 4 })
         .children(err('suAccept') ?? ''),
+      loginNativeServerNote(h, theme, server.error, server.notice),
       loginNativePrimaryBtn(
         h,
-        theme,
         'submit-signup',
-        'Create account',
+        l.createAccount,
         Message.SubmittedSignup(),
         8,
+        pending,
       ),
     );
 }

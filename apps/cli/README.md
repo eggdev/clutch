@@ -364,7 +364,7 @@ mise exec -- bun run clutch worktree prune --dry-run
 - Run it from the main checkout or from a task checkout. Both use the main
   checkout's settings.
 - The commands call a backend interface (`worktree/backend.ts`). Git is the
-  only backend. Sprig is a possible later one (`.clutch/issues/CL-901.md`).
+  only backend.
 
 ## Friction
 
@@ -525,6 +525,10 @@ automerge: # optional
   mode: dry-run # off (the default), dry-run or on
   step: low # bots (the default), low or medium: how far auto-merge reaches
   owner: eggdev # optional: the login whose reactions grade the dry-run verdicts
+sprig: # optional
+  land: medium # off (the default), low or medium: the highest risk tier that bun run pr land pushes to main
+  verified: verified # the default: the branch that the promoter moves to the newest verified commit
+  check: [mise, exec, --, bun, run, validate] # the default: the check that land runs on the merged tree
 deploy: # optional: the production deploy and the URL that proves it
   command: [bun, run, deploy]
   url: https://example.com
@@ -583,6 +587,14 @@ fleet: # optional: the repositories the weekly digest reads
 `automerge.mode` tells the session judge what to do, and `automerge.step`
 how far it reaches: bot PRs, then low-risk agent PRs, then medium-risk ones. See
 [auto-merge](../../.agents/skills/deliver/references/pull-requests.md#auto-merge).
+
+`sprig.land` sets the highest risk tier that `bun run pr land` merges and
+pushes straight to `main`, with no PR. Without the block it is `off`, and
+`bun run pr merge` releases and deploys after each merge. With it on, the
+promoter in `tools/sprig/` verifies `main`, moves `sprig.verified`, and
+releases and deploys only verified commits. `sprig.check` is the command that
+`land` runs on the merged tree. Kickoff removes the block from a new project.
+See [land](../../.agents/skills/deliver/references/pull-requests.md#land).
 
 `verification.gate` tells `bun run pr open` what to do with a change that has
 no passing verify receipt for a flow that the feature map asks for. `enforce`
@@ -768,6 +780,10 @@ mise exec -- bun run clutch metrics --verdicts
   the version of the rules, so a reader such as C-Suite can pin what each
   number means. `clutch metrics --repo eggdev/neighborhood --json | jq .factory`
   reads them for one project.
+- The Sprig row counts the commits on the default branch with a `Sprig-Land`
+  or a `Sprig-Revert` trailer, and the minutes since the oldest commit that
+  the `verified` branch does not hold yet. `--json` has them in `sprig`. See
+  [Sprig](../../docs/contributing/operations/sprig.md).
 - A revert PR labelled `drill` is a rehearsal. It is counted as a drill, not a
   revert, in the reverts and the revert rate. `--json` has `reverts.drills`.
 - `--json` prints the report for a digest. A section that GitHub does not

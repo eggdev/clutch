@@ -97,6 +97,22 @@ const Demo = Native.component({
         }),
         h.text.children(`Size: ${model.size}`),
       ),
+      Select(h, {
+        key: 'plan',
+        label: 'Plan',
+        defaultValue: 'team',
+        options: [
+          { value: 'starter', label: 'Starter', hint: 'Free' },
+          { value: 'team', label: 'Team', hint: '$12 a seat' },
+          { value: 'business', label: 'Business', hint: 'Talk to sales', disabled: true },
+        ],
+      }),
+      Select(h, {
+        key: 'workspace',
+        label: 'Workspace',
+        options: [],
+        emptyLabel: 'No workspaces yet',
+      }),
     ),
 });
 

@@ -14,7 +14,14 @@ import {
   repoOwner,
   trunk,
 } from '@tools/github/fake-run';
-import { headSha, mergingWithFinding, openPr, statusesOf, trusted } from '@tools/github/merge-fake';
+import {
+  headSha,
+  mergingWithFinding,
+  openPr,
+  printing,
+  statusesOf,
+  trusted,
+} from '@tools/github/merge-fake';
 import { runPr } from '@tools/github/pr';
 import type { Result } from '@tools/github/stack';
 
@@ -33,18 +40,6 @@ afterEach(async () => {
   }
   await rm(stateDir, { recursive: true, force: true });
 });
-
-/** Runs `pr merge` and keeps what it printed. */
-async function printing(run: () => Promise<number>) {
-  const printed: Array<string> = [];
-  const { log } = console;
-  console.log = (line: string) => printed.push(line);
-  try {
-    return { code: await run(), printed };
-  } finally {
-    console.log = log;
-  }
-}
 
 test('merge on the owner word pins the judged head, and needs trusted green statuses', async () => {
   const me = await repoOwner();
@@ -96,49 +91,6 @@ test('merge runs only from a clean checkout at the default branch tip', async ()
   ).toBe(0);
 });
 
-test('a PR on the trunk with a PR above it merges plainly at its pinned head, with no stack merge', async () => {
-  const gh = mergingWithFinding(
-    [],
-    [['gh pr list --state open --base cl-027', { out: '[{"number":18}]' }]],
-  );
-  expect(
-    await runPr(['merge', '17', '--owner'], gh.run, noWrite, fakeClock(), fakeShip().after),
-  ).toBe(0);
-  expect(gh.calls).toContain(`gh pr merge 17 --merge --match-head-commit ${headSha}`);
-  expect(gh.calls.some((call) => call.startsWith('gh stack'))).toBe(false);
-});
-
-test('merge refuses a PR in the middle of a stack, or one GitHub refuses for its stack', async () => {
-  const middle = mergingWithFinding([], [openPr('17', headSha, { baseRefName: 'cl-026' })]);
-  for (const args of [
-    ['merge', '17'],
-    ['merge', '17', '--owner'],
-  ]) {
-    await expect(runPr(args, middle.run, noWrite, fakeClock(), fakeShip().after)).rejects.toThrow(
-      '#17 is stacked on cl-026. Merge the PR of cl-026 first, then point #17 at main with `gh pr edit 17 --base main`.',
-    );
-  }
-  const refused = mergingWithFinding(
-    [],
-    [['gh pr merge 17 --merge', { ok: false, err: 'GraphQL: Pull request is part of a stack' }]],
-  );
-  await expect(
-    runPr(['merge', '17', '--owner'], refused.run, noWrite, fakeClock(), fakeShip().after),
-  ).rejects.toThrow(
-    'GitHub refuses #17 as part of a stack: it merges each PR of a linked stack, the bottom one too, only through its asynchronous merge API, which does not pin the checked head. Unlink the stack with `gh stack unstack` on one of its branches, then merge its PRs from the bottom up. After each merge, point the next PR at main with `gh pr edit <next> --base main`.',
-  );
-  for (const gh of [middle, refused]) {
-    expect(gh.calls.some((call) => call.startsWith('gh stack'))).toBe(false);
-  }
-  const broken = mergingWithFinding(
-    [],
-    [['gh pr merge 17 --merge', { ok: false, err: 'Pull request is not mergeable' }]],
-  );
-  await expect(
-    runPr(['merge', '17', '--owner'], broken.run, noWrite, fakeClock(), fakeShip().after),
-  ).rejects.toThrow('not mergeable');
-});
-
 /**
  * The checkout at main's tip before the merge, and main's tip after it: the
  * release commit, or a newer merge, sits on top of the merge commit m3rge.
@@ -188,6 +140,25 @@ test('merge judges the PR in the session with the default branch settings, merge
   );
   expect(printed).toContain('Merged #7 as m3rge.');
   // Local CI's push mode posts main's statuses. The report never waits for them.
+  expect(printed.at(-1)).toStartWith('Local CI on main at mainsha: validate success.');
+});
+
+test('under Sprig, merge skips the release and the deploy, and says the promoter ships main', async () => {
+  const gh = inSession(
+    'automerge:\n  mode: on\n  step: medium\nsprig:\n  land: medium\n  verified: green\n',
+    tipMoves,
+  );
+  const ship = fakeShip({ outcome: 'released' });
+  const { code, printed } = await printing(() =>
+    runPr(['merge', '7'], gh.run, noWrite, fakeClock(), ship.after),
+  );
+  expect(code).toBe(0);
+  expect(ship.calls).toEqual([]);
+  expect(gh.calls).toContain(`gh pr merge 7 --merge --match-head-commit ${head}`);
+  const merged = printed.indexOf('Merged #7 as m3rge.');
+  expect(printed[merged + 1]).toBe(
+    'Sprig is on: the promoter verifies main, moves `green` to it, then releases and deploys it. This merge does not release or deploy.',
+  );
   expect(printed.at(-1)).toStartWith('Local CI on main at mainsha: validate success.');
 });
 

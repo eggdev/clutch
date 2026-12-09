@@ -7,6 +7,7 @@ import {
   choiceNavigation,
 } from '@repo/design-system/ui/web/internal/choice-control';
 import type { ChoiceRoot, ChoiceButton } from '@repo/design-system/ui/web/internal/choice-control';
+import { groupCaption } from '@repo/design-system/ui/web/internal/group-caption';
 import * as stylex from '@stylexjs/stylex';
 import type { View } from 'effect/ui';
 import type { Html } from 'effect/ui/html';
@@ -20,7 +21,8 @@ export function RadioGroup<M, R = never>(
     Exclude<View.Content<M, R>, View.Text>
   >,
 ) {
-  return ChoiceControl(h, {
+  const caption = groupCaption(h, options.key, options, options.className);
+  const group = ChoiceControl(h, {
     key: options.key,
     props: radioProps(options),
     onEmit: {
@@ -38,9 +40,13 @@ export function RadioGroup<M, R = never>(
               'aria-required': options.required ? 'true' : 'false',
               'aria-disabled': options.disabled ? 'true' : undefined,
               tabindex: '0',
+              ...caption.attrs,
               ...options.attrs,
             })
-            .class(stylex.props(choice.radios).className, root.className ?? options.className)
+            .class(
+              stylex.props(choice.radios).className,
+              root.className ?? (caption.drawn ? undefined : options.className),
+            )
             .onMount(choiceNavigation({ mode: 'radio' })),
         item: (value, opt = {}) => {
           const checked = p.values.includes(value);
@@ -144,4 +150,5 @@ export function RadioGroup<M, R = never>(
         },
       }),
   });
+  return caption.wrap(group);
 }

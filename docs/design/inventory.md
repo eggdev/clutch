@@ -17,15 +17,15 @@ code-tabs tag-input text text-area textarea text-field timeline toast toaster to
 toggle-group tooltip typography
 ```
 
-`accordion` and `collapsible` show and hide a section: `Collapsible` for one, `Accordion` for a set. `scroll-area` scrolls a fixed box. `command` and `command-search` build a command palette: open it with `CommandDialog`.
+`accordion` and `collapsible` show and hide a section: `Collapsible` for one, `Accordion` for a set. `Accordion` puts each trigger in a heading of `headingLevel`: 3 by default, 2 under a page title, on web only. A trigger's `meta` shows a short note before the chevron, such as `3 files`. `scroll-area` scrolls a fixed box. `command` and `command-search` build a command palette: open it with `CommandDialog`.
 
 **Specialty inputs and data**:
 
 ```text
-calendar date-picker data-range-picker time-picker event-calendar wheel-picker phone-input
+calendar date-picker date-range-picker time-picker event-calendar wheel-picker phone-input
 file-input input-copy inline-edit rating filter-builder comparison-table diff-table file-diff
 code-block kanban pipeline-board gantt-chart onboarding-stepper resizable carousel scroll-fade-list
-color-swatch icon-tile icon-stack tooltip-chart
+color-swatch icon-tile icon-stack
 ```
 
 **Charts**:

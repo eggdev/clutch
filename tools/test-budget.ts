@@ -138,13 +138,12 @@ if (import.meta.main) {
       : null;
   rmSync(dir, { recursive: true, force: true });
   const listing = timingReport(timings);
+  // The process ends on its own, never by process.exit: an exit can drop a line
+  // still queued for a piped stdout, such as the CI annotation.
+  const error = run.exitCode === 0 ? budgetError(elapsed, budgetSeconds) : null;
   if (run.exitCode !== 0) {
-    if (report) {
-      console.log(listing);
-    }
-    process.exit(run.exitCode ?? 1);
+    process.exitCode = run.exitCode ?? 1;
   }
-  const error = budgetError(elapsed, budgetSeconds);
   if (error) {
     console.error(`${error}\n\n${listing}`);
     if (process.env['GITHUB_ACTIONS']) {
@@ -152,9 +151,7 @@ if (import.meta.main) {
         `::warning title=Over the test budget::The tests took ${(elapsed / 1000).toFixed(1)}s, more than ${budgetSeconds}s. Tests passed.`,
       );
     }
-    process.exit(0);
-  }
-  if (report) {
+  } else if (report) {
     console.log(listing);
   }
 }

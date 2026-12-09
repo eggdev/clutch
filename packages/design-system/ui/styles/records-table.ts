@@ -1,4 +1,4 @@
-import { color, font, space, text, weight } from '@repo/design-system/ui/tokens.stylex';
+import { color, font, radius, space, text, weight } from '@repo/design-system/ui/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
 
 export const recordsTable = stylex.create({
@@ -52,6 +52,7 @@ export const recordsTable = stylex.create({
     color: color.fg,
     fontFamily: font.sans,
   },
+  tags: { flexDirection: 'row', flexWrap: 'wrap', gap: space[1] },
   tag: {
     display: 'inline-flex',
     paddingInline: space[2],
@@ -60,9 +61,19 @@ export const recordsTable = stylex.create({
     color: color.fgMuted,
   },
   muted: { color: color.fgMuted },
+  center: { textAlign: 'center' },
+  name: { fontWeight: weight.medium, textAlign: 'left' },
+  search: { flexGrow: 1, minWidth: 0 },
+  skeleton: {
+    width: '100%',
+    height: space[4],
+    borderRadius: radius.control,
+    backgroundColor: color.panelTint,
+  },
   strong: { color: color.successFg },
   action: {
     cursor: 'pointer',
+    minHeight: space[9],
     paddingInline: space[3],
     paddingBlock: space[2],
     borderRadius: space[2],
@@ -72,7 +83,8 @@ export const recordsTable = stylex.create({
   },
 });
 
-/** @public */
+/** Native gives the Actions button a 44pt face, as touch needs. @public */
 export const recordsTableNative = {
   cell: { fontVariantNumeric: null },
+  action: { minHeight: space[11] },
 } as const;

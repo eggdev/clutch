@@ -9,13 +9,11 @@ loops, so each session and each project does the same thing. The
 
 ```sh
 mise install
-mise exec -- bun run pr doctor --fix
+mise exec -- bun run pr doctor
 ```
 
-`mise.toml` pins the GitHub CLI version. `doctor` checks that version, the
-sign-in and the pinned `github/gh-stack` extension. `--fix` installs the
-extension at the pinned version. Run each command below through `mise exec`,
-so the pinned `gh` runs.
+`mise.toml` pins the GitHub CLI version. `doctor` checks that version and the
+sign-in. Run each command below through `mise exec`, so the pinned `gh` runs.
 
 ## Open a pull request
 
@@ -266,7 +264,7 @@ PR, and each change to its checks or reviews starts the next round. Elsewhere,
 | `bun run pr findings <number> [--check]` | After the checks finish, and after each new review. It lists every agent review finding from every head, and which ones the `## Review disposition` comment answers. See [answer each finding](#answer-each-finding). |
 | `bun run pr babysit <number>`           | At the start of each babysit round. It prints the round's plan for each PR of the stack, from the bottom up: each open thread, each unanswered comment, each failed check, and the sync that the branch needs. It keeps each plan in the git directory. |
 | `bun run pr babysit <number> --answers <file> [--pushed <sha>] [--sync merge]` | After you decide, fix, validate and push. It replies in each thread, resolves the answered ones, reruns each flaky check once with `local-ci rerun`, writes the disposition and the `## Babysit log`, and says when to ask the owner in the session's thread. `--stuck "<why>"` logs a round that a cap or a conflict stopped. |
-| `bun run pr sync <number, branch or id>` | When GitHub reports the PR as conflicting. The id is an issue id, such as `CL-117`, or a ticket id, such as `CL-1000`. It rebases on the PR's base, takes the base's copy of `.clutch/TRACKER.md` if an older branch still committed it, runs `validate` and pushes with a lease. It stops on any other conflict. For a stacked PR whose base was rewritten or merged, it replays only the PR's own commits, even when another clone rewrote the base. On a PR in the middle of a stack, it keeps the PRs above it linked. After a rebase that you finished by hand, it rebases as usual. |
+| `bun run pr sync <number, branch or id>` | When GitHub reports the PR as conflicting. The id is an issue id, such as `CL-117`, or a ticket id, such as `CL-1000`. It rebases on the PR's base, takes the base's copy of `.clutch/TRACKER.md` if an older branch still committed it, runs `validate` and pushes with a lease. It stops on any other conflict. For a stacked PR whose base was rewritten or merged, it replays only the PR's own commits, even when another clone rewrote the base. It keeps the PR's base, so a PR in the middle of a stack stays there. After a rebase that you finished by hand, it rebases as usual. |
 | `bun run pr ready <id> <number>`        | Optional, once the PR exists. It adds the PR link to the issue's `done` record, commits only the issue file as `chore(tracker): mark <id> done`, and pushes. It makes no commit when the issue already says `done` with that link. The release regenerates `.clutch/TRACKER.md` on `main`. |
 
 Each command reads the repository from the `origin` remote. `sync` takes an
@@ -334,24 +332,32 @@ lists each `owner` finding of a merged pull request.
 ## Stack a pull request on another one
 
 When the work builds on a branch whose PR is still open, the PRs form a stack.
-GitHub stacks are linear. Each branch sits on the branch below it, and each PR
-uses that branch as its base.
+A stack is linear. Each branch sits on the branch below it, and each PR uses
+that branch as its base. The bases are the whole stack: `open` links no GitHub
+stack, and `babysit`, `sync` and `merge` follow the bases.
 
 1. Find the top branch of the open stack.
 2. Make the new branch from that top branch, even when the new work does not
    depend on every PR below it.
-3. Run `open` with `--base <top branch>`. It adds the new PR to the top of the
+3. Run `open` with `--base <top branch>`. It puts the new PR on the top of the
    stack.
 
-`open` links the whole stack each time: the PRs below, the PR itself and the
-PRs above it. So `open --force` or `sync` on a PR in the middle of a stack
-keeps the PRs above it in the stack. `gh stack link` refuses a list that
-leaves one out.
+When `open` opens a PR on a branch, or moves a PR there, it refuses a base
+that no open PR has as its head, or that another open PR already sits on,
+before it pushes. A PR that keeps its base opens again, as `sync` does after
+the PR below merged. Two PRs on one base make no linear stack, and they can
+conflict in generated files. To join such PRs, rebase the second branch onto
+the first one. Then run `open --force --base <first branch>` for it again:
+`open` moves an existing PR to the base that `--base` names.
 
-Never give two open PRs the same base branch, except the default branch. Two PRs
-on one base cannot form a linear stack, and they can conflict in generated
-files. To join such PRs, rebase the second branch onto the first one. Then run
-`open` for it again with the new base.
+GitHub's linked stacks, which `gh stack link` makes, stay out of the workflow.
+GitHub merges a PR of a linked stack only through its asynchronous merge API,
+which does not pin the checked head. That merge also rebases and
+force-pushes the branches above, so their checks, reviews and approvals miss
+their new heads. A linked stack takes no auto-merge and no rule bypass either.
+Nothing in the workflow reads the link: `babysit`, `sync`, `status` and
+`merge` read the bases. A stack that `gh stack link` made still merges: see
+[merge](#merge).
 
 ### One approval round per batch
 
@@ -359,14 +365,12 @@ A push to an approved PR drops the approval, because the ruleset dismisses
 stale reviews. So the owner approves a batch once:
 
 1. Before you ask the owner for approval, put your finished PRs in one stack
-   with `open --base`, so `gh stack` links them bottom to top. Each PR is green,
-   with 0 blocking findings and its head already marks the issue `done`.
+   with `open --base`, bottom to top. Each PR is green, with 0 blocking
+   findings and its head already marks the issue `done`.
 2. Ask the owner in this session's thread to agree to every PR in the stack in
    one sitting, with each PR's link.
-3. Unlink the stack with `gh stack unstack`, then run
-   `bun run pr merge <bottom> --owner`. Point the next PR at the default
-   branch with `gh pr edit <next> --base main`, and merge it the same way.
-   `merge` refuses any PR that is still in a linked stack, as
+3. Run `bun run pr merge <bottom> --owner`, then the same for the next PR, up
+   the stack. Each merge points the next PR at the default branch, as
    [merge](#merge) says.
 4. After the approval, push only a sync with the base or a blocking fix.
    GitHub dismisses the approval only when a push changes the PR's diff. A
@@ -438,22 +442,34 @@ default owner in `.github/CODEOWNERS`. A dismissed approval, or one on an older
 commit, does not count, and neither does another login's approval.
 
 `merge` only ever makes a plain merge commit, pinned to the checked head. A
-stack merge would not keep that pin, so `merge` never runs one. GitHub
-refuses a plain merge of any PR in a linked stack, the bottom one too: it
-merges a stacked PR only through its asynchronous merge API. So `merge`
-merges no PR of a linked stack, and exits 1 with what to do:
+stack merge would not keep that pin, so `merge` never runs one. It merges a
+stack from the bottom up, and does each step of the stack itself:
 
-1. Unlink the stack with `gh stack unstack` on one of its branches. GitHub
-   keeps every branch and PR.
-2. Run `bun run pr merge <bottom>`. It merges plainly once the PR is out of
-   the stack.
-3. Point the next PR at the default branch with
-   `gh pr edit <next> --base main`. The repository keeps a merged branch, so
-   GitHub does not retarget the next PR on its own. A PR whose base is still
-   another PR's branch exits 1 and names that command.
-4. Merge each next PR the same way, from the bottom up.
+1. It refuses a PR with an open PR below it, and names the bottom PR of its
+   stack to merge first.
+2. A PR whose base has no open PR, and whose base the default branch already
+   holds, as the branch of a merged PR, is the bottom of its stack. `merge`
+   points it at the default branch with `gh pr edit <number> --base main`,
+   waits until GitHub says whether it merges, then checks it as any PR. A base
+   that is not in the default branch is refused.
+3. GitHub refuses a plain merge of any PR in a linked stack, the bottom one
+   too. On that refusal `merge` unlinks the stack with the Stacks API that
+   `gh stack unstack` calls (`POST /repos/<owner>/<repo>/stacks/<number>/unstack`),
+   and merges again with the same pin. GitHub keeps every branch, PR and base.
+4. After the merge it points each open PR on the merged branch at the default
+   branch. The repository keeps a merged branch, so GitHub does not retarget
+   them on its own. A retarget that fails is only a note: the next `merge` of
+   that PR points it at the default branch (step 2).
 
-Each merge to the default branch is a release. After the merge, `merge` runs
+The rest of the stack stays a plain chain of bases. `merge` never links it
+again: a linked stack would refuse the next plain merge the same way, and
+GitHub's own stack merge would rebase the branches above.
+
+Without Sprig, each merge to the default branch is a release. When `sprig.land` in
+the default branch's `clutch.yaml` is not `off`, `merge` skips the release and
+the deploy, and prints that the promoter ships the default branch once it
+verifies it. `merge` reads that setting before the merge, so a PR cannot change
+how its own merge ships. Without Sprig, after the merge, `merge` runs
 `release()` of `tools/release/publish.ts`, as `mise exec -- bun run release`
 does, and prints the released version, or that nothing was pending. Then it
 runs `deploy()` of `tools/deploy.ts` on the tip of the default branch, not
@@ -469,14 +485,68 @@ The exit code of `merge` says what comes next:
 
 | Exit | Meaning                                 | Next                                                                            |
 | ---- | --------------------------------------- | ------------------------------------------------------------------------------- |
-| 0    | Merged, released and deployed. The output ends with local CI's status of `main`. | Report the task done. When `main` is red at the merge, revert or fix forward. |
+| 0    | Merged, released and deployed, or merged under Sprig, which the promoter ships. The output ends with local CI's status of `main`. | Report the task done. When `main` is red at the merge, revert or fix forward. |
 | 1    | `merge` refused before it merged: the PR is already merged, the checkout is not the default branch, a check failed, or the PR is not ready. Or it merged, and the release or the deploy failed. | Read the output and fix what it names. Before a merge, run `merge` again. After one, run `bun run release` to publish and `bun tools/deploy.ts deploy` to deploy main. |
 | 3    | The judge holds the PR for the owner.   | Finish the work that does not depend on the answer. Ask in this session's thread, in the fixed form, with the PR link. After the owner agrees, run `merge <number> --owner`. |
 
-The default branch takes no direct pushes, so a task cannot become `done`
-after its merge. The PR head makes it so: `open` commits the task as `done`
+The default branch takes no direct pushes but a [landing](#land), so a task
+cannot become `done` after its merge. The PR head makes it so: `open` commits the task as `done`
 before it pushes, and the merge makes that true. When a PR closes without a
 merge, set its task back to `todo` in the next branch.
+
+## Land
+
+With Sprig on, a change at or below `sprig.land` that a user cannot see does not
+need a PR. Land it from the task branch:
+
+```sh
+mise exec -- bun run pr land [--issue CL-123] [--dry-run]
+```
+
+Commit the task as `done` and a changeset in `.changeset/` on the branch first.
+`land` writes neither, and `validate` refuses a change with no changeset.
+
+`land` (`tools/github/land.ts`) builds a merge commit of the branch on
+`origin/main` in a temporary checkout, so your checkout stays as it is. Its
+message is `Land <branch>: <first subject>`, with the trailers
+`Sprig-Land: <branch>`, `Risk: <tier>` and `Issue: <id>`. The issue comes from
+`--issue`, or from a branch such as `clutch/cl-123-<slug>`. A merge commit keeps
+the first-parent history of `main` in the shape that the release tools read.
+
+`land` refuses, and pushes nothing, when:
+
+- the checkout has a change that is not committed, or HEAD is the default
+  branch, or the branch has no commit ahead of `origin/main`.
+- `sprig.land` in the default branch's `clutch.yaml` is `off`.
+- the branch does not merge cleanly. Merge `origin/main` into the branch,
+  resolve, commit, and run `land` again.
+- the risk tier of the landing, by `clutch risk` with the default branch's
+  rules, is above `sprig.land`. A one-way-door path is above every value.
+- the [judge](#auto-merge) would hold a PR of it for the owner: a weaker
+  journey or budget, a contract break, a commit subject with `!` or a major
+  changeset.
+- the change touches a file that a user can see, by `screens.paths`. The
+  [screens](#screens) and [direction](#direction) gates stay in the PR flow.
+- `sprig.check`, by default `mise exec -- bun run validate`, fails on the merged
+  tree. Its output shows as it runs.
+- the [agent review](../../../../docs/contributing/review.md) of local CI,
+  on the landing's diff, has a blocking or an owner finding, or cannot run. A
+  note prints and does not block. A checkout with no local CI cannot land.
+
+A refused change goes through a PR: open it with `bun run pr open` and merge it
+with `bun run pr merge`. Open a PR also when the owner wants to see the change.
+
+Then `land` pushes the merge to `main` with the `gh` login and the hooks off,
+since the check already ran. When `main` moved, it fetches, merges again on
+the new tip without the checks, and pushes again, up to 5 times. It never
+force-pushes. After the push it deletes the remote task branch, and writes a
+local record to `<git common dir>/sprig/landings/<sha>.json`. `--dry-run` does
+every step but the push.
+
+`land` never releases or deploys. The promoter (`tools/sprig/`) verifies `main`,
+moves the `sprig.verified` branch to the newest verified commit, and releases
+and deploys only verified commits. It reverts a landing that breaks `main`.
+`land` exits 0 when it landed, or when a dry run passed, and 1 when it refused.
 
 ## Auto-merge
 
@@ -560,8 +630,9 @@ It refuses a fork's PR. `automerge.mode` decides what it does:
   metrics` counts those reactions as `dryRunAgreement`.
 - `on` merges a PR that may merge at the step, with
   `gh pr merge --merge --match-head-commit <judged head>` as the user, and
-  comments that it merged. A PR that GitHub refuses for its stack is
-  refused, so nothing merges without the pin. Each agent PR also
+  comments that it merged. A PR that GitHub refuses for its linked stack is
+  unlinked and merged again with the same pin, as [merge](#merge) says, so
+  nothing merges without the pin. Each agent PR also
   gets the dry-run verdict for the next step, so the owner can grade it before
   that step turns on. At the last step, `medium`, there is no next step, so
   `on` posts no verdict.

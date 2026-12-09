@@ -147,7 +147,7 @@ export function galleryOverlays<M>(h: ThemedH<M>) {
                         d.title().children('Filters'),
                         d.description().children('Only this pane dims; the page stays usable.'),
                       ),
-                      SheetFooter(h).children(action(d.close(), 'Done', 'primary')),
+                      SheetFooter(h).children(action(d.close(), 'Apply filters', 'primary')),
                     ),
                 ),
             }),

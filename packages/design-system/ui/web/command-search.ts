@@ -8,6 +8,7 @@ import {
   commandSearchState,
 } from '@repo/design-system/ui/command-search-state';
 import { commandSearch as styles } from '@repo/design-system/ui/styles/command-search';
+import { field } from '@repo/design-system/ui/styles/field';
 import { Icon } from '@repo/design-system/ui/web/icon';
 import { fadeIn } from '@repo/design-system/ui/web/internal/command-search-motion.stylex';
 import * as stylex from '@stylexjs/stylex';
@@ -17,9 +18,11 @@ import { X } from 'lucide';
 const Control = Html.component(commandSearchSpec).make({
   ...commandSearchState,
   view: (h, model) => {
-    const { suggestions, placeholder, className } = h.props;
+    const { suggestions, label, placeholder, className } = h.props;
     const { results, empty } = commandSearchResults(suggestions, model.query);
     return h.div.class(stylex.props(styles.root).className, className).children(
+      // The visible name stays when the placeholder goes; the box speaks it as its own.
+      h.div.attr('aria-hidden', 'true').class(stylex.props(field.label).className).children(label),
       h.div.class(stylex.props(styles.card).className).children(
         h.div.class(stylex.props(styles.row).className).children(
           Icon(h, {
@@ -29,12 +32,12 @@ const Control = Html.component(commandSearchSpec).make({
           }),
           h.input
             .value(model.query)
-            .attrs({ placeholder, 'aria-label': placeholder })
+            .attrs({ placeholder: placeholder || undefined, 'aria-label': label })
             .class(stylex.props(styles.input).className)
             .on('input', ({ value }) => commandSearchMessage.Typed({ value })),
           model.query
             ? h.button
-                .attrs({ type: 'button', 'aria-label': 'Clear search' })
+                .attrs({ type: 'button', 'aria-label': h.props.clearLabel })
                 .class(stylex.props(styles.clear, fadeIn.clear).className)
                 .on('click', commandSearchMessage.Cleared())
                 .children(Icon(h, { icon: X, size: 11, strokeWidth: 2.2 }))
@@ -48,15 +51,13 @@ const Control = Html.component(commandSearchSpec).make({
                 h.span
                   .class(stylex.props(styles.emptyIcon).className)
                   .children(Icon(h, { icon: commandSearchGlyph, size: 15, strokeWidth: 1.8 })),
-                h.span.class(stylex.props(styles.title).className).children('No results found'),
-                h.span
-                  .class(stylex.props(styles.hint).className)
-                  .children('Adjust your search to try again'),
+                h.span.class(stylex.props(styles.title).className).children(h.props.noResults),
+                h.span.class(stylex.props(styles.hint).className).children(h.props.noResultsHint),
               )
           : h.div
               .key('results')
               .class(stylex.props(styles.results).className)
-              .attrs({ role: 'listbox', 'aria-label': 'Suggestions' })
+              .attrs({ role: 'listbox', 'aria-label': h.props.suggestionsLabel })
               .children(
                 results.map((item) =>
                   h.button
@@ -77,10 +78,9 @@ const Control = Html.component(commandSearchSpec).make({
  * empty state.
  *
  * ```ts
- * CommandSearch(h, {})
- * CommandSearch(h, { suggestions: ['Find suppliers'], onSelect: (s) => Message.Ran({ s }) })
+ * CommandSearch(h, { label: 'Search suppliers', suggestions: model.suggestions, onSelect: (s) => Message.Ran({ s }) })
  * ```
  */
-export function CommandSearch<M>(h: Html.H<M>, options: CommandSearchOptions<M> = {}) {
+export function CommandSearch<M>(h: Html.H<M>, options: CommandSearchOptions<M>) {
   return Control(h, commandSearchBindings(options));
 }

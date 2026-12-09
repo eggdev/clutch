@@ -1,31 +1,25 @@
-import {
-  BAR_OVER,
-  INK_OVER,
-  INK_UNDER,
-  TICK_AT,
-  barShares,
-  money,
-  signed,
-} from '@repo/design-system/ui/block-budget-variance-data';
-import type { Figures } from '@repo/design-system/ui/block-budget-variance-data';
-import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
+import { TICK_AT, barShares } from '@repo/design-system/ui/block-budget-variance-state';
+import type { FigureText, Figures } from '@repo/design-system/ui/block-budget-variance-state';
+import type { DataSlot } from '@repo/design-system/ui/block-colors';
+import { dataFill } from '@repo/design-system/ui/native/styles/block-analytics';
 import { blockBudgetVariance } from '@repo/design-system/ui/native/styles/block-budget-variance';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
 /**
- * The bar: fill up to the actual, a tick at the budget, and the part past it
- * in the over color. The track runs to 125% of the budget.
+ * The bar: fill up to the actual in the team's slot, a tick at the budget, and
+ * the part past it in the warning fill. The track runs to 125% of the budget.
  */
 export const Bar = <M>(
   h: ThemedH<M>,
   o: {
-    readonly ratio: number;
-    readonly color: string | null;
+    readonly figures: Figures;
+    readonly slot: DataSlot | null;
     readonly size: 'thick' | 'thin' | 'total';
   },
 ) => {
   const s = blockBudgetVariance(h.reads.theme);
-  const { fill, over } = barShares(o.ratio);
+  const fills = dataFill(h.reads.theme);
+  const { fill, over } = barShares(o.figures);
   const fillStyle = { thick: s.fillThick, thin: s.fillThin, total: s.fillTotal }[o.size];
   const overStyle = { thick: s.overThick, thin: s.overThin, total: s.overTotal }[o.size];
   return h.view
@@ -34,41 +28,39 @@ export const Bar = <M>(
     .children(
       h.view.key('fill').style({
         ...fillStyle.view,
+        ...(o.slot === null ? {} : fills[o.slot].view),
         ...(over === 0 && s.closed.view),
         width: `${fill}%`,
-        ...(o.color === null ? {} : { backgroundColor: nativeColor(o.color) }),
       }),
       h.view.key('over').style({
         ...overStyle.view,
+        ...s.overFill.view,
         left: `${TICK_AT}%`,
         width: `${over}%`,
-        backgroundColor: nativeColor(BAR_OVER),
       }),
       h.view.key('tick').style({ ...s.tick.view, left: `${TICK_AT}%` }),
     );
 };
 
-/** `$593.6K of $612.0K`: spend against budget. */
-export const SubLine = <M>(h: ThemedH<M>, f: Figures) => {
+/** `$593.6K of $612K`: spend against budget. */
+export const SubLine = <M>(h: ThemedH<M>, t: FigureText, of: string) => {
   const s = blockBudgetVariance(h.reads.theme);
   return h.text
     .style({ ...s.subLine.text, fontVariant: ['tabular-nums'] })
-    .children(`${money(f.actual)} of ${money(f.budget)}`);
+    .children(`${t.actual} ${of} ${t.budget}`);
 };
 
-/** The variance in dollars and as a share of the budget, in the ink of under or over. */
-export const FigureBlock = <M>(h: ThemedH<M>, f: Figures) => {
+/** The variance in money and as a share of the budget, in the ink of under or over. */
+export const FigureBlock = <M>(h: ThemedH<M>, f: Figures, t: FigureText) => {
   const s = blockBudgetVariance(h.reads.theme);
   return h.view.style(s.figures.view).children(
     h.text
       .style({
         ...s.variance.text,
-        color: nativeColor(f.over ? INK_OVER : INK_UNDER),
+        ...(f.over ? s.inkOver.text : s.inkUnder.text),
         fontVariant: ['tabular-nums'],
       })
-      .children(signed(f)),
-    h.text
-      .style({ ...s.share.text, fontVariant: ['tabular-nums'] })
-      .children(`${f.pct.toFixed(1)}% ${f.over ? 'over' : 'under'}`),
+      .children(t.signed),
+    h.text.style({ ...s.share.text, fontVariant: ['tabular-nums'] }).children(t.share),
   );
 };

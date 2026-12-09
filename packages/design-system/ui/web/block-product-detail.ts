@@ -78,7 +78,7 @@ const Control = Html.component(blockProductDetailSpec).make({
       );
 
     const addToBag = Button(h, {
-      variant: 'default',
+      variant: 'primary',
       className: css(web.addBagBtn),
       onPress: Message.AddedToBag(),
     })

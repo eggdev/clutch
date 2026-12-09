@@ -61,6 +61,15 @@ test('native check states, select-all, grouped selection, and switch changes', a
       yield* play.fire(labelled('Banana'), 'press');
       yield* play.expect(Locator.text('Selected: cherry')).toExist();
       expect(state('Durian')).toMatchObject({ disabled: true });
+      // A group draws its title and reads it as its name.
+      expect(play.root.get(labelled('Fruit')).props?.['accessibilityRole']).toBe('list');
+      yield* play.expect(Locator.text('Fruit')).toExist();
+      // The title is a header a screen reader reaches in reading order.
+      const titles = Locator.elements(play.root.container).filter(
+        (node) =>
+          node.props?.['accessibilityRole'] === 'header' && Locator.textOf(node) === 'Fruit',
+      );
+      expect(titles).toHaveLength(1);
     }).pipe(
       Effect.scoped,
       Effect.provide(Layer.mergeAll(TestHost.layer(), TestDevice.layer('ios'))),
@@ -74,6 +83,8 @@ test('native radio and toggle groups preserve single, multiple, disabled and con
       const play = yield* Play.make(Root, {});
       const state = (label: string) => play.root.get(labelled(label)).props?.['accessibilityState'];
       expect(state('Comfortable')).toMatchObject({ checked: true });
+      expect(play.root.get(labelled('Density')).props?.['accessibilityRole']).toBe('radiogroup');
+      yield* play.expect(Locator.text('Density')).toExist();
       expect(state('Compact (disabled)')).toMatchObject({ disabled: true });
       yield* play.fire(labelled('Spacious'), 'press');
       expect(state('Comfortable')).toMatchObject({ checked: false });

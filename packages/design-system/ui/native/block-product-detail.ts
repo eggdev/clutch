@@ -94,7 +94,7 @@ const Control = Native.component({ ...blockProductDetailSpec, reads: nativeTheme
 
     const addToBag = h.view.style({ flex: 1 }).children(
       Button(h, {
-        variant: 'default',
+        variant: 'primary',
         onPress: Message.AddedToBag(),
       })
         .key('add')

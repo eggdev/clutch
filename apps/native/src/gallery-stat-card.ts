@@ -1,6 +1,30 @@
+import * as Native from '@effect/ui-native/Native';
 import { StatCard } from '@repo/design-system/ui/native/stat-card';
+import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
+import { Schema } from 'effect';
+import { UiSchema } from 'effect/ui';
 import { Activity, TrendingUp } from 'lucide';
+
+const RefundsMessage = UiSchema.TaggedEnum({ Retried: {} });
+
+/** The caller side of a failed card: Retry starts the load again. */
+const RefundsDemo = Native.component({
+  name: 'NativeGalleryStatCardRetry',
+  model: Schema.Struct({ status: Schema.Literals(['loading', 'error']) }),
+  message: RefundsMessage,
+  reads: nativeThemeReads,
+}).make({
+  init: () => ({ status: 'error' as const }),
+  update: { Retried: ($) => $.evolve({ status: 'loading' as const }) },
+  view: (h, model) =>
+    StatCard(h, {
+      label: 'Refunds',
+      value: 0,
+      status: model.status,
+      onRetry: () => RefundsMessage.Retried(),
+    }),
+});
 
 export function galleryStatCard<M>(h: ThemedH<M>) {
   return {
@@ -25,6 +49,8 @@ export function galleryStatCard<M>(h: ThemedH<M>) {
           value: '94%',
           change: { value: '0.0%', trend: 'neutral' },
         }),
+        StatCard(h, { label: 'Pending payouts', value: 0, status: 'loading' }),
+        RefundsDemo(h, { key: 'gallery-stat-card-refunds' }),
       ),
   };
 }
