@@ -70,12 +70,20 @@ const aliasesOf = (source: ts.SourceFile): Aliases =>
       .map((statement) => [statement.name.text, statement.type]),
   );
 
-/** The parameters of an exported function or arrow function named `name`. */
+/**
+ * The parameters of an exported function or arrow function named `name`. For
+ * a function with overloads, the implementation's, which takes every option.
+ */
 function parametersOf(source: ts.SourceFile, name: string) {
+  const declarations = source.statements.filter(
+    (statement): statement is ts.FunctionDeclaration =>
+      ts.isFunctionDeclaration(statement) && statement.name?.text === name,
+  );
+  const declared = declarations.find((declaration) => declaration.body) ?? declarations[0];
+  if (declared) {
+    return declared.parameters;
+  }
   for (const statement of source.statements) {
-    if (ts.isFunctionDeclaration(statement) && statement.name?.text === name) {
-      return statement.parameters;
-    }
     if (ts.isVariableStatement(statement)) {
       const init = statement.declarationList.declarations.find(
         (item) => ts.isIdentifier(item.name) && item.name.text === name,

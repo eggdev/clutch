@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 
 import { docsFindings, metaFindings, metaShapeProblems } from '@tools/design-system/checks';
+import { inventoryFindings } from '@tools/design-system/inventory';
 import { systemModules } from '@tools/design-system/system';
 
 /** A scratch repository with `files`, removed after `use`. */
@@ -111,4 +112,47 @@ test('docsFindings names a component that a doc lists, calls or imports and the 
     'docs/design/components.md:4 Panel',
     'docs/design/components.md:5 @repo/design-system/ui/web/toolbar',
   ]);
+});
+
+test('docsFindings reads the backticked name that starts a table cell, and skips a planned one', async () => {
+  const docs = [
+    '| Job | Product choice |',
+    '| --- | --- |',
+    "| An action | `Button`, `variant: 'link'` |",
+    '| A badge | `Pill` |',
+    '| Phone navigation | `MobileTabBar` _(planned)_ |',
+    '| A count | Caption text with `tabular-nums`, as `Counter` does |',
+    'Prose with `Chip` alone is not a table cell.',
+  ].join('\n');
+  const found = await withRepository({ ...system, 'docs/design/components.md': docs }, (root) =>
+    docsFindings(root, systemModules(root)),
+  );
+  expect(found.map(({ file, line, text }) => `${file}:${line} ${text}`)).toEqual([
+    'docs/design/components.md:4 Pill',
+  ]);
+});
+
+test('inventoryFindings holds the inventory to every web module and the block count', async () => {
+  const modules = {
+    'packages/design-system/ui/web/button.ts': 'export const Button = 1;\n',
+    'packages/design-system/ui/web/sheet.ts': 'export const Sheet = 1;\n',
+    'packages/design-system/ui/web/block-login.ts': 'export const BlockLogin = 1;\n',
+  };
+  const page = (text: string) => ({ ...modules, 'docs/design/inventory.md': text });
+  const gaps = await withRepository(
+    page('Core:\n\n```text\nbutton dialog\n```\n\nThe 2 `block-*` modules.\n'),
+    inventoryFindings,
+  );
+  expect(gaps.map(({ line, problem, fix }) => `${line ?? '-'} ${problem} ${fix}`)).toEqual([
+    '- `sheet` is a module of `packages/design-system/ui/web/` that the inventory leaves out. Add it to the group of its kind.',
+    '4 `dialog` names no module in `packages/design-system/ui/web/`. Fix the name, or remove it.',
+    '- The folder has 1 `block-*` modules. Say "the 1 `block-*` modules".',
+  ]);
+  expect(
+    await withRepository(
+      page('```text\nbutton sheet\n```\nThe 1 `block-*` modules.\n'),
+      inventoryFindings,
+    ),
+  ).toEqual([]);
+  expect(await withRepository(modules, inventoryFindings)).toEqual([]);
 });

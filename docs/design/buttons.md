@@ -1,87 +1,139 @@
-# Buttons, Icon Buttons, and Links
+# Buttons, icon buttons and links
 
-Source of truth: [options.ts](../../packages/design-system/ui/options.ts), [button.ts](../../packages/design-system/ui/web/button.ts), [icon-button.ts](../../packages/design-system/ui/web/icon-button.ts), and [button-group.ts](../../packages/design-system/ui/web/button-group.ts).
+Source of truth: [options.ts](../../packages/design-system/ui/options.ts), [button.ts](../../packages/design-system/ui/web/button.ts), [icon-button-options.ts](../../packages/design-system/ui/icon-button-options.ts) and [styles/button.ts](../../packages/design-system/ui/styles/button.ts).
+
+## Choose the control
+
+```text
+Does pressing it go to another route?
+ ├── In the desktop sidebar -> SidebarItem (navigation.md)
+ ├── In a breadcrumb -> BreadcrumbLink
+ └── Elsewhere -> a link: h.a with href and text-accent-text. Never a Button.
+Does it open a list of more actions?
+ └── Yes -> DropdownMenu (menus-and-popovers.md)
+Does it copy a value to the clipboard?
+ └── Yes -> CopyButton
+Does it show only an icon?
+ └── Yes -> IconButton with ariaLabel
+Otherwise -> Button
+```
 
 ## Button
 
-Use `Button` for actions that submit, create, toggle, or open an in-app workflow.
-For compact icon-only controls inside toolbars or table rows, use `IconButton` with an explicit accessible label.
-For inline text navigation inside prose or breadcrumbs, use `Button` with `variant: 'link'` or `BreadcrumbLink`.
+Use `Button` for an action that submits, creates, saves, deletes or opens a workflow in the app.
+Use `IconButton` for an icon-only control in a toolbar or a row.
+Use `variant: 'link'` for an action that reads as text, such as switching the sign-in form to sign-up.
 
-Canonical variants: `primary`, `secondary`, `outline`, `ghost`, `destructive`, `link`.
-Nothing else exists.
-An unlisted variant is a bug, not an option.
-In product code (`apps/` and `features/`), always pass `variant` explicitly.
-Leaving `variant` off fails lint because the underlying Effect UI port defaults to `primary`.
+Never use `Button` for a route change. Use a link or `SidebarItem`.
+Because: a button has no link semantics. A user cannot open the route in a new tab, and a screen reader announces the wrong thing.
 
-- `primary`: the single most important action on the screen. Maximum one per view.
-- `destructive`: irreversible or hard-to-undo actions, such as deleting a record or revoking access.
-- `secondary`: standard raised button for secondary actions (`New space`, `Create`, `Sign up` in header chrome).
-- `outline`: bordered low-emphasis action on card surfaces or filter bars.
-- `ghost`: quiet chrome, row, or cancel actions (`Sign in`, `Cancel`, `Open`, `Leave`, toolbar actions).
-- `link`: inline action styled as an accent text link (`Forgot password?`, `Use a different email`).
+### Variants
 
-### Variant decision tree
+`primary`, `secondary`, `outline`, `ghost`, `destructive`, `link`.
+Nothing else exists. An unlisted variant, such as `subtle` or `tertiary`, is a bug.
+One `primary` per view is a hard limit. Because: two primaries ask the user which job the screen is for.
 
-Ask the safety question first so a primary delete action never lands on `primary`.
+In `apps/` and `features/`, pass `variant` on every `Button`.
+`repo-components/require-button-variant` enforces it. Because: an omitted variant renders as `primary`.
+
+| Variant       | Use for                                                                  | Example                                   |
+| ------------- | ------------------------------------------------------------------------ | ----------------------------------------- |
+| `primary`     | The one main action of the view. At most one is visible.                 | "Add", "Sign in", "Go home"               |
+| `destructive` | An action that deletes, revokes or cannot be undone, in its confirm step | "Delete space" in an `AlertDialog`        |
+| `secondary`   | A standard action that is not the main one                               | "Create space", "Join", "Sign out"        |
+| `outline`     | A low-emphasis action on a card or a filter bar                          | "Export" beside a table                   |
+| `ghost`       | Quiet chrome: a row action, Cancel, a header action                      | "Cancel", "Delete" in a note row, "Leave" |
+| `link`        | An action that reads as text, never a route change                       | "Sign up" under the sign-in form          |
+
+### Variant flowchart
+
+Ask the safety question first, so "Delete project" never becomes `primary`.
 
 ```text
-Is the action destructive or hard to undo?
- ├── Yes -> variant: 'destructive'
- └── No
-      ├── Is it the single primary CTA of this view?
-      │    └── Yes -> variant: 'primary'
-      └── No
-           ├── Is it in header chrome, a list row, or a Cancel action?
-           │    └── Yes -> variant: 'ghost'
-           ├── Should it carry a subtle bordered frame?
-           │    └── Yes -> variant: 'outline'
-           ├── Is it an inline text-style action?
-           │    └── Yes -> variant: 'link'
-           └── Default -> variant: 'secondary'
+Does it delete, revoke or lose work, and is this the step that confirms it?
+ └── Yes -> destructive
+Does it delete, but only open a confirmation first, or sit in a list row?
+ └── Yes -> ghost (the confirm step then uses destructive)
+Is it the single main action of this view?
+ └── Yes -> primary
+Is it Cancel, a row action or a header action?
+ └── Yes -> ghost
+Does it act inside a sentence or under a form, without changing the route?
+ └── Yes -> link
+Does it sit on a card or filter bar beside other quiet actions?
+ └── Yes -> outline
+Otherwise -> secondary
 ```
 
-### Sizes and icons
+### Sizes
 
-Sizes: `'sm'` (`32px`), `'default'` (`36px`), `'lg'` (`40px`), `'icon'` (`36x36px`), `'icon-sm'` (`32x32px`).
-Use `size: 'sm'` in headers, toolbars, sidebars, and table rows.
-Pass leading icons through `icon` (draws a `16px` Lucide icon in the label color on web and native), never by nesting raw SVGs.
-Pass `loading: true` during server-confirmed writes; `Button` replaces the leading icon with a spinner and sets `aria-busy="true"`.
+`sm` is `32px` tall, `default` is `36px` and `lg` is `40px`. `icon` is `36x36px` and `icon-sm` is `32x32px`.
+Nothing else exists.
+
+- `sm`: headers, toolbars, list rows and compact cards. Most product buttons are `sm`.
+- `default`: a form's submit button, and the main action of a landing section.
+- `lg`: never in a workspace screen. Keep it for a marketing block.
+
+### States
+
+- **Loading:** pass `loading: true` while a write waits for the server. The button disables itself, shows a spinner in place of its icon and sets `aria-busy`. Keep the label. `IxLoadingButton` is template inventory: never use it.
+- **Disabled:** pass `disabled`. Never style a disabled look with classes.
+- **Icon:** pass `icon` with a Lucide icon. Never nest an `Icon` in the children.
+- **Shortcut:** pass `shortcut` when one exists, so the title and `aria-keyshortcuts` match it.
 
 ### Examples
 
 ```ts
-// Correct: one primary action, quiet secondary and ghost supporting actions
+// Correct: from features/auth/web/auth-screens.ts. One primary submit, pending while busy.
 Button(h, {
-  label: 'Add note',
+  label: submitLabel,
   variant: 'primary',
-  size: 'sm',
-  onPress: NotesMessage.SubmittedNote(),
+  className: 'w-full',
+  disabled: model.busy,
+  loading: model.busy,
+  onPress: AuthMessage.Submitted(),
 });
-Button(h, {
-  label: 'Cancel',
-  variant: 'ghost',
-  size: 'sm',
-  onPress: SpacesMessage.CancelledNaming(),
-});
+
+// Correct: from features/notes/web/note-row.ts. A repeated row action is ghost and names its row.
 Button(h, {
   label: 'Delete',
-  variant: 'destructive',
+  variant: 'ghost',
   size: 'sm',
-  accessibleName: `Delete note ${title}`,
+  accessibleName: `Delete note ${model.saved}`,
   onPress: NoteEditorMessage.ClickedDelete(),
 });
 
-// Incorrect: missing variant turns Cancel into a filled purple primary CTA
+// Incorrect: no variant renders Cancel as a second primary.
 Button(h, { label: 'Cancel', onPress: SpacesMessage.CancelledNaming() });
 
-// Incorrect: 'subtle' does not exist in ButtonVariant
-Button(h, { label: 'Cancel', variant: 'subtle', onPress: SpacesMessage.CancelledNaming() });
+// Incorrect: 'subtle' does not exist, and a row delete is never destructive.
+Button(h, { label: 'Delete', variant: 'subtle', onPress: NoteEditorMessage.ClickedDelete() });
 ```
 
-## Copy and placement rules
+## IconButton
 
-- Label buttons with the specific outcome: `"Create account"`, `"Save changes"`, `"Add note"`. Never `"Submit"` or `"OK"`.
-- Never place a `destructive` button directly beside a `primary` confirmation without whitespace or a visual break.
-- Repeated buttons in a list (such as `"Delete"`) must set `accessibleName`. Start it with the visible label, such as `Delete note ${title}` (WCAG 2.5.3).
-- Provide `shortcut` when a keyboard shortcut exists so tooltips and `aria-keyshortcuts` stay synchronized.
+Use `IconButton` for a control that shows only an icon, such as close, more or previous.
+When a word fits, use `Button`. Because: a label is faster to read than an icon.
+
+- Variants: `ghost` (the default), `secondary`, `outline`, `destructive`, `default`. Nothing else exists.
+- `default` is the filled accent, so it counts as the view's primary action.
+- Sizes: `xs` `28px`, `sm` `32px`, `default` `36px`, `lg` `40px`, `xl` `44px`. Use `sm` in rows and toolbars.
+- `corners: 'circle'` makes it round. The default is `square`.
+- Name it with `ariaLabel`, or `.attr('aria-label', ...)`. A tooltip only repeats the name, and never replaces it.
+
+```ts
+// Correct: from packages/design-system/ui/web/internal/scheduling-parts.ts. The label names the step.
+IconButton(h, { variant: 'ghost', size: 'sm', onPress: options.step(direction) })
+  .attr('aria-label', label)
+  .children(Icon(h, { icon, size: 16 }));
+
+// Incorrect: no accessible name, so a screen reader says only "button".
+IconButton(h, { onPress: Message.Closed() }).children(Icon(h, { icon: X, size: 16 }));
+```
+
+## Copy and placement
+
+- Label each button with its outcome, starting with a verb: "Add note", "Save changes", "Create space". Never "Submit", "OK" or "Yes".
+- Put a `destructive` button apart from the confirm action, with `gap-2` or more, and never as the default focus.
+- Give each repeated button an `accessibleName` that starts with its visible label, such as `Delete note ${title}`. Because: speech input finds the button by the words a user sees (WCAG 2.5.3).
+- Touch targets: on a touch screen, every `Button` grows an invisible `44px` tall hit area and keeps its drawn height. Keep `gap-2` between adjacent buttons. An `IconButton` alone on a phone takes `size: 'xl'` (`44px`).

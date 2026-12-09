@@ -14,6 +14,13 @@ import { Option } from 'effect';
  * - An adopted or current record names one of its directions in `adopted`,
  *   and the date of the owner's choice in `decided`.
  * - A historical record says why in `retired`.
+ * - A proposed or adopted record keeps the body that
+ *   .agents/skills/design-proposal/references/record.md gives. Its Choose
+ *   section asks one question that names every direction, recommends one
+ *   direction with a reason, and holds a table with a Today row and a row for
+ *   each direction, with its thesis, what it optimizes and what it gives up.
+ *   Its Foundations review holds the `| Direction | Before | After | Why |`
+ *   table and the number of rounds.
  *
  * `--stale` also lists the records that wait too long: a proposal with no
  * choice after 14 days, and an adoption whose issue is done. Weekly gardening
@@ -37,6 +44,8 @@ export type Proposal = {
   adopted?: string;
   decided?: string;
   retired?: string;
+  /** The Markdown after the frontmatter. */
+  body?: string;
 };
 
 const text = (value: unknown) => (typeof value === 'string' ? value.trim() : undefined);
@@ -70,6 +79,7 @@ export function parseProposal(file: string, source: string): Proposal | string {
   const retired = text(data['retired']);
   return {
     file,
+    body: source.slice(header[0].length),
     ...(title === undefined ? {} : { title }),
     ...(status === undefined ? {} : { status }),
     ...(date === undefined ? {} : { date }),
@@ -86,6 +96,11 @@ export function parseProposal(file: string, source: string): Proposal | string {
 
 const isDay = (value?: string) => Boolean(value && /^\d{4}-\d{2}-\d{2}$/u.test(value));
 const directionsOf = (p: Proposal) => (p.directions ?? []).filter((id) => id !== 'today');
+/** `directions` lists `today` and 2 or 3 other directions. */
+const directionsValid = (p: Proposal) =>
+  Boolean(p.directions?.includes('today')) &&
+  directionsOf(p).length >= 2 &&
+  directionsOf(p).length <= 3;
 
 /** The fields that every record needs, whatever its status. */
 function checkFields(p: Proposal): Array<string> {
@@ -96,8 +111,7 @@ function checkFields(p: Proposal): Array<string> {
   if (!isDay(p.date)) {
     errors.push('add the `date` the proposal opened, as YYYY-MM-DD.');
   }
-  const others = directionsOf(p);
-  if (!p.directions?.includes('today') || others.length < 2 || others.length > 3) {
+  if (!directionsValid(p)) {
     errors.push('`directions` lists `today` and 2 or 3 other directions.');
   }
   return errors;
@@ -143,13 +157,143 @@ function checkDecision(root: string, p: Proposal): Array<string> {
   return errors;
 }
 
+/** The text of one `## <name>` section, or none. */
+function section(body: string, name: string): string | undefined {
+  const lines = body.split('\n');
+  const start = lines.findIndex((line) => line.trim() === `## ${name}`);
+  if (start === -1) {
+    return undefined;
+  }
+  const end = lines.findIndex((line, index) => index > start && line.startsWith('## '));
+  return lines.slice(start + 1, end === -1 ? undefined : end).join('\n');
+}
+
+/** The rows of the first table whose header is `columns`, each as its cells. */
+function table(source: string, columns: ReadonlyArray<string>): Array<Array<string>> | undefined {
+  const rows = source
+    .split('\n')
+    .filter((line) => line.trimStart().startsWith('|'))
+    .map((line) =>
+      line
+        .trim()
+        .replace(/^\|/u, '')
+        .replace(/\|$/u, '')
+        .split('|')
+        .map((cell) => cell.trim()),
+    );
+  const head = rows.findIndex((cells) => cells.join('|') === columns.join('|'));
+  if (head === -1) {
+    return undefined;
+  }
+  const body = rows.slice(head + 2);
+  const end = body.findIndex((cells) => cells.length !== columns.length);
+  return body.slice(0, end === -1 ? undefined : end);
+}
+
+/** The first cell of a table row: `Today`, or a direction such as `A: Queue`. */
+const label = (cells: ReadonlyArray<string>) => cells[0] ?? '';
+
+/** The Choose section: one question, one recommendation, a row for Today and each direction. */
+function checkChoose(p: Proposal, letters: ReadonlyArray<string>): Array<string> {
+  const choose = section(p.body ?? '', 'Choose');
+  if (choose === undefined) {
+    return [
+      'add a `## Choose` section with the question, the recommendation and the directions table.',
+    ];
+  }
+  const errors: Array<string> = [];
+  const prose = choose
+    .split('\n')
+    .filter((line) => !line.trimStart().startsWith('|'))
+    .join('\n');
+  const questions = prose.match(/[^.?!\n]*\?/gu) ?? [];
+  const [question] = questions;
+  if (questions.length !== 1 || question === undefined) {
+    errors.push('the Choose section asks one question, such as "Which direction: A, B or C?".');
+  } else if (letters.some((letter) => !new RegExp(String.raw`\b${letter}\b`, 'u').test(question))) {
+    errors.push(`the question names every direction: ${letters.join(', ')}.`);
+  }
+  const recommended = /^Recommended: \*\*([A-Z])\*\*, because \S/mu.exec(prose)?.[1];
+  if (recommended === undefined || !letters.includes(recommended)) {
+    errors.push(
+      `recommend one direction as \`Recommended: **<${letters.join(' | ')}>**, because <reason>.\`.`,
+    );
+  }
+  const rows = table(choose, ['', 'Thesis', 'Optimizes', 'Gives up']);
+  if (rows === undefined) {
+    return [
+      ...errors,
+      'add the directions table, with the columns Thesis, Optimizes and Gives up.',
+    ];
+  }
+  if (!rows.some((cells) => label(cells) === 'Today' && cells[1])) {
+    errors.push('add a Today row whose Thesis says what is wrong with today.');
+  }
+  for (const letter of letters) {
+    const row = rows.find((cells) =>
+      new RegExp(String.raw`^${letter}:\s*\S`, 'u').test(label(cells)),
+    );
+    if (row === undefined) {
+      errors.push(`add a row for direction ${letter}, as \`${letter}: <name>\`.`);
+    } else if (row.slice(1).some((cell) => cell === '')) {
+      errors.push(`direction ${letter} fills Thesis, Optimizes and Gives up.`);
+    }
+  }
+  for (const cells of rows) {
+    const [, letter] = /^([A-Z]):/u.exec(label(cells)) ?? [];
+    if (letter !== undefined && !letters.includes(letter)) {
+      errors.push(`the row for ${letter} names no direction in \`directions\`.`);
+    }
+  }
+  return errors;
+}
+
+/** The Foundations review: the findings table, each row filled, and the rounds. */
+function checkFoundations(p: Proposal, letters: ReadonlyArray<string>): Array<string> {
+  const review = section(p.body ?? '', 'Foundations review');
+  if (review === undefined) {
+    return ['add a `## Foundations review` section with the findings table and the rounds.'];
+  }
+  const errors: Array<string> = [];
+  const rows = table(review, ['Direction', 'Before', 'After', 'Why']);
+  if (rows === undefined) {
+    errors.push('add the findings table, with the columns Direction, Before, After and Why.');
+  }
+  for (const [direction = '', ...rest] of rows ?? []) {
+    const named = direction.split(/,\s*/u);
+    if (named.some((name) => name !== 'Today' && !letters.includes(name))) {
+      errors.push(
+        `the finding for "${direction}" names a direction that \`directions\` does not list.`,
+      );
+    } else if (rest.some((cell) => cell === '')) {
+      errors.push(`the finding for "${direction}" fills Before, After and Why.`);
+    }
+  }
+  if (!/^Rounds: \d+\./mu.test(review)) {
+    errors.push('say how many review rounds ran, as `Rounds: <n>.`.');
+  }
+  return errors;
+}
+
+/** The body that the owner reads and the build is checked against, while the record is live. */
+function checkBody(p: Proposal): Array<string> {
+  if ((p.status !== 'proposed' && p.status !== 'adopted') || !directionsValid(p)) {
+    return [];
+  }
+  const letters = directionsOf(p).map((id) => id.toUpperCase());
+  return [...checkChoose(p, letters), ...checkFoundations(p, letters)];
+}
+
 export function checkProposal(root: string, p: Proposal): Array<string> {
   if (!p.status || !statuses.includes(p.status)) {
     return [`${p.file}: the status must be one of ${statuses.join(', ')}.`];
   }
-  return [...checkFields(p), ...checkPrototype(root, p), ...checkDecision(root, p)].map(
-    (message) => `${p.file}: ${message}`,
-  );
+  return [
+    ...checkFields(p),
+    ...checkPrototype(root, p),
+    ...checkDecision(root, p),
+    ...checkBody(p),
+  ].map((message) => `${p.file}: ${message}`);
 }
 
 export function readProposals(root: string): Array<Proposal | string> {

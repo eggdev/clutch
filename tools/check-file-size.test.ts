@@ -106,3 +106,24 @@ test('file size skips an AGENTS.md that Git ignores', async () => {
     }),
   ).toEqual([]);
 });
+
+test('file size holds DESIGN.md under 100 lines and each design topic page under 150', async () => {
+  expect(
+    await inRepo(
+      {
+        'DESIGN.md': sourceLines(100),
+        'docs/design/buttons.md': sourceLines(150),
+        'docs/design/forms.md': sourceLines(149),
+        'docs/design/proposals/notes-list.md': sourceLines(400),
+      },
+      fileSizeText,
+    ),
+  ).toEqual([
+    'DESIGN.md: 100 lines, budget 99. Move detail to the topic page in docs/design/ that owns it.',
+    'docs/design/buttons.md: 150 lines, budget 149. Split the topic, or move detail to the page that owns it.',
+  ]);
+});
+
+test('file size accepts DESIGN.md of 99 lines', async () => {
+  expect(await inRepo({ 'DESIGN.md': sourceLines(99) }, fileSizeText)).toEqual([]);
+});

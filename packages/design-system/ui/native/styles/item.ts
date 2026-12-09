@@ -55,13 +55,14 @@ export const item = (t: NativePalette) =>
         lineHeight: nativeMetrics.spacing * 4.8125,
       },
     },
+    titleWrap: { view: {}, text: {} },
     subtitle: {
       view: {},
       text: {
         color: t.fgMuted,
         fontFamily: nativeMetrics.fontFamily,
-        fontSize: nativeMetrics.spacing * 3,
-        lineHeight: nativeMetrics.spacing * 4.125,
+        fontSize: nativeMetrics.textCaption,
+        lineHeight: nativeMetrics.captionLineHeight,
       },
     },
     trailing: {
