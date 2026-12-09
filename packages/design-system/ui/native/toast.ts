@@ -200,7 +200,11 @@ export function Toast<M>(
           h.view
             .prop('accessibilityRole', type === 'foreground' ? 'alert' : undefined)
             .prop('accessibilityLiveRegion', type === 'foreground' ? 'assertive' : 'polite')
-            .style({ ...styles.card.view, ...(destructive && styles.destructive.view) })
+            .style({
+              ...styles.card.view,
+              ...(destructive && styles.destructive.view),
+              ...(options.error === true && styles.errorCard.view),
+            })
             .pipe(
               Animation.style(
                 placed,
