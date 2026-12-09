@@ -42,6 +42,7 @@ Live samples are at `/gallery` in development.
 | A status label                         | `Badge`                                     | [lists and tables](./data-display.md) |
 | A count beside a title                 | Caption text with `tabular-nums`            | [lists and tables](./data-display.md) |
 | A metric                               | `StatCard`                                  | [lists and tables](./data-display.md) |
+| Cards moved between columns            | `Kanban`                                    | [boards](./boards.md)                 |
 | The frame of a screen                  | `Screen`                                    | [layout](./layout-and-shell.md)       |
 | The title of a screen                  | `H1` or `Heading(h, 1)`, never a raw `h.h1` | [type](./type-space-motion.md)        |
 | A section title with an action         | `SectionHeader`                             | [layout](./layout-and-shell.md)       |
@@ -64,22 +65,23 @@ Live samples are at `/gallery` in development.
 
 Product code composes from the left column, never the right. An `ix-*` module on the right is template inventory. The others stay in the system.
 
-| Use                     | Not in product code                   |
-| ----------------------- | ------------------------------------- |
-| `Dialog`                | `IxModal`                             |
-| `DropdownMenu`          | `IxDropdown`, `Menu`, `GooeyDropdown` |
-| `Tabs`                  | `IxTabs`, `TabsSubtle`                |
-| `TextArea`              | `Textarea`                            |
-| `EmptyState`            | `Empty`                               |
-| `Toast`                 | `Sonner`                              |
-| `Button` with `loading` | `IxLoadingButton`                     |
-| `Drawer`                | `IxDrawer`                            |
-| `Popover`               | `IxPopover`                           |
-| `Accordion`             | `IxAccordion`                         |
-| `Pagination`            | `IxPagination`                        |
-| `InputOTP`              | `IxOtpInput`                          |
-| `Command`               | `IxCommandPalette`                    |
-| `ContextMenu`           | `IxContextMenu`                       |
+| Use                     | Not in product code     |
+| ----------------------- | ----------------------- |
+| `Dialog`                | `IxModal`               |
+| `DropdownMenu`          | `Menu`, `GooeyDropdown` |
+| `Select`                | `IxDropdown`            |
+| `Tabs`                  | `IxTabs`, `TabsSubtle`  |
+| `TextArea`              | `Textarea`              |
+| `EmptyState`            | `Empty`                 |
+| `Toast`                 | `Sonner`                |
+| `Button` with `loading` | `IxLoadingButton`       |
+| `Sheet`                 | `IxDrawer`              |
+| `Popover`               | `IxPopover`             |
+| `Accordion`             | `IxAccordion`           |
+| `Pagination`            | `IxPagination`          |
+| `InputOTP`              | `IxOtpInput`            |
+| `Command`               | `IxCommandPalette`      |
+| `ContextMenu`           | `IxContextMenu`         |
 
 ## Inventory
 

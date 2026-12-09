@@ -19,7 +19,7 @@ const Control = Html.component(popperSpec).make({
         sideOffset: p.props.sideOffset ?? 4,
         alignOffset: p.props.alignOffset,
         positionMethod: 'fixed',
-        collisionPadding: 0,
+        collisionPadding: p.props.collisionPadding ?? 0,
       },
       onEmit: {
         RequestedOpen: () => popperMessage.SetOpen({ open: true }),
@@ -64,6 +64,7 @@ export function Popover<M, R = never>(
             className: stylex.props(styles.popup).className,
             extra: contentOptions.className,
             width: contentOptions.width,
+            arrow: contentOptions.arrow,
             select: true,
           }),
       }),

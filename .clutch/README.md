@@ -40,7 +40,7 @@ Don't call unmerged work done in conversation.
 - Migrated `.delivery` records: `CL-8xx`.
 - Deferred backlog: `CL-9xx`, phase `later`. `clutch issues next` never picks it. Brendan moves an issue out of `later` when it is time.
 
-New issues take the next free id in their range. Make them with `clutch issues new`, never by hand. Parallel branches cannot see each other's files, so two lanes that pick an id by hand can pick the same one. A coordinator reserves a block for each lane, such as `CL-118..CL-120`, and the lane passes it as `--range`. An issue that moves to another phase keeps its id, so links and waivers stay valid.
+New issues take the next free id in their range. Once a phase's range is full, they take the next free id from `CL-9000` up, a range that every phase shares. Tickets number from `CL-1000`, so the two stay apart. Make them with `clutch issues new`, never by hand. Parallel branches cannot see each other's files, so two lanes that pick an id by hand can pick the same one. A coordinator reserves a block for each lane, such as `CL-118..CL-120`, and the lane passes it as `--range`. An issue that moves to another phase keeps its id, so links and waivers stay valid.
 
 ## Commands
 

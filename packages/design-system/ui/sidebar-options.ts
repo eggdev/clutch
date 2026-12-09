@@ -25,7 +25,12 @@ export type SidebarItemOptions<M> = SidebarClassOptions & {
   readonly wrap?: boolean | undefined;
   readonly active?: boolean | undefined;
   readonly collapsed?: boolean | undefined;
-  /** The route it opens. Given, the item is a link, so it opens in a new tab and can be shared. */
+  /**
+   * The route it opens. Given, the item is a link, so it opens in a new tab and
+   * can be shared; native gives it the link role. With `onPress` too, a plain
+   * click sends `onPress` in place of the navigation, and a modified click
+   * opens the tab.
+   */
   readonly href?: string | undefined;
   readonly onPress?: M | undefined;
 };

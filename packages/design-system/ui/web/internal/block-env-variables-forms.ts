@@ -17,7 +17,7 @@ import { PillTabs } from '@repo/design-system/ui/web/internal/agent-kit';
 import { FocusOnMount } from '@repo/design-system/ui/web/internal/block-api-keys-parts';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { blockEnvVariablesWeb as web } from '@repo/design-system/ui/web/internal/block-env-variables.stylex';
-import { Textarea } from '@repo/design-system/ui/web/textarea';
+import { TextArea } from '@repo/design-system/ui/web/text-area';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 import { Check, CircleCheck, TriangleAlert, Upload } from 'lucide';
@@ -129,19 +129,15 @@ export function renderEnvImportForm(h: Html.H<typeof Message.Type>, model: Block
     .children(
       h.div.class(css(web.twoCol)).children(
         h.div.class(css(web.fieldCol)).children(
-          h.label
-            .attr('for', 'env-vars-import-text')
-            .class(css(web.fieldLabel))
-            .children('Paste a .env file, or choose or drop one'),
-          Textarea(h, { className: css(web.importTextarea) })
-            .attrs({
-              id: 'env-vars-import-text',
-              spellcheck: 'false',
-              placeholder: 'KEY=value',
-            })
-            .value(model.importText)
-            .on('input', ({ value }: { readonly value: string }) => Message.TypedImport({ value }))
-            .onMount(FocusOnMount({})),
+          TextArea(h, {
+            label: 'Paste a .env file, or choose or drop one',
+            id: 'env-vars-import-text',
+            placeholder: 'KEY=value',
+            rows: 6,
+            autoFocus: true,
+            value: model.importText,
+            onUpdate: (value) => Message.TypedImport({ value }),
+          }),
           h.div.class(css(web.importTools)).children(
             h.label.class(css(web.fileLabel)).children(
               Icon(h, { icon: Upload, size: 14 }),

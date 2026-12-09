@@ -17,8 +17,31 @@ export type ButtonVariant =
   | 'ghost'
   | 'link';
 
+/**
+ * The result of a button's last action, which the caller sets and clears; the
+ * button keeps no timer. `success` shows a check and `successLabel`, `error` an
+ * alert icon in the error color and `errorLabel`. Each result names what
+ * happened, such as `Draft saved` or `Retry save`, so its label is required.
+ */
+export type ButtonResult =
+  | {
+      readonly status?: 'idle' | undefined;
+      readonly successLabel?: string | undefined;
+      readonly errorLabel?: string | undefined;
+    }
+  | {
+      readonly status: 'success';
+      readonly successLabel: string;
+      readonly errorLabel?: string | undefined;
+    }
+  | {
+      readonly status: 'error';
+      readonly errorLabel: string;
+      readonly successLabel?: string | undefined;
+    };
+
 /** The options of the design-system components. Web and native take the same shape. */
-export type ButtonOptions<M, Element = never> = {
+export type ButtonOptions<M, Element = never> = ButtonResult & {
   readonly element?: Element | undefined;
   readonly className?: string | undefined;
   readonly loading?: boolean | undefined;
@@ -34,7 +57,9 @@ export type ButtonOptions<M, Element = never> = {
   /** A 16px icon drawn before the label, in the label's color. A loading spinner takes its place. */
   readonly icon?: IconOptions['icon'] | undefined;
   readonly onPress?: M | undefined;
-  readonly disabled?: boolean;
+  readonly disabled?: boolean | undefined;
+  /** The label while `loading`, such as `Saving…`; a screen reader hears it too. Default: the label. */
+  readonly loadingLabel?: string | undefined;
   readonly primary?: boolean;
   readonly variant?: ButtonVariant;
   /** A shorter control for a fine pointer. A touch screen keeps the full control height. */
@@ -265,6 +290,10 @@ export type EmptyOptions<Content> = SurfacePartOptions & {
   readonly description?: string | undefined;
   readonly action?: Content | undefined;
   readonly icon?: Content | undefined;
+  /** EmptyState: the title is a heading of this level, for a state that stands for a section. Default: a paragraph. */
+  readonly headingLevel?: 2 | 3 | 4 | undefined;
+  /** EmptyState: `error` for a load that failed, in the error colors and spoken at once. Default `neutral`. */
+  readonly tone?: 'neutral' | 'error' | undefined;
 };
 export type SectionHeaderOptions<Content> = Omit<EmptyOptions<Content>, 'icon'> & {
   readonly size?: 'sm' | 'md' | 'lg' | undefined;

@@ -1,5 +1,72 @@
 # Changelog
 
+## 2.30.0 (2026-12-09)
+
+### Features
+
+- feat(design-system): give Kanban the component contract
+
+Kanban callers change: `onColumnsChange(columns)` becomes
+`onMove(move, columns)`, where `move` (`KanbanMove`, formerly `KanbanMoveInfo`)
+names the card, its column and index before and after. `label` is
+required and names the board. A board without `onMove` is read-only. New props:
+`status`, `errorMessage` and `onRetry` for loading and error, `pending` for
+cards whose move waits for an answer, and `labels` for the generic words.
+
+## 2.29.1 (2026-12-09)
+
+### Fixes and maintenance
+
+- fix(design-system): read tokens in four L1 web style files
+
+## 2.29.0 (2026-12-09)
+
+### Features
+
+- feat(design-system): shared states for the analytics blocks (CL-1170)
+
+## 2.28.0 (2026-12-09)
+
+### Features
+
+- feat(design-system): fold Sonner into Toast and Toaster
+
+## 2.27.0 (2026-12-09)
+
+### Features
+
+- feat(design-system): fold ix-drawer into Sheet and Empty into EmptyState
+
+## 2.26.1 (2026-12-09)
+
+### Fixes and maintenance
+
+- refactor(design-system): env and webhook boxes move onto TextArea
+
+## 2.26.0 (2026-12-09)
+
+### Features
+
+- feat(design-system): fold the ix modal, popover, accordion and button
+
+## 2.25.2 (2026-12-09)
+
+### Fixes and maintenance
+
+- fix(issues): overflow full phase ranges to CL-9000, read 4-digit ids in the flake hunt, and quarantine one flaky workflow generator test (CL-9000)
+
+## 2.25.1 (2026-12-09)
+
+### Fixes and maintenance
+
+- docs(design): name Select over IxDropdown and Sheet over IxDrawer
+
+## 2.25.0 (2026-12-09)
+
+### Features
+
+- feat(design-system): SidebarItem links, Slider track and Skeleton sizes
+
 ## 2.24.2 (2026-12-09)
 
 ### Fixes and maintenance
