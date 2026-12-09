@@ -5036,6 +5036,9 @@
     "packages/design-system/ui/block-cohort-retention": [
       { "component": "BlockCohortRetention", "instead": [] }
     ],
+    "packages/design-system/ui/block-issue-tracker": [
+      { "component": "BlockIssueTracker", "instead": [] }
+    ],
     "packages/design-system/ui/block-kpi-drilldown": [
       { "component": "BlockKpiDrilldown", "instead": [] }
     ],
@@ -5045,6 +5048,9 @@
     ],
     "packages/design-system/ui/block-mrr-waterfall": [
       { "component": "BlockMrrWaterfall", "instead": [] }
+    ],
+    "packages/design-system/ui/block-priority-badges": [
+      { "component": "BlockPriorityBadges", "instead": [] }
     ],
     "packages/design-system/ui/block-range-picker": [
       { "component": "BlockRangePicker", "instead": [] }

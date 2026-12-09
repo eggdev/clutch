@@ -462,9 +462,6 @@
     "packages/design-system/ui/web/block-invoice-studio.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/block-invoice-studio.meta.ts": 1 }
     },
-    "packages/design-system/ui/web/block-issue-tracker.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/block-issue-tracker.meta.ts": 1 }
-    },
     "packages/design-system/ui/web/block-journey-flow.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/block-journey-flow.meta.ts": 1 }
     },
@@ -524,9 +521,6 @@
       "design-system/missing-meta": {
         "packages/design-system/ui/block-pricing-calculator.meta.ts": 1
       }
-    },
-    "packages/design-system/ui/web/block-priority-badges.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/block-priority-badges.meta.ts": 1 }
     },
     "packages/design-system/ui/web/block-product-detail.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/block-product-detail.meta.ts": 1 }
@@ -1591,20 +1585,6 @@
         "blockInvoiceStudioWeb.totalsRow.paddingBlock `6px`": 1
       }
     },
-    "packages/design-system/ui/web/internal/block-issue-tracker.stylex.ts": {
-      "design-system/stylex-tokens": {
-        "blockIssueTrackerWeb.avatarCell.paddingBlock `8.5px`": 1,
-        "blockIssueTrackerWeb.avatarCell.paddingInlineEnd `6px`": 1,
-        "blockIssueTrackerWeb.avatarRoot.height `18px`": 1,
-        "blockIssueTrackerWeb.avatarRoot.width `18px`": 1,
-        "blockIssueTrackerWeb.keyCell.paddingBlock `8.5px`": 1,
-        "blockIssueTrackerWeb.keyCell.paddingInlineStart `6px`": 1,
-        "blockIssueTrackerWeb.keyCell.width `4.5rem`": 1,
-        "blockIssueTrackerWeb.statusCell.paddingBlock `8.5px`": 1,
-        "blockIssueTrackerWeb.statusCell.width `6rem`": 1,
-        "blockIssueTrackerWeb.titleCell.paddingBlock `8.5px`": 1
-      }
-    },
     "packages/design-system/ui/web/internal/block-journey-flow.stylex.ts": {
       "design-system/stylex-tokens": {
         "blockJourneyFlowWeb.diagram.height `327px`": 1,
@@ -1960,25 +1940,6 @@
         "blockPricingCalculatorWeb.toggleIndicator.height `14px`": 1,
         "blockPricingCalculatorWeb.toggleIndicator.width `14px`": 1,
         "blockPricingCalculatorWeb.toggleIndicatorOn.boxShadow `inset 0 0 0 3px var(--accent)`": 1
-      }
-    },
-    "packages/design-system/ui/web/internal/block-priority-badges.stylex.ts": {
-      "design-system/stylex-tokens": {
-        "blockPriorityBadgesWeb.badge.borderRadius `6px`": 1,
-        "blockPriorityBadgesWeb.badge.borderWidth `1px`": 1,
-        "blockPriorityBadgesWeb.badge.fontSize `11px`": 1,
-        "blockPriorityBadgesWeb.badge.height `22px`": 1,
-        "blockPriorityBadgesWeb.badge.lineHeight `16px`": 1,
-        "blockPriorityBadgesWeb.badge.paddingInline `10px`": 1,
-        "blockPriorityBadgesWeb.high.backgroundColor `rgba(249, 115, 22, 0.1)`": 1,
-        "blockPriorityBadgesWeb.high.borderColor `rgba(249, 115, 22, 0.4)`": 1,
-        "blockPriorityBadgesWeb.high.color `#fb923c`": 1,
-        "blockPriorityBadgesWeb.medium.backgroundColor `rgba(234, 179, 8, 0.1)`": 1,
-        "blockPriorityBadgesWeb.medium.borderColor `rgba(234, 179, 8, 0.4)`": 1,
-        "blockPriorityBadgesWeb.medium.color `#facc15`": 1,
-        "blockPriorityBadgesWeb.urgent.backgroundColor `rgba(239, 68, 68, 0.1)`": 1,
-        "blockPriorityBadgesWeb.urgent.borderColor `rgba(239, 68, 68, 0.4)`": 1,
-        "blockPriorityBadgesWeb.urgent.color `#f87171`": 1
       }
     },
     "packages/design-system/ui/web/internal/block-product-detail.stylex.ts": {
