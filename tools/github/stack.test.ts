@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 
-import { ghVersion, pinnedGh, stackChain, stackExtensionVersion } from '@tools/github/stack';
+import { ghVersion, openBelow, pinnedGh } from '@tools/github/stack';
 
 test('the pinned gh comes from mise.toml, and the running one from gh --version', () => {
   expect(pinnedGh('[tools]\n# The GitHub CLI.\ngh = "2.103.3"\nbun = "1.4.2"\n')).toBe('2.103.3');
@@ -10,27 +10,20 @@ test('the pinned gh comes from mise.toml, and the running one from gh --version'
   );
 });
 
-test('the stack extension version comes from its row in gh extension list', () => {
-  expect(
-    stackExtensionVersion('gh stack\tgithub/gh-stack\tv0.3.0\ngh dash\tdlvhdr/gh-dash\tv4.0.0'),
-  ).toBe('v0.3.0');
-  expect(stackExtensionVersion('')).toBeUndefined();
-});
-
 const prs: Record<string, { number: number; base: string }> = {
   'cl-003': { number: 8, base: 'main' },
   'cl-004': { number: 9, base: 'cl-003' },
   'cl-007': { number: 10, base: 'cl-004' },
+  'cl-012': { number: 13, base: 'cl-011' },
 };
 const lookup = (branch: string) => Promise.resolve(prs[branch]);
 
-test('the chain under a base runs from the bottom PR up to the base', async () => {
-  expect(await stackChain('cl-007', 'main', lookup)).toEqual([8, 9, 10]);
-  expect(await stackChain('main', 'main', lookup)).toEqual([]);
+test('the open PRs under a base run from the bottom PR up to the base', async () => {
+  expect(await openBelow('cl-007', 'main', lookup)).toEqual({ below: [8, 9, 10], root: 'main' });
+  expect(await openBelow('main', 'main', lookup)).toEqual({ below: [], root: 'main' });
 });
 
-test('a base with no open PR stops the chain with the fix', async () => {
-  await expect(stackChain('cl-099', 'main', lookup)).rejects.toThrow(
-    'No open PR has the head cl-099. Open that PR first, or pass --base main.',
-  );
+test('a base with no open PR, such as a merged branch, ends the chain there', async () => {
+  expect(await openBelow('cl-011', 'main', lookup)).toEqual({ below: [], root: 'cl-011' });
+  expect(await openBelow('cl-012', 'main', lookup)).toEqual({ below: [13], root: 'cl-011' });
 });

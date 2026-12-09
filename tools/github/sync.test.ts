@@ -173,10 +173,13 @@ const quietly = async (work: () => Promise<number>) => {
   }
 };
 
-test('sync on the middle PR of a stack links the whole stack, the PRs above it too', async () => {
+test('sync on the middle PR of a stack keeps its base and links no GitHub stack', async () => {
   const gh = middleOfStack([]);
   expect(await quietly(() => runPr(['sync', '9'], gh.run, noWrite))).toBe(0);
-  expect(gh.calls).toContain('gh stack link 8 9 11 --open');
+  expect(gh.calls).toContain('git push --set-upstream --force-with-lease origin HEAD');
+  expect(
+    gh.calls.some((call) => call.startsWith('gh pr edit') || call.startsWith('gh stack')),
+  ).toBe(false);
 });
 
 test('sync finds the fork point in the base PR force pushes when this clone recorded none', async () => {

@@ -1,5 +1,4 @@
-/** The GitHub CLI extension that manages stacked pull requests, at the pinned release. */
-export const ghStack = { repo: 'github/gh-stack', name: 'gh-stack', version: 'v0.3.0' };
+import { must } from '@tools/github/github';
 
 export type Result = { ok: boolean; out: string; err: string };
 
@@ -22,18 +21,11 @@ export function ghVersion(output: string) {
   return /gh version (\d+\.\d+\.\d+)/u.exec(output)?.[1];
 }
 
-/** The installed version of the stack extension, from `gh extension list`. */
-export function stackExtensionVersion(list: string) {
-  const line = list.split('\n').find((row) => row.includes(ghStack.repo));
-  return line?.split('\t').at(-1)?.trim();
-}
-
 export type OpenPr = { number: number; base: string };
 
 /**
  * The open PRs above `head`, from the one just above it to the top. Each one's
- * base is the head of the one below it. `gh stack link` needs the whole stack:
- * linking only the PRs below would remove the ones above from it.
+ * base is the head of the one below it.
  */
 export async function stackAbove(
   head: string,
@@ -48,40 +40,118 @@ export async function stackAbove(
 }
 
 /**
- * The open PRs under `base`, from the bottom of the stack up. Each one's head
- * is the base of the one above it. The chain ends at the default branch.
+ * The open PRs under `base`, from the bottom of the stack up, and `root`, the
+ * branch that the bottom one targets. Each one's head is the base of the one
+ * above it. The chain ends at the default branch, or at a branch that no open
+ * PR has as its head, such as the branch of a PR that already merged.
  */
-export async function stackChain(
+export async function openBelow(
   base: string,
   defaultBranch: string,
   prWithHead: (branch: string) => Promise<OpenPr | undefined>,
   above: Array<number> = [],
-): Promise<Array<number>> {
+): Promise<{ below: Array<number>; root: string }> {
   if (base === defaultBranch) {
-    return above;
+    return { below: above, root: base };
   }
   if (above.length >= 20) {
     throw new Error(`The stack is deeper than 20 PRs at ${base}. Check the PR bases.`);
   }
   const pr = await prWithHead(base);
-  if (!pr) {
-    throw new Error(
-      `No open PR has the head ${base}. Open that PR first, or pass --base ${defaultBranch}.`,
-    );
+  return pr
+    ? openBelow(pr.base, defaultBranch, prWithHead, [pr.number, ...above])
+    : { below: above, root: base };
+}
+
+/** Why `pr merge` refuses PR `number`, which sits on the open PR `bottom` or on a chain above it. */
+export const notBottom = (number: string, bottom: number, trunk: string) =>
+  `#${number} is not the bottom of its stack: #${bottom} is. Merge #${bottom} first with \`bun run pr merge ${bottom}\`. Each merge points the next PR at ${trunk}, so the stack merges from the bottom up.`;
+
+/** What GitHub answers when it refuses a plain merge of a PR in a linked stack. */
+const stackRefusal = /part of a stack/iu;
+
+/**
+ * Unlinks the GitHub stack that holds PR `number`, with the Stacks API that
+ * `gh stack unstack` calls. GitHub keeps every branch, every PR and every base,
+ * so the stack stays a plain chain of bases.
+ */
+async function unstack(run: Run, repo: string, number: string, log: (line: string) => void) {
+  const stack = await must(run, [
+    'gh',
+    'api',
+    `repos/${repo}/pulls/${number}`,
+    '--jq',
+    '.stack.number // empty',
+  ]);
+  if (!stack) {
+    throw new Error(`GitHub refuses #${number} as part of a stack, but reports no stack on it.`);
   }
-  return stackChain(pr.base, defaultBranch, prWithHead, [pr.number, ...above]);
+  await must(run, ['gh', 'api', '--method', 'POST', `repos/${repo}/stacks/${stack}/unstack`]);
+  log(`Unlinked GitHub stack ${stack}, so #${number} merges plainly at its checked head.`);
 }
 
 /**
- * What to do when GitHub refuses a plain merge of PR `number` for its stack.
- * GitHub merges each PR of a linked stack, the bottom one too, only through
- * its asynchronous merge API, which does not pin the checked head, so
- * `pr merge` never calls it. Unstacking keeps every branch and PR, and the
- * repository does not delete a merged branch, so GitHub retargets nothing.
+ * Points each open PR on `branch`, the head of a merged PR, at `trunk`. The
+ * repository keeps a merged branch, so GitHub retargets nothing. The merge has
+ * happened by then, so a failure is only a note: `pr merge` points a PR whose
+ * base is already in the default branch at it before the merge.
  */
-export const unstackAdvice = (number: string, trunk: string) =>
-  `GitHub refuses #${number} as part of a stack: it merges each PR of a linked stack, the bottom one too, only through its asynchronous merge API, which does not pin the checked head. Unlink the stack with \`gh stack unstack\` on one of its branches, then merge its PRs from the bottom up. After each merge, point the next PR at ${trunk} with \`gh pr edit <next> --base ${trunk}\`.`;
+async function retargetAbove(run: Run, branch: string, trunk: string, log: (line: string) => void) {
+  const list = await run([
+    'gh',
+    'pr',
+    'list',
+    '--state',
+    'open',
+    '--base',
+    branch,
+    '--json',
+    'number',
+  ]);
+  if (!list.ok) {
+    log(
+      `Could not list the PRs on ${branch}: ${list.err || list.out}. \`bun run pr merge\` points each one at ${trunk} before its merge.`,
+    );
+    return;
+  }
+  for (const { number } of JSON.parse(list.out.trim() || '[]') as Array<{ number: number }>) {
+    const edited = await run(['gh', 'pr', 'edit', String(number), '--base', trunk]);
+    log(
+      edited.ok
+        ? `Pointed #${number} at ${trunk}.`
+        : `Could not point #${number} at ${trunk}: ${edited.err || edited.out}. \`bun run pr merge ${number}\` points it there before its merge.`,
+    );
+  }
+}
 
-/** What to do with PR `number`, whose base is the branch `base` of another PR. */
-export const stackedAdvice = (number: string, base: string, trunk: string) =>
-  `#${number} is stacked on ${base}. Merge the PR of ${base} first, then point #${number} at ${trunk} with \`gh pr edit ${number} --base ${trunk}\`.`;
+/**
+ * Merges PR `number` of `repo` with a merge commit pinned to `head`, the
+ * checked commit: `--match-head-commit` makes GitHub refuse when the head moved
+ * since the check. `branch` is the PR's head branch and `trunk` the default
+ * branch.
+ *
+ * GitHub refuses a plain merge of any PR in a linked stack, the bottom one
+ * too. It merges a linked PR only through its asynchronous merge API, which
+ * does not pin the head and rebases the branches above, so this never calls
+ * it. On that refusal it unlinks the stack and merges again with the same pin.
+ * After the merge it points each PR on `branch` at `trunk`. The rest of the
+ * stack stays a plain chain of bases and is never linked again: a linked stack
+ * would refuse the next plain merge the same way.
+ */
+export async function mergeAtHead(
+  run: Run,
+  pr: { repo: string; number: string; head: string; branch: string; trunk: string },
+  log: (line: string) => void,
+) {
+  const { repo, number, head, branch, trunk } = pr;
+  const command = ['gh', 'pr', 'merge', number, '--merge', '--match-head-commit', head];
+  let merged = await run(command);
+  if (!merged.ok && stackRefusal.test(`${merged.err}${merged.out}`)) {
+    await unstack(run, repo, number, log);
+    merged = await run(command);
+  }
+  if (!merged.ok) {
+    throw new Error(`gh pr merge ${number} failed: ${merged.err || merged.out}`);
+  }
+  await retargetAbove(run, branch, trunk, log);
+}
