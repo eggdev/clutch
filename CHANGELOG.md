@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.45.0 (2026-12-09)
+
+### Features
+
+- feat(design-system): add a disabled role and drop opacity on L1 controls
+
 ## 2.44.0 (2026-12-09)
 
 ### Features
