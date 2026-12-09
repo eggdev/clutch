@@ -4,6 +4,5 @@ export const recordsTableMeta = {
   component: 'RecordsTable',
   whenNotToUse: [],
   aliases: ['CRM table', 'company list'],
-  example:
-    "RecordsTable(h, { label: 'Companies', noun: { one: 'company', many: 'companies' }, records: sampleRecords, selected: ['kumo'] })",
+  example: "RecordsTable(h, { label: 'Companies', records: sampleRecords, selected: ['kumo'] })",
 } satisfies ComponentMeta;

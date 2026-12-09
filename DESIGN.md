@@ -66,7 +66,7 @@ Load only the file your current task needs:
 | Menus and popovers                    | [docs/design/menus-and-popovers.md](./docs/design/menus-and-popovers.md)                 | Adding a menu, a popover, a tooltip or a hover card                   |
 | Feedback: loading, empty, error       | [docs/design/feedback.md](./docs/design/feedback.md)                                     | Designing a loading, empty, error or success state                    |
 | Lists, tables, badges and data        | [docs/design/data-display.md](./docs/design/data-display.md)                             | Showing rows, columns, counts, statuses or metrics                    |
-| Schedules and filters                 | [docs/design/schedules.md](./docs/design/schedules.md)                                   | Showing events or tasks over time, or filtering a long list           |
+| Schedules                             | [docs/design/schedules.md](./docs/design/schedules.md)                                   | Showing events by day, or tasks that span days                        |
 | Comparisons and diffs                 | [docs/design/comparisons.md](./docs/design/comparisons.md)                               | Comparing plans, or showing proposed edits to rows or a file          |
 | Tables                                | [docs/design/tables.md](./docs/design/tables.md)                                         | Showing rows compared in columns, sorted, filtered or paged           |
 | Boards                                | [docs/design/boards.md](./docs/design/boards.md)                                         | Showing cards that move between columns, such as a status board       |

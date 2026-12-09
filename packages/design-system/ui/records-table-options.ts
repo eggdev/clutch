@@ -1,5 +1,3 @@
-import { fillLabel } from '@repo/design-system/ui/labels';
-
 export type RecordStrength = 'strong' | 'weak' | 'veryweak' | 'none';
 
 export type RecordRow = {
@@ -30,9 +28,9 @@ export type RecordsTableLabels = {
   readonly actions: string;
   readonly selectRow: string;
   readonly empty: string;
-  /** The row count, such as "4 companies". */
+  /** The row count, such as "4 records". */
   readonly count: string;
-  /** The row count when it is one, such as "1 company". */
+  /** The row count when it is one, such as "1 record". */
   readonly countOne: string;
   readonly retry: string;
   readonly error: string;
@@ -40,7 +38,7 @@ export type RecordsTableLabels = {
 };
 
 export const recordsTableLabels: RecordsTableLabels = {
-  search: 'Search {many}',
+  search: 'Search records',
   filterBy: 'Filter by strength',
   allStrengths: 'All strengths',
   strong: 'Very strong',
@@ -55,23 +53,18 @@ export const recordsTableLabels: RecordsTableLabels = {
   noLink: '—',
   actions: 'Actions ({count})',
   selectRow: 'Select {name}',
-  empty: 'No matching {many}.',
-  count: '{count} {many}',
-  countOne: '{count} {one}',
+  empty: 'No matching records.',
+  count: '{count} records',
+  countOne: '{count} record',
   retry: 'Retry',
   error: 'This list could not load. Check your connection.',
-  loading: 'Loading {many}',
+  loading: 'Loading records',
 };
-
-/** What one row is and what several are, such as `{ one: 'company', many: 'companies' }`. */
-export type RecordsTableNoun = { readonly one: string; readonly many: string };
 
 /** A CRM-style grid of companies: search, a strength filter, selectable rows and a count. The caller owns all of it. */
 export type RecordsTableOptions<M = never> = {
   /** The table's accessible name, such as "Companies". */
   readonly label: string;
-  /** The caller's word for a row, which the search, count, empty and loading words use. */
-  readonly noun: RecordsTableNoun;
   readonly records: ReadonlyArray<RecordRow>;
   readonly search?: string;
   /** A strength, or `'all'`. */
@@ -89,19 +82,3 @@ export type RecordsTableOptions<M = never> = {
   readonly labels?: Partial<RecordsTableLabels>;
   readonly className?: string;
 };
-
-/** The table's words with the caller's noun in every `{one}` and `{many}` slot. */
-export function recordsTableWords(options: Pick<RecordsTableOptions, 'labels' | 'noun'>) {
-  const labels: RecordsTableLabels = { ...recordsTableLabels, ...options.labels };
-  const fill = (text: string) =>
-    fillLabel(text, { one: options.noun.one, many: options.noun.many });
-  return {
-    ...labels,
-    search: fill(labels.search),
-    empty: fill(labels.empty),
-    count: fill(labels.count),
-    countOne: fill(labels.countOne),
-    loading: fill(labels.loading),
-    error: fill(labels.error),
-  };
-}

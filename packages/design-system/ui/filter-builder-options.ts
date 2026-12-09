@@ -41,47 +41,6 @@ export type FilterRule = {
   readonly values: ReadonlyArray<string>;
 };
 
-/** The builder's generic words, in English by default. `{field}` and `{count}` are filled in. */
-export type FilterBuilderLabels = {
-  readonly addFilter: string;
-  readonly addMenu: string;
-  readonly searchFields: string;
-  readonly noFields: string;
-  readonly searchValues: string;
-  readonly noValues: string;
-  readonly typeValue: string;
-  readonly enterText: string;
-  readonly selectValue: string;
-  readonly duplicate: string;
-  readonly negate: string;
-  readonly remove: string;
-  readonly fieldOptions: string;
-  readonly fieldOperator: string;
-  readonly count: string;
-  readonly countOne: string;
-  readonly selected: string;
-};
-
-export const filterBuilderLabels: FilterBuilderLabels = {
-  addFilter: 'Add filter',
-  addMenu: 'Add a filter',
-  searchFields: 'Search attributes…',
-  noFields: 'No attributes found.',
-  searchValues: 'Search…',
-  noValues: 'No results.',
-  typeValue: 'Type a value…',
-  enterText: 'Enter text',
-  selectValue: 'Select…',
-  duplicate: 'Duplicate',
-  negate: 'Negate',
-  remove: 'Remove',
-  fieldOptions: '{field} filter options',
-  fieldOperator: '{field} operator',
-  count: '{count} filters',
-  countOne: '{count} filter',
-  selected: '{count} selected',
-};
-
 export type FilterBuilderOptions<M> = {
   /** Tells two builders in one view apart; unique across the page. */
   readonly key?: string | undefined;
@@ -91,7 +50,6 @@ export type FilterBuilderOptions<M> = {
   /** The toolbar's accessible name. Default `Filters`. */
   readonly label?: string | undefined;
   readonly clearLabel?: string | undefined;
-  readonly labels?: Partial<FilterBuilderLabels> | undefined;
   /** The whole set of rules after every change. */
   readonly onChange?: ((rules: ReadonlyArray<FilterRule>) => M | undefined) | undefined;
   readonly className?: string | undefined;
@@ -187,14 +145,7 @@ export type FilterPicker<Message> =
       readonly search?: { readonly placeholder: string; readonly empty: string } | undefined;
       readonly items: ReadonlyArray<FilterPickItem<Message>>;
     }
-  | {
-      readonly kind: 'text';
-      readonly label: string;
-      readonly value: string;
-      readonly uid: number;
-      /** The value field's placeholder. */
-      readonly typeValue: string;
-    };
+  | { readonly kind: 'text'; readonly label: string; readonly value: string; readonly uid: number };
 
 /** The component's contract: props, model, messages and events. */
 const optionSchema = Schema.Struct({
@@ -249,25 +200,6 @@ export const filterBuilderSpec = {
     defaultRules: Schema.Array(plainRule),
     label: Schema.String,
     clearLabel: Schema.String,
-    labels: Schema.Struct({
-      addFilter: Schema.String,
-      addMenu: Schema.String,
-      searchFields: Schema.String,
-      noFields: Schema.String,
-      searchValues: Schema.String,
-      noValues: Schema.String,
-      typeValue: Schema.String,
-      enterText: Schema.String,
-      selectValue: Schema.String,
-      duplicate: Schema.String,
-      negate: Schema.String,
-      remove: Schema.String,
-      fieldOptions: Schema.String,
-      fieldOperator: Schema.String,
-      count: Schema.String,
-      countOne: Schema.String,
-      selected: Schema.String,
-    }),
     className: Schema.String,
   }),
   model: Schema.Struct({

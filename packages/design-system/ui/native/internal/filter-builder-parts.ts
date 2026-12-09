@@ -66,7 +66,7 @@ export function renderPicker(
   const { theme } = h.reads;
   if (picker.kind === 'text') {
     return h.view.style(s.panel.view).children(
-      nativeInput(h, { 'aria-label': picker.label, placeholder: picker.typeValue })
+      nativeInput(h, { 'aria-label': picker.label, placeholder: 'Type a value…' })
         .prop('placeholderTextColor', theme.fgMuted)
         .value(picker.value)
         .style({ ...s.textInput.view, ...s.textInput.text })

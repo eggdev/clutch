@@ -1,6 +1,6 @@
-# Schedules and filters
+# Schedules
 
-Source of truth: [event-calendar-options.ts](../../packages/design-system/ui/event-calendar-options.ts), [gantt-chart-options.ts](../../packages/design-system/ui/gantt-chart-options.ts) and [filter-builder-options.ts](../../packages/design-system/ui/filter-builder-options.ts).
+Source of truth: [event-calendar-options.ts](../../packages/design-system/ui/event-calendar-options.ts) and [gantt-chart-options.ts](../../packages/design-system/ui/gantt-chart-options.ts).
 
 ## Choose the view
 
@@ -9,8 +9,6 @@ Events at times of day, by month, week, day or agenda?
  └── EventCalendar
 Tasks that span days, nested under each other, with progress?
  └── GanttChart
-Rules that narrow a long list, such as "Priority is Urgent"?
- └── FilterBuilder (a few fixed filters stay a ToggleGroup)
 ```
 
 ## EventCalendar and GanttChart
@@ -35,8 +33,3 @@ EventCalendar(h, {
   onEventCreate: (event) => CalendarMessage.Created({ event }),
 });
 ```
-
-## FilterBuilder
-
-A row of rule chips over `fields`, each a `select` field with `options` or a `text` field. `onChange` reports the whole set of rules after each change, and `defaultRules` seeds it.
-`labels` holds the toolbar's words, such as Add filter, the search prompts and the chip menu. A field's `operatorLabels` rewords its operators.

@@ -5177,7 +5177,6 @@
     "packages/design-system/ui/field": [{ "component": "Field", "instead": [] }],
     "packages/design-system/ui/file-diff": [{ "component": "FileDiff", "instead": [] }],
     "packages/design-system/ui/file-input": [{ "component": "FileInput", "instead": [] }],
-    "packages/design-system/ui/filter-builder": [{ "component": "FilterBuilder", "instead": [] }],
     "packages/design-system/ui/filter-table": [{ "component": "FilterTable", "instead": [] }],
     "packages/design-system/ui/form": [{ "component": "Form", "instead": [] }],
     "packages/design-system/ui/gantt-chart": [{ "component": "GanttChart", "instead": [] }],
