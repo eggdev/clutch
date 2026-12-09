@@ -1,12 +1,15 @@
 import { galleryNames, hasGallerySample } from '@repo/application/ui/gallery';
+import { Alert } from '@repo/design-system/ui/web/alert';
 import { AspectRatio } from '@repo/design-system/ui/web/aspect-ratio';
 import { Button } from '@repo/design-system/ui/web/button';
 import { Separator } from '@repo/design-system/ui/web/separator';
 import { SidebarGroupLabel } from '@repo/design-system/ui/web/sidebar';
+import { Skeleton } from '@repo/design-system/ui/web/skeleton';
 import * as stylex from '@stylexjs/stylex';
 import { Schema } from 'effect';
 import { Component, UiSchema } from 'effect/ui';
 import { Html } from 'effect/ui/html';
+import { CircleAlert } from 'lucide';
 
 import { gallerySamples } from '@/src/gallery-samples';
 
@@ -223,14 +226,26 @@ function proposal<M>(h: Html.H<M>, name: string | undefined) {
     return null;
   }
   return NotesListProposal(h, {
+    // The stage the proposal opens in, holding the shape of its header until the chunk loads.
     fallback: (result) =>
-      h.p
-        .attr('role', 'status')
-        .children(
-          result._tag === 'Failure'
-            ? 'Could not load the proposal. Reload the page to try again.'
-            : 'Loading proposal…',
-        ),
+      h.main.class(stylex.props(styles.stage).className).children(
+        result._tag === 'Failure'
+          ? Alert(h, {
+              variant: 'destructive',
+              icon: CircleAlert,
+              title: 'Could not load the proposal',
+              description: 'Reload the page to try again.',
+            })
+          : h.div
+              .attr('role', 'status')
+              .attr('aria-label', 'Loading proposal')
+              .class('flex max-w-xl flex-col gap-3')
+              .children(
+                Skeleton(h, { className: 'h-7 w-80' }),
+                Skeleton(h, { className: 'h-5 w-full' }),
+                Skeleton(h, { className: 'h-5 w-2/3' }),
+              ),
+      ),
   });
 }
 

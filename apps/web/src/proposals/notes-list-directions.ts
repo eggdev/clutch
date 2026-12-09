@@ -38,7 +38,7 @@ import {
 
 const newSpace = (h: ProposalH, className?: string) =>
   Button(h, {
-    label: 'New space',
+    label: 'Create space',
     variant: 'ghost',
     size: 'sm',
     icon: Plus,
@@ -78,7 +78,7 @@ function rail(h: ProposalH, here: Space) {
     );
 }
 
-/** Below 36rem of width, a grouped select and "New space" take the rail's place. */
+/** Below 36rem of width, a grouped select and "Create space" take the rail's place. */
 function phoneSpaces(h: ProposalH, here: Space, id: string) {
   return h.div.class('flex items-end gap-2 @xl:hidden').children(
     h.div.class('flex min-w-0 flex-1 flex-col gap-1.5').children(
@@ -165,7 +165,7 @@ function spaceSwitcher(h: ProposalH, here: Space = current) {
       ),
       menuSeparator(),
       menuItem({ value: 'browse', onSelect: () => press }, 'Browse other spaces'),
-      menuItem({ value: 'new', onSelect: () => press }, 'New space'),
+      menuItem({ value: 'new', onSelect: () => press }, 'Create space'),
       // Leave comes last and set apart, for any space but General.
       ...(here.member && canLeave(here)
         ? [
@@ -199,7 +199,12 @@ function browse(h: ProposalH, none: boolean) {
         icon: Icon(h, { icon: Hash, size: 24 }),
         title: 'You are in every space',
         description: 'A new space starts with no notes, and anyone in the workspace can join it.',
-        action: Button(h, { label: 'New space', variant: 'primary', size: 'sm', onPress: press }),
+        action: Button(h, {
+          label: 'Create space',
+          variant: 'primary',
+          size: 'sm',
+          onPress: press,
+        }),
       })
     : ItemList(h, { className: '-mx-4' }).children(
         others.map((candidate) =>
@@ -237,9 +242,10 @@ function openNote(h: ProposalH, width: Width) {
       }),
     ),
     Separator(h),
+    // It opens the AlertDialog that confirms, so the opener is ghost and the confirm is destructive.
     Button(h, {
       label: 'Delete note',
-      variant: 'destructive',
+      variant: 'ghost',
       size: 'sm',
       className: 'self-start',
       onPress: press,

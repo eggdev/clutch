@@ -40,7 +40,7 @@ In `apps/` and `features/`, pass `variant` on every `Button`.
 | ------------- | ------------------------------------------------------------------------ | ----------------------------------------- |
 | `primary`     | The one main action of the view. At most one is visible.                 | "Add", "Sign in", "Go home"               |
 | `destructive` | An action that deletes, revokes or cannot be undone, in its confirm step | "Delete space" in an `AlertDialog`        |
-| `secondary`   | A standard action that is not the main one                               | "New space", "Join", "Sign out"           |
+| `secondary`   | A standard action that is not the main one                               | "Create space", "Join", "Sign out"        |
 | `outline`     | A low-emphasis action on a card or a filter bar                          | "Export" beside a table                   |
 | `ghost`       | Quiet chrome: a row action, Cancel, a header action                      | "Cancel", "Delete" in a note row, "Leave" |
 | `link`        | An action that reads as text, never a route change                       | "Sign up" under the sign-in form          |

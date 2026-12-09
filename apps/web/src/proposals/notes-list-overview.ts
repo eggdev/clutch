@@ -103,7 +103,7 @@ function overview(h: ProposalH, frame: 'list' | 'loading' | 'error') {
       h,
       title(h, 'Spaces'),
       Button(h, {
-        label: 'New space',
+        label: 'Create space',
         variant: 'primary',
         size: 'sm',
         icon: Plus,

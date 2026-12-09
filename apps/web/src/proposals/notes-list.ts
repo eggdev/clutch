@@ -180,20 +180,21 @@ const Frame = Html.component({
   },
 });
 
+/** A frame keeps its width. In a narrower window it scrolls inside its border, not the page. */
 function frameView(h: ProposalH, direction: string, [label, width, frame]: FrameSpec) {
   const key = `${direction}-${width}-${frame}`;
   return h.figure
     .key(key)
-    .class(
-      width === 'phone'
-        ? 'flex w-97.5 shrink-0 flex-col gap-2'
-        : 'flex w-256 shrink-0 flex-col gap-2',
-    )
+    .class('flex max-w-full shrink-0 flex-col gap-2')
     .children(
       h.figcaption.class('text-caption text-fg-muted').children(label),
       h.div
-        .class('overflow-hidden rounded-surface border border-line')
-        .children(Frame(h, { key, props: { direction, width, frame } })),
+        .class('overflow-x-auto rounded-surface border border-line')
+        .children(
+          h.div
+            .class(width === 'phone' ? 'w-97.5' : 'w-256')
+            .children(Frame(h, { key, props: { direction, width, frame } })),
+        ),
     );
 }
 
