@@ -1,7 +1,8 @@
 # Static analysis (SAST) on each push to main, through local CI, after the merge.
 # One `sast` job picks the engine and scans, so a private repository pays for
 # one runner. The Sprig promoter reads its status with the other checks of main,
-# and reverts a change that turns it red. See https://github.com/eggdev/clutch/blob/main/docs/contributing/capabilities/codeql-sast.md.
+# and reverts a change that turns it red. On a pull request the job skips itself,
+# so the PR waits only for validate and its agent review. See https://github.com/eggdev/clutch/blob/main/docs/contributing/capabilities/codeql-sast.md.
 #
 # `sast` in clutch.yaml picks the engine: auto (the default), codeql or semgrep.
 # Under auto, where GitHub code scanning takes results (a public repository, or
@@ -15,6 +16,7 @@ name: SAST
 on:
   push:
     branches: [main]
+  pull_request:
 
 permissions:
   contents: read
@@ -26,6 +28,7 @@ concurrency:
 
 jobs:
   sast:
+    if: github.event_name == 'push'
     runs-on: ubuntu-26.04
     timeout-minutes: 25
     permissions:
