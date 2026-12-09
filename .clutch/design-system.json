@@ -2109,7 +2109,7 @@
     "@repo/design-system/ui/native/stat-card": {
       "module": "packages/design-system/ui/stat-card",
       "host": "native",
-      "components": { "StatCard": [] }
+      "components": { "StatCard": [{ "prop": "status", "values": ["ready", "loading"] }] }
     },
     "@repo/design-system/ui/native/stat-flow-chart": {
       "module": "packages/design-system/ui/stat-flow-chart",
@@ -4519,7 +4519,7 @@
     "@repo/design-system/ui/web/stat-card": {
       "module": "packages/design-system/ui/stat-card",
       "host": "web",
-      "components": { "StatCard": [] }
+      "components": { "StatCard": [{ "prop": "status", "values": ["ready", "loading"] }] }
     },
     "@repo/design-system/ui/web/stat-flow-chart": {
       "module": "packages/design-system/ui/stat-flow-chart",
@@ -4843,11 +4843,15 @@
         "replaces": ["button"]
       }
     ],
+    "packages/design-system/ui/code-block": [{ "component": "CodeBlock", "instead": [] }],
+    "packages/design-system/ui/code-tabs": [{ "component": "CodeTabs", "instead": [] }],
     "packages/design-system/ui/input-otp": [{ "component": "InputOTP", "instead": [] }],
     "packages/design-system/ui/kanban": [{ "component": "Kanban", "instead": [] }],
     "packages/design-system/ui/skeleton": [
       { "component": "Skeleton", "instead": ["Button"], "allowedClasses": ["h-*", "size-*"] }
     ],
+    "packages/design-system/ui/stat-card": [{ "component": "StatCard", "instead": [] }],
+    "packages/design-system/ui/steps": [{ "component": "Steps", "instead": [] }],
     "packages/design-system/ui/text-area": [
       {
         "component": "TextArea",
@@ -4855,6 +4859,7 @@
         "replaces": ["textarea"]
       }
     ],
-    "packages/design-system/ui/textarea": [{ "component": "Textarea", "instead": ["TextArea"] }]
+    "packages/design-system/ui/textarea": [{ "component": "Textarea", "instead": ["TextArea"] }],
+    "packages/design-system/ui/timeline": [{ "component": "Timeline", "instead": [] }]
   }
 }

@@ -41,6 +41,7 @@ export const statCard = stylex.create({
   change: {
     display: 'inline-flex',
     alignItems: 'center',
+    gap: space[1],
     borderRadius: 'var(--radius-pill)',
     paddingBlock: 'calc(var(--spacing) * 0.5)',
     paddingInline: 'calc(var(--spacing) * 1.5)',
@@ -53,6 +54,12 @@ export const statCard = stylex.create({
   down: { backgroundColor: 'var(--trend-down-tint)', color: color.errorFg },
   neutral: { backgroundColor: color.press, color: color.fgMuted },
   description: { color: color.fgMuted, fontSize: space[3], lineHeight: space[4] },
+  valueSkeleton: {
+    width: space[16],
+    height: space[8],
+    borderRadius: radius.control,
+    backgroundColor: color.panelTint,
+  },
 });
 
 /** Native overrides read by the style generator. @public */

@@ -766,12 +766,6 @@
     "packages/design-system/ui/web/choropleth-chart.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/choropleth-chart.meta.ts": 1 }
     },
-    "packages/design-system/ui/web/code-block.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/code-block.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/code-tabs.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/code-tabs.meta.ts": 1 }
-    },
     "packages/design-system/ui/web/collapsible.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/collapsible.meta.ts": 1 }
     },
@@ -4371,17 +4365,11 @@
     "packages/design-system/ui/web/spinner.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/spinner.meta.ts": 1 }
     },
-    "packages/design-system/ui/web/stat-card.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/stat-card.meta.ts": 1 }
-    },
     "packages/design-system/ui/web/stat-flow-chart.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/stat-flow-chart.meta.ts": 1 }
     },
     "packages/design-system/ui/web/status-indicator.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/status-indicator.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/steps.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/steps.meta.ts": 1 }
     },
     "packages/design-system/ui/web/streaming-code.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/streaming-code.meta.ts": 1 }
@@ -4451,9 +4439,6 @@
     },
     "packages/design-system/ui/web/time-picker.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/time-picker.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/timeline.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/timeline.meta.ts": 1 }
     },
     "packages/design-system/ui/web/toast.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/toast.meta.ts": 1 }
