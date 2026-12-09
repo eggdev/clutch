@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.22.1 (2026-12-09)
+
+### Fixes and maintenance
+
+- fix(ui): compose product screens from the design system
+
+## 2.22.0 (2026-12-09)
+
+### Features
+
+- feat(design): a fixtures section that only samples load (CL-1152)
+
 ## 2.21.0 (2026-12-09)
 
 ### Features

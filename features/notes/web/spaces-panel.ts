@@ -9,8 +9,7 @@ import { SpaceRow } from '@features/notes/web/space-row';
 import { generalSpaceId, maxSpaceNameLength } from '@repo/access/contract/access';
 import { Button } from '@repo/design-system/ui/web/button';
 import { Card } from '@repo/design-system/ui/web/card';
-import { List, ListItem } from '@repo/design-system/ui/web/list';
-import { Text } from '@repo/design-system/ui/web/text';
+import { SidebarGroup, SidebarGroupLabel, SidebarItem } from '@repo/design-system/ui/web/sidebar';
 import { TextField } from '@repo/design-system/ui/web/text-field';
 import { AsyncResult } from 'effect/reactivity';
 import { Component } from 'effect/ui';
@@ -23,15 +22,12 @@ export const SpacesPanel = Html.component(spacesDefinition)
       const pending =
         h.isRunning(CreateSpace) ||
         (AsyncResult.isSuccess(h.queries.pending) && h.queries.pending.value);
-      const isGeneral = h.props.spaceId === generalSpaceId;
-      return h.section
+      return h.nav
         .attr('aria-label', 'Spaces')
         .class('flex flex-col gap-3')
         .children(
-          h.div.class('flex items-center justify-between gap-2 px-1').children(
-            h.h2
-              .class('text-caption font-medium tracking-sidebar-label text-group-label uppercase')
-              .children('Spaces'),
+          h.div.class('flex items-center justify-between gap-2').children(
+            SidebarGroupLabel(h).children('Spaces'),
             !model.naming &&
               Button(h, {
                 label: pending ? 'Creating…' : 'New space',
@@ -41,40 +37,33 @@ export const SpacesPanel = Html.component(spacesDefinition)
                 onPress: SpacesMessage.ClickedNewSpace(),
               }),
           ),
-          List(h)
-            .attr('aria-label', 'Spaces')
+          SidebarGroup(h)
+            .attr('role', 'list')
             .children(
-              ListItem(h)
-                .class(
-                  isGeneral
-                    ? 'flex-wrap gap-y-2 bg-press py-2'
-                    : 'flex-wrap gap-y-2 py-2 hover:bg-hover',
-                )
+              h.div
+                .attr('role', 'listitem')
+                .class('flex pointer-coarse:min-h-11')
                 .children(
-                  Text(h)
-                    .class(
-                      isGeneral
-                        ? 'min-w-0 grow basis-28 font-medium text-accent-text'
-                        : 'min-w-0 grow basis-28 text-fg',
-                    )
-                    .children('General'),
-                  Button(h, {
-                    label: 'Open',
-                    variant: 'ghost',
-                    size: 'sm',
-                    disabled: isGeneral,
-                    onPress: SpacesMessage.ClickedOpen({ spaceId: generalSpaceId }),
+                  SidebarItem(h, {
+                    label: 'General',
+                    active: h.props.spaceId === generalSpaceId,
+                    className: 'flex-1',
+                    onPress: SpacesMessage.ClickedOpen({
+                      spaceId: generalSpaceId,
+                    }),
                   }),
                 ),
               AsyncResult.isSuccess(h.queries.spaces) &&
                 h.queries.spaces.value.map((id) =>
-                  SpaceRow(h, { key: id, props: { id, current: id === h.props.spaceId } }),
+                  SpaceRow(h, {
+                    key: id,
+                    props: { id, current: id === h.props.spaceId },
+                  }),
                 ),
             ),
           model.naming &&
-            Card(h, { size: 'sm' })
-              .class('flex flex-col gap-3')
-              .children(
+            Card(h, { size: 'sm' }).children(
+              h.div.class('flex flex-col gap-3').children(
                 TextField(h, {
                   label: 'Space name',
                   value: model.name,
@@ -104,6 +93,7 @@ export const SpacesPanel = Html.component(spacesDefinition)
                   }),
                 ),
               ),
+            ),
         );
     },
   })

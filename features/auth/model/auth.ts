@@ -1,7 +1,6 @@
-import { OpenAuth } from '@features/auth/gate';
 import type { Update } from '@repo/application/ui/update';
 import { AuthClient } from '@repo/identity/ui/auth';
-import { Effect, Layer, Option, Schema } from 'effect';
+import { Effect, Option, Schema } from 'effect';
 import { Command, Component, UiSchema } from 'effect/ui';
 
 export const AuthMode = Schema.Literals(['sign-in', 'sign-up']);
@@ -13,7 +12,6 @@ export const AuthMessage = UiSchema.TaggedEnum({
   TypedPassword: { value: Schema.String },
   Submitted: {},
   ClickedSignOut: {},
-  ClickedSwitch: {},
   LoadedSession: { email: Schema.NullOr(Schema.String) },
   AuthSucceeded: { email: Schema.String },
   AuthFailed: { message: Schema.String },
@@ -85,7 +83,7 @@ class RunAuthAction extends Command.Service<RunAuthAction>()('auth/RunAuthAction
   );
 }
 
-export const AuthCommandsLayer = Layer.mergeAll(RunAuthAction.layer, OpenAuth.layer);
+export const AuthCommandsLayer = RunAuthAction.layer;
 
 export const authScreenDefinition = {
   name: 'AuthScreen',
@@ -157,8 +155,6 @@ export const authScreenLogic = {
       $.evolve({ busy: true, error: null }).run(
         RunAuthAction.make({ action: { kind: 'sign-out' } }),
       ),
-    ClickedSwitch: ($: Update<typeof AuthDef>) =>
-      $.run(OpenAuth.make({ mode: $.props.mode === 'sign-up' ? 'sign-in' : 'sign-up' })),
     LoadedSession: (
       $: Update<typeof AuthDef>,
       { email }: typeof AuthMessage.cases.LoadedSession.Type,
