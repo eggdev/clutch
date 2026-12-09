@@ -2336,7 +2336,22 @@
     "@repo/design-system/ui/native/toaster": {
       "module": "packages/design-system/ui/toaster",
       "host": "native",
-      "components": { "Toaster": [] }
+      "components": {
+        "Toaster": [
+          {
+            "prop": "position",
+            "values": [
+              "top-left",
+              "top-center",
+              "top-right",
+              "bottom-left",
+              "bottom-center",
+              "bottom-right"
+            ]
+          },
+          { "prop": "expand", "values": [] }
+        ]
+      }
     },
     "@repo/design-system/ui/native/toggle": {
       "module": "packages/design-system/ui/toggle",
@@ -4736,7 +4751,22 @@
     "@repo/design-system/ui/web/toaster": {
       "module": "packages/design-system/ui/toaster",
       "host": "web",
-      "components": { "Toaster": [] }
+      "components": {
+        "Toaster": [
+          {
+            "prop": "position",
+            "values": [
+              "top-left",
+              "top-center",
+              "top-right",
+              "bottom-left",
+              "bottom-center",
+              "bottom-right"
+            ]
+          },
+          { "prop": "expand", "values": [] }
+        ]
+      }
     },
     "@repo/design-system/ui/web/toggle": {
       "module": "packages/design-system/ui/toggle",
@@ -4836,6 +4866,14 @@
     "packages/design-system/ui/kanban": [{ "component": "Kanban", "instead": [] }],
     "packages/design-system/ui/skeleton": [
       { "component": "Skeleton", "instead": ["Button"], "allowedClasses": ["h-*", "size-*"] }
-    ]
+    ],
+    "packages/design-system/ui/sonner": [
+      {
+        "component": "Sonner",
+        "instead": ["Toaster and toast.success, toast.error or toast.promise"]
+      }
+    ],
+    "packages/design-system/ui/toast": [{ "component": "Toast", "instead": [] }],
+    "packages/design-system/ui/toaster": [{ "component": "Toaster", "instead": [] }]
   }
 }

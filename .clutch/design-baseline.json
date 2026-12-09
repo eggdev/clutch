@@ -3981,9 +3981,6 @@
       "design-system/missing-meta": { "packages/design-system/ui/slider.meta.ts": 1 },
       "repo-classes/known-tokens": { "bg-secondary": 1 }
     },
-    "packages/design-system/ui/web/sonner.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/sonner.meta.ts": 1 }
-    },
     "packages/design-system/ui/web/sparkline-chart.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/sparkline-chart.meta.ts": 1 }
     },
@@ -4079,12 +4076,6 @@
     },
     "packages/design-system/ui/web/timeline.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/timeline.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/toast.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/toast.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/toaster.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/toaster.meta.ts": 1 }
     },
     "packages/design-system/ui/web/toggle-group.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/toggle-group.meta.ts": 1 }

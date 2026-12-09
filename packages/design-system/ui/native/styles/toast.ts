@@ -86,4 +86,22 @@ export const toast = (t: NativePalette) =>
       text: { color: t.fgMuted },
     },
     closeDestructive: { view: {}, text: { color: t.onAccent } },
+    icon: {
+      view: { alignItems: 'center', justifyContent: 'center', flexDirection: 'row' },
+      text: {},
+    },
+    success: { view: {}, text: { color: t.successFg } },
+    info: { view: {}, text: { color: t.infoFg } },
+    warning: { view: {}, text: { color: t.warningFg } },
+    error: { view: {}, text: { color: t.errorFg } },
+    loading: { view: {}, text: { color: t.fgMuted } },
+    lead: {
+      view: {
+        flexDirection: 'row',
+        alignItems: 'flex-start',
+        gap: nativeMetrics.spacing * 3,
+        minWidth: 0,
+      },
+      text: {},
+    },
   }) as const;

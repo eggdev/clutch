@@ -95,8 +95,9 @@ test('native toast demo buttons each raise their kind of toast', async () => {
       yield* shows('Open');
       yield* play.fire(button('Background'), 'press');
       yield* shows('Background toast');
-      expect(play.root.all(frame).length).toBe(1);
-      expect(play.root.get(frame).props?.['accessibilityLiveRegion']).toBe('polite');
+      const frames = play.root.all(frame);
+      expect(frames.length).toBe(3);
+      expect(frames[0]?.props?.['accessibilityLiveRegion']).toBe('polite');
     }),
   );
 });
@@ -328,6 +329,25 @@ test('native sonner follows a swipe, dismisses it past the threshold and settles
       yield* play.fire(card, 'panEnd', { dx: 80, dy: 0, vx: 0.01, vy: 0 });
       yield* TestClock.adjust('1 second');
       expect(play.root.all(card).length).toBe(0);
+    }),
+  );
+});
+
+test('native toast tones draw their icon, hidden from the screen reader, beside the text', async () => {
+  await run(
+    Effect.gen(function* () {
+      const play = yield* Play.make(ToastRoot, {});
+      yield* TestHost.settle;
+      yield* play.fire(button('Success'), 'press');
+      yield* play.expect(Locator.text('Draft saved')).toExist();
+      yield* play.fire(button('Error'), 'press');
+      yield* play.expect(Locator.text('Upload failed')).toExist();
+      const icons = Locator.elements(play.root.container).filter(
+        (node) =>
+          node.props?.['importantForAccessibility'] === 'no-hide-descendants' &&
+          node.props?.['accessibilityElementsHidden'] === true,
+      );
+      expect(icons.length).toBeGreaterThanOrEqual(2);
     }),
   );
 });

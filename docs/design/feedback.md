@@ -101,6 +101,9 @@ Use a toast to confirm an action whose result is not on screen, such as "Note mo
 Never put an error that needs action in a toast. Because: it disappears before the user acts.
 
 The product toast is `Toast`. Raise one with `toast({ title, description })` from `@repo/design-system/ui/toast-store`.
+For a result, raise a tone: `toast.success`, `toast.info`, `toast.warning`, `toast.error` or `toast.loading`. Each draws its icon before the text, and an error is announced at once.
+For a write that takes a moment, `toast.promise(task, { loading, success, error })` shows the loading toast and turns it into the success or the error toast when the task settles.
+`Toaster(h, { position, visibleToasts, expand })` places the stack. `visibleToasts` defaults to 1. Above 1 on web, the older toasts stack behind the newest one and spread out while the pointer or focus is on them, unless `expand: true` keeps them in a list.
 `Toaster(h)` draws the queued toasts. No toaster is mounted yet, so the first feature that raises a toast mounts `Toaster(h)` once in `apps/web/src/app.ts`.
 `Sonner` and its `sonner-store` stay in the system, but product code never uses them. Because: one product has one toast style.
 

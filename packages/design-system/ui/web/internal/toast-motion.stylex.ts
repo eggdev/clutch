@@ -105,6 +105,66 @@ export const toastWeb = stylex.create({
   closeDestructive: {
     color: { default: null, ':hover': { default: null, [hover]: 'var(--on-accent)' } },
   },
+  /**
+   * An explicit `position`, from a tablet up. A phone keeps the full-width
+   * stack at the top, inside the safe area, as Sonner does.
+   */
+  'top-left': {
+    top: { default: null, [tablet]: 0 },
+    bottom: { default: null, [tablet]: 'auto' },
+    left: { default: null, [tablet]: 0 },
+    right: { default: null, [tablet]: 'auto' },
+    flexDirection: { default: null, [tablet]: 'column' },
+  },
+  'top-center': {
+    top: { default: null, [tablet]: 0 },
+    bottom: { default: null, [tablet]: 'auto' },
+    left: { default: null, [tablet]: 0 },
+    right: { default: null, [tablet]: 0 },
+    marginInline: { default: null, [tablet]: 'auto' },
+    flexDirection: { default: null, [tablet]: 'column' },
+  },
+  'top-right': {
+    top: { default: null, [tablet]: 0 },
+    bottom: { default: null, [tablet]: 'auto' },
+    left: { default: null, [tablet]: 'auto' },
+    right: { default: null, [tablet]: 0 },
+    flexDirection: { default: null, [tablet]: 'column' },
+  },
+  'bottom-left': {
+    top: { default: null, [tablet]: 'auto' },
+    bottom: { default: null, [tablet]: 0 },
+    left: { default: null, [tablet]: 0 },
+    right: { default: null, [tablet]: 'auto' },
+    flexDirection: { default: null, [tablet]: 'column-reverse' },
+  },
+  'bottom-center': {
+    top: { default: null, [tablet]: 'auto' },
+    bottom: { default: null, [tablet]: 0 },
+    left: { default: null, [tablet]: 0 },
+    right: { default: null, [tablet]: 0 },
+    marginInline: { default: null, [tablet]: 'auto' },
+    flexDirection: { default: null, [tablet]: 'column-reverse' },
+  },
+  'bottom-right': {
+    top: { default: null, [tablet]: 'auto' },
+    bottom: { default: null, [tablet]: 0 },
+    left: { default: null, [tablet]: 'auto' },
+    right: { default: null, [tablet]: 0 },
+    flexDirection: { default: null, [tablet]: 'column-reverse' },
+  },
+  /** A collapsed stack: every toast in one grid cell, the newest in front. */
+  stacked: { display: 'grid', alignItems: 'end' },
+  stackedTop: { alignItems: 'start' },
+  inStack: { gridArea: '1 / 1' },
+  front: { zIndex: 3 },
+  /** The toasts behind the newest peek out by 10px each and shrink by 5%. */
+  behind1: { zIndex: 2, transform: 'translateY(calc(var(--spacing) * -2.5)) scale(0.95)' },
+  behind2: { zIndex: 1, transform: 'translateY(calc(var(--spacing) * -5)) scale(0.9)' },
+  behind1Top: { transform: 'translateY(calc(var(--spacing) * 2.5)) scale(0.95)' },
+  behind2Top: { transform: 'translateY(calc(var(--spacing) * 5)) scale(0.9)' },
+  /** A toast behind the newest hides its text, so the stack reads as one card. */
+  muted: { opacity: { default: 0.6, [reduced]: 1 } },
   hidden: {
     position: 'fixed',
     border: 0,

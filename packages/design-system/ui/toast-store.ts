@@ -1,5 +1,10 @@
 import { makeToastBus } from '@repo/design-system/ui/toast-bus';
-import type { ToastInput, ToasterToast } from '@repo/design-system/ui/toast-options';
+import type {
+  ToastInput,
+  ToastPromiseInput,
+  ToasterToast,
+  ToastTone,
+} from '@repo/design-system/ui/toast-options';
 
 /** What the store tells each Toaster: a toast to add or update, or a dismissal. */
 export type ToastEvent =
@@ -23,7 +28,7 @@ export const dismissToast = (id?: string) => {
  * shadcn's `toast`: show a toast, and get back its `id`, a `dismiss` and an
  * `update`. The state of the toasts lives in the Toaster; this only tells it.
  */
-export function toast<H = never, P = never>(props: ToastInput<H, P>) {
+function show<H = never, P = never>(props: ToastInput<H, P>) {
   const id = nextId();
   const dismiss = () => dismissToast(id);
   const update = (next: Partial<ToastInput<H, P>>) =>
@@ -43,6 +48,55 @@ export function toast<H = never, P = never>(props: ToastInput<H, P>) {
   });
   return { id, dismiss, update };
 }
+
+/** A toast of one tone, as Sonner's `toast.success(...)` and the others raise it. */
+const toned =
+  (tone: ToastTone) =>
+  <H = never, P = never>(props: ToastInput<H, P>) =>
+    show<H, P>({ ...props, tone, ...(tone === 'loading' ? { duration: Infinity } : {}) });
+
+/** Turns the loading toast into the success or the error toast once the task settles. */
+async function settleToast<T, H, P>(
+  task: Promise<T>,
+  messages: ToastPromiseInput<T, H, P>,
+  shown: ReturnType<typeof show<H, P>>,
+) {
+  const settle = (tone: ToastTone, next: ToastInput<H, P>) =>
+    shown.update({ duration: undefined, ...next, tone });
+  try {
+    const value = await task;
+    settle(
+      'success',
+      typeof messages.success === 'function' ? messages.success(value) : messages.success,
+    );
+  } catch (error: unknown) {
+    settle('error', typeof messages.error === 'function' ? messages.error(error) : messages.error);
+  }
+}
+
+/**
+ * A loading toast that becomes the success or the error toast once the
+ * promise settles, as Sonner's `toast.promise`. It hands back the task, and
+ * `settled`, which resolves once the toast shows the result.
+ */
+function promise<T, H = never, P = never>(task: Promise<T>, messages: ToastPromiseInput<T, H, P>) {
+  const shown = toned('loading')<H, P>(messages.loading);
+  return { ...shown, result: task, settled: settleToast(task, messages, shown) };
+}
+
+/**
+ * shadcn's `toast`, with Sonner's tones: `toast(input)`, `toast.success`,
+ * `toast.info`, `toast.warning`, `toast.error`, `toast.loading` and
+ * `toast.promise`. Each returns the toast's `id`, a `dismiss` and an `update`.
+ */
+export const toast = Object.assign(show, {
+  success: toned('success'),
+  info: toned('info'),
+  warning: toned('warning'),
+  error: toned('error'),
+  loading: toned('loading'),
+  promise,
+});
 
 /** shadcn's `useToast()`: `toast` and `dismiss`. The toasts themselves are the Toaster's. */
 export const useToast = () => ({ toast, dismiss: dismissToast });

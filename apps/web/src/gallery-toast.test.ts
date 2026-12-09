@@ -61,7 +61,6 @@ test('web toast demo buttons each raise their kind of toast', async () => {
       expect(text()).toContain('Friday, February 10, 2023 at 5:57 PM');
       yield* play.click(button('Destructive'));
       expect(text()).toContain('Uh oh! Something went wrong.');
-      expect(text()).not.toContain('Scheduled: Catch up');
       yield* play.click(button('With action'));
       expect(text()).toContain('Undo available');
       expect(play.root.get(button('Undo')).attrs?.['data-radix-toast-announce-alt']).toBe(
@@ -69,7 +68,7 @@ test('web toast demo buttons each raise their kind of toast', async () => {
       );
       yield* play.click(button('Title only'));
       expect(text()).toContain('Title only');
-      expect(text()).not.toContain('Undo available');
+      expect(text()).not.toContain('Scheduled: Catch up');
       yield* play.click(button('Rich content'));
       expect(text()).toContain('Build');
       expect(text()).toContain('v2.4.1');
@@ -84,20 +83,23 @@ test('web toast demo buttons each raise their kind of toast', async () => {
   );
 });
 
-test('web toast keeps one toast, closes on its close button and leaves after its exit', async () => {
+test('web toast closes on its close button, leaves after its exit and keeps the newest three', async () => {
   await run(
     Effect.gen(function* () {
       const play = yield* HtmlPlay.make(demo('toast'), {});
       yield* play.click(button('Show toast'));
       expect(play.root.all(item).length).toBe(1);
       expect(play.root.get(item).attrs?.['data-state']).toBe('open');
-      yield* play.click(button('Title only'));
-      expect(play.root.all(item).length).toBe(1);
-      expect(play.root.text()).not.toContain('Scheduled: Catch up');
       yield* play.click(button('Close'));
       expect(play.root.get(item).attrs?.['data-state']).toBe('closed');
       yield* play.mounted(toastMount, { _tag: 'ExitEnded' });
       expect(play.root.all(item).length).toBe(0);
+      for (const name of ['Show toast', 'Title only', 'Destructive', 'With action']) {
+        yield* play.click(button(name));
+      }
+      expect(play.root.all(item).length).toBe(3);
+      expect(play.root.text()).not.toContain('Scheduled: Catch up');
+      expect(play.root.text()).toContain('Undo available');
     }),
   );
 });
@@ -279,6 +281,54 @@ test('web sonner close button dismisses its toast', async () => {
       expect(play.root.get(card).attrs?.['data-removed']).toBe('false');
       yield* play.click(button('Close toast'));
       expect(play.root.get(card).attrs?.['data-removed']).toBe('true');
+    }),
+  );
+});
+
+test('web toast tones draw their icon, and a promise toast settles into its success', async () => {
+  await run(
+    Effect.gen(function* () {
+      const play = yield* HtmlPlay.make(demo('toast'), {});
+      yield* play.click(button('Success'));
+      expect(play.root.text()).toContain('Draft saved');
+      yield* play.click(button('Error'));
+      expect(play.root.text()).toContain('Upload failed');
+      const icons = () =>
+        play.root.all(Locator.and(Locator.tag('span'), Locator.attr('aria-hidden', 'true')));
+      expect(icons().length).toBeGreaterThanOrEqual(2);
+      const { promise: upload, resolve: finish } = Promise.withResolvers<string>();
+      const raised = raise.promise(upload, {
+        loading: { title: 'Uploading notes.csv' },
+        success: (name) => ({ title: `${name} uploaded` }),
+        error: { title: 'Upload stopped' },
+      });
+      yield* TestHost.settle;
+      expect(play.root.text()).toContain('Uploading notes.csv');
+      finish('notes.csv');
+      yield* Effect.promise(() => raised.settled);
+      yield* TestHost.settle;
+      expect(play.root.text()).toContain('notes.csv uploaded');
+      expect(play.root.text()).not.toContain('Uploading notes.csv');
+    }),
+  );
+});
+
+test('web toaster stacks the older toasts behind the newest until the pointer comes onto them', async () => {
+  await run(
+    Effect.gen(function* () {
+      const play = yield* HtmlPlay.make(demo('toast'), {});
+      for (const name of ['Show toast', 'Title only', 'Destructive']) {
+        yield* play.click(button(name));
+      }
+      const classes = () => play.root.all(item).map((node) => node.attrs?.['class'] ?? '');
+      const stacked = classes();
+      expect(stacked.length).toBe(3);
+      expect(new Set(stacked).size).toBe(3);
+      yield* play.fire(HtmlLocator.role('region'), 'pointerenter');
+      const spread = classes();
+      expect(spread[1]).not.toBe(stacked[1]);
+      yield* play.fire(HtmlLocator.role('region'), 'pointerleave');
+      expect(classes()[1]).toBe(stacked[1]);
     }),
   );
 });
