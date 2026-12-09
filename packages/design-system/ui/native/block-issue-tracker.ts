@@ -96,16 +96,25 @@ export function BlockIssueTracker<M>(h: ThemedH<M>, options: BlockIssueTrackerOp
         ? l.unassigned
         : fillLabel(l.assignee, { name: issue.assignee.name });
     const children = [
-      h.view.style({ width: 72, flexDirection: 'row', alignItems: 'center', gap: sp * 2 }).children(
-        Icon(h, {
-          icon: ISSUE_PRIORITY_ICON[issue.priority],
-          size: 14,
-          color: dotColor[issue.priority],
-        }),
-        h.text
-          .style({ ...caption, fontFamily: nativeMetrics.monoFamily, color: theme.fgMuted })
-          .children(issue.id),
-      ),
+      h.view
+        .style({
+          minWidth: 72,
+          flexShrink: 0,
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: sp * 2,
+        })
+        .children(
+          Icon(h, {
+            icon: ISSUE_PRIORITY_ICON[issue.priority],
+            size: 14,
+            color: dotColor[issue.priority],
+          }),
+          h.text
+            .prop('numberOfLines', 1)
+            .style({ ...caption, fontFamily: nativeMetrics.monoFamily, color: theme.fgMuted })
+            .children(issue.id),
+        ),
       h.text
         .style({
           ...caption,
