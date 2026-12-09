@@ -4,7 +4,6 @@ import path from 'node:path';
 import { quarantined, registryFile } from '@tools/flaky';
 import type { FlakyTest } from '@tools/flaky';
 import { testCases } from '@tools/junit';
-import { Option } from 'effect';
 
 /**
  * The nightly flake hunt. A T3 scheduled task runs the tests
@@ -105,6 +104,12 @@ export function issueBody(flake: Tally, runUrl: string): string {
   ].join('\n');
 }
 
+/** The id and file that `clutch issues new` prints, such as `CL-9000  .clutch/issues/CL-9000.md`. */
+export function createdIssue(out: string): { id: string; file: string } | null {
+  const match = /(CL-\d{3,}[a-z]?)\s+(\S+\.md)/u.exec(out);
+  return match?.[1] && match[2] ? { id: match[1], file: match[2] } : null;
+}
+
 /** Files one issue through the project's own `clutch issues new`, and returns its id. */
 function fileIssue(root: string, flake: Tally, phase: string, runUrl: string): string {
   const run = Bun.spawnSync(
@@ -112,17 +117,14 @@ function fileIssue(root: string, flake: Tally, phase: string, runUrl: string): s
     { cwd: root, stdout: 'pipe', stderr: 'inherit' },
   );
   const out = run.stdout.toString();
-  const match = /(CL-\d{3}[a-z]?)\s+(\S+\.md)/u.exec(out);
-  if (run.exitCode !== 0 || !match) {
+  const created = createdIssue(out);
+  if (run.exitCode !== 0 || !created) {
     throw new Error(`clutch issues new failed: ${out}`);
   }
-  const file = path.join(
-    root,
-    Option.getOrThrow(Option.fromUndefinedOr(match[2])).replace(/\.$/u, ''),
-  );
+  const file = path.join(root, created.file);
   const text = readFileSync(file, 'utf-8');
   writeFileSync(file, `${text.slice(0, text.indexOf('## Goal'))}${issueBody(flake, runUrl)}`);
-  return Option.getOrThrow(Option.fromUndefinedOr(match[1]));
+  return created.id;
 }
 
 if (import.meta.main) {

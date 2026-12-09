@@ -4861,6 +4861,7 @@
     "packages/design-system/ui/command-search": [{ "component": "CommandSearch", "instead": [] }],
     "packages/design-system/ui/context-menu": [{ "component": "ContextMenu", "instead": [] }],
     "packages/design-system/ui/copy-button": [{ "component": "CopyButton", "instead": [] }],
+    "packages/design-system/ui/dialog": [{ "component": "Dialog", "instead": [] }],
     "packages/design-system/ui/drawer": [{ "component": "Drawer", "instead": [] }],
     "packages/design-system/ui/dropdown-menu": [{ "component": "DropdownMenu", "instead": [] }],
     "packages/design-system/ui/field": [{ "component": "Field", "instead": [] }],
@@ -4907,6 +4908,7 @@
     "packages/design-system/ui/number-input": [{ "component": "NumberInput", "instead": [] }],
     "packages/design-system/ui/password-input": [{ "component": "PasswordInput", "instead": [] }],
     "packages/design-system/ui/phone-input": [{ "component": "PhoneInput", "instead": [] }],
+    "packages/design-system/ui/popover": [{ "component": "Popover", "instead": [] }],
     "packages/design-system/ui/progress": [
       { "component": "Progress", "instead": [], "replaces": ["progress"] }
     ],

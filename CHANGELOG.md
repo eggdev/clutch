@@ -1,5 +1,29 @@
 # Changelog
 
+## 2.26.1 (2026-12-09)
+
+### Fixes and maintenance
+
+- refactor(design-system): env and webhook boxes move onto TextArea
+
+## 2.26.0 (2026-12-09)
+
+### Features
+
+- feat(design-system): fold the ix modal, popover, accordion and button
+
+## 2.25.2 (2026-12-09)
+
+### Fixes and maintenance
+
+- fix(issues): overflow full phase ranges to CL-9000, read 4-digit ids in the flake hunt, and quarantine one flaky workflow generator test (CL-9000)
+
+## 2.25.1 (2026-12-09)
+
+### Fixes and maintenance
+
+- docs(design): name Select over IxDropdown and Sheet over IxDrawer
+
 ## 2.25.0 (2026-12-09)
 
 ### Features
