@@ -3,7 +3,6 @@
   "about": "Old design findings by file, rule and text. `bun tools/check-design-system.ts` lowers each count; it never raises one. See docs/contributing/setup/checks.md#design-baseline.",
   "findings": {
     "apps/native/src/app.ts": {
-      "repo-classes/raw-style-values": { "gap: 16": 1, "padding: 32": 1 },
       "repo-components/no-restyle": { "style({ paddingHorizontal: nativeMetrics.spacing * 4 })": 1 }
     },
     "apps/native/src/gallery-ai-visuals.ts": {
@@ -139,8 +138,7 @@
     },
     "apps/web/src/app.ts": {
       "repo-classes/raw-style-values": { "bottom: 'max(1rem, env(safe-area-inset-bottom))'": 1 },
-      "repo-components/design-system-only": { "h.p": 3 },
-      "repo-ui/no-loading-text": { "'Loading gallery…'": 1 }
+      "repo-components/design-system-only": { "h.p": 2 }
     },
     "apps/web/src/gallery-advanced-pie.ts": {
       "repo-classes/no-arbitrary-values": { "text-[0.875rem]": 1 }
@@ -205,10 +203,7 @@
     "apps/web/src/gallery-ranges.ts": { "repo-components/design-system-only": { "h.p": 1 } },
     "apps/web/src/gallery-resizable.ts": { "repo-components/design-system-only": { "h.p": 3 } },
     "apps/web/src/gallery-scroll-area.ts": { "repo-components/design-system-only": { "h.h4": 1 } },
-    "apps/web/src/gallery-select.ts": {
-      "repo-classes/known-tokens": { "rounded-lg": 1, "rounded-xl": 1 },
-      "repo-components/design-system-only": { "h.p": 1 }
-    },
+    "apps/web/src/gallery-select.ts": { "repo-components/design-system-only": { "h.p": 1 } },
     "apps/web/src/gallery-sonner.ts": { "repo-components/design-system-only": { "h.p": 1 } },
     "apps/web/src/gallery-specialty-inputs.ts": {
       "repo-components/design-system-only": { "h.p": 1 }
@@ -217,64 +212,52 @@
     "apps/web/src/gallery.ts": {
       "repo-components/design-system-only": { "h.h1": 1, "h.li": 1, "h.p": 2, "h.ul": 1 }
     },
-    "docs/design/mobile-navigation.md": {
-      "design-system/unknown-component": { "MobileTabBar": 1 }
-    },
-    "features/auth/web/auth-screens.ts": {
-      "repo-components/design-system-only": { "h.h1": 3, "h.p": 2 },
-      "repo-components/no-restyle": {
-        "class('break-all text-label text-fg')": 1,
-        "className: 'h-9 w-full'": 2
-      },
-      "repo-ui/no-loading-text": { "'Loading…'": 1 }
-    },
-    "features/auth/web/pages.ts": {
-      "repo-components/design-system-only": { "h.p": 1 },
-      "repo-ui/no-loading-text": { "'Loading…'": 1 }
-    },
-    "features/notes/native/note-row.ts": { "repo-classes/raw-style-values": { "gap: 8": 1 } },
-    "features/notes/native/notes-screen.ts": {
-      "repo-classes/raw-style-values": { "gap: 12": 1, "padding: 16": 2 },
-      "repo-components/no-restyle": {
-        "style({ color: h.reads.theme.errorFg })": 1,
-        "style({ color: h.reads.theme.fgMuted })": 1
-      }
-    },
-    "features/notes/native/pages.ts": {
-      "repo-classes/raw-style-values": { "gap: 16": 1, "padding: 32": 1 }
-    },
-    "features/notes/native/space-row.ts": {
-      "repo-classes/raw-style-values": { "flexBasis: 128": 1, "paddingVertical: 8": 1 },
-      "repo-components/no-restyle": { "style({ flexWrap: 'wrap', paddingVertical: 8 })": 1 }
-    },
-    "features/notes/native/spaces-panel.ts": {
-      "repo-classes/raw-style-values": { "gap: 12": 1, "paddingVertical: 8": 1 },
-      "repo-components/no-restyle": { "style({ flexWrap: 'wrap', paddingVertical: 8 })": 1 }
-    },
-    "features/notes/web/notes-screen.ts": { "repo-components/design-system-only": { "h.h1": 1 } },
-    "features/notes/web/pages.ts": {
-      "repo-components/design-system-only": { "h.h1": 1, "h.h2": 1, "h.p": 3 },
-      "repo-components/no-restyle": {
-        "className: 'p-3 pb-1'": 1,
-        "className: 'px-3 pt-0 pb-3'": 1
-      },
-      "repo-ui/no-loading-text": { "'Loading notes…'": 1 }
-    },
-    "features/notes/web/space-row.ts": {
-      "repo-components/no-restyle": {
-        "class( h.props.current ? 'flex-wrap gap-y-2 bg-press py-2' : 'flex-wrap gap-y-2 py-2 hover:bg-hover', )": 1,
-        "class( h.props.current ? 'min-w-0 grow basis-28 font-medium text-accent-text' : 'min-w-0 grow basis-28 text-fg', )": 1
-      }
-    },
-    "features/notes/web/spaces-panel.ts": {
-      "repo-components/design-system-only": { "h.h2": 1 },
-      "repo-components/no-restyle": {
-        "class( isGeneral ? 'flex-wrap gap-y-2 bg-press py-2' : 'flex-wrap gap-y-2 py-2 hover:bg-hover', )": 1,
-        "class( isGeneral ? 'min-w-0 grow basis-28 font-medium text-accent-text' : 'min-w-0 grow basis-28 text-fg', )": 1,
-        "class('flex flex-col gap-3')": 1
-      }
-    },
     "packages/application/ui/web.ts": { "repo-components/design-system-only": { "h.p": 1 } },
+    "packages/design-system/ui/block-account-health-data.ts": {
+      "repo-components/no-fixtures": { "'@repo/design-system/fixtures/random'": 1 }
+    },
+    "packages/design-system/ui/block-activity-terrain-data.ts": {
+      "repo-components/no-fixtures": { "'@repo/design-system/fixtures/random'": 1 }
+    },
+    "packages/design-system/ui/block-agent-gallery-data.ts": {
+      "repo-components/no-fixtures": { "'@repo/design-system/fixtures/agent-apps'": 1 }
+    },
+    "packages/design-system/ui/block-agent-gallery-state.ts": {
+      "repo-components/no-fixtures": { "'@repo/design-system/fixtures/agent-apps'": 1 }
+    },
+    "packages/design-system/ui/block-api-keys-data.ts": {
+      "repo-components/no-fixtures": { "'@repo/design-system/fixtures/random'": 1 }
+    },
+    "packages/design-system/ui/block-market-terminal-data.ts": {
+      "repo-components/no-fixtures": { "'@repo/design-system/fixtures/random'": 1 }
+    },
+    "packages/design-system/ui/block-market-terminal-state.ts": {
+      "repo-components/no-fixtures": { "'@repo/design-system/fixtures/random'": 1 }
+    },
+    "packages/design-system/ui/block-metric-explorer-data.ts": {
+      "repo-components/no-fixtures": { "'@repo/design-system/fixtures/random'": 1 }
+    },
+    "packages/design-system/ui/block-small-multiples-data.ts": {
+      "repo-components/no-fixtures": { "'@repo/design-system/fixtures/random'": 1 }
+    },
+    "packages/design-system/ui/block-uptime-status-data.ts": {
+      "repo-components/no-fixtures": { "'@repo/design-system/fixtures/random'": 1 }
+    },
+    "packages/design-system/ui/block-usage-forecast-data.ts": {
+      "repo-components/no-fixtures": { "'@repo/design-system/fixtures/random'": 1 }
+    },
+    "packages/design-system/ui/native/block-agent-builder.ts": {
+      "repo-components/no-fixtures": { "'@repo/design-system/fixtures/agent-apps'": 1 }
+    },
+    "packages/design-system/ui/native/block-agent-gallery.ts": {
+      "repo-components/no-fixtures": { "'@repo/design-system/fixtures/agent-apps'": 1 }
+    },
+    "packages/design-system/ui/native/block-agent-routines.ts": {
+      "repo-components/no-fixtures": { "'@repo/design-system/fixtures/agent-apps'": 1 }
+    },
+    "packages/design-system/ui/native/internal/block-agent-gallery-panels.ts": {
+      "repo-components/no-fixtures": { "'@repo/design-system/fixtures/agent-apps'": 1 }
+    },
     "packages/design-system/ui/native/theme.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/theme.meta.ts": 1 }
     },
@@ -375,10 +358,12 @@
       "design-system/missing-meta": { "packages/design-system/ui/block-agent-approvals.meta.ts": 1 }
     },
     "packages/design-system/ui/web/block-agent-builder.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/block-agent-builder.meta.ts": 1 }
+      "design-system/missing-meta": { "packages/design-system/ui/block-agent-builder.meta.ts": 1 },
+      "repo-components/no-fixtures": { "'@repo/design-system/fixtures/agent-apps'": 1 }
     },
     "packages/design-system/ui/web/block-agent-gallery.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/block-agent-gallery.meta.ts": 1 }
+      "design-system/missing-meta": { "packages/design-system/ui/block-agent-gallery.meta.ts": 1 },
+      "repo-components/no-fixtures": { "'@repo/design-system/fixtures/agent-apps'": 1 }
     },
     "packages/design-system/ui/web/block-agent-memory.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/block-agent-memory.meta.ts": 1 }
@@ -389,7 +374,8 @@
       }
     },
     "packages/design-system/ui/web/block-agent-routines.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/block-agent-routines.meta.ts": 1 }
+      "design-system/missing-meta": { "packages/design-system/ui/block-agent-routines.meta.ts": 1 },
+      "repo-components/no-fixtures": { "'@repo/design-system/fixtures/agent-apps'": 1 }
     },
     "packages/design-system/ui/web/block-agent-run.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/block-agent-run.meta.ts": 1 }
@@ -831,9 +817,6 @@
     "packages/design-system/ui/web/date-picker.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/date-picker.meta.ts": 1 }
     },
-    "packages/design-system/ui/web/dialog.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/dialog.meta.ts": 1 }
-    },
     "packages/design-system/ui/web/diff-table.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/diff-table.meta.ts": 1 }
     },
@@ -927,9 +910,6 @@
     "packages/design-system/ui/web/input-group.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/input-group.meta.ts": 1 }
     },
-    "packages/design-system/ui/web/input-otp.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/input-otp.meta.ts": 1 }
-    },
     "packages/design-system/ui/web/input.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/input.meta.ts": 1 }
     },
@@ -1004,17 +984,6 @@
         "agentChatWeb.resolving.filter `blur(0.5px)`": 1
       }
     },
-    "packages/design-system/ui/web/internal/agent-kit.stylex.ts": {
-      "design-system/stylex-tokens": {
-        "agentKitWeb.caret.height `1.05em`": 1,
-        "agentKitWeb.caret.transform `translateY(0.2em)`": 1,
-        "agentKitWeb.caret.width `1`": 1,
-        "agentKitWeb.srOnly.height `1`": 1,
-        "agentKitWeb.srOnly.margin `-1`": 1,
-        "agentKitWeb.srOnly.width `1`": 1,
-        "agentKitWeb.title.letterSpacing `-0.01em`": 1
-      }
-    },
     "packages/design-system/ui/web/internal/ai-agent-input.stylex.ts": {
       "design-system/stylex-tokens": {
         "aiAgentInputWeb.enhancingText.animationDuration `1.6s`": 1,
@@ -1059,6 +1028,9 @@
         "blockAgentBuilderWeb.title.letterSpacing `-0.01em`": 1,
         "blockAgentBuilderWeb.trackOff.backgroundColor `color-mix(in oklab, var(--fg-muted) 35%, transparent)`": 1
       }
+    },
+    "packages/design-system/ui/web/internal/block-agent-gallery-panels.ts": {
+      "repo-components/no-fixtures": { "'@repo/design-system/fixtures/agent-apps'": 1 }
     },
     "packages/design-system/ui/web/internal/block-agent-gallery.stylex.ts": {
       "design-system/stylex-tokens": {
@@ -1383,13 +1355,6 @@
         "blockChoroplethExplorerWeb.tip.paddingBlock `6px`": 1,
         "blockChoroplethExplorerWeb.tip.transform `translate(-50%, calc(-100% - 10px))`": 1,
         "blockChoroplethExplorerWeb.tip.width `108px`": 1
-      }
-    },
-    "packages/design-system/ui/web/internal/block-chrome.stylex.ts": {
-      "design-system/stylex-tokens": {
-        "blockChromeWeb.srOnly.height `1px`": 1,
-        "blockChromeWeb.srOnly.margin `-1px`": 1,
-        "blockChromeWeb.srOnly.width `1px`": 1
       }
     },
     "packages/design-system/ui/web/internal/block-cohort-retention.stylex.ts": {
@@ -4219,156 +4184,6 @@
     "packages/design-system/ui/web/item.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/item.meta.ts": 1 }
     },
-    "packages/design-system/ui/web/ix-accordion.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/ix-accordion.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/ix-blur-up-image.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/ix-blur-up-image.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/ix-collapsible-banner.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/ix-collapsible-banner.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/ix-command-palette.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/ix-command-palette.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/ix-context-menu.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/ix-context-menu.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/ix-drawer.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/ix-drawer.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/ix-dropdown.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/ix-dropdown.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/ix-expanding-search.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/ix-expanding-search.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/ix-filter-grid.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/ix-filter-grid.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/ix-floating-label.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/ix-floating-label.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/ix-hide-on-scroll.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/ix-hide-on-scroll.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/ix-icon-morph.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/ix-icon-morph.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/ix-inline-validation.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/ix-inline-validation.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/ix-lightbox.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/ix-lightbox.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/ix-like-burst.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/ix-like-burst.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/ix-live-activity.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/ix-live-activity.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/ix-load-more.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/ix-load-more.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/ix-loading-button.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/ix-loading-button.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/ix-logo-marquee.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/ix-logo-marquee.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/ix-modal.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/ix-modal.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/ix-new-items-pill.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/ix-new-items-pill.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/ix-otp-input.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/ix-otp-input.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/ix-pagination.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/ix-pagination.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/ix-password-strength.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/ix-password-strength.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/ix-poll-results.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/ix-poll-results.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/ix-popover.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/ix-popover.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/ix-presence-avatars.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/ix-presence-avatars.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/ix-progress-bar.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/ix-progress-bar.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/ix-reading-progress.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/ix-reading-progress.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/ix-reorder-list.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/ix-reorder-list.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/ix-scroll-spy.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/ix-scroll-spy.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/ix-segmented-control.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/ix-segmented-control.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/ix-show-more.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/ix-show-more.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/ix-signature-pad.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/ix-signature-pad.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/ix-skeleton-swap.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/ix-skeleton-swap.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/ix-slider-detents.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/ix-slider-detents.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/ix-snap-carousel.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/ix-snap-carousel.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/ix-sortable-table.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/ix-sortable-table.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/ix-sticky-header.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/ix-sticky-header.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/ix-streaming-text.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/ix-streaming-text.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/ix-swipe-deck.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/ix-swipe-deck.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/ix-tabs.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/ix-tabs.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/ix-tag-input.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/ix-tag-input.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/ix-task-steps.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/ix-task-steps.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/ix-text-reveal.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/ix-text-reveal.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/ix-tooltip-group.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/ix-tooltip-group.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/ix-tree-view.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/ix-tree-view.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/ix-typing-indicator.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/ix-typing-indicator.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/ix-value-flash.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/ix-value-flash.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/ix-wizard-steps.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/ix-wizard-steps.meta.ts": 1 }
-    },
     "packages/design-system/ui/web/kbd.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/kbd.meta.ts": 1 }
     },
@@ -4440,9 +4255,6 @@
     },
     "packages/design-system/ui/web/pipeline-board.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/pipeline-board.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/popover.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/popover.meta.ts": 1 }
     },
     "packages/design-system/ui/web/progress.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/progress.meta.ts": 1 }
@@ -4519,15 +4331,11 @@
     "packages/design-system/ui/web/sidebar.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/sidebar.meta.ts": 1 }
     },
-    "packages/design-system/ui/web/skeleton.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/skeleton.meta.ts": 1 }
-    },
     "packages/design-system/ui/web/slide-to-unlock.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/slide-to-unlock.meta.ts": 1 }
     },
     "packages/design-system/ui/web/slider.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/slider.meta.ts": 1 },
-      "repo-classes/known-tokens": { "bg-secondary": 1 }
+      "design-system/missing-meta": { "packages/design-system/ui/slider.meta.ts": 1 }
     },
     "packages/design-system/ui/web/sonner.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/sonner.meta.ts": 1 }
@@ -4589,9 +4397,6 @@
     "packages/design-system/ui/web/task-rows.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/task-rows.meta.ts": 1 }
     },
-    "packages/design-system/ui/web/text-area.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/text-area.meta.ts": 1 }
-    },
     "packages/design-system/ui/web/text-field.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/text-field.meta.ts": 1 }
     },
@@ -4603,9 +4408,6 @@
     },
     "packages/design-system/ui/web/text.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/text.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/textarea.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/textarea.meta.ts": 1 }
     },
     "packages/design-system/ui/web/thinking-indicator.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/thinking-indicator.meta.ts": 1 }

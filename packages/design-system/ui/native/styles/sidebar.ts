@@ -102,6 +102,7 @@ export const sidebar = (t: NativePalette) =>
         width: '100%',
         paddingHorizontal: nativeMetrics.spacing * 2.5,
         paddingVertical: nativeMetrics.spacing * 2,
+        minHeight: nativeMetrics.controlHeight,
         borderRadius: nativeMetrics.radiusControl,
         flexDirection: 'row',
       },
@@ -125,4 +126,5 @@ export const sidebar = (t: NativePalette) =>
     },
     itemIcon: { view: { flexDirection: 'row' }, text: {} },
     itemLabel: { view: { minWidth: 0 }, text: {} },
+    itemLabelWrap: { view: {}, text: {} },
   }) as const;

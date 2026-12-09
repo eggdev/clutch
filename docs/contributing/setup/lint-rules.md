@@ -35,11 +35,14 @@ A class that names no role renders nothing, so the message names the nearest
 roles. A Tailwind default such as `bg-gray-500` or `text-sm` is compared by
 value, and any other class by name. Several close roles are all listed, and
 the message asks to choose by job. A role that theme.css marks
-`@deprecated use <role>` names its replacement. A test holds the rule to what
-Tailwind renders with the theme.
+`@deprecated use <role>` names its replacement. A class that reads a variable
+theme.css marks `@private <owner>`, such as `bg-(--sidebar-tint)`, fails
+outside `packages/design-system` and names the owner. A test holds the rule to
+what Tailwind renders with the theme.
 
 `repo-classes/raw-style-values` checks the literal values of `.style({…})`,
-`style:` and `StyleSheet.create` in `apps/` and `features/`. A raw color names
+`style:` and `StyleSheet.create` in `apps/` and `features/`. A read of a
+private variable names its owner. A raw color names
 the role within the merge threshold of
 [Styling](../architecture/styling.md#theme-roles), and a raw number names the
 `nativeMetrics` token equal to it. [`tools/style-tokens.ts`](../../../tools/style-tokens.ts)
@@ -60,6 +63,7 @@ each [component's metadata](../architecture/styling.md#component-metadata).
 | `no-restyle`             | A class, a style or a `className` on a component beyond layout: margin, width, flex and grid placement, `hidden`, `@container` and `tabular-nums`. A meta's `allowedClasses` and `allowedStyles` widen it |
 | `max-label-chars`        | A literal label or child longer than `limits.maxLabelChars`                                                                                                                                               |
 | `max-per-view`           | More calls in one file than `limits.maxPerView` allows, counting each listed value and each `or` match                                                                                                    |
+| `no-fixtures`            | An import of a package's `fixtures/` sample data outside a test, a gallery file, a journey or another fixture                                                                                             |
 | `require-button-variant` | A product `Button` without an explicit `variant`, so screens keep one primary action                                                                                                                      |
 
 `no-restyle`, the limits and `require-button-variant` cover `apps/` and

@@ -112,8 +112,8 @@ const Demo = Html.component({
               s.value(),
             ),
             s.content(
-              { className: 'rounded-xl' },
-              ...sizes.map((z) => s.item({ value: z.value, className: 'rounded-lg' })),
+              { className: 'rounded-surface' },
+              ...sizes.map((z) => s.item({ value: z.value, className: 'rounded-control' })),
             ),
           ],
         }),

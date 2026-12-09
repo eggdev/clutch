@@ -12,6 +12,7 @@ import {
 } from '@tools/design-system/baseline';
 import type { Counts, Located, Stale } from '@tools/design-system/baseline';
 import { designDocs, docsFindings, metaFindings } from '@tools/design-system/checks';
+import { inventoryFile, inventoryFindings } from '@tools/design-system/inventory';
 import { checkParity } from '@tools/design-system/parity';
 import { componentsSection, systemIndex, systemModules } from '@tools/design-system/system';
 import type { SystemModule } from '@tools/design-system/system';
@@ -153,6 +154,7 @@ function ownFindings(
       designDocs(root).filter((file) => touched([file])),
     ),
     ...(!hook || stylexFiles.length > 0 ? stylexFindings(root, stylexFiles) : []),
+    ...(touched([inventoryFile]) ? inventoryFindings(root) : []),
   ];
   return { errors: metas.errors.filter(inScope), own, touched };
 }

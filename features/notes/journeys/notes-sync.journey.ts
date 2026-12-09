@@ -3,7 +3,7 @@
  * State: retained
  * Contract: Note, notes/create, notes/rename, notes/of-space
  * Actor and platform: the dev actor, web on each journey device, two browser contexts as two devices. The native run uses the first device only.
- * Entry: the home page, then the Open notes button, which opens the notes gate
+ * Entry: the home page, then the Open notes link, which opens the notes gate
  * Prerequisites: the dev servers, from `mise exec -- bun run dev`
  * Isolation and cleanup: each run gets an organization of its own through the development identity, so it starts with no note and changes no other run. Delete `.data/` to drop them all.
  * Budget: 60 s
@@ -33,6 +33,7 @@ import {
   gone,
   heading,
   holds,
+  link,
   offline,
   onSecond,
   open,
@@ -74,21 +75,21 @@ const agent = 'Agent note';
 
 export const notesSync = journey('a note syncs to another device, also after an offline rename', [
   open('/'),
-  see(button('Open notes')),
+  see(link('Open notes')),
   shot('home'),
   // Opens the notes on the first device.
   open('/'),
-  see(button('Open notes')),
+  see(link('Open notes')),
   webOnly(accessible('home'), axe),
-  tap(button('Open notes')),
+  tap(link('Open notes')),
   see(heading('General', 1)),
   webOnly(accessible('notes open'), axe),
   shot('notes-open', { style: earlierNotes }),
   // Opens the notes on the second device.
   webOnly(onSecond(open('/')), oneDevice),
-  webOnly(onSecond(see(button('Open notes'))), oneDevice),
+  webOnly(onSecond(see(link('Open notes'))), oneDevice),
   webOnly(onSecond(accessible('home')), oneDevice),
-  webOnly(onSecond(tap(button('Open notes'))), oneDevice),
+  webOnly(onSecond(tap(link('Open notes'))), oneDevice),
   webOnly(onSecond(see(heading('General', 1))), oneDevice),
   webOnly(onSecond(accessible('notes open')), oneDevice),
   // Adds a note, then renames it.

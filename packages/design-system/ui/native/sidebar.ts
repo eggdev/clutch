@@ -51,8 +51,9 @@ export const SidebarGroupLabel = <M>(h: ThemedH<M>, _options: SidebarGroupLabelO
 };
 
 /**
- * A navigation button. It names itself by its label, which a collapsed sidebar
- * does not draw, and it marks the active item as selected.
+ * A navigation item. It names itself by its label, which a collapsed sidebar
+ * does not draw, and it marks the active item as selected. With an `href` it
+ * takes the link role, since it opens a place.
  */
 export const SidebarItem = <M>(h: ThemedH<M>, options: SidebarItemOptions<M>) => {
   const { icon, label, active, collapsed, onPress } = options;
@@ -66,7 +67,7 @@ export const SidebarItem = <M>(h: ThemedH<M>, options: SidebarItemOptions<M>) =>
   const keyed = options.key === undefined ? item : item.key(options.key);
   return keyed
     .prop('accessible', true)
-    .prop('accessibilityRole', 'button')
+    .prop('accessibilityRole', options.href === undefined ? 'button' : 'link')
     .prop('accessibilityLabel', label)
     .prop('accessibilityState', { selected: active === true })
     .style({
@@ -85,7 +86,7 @@ export const SidebarItem = <M>(h: ThemedH<M>, options: SidebarItemOptions<M>) =>
         ? null
         : h.text
             .key('label')
-            .prop('numberOfLines', 1)
+            .prop('numberOfLines', options.wrap === true ? 0 : 1)
             .style({ ...s.item.text, ...text, ...s.itemLabel.view })
             .children(label),
     );

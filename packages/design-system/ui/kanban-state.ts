@@ -292,10 +292,13 @@ export const kanbanState = {
       });
     },
     Cancel: ($: Update) => {
-      // Keyboard moves are live, so a cancel moves the card back where it was picked up.
+      // Keyboard moves are live, so a cancel moves the card back where it was picked up,
+      // unless its move is already being saved: then it only lets go.
       const { grabbedId, snapshot } = $.model;
       const origin =
-        grabbedId === null || snapshot === null ? null : findKanbanItem(snapshot, grabbedId);
+        grabbedId === null || snapshot === null || $.props.pending.includes(grabbedId)
+          ? null
+          : findKanbanItem(snapshot, grabbedId);
       const back =
         grabbedId === null || origin === null
           ? null

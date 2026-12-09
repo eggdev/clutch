@@ -170,3 +170,8 @@ export const kanban = stylex.create({
     lineHeight: space[4],
   },
 });
+
+/** Native gives a move button a 44pt face: a hit slop cannot reach past its row. @public */
+export const kanbanNative = {
+  moveButton: { minWidth: space[11], minHeight: space[11] },
+} as const;

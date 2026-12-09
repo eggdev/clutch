@@ -59,12 +59,11 @@ export const dropdownMenu = stylex.create({
       '@starting-style': 'translateY(calc(var(--spacing) * 2)) scale(0.95)',
     },
   },
-  item: {
-    transitionProperty: 'background-color, color',
-    transitionDuration: 'var(--speed-quick)',
-  },
+  // The highlight follows the arrow keys, so it changes at once: no transition.
+  item: {},
   label: { fontWeight: weight.semibold },
-  separator: { backgroundColor: color.surfaceRaised },
+  // The line role, so the rule before a destructive item reads on the raised popup.
+  separator: { backgroundColor: color.line },
   shortcut: { opacity: 0.6 },
 });
 

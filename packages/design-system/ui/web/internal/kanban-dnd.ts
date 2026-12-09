@@ -265,7 +265,8 @@ export const kanbanDnd = Mount.makeStream(
           if (!card || !itemId) {
             return;
           }
-          const walk = keyDirection(event.key);
+          // Arrows walk the cards only from a card itself, so a field inside a card keeps its caret keys.
+          const walk = event.target === card ? keyDirection(event.key) : undefined;
           if (walk && heldId === null) {
             event.preventDefault();
             focusNeighbour(node, card, walk);

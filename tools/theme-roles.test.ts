@@ -1,6 +1,8 @@
 import { expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 
-import { themeRoles } from '@tools/theme-roles';
+import { commentsOf, roleDocs, themeRoles } from '@tools/theme-roles';
 
 const theme = [
   '@theme inline {',
@@ -24,6 +26,12 @@ const theme = [
   '  --edge: #24262b;',
   '  --speed-quick: 120ms;',
   '  --elevation-card: 0 1px 2px rgb(0 0 0 / 30%);',
+  '',
+  '  /* @private Sidebar: the wash behind the active item, and its count. */',
+  '  --sidebar-tint: #5e6ad21a;',
+  '  --sidebar-dim: #f7f8f8b3;',
+  '',
+  '  --after-blank: #000000;',
   '}',
 ].join('\n');
 
@@ -56,6 +64,42 @@ test('themeRoles lists each role by namespace with its resolved value, and the d
     'color-old-line': ['line', 'bg'],
     'radius-control': ['radius-surface'],
   });
+  expect(roles.private).toEqual({ 'sidebar-tint': 'Sidebar', 'sidebar-dim': 'Sidebar' });
   expect(roles.variables).toContain('speed-quick');
   expect(roles.native).toEqual({ palette: { bg: '#08090a' }, metrics: { spacing: 4 } });
+});
+
+test('commentsOf gives each declaration the comment that heads its run, until a blank line', () => {
+  const docs = commentsOf(
+    [
+      '  /* Group. */',
+      '  /* One. Use: here. */',
+      '  --one: 1;',
+      '  --two:',
+      '    2;',
+      '  /*',
+      '   * Three. Use: there.',
+      '   */',
+      '  --three: 3;',
+      '',
+      '  --four: 4;',
+    ].join('\n'),
+  );
+  expect(Object.fromEntries(docs)).toEqual({
+    one: 'Group. One. Use: here.',
+    two: 'Group. One. Use: here.',
+    three: 'Three. Use: there.',
+    four: '',
+  });
+});
+
+test('every color and shadow role of theme.css names its job and when to use it', () => {
+  const source = readFileSync(
+    path.resolve(import.meta.dir, '../packages/design-system/ui/theme.css'),
+    'utf-8',
+  );
+  const missing = [...roleDocs(source)]
+    .filter(([name, doc]) => /^(?:color|shadow)-/u.test(name) && !/\bUse:/u.test(doc))
+    .map(([name]) => name);
+  expect(missing).toEqual([]);
 });

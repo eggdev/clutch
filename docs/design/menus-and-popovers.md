@@ -1,0 +1,61 @@
+# Menus and popovers
+
+Source of truth: [popover-options.ts](../../packages/design-system/ui/popover-options.ts), [menu-options.ts](../../packages/design-system/ui/menu-options.ts) and [menu-nodes.ts](../../packages/design-system/ui/menu-nodes.ts).
+The chooser for every overlay is in [overlays](./overlays.md#choose-the-overlay).
+
+## Popover, Tooltip and HoverCard
+
+- **Popover:** `side` is `bottom` (the default), `top`, `left` or `right`. `align` is `center` (the default), `start` or `end`. `collisionPadding` keeps it that many pixels from the screen edge as it flips and shifts. `modal` defaults to `false`. `content()` is `undefined` while closed, and `content({ arrow: true })` draws an arrow toward the trigger on web.
+- **Tooltip:** `side` defaults to `top`, and it opens after `700ms`. Text only, at most one short sentence. Never put a control in it.
+- **HoverCard:** a link preview. It opens after `700ms`.
+
+```ts
+// Correct: from packages/design-system/ui/web/block-model-picker.ts
+Popover(h, {
+  key: 'model-picker-popover',
+  open: model.open,
+  onOpenChange: (open) => Message.Opened({ open }),
+  align: 'end',
+  view: (p) => /* p.trigger(...) and p.content({ width })?.children(...) */,
+});
+```
+
+Incorrect: a `Tooltip` as an `IconButton`'s only name. Give the button `ariaLabel`, then let the tooltip repeat it.
+
+## DropdownMenu and ContextMenu
+
+Use `DropdownMenu` for actions on one thing. Use `Select` to pick a value in a form.
+Build the menu from nodes: `menuItem`, `menuCheckboxItem`, `menuRadioGroup` with `menuRadioItem`, `menuLabel`, `menuSeparator`, `menuGroup` and `menuSub`.
+A `menuItem` takes `value`, `onSelect`, `shortcut`, `disabled` and `destructive`.
+`side` defaults to `bottom` and `align` to `center`. Pass `align: 'end'` for a menu at the right edge.
+
+- Put a destructive item last, after a `menuSeparator`, with `destructive: true`.
+- The trigger is a `Button` or `IconButton` in product code. A raw `h.button` fails `repo-components/design-system-only`.
+- A `ContextMenu` is never the only way in. Because: a touch screen has no right click.
+
+```ts
+// Correct: from packages/design-system/ui/web/block-team-members.ts, with a design-system trigger.
+DropdownMenu(h, {
+  key,
+  align: 'end',
+  trigger: Button(h, { label: value, variant: 'ghost', size: 'sm', accessibleName: label }),
+  nodes: [
+    menuRadioGroup(
+      { value, onValueChange: onChange },
+      ...ASSIGNABLE_ROLES.map((role) => menuRadioItem({ value: role }, role)),
+    ),
+  ],
+});
+
+// Incorrect: Menu is the older flat API, and a delete sits first with no separator.
+Menu(h, {
+  label: 'Actions',
+  open,
+  items: [
+    { value: 'delete', label: 'Delete', destructive: true },
+    { value: 'rename', label: 'Rename' },
+  ],
+  onOpenChange,
+  onSelect,
+});
+```

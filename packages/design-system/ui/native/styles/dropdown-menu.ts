@@ -16,6 +16,6 @@ export const dropdownMenu = (t: NativePalette) =>
     enterTop: { view: {}, text: {} },
     item: { view: {}, text: {} },
     label: { view: {}, text: { fontWeight: '600' } },
-    separator: { view: { backgroundColor: t.surfaceRaised }, text: {} },
+    separator: { view: { backgroundColor: t.line }, text: {} },
     shortcut: { view: { opacity: 0.6 }, text: {} },
   }) as const;
