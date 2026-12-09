@@ -139,6 +139,7 @@ Badge(h, { variant: 'red', className: 'size-2' });
 ## Pagination and more rows
 
 - A product list virtualizes and shows every row. `DataTable` pages on the device with `pageSize`, and `DataGrid` draws its own footer.
+- `Pagination(h, { count, page, onPageChange })` draws a whole pagination: Previous, the page range with gaps (`paginationRange`), and Next. It keeps one width as the page moves. Leave out `page` to keep the page inside, from `defaultPage`.
 - `Pagination` parts are for result pages that each have a URL.
 - Never use `IxPagination` or `IxLoadMore`, which are gallery studies, or `RecordsTable` or `FilterTable`, which draw fixed sample data.
 

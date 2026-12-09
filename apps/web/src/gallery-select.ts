@@ -23,6 +23,12 @@ const priorities = [
   { value: 'medium', label: 'Medium' },
   { value: 'high', label: 'High' },
 ];
+/** The plans of the whole select: a hint on each, one unavailable. */
+const plans = [
+  { value: 'starter', label: 'Starter', hint: 'Free' },
+  { value: 'team', label: 'Team', hint: '$12 a seat' },
+  { value: 'business', label: 'Business', hint: 'Talk to sales', disabled: true },
+];
 const sizes = [
   { value: 'sm', label: 'Small' },
   { value: 'md', label: 'Medium' },
@@ -118,6 +124,15 @@ const Demo = Html.component({
           ],
         }),
         h.p.class(stylex.props(layout.caption).className).children(`Size: ${model.size}`),
+      ),
+      h.div.class(stylex.props(layout.summaryRow).className).children(
+        Select(h, { key: 'plan', label: 'Plan', defaultValue: 'team', options: plans }),
+        Select(h, {
+          key: 'workspace',
+          label: 'Workspace',
+          options: [],
+          emptyLabel: 'No workspaces yet',
+        }),
       ),
     ),
 });

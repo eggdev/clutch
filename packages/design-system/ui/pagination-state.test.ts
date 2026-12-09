@@ -1,0 +1,32 @@
+import { expect, test } from 'bun:test';
+
+import { clampPage, paginationRange } from '@repo/design-system/ui/pagination-state';
+
+test('paginationRange shows every page when they fit, and gaps around the current page otherwise', () => {
+  expect(paginationRange(5, 3)).toEqual([1, 2, 3, 4, 5]);
+  expect(paginationRange(24, 1)).toEqual([1, 2, 3, 4, 5, 'gap-end', 24]);
+  expect(paginationRange(24, 12)).toEqual([1, 'gap-start', 11, 12, 13, 'gap-end', 24]);
+  expect(paginationRange(24, 24)).toEqual([1, 'gap-start', 20, 21, 22, 23, 24]);
+  expect(paginationRange(24, 12, 2, 2)).toEqual([
+    1,
+    2,
+    'gap-start',
+    10,
+    11,
+    12,
+    13,
+    14,
+    'gap-end',
+    23,
+    24,
+  ]);
+});
+
+test('the range keeps one length as the page moves, and a bad page or count is clamped', () => {
+  const lengths = new Set(Array.from({ length: 24 }, (_, i) => paginationRange(24, i + 1).length));
+  expect([...lengths]).toEqual([7]);
+  expect(paginationRange(0, 3)).toEqual([1]);
+  expect(clampPage(40, 24)).toBe(24);
+  expect(clampPage(-2, 24)).toBe(1);
+  expect(clampPage(2.7, 24)).toBe(2);
+});

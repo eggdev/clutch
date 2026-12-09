@@ -1,6 +1,8 @@
 import { Modal, Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import { Icon } from '@repo/design-system/ui/native/icon';
+import { Label } from '@repo/design-system/ui/native/label';
+import { field } from '@repo/design-system/ui/native/styles/field';
 import { selectInput } from '@repo/design-system/ui/native/styles/select-input';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type {
@@ -9,6 +11,8 @@ import type {
   SelectParts,
 } from '@repo/design-system/ui/select-options';
 import {
+  legacyBindings,
+  legacyEmpty,
   selectBindings,
   selectCheck,
   selectChevron,
@@ -153,7 +157,10 @@ function compound<M, R>(h: ThemedH<M>, options: Options<M, R>) {
                 .key(o.value)
                 .prop('accessible', true)
                 .prop('accessibilityRole', 'button')
-                .prop('accessibilityLabel', item?.label)
+                .prop(
+                  'accessibilityLabel',
+                  item?.hint === undefined ? item?.label : `${item.label}, ${item.hint}`,
+                )
                 .prop('accessibilityState', { selected, disabled: !!item?.disabled })
                 .style({ ...s.item.view, ...(item?.disabled && s.dim.view) })
                 .children(
@@ -165,6 +172,9 @@ function compound<M, R>(h: ThemedH<M>, options: Options<M, R>) {
                   h.text
                     .style(s.item.text)
                     .children(...(children.length ? children : [item?.label ?? o.value])),
+                  item?.hint === undefined
+                    ? null
+                    : h.text.style({ ...s.hint.view, ...s.hint.text }).children(item.hint),
                 );
             },
             separator: () => h.view.style(s.line.view),
@@ -182,20 +192,25 @@ export function Select<M, R = never>(
     return compound(h, options);
   }
   const s = selectInput(h.reads.theme);
+  const f = field(h.reads.theme);
+  const id = h.id('select', options.label);
   return compound<M, never>(h, {
-    key: options.key,
-    open: options.open,
-    disabled: options.disabled,
-    value: options.value ?? '',
-    items: options.options,
-    placeholder: options.placeholder ?? options.label,
-    onOpenChange: options.onOpenChange,
-    onValueChange: options.onSelect,
+    ...legacyBindings(options, id),
     view: (p) =>
-      h.view.children(
-        h.text.style(s.label.text).children(options.label),
-        p.trigger({ attrs: { 'aria-label': options.label } }, p.value()),
-        p.content({}, ...options.options.map((item) => p.item({ value: item.value }))),
-      ),
+      h.view
+        .style(f.item.view)
+        .children(
+          Label(h, { htmlFor: id, disabled: options.disabled })
+            .prop('accessibilityElementsHidden', true)
+            .prop('importantForAccessibility', 'no')
+            .children(options.label),
+          p.trigger({ attrs: { 'aria-label': options.label } }, p.value()),
+          p.content(
+            {},
+            ...(options.options.length === 0
+              ? [h.text.style({ ...s.empty.view, ...s.empty.text }).children(legacyEmpty(options))]
+              : options.options.map((item) => p.item({ value: item.value }))),
+          ),
+        ),
   });
 }

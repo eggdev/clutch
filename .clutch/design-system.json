@@ -1818,7 +1818,6 @@
       "module": "packages/design-system/ui/pagination",
       "host": "native",
       "components": {
-        "Pagination": [],
         "PaginationContent": [],
         "PaginationItem": [],
         "PaginationLink": [
@@ -1833,7 +1832,8 @@
           { "prop": "size", "values": ["sm", "default", "lg", "icon", "icon-sm"] },
           { "prop": "isActive", "values": [] }
         ],
-        "PaginationEllipsis": []
+        "PaginationEllipsis": [],
+        "Pagination": []
       }
     },
     "@repo/design-system/ui/native/password-input": {
@@ -4223,7 +4223,6 @@
       "module": "packages/design-system/ui/pagination",
       "host": "web",
       "components": {
-        "Pagination": [],
         "PaginationContent": [],
         "PaginationItem": [],
         "PaginationLink": [
@@ -4238,7 +4237,8 @@
           { "prop": "size", "values": ["sm", "default", "lg", "icon", "icon-sm"] },
           { "prop": "isActive", "values": [] }
         ],
-        "PaginationEllipsis": []
+        "PaginationEllipsis": [],
+        "Pagination": []
       }
     },
     "@repo/design-system/ui/web/password-input": {
@@ -4834,6 +4834,8 @@
       }
     ],
     "packages/design-system/ui/kanban": [{ "component": "Kanban", "instead": [] }],
+    "packages/design-system/ui/pagination": [{ "component": "Pagination", "instead": [] }],
+    "packages/design-system/ui/select": [{ "component": "Select", "instead": [] }],
     "packages/design-system/ui/skeleton": [
       { "component": "Skeleton", "instead": ["Button"], "allowedClasses": ["h-*", "size-*"] }
     ]
