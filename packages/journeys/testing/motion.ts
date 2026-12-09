@@ -13,6 +13,11 @@ export type MotionFrame = { t: number; x: number; y: number; width: number; heig
 type MotionRun = {
   frames: number;
   between: number;
+  /**
+   * The frames that changed the box. A jump has 1. A layout that settles
+   * before the jump, or in its frame, adds 1.
+   */
+  steps: number;
   durationMs: number;
   from: number;
   to: number;
@@ -20,7 +25,7 @@ type MotionRun = {
   reversalPx: number;
   /** How far the last box is from the target box, on its farthest side. */
   offTargetPx: number;
-  /** Geometry transitions and animations the browser ran on the element or an ancestor. */
+  /** Geometry transitions and animations, CSS or script, that ran on the element or an ancestor. */
   transitions: number;
 };
 
@@ -50,17 +55,21 @@ export function motionOf(
     farthest = Math.max(farthest, value * direction);
     reversal = Math.max(reversal, farthest - value * direction);
   }
-  const moved = frames.flatMap((frame, index) => {
+  const changed = frames.map((frame, index) => {
     const before = frames[index - 1];
-    return before && sides.some((side) => Math.abs(frame[side] - before[side]) > 0.01)
-      ? [{ from: before.t, to: frame.t }]
-      : [];
+    return (
+      before !== undefined && sides.some((side) => Math.abs(frame[side] - before[side]) > 0.01)
+    );
   });
+  const moved = frames.flatMap((frame, index) =>
+    changed[index] ? [{ from: frames[index - 1]?.t ?? frame.t, to: frame.t }] : [],
+  );
   // A press feedback travels about 1px, so any distinct value between the ends counts.
   const [lo, hi] = [Math.min(from, to) + 0.01, Math.max(from, to) - 0.01];
   return {
     frames: frames.length,
     between: values.filter((value) => value > lo && value < hi).length,
+    steps: moved.length,
     durationMs: round((moved.at(-1)?.to ?? 0) - (moved[0]?.from ?? 0)),
     from: round(from),
     to: round(to),
@@ -101,6 +110,26 @@ async function sampleMotion(element: Locator, interaction: () => Promise<void>) 
     };
     document.addEventListener('transitionrun', count, true);
     document.addEventListener('animationstart', count, true);
+    // A script animation fires no event, so each one is counted the first frame it is seen running.
+    const scripted = new Set<Animation>();
+    const countScripted = () => {
+      for (let item: Element | null = node; item; item = item.parentElement) {
+        for (const animation of item.getAnimations()) {
+          const css = animation instanceof CSSTransition || animation instanceof CSSAnimation;
+          const keyframes =
+            animation.effect instanceof KeyframeEffect ? animation.effect.getKeyframes() : [];
+          if (
+            !css &&
+            animation.playState === 'running' &&
+            !scripted.has(animation) &&
+            keyframes.some((keyframe) => Object.keys(keyframe).some((key) => geometry.test(key)))
+          ) {
+            scripted.add(animation);
+            sampled.transitions += 1;
+          }
+        }
+      }
+    };
     const started = Promise.withResolvers<null>();
     const state = { done: false, result: promise };
     Reflect.set(window, '__clutchMotion', state);
@@ -121,6 +150,9 @@ async function sampleMotion(element: Locator, interaction: () => Promise<void>) 
       const keys = ['x', 'y', 'width', 'height'] as const;
       calm = last && keys.every((key) => Math.abs(frame[key] - last[key]) < 0.01) ? calm + 1 : 0;
       frames.push(frame);
+      if (ready) {
+        countScripted();
+      }
       if (!ready && calm >= 3 && !running()) {
         ready = true;
         frames.splice(0, frames.length - 1);
@@ -167,6 +199,12 @@ type MotionCase = {
   instant?: boolean;
 };
 
+/**
+ * A run is instant when no geometry transition or animation ran, and the box
+ * changed on at most 2 frames: the jump, and a layout that settles around it.
+ */
+const isInstant = (run: MotionRun) => run.transitions === 0 && run.steps <= 2;
+
 /** Each rule of `expectMotion` that `motion` breaks, as a sentence. */
 export function motionProblems({ name, axis, run, reduced }: Motion, instant = false) {
   return [
@@ -175,11 +213,10 @@ export function motionProblems({ name, axis, run, reduced }: Motion, instant = f
     run.reversalPx > tolerancePx &&
       `${name} moves back ${run.reversalPx}px on ${axis}: an overshoot or a bounce.`,
     !instant &&
-      run.between === 0 &&
-      run.transitions === 0 &&
+      isInstant(run) &&
       `${name} jumps from ${run.from} to ${run.to} on ${axis} with no animation.`,
-    (reduced.between > 0 || reduced.transitions > 0) &&
-      `${name} still animates with reduced motion (${reduced.between} frames between, ${reduced.transitions} transitions). Zero its speed token under prefers-reduced-motion.`,
+    !isInstant(reduced) &&
+      `${name} still animates with reduced motion (${reduced.transitions} transitions, ${reduced.steps} frames that moved). Zero its speed token under prefers-reduced-motion.`,
   ].filter((problem): problem is string => typeof problem === 'string');
 }
 
