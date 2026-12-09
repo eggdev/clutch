@@ -267,7 +267,11 @@ function screensLine(screens: PrStatus['screens']) {
   if (screens.gate === 'off') {
     return 'not checked (gate off)';
   }
-  const shown = screens.none === undefined ? 'shown for this head' : `none (${screens.none})`;
+  const earlier =
+    screens.shows === undefined
+      ? 'shown for this head'
+      : `shown for ${screens.shows.slice(0, 7)}, an earlier head: no file a user can see changed since`;
+  const shown = screens.none === undefined ? earlier : `none (${screens.none})`;
   return `${screens.refuse ?? screens.notice ?? shown} (gate ${screens.gate})`;
 }
 
