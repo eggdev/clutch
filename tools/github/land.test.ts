@@ -59,6 +59,7 @@ async function landing(
   run: ReturnType<typeof repo>['run'],
   options: Parameters<typeof land>[1] = {},
   review: LandReview = clean,
+  onReview: () => void = () => {},
 ) {
   const printed: Array<string> = [];
   const asked: Array<ReviewInput> = [];
@@ -67,6 +68,7 @@ async function landing(
     now: () => 1_000_000,
     reviewer: (input) => {
       asked.push(input);
+      onReview();
       return Promise.resolve(review);
     },
   };
@@ -76,8 +78,12 @@ async function landing(
 
 test('land merges, checks, reviews, pushes the merge to main, deletes the branch and writes its record', async () => {
   const git = repo();
-  const { code, text, asked } = await landing(git.run);
+  // The review runs from main's checkout, before the checkout moves to the merge.
+  const moved = () => git.calls.some((call) => call.startsWith('git checkout --quiet --detach'));
+  let movedAtReview = true;
+  const { code, text, asked } = await landing(git.run, {}, clean, () => (movedAtReview = moved()));
   expect(code).toBe(0);
+  expect(movedAtReview).toBe(false);
   const message = [
     'Land clutch/cl-123-docs: docs: fix a typo',
     '',

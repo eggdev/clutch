@@ -1,3 +1,4 @@
+#!/usr/bin/env bun
 import { existsSync } from 'node:fs';
 import { mkdtemp, rm } from 'node:fs/promises';
 import os from 'node:os';

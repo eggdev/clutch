@@ -337,4 +337,23 @@ test('with Sprig on, the verified tip deploys, and a commit older than it is ref
   // Main's own tip still deploys.
   expect(await deploy(checkout, host.run, b, () => {})).toBe(0);
   expect(await readFile(shipped, 'utf-8')).toBe(`${b}\nB\n`);
+  // A verified tip that is not a commit of main never deploys.
+  git(checkout, 'switch', '--quiet', '--detach', a);
+  await writeFile(path.join(checkout, 'app.txt'), 'side\n');
+  git(checkout, 'commit', '--quiet', '--no-verify', '--all', '-m', 'feat: side');
+  const side = git(checkout, 'rev-parse', 'HEAD');
+  git(
+    checkout,
+    'push',
+    '--quiet',
+    '--no-verify',
+    '--force',
+    'origin',
+    `${side}:refs/heads/verified`,
+  );
+  const refused: Array<string> = [];
+  expect(await deploy(checkout, host.run, side, (l) => refused.push(l))).toBe(1);
+  expect(refused.at(-1)).toBe(
+    `origin/verified (${side.slice(0, 7)}) is not a commit of origin/main, so it is not deployed. Move verified back onto main, or let the promoter move it.`,
+  );
 });

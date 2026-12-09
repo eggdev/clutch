@@ -53,8 +53,18 @@ export async function deployTarget(
     sha === undefined
       ? (verified?.sha ?? tip)
       : await must(run, ['git', '-C', root, 'rev-parse', '--verify', `${sha}^{commit}`]);
-  if (commit === tip || commit === verified?.sha) {
+  if (commit === tip) {
     return { commit };
+  }
+  if (commit === verified?.sha) {
+    // The verified branch is only as good as its last push, so its tip must be
+    // a commit of the default branch.
+    const onTrunk = await run(['git', '-C', root, 'merge-base', '--is-ancestor', commit, tip]);
+    return onTrunk.ok
+      ? { commit }
+      : {
+          refusal: `origin/${verified.branch} (${commit.slice(0, 7)}) is not a commit of origin/${branch}, so it is not deployed. Move ${verified.branch} back onto ${branch}, or let the promoter move it.`,
+        };
   }
   const tips = verified
     ? `neither the tip of origin/${branch} (${tip.slice(0, 7)}) nor the tip of origin/${verified.branch} (${verified.sha.slice(0, 7)})`

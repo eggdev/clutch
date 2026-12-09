@@ -41,7 +41,8 @@ test('Sprig is on only with land low or medium, and the verified branch defaults
   expect(sprigOf(null)).toBeNull();
   expect(sprigOf('project: shop\n')).toBeNull();
   expect(sprigOf('sprig:\n  land: off\n')).toBeNull();
-  expect(sprigOf('sprig:\n  land: high\n')).toBeNull();
+  // The parser of `pr land` reads the block too, so a bad value throws for both.
+  expect(() => sprigOf('sprig:\n  land: high\n')).toThrow('sprig.land must be one of');
   expect(sprigOf('sprig:\n  land: low\n')).toEqual({ land: 'low', verified: 'verified' });
   expect(sprigOf('sprig:\n  land: medium\n  verified: green\n')).toEqual({
     land: 'medium',

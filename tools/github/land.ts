@@ -244,9 +244,6 @@ export async function land(run: Run, options: LandOptions = {}, deps: LandDeps =
         ...(facts.issue ? { issue: facts.issue } : {}),
       });
       const merged = await mergeCommit(run, base, branch, message);
-      await must(run, ['git', 'checkout', '--quiet', '--detach', merged], { cwd: dir });
-      await must(run, install, { cwd: dir });
-      const checkSeconds = await check(run, dir, sprig.check, now, log);
       const repo = await must(run, [
         'gh',
         'repo',
@@ -256,6 +253,9 @@ export async function land(run: Run, options: LandOptions = {}, deps: LandDeps =
         '--jq',
         '.nameWithOwner',
       ]);
+      // The review script runs from the default branch's checkout, before the
+      // checkout moves to the merge, so a landing never judges itself with its
+      // own edit of the review.
       log('Running the agent review of the landing.');
       const review = await reviewer({
         dir,
@@ -267,6 +267,9 @@ export async function land(run: Run, options: LandOptions = {}, deps: LandDeps =
         branch,
       });
       judgeReview(review, log);
+      await must(run, ['git', 'checkout', '--quiet', '--detach', merged], { cwd: dir });
+      await must(run, install, { cwd: dir });
+      const checkSeconds = await check(run, dir, sprig.check, now, log);
       if (options.dryRun) {
         log(
           `Dry run: ${merged.slice(0, 7)} passed every step. Without --dry-run, land pushes it to ${trunk}.`,
