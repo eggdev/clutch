@@ -1,4 +1,9 @@
-import { newest, runConclusion, statusConclusion } from '@tools/github/auto-merge-checks';
+import {
+  actionsApp,
+  newest,
+  runConclusion,
+  statusConclusion,
+} from '@tools/github/auto-merge-checks';
 import type { Conclusion } from '@tools/github/auto-merge-checks';
 import { gh } from '@tools/github/github';
 import type { Run as Runner } from '@tools/github/stack';
@@ -48,9 +53,6 @@ type Run = {
   completedAt: string | null;
   checkSuite: { app: { slug: string } | null } | null;
 };
-
-/** The app whose check runs count. */
-const actionsApp = 'github-actions';
 
 /**
  * The state of a check for the promoter. Only a failure is red: the job ran

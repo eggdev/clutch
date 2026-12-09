@@ -16,7 +16,7 @@ import type { Run } from '@tools/github/stack';
  */
 
 /** The app whose check runs count. */
-const actionsApp = 'github-actions';
+export const actionsApp = 'github-actions';
 
 /**
  * The login whose commit statuses count: `CLUTCH_CI_LOGIN`, else the `gh`
