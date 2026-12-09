@@ -13,6 +13,7 @@
   "custom_lint_plugin": "present",
   "dep_automation": "present",
   "dep_min_age": "present",
+  "design_metadata": "present",
   "dev_bootstrap": "present",
   "factory_as_code": "present",
   "factory_observability": "present",

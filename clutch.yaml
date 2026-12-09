@@ -68,6 +68,7 @@ capabilities:
   verification_enforced: adopted
   copy_check: adopted
   proposals_gate: adopted
+  design_metadata: adopted
 # bun run pr merge runs the judge in the session and merges as the user.
 automerge:
   mode: on

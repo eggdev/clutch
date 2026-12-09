@@ -1,6 +1,6 @@
 # Product bar principle
 
-The product bar is the principle that a feature is not done when it only works: each state is designed, the copy is plain, and a person would trust it on first use.
+The product bar is a principle: a feature is not done when it only works. Each state is designed, the copy is plain, and a person would trust it on first use.
 
 ## Why
 

@@ -1,6 +1,6 @@
 # Proposals gate
 
-A pull request that changes a file a user can see names its direction in its Intent section: the adopted design proposal it builds, the proposal itself, or a `routine: <reason>` line. `bun run pr merge` refuses one that names none.
+A pull request that changes a file a user can see names its direction in its Intent section. That is the adopted design proposal it builds, the proposal itself, or a `routine: <reason>` line. `bun run pr merge` refuses one that names none.
 
 ## Why
 

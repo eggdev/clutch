@@ -1,6 +1,6 @@
 # Screens evidence
 
-Each pull request that changes a file a user can see shows its screens at phone and desktop widths, before and after, and `bun run pr merge` refuses one that shows none.
+Each pull request that changes a file a user can see shows its screens at phone and desktop widths, before and after. `bun run pr merge` refuses one that shows none.
 
 ## Why
 

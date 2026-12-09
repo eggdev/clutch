@@ -1,6 +1,6 @@
 # Copy check
 
-A blocking check rejects filler and internal words in the strings of product UI source, such as "click here", "Oops" or "simply", with the reason and what to write instead.
+`check-copy` blocks filler and internal words in the strings of product UI source, such as "click here", "Oops" or "simply". Each finding names its reason and what to write instead.
 
 ## Why
 

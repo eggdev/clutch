@@ -72,6 +72,7 @@ A remote rule reads the repository settings on GitHub. Doctor checks it only wit
 | [Ratchets / shrink-only baselines](./ratchets.md)                                            | Lint & guardrails | core  |
 | [File-size / blob-size caps](./file-size-caps.md)                                            | Lint & guardrails | core  |
 | [Blocking check for filler and internal words in UI copy](./copy-check.md)                   | Lint & guardrails | core  |
+| [Component metadata and a blocking design-system validator](./design-metadata.md)            | Lint & guardrails | core  |
 | [CODEOWNERS / ownership registry](./codeowners.md)                                           | Review & merge    | core  |
 | [PR template](./pr-template.md)                                                              | Review & merge    | core  |
 | [AI review bot configured in repo](./ai-review-bot.md)                                       | Review & merge    | core  |

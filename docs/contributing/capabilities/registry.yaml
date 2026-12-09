@@ -753,3 +753,18 @@ capabilities:
           file: clutch.yaml
           path: proposals.gate
           in: [observe, enforce]
+  - id: design_metadata
+    name: Component metadata and a blocking design-system validator
+    category: Lint & guardrails
+    phase: P2
+    level: core
+    effort: M
+    doc: docs/contributing/capabilities/design-metadata.md
+    detect:
+      # A <name>.meta.ts beside a reusable component: when to use it, its variants and limits.
+      - file: '**/*.meta.ts'
+      # The validator runs in the root checks target, so it blocks.
+      - yaml:
+          file: package.json
+          path: nx.targets.checks.dependsOn
+          in: [check-design-system]

@@ -18,6 +18,7 @@ const ids = [
   'verification_enforced',
   'copy_check',
   'proposals_gate',
+  'design_metadata',
 ];
 
 const ux = [
@@ -39,6 +40,7 @@ const tools = {
   'tools/check-copy.ts': 'export {};\n',
   'docs/design/ux.md': '# UX thesis\n',
   'docs/principles/product-bar.md': '# Hold the product bar\n',
+  'packages/design-system/ui/button.meta.ts': 'export {};\n',
 };
 
 const gates = (mode: string) =>
@@ -78,7 +80,7 @@ test('a project set up as Clutch is has each one present, and observe is not enf
   const files = {
     ...tools,
     'clutch.yaml': gates('enforce'),
-    'package.json': manifest(['knip', 'check-copy']),
+    'package.json': manifest(['knip', 'check-copy', 'check-design-system']),
     'docs/design/ux.md': `# UX thesis\n\n${ux}`,
     'docs/principles/index.md': '| [Hold the product bar](./product-bar.md) | x | y |\n',
   };
