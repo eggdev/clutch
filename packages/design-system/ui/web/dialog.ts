@@ -22,10 +22,14 @@ type Legacy<M, R> = Extract<
   { readonly title: string }
 >;
 
-/** The Close button: the kit's close part, focused first when `initialFocus` is `close`. */
+/** The Close button: the kit's close part, focused first when `initialFocus` is `close`; off while `pending`. */
 function closeButton<M, R>(h: Html.H<M>, parts: KitParts<M>, options: Legacy<M, R>) {
   const close = parts
-    .close(h.button.attr('type', 'button').class(stylex.props(dialog.close).className))
+    .close(
+      h.button
+        .attrs({ type: 'button', disabled: options.pending === true ? '' : undefined })
+        .class(stylex.props(dialog.close).className),
+    )
     .children(options.closeLabel ?? 'Close');
   return options.initialFocus === 'close' ? parts.initialFocus(close) : close;
 }
@@ -53,13 +57,15 @@ export function Dialog<M, R = never>(
     return renderOverlay(h, 'dialog', options);
   }
   const dismissible = options.dismissible !== false;
+  // While its write is pending, nothing closes the dialog: the caller hears the answer first.
+  const pending = options.pending === true;
   const size = options.size ?? 'md';
   return UiDialog(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: { open: options.open, disablePointerDismissal: !dismissible },
+    props: { open: options.open, disablePointerDismissal: !dismissible || pending },
     onEmit: {
       RequestedClose: ({ reason }) =>
-        dismissible || !dismissals.has(reason) ? options.onClose : undefined,
+        !pending && (dismissible || !dismissals.has(reason)) ? options.onClose : undefined,
       RequestedOpen: ignoreEvent,
       Settled: ignoreEvent,
     },

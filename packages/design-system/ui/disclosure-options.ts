@@ -21,9 +21,9 @@ export type LegacyDialogOptions<M, Content = undefined> = {
   /** Default `md`. */
   readonly size?: DialogSize | undefined;
   /**
-   * Default `true`: Escape and a press on the backdrop close the dialog.
-   * `false` leaves the buttons, for a dialog that holds unsaved input; on
-   * Android the back request still closes it, as the platform expects.
+   * Default `true`: Escape, a press on the backdrop and Android's back
+   * request close the dialog. `false` leaves the buttons, for a dialog that
+   * holds unsaved input.
    */
   readonly dismissible?: boolean | undefined;
   /**
@@ -32,7 +32,11 @@ export type LegacyDialogOptions<M, Content = undefined> = {
    * Default: the first control in the dialog.
    */
   readonly initialFocus?: 'close' | 'confirm' | undefined;
-  /** The confirm action is running: its button shows a spinner and takes no press. */
+  /**
+   * The confirm action is running: its button shows a spinner and takes no
+   * press, and nothing closes the dialog (Close, Escape, the backdrop or back)
+   * until the caller turns it off on the server's answer.
+   */
   readonly pending?: boolean | undefined;
   /** Replaces the row of Close and confirm, for actions of the caller's own. */
   readonly footer?: Content | undefined;

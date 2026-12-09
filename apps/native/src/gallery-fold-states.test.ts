@@ -1,9 +1,11 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
 import { dialogSampleCopy as copy } from '@repo/application/ui/gallery-dialog';
+import { Button } from '@repo/design-system/ui/native/button';
 import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import { Locator, Play, TestHost } from 'effect/ui/testing';
+import { Upload } from 'lucide';
 import { expect, test } from 'vitest';
 
 import { buttonStates } from '@/src/gallery-button-states';
@@ -46,6 +48,26 @@ test('native whole dialogs: a small destructive confirm, and a large one only it
       expect(texts(play.root.container, copy.deleteTitle)).toHaveLength(0);
       expect(confirms.length).toBe(2);
 
+      // A confirmed delete is pending: Cancel takes no press until the server answers.
+      yield* play.fire(byLabel(copy.deleteTrigger), 'press');
+      yield* TestHost.settle;
+      yield* play.fire(
+        Locator.make('confirm', (node) =>
+          Locator.elements(node)
+            .filter((el) => el.props?.['accessibilityLabel'] === copy.deleteTrigger)
+            .slice(-1),
+        ),
+        'press',
+      );
+      yield* TestHost.settle;
+      expect(
+        Locator.get(play.root.container, byLabel(copy.cancel)).props?.['accessibilityState'],
+      ).toMatchObject({ disabled: true });
+      yield* play.fire(byLabel(copy.answer), 'press');
+      yield* TestHost.settle;
+      expect(texts(play.root.container, copy.deleteTitle)).toHaveLength(0);
+      expect(texts(play.root.container, copy.deleted)).toHaveLength(1);
+
       yield* play.fire(byLabel(copy.renameTrigger), 'press');
       yield* TestHost.settle;
       const large = Locator.elements(play.root.container).find(
@@ -73,7 +95,18 @@ const States = Native.component({
 }).make({
   init: () => null,
   update: {},
-  view: (h) => h.view.children(...buttonStates(h, undefined as never)),
+  view: (h) =>
+    h.view.children(
+      ...buttonStates(h, undefined as never),
+      Button(h, {
+        variant: 'ghost',
+        size: 'icon',
+        icon: Upload,
+        accessibleName: 'Upload file',
+        loading: true,
+        loadingLabel: 'Uploading…',
+      }).key('upload'),
+    ),
 });
 /** The stroke colors of the icons inside a node. */
 const strokes = (node: Locator.Node) =>
@@ -104,6 +137,8 @@ test('native button results: the label names the result, and a failure shows the
       expect(failedBorder).not.toBe(savedBorder);
       expect(strokes(failed)).toContain(failedBorder);
       expect(strokes(saved)).not.toContain(failedBorder);
+      // An icon button with an accessible name still speaks its loading label.
+      expect(Locator.all(play.root.container, byLabel('Uploading…'))).toHaveLength(1);
     }).pipe(Effect.scoped, provide),
   );
 });

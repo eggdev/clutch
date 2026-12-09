@@ -48,6 +48,13 @@ test('a whole dialog of size sm focuses Cancel first and confirms with a destruc
       const cancel = Locator.get(dialog, HtmlLocator.role('button', { name: copy.cancel }));
       expect(cancel.attrs?.['autofocus']).toBeDefined();
       yield* play.click(Locator.inside(HtmlLocator.role('dialog'), button(copy.deleteTrigger)));
+      // The delete is pending: the confirm is busy, and nothing closes the dialog until the answer.
+      const pending = play.root.get(HtmlLocator.role('dialog', { name: copy.deleteTitle }));
+      expect(Locator.get(pending, button(copy.cancel)).attrs?.['disabled']).toBeDefined();
+      expect(Locator.get(pending, button(copy.deleteTrigger)).attrs?.['aria-busy']).toBe('true');
+      yield* play.click(Locator.attr('data-dialog-backdrop'));
+      yield* play.expect(HtmlLocator.role('dialog', { name: copy.deleteTitle })).toExist();
+      yield* play.click(button(copy.answer));
       yield* play.expect(HtmlLocator.role('dialog', { name: copy.deleteTitle })).toBeAbsent();
       expect(play.root.text()).toContain(copy.deleted);
     }),
@@ -113,8 +120,10 @@ test('a button speaks its loading label and the result of its last action', () =
   run(
     Effect.gen(function* () {
       const play = yield* HtmlPlay.make(ButtonStates, {});
+      // A loading label speaks for itself, so only a bare loading button sets aria-busy.
       const saving = play.root.get(button('Saving draft…'));
-      expect(saving.attrs?.['aria-busy']).toBe('true');
+      expect(saving.attrs?.['aria-busy']).toBeUndefined();
+      expect(play.root.get(button('Saving')).attrs?.['aria-busy']).toBe('true');
       yield* play.expect(button('Saving draft…')).toBeDisabled();
       yield* play.expect(button('Draft saved')).toExist();
       yield* play.expect(button('Retry save')).toExist();
