@@ -356,3 +356,31 @@ test('a newer pull request head still cancels the older one, but not a run on a 
     h.close();
   }
 });
+
+test('a main job takes the next free slot ahead of pull request jobs that waited longer', async () => {
+  const h = harness(['validate'], ['validate']);
+  try {
+    const ci = h.start();
+    await ci.tick();
+    await h.until(1);
+    h.runs[0]?.release();
+    await ci.idle();
+    // Two pull requests take the one slot and the queue; then main moves.
+    h.world.pulls = [
+      { number: 1, sha: at('d') },
+      { number: 2, sha: at('e') },
+    ];
+    await ci.tick();
+    await h.until(2);
+    h.world.tip = at('b');
+    await ci.tick();
+    h.runs[1]?.release();
+    await h.until(3);
+    expect(h.jobs()).toEqual(['a validate', 'd validate', 'b validate']);
+    h.runs[2]?.release();
+    await h.until(4);
+    expect(h.jobs().at(-1)).toBe('e validate');
+  } finally {
+    h.close();
+  }
+});

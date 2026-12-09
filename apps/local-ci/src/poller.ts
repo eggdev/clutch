@@ -28,6 +28,9 @@ const runtime = {
 
 type Repository = { default_branch: string; [key: string]: unknown };
 
+/** Hands a free slot to one waiting job. */
+type Wake = (at: number) => void;
+
 /** A target of one poll, with the jobs to run there. */
 type Planned = { target: Target; checks: Array<string>; kind: 'pull' | 'main' | 'test' };
 
@@ -41,9 +44,8 @@ export function createPoller(stateDir = paths.state, overrides: Partial<typeof r
   const heads = new Map<string, AbortController>();
   const running = new Set<string>();
   const tasks = new Set<Promise<void>>();
-  /** Test-request jobs take the next free slot ahead of every other waiting job. */
-  const urgent: Array<(at: number) => void> = [];
-  const waiting: Array<(at: number) => void> = [];
+  /** Waiting jobs by rank: test requests (bisects), the main run Sprig verifies, then PRs. */
+  const waiting = { test: [] as Array<Wake>, main: [] as Array<Wake>, pull: [] as Array<Wake> };
   const said = new Set<string>();
   const free: Array<number> = [];
   /** The default-branch commit that this process started each repository's main run on. */
@@ -56,11 +58,11 @@ export function createPoller(stateDir = paths.state, overrides: Partial<typeof r
   const busy = (execution: string) => [...running].some((job) => job.startsWith(`${execution}/`));
 
   /** Waits for one of the `max_jobs` slots and gives its number. */
-  function slot(first: boolean) {
+  function slot(kind: Planned['kind']) {
     const at = free.pop();
     return at === undefined
       ? new Promise<number>((resolve) => {
-          (first ? urgent : waiting).push(resolve);
+          waiting[kind].push(resolve);
         })
       : at;
   }
@@ -71,7 +73,7 @@ export function createPoller(stateDir = paths.state, overrides: Partial<typeof r
     repo: string,
     target: Target,
     job: string,
-    first = false,
+    kind: Planned['kind'],
   ) {
     const { key, sha } = target;
     const execution = `${repo}@${sha}`;
@@ -88,7 +90,7 @@ export function createPoller(stateDir = paths.state, overrides: Partial<typeof r
     }
     running.add(`${execution}/${job}`);
     await post('pending', 'Waiting for a local CI slot');
-    const at = await slot(first);
+    const at = await slot(kind);
     const limits = { ...config.defaults, ...rc.limits?.[job] };
     // Each slot owns its cores, so a job sees a machine of that size and no job takes another's.
     const width = Math.floor(os.availableParallelism() / config.max_jobs);
@@ -127,9 +129,8 @@ export function createPoller(stateDir = paths.state, overrides: Partial<typeof r
       console.log(`${key} ${job}: ${String(error)}`);
       result = { state: 'error', description: 'Local CI could not run the job. Read its log.' };
     }
-    const wake =
-      urgent.shift() ?? waiting.shift() ?? ((slotNumber: number) => free.push(slotNumber));
-    wake(at);
+    const next = [waiting.test, waiting.main, waiting.pull].find((each) => each.length > 0);
+    (next?.shift() ?? ((slotNumber: number) => free.push(slotNumber)))(at);
     const record = seen.get(execution);
     if (record) {
       remember(record, result, job, target.draft);
@@ -325,7 +326,7 @@ export function createPoller(stateDir = paths.state, overrides: Partial<typeof r
           );
         }
         for (const job of todo) {
-          const task = runCheck(config, token, repo, target, job, kind === 'test');
+          const task = runCheck(config, token, repo, target, job, kind);
           tasks.add(task);
           void forget(task);
         }
