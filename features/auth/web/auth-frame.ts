@@ -57,10 +57,10 @@ const block = <M>(h: Html.H<M>, height: string, width: string) =>
 export const authLoading = <M>(h: Html.H<M>, mode: AuthMode) =>
   authCanvas(h).children(
     h.div
-      .attr('role', 'status')
+      .attr('aria-busy', 'true')
       .class('flex w-full max-w-md flex-col items-center gap-6')
       .children(
-        h.span.class('sr-only').children('Loading…'),
+        h.span.attr('role', 'status').class('sr-only').children('Loading…'),
         brandMark(h),
         Card(h, { className: 'w-full' }).children(
           CardHeader(h).children(
