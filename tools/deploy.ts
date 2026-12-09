@@ -313,11 +313,9 @@ async function runTip(
       return 1;
     }
     const { commit } = target;
-    // The commit that ships also names how it ships, so an unverified tip never
-    // changes the deploy of a verified commit.
+    // The shipped commit names how it ships: an unverified tip cannot change it.
     const own = commit === tip ? yaml : await clutchYamlAt(run, root, commit);
-    const shipped =
-      own === null ? null : ((parse(own) as { deploy?: Deploy } | null)?.deploy ?? null);
+    const shipped = own && (parse(own) as { deploy?: Deploy } | null)?.deploy;
     if (!shipped) {
       log(`clutch.yaml at ${commit.slice(0, 7)} names no \`deploy:\`. Nothing deployed.`);
       return 0;
