@@ -1019,11 +1019,6 @@
       "host": "native",
       "components": { "DataGrid": [] }
     },
-    "@repo/design-system/ui/native/data-range-picker": {
-      "module": "packages/design-system/ui/data-range-picker",
-      "host": "native",
-      "components": { "DataRangePicker": [] }
-    },
     "@repo/design-system/ui/native/data-table": {
       "module": "packages/design-system/ui/data-table",
       "host": "native",
@@ -1038,6 +1033,11 @@
       "module": "packages/design-system/ui/date-picker",
       "host": "native",
       "components": { "DatePicker": [] }
+    },
+    "@repo/design-system/ui/native/date-range-picker": {
+      "module": "packages/design-system/ui/date-range-picker",
+      "host": "native",
+      "components": { "DateRangePicker": [] }
     },
     "@repo/design-system/ui/native/dialog": {
       "module": "packages/design-system/ui/dialog",
@@ -3433,11 +3433,6 @@
       "host": "web",
       "components": { "DataGrid": [] }
     },
-    "@repo/design-system/ui/web/data-range-picker": {
-      "module": "packages/design-system/ui/data-range-picker",
-      "host": "web",
-      "components": { "DataRangePicker": [] }
-    },
     "@repo/design-system/ui/web/data-table": {
       "module": "packages/design-system/ui/data-table",
       "host": "web",
@@ -3452,6 +3447,11 @@
       "module": "packages/design-system/ui/date-picker",
       "host": "web",
       "components": { "DatePicker": [] }
+    },
+    "@repo/design-system/ui/web/date-range-picker": {
+      "module": "packages/design-system/ui/date-range-picker",
+      "host": "web",
+      "components": { "DateRangePicker": [] }
     },
     "@repo/design-system/ui/web/dialog": {
       "module": "packages/design-system/ui/dialog",
@@ -4835,6 +4835,9 @@
     ],
     "packages/design-system/ui/calendar": [{ "component": "Calendar", "instead": [] }],
     "packages/design-system/ui/date-picker": [{ "component": "DatePicker", "instead": [] }],
+    "packages/design-system/ui/date-range-picker": [
+      { "component": "DateRangePicker", "instead": [] }
+    ],
     "packages/design-system/ui/kanban": [{ "component": "Kanban", "instead": [] }],
     "packages/design-system/ui/skeleton": [
       { "component": "Skeleton", "instead": ["Button"], "allowedClasses": ["h-*", "size-*"] }

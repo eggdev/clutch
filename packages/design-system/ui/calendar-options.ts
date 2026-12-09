@@ -183,12 +183,6 @@ export type DatePickerOptions<M> = {
   readonly className?: string | undefined;
 };
 
-/** The original keeps one date despite its name, and formats it as date-fns `PPP`. */
-export type DataRangePickerOptions = {
-  readonly key?: string | undefined;
-  readonly today: Date;
-};
-
 /** An `HH:MM` field with an AM/PM toggle. */
 export type TimePickerOptions<M> = {
   readonly key?: string | undefined;

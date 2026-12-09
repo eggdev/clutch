@@ -805,9 +805,6 @@
     "packages/design-system/ui/web/data-grid.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/data-grid.meta.ts": 1 }
     },
-    "packages/design-system/ui/web/data-range-picker.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/data-range-picker.meta.ts": 1 }
-    },
     "packages/design-system/ui/web/data-table.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/data-table.meta.ts": 1 }
     },

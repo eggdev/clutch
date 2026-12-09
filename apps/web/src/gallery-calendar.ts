@@ -1,15 +1,16 @@
 import { CalendarSelectionSchema } from '@repo/design-system/ui/calendar-state';
 import { Calendar } from '@repo/design-system/ui/web/calendar';
-import { DataRangePicker } from '@repo/design-system/ui/web/data-range-picker';
 import { DatePicker } from '@repo/design-system/ui/web/date-picker';
+import { DateRangePicker } from '@repo/design-system/ui/web/date-range-picker';
 import { TimePicker } from '@repo/design-system/ui/web/time-picker';
+import { Muted } from '@repo/design-system/ui/web/typography';
 import * as stylex from '@stylexjs/stylex';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
 import { Html } from 'effect/ui/html';
 
 import { CalendarPropsDemo } from '@/src/gallery-calendar-props';
-import { asDate, asRange, demo, label, today } from '@/src/gallery-calendar-styles';
+import { asDate, asRange, demo, label, rangePresets, today } from '@/src/gallery-calendar-styles';
 import { CalendarVariantsDemo } from '@/src/gallery-calendar-variants';
 
 const Message = UiSchema.TaggedEnum({
@@ -107,6 +108,40 @@ const DatePickerDemo = Html.component({
   },
 });
 
+/** The caller side of the range picker: it stores each change and shows the stored range. */
+const DateRangeDemo = Html.component({
+  name: 'DateRangePickerGallery',
+  model: Schema.Struct({ range: CalendarSelectionSchema }),
+  message: Message,
+}).make({
+  init: () => ({ range: undefined }),
+  update: {
+    PickedDate: ($) => $.model,
+    PickedRange: ($, { range }) => $.evolve({ range }),
+    Changed: ($) => $.model,
+  },
+  view: (h, model) => {
+    const range = asRange(model.range);
+    return h.div.class(stylex.props(pickers.dates).className).children(
+      DateRangePicker(h, {
+        key: 'main',
+        today,
+        value: range,
+        onChange: (value) => Message.PickedRange({ range: value }),
+        presets: rangePresets(today),
+        max: today,
+      }),
+      DateRangePicker(h, {
+        key: 'locked',
+        today,
+        value: rangePresets(today)[0]?.range,
+        disabled: true,
+      }),
+      Muted(h).children(`Range: ${label(range?.from)} to ${label(range?.to)}`),
+    );
+  },
+});
+
 const TimePickerDemo = Html.component({
   name: 'TimePickerGallery',
   model: Schema.Struct({ last: Schema.String }),
@@ -135,7 +170,7 @@ export function galleryCalendar<M>(h: Html.H<M>) {
     'calendar-props': () => CalendarPropsDemo(h, { key: 'gallery-calendar-props' }),
     'calendar-variants': () => CalendarVariantsDemo(h, { key: 'gallery-calendar-variants' }),
     'date-picker': () => DatePickerDemo(h, { key: 'gallery-date-picker' }),
-    'data-range-picker': () => DataRangePicker(h, { key: 'range', today }),
+    'date-range-picker': () => DateRangeDemo(h, { key: 'gallery-date-range-picker' }),
     'time-picker': () => TimePickerDemo(h, { key: 'gallery-time-picker' }),
   };
 }

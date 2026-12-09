@@ -124,14 +124,18 @@ test('native date picker opens a modal, shows the pick on its trigger and dismis
   );
 });
 
-test('native data range picker keeps its own day and shows it as PPP', async () => {
+test('native date range picker picks a range by two days or a preset', async () => {
   await run(
     Effect.gen(function* () {
-      const play = yield* Play.make(root('data-range-picker'), {});
+      const play = yield* Play.make(root('date-range-picker'), {});
       yield* TestHost.settle;
-      yield* play.fire(labelled('Pick a date'), 'press');
+      yield* play.fire(labelled('Pick a date range'), 'press');
+      yield* play.fire(labelled('Monday, December 7th, 2026'), 'press');
       yield* play.fire(labelled('Thursday, December 10th, 2026'), 'press');
-      expect(texts(play, 'December 10th, 2026')).toEqual(['December 10th, 2026']);
+      yield* play.expect(Locator.text('Range: 2026-12-7 to 2026-12-10')).toExist();
+      yield* play.fire(labelled('Last 7 days'), 'press');
+      yield* play.expect(Locator.text('Range: 2026-12-9 to 2026-12-15')).toExist();
+      expect(texts(play, 'Range: 2026-12-9 to 2026-12-15')).toHaveLength(1);
     }).pipe(Effect.scoped, provide),
   );
 });

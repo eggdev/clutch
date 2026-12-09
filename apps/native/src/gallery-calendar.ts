@@ -1,16 +1,25 @@
 import * as Native from '@effect/ui-native/Native';
 import { CalendarSelectionSchema } from '@repo/design-system/ui/calendar-state';
 import { Calendar } from '@repo/design-system/ui/native/calendar';
-import { DataRangePicker } from '@repo/design-system/ui/native/data-range-picker';
 import { DatePicker } from '@repo/design-system/ui/native/date-picker';
+import { DateRangePicker } from '@repo/design-system/ui/native/date-range-picker';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import { TimePicker } from '@repo/design-system/ui/native/time-picker';
+import { Muted } from '@repo/design-system/ui/native/typography';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
 
 import { CalendarPropsDemo } from '@/src/gallery-calendar-props';
-import { asDate, asRange, framed, label, note, today } from '@/src/gallery-calendar-styles';
+import {
+  asDate,
+  asRange,
+  framed,
+  label,
+  note,
+  rangePresets,
+  today,
+} from '@/src/gallery-calendar-styles';
 import { CalendarVariantsDemo } from '@/src/gallery-calendar-variants';
 
 const Message = UiSchema.TaggedEnum({
@@ -104,6 +113,41 @@ const PickerDemo = Native.component({
   },
 });
 
+/** The caller side of the range picker: it stores each change and shows the stored range. */
+const RangeDemo = Native.component({
+  name: 'DateRangePickerGallery',
+  reads: nativeThemeReads,
+  model: Schema.Struct({ range: CalendarSelectionSchema }),
+  message: Message,
+}).make({
+  init: () => ({ range: undefined }),
+  update: {
+    PickedDate: ($) => $.model,
+    PickedRange: ($, { range }) => $.evolve({ range }),
+    Changed: ($) => $.model,
+  },
+  view: (h, model) => {
+    const range = asRange(model.range);
+    return h.view.style({ width: 300, gap: 16, padding: 16 }).children(
+      DateRangePicker(h, {
+        key: 'main',
+        today,
+        value: range,
+        onChange: (value) => Message.PickedRange({ range: value }),
+        presets: rangePresets(today),
+        max: today,
+      }),
+      DateRangePicker(h, {
+        key: 'locked',
+        today,
+        value: rangePresets(today)[0]?.range,
+        disabled: true,
+      }),
+      Muted(h).children(`Range: ${label(range?.from)} to ${label(range?.to)}`),
+    );
+  },
+});
+
 const TimeDemo = Native.component({
   name: 'TimePickerGallery',
   reads: nativeThemeReads,
@@ -133,8 +177,7 @@ export function galleryCalendar<M>(h: ThemedH<M>) {
     'calendar-props': () => CalendarPropsDemo(h, { key: 'gallery-calendar-props' }),
     'calendar-variants': () => CalendarVariantsDemo(h, { key: 'gallery-calendar-variants' }),
     'date-picker': () => PickerDemo(h, { key: 'gallery-date-picker' }),
-    'data-range-picker': () =>
-      h.view.style({ padding: 16 }).children(DataRangePicker(h, { key: 'range', today })),
+    'date-range-picker': () => RangeDemo(h, { key: 'gallery-date-range-picker' }),
     'time-picker': () => TimeDemo(h, { key: 'gallery-time-picker' }),
   };
 }
