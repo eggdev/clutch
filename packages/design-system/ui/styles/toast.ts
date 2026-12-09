@@ -77,4 +77,21 @@ export const toast = stylex.create({
     cursor: 'pointer',
   },
   closeDestructive: { color: color.onAccent },
+  /** A tone's icon, before the text, in the tone's color. */
+  icon: { display: 'flex', flexShrink: 0, alignItems: 'center', justifyContent: 'center' },
+  success: { color: color.successFg },
+  info: { color: color.infoFg },
+  warning: { color: color.warningFg },
+  error: { color: color.errorFg },
+  /** An error toast's card: the third signal, with the icon and the text. */
+  errorCard: { borderColor: color.errorFg },
+  loading: { color: color.fgMuted },
+  /** The icon and the text, side by side. */
+  lead: {
+    display: 'flex',
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: space[3],
+    minWidth: 0,
+  },
 });
