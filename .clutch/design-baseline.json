@@ -472,9 +472,6 @@
         "packages/design-system/ui/block-onboarding-survey.meta.ts": 1
       }
     },
-    "packages/design-system/ui/web/block-pivot-builder.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/block-pivot-builder.meta.ts": 1 }
-    },
     "packages/design-system/ui/web/block-pricing-calculator.ts": {
       "design-system/missing-meta": {
         "packages/design-system/ui/block-pricing-calculator.meta.ts": 1
@@ -1688,35 +1685,6 @@
         "blockOnboardingSurveyWeb.taskDotDone.backgroundColor `#4ade80`": 1,
         "blockOnboardingSurveyWeb.taskDotDone.borderColor `#4ade80`": 1,
         "blockOnboardingSurveyWeb.taskList.gap `10px`": 1
-      }
-    },
-    "packages/design-system/ui/web/internal/block-pivot-builder.stylex.ts": {
-      "design-system/stylex-tokens": {
-        "blockPivotBuilderWeb.builder.borderBottomWidth `1px`": 1,
-        "blockPivotBuilderWeb.builder.gridTemplateColumns `16rem minmax(0, 1fr)`": 1,
-        "blockPivotBuilderWeb.chip.borderWidth `1px`": 1,
-        "blockPivotBuilderWeb.chip.height `37px`": 1,
-        "blockPivotBuilderWeb.chip.paddingLeft `10px`": 1,
-        "blockPivotBuilderWeb.colLead.width `24.5rem`": 1,
-        "blockPivotBuilderWeb.dropMark.height `37px`": 1,
-        "blockPivotBuilderWeb.dropMark.width `2px`": 1,
-        "blockPivotBuilderWeb.emptyTable.borderWidth `1px`": 1,
-        "blockPivotBuilderWeb.foldBtn.margin `-4px`": 1,
-        "blockPivotBuilderWeb.foldWrap.gap `14px`": 1,
-        "blockPivotBuilderWeb.indentGroup0.paddingLeft `18px`": 1,
-        "blockPivotBuilderWeb.indentGroup1.paddingLeft `34px`": 1,
-        "blockPivotBuilderWeb.pool.borderBottomWidth `1px`": 1,
-        "blockPivotBuilderWeb.pool.borderRightWidth `1px`": 1,
-        "blockPivotBuilderWeb.poolList.gap `9px`": 1,
-        "blockPivotBuilderWeb.tableWrap.marginTop `14px`": 1,
-        "blockPivotBuilderWeb.thCorner.paddingBottom `10px`": 1,
-        "blockPivotBuilderWeb.thGroup.borderBottomWidth `1px`": 1,
-        "blockPivotBuilderWeb.thGroup.borderLeftWidth `1px`": 1,
-        "blockPivotBuilderWeb.thMeasure.borderBottomWidth `1px`": 1,
-        "blockPivotBuilderWeb.trBody.borderBottomWidth `1px`": 1,
-        "blockPivotBuilderWeb.zoneBox.borderWidth `1px`": 1,
-        "blockPivotBuilderWeb.zoneBox.minHeight `6rem`": 1,
-        "blockPivotBuilderWeb.zoneChips.minHeight `37px`": 1
       }
     },
     "packages/design-system/ui/web/internal/block-pricing-calculator.stylex.ts": {

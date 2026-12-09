@@ -1,27 +1,22 @@
 import * as Native from '@effect/ui-native/Native';
+import { fill } from '@repo/design-system/ui/block-analytics';
 import type { FieldId, ZoneId } from '@repo/design-system/ui/block-pivot-builder-data';
-import {
-  DIMENSIONS,
-  DIM_VALUES,
-  FIELD_INFO,
-  MEASURES,
-  ZONE_IDS,
-  ZONE_TITLE,
-  asDimId,
-  whereOf,
-} from '@repo/design-system/ui/block-pivot-builder-data';
+import { ZONE_IDS, whereOf } from '@repo/design-system/ui/block-pivot-builder-data';
 import type { BlockPivotBuilderOptions } from '@repo/design-system/ui/block-pivot-builder-options';
 import {
   BlockPivotBuilderMessage as Message,
+  blockPivotBuilderEmit,
+  blockPivotBuilderProps,
   blockPivotBuilderSpec,
-  blockPivotBuilderState,
   blockPivotBuilderView,
   pivotMenuNodes,
 } from '@repo/design-system/ui/block-pivot-builder-state';
+import { blockPivotBuilderState } from '@repo/design-system/ui/block-pivot-builder-update';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
 import { Button } from '@repo/design-system/ui/native/button';
 import { DropdownMenu } from '@repo/design-system/ui/native/dropdown-menu';
 import { Icon } from '@repo/design-system/ui/native/icon';
+import { StatusBody } from '@repo/design-system/ui/native/internal/block-analytics';
 import { renderPivotTableNative } from '@repo/design-system/ui/native/internal/block-pivot-builder-table';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import { Switch } from '@repo/design-system/ui/native/switch';
@@ -35,7 +30,11 @@ const Control = Native.component({ ...blockPivotBuilderSpec, reads: nativeThemeR
   view: (h, model) => {
     const { theme } = h.reads;
     const chrome = blockChrome(theme);
-    const view = blockPivotBuilderView(model);
+    const p = h.props;
+    const view = blockPivotBuilderView(p, model);
+    const { labels: words } = view;
+    const download = Message.Downloaded({ csv: view.csv });
+    const { FIELD_INFO, DIMENSIONS, MEASURES, DIM_VALUES, asDimId, labelOf } = view.cube;
     const { zones, hidden } = view;
 
     const bodyText = {
@@ -47,21 +46,24 @@ const Control = Native.component({ ...blockPivotBuilderSpec, reads: nativeThemeR
     const mutedText = { ...bodyText, color: theme.fgMuted };
 
     const chip = (where: 'pool' | ZoneId, field: FieldId) => {
-      const info = FIELD_INFO[field];
+      const info = FIELD_INFO[field] ?? { label: labelOf(field), kind: 'dimension' as const };
       const placedIn = whereOf(zones, field);
       const dim = asDimId(field);
       let suffix = '';
       if (where === 'pool') {
-        suffix = placedIn ?? '';
+        suffix = placedIn === undefined ? '' : words[placedIn].toLowerCase();
       } else if (where === 'filters' && dim !== undefined) {
-        suffix = `${view.selectedOf(dim).length} of ${DIM_VALUES[dim].length}`;
+        suffix = fill(words.ofCount, {
+          n: String(view.selectedOf(dim).length),
+          count: String((DIM_VALUES[dim] ?? []).length),
+        });
       }
       const triggerLabel = suffix === '' ? info.label : `${info.label} (${suffix})`;
 
       return DropdownMenu(h, {
         key: `pivot-menu-${where}-${field}`,
         trigger: { label: triggerLabel, variant: 'outline' },
-        nodes: pivotMenuNodes(zones, hidden, field),
+        nodes: pivotMenuNodes(p, zones, hidden, field),
       });
     };
 
@@ -82,6 +84,31 @@ const Control = Native.component({ ...blockPivotBuilderSpec, reads: nativeThemeR
           h.text.style({ ...bodyText, fontWeight: '500' }).children(label),
         );
 
+    const lead = h.view
+      .style(chrome.headerLead.view)
+      .children(
+        h.text.prop('accessibilityRole', 'header').style(chrome.title.text).children(p.title),
+        p.subtitle !== '' && h.text.style(chrome.subtitle.text).children(p.subtitle),
+      );
+    if (p.status !== 'ready' || view.isEmpty) {
+      return h.view
+        .key('pivot-builder')
+        .style(chrome.card.view)
+        .children(
+          h.view.style(chrome.header.view).children(lead),
+          StatusBody(h, {
+            status: p.status,
+            errorMessage: p.errorMessage,
+            retry: p.canRetry ? Message.Retried() : undefined,
+            empty: p.empty,
+            isEmpty: view.isEmpty,
+            labels: words,
+            rows: 6,
+            ready: () => null,
+          }),
+        );
+    }
+
     return h.view
       .key('pivot-builder')
       .style(chrome.card.view)
@@ -89,21 +116,13 @@ const Control = Native.component({ ...blockPivotBuilderSpec, reads: nativeThemeR
         h.view
           .style({ ...chrome.header.view, flexWrap: 'wrap', gap: 12 })
           .children(
-            h.view
-              .style(chrome.headerLead.view)
-              .children(
-                h.text
-                  .prop('accessibilityRole', 'header')
-                  .style(chrome.title.text)
-                  .children('Bookings pivot'),
-                h.text.style(chrome.subtitle.text).children('August to October, five clinics'),
-              ),
+            lead,
             h.view
               .style({ flexDirection: 'row', flexWrap: 'wrap', gap: 8 })
               .children(
-                toolButton('Swap', 'rows and columns', Shuffle, Message.Swapped()),
-                toolButton('Clear', 'the table', Trash2, Message.Cleared()),
-                toolButton('Download', 'data', Download, Message.Downloaded()),
+                toolButton(words.swap, words.swapNote, Shuffle, Message.Swapped()),
+                toolButton(words.clear, words.clearNote, Trash2, Message.Cleared()),
+                toolButton(words.download, words.downloadNote, Download, download),
               ),
           ),
         h.view
@@ -118,7 +137,7 @@ const Control = Native.component({ ...blockPivotBuilderSpec, reads: nativeThemeR
             h.view
               .style({ gap: 8 })
               .children(
-                h.text.style({ ...bodyText, fontWeight: '600' }).children('Group by'),
+                h.text.style({ ...bodyText, fontWeight: '600' }).children(words.groupBy),
                 h.view
                   .style({ flexDirection: 'row', flexWrap: 'wrap', gap: 8 })
                   .children(DIMENSIONS.map((d) => chip('pool', d))),
@@ -126,7 +145,7 @@ const Control = Native.component({ ...blockPivotBuilderSpec, reads: nativeThemeR
             h.view
               .style({ gap: 8 })
               .children(
-                h.text.style({ ...bodyText, fontWeight: '600' }).children('Figures'),
+                h.text.style({ ...bodyText, fontWeight: '600' }).children(words.figures),
                 h.view
                   .style({ flexDirection: 'row', flexWrap: 'wrap', gap: 8 })
                   .children(MEASURES.map((m) => chip('pool', m))),
@@ -145,9 +164,9 @@ const Control = Native.component({ ...blockPivotBuilderSpec, reads: nativeThemeR
                     gap: 8,
                   })
                   .children(
-                    h.text.style({ ...bodyText, fontWeight: '600' }).children(ZONE_TITLE[zone]),
+                    h.text.style({ ...bodyText, fontWeight: '600' }).children(words[zone]),
                     list.length === 0
-                      ? h.text.style(mutedText).children('No fields placed')
+                      ? h.text.style(mutedText).children(words.dropHere)
                       : h.view
                           .style({ flexDirection: 'row', flexWrap: 'wrap', gap: 8 })
                           .children(list.map((f) => chip(zone, f))),
@@ -168,7 +187,7 @@ const Control = Native.component({ ...blockPivotBuilderSpec, reads: nativeThemeR
           .children(
             h.text.style({ ...mutedText, flexShrink: 1 }).children(view.summary),
             h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 8 }).children(
-              h.text.style(mutedText).children('Shade cells'),
+              h.text.style(mutedText).children(words.shade),
               Switch(h, {
                 key: 'pivot-shade',
                 checked: model.shade,
@@ -189,6 +208,8 @@ const Control = Native.component({ ...blockPivotBuilderSpec, reads: nativeThemeR
               cell: view.cell,
               formatMeasure: view.formatMeasure,
               shadeRatio: view.shadeRatio,
+              labels: words,
+              labelOf,
             },
             view.rowDims.length > 0 || view.colDims.length > 0,
           ),
@@ -201,9 +222,10 @@ const Control = Native.component({ ...blockPivotBuilderSpec, reads: nativeThemeR
  * Interactive pivot table builder: place fields into Filters, Columns, Rows,
  * and Values, fold subtotals, and toggle cell shading.
  */
-export function BlockPivotBuilder<M>(h: ThemedH<M>, options: BlockPivotBuilderOptions = {}) {
+export function BlockPivotBuilder<M>(h: ThemedH<M>, options: BlockPivotBuilderOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: options.className === undefined ? {} : { className: options.className },
+    props: blockPivotBuilderProps(options),
+    onEmit: blockPivotBuilderEmit(options),
   });
 }

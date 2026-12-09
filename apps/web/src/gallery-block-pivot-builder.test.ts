@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test';
 
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
+import { TestClock } from 'effect/testing';
 import { UiSchema } from 'effect/ui';
 import { Html } from 'effect/ui/html';
 import { HtmlLocator, HtmlPlay } from 'effect/ui/html/testing';
@@ -20,7 +21,9 @@ const Demo = Html.component({
 });
 
 const run = <A>(body: Effect.Effect<A, unknown, Scope.Scope | TestHost.TestHost>) =>
-  Effect.runPromise(Effect.scoped(body).pipe(Effect.provide(Layer.mergeAll(TestHost.layer()))));
+  Effect.runPromise(
+    Effect.scoped(body).pipe(Effect.provide(Layer.mergeAll(TestHost.layer(), TestClock.layer()))),
+  );
 
 const button = (name: string | RegExp) => HtmlLocator.role('button', { name });
 
@@ -42,5 +45,24 @@ test('web pivot builder renders totals, folds rows, clears and restores', () =>
 
       yield* play.click(button('Restore the table'));
       expect(play.root.text()).toContain('5,398 bookings in total.');
+
+      yield* play.click(button(/Download/u));
+      expect(play.root.text()).toContain('Downloaded the table.');
+    }),
+  ));
+
+test('web pivot builder shows loading, an error that retries, and an empty state', () =>
+  run(
+    Effect.gen(function* () {
+      const play = yield* HtmlPlay.make(Demo, {});
+      expect(play.root.text()).toContain('Loading');
+      expect(play.root.text()).toContain('Could not load the bookings. Try again.');
+      expect(play.root.text()).toContain('No bookings yet');
+
+      yield* play.click(button('Retry'));
+      expect(play.root.text()).not.toContain('Could not load the bookings');
+      yield* TestClock.adjust('700 millis');
+      yield* TestHost.settle;
+      expect(play.root.all(button(/Clear/u)).length).toBe(2);
     }),
   ));
