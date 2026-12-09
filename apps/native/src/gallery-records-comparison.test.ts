@@ -1,6 +1,5 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
-import { RecordsTable } from '@repo/design-system/ui/native/records-table';
 import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import { Locator, Play, TestHost } from 'effect/ui/testing';
@@ -16,7 +15,11 @@ const Inner = Native.component({
 }).make({
   init: () => null,
   update: {},
-  view: (h) => h.view.children(RecordsTable(h), galleryRecordsComparison(h)['comparison-table']()),
+  view: (h) =>
+    h.view.children(
+      galleryRecordsComparison(h)['records-table'](),
+      galleryRecordsComparison(h)['comparison-table'](),
+    ),
 });
 
 const Root = Native.component({

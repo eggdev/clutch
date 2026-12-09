@@ -7,9 +7,11 @@ import type {
 } from '@repo/design-system/ui/options';
 import { View } from 'effect/ui';
 
-export function Table<M>(h: ThemedH<M>, _options: SurfacePartOptions = {}) {
+/** A table: give it `label` as its accessible name, or a caption row. */
+export function Table<M>(h: ThemedH<M>, options: SurfacePartOptions = {}) {
   return h.view
     .prop('role', 'table')
+    .prop('accessibilityLabel', options.label)
     .style({ minWidth: '100%' })
     .forward((root) => {
       const node = View.build(root, []);
