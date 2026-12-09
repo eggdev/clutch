@@ -64,6 +64,7 @@ export const blockAccountHealthSpec = {
     canRewrite: Schema.Boolean,
     nextStep: Schema.String,
     taskAdded: Schema.Boolean,
+    addingTask: Schema.Boolean,
     canAddTask: Schema.Boolean,
     ...blockStatusProps,
   }),
@@ -90,7 +91,10 @@ export const blockAccountHealthState = {
       ChangedPeriod: ({ value }) =>
         $.evolve({ period: value }).emit(BlockAccountHealthEvents.PeriodChanged({ period: value })),
       Rewrite: () => ($.props.writing ? $.model : $.emit(BlockAccountHealthEvents.RewriteAsked())),
-      AddedTask: () => ($.props.taskAdded ? $.model : $.emit(BlockAccountHealthEvents.TaskAdded())),
+      AddedTask: () =>
+        $.props.taskAdded || $.props.addingTask
+          ? $.model
+          : $.emit(BlockAccountHealthEvents.TaskAdded()),
       Retried: () => $.emit(BlockAccountHealthEvents.RetryAsked()),
     }),
 };
@@ -112,6 +116,7 @@ export const blockAccountHealthProps = <M>(options: BlockAccountHealthOptions<M>
   canRewrite: options.onRewrite !== undefined,
   nextStep: options.nextStep,
   taskAdded: options.taskAdded ?? false,
+  addingTask: options.addingTask ?? false,
   canAddTask: options.onAddTask !== undefined,
   ...statusProps(options),
 });

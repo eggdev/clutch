@@ -85,6 +85,11 @@ test('web account health files the next step as a task', () =>
       const play = yield* HtmlPlay.make(Demo, {});
       expect(play.root.text()).toContain('Call Tomas Lindqvist by Nov 14');
       yield* play.click(first(button('Add to my tasks')));
+      // While the CRM saves, the button says so and a second press sends nothing.
+      const adding = play.root.get(button('Adding to my tasks'));
+      expect(adding.attrs).toHaveProperty('disabled');
+      expect(adding.attrs?.['aria-busy']).toBe('true');
+      yield* wait(700);
       expect(play.root.get(button('Added to my tasks')).attrs).toHaveProperty('disabled');
     }),
   ));

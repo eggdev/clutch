@@ -230,7 +230,8 @@
       "components": {
         "BlockAccountHealth": [
           { "prop": "writing", "values": [] },
-          { "prop": "taskAdded", "values": [] }
+          { "prop": "taskAdded", "values": [] },
+          { "prop": "addingTask", "values": [] }
         ]
       }
     },
@@ -2755,7 +2756,8 @@
       "components": {
         "BlockAccountHealth": [
           { "prop": "writing", "values": [] },
-          { "prop": "taskAdded", "values": [] }
+          { "prop": "taskAdded", "values": [] },
+          { "prop": "addingTask", "values": [] }
         ]
       }
     },

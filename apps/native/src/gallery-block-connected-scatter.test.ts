@@ -36,9 +36,12 @@ test('native connected scatter shows loading, an error that retries and an empty
       expect(play.root.all(labelled('Loading')).length).toBe(1);
       expect(play.root.text()).toContain('Could not load the clinics. Try again.');
       expect(play.root.text()).toContain('No clinics won yet');
+      const latestOnce = play.root.text().split('Oct 2026').length - 1;
 
       yield* play.fire(labelled('Retry'), 'press');
       yield* wait(700);
       expect(play.root.all(labelled('Play')).length).toBe(2);
+      // The card that mounted with no channels opens on the latest month once they arrive.
+      expect(play.root.text().split('Oct 2026').length - 1).toBe(latestOnce * 2);
     }),
   ));

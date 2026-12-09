@@ -81,6 +81,12 @@ export const blockConnectedScatterSpec = {
 type Props = typeof blockConnectedScatterSpec.props.Type;
 /** The index of the last period. */
 const lastOf = (props: Props) => Math.max(0, (props.channels[0]?.points.length ?? 1) - 1);
+/**
+ * The month shown: -1 in the model means the person has not moved it, so the
+ * latest month, read from the channels each time, even ones that arrive later.
+ */
+const indexOf = (props: Props, index: number) =>
+  index < 0 ? lastOf(props) : Math.min(lastOf(props), index);
 
 const definition = Component.define(blockConnectedScatterSpec);
 
@@ -94,7 +100,7 @@ type Update = Component.Update<
 const blockConnectedScatterStateRaw = {
   init: definition.init(($) => ({
     channel: $.props.defaultChannel,
-    index: lastOf($.props),
+    index: -1,
     playing: false,
     run: 0,
   })),
@@ -116,14 +122,15 @@ const blockConnectedScatterStateRaw = {
           return $.evolve({ playing: false, run: $.model.run + 1 });
         }
         const run = $.model.run + 1;
-        const startIndex = $.model.index >= lastOf($.props) ? 0 : $.model.index;
+        const at = indexOf($.props, $.model.index);
+        const startIndex = at >= lastOf($.props) ? 0 : at;
         return $.evolve({ playing: true, run, index: startIndex }).run(ScatterTick.make({ run }));
       },
       Ticked: ({ run }) => {
         if (run !== $.model.run || !$.model.playing) {
           return $.model;
         }
-        const next = $.model.index + 1;
+        const next = indexOf($.props, $.model.index) + 1;
         if (next >= lastOf($.props)) {
           return $.evolve({ index: lastOf($.props), playing: false });
         }
@@ -171,7 +178,7 @@ export function blockConnectedScatterView(props: Props, model: BlockConnectedSca
   const channel = props.channels.find((c) => c.id === model.channel) ?? props.channels[0];
   const rows = channel?.points ?? [];
   const last = lastOf(props);
-  const index = Math.min(last, Math.max(0, model.index));
+  const index = indexOf(props, model.index);
   const row = rows[index] ?? rows[0] ?? { period: '', spend: 0, won: 0, gross: 0, months: 0 };
   const all = props.channels.flatMap((c) => c.points);
   const xAxis = niceAxis([...all.map(scatterCost), props.target.cost]);

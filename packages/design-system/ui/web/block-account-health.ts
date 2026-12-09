@@ -126,9 +126,20 @@ const Control = Html.component(blockAccountHealthSpec).make({
         : h.button
             .key('add')
             .attr('type', 'button')
-            .class(button(blockChrome.primary))
+            .attr('aria-busy', p.addingTask ? 'true' : undefined)
+            .disabled(p.addingTask)
+            .class(
+              button(
+                blockChrome.primary,
+                p.addingTask && blockChrome.disabled,
+                p.addingTask && blockChromeWeb.disabled,
+              ),
+            )
             .on('click', Message.AddedTask())
-            .children(Icon(h, { icon: Plus, size: 16 }), words.addTask);
+            .children(
+              Icon(h, { icon: Plus, size: 16 }),
+              p.addingTask ? words.addingTask : words.addTask,
+            );
 
     const header = h.header.class(css(blockAccountHealth.header)).children(
       h.div

@@ -32,6 +32,11 @@ test('native account health asks for a period, writes a summary and files a task
       expect(play.root.text()).toContain('Staff sign-ins are down 26.3%');
 
       yield* play.fire(labelled('Add to my tasks'), 'press');
+      expect(play.root.get(labelled('Adding to my tasks')).props?.['accessibilityState']).toEqual({
+        disabled: true,
+        busy: true,
+      });
+      yield* wait(700);
       expect(play.root.text()).toContain('Added to my tasks');
     }),
   ));
