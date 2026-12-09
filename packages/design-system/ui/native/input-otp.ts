@@ -16,6 +16,7 @@ import {
   otpNote,
   otpSpec,
   otpState,
+  otpStatus,
   otpView,
 } from '@repo/design-system/ui/input-otp-state';
 import { Icon } from '@repo/design-system/ui/native/icon';
@@ -150,13 +151,14 @@ export function InputOTP<M, R = never>(h: ThemedH<M>, options: InputOTPOptions<M
   const disabled = options.disabled === true;
   const { attrs = {} } = options;
   const note = otpNote(options);
-  const error = options.status === 'error';
+  const status = otpStatus(options);
+  const error = status === 'error';
   const inputId = attrs['id'] ?? h.id('otp', options.key);
   const name = options.label ?? attrs['aria-label'] ?? attrs['placeholder'] ?? 'Code';
   return Control(h, {
     ...otpBindings(options),
     view: (p) => {
-      const otp: InputOTPContext = { slots: p.slots, status: options.status, fill: options.fill };
+      const otp: InputOTPContext = { slots: p.slots, status, fill: options.fill };
       const control = h.view
         .style({
           ...styles.container.view,

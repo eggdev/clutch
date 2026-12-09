@@ -80,6 +80,13 @@ export const otpDefaultLabels = {
 };
 
 /**
+ * The status the field draws: none while a check is `pending`, so a new code
+ * under check never wears the red of the one before it.
+ */
+export const otpStatus = (options: Pick<InputOTPOptions<never, never>, 'status' | 'pending'>) =>
+  options.pending === true ? 'idle' : options.status;
+
+/**
  * The note under the slots: the status message, or else the hint. An error
  * without a message of its own shows the `labels.error` default, so the error
  * keeps its icon and words, not only the red border.
