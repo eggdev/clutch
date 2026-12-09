@@ -149,6 +149,10 @@ pr_size:
       max: 5500
       reason: Owner approved the design-system machinery (CL-614) as one PR, with its generated design data excluded, 2026-12-08.
     - repository: eggdev/clutch
+      pr: 514
+      max: 37500
+      reason: Owner asked to merge every open PR at once, 2026-12-09 (CL-1981).
+    - repository: eggdev/clutch
       pr: 425
       max: 4500
       reason: Owner commissioned the design-docs chooser, the proposal skill, the demo proposal and their checks as one PR (CL-599), 2026-12-08.
