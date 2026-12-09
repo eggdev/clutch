@@ -166,6 +166,11 @@ export default defineConfig({
     'repo-classes/speed-tokens-only': 'error',
     'repo-classes/no-transition-all': 'error',
     'repo-classes/no-dark-variant': 'error',
+    // A color, type, radius or shadow class names a role of theme.css, and a
+    // style object in product code reads a token. Old findings wait in
+    // .clutch/design-baseline.json. See docs/contributing/setup/lint-rules.md#tailwind-classes.
+    'repo-classes/known-tokens': 'error',
+    'repo-classes/raw-style-values': 'error',
 
     // Product code renders the design system's components, not the raw
     // elements that they wrap. The design system and tests are exempt. See
@@ -174,6 +179,12 @@ export default defineConfig({
     // Product Buttons declare an explicit variant so screens never default to
     // multiple primary CTAs. See DESIGN.md and docs/design/buttons.md.
     'repo-components/require-button-variant': 'error',
+    // Product code composes a component as it is: layout classes only, unless
+    // its .meta.ts allows more, and within the limits its .meta.ts sets.
+    // See docs/contributing/setup/lint-rules.md#design-system-components.
+    'repo-components/no-restyle': 'error',
+    'repo-components/max-label-chars': 'error',
+    'repo-components/max-per-view': 'error',
     'repo-features/shared-logic': 'error',
     'repo-features/shared-routes': 'error',
   },

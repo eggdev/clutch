@@ -124,7 +124,8 @@ A new check also starts as an [observed check](#observed-checks).
 | `check-journeys`             | A shipped feature with no journey for its platform, a journey header with missing lines, or an unregistered journey. See [journeys](./verification.md#journeys)                                                                                                                                                                                                                                     |
 | `check-clutch`               | A capability that `clutch.yaml` adopts but the repository lacks, a core gap with no waiver, an expired waiver, or a capability below `.clutch/doctor-baseline.json`. Run `bun run clutch doctor` to see why                                                                                                                                                                                         |
 | `check-ratchets`             | A count in `.clutch/ratchets.json` that went up, or that went down while the baseline did not. Run `bun run clutch ratchet check`, then fix the new violation or run `bun run clutch ratchet update`. A project with no ratchets file passes                                                                                                                                                        |
-| `check-design-system`        | A shared component file or export under `packages/design-system/ui/web/` or `native/` without a counterpart on the other host, or with mismatched option types outside `options.ts`. [Observed](#observed-checks)                                                                                                                                                                                   |
+| `check-design-system`        | Web and native parity of `packages/design-system/ui/`. A module with no metadata, or a meta that breaks the `ComponentMeta` shape. A design doc that names a missing component. A raw value in a web-only `*.stylex.ts` file. A stale design index, and a design finding beyond its [baseline](#design-baseline). See [design system](#design-system)                                               |
+| `check-design-tokens`        | A generated token file that theme.css would generate differently, among them `theme-roles.json`, and a shared style file that breaks the token rules. See [Styling](../architecture/styling.md#theme-roles)                                                                                                                                                                                         |
 | `check-ticket-ids`           | A comment or string in the source of `apps/`, `packages/` or `features/` that names a ticket, such as `CL-920`, by the `tickets.prefix` of `clutch.yaml`. It skips `apps/cli`, whose issue ids are `CL-NNN` by design. The tracker, the changelog, the docs and the changesets may name tickets. [Observed](#observed-checks)                                                                       |
 | `check-copy`                 | Filler or an internal word in product copy, such as "click here" or a bare "Something went wrong". It reads strings, templates and JSX text. `tools/copy-rules.yaml` and `.clutch/copy-rules.yaml` name the phrases and the product UI source. Each rule prints its reason and what to use instead.                                                                                                 |
 | `check-proofs`               | An entry of `LemmaScript-files.txt` that is not a `*.machine.ts` file, is listed twice, is missing, or has no `.dfy` and `.dfy.gen` beside it. A workflow machine under `factory/workflows/` or `packages/` with no list. A project with neither passes, and CI then installs no Dafny. See [decision 0011](../decisions/0011-verified-workflows-with-lemmascript.md). [Observed](#observed-checks) |
@@ -197,6 +198,53 @@ a true rename passes: the pull request removes a blocking target, and the new
 target runs the same command. A split, a replacement and a new check all start
 in `observedTargets`. When `check-scope` cannot read a blocking list at the
 head, it fails. With no base, it skips this rule.
+
+### Design system
+
+`check-design-system` checks what needs the whole design system. It reads the
+folders that hold the system from the Components section of DESIGN.md:
+
+```md
+## Components
+
+- Folders: `packages/design-system/ui/web`, `packages/design-system/ui/native`
+- Outside the system: `block-*`, `ix-*`
+```
+
+Without the section it reads `packages/design-system/ui/web` and `native/`. A
+module outside the system stays in the repository, but agents do not compose
+from it, so it needs no metadata. A pattern matches a module name or a path.
+
+It writes `.clutch/design-system.json`, the index that the
+[design lint](./lint-rules.md#design-system-components) reads. Run
+`bun tools/check-design-system.ts` after changing a component or a meta. The
+after-edit hook runs it with `--hook` for an edited design file, which checks
+only that file and refreshes the index.
+
+A doc names a component three ways: by its import path, or as a call
+(`Stack(h, …)`) or element (`<Stack />`). The third is a list of backticked
+names that holds a real component. Mark a name that is still to come with `(planned)` right after it.
+
+A meta that does not read as data fails at once, and so does a stale index in
+CI. The baseline holds every other finding.
+
+### Design baseline
+
+`.clutch/design-baseline.json` holds the old findings of the design lint
+(`repo-components/*`, `repo-classes/*`) and of `check-design-system`. It keys
+each one by file, rule and the source text of the finding, with a count. It
+never keys by line, so an edit above an old finding keeps its entry, and one
+more copy of the same text still fails.
+
+- A local run lowers each count to what is left. Commit the smaller file with
+  the fix.
+- In CI the check fails on a new finding of its own. It also fails on an entry
+  above what is left, so a fix cannot leave its entry behind. The lint fails on
+  a new lint finding.
+- `--write-baseline` records every finding at once. Run it when a project
+  adopts the checks. The file is a guardrail, so agent review flags a baseline
+  that grows.
+- `REPO_LINT_ALL=1` turns the baseline off for the lint, as the check runs it.
 
 ### Findings
 

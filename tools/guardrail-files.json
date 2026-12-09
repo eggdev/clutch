@@ -95,7 +95,12 @@
     "tools/guidance-structure.ts",
     "docs/design/ux.md",
     "docs/principles/product-bar.md",
+    "tools/theme-roles.ts",
     "packages/design-system/ui/theme.css",
+    "DESIGN.md",
+    "tools/design-system/**",
+    "packages/design-system/ui/component-meta.ts",
+    ".clutch/design-baseline.json",
     "lemmascript.json",
     "LemmaScript-files.txt"
   ],
@@ -117,6 +122,7 @@
     "docs/principles/index.md": "check-docs-claims reads its Held by column to check that each principle page has a row and that each name in a cell exists. The column describes checks, and it sets no rule.",
     "packages/design-system/ui/native-tokens.ts": "Generated palette values, checked against theme.css; defines no independent rule.",
     "packages/design-system/ui/options.ts": "Shared design-system component options contract checked by tools/check-design-system.ts; defines no guardrail rule.",
-    "DESIGN.md": "check-structure checks that the root AGENTS.md links it, and never reads it. It sets no check rule."
+    ".clutch/design-system.json": "tools/check-design-system.ts generates it from the components and their metadata, and fails in CI when it differs. It sets no rule of its own: the metadata it copies is a guardrail.",
+    "packages/design-system/ui/theme-roles.json": "tools/design-tokens.ts generates it from theme.css, and check-design-tokens fails when it differs. It sets no rule of its own: theme.css is a guardrail."
   }
 }

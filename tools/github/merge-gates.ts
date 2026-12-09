@@ -2,8 +2,9 @@ import type { PrStatus } from '@tools/github/status';
 
 /**
  * The gates that `pr merge` names on their own, before its general "not
- * ready" refusal: a finished agent review of the head, and the screens of a
- * user-visible change. Neither the owner's word nor the judge lifts them.
+ * ready" refusal: a finished agent review of the head, and the screens and the
+ * direction of a user-visible change. Neither the owner's word nor the judge
+ * lifts them.
  */
 
 /**
@@ -32,12 +33,19 @@ export function reviewRefusal(number: string, status: PrStatus): string | null {
   return null;
 }
 
-/** Refuses the PR when its screens gate refuses, and prints the notice of an observed gate. */
-export function screensGate(status: PrStatus) {
-  if (status.screens.refuse) {
-    throw new Error(status.screens.refuse);
+/**
+ * Refuses the PR when its screens gate or its proposals gate refuses, and
+ * prints the notice of each observed gate.
+ */
+export function visibleChangeGates(status: PrStatus) {
+  const gates = [status.screens, status.proposals];
+  const refusal = gates.find((gate) => gate.refuse)?.refuse;
+  if (refusal) {
+    throw new Error(refusal);
   }
-  if (status.screens.notice) {
-    console.log(status.screens.notice);
+  for (const gate of gates) {
+    if (gate.notice) {
+      console.log(gate.notice);
+    }
   }
 }
