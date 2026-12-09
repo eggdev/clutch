@@ -1,5 +1,12 @@
 import type { SurfacePartOptions } from '@repo/design-system/ui/options';
 
+/** The width of a dialog's panel: `sm` for a confirmation, `md` by default, `lg` for a form. */
+export type DialogSize = 'sm' | 'md' | 'lg';
+
+/**
+ * A dialog the component draws whole: the title, the description, the
+ * caller's content and a row of actions, Close and an optional confirm.
+ */
 export type LegacyDialogOptions<M, Content = undefined> = {
   readonly key?: string;
   readonly open: boolean;
@@ -11,6 +18,28 @@ export type LegacyDialogOptions<M, Content = undefined> = {
   readonly onConfirm?: M;
   readonly destructive?: boolean;
   readonly content?: Content;
+  /** Default `md`. */
+  readonly size?: DialogSize | undefined;
+  /**
+   * Default `true`: Escape, a press on the backdrop and Android's back
+   * request close the dialog. `false` leaves the buttons, for a dialog that
+   * holds unsaved input.
+   */
+  readonly dismissible?: boolean | undefined;
+  /**
+   * The control that takes focus as the dialog opens on web: `confirm`, or
+   * `close` for a destructive confirm the user should not hit by reflex.
+   * Default: the first control in the dialog.
+   */
+  readonly initialFocus?: 'close' | 'confirm' | undefined;
+  /**
+   * The confirm action is running: its button shows a spinner and takes no
+   * press, and nothing closes the dialog (Close, Escape, the backdrop or back)
+   * until the caller turns it off on the server's answer.
+   */
+  readonly pending?: boolean | undefined;
+  /** Replaces the row of Close and confirm, for actions of the caller's own. */
+  readonly footer?: Content | undefined;
 };
 
 /** What an accordion trigger takes besides its builder. */
