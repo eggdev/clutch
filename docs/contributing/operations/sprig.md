@@ -34,7 +34,15 @@ sprig:
   land: medium # off | low | medium
   verified: verified # the branch on origin that the promoter moves
   check: [mise, exec, --, bun, run, validate] # what `pr land` runs on the merged tree
+  main_checks: [validate, journeys, secrets, commits, sast] # the checks that verify main
 ```
+
+The promoter judges each commit on the required checks of the default branch
+and `main_checks`. A PR waits only for the required check, `validate`, and its
+agent review. The checks that run only after the merge, such as `journeys`,
+verify `main` here. Local CI's `main.checks` must name each of them, or a
+commit never turns green. While one is red on the tip, the merge judge merges
+nothing but a revert. See [delivery](../delivery.md#checks).
 
 A local CI `error` status, such as Docker down or a secret it cannot read,
 is no verdict. The commit stays pending, and the promoter neither promotes
@@ -47,7 +55,7 @@ does nothing, and `bun run pr merge` releases and deploys after each merge.
 
 The verified branch names the newest commit of the default branch that the
 promoter trusts. When it does not exist, the first tick creates it. It starts at
-the newest commit whose required checks all passed.
+the newest commit whose checks all passed.
 
 Each tick reads the first-parent commits after the verified commit, oldest
 first. Local CI runs only the newest tip, so many commits have no checks of

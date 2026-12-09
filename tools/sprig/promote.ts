@@ -1,5 +1,5 @@
 import { must } from '@tools/github/github';
-import { requiredChecks } from '@tools/github/main-checks';
+import { mainChecks } from '@tools/github/main-checks';
 import { ghGit } from '@tools/release/publish';
 import { readChecks, verdictOf } from '@tools/sprig/checks';
 import type { Checks, Verdict } from '@tools/sprig/checks';
@@ -112,7 +112,7 @@ async function pushBranch(context: Context, branch: string, sha: string) {
   }
 }
 
-/** Creates the verified branch at the newest commit whose required checks all passed. */
+/** Creates the verified branch at the newest commit whose checks of main all passed. */
 async function createVerified(context: Context, branch: string, tip: string, names: Array<string>) {
   const listed = await git(
     context,
@@ -126,13 +126,13 @@ async function createVerified(context: Context, branch: string, tip: string, nam
   const green = shas.find((sha) => verdictOf(checks.get(sha) ?? {}) === 'green');
   if (!green) {
     context.log(
-      `No commit among the last ${createDepth} of ${context.trunk} has each required check green from ${context.login}, so ${branch} waits.`,
+      `No commit among the last ${createDepth} of ${context.trunk} has each check of main green from ${context.login}, so ${branch} waits.`,
     );
     return;
   }
   await pushBranch(context, branch, green);
   context.log(
-    `Created ${branch} at ${short(green)}, the newest commit of ${context.trunk} whose required checks all passed.`,
+    `Created ${branch} at ${short(green)}, the newest commit of ${context.trunk} whose checks all passed.`,
   );
 }
 
@@ -202,7 +202,8 @@ async function read(context: Context) {
   if (!sprig) {
     return { kind: 'off' as const, tip };
   }
-  const names = await requiredChecks(context.run, context.repo, trunk);
+  // A PR needs only its required checks. The checks that run after the merge verify main too.
+  const names = await mainChecks(context.run, context.repo, trunk, sprig.mainChecks);
   if (names.length === 0) {
     return { kind: 'unchecked' as const, tip, sprig };
   }
