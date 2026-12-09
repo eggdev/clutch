@@ -36,7 +36,16 @@ export type CheckboxGroupContent<M, R = never> =
   | undefined
   | ReadonlyArray<CheckboxGroupContent<M, R>>;
 
-export type CheckboxGroupOptions<M, R = never> = {
+/**
+ * The visible title of a choice group, which names it, and a note under the title. A caller that
+ * draws its own title ties it through `attrs['aria-labelledby']` instead.
+ */
+export type GroupCaption = {
+  readonly label?: string;
+  readonly description?: string;
+};
+
+export type CheckboxGroupOptions<M, R = never> = GroupCaption & {
   readonly key: string;
   readonly options: ReadonlyArray<{
     readonly value: string;
@@ -82,15 +91,16 @@ export type RadioGroupOptions<M, Root, Item, Content> = ChoiceGroupOptions<
   Root,
   Item,
   Content
-> & {
-  readonly value?: string;
-  readonly defaultValue?: string;
-  readonly onValueChange?: (value: string) => M | undefined;
-  readonly required?: boolean;
-  readonly name?: string;
-  /** `card` makes each item a bordered card with its label and description; the checked card takes the accent border. */
-  readonly variant?: 'dot' | 'card';
-};
+> &
+  GroupCaption & {
+    readonly value?: string;
+    readonly defaultValue?: string;
+    readonly onValueChange?: (value: string) => M | undefined;
+    readonly required?: boolean;
+    readonly name?: string;
+    /** `card` makes each item a bordered card with its label and description; the checked card takes the accent border. */
+    readonly variant?: 'dot' | 'card';
+  };
 
 export type ToggleGroupOptions<M, Root, Item, Content> = ChoiceGroupOptions<
   ReadonlyArray<string>,

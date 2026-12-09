@@ -2,16 +2,19 @@ import { Pressable } from '@effect/ui-native/kit';
 import { checkboxContent, checkboxSelection } from '@repo/design-system/ui/checkbox-group';
 import type { CheckboxGroupOptions } from '@repo/design-system/ui/choice-options';
 import { Icon } from '@repo/design-system/ui/native/icon';
+import { groupCaption } from '@repo/design-system/ui/native/internal/group-caption';
 import { checks } from '@repo/design-system/ui/native/styles/checkbox';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
 export function CheckboxGroup<M, R = never>(h: ThemedH<M>, options: CheckboxGroupOptions<M, R>) {
   const styles = checks(h.reads.theme);
   const horizontal = options.orientation === 'horizontal';
-  return h.view
+  const caption = groupCaption(h, options.key, options);
+  const group = h.view
     .key(options.key)
     .prop('accessibilityRole', 'list')
-    .prop('accessibilityLabel', options.attrs?.['aria-label'])
+    .prop('accessibilityLabel', options.attrs?.['aria-label'] ?? options.label)
+    .prop('accessibilityHint', options.description)
     .style({ ...styles.group.view, ...(horizontal && styles.horizontal.view) })
     .children(
       options.options.map((option, i) => {
@@ -59,4 +62,5 @@ export function CheckboxGroup<M, R = never>(h: ThemedH<M>, options: CheckboxGrou
           );
       }),
     );
+  return caption.wrap(group);
 }

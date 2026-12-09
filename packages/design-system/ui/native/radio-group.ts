@@ -2,6 +2,7 @@ import type { RadioGroupOptions } from '@repo/design-system/ui/choice-options';
 import { radioProps } from '@repo/design-system/ui/choice-state';
 import { ChoiceControl } from '@repo/design-system/ui/native/internal/choice-control';
 import type { ChoiceView } from '@repo/design-system/ui/native/internal/choice-control';
+import { groupCaption } from '@repo/design-system/ui/native/internal/group-caption';
 import { checks } from '@repo/design-system/ui/native/styles/checkbox';
 import { choice } from '@repo/design-system/ui/native/styles/choice-group';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -18,7 +19,8 @@ export function RadioGroup<M, R = never>(
 ) {
   const styles = choice(h.reads.theme);
   const { row } = checks(h.reads.theme);
-  return ChoiceControl(h, {
+  const caption = groupCaption(h, options.key, options);
+  const group = ChoiceControl(h, {
     key: options.key,
     props: radioProps(options),
     onEmit: {
@@ -31,7 +33,8 @@ export function RadioGroup<M, R = never>(
         root: () =>
           h.view
             .prop('accessibilityRole', 'radiogroup')
-            .prop('accessibilityLabel', options.attrs?.['aria-label'])
+            .prop('accessibilityLabel', options.attrs?.['aria-label'] ?? options.label)
+            .prop('accessibilityHint', options.description)
             .style(styles.radios.view),
         item: (value, opt = {}) => {
           const checked = p.values.includes(value);
@@ -76,4 +79,5 @@ export function RadioGroup<M, R = never>(
         },
       }),
   });
+  return caption.wrap(group);
 }

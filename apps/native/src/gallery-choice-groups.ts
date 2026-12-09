@@ -35,7 +35,7 @@ const Demo = Native.component({ ...choiceGallerySpec, reads: nativeThemeReads })
                   onValueChange: (value: string) => GalleryChoiceMessage.Plan({ value }),
                 }
               : { defaultValue: 'comfortable' }),
-            attrs: { 'aria-label': plan ? 'Plan' : 'Density' },
+            label: plan ? 'Plan' : 'Density',
             view: (g) =>
               g
                 .root()

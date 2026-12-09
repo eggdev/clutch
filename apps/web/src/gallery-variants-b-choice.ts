@@ -65,7 +65,7 @@ const RadioCardsGallery = Html.component({
         key: 'payment',
         defaultValue: 'card',
         variant: 'card',
-        attrs: { 'aria-label': 'Payment method' },
+        label: 'Payment method',
         view: (g) =>
           g
             .root({ className: stylex.props(layout.column).className ?? '' })
