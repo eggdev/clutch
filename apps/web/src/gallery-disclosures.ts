@@ -46,6 +46,12 @@ const accordions = [
   },
 ] as const;
 
+/** The accordion under a page title: level-2 headings and a count at the end of each row. */
+const files = [
+  ['src', 'Source', '12 files', 'The components and their options.'],
+  ['docs', 'Docs', '3 files', 'The design rules and the component chooser.'],
+] as const;
+
 const sections = [
   {
     key: 'repos',
@@ -122,6 +128,23 @@ export function galleryDisclosures<M>(h: Html.H<M>) {
               ),
           }),
         ),
+        Accordion(h, {
+          key: 'files',
+          type: 'multiple',
+          headingLevel: 2,
+          view: (a) =>
+            a.root().children(
+              files.map(([value, title, meta, body]) =>
+                a.item({
+                  value,
+                  view: (i) =>
+                    h.div
+                      .class(stylex.props(layout.flow).className)
+                      .children(i.trigger({ meta }).children(title), i.content().children(body)),
+                }),
+              ),
+            ),
+        }),
       ),
     collapsible: () =>
       h.div.class(stylex.props(layout.wrap).className).children(
