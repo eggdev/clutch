@@ -88,7 +88,7 @@ export const blockBudgetVariance = (t: NativePalette) =>
       },
     },
     subLine: {
-      view: { flexDirection: 'row', gap: nativeMetrics.spacing * 1, margin: 0 },
+      view: { flexDirection: 'row', flexWrap: 'wrap', gap: nativeMetrics.spacing * 1, margin: 0 },
       text: {
         fontFamily: nativeMetrics.fontFamily,
         fontSize: nativeMetrics.spacing * 3,
@@ -106,6 +106,9 @@ export const blockBudgetVariance = (t: NativePalette) =>
         fontWeight: '500',
       },
     },
+    inkOver: { view: {}, text: { color: t.warningFg } },
+    inkUnder: { view: {}, text: { color: t.successFg } },
+    overFill: { view: { backgroundColor: t.warningFill }, text: {} },
     share: {
       view: { flexDirection: 'row', gap: nativeMetrics.spacing * 1, margin: 0 },
       text: {

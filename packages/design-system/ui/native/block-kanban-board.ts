@@ -55,7 +55,7 @@ const Control = Native.component({ ...blockKanbanBoardSpec, reads: nativeThemeRe
         getItemLabel: (c: KanbanCard) => `${c.id}, ${c.title}`,
         renderItem: (c: KanbanCard) =>
           nativeKanbanCard(h, theme, c, (id) => Message.Opened({ id })),
-        onColumnsChange: (next) =>
+        onMove: (_move, next) =>
           Message.ColumnsChanged({
             layout: next.map((col) => ({
               id: col.id,

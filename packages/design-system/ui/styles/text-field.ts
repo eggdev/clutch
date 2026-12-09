@@ -39,6 +39,8 @@ export const textField = stylex.create({
   regular: { height: space[9] },
   sm: { height: space[8] },
   multiline: { minHeight: 'calc(var(--spacing) * 20)' },
+  /** Code, such as an .env file or a JSON payload: the mono face, so columns line up. */
+  mono: { fontFamily: font.mono },
   // StyleX merges styles by property, so a key that `field` also sets must repeat
   // the field's value. A `default: null` here would unset the field's border, fill and size.
   file: {

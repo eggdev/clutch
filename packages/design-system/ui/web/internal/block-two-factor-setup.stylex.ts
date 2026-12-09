@@ -5,7 +5,7 @@ export const blockTwoFactorSetupWeb = stylex.create({
     marginLeft: 'auto',
     marginRight: 'auto',
     width: '100%',
-    maxWidth: '32rem',
+    maxWidth: 'var(--container-lg)',
   },
   header: {
     display: 'flex',
@@ -15,7 +15,7 @@ export const blockTwoFactorSetupWeb = stylex.create({
     paddingBottom: 'calc(var(--spacing) * 4)',
     paddingLeft: 'calc(var(--spacing) * 5)',
     paddingRight: 'calc(var(--spacing) * 5)',
-    borderBottomWidth: '1px',
+    borderBottomWidth: 'var(--spacing-hairline)',
     borderBottomStyle: 'solid',
     borderBottomColor: 'var(--line)',
   },
@@ -37,7 +37,7 @@ export const blockTwoFactorSetupWeb = stylex.create({
   },
   progressTrack: {
     display: 'block',
-    height: '3px',
+    height: 'calc(var(--spacing) * 0.75)',
     overflow: 'hidden',
     borderRadius: 'var(--radius-pill)',
     backgroundColor: 'var(--line)',
@@ -52,7 +52,7 @@ export const blockTwoFactorSetupWeb = stylex.create({
       default: 'transform',
       '@media (prefers-reduced-motion: reduce)': 'none',
     },
-    transitionDuration: 'var(--speed-slow, 300ms)',
+    transitionDuration: 'var(--speed-slow)',
     transitionTimingFunction: 'var(--ease-out)',
   },
   progressFillOn: { transform: 'scaleX(1)' },
@@ -75,7 +75,7 @@ export const blockTwoFactorSetupWeb = stylex.create({
     fontSize: 'calc(var(--spacing) * 4.5)',
     lineHeight: 'calc(var(--spacing) * 7)',
     fontWeight: '500',
-    letterSpacing: '-0.015em',
+    letterSpacing: 'var(--tracking-tight)',
     color: 'var(--fg)',
     outlineStyle: 'none',
   },
@@ -89,13 +89,15 @@ export const blockTwoFactorSetupWeb = stylex.create({
   scanRow: {
     marginTop: 'calc(var(--spacing) * 5)',
     display: 'flex',
+    flexWrap: 'wrap',
     alignItems: 'flex-start',
     gap: 'calc(var(--spacing) * 6)',
   },
   qrBox: {
     flexShrink: 0,
     borderRadius: 'var(--radius-control)',
-    backgroundColor: '#ffffff',
+    // The QR code keeps dark modules on a light field, as scanners read best.
+    backgroundColor: 'var(--fg)',
     padding: 'calc(var(--spacing) * 4)',
   },
   qrSvg: {
@@ -104,7 +106,7 @@ export const blockTwoFactorSetupWeb = stylex.create({
     height: 'calc(var(--spacing) * 32)',
   },
   qrPath: {
-    fill: '#000000',
+    fill: 'var(--bg)',
   },
   tipList: {
     margin: 0,
@@ -130,7 +132,7 @@ export const blockTwoFactorSetupWeb = stylex.create({
   keyPanel: {
     marginTop: 'calc(var(--spacing) * 5)',
     borderRadius: 'var(--radius-control)',
-    borderWidth: '1px',
+    borderWidth: 'var(--spacing-hairline)',
     borderStyle: 'solid',
     borderColor: 'var(--line)',
     backgroundColor: 'var(--panel-tint)',
@@ -147,7 +149,7 @@ export const blockTwoFactorSetupWeb = stylex.create({
     fontFamily: 'var(--font-mono)',
     fontSize: 'calc(var(--spacing) * 3.5)',
     fontWeight: '600',
-    letterSpacing: '0.025em',
+    letterSpacing: 'var(--tracking-badge-small)',
     color: 'var(--fg)',
   },
   fullButton: {
@@ -156,13 +158,6 @@ export const blockTwoFactorSetupWeb = stylex.create({
   },
   otpWrap: {
     marginTop: 'calc(var(--spacing) * 5)',
-  },
-  sampleHint: {
-    margin: 0,
-    marginTop: 'calc(var(--spacing) * 4)',
-    fontSize: 'calc(var(--spacing) * 3.5)',
-    lineHeight: 'calc(var(--spacing) * 5)',
-    color: 'var(--fg-muted)',
   },
   navRow: {
     marginTop: 'calc(var(--spacing) * 16)',
@@ -188,7 +183,7 @@ export const blockTwoFactorSetupWeb = stylex.create({
     columnGap: 'calc(var(--spacing) * 6)',
     rowGap: 'calc(var(--spacing) * 3)',
     borderRadius: 'var(--radius-control)',
-    borderWidth: '1px',
+    borderWidth: 'var(--spacing-hairline)',
     borderStyle: 'solid',
     borderColor: 'var(--line)',
     backgroundColor: 'var(--panel-tint)',
@@ -247,12 +242,17 @@ export const blockTwoFactorSetupWeb = stylex.create({
   doneCopy: {
     margin: 0,
     marginTop: 'calc(var(--spacing) * 1)',
-    maxWidth: '24rem',
+    maxWidth: 'var(--container-sm)',
     fontSize: 'calc(var(--spacing) * 3.5)',
     lineHeight: 'calc(var(--spacing) * 5)',
     color: 'var(--fg-muted)',
   },
-  doneBtn: {
-    marginTop: 'calc(var(--spacing) * 6)',
+  enableError: { marginTop: 'calc(var(--spacing) * 3)' },
+  skeletonTitle: { height: 'calc(var(--spacing) * 7)', width: '60%' },
+  skeletonQr: {
+    flexShrink: 0,
+    width: 'calc(var(--spacing) * 40)',
+    height: 'calc(var(--spacing) * 40)',
   },
+  skeletonPanel: { marginTop: 'calc(var(--spacing) * 5)', height: 'calc(var(--spacing) * 24)' },
 });
