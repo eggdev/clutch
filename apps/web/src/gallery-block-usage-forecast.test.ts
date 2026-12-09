@@ -55,6 +55,12 @@ test('web usage forecast asks for a budget, shows it at once and saves it', () =
       yield* play.fire(handle, 'keydown', { key: 'End' });
       expect(play.root.text()).toContain('Budget 15,000 · Saving');
       expect(play.root.text()).toContain('Text reminders stay under the budget this period.');
+      expect(play.root.text()).toContain('None expected');
+
+      yield* play.click(first(HtmlLocator.role('radio', { name: 'Video' })));
+      expect(play.root.text()).not.toContain('Saving');
+      yield* play.click(first(HtmlLocator.role('radio', { name: 'Reminders' })));
+      expect(play.root.text()).toContain('Budget 15,000 · Saving');
 
       yield* TestClock.adjust('600 millis');
       yield* TestHost.settle;
@@ -69,7 +75,9 @@ test('web usage forecast shows loading, an error that retries and an empty state
       const play = yield* HtmlPlay.make(Demo, {});
       expect(play.root.text()).toContain('Loading');
       expect(play.root.all(HtmlLocator.role('alert')).length).toBe(1);
-      expect(play.root.text()).toContain('The meters did not report. Usage is still counted.');
+      expect(play.root.text()).toContain(
+        'Could not load usage. Usage is still counted. Try again.',
+      );
       expect(play.root.text()).toContain('Nothing metered yet');
 
       yield* play.click(HtmlLocator.role('button', { name: 'Retry' }));

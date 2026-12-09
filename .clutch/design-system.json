@@ -751,7 +751,7 @@
     "@repo/design-system/ui/native/block-usage-forecast": {
       "module": "packages/design-system/ui/block-usage-forecast",
       "host": "native",
-      "components": { "BlockUsageForecast": [{ "prop": "pendingBudget", "values": [] }] }
+      "components": { "BlockUsageForecast": [] }
     },
     "@repo/design-system/ui/native/block-usage-pricing": {
       "module": "packages/design-system/ui/block-usage-pricing",
@@ -3170,7 +3170,7 @@
     "@repo/design-system/ui/web/block-usage-forecast": {
       "module": "packages/design-system/ui/block-usage-forecast",
       "host": "web",
-      "components": { "BlockUsageForecast": [{ "prop": "pendingBudget", "values": [] }] }
+      "components": { "BlockUsageForecast": [] }
     },
     "@repo/design-system/ui/web/block-usage-pricing": {
       "module": "packages/design-system/ui/block-usage-pricing",

@@ -23,6 +23,11 @@ export const budgetSimulator = (name: string) =>
     answer: (data) => ({ data }),
   });
 
+/** The meter whose budget the server is still saving, given the simulator's `pending`. */
+export const savingMeter = (
+  pending: (match: (intent: typeof BudgetIntent.Type) => boolean) => boolean,
+): string | undefined => usageMeters.find((m) => pending((i) => i.meter === m.id))?.id;
+
 /** The sample meters with the budgets the simulator holds. */
 export const metersWith = (budgets: Readonly<Record<string, number>>): ReadonlyArray<UsageMeter> =>
   usageMeters.map((m) => ({ ...m, budget: budgets[m.id] ?? m.budget }));

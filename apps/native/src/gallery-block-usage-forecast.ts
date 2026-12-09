@@ -8,6 +8,7 @@ import {
 import {
   BudgetIntent,
   budgetSimulator,
+  savingMeter,
   metersWith,
   usageCopy,
   usageInitial,
@@ -26,7 +27,7 @@ const Live = Native.component({ ...billing.spec, reads: nativeThemeReads }).make
       key: 'usage-forecast',
       ...usageCopy,
       meters: metersWith(model.data.budgets),
-      pendingBudget: billing.pending(model, () => true),
+      pendingBudget: savingMeter((match) => billing.pending(model, match)),
       onBudgetChange: (change) => billing.ask(BudgetIntent.BudgetChanged(change)),
     }),
 });
@@ -42,7 +43,7 @@ const Failing = Native.component({ ...meters.spec, reads: nativeThemeReads }).ma
       ...usageCopy,
       meters: model.data.status === 'ready' ? metersWith({}) : [],
       status: loadStatus(model.data.status),
-      errorMessage: 'The meters did not report. Usage is still counted.',
+      errorMessage: 'Could not load usage. Usage is still counted. Try again.',
       onRetry: () => meters.ask(LoadIntent.Retried()),
     }),
 });

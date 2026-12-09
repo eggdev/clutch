@@ -128,7 +128,9 @@ function renderForecastTooltip(
             .class(css(web.tipRow))
             .children(
               h.span.class(css(web.tipLabel)).children(t.labels.shareOfBudget),
-              h.span.class(css(web.tipVal)).children(t.pct((activeRow.y / budget) * 100)),
+              h.span
+                .class(css(web.tipVal))
+                .children(t.pct(budget === 0 ? 0 : (activeRow.y / budget) * 100)),
             ),
         ),
       h.p

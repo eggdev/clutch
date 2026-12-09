@@ -161,7 +161,7 @@ const Control = Native.component({ ...blockUsageForecastSpec, reads: nativeTheme
                 .prop('accessible', true)
                 .prop('accessibilityRole', 'adjustable')
                 .prop('accessibilityLabel', t.labels.budget)
-                .prop('accessibilityState', { busy: p.pendingBudget })
+                .prop('accessibilityState', { busy: p.pendingBudget === usage.id })
                 .prop('accessibilityValue', {
                   min: usage.step,
                   max: usage.top,
@@ -195,7 +195,7 @@ const Control = Native.component({ ...blockUsageForecastSpec, reads: nativeTheme
                       fontVariant: ['tabular-nums'],
                     })
                     .children(
-                      `${t.labels.budget} ${t.int(budget)}${p.pendingBudget ? ` · ${t.labels.saving}` : ''}`,
+                      `${t.labels.budget} ${t.int(budget)}${p.pendingBudget === usage.id ? ` · ${t.labels.saving}` : ''}`,
                     ),
                 ),
               h.view
@@ -283,7 +283,7 @@ const Control = Native.component({ ...blockUsageForecastSpec, reads: nativeTheme
                   h.text
                     .style(valueText)
                     .children(
-                      `${activeRow.forecast ? t.labels.forecast : t.labels.usedSoFar}: ${t.int(activeRow.y)} ${usage.unit} (${t.pct((activeRow.y / budget) * 100)} ${t.labels.ofBudget})`,
+                      `${activeRow.forecast ? t.labels.forecast : t.labels.usedSoFar}: ${t.int(activeRow.y)} ${usage.unit} (${t.pct(budget === 0 ? 0 : (activeRow.y / budget) * 100)} ${t.labels.ofBudget})`,
                     ),
                 ),
         ),

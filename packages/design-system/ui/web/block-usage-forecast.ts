@@ -86,7 +86,7 @@ const Control = Html.component(blockUsageForecastSpec).make({
                 true,
               ),
             ),
-          renderForecastChart(h, x, p.pendingBudget),
+          renderForecastChart(h, x, p.pendingBudget === x.usage.id),
         );
     };
 

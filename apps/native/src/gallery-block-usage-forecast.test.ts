@@ -19,6 +19,10 @@ test('native usage forecast switches meters and saves a budget', () =>
 
       yield* play.fire(first(labelled('Increase budget')), 'press');
       expect(play.root.text()).toContain('Budget 8,250 · Saving');
+      yield* play.fire(first(labelled('Video')), 'press');
+      expect(play.root.text()).not.toContain('Saving');
+      yield* play.fire(first(labelled('Reminders')), 'press');
+      expect(play.root.text()).toContain('Budget 8,250 · Saving');
       yield* wait(600);
       expect(play.root.text()).not.toContain('Saving');
 
@@ -33,7 +37,9 @@ test('native usage forecast shows loading, an error that retries and an empty st
     Effect.gen(function* () {
       const play = yield* Play.make(Root, {});
       expect(play.root.all(labelled('Loading')).length).toBe(1);
-      expect(play.root.text()).toContain('The meters did not report. Usage is still counted.');
+      expect(play.root.text()).toContain(
+        'Could not load usage. Usage is still counted. Try again.',
+      );
       expect(play.root.text()).toContain('Nothing metered yet');
 
       yield* play.fire(labelled('Retry'), 'press');

@@ -91,8 +91,8 @@ export const usageForecastLabels: BlockUsageForecastLabels = {
 /**
  * The options of `BlockUsageForecast`: a meter's usage so far, its forecast
  * with a likely range, and a budget line the user drags. The caller owns each
- * budget: it answers `onBudgetChange`, and `pendingBudget` marks a save in
- * flight. Web and native take the same shape.
+ * budget: it answers `onBudgetChange`, and `pendingBudget` names the meter
+ * whose save is in flight. Web and native take the same shape.
  */
 export type BlockUsageForecastOptions<M> = BlockStatusOptions<M> & {
   /** Tells two cards in one view apart. */
@@ -109,6 +109,7 @@ export type BlockUsageForecastOptions<M> = BlockStatusOptions<M> & {
   readonly onBudgetChange?:
     | ((change: { meter: string; budget: number }) => M | undefined)
     | undefined;
-  readonly pendingBudget?: boolean | undefined;
+  /** The meter whose budget is saving, by id; only that meter says Saving. */
+  readonly pendingBudget?: string | undefined;
   readonly labels?: Partial<BlockUsageForecastLabels> | undefined;
 };
