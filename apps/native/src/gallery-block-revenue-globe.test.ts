@@ -1,41 +1,16 @@
-import * as Native from '@effect/ui-native/Native';
-import { TestDevice } from '@effect/ui-native/testing';
-import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
-import { Effect, Layer, Schema } from 'effect';
-import { TestClock } from 'effect/testing';
-import { Locator, Play, TestHost } from 'effect/ui/testing';
+import { Effect } from 'effect';
+import { Play } from 'effect/ui/testing';
 import { expect, test } from 'vitest';
 
 import { galleryBlockRevenueGlobe } from '@/src/gallery-block-revenue-globe';
+import { galleryRoot, labelled, runNative, wait } from '@/src/gallery-block-testing';
 
-const Inner = Native.component({
-  name: 'NativeRevenueGlobeInner',
-  reads: nativeThemeReads,
-  model: Schema.Null,
-  message: Schema.Never,
-}).make({
-  init: () => null,
-  update: {},
-  view: (h) => galleryBlockRevenueGlobe(h)['block-revenue-globe'](),
-});
+const Root = galleryRoot('NativeRevenueGlobeTest', (h) =>
+  galleryBlockRevenueGlobe(h)['block-revenue-globe'](),
+);
 
-const Root = Native.component({
-  name: 'NativeRevenueGlobeTest',
-  model: Schema.Null,
-  message: Schema.Never,
-}).make({
-  init: () => null,
-  update: {},
-  view: (h) => NativeThemeProvider(h, { view: () => Inner(h, {}) }),
-});
-
-const labelled = (label: string) =>
-  Locator.make(label, (root) =>
-    Locator.elements(root).filter((n) => String(n.props?.['accessibilityLabel']) === label),
-  );
-
-test('native revenue globe selects a city and replays the day', async () => {
-  await Effect.runPromise(
+test('native revenue globe selects a city and replays the day', () =>
+  runNative(
     Effect.gen(function* () {
       const play = yield* Play.make(Root, {});
       expect(play.root.text()).toContain('Payments arriving in Larkfield');
@@ -48,13 +23,22 @@ test('native revenue globe selects a city and replays the day', async () => {
       expect(play.root.text()).toContain('$0 from 0 payments by 00:00');
 
       for (let i = 0; i < 35; i++) {
-        yield* TestClock.adjust('50 millis');
-        yield* TestHost.settle;
+        yield* wait(50);
       }
       expect(play.root.text()).toContain('16:41');
-    }).pipe(
-      Effect.scoped,
-      Effect.provide(Layer.mergeAll(TestHost.layer(), TestClock.layer(), TestDevice.layer('ios'))),
-    ),
-  );
-});
+    }),
+  ));
+
+test('native revenue globe shows loading, an error that retries and an empty state', () =>
+  runNative(
+    Effect.gen(function* () {
+      const play = yield* Play.make(Root, {});
+      expect(play.root.all(labelled('Loading')).length).toBe(1);
+      expect(play.root.text()).toContain('Could not load the payments. Try again.');
+      expect(play.root.text()).toContain('No payments yet today');
+
+      yield* play.fire(labelled('Retry'), 'press');
+      yield* wait(700);
+      expect(play.root.all(labelled('Replay today')).length).toBe(2);
+    }),
+  ));

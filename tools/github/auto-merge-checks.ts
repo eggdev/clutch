@@ -6,12 +6,17 @@ import type { Run } from '@tools/github/stack';
  * lists this file with auto-merge.ts, since a check read here decides a merge.
  * It is split out so that auto-merge.ts stays within its line budget.
  *
- * Local CI (apps/local-ci) runs every check on the owner's machine and posts
- * one commit status for each, with its `gh` login. The gate trusts only the
- * statuses that this login created. That is weaker proof than a check run of
- * the GitHub Actions app: any token of that login can post a status, so the
- * proof is only as strong as the owner's own credentials.
+ * GitHub Actions runs the CI checks and reports a check run for each. Local CI
+ * (apps/local-ci) runs the agent review and the promoter's reruns on the
+ * owner's machine, and posts a commit status for each with its `gh` login. The
+ * gate trusts a check run of the GitHub Actions app and a status that this
+ * login created, and for one check the newer of the two. A status is weaker
+ * proof than a check run: any token of that login can post one, so it is only
+ * as strong as the owner's own credentials. See decision record 0016.
  */
+
+/** The app whose check runs count. */
+export const actionsApp = 'github-actions';
 
 /**
  * The login whose commit statuses count: `CLUTCH_CI_LOGIN`, else the `gh`
@@ -23,20 +28,62 @@ export async function ciLogin(run: Run, env: Record<string, string | undefined> 
   return configured || (await gh(run, 'api', 'user', '--jq', '.login'));
 }
 
-type Status = { id: number; context: string; state: string; creator: string | null };
-
-/** The conclusion of a commit status, in the words of a check run. */
-const conclusionOf: Record<string, string> = {
-  success: 'success',
-  failure: 'failure',
-  error: 'error',
-  pending: 'pending',
+type Status = { id: number; context: string; state: string; creator: string | null; at: string };
+type CheckRun = {
+  name: string;
+  status: string;
+  conclusion: string | null;
+  app: string | null;
+  at: string;
 };
 
+/** What one piece of proof says about a check. */
+export type Conclusion = 'success' | 'failure' | 'error' | 'pending' | 'skipped';
+
+/** One piece of proof for a check, and when it was made. */
+type Proof = { conclusion: Conclusion; at: string };
+
+/** The conclusion of a commit status, in any case. */
+export function statusConclusion(state: string): Conclusion {
+  const lower = state.toLowerCase();
+  return lower === 'success' || lower === 'failure' || lower === 'error' ? lower : 'pending';
+}
+
 /**
- * The conclusion of the latest status of each check in `names` on commit
- * `sha`, counting only statuses that `login` created. A check with no such
- * status is `missing`.
+ * The conclusion of a check run, in any case. Only a success passes. A
+ * skipped or neutral run ran nothing, so it proves nothing. A cancelled or
+ * stale run is an error, and a run that has not ended is pending.
+ */
+export function runConclusion(status: string, conclusion: string | null): Conclusion {
+  if (status.toLowerCase() !== 'completed') {
+    return 'pending';
+  }
+  const lower = (conclusion ?? '').toLowerCase();
+  if (lower === 'success') {
+    return 'success';
+  }
+  if (lower === 'skipped' || lower === 'neutral') {
+    return 'skipped';
+  }
+  return lower === 'cancelled' || lower === 'stale' ? 'error' : 'failure';
+}
+
+/** The newest of the trusted proofs of one check. On a tie, the later one in the list. */
+export const newest = (proofs: ReadonlyArray<Proof>) =>
+  proofs.toSorted((a, b) => (a.at ?? '').localeCompare(b.at ?? '')).at(-1);
+
+/** Each line of `out` as JSON. */
+const lines = <T>(out: string) =>
+  out
+    .split('\n')
+    .filter(Boolean)
+    .map((line) => JSON.parse(line) as T);
+
+/**
+ * The conclusion of each check in `names` on commit `sha`: the latest status
+ * that `login` created, or the latest check run of the GitHub Actions app,
+ * whichever is newer. A check with neither is `missing`. tools/sprig/checks.ts
+ * reads the same proof for many commits at once, with these helpers.
  */
 export async function checkConclusions(
   run: Run,
@@ -45,29 +92,40 @@ export async function checkConclusions(
   names: Array<string>,
   login: string,
 ) {
-  const out = await gh(
-    run,
-    'api',
-    '--paginate',
-    `repos/${repo}/commits/${sha}/statuses?per_page=100`,
-    '--jq',
-    '.[] | {id, context, state, creator: .creator.login}',
+  const statuses = lines<Status>(
+    await gh(
+      run,
+      'api',
+      '--paginate',
+      `repos/${repo}/commits/${sha}/statuses?per_page=100`,
+      '--jq',
+      '.[] | {id, context, state, creator: .creator.login, at: .created_at}',
+    ),
   );
-  const latest = new Map<string, Status>();
-  for (const line of out.split('\n').filter(Boolean)) {
-    const status = JSON.parse(line) as Status;
-    // A status with the same context from another login is no proof.
-    if (status.creator !== login) {
-      continue;
-    }
-    if ((latest.get(status.context)?.id ?? -1) < status.id) {
-      latest.set(status.context, status);
-    }
-  }
+  const runs = lines<CheckRun>(
+    await gh(
+      run,
+      'api',
+      '--paginate',
+      `repos/${repo}/commits/${sha}/check-runs?per_page=100`,
+      '--jq',
+      '.check_runs[] | {name, status, conclusion, app: .app.slug, at: (.completed_at // .started_at)}',
+    ),
+  );
+  // A status from another login, or a check run of another app, is no proof.
+  const proofs = (name: string): Array<Proof> => [
+    ...statuses
+      .filter((status) => status.creator === login && status.context === name)
+      .toSorted((a, b) => a.id - b.id)
+      .map((status) => ({ conclusion: statusConclusion(status.state), at: status.at })),
+    ...runs
+      .filter((check) => check.app === actionsApp && check.name === name)
+      .map((check) => ({
+        conclusion: runConclusion(check.status, check.conclusion),
+        at: check.at,
+      })),
+  ];
   return Object.fromEntries(
-    names.map((name) => {
-      const found = latest.get(name);
-      return [name, found ? (conclusionOf[found.state] ?? 'pending') : 'missing'];
-    }),
+    names.map((name) => [name, newest(proofs(name))?.conclusion ?? 'missing']),
   );
 }

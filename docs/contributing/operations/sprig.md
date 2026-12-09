@@ -10,7 +10,7 @@ only verified commits. A red commit gets a rerun, then a bisect, then a revert.
 | Concern                              | Owner                                               |
 | ------------------------------------ | --------------------------------------------------- |
 | Landings on the default branch       | `bun run pr land`                                   |
-| The checks of each commit            | Local CI (`apps/local-ci`)                          |
+| The checks of each commit            | GitHub Actions, and local CI for reruns             |
 | The verified branch, deploy, release | The promoter (`tools/sprig/`), from `sprig.service` |
 | The decision when the promoter stops | The owner, through one `needs-owner` issue          |
 
@@ -22,8 +22,9 @@ only verified commits. A red commit gets a rerun, then a bisect, then a revert.
   [`tools/deploy.ts`](../../../tools/deploy.ts) refuses it.
 - Never release a commit that is not verified. A release at a verified commit
   behind the tip would ship changesets and binaries that no check has passed.
-- Never count a status from another login. Only the statuses of local CI's
-  login decide a verdict.
+- Never count a status from another login, or a check run of another app.
+  Only the check runs of the GitHub Actions app and the statuses of local CI's
+  login decide a verdict. For one check, the newer of the two counts.
 
 ## Settings
 
@@ -34,10 +35,19 @@ sprig:
   land: medium # off | low | medium
   verified: verified # the branch on origin that the promoter moves
   check: [mise, exec, --, bun, run, validate] # what `pr land` runs on the merged tree
+  main_checks: [validate, journeys, secrets, commits, sast] # the checks that verify main
 ```
 
+The promoter judges each commit on the required checks of the default branch
+and `main_checks`. A PR waits only for the required check, `validate`, and its
+agent review. The checks that run only after the merge, such as `journeys`,
+verify `main` here. GitHub Actions runs them on each push. Local CI's
+`main.checks` must name each of them, with `push: false`, so the promoter's
+reruns and bisect steps run. While one is red on the tip, the merge judge merges
+nothing but a revert. See [delivery](../delivery.md#checks).
+
 A local CI `error` status, such as Docker down or a secret it cannot read,
-is no verdict. The commit stays pending, and the promoter neither promotes
+or a cancelled Actions run, is no verdict. The commit stays pending, and the promoter neither promotes
 nor reverts it. `bun run sprig status` shows it.
 
 With no `sprig:` block, or with `land: off`, Sprig is off. Then the promoter
@@ -47,11 +57,11 @@ does nothing, and `bun run pr merge` releases and deploys after each merge.
 
 The verified branch names the newest commit of the default branch that the
 promoter trusts. When it does not exist, the first tick creates it. It starts at
-the newest commit whose required checks all passed.
+the newest commit whose checks all passed.
 
 Each tick reads the first-parent commits after the verified commit, oldest
-first. Local CI runs only the newest tip, so many commits have no checks of
-their own. The promoter moves the verified branch to the newest green commit
+first. GitHub Actions checks each push, and a push can carry several
+commits, so many commits have no checks of their own. The promoter moves the verified branch to the newest green commit
 with no red commit before it. The push is never forced.
 
 A release or tracker commit from

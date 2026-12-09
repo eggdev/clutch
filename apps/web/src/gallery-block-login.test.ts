@@ -3,8 +3,9 @@ import { expect, test } from 'bun:test';
 import type { BlockLoginOptions } from '@repo/design-system/ui/block-login-options';
 import { BlockLogin } from '@repo/design-system/ui/web/block-login';
 import { OtpInput } from '@repo/design-system/ui/web/internal/input-otp-input';
-import { Effect, Schema } from 'effect';
+import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
+import { TestClock } from 'effect/testing';
 import { UiSchema } from 'effect/ui';
 import { Html } from 'effect/ui/html';
 import { HtmlLocator, HtmlPlay } from 'effect/ui/html/testing';
@@ -23,7 +24,9 @@ const Demo = Html.component({
 });
 
 const run = <A>(body: Effect.Effect<A, unknown, Scope.Scope | TestHost.TestHost>) =>
-  Effect.runPromise(Effect.scoped(body).pipe(Effect.provide(TestHost.layer())));
+  Effect.runPromise(
+    Effect.scoped(body).pipe(Effect.provide(Layer.mergeAll(TestHost.layer(), TestClock.layer()))),
+  );
 
 /** The first match: the gallery stacks the layouts in order, code first. */
 const first = (locator: Locator.Locator) =>
@@ -31,7 +34,13 @@ const first = (locator: Locator.Locator) =>
 const button = (name: string) => first(HtmlLocator.role('button', { name }));
 const field = (name: string) => first(HtmlLocator.label(name));
 
-test('web login checks the address on the device and shows each layout', () =>
+const wait = (ms: number) =>
+  Effect.gen(function* () {
+    yield* TestClock.adjust(`${ms} millis`);
+    yield* TestHost.settle;
+  });
+
+test('web login sends a code, counts the resend wait down and signs in with the right code', () =>
   run(
     Effect.gen(function* () {
       const play = yield* HtmlPlay.make(Demo, {});
@@ -41,6 +50,42 @@ test('web login checks the address on the device and shows each layout', () =>
       yield* play.click(button('Continue'));
       expect(play.root.text()).toContain('Add the @ and the domain');
 
+      yield* play.fire(field('Work email'), 'input', { value: 'ada@fernhill.org' });
+      yield* play.click(button('Continue'));
+      expect(play.root.get(button('Continue')).attrs?.['aria-busy']).toBe('true');
+      yield* wait(600);
+      expect(play.root.text()).toContain('Check your email');
+      expect(play.root.text()).toContain('ada@fernhill.org');
+      expect(play.root.text()).toContain('Resend in 30 s');
+      yield* wait(1000);
+      expect(play.root.text()).toContain('Resend in 29 s');
+
+      yield* play.mounted(OtpInput, { _tag: 'Changed', value: '111111' });
+      yield* play.mounted(OtpInput, { _tag: 'Completed', value: '111111' });
+      yield* wait(600);
+      expect(play.root.text()).toContain('That code does not match.');
+
+      yield* play.mounted(OtpInput, { _tag: 'Changed', value: '204816' });
+      yield* play.mounted(OtpInput, { _tag: 'Completed', value: '204816' });
+      yield* wait(600);
+      expect(play.root.text()).toContain('You are signed in');
+    }),
+  ));
+
+test('web login refuses a wrong password from the server and checks the sign-up form', () =>
+  run(
+    Effect.gen(function* () {
+      const play = yield* HtmlPlay.make(Demo, {});
+      expect(play.root.text()).toContain('Welcome back');
+      expect(play.root.text()).toContain('Our front desk stopped juggling three diaries.');
+
+      yield* play.click(button('Sign in'));
+      expect(play.root.text()).toContain('Enter your password.');
+
+      yield* play.fire(field('Email'), 'input', { value: 'ada@fernhill.org' });
+      yield* play.fire(field('Password'), 'input', { value: 'wrongpass' });
+      yield* play.click(button('Sign in'));
+      yield* wait(600);
       // The server's refusal is an alert with its icon and text.
       const refusal = play.root
         .all(HtmlLocator.role('alert'))
@@ -52,10 +97,35 @@ test('web login checks the address on the device and shows each layout', () =>
       expect(
         refusal !== undefined && Locator.elements(refusal).some((node) => node.tag === 'svg'),
       ).toBe(true);
-      expect(play.root.text()).toContain('Our front desk stopped juggling three diaries.');
-      expect(play.root.text()).toContain('Check your email');
-      expect(play.root.text()).toContain('Resend in 24 s');
+
+      yield* play.click(button('Forgot password?'));
+      yield* wait(600);
+      expect(play.root.text()).toContain('We sent a reset link to ada@fernhill.org.');
+
+      yield* play.click(button('Create account'));
+      expect(play.root.text()).toContain('Enter your name.');
+      expect(play.root.text()).toContain('Accept the terms to create an account.');
+    }),
+  ));
+
+/** The last match: sign-up is the last layout on the page. */
+const last = (locator: Locator.Locator) =>
+  Locator.make('last', (root) => Locator.all(root, locator).slice(-1));
+
+test('web sign-up shows pending until the server makes the account', () =>
+  run(
+    Effect.gen(function* () {
+      const play = yield* HtmlPlay.make(Demo, {});
+      yield* play.fire(last(HtmlLocator.label('Your name')), 'input', { value: 'Ada Lovelace' });
+      yield* play.fire(last(HtmlLocator.label('Work email')), 'input', {
+        value: 'ada@fernhill.org',
+      });
+      yield* play.fire(last(HtmlLocator.label('Password')), 'input', { value: 'long enough' });
+      yield* play.click(last(HtmlLocator.role('checkbox')));
+      yield* play.click(button('Create account'));
       expect(play.root.get(button('Create account')).attrs?.['aria-busy']).toBe('true');
+      yield* wait(600);
+      expect(play.root.text()).toContain('Your account is ready');
     }),
   ));
 

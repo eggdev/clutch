@@ -54,7 +54,10 @@ capabilities:
     }
   pr_size_limits: adopted
   merge_queue:
-    { status: waived, reason: 'GitHub Actions retired; pr merge judges and merges in the session.' }
+    {
+      status: waived,
+      reason: 'GitHub Actions retired; pr merge judges and merges in the session on validate and agent review, and the Sprig promoter verifies main after each merge and reverts a break.',
+    }
   risk_tier_automerge: adopted
   gardener_bots:
     {
@@ -86,6 +89,10 @@ sprig:
   land: medium
   # The branch on origin that the promoter moves to the newest verified commit of main.
   verified: verified
+  # The checks that verify a commit of main. A PR waits only for the required check,
+  # validate, and its agent review; local CI runs these on each push to main, and the
+  # promoter reverts the change that turns one red.
+  main_checks: [validate, journeys, secrets, commits, sast]
 # The static analysis engine that .github/workflows/sast.yml runs. auto runs CodeQL where
 # code scanning takes results and Semgrep elsewhere. This repository runs Semgrep: its checks
 # run on local CI, and CodeQL's upload needs a GitHub Actions run. Kickoff asks each project.
@@ -126,6 +133,20 @@ pr_size:
     - packages/design-system/ui/native-tokens.ts
     - packages/design-system/ui/tokens.stylex.ts
     - packages/design-system/ui/native/styles/**
+  # A PR whose every changed file matches the paths of an entry takes its max. Files that
+  # exclude and the check already skip, such as the tracker and lockfiles, match any entry.
+  path_limits:
+    - max: 4000
+      paths:
+        - packages/design-system/**
+        - apps/web/src/gallery*
+        - apps/native/src/gallery*
+        - packages/application/ui/gallery*
+        - docs/design/**
+        - .changeset/**
+        - .clutch/issues/**
+        - .clutch/friction.jsonl
+      reason: Owner decided on 2026-12-09 to bundle 3 to 5 design-system conversion blocks per PR, so about 110 conversion PRs share fewer CI runs and reviews.
   # Owner-approved exceptions, each for one PR. Other PRs keep the default.
   exceptions:
     - repository: eggdev/clutch
@@ -172,6 +193,10 @@ pr_size:
       pr: 526
       max: 7500
       reason: Owner asked to merge every open PR at once, 2026-12-09; integration chunk 4 of 5 (CL-1986).
+    - repository: eggdev/clutch
+      pr: 535
+      max: 8000
+      reason: Owner asked to merge every open PR at once, 2026-12-09; integration chunk 5 of 5 (CL-1987).
     - repository: eggdev/clutch
       pr: 425
       max: 4500

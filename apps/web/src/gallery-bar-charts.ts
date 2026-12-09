@@ -22,8 +22,11 @@ const BarPicker = Html.component(barPickerSpec).make({
 });
 
 const BarStates = Html.component(barStatesSpec).make({
-  init: () => ({ retried: false }),
-  update: { Retried: ($) => $.evolve({ retried: true }) },
+  init: () => ({ retried: false, widened: false }),
+  update: {
+    Retried: ($) => $.evolve({ retried: true }),
+    Widened: ($) => $.evolve({ widened: true }),
+  },
   view: (h, model) =>
     h.div
       .class(stylex.props(layout.states).className)

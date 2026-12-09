@@ -73,8 +73,9 @@ shows it. It runs `bun tools/journeys/run.ts --hunt 20`: each web journey runs
   artifact for 14 days.
 - When the hunt names a journey, file one issue for it with the cause. File an
   issue that gives more journeys the clock only when the cause is timing.
-- The blocking `journeys` check has no retry either, so a failed run there
-  fails the PR.
+- The `journeys` check on `main` has no retry of its own either. A failed run
+  turns the commit red, and the Sprig promoter reruns it once before it
+  bisects and reverts. See [Sprig](./operations/sprig.md).
 - Run it locally with a smaller count: `mise exec -- bun run journey --hunt 3`.
 
 The same workflow has a `claims` job. It proves the contract claims of each
@@ -83,8 +84,9 @@ a claim breaks. See [Claims](./architecture/contract.md#claims).
 
 ## Devices
 
-Each web journey runs on three devices, on every PR. They are the three
-widths of [mobile first](../principles/mobile-first.md#three-widths).
+Each web journey runs on three devices, on each push to `main`. A PR runs the
+journeys of its touched features at `pr open`, for its screens. They are the
+three widths of [mobile first](../principles/mobile-first.md#three-widths).
 
 | Device  | Viewport   | Emulation                                     | Screenshot name |
 | ------- | ---------- | --------------------------------------------- | --------------- |

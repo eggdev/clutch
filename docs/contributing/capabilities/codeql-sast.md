@@ -8,7 +8,7 @@ Rank 16 of the researched practices. About two thirds of the leading repositorie
 
 ## How Clutch runs it
 
-`.github/workflows/sast.yml` runs on each pull request, on each push to the default branch and weekly. Its one `sast` job picks the engine, scans and is the required check. So one ruleset fits public and private repositories, and a private repository pays for one runner. A pull request that changes only Markdown, images or the friction log skips the scan, since no scanned file changed. The job picks the engine from `sast` in `clutch.yaml`, which kickoff sets:
+`.github/workflows/sast.yml` runs on each push to the default branch, after the merge. Its one `sast` job picks the engine and scans, so a private repository pays for one runner. `sprig.main_checks` in `clutch.yaml` names `sast`, so the Sprig promoter judges each commit of `main` on it, and reverts a change that turns it red. A pull request does not wait for it. See [delivery](../delivery.md#checks). The job picks the engine from `sast` in `clutch.yaml`, which kickoff sets:
 
 - `auto`, the default, picks the engine from the table below.
 - `codeql` always runs CodeQL. Where code scanning takes no results, the `sast` job exits with an error, so the `sast` check fails.
@@ -25,7 +25,7 @@ The `sast` job asks GitHub for the code scanning alerts list. A 403 means the re
 
 ### Under local CI
 
-[Local CI](https://github.com/eggdev/clutch/blob/main/apps/local-ci/README.md) runs the same `sast` job on the owner's machine, with act. GitHub has no workflow run for such a job, so CodeQL cannot upload its results. There the scan uploads nothing, and one more step of the job reads the results. It asks GitHub for the code scanning alerts that are not fixed. A finding of the same rule in the same file as one of those alerts is known. Any other finding is new: the step prints it, and the `sast` check fails. On GitHub that step does not run, and the results go to the Security tab.
+[Local CI](https://github.com/eggdev/clutch/blob/main/apps/local-ci/README.md) runs the same `sast` job on the owner's machine, with act, when the Sprig promoter asks for a rerun. GitHub has no workflow run for such a job, so CodeQL cannot upload its results. There the scan uploads nothing, and one more step of the job reads the results. It asks GitHub for the code scanning alerts that are not fixed. A finding of the same rule in the same file as one of those alerts is known. Any other finding is new: the step prints it, and the `sast` check fails. On GitHub that step does not run, and the results go to the Security tab.
 
 ### Private repositories
 
@@ -61,7 +61,7 @@ Fix the code first. When the finding is wrong, name the rule and the reason on i
 4. Grant `contents: read` at the top level. Grant `security-events: write` only to the job that runs CodeQL.
 5. List each language of the repository for CodeQL, such as `javascript-typescript` and `actions`.
 6. Keep CodeQL default setup off in the code security settings on GitHub: GitHub refuses the workflow's results while default setup is on.
-7. Make `sast` a required check in the main ruleset.
+7. Add `sast` to `sprig.main_checks` in `clutch.yaml`, and to local CI's `main.checks`.
 8. Set `codeql_sast` to `adopted` in `clutch.yaml`.
 
 ## Waive

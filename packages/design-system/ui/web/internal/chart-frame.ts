@@ -75,7 +75,18 @@ function body<M, R>(
     case 'empty': {
       return plotBox(h, options.height)
         .class(css(styles.state))
-        .children(EmptyState(h, { title: options.emptyMessage }));
+        .children(
+          EmptyState(h, {
+            title: options.emptyMessage,
+            action:
+              options.emptyAction &&
+              Button(h, {
+                label: options.emptyAction.label,
+                variant: 'secondary',
+                onPress: options.emptyAction.onPress,
+              }),
+          }),
+        );
     }
     default: {
       return h.div.children(

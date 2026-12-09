@@ -1,7 +1,21 @@
-import { defaultIssues, issueDotColors } from '@repo/design-system/ui/block-issue-tracker-data';
-import type { BlockIssueTrackerOptions } from '@repo/design-system/ui/block-issue-tracker-options';
+import {
+  ISSUE_PRIORITY_ICON,
+  blockIssueTrackerLabels,
+  issueErrorTitle,
+} from '@repo/design-system/ui/block-issue-tracker-options';
+import type {
+  BlockIssueTrackerOptions,
+  Issue,
+} from '@repo/design-system/ui/block-issue-tracker-options';
+import { withLabels } from '@repo/design-system/ui/block-labels';
+import { fillLabel } from '@repo/design-system/ui/labels';
 import { Avatar } from '@repo/design-system/ui/web/avatar';
+import { Button } from '@repo/design-system/ui/web/button';
+import { EmptyState } from '@repo/design-system/ui/web/empty-state';
+import { Icon } from '@repo/design-system/ui/web/icon';
+import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { blockIssueTrackerWeb as web } from '@repo/design-system/ui/web/internal/block-issue-tracker.stylex';
+import { Skeleton } from '@repo/design-system/ui/web/skeleton';
 import { Table, TableBody, TableCell, TableRow } from '@repo/design-system/ui/web/table';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
@@ -9,48 +23,112 @@ import type { Html } from 'effect/ui/html';
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className;
 
-export function BlockIssueTracker<M>(h: Html.H<M>, options: BlockIssueTrackerOptions = {}) {
-  const issues = options.issues ?? defaultIssues;
-  const tableClass = [css(web.table), options.className].filter(Boolean).join(' ');
+const SKELETON_ROWS = 4;
 
-  return Table(h, { className: tableClass })
-    .attr('aria-label', 'Issues')
-    .children(
-      TableBody(h).children(
-        ...issues.map((issue) => {
-          const done = issue.status === 'Done';
-          const dotColor = issue.tone === 'muted' ? undefined : issueDotColors[issue.tone];
-          return TableRow(h, { className: css(web.row) })
-            .key(issue.key)
-            .children(
-              TableCell(h, { className: css(web.keyCell) }).children(
-                h.div.class(css(web.keyWrap)).children(
-                  h.span
-                    .class(css(web.dot, issue.tone === 'muted' && web.dotMuted))
-                    .style(dotColor === undefined ? {} : { backgroundColor: dotColor })
-                    .attr('aria-hidden', 'true'),
-                  h.span.class(css(web.keyText)).children(issue.key),
-                ),
-              ),
-              TableCell(h, { className: css(web.titleCell) }).children(
-                h.span.class(css(web.title, done && web.titleDone)).children(issue.title),
-              ),
-              TableCell(h, { className: css(web.statusCell) }).children(issue.status),
-              TableCell(h, { className: css(web.avatarCell) }).children(
-                Avatar(h, {
-                  key: `${options.key ?? 'issue'}-avatar-${issue.key}`,
-                  view: (a) =>
-                    a
-                      .root({ className: css(web.avatarRoot) })
-                      .children(
-                        a
-                          .fallback({ className: css(web.avatarFallback) })
-                          ?.children(issue.assignee),
-                      ),
-                }),
-              ),
-            );
-        }),
-      ),
+/**
+ * A cycle's issues: priority, key, title, status and assignee, one row each.
+ * The caller owns the list; `onOpen` makes each title open its issue.
+ */
+export function BlockIssueTracker<M>(h: Html.H<M>, options: BlockIssueTrackerOptions<M>) {
+  const l = withLabels(blockIssueTrackerLabels, options.labels);
+  const status = options.status ?? 'ready';
+  const root = h.div.class(css(web.root), options.className);
+  const keyed = options.key === undefined ? root : root.key(options.key);
+
+  if (status === 'error') {
+    return keyed.children(
+      EmptyState(h, {
+        title: issueErrorTitle(options, l),
+        tone: 'error',
+        action:
+          options.onRetry === undefined
+            ? undefined
+            : Button(h, { variant: 'outline', label: l.retry, onPress: options.onRetry }),
+      }),
     );
+  }
+  if (status === 'ready' && options.issues.length === 0) {
+    return keyed.children(EmptyState(h, { title: options.emptyMessage }));
+  }
+
+  const title = (issue: Issue) => {
+    const text = h.span
+      .class(css(web.title, issue.done === true && web.titleDone))
+      .children(issue.title);
+    const { onOpen } = options;
+    return onOpen === undefined
+      ? text
+      : h.button
+          .attr('type', 'button')
+          .class(css(blockChromeWeb.buttonReset, blockChromeWeb.interactive, web.open))
+          .on('click', onOpen(issue.id))
+          .children(text);
+  };
+
+  const row = (issue: Issue) =>
+    TableRow(h, { className: css(web.row) })
+      .key(issue.id)
+      .children(
+        TableCell(h, { className: css(web.keyCell) }).children(
+          h.div
+            .class(css(web.keyWrap))
+            .children(
+              h.span
+                .class(css(web.priority, web[issue.priority]))
+                .children(Icon(h, { icon: ISSUE_PRIORITY_ICON[issue.priority], size: 14 })),
+              h.span.class(css(blockChromeWeb.srOnly)).children(l[issue.priority]),
+              h.span.class(css(web.keyText)).children(issue.id),
+            ),
+        ),
+        TableCell(h, { className: css(web.titleCell) }).children(title(issue)),
+        TableCell(h, { className: css(web.statusCell) }).children(issue.status),
+        TableCell(h, { className: css(web.avatarCell) }).children(
+          issue.assignee === undefined
+            ? h.span.class(css(blockChromeWeb.srOnly)).children(l.unassigned)
+            : Avatar(h, {
+                key: `${options.key ?? 'issue'}-avatar-${issue.id}`,
+                view: (a) =>
+                  a
+                    .root({ className: css(web.avatarRoot) })
+                    .attr('role', 'img')
+                    .attr('aria-label', fillLabel(l.assignee, { name: issue.assignee?.name ?? '' }))
+                    .children(
+                      a
+                        .fallback({ className: css(web.avatarFallback) })
+                        ?.attr('aria-hidden', 'true')
+                        .children(issue.assignee?.initials ?? ''),
+                    ),
+              }),
+        ),
+      );
+
+  const loadingRow = (i: number) =>
+    TableRow(h, { className: css(web.row) })
+      .key(`skeleton-${i}`)
+      .children(
+        TableCell(h, { className: css(web.keyCell) }).children(
+          Skeleton(h, { className: css(web.skeletonKey) }),
+        ),
+        TableCell(h, { className: css(web.titleCell) }).children(
+          Skeleton(h, { className: css(web.skeletonTitle) }),
+        ),
+        TableCell(h, { className: css(web.statusCell) }).children(
+          Skeleton(h, { className: css(web.skeletonKey) }),
+        ),
+        TableCell(h, { className: css(web.avatarCell) }).children(
+          Skeleton(h, { round: true, className: css(web.avatarRoot) }),
+        ),
+      );
+
+  return keyed.children(
+    Table(h, { className: css(web.table), label: status === 'loading' ? l.loading : options.label })
+      .attr('aria-busy', status === 'loading' ? 'true' : undefined)
+      .children(
+        TableBody(h).children(
+          status === 'loading'
+            ? Array.from({ length: SKELETON_ROWS }, (_, i) => loadingRow(i))
+            : options.issues.map(row),
+        ),
+      ),
+  );
 }

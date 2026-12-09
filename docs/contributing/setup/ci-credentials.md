@@ -6,7 +6,12 @@ OIDC. Change a credential only with the owner. `clutch.yaml` records the
 
 The owner decided on 2026-12-01: no GitHub Actions, and all CI runs on local
 runners. The release and the deploy run locally with the owner's own login, and
-use no Actions secret and no release bot key.
+use no Actions secret and no release bot key. On 2026-12-09 the owner decided
+that a PR waits only for `validate` and its agent review. `journeys`,
+`secrets`, `commits` and `sast` run on `main` after the merge. The same day
+the owner moved those checks back to GitHub Actions, for throughput. See
+[delivery](../delivery.md#checks) and
+[decision 0016](../decisions/0016-ci-checks-run-on-github-actions.md).
 
 ## The owner's own login
 
@@ -22,8 +27,10 @@ ruleset. No deploy key and no app token can push to `main`. See
 
 ## Workflow secrets
 
-No workflow reads a secret. The two that remain, `ci.yml` and `sast.yml`, run
-under local CI through act. Agent review, gardening, the security pass,
+No workflow reads a secret. `ci.yml` and `sast.yml` run on GitHub Actions with
+the read-only `GITHUB_TOKEN`. They run `validate` on each PR, and every job on
+each push to `main`. Local CI runs a job of them through act only
+when the Sprig promoter asks for a rerun. Agent review, gardening, the security pass,
 Renovate, the flake hunt and the weekly digest run on this machine, in local CI
 or T3 scheduled tasks. They use the logins above and the host's logged-in
 Claude CLI. See [agent review](../agent-review.md) and

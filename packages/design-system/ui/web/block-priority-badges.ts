@@ -1,32 +1,39 @@
-import { PRIORITIES } from '@repo/design-system/ui/block-priority-badges-data';
+import { withLabels } from '@repo/design-system/ui/block-labels';
+import {
+  PRIORITY_ORDER,
+  PRIORITY_VARIANT,
+  blockPriorityBadgesLabels,
+} from '@repo/design-system/ui/block-priority-badges-options';
 import type {
   BlockPriorityBadgeOptions,
   BlockPriorityBadgesOptions,
 } from '@repo/design-system/ui/block-priority-badges-options';
+import { Badge } from '@repo/design-system/ui/web/badge';
 import { blockPriorityBadgesWeb as web } from '@repo/design-system/ui/web/internal/block-priority-badges.stylex';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 
-/** One priority tag. */
+/** One priority tag, colored by its status role. */
 export function BlockPriorityBadge<M>(h: Html.H<M>, options: BlockPriorityBadgeOptions) {
-  const entry = PRIORITIES.find((p) => p.id === options.priority) ?? PRIORITIES[0];
-  if (entry === undefined) {
-    return h.span;
-  }
-  const base = h.span
-    .class(stylex.props(web.badge, web[entry.id]).className, options.className)
-    .attr('data-priority', entry.id)
-    .children(entry.label);
-  return options.key === undefined ? base : base.key(options.key);
+  const l = withLabels(blockPriorityBadgesLabels, options.labels);
+  const badge = Badge(h, {
+    variant: PRIORITY_VARIANT[options.priority],
+    label: l[options.priority],
+    className: options.className,
+  }).attr('data-priority', options.priority);
+  return options.key === undefined ? badge : badge.key(options.key);
 }
 
-/** The four priority tags (urgent, high, medium, low) in a wrapping row. */
+/** The priority tags, most pressing first, in a wrapping row. */
 export function BlockPriorityBadges<M>(h: Html.H<M>, options: BlockPriorityBadgesOptions = {}) {
+  const l = withLabels(blockPriorityBadgesLabels, options.labels);
   const list = h.ul
     .class(stylex.props(web.list).className, options.className)
-    .attr('aria-label', 'Priorities')
+    .attr('aria-label', l.list)
     .children(
-      ...PRIORITIES.map((p) => h.li.key(p.id).children(BlockPriorityBadge(h, { priority: p.id }))),
+      (options.priorities ?? PRIORITY_ORDER).map((priority) =>
+        h.li.key(priority).children(BlockPriorityBadge(h, { priority, labels: l })),
+      ),
     );
   return options.key === undefined ? list : list.key(options.key);
 }

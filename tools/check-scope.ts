@@ -9,7 +9,9 @@ import { parse } from 'yaml';
  * The scope limit of one pull request, for a PR only:
  *
  * - It adds at most `pr_size.max` lines of `clutch.yaml`. A larger change is
- *   more than one piece of scoped work, so it splits.
+ *   more than one piece of scoped work, so it splits. A PR whose every file
+ *   matches the globs of a `pr_size.path_limits` entry, such as a bundle of
+ *   design-system conversions, takes that entry's maximum.
  * - A PR that adds a screen changes an issue that says `hand_test: yes` or
  *   `hand_test: no`, so the choice is written down before the merge. See
  *   docs/principles/proof-gates-code.md#the-owner-decides.
@@ -39,19 +41,43 @@ export const defaultMax = 1000;
 
 type SizeException = { repository: string; pr: number; max: number; reason: string };
 
-/** Owner-approved exceptions apply only to the named repository and PR. */
+/** A maximum for a PR whose every changed file matches one of `paths`, with the owner's reason. */
+export type PathLimit = { max: number; paths: ReadonlyArray<string>; reason: string };
+
+type SizeLimits = {
+  max?: number;
+  exceptions?: ReadonlyArray<SizeException>;
+  path_limits?: ReadonlyArray<PathLimit>;
+};
+
+/** The owner-approved exception of the named repository and PR, if any. */
+const exceptionOf = (limits: SizeLimits | undefined, repository?: string, pr?: string) =>
+  limits?.exceptions?.find(
+    (entry) => entry.repository === repository && String(entry.pr) === pr && entry.reason.trim(),
+  );
+
+/**
+ * The added-line limit of a PR. An owner-approved exception for the PR wins.
+ * Then the first `path_limits` entry whose globs match every changed file.
+ * Then `max`. A file that the count skips, such as a lockfile, matches any
+ * entry. A PR with no counted file takes `max`.
+ */
 export function sizeLimit(
-  limits: { max?: number; exceptions?: ReadonlyArray<SizeException> } | undefined,
+  limits: SizeLimits | undefined,
   repository: string | undefined,
   pr: string | undefined,
+  files: ReadonlyArray<string> = [],
+  exclude: ReadonlyArray<string> = [],
 ) {
-  return (
-    limits?.exceptions?.find(
-      (entry) => entry.repository === repository && String(entry.pr) === pr && entry.reason.trim(),
-    )?.max ??
-    limits?.max ??
-    defaultMax
+  const skip = [...alwaysExcluded, ...exclude].map((pattern) => new Bun.Glob(pattern));
+  const counted = files.filter((file) => !skip.some((glob) => glob.match(file)));
+  const scoped = limits?.path_limits?.find(
+    (rule) =>
+      rule.reason.trim() &&
+      counted.length > 0 &&
+      counted.every((file) => rule.paths.some((pattern) => new Bun.Glob(pattern).match(file))),
   );
+  return exceptionOf(limits, repository, pr)?.max ?? scoped?.max ?? limits?.max ?? defaultMax;
 }
 
 function git(root: string, ...args: Array<string>) {
@@ -253,19 +279,23 @@ export function blockingProblems(root: string, base: string, head: string | null
 export function checkScope(
   root: string,
   base: string,
-  limits: { max: number; exclude: ReadonlyArray<string> },
+  limits: {
+    max: number | ((files: ReadonlyArray<string>) => number);
+    exclude: ReadonlyArray<string>;
+  },
   head: string | null = null,
 ) {
   const range = head ? [`${base}...${head}`] : [base];
   const errors: Array<string> = [];
-  const lines = changedLines(root, range, limits.exclude);
-  if (lines > limits.max) {
-    errors.push(`The PR adds ${lines} lines, over the limit of ${limits.max}. Split it.`);
-  }
   const listed = git(root, 'diff', '--name-status', ...range)
     .split('\n')
     .filter(Boolean);
   const files = listed.map((line) => line.split('\t').at(-1) ?? '');
+  const max = typeof limits.max === 'number' ? limits.max : limits.max(files);
+  const lines = changedLines(root, range, limits.exclude);
+  if (lines > max) {
+    errors.push(`The PR adds ${lines} lines, over the limit of ${max}. Split it.`);
+  }
   const added = listed
     .filter((line) => line.startsWith('A'))
     .map((line) => line.split('\t')[1] ?? '')
@@ -300,7 +330,7 @@ if (import.meta.main) {
     const base = process.env['SCOPE_BASE'] ?? findBase(root, process.env['CHECK_BASE']);
     const head = process.env['SCOPE_HEAD'] ?? null;
     const config = parse(readFileSync(path.join(root, 'clutch.yaml'), 'utf-8')) as {
-      pr_size?: { max?: number; exclude?: Array<string>; exceptions?: Array<SizeException> };
+      pr_size?: SizeLimits & { exclude?: Array<string> };
     } | null;
     if (!base) {
       throw new Error('No base commit, so the scope limit cannot run.');
@@ -309,7 +339,14 @@ if (import.meta.main) {
       root,
       base,
       {
-        max: sizeLimit(config?.pr_size, process.env['GITHUB_REPOSITORY'], process.env['SCOPE_PR']),
+        max: (files) =>
+          sizeLimit(
+            config?.pr_size,
+            process.env['GITHUB_REPOSITORY'],
+            process.env['SCOPE_PR'],
+            files,
+            config?.pr_size?.exclude ?? [],
+          ),
         exclude: config?.pr_size?.exclude ?? [],
       },
       head,

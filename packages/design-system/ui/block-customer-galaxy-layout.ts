@@ -1,16 +1,5 @@
-import {
-  GALAXY_HEALTHS,
-  GALAXY_INDUSTRIES,
-  GALAXY_N,
-  GALAXY_PLANS,
-  GALAXY_REGIONS,
-  galaxyAccounts,
-  galaxyRng,
-} from '@repo/design-system/ui/block-customer-galaxy-data';
-import type {
-  GalaxyAccount,
-  GalaxyGroupId,
-} from '@repo/design-system/ui/block-customer-galaxy-data';
+import { galaxyRng } from '@repo/design-system/ui/block-customer-galaxy-world';
+import type { GalaxyWorld } from '@repo/design-system/ui/block-customer-galaxy-world';
 
 type GalaxyCluster = {
   readonly key: string;
@@ -24,23 +13,24 @@ type GalaxyCluster = {
 };
 
 export type GalaxyLayout = {
-  readonly group: GalaxyGroupId;
+  readonly group: string;
   readonly clusters: ReadonlyArray<GalaxyCluster>;
   readonly of: Uint8Array;
   readonly pos: Float32Array;
   readonly bound: number;
 };
 
-const GROUP_KEYS: Record<GalaxyGroupId, ReadonlyArray<string>> = {
-  all: ['All'],
-  plan: GALAXY_PLANS,
-  region: GALAXY_REGIONS,
-  health: GALAXY_HEALTHS,
-  industry: GALAXY_INDUSTRIES,
+/** The cluster keys and names of a grouping, or the one cluster of `all`. */
+const groupOf = (world: GalaxyWorld, group: string) => {
+  const grouping = world.groupings.find((g) => g.id === group);
+  return grouping === undefined
+    ? { keys: [world.all], names: [world.all], keyOf: () => world.all }
+    : {
+        keys: grouping.values.map((v) => v.id),
+        names: grouping.values.map((v) => v.label),
+        keyOf: (a: GalaxyWorld['accounts'][number]) => a.groups[grouping.id] ?? '',
+      };
 };
-
-const keyOf = (a: GalaxyAccount, group: GalaxyGroupId): string =>
-  group === 'all' ? 'All' : a[group];
 
 const AREA = 0.056;
 const GOLDEN = Math.PI * (3 - Math.sqrt(5));
@@ -92,22 +82,23 @@ const relaxClusterCenters = (
   }
 };
 
-const buildLayout = (group: GalaxyGroupId): GalaxyLayout => {
-  const keys = GROUP_KEYS[group];
+const buildLayout = (world: GalaxyWorld, group: string): GalaxyLayout => {
+  const { accounts } = world;
+  const { keys, names, keyOf } = groupOf(world, group);
   const rawMembers: Array<Array<number>> = keys.map(() => []);
-  const of = new Uint8Array(GALAXY_N);
-  for (const a of galaxyAccounts) {
-    const k = keys.indexOf(keyOf(a, group));
-    rawMembers[k]?.push(a.id);
-    of[a.id] = k;
+  const of = new Uint8Array(accounts.length);
+  for (const [id, a] of accounts.entries()) {
+    const k = Math.max(0, keys.indexOf(keyOf(a)));
+    rawMembers[k]?.push(id);
+    of[id] = k;
   }
   const members = rawMembers.map((m) =>
-    m.toSorted((p, q) => (galaxyAccounts[q]?.revenue ?? 0) - (galaxyAccounts[p]?.revenue ?? 0)),
+    m.toSorted((p, q) => (accounts[q]?.revenue ?? 0) - (accounts[p]?.revenue ?? 0)),
   );
   const order = keys
     .map((_, i) => i)
     .toSorted((p, q) =>
-      group === 'all' ? 0 : (members[q]?.length ?? 0) - (members[p]?.length ?? 0),
+      keys.length === 1 ? 0 : (members[q]?.length ?? 0) - (members[p]?.length ?? 0),
     );
   const radii = keys.map((_, i) => AREA * Math.sqrt(members[i]?.length ?? 0));
   const cx = keys.map(() => 0);
@@ -124,7 +115,7 @@ const buildLayout = (group: GalaxyGroupId): GalaxyLayout => {
     relaxClusterCenters(cx, cy, radii, keys.length);
   }
 
-  const pos = new Float32Array(GALAXY_N * 3);
+  const pos = new Float32Array(accounts.length * 3);
   const rand = galaxyRng(77 + keys.length);
   const clusters: Array<GalaxyCluster> = keys.map((key, k) => {
     const m = members[k] ?? [];
@@ -139,25 +130,29 @@ const buildLayout = (group: GalaxyGroupId): GalaxyLayout => {
     }
     return {
       key,
-      label: key,
+      label: names[k] ?? key,
       count: m.length,
-      revenue: m.reduce((acc, id) => acc + (galaxyAccounts[id]?.revenue ?? 0), 0),
+      revenue: m.reduce((acc, id) => acc + (accounts[id]?.revenue ?? 0), 0),
       x: cx[k] ?? 0,
       y: cy[k] ?? 0,
       radius: R,
       members: m,
     };
   });
-  const bound = Math.max(...clusters.map((c) => Math.hypot(c.x, c.y) + c.radius));
+  const bound = Math.max(0.1, ...clusters.map((c) => Math.hypot(c.x, c.y) + c.radius));
   return { group, clusters, of, pos, bound };
 };
 
-const layoutCache = new Map<GalaxyGroupId, GalaxyLayout>();
-export function galaxyLayoutOf(group: GalaxyGroupId): GalaxyLayout {
-  let layout = layoutCache.get(group);
+const layoutCache = new WeakMap<object, Map<string, GalaxyLayout>>();
+/** The clusters and every account's place under a grouping, worked out once per accounts list. */
+export function galaxyLayoutOf(world: GalaxyWorld, group: string): GalaxyLayout {
+  const byGroup = layoutCache.get(world.accounts) ?? new Map<string, GalaxyLayout>();
+  layoutCache.set(world.accounts, byGroup);
+  const key = `${group}:${world.all}`;
+  let layout = byGroup.get(key);
   if (layout === undefined) {
-    layout = buildLayout(group);
-    layoutCache.set(group, layout);
+    layout = buildLayout(world, group);
+    byGroup.set(key, layout);
   }
   return layout;
 }

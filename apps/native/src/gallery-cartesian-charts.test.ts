@@ -108,3 +108,41 @@ test('a stacked bar chart with a fixed tooltip heading reports the touched day',
     ),
   );
 });
+
+const States = Native.component({
+  name: 'BarStatesNativeTest',
+  reads: nativeThemeReads,
+  model: Schema.Null,
+  message: Schema.Never,
+}).make({
+  init: () => null,
+  update: {},
+  view: (h) => galleryCharts(h)['chart-bar-states'](),
+});
+const StatesRoot = Native.component({
+  name: 'BarStatesNativeTestRoot',
+  model: Schema.Null,
+  message: Schema.Never,
+}).make({
+  init: () => null,
+  update: {},
+  view: (h) => NativeThemeProvider(h, { view: () => States(h, {}) }),
+});
+
+test('the empty chart offers its next step, and the caller answers it with rows', async () => {
+  await Effect.runPromise(
+    Effect.gen(function* () {
+      const play = yield* Play.make(StatesRoot, {});
+      yield* TestHost.settle;
+      yield* play.expect(Locator.text('No visitors in these months')).toExist();
+      expect(play.root.all(byLabel('Visitors - Empty'))).toHaveLength(0);
+      yield* play.fire(Locator.text('Show all months'), 'press');
+      yield* TestHost.settle;
+      expect(texts(play.root.container)).not.toContain('No visitors in these months');
+      expect(play.root.all(byLabel('Visitors - Empty'))).toHaveLength(1);
+    }).pipe(
+      Effect.scoped,
+      Effect.provide(Layer.mergeAll(TestHost.layer(), TestDevice.layer('ios'))),
+    ),
+  );
+});
