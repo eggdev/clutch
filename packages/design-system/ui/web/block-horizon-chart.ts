@@ -1,31 +1,25 @@
 import {
-  BAND_OPTIONS,
-  HORIZON_DAYS,
-  HORIZON_START,
   ROW_H,
   ROW_PITCH,
-  SORT_OPTIONS,
-  addDays,
-  bandColor,
   bandLabel,
+  bandOpacity,
   bandPath,
-  fmtMonthDay,
-  fmtNumber,
-  fmtWeekdayMonthDay,
-  signedPct,
-  spokenGap,
 } from '@repo/design-system/ui/block-horizon-chart-data';
 import type { HorizonSeries } from '@repo/design-system/ui/block-horizon-chart-data';
 import type { BlockHorizonChartOptions } from '@repo/design-system/ui/block-horizon-chart-options';
 import {
   BlockHorizonChartMessage as Message,
+  blockHorizonChartEmit,
+  blockHorizonChartProps,
   blockHorizonChartSpec,
   blockHorizonChartState,
   blockHorizonChartView,
 } from '@repo/design-system/ui/block-horizon-chart-state';
+import { blockAnalytics as analytics } from '@repo/design-system/ui/styles/block-analytics';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
 import { BlockRangePicker } from '@repo/design-system/ui/web/block-range-picker';
 import { Icon } from '@repo/design-system/ui/web/icon';
+import { StatusBody } from '@repo/design-system/ui/web/internal/block-analytics';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { horizonPlotTrack } from '@repo/design-system/ui/web/internal/block-horizon-chart-mount';
 import { blockHorizonChartWeb as web } from '@repo/design-system/ui/web/internal/block-horizon-chart.stylex';
@@ -39,8 +33,12 @@ const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undef
 const Control = Html.component(blockHorizonChartSpec).make({
   ...blockHorizonChartState,
   view: (h, model) => {
-    const { rows, count, cursor, day, date, aboveCount, summary, cursorSeries, crosshairX } =
-      blockHorizonChartView(model);
+    const { props } = h;
+    const v = blockHorizonChartView(props, model);
+    const { labels, rows, count, cursor, day, date, summary, cursorSeries, crosshairX } = v;
+    const titleId = h.id('horizon-chart-title');
+    const summaryId = h.id('horizon-chart-summary');
+    const SIDE = { above: web.swatchAbove, below: web.swatchBelow } as const;
 
     const legend = (label: string, up: boolean, side: 'above' | 'below') =>
       h.div
@@ -57,18 +55,18 @@ const Control = Html.component(blockHorizonChartSpec).make({
               .children(
                 h.span
                   .attr('aria-hidden', 'true')
-                  .class(css(web.swatch))
-                  .style({ backgroundColor: bandColor(side, i, count) }),
-                bandLabel(i, count),
+                  .class(css(web.swatch, SIDE[side]))
+                  .style({ opacity: String(bandOpacity(i, count)) }),
+                bandLabel(i, count, v.pct),
               ),
           ),
         );
 
     const strip = (s: HorizonSeries) =>
       h.svg
-        .key(`strip-${s.name}`)
+        .key(`strip-${s.id}`)
         .attrs({
-          viewBox: `0 0 ${HORIZON_DAYS - 1} ${ROW_H}`,
+          viewBox: `0 0 ${v.days - 1} ${ROW_H}`,
           preserveAspectRatio: 'none',
           'aria-hidden': 'true',
           height: String(ROW_H),
@@ -76,91 +74,116 @@ const Control = Html.component(blockHorizonChartSpec).make({
         .class(css(web.stripSvg))
         .children(
           ...Array.from({ length: count }, (_, i) =>
-            h.path
-              .key(`up-${i}`)
-              .attrs({ d: bandPath(s.gap, 1, i, count), fill: bandColor('above', i, count) }),
+            h.path.key(`up-${i}`).attrs({
+              d: bandPath(s.gap, 1, i, count),
+              fill: 'var(--data-1-fill)',
+              'fill-opacity': String(bandOpacity(i, count)),
+            }),
           ),
           ...Array.from({ length: count }, (_, i) =>
-            h.path
-              .key(`down-${i}`)
-              .attrs({ d: bandPath(s.gap, -1, i, count), fill: bandColor('below', i, count) }),
+            h.path.key(`down-${i}`).attrs({
+              d: bandPath(s.gap, -1, i, count),
+              fill: 'var(--data-6-fill)',
+              'fill-opacity': String(bandOpacity(i, count)),
+            }),
           ),
         );
 
-    return h.section
-      .class(css(blockChrome.card))
-      .attr('aria-labelledby', 'horizon-chart-title')
-      .children(
-        h.header.class(css(blockChrome.header)).children(
-          h.div
-            .class(css(blockChrome.headerLead))
-            .children(
-              h.h2
-                .attr('id', 'horizon-chart-title')
-                .class(css(blockChrome.title))
-                .children('Bookings by appointment type'),
-              h.p.class(css(blockChrome.subtitle)).children('Each day against its own average'),
-            ),
-          h.div.class(css(web.headerControls)).children(
-            h.div
-              .key('sort')
-              .class(css(web.controlGroup))
-              .children(
-                h.span.class(css(web.controlLabel)).attr('aria-hidden', 'true').children('Sort'),
-                BlockRangePicker(h, {
-                  key: 'horizon-sort',
-                  label: 'Sort rows by',
-                  options: SORT_OPTIONS,
-                  value: model.sort,
-                  onChange: (value) => Message.PickedSort({ value }),
-                }),
-              ),
-            h.div
-              .key('bands')
-              .class(css(web.controlGroup))
-              .children(
-                h.span.class(css(web.controlLabel)).attr('aria-hidden', 'true').children('Bands'),
-                BlockRangePicker(h, {
-                  key: 'horizon-bands',
-                  label: 'Number of bands',
-                  options: BAND_OPTIONS,
-                  value: String(count),
-                  onChange: (value) => Message.PickedBands({ value }),
-                }),
-              ),
-          ),
+    const header = h.header.class(css(blockChrome.header, analytics.header)).children(
+      h.div
+        .class(css(blockChrome.headerLead, analytics.headerLead))
+        .children(
+          h.h2.attr('id', titleId).class(css(blockChrome.title)).children(props.title),
+          props.subtitle !== '' && h.p.class(css(blockChrome.subtitle)).children(props.subtitle),
         ),
+      h.div.class(css(web.headerControls)).children(
+        h.div
+          .key('sort')
+          .class(css(web.controlGroup))
+          .children(
+            h.span.class(css(web.controlLabel)).attr('aria-hidden', 'true').children(labels.sort),
+            BlockRangePicker(h, {
+              key: 'horizon-sort',
+              label: labels.sortBy,
+              options: v.sorts,
+              value: model.sort,
+              onChange: (value) => Message.PickedSort({ value }),
+            }),
+          ),
+        h.div
+          .key('bands')
+          .class(css(web.controlGroup))
+          .children(
+            h.span.class(css(web.controlLabel)).attr('aria-hidden', 'true').children(labels.bands),
+            BlockRangePicker(h, {
+              key: 'horizon-bands',
+              label: labels.bandsLabel,
+              options: v.bandOptions,
+              value: String(count),
+              onChange: (value) => Message.PickedBands({ value }),
+            }),
+          ),
+      ),
+    );
+    if (props.status !== 'ready' || rows.length === 0) {
+      return h.section
+        .class(css(blockChrome.card), props.className)
+        .attr('aria-labelledby', titleId)
+        .attr('aria-busy', props.status === 'loading' ? 'true' : undefined)
+        .children(
+          header,
+          StatusBody(h, {
+            status: props.status,
+            errorMessage: props.errorMessage,
+            retry: props.canRetry ? Message.Retried() : undefined,
+            empty: props.empty,
+            isEmpty: rows.length === 0,
+            labels,
+            rows: 6,
+            ready: () => h.div.key('none'),
+          }),
+        );
+    }
+
+    return h.section
+      .class(css(blockChrome.card), props.className)
+      .attr('aria-labelledby', titleId)
+      .children(
+        header,
         h.div.class(css(web.body)).children(
           h.div
             .key('legend')
             .attr('aria-hidden', 'true')
             .class(css(web.legend))
-            .children(legend('Above', true, 'above'), legend('Below', false, 'below')),
+            .children(legend(labels.above, true, 'above'), legend(labels.below, false, 'below')),
           h.div
             .key('axis')
             .class(css(web.axisRow))
             .children(
-              h.span.key('type').children('Type'),
+              h.span.key('type').children(props.seriesLabel),
               h.div
                 .key('dates')
                 .attr('aria-hidden', 'true')
                 .class(css(web.dateTrack))
                 .children(
-                  h.span.key('d0').class(css(web.dateLeft)).children(fmtMonthDay(HORIZON_START)),
+                  h.span
+                    .key('d0')
+                    .class(css(web.dateLeft))
+                    .children(v.monthDay(v.dateAt(0))),
                   h.span
                     .key('d1')
                     .class(css(web.dateMid))
-                    .style({ left: `${(41 / (HORIZON_DAYS - 1)) * 100}%` })
-                    .children(fmtMonthDay(addDays(HORIZON_START, 41))),
+                    .style({ left: `${(Math.floor(v.days / 2) / Math.max(1, v.days - 1)) * 100}%` })
+                    .children(v.monthDay(v.dateAt(Math.floor(v.days / 2)))),
                   h.span
                     .key('d2')
                     .class(css(web.dateRight))
-                    .children(fmtMonthDay(addDays(HORIZON_START, HORIZON_DAYS - 1))),
+                    .children(v.monthDay(v.dateAt(v.days - 1))),
                 ),
               h.span
                 .key('latest')
                 .class(css(web.latestHead, blockChromeWeb.tabular))
-                .children(cursor === null ? 'Latest' : fmtMonthDay(date)),
+                .children(cursor === null ? labels.latest : v.monthDay(date)),
             ),
           h.div
             .key('rows')
@@ -171,7 +194,7 @@ const Control = Html.component(blockHorizonChartSpec).make({
                 .class(css(web.namesCol))
                 .children(
                   ...rows.map((s) =>
-                    h.span.key(`name-${s.name}`).class(css(web.nameCell)).children(s.name),
+                    h.span.key(`name-${s.id}`).class(css(web.nameCell)).children(s.name),
                   ),
                 ),
               h.div
@@ -179,17 +202,14 @@ const Control = Html.component(blockHorizonChartSpec).make({
                 .class(css(web.plot))
                 .attr('role', 'application')
                 .attr('tabindex', '0')
-                .attr(
-                  'aria-label',
-                  'Daily bookings for twelve appointment types. Left and right move one day, Shift with an arrow moves a week, and up and down choose a type.',
-                )
-                .attr('aria-describedby', 'horizon-chart-summary')
+                .attr('aria-label', `${props.gridLabel}. ${labels.keysHelp}`)
+                .attr('aria-describedby', summaryId)
                 .on('focus', Message.Focused())
                 .on('blur', Message.Blurred())
                 .on(
                   'keydown',
                   ({ key, shift }) => {
-                    const at = cursor ?? { day: HORIZON_DAYS - 1, row: 0 };
+                    const at = cursor ?? { day: v.days - 1, row: 0 };
                     const step = shift ? 7 : 1;
                     let msg: typeof Message.Type | undefined;
                     if (key === 'ArrowLeft') {
@@ -203,7 +223,7 @@ const Control = Html.component(blockHorizonChartSpec).make({
                     } else if (key === 'Home') {
                       msg = Message.Moved({ day: 0, row: at.row });
                     } else if (key === 'End') {
-                      msg = Message.Moved({ day: HORIZON_DAYS - 1, row: at.row });
+                      msg = Message.Moved({ day: v.days - 1, row: at.row });
                     } else if (key === 'Escape') {
                       msg = Message.Left();
                     }
@@ -211,7 +231,7 @@ const Control = Html.component(blockHorizonChartSpec).make({
                   },
                   { preventDefault: true },
                 )
-                .onMount(horizonPlotTrack({ on: '1' }))
+                .onMount(horizonPlotTrack({ days: v.days, rows: rows.length }))
                 .children(
                   h.div
                     .key('strips')
@@ -243,32 +263,26 @@ const Control = Html.component(blockHorizonChartSpec).make({
                             : { left: `${crosshairX}%`, marginLeft: '14px' }),
                         })
                         .children(
-                          h.p.class(css(web.tipDate)).children(fmtWeekdayMonthDay(date)),
+                          h.p.class(css(web.tipDate)).children(v.longDay(date)),
                           h.div
                             .class(css(web.tipRow))
                             .children(
                               h.span
                                 .class(css(web.tipLabel))
-                                .children(`${cursorSeries.name} bookings`),
+                                .children(`${cursorSeries.name} ${props.unit}`),
                               h.span
                                 .class(css(web.tipValue, blockChromeWeb.tabular))
-                                .children(fmtNumber(cursorSeries.values[day] ?? 0)),
+                                .children(v.int(cursorSeries.values[day] ?? 0)),
                             ),
                           h.div
                             .class(css(web.tipRow))
                             .children(
-                              h.span.class(css(web.tipLabel)).children('Against its average'),
+                              h.span.class(css(web.tipLabel)).children(labels.againstAverage),
                               h.span
                                 .class(css(web.tipValue, blockChromeWeb.tabular))
-                                .children(
-                                  Math.round(Math.abs(cursorSeries.gap[day] ?? 0) * 100) === 0
-                                    ? 'at its average'
-                                    : `${Math.round(Math.abs(cursorSeries.gap[day] ?? 0) * 100)}% ${(cursorSeries.gap[day] ?? 0) > 0 ? 'above' : 'below'}`,
-                                ),
+                                .children(v.gapWord(cursorSeries.gap[day] ?? 0)),
                             ),
-                          h.p
-                            .class(css(web.tipFoot))
-                            .children(`${aboveCount} of ${rows.length} types above their average`),
+                          h.p.class(css(web.tipFoot)).children(v.aboveText),
                         ),
                 ),
               h.div
@@ -278,19 +292,19 @@ const Control = Html.component(blockHorizonChartSpec).make({
                   ...rows.map((s) => {
                     const g = s.gap[day] ?? 0;
                     return h.span
-                      .key(`latest-${s.name}`)
+                      .key(`latest-${s.id}`)
                       .class(css(web.latestCell))
                       .children(
                         Icon(h, { icon: g >= 0 ? ArrowUp : ArrowDown, size: 12 }),
-                        signedPct(g),
-                        h.span.class(css(blockChromeWeb.srOnly)).children(spokenGap(g)),
+                        v.signed(g),
+                        h.span.class(css(blockChromeWeb.srOnly)).children(v.gapWord(g)),
                       );
                   }),
                 ),
             ),
           h.p
             .key('summary')
-            .attr('id', 'horizon-chart-summary')
+            .attr('id', summaryId)
             .attr('role', 'status')
             .class(css(blockChromeWeb.srOnly))
             .children(summary),
@@ -300,12 +314,13 @@ const Control = Html.component(blockHorizonChartSpec).make({
 });
 
 /**
- * Horizon chart: twelve daily appointment-type series folded into bands above
- * and below their average, with sorting, band count, crosshair and keyboard scrub.
+ * Horizon chart: daily series folded into bands above and below each one's
+ * average, with sorting, band count, crosshair and keyboard scrub.
  */
-export function BlockHorizonChart<M>(h: Html.H<M>, options: BlockHorizonChartOptions = {}) {
+export function BlockHorizonChart<M>(h: Html.H<M>, options: BlockHorizonChartOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: options.className === undefined ? {} : { className: options.className },
+    props: blockHorizonChartProps(options),
+    onEmit: blockHorizonChartEmit(options),
   });
 }

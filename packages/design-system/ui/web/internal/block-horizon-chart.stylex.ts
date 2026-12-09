@@ -2,6 +2,8 @@ import { color, font, radius, shadow, space, weight } from '@repo/design-system/
 import * as stylex from '@stylexjs/stylex';
 
 export const blockHorizonChartWeb = stylex.create({
+  swatchAbove: { backgroundColor: color.data1Fill },
+  swatchBelow: { backgroundColor: color.data6Fill },
   headerControls: {
     display: 'flex',
     flexWrap: 'wrap',
@@ -45,16 +47,16 @@ export const blockHorizonChartWeb = stylex.create({
   swatchItem: {
     display: 'flex',
     alignItems: 'center',
-    gap: '6px',
+    gap: 'calc(var(--spacing) * 1.5)',
   },
   swatch: {
     width: space[4],
-    height: '10px',
+    height: 'calc(var(--spacing) * 2.5)',
     borderRadius: radius.control,
   },
   axisRow: {
     display: 'grid',
-    gridTemplateColumns: '9.25rem minmax(0, 1fr) 4.5625rem',
+    gridTemplateColumns: 'calc(var(--spacing) * 37) minmax(0, 1fr) calc(var(--spacing) * 18.25)',
     alignItems: 'end',
     marginTop: space[4],
     fontFamily: font.sans,
@@ -85,13 +87,13 @@ export const blockHorizonChartWeb = stylex.create({
   },
   rowsGrid: {
     display: 'grid',
-    gridTemplateColumns: '9.25rem minmax(0, 1fr) 4.5625rem',
+    gridTemplateColumns: 'calc(var(--spacing) * 37) minmax(0, 1fr) calc(var(--spacing) * 18.25)',
     marginTop: space[2],
   },
   namesCol: {
     display: 'flex',
     flexDirection: 'column',
-    gap: '4px',
+    gap: 'calc(var(--spacing) * 1)',
     fontFamily: font.sans,
     fontSize: 'calc(var(--spacing) * 3.5)',
     fontWeight: weight.medium,
@@ -100,23 +102,23 @@ export const blockHorizonChartWeb = stylex.create({
   nameCell: {
     display: 'flex',
     alignItems: 'center',
-    height: '28px',
+    height: 'calc(var(--spacing) * 7)',
   },
   plot: {
     position: 'relative',
     borderRadius: radius.control,
     outlineStyle: 'none',
-    boxShadow: { default: null, ':focus-visible': shadow.ringOffset },
+    boxShadow: { default: null, ':focus-visible': 'var(--shadow-ring-offset)' },
   },
   stripsCol: {
     display: 'flex',
     flexDirection: 'column',
-    gap: '4px',
+    gap: 'calc(var(--spacing) * 1)',
   },
   stripSvg: {
     display: 'block',
     width: '100%',
-    height: '28px',
+    height: 'calc(var(--spacing) * 7)',
     overflow: 'hidden',
     borderRadius: radius.control,
     backgroundColor: color.bg,
@@ -132,8 +134,8 @@ export const blockHorizonChartWeb = stylex.create({
     position: 'absolute',
     top: 0,
     bottom: 0,
-    left: '-1px',
-    width: '2px',
+    left: 'calc(var(--spacing) * -0.25)',
+    width: 'calc(var(--spacing) * 0.5)',
     backgroundColor: color.fg,
   },
   crosshairDot: {
@@ -144,13 +146,13 @@ export const blockHorizonChartWeb = stylex.create({
     borderRadius: radius.pill,
     borderWidth: 2,
     borderStyle: 'solid',
-    borderColor: '#60a5fa',
+    borderColor: color.data1Ink,
     backgroundColor: color.bg,
   },
   tip: {
     position: 'absolute',
     zIndex: 20,
-    width: '224px',
+    width: 'calc(var(--spacing) * 56)',
     transform: 'translateY(-50%)',
     borderRadius: radius.surface,
     borderWidth: 1,
@@ -200,7 +202,7 @@ export const blockHorizonChartWeb = stylex.create({
   latestCol: {
     display: 'flex',
     flexDirection: 'column',
-    gap: '4px',
+    gap: 'calc(var(--spacing) * 1)',
     textAlign: 'right',
     fontFamily: font.sans,
     fontSize: 'calc(var(--spacing) * 3)',
@@ -211,6 +213,6 @@ export const blockHorizonChartWeb = stylex.create({
     alignItems: 'center',
     justifyContent: 'flex-end',
     gap: space[1],
-    height: '28px',
+    height: 'calc(var(--spacing) * 7)',
   },
 });

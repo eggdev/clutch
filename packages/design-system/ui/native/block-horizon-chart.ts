@@ -1,27 +1,19 @@
 import { Pan } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import {
-  BAND_OPTIONS,
-  HORIZON_DAYS,
-  HORIZON_SERIES,
-  HORIZON_START,
   ROW_H,
   ROW_PITCH,
-  SORT_OPTIONS,
-  addDays,
-  bandColor,
   bandLabel,
+  bandOpacity,
   bandPath,
   clamp,
-  fmtMonthDay,
-  fmtNumber,
-  fmtWeekdayMonthDay,
-  signedPct,
 } from '@repo/design-system/ui/block-horizon-chart-data';
 import type { HorizonSeries } from '@repo/design-system/ui/block-horizon-chart-data';
 import type { BlockHorizonChartOptions } from '@repo/design-system/ui/block-horizon-chart-options';
 import {
   BlockHorizonChartMessage as Message,
+  blockHorizonChartEmit,
+  blockHorizonChartProps,
   blockHorizonChartSpec,
   blockHorizonChartState,
   blockHorizonChartView,
@@ -29,6 +21,7 @@ import {
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
 import { BlockRangePicker } from '@repo/design-system/ui/native/block-range-picker';
 import { Icon } from '@repo/design-system/ui/native/icon';
+import { StatusBody } from '@repo/design-system/ui/native/internal/block-analytics';
 import { chartPath, chartSurface } from '@repo/design-system/ui/native/internal/chart-svg';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
@@ -42,8 +35,10 @@ const Control = Native.component({ ...blockHorizonChartSpec, reads: nativeThemeR
   view: (h, model) => {
     const { theme } = h.reads;
     const chrome = blockChrome(theme);
-    const { rows, count, cursor, day, date, aboveCount, cursorSeries, crosshairX } =
-      blockHorizonChartView(model);
+    const { props } = h;
+    const v = blockHorizonChartView(props, model);
+    const { labels, rows, count, cursor, day, date, cursorSeries, crosshairX } = v;
+    const sideColor = { above: theme.data1Fill, below: theme.data6Fill };
     const plotW = model.plotWidth > 0 ? model.plotWidth : DEFAULT_PLOT_W;
 
     const smallMuted = {
@@ -77,9 +72,10 @@ const Control = Native.component({ ...blockHorizonChartSpec, reads: nativeThemeR
                 width: 14,
                 height: 10,
                 borderRadius: 4,
-                backgroundColor: bandColor(side, i, count),
+                backgroundColor: sideColor[side],
+                opacity: bandOpacity(i, count),
               }),
-              h.text.style(smallMuted).children(bandLabel(i, count)),
+              h.text.style(smallMuted).children(bandLabel(i, count, v.pct)),
             ),
         ),
       );
@@ -90,17 +86,19 @@ const Control = Native.component({ ...blockHorizonChartSpec, reads: nativeThemeR
           chartPath
             .key(`up-${i}`)
             .prop('d', bandPath(s.gap, 1, i, count))
-            .prop('fill', bandColor('above', i, count)),
+            .prop('fill', sideColor.above)
+            .prop('fillOpacity', bandOpacity(i, count)),
         ),
         ...Array.from({ length: count }, (_, i) =>
           chartPath
             .key(`down-${i}`)
             .prop('d', bandPath(s.gap, -1, i, count))
-            .prop('fill', bandColor('below', i, count)),
+            .prop('fill', sideColor.below)
+            .prop('fillOpacity', bandOpacity(i, count)),
         ),
       ];
       return h.view
-        .key(`strip-${s.name}`)
+        .key(`strip-${s.id}`)
         .style({
           height: ROW_H,
           width: '100%',
@@ -110,9 +108,9 @@ const Control = Native.component({ ...blockHorizonChartSpec, reads: nativeThemeR
         })
         .children(
           chartSurface
-            .key(`svg-${s.name}`)
+            .key(`svg-${s.id}`)
             .style({ width: plotW, height: ROW_H })
-            .prop('vbWidth', HORIZON_DAYS - 1)
+            .prop('vbWidth', v.days - 1)
             .prop('vbHeight', ROW_H)
             .prop('bbWidth', plotW)
             .prop('bbHeight', ROW_H)
@@ -123,69 +121,87 @@ const Control = Native.component({ ...blockHorizonChartSpec, reads: nativeThemeR
 
     const scrubAt = (x: number, y: number) =>
       Message.Hovered({
-        day: clamp(
-          Math.round((clamp(x, 0, plotW) / plotW) * (HORIZON_DAYS - 1)),
-          0,
-          HORIZON_DAYS - 1,
-        ),
+        day: clamp(Math.round((clamp(x, 0, plotW) / plotW) * (v.days - 1)), 0, v.days - 1),
         row: clamp(
           Math.floor(clamp(y, 0, rows.length * ROW_PITCH) / ROW_PITCH),
           0,
-          HORIZON_SERIES.length - 1,
+          rows.length - 1,
         ),
       });
 
-    return h.view.style(chrome.card.view).children(
-      h.view.style({ ...chrome.header.view, flexWrap: 'wrap', gap: 12 }).children(
-        h.view
-          .style(chrome.headerLead.view)
-          .children(
-            h.text.style(chrome.title.text).children('Bookings by appointment type'),
-            h.text.style(chrome.subtitle.text).children('Each day against its own average'),
-          ),
-        h.view.style({ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }).children(
-          h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 4 }).children(
-            h.text.style(smallMuted).children('Sort'),
-            BlockRangePicker(h, {
-              key: 'horizon-sort',
-              label: 'Sort rows by',
-              options: SORT_OPTIONS,
-              value: model.sort,
-              onChange: (value) => Message.PickedSort({ value }),
-            }),
-          ),
-          h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 4 }).children(
-            h.text.style(smallMuted).children('Bands'),
-            BlockRangePicker(h, {
-              key: 'horizon-bands',
-              label: 'Number of bands',
-              options: BAND_OPTIONS,
-              value: String(count),
-              onChange: (value) => Message.PickedBands({ value }),
-            }),
-          ),
+    const header = h.view.style({ ...chrome.header.view, flexWrap: 'wrap', gap: 12 }).children(
+      h.view
+        .style(chrome.headerLead.view)
+        .children(
+          h.text.style(chrome.title.text).children(props.title),
+          props.subtitle !== '' && h.text.style(chrome.subtitle.text).children(props.subtitle),
+        ),
+      h.view.style({ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }).children(
+        h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 4 }).children(
+          h.text.style(smallMuted).children(labels.sort),
+          BlockRangePicker(h, {
+            key: 'horizon-sort',
+            label: labels.sortBy,
+            options: v.sorts,
+            value: model.sort,
+            onChange: (value) => Message.PickedSort({ value }),
+          }),
+        ),
+        h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 4 }).children(
+          h.text.style(smallMuted).children(labels.bands),
+          BlockRangePicker(h, {
+            key: 'horizon-bands',
+            label: labels.bandsLabel,
+            options: v.bandOptions,
+            value: String(count),
+            onChange: (value) => Message.PickedBands({ value }),
+          }),
         ),
       ),
+    );
+    if (props.status !== 'ready' || rows.length === 0) {
+      return h.view
+        .prop('accessibilityLabel', props.title)
+        .prop('accessibilityState', { busy: props.status === 'loading' })
+        .style(chrome.card.view)
+        .children(
+          header,
+          StatusBody(h, {
+            status: props.status,
+            errorMessage: props.errorMessage,
+            retry: props.canRetry ? Message.Retried() : undefined,
+            empty: props.empty,
+            isEmpty: rows.length === 0,
+            labels,
+            rows: 6,
+            ready: () => null,
+          }),
+        );
+    }
+
+    return h.view.style(chrome.card.view).children(
+      header,
       h.view.style({ padding: 20, gap: 12 }).children(
         h.view
           .style({ flexDirection: 'row', flexWrap: 'wrap', gap: 16 })
-          .children(legendSide('Above', true, 'above'), legendSide('Below', false, 'below')),
+          .children(
+            legendSide(labels.above, true, 'above'),
+            legendSide(labels.below, false, 'below'),
+          ),
         h.view
           .style({ flexDirection: 'row', alignItems: 'center', gap: 8 })
           .children(
-            h.text.style({ ...smallMuted, width: 108 }).children('Type'),
+            h.text.style({ ...smallMuted, width: 108 }).children(props.seriesLabel),
             h.view
               .style({ flex: 1, flexDirection: 'row', justifyContent: 'space-between' })
               .children(
-                h.text.style(smallMuted).children(fmtMonthDay(HORIZON_START)),
-                h.text.style(smallMuted).children(fmtMonthDay(addDays(HORIZON_START, 41))),
-                h.text
-                  .style(smallMuted)
-                  .children(fmtMonthDay(addDays(HORIZON_START, HORIZON_DAYS - 1))),
+                h.text.style(smallMuted).children(v.monthDay(v.dateAt(0))),
+                h.text.style(smallMuted).children(v.monthDay(v.dateAt(Math.floor(v.days / 2)))),
+                h.text.style(smallMuted).children(v.monthDay(v.dateAt(v.days - 1))),
               ),
             h.text
               .style({ ...smallMuted, width: 58, textAlign: 'right' })
-              .children(cursor === null ? 'Latest' : fmtMonthDay(date)),
+              .children(cursor === null ? labels.latest : v.monthDay(date)),
           ),
         h.view.style({ flexDirection: 'row', alignItems: 'flex-start', gap: 8 }).children(
           h.view
@@ -193,7 +209,7 @@ const Control = Native.component({ ...blockHorizonChartSpec, reads: nativeThemeR
             .children(
               ...rows.map((s) =>
                 h.view
-                  .key(`name-${s.name}`)
+                  .key(`name-${s.id}`)
                   .style({ height: ROW_H, justifyContent: 'center' })
                   .children(h.text.style(rowText).children(s.name)),
               ),
@@ -238,7 +254,7 @@ const Control = Native.component({ ...blockHorizonChartSpec, reads: nativeThemeR
             ...rows.map((s) => {
               const g = s.gap[day] ?? 0;
               return h.view
-                .key(`latest-${s.name}`)
+                .key(`latest-${s.id}`)
                 .style({
                   height: ROW_H,
                   flexDirection: 'row',
@@ -248,7 +264,7 @@ const Control = Native.component({ ...blockHorizonChartSpec, reads: nativeThemeR
                 })
                 .children(
                   Icon(h, { icon: g >= 0 ? ArrowUp : ArrowDown, size: 12, color: theme.fgMuted }),
-                  h.text.style(smallMuted).children(signedPct(g)),
+                  h.text.style(smallMuted).children(v.signed(g)),
                 );
             }),
           ),
@@ -266,15 +282,13 @@ const Control = Native.component({ ...blockHorizonChartSpec, reads: nativeThemeR
                 gap: 4,
               })
               .children(
-                h.text.style(smallMuted).children(fmtWeekdayMonthDay(date)),
+                h.text.style(smallMuted).children(v.longDay(date)),
                 h.text
                   .style({ ...rowText, fontWeight: '600' })
                   .children(
-                    `${cursorSeries.name}: ${fmtNumber(cursorSeries.values[day] ?? 0)} bookings (${signedPct(cursorSeries.gap[day] ?? 0)})`,
+                    `${cursorSeries.name}: ${v.int(cursorSeries.values[day] ?? 0)} ${props.unit} (${v.signed(cursorSeries.gap[day] ?? 0)})`,
                   ),
-                h.text
-                  .style(smallMuted)
-                  .children(`${aboveCount} of ${rows.length} types above their average`),
+                h.text.style(smallMuted).children(v.aboveText),
               ),
       ),
     );
@@ -285,9 +299,10 @@ const Control = Native.component({ ...blockHorizonChartSpec, reads: nativeThemeR
  * Horizon chart: twelve daily appointment-type series folded into bands above
  * and below their average, with sorting, band count and touch scrubbing.
  */
-export function BlockHorizonChart<M>(h: ThemedH<M>, options: BlockHorizonChartOptions = {}) {
+export function BlockHorizonChart<M>(h: ThemedH<M>, options: BlockHorizonChartOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: options.className === undefined ? {} : { className: options.className },
+    props: blockHorizonChartProps(options),
+    onEmit: blockHorizonChartEmit(options),
   });
 }
