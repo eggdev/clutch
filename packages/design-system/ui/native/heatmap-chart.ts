@@ -17,6 +17,7 @@ import {
   chartPath,
   chartSurface,
   chartText,
+  themePaint,
 } from '@repo/design-system/ui/native/internal/chart-svg';
 import {
   chartTouchSurface,
@@ -143,7 +144,7 @@ const Chart = Native.component({
                     'd',
                     roundRectPath(cell.x - delta, cell.y - delta, scaled, scaled, cell.radius),
                   )
-                  .prop('fill', cell.color)
+                  .prop('fill', themePaint(t, cell.color))
                   .prop('fillOpacity', vis.opacity)
                   .prop('stroke', vis.active ? t.fg : t.line)
                   .prop('strokeWidth', vis.active ? 1.2 : 0.5);
@@ -160,7 +161,7 @@ const Chart = Native.component({
                     h.view.style(s.tooltipName.view).children(
                       h.view.style({
                         ...s.tooltipDot.view,
-                        backgroundColor: activeCell.color,
+                        backgroundColor: themePaint(h.reads.theme, activeCell.color),
                       }),
                       h.text.style(s.tooltipLabel.text).children('Activity'),
                     ),
@@ -205,7 +206,7 @@ const Chart = Native.component({
               .key(`legend-${level}`)
               .style({
                 ...s.heatmapLegendSwatch.view,
-                backgroundColor: swatch,
+                backgroundColor: themePaint(h.reads.theme, swatch),
                 ...(model.hoveredLevel === level ? s.heatmapLegendActive.view : {}),
               })
               .prop('accessible', true)

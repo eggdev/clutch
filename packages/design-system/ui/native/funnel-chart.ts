@@ -17,6 +17,7 @@ import {
   chartPath,
   chartSurface,
   chartText,
+  themePaint,
 } from '@repo/design-system/ui/native/internal/chart-svg';
 import {
   chartTouchSurface,
@@ -73,7 +74,7 @@ const Chart = Native.component({
         chartGradient(
           `funnel-grad-${st.index}`,
           true,
-          st.gradient.map((g) => [g.offset, g.color, 1] as const),
+          st.gradient.map((g) => [g.offset, themePaint(t, g.color), 1] as const),
         ),
       );
 
@@ -110,7 +111,9 @@ const Chart = Native.component({
                 const isActive = active?.index === stage.index;
                 const dimmed = active !== null && !isActive;
                 const fillRef =
-                  stage.gradient.length > 0 ? `url(#funnel-grad-${stage.index})` : stage.color;
+                  stage.gradient.length > 0
+                    ? `url(#funnel-grad-${stage.index})`
+                    : themePaint(t, stage.color);
                 const textX = scene.labelAlign === 'start' ? stage.x + 10 : stage.x + stage.w / 2;
                 const anchor = scene.labelAlign === 'start' ? 'start' : 'middle';
                 const centerY = stage.y + stage.h / 2;
