@@ -5,5 +5,5 @@ export const screenMeta = {
   whenNotToUse: [],
   aliases: ['page', 'main'],
   example:
-    "Screen(h).children(EmptyState(h, { title: 'Page not found', description: 'The link may be outdated or the route does not exist.' }))",
+    "Screen(h).children(EmptyState(h, { title: 'Page not found', description: 'This link no longer works.', action: Button(h, { label: 'Go to notes', variant: 'primary', element: h.a.attr('href', '/notes') }) }))",
 } satisfies ComponentMeta;
