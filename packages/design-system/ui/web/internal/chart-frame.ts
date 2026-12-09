@@ -263,7 +263,7 @@ export function chartTooltip<M>(
                     .style(
                       indicator === 'dashed' ? { borderColor: fill } : { backgroundColor: fill },
                     ),
-                one.label,
+                h.span.class(css(styles.keyText)).children(one.label),
               ),
             h.span.class(css(styles.value)).children(row.texts[j] ?? ''),
           );

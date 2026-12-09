@@ -96,7 +96,9 @@ export const chartFrameStyles = stylex.create({
     lineHeight: leading.caption,
     color: color.fgMuted,
   },
-  key: { display: 'flex', alignItems: 'center', gap: space['1'] },
+  key: { display: 'flex', minWidth: 0, alignItems: 'center', gap: space['1'] },
+  /** A long series label ends in an ellipsis, so the value beside it stays whole. */
+  keyText: { minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' },
   swatch: { width: space['2'], height: space['2'], borderRadius: unit(0.5), flexShrink: 0 },
   line: { width: unit(0.5), height: unit(2.5) },
   dashed: {
@@ -133,7 +135,7 @@ export const chartFrameStyles = stylex.create({
     justifyContent: 'space-between',
     gap: space['3'],
   },
-  value: { fontWeight: weight.medium, fontVariantNumeric: 'tabular-nums' },
+  value: { flexShrink: 0, fontWeight: weight.medium, fontVariantNumeric: 'tabular-nums' },
   state: {
     display: 'grid',
     justifyItems: 'center',
