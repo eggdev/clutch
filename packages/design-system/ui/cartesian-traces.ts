@@ -215,7 +215,8 @@ function traceProps<M>(
       heading: format.category(category),
       values,
       texts: values.map((v) => (v === null ? '' : format.value(v))),
-      ...(typeof token === 'string' && { token }),
+      // Only a data role colors a row, as on a bar chart; any other value keeps the series token.
+      ...(typeof token === 'string' && /^data-[1-9]$/u.test(token) && { token }),
     };
   });
   return {

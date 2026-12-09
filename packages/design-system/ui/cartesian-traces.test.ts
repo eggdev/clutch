@@ -75,6 +75,23 @@ describe('lines', () => {
       '237',
     ]);
   });
+  test('a row token that is not a data role keeps the series token', () => {
+    const data = months.map((row, i) => ({ ...row, token: i === 0 ? 'red' : 'data-6' }));
+    const s = traceScene(
+      lineChartProps(
+        {
+          ...base,
+          data,
+          series: [{ key: 'desktop', label: 'Desktop', token: 'data-1' }],
+          dots: true,
+          colorKey: 'token',
+        },
+        false,
+      ),
+      model,
+    );
+    expect(s.dots.map((d) => d.token)).toEqual(['data-1', 'data-6', 'data-6']);
+  });
   test('a missing value breaks the line and draws no dot', () => {
     const data = [months[0] ?? {}, { month: 'Feb' }, months[2] ?? {}];
     const s = traceScene(lineChartProps({ ...base, data, dots: true }, false), model);
