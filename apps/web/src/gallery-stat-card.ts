@@ -30,6 +30,7 @@ export function galleryStatCard<M>(h: Html.H<M>) {
             change: { value: '0.0%', trend: 'neutral' },
           }),
           StatCard(h, { label: 'Pending payouts', value: 0, status: 'loading' }),
+          StatCard(h, { label: 'Refunds', value: 0, status: 'error' }),
         ),
   };
 }

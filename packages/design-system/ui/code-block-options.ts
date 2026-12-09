@@ -8,7 +8,7 @@ export type CodeBlockOptions<M = never> = {
   readonly copyLabel?: string;
   /** The listing's accessible name when it has no filename or language. Default "Code". */
   readonly label?: string;
-  /** The code was copied. */
+  /** Copy was pressed. The button itself says Copied once the write succeeds. */
   readonly onCopy?: (() => M | undefined) | undefined;
   readonly className?: string;
   readonly writeText?: (value: string) => Promise<unknown>;

@@ -18,6 +18,20 @@ const trendIcons = { up: ArrowUpRight, down: ArrowDownRight, neutral: Minus } as
 export function StatCard<M>(h: Html.H<M>, options: StatCardOptions) {
   const labels = { ...statCardLabels, ...options.labels };
   const loading = options.status === 'loading';
+  const failed = options.status === 'error';
+  const value = () => {
+    if (loading) {
+      return h.span.children(
+        Skeleton(h, { className: stylex.props(statCard.valueSkeleton).className }),
+        h.span.class(stylex.props(a11y.hidden).className).children(labels.loading),
+      );
+    }
+    return failed
+      ? h.span.class(stylex.props(statCard.label).className).children(labels.error)
+      : h.span
+          .class(stylex.props(statCard.value).className)
+          .children(statCardValue(options.value, options.locale));
+  };
   return h.div
     .attr('aria-busy', loading ? 'true' : undefined)
     .class(stylex.props(statCard.root).className, options.className)
@@ -32,14 +46,7 @@ export function StatCard<M>(h: Html.H<M>, options: StatCardOptions) {
                 .class(stylex.props(statCard.text).className)
                 .children(
                   h.span.class(stylex.props(statCard.label).className).children(options.label),
-                  loading
-                    ? h.span.children(
-                        Skeleton(h, { className: stylex.props(statCard.valueSkeleton).className }),
-                        h.span.class(stylex.props(a11y.hidden).className).children(labels.loading),
-                      )
-                    : h.span
-                        .class(stylex.props(statCard.value).className)
-                        .children(statCardValue(options.value, options.locale)),
+                  value(),
                 ),
               options.icon
                 ? h.div
@@ -47,7 +54,7 @@ export function StatCard<M>(h: Html.H<M>, options: StatCardOptions) {
                     .children(Icon(h, { icon: options.icon, size: 16 }))
                 : null,
             ),
-          !loading && (options.change || options.description)
+          !loading && !failed && (options.change || options.description)
             ? h.div
                 .class(stylex.props(statCard.details).className)
                 .children(

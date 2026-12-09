@@ -11,6 +11,8 @@ export type StatCardLabels = {
   readonly down: string;
   readonly neutral: string;
   readonly loading: string;
+  /** Shown in place of the value when it could not load. */
+  readonly error: string;
 };
 
 export const statCardLabels: StatCardLabels = {
@@ -18,6 +20,7 @@ export const statCardLabels: StatCardLabels = {
   down: 'Down',
   neutral: 'No change',
   loading: 'Loading',
+  error: 'Could not load',
 };
 
 export type StatCardOptions = {
@@ -27,8 +30,8 @@ export type StatCardOptions = {
   readonly change?: StatCardChange | undefined;
   readonly icon?: ReadonlyArray<IconShape> | undefined;
   readonly description?: string | undefined;
-  /** `loading` draws a placeholder for the value, so the card keeps its size. */
-  readonly status?: 'ready' | 'loading' | undefined;
+  /** `loading` draws a placeholder for the value, so the card keeps its size; `error` says the value could not load, never a stale or zero value. */
+  readonly status?: 'ready' | 'loading' | 'error' | undefined;
   /** A BCP 47 tag for numbers, such as `"de-DE"`. Default: the runtime's locale. */
   readonly locale?: string | undefined;
   readonly labels?: Partial<StatCardLabels> | undefined;

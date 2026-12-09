@@ -16,6 +16,18 @@ export function StatCard<M>(h: ThemedH<M>, options: StatCardOptions) {
   const s = statCard(h.reads.theme);
   const labels = { ...statCardLabels, ...options.labels };
   const loading = options.status === 'loading';
+  const failed = options.status === 'error';
+  const value = () => {
+    if (loading) {
+      return h.view
+        .prop('accessible', true)
+        .prop('accessibilityLabel', labels.loading)
+        .style(s.valueSkeleton.view);
+    }
+    return failed
+      ? h.text.style(s.label.text).children(labels.error)
+      : h.text.style(s.value.text).children(statCardValue(options.value, options.locale));
+  };
   const { change } = options;
   const trend = s[change?.trend ?? 'neutral'];
   let root = h.view.prop('accessibilityState', { busy: loading }).style(s.root.view);
@@ -29,20 +41,12 @@ export function StatCard<M>(h: ThemedH<M>, options: StatCardOptions) {
         .children(
           h.view
             .style(s.text.view)
-            .children(
-              h.text.style(s.label.text).children(options.label),
-              loading
-                ? h.view
-                    .prop('accessible', true)
-                    .prop('accessibilityLabel', labels.loading)
-                    .style(s.valueSkeleton.view)
-                : h.text.style(s.value.text).children(statCardValue(options.value, options.locale)),
-            ),
+            .children(h.text.style(s.label.text).children(options.label), value()),
           options.icon
             ? h.view.style(s.icon.view).children(Icon(h, { icon: options.icon, size: 16 }))
             : null,
         ),
-      !loading && (change || options.description)
+      !loading && !failed && (change || options.description)
         ? h.view.style(s.details.view).children(
             change
               ? h.view
