@@ -66,6 +66,7 @@ Load only the file your current task needs:
 | Feedback: loading, empty, error       | [docs/design/feedback.md](./docs/design/feedback.md)                                     | Designing a loading, empty, error or success state                    |
 | Lists, tables, badges and data        | [docs/design/data-display.md](./docs/design/data-display.md)                             | Showing rows, columns, counts, statuses or metrics                    |
 | Comparisons and diffs                 | [docs/design/comparisons.md](./docs/design/comparisons.md)                               | Comparing plans, or showing proposed edits to rows or a file          |
+| Tables                                | [docs/design/tables.md](./docs/design/tables.md)                                         | Showing rows compared in columns, sorted, filtered or paged           |
 | Boards                                | [docs/design/boards.md](./docs/design/boards.md)                                         | Showing cards that move between columns, such as a status board       |
 | Layout, shell and surfaces            | [docs/design/layout-and-shell.md](./docs/design/layout-and-shell.md)                     | Designing a new screen, a section, a card or a page frame             |
 | Navigation and tabs                   | [docs/design/navigation.md](./docs/design/navigation.md)                                 | Adding a destination, tabs, filters or a breadcrumb                   |

@@ -2,76 +2,88 @@ import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import type {
   FilterTableOptions,
-  FilterTableStatus,
+  FilterTableTone,
 } from '@repo/design-system/ui/filter-table-options';
 import {
   filterTableBindings,
-  filterTableChipCount,
+  filterTableChips,
   FilterTableMessage,
   filterTableSpec,
   filterTableState,
-  filterTableStatusLabels,
+  filterTableStatusOf,
   filterTableVisibleRows,
+  filterTableEmptyText,
 } from '@repo/design-system/ui/filter-table-state';
+import { dataError } from '@repo/design-system/ui/native/internal/data-state';
 import { SearchInput } from '@repo/design-system/ui/native/search-input';
 import { filterTable } from '@repo/design-system/ui/native/styles/filter-table';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 
+const toneKey = {
+  neutral: 'Neutral',
+  info: 'Info',
+  success: 'Success',
+  warning: 'Warning',
+} as const satisfies Record<FilterTableTone, string>;
+
 const Control = Native.component({ ...filterTableSpec, reads: nativeThemeReads }).make({
   ...filterTableState,
   view: (h, model) => {
     const { theme } = h.reads;
-    const { rows, filters } = h.props;
+    const { label, columns, labels, status } = h.props;
     const s = filterTable(theme);
-    const visible = filterTableVisibleRows(rows, model.filter, model.query);
-    const dotColor: Record<FilterTableStatus, typeof s.dotTodo> = {
-      todo: s.dotTodo,
-      progress: s.dotProgress,
-      done: s.dotDone,
-    };
-    const pillStyle: Record<FilterTableStatus, typeof s.pillTodo> = {
-      todo: s.pillTodo,
-      progress: s.pillProgress,
-      done: s.pillDone,
-    };
+    const dot = (tone: FilterTableTone) => s[`dot${toneKey[tone]}`];
+    const pill = (tone: FilterTableTone) => s[`pill${toneKey[tone]}`];
+    if (status === 'error') {
+      return h.view.style(s.root.view).children(
+        dataError(h, {
+          message: h.props.errorMessage === '' ? labels.error : h.props.errorMessage,
+          retryLabel: labels.retry,
+          onRetry: h.props.canRetry ? FilterTableMessage.Retried() : undefined,
+        }),
+      );
+    }
+    const loading = status === 'loading';
+    const visible = filterTableVisibleRows(h.props, model);
+    const query = model.query.trim();
     return h.view.style(s.root.view).children(
       h.view.style(s.toolbar.view).children(
         SearchInput(h, {
           value: model.query,
-          attrs: { 'aria-label': 'Search tasks', placeholder: 'Search tasks…' },
-          onInput: (query) => FilterTableMessage.Searched({ query }),
+          attrs: { 'aria-label': labels.search, placeholder: labels.searchPlaceholder },
+          onInput: (value) => FilterTableMessage.Searched({ query: value }),
           onClear: () => FilterTableMessage.Searched({ query: '' }),
         }),
         h.view
-          .prop('accessibilityRole', 'tablist')
-          .prop('accessibilityLabel', 'Filter by status')
+          .prop('accessibilityLabel', labels.filterBy)
           .style(s.chips.view)
           .children(
-            ...filters.map((facet) => {
-              const active = model.filter === facet.key;
-              const statusDot = facet.key === 'all' ? undefined : dotColor[facet.key];
-              const count = filterTableChipCount(facet, rows);
+            ...filterTableChips(h.props).map((chip) => {
+              const active = model.filter === chip.key;
               return Pressable(h, {
-                onPress: FilterTableMessage.ChoseFilter({ key: facet.key }),
+                onPress: FilterTableMessage.ChoseFilter({ key: chip.key }),
+                props: { hitSlop: 6 },
               })
-                .key(facet.key)
+                .key(chip.key)
                 .prop('accessible', true)
-                .prop('accessibilityRole', 'tab')
-                .prop('accessibilityLabel', facet.label)
+                .prop('accessibilityRole', 'button')
+                .prop('accessibilityLabel', chip.label)
                 .prop('accessibilityState', { selected: active })
                 .style({ ...s.chip.view, ...(active ? s.active.view : {}) })
                 .children(
-                  statusDot ? h.view.style({ ...s.dot.view, ...statusDot.view }) : null,
+                  chip.tone === undefined
+                    ? null
+                    : h.view.style({ ...s.dot.view, ...dot(chip.tone).view }),
                   h.text
                     .style({ ...s.chip.text, ...(active ? s.active.text : {}) })
-                    .children(facet.label),
+                    .children(chip.label),
                   h.view
                     .style({ ...s.count.view, ...(active ? s.countActive.view : {}) })
                     .children(
                       h.text
                         .style({ ...s.count.text, ...(active ? s.countActive.text : {}) })
-                        .children(String(count)),
+                        .children(String(chip.count)),
                     ),
                 );
             }),
@@ -79,71 +91,82 @@ const Control = Native.component({ ...filterTableSpec, reads: nativeThemeReads }
       ),
       h.view
         .prop('role', 'table')
-        .prop('accessibilityLabel', 'Scrollable task table')
+        .prop('accessibilityLabel', label)
+        .prop('accessibilityState', { busy: loading })
         .style(s.surface.view)
         .children(
           h.view
             .prop('role', 'row')
             .style({ ...s.row.view, ...s.heading.view })
             .children(
+              ...columns.map((column) =>
+                h.text
+                  .key(column.id)
+                  .prop('role', 'columnheader')
+                  .style({ ...s.cell.view, ...s.heading.text, flexGrow: column.grow })
+                  .children(column.label),
+              ),
               h.text
                 .prop('role', 'columnheader')
-                .style({ ...s.task.view, ...s.heading.text })
-                .children('Task name'),
-              h.text
-                .prop('role', 'columnheader')
-                .style({ ...s.date.view, ...s.heading.text })
-                .children('Date'),
-              h.text
-                .prop('role', 'columnheader')
-                .style({ ...s.status.view, ...s.heading.text })
-                .children('Status'),
-              h.text
-                .prop('role', 'columnheader')
-                .style({ ...s.owner.view, ...s.heading.text })
-                .children('Advisor'),
+                .style({ ...s.cell.view, ...s.statusCell.view, ...s.heading.text })
+                .children(labels.statusColumn),
             ),
-          ...visible.map((row) => {
-            const pill = pillStyle[row.status];
-            return h.view
-              .key(row.task)
-              .prop('role', 'row')
-              .style(s.row.view)
-              .children(
-                h.text
-                  .prop('role', 'cell')
-                  .style({ ...s.task.view, ...s.task.text })
-                  .children(row.task),
-                h.text
-                  .prop('role', 'cell')
-                  .style({ ...s.date.view, ...s.date.text })
-                  .children(row.date),
+          ...(loading
+            ? Array.from({ length: 4 }, (_, index) =>
                 h.view
-                  .prop('role', 'cell')
-                  .style(s.status.view)
+                  .key(`skeleton-${index}`)
+                  .style(s.row.view)
+                  .children(h.view.style({ ...s.cell.view, ...s.skeleton.view })),
+              )
+            : visible.map((row) => {
+                const rowStatus = filterTableStatusOf(h.props, row.status);
+                const tone = pill(rowStatus.tone);
+                return h.view
+                  .key(row.id)
+                  .prop('role', 'row')
+                  .style(s.row.view)
                   .children(
+                    ...columns.map((column, index) =>
+                      h.text
+                        .key(column.id)
+                        .prop('role', 'cell')
+                        .style({
+                          ...s.cell.view,
+                          ...s.cell.text,
+                          ...(index === 0 ? s.primary.text : {}),
+                          flexGrow: column.grow,
+                        })
+                        .children(row.cells[column.id] ?? ''),
+                    ),
                     h.view
-                      .style({ ...s.pill.view, ...pill.view })
+                      .prop('role', 'cell')
+                      .style({ ...s.cell.view, ...s.statusCell.view })
                       .children(
-                        h.text
-                          .style({ ...s.pill.text, ...pill.text })
-                          .children(filterTableStatusLabels[row.status]),
+                        h.view
+                          .style({ ...s.pill.view, ...tone.view })
+                          .children(
+                            h.text
+                              .style({ ...s.pill.text, ...tone.text })
+                              .children(rowStatus.label),
+                          ),
                       ),
-                  ),
-                h.text
-                  .prop('role', 'cell')
-                  .style({ ...s.owner.view, ...s.owner.text })
-                  .children(row.owner),
-              );
-          }),
-          visible.length === 0
-            ? h.text.style({ ...s.empty.view, ...s.empty.text }).children('No matching tasks')
+                  );
+              })),
+          !loading && visible.length === 0
+            ? h.text
+                .style({ ...s.empty.view, ...s.empty.text })
+                .children(filterTableEmptyText(h.props, labels, query))
             : null,
         ),
     );
   },
 });
 
-export function FilterTable<M>(h: ThemedH<M>, options: FilterTableOptions = {}) {
+/**
+ * A table of rows with a status: a search box, a chip per status with its
+ * count, and the rows that pass both. The caller owns the rows and hears the
+ * filter and the search.
+ */
+export function FilterTable<M>(h: ThemedH<M>, options: FilterTableOptions<M>) {
   return Control(h, filterTableBindings(options));
 }

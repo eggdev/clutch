@@ -65,6 +65,8 @@ test('web data table sorts, searches, selects and paginates', () =>
 
       yield* play.click(HtmlLocator.role('button', { name: 'Clear search' }));
       expect(play.root.text()).toContain('Riverside Lofts');
+      expect(play.root.text()).toContain('Loading rows');
+      expect(play.root.text()).toContain('The properties could not load. Check your connection.');
     }),
   ));
 
