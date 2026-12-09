@@ -16,38 +16,6 @@ export const ixListsWeb = stylex.create({
   tabular: {
     fontVariantNumeric: 'tabular-nums',
   },
-  kanbanBoardGrid: {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(calc(var(--spacing) * 56), 1fr))',
-    alignItems: 'start',
-  },
-  kanbanCard: {
-    cursor: 'grab',
-    outlineStyle: 'none',
-    userSelect: 'none',
-    boxShadow: {
-      default: shadow.card,
-      ':focus-visible': shadow.ring,
-    },
-    transitionProperty: {
-      default: 'border-color, background-color, box-shadow, opacity',
-      '@media (prefers-reduced-motion: reduce)': 'none',
-    },
-    transitionDuration: 'var(--speed-quick)',
-    transitionTimingFunction: 'var(--ease-out)',
-  },
-  kanbanCardGrabbing: {
-    cursor: 'grabbing',
-    boxShadow: shadow.raised,
-  },
-  kanbanColumn: {
-    transitionProperty: {
-      default: 'border-color, background-color',
-      '@media (prefers-reduced-motion: reduce)': 'none',
-    },
-    transitionDuration: 'var(--speed-quick)',
-    transitionTimingFunction: 'var(--ease-out)',
-  },
   actionButton: {
     cursor: 'pointer',
     outlineStyle: 'none',

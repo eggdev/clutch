@@ -1,4 +1,4 @@
-import { color, font } from '@repo/design-system/ui/tokens.stylex';
+import { color, font, space } from '@repo/design-system/ui/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
 
 /*
@@ -7,8 +7,8 @@ import * as stylex from '@stylexjs/stylex';
  */
 export const labelSample = stylex.create({
   input: {
-    height: 36,
-    width: 256,
+    height: space[9],
+    width: 'calc(var(--spacing) * 64)',
     maxWidth: '100%',
     margin: 0,
     borderRadius: 'calc(var(--spacing) * 1.6)',
@@ -16,11 +16,11 @@ export const labelSample = stylex.create({
     borderWidth: 1,
     borderColor: 'var(--press)',
     backgroundColor: 'transparent',
-    paddingInline: 12,
+    paddingInline: space[3],
     paddingBlock: 0,
     fontFamily: font.sans,
-    fontSize: 14,
-    lineHeight: '20px',
+    fontSize: 'calc(var(--spacing) * 3.5)',
+    lineHeight: space[5],
     color: color.fg,
     outlineColor: 'var(--focus-outline)',
   },

@@ -1,4 +1,4 @@
-import { color, font, shadow, space, weight } from '@repo/design-system/ui/tokens.stylex';
+import { color, font, leading, shadow, space, weight } from '@repo/design-system/ui/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
 
 /*
@@ -48,7 +48,7 @@ export const megaMenuStyle = stylex.create({
     color: color.fgMuted,
     fontFamily: font.sans,
     fontSize: small,
-    lineHeight: 1.5,
+    lineHeight: leading.body,
     fontWeight: weight.medium,
     cursor: 'pointer',
     transitionProperty: 'color',
@@ -100,7 +100,7 @@ export const megaMenuStyle = stylex.create({
     color: color.fgMuted,
     fontFamily: font.sans,
     fontSize: space[3],
-    lineHeight: 1.5,
+    lineHeight: leading.body,
     fontWeight: weight.semibold,
     letterSpacing: 'calc(var(--spacing) * 0.18)',
     textTransform: 'uppercase',
@@ -120,7 +120,7 @@ export const megaMenuStyle = stylex.create({
     color: color.fg,
     fontFamily: font.sans,
     fontSize: small,
-    lineHeight: 1.5,
+    lineHeight: leading.body,
     textAlign: 'start',
     cursor: 'pointer',
     transitionProperty: 'background-color',

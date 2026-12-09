@@ -140,7 +140,7 @@ const Control = Html.component(pipelineBoardSpec).make({
                 getItemId: (card) => card.id,
                 getItemLabel: (card) => card.name,
                 renderItem: body,
-                onColumnsChange: pipelineDropMessage,
+                onMove: (move, next) => pipelineDropMessage(next, move),
               }),
             ]),
       ),

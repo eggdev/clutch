@@ -20,6 +20,7 @@ import {
   navigationViewport,
 } from '@repo/design-system/ui/web/internal/navigation-parts';
 import { navigationRoot } from '@repo/design-system/ui/web/internal/navigation-root';
+import { a11y } from '@repo/design-system/ui/web/internal/visually-hidden';
 import * as stylex from '@stylexjs/stylex';
 import type { View } from 'effect/ui';
 import { Html } from 'effect/ui/html';
@@ -201,7 +202,7 @@ export function renderNavigationMenu<M, R>(
                 h.span
                   .attr('aria-hidden', 'true')
                   .attr('tabindex', '0')
-                  .class(cls(navigationMenu.proxy))
+                  .class(cls(a11y.hidden))
                   .attr('data-nm-proxy', item.value)
                   .key(`proxy-${item.value}`),
                 ...(isRoot
