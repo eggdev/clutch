@@ -4946,6 +4946,10 @@
     ],
     "packages/design-system/ui/text-field": [{ "component": "TextField", "instead": [] }],
     "packages/design-system/ui/textarea": [{ "component": "Textarea", "instead": ["TextArea"] }],
+    "packages/design-system/ui/theme": [
+      { "component": "NativeThemeProvider", "instead": [] },
+      { "component": "Header", "instead": [] }
+    ],
     "packages/design-system/ui/toggle": [{ "component": "Toggle", "instead": [] }],
     "packages/design-system/ui/toggle-group": [{ "component": "ToggleGroup", "instead": [] }],
     "packages/design-system/ui/tooltip": [{ "component": "Tooltip", "instead": [] }],

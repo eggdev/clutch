@@ -258,9 +258,6 @@
     "packages/design-system/ui/native/internal/block-agent-gallery-panels.ts": {
       "repo-components/no-fixtures": { "'@repo/design-system/fixtures/agent-apps'": 1 }
     },
-    "packages/design-system/ui/native/theme.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/theme.meta.ts": 1 }
-    },
     "packages/design-system/ui/web/accordion.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/accordion.meta.ts": 1 }
     },
