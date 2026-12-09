@@ -1,12 +1,5 @@
-import {
-  MARKET_CORAL,
-  MARKET_GREEN,
-  MARKET_PURPLE,
-  capWord,
-  fmtMoney,
-  fmtUsd2,
-} from '@repo/design-system/ui/block-market-terminal-data';
-import type { MarketOrder } from '@repo/design-system/ui/block-market-terminal-data';
+import type { MarketFormats } from '@repo/design-system/ui/block-market-terminal-format';
+import type { MarketOrder } from '@repo/design-system/ui/block-market-terminal-options';
 import { BlockMarketTerminalMessage as Message } from '@repo/design-system/ui/block-market-terminal-state';
 import { Button } from '@repo/design-system/ui/web/button';
 import { Input } from '@repo/design-system/ui/web/input';
@@ -20,6 +13,8 @@ const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undef
   stylex.props(...styles).className;
 
 type H = Html.H<typeof Message.Type>;
+
+const capWord = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 export function renderOrderTicket(
   h: H,
@@ -35,6 +30,7 @@ export function renderOrderTicket(
     readonly valid: boolean;
     readonly total: number;
     readonly orders: ReadonlyArray<MarketOrder>;
+    readonly f: MarketFormats;
   },
 ) {
   return [
@@ -101,7 +97,7 @@ export function renderOrderTicket(
                   .children(
                     RollingNumber(h, {
                       key: 'mt-market-price',
-                      text: fmtMoney(args.price),
+                      text: args.f.money(args.price),
                     }),
                   ),
           ),
@@ -111,14 +107,14 @@ export function renderOrderTicket(
           : h.p
               .attr('role', 'alert')
               .class(css(web.errText))
-              .style({ color: MARKET_CORAL })
+              .style({ color: 'var(--error-fg)' })
               .children(args.sErr),
         args.lErr === null
           ? ''
           : h.p
               .attr('role', 'alert')
               .class(css(web.errText))
-              .style({ color: MARKET_CORAL })
+              .style({ color: 'var(--error-fg)' })
               .children(args.lErr),
         h.p
           .class(css(web.totalRow))
@@ -126,7 +122,7 @@ export function renderOrderTicket(
             h.span.class(css(web.totalLabel)).children('Estimated total'),
             h.span
               .class(css(web.totalVal))
-              .children(RollingNumber(h, { key: 'mt-total', text: fmtUsd2(args.total) })),
+              .children(RollingNumber(h, { key: 'mt-total', text: args.f.money(args.total) })),
           ),
         Button(h, {
           disabled: !args.valid,
@@ -158,16 +154,16 @@ export function renderOrderTicket(
                         h.span
                           .class(css(web.orderMeta))
                           .children(
-                            `${o.kind === 'limit' && o.status === 'Open' ? 'Limit ' : 'At '}${fmtMoney(o.price)}`,
+                            `${o.kind === 'limit' && o.status === 'open' ? 'Limit ' : 'At '}${args.f.money(o.price)}`,
                           ),
                       ),
                     h.span
                       .class(css(web.orderStatus))
                       .style({
-                        background: `color-mix(in oklch, ${o.status === 'Filled' ? MARKET_GREEN : MARKET_PURPLE} 16%, transparent)`,
-                        color: o.status === 'Filled' ? MARKET_GREEN : MARKET_PURPLE,
+                        background: `color-mix(in oklch, ${o.status === 'filled' ? 'var(--success-fg)' : 'var(--warning-fg)'} 16%, transparent)`,
+                        color: o.status === 'filled' ? 'var(--success-fg)' : 'var(--warning-fg)',
                       })
-                      .children(o.status),
+                      .children(o.status === 'filled' ? 'Filled' : 'Open'),
                   ),
               ),
             ),

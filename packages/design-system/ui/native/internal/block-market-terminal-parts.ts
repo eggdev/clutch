@@ -1,23 +1,20 @@
 import { Pressable } from '@effect/ui-native/kit';
-import {
-  MARKET_CORAL,
-  MARKET_GREEN,
-  MARKET_PURPLE,
-  capWord,
-  fmtMoney,
-  fmtUsd2,
-} from '@repo/design-system/ui/block-market-terminal-data';
-import type { MarketBook, MarketOrder } from '@repo/design-system/ui/block-market-terminal-data';
+import type { MarketFormats } from '@repo/design-system/ui/block-market-terminal-format';
+import type {
+  MarketInstrument,
+  MarketOrder,
+} from '@repo/design-system/ui/block-market-terminal-options';
 import { BlockMarketTerminalMessage as Message } from '@repo/design-system/ui/block-market-terminal-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
 import { Input } from '@repo/design-system/ui/native/input';
-import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
 import { marketSparklineSvg } from '@repo/design-system/ui/native/internal/block-market-terminal-svg';
 import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
 type H = ThemedH<typeof Message.Type>;
+
+const capWord = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 export function nativePillPicker(
   h: H,
@@ -65,14 +62,15 @@ export function nativePillPicker(
 
 export function renderNativeWatchlistRow(
   h: H,
-  b: MarketBook,
-  price: number,
-  history: ReadonlyArray<number>,
+  b: MarketInstrument,
   selected: boolean,
+  f: MarketFormats,
 ) {
   const { theme } = h.reads;
-  const ch = ((price - b.prev) / b.prev) * 100;
-  const col = nativeColor(ch >= 0 ? MARKET_GREEN : MARKET_CORAL);
+  const price = b.candles.at(-1)?.close ?? b.previousClose;
+  const history = b.recent;
+  const ch = b.previousClose === 0 ? 0 : ((price - b.previousClose) / b.previousClose) * 100;
+  const col = ch >= 0 ? theme.successFg : theme.errorFg;
   const bodyText = {
     fontFamily: nativeMetrics.fontFamily,
     fontSize: 14,
@@ -87,13 +85,13 @@ export function renderNativeWatchlistRow(
   };
 
   return Pressable(h, {
-    onPress: Message.Selected({ symbol: b.spec.id }),
+    onPress: Message.Selected({ symbol: b.id }),
     props: { pressedStyle: { opacity: 0.85 } },
   })
-    .key(b.spec.id)
+    .key(b.id)
     .prop('accessible', true)
     .prop('accessibilityRole', 'button')
-    .prop('accessibilityLabel', `${b.spec.id}, ${b.spec.short}`)
+    .prop('accessibilityLabel', `${b.id}, ${b.name}`)
     .style({
       flexDirection: 'row',
       alignItems: 'center',
@@ -107,16 +105,16 @@ export function renderNativeWatchlistRow(
       h.view
         .style({ flex: 1, minWidth: 0 })
         .children(
-          h.text.style({ ...bodyText, fontWeight: '500' }).children(b.spec.id),
-          h.text.prop('numberOfLines', 1).style(smallMuted).children(b.spec.short),
+          h.text.style({ ...bodyText, fontWeight: '500' }).children(b.id),
+          h.text.prop('numberOfLines', 1).style(smallMuted).children(b.name),
         ),
-      marketSparklineSvg(history, ch >= 0 ? MARKET_GREEN : MARKET_CORAL),
+      marketSparklineSvg(history, col),
       h.view
         .style({ alignItems: 'flex-end', gap: 2 })
         .children(
           h.text
             .style({ ...bodyText, fontWeight: '500' })
-            .children(RollingNumber(h, { key: `w-${b.spec.id}`, text: fmtMoney(price) })),
+            .children(RollingNumber(h, { key: `w-${b.id}`, text: f.money(price) })),
           h.text
             .style({ ...smallMuted, color: col, fontVariant: ['tabular-nums'] })
             .children(`${ch < 0 ? '-' : '+'}${Math.abs(ch).toFixed(2)}%`),
@@ -138,6 +136,7 @@ export function renderNativeOrderTicket(
     readonly valid: boolean;
     readonly total: number;
     readonly orders: ReadonlyArray<MarketOrder>;
+    readonly f: MarketFormats;
   },
 ) {
   const { theme } = h.reads;
@@ -154,9 +153,7 @@ export function renderNativeOrderTicket(
     lineHeight: 16,
     color: theme.fgMuted,
   };
-  const coralHex = nativeColor(MARKET_CORAL);
-  const greenHex = nativeColor(MARKET_GREEN);
-  const purpleHex = nativeColor(MARKET_PURPLE);
+  const coralHex = theme.errorFg;
 
   return [
     h.view
@@ -212,7 +209,7 @@ export function renderNativeOrderTicket(
                   h.text.style({ ...bodyText, fontWeight: '500' }).children(
                     RollingNumber(h, {
                       key: 'mt-market-price',
-                      text: fmtMoney(args.price),
+                      text: args.f.money(args.price),
                     }),
                   ),
                 ),
@@ -230,7 +227,7 @@ export function renderNativeOrderTicket(
             h.text.style({ ...bodyText, color: theme.fgMuted }).children('Estimated total'),
             h.text
               .style({ ...bodyText, fontWeight: '500' })
-              .children(RollingNumber(h, { key: 'mt-total', text: fmtUsd2(args.total) })),
+              .children(RollingNumber(h, { key: 'mt-total', text: args.f.money(args.total) })),
           ),
         Pressable(h, {
           onPress: args.valid ? Message.Placed() : undefined,
@@ -283,16 +280,16 @@ export function renderNativeOrderTicket(
                     h.text
                       .style({ ...smallMuted, fontVariant: ['tabular-nums'] })
                       .children(
-                        `${o.kind === 'limit' && o.status === 'Open' ? 'Limit ' : 'At '}${fmtMoney(o.price)}`,
+                        `${o.kind === 'limit' && o.status === 'open' ? 'Limit ' : 'At '}${args.f.money(o.price)}`,
                       ),
                   ),
                   h.text
                     .style({
                       ...smallMuted,
                       fontWeight: '500',
-                      color: o.status === 'Filled' ? greenHex : purpleHex,
+                      color: o.status === 'filled' ? theme.successFg : theme.warningFg,
                     })
-                    .children(o.status),
+                    .children(o.status === 'filled' ? 'Filled' : 'Open'),
                 ),
             ),
       ),

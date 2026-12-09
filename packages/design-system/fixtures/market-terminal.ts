@@ -1,18 +1,8 @@
 import { rng } from '@repo/design-system/fixtures/random';
-import { Schema } from 'effect';
+import type { MarketInstrument } from '@repo/design-system/ui/block-market-terminal-options';
 
-export const MARKET_GREEN = 'oklch(0.8 0.14 152)';
-export const MARKET_CORAL = 'oklch(0.78 0.12 40)';
-export const MARKET_PURPLE = 'oklch(0.76 0.13 295)';
-
-export const MARKET_DAYS = 250;
-export const MARKET_MIN_WINDOW = 8;
-export const MARKET_RANGES: ReadonlyArray<readonly [string, number]> = [
-  ['1M', 22],
-  ['3M', 65],
-  ['6M', 130],
-  ['1Y', 250],
-];
+/** Sample listings for BlockMarketTerminal: 250 trading days of five health stocks to Oct 31, 2025. */
+const MARKET_DAYS = 250;
 
 type MarketSpec = {
   readonly id: string;
@@ -38,33 +28,11 @@ type MarketCandle = {
   readonly volume: number;
 };
 
-export type MarketBook = {
+type MarketBook = {
   readonly spec: MarketSpec;
   readonly prev: number;
   readonly candles: ReadonlyArray<MarketCandle>;
 };
-
-export type MarketRow = {
-  readonly date: Date;
-  readonly open: number;
-  readonly high: number;
-  readonly low: number;
-  readonly close: number;
-  readonly volume: number;
-  readonly ma10: number | null;
-  readonly ma40: number | null;
-};
-
-export const MarketOrderSchema = Schema.Struct({
-  id: Schema.Number,
-  side: Schema.String,
-  symbol: Schema.String,
-  shares: Schema.Number,
-  price: Schema.Number,
-  kind: Schema.String,
-  status: Schema.String,
-});
-export type MarketOrder = typeof MarketOrderSchema.Type;
 
 const genericAnchors = (p: number, k: number): ReadonlyArray<readonly [number, number]> => [
   [0, p * (0.84 + 0.02 * k)],
@@ -173,8 +141,7 @@ const MARKET_SPECS: ReadonlyArray<MarketSpec> = [
   },
 ];
 
-export const round2 = (n: number) => Math.round(n * 100) / 100;
-export const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
+const round2 = (n: number) => Math.round(n * 100) / 100;
 
 const END_DATE = new Date(2025, 9, 31);
 const DATES: ReadonlyArray<Date> = Array.from(
@@ -241,17 +208,7 @@ function buildBook(spec: MarketSpec): MarketBook {
   return { spec, prev, candles };
 }
 
-export const MARKET_BOOKS: ReadonlyArray<MarketBook> = MARKET_SPECS.map(buildBook);
-
-export const fmtMoney = (n: number) => `$${n.toFixed(2)}`;
-export const fmtMillions = (n: number) => `${n.toFixed(1)}M`;
-const monthDayFmt = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' });
-export const fmtMarketMonthDay = (d: Date) => monthDayFmt.format(d);
-export const fmtUsd2 = (n: number) =>
-  `${n < 0 ? '−' : ''}$${Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-export const capWord = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-
-export function startHistory(b: MarketBook): ReadonlyArray<number> {
+function startHistory(b: MarketBook): ReadonlyArray<number> {
   const rand = rng(b.spec.seed * 31);
   const out: Array<number> = [];
   let v = b.prev;
@@ -263,58 +220,18 @@ export function startHistory(b: MarketBook): ReadonlyArray<number> {
   return out.map(round2);
 }
 
-export const symbolIndex = (id: string) =>
-  Math.max(
-    0,
-    MARKET_SPECS.findIndex((s) => s.id === id),
-  );
+const isoDay = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
-export function nicePriceTicks(lo: number, hi: number): ReadonlyArray<number> {
-  const raw = (hi - lo) / 2.5;
-  const steps = [0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100];
-  const step = steps.find((s) => s >= raw) ?? 100;
-  const out: Array<number> = [];
-  for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) {
-    out.push(Math.round(v * 100) / 100);
-  }
-  return out;
-}
-
-const MAX_SHARES = 100_000;
-
-export function sharesError(text: string): string | null {
-  if (text.trim() === '') {
-    return 'Enter a number of shares.';
-  }
-  const n = Number(text);
-  if (!Number.isFinite(n)) {
-    return 'Shares must be a number.';
-  }
-  if (!Number.isInteger(n)) {
-    return 'Shares must be a whole number.';
-  }
-  if (n < 1) {
-    return 'Shares must be at least 1.';
-  }
-  if (n > MAX_SHARES) {
-    return 'Orders are limited to 100,000 shares.';
-  }
-  return null;
-}
-
-export function limitError(text: string): string | null {
-  if (text.trim() === '') {
-    return 'Enter a limit price.';
-  }
-  const n = Number(text);
-  if (!Number.isFinite(n)) {
-    return 'The limit price must be a number.';
-  }
-  if (n <= 0) {
-    return 'The limit price must be above zero.';
-  }
-  if (!/^\d+(\.\d{1,2})?$/u.test(text.trim())) {
-    return 'Use at most two decimal places.';
-  }
-  return null;
-}
+/** The listings, with volumes in shares and the day's recent trades for each sparkline. */
+export const marketInstruments: ReadonlyArray<MarketInstrument> = MARKET_SPECS.map((spec) => {
+  const book = buildBook(spec);
+  return {
+    id: spec.id,
+    name: spec.short,
+    fullName: spec.long,
+    previousClose: book.prev,
+    candles: book.candles.map((c) => ({ ...c, date: isoDay(c.date), volume: c.volume * 1e6 })),
+    recent: startHistory(book),
+  };
+});

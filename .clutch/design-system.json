@@ -570,7 +570,7 @@
     "@repo/design-system/ui/native/block-market-terminal": {
       "module": "packages/design-system/ui/block-market-terminal",
       "host": "native",
-      "components": { "BlockMarketTerminal": [] }
+      "components": { "BlockMarketTerminal": [{ "prop": "live", "values": [] }] }
     },
     "@repo/design-system/ui/native/block-mcp-servers": {
       "module": "packages/design-system/ui/block-mcp-servers",
@@ -3090,7 +3090,7 @@
     "@repo/design-system/ui/web/block-market-terminal": {
       "module": "packages/design-system/ui/block-market-terminal",
       "host": "web",
-      "components": { "BlockMarketTerminal": [] }
+      "components": { "BlockMarketTerminal": [{ "prop": "live", "values": [] }] }
     },
     "@repo/design-system/ui/web/block-mcp-servers": {
       "module": "packages/design-system/ui/block-mcp-servers",
