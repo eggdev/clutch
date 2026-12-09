@@ -32,7 +32,7 @@ const Control = Html.component(commandSearchSpec).make({
           }),
           h.input
             .value(model.query)
-            .attrs({ placeholder, 'aria-label': label })
+            .attrs({ placeholder: placeholder || undefined, 'aria-label': label })
             .class(stylex.props(styles.input).className)
             .on('input', ({ value }) => commandSearchMessage.Typed({ value })),
           model.query
