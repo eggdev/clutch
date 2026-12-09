@@ -1,5 +1,7 @@
 import { expect, test } from 'bun:test';
 
+import type { BlockLoginOptions } from '@repo/design-system/ui/block-login-options';
+import { BlockLogin } from '@repo/design-system/ui/web/block-login';
 import { Effect, Schema } from 'effect';
 import type { Scope } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -55,5 +57,57 @@ test('web login checks the password and sign-up forms before sending them', () =
       yield* play.fire(field('Password'), 'input', { value: 'short' });
       yield* play.click(button('Sign in'));
       expect(play.root.text()).toContain('Use at least 8 characters.');
+    }),
+  ));
+
+const Heard = UiSchema.TaggedEnum({ Heard: { what: Schema.String } });
+
+/** A caller of BlockLogin that writes each intent it hears, so a test can read them. */
+const caller = (name: string, options: BlockLoginOptions<typeof Heard.Type>) =>
+  Html.component({
+    name,
+    model: Schema.Struct({ heard: Schema.Array(Schema.String) }),
+    message: Heard,
+  }).make({
+    init: () => ({ heard: [] }),
+    update: { Heard: ($, { what }) => $.evolve({ heard: [...$.model.heard, what] }) },
+    view: (h, model) =>
+      h.div.children(
+        BlockLogin(h, {
+          key: 'login',
+          ...options,
+          onSubmitEmail: (email) => Heard.Heard({ what: `email ${email}` }),
+          onSignUp: (form) => Heard.Heard({ what: `signup ${form.email}` }),
+        }),
+        h.p.children(`Heard: ${model.heard.join(', ') || 'nothing'}`),
+      ),
+  });
+
+test('web sign-up checks the name before it sends the form', () =>
+  run(
+    Effect.gen(function* () {
+      const play = yield* HtmlPlay.make(caller('BlockLoginSignupTest', { layout: 'signup' }), {});
+      yield* play.click(button('Create account'));
+      expect(play.root.text()).toContain('Enter your name.');
+      expect(play.root.text()).toContain('Heard: nothing');
+    }),
+  ));
+
+test('web login emits an email it checked, and a pending one sends nothing twice', () =>
+  run(
+    Effect.gen(function* () {
+      const idle = yield* HtmlPlay.make(caller('BlockLoginEmailIdle', { layout: 'code' }), {});
+      yield* idle.fire(field('Work email'), 'input', { value: 'ada@fernhill.org' });
+      yield* idle.click(button('Continue'));
+      expect(idle.root.text()).toContain('Heard: email ada@fernhill.org');
+
+      const busy = yield* HtmlPlay.make(
+        caller('BlockLoginEmailPending', { layout: 'code', pending: 'email' }),
+        {},
+      );
+      yield* busy.fire(field('Work email'), 'input', { value: 'ada@fernhill.org' });
+      expect(busy.root.get(button('Continue')).attrs?.['aria-busy']).toBe('true');
+      yield* Effect.exit(busy.click(button('Continue')));
+      expect(busy.root.text()).toContain('Heard: nothing');
     }),
   ));
