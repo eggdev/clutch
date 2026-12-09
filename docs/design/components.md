@@ -42,6 +42,8 @@ Live samples are at `/gallery` in development.
 | A status label                         | `Badge`                                     | [lists and tables](./data-display.md) |
 | A count beside a title                 | Caption text with `tabular-nums`            | [lists and tables](./data-display.md) |
 | A metric                               | `StatCard`                                  | [lists and tables](./data-display.md) |
+| Plans compared by feature              | `ComparisonTable`                           | [comparisons](./comparisons.md)       |
+| Proposed edits to rows, or to a file   | `DiffTable` or `FileDiff`                   | [comparisons](./comparisons.md)       |
 | The frame of a screen                  | `Screen`                                    | [layout](./layout-and-shell.md)       |
 | The title of a screen                  | `H1` or `Heading(h, 1)`, never a raw `h.h1` | [type](./type-space-motion.md)        |
 | A section title with an action         | `SectionHeader`                             | [layout](./layout-and-shell.md)       |

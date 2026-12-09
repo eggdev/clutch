@@ -27,7 +27,11 @@ export const diffTableLabels: DiffTableLabels = {
   empty: 'No changes',
 };
 
-/** Proposed edits to a table: added rows in green with a plus, removed rows struck in red. */
+/**
+ * Proposed edits to a table: added rows in green with a plus, removed rows
+ * struck in red. The caller holds the rows, so it shows its own loading and
+ * error states; an empty `rows` means there are no changes.
+ */
 export type DiffTableOptions<M> = {
   readonly key?: string | undefined;
   /** What the edit is, such as "Proposed menu cleanup". */

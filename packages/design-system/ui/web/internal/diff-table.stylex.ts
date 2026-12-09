@@ -11,12 +11,14 @@ export const diffTableWeb = stylex.create({
     display: 'table-row',
     cursor: 'pointer',
     outlineStyle: 'none',
+    /** A table row grows to this, so a row is a 44px target on a touch screen. */
+    height: { default: null, '@media (pointer: coarse)': space[11] },
     backgroundColor: { default: null, ':hover': color.hover },
     boxShadow: { default: 'none', ':focus-visible': 'var(--shadow-ring)' },
     transitionProperty: { default: 'background-color', [reduce]: 'none' },
     transitionDuration: 'var(--speed-quick)',
   },
-  cell: { display: 'table-cell', overflowWrap: 'anywhere' },
+  cell: { display: 'table-cell', overflowWrap: 'anywhere', fontVariantNumeric: 'tabular-nums' },
   struck: { textDecorationLine: 'line-through', textDecorationColor: color.errorFg },
   filter: {
     cursor: 'pointer',

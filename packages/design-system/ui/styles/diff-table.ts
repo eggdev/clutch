@@ -77,3 +77,8 @@ export const diffTable = stylex.create({
   },
   active: { color: color.fg, backgroundColor: color.press },
 });
+
+/** Native overrides read by the style generator: a row is a 44pt target. @public */
+export const diffTableNative = {
+  row: { minHeight: space[11], alignItems: 'center' },
+} as const;

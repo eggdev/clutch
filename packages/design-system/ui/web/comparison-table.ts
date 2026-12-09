@@ -23,25 +23,32 @@ export const ComparisonTable = <M>(h: Html.H<M>, options: ComparisonTableOptions
       .children(
         h.thead.children(
           h.tr.children(
-            h.th.attr('scope', 'col').class(cls(s.cell, s.head)).children(labels.feature),
+            h.th
+              .attr('scope', 'col')
+              .class(cls(s.cell, s.head, web.divided))
+              .children(labels.feature),
             options.tiers.map((tier) =>
               h.th
                 .key(tier)
                 .attr('scope', 'col')
-                .class(cls(s.cell, s.head, s.mark))
+                .class(cls(s.cell, s.head, s.mark, web.divided))
                 .children(tier),
             ),
           ),
         ),
         h.tbody.children(
-          options.features.map((feature) =>
-            h.tr.key(feature.label).children(
-              h.th.attr('scope', 'row').class(cls(s.cell, s.label)).children(feature.label),
+          options.features.map((feature, row) => {
+            const divided = row < options.features.length - 1 && web.divided;
+            return h.tr.key(feature.label).children(
+              h.th
+                .attr('scope', 'row')
+                .class(cls(s.cell, s.label, divided))
+                .children(feature.label),
               options.tiers.map((tier, index) => {
                 const yes = feature.values[index] ?? false;
                 return h.td
                   .key(tier)
-                  .class(cls(s.cell, s.mark, yes ? s.yes : s.no))
+                  .class(cls(s.cell, s.mark, yes ? s.yes : s.no, divided))
                   .children(
                     h.span.attr('aria-hidden', 'true').children(yes ? '✓' : '×'),
                     h.span
@@ -49,8 +56,8 @@ export const ComparisonTable = <M>(h: Html.H<M>, options: ComparisonTableOptions
                       .children(yes ? labels.included : labels.excluded),
                   );
               }),
-            ),
-          ),
+            );
+          }),
         ),
       ),
   );

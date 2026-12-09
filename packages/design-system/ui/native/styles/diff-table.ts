@@ -50,6 +50,8 @@ export const diffTable = (t: NativePalette) =>
         flexDirection: 'row',
         borderBottomWidth: nativeMetrics.hairline,
         borderBottomColor: t.line,
+        minHeight: nativeMetrics.spacing * 11,
+        alignItems: 'center',
       },
       text: {},
     },
