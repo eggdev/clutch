@@ -228,6 +228,7 @@ export function blockRevenueExplorerView(props: Props, model: Model) {
   const from = monthLabel(start);
   const to = monthLabel(end);
 
+  const ready = props.status === 'ready' && count >= MIN_LEN;
   return {
     labels,
     count,
@@ -243,7 +244,8 @@ export function blockRevenueExplorerView(props: Props, model: Model) {
       })),
       ...(activeRange === 'custom' ? [{ value: 'custom', label: labels.custom }] : []),
     ],
-    windowText: count < MIN_LEN ? '' : fill(labels.window, { from, to, n: String(stats.len) }),
+    /** Empty until the chart can draw, so loading, failed and short cards name no window. */
+    windowText: ready ? fill(labels.window, { from, to, n: String(stats.len) }) : '',
     since: fill(labels.since, { month: from }),
     trend: fill(stats.end >= stats.start ? labels.grew : labels.fell, {
       from: fmtMoney(stats.start),
@@ -270,7 +272,7 @@ export function blockRevenueExplorerView(props: Props, model: Model) {
     strip: r.strip(),
     isEmpty: count < MIN_LEN,
     /** Loaded, with enough months to draw: the chart, its range picker and its subtitle show. */
-    ready: props.status === 'ready' && count >= MIN_LEN,
+    ready,
     /** Fewer billed months than the explorer draws, or none: the empty state says which. */
     empty:
       count > 0 && count < MIN_LEN
