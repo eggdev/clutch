@@ -1,4 +1,12 @@
-import { color, font, radius, space, weight } from '@repo/design-system/ui/tokens.stylex';
+import {
+  color,
+  font,
+  leading,
+  radius,
+  space,
+  text,
+  weight,
+} from '@repo/design-system/ui/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
 
 export const disclosure = stylex.create({
@@ -36,6 +44,26 @@ export const disclosure = stylex.create({
   },
   rotated: { transform: 'rotate(180deg)' },
   chevronMuted: { color: color.fgMuted },
+  /** A trigger's `meta` note and its chevron, at the end of the row. */
+  end: {
+    display: 'flex',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space[3],
+    flexShrink: 0,
+  },
+  // One line at most 8rem wide, so a long or translated note never squeezes the title.
+  meta: {
+    maxWidth: 'calc(var(--spacing) * 32)',
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap',
+    color: color.fgMuted,
+    fontFamily: font.sans,
+    fontWeight: weight.normal,
+    fontSize: text.caption,
+    lineHeight: leading.caption,
+  },
   // Bordered: each item is its own rounded box with side padding.
   itemBordered: {
     borderWidth: 1,
@@ -90,4 +118,5 @@ export const disclosureNative = {
     transitionDuration: null,
   },
   panelOpen: { gridTemplateRows: null },
+  meta: { textOverflow: null, whiteSpace: null },
 } as const;

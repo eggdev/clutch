@@ -4912,6 +4912,7 @@
     }
   },
   "metas": {
+    "packages/design-system/ui/accordion": [{ "component": "Accordion", "instead": [] }],
     "packages/design-system/ui/block-budget-variance": [
       { "component": "BlockBudgetVariance", "instead": [] }
     ],
