@@ -1,5 +1,23 @@
 # Changelog
 
+## 2.35.0 (2026-12-09)
+
+### Features
+
+- feat(design-system): take overridable labels for the generic words
+
+## 2.34.0 (2026-12-09)
+
+### Features
+
+- feat(design-system): one Button name per look, a disabled look, and Button's radius and label on the role scale (8px, 15px) everywhere
+
+## 2.33.0 (2026-12-09)
+
+### Features
+
+- feat(design-system): fold ix pagination and dropdown into the winners
+
 ## 2.32.0 (2026-12-09)
 
 ### Features

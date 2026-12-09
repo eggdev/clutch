@@ -140,7 +140,7 @@ export const menuSheetSpec = {
     entries: Schema.Array(sheetEntry),
     label: Schema.String,
     trigger: Schema.Literals(['button', 'area', 'bar']),
-    variant: Schema.Literals(['default', 'outline', 'secondary', 'ghost']),
+    variant: Schema.Literals(['primary', 'outline', 'secondary', 'ghost']),
     open: Schema.optional(Schema.Boolean),
     defaultOpen: Schema.optional(Schema.Boolean),
     disabled: Schema.optional(Schema.Boolean),

@@ -269,7 +269,7 @@ const Control = Html.component(blockDocumentExtractSpec).make({
             ),
       }),
       Button(h, {
-        variant: 'default',
+        variant: 'primary',
         size: 'sm',
         onPress: live ? Message.Stopped() : Message.Extract(),
       })
@@ -296,7 +296,7 @@ const Control = Html.component(blockDocumentExtractSpec).make({
         .attr('type', 'button')
         .children('Review'),
       Button(h, {
-        variant: 'default',
+        variant: 'primary',
         size: 'sm',
         disabled: !allRead || allConfirmed,
         onPress: Message.AcceptAll(),

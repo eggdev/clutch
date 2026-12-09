@@ -225,7 +225,7 @@ const Control = Native.component({ ...blockPromptStudioSpec, reads: nativeThemeR
             ),
             h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 12 }).children(
               Button(h, {
-                variant: 'default',
+                variant: 'primary',
                 size: 'sm',
                 label: runLabel(live, model.phase),
                 onPress: live ? Message.Stopped() : Message.Ran(),
@@ -302,7 +302,7 @@ const Control = Native.component({ ...blockPromptStudioSpec, reads: nativeThemeR
                   .style({ flexDirection: 'row', alignItems: 'center', gap: 8, paddingTop: 4 })
                   .children(
                     Button(h, {
-                      variant: 'default',
+                      variant: 'primary',
                       size: 'sm',
                       disabled: isProd,
                       label: isProd ? 'In production' : `Promote v${version.n}`,

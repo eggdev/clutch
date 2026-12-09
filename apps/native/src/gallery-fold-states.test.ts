@@ -131,14 +131,17 @@ test('native button results: the label names the result, and a failure shows the
       const saved = Locator.get(play.root.container, byLabel('Draft saved'));
       const failed = Locator.get(play.root.container, byLabel('Retry save'));
       expect(saved.props?.['accessibilityLiveRegion']).toBe('polite');
+      // A success is a status, so it takes no press.
+      expect(saved.props?.['accessibilityState']).toMatchObject({ disabled: true });
       expect(failed.props?.['accessibilityLiveRegion']).toBe('polite');
       const savedBorder = saved.props?.['borderColor'];
       const failedBorder = failed.props?.['borderColor'];
       expect(failedBorder).not.toBe(savedBorder);
       expect(strokes(failed)).toContain(failedBorder);
       expect(strokes(saved)).not.toContain(failedBorder);
-      // An icon button with an accessible name still speaks its loading label.
+      // An icon button with an accessible name speaks its loading label and draws no text.
       expect(Locator.all(play.root.container, byLabel('Uploading…'))).toHaveLength(1);
+      expect(texts(play.root.container, 'Uploading…')).toHaveLength(0);
     }).pipe(Effect.scoped, provide),
   );
 });

@@ -3,6 +3,8 @@ import * as stylex from '@stylexjs/stylex';
 
 export const combobox = stylex.create({
   trigger: { width: 'calc(var(--spacing) * 50)', justifyContent: 'space-between' },
+  // A disabled trigger: the quiet fill and muted text of a disabled Button, never opacity.
+  disabled: { backgroundColor: color.press, color: color.fgMuted, cursor: 'not-allowed' },
   positioner: { zIndex: 50 },
   box: {
     width: 'calc(var(--spacing) * 50)',

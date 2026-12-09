@@ -76,9 +76,9 @@ Nothing else exists.
 
 ### States
 
-- **Loading:** pass `loading: true` while a write waits for the server. The button disables itself and shows a spinner in place of its icon. Keep the label, or pass `loadingLabel` (such as "Saving…"), which is spoken where it changes. A loading button with no `loadingLabel` sets `aria-busy` instead. `IxLoadingButton` is template inventory: never use it.
-- **Result:** pass `status: 'success'` with a `successLabel` that names the result, such as "Draft saved". Or pass `status: 'error'` with an `errorLabel` that starts with the retry, such as "Retry save". Both labels are required. A success shows a check. A failure shows an alert icon and a border in the error color; on `primary` and `destructive` the icon keeps the fill's ink. The button speaks the label. It keeps no timer, so set `status` back to `'idle'` yourself.
-- **Disabled:** pass `disabled`. Never style a disabled look with classes.
+- **Loading:** pass `loading: true` while a write waits for the server. The button disables itself and shows a spinner in place of its icon. Keep the label, or pass `loadingLabel` (such as "Saving…"), which is spoken where it changes. A loading button with no `loadingLabel` sets `aria-busy` instead. It keeps its own look. `IxLoadingButton` is template inventory: never use it.
+- **Result:** pass `status: 'success'` with a `successLabel` that names the result, such as "Draft saved". Or pass `status: 'error'` with an `errorLabel` that starts with the retry, such as "Retry save". Both labels are required. A success shows a check. It is a status, so the button takes no press while it shows. A failure shows an alert icon and a border in the error color; on `primary` and `destructive` the icon keeps the fill's ink. The button speaks the label. On an icon-only button, the loading and result labels are spoken as its name and never drawn. It keeps no timer, so set `status` back to `'idle'` yourself.
+- **Disabled:** pass `disabled`. The button draws a quiet `press` fill with `fg-muted` text (ghost and link stay bare), which keeps its label above WCAG AA, and takes no press. Never style a disabled look with classes or opacity.
 - **Icon:** pass `icon` with a Lucide icon. Never nest an `Icon` in the children.
 - **Shortcut:** pass `shortcut` when one exists, so the title and `aria-keyshortcuts` match it.
 
