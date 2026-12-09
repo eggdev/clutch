@@ -237,9 +237,6 @@
     "packages/design-system/ui/block-metric-explorer-data.ts": {
       "repo-components/no-fixtures": { "'@repo/design-system/fixtures/random'": 1 }
     },
-    "packages/design-system/ui/block-small-multiples-data.ts": {
-      "repo-components/no-fixtures": { "'@repo/design-system/fixtures/random'": 1 }
-    },
     "packages/design-system/ui/block-uptime-status-data.ts": {
       "repo-components/no-fixtures": { "'@repo/design-system/fixtures/random'": 1 }
     },
@@ -663,9 +660,6 @@
     },
     "packages/design-system/ui/web/block-sidebar.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/block-sidebar.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/block-small-multiples.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/block-small-multiples.meta.ts": 1 }
     },
     "packages/design-system/ui/web/block-smart-scheduler.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/block-smart-scheduler.meta.ts": 1 }
@@ -3064,33 +3058,6 @@
         "blockSidebarWeb.sheetHeader.borderBottomWidth `1px`": 1,
         "blockSidebarWeb.sheetPanel.borderRightWidth `1px`": 1,
         "blockSidebarWeb.topBar.borderBottomWidth `1px`": 1
-      }
-    },
-    "packages/design-system/ui/web/internal/block-small-multiples.stylex.ts": {
-      "design-system/stylex-tokens": {
-        "blockSmallMultiplesWeb.cellBorderBottom.borderBottomWidth `1px`": 1,
-        "blockSmallMultiplesWeb.cellBorderRight.borderRightWidth `1px`": 1,
-        "blockSmallMultiplesWeb.cellName.fontSize `0.875rem`": 1,
-        "blockSmallMultiplesWeb.cellName.fontWeight `500`": 1,
-        "blockSmallMultiplesWeb.cellValue.fontSize `0.875rem`": 1,
-        "blockSmallMultiplesWeb.cellValue.fontWeight `600`": 1,
-        "blockSmallMultiplesWeb.controlsBar.borderBottomWidth `1px`": 1,
-        "blockSmallMultiplesWeb.crosshair.width `1px`": 1,
-        "blockSmallMultiplesWeb.delta.fontSize `0.75rem`": 1,
-        "blockSmallMultiplesWeb.delta.fontWeight `500`": 1,
-        "blockSmallMultiplesWeb.dimLabel.fontSize `0.875rem`": 1,
-        "blockSmallMultiplesWeb.dot.boxShadow `0 0 0 2px var(--surface)`": 1,
-        "blockSmallMultiplesWeb.footer.borderTopWidth `1px`": 1,
-        "blockSmallMultiplesWeb.footer.fontSize `0.75rem`": 1,
-        "blockSmallMultiplesWeb.gridFocus.boxShadow `inset 0 0 0 2px var(--focus)`": 1,
-        "blockSmallMultiplesWeb.legend.fontSize `0.75rem`": 1,
-        "blockSmallMultiplesWeb.legendDashed.borderTopWidth `1px`": 1,
-        "blockSmallMultiplesWeb.legendSolid.borderTopWidth `2px`": 1,
-        "blockSmallMultiplesWeb.summaryBar.borderBottomWidth `1px`": 1,
-        "blockSmallMultiplesWeb.summaryLead.fontSize `0.875rem`": 1,
-        "blockSmallMultiplesWeb.summaryStrong.fontWeight `500`": 1,
-        "blockSmallMultiplesWeb.yTicks.fontSize `0.75rem`": 1,
-        "blockSmallMultiplesWeb.yTicks.lineHeight `1`": 1
       }
     },
     "packages/design-system/ui/web/internal/block-smart-scheduler.stylex.ts": {

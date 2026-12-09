@@ -696,7 +696,12 @@
     "@repo/design-system/ui/native/block-small-multiples": {
       "module": "packages/design-system/ui/block-small-multiples",
       "host": "native",
-      "components": { "BlockSmallMultiples": [] }
+      "components": {
+        "BlockSmallMultiples": [
+          { "prop": "defaultSort", "values": ["latest", "growth", "name"] },
+          { "prop": "defaultScale", "values": ["own", "shared"] }
+        ]
+      }
     },
     "@repo/design-system/ui/native/block-smart-scheduler": {
       "module": "packages/design-system/ui/block-smart-scheduler",
@@ -3115,7 +3120,12 @@
     "@repo/design-system/ui/web/block-small-multiples": {
       "module": "packages/design-system/ui/block-small-multiples",
       "host": "web",
-      "components": { "BlockSmallMultiples": [] }
+      "components": {
+        "BlockSmallMultiples": [
+          { "prop": "defaultSort", "values": ["latest", "growth", "name"] },
+          { "prop": "defaultScale", "values": ["own", "shared"] }
+        ]
+      }
     },
     "@repo/design-system/ui/web/block-smart-scheduler": {
       "module": "packages/design-system/ui/block-smart-scheduler",
@@ -4839,6 +4849,9 @@
     ],
     "packages/design-system/ui/block-range-picker": [
       { "component": "BlockRangePicker", "instead": [] }
+    ],
+    "packages/design-system/ui/block-small-multiples": [
+      { "component": "BlockSmallMultiples", "instead": [] }
     ],
     "packages/design-system/ui/block-usage-forecast": [
       { "component": "BlockUsageForecast", "instead": [] }
