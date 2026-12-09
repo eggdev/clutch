@@ -206,7 +206,38 @@ export const kanbanDnd = Mount.makeStream(
           Queue.offerUnsafe(queue, kanbanMessage.DragEnd());
         };
 
+        // A keyboard move to another column draws a new card element, so focus
+        // follows the card the keys moved until the pointer takes over.
+        let keepFocus: string | null = null;
+        const observer = new MutationObserver(() => {
+          if (keepFocus === null || node.contains(document.activeElement)) {
+            return;
+          }
+          const card = [...node.querySelectorAll<HTMLElement>('[data-slot="kanban-item"]')].find(
+            (el) => el.dataset['value'] === keepFocus,
+          );
+          card?.focus();
+        });
+        observer.observe(node, { childList: true, subtree: true });
+
+        // A move button pressed from the keyboard (no pointer, so `detail` is 0) keeps focus on its card.
+        const onClick = (event: MouseEvent) => {
+          const button = event.target instanceof Element ? event.target.closest('button') : null;
+          const card = button?.closest<HTMLElement>('[data-slot="kanban-item"]');
+          if (event.detail === 0 && card?.dataset['value']) {
+            keepFocus = card.dataset['value'];
+          }
+        };
+
+        // Focus that leaves for another element ends it; a removed card has no related target.
+        const onFocusOut = (event: FocusEvent) => {
+          if (event.relatedTarget instanceof Node && !node.contains(event.relatedTarget)) {
+            keepFocus = null;
+          }
+        };
+
         const onPointerDown = (event: PointerEvent) => {
+          keepFocus = null;
           if (current.disabled || event.button !== 0 || drag !== null) {
             return;
           }
@@ -261,6 +292,7 @@ export const kanbanDnd = Mount.makeStream(
             event.preventDefault();
             heldId = null;
             Queue.offerUnsafe(queue, kanbanMessage.Cancel());
+            keepFocus = itemId;
             return;
           }
           const direction = keyDirection(event.key);
@@ -270,15 +302,21 @@ export const kanbanDnd = Mount.makeStream(
               queue,
               kanbanMessage.StepCard({ itemId, direction, keepGrabbed: true }),
             );
+            keepFocus = itemId;
           }
         };
 
         node.addEventListener('pointerdown', onPointerDown);
+        node.addEventListener('click', onClick);
+        node.addEventListener('focusout', onFocusOut);
         node.addEventListener('keydown', onKeyDown);
 
         yield* Effect.addFinalizer(() =>
           Effect.sync(() => {
+            observer.disconnect();
             node.removeEventListener('pointerdown', onPointerDown);
+            node.removeEventListener('click', onClick);
+            node.removeEventListener('focusout', onFocusOut);
             node.removeEventListener('keydown', onKeyDown);
             onPointerEnd(null);
           }),
