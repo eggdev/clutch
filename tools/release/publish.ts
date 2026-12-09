@@ -35,6 +35,12 @@ export type ReleaseOptions = {
   /** The remote to release. Its default branch is the one released. */
   remote?: string;
   log?: (line: string) => void;
+  /**
+   * The commit that the branch must be at. The Sprig promoter passes the
+   * verified commit, so a landing that arrives first is never released
+   * unverified: the release then reports `raced` and lands nothing.
+   */
+  expect?: string;
 };
 
 /** Runs a command with the current environment. Bun's own default is the environment at start. */
@@ -60,9 +66,9 @@ async function must(command: Array<string>, cwd: string) {
  * Git with the repository's hooks off. The release commit holds only release
  * output of a branch whose checks already passed, and the pre-push hook would
  * run every test and journey again. GitHub pushes use the `gh` login as their
- * credential.
+ * credential. A Sprig landing (tools/github/land.ts) pushes with it too.
  */
-const git = (...args: Array<string>) => [
+export const ghGit = (...args: Array<string>) => [
   'git',
   '-c',
   'core.hooksPath=/dev/null',
@@ -78,7 +84,7 @@ const git = (...args: Array<string>) => [
  * reject, or a ref that the remote updated at the same time. A tag that
  * already exists or a ruleset refusal is another failure.
  */
-const movedBranch =
+export const movedBranch =
   /\[rejected\].*\((fetch first|non-fast-forward)\)|\[remote rejected\].*(cannot lock ref|failed to update ref)/u;
 
 /** The default branch of `remote`, from its HEAD. */
@@ -103,8 +109,14 @@ async function commitRelease(dir: string) {
     if (existsSync(path.join(dir, 'node_modules/.bin/oxfmt'))) {
       await must(['node_modules/.bin/oxfmt', 'CHANGELOG.md', 'package.json'], dir);
     }
-    await must(git('add', '--all', 'CHANGELOG.md', 'package.json', '.changeset', ...tracker), dir);
-    await must(git('commit', '--quiet', '--message', `chore(release): v${released.version}`), dir);
+    await must(
+      ghGit('add', '--all', 'CHANGELOG.md', 'package.json', '.changeset', ...tracker),
+      dir,
+    );
+    await must(
+      ghGit('commit', '--quiet', '--message', `chore(release): v${released.version}`),
+      dir,
+    );
     return released;
   }
   if (
@@ -113,20 +125,28 @@ async function commitRelease(dir: string) {
   ) {
     return null;
   }
-  await must(git('add', ...tracker), dir);
-  await must(git('commit', '--quiet', '--message', 'chore(tracker): regenerate the tracker'), dir);
+  await must(ghGit('add', ...tracker), dir);
+  await must(
+    ghGit('commit', '--quiet', '--message', 'chore(tracker): regenerate the tracker'),
+    dir,
+  );
   return 'tracker' as const;
 }
 
 /** Runs one release. Throws on any failure but a lost push race. */
 export async function release(options: ReleaseOptions): Promise<Released> {
-  const { root, remote = 'origin', log = console.log } = options;
+  const { root, remote = 'origin', log = console.log, expect } = options;
   const branch = await defaultBranchOf(root, remote);
   await must(
     ['git', 'fetch', '--quiet', remote, `+refs/heads/${branch}:refs/remotes/${remote}/${branch}`],
     root,
   );
   const base = await must(['git', 'rev-parse', `refs/remotes/${remote}/${branch}`], root);
+  if (expect !== undefined && base !== expect) {
+    const message = `${remote}/${branch} is at ${base.slice(0, 7)}, not at ${expect.slice(0, 7)}, so nothing is released.`;
+    log(message);
+    return { outcome: 'raced', message };
+  }
   const dir = await mkdtemp(path.join(tmpdir(), 'clutch-release-'));
   const dist = await mkdtemp(path.join(tmpdir(), 'clutch-release-dist-'));
   let keepDist = false;
@@ -165,7 +185,7 @@ export async function release(options: ReleaseOptions): Promise<Released> {
     const tag = tracker ? [] : [`HEAD:refs/tags/v${released.version}`];
     // No tag but the release tag, even when push.followTags is set.
     const pushed = await run(
-      git('push', '--atomic', '--no-follow-tags', remote, `HEAD:refs/heads/${branch}`, ...tag),
+      ghGit('push', '--atomic', '--no-follow-tags', remote, `HEAD:refs/heads/${branch}`, ...tag),
       dir,
     );
     if (!pushed.ok) {

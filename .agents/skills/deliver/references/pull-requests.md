@@ -453,7 +453,11 @@ merges no PR of a linked stack, and exits 1 with what to do:
    another PR's branch exits 1 and names that command.
 4. Merge each next PR the same way, from the bottom up.
 
-Each merge to the default branch is a release. After the merge, `merge` runs
+Without Sprig, each merge to the default branch is a release. When `sprig.land` in
+the default branch's `clutch.yaml` is not `off`, `merge` skips the release and
+the deploy, and prints that the promoter ships the default branch once it
+verifies it. `merge` reads that setting before the merge, so a PR cannot change
+how its own merge ships. Without Sprig, after the merge, `merge` runs
 `release()` of `tools/release/publish.ts`, as `mise exec -- bun run release`
 does, and prints the released version, or that nothing was pending. Then it
 runs `deploy()` of `tools/deploy.ts` on the tip of the default branch, not
@@ -469,14 +473,68 @@ The exit code of `merge` says what comes next:
 
 | Exit | Meaning                                 | Next                                                                            |
 | ---- | --------------------------------------- | ------------------------------------------------------------------------------- |
-| 0    | Merged, released and deployed. The output ends with local CI's status of `main`. | Report the task done. When `main` is red at the merge, revert or fix forward. |
+| 0    | Merged, released and deployed, or merged under Sprig, which the promoter ships. The output ends with local CI's status of `main`. | Report the task done. When `main` is red at the merge, revert or fix forward. |
 | 1    | `merge` refused before it merged: the PR is already merged, the checkout is not the default branch, a check failed, or the PR is not ready. Or it merged, and the release or the deploy failed. | Read the output and fix what it names. Before a merge, run `merge` again. After one, run `bun run release` to publish and `bun tools/deploy.ts deploy` to deploy main. |
 | 3    | The judge holds the PR for the owner.   | Finish the work that does not depend on the answer. Ask in this session's thread, in the fixed form, with the PR link. After the owner agrees, run `merge <number> --owner`. |
 
-The default branch takes no direct pushes, so a task cannot become `done`
-after its merge. The PR head makes it so: `open` commits the task as `done`
+The default branch takes no direct pushes but a [landing](#land), so a task
+cannot become `done` after its merge. The PR head makes it so: `open` commits the task as `done`
 before it pushes, and the merge makes that true. When a PR closes without a
 merge, set its task back to `todo` in the next branch.
+
+## Land
+
+With Sprig on, a change at or below `sprig.land` that a user cannot see does not
+need a PR. Land it from the task branch:
+
+```sh
+mise exec -- bun run pr land [--issue CL-123] [--dry-run]
+```
+
+Commit the task as `done` and a changeset in `.changeset/` on the branch first.
+`land` writes neither, and `validate` refuses a change with no changeset.
+
+`land` (`tools/github/land.ts`) builds a merge commit of the branch on
+`origin/main` in a temporary checkout, so your checkout stays as it is. Its
+message is `Land <branch>: <first subject>`, with the trailers
+`Sprig-Land: <branch>`, `Risk: <tier>` and `Issue: <id>`. The issue comes from
+`--issue`, or from a branch such as `clutch/cl-123-<slug>`. A merge commit keeps
+the first-parent history of `main` in the shape that the release tools read.
+
+`land` refuses, and pushes nothing, when:
+
+- the checkout has a change that is not committed, or HEAD is the default
+  branch, or the branch has no commit ahead of `origin/main`.
+- `sprig.land` in the default branch's `clutch.yaml` is `off`.
+- the branch does not merge cleanly. Merge `origin/main` into the branch,
+  resolve, commit, and run `land` again.
+- the risk tier of the landing, by `clutch risk` with the default branch's
+  rules, is above `sprig.land`. A one-way-door path is above every value.
+- the [judge](#auto-merge) would hold a PR of it for the owner: a weaker
+  journey or budget, a contract break, a commit subject with `!` or a major
+  changeset.
+- the change touches a file that a user can see, by `screens.paths`. The
+  [screens](#screens) and [direction](#direction) gates stay in the PR flow.
+- `sprig.check`, by default `mise exec -- bun run validate`, fails on the merged
+  tree. Its output shows as it runs.
+- the [agent review](../../../../docs/contributing/review.md) of local CI,
+  on the landing's diff, has a blocking or an owner finding, or cannot run. A
+  note prints and does not block. A checkout with no local CI cannot land.
+
+A refused change goes through a PR: open it with `bun run pr open` and merge it
+with `bun run pr merge`. Open a PR also when the owner wants to see the change.
+
+Then `land` pushes the merge to `main` with the `gh` login and the hooks off,
+since the check already ran. When `main` moved, it fetches, merges again on
+the new tip without the checks, and pushes again, up to 5 times. It never
+force-pushes. After the push it deletes the remote task branch, and writes a
+local record to `<git common dir>/sprig/landings/<sha>.json`. `--dry-run` does
+every step but the push.
+
+`land` never releases or deploys. The promoter (`tools/sprig/`) verifies `main`,
+moves the `sprig.verified` branch to the newest verified commit, and releases
+and deploys only verified commits. It reverts a landing that breaks `main`.
+`land` exits 0 when it landed, or when a dry run passed, and 1 when it refused.
 
 ## Auto-merge
 

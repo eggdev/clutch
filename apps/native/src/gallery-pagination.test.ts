@@ -16,9 +16,12 @@ import { expect, test } from 'vitest';
 
 import { galleryPagination } from '@/src/gallery-pagination';
 
+/** The first control with this name: the gallery page draws the parts sample before the whole one. */
 const labelled = (label: string) =>
   Locator.make(label, (root) =>
-    Locator.elements(root).filter((node) => node.props?.['accessibilityLabel'] === label),
+    Locator.elements(root)
+      .filter((node) => node.props?.['accessibilityLabel'] === label)
+      .slice(0, 1),
   );
 
 const Message = UiSchema.TaggedEnum({ Go: { page: Schema.Number } });

@@ -140,7 +140,7 @@ function progress(h: Host, model: Model) {
       onboardingProgressStyles.map((item) =>
         Button(h, {
           label: item,
-          variant: style === item ? 'default' : 'outline',
+          variant: style === item ? 'primary' : 'outline',
           small: true,
           onPress: message.PickedStyle({ style: item }),
         }),

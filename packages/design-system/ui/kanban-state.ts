@@ -32,13 +32,9 @@ export const kanbanMessage = UiSchema.TaggedEnum({
     itemId: Schema.String,
     toColumnId: Schema.String,
     toIndex: Schema.optional(Schema.Number),
-    keepGrabbed: Schema.optional(Schema.Boolean),
   },
-  StepCard: {
-    itemId: Schema.String,
-    direction: Schema.Literals(['up', 'down', 'left', 'right']),
-    keepGrabbed: Schema.optional(Schema.Boolean),
-  },
+  /** The keys move the held card on the board's draft; the drop saves it. */
+  StepCard: { itemId: Schema.String, direction: Schema.Literals(['up', 'down', 'left', 'right']) },
 });
 
 export type KanbanMessage = typeof kanbanMessage.Type;
@@ -71,7 +67,8 @@ export const kanbanSpec = {
     grabbedId: Schema.NullOr(Schema.String),
     draggingId: Schema.NullOr(Schema.String),
     overColumnId: Schema.NullOr(Schema.String),
-    snapshot: Schema.NullOr(Schema.Array(kanbanLayoutColumnSchema)),
+    /** The board as the keys arrange it while a card is held, before the drop saves it. */
+    draft: Schema.NullOr(Schema.Array(kanbanLayoutColumnSchema)),
     announcement: announcementSchema,
   }),
   message: kanbanMessage,
@@ -225,24 +222,34 @@ type Update = Component.Update<Model, KanbanMessage, typeof kanbanEvents.Type, P
 const movable = (props: Props, itemId: string) =>
   !props.disabled && !props.pending.includes(itemId);
 
+const announced = (kind: 'moved' | 'dropped', info: KanbanMove) => ({
+  kind,
+  itemId: info.itemId,
+  columnId: info.toColumnId,
+  position: info.toIndex + 1,
+});
+
 const moved = (
   $: Update,
   result: { readonly layout: KanbanLayout; readonly info: KanbanMove } | null,
-  grabbedId: string | null,
-  kind: 'moved' | 'cancelled' = 'moved',
+  kind: 'moved' | 'dropped' = 'moved',
 ) =>
   result === null
     ? $.model
-    : $.evolve({
-        grabbedId,
-        ...(kind === 'cancelled' ? { snapshot: null } : {}),
-        announcement: {
-          kind,
-          itemId: result.info.itemId,
-          columnId: result.info.toColumnId,
-          position: result.info.toIndex + 1,
-        },
-      }).emit(kanbanEvents.Moved({ columns: result.layout, move: result.info }));
+    : $.evolve({ grabbedId: null, draft: null, announcement: announced(kind, result.info) }).emit(
+        kanbanEvents.Moved({ columns: result.layout, move: result.info }),
+      );
+
+const announceAt = (
+  kind: 'grabbed' | 'dropped' | 'cancelled',
+  layout: KanbanLayout,
+  itemId: string | null,
+): KanbanAnnouncement => {
+  const found = itemId === null ? null : findKanbanItem(layout, itemId);
+  return found === null || itemId === null
+    ? null
+    : { kind, itemId, columnId: found.column.id, position: found.itemIndex + 1 };
+};
 
 type Payload<Tag extends KanbanMessage['_tag']> = Omit<
   Extract<KanbanMessage, { _tag: Tag }>,
@@ -255,93 +262,58 @@ export const kanbanState = {
     grabbedId: null,
     draggingId: null,
     overColumnId: null,
-    snapshot: null,
+    draft: null,
     announcement: null,
   }),
   update: {
-    Grab: ($: Update, { itemId }: Payload<'Grab'>) => {
-      const found = findKanbanItem($.props.columns, itemId);
-      return !movable($.props, itemId) || found === null
+    Grab: ($: Update, { itemId }: Payload<'Grab'>) =>
+      !movable($.props, itemId) || findKanbanItem($.props.columns, itemId) === null
         ? $.model
         : $.evolve({
             grabbedId: itemId,
-            snapshot: $.props.columns,
-            announcement: {
-              kind: 'grabbed',
-              itemId,
-              columnId: found.column.id,
-              position: found.itemIndex + 1,
-            },
-          });
-    },
+            draft: $.props.columns,
+            announcement: announceAt('grabbed', $.props.columns, itemId),
+          }),
     Drop: ($: Update) => {
-      const { grabbedId } = $.model;
-      const found = grabbedId === null ? null : findKanbanItem($.props.columns, grabbedId);
-      return $.evolve({
-        grabbedId: null,
-        snapshot: null,
-        announcement:
-          found === null || grabbedId === null
-            ? null
-            : {
-                kind: 'dropped',
-                itemId: grabbedId,
-                columnId: found.column.id,
-                position: found.itemIndex + 1,
-              },
-      });
-    },
-    Cancel: ($: Update) => {
-      // Keyboard moves are live, so a cancel moves the card back where it was picked up,
-      // unless its move is already being saved: then it only lets go.
-      const { grabbedId, snapshot } = $.model;
-      const origin =
-        grabbedId === null || snapshot === null || $.props.pending.includes(grabbedId)
+      // One move from where the card was picked up to where the keys left it.
+      const { grabbedId, draft } = $.model;
+      const to = grabbedId === null || draft === null ? null : findKanbanItem(draft, grabbedId);
+      const result =
+        grabbedId === null || to === null || !movable($.props, grabbedId)
           ? null
-          : findKanbanItem(snapshot, grabbedId);
-      const back =
-        grabbedId === null || origin === null
-          ? null
-          : moveKanbanItemTo($.props.columns, grabbedId, origin.column.id, origin.itemIndex);
-      if (back !== null) {
-        return moved($, back, null, 'cancelled');
-      }
-      const here = grabbedId === null ? null : findKanbanItem($.props.columns, grabbedId);
-      return $.evolve({
-        grabbedId: null,
-        snapshot: null,
-        announcement:
-          grabbedId === null || here === null
-            ? null
-            : {
-                kind: 'cancelled',
-                itemId: grabbedId,
-                columnId: here.column.id,
-                position: here.itemIndex + 1,
-              },
-      });
+          : moveKanbanItemTo($.props.columns, grabbedId, to.column.id, to.itemIndex);
+      return result === null
+        ? $.evolve({
+            grabbedId: null,
+            draft: null,
+            announcement: announceAt('dropped', $.props.columns, grabbedId),
+          })
+        : moved($, result, 'dropped');
     },
+    // Nothing was saved while the card was held, so a cancel only drops the draft.
+    Cancel: ($: Update) =>
+      $.evolve({
+        grabbedId: null,
+        draft: null,
+        announcement: announceAt('cancelled', $.props.columns, $.model.grabbedId),
+      }),
     DragStart: ($: Update, { itemId }: Payload<'DragStart'>) =>
       movable($.props, itemId) ? $.evolve({ draggingId: itemId }) : $.model,
     DragOver: ($: Update, { columnId }: Payload<'DragOver'>) =>
       $.evolve({ overColumnId: columnId }),
     DragEnd: ($: Update) => $.evolve({ draggingId: null, overColumnId: null }),
-    MoveCard: ($: Update, { itemId, toColumnId, toIndex, keepGrabbed }: Payload<'MoveCard'>) =>
+    MoveCard: ($: Update, { itemId, toColumnId, toIndex }: Payload<'MoveCard'>) =>
       movable($.props, itemId)
-        ? moved(
-            $,
-            moveKanbanItemTo($.props.columns, itemId, toColumnId, toIndex),
-            keepGrabbed === true ? $.model.grabbedId : null,
-          )
+        ? moved($, moveKanbanItemTo($.props.columns, itemId, toColumnId, toIndex))
         : $.model,
-    StepCard: ($: Update, { itemId, direction, keepGrabbed }: Payload<'StepCard'>) =>
-      movable($.props, itemId)
-        ? moved(
-            $,
-            stepKanbanItem($.props.columns, itemId, direction),
-            keepGrabbed === true ? $.model.grabbedId : null,
-          )
-        : $.model,
+    StepCard: ($: Update, { itemId, direction }: Payload<'StepCard'>) => {
+      const { grabbedId, draft } = $.model;
+      const result =
+        grabbedId !== itemId || draft === null ? null : stepKanbanItem(draft, itemId, direction);
+      return result === null
+        ? $.model
+        : $.evolve({ draft: result.layout, announcement: announced('moved', result.info) });
+    },
   },
 };
 
@@ -362,13 +334,14 @@ export const kanbanLayout = <T>(
  * is only said once the caller's columns show it, so a declined move says nothing.
  */
 export function kanbanAnnouncementText(
-  announcement: NonNullable<KanbanAnnouncement>,
+  announcement: KanbanAnnouncement,
   labels: KanbanLabels,
   layout: KanbanLayout,
   nameOf: (id: string) => string,
 ) {
-  const at = findKanbanItem(layout, announcement.itemId);
+  const at = announcement === null ? null : findKanbanItem(layout, announcement.itemId);
   if (
+    announcement === null ||
     at === null ||
     at.column.id !== announcement.columnId ||
     at.itemIndex + 1 !== announcement.position

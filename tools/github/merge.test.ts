@@ -191,6 +191,25 @@ test('merge judges the PR in the session with the default branch settings, merge
   expect(printed.at(-1)).toStartWith('Local CI on main at mainsha: validate success.');
 });
 
+test('under Sprig, merge skips the release and the deploy, and says the promoter ships main', async () => {
+  const gh = inSession(
+    'automerge:\n  mode: on\n  step: medium\nsprig:\n  land: medium\n  verified: green\n',
+    tipMoves,
+  );
+  const ship = fakeShip({ outcome: 'released' });
+  const { code, printed } = await printing(() =>
+    runPr(['merge', '7'], gh.run, noWrite, fakeClock(), ship.after),
+  );
+  expect(code).toBe(0);
+  expect(ship.calls).toEqual([]);
+  expect(gh.calls).toContain(`gh pr merge 7 --merge --match-head-commit ${head}`);
+  const merged = printed.indexOf('Merged #7 as m3rge.');
+  expect(printed[merged + 1]).toBe(
+    'Sprig is on: the promoter verifies main, moves `green` to it, then releases and deploys it. This merge does not release or deploy.',
+  );
+  expect(printed.at(-1)).toStartWith('Local CI on main at mainsha: validate success.');
+});
+
 test('merge holds a PR that the default branch settings do not let through, and exits 3', async () => {
   for (const [config, answers] of [
     ['automerge:\n  mode: off\n', []],

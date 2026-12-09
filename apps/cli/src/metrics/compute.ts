@@ -80,6 +80,17 @@ export function isRevert(text: string) {
   return /^revert\b/iu.test(text.trim()) || /^This reverts commit [0-9a-f]{7,}/mu.test(text);
 }
 
+/**
+ * The Sprig landings and reverts among first-parent commits of the default
+ * branch, by the trailers that `pr land` and the promoter write.
+ */
+export function sprigCounts(commits: Array<Pick<MainCommit, 'message'>>) {
+  return {
+    landings: commits.filter((commit) => /^Sprig-Land: /mu.test(commit.message)).length,
+    reverts: commits.filter((commit) => /^Sprig-Revert: /mu.test(commit.message)).length,
+  };
+}
+
 /** Whether a merged pull request is a revert rehearsal: a revert that carries the `drill` label. */
 export function isDrill(pull: Pick<MergedPull, 'title' | 'labels'>) {
   return isRevert(pull.title) && pull.labels.includes('drill');

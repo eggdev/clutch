@@ -46,41 +46,45 @@ const Control = Native.component({ ...megaMenuSpec, reads: nativeThemeReads }).m
             ),
         );
     };
-    return h.view.style(styles.root.view).children(
-      h.view
-        .prop('accessibilityRole', 'menubar')
-        .style(styles.bar.view)
-        .children(h.props.items.map(trigger)),
-      panel &&
+    return h.view
+      .prop('role', 'navigation')
+      .prop('accessibilityLabel', h.props.label ?? 'Main menu')
+      .style(styles.root.view)
+      .children(
         h.view
-          .key(panel.id)
-          .prop('accessibilityLabel', panel.label)
-          .style(styles.panel.view)
-          .children(
-            panel.columns.map((column) =>
-              h.view
-                .key(column.title)
-                .style(styles.column.view)
-                .children(
-                  h.text
-                    .prop('accessibilityRole', 'header')
-                    .style({ ...styles.title.view, ...styles.title.text })
-                    .children(column.title),
-                  column.items.map((link) =>
-                    Pressable(h, {
-                      onPress: megaMenuMessage.Close(),
-                      props: { pressedStyle: styles.link.pressed },
-                    })
-                      .key(link)
-                      .prop('accessible', true)
-                      .prop('accessibilityRole', 'link')
-                      .style(styles.link.view)
-                      .children(h.text.style(styles.link.text).children(link)),
+          .prop('accessibilityRole', 'menubar')
+          .style(styles.bar.view)
+          .children(h.props.items.map(trigger)),
+        panel &&
+          h.view
+            .key(panel.id)
+            .prop('accessibilityLabel', panel.label)
+            .style(styles.panel.view)
+            .children(
+              panel.columns.map((column) =>
+                h.view
+                  .key(column.title)
+                  .style(styles.column.view)
+                  .children(
+                    h.text
+                      .prop('accessibilityRole', 'header')
+                      .style({ ...styles.title.view, ...styles.title.text })
+                      .children(column.title),
+                    column.items.map((link) =>
+                      Pressable(h, {
+                        onPress: megaMenuMessage.Close(),
+                        props: { pressedStyle: styles.link.pressed },
+                      })
+                        .key(link)
+                        .prop('accessible', true)
+                        .prop('accessibilityRole', 'link')
+                        .style(styles.link.view)
+                        .children(h.text.style(styles.link.text).children(link)),
+                    ),
                   ),
-                ),
+              ),
             ),
-          ),
-    );
+      );
   },
 });
 
@@ -91,5 +95,5 @@ const Control = Native.component({ ...megaMenuSpec, reads: nativeThemeReads }).m
  */
 export function MegaMenu<M>(h: ThemedH<M>, options: MegaMenuOptions) {
   const { key = 'mega-menu', items } = options;
-  return Control(h, { key, props: megaMenuProps(items) });
+  return Control(h, { key, props: { ...megaMenuProps(items), label: options.label } });
 }

@@ -31,6 +31,7 @@ const Control = Html.component({
     timeout: Schema.Number,
     disabled: Schema.Boolean,
     label: Schema.String,
+    copiedLabel: Schema.String,
     variant: Schema.Literals(['bordered', 'inline', 'plain']),
     writeText: ClipboardWriter,
     className: Schema.optional(Schema.String),
@@ -58,7 +59,7 @@ const Control = Html.component({
     let button = h.button
       .disabled(h.props.disabled)
       .attr('type', 'button')
-      .attr('aria-label', model.copied ? 'Copied' : h.props.label)
+      .attr('aria-label', model.copied ? h.props.copiedLabel : h.props.label)
       .class(stylex.props(variantStyles[h.props.variant]).className, h.props.className)
       .on('click', CopyMessage.Pressed());
     for (const [name, value] of Object.entries(h.props.attrs)) {
@@ -71,7 +72,7 @@ const Control = Html.component({
           icon,
           h.span
             .class(stylex.props(a11y.hidden).className)
-            .children(model.copied ? 'Copied' : 'Copy to clipboard'),
+            .children(model.copied ? h.props.copiedLabel : h.props.label),
         );
   },
 });
@@ -83,6 +84,7 @@ export const CopyButton = <M>(h: Html.H<M>, options: CopyButtonOptions<M>) =>
       timeout: options.timeout ?? 2000,
       disabled: options.disabled ?? false,
       label: options.label ?? 'Copy to clipboard',
+      copiedLabel: options.labels?.copied ?? 'Copied',
       variant: options.variant ?? 'bordered',
       writeText: options.writeText ?? writeWebClipboard,
       attrs: options.attrs ?? {},

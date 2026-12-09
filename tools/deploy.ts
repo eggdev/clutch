@@ -7,12 +7,15 @@ import { lock, stateDir } from '@tools/deploy-lock';
 import { defaultBranch, must } from '@tools/github/github';
 import { ask } from '@tools/github/needs-owner';
 import type { Result, Run as GitHubRun } from '@tools/github/stack';
+import { deployTarget } from '@tools/sprig/deploy-target';
 import { parse } from 'yaml';
 
 /**
- * Deploys or verifies the tip of `origin/main` from this machine. `deploy:` in
+ * Deploys or verifies the tip of `origin/main` from this machine, or, with
+ * Sprig on, the tip of its verified branch. `deploy:` in
  * clutch.yaml names `command`, `url`, and optional `revision`, `waitSeconds`,
- * and `verify`. Refuses older commits, locks per repo, runs in a detached
+ * and `verify`. With no commit named, it takes the verified tip when Sprig is
+ * on, and otherwise the tip of `origin/main`. Refuses older commits, locks per repo, runs in a detached
  * worktree, posts the `deploy` commit status, and asks the owner on failure.
  * `verify` skips `command` and requires `revision`. `check` fails past kickoff
  * with a shippable app and no `deploy:`.
@@ -251,10 +254,10 @@ async function shipAndProve(
   return 0;
 }
 
-/** The `deploy:` that the clutch.yaml of `commit` names, or null. */
-async function deployAt(run: Run, root: string, commit: string) {
+/** The text of the clutch.yaml of `commit`, or null. */
+async function clutchYamlAt(run: Run, root: string, commit: string) {
   const file = await run(['git', '-C', root, 'show', `${commit}:clutch.yaml`]);
-  return file.ok ? ((parse(file.out) as { deploy?: Deploy } | null)?.deploy ?? null) : null;
+  return file.ok ? file.out : null;
 }
 
 /** Fetches `origin/<default>` and runs `shipAndProve` in a detached worktree at its tip. */
@@ -291,7 +294,9 @@ async function runTip(
       `+refs/heads/${branch}:${main}`,
     ]);
     const tip = await must(run, ['git', '-C', root, 'rev-parse', '--verify', `${main}^{commit}`]);
-    const config = await deployAt(run, root, tip);
+    const yaml = await clutchYamlAt(run, root, tip);
+    const config =
+      yaml === null ? null : ((parse(yaml) as { deploy?: Deploy } | null)?.deploy ?? null);
     if (!config) {
       log('clutch.yaml names no `deploy:`. Nothing deployed.');
       return 0;
@@ -302,15 +307,18 @@ async function runTip(
       );
       return 1;
     }
-    const commit =
-      sha === undefined
-        ? tip
-        : await must(run, ['git', '-C', root, 'rev-parse', '--verify', `${sha}^{commit}`]);
-    if (commit !== tip) {
-      log(
-        `${sha} is not the tip of origin/${branch} (${tip.slice(0, 7)}), so it is not deployed: it would roll back newer work. Deploy the tip with \`bun tools/deploy.ts deploy\`.`,
-      );
+    const target = await deployTarget(run, { root, yaml, branch, tip, sha });
+    if ('refusal' in target) {
+      log(target.refusal);
       return 1;
+    }
+    const { commit } = target;
+    // The shipped commit names how it ships: an unverified tip cannot change it.
+    const own = commit === tip ? yaml : await clutchYamlAt(run, root, commit);
+    const shipped = own && (parse(own) as { deploy?: Deploy } | null)?.deploy;
+    if (!shipped) {
+      log(`clutch.yaml at ${commit.slice(0, 7)} names no \`deploy:\`. Nothing deployed.`);
+      return 0;
     }
     // Exactly the commit: no uncommitted change of the checkout ships.
     await must(run, ['git', '-C', root, 'worktree', 'add', '--quiet', '--detach', dir, commit]);
@@ -323,7 +331,7 @@ async function runTip(
       );
     }
     return await shipAndProve(run, {
-      config,
+      config: shipped,
       dir,
       repo,
       sha: commit,

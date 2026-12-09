@@ -4,7 +4,12 @@ import type {
   OverlaySide,
 } from '@repo/design-system/ui/disclosure-options';
 import type { SurfacePartOptions } from '@repo/design-system/ui/options';
-import { overlayEvent, overlayMessage, overlaySpec } from '@repo/design-system/ui/overlay-state';
+import {
+  overlayDismissals,
+  overlayEvent,
+  overlayMessage,
+  overlaySpec,
+} from '@repo/design-system/ui/overlay-state';
 import type { OverlayKind } from '@repo/design-system/ui/overlay-state';
 import { button } from '@repo/design-system/ui/styles/button';
 import { overlay } from '@repo/design-system/ui/styles/overlay';
@@ -28,13 +33,17 @@ const Control = Html.component(overlaySpec).make({
     p.child(KitDialog, {
       props: {
         open: p.props.open ?? model.open,
-        modal: p.props.modal ?? true,
-        disablePointerDismissal: p.props.kind === 'alert',
+        modal: p.props.container === 'parent' ? false : (p.props.modal ?? true),
+        disablePointerDismissal: p.props.kind === 'alert' || p.props.dismissible === false,
         forceRenderBackdrop: true,
+        topLayer: p.props.container !== 'parent',
       },
       onEmit: {
         RequestedOpen: () => overlayMessage.SetOpen({ open: true }),
-        RequestedClose: () => overlayMessage.SetOpen({ open: false }),
+        RequestedClose: ({ reason }) =>
+          p.props.dismissible === false && overlayDismissals.has(reason)
+            ? undefined
+            : overlayMessage.SetOpen({ open: false }),
         Settled: () => {
           /* Open state already changed on the request. */
         },
@@ -60,7 +69,10 @@ export function renderOverlay<M, R>(
     defaultOpen: options.defaultOpen,
     kind,
     modal: options.modal,
+    container: options.container,
+    dismissible: options.dismissible,
   };
+  const inParent = options.container === 'parent';
   return Control(h, {
     key: options.key,
     props,
@@ -111,6 +123,8 @@ export function renderOverlay<M, R>(
                   overlaySelection.panel,
                   sheet && overlay.side,
                   sheet && overlay[side],
+                  sheet && o.size === 'sm' && overlay.sideSm,
+                  sheet && o.size === 'lg' && overlay.sideLg,
                 ).className,
                 o.className,
               ),
@@ -120,17 +134,25 @@ export function renderOverlay<M, R>(
             .onMount(overlayFocus({ open: kit.open }));
           return popup.forward((node) =>
             portal.children(
-              kit.backdrop(h.div.class(stylex.props(overlay.backdrop).className)),
-              kit.viewport(h.div.class(stylex.props(overlay.viewport).className)).children(
-                node.children(
-                  close &&
-                    kit
-                      .close(h.button)
-                      .attrs({ type: 'button', 'aria-label': 'Close' })
-                      .class(stylex.props(overlay.close).className)
-                      .children(Icon(h, { icon: X, size: 16 })),
-                ),
+              kit.backdrop(
+                h.div.class(stylex.props(overlay.backdrop, inParent && overlay.inParent).className),
               ),
+              kit
+                .viewport(
+                  h.div.class(
+                    stylex.props(overlay.viewport, inParent && overlay.inParent).className,
+                  ),
+                )
+                .children(
+                  node.children(
+                    close &&
+                      kit
+                        .close(h.button)
+                        .attrs({ type: 'button', 'aria-label': 'Close' })
+                        .class(stylex.props(overlay.close).className)
+                        .children(Icon(h, { icon: X, size: 16 })),
+                  ),
+                ),
             ),
           );
         },

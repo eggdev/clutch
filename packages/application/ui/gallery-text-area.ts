@@ -8,6 +8,8 @@ export const textAreaSampleCopy = {
   placeholder: 'Thanks for writing in. ',
   empty: 'Write a reply before you send it.',
   send: 'Send reply',
+  envLabel: 'Environment variables',
+  env: 'DATABASE_URL=postgres://localhost/app\nAPI_KEY=sk_test_51H8',
   noteLabel: 'Internal note',
   note: 'Refund approved by finance on Monday.',
   maxLength: 280,

@@ -66,10 +66,10 @@ const tightenLabel = 'risk-tighten';
 
 type RiskFile = { path: string; tier: string; pattern?: string };
 
-/** The body of the issue that proposes to tighten the path of an auto-merged PR that was reverted. */
-function tightenBody(pr: string, url: string, files: Array<RiskFile>) {
+/** The body of the issue that proposes to tighten the path of a reverted change. */
+function tightenBody(lead: string, files: Array<RiskFile>) {
   return [
-    `Auto-merge merged #${pr}, and it was reverted in ${url}. Its files and their risk tiers:`,
+    `${lead} Its files and their risk tiers:`,
     '',
     ...files.map((file) => `- \`${file.path}\`: ${file.tier} (${file.pattern ?? 'unmatched'})`),
     '',
@@ -79,10 +79,22 @@ function tightenBody(pr: string, url: string, files: Array<RiskFile>) {
   ].join('\n');
 }
 
-async function fileTightenIssue(
-  run: Run,
-  { pr, sha, url }: { pr: string; sha: string; url: string },
-) {
+/** A change that was reverted, for its `risk-tighten` issue. */
+export type Reverted = {
+  /** The commit that landed the change. The issue lists the files that it changed. */
+  sha: string;
+  /** The issue's title. */
+  title: string;
+  /** The issue's first sentence: what landed the change, and where it was reverted. */
+  lead: string;
+};
+
+/**
+ * Files the `risk-tighten` issue of a reverted change: its files and their
+ * risk tiers, with the proposal to tighten the path that broke. Returns the
+ * issue's link. `pr revert` and the Sprig promoter file it.
+ */
+export async function fileTightenIssue(run: Run, { sha, title, lead }: Reverted) {
   const risk = JSON.parse(
     await must(run, [
       'bun',
@@ -101,11 +113,11 @@ async function fileTightenIssue(
     'issue',
     'create',
     '--title',
-    `Tighten risk? #${pr} was reverted after auto-merge`,
+    title,
     '--label',
     tightenLabel,
     '--body',
-    tightenBody(pr, url, risk.files ?? []),
+    tightenBody(lead, risk.files ?? []),
   ]);
 }
 
@@ -221,7 +233,11 @@ async function revertIn(
   ]);
   log(`Opened ${url}.`);
   if (!drill && (await autoMerged(run, repo, pr))) {
-    const issue = await fileTightenIssue(run, { pr, sha, url });
+    const issue = await fileTightenIssue(run, {
+      sha,
+      title: `Tighten risk? #${pr} was reverted after auto-merge`,
+      lead: `Auto-merge merged #${pr}, and it was reverted in ${url}.`,
+    });
     log(`Auto-merge merged #${pr}. Filed ${issue} to tighten its path.`);
   }
   return { code: 0, url };

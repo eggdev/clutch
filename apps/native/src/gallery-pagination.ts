@@ -57,6 +57,13 @@ const Demo = Native.component({ ...paginationGallerySpec, reads: nativeThemeRead
         ),
       ),
       h.text.style(pagination(h.reads.theme).summary.text).children(`Page ${page} of 5`),
+      Pagination(h, { key: 'whole', count: 5, page, onPageChange: go }),
+      Pagination(h, {
+        key: 'results',
+        count: 24,
+        defaultPage: 12,
+        labels: { nav: 'Results pages' },
+      }),
     ),
 });
 export function galleryPagination<M>(h: ThemedH<M>) {

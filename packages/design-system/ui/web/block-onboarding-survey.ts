@@ -203,7 +203,7 @@ const Control = Html.component(blockOnboardingSurveySpec).make({
               .key('skip')
               .children('Skip'),
             Button(h, {
-              variant: 'default',
+              variant: 'primary',
               disabled: picked < 0,
               onPress: Message.Continued(),
             })
@@ -221,7 +221,7 @@ const Control = Html.component(blockOnboardingSurveySpec).make({
             .class(css(web.openingNote))
             .children(model.opening ? 'Opening your workspace.' : ''),
           Button(h, {
-            variant: 'default',
+            variant: 'primary',
             disabled: model.opening,
             onPress: Message.Opened(),
           })

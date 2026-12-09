@@ -17,6 +17,8 @@ export const inlineEditSpec = {
   props: Schema.Struct({
     value: Schema.String,
     placeholder: Schema.String,
+    confirmLabel: Schema.String,
+    cancelLabel: Schema.String,
     disabled: Schema.Boolean,
     className: Schema.optional(Schema.String),
     inputClassName: Schema.optional(Schema.String),

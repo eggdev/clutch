@@ -86,9 +86,9 @@ It takes two shapes:
 
 - **Props:** `open`, `title`, `description`, `onClose`, `closeLabel` (default "Close"), `confirmLabel`, `onConfirm`, `destructive`, `content`, `size`, `dismissible`, `initialFocus`, `pending` and `footer`. The confirm button is `primary`, or `destructive` when `destructive: true`. It stays open until the model sets `open: false`.
   - `size`: `sm` for a confirmation, `md` (the default), or `lg` for a form.
-  - `dismissible: false`: Escape, a press on the backdrop and Android's back request no longer close it. Use it when the dialog holds unsaved input.
+  - `dismissible: false`: Escape, a press on the backdrop and Android's back request do not close it. Use it when the dialog holds unsaved input.
   - `initialFocus: 'close'`: focuses Close first, for a confirm the user should not hit by reflex.
-  - `pending`: the confirm button shows a spinner and takes no press while a write waits for the server, and nothing else closes the dialog until the answer comes.
+  - `pending`: the confirm button shows a spinner and takes no press while a write waits for the server. Nothing else closes the dialog until the answer comes.
   - `footer`: replaces the Close and confirm row with actions of your own.
 - **Parts:** `open`, `onOpenChange`, `modal` (default `true`), `view`. The parts are `trigger`, `content`, `title`, `description`, `close`, `cancel` and `action`. `action` closes at once.
 
@@ -118,7 +118,8 @@ Dialog(h, {
 
 ## Sheet and Drawer
 
-- **Sheet:** a side panel. Pass the side to `content({ side })`: `right` (the default), `left`, `top` or `bottom`. Use `right`. It shows a close button unless `showCloseButton: false`.
+- **Sheet:** a side panel. Pass the side to `content({ side })`: `right` (the default), `left`, `top` or `bottom`. Use `right`. A left or right sheet takes `content({ size })`: `sm` (20rem), `md` (24rem, the default) or `lg` (32rem), never past 75% of the screen. It shows a close button unless `showCloseButton: false`.
+- **Every overlay** (Sheet, Dialog parts, AlertDialog and Drawer) takes `container` and `dismissible`. `container: 'parent'` draws it over the nearest positioned parent only, as a side panel of one pane. The rest of the screen stays usable. `viewport` (the default) covers the screen. `dismissible: false` leaves only its own buttons: Escape, a press outside and Android's back do not close it.
 - **Drawer:** a panel dragged from an edge, with a grip and no close button. `direction` is `bottom` (the default), `top`, `left` or `right`. Use `bottom`, on a phone only.
 
 ```ts

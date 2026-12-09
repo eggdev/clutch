@@ -18,14 +18,14 @@ A board of columns of cards. The caller owns the columns and stores each move.
 
 - `label` is required and names the board for a screen reader, such as the project it tracks.
 - `columns` holds `{ id, title, items, disabled? }`. `getItemId`, `getItemLabel` and `renderItem` read each card. `getItemLabel` is the card's spoken name.
-- `onMove(move, columns)` reports one move: `move` names the card, its column and index before and after, and `columns` is the board with the move applied. Store `columns`, or send `move` to the server.
+- `onMove(move, columns)` reports one move: `move` names the card, its column and index before and after, and `columns` is the board with the move applied. Store `columns`, or send `move` to the server. A card moved from the keyboard reports one move, on the drop.
 - Without `onMove` the board is read-only: no grip, no move buttons, and cards stay focusable for reading.
 - `status: 'loading'` draws skeleton columns. `status: 'error'` shows `errorMessage` with Retry when `onRetry` is passed.
 - `pending` lists the ids of cards whose move waits for the server. Each shows a Saving spinner and cannot move again until the answer arrives.
 - `labels` holds the generic words, in English by default: the empty column, Retry, the keyboard hint and the screen-reader announcements.
 - `disabled` locks the whole board. A column's `disabled` locks only that column.
 
-Cards drag with a pointer. From the keyboard, the arrow keys walk the cards, Space or Enter picks one up, the arrow keys move it, Space or Enter drops it and Escape puts it back.
+Cards drag with a pointer. From the keyboard, the arrow keys walk the cards, and Space or Enter picks one up. Then the arrow keys move it, Space or Enter drops it and Escape puts it back.
 Each card also has buttons that move it one column left or right. On a phone they are the main way to move a card.
 
 ```ts

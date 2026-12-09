@@ -71,6 +71,7 @@ Use it only where the row names the field: an inline title edit, or a quick-add 
 It takes `label`, `value`, `onUpdate`, `placeholder` (an example only, never the label), `description`, `error`, `required`, `optional`, `rows` (default `4`), `maxLength`, `showCount`, `locale` and `autoFocus`.
 `onSubmit` fires on the chord that `submitShortcut` passes from the app's shortcut registry on web, and on the return key on native only with `returnKeySends`.
 `hideLabel` keeps the label as the accessible name only. Use it for a composer whose purpose the screen already shows, such as a reply box under its conversation. A form field keeps its visible label.
+`mono` draws code, such as an `.env` file or a JSON payload, in the mono face, with no spell check, autocorrect or capitals.
 `Textarea` is the bare element that `TextArea` wraps. Product code never uses it.
 
 ## InputOTP
@@ -81,9 +82,9 @@ It takes `label`, `value`, `onUpdate`, `placeholder` (an example only, never the
 
 ## Select, RadioGroup and ToggleGroup
 
-- **Select:** a custom listbox. Use the props shape: `label`, `open`, `value`, `options`, `placeholder`, `onOpenChange` and `onSelect`. It draws its own visible label, so never wrap it in `Field`. The parts shape, with `items` and `view`, is for a trigger inside a toolbar.
+- **Select:** a custom listbox. Use the props shape: `label`, `options`, `value`, `onSelect`, and optionally `open` and `onOpenChange`. Without `value` and `open`, it keeps its own choice (from `defaultValue`) and open state. Each option takes a `hint`, a short muted note. `emptyLabel` is the row an empty list shows, and `placeholder` defaults to "Select an option", never the label. It draws its own visible `<label>`, tied to the trigger, so never wrap it in `Field`. The parts shape, with `items` and `view`, is for a trigger inside a toolbar.
 - **NativeSelect:** the OS `<select>`. Use it only where the OS picker matters, such as a long country list on a phone.
-- **Combobox:** never in product code. It has no `value` or `onChange`, so the screen cannot read the pick.
+- **Combobox:** a pick from a long list with a search box, when typing finds the option faster than scrolling. It takes a required `label`, `value` or `defaultValue`, `onChange`, `error`, `disabled` and `labels.cancel`. It draws its own visible label and error, as Select does, so never wrap it in `Field`. For six to about fifteen options, use `Select`.
 - **RadioGroup:** `variant` is `dot` (the default) or `card`. A `dot` item has no visible text, so draw each label beside it. Use `card` for options that need a description, such as plans.
 - **ToggleGroup:** pass `variant: 'pill'` for filter chips, or `variant: 'toolbar'` for icon toggles. Give it `attrs: { 'aria-label': ... }`.
   Never pass `variant: 'default'`, `variant: 'outline'` or `size`. The union accepts them, but the code ignores them, so they change nothing.
@@ -138,11 +139,11 @@ Switch(h, {
 
 ## Duplicates
 
-| Use           | Not in product code                       | Why                                                      |
-| ------------- | ----------------------------------------- | -------------------------------------------------------- |
-| `Field`       | `Form`                                    | `Form` is a separate render-prop form that skips `Field` |
-| `TextArea`    | `Textarea`                                | `Textarea` is the bare element `TextArea` wraps          |
-| `Select`      | `Combobox`, `IxDropdown`, `GooeyDropdown` | No readable value, or gallery studies                    |
-| `ToggleGroup` | `IxSegmentedControl`, `Toggle`            | A gallery study, and a single pressed button             |
-| `InputOTP`    | `IxOtpInput`                              | Template inventory, outside the system                   |
-| `TagInput`    | `IxTagInput`                              | A gallery study with a counter and hint                  |
+| Use           | Not in product code            | Why                                                      |
+| ------------- | ------------------------------ | -------------------------------------------------------- |
+| `Field`       | `Form`                         | `Form` is a separate render-prop form that skips `Field` |
+| `TextArea`    | `Textarea`                     | `Textarea` is the bare element `TextArea` wraps          |
+| `Select`      | `IxDropdown`, `GooeyDropdown`  | Gallery studies                                          |
+| `ToggleGroup` | `IxSegmentedControl`, `Toggle` | A gallery study, and a single pressed button             |
+| `InputOTP`    | `IxOtpInput`                   | Template inventory, outside the system                   |
+| `TagInput`    | `IxTagInput`                   | A gallery study with a counter and hint                  |

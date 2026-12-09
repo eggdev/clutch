@@ -206,7 +206,7 @@ export type MenuSheetOptions<M> = {
   readonly nodes: ReadonlyArray<MenuNode<M>>;
   readonly label: string;
   readonly trigger: 'button' | 'area' | 'bar';
-  readonly variant?: 'default' | 'outline' | 'secondary' | 'ghost' | undefined;
+  readonly variant?: 'primary' | 'outline' | 'secondary' | 'ghost' | undefined;
   readonly open?: boolean | undefined;
   readonly defaultOpen?: boolean | undefined;
   readonly disabled?: boolean | undefined;

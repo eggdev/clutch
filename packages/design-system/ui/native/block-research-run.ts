@@ -353,7 +353,7 @@ const Control = Native.component({ ...blockResearchRunSpec, reads: nativeThemeRe
                 .on('submit', () => Message.Submitted()),
             ),
             Button(h, {
-              variant: running ? 'outline' : 'default',
+              variant: running ? 'outline' : 'primary',
               size: 'icon',
               label: running ? 'Stop the research' : 'Send the question',
               disabled: !running && !hasDraft,

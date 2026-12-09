@@ -8,6 +8,7 @@ import {
   isDrill,
   isRevert,
   mainRedMinutes,
+  sprigCounts,
 } from '@/metrics/compute';
 import { factoryMetrics, withAgentReview } from '@/metrics/factory';
 import type { FactoryMetrics } from '@/metrics/factory';
@@ -38,6 +39,8 @@ type Options = {
   sizeExclude?: Array<string>;
   /** The login whose reactions grade the dry-run verdicts. See `verdictOwner`. */
   owner?: string | null;
+  /** The Sprig promoter's verified branch. See docs/contributing/operations/sprig.md. */
+  verified?: string;
 };
 
 /** Each field that the report leaves null, and why. */
@@ -107,6 +110,7 @@ export async function metricsReport(options: Options) {
 
   let mainRed: { branch: string; requiredChecks: Array<string>; minutes: number } | null = null;
   let revertCommits: number | null = null;
+  let sprig: { landings: number; reverts: number; verifiedLagMinutes: number | null } | null = null;
   // A drill's revert commit is a rehearsal, so it is not counted as a revert on main.
   const drillCommits = new Set(pulls.filter(isDrill).map((pull) => pull.mergeSha));
   try {
@@ -115,6 +119,13 @@ export async function metricsReport(options: Options) {
     revertCommits = commits.filter(
       (commit) => isRevert(commit.message) && !drillCommits.has(commit.sha),
     ).length;
+    // The commit before the window comes with an empty message, so it counts for nothing.
+    sprig = {
+      ...sprigCounts(commits),
+      verifiedLagMinutes: await optional('sprigLag', () =>
+        reader.verifiedLag(branch.name, options.verified ?? 'verified', now),
+      ),
+    };
     if (branch.required.length === 0) {
       unavailable['mainRed'] = `${branch.name} requires no status checks.`;
     } else {
@@ -127,6 +138,7 @@ export async function metricsReport(options: Options) {
   } catch (error) {
     unavailable['mainRed'] = reason(error);
     unavailable['revertCommits'] = reason(error);
+    unavailable['sprig'] = reason(error);
   }
 
   const ci = await optional('ci', async () =>
@@ -177,6 +189,7 @@ export async function metricsReport(options: Options) {
       drills: drillPulls,
     },
     mainRed,
+    sprig,
     ci,
     issuesDone,
     prSize: prSize(pulls, options.sizeExclude ?? []),
@@ -265,6 +278,12 @@ export function renderMetrics(report: MetricsReport) {
     [
       'Reverts',
       `${report.reverts.pulls} PRs (${percent(report.reverts.rate)}), ${show(report.reverts.commits)} commits on main${drills}`,
+    ],
+    [
+      'Sprig',
+      report.sprig
+        ? `${report.sprig.landings} landings, ${report.sprig.reverts} reverts, verified ${report.sprig.verifiedLagMinutes === null ? 'n/a' : `${report.sprig.verifiedLagMinutes} min`} behind`
+        : 'n/a',
     ],
     [
       'Agent share',

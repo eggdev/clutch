@@ -6,19 +6,25 @@ import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { CircleAlert } from 'lucide';
 
 type Control<M> = ReturnType<ThemedH<M>['input']['attr']>;
-export function Field<M>(h: ThemedH<M>, options: FieldOptions<Control<M>>) {
-  const { label, htmlFor, description, error, required, optional, disabled, count, children } =
-    options;
-  const id = htmlFor ?? h.id('field', label);
-  const style = field(h.reads.theme);
-  const hint = [
-    required && 'Required',
-    !required && optional && 'Optional',
+
+/** What native reads after the label: required or optional, then the error or the description. */
+function fieldHint<C>(options: FieldOptions<C>) {
+  const { required, optional, error, description, count, labels } = options;
+  return [
+    required && (labels?.required ?? 'Required'),
+    !required && optional && (labels?.optionalHint ?? 'Optional'),
     error ?? description,
     count,
   ]
     .filter(Boolean)
     .join('. ');
+}
+export function Field<M>(h: ThemedH<M>, options: FieldOptions<Control<M>>) {
+  const { label, htmlFor, description, error, required, optional, disabled, count, children } =
+    options;
+  const id = htmlFor ?? h.id('field', label);
+  const style = field(h.reads.theme);
+  const hint = fieldHint(options);
   const note = error
     ? h.view.style(style.errorRow.view).children(
         Icon(h, { icon: CircleAlert, size: 12, color: h.reads.theme.errorFg }),
@@ -40,7 +46,8 @@ export function Field<M>(h: ThemedH<M>, options: FieldOptions<Control<M>>) {
               .prop('accessibilityElementsHidden', true)
               .style({ ...style.label.text, ...style.error.text })
               .children('*')
-          : optional && h.text.style(style.optional.text).children('(optional)'),
+          : optional &&
+              h.text.style(style.optional.text).children(options.labels?.optional ?? '(optional)'),
       ),
     control
       .prop('nativeID', id)

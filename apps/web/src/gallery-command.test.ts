@@ -136,7 +136,7 @@ test('web command search filters suggestions, clears and shows its empty state',
     Effect.scoped(
       Effect.gen(function* () {
         const play = yield* HtmlPlay.make(Searches, {});
-        const box = HtmlLocator.role('textbox', { name: 'Search flavors' });
+        const box = HtmlLocator.role('textbox', { name: 'Search planning tasks' });
         expect(play.root.text()).toContain('Forecast summer demand');
         yield* play.type(box, 'cold');
         expect(play.root.text()).toContain('Check cold-chain status');

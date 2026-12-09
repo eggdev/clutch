@@ -25,7 +25,7 @@ import {
   blockWebhookTester,
   blockWebhookTesterNative,
 } from '@repo/design-system/ui/native/styles/block-webhook-tester';
-import { Textarea } from '@repo/design-system/ui/native/textarea';
+import { TextArea } from '@repo/design-system/ui/native/text-area';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { CircleCheck, Eye, EyeOff, LoaderCircle, PenLine, Send, TriangleAlert } from 'lucide';
@@ -217,13 +217,13 @@ const Control = Native.component({ ...blockWebhookTesterSpec, reads: nativeTheme
           ),
         ),
         h.view.style(s.editorSection.view).children(
-          Textarea(h)
-            .prop('accessibilityLabel', 'Test payload, JSON')
-            .style({ ...s.textarea.text, minHeight: 200 })
-            .value(model.text)
-            .on('input', ({ value }: { readonly value: string }) =>
-              Message.TypedPayload({ value }),
-            ),
+          TextArea(h, {
+            label: 'Test payload, JSON',
+            hideLabel: true,
+            rows: 10,
+            value: model.text,
+            onUpdate: (value) => Message.TypedPayload({ value }),
+          }),
           h.view.style(s.statusBar.view).children(
             h.view.style(s.statusRow.view).children(
               Icon(h, {
