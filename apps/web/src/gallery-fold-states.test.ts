@@ -139,11 +139,36 @@ const IconLoading = page('IconLoadingTest', (h) =>
   ),
 );
 
-test('an icon-only button speaks its loading label as its name and draws no text', () =>
+test('an icon-only button speaks its loading label as its name and out of sight', () =>
   run(
     Effect.gen(function* () {
       const play = yield* HtmlPlay.make(IconLoading, {});
       const upload = play.root.get(button('Uploading…'));
-      expect(Locator.textOf(upload)).not.toContain('Uploading…');
+      // The live region holds the label in a hidden box, so the icon stays centred.
+      const live = Locator.all(upload, Locator.attr('aria-live', 'polite'));
+      expect(live.map((node) => Locator.textOf(node))).toEqual(['Uploading…']);
+      expect(live[0]?.attrs?.['class']).toBeDefined();
+    }),
+  ));
+
+const LinkSaved = page('LinkSavedTest', (h) =>
+  h.div.children(
+    Button(h, {
+      element: h.a.attr('href', 'https://example.com/report'),
+      label: 'Publish',
+      status: 'success',
+      successLabel: 'Published',
+    }),
+  ),
+);
+
+test('a link button keeps its focus when it shows a success', () =>
+  run(
+    Effect.gen(function* () {
+      const play = yield* HtmlPlay.make(LinkSaved, {});
+      const link = Locator.all(play.root.container, Locator.attr('aria-disabled', 'true'));
+      expect(
+        link.map((node) => [node.tag, node.attrs?.['tabindex'], node.attrs?.['href']]),
+      ).toEqual([['a', '0', undefined]]);
     }),
   ));

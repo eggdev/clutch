@@ -3,6 +3,7 @@ import { buttonParts } from '@repo/design-system/ui/options';
 import type { ButtonOptions } from '@repo/design-system/ui/options';
 import { button } from '@repo/design-system/ui/styles/button';
 import { Icon } from '@repo/design-system/ui/web/icon';
+import { a11y } from '@repo/design-system/ui/web/internal/visually-hidden';
 import { Spinner } from '@repo/design-system/ui/web/spinner';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
@@ -50,7 +51,8 @@ function target<M>(
     return element.attrs({ 'aria-disabled': 'true', tabindex: '-1', href: undefined });
   }
   if (resting) {
-    return element.attrs({ 'aria-disabled': 'true', href: undefined });
+    // An anchor without href leaves the tab order, so it keeps focus as the <button> path does.
+    return element.attrs({ 'aria-disabled': 'true', tabindex: '0', href: undefined });
   }
   return onPress === undefined ? element : element.on('click', onPress);
 }
@@ -81,9 +83,13 @@ export function Button<M>(h: Html.H<M>, options: ButtonOptions<M, Link<M>> = {})
   const tinted = drawn && failed ? drawn.class(stylex.props(button.errorIcon).className) : drawn;
   const lead =
     face.lead === 'spinner' ? Spinner(h, { size: 'sm' }).attr('aria-hidden', 'true') : tinted;
-  // A label that changes with the state is spoken where it changes.
-  return styled.children(
-    lead,
-    face.live ? h.span.attr('aria-live', 'polite').children(shown) : shown,
-  );
+  // A label that changes with the state is spoken where it changes. An icon-only button draws
+  // no label, so its live region holds it out of sight and leaves the icon centred.
+  const live =
+    face.live &&
+    h.span
+      .attr('aria-live', 'polite')
+      .class(shown === undefined ? stylex.props(a11y.hidden).className : undefined)
+      .children(shown ?? face.label);
+  return styled.children(lead, live || shown);
 }
