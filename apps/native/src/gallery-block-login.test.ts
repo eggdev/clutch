@@ -2,6 +2,7 @@ import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
 import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
+import { TestClock } from 'effect/testing';
 import { Locator, Play, TestHost } from 'effect/ui/testing';
 import { expect, test } from 'vitest';
 
@@ -41,27 +42,47 @@ const input = (placeholder: string) =>
       .filter((n) => n.props?.['placeholder'] === placeholder)
       .slice(0, 1),
   );
+const otp = Locator.make('otp', (root) =>
+  Locator.elements(root)
+    .filter((n) => n.tag === 'input' && n.props?.['maxLength'] === 6)
+    .slice(0, 1),
+);
+const wait = (ms: number) =>
+  Effect.gen(function* () {
+    yield* TestClock.adjust(`${ms} millis`);
+    yield* TestHost.settle;
+  });
 
-test('native login checks the address on the device and shows each layout', async () => {
+test('native login sends a code, counts the resend wait down and signs in', async () => {
   await Effect.runPromise(
     Effect.gen(function* () {
       const play = yield* Play.make(Root, {});
       expect(play.root.text()).toContain('Welcome back');
-      expect(play.root.text()).toContain(
-        'That email and password do not match. Check them and try again.',
-      );
-      expect(play.root.text()).toContain('Check your email');
-      expect(play.root.text()).toContain('Resend in 24 s');
       expect(play.root.text()).toContain('Create your account');
 
       yield* play.fire(labelled('Continue'), 'press');
       expect(play.root.text()).toContain('Enter your work email.');
-      yield* play.fire(input('name@example.com'), 'input', { value: 'ada@' });
+
+      yield* play.fire(input('name@example.com'), 'input', { value: 'ada@fernhill.org' });
       yield* play.fire(labelled('Continue'), 'press');
-      expect(play.root.text()).toContain('Add the @ and the domain');
+      yield* wait(600);
+      expect(play.root.text()).toContain('Check your email');
+      expect(play.root.text()).toContain('ada@fernhill.org');
+      expect(play.root.text()).toContain('Resend in 30 s');
+      yield* wait(1000);
+      expect(play.root.text()).toContain('Resend in 29 s');
+
+      yield* play.fire(otp, 'input', { value: '111111' });
+      yield* wait(600);
+      expect(play.root.text()).toContain('That code does not match.');
+
+      yield* play.fire(otp, 'input', { value: '' });
+      yield* play.fire(otp, 'input', { value: '204816' });
+      yield* wait(600);
+      expect(play.root.text()).toContain('You are signed in');
     }).pipe(
       Effect.scoped,
-      Effect.provide(Layer.mergeAll(TestHost.layer(), TestDevice.layer('ios'))),
+      Effect.provide(Layer.mergeAll(TestHost.layer(), TestClock.layer(), TestDevice.layer('ios'))),
     ),
   );
 });
