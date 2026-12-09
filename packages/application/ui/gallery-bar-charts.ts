@@ -66,7 +66,7 @@ const browsers = {
   colorKey: 'token',
 } satisfies Partial<BarExample>;
 
-export const barExamples: Record<BarExampleName, BarExample> = {
+const barExamples: Record<BarExampleName, BarExample> = {
   'chart-bar': { ...months, title: 'Bar Chart', series: [desktop] },
   'chart-bar-active': { ...browsers, title: 'Bar Chart - Active', selectedIndex: 2 },
   'chart-bar-horizontal': {
@@ -124,7 +124,7 @@ export const barExamples: Record<BarExampleName, BarExample> = {
 };
 
 /** The states page's caller: Retry answers the error with the data. */
-export const BarStatesMessage = UiSchema.TaggedEnum({ Retried: {} });
+const BarStatesMessage = UiSchema.TaggedEnum({ Retried: {} });
 export const barStatesSpec = {
   name: 'GalleryBarStates',
   model: Schema.Struct({ retried: Schema.Boolean }),
@@ -206,7 +206,7 @@ export const tooltipExamples: Record<(typeof tooltipChartNames)[number], BarExam
 };
 
 /** The interactive page's state: the chosen series and the hovered day, as a caller keeps them. */
-export const BarPickerMessage = UiSchema.TaggedEnum({
+const BarPickerMessage = UiSchema.TaggedEnum({
   Picked: { key: Schema.String },
   Hovered: { index: Schema.NullOr(Schema.Int) },
 });
