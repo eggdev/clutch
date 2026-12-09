@@ -10,6 +10,25 @@ const addsMajor = (patch = '') =>
     .some((line) => line.startsWith('+') && !line.startsWith('+++') && /:\s*major\b/u.test(line));
 
 /**
+ * The reasons that the changesets in `changed` make a change major: one for
+ * each changeset whose patch names a major bump. `majorChange` and a Sprig
+ * landing (tools/github/land.ts) read the same rule.
+ */
+export function majorChangesets(changed: ReadonlyArray<ChangedFile>) {
+  const reasons: Array<string> = [];
+  for (const file of changed) {
+    if (
+      file.filename.startsWith('.changeset/') &&
+      file.filename.endsWith('.md') &&
+      addsMajor(file.patch)
+    ) {
+      reasons.push(`the changeset ${file.filename} names a major bump`);
+    }
+  }
+  return reasons;
+}
+
+/**
  * Why pull request `pr` is a major change, or nothing. It is one when its title
  * has `!` before the colon, or when a changeset in its `changed` files names a
  * major bump. Each such changeset gives one reason. The owner signs off a major
@@ -23,18 +42,8 @@ export async function majorChange(
   changed: Array<ChangedFile>,
 ): Promise<Array<string>> {
   const title = await gh(run, 'api', `repos/${repo}/pulls/${pr}`, '--jq', '.title');
-  const reasons: Array<string> = [];
-  if (bumpOf(title) === 'major') {
-    reasons.push('its title has "!" before the colon');
-  }
-  for (const file of changed) {
-    if (
-      file.filename.startsWith('.changeset/') &&
-      file.filename.endsWith('.md') &&
-      addsMajor(file.patch)
-    ) {
-      reasons.push(`the changeset ${file.filename} names a major bump`);
-    }
-  }
-  return reasons;
+  return [
+    ...(bumpOf(title) === 'major' ? ['its title has "!" before the colon'] : []),
+    ...majorChangesets(changed),
+  ];
 }

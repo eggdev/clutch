@@ -31,6 +31,7 @@ test('the report reads only gh api GET routes and fills every field', async () =
     },
     reverts: { pulls: 1, commits: 1, rate: 0.5 },
     mainRed: { branch: 'main', requiredChecks: ['validate'], minutes: 75 },
+    sprig: { landings: 1, reverts: 1, verifiedLagMinutes: 30 },
     ci: { runs: 1, failureRate: 0 },
     issuesDone: 1,
     prSize: {
@@ -50,6 +51,7 @@ test('the report reads only gh api GET routes and fills every field', async () =
     'no human action 50%, under the 80% target; reverts 50%, over the 2% limit; main red 75 min; tighten #7',
   );
   expect(renderMetrics(report)).toContain('Main red');
+  expect(renderMetrics(report)).toContain('1 landings, 1 reverts, verified 30 min behind');
   expect(renderMetrics(report)).toContain('1 agreed, 0 disagreed, 1 unanswered of 2; streak 1');
 });
 

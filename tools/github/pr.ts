@@ -8,6 +8,7 @@ import { failures, renderFailures } from '@tools/github/failures';
 import { prFindings, renderFindings, unanswered } from '@tools/github/findings';
 import { duration, must, realClock, setBody } from '@tools/github/github';
 import type { Clock } from '@tools/github/github';
+import { land } from '@tools/github/land';
 import { merge } from '@tools/github/merge';
 import type { AfterMerge } from '@tools/github/merge';
 import { ask } from '@tools/github/needs-owner';
@@ -28,7 +29,8 @@ import { Option } from 'effect';
 /**
  * The pull request commands that every project uses. They open each PR ready
  * for review, keep stacked PRs in one linear chain of bases, and merge a stack
- * from the bottom up. See .agents/skills/deliver/references/pull-requests.md.
+ * from the bottom up. `land` merges a task branch straight into the default
+ * branch under Sprig. See .agents/skills/deliver/references/pull-requests.md.
  */
 export const usage = [
   'Usage: bun run pr doctor',
@@ -43,6 +45,7 @@ export const usage = [
   '       bun run pr sync <number | branch | issue or ticket id>',
   '       bun run pr ready <CL-id> <number>',
   '       bun run pr merge <number> [--owner] [--timeout 30m]',
+  '       bun run pr land [--issue CL-123] [--dry-run]',
   '       bun run pr revert <number>',
   '       bun run pr ask --title TEXT --body-file FILE',
 ].join('\n');
@@ -104,6 +107,8 @@ export async function runPr(
       sync: { type: 'string' },
       stuck: { type: 'string' },
       unverified: { type: 'string' },
+      issue: { type: 'string' },
+      'dry-run': { type: 'boolean' },
     },
   });
   if (values.help) {
@@ -219,6 +224,14 @@ export async function runPr(
         merge(run, argument(commandArgs, 0), clock, waits('30m'), {
           owner: values.owner === true,
           after,
+        }),
+    ],
+    land: [
+      0,
+      () =>
+        land(run, {
+          dryRun: values['dry-run'] === true,
+          ...(values.issue === undefined ? {} : { issue: values.issue }),
         }),
     ],
     revert: [1, (commandArgs) => revert(run, argument(commandArgs, 0))],

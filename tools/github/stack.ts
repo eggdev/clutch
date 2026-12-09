@@ -6,10 +6,11 @@ export type Result = { ok: boolean; out: string; err: string };
 /**
  * Runs a command. `inherit` shows its output as it runs, for a push that runs
  * the hooks. `env` adds variables, such as another `GH_TOKEN` for one call.
+ * `cwd` runs it in another folder than the repository root.
  */
 export type Run = (
   command: Array<string>,
-  options?: { inherit?: boolean; env?: Record<string, string> },
+  options?: { inherit?: boolean; env?: Record<string, string>; cwd?: string },
 ) => Promise<Result>;
 
 /** The `gh` version that `mise.toml` pins, such as `2.103.3`. */

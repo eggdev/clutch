@@ -5,6 +5,7 @@ import { defaultBranch, must } from '@tools/github/github';
 import type { Clock } from '@tools/github/github';
 import { requiredChecks } from '@tools/github/main-checks';
 import { reviewRefusal, visibleChangeGates } from '@tools/github/merge-gates';
+import { trunkSprig } from '@tools/github/sprig-config';
 import { mergeAtHead, ontoTrunk } from '@tools/github/stack';
 import type { Run } from '@tools/github/stack';
 import { waitForChecks } from '@tools/github/status';
@@ -311,7 +312,9 @@ async function ship(run: Run, after: AfterMerge, trunk: string) {
  * unlinks a linked GitHub stack, and after the merge points the next PR at
  * the default branch. See `mergeAtHead` in stack.ts.
  * After the merge it releases the default branch and deploys its tip,
- * through `after`, then reports local CI's latest result on the default
+ * through `after`, unless `sprig.land` of the default branch's clutch.yaml is
+ * on: then the Sprig promoter ships the default branch once it verifies it.
+ * Then it reports local CI's latest result on the default
  * branch, without waiting for it. It returns 1 when the release or the
  * deploy failed. A PR that is already merged is refused with what to run by
  * hand, so `merge` never releases or deploys outside its own merge. It runs
@@ -342,6 +345,8 @@ export async function merge(
     return 1;
   }
   await onTrunk(run, await defaultBranch(run));
+  // Read before the merge, so the PR cannot change how its own merge ships.
+  const sprig = await trunkSprig(run, await defaultBranch(run));
   const sha = await mergeOpen(run, number, pr, clock, timing, options);
   if (sha === heldCode) {
     return heldCode;
@@ -349,7 +354,14 @@ export async function merge(
   const trunk = await defaultBranch(run);
   await must(run, ['git', 'fetch', '--prune', 'origin']);
   console.log(`Merged #${number} as ${sha.slice(0, 7)}.`);
-  const shipped = await ship(run, options.after, trunk);
+  let shipped = 0;
+  if (sprig.land === 'off') {
+    shipped = await ship(run, options.after, trunk);
+  } else {
+    console.log(
+      `Sprig is on: the promoter verifies ${trunk}, moves \`${sprig.verified}\` to it, then releases and deploys it. This merge does not release or deploy.`,
+    );
+  }
   const repo = await must(run, [
     'gh',
     'repo',

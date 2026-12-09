@@ -25,7 +25,7 @@ A board of columns of cards. The caller owns the columns and stores each move.
 - `labels` holds the generic words, in English by default: the empty column, Retry, the keyboard hint and the screen-reader announcements.
 - `disabled` locks the whole board. A column's `disabled` locks only that column.
 
-Cards drag with a pointer. From the keyboard, the arrow keys walk the cards, and Space or Enter picks one up. The arrow keys then move it, Space or Enter drops it and Escape puts it back.
+Cards drag with a pointer. From the keyboard, the arrow keys walk the cards, and Space or Enter picks one up. Then the arrow keys move it, Space or Enter drops it and Escape puts it back.
 Each card also has buttons that move it one column left or right. On a phone they are the main way to move a card.
 
 ```ts
