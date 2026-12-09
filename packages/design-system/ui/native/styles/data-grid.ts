@@ -152,4 +152,13 @@ export const dataGrid = (t: NativePalette) =>
       view: {},
       text: { fontSize: nativeMetrics.textCaption, lineHeight: nativeMetrics.captionLineHeight },
     },
+    skeleton: {
+      view: {
+        width: '100%',
+        height: nativeMetrics.spacing * 5,
+        borderRadius: nativeMetrics.radiusControl,
+        backgroundColor: t.panelTint,
+      },
+      text: {},
+    },
   }) as const;

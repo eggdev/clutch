@@ -1017,7 +1017,7 @@
     "@repo/design-system/ui/native/data-grid": {
       "module": "packages/design-system/ui/data-grid",
       "host": "native",
-      "components": { "DataGrid": [] }
+      "components": { "DataGrid": [{ "prop": "status", "values": ["ready", "loading", "error"] }] }
     },
     "@repo/design-system/ui/native/data-range-picker": {
       "module": "packages/design-system/ui/data-range-picker",
@@ -1909,7 +1909,12 @@
     "@repo/design-system/ui/native/records-table": {
       "module": "packages/design-system/ui/records-table",
       "host": "native",
-      "components": { "RecordsTable": [] }
+      "components": {
+        "RecordsTable": [
+          { "prop": "filter", "values": ["strong", "weak", "veryweak", "none", "all"] },
+          { "prop": "status", "values": ["ready", "loading", "error"] }
+        ]
+      }
     },
     "@repo/design-system/ui/native/resizable": {
       "module": "packages/design-system/ui/resizable",
@@ -3436,7 +3441,7 @@
     "@repo/design-system/ui/web/data-grid": {
       "module": "packages/design-system/ui/data-grid",
       "host": "web",
-      "components": { "DataGrid": [] }
+      "components": { "DataGrid": [{ "prop": "status", "values": ["ready", "loading", "error"] }] }
     },
     "@repo/design-system/ui/web/data-range-picker": {
       "module": "packages/design-system/ui/data-range-picker",
@@ -4319,7 +4324,12 @@
     "@repo/design-system/ui/web/records-table": {
       "module": "packages/design-system/ui/records-table",
       "host": "web",
-      "components": { "RecordsTable": [] }
+      "components": {
+        "RecordsTable": [
+          { "prop": "filter", "values": ["strong", "weak", "veryweak", "none", "all"] },
+          { "prop": "status", "values": ["ready", "loading", "error"] }
+        ]
+      }
     },
     "@repo/design-system/ui/web/resizable": {
       "module": "packages/design-system/ui/resizable",
@@ -4843,11 +4853,14 @@
         "replaces": ["button"]
       }
     ],
+    "packages/design-system/ui/data-grid": [{ "component": "DataGrid", "instead": [] }],
     "packages/design-system/ui/input-otp": [{ "component": "InputOTP", "instead": [] }],
     "packages/design-system/ui/kanban": [{ "component": "Kanban", "instead": [] }],
+    "packages/design-system/ui/records-table": [{ "component": "RecordsTable", "instead": [] }],
     "packages/design-system/ui/skeleton": [
       { "component": "Skeleton", "instead": ["Button"], "allowedClasses": ["h-*", "size-*"] }
     ],
+    "packages/design-system/ui/table": [{ "component": "Table", "instead": [] }],
     "packages/design-system/ui/text-area": [
       {
         "component": "TextArea",

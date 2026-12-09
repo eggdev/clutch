@@ -805,9 +805,6 @@
     "packages/design-system/ui/web/cursor.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/cursor.meta.ts": 1 }
     },
-    "packages/design-system/ui/web/data-grid.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/data-grid.meta.ts": 1 }
-    },
     "packages/design-system/ui/web/data-range-picker.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/data-range-picker.meta.ts": 1 }
     },
@@ -4280,9 +4277,6 @@
     "packages/design-system/ui/web/recommendation-card.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/recommendation-card.meta.ts": 1 }
     },
-    "packages/design-system/ui/web/records-table.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/records-table.meta.ts": 1 }
-    },
     "packages/design-system/ui/web/resizable.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/resizable.meta.ts": 1 }
     },
@@ -4384,9 +4378,6 @@
     },
     "packages/design-system/ui/web/switch.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/switch.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/table.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/table.meta.ts": 1 }
     },
     "packages/design-system/ui/web/tabs-subtle.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/tabs-subtle.meta.ts": 1 }

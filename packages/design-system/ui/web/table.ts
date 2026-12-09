@@ -8,8 +8,10 @@ import * as stylex from '@stylexjs/stylex';
 import { View } from 'effect/ui';
 import type { Html } from 'effect/ui/html';
 
+/** A table: give it `label` as its accessible name, or a caption row. A wide table scrolls sideways. */
 export function Table<M>(h: Html.H<M>, options: SurfacePartOptions = {}) {
   return h.table
+    .attr('aria-label', options.label)
     .class(stylex.props(table.root).className, options.className)
     .forward((node) => h.div.class(stylex.props(table.wrap).className).children(node));
 }

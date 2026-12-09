@@ -183,6 +183,12 @@ export const dataGrid = stylex.create({
   pageDisabled: { opacity: 0.5, pointerEvents: 'none' },
   /** Keeps the label line height the caption tokens give elsewhere. */
   caption: { fontSize: text.caption, lineHeight: leading.caption },
+  skeleton: {
+    width: '100%',
+    height: space[5],
+    borderRadius: radius.control,
+    backgroundColor: color.panelTint,
+  },
 });
 
 /** @public */

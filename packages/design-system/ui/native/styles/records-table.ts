@@ -68,6 +68,10 @@ export const recordsTable = (t: NativePalette) =>
       },
       text: { color: t.fg, fontFamily: nativeMetrics.fontFamily },
     },
+    tags: {
+      view: { flexDirection: 'row', flexWrap: 'wrap', gap: nativeMetrics.spacing * 1 },
+      text: {},
+    },
     tag: {
       view: {
         paddingHorizontal: nativeMetrics.spacing * 2,
@@ -78,9 +82,22 @@ export const recordsTable = (t: NativePalette) =>
       text: { color: t.fgMuted },
     },
     muted: { view: {}, text: { color: t.fgMuted } },
+    center: { view: {}, text: { textAlign: 'center' } },
+    name: { view: {}, text: { fontWeight: '500', textAlign: 'left' } },
+    search: { view: { flexGrow: 1, minWidth: 0 }, text: {} },
+    skeleton: {
+      view: {
+        width: '100%',
+        height: nativeMetrics.spacing * 4,
+        borderRadius: nativeMetrics.radiusControl,
+        backgroundColor: t.panelTint,
+      },
+      text: {},
+    },
     strong: { view: {}, text: { color: t.successFg } },
     action: {
       view: {
+        minHeight: nativeMetrics.spacing * 9,
         paddingHorizontal: nativeMetrics.spacing * 3,
         paddingVertical: nativeMetrics.spacing * 2,
         borderRadius: nativeMetrics.spacing * 2,
