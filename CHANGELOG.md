@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.35.0 (2026-12-09)
+
+### Features
+
+- feat(design-system): take overridable labels for the generic words
+
 ## 2.34.0 (2026-12-09)
 
 ### Features
