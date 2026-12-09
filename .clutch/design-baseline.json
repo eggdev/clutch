@@ -535,9 +535,6 @@
         "packages/design-system/ui/block-selection-toolbar.meta.ts": 1
       }
     },
-    "packages/design-system/ui/web/block-semantic-zoom.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/block-semantic-zoom.meta.ts": 1 }
-    },
     "packages/design-system/ui/web/block-settings-command.ts": {
       "design-system/missing-meta": {
         "packages/design-system/ui/block-settings-command.meta.ts": 1
@@ -2346,18 +2343,6 @@
         "blockSelectionToolbarWeb.clearButton.borderRadius `9999px`": 1,
         "blockSelectionToolbarWeb.header.borderBottomWidth `1px`": 1,
         "blockSelectionToolbarWeb.selectAllBar.borderBottomWidth `1px`": 1
-      }
-    },
-    "packages/design-system/ui/web/internal/block-semantic-zoom.stylex.ts": {
-      "design-system/stylex-tokens": {
-        "blockSemanticZoomWeb.grid.gridTemplateColumns `minmax(0, 1fr) 15rem`": 1,
-        "blockSemanticZoomWeb.personBadge.borderRadius `9999px`": 1,
-        "blockSemanticZoomWeb.progressFill.borderRadius `9999px`": 1,
-        "blockSemanticZoomWeb.progressFill.transitionDuration `300ms`": 1,
-        "blockSemanticZoomWeb.progressTrack.borderRadius `9999px`": 1,
-        "blockSemanticZoomWeb.zoomBtn.borderRadius `9999px`": 1,
-        "blockSemanticZoomWeb.zoomControls.borderRadius `9999px`": 1,
-        "blockSemanticZoomWeb.zoomControls.borderWidth `1px`": 1
       }
     },
     "packages/design-system/ui/web/internal/block-settings-command.stylex.ts": {
