@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.22.0 (2026-12-09)
+
+### Features
+
+- feat(design): a fixtures section that only samples load (CL-1152)
+
+## 2.21.0 (2026-12-09)
+
+### Features
+
+- feat(design): blocks join the design system (CL-1151)
+
 ## 2.20.0 (2026-12-09)
 
 ### Features
