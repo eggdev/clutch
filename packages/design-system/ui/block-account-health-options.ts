@@ -95,7 +95,12 @@ export type BlockAccountHealthOptions<M> = BlockStatusOptions<M> & {
   readonly renewal: AccountRenewal;
   readonly signals: ReadonlyArray<AccountSignal>;
   readonly periods: ReadonlyArray<BlockRangeOption>;
-  /** The period shown. Left out, the block keeps its own, starting at `defaultPeriod`. */
+  /**
+   * The period shown. Left out, the block keeps its own, starting at
+   * `defaultPeriod`, and moves it at once on a pick. A caller that loads a
+   * period's figures controls `period` and sets `status: 'loading'` until they
+   * arrive, so the picker never names a period whose figures are not shown.
+   */
   readonly period?: string | undefined;
   readonly defaultPeriod?: string | undefined;
   readonly onPeriodChange?: ((period: string) => M | undefined) | undefined;
