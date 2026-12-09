@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.23.0 (2026-12-09)
+
+### Features
+
+- feat(design-system): fold ix-otp-input into InputOTP
+
 ## 2.22.1 (2026-12-09)
 
 ### Fixes and maintenance

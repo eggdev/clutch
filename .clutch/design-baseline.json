@@ -907,9 +907,6 @@
     "packages/design-system/ui/web/input-group.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/input-group.meta.ts": 1 }
     },
-    "packages/design-system/ui/web/input-otp.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/input-otp.meta.ts": 1 }
-    },
     "packages/design-system/ui/web/input.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/input.meta.ts": 1 }
     },
