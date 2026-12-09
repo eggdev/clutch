@@ -76,6 +76,7 @@ export const sections = {
   runtime: 'apps',
   ui: 'public',
   testing: 'tests',
+  fixtures: 'samples',
 };
 /** Sections that hold server code. Client code never imports them. */
 const serverSections = new Set(['config', 'repo', 'service', 'jobs']);
@@ -374,6 +375,8 @@ export default {
             '`{{section}}/` is private to `packages/{{name}}`. Call its public `service/` or `types/` instead.',
           runtime:
             '`runtime/` is wiring for apps. Only an app, or its own package, imports `packages/{{name}}/runtime/`.',
+          samples:
+            '`fixtures/` is sample data for galleries, tests and journeys. Pass real data in from the caller instead of importing `packages/{{name}}/fixtures/`.',
         },
       },
       create(context) {
@@ -398,6 +401,13 @@ export default {
             report(context, 'section-access', { node: source, messageId: 'private', data });
           } else if (access === 'apps' && !own && file.tier !== 'apps' && !isTestFile(filename)) {
             report(context, 'section-access', { node: source, messageId: 'runtime', data });
+          } else if (
+            access === 'samples' &&
+            file.tier !== 'apps' &&
+            file.section !== 'fixtures' &&
+            !isTestFile(filename)
+          ) {
+            report(context, 'section-access', { node: source, messageId: 'samples', data });
           }
         });
       },

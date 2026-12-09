@@ -117,6 +117,27 @@ test('a feature never imports another feature, and private sections stay in thei
   ).toEqual(['packages/notes/testing/notes.ts section-access']);
 });
 
+test('only apps, tests, journeys and other fixtures import sample data', async () => {
+  const fixture = 'import "@repo/design-system/fixtures/kanban";';
+  expect(
+    await lint({
+      'packages/design-system/ui/web/kanban.ts': fixture,
+      'features/notes/screens/list.tsx': fixture,
+    }),
+  ).toEqual([
+    'features/notes/screens/list.tsx section-access',
+    'packages/design-system/ui/web/kanban.ts section-access',
+  ]);
+  expect(
+    await lint({
+      'apps/web/src/gallery-kanban.ts': fixture,
+      'apps/web/src/gallery-kanban.test.ts': fixture,
+      'features/notes/journeys/board.journey.ts': fixture,
+      'packages/design-system/fixtures/board.ts': fixture,
+    }),
+  ).toEqual([]);
+});
+
 test('client code never imports server code, and server code may', async () => {
   expect(
     await lint({
