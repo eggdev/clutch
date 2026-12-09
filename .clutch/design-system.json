@@ -1292,13 +1292,18 @@
       "module": "packages/design-system/ui/input-otp",
       "host": "native",
       "components": {
+        "InputOTPGroup": [{ "prop": "fill", "values": [] }],
+        "InputOTPSlot": [
+          { "prop": "status", "values": ["idle", "error", "success"] },
+          { "prop": "fill", "values": [] }
+        ],
+        "InputOTPSeparator": [],
         "InputOTP": [
+          { "prop": "status", "values": ["idle", "error", "success"] },
+          { "prop": "mode", "values": ["numeric", "alphanumeric"] },
           { "prop": "textAlign", "values": ["left", "center", "right"] },
           { "prop": "pushPasswordManagerStrategy", "values": ["increase-width", "none"] }
-        ],
-        "InputOTPGroup": [],
-        "InputOTPSlot": [],
-        "InputOTPSeparator": []
+        ]
       }
     },
     "@repo/design-system/ui/native/insight-cards": {
@@ -3730,13 +3735,18 @@
       "module": "packages/design-system/ui/input-otp",
       "host": "web",
       "components": {
+        "InputOTPGroup": [{ "prop": "fill", "values": [] }],
+        "InputOTPSlot": [
+          { "prop": "status", "values": ["idle", "error", "success"] },
+          { "prop": "fill", "values": [] }
+        ],
+        "InputOTPSeparator": [],
         "InputOTP": [
+          { "prop": "status", "values": ["idle", "error", "success"] },
+          { "prop": "mode", "values": ["numeric", "alphanumeric"] },
           { "prop": "textAlign", "values": ["left", "center", "right"] },
           { "prop": "pushPasswordManagerStrategy", "values": ["increase-width", "none"] }
-        ],
-        "InputOTPGroup": [],
-        "InputOTPSlot": [],
-        "InputOTPSeparator": []
+        ]
       }
     },
     "@repo/design-system/ui/web/insight-cards": {
@@ -4883,6 +4893,7 @@
     ],
     "packages/design-system/ui/empty": [{ "component": "Empty", "instead": ["EmptyState"] }],
     "packages/design-system/ui/empty-state": [{ "component": "EmptyState", "instead": [] }],
+    "packages/design-system/ui/input-otp": [{ "component": "InputOTP", "instead": [] }],
     "packages/design-system/ui/kanban": [{ "component": "Kanban", "instead": [] }],
     "packages/design-system/ui/sheet": [{ "component": "Sheet", "instead": [] }],
     "packages/design-system/ui/skeleton": [

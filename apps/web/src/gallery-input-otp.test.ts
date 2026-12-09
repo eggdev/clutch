@@ -4,7 +4,9 @@ import {
   otpSampleLines,
   otpSampleMessage,
   otpSampleSpec,
+  otpSampleCode,
   otpSampleState,
+  otpSignInCopy,
 } from '@repo/application/ui/gallery-input-otp';
 import {
   InputOTP,
@@ -97,6 +99,13 @@ const activeOf = (slots: ReadonlyArray<Node>) => {
 };
 /** The fake caret is the only element a slot holds; its digit is a text node. */
 const labelled = (name: string) => HtmlLocator.role('textbox', { name });
+/** The input that a visible `<label>` with this text names. */
+const labelledBy = (root: Node, text: string) => {
+  const label = Locator.all(root, Locator.tag('label')).find(
+    (node) => Locator.textOf(node) === text,
+  );
+  return Locator.attr('id', label?.attrs?.['for'] ?? '-');
+};
 const caretOf = (slot: Node | undefined) =>
   (slot?.children ?? []).some((child) => child.tag !== undefined);
 
@@ -210,5 +219,97 @@ test('web input-otp controlled by a digits-only parent shows the parent value af
       yield* play.mounted(OtpInput, { _tag: 'Changed', value: '123' });
       expect(chars(slotsOf(play.root.container))).toEqual(['1', '2', '3', '', '', '']);
       expect(play.root.text()).toContain('Digits: 123, changes: 3, refused: 1');
+    }),
+  ));
+
+const SignIn = Html.component(otpSampleSpec).make({
+  ...otpSampleState,
+  view: (h, model) =>
+    InputOTP(h, {
+      key: 'sign-in',
+      maxLength: 6,
+      label: otpSignInCopy.label,
+      hint: otpSignInCopy.hint,
+      groupEvery: 3,
+      value: model.signIn,
+      status: model.signInStatus,
+      errorMessage: otpSignInCopy.errorMessage,
+      successMessage: otpSignInCopy.successMessage,
+      onChange: (value) => otpSampleMessage.SignInChanged({ value }),
+      onComplete: (value) => otpSampleMessage.SignInCompleted({ value }),
+    }),
+});
+
+test('web input-otp ties a visible label and a hint to its input and groups its own slots', () =>
+  run(
+    Effect.gen(function* () {
+      const play = yield* HtmlPlay.make(SignIn, {});
+      const label = play.root.get(Locator.tag('label'));
+      expect(Locator.textOf(label)).toBe(otpSignInCopy.label);
+      const input = play.root.get(Locator.tag('input'));
+      expect(label.attrs?.['for']).toBe(input.attrs?.['id']);
+      expect(input.attrs?.['aria-labelledby']).toBe(label.attrs?.['id']);
+      const note = play.root.get(Locator.attr('id', input.attrs?.['aria-describedby'] ?? '-'));
+      expect(Locator.textOf(note)).toBe(otpSignInCopy.hint);
+      expect(note.attrs?.['role']).toBeUndefined();
+      expect(input.attrs?.['aria-invalid']).toBeUndefined();
+      expect(slotsOf(play.root.container).length).toBe(6);
+      yield* play.expect(HtmlLocator.role('separator')).toExist();
+    }),
+  ));
+
+test('web input-otp shows the error and success messages its status names', () =>
+  run(
+    Effect.gen(function* () {
+      const play = yield* HtmlPlay.make(SignIn, {});
+      yield* play.mounted(OtpInput, { _tag: 'Changed', value: '111111' });
+      yield* play.mounted(OtpInput, { _tag: 'Completed', value: '111111' });
+      const input = play.root.get(Locator.tag('input'));
+      expect(input.attrs?.['aria-invalid']).toBe('true');
+      const alert = play.root.get(Locator.attr('role', 'alert'));
+      expect(Locator.textOf(alert)).toContain(otpSignInCopy.errorMessage);
+      expect(alert.attrs?.['id']).toBe(input.attrs?.['aria-describedby']);
+      expect(Locator.textOf(play.root.get(Locator.tag('label')))).toBe(otpSignInCopy.label);
+      yield* play.mounted(OtpInput, { _tag: 'Changed', value: otpSampleCode });
+      expect(play.root.get(Locator.tag('input')).attrs?.['aria-invalid']).toBeUndefined();
+      expect(play.root.text()).toContain(otpSignInCopy.hint);
+      yield* play.mounted(OtpInput, { _tag: 'Completed', value: otpSampleCode });
+      const status = play.root.get(Locator.attr('role', 'status'));
+      expect(Locator.textOf(status)).toContain(otpSignInCopy.successMessage);
+    }),
+  ));
+
+test('web input-otp in alphanumeric mode takes letters and asks for a text keyboard', () =>
+  run(
+    Effect.gen(function* () {
+      const play = yield* HtmlPlay.make(Gallery, {});
+      const recovery = play.root.get(labelledBy(play.root.container, otpSignInCopy.recoveryLabel));
+      expect(recovery.attrs?.['pattern']).toBe('^[0-9a-zA-Z]+$');
+      expect(recovery.attrs?.['inputmode']).toBe('text');
+      expect(recovery.attrs?.['maxlength']).toBe('8');
+      const signIn = play.root.get(labelledBy(play.root.container, otpSignInCopy.label));
+      expect(signIn.attrs?.['inputmode']).toBe('numeric');
+      expect(signIn.attrs?.['pattern']).toBeUndefined();
+    }),
+  ));
+
+const Checking = Html.component({
+  name: 'InputOtpCheckingTest',
+  model: Schema.Null,
+  message: Schema.Never,
+}).make({
+  init: () => null,
+  update: {},
+  view: (h) => InputOTP(h, { maxLength: 6, label: 'Code', value: '123456', pending: true }),
+});
+
+test('web input-otp says it is busy and takes no edit while its code is checked', () =>
+  run(
+    Effect.gen(function* () {
+      const play = yield* HtmlPlay.make(Checking, {});
+      const input = play.root.get(Locator.tag('input'));
+      expect(input.attrs?.['aria-busy']).toBe('true');
+      expect(input.attrs?.['readonly']).toBe('');
+      expect(play.root.text()).toContain('Checking the code…');
     }),
   ));

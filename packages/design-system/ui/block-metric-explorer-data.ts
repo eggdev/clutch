@@ -1,4 +1,4 @@
-import { rng } from '@repo/design-system/ui/block-random';
+import { rng } from '@repo/design-system/fixtures/random';
 import { curveLinear, line } from 'd3-shape';
 
 export const METRIC_WEEKS = 52;

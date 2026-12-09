@@ -186,6 +186,9 @@ export default defineConfig({
     'repo-components/no-restyle': 'error',
     'repo-components/max-label-chars': 'error',
     'repo-components/max-per-view': 'error',
+    // Only tests, the gallery and journeys load a package's fixtures/ sample
+    // data. See docs/contributing/architecture/index.md#package-sections.
+    'repo-components/no-fixtures': 'error',
     'repo-features/shared-logic': 'error',
     'repo-features/shared-routes': 'error',
   },

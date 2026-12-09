@@ -1,4 +1,4 @@
-import type { InputOTPOptions } from '@repo/design-system/ui/input-otp-options';
+import type { InputOTPMode, InputOTPOptions } from '@repo/design-system/ui/input-otp-options';
 import { otpTyped } from '@repo/design-system/ui/input-otp-selection';
 import { Schema } from 'effect';
 import { Component, UiSchema } from 'effect/ui';
@@ -58,6 +58,64 @@ export const otpDisplay = (p: Props, m: Model) => p.value ?? m.value;
 /** The source of the pattern: a string or a regular expression. */
 export const otpPatternSource = (pattern: string | RegExp | undefined) =>
   pattern instanceof RegExp ? pattern.source : pattern;
+
+const modePatterns: Record<InputOTPMode, string> = {
+  numeric: '^[0-9]+$',
+  alphanumeric: '^[0-9a-zA-Z]+$',
+};
+
+/** The pattern a field checks: its own, or the one its `mode` names. Neither: any character. */
+export const otpPattern = (options: Pick<InputOTPOptions<never, never>, 'pattern' | 'mode'>) =>
+  otpPatternSource(options.pattern) ??
+  (options.mode === undefined ? undefined : modePatterns[options.mode]);
+
+/** The web `inputmode` a field asks for: its own, or the keyboard its `mode` needs. */
+export const otpInputMode = (options: Pick<InputOTPOptions<never, never>, 'inputMode' | 'mode'>) =>
+  options.inputMode ?? (options.mode === 'alphanumeric' ? 'text' : 'numeric');
+
+/** The error a field shows when its caller names none: an error always carries its words. */
+export const otpDefaultLabels = {
+  error: 'That code is not right. Check it and try again.',
+  pending: 'Checking the code…',
+};
+
+/**
+ * The note under the slots: the status message, or else the hint. An error
+ * without a message of its own shows the `labels.error` default, so the error
+ * keeps its icon and words, not only the red border.
+ */
+export function otpNote(
+  options: Pick<
+    InputOTPOptions<never, never>,
+    'status' | 'errorMessage' | 'successMessage' | 'hint' | 'labels' | 'pending'
+  >,
+): { readonly tone: 'error' | 'success' | 'hint'; readonly text: string } | undefined {
+  if (options.pending === true) {
+    return { tone: 'hint', text: options.labels?.pending ?? otpDefaultLabels.pending };
+  }
+  if (options.status === 'error') {
+    return {
+      tone: 'error',
+      text: options.errorMessage || options.labels?.error || otpDefaultLabels.error,
+    };
+  }
+  if (options.status === 'success' && options.successMessage) {
+    return { tone: 'success', text: options.successMessage };
+  }
+  return options.hint ? { tone: 'hint', text: options.hint } : undefined;
+}
+
+/** The slot indexes of each group: `groupEvery` slots each, or one group of all of them. */
+export function otpGroups(maxLength: number, groupEvery: number | undefined) {
+  const size =
+    groupEvery !== undefined && groupEvery > 0 ? Math.floor(groupEvery) : Math.max(1, maxLength);
+  return Array.from({ length: Math.ceil(maxLength / size) }, (_group, group) =>
+    Array.from(
+      { length: Math.min(size, maxLength - group * size) },
+      (_slot, offset) => group * size + offset,
+    ),
+  );
+}
 
 const otp = Component.define(otpSpec);
 const typed = ($: Update, raw: string) => {
@@ -133,7 +191,7 @@ export function otpBindings<M, Content>(options: InputOTPOptions<M, Content>) {
       maxLength: options.maxLength,
       value: options.value,
       defaultValue: options.defaultValue,
-      pattern: otpPatternSource(options.pattern),
+      pattern: otpPattern(options),
       placeholder: options.placeholder,
       pasteTransformer: options.pasteTransformer,
       pushPasswordManagerStrategy: options.pushPasswordManagerStrategy,

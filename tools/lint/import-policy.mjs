@@ -76,6 +76,7 @@ export const sections = {
   runtime: 'apps',
   ui: 'public',
   testing: 'tests',
+  fixtures: 'samples',
 };
 /** Sections that hold server code. Client code never imports them. */
 const serverSections = new Set(['config', 'repo', 'service', 'jobs']);
