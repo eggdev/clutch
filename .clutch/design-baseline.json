@@ -419,11 +419,6 @@
         "packages/design-system/ui/block-checkout-summary.meta.ts": 1
       }
     },
-    "packages/design-system/ui/web/block-choropleth-explorer.ts": {
-      "design-system/missing-meta": {
-        "packages/design-system/ui/block-choropleth-explorer.meta.ts": 1
-      }
-    },
     "packages/design-system/ui/web/block-credit-topup.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/block-credit-topup.meta.ts": 1 }
     },
@@ -1249,24 +1244,6 @@
         "blockCheckoutSummaryWeb.totalLabel.lineHeight `1.25rem`": 1,
         "blockCheckoutSummaryWeb.totalValue.fontSize `1.5rem`": 1,
         "blockCheckoutSummaryWeb.totalValue.lineHeight `2rem`": 1
-      }
-    },
-    "packages/design-system/ui/web/internal/block-choropleth-explorer.stylex.ts": {
-      "design-system/stylex-tokens": {
-        "blockChoroplethExplorerWeb.body.gridTemplateColumns `1fr 21rem`": 1,
-        "blockChoroplethExplorerWeb.detailSub.marginTop `2px`": 1,
-        "blockChoroplethExplorerWeb.hexGroup.transitionDuration `200ms`": 1,
-        "blockChoroplethExplorerWeb.legend.maxWidth `37.125rem`": 1,
-        "blockChoroplethExplorerWeb.listRow.height `38px`": 1,
-        "blockChoroplethExplorerWeb.mapScene.transitionDuration `500ms`": 1,
-        "blockChoroplethExplorerWeb.mapWrap.maxWidth `37.125rem`": 1,
-        "blockChoroplethExplorerWeb.rowSwatch.borderRadius `3px`": 1,
-        "blockChoroplethExplorerWeb.rowSwatch.height `10px`": 1,
-        "blockChoroplethExplorerWeb.rowSwatch.width `10px`": 1,
-        "blockChoroplethExplorerWeb.stepBtn.gap `6px`": 1,
-        "blockChoroplethExplorerWeb.tip.paddingBlock `6px`": 1,
-        "blockChoroplethExplorerWeb.tip.transform `translate(-50%, calc(-100% - 10px))`": 1,
-        "blockChoroplethExplorerWeb.tip.width `108px`": 1
       }
     },
     "packages/design-system/ui/web/internal/block-credit-topup.stylex.ts": {
