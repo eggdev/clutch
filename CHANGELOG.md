@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.19.0 (2026-12-09)
+
+### Features
+
+- feat(design-system): fold textarea into TextArea
+
+## 2.18.1 (2026-12-09)
+
+### Fixes and maintenance
+
+- fix(tooling): run the tests on the pinned bun (CL-1106)
+
 ## 2.18.0 (2026-12-09)
 
 ### Features

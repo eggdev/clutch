@@ -8,7 +8,7 @@ Source of truth: [field.ts](../../packages/design-system/ui/web/field.ts), [fiel
 Is it a value the user types?
  ├── One line in a form -> Field + Input
  ├── A password -> Field + Input with type 'password', or PasswordInput
- ├── Several lines -> Field + TextArea
+ ├── Several lines -> TextArea (it draws its own Field)
  ├── A search over the list on screen -> SearchInput
  ├── A number with steps -> NumberInput
  ├── A one-time code -> InputOTP
@@ -32,10 +32,10 @@ Is it free tags?
 
 ## Field + Input
 
-Use `Field` around every `Input` and `TextArea` in a form: settings, sign-in, a dialog, a create flow.
+Use `Field` around every `Input` in a form: settings, sign-in, a dialog, a create flow. `TextArea` draws its own.
 `Field` renders a persistent `<label for>`, and wires `id`, `aria-describedby`, `aria-invalid` and `aria-required` onto its child.
 An `error` replaces the description with an icon and text under the field, with `role="alert"`, and turns the border `danger`.
-`Field` takes `label`, `htmlFor`, `description`, `error`, `required`, `optional`, `disabled` and `children`. It has no variant.
+`Field` takes `label`, `htmlFor`, `description`, `error`, `required`, `optional`, `disabled`, `count` and `children`. It has no variant. `count`, such as `12/280`, ends the note row and is read with the note.
 
 `Input` takes `size` `default` (`36px`) or `sm` (`32px`), and `disabled`. Nothing else exists.
 It wires no value or handler. Chain `.attr`, `.value` and `.on` yourself.
@@ -67,8 +67,10 @@ TextField(h, {
 Use it only where the row names the field: an inline title edit, or a quick-add bar under a visible heading.
 `features/notes/web/note-row.ts` and the "New note" bar in `notes-screen.ts` are the two uses.
 `kind` is `text` (the default), `email` or `password`. `maxLength` defaults to `200`.
-`TextArea` takes several lines, with `label`, `value`, `onUpdate`, `rows` (default `4`) and `maxLength` (default `2000`).
-In a form, wrap it in `Field` for its visible label, and pass `placeholder: ''` so the label does not repeat inside the box.
+`TextArea` takes several lines. It composes `Field`, so it draws a visible label, the `description` or the `error`, and a count when it has a `maxLength` (no default). Never wrap it in another `Field`.
+It takes `label`, `value`, `onUpdate`, `placeholder` (an example only, never the label), `description`, `error`, `required`, `optional`, `rows` (default `4`), `maxLength`, `showCount`, `locale` and `autoFocus`.
+`onSubmit` fires on the chord that `submitShortcut` passes from the app's shortcut registry on web, and on the return key on native only with `returnKeySends`.
+`hideLabel` keeps the label as the accessible name only, for a composer whose purpose the screen already shows, such as a reply box under its conversation. A form field keeps its visible label.
 `Textarea` is the bare element that `TextArea` wraps. Product code never uses it.
 
 ## Select, RadioGroup and ToggleGroup

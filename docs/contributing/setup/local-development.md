@@ -14,6 +14,12 @@ mise exec -- bun run validate
 `bun install` also installs the Git hooks. See
 [Git hooks](./checks.md#git-hooks).
 
+`mise.toml` sets `activate_aggressive`, so each command that mise starts finds
+the pinned tools first on PATH. An Nx target, a hook or a nested `bun` then runs
+the pinned Bun. That holds even when the shell puts another `bun` ahead of mise,
+such as one in `~/.local/bin`. A `bun test` run on any other Bun fails before a
+test runs. See [Test runtime](./checks.md#test-runtime).
+
 ## Start the app
 
 ```sh

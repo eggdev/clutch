@@ -11,7 +11,6 @@ import {
 import { Button } from '@repo/design-system/ui/web/button';
 import { DropdownMenu } from '@repo/design-system/ui/web/dropdown-menu';
 import { EmptyState } from '@repo/design-system/ui/web/empty-state';
-import { Field } from '@repo/design-system/ui/web/field';
 import { Icon } from '@repo/design-system/ui/web/icon';
 import { Item, ItemList } from '@repo/design-system/ui/web/item';
 import { Label } from '@repo/design-system/ui/web/label';
@@ -226,19 +225,16 @@ function openNote(h: ProposalH, width: Width) {
     back(h),
     title(h, 'Note'),
     h.div.class('flex flex-col gap-1').children(
-      Field(h, {
+      // TextArea draws its own Field. The description is read out with the field, so the user
+      // knows there is no Save button.
+      TextArea(h, {
+        id,
         label: 'Title',
-        htmlFor: id,
-        // The description is read out with the field, so the user knows there is no Save button.
         description: `Edited ${editedLabel(note.edited)}. Changes save as you type.`,
-        children: TextArea(h, {
-          label: 'Title',
-          placeholder: '',
-          value: note.title,
-          rows: 3,
-          maxLength: 200,
-          onUpdate: () => press,
-        }),
+        value: note.title,
+        rows: 3,
+        maxLength: 200,
+        onUpdate: () => press,
       }),
     ),
     Separator(h),
