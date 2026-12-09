@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test';
 
+import { notesHref } from '@features/notes/gate';
 import { NotesScreen } from '@features/notes/web/notes-screen';
 import { accessClient } from '@repo/access/runtime/client';
 import { createNote, noteRecord, renameNote } from '@repo/notes/contract/notes';
@@ -219,10 +220,13 @@ test('each space row opens its space and names it in its Join or Leave button', 
           const play = yield* HtmlPlay.make(NotesScreen, { spaceId: 'design' });
           const spaces = HtmlLocator.role('navigation', { name: 'Spaces' });
           yield* play.expect(spaces).toExist();
-          const design = HtmlLocator.role('button', { name: 'Design' });
+          // Each space is a link to its notes, so a modified click opens it in a new tab.
+          const design = HtmlLocator.role('link', { name: 'Design' });
           expect(play.root.get(design).attrs?.['aria-current']).toBe('page');
-          const general = HtmlLocator.role('button', { name: 'General' });
+          expect(play.root.get(design).attrs?.['href']).toBe(notesHref('design'));
+          const general = HtmlLocator.role('link', { name: 'General' });
           expect(play.root.get(general).attrs?.['aria-current']).toBeUndefined();
+          expect(play.root.get(general).attrs?.['href']).toBe(notesHref('general'));
           yield* play.expect(HtmlLocator.role('button', { name: 'Leave Design' })).toExist();
           yield* play.expect(HtmlLocator.role('button', { name: 'Join Ops' })).toExist();
           expect(play.root.all(HtmlLocator.role('button', { name: 'Open' }))).toHaveLength(0);

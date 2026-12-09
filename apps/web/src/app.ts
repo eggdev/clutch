@@ -29,10 +29,6 @@ const Gallery = Component.lazy('ComponentGallery', async () => {
   const { Gallery: loaded } = await import('@/src/gallery');
   return loaded;
 });
-/** A skeleton block: `height` on its row, `width` on the block, so the block stays a layout child. */
-const block = <M>(h: Html.H<M>, height: string, width: string) =>
-  h.div.class(`flex ${height}`).children(Skeleton(h, { className: width }));
-
 /** The gallery in its own shape while its code loads: the title, the summary and a grid of cards. */
 const galleryLoading = <M>(h: Html.H<M>) =>
   h.div
@@ -40,11 +36,13 @@ const galleryLoading = <M>(h: Html.H<M>) =>
     .class('@container flex min-h-dvh flex-col gap-4 p-10')
     .children(
       h.span.class('sr-only').children('Loading gallery…'),
-      block(h, 'h-10', 'w-80 max-w-full'),
-      block(h, 'h-5', 'w-xl max-w-full'),
+      Skeleton(h, { height: 10, width: 80, className: 'max-w-full' }),
+      Skeleton(h, { height: 5, width: 144, className: 'max-w-full' }),
       h.div
         .class('grid grid-cols-1 gap-4 pt-4 @2xl:grid-cols-2 @5xl:grid-cols-3')
-        .children([0, 1, 2, 3, 4, 5].map((index) => block(h, 'h-40', 'flex-1').key(String(index)))),
+        .children(
+          [0, 1, 2, 3, 4, 5].map((index) => Skeleton(h, { height: 40 }).key(String(index))),
+        ),
     );
 
 function gallery<M>(h: Html.H<M>, onRetry: M, name?: string) {
@@ -230,6 +228,7 @@ export const App = Html.component({
                     icon: HomeIcon,
                     label: 'Overview',
                     active: isHome,
+                    href: AppRoute.Home.href(),
                     onPress: AppMessage.ClickedHome(),
                   }),
                 ),
@@ -240,6 +239,7 @@ export const App = Html.component({
                     icon: LayoutGrid,
                     label: 'Gallery',
                     active: isGallery,
+                    href: AppRoute.Gallery.href(),
                     onPress: AppMessage.ClickedGallery(),
                   }),
                 ),
