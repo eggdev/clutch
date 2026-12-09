@@ -348,6 +348,16 @@ slowest tests, with their times. Make those faster. Never delete or skip a test
 to fit the budget. Raise a budget only in a reviewed change that says why. The
 budget is the first argument of the target's command in `package.json`.
 
+## Test runtime
+
+[`tools/testing/bun-pin.ts`](../../../tools/testing/bun-pin.ts) is the first
+test preload. A `bun test` run on any Bun but the one `mise.toml` pins fails
+before a test runs, and names the Bun that ran. Another Bun brings another
+JavaScript engine. The optimizing JIT of Bun 1.4.2 miscompiles the CSS tokenizer
+in the StyleX transform once it is hot. A whole `bun test apps/web` run then
+failed with "Invalid media query syntax", while each file passed alone. Run tests
+through mise: `mise exec -- bun test <path>`.
+
 ## Test output
 
 [`tools/testing/console-guard.ts`](../../../tools/testing/console-guard.ts) is
