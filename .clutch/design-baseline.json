@@ -422,9 +422,6 @@
     "packages/design-system/ui/web/block-credit-topup.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/block-credit-topup.meta.ts": 1 }
     },
-    "packages/design-system/ui/web/block-customer-galaxy.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/block-customer-galaxy.meta.ts": 1 }
-    },
     "packages/design-system/ui/web/block-cycle-progress.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/block-cycle-progress.meta.ts": 1 }
     },
@@ -1275,30 +1272,6 @@
         "blockCreditTopupWeb.totalBig.lineHeight `1`": 1,
         "blockCreditTopupWeb.warnBadge.backgroundColor `oklch(0.84 0.14 90 / 0.15)`": 1,
         "blockCreditTopupWeb.warnBadge.color `oklch(0.87 0.14 90)`": 1
-      }
-    },
-    "packages/design-system/ui/web/internal/block-customer-galaxy.stylex.ts": {
-      "design-system/stylex-tokens": {
-        "blockCustomerGalaxyWeb.hint.fontSize `11px`": 1,
-        "blockCustomerGalaxyWeb.legendDot.height `10px`": 1,
-        "blockCustomerGalaxyWeb.legendDot.width `10px`": 1,
-        "blockCustomerGalaxyWeb.legendItem.gap `6px`": 1,
-        "blockCustomerGalaxyWeb.mainGrid.gridTemplateColumns `1fr 280px`": 1,
-        "blockCustomerGalaxyWeb.rankBar.height `3px`": 1,
-        "blockCustomerGalaxyWeb.rankBar.marginTop `6px`": 1,
-        "blockCustomerGalaxyWeb.rankBtn.borderRadius `8px`": 1,
-        "blockCustomerGalaxyWeb.rankBtn.paddingBlock `6px`": 1,
-        "blockCustomerGalaxyWeb.sizeDotLg.borderWidth `1px`": 1,
-        "blockCustomerGalaxyWeb.sizeDotLg.height `14px`": 1,
-        "blockCustomerGalaxyWeb.sizeDotLg.width `14px`": 1,
-        "blockCustomerGalaxyWeb.sizeDotMd.borderWidth `1px`": 1,
-        "blockCustomerGalaxyWeb.sizeDotMd.height `10px`": 1,
-        "blockCustomerGalaxyWeb.sizeDotMd.width `10px`": 1,
-        "blockCustomerGalaxyWeb.sizeDotSm.borderWidth `1px`": 1,
-        "blockCustomerGalaxyWeb.sizeDotSm.height `6px`": 1,
-        "blockCustomerGalaxyWeb.sizeDotSm.width `6px`": 1,
-        "blockCustomerGalaxyWeb.stageWrap.height `416px`": 1,
-        "blockCustomerGalaxyWeb.zoomGroup.gap `6px`": 1
       }
     },
     "packages/design-system/ui/web/internal/block-delivery-tracker.stylex.ts": {
