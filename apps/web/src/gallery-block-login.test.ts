@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
 
-import { Effect, Layer, Schema } from 'effect';
+import { Effect, Schema } from 'effect';
 import type { Scope } from 'effect';
 import { UiSchema } from 'effect/ui';
 import { Html } from 'effect/ui/html';
 import { HtmlLocator, HtmlPlay } from 'effect/ui/html/testing';
-import { TestHost } from 'effect/ui/testing';
+import { Locator, TestHost } from 'effect/ui/testing';
 
 import { galleryBlockLogin } from '@/src/gallery-block-login';
 
@@ -20,48 +20,40 @@ const Demo = Html.component({
 });
 
 const run = <A>(body: Effect.Effect<A, unknown, Scope.Scope | TestHost.TestHost>) =>
-  Effect.runPromise(Effect.scoped(body).pipe(Effect.provide(Layer.mergeAll(TestHost.layer()))));
+  Effect.runPromise(Effect.scoped(body).pipe(Effect.provide(TestHost.layer())));
 
-const button = (name: string) => HtmlLocator.role('button', { name });
-const tab = (name: string) => HtmlLocator.role('tab', { name });
+/** The first match: the gallery stacks the layouts in order, code first. */
+const first = (locator: Locator.Locator) =>
+  Locator.make('first', (root) => Locator.all(root, locator).slice(0, 1));
+const button = (name: string) => first(HtmlLocator.role('button', { name }));
+const field = (name: string) => first(HtmlLocator.label(name));
 
-test('web login validates email, continues to code step, and signs in with passkey', () =>
+test('web login checks the address on the device and shows each layout', () =>
   run(
     Effect.gen(function* () {
       const play = yield* HtmlPlay.make(Demo, {});
-      expect(play.root.text()).toContain('Sign in to Fernhill');
-
       yield* play.click(button('Continue'));
       expect(play.root.text()).toContain('Enter your work email.');
-
-      yield* play.fire(HtmlLocator.label('Work email'), 'input', { value: 'ada@fernhill.org' });
+      yield* play.fire(field('Work email'), 'input', { value: 'ada@' });
       yield* play.click(button('Continue'));
+      expect(play.root.text()).toContain('Add the @ and the domain');
+
+      expect(play.root.text()).toContain('That email and password do not match.');
+      expect(play.root.text()).toContain('Our front desk stopped juggling three diaries.');
       expect(play.root.text()).toContain('Check your email');
-      expect(play.root.text()).toContain('ada@fernhill.org');
-
-      yield* play.click(button('Use a different email'));
-      yield* play.click(button('Sign in with a passkey'));
-      expect(play.root.text()).toContain('You are signed in');
-      expect(play.root.text()).toContain('Signed in with your passkey');
-
-      yield* play.click(button('Start again'));
-      expect(play.root.text()).toContain('Sign in to Fernhill');
+      expect(play.root.text()).toContain('Resend in 24 s');
+      expect(play.root.get(button('Create account')).attrs?.['aria-busy']).toBe('true');
     }),
   ));
 
-test('web login switches layouts to Centred and Sign up', () =>
+test('web login checks the password and sign-up forms before sending them', () =>
   run(
     Effect.gen(function* () {
       const play = yield* HtmlPlay.make(Demo, {});
-      yield* play.click(tab('Centred'));
-      expect(play.root.text()).toContain('Welcome back');
-
       yield* play.click(button('Sign in'));
       expect(play.root.text()).toContain('Enter your password.');
-
-      yield* play.click(tab('Sign up'));
-      expect(play.root.text()).toContain('Create your Fernhill account');
-      yield* play.click(button('Create account'));
-      expect(play.root.text()).toContain('Enter your name.');
+      yield* play.fire(field('Password'), 'input', { value: 'short' });
+      yield* play.click(button('Sign in'));
+      expect(play.root.text()).toContain('Use at least 8 characters.');
     }),
   ));

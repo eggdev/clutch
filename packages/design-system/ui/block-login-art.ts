@@ -1,27 +1,4 @@
-export const LOGIN_CODE = '204816';
-export const LOGIN_RESEND_SECONDS = 30;
-
-export type LoginLayoutId = 'code' | 'centred' | 'split' | 'immersive' | 'signup';
-export type LoginFlow = 'code' | 'password' | 'signup';
-export type LoginTextField =
-  | 'email'
-  | 'pwEmail'
-  | 'pw'
-  | 'suName'
-  | 'suClinic'
-  | 'suEmail'
-  | 'suPw';
-export type LoginFlagField = 'showPw' | 'keep' | 'suShow' | 'suAccept';
-
-export const LOGIN_LAYOUTS: ReadonlyArray<{ readonly id: LoginLayoutId; readonly label: string }> =
-  [
-    { id: 'code', label: 'Email code' },
-    { id: 'centred', label: 'Centred' },
-    { id: 'split', label: 'Split' },
-    { id: 'immersive', label: 'Immersive' },
-    { id: 'signup', label: 'Sign up' },
-  ];
-
+/** The split layout's art: a week of bookings drawn as blocks. */
 export type ScheduleSlot = {
   readonly day: number;
   readonly top: number;
@@ -46,20 +23,6 @@ export const LOGIN_SCHEDULE: ReadonlyArray<ScheduleSlot> = [
 
 export const LOGIN_DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'] as const;
 export const LOGIN_HOUR_LINES = [6, 32, 57, 83, 108, 134, 159, 185] as const;
-
-const EMAIL_RE = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/u;
-
-/** What is wrong with an address, or `null` when it can be used. */
-export function loginEmailProblem(value: string): string | null {
-  const text = value.trim();
-  if (text === '') {
-    return 'Enter your work email.';
-  }
-  if (!EMAIL_RE.test(text)) {
-    return 'Add the @ and the domain, such as name@clinic.org.';
-  }
-  return null;
-}
 
 /** The attributes a control takes from its field. */
 export function loginFieldProps(
