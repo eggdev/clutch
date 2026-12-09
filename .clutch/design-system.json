@@ -4833,6 +4833,8 @@
         "replaces": ["button"]
       }
     ],
+    "packages/design-system/ui/calendar": [{ "component": "Calendar", "instead": [] }],
+    "packages/design-system/ui/date-picker": [{ "component": "DatePicker", "instead": [] }],
     "packages/design-system/ui/kanban": [{ "component": "Kanban", "instead": [] }],
     "packages/design-system/ui/skeleton": [
       { "component": "Skeleton", "instead": ["Button"], "allowedClasses": ["h-*", "size-*"] }
@@ -4844,6 +4846,7 @@
         "replaces": ["textarea"]
       }
     ],
-    "packages/design-system/ui/textarea": [{ "component": "Textarea", "instead": ["TextArea"] }]
+    "packages/design-system/ui/textarea": [{ "component": "Textarea", "instead": ["TextArea"] }],
+    "packages/design-system/ui/time-picker": [{ "component": "TimePicker", "instead": [] }]
   }
 }

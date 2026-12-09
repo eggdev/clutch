@@ -12,6 +12,7 @@ export function DataRangePicker<M>(h: ThemedH<M>, options: DataRangePickerOption
       today: options.today,
       value: undefined,
       placeholder: 'Pick a date',
+      locale: undefined,
       disabled: false,
       kind: 'data-range-picker',
       controlled: false,

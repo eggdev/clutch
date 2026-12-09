@@ -36,6 +36,6 @@ export const dataRangePickerState = {
 /** date-fns `format(date, "PPP")` in en-US: "December 4th, 2026". */
 export const formatPPP = (date: Date) => format(date, 'PPP');
 
-/** "December 15, 2026": the date picker's `toLocaleDateString('en-US', { month: 'long', ... })`. */
-export const formatLongDate = (date: Date) =>
-  date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+/** "December 15, 2026" in English; another BCP 47 `locale` words it its own way. */
+export const formatLongDate = (date: Date, locale?: string | undefined) =>
+  date.toLocaleDateString(locale ?? 'en-US', { year: 'numeric', month: 'long', day: 'numeric' });

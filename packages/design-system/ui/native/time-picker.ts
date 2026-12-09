@@ -5,7 +5,9 @@ import { timePicker } from '@repo/design-system/ui/native/styles/time-picker';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import {
+  shownTime,
   timePickerMessage,
+  timePickerProps,
   timePickerSpec,
   timePickerState,
   twoDigits,
@@ -14,7 +16,9 @@ import {
 const Control = Native.component({ ...timePickerSpec, reads: nativeThemeReads }).make({
   ...timePickerState,
   view: (h, model) => {
-    const { disabled } = h.props;
+    const { disabled, labels } = h.props;
+    const time = shownTime(h.props, model);
+    const period = time.period === 'AM' ? labels.am : labels.pm;
     const s = timePicker(h.reads.theme);
     const field = (label: string, value: number) =>
       h.input
@@ -26,35 +30,35 @@ const Control = Native.component({ ...timePickerSpec, reads: nativeThemeReads })
         .value(twoDigits(value));
     const toggle = disabled ? h.view : Pressable(h, { onPress: timePickerMessage.TogglePeriod() });
     return h.view
+      .prop('accessibilityLabel', labels.group)
       .style({ ...s.root.view, alignSelf: 'flex-start', ...(disabled ? s.disabled.view : {}) })
       .children(
-        field('Hours', model.hours).on('input', ({ value }: { value: string }) =>
+        field(labels.hours, time.hours).on('input', ({ value }: { value: string }) =>
           timePickerMessage.TypedHours({ value }),
         ),
         h.text.style(s.colon.text).children(':'),
-        field('Minutes', model.minutes).on('input', ({ value }: { value: string }) =>
+        field(labels.minutes, time.minutes).on('input', ({ value }: { value: string }) =>
           timePickerMessage.TypedMinutes({ value }),
         ),
         toggle
           .prop('accessible', true)
           .prop('accessibilityRole', 'button')
-          .prop('accessibilityLabel', model.period)
+          .prop('accessibilityLabel', period)
           .prop('accessibilityState', { disabled })
           .style(s.period.view)
-          .children(h.text.style(s.period.text).children(model.period)),
+          .children(h.text.style(s.period.text).children(period)),
       );
   },
 });
 
-/** An `HH:MM` field with an AM/PM toggle. `value` only seeds the time, as in the original. */
+/**
+ * An `HH:MM` field with an AM/PM toggle. A caller that passes `value` and
+ * `onChange` owns the time; with `value` alone it seeds the picker's own.
+ */
 export function TimePicker<M>(h: ThemedH<M>, options: TimePickerOptions<M>) {
   return Control(h, {
     key: options.key,
-    props: {
-      value: options.value ?? '12:00',
-      disabled: options.disabled === true,
-      className: options.className,
-    },
+    props: timePickerProps(options),
     onEmit: { Changed: ({ value }) => options.onChange?.(value) },
   });
 }
