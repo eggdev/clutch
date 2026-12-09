@@ -1,30 +1,25 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
+import { fill } from '@repo/design-system/ui/block-analytics';
 import {
-  COHORT_BLUE,
-  COHORT_MONTHS,
-  COHORT_SEGMENT_OPTIONS,
-  COHORT_SHADES,
-  COHORT_VIEW_OPTIONS,
-  COHORTS,
+  SHADE_LABELS,
   curveXOf,
   curveYOf,
-  fmtInt,
-  fmtPct,
   pctOf,
-  roundedPct,
   shadeOf,
 } from '@repo/design-system/ui/block-cohort-retention-data';
 import type { BlockCohortRetentionOptions } from '@repo/design-system/ui/block-cohort-retention-options';
 import {
   BlockCohortRetentionMessage as Message,
+  blockCohortRetentionEmit,
+  blockCohortRetentionProps,
   blockCohortRetentionSpec,
   blockCohortRetentionState,
   blockCohortRetentionView,
 } from '@repo/design-system/ui/block-cohort-retention-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
 import { BlockRangePicker } from '@repo/design-system/ui/native/block-range-picker';
-import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
+import { StatusBody } from '@repo/design-system/ui/native/internal/block-analytics';
 import {
   chartPath,
   chartSurface,
@@ -47,9 +42,17 @@ const Control = Native.component({ ...blockCohortRetentionSpec, reads: nativeThe
   view: (h, model) => {
     const { theme } = h.reads;
     const chrome = blockChrome(theme);
-    const { seg, stats, headline, curveFocused, heatFocused, summaryFor } =
-      blockCohortRetentionView(model);
-    const blue = nativeColor(COHORT_BLUE);
+    const p = h.props;
+    const v = blockCohortRetentionView(p, model);
+    const { labels, cohorts, months, stats, headline, curveFocused, heatFocused, summaryFor } = v;
+    const blue = theme.data1Ink;
+    const scale = [
+      theme.dataScale1,
+      theme.dataScale2,
+      theme.dataScale3,
+      theme.dataScale4,
+      theme.dataScale5,
+    ];
 
     const muted12 = {
       fontFamily: nativeMetrics.fontFamily,
@@ -85,7 +88,7 @@ const Control = Native.component({ ...blockCohortRetentionSpec, reads: nativeThe
                 color: theme.fg,
               })
               .children(`${s.title} · ${label} ${s.month}`),
-            h.text.style(muted12).children(`${s.clinicsText} clinics`),
+            h.text.style(muted12).children(s.clinicsText),
           ),
           h.text
             .style({
@@ -105,7 +108,7 @@ const Control = Native.component({ ...blockCohortRetentionSpec, reads: nativeThe
         .style({ gap: 12, paddingBottom: 16 })
         .children(
           h.text.style({ ...muted12, paddingHorizontal: 20, fontSize: 13 }).children(headline),
-          heatFocused ? renderSummaryBar(model.heatCohort, model.heatMonth, 'Month') : null,
+          heatFocused ? renderSummaryBar(model.heatCohort, model.heatMonth, labels.month) : null,
           h.scroll
             .horizontal()
             .style({ paddingHorizontal: 16 })
@@ -116,29 +119,25 @@ const Control = Native.component({ ...blockCohortRetentionSpec, reads: nativeThe
                   .children(
                     h.text
                       .style({ ...muted12, width: 72, fontWeight: '500' })
-                      .children('Signed up'),
-                    h.text.style({ ...muted12, width: 44, textAlign: 'right' }).children('Clinics'),
-                    ...Array.from({ length: COHORT_MONTHS }, (_, m) =>
+                      .children(labels.cohortColumn),
+                    h.text
+                      .style({ ...muted12, width: 44, textAlign: 'right' })
+                      .children(labels.size),
+                    ...Array.from({ length: months }, (_, m) =>
                       h.text
                         .key(`hm-${m}`)
                         .style({ ...muted12, width: 46, textAlign: 'center' })
                         .children(String(m)),
                     ),
                   ),
-                ...COHORTS.map((cohort, r) =>
+                ...cohorts.map((cohort, r) =>
                   h.view
-                    .key(cohort)
+                    .key(cohort.id)
                     .style({ flexDirection: 'row', alignItems: 'center', gap: 4, height: 32 })
                     .children(
                       h.text
-                        .style({
-                          fontFamily: nativeMetrics.fontFamily,
-                          fontSize: 12,
-                          fontWeight: '500',
-                          color: theme.fg,
-                          width: 72,
-                        })
-                        .children(cohort),
+                        .style({ ...muted12, fontWeight: '500', color: theme.fg, width: 72 })
+                        .children(cohort.label),
                       h.text
                         .style({
                           ...muted12,
@@ -146,13 +145,13 @@ const Control = Native.component({ ...blockCohortRetentionSpec, reads: nativeThe
                           textAlign: 'right',
                           fontVariant: ['tabular-nums'],
                         })
-                        .children(String(seg.size[r] ?? 0)),
-                      ...Array.from({ length: COHORT_MONTHS }, (_, m) => {
-                        const keptVal = seg.kept[r]?.[m];
+                        .children(v.int(cohort.size)),
+                      ...Array.from({ length: months }, (_, m) => {
+                        const keptVal = cohort.kept[m];
                         if (keptVal === undefined) {
                           return h.view.key(`empty-${m}`).style({ width: 46, height: 28 });
                         }
-                        const pct = pctOf(seg, r, m);
+                        const pct = pctOf(cohorts, r, m);
                         const active =
                           heatFocused && model.heatCohort === r && model.heatMonth === m;
                         return Pressable(h, {
@@ -161,17 +160,14 @@ const Control = Native.component({ ...blockCohortRetentionSpec, reads: nativeThe
                             .key(`c-${r}-${m}`)
                             .prop('accessible', true)
                             .prop('accessibilityRole', 'button')
-                            .prop(
-                              'accessibilityLabel',
-                              `${cohort} signups, month ${m}: ${fmtPct(pct, 1)} still booking`,
-                            )
+                            .prop('accessibilityLabel', v.cellLabel(r, m))
                             .style({
                               width: 46,
                               height: 28,
                               borderRadius: 6,
                               alignItems: 'center',
                               justifyContent: 'center',
-                              backgroundColor: shadeOf(pct),
+                              backgroundColor: scale[shadeOf(pct) - 1],
                               borderWidth: active ? 2 : 0,
                               borderColor: theme.fg,
                             }),
@@ -181,9 +177,9 @@ const Control = Native.component({ ...blockCohortRetentionSpec, reads: nativeThe
                               fontFamily: nativeMetrics.fontFamily,
                               fontSize: 11,
                               fontVariant: ['tabular-nums'],
-                              color: '#f8fafc',
+                              color: theme.onData,
                             })
-                            .children(roundedPct(pct)),
+                            .children(v.whole(pct)),
                         );
                       }),
                     ),
@@ -193,18 +189,18 @@ const Control = Native.component({ ...blockCohortRetentionSpec, reads: nativeThe
           h.view
             .style({ flexDirection: 'row', flexWrap: 'wrap', gap: 12, paddingHorizontal: 20 })
             .children(
-              ...COHORT_SHADES.map((s) =>
+              ...SHADE_LABELS.map((label, i) =>
                 h.view
-                  .key(s.label)
+                  .key(label)
                   .style({ flexDirection: 'row', alignItems: 'center', gap: 6 })
                   .children(
                     h.view.style({
                       width: 12,
                       height: 12,
                       borderRadius: 3,
-                      backgroundColor: s.color,
+                      backgroundColor: scale[i],
                     }),
-                    h.text.style(muted12).children(s.label),
+                    h.text.style(muted12).children(label),
                   ),
               ),
             ),
@@ -213,15 +209,17 @@ const Control = Native.component({ ...blockCohortRetentionSpec, reads: nativeThe
     const curves = () => {
       const plotW = CURVE_W - PAD_L - PAD_R;
       const plotH = CURVE_H - PAD_T - PAD_B;
-      const px = (m: number) => PAD_L + curveXOf(m) * plotW;
+      const px = (m: number) => PAD_L + curveXOf(m, months) * plotW;
       const py = (pct: number) => PAD_T + curveYOf(pct) * plotH;
       const ticks = [100, 80, 60, 40, 20];
+      /** The other curves step back while one is picked. */
+      const idleOpacity = model.cohort >= 0 ? 0.35 : 0.75;
       return h.view
         .key('curves')
         .style({ gap: 12, paddingBottom: 16 })
         .children(
           h.text.style({ ...muted12, paddingHorizontal: 20, fontSize: 13 }).children(headline),
-          curveFocused ? renderSummaryBar(model.cohort, model.month, 'Month') : null,
+          curveFocused ? renderSummaryBar(model.cohort, model.month, labels.month) : null,
           h.view.style({ paddingHorizontal: 16, alignItems: 'center' }).children(
             chartSurface
               .prop('vbWidth', CURVE_W)
@@ -241,28 +239,20 @@ const Control = Native.component({ ...blockCohortRetentionSpec, reads: nativeThe
                 ...ticks.map((t) =>
                   chartText(PAD_L - 6, py(t) + 3, `${t}%`, theme.fgMuted, 'end', 10),
                 ),
-                ...Array.from({ length: COHORT_MONTHS }, (_, m) =>
+                ...Array.from({ length: months }, (_, m) =>
                   chartText(px(m), CURVE_H - 6, String(m), theme.fgMuted, 'middle', 10),
                 ),
-                ...seg.kept.map((row, i) =>
+                ...cohorts.map(({ kept: row, id }, i) =>
                   chartPath
-                    .key(COHORTS[i] ?? String(i))
+                    .key(id)
                     .prop(
                       'd',
-                      `M ${row.map((_, m) => `${px(m)} ${py(pctOf(seg, i, m))}`).join(' L ')}`,
+                      `M ${row.map((_, m) => `${px(m)} ${py(pctOf(cohorts, i, m))}`).join(' L ')}`,
                     )
                     .prop('fill', 'none')
                     .prop('stroke', i === model.cohort ? blue : theme.fgMuted)
                     .prop('strokeWidth', i === model.cohort ? 2.5 : 1.2)
-                    .prop(
-                      'strokeOpacity',
-                      (() => {
-                        if (i === model.cohort) {
-                          return 1;
-                        }
-                        return model.cohort >= 0 ? 0.35 : 0.75;
-                      })(),
-                    ),
+                    .prop('strokeOpacity', i === model.cohort ? 1 : idleOpacity),
                 ),
               ),
           ),
@@ -271,16 +261,16 @@ const Control = Native.component({ ...blockCohortRetentionSpec, reads: nativeThe
             .style({ paddingHorizontal: 16 })
             .children(
               h.view.style({ flexDirection: 'row', gap: 6 }).children(
-                ...COHORTS.map((cohort, i) => {
+                ...cohorts.map((cohort, i) => {
                   const selected = model.cohort === i;
-                  const month = Math.min(3, (seg.kept[i]?.length ?? 1) - 1);
+                  const month = Math.min(3, cohort.kept.length - 1);
                   return Pressable(h, {
                     onPress: Message.CurveFocus({ cohort: i, month }),
                     element: h.view
-                      .key(`pick-${cohort}`)
+                      .key(`pick-${cohort.id}`)
                       .prop('accessible', true)
                       .prop('accessibilityRole', 'button')
-                      .prop('accessibilityLabel', `Inspect ${cohort}`)
+                      .prop('accessibilityLabel', fill(labels.inspect, { cohort: cohort.label }))
                       .style({
                         paddingHorizontal: 10,
                         paddingVertical: 6,
@@ -296,7 +286,7 @@ const Control = Native.component({ ...blockCohortRetentionSpec, reads: nativeThe
                         fontSize: 12,
                         color: selected ? theme.fg : theme.fgMuted,
                       })
-                      .children(cohort),
+                      .children(cohort.label),
                   );
                 }),
               ),
@@ -306,7 +296,8 @@ const Control = Native.component({ ...blockCohortRetentionSpec, reads: nativeThe
 
     return h.view
       .key('cohort-retention')
-      .prop('accessibilityLabel', 'Clinic retention')
+      .prop('accessibilityLabel', p.title)
+      .prop('accessibilityState', { busy: p.status === 'loading' })
       .style(chrome.card.view)
       .children(
         h.view
@@ -324,68 +315,86 @@ const Control = Native.component({ ...blockCohortRetentionSpec, reads: nativeThe
                 h.text
                   .prop('accessibilityRole', 'header')
                   .style(chrome.title.text)
-                  .children('Clinic retention'),
-                h.text.style(chrome.subtitle.text).children('Signups, Feb to Oct 2026'),
+                  .children(p.title),
+                p.subtitle !== '' && h.text.style(chrome.subtitle.text).children(p.subtitle),
               ),
             h.view.style({ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }).children(
-              BlockRangePicker(h, {
-                key: 'cohort-retention-segment',
-                label: 'Clinics',
-                options: COHORT_SEGMENT_OPTIONS,
-                value: model.segment,
-                onChange: (id) => Message.PickedSegment({ id }),
-              }),
+              p.segments.length > 1 &&
+                BlockRangePicker(h, {
+                  key: 'cohort-retention-segment',
+                  label: labels.segment,
+                  options: p.segments,
+                  value: v.segment,
+                  onChange: (id) => Message.PickedSegment({ id }),
+                }),
               BlockRangePicker(h, {
                 key: 'cohort-retention-view',
-                label: 'View',
-                options: COHORT_VIEW_OPTIONS,
+                label: labels.view,
+                options: v.views,
                 value: model.view,
                 onChange: (id) => Message.PickedView({ id }),
               }),
             ),
           ),
-        h.view
-          .style({
-            flexDirection: 'row',
-            borderBottomWidth: 1,
-            borderColor: theme.line,
-          })
-          .children(
-            ...stats.map((s, i) =>
+        StatusBody(h, {
+          status: p.status,
+          errorMessage: p.errorMessage,
+          retry: p.canRetry ? Message.Retried() : undefined,
+          empty: p.empty,
+          isEmpty: cohorts.length === 0,
+          labels,
+          rows: 5,
+          ready: () =>
+            h.view.key('ready').children(
               h.view
-                .key(`after-${s.m}`)
                 .style({
-                  flex: 1,
-                  paddingHorizontal: 14,
-                  paddingVertical: 12,
-                  borderRightWidth: i === stats.length - 1 ? 0 : 1,
+                  flexDirection: 'row',
+                  borderBottomWidth: 1,
                   borderColor: theme.line,
                 })
                 .children(
-                  h.text.style(muted12).children(`After ${s.m} month${s.m === 1 ? '' : 's'}`),
-                  h.text
-                    .style({
-                      fontFamily: nativeMetrics.fontFamily,
-                      fontSize: 22,
-                      lineHeight: 28,
-                      fontWeight: '600',
-                      color: theme.fg,
-                    })
-                    .children(
-                      RollingNumber(h, { key: `cohort-after-${s.m}`, text: fmtPct(s.pct, 1) }),
-                    ),
-                  h.text.style(muted12).children(`${fmtInt(s.kept)} of ${fmtInt(s.size)}`),
+                  ...stats.map((s, i) =>
+                    h.view
+                      .key(`after-${s.m}`)
+                      .style({
+                        flex: 1,
+                        paddingHorizontal: 14,
+                        paddingVertical: 12,
+                        borderRightWidth: i === stats.length - 1 ? 0 : 1,
+                        borderColor: theme.line,
+                      })
+                      .children(
+                        h.text.style(muted12).children(s.label),
+                        h.text
+                          .style({
+                            fontFamily: nativeMetrics.fontFamily,
+                            fontSize: 22,
+                            lineHeight: 28,
+                            fontWeight: '600',
+                            color: theme.fg,
+                          })
+                          .children(
+                            RollingNumber(h, { key: `cohort-after-${s.m}`, text: s.pctText }),
+                          ),
+                        h.text.style(muted12).children(s.sub),
+                      ),
+                  ),
                 ),
+              model.view === 'curves' ? curves() : heat(),
             ),
-          ),
-        model.view === 'curves' ? curves() : heat(),
+        }),
       );
   },
 });
 
-export function BlockCohortRetention<M>(h: ThemedH<M>, options: BlockCohortRetentionOptions = {}) {
+/**
+ * Cohort retention: each cohort's share still active month by month, as a
+ * heatmap or as curves, with pooled figures after 1, 3 and 6 months.
+ */
+export function BlockCohortRetention<M>(h: ThemedH<M>, options: BlockCohortRetentionOptions<M>) {
   return Control(h, {
-    key: options.key,
-    props: options.className === undefined ? {} : { className: options.className },
+    ...(options.key === undefined ? {} : { key: options.key }),
+    props: blockCohortRetentionProps(options),
+    onEmit: blockCohortRetentionEmit(options),
   });
 }

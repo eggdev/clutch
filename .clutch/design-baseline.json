@@ -237,15 +237,6 @@
     "packages/design-system/ui/block-metric-explorer-data.ts": {
       "repo-components/no-fixtures": { "'@repo/design-system/fixtures/random'": 1 }
     },
-    "packages/design-system/ui/block-small-multiples-data.ts": {
-      "repo-components/no-fixtures": { "'@repo/design-system/fixtures/random'": 1 }
-    },
-    "packages/design-system/ui/block-uptime-status-data.ts": {
-      "repo-components/no-fixtures": { "'@repo/design-system/fixtures/random'": 1 }
-    },
-    "packages/design-system/ui/block-usage-forecast-data.ts": {
-      "repo-components/no-fixtures": { "'@repo/design-system/fixtures/random'": 1 }
-    },
     "packages/design-system/ui/native/block-agent-builder.ts": {
       "repo-components/no-fixtures": { "'@repo/design-system/fixtures/agent-apps'": 1 }
     },
@@ -405,11 +396,6 @@
         "packages/design-system/ui/block-choropleth-explorer.meta.ts": 1
       }
     },
-    "packages/design-system/ui/web/block-cohort-retention.ts": {
-      "design-system/missing-meta": {
-        "packages/design-system/ui/block-cohort-retention.meta.ts": 1
-      }
-    },
     "packages/design-system/ui/web/block-connected-scatter.ts": {
       "design-system/missing-meta": {
         "packages/design-system/ui/block-connected-scatter.meta.ts": 1
@@ -488,9 +474,6 @@
     "packages/design-system/ui/web/block-knowledge-base.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/block-knowledge-base.meta.ts": 1 }
     },
-    "packages/design-system/ui/web/block-kpi-drilldown.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/block-kpi-drilldown.meta.ts": 1 }
-    },
     "packages/design-system/ui/web/block-layout-morph.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/block-layout-morph.meta.ts": 1 }
     },
@@ -515,19 +498,11 @@
     "packages/design-system/ui/web/block-metric-explorer.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/block-metric-explorer.meta.ts": 1 }
     },
-    "packages/design-system/ui/web/block-metrics-dashboard.ts": {
-      "design-system/missing-meta": {
-        "packages/design-system/ui/block-metrics-dashboard.meta.ts": 1
-      }
-    },
     "packages/design-system/ui/web/block-model-arena.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/block-model-arena.meta.ts": 1 }
     },
     "packages/design-system/ui/web/block-model-picker.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/block-model-picker.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/block-mrr-waterfall.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/block-mrr-waterfall.meta.ts": 1 }
     },
     "packages/design-system/ui/web/block-multi-step-form.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/block-multi-step-form.meta.ts": 1 }
@@ -627,9 +602,6 @@
     "packages/design-system/ui/web/block-sidebar.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/block-sidebar.meta.ts": 1 }
     },
-    "packages/design-system/ui/web/block-small-multiples.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/block-small-multiples.meta.ts": 1 }
-    },
     "packages/design-system/ui/web/block-smart-scheduler.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/block-smart-scheduler.meta.ts": 1 }
     },
@@ -653,14 +625,8 @@
     "packages/design-system/ui/web/block-team-members.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/block-team-members.meta.ts": 1 }
     },
-    "packages/design-system/ui/web/block-uptime-status.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/block-uptime-status.meta.ts": 1 }
-    },
     "packages/design-system/ui/web/block-usage-billing.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/block-usage-billing.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/block-usage-forecast.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/block-usage-forecast.meta.ts": 1 }
     },
     "packages/design-system/ui/web/block-usage-pricing.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/block-usage-pricing.meta.ts": 1 }
@@ -1175,37 +1141,6 @@
         "blockChoroplethExplorerWeb.tip.width `108px`": 1
       }
     },
-    "packages/design-system/ui/web/internal/block-cohort-retention.stylex.ts": {
-      "design-system/stylex-tokens": {
-        "blockCohortRetentionWeb.axisCaption.left `-2px`": 1,
-        "blockCohortRetentionWeb.axisCaption.lineHeight `1`": 1,
-        "blockCohortRetentionWeb.cellBtn.borderRadius `6px`": 1,
-        "blockCohortRetentionWeb.cellBtn.boxShadow `0 0 0 2px var(--fg)`": 2,
-        "blockCohortRetentionWeb.crosshair.width `1px`": 1,
-        "blockCohortRetentionWeb.focusDot.borderWidth `2px`": 1,
-        "blockCohortRetentionWeb.gridHeadRow.columnGap `2px`": 1,
-        "blockCohortRetentionWeb.gridHeadRow.gridTemplateColumns `1fr 60px 7px repeat(9, 76px)`": 1,
-        "blockCohortRetentionWeb.gridRow.columnGap `2px`": 1,
-        "blockCohortRetentionWeb.gridRow.gridTemplateColumns `1fr 60px 7px repeat(9, 76px)`": 1,
-        "blockCohortRetentionWeb.legendItem.gap `6px`": 1,
-        "blockCohortRetentionWeb.legendSwatch.borderRadius `3px`": 1,
-        "blockCohortRetentionWeb.panel.height `460px`": 1,
-        "blockCohortRetentionWeb.plot.borderRadius `2px`": 1,
-        "blockCohortRetentionWeb.plotOuter.height `338px`": 1,
-        "blockCohortRetentionWeb.plotOuter.marginLeft `75px`": 1,
-        "blockCohortRetentionWeb.plotOuter.marginTop `17px`": 1,
-        "blockCohortRetentionWeb.statCell.paddingBlock `14px`": 1,
-        "blockCohortRetentionWeb.statValue.fontSize `28px`": 1,
-        "blockCohortRetentionWeb.tipBox.borderRadius `8px`": 1,
-        "blockCohortRetentionWeb.tipBox.borderWidth `1px`": 1,
-        "blockCohortRetentionWeb.tipBox.boxShadow `0 8px 24px rgb(0 0 0 / 35%)`": 1,
-        "blockCohortRetentionWeb.tipBox.minWidth `188px`": 1,
-        "blockCohortRetentionWeb.tipLeft.right `calc(100% + 8px)`": 1,
-        "blockCohortRetentionWeb.tipRight.left `calc(100% + 8px)`": 1,
-        "blockCohortRetentionWeb.xLabel.lineHeight `1`": 1,
-        "blockCohortRetentionWeb.yLabel.lineHeight `1`": 1
-      }
-    },
     "packages/design-system/ui/web/internal/block-connected-scatter.stylex.ts": {
       "design-system/stylex-tokens": {
         "blockConnectedScatterWeb.body.gridTemplateColumns `1fr 288px`": 1,
@@ -1709,20 +1644,6 @@
         "blockKnowledgeBaseWeb.webInput.maxWidth `386px`": 1
       }
     },
-    "packages/design-system/ui/web/internal/block-kpi-drilldown.stylex.ts": {
-      "design-system/stylex-tokens": {
-        "blockKpiDrilldownWeb.chartBox.height `13.5rem`": 1,
-        "blockKpiDrilldownWeb.deltaBadge.gap `3px`": 1,
-        "blockKpiDrilldownWeb.deltaBadge.paddingBlock `2px`": 1,
-        "blockKpiDrilldownWeb.detailVal.fontSize `2rem`": 1,
-        "blockKpiDrilldownWeb.detailWrap.minHeight `48.5rem`": 1,
-        "blockKpiDrilldownWeb.shareTrack.height `6px`": 1,
-        "blockKpiDrilldownWeb.sparkWrap.height `44px`": 1,
-        "blockKpiDrilldownWeb.thHeadShare.width `17rem`": 1,
-        "blockKpiDrilldownWeb.tilesGrid.minHeight `48.5rem`": 1,
-        "blockKpiDrilldownWeb.tileVal.fontSize `2rem`": 1
-      }
-    },
     "packages/design-system/ui/web/internal/block-layout-morph.stylex.ts": {
       "design-system/stylex-tokens": {
         "blockLayoutMorphWeb.cardFooter.gap `2px`": 1,
@@ -1896,23 +1817,6 @@
         "blockMetricExplorerWeb.yLabel.right `8px`": 1
       }
     },
-    "packages/design-system/ui/web/internal/block-metrics-dashboard.stylex.ts": {
-      "design-system/stylex-tokens": {
-        "blockMetricsDashboardWeb.deltaBad.color `oklch(0.8 0.12 45)`": 1,
-        "blockMetricsDashboardWeb.deltaGood.color `oklch(0.8 0.13 152)`": 1,
-        "blockMetricsDashboardWeb.midGrid.gridTemplateColumns `272px 1fr`": 1,
-        "blockMetricsDashboardWeb.plotBox.height `280px`": 1,
-        "blockMetricsDashboardWeb.sparkWrap.height `32px`": 1,
-        "blockMetricsDashboardWeb.sparkWrap.width `80px`": 1,
-        "blockMetricsDashboardWeb.tileMark.backgroundColor `oklch(0.707 0.165 254.6)`": 1,
-        "blockMetricsDashboardWeb.tileMark.width `2px`": 1,
-        "blockMetricsDashboardWeb.tileValueRow.fontSize `24px`": 1,
-        "blockMetricsDashboardWeb.tileValueRow.gap `6px`": 1,
-        "blockMetricsDashboardWeb.tileValueRow.lineHeight `32px`": 1,
-        "blockMetricsDashboardWeb.yAxis.height `280px`": 1,
-        "blockMetricsDashboardWeb.yAxis.width `44px`": 1
-      }
-    },
     "packages/design-system/ui/web/internal/block-model-arena.stylex.ts": {
       "design-system/stylex-tokens": {
         "blockModelArenaWeb.answerBody.fontSize `15px`": 1,
@@ -1952,40 +1856,6 @@
         "blockModelPickerWeb.statValue.fontSize `24px`": 1,
         "blockModelPickerWeb.statValue.letterSpacing `-0.025em`": 1,
         "blockModelPickerWeb.statValue.lineHeight `32px`": 1
-      }
-    },
-    "packages/design-system/ui/web/internal/block-mrr-waterfall.stylex.ts": {
-      "design-system/stylex-tokens": {
-        "blockMrrWaterfallWeb.accountRow.gridTemplateColumns `118px 1fr auto`": 1,
-        "blockMrrWaterfallWeb.axis.lineHeight `1`": 1,
-        "blockMrrWaterfallWeb.axis.marginLeft `104px`": 1,
-        "blockMrrWaterfallWeb.axis.width `376px`": 1,
-        "blockMrrWaterfallWeb.bar.borderRadius `2px`": 1,
-        "blockMrrWaterfallWeb.bar.height `24px`": 1,
-        "blockMrrWaterfallWeb.connector.width `1px`": 1,
-        "blockMrrWaterfallWeb.deltaBad.color `oklch(0.8 0.12 45)`": 1,
-        "blockMrrWaterfallWeb.deltaGood.color `oklch(0.8 0.13 152)`": 1,
-        "blockMrrWaterfallWeb.gridLayer.left `104px`": 1,
-        "blockMrrWaterfallWeb.gridLayer.width `376px`": 1,
-        "blockMrrWaterfallWeb.gridLine.width `1px`": 1,
-        "blockMrrWaterfallWeb.mainGrid.columnGap `37px`": 1,
-        "blockMrrWaterfallWeb.mainGrid.gridTemplateColumns `555px 1fr`": 1,
-        "blockMrrWaterfallWeb.rowBtn.borderRadius `4px`": 1,
-        "blockMrrWaterfallWeb.rowCommon.gridTemplateColumns `104px 376px 1fr`": 1,
-        "blockMrrWaterfallWeb.rowCommon.height `44px`": 1,
-        "blockMrrWaterfallWeb.rowValue.paddingRight `6px`": 1,
-        "blockMrrWaterfallWeb.selectedMark.height `28px`": 1,
-        "blockMrrWaterfallWeb.selectedMark.width `2px`": 1,
-        "blockMrrWaterfallWeb.statValue.fontSize `28px`": 1,
-        "blockMrrWaterfallWeb.statValue.lineHeight `36px`": 1,
-        "blockMrrWaterfallWeb.tip.borderRadius `8px`": 1,
-        "blockMrrWaterfallWeb.tip.left `112px`": 1,
-        "blockMrrWaterfallWeb.tip.minWidth `210px`": 1,
-        "blockMrrWaterfallWeb.tip.padding `10px`": 1,
-        "blockMrrWaterfallWeb.tipFooter.marginTop `6px`": 1,
-        "blockMrrWaterfallWeb.tipFooter.paddingTop `6px`": 1,
-        "blockMrrWaterfallWeb.tipRow.lineHeight `18px`": 1,
-        "blockMrrWaterfallWeb.tipTitle.marginBottom `6px`": 1
       }
     },
     "packages/design-system/ui/web/internal/block-multi-step-form.stylex.ts": {
@@ -2910,33 +2780,6 @@
         "blockSidebarWeb.topBar.borderBottomWidth `1px`": 1
       }
     },
-    "packages/design-system/ui/web/internal/block-small-multiples.stylex.ts": {
-      "design-system/stylex-tokens": {
-        "blockSmallMultiplesWeb.cellBorderBottom.borderBottomWidth `1px`": 1,
-        "blockSmallMultiplesWeb.cellBorderRight.borderRightWidth `1px`": 1,
-        "blockSmallMultiplesWeb.cellName.fontSize `0.875rem`": 1,
-        "blockSmallMultiplesWeb.cellName.fontWeight `500`": 1,
-        "blockSmallMultiplesWeb.cellValue.fontSize `0.875rem`": 1,
-        "blockSmallMultiplesWeb.cellValue.fontWeight `600`": 1,
-        "blockSmallMultiplesWeb.controlsBar.borderBottomWidth `1px`": 1,
-        "blockSmallMultiplesWeb.crosshair.width `1px`": 1,
-        "blockSmallMultiplesWeb.delta.fontSize `0.75rem`": 1,
-        "blockSmallMultiplesWeb.delta.fontWeight `500`": 1,
-        "blockSmallMultiplesWeb.dimLabel.fontSize `0.875rem`": 1,
-        "blockSmallMultiplesWeb.dot.boxShadow `0 0 0 2px var(--surface)`": 1,
-        "blockSmallMultiplesWeb.footer.borderTopWidth `1px`": 1,
-        "blockSmallMultiplesWeb.footer.fontSize `0.75rem`": 1,
-        "blockSmallMultiplesWeb.gridFocus.boxShadow `inset 0 0 0 2px var(--focus)`": 1,
-        "blockSmallMultiplesWeb.legend.fontSize `0.75rem`": 1,
-        "blockSmallMultiplesWeb.legendDashed.borderTopWidth `1px`": 1,
-        "blockSmallMultiplesWeb.legendSolid.borderTopWidth `2px`": 1,
-        "blockSmallMultiplesWeb.summaryBar.borderBottomWidth `1px`": 1,
-        "blockSmallMultiplesWeb.summaryLead.fontSize `0.875rem`": 1,
-        "blockSmallMultiplesWeb.summaryStrong.fontWeight `500`": 1,
-        "blockSmallMultiplesWeb.yTicks.fontSize `0.75rem`": 1,
-        "blockSmallMultiplesWeb.yTicks.lineHeight `1`": 1
-      }
-    },
     "packages/design-system/ui/web/internal/block-smart-scheduler.stylex.ts": {
       "design-system/stylex-tokens": {
         "blockSmartSchedulerWeb.axis.fontSize `0.75rem`": 1,
@@ -3132,41 +2975,6 @@
         "blockTeamMembersWeb.section.borderBottomWidth `1px`": 1
       }
     },
-    "packages/design-system/ui/web/internal/block-uptime-status.stylex.ts": {
-      "design-system/stylex-tokens": {
-        "blockUptimeStatusWeb.axisRow.gridTemplateColumns `20rem minmax(0, 1fr)`": 1,
-        "blockUptimeStatusWeb.axisRow.paddingBottom `14px`": 1,
-        "blockUptimeStatusWeb.axisRow.paddingTop `6px`": 1,
-        "blockUptimeStatusWeb.barMark.borderRadius `3px`": 1,
-        "blockUptimeStatusWeb.barRisk.height `8px`": 1,
-        "blockUptimeStatusWeb.barWatch.height `18px`": 1,
-        "blockUptimeStatusWeb.cursor.width `1px`": 1,
-        "blockUptimeStatusWeb.detailRow.paddingBlock `10px`": 1,
-        "blockUptimeStatusWeb.dot.height `10px`": 1,
-        "blockUptimeStatusWeb.dot.width `10px`": 1,
-        "blockUptimeStatusWeb.headerMark.marginTop `4px`": 1,
-        "blockUptimeStatusWeb.incRow.boxShadow `0 0 0 0.125rem var(--focus)`": 1,
-        "blockUptimeStatusWeb.incRow.marginInline `-8px`": 1,
-        "blockUptimeStatusWeb.incRow.paddingBlock `13px`": 1,
-        "blockUptimeStatusWeb.incRow.width `calc(100% + 16px)`": 1,
-        "blockUptimeStatusWeb.incStatus.gap `6px`": 1,
-        "blockUptimeStatusWeb.lower.gridTemplateColumns `minmax(0, 1fr) 25rem`": 1,
-        "blockUptimeStatusWeb.plot.boxShadow `0 0 0 0.125rem var(--focus)`": 1,
-        "blockUptimeStatusWeb.plot.height `223px`": 1,
-        "blockUptimeStatusWeb.radioBtn.boxShadow `0 0 0 0.125rem var(--bg), 0 0 0 0.25rem var(--focus)`": 1,
-        "blockUptimeStatusWeb.radioNameCell.width `11.25rem`": 1,
-        "blockUptimeStatusWeb.serviceRow.gridTemplateColumns `20rem minmax(0, 1fr)`": 1,
-        "blockUptimeStatusWeb.serviceRow.paddingBlock `14px`": 1,
-        "blockUptimeStatusWeb.strip.boxShadow `0 0 0 0.125rem var(--bg), 0 0 0 0.25rem var(--focus)`": 1,
-        "blockUptimeStatusWeb.strip.gap `1px`": 1,
-        "blockUptimeStatusWeb.swatchBar.borderRadius `2px`": 1,
-        "blockUptimeStatusWeb.swatchBar.width `4px`": 1,
-        "blockUptimeStatusWeb.times.marginTop `6px`": 1,
-        "blockUptimeStatusWeb.tip.gap `6px`": 1,
-        "blockUptimeStatusWeb.tip.paddingBlock `10px`": 1,
-        "blockUptimeStatusWeb.yAxis.height `223px`": 1
-      }
-    },
     "packages/design-system/ui/web/internal/block-usage-billing.stylex.ts": {
       "design-system/stylex-tokens": {
         "blockUsageBillingWeb.addBtn.marginLeft `-8px`": 1,
@@ -3188,28 +2996,6 @@
         "blockUsageBillingWeb.yAxis.height `320px`": 1,
         "blockUsageBillingWeb.yAxis.width `50px`": 1,
         "blockUsageBillingWeb.yTick.right `10px`": 1
-      }
-    },
-    "packages/design-system/ui/web/internal/block-usage-forecast.stylex.ts": {
-      "design-system/stylex-tokens": {
-        "blockUsageForecastWeb.caption.top `2px`": 1,
-        "blockUsageForecastWeb.chartShell.paddingBottom `16px`": 1,
-        "blockUsageForecastWeb.chartShell.paddingLeft `16px`": 1,
-        "blockUsageForecastWeb.chartShell.paddingRight `20px`": 1,
-        "blockUsageForecastWeb.chartShell.paddingTop `21px`": 1,
-        "blockUsageForecastWeb.handle.boxShadow `0 0 0 0.125rem var(--focus)`": 1,
-        "blockUsageForecastWeb.handle.left `10px`": 1,
-        "blockUsageForecastWeb.hoverDot.height `10px`": 1,
-        "blockUsageForecastWeb.hoverDot.width `10px`": 1,
-        "blockUsageForecastWeb.plot.boxShadow `0 0 0 0.125rem var(--focus)`": 1,
-        "blockUsageForecastWeb.plot.height `256px`": 1,
-        "blockUsageForecastWeb.tip.minWidth `180px`": 1,
-        "blockUsageForecastWeb.tip.top `8px`": 1,
-        "blockUsageForecastWeb.tipSwatch.borderTopWidth `2px`": 1,
-        "blockUsageForecastWeb.tipSwatch.width `12px`": 1,
-        "blockUsageForecastWeb.yAxis.height `256px`": 1,
-        "blockUsageForecastWeb.yAxis.width `56px`": 1,
-        "blockUsageForecastWeb.yTick.right `12px`": 1
       }
     },
     "packages/design-system/ui/web/internal/block-usage-pricing.stylex.ts": {

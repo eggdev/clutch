@@ -1,55 +1,49 @@
-import * as Native from '@effect/ui-native/Native';
-import { TestDevice } from '@effect/ui-native/testing';
-import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
-import { Effect, Layer, Schema } from 'effect';
-import { Locator, Play, TestHost } from 'effect/ui/testing';
+import { Effect } from 'effect';
+import { Play } from 'effect/ui/testing';
 import { expect, test } from 'vitest';
 
+import { first, galleryRoot, labelled, runNative, wait } from '@/src/gallery-block-testing';
 import { galleryBlockUsageForecast } from '@/src/gallery-block-usage-forecast';
 
-const Inner = Native.component({
-  name: 'NativeUsageForecastInner',
-  reads: nativeThemeReads,
-  model: Schema.Null,
-  message: Schema.Never,
-}).make({
-  init: () => null,
-  update: {},
-  view: (h) => galleryBlockUsageForecast(h)['block-usage-forecast'](),
-});
+const Root = galleryRoot('NativeUsageForecastTest', (h) =>
+  galleryBlockUsageForecast(h)['block-usage-forecast'](),
+);
 
-const Root = Native.component({
-  name: 'NativeUsageForecastTest',
-  model: Schema.Null,
-  message: Schema.Never,
-}).make({
-  init: () => null,
-  update: {},
-  view: (h) => NativeThemeProvider(h, { view: () => Inner(h, {}) }),
-});
-
-const labelled = (label: string) =>
-  Locator.make(label, (root) =>
-    Locator.elements(root).filter((n) => String(n.props?.['accessibilityLabel']).startsWith(label)),
-  );
-
-test('native usage forecast switches tabs and adjusts budget', async () => {
-  await Effect.runPromise(
+test('native usage forecast switches meters and saves a budget', () =>
+  runNative(
     Effect.gen(function* () {
       const play = yield* Play.make(Root, {});
       expect(play.root.text()).toContain('Usage this billing period');
       expect(play.root.text()).toContain('Text reminders reach the budget on Nov 6.');
       expect(play.root.text()).toContain('Budget 8,000');
 
-      yield* play.fire(labelled('Increase budget'), 'press');
-      expect(play.root.text()).toContain('Budget 8,250');
+      yield* play.fire(first(labelled('Increase budget')), 'press');
+      expect(play.root.text()).toContain('Budget 8,250 · Saving');
+      yield* play.fire(first(labelled('Video')), 'press');
+      expect(play.root.text()).not.toContain('Saving');
+      yield* play.fire(first(labelled('Reminders')), 'press');
+      expect(play.root.text()).toContain('Budget 8,250 · Saving');
+      yield* wait(600);
+      expect(play.root.text()).not.toContain('Saving');
 
-      yield* play.fire(labelled('Video'), 'press');
+      yield* play.fire(first(labelled('Video')), 'press');
       expect(play.root.text()).toContain('Video visits stay under the budget this period.');
       expect(play.root.text()).toContain('None expected');
-    }).pipe(
-      Effect.scoped,
-      Effect.provide(Layer.mergeAll(TestHost.layer(), TestDevice.layer('ios'))),
-    ),
-  );
-});
+    }),
+  ));
+
+test('native usage forecast shows loading, an error that retries and an empty state', () =>
+  runNative(
+    Effect.gen(function* () {
+      const play = yield* Play.make(Root, {});
+      expect(play.root.all(labelled('Loading')).length).toBe(1);
+      expect(play.root.text()).toContain(
+        'Could not load usage. Usage is still counted. Try again.',
+      );
+      expect(play.root.text()).toContain('Nothing metered yet');
+
+      yield* play.fire(labelled('Retry'), 'press');
+      yield* wait(700);
+      expect(play.root.all(labelled('Increase budget')).length).toBe(2);
+    }),
+  ));

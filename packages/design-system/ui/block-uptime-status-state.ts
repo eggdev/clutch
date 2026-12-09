@@ -1,20 +1,8 @@
+import { blockStatusProps, fill, statusProps } from '@repo/design-system/ui/block-analytics';
 import type { Status } from '@repo/design-system/ui/block-colors';
-import {
-  NORMAL_SERIES,
-  REMINDERS_INDEX,
-  SIMULATED_INCIDENT,
-  SIM_UPTIME,
-  SPIKE_SERIES,
-  UPTIME_DAYS,
-  UPTIME_INCIDENTS,
-  UPTIME_POINTS,
-  UPTIME_SERVICES,
-  clamp,
-  incidentOn,
-  pointTime,
-  seriesMean,
-  serviceByIndex,
-} from '@repo/design-system/ui/block-uptime-status-data';
+import { uptimeDataOf } from '@repo/design-system/ui/block-uptime-status-dataset';
+import { clamp, seriesMean } from '@repo/design-system/ui/block-uptime-status-format';
+import type { BlockUptimeStatusOptions } from '@repo/design-system/ui/block-uptime-status-options';
 import { Schema } from 'effect';
 import { Component, UiSchema } from 'effect/ui';
 
@@ -30,21 +18,57 @@ export const BlockUptimeStatusMessage = UiSchema.TaggedEnum({
   ChartFocused: {},
   ChartBlurred: {},
   ChartKey: { key: Schema.String },
-  ToggledSimulation: {},
   OpenedIncident: { id: Schema.String },
   ClosedIncident: {},
   ShownInChart: { index: Schema.Number },
   MeasuredChart: { width: Schema.Number, height: Schema.Number },
   MeasuredStrip: { width: Schema.Number },
+  Retried: {},
+});
+
+const BlockUptimeStatusEvents = UiSchema.TaggedEnum({
+  ServiceChanged: { id: Schema.String },
+  IncidentOpened: { id: Schema.String },
+  RetryAsked: {},
 });
 
 export const blockUptimeStatusSpec = {
   name: 'DesignSystemBlockUptimeStatus',
-  props: Schema.Struct({ className: Schema.optional(Schema.String) }),
+  props: Schema.Struct({
+    className: Schema.optional(Schema.String),
+    subtitle: Schema.String,
+    services: Schema.Array(
+      Schema.Struct({
+        id: Schema.String,
+        name: Schema.String,
+        uptime: Schema.Number,
+        status: Schema.Literals(['good', 'watch', 'risk']),
+        response: Schema.Array(Schema.Number),
+      }),
+    ),
+    incidents: Schema.Array(
+      Schema.Struct({
+        id: Schema.String,
+        service: Schema.String,
+        date: Schema.String,
+        status: Schema.Literals(['watch', 'risk']),
+        title: Schema.String,
+        minutes: Schema.Number,
+        started: Schema.String,
+        effect: Schema.String,
+        ongoing: Schema.optional(Schema.Boolean),
+      }),
+    ),
+    start: Schema.String,
+    days: Schema.Number,
+    responseTimes: Schema.Array(Schema.String),
+    defaultService: Schema.String,
+    maxIncidents: Schema.Number,
+    ...blockStatusProps,
+  }),
   model: Schema.Struct({
     selected: Schema.Number,
     moved: Schema.Number,
-    simulating: Schema.Boolean,
     hoverService: Schema.Number,
     hoverDay: Schema.Number,
     focusService: Schema.Number,
@@ -59,10 +83,15 @@ export const blockUptimeStatusSpec = {
     stripWidth: Schema.Number,
   }),
   message: BlockUptimeStatusMessage,
+  events: BlockUptimeStatusEvents,
 } as const;
 
-const definition = Component.define(blockUptimeStatusSpec);
+type Props = typeof blockUptimeStatusSpec.props.Type;
+type Model = typeof blockUptimeStatusSpec.model.Type;
 const Message = BlockUptimeStatusMessage;
+const Events = BlockUptimeStatusEvents;
+type Update = Component.Update<Model, typeof Message.Type, typeof Events.Type, Props>;
+const definition = Component.define(blockUptimeStatusSpec);
 
 function stepIndex(at: number, last: number, key: string, vertical = false): number {
   if (key === 'ArrowRight' || (vertical && key === 'ArrowDown')) {
@@ -80,15 +109,27 @@ function stepIndex(at: number, last: number, key: string, vertical = false): num
   return at;
 }
 
-const state = {
-  init: definition.init(() => ({
-    selected: 0,
+/** The service at `index`, picked: the model moves, and the caller hears which service. */
+const pick = ($: Update, index: number, fields: Partial<Model> = {}) => {
+  const selected = clamp(index, 0, $.props.services.length - 1);
+  const id = $.props.services[selected]?.id ?? '';
+  const next = $.evolve({ ...fields, selected });
+  return selected === $.model.selected || id === ''
+    ? next
+    : next.emit(Events.ServiceChanged({ id }));
+};
+
+export const blockUptimeStatusState = {
+  init: definition.init(($) => ({
+    selected: Math.max(
+      0,
+      $.props.services.findIndex((s) => s.id === $.props.defaultService),
+    ),
     moved: 0,
-    simulating: false,
     hoverService: -1,
     hoverDay: -1,
     focusService: -1,
-    focusDay: UPTIME_DAYS - 1,
+    focusDay: $.props.days - 1,
     chartHover: -1,
     chartFocus: -1,
     open: '',
@@ -98,90 +139,93 @@ const state = {
     chartHeight: 180,
     stripWidth: 280,
   })),
-  update: definition.update({
-    Selected: ($, { index }) =>
-      $.evolve({ selected: clamp(index, 0, UPTIME_SERVICES.length - 1), moved: 0 }),
-    RadioKey: ($, { key }) => {
-      const at = $.model.selected;
-      const index = stepIndex(at, UPTIME_SERVICES.length - 1, key, true);
-      return index === at ? $.model : $.evolve({ selected: index, moved: $.model.moved + 1 });
-    },
-    BarHovered: ($, { service, day }) => $.evolve({ hoverService: service, hoverDay: day }),
-    BarClicked: ($, { service, day }) => {
-      const found = incidentOn(service, day, $.model.simulating);
-      return $.evolve({
-        selected: clamp(service, 0, UPTIME_SERVICES.length - 1),
-        moved: 0,
-        open: found?.id ?? $.model.open,
-        focusDay: clamp(day, 0, UPTIME_DAYS - 1),
+  update: ($: Update, message: typeof Message.Type) => {
+    const d = uptimeDataOf($.props);
+    const lastDay = $.props.days - 1;
+    const lastPoint = $.props.responseTimes.length - 1;
+    const open = (id: string, fields: Partial<Model>) => {
+      const next = pick($, fields.selected ?? $.model.selected, {
+        ...fields,
+        ...(id === '' ? {} : { open: id }),
       });
-    },
-    StripFocused: ($, { service }) =>
-      $.evolve({
-        focusService: service,
-        focusDay: $.model.focusService === service ? $.model.focusDay : UPTIME_DAYS - 1,
-      }),
-    StripBlurred: ($) => $.evolve({ focusService: -1 }),
-    StripKey: ($, { service, key }) => {
-      const day = $.model.focusDay;
-      if (key === 'Enter' || key === ' ') {
-        const found = incidentOn(service, day, $.model.simulating);
-        return $.evolve({ selected: service, moved: 0, open: found?.id ?? $.model.open });
-      }
-      return $.evolve({ focusDay: stepIndex(day, UPTIME_DAYS - 1, key) });
-    },
-    ChartHovered: ($, { index }) => $.evolve({ chartHover: index }),
-    ChartFocused: ($) =>
-      $.model.chartFocus >= 0 ? $.model : $.evolve({ chartFocus: UPTIME_POINTS - 1 }),
-    ChartBlurred: ($) => $.evolve({ chartFocus: -1 }),
-    ChartKey: ($, { key }) => {
-      const at = $.model.chartFocus < 0 ? UPTIME_POINTS - 1 : $.model.chartFocus;
-      return $.evolve({
-        chartFocus: stepIndex(at, UPTIME_POINTS - 1, key),
-        chartHover: -1,
-      });
-    },
-    ToggledSimulation: ($) =>
-      $.model.simulating
-        ? $.evolve({
-            simulating: false,
-            open: $.model.open === SIMULATED_INCIDENT.id ? '' : $.model.open,
-          })
-        : $.evolve({ simulating: true, selected: REMINDERS_INDEX, moved: 0 }),
-    OpenedIncident: ($, { id }) => $.evolve({ open: id }),
-    ClosedIncident: ($) =>
-      $.evolve({ open: '', lastOpen: $.model.open, returned: $.model.returned + 1 }),
-    ShownInChart: ($, { index }) =>
-      $.evolve({ selected: clamp(index, 0, UPTIME_SERVICES.length - 1), moved: 0 }),
-    MeasuredChart: ($, { width, height }) =>
-      width === $.model.chartWidth && height === $.model.chartHeight
-        ? $.model
-        : $.evolve({ chartWidth: Math.max(1, width), chartHeight: Math.max(1, height) }),
-    MeasuredStrip: ($, { width }) =>
-      width === $.model.stripWidth ? $.model : $.evolve({ stripWidth: Math.max(1, width) }),
-  }),
+      return id === '' || id === $.model.open ? next : next.emit(Events.IncidentOpened({ id }));
+    };
+    return Message.match(message, {
+      Selected: ({ index }) => pick($, index, { moved: 0 }),
+      RadioKey: ({ key }) => {
+        const at = $.model.selected;
+        const index = stepIndex(at, $.props.services.length - 1, key, true);
+        return index === at ? $.model : pick($, index, { moved: $.model.moved + 1 });
+      },
+      BarHovered: ({ service, day }) => $.evolve({ hoverService: service, hoverDay: day }),
+      BarClicked: ({ service, day }) =>
+        open(d.incidentOn(service, day)?.id ?? '', {
+          selected: service,
+          moved: 0,
+          focusDay: clamp(day, 0, lastDay),
+        }),
+      StripFocused: ({ service }) =>
+        $.evolve({
+          focusService: service,
+          focusDay: $.model.focusService === service ? $.model.focusDay : lastDay,
+        }),
+      StripBlurred: () => $.evolve({ focusService: -1 }),
+      StripKey: ({ service, key }) => {
+        const day = $.model.focusDay;
+        if (key === 'Enter' || key === ' ') {
+          return open(d.incidentOn(service, day)?.id ?? '', { selected: service, moved: 0 });
+        }
+        return $.evolve({ focusDay: stepIndex(day, lastDay, key) });
+      },
+      ChartHovered: ({ index }) => $.evolve({ chartHover: index }),
+      ChartFocused: () => ($.model.chartFocus >= 0 ? $.model : $.evolve({ chartFocus: lastPoint })),
+      ChartBlurred: () => $.evolve({ chartFocus: -1 }),
+      ChartKey: ({ key }) => {
+        const at = $.model.chartFocus < 0 ? lastPoint : $.model.chartFocus;
+        return $.evolve({ chartFocus: stepIndex(at, lastPoint, key), chartHover: -1 });
+      },
+      OpenedIncident: ({ id }) => open(id, {}),
+      ClosedIncident: () =>
+        $.evolve({ open: '', lastOpen: $.model.open, returned: $.model.returned + 1 }),
+      ShownInChart: ({ index }) => pick($, index, { moved: 0 }),
+      MeasuredChart: ({ width, height }) =>
+        width === $.model.chartWidth && height === $.model.chartHeight
+          ? $.model
+          : $.evolve({ chartWidth: Math.max(1, width), chartHeight: Math.max(1, height) }),
+      MeasuredStrip: ({ width }) =>
+        width === $.model.stripWidth ? $.model : $.evolve({ stripWidth: Math.max(1, width) }),
+      Retried: () => $.emit(Events.RetryAsked()),
+    });
+  },
 };
 
-type Model = typeof blockUptimeStatusSpec.model.Type;
-type Update = Component.Update<
-  Model,
-  typeof Message.Type,
-  never,
-  typeof blockUptimeStatusSpec.props.Type
->;
+/** What `BlockUptimeStatus(h, options)` hands the component as props. */
+export const blockUptimeStatusProps = <M>(options: BlockUptimeStatusOptions<M>): Props => ({
+  ...(options.className === undefined ? {} : { className: options.className }),
+  subtitle: options.subtitle ?? '',
+  services: options.services,
+  incidents: options.incidents,
+  start: options.start,
+  days: options.days,
+  responseTimes: options.responseTimes,
+  defaultService: options.defaultService ?? options.services[0]?.id ?? '',
+  maxIncidents: options.maxIncidents ?? 4,
+  ...statusProps(options),
+});
 
-const blockUptimeStatusStateRaw = {
-  init: state.init,
-  update: ($: Update, message: typeof Message.Type) => state.update($, message),
-};
+/** The options' callbacks, bound to the component's events. */
+export const blockUptimeStatusEmit = <M>(options: BlockUptimeStatusOptions<M>) => ({
+  ServiceChanged: ({ id }: { id: string }) => options.onServiceChange?.(id),
+  IncidentOpened: ({ id }: { id: string }) => options.onIncidentOpen?.(id),
+  RetryAsked: () => options.onRetry?.(),
+});
 
 /** Derived view model for `BlockUptimeStatus`, shared by web and native. */
-export function blockUptimeStatusView(model: Model) {
-  const sim = model.simulating;
-  const selected = clamp(model.selected, 0, UPTIME_SERVICES.length - 1);
-  const service = serviceByIndex(selected);
-  const series =
-    sim && selected === REMINDERS_INDEX ? SPIKE_SERIES : (NORMAL_SERIES[selected] ?? SPIKE_SERIES);
+export function blockUptimeStatusView(props: Props, model: Model) {
+  const d = uptimeDataOf(props);
+  const selected = clamp(model.selected, 0, props.services.length - 1);
+  const service = d.serviceByIndex(selected);
+  const series = service.response;
   const lowest = Math.min(...series);
   const highest = Math.max(...series);
   const domainLow = Math.round(lowest * 0.924);
@@ -195,16 +239,14 @@ export function blockUptimeStatusView(model: Model) {
   const chartAt = model.chartHover >= 0 ? model.chartHover : model.chartFocus;
   const chartValue = chartAt >= 0 ? series[chartAt] : undefined;
   const chartWord =
-    chartAt >= 0 && chartValue !== undefined ? `${pointTime(chartAt).long}: ${chartValue} ms` : '';
-  const allIncidents = [SIMULATED_INCIDENT, ...UPTIME_INCIDENTS];
-  const listed = (sim ? allIncidents : UPTIME_INCIDENTS).slice(0, 4);
-  const opened = model.open === '' ? undefined : allIncidents.find((i) => i.id === model.open);
-  const uptimeOf = (i: number) =>
-    sim && i === REMINDERS_INDEX ? SIM_UPTIME : serviceByIndex(i).uptime;
-  const statusOf = (i: number): Status => (sim && i === REMINDERS_INDEX ? 'risk' : 'good');
-
+    chartAt >= 0 && chartValue !== undefined
+      ? `${d.pointTime(chartAt).long}: ${d.count(chartValue)} ms`
+      : '';
+  const worst =
+    props.services.find((s) => s.status === 'risk') ??
+    props.services.find((s) => s.status === 'watch');
   return {
-    sim,
+    d,
     selected,
     service,
     series,
@@ -217,22 +259,14 @@ export function blockUptimeStatusView(model: Model) {
     chartAt,
     chartValue,
     chartWord,
-    listed,
-    opened,
-    uptimeOf,
-    statusOf,
+    listed: d.placed.slice(0, props.maxIncidents),
+    opened: model.open === '' ? undefined : d.placed.find((i) => i.id === model.open),
+    uptimeOf: (i: number) => d.serviceByIndex(i).uptime,
+    statusOf: (i: number): Status => d.serviceByIndex(i).status,
+    headStatus: worst?.status ?? 'good',
+    headline:
+      worst === undefined
+        ? fill(d.labels.allGood, { n: String(props.services.length) })
+        : fill(d.labels.serviceDown, { service: worst.name }),
   };
 }
-
-type BlockUptimeStatusStateUpdate = Component.Update<
-  typeof blockUptimeStatusSpec.model.Type,
-  typeof blockUptimeStatusSpec.message.Type,
-  never,
-  typeof blockUptimeStatusSpec.props.Type
->;
-
-export const blockUptimeStatusState = {
-  ...blockUptimeStatusStateRaw,
-  update: ($: BlockUptimeStatusStateUpdate, message: typeof blockUptimeStatusSpec.message.Type) =>
-    blockUptimeStatusStateRaw.update($, message),
-};

@@ -22,8 +22,6 @@ export const blockKpiDrilldownWeb = stylex.create({
   tilesGrid: {
     display: 'grid',
     gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-    gridTemplateRows: 'repeat(2, minmax(0, 1fr))',
-    minHeight: '48.5rem',
   },
   tileBtn: {
     position: 'relative',
@@ -36,6 +34,10 @@ export const blockKpiDrilldownWeb = stylex.create({
     borderWidth: 0,
     backgroundColor: 'transparent',
     borderColor: color.line,
+  },
+  /** A last tile with no neighbour spans the row, so no half cell is left empty. */
+  tileWide: {
+    gridColumn: '1 / -1',
   },
   tileBorderR: {
     borderRightWidth: 1,
@@ -56,7 +58,7 @@ export const blockKpiDrilldownWeb = stylex.create({
   },
   tileVal: {
     marginTop: space[3],
-    fontSize: '2rem',
+    fontSize: 'calc(var(--spacing) * 8)',
     fontWeight: weight.semibold,
     lineHeight: space[9],
     color: color.fg,
@@ -72,7 +74,7 @@ export const blockKpiDrilldownWeb = stylex.create({
   sparkWrap: {
     marginTop: space[4],
     display: 'block',
-    height: '44px',
+    height: 'calc(var(--spacing) * 11)',
   },
   sparkSvg: {
     width: '100%',
@@ -83,12 +85,16 @@ export const blockKpiDrilldownWeb = stylex.create({
   deltaBadge: {
     display: 'inline-flex',
     alignItems: 'center',
-    gap: '3px',
+    gap: 'calc(var(--spacing) * 0.75)',
     borderRadius: radius.pill,
     paddingInline: space[2],
-    paddingBlock: '2px',
+    paddingBlock: 'calc(var(--spacing) * 0.5)',
     fontSize: text12,
     fontWeight: weight.medium,
+  },
+  deltaNeutral: {
+    backgroundColor: color.surfaceRaised,
+    color: color.fgMuted,
   },
   deltaGood: {
     backgroundColor: color.successTint,
@@ -102,7 +108,6 @@ export const blockKpiDrilldownWeb = stylex.create({
     display: 'flex',
     flexDirection: 'column',
     padding: space[5],
-    minHeight: '48.5rem',
   },
   detailHead: {
     display: 'flex',
@@ -118,7 +123,7 @@ export const blockKpiDrilldownWeb = stylex.create({
   detailVal: {
     margin: 0,
     marginTop: space[3],
-    fontSize: '2rem',
+    fontSize: 'calc(var(--spacing) * 8)',
     fontWeight: weight.semibold,
     lineHeight: space[9],
     color: color.fg,
@@ -141,7 +146,7 @@ export const blockKpiDrilldownWeb = stylex.create({
   chartBox: {
     position: 'relative',
     marginTop: space[2],
-    height: '13.5rem',
+    height: 'calc(var(--spacing) * 54)',
     flexShrink: 0,
   },
   gridLine: {
@@ -189,7 +194,7 @@ export const blockKpiDrilldownWeb = stylex.create({
   },
   thHeadRight: { textAlign: 'right' },
   thHeadChange: { paddingLeft: space[8] },
-  thHeadShare: { width: '17rem' },
+  thHeadShare: { width: 'calc(var(--spacing) * 68)' },
   trRow: {
     height: space[10],
     borderTopWidth: 1,
@@ -226,7 +231,7 @@ export const blockKpiDrilldownWeb = stylex.create({
     gap: space[3],
   },
   shareTrack: {
-    height: '6px',
+    height: 'calc(var(--spacing) * 1.5)',
     flexGrow: 1,
     flexShrink: 1,
     borderRadius: radius.pill,
@@ -234,7 +239,11 @@ export const blockKpiDrilldownWeb = stylex.create({
   shareBar: {
     height: '100%',
     borderRadius: radius.pill,
+    backgroundColor: color.data1Fill,
   },
+  area: { fill: color.data1Fill, stroke: color.transparent },
+  currentLine: { fill: color.transparent, stroke: color.data1Ink },
+  mutedLine: { fill: color.transparent, stroke: color.fgMuted },
   sharePct: {
     width: space[14],
     textAlign: 'right',

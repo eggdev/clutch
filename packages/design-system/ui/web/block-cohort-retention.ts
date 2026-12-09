@@ -1,18 +1,16 @@
-import {
-  COHORT_SEGMENT_OPTIONS,
-  COHORT_VIEW_OPTIONS,
-  fmtInt,
-  fmtPct,
-} from '@repo/design-system/ui/block-cohort-retention-data';
 import type { BlockCohortRetentionOptions } from '@repo/design-system/ui/block-cohort-retention-options';
 import {
   BlockCohortRetentionMessage as Message,
+  blockCohortRetentionEmit,
+  blockCohortRetentionProps,
   blockCohortRetentionSpec,
   blockCohortRetentionState,
   blockCohortRetentionView,
 } from '@repo/design-system/ui/block-cohort-retention-state';
+import { blockAnalytics as analytics } from '@repo/design-system/ui/styles/block-analytics';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
 import { BlockRangePicker } from '@repo/design-system/ui/web/block-range-picker';
+import { StatusBody } from '@repo/design-system/ui/web/internal/block-analytics';
 import {
   renderCohortCurves,
   renderCohortHeatmap,
@@ -28,8 +26,10 @@ const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undef
 const Control = Html.component(blockCohortRetentionSpec).make({
   ...blockCohortRetentionState,
   view: (h, model) => {
-    const { seg, stats, headline, curveFocused, heatFocused, summaryFor } =
-      blockCohortRetentionView(model);
+    const p = h.props;
+    const v = blockCohortRetentionView(p, model);
+    const { labels } = v;
+    const titleId = h.id('cohort-retention-title');
 
     const stat = (id: string, label: string, value: string, sub: string, last = false) =>
       h.div
@@ -44,73 +44,71 @@ const Control = Html.component(blockCohortRetentionSpec).make({
         );
 
     return h.section
-      .attr('aria-labelledby', 'cohort-retention-title')
-      .class(css(blockChrome.card))
+      .attr('aria-labelledby', titleId)
+      .attr('aria-busy', p.status === 'loading' ? 'true' : undefined)
+      .class(css(blockChrome.card), p.className)
       .children(
-        h.div.class(css(blockChrome.header)).children(
+        h.div.class(css(blockChrome.header, analytics.header)).children(
           h.div
-            .class(css(blockChrome.headerLead))
+            .class(css(blockChrome.headerLead, analytics.headerLead))
             .children(
-              h.h2
-                .attr('id', 'cohort-retention-title')
-                .class(css(blockChrome.title))
-                .children('Clinic retention'),
-              h.p.class(css(blockChrome.subtitle)).children('Signups, Feb to Oct 2026'),
+              h.h2.attr('id', titleId).class(css(blockChrome.title)).children(p.title),
+              p.subtitle !== '' && h.p.class(css(blockChrome.subtitle)).children(p.subtitle),
             ),
           h.div.class(css(web.pickers)).children(
-            BlockRangePicker(h, {
-              key: 'cohort-retention-segment',
-              label: 'Clinics',
-              options: COHORT_SEGMENT_OPTIONS,
-              value: model.segment,
-              onChange: (id) => Message.PickedSegment({ id }),
-            }),
+            p.segments.length > 1 &&
+              BlockRangePicker(h, {
+                key: 'cohort-retention-segment',
+                label: labels.segment,
+                options: p.segments,
+                value: v.segment,
+                onChange: (id) => Message.PickedSegment({ id }),
+              }),
             BlockRangePicker(h, {
               key: 'cohort-retention-view',
-              label: 'View',
-              options: COHORT_VIEW_OPTIONS,
+              label: labels.view,
+              options: v.views,
               value: model.view,
               onChange: (id) => Message.PickedView({ id }),
             }),
           ),
         ),
-        h.div
-          .class(css(web.statsGrid))
-          .children(
-            ...stats.map((s, i) =>
-              stat(
-                `after-${s.m}`,
-                `After ${s.m} month${s.m === 1 ? '' : 's'}`,
-                fmtPct(s.pct, 1),
-                `${fmtInt(s.kept)} of ${fmtInt(s.size)}`,
-                i === stats.length - 1,
+        StatusBody(h, {
+          status: p.status,
+          errorMessage: p.errorMessage,
+          retry: p.canRetry ? Message.Retried() : undefined,
+          empty: p.empty,
+          isEmpty: v.cohorts.length === 0,
+          labels,
+          rows: 5,
+          ready: () =>
+            h.div
+              .key('ready')
+              .children(
+                h.div
+                  .class(css(web.statsGrid))
+                  .children(
+                    ...v.stats.map((s, i) =>
+                      stat(`after-${s.m}`, s.label, s.pctText, s.sub, i === v.stats.length - 1),
+                    ),
+                  ),
+                model.view === 'curves'
+                  ? renderCohortCurves(h, v, { cohort: model.cohort, month: model.month })
+                  : renderCohortHeatmap(h, v, { cohort: model.heatCohort, month: model.heatMonth }),
               ),
-            ),
-          ),
-        model.view === 'curves'
-          ? renderCohortCurves(h, {
-              seg,
-              headline,
-              cohort: model.cohort,
-              month: model.month,
-              curveFocused,
-              summaryFor,
-            })
-          : renderCohortHeatmap(h, {
-              seg,
-              headline,
-              heatCohort: model.heatCohort,
-              heatMonth: model.heatMonth,
-              heatFocused,
-              summaryFor,
-            }),
+        }),
       );
   },
 });
 
-export function BlockCohortRetention<M>(h: Html.H<M>, options: BlockCohortRetentionOptions = {}) {
+/**
+ * Cohort retention: each cohort's share still active month by month, as a
+ * heatmap or as curves, with pooled figures after 1, 3 and 6 months.
+ */
+export function BlockCohortRetention<M>(h: Html.H<M>, options: BlockCohortRetentionOptions<M>) {
   return Control(h, {
-    key: options.key,
-    props: options.className === undefined ? {} : { className: options.className },
+    ...(options.key === undefined ? {} : { key: options.key }),
+    props: blockCohortRetentionProps(options),
+    onEmit: blockCohortRetentionEmit(options),
   });
 }

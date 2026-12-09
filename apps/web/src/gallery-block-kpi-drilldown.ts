@@ -1,11 +1,64 @@
+import {
+  LoadIntent,
+  loadInitial,
+  loadSimulator,
+  loadStatus,
+} from '@repo/application/ui/gallery-analytics';
+import {
+  kpiMetricsFor,
+  kpiRanges,
+  kpiSubtitleFor,
+} from '@repo/design-system/fixtures/kpi-drilldown';
+import type { KpiMetric } from '@repo/design-system/ui/block-kpi-drilldown-options';
 import { BlockKpiDrilldown } from '@repo/design-system/ui/web/block-kpi-drilldown';
-import type { Html } from 'effect/ui/html';
+import { Html } from 'effect/ui/html';
 
-import { blockFrame } from '@/src/gallery-block-frame-core';
+import { blockStates } from '@/src/gallery-block-states';
 
+const activity = loadSimulator('GalleryBlockKpiDrilldown');
+
+const daysOf = (range: string) => kpiRanges.find((r) => r.value === range)?.days ?? 30;
+
+const options = (metrics: ReadonlyArray<KpiMetric>, range: string) => ({
+  title: 'Clinic activity',
+  subtitle: kpiSubtitleFor(daysOf(range)),
+  locale: 'en-US',
+  metrics,
+  ranges: kpiRanges,
+  range,
+  breakdownTitle: 'By clinic',
+  breakdownLabel: 'Clinic',
+  breakdownTotalLabel: 'All clinics',
+  empty: { title: 'No activity yet', description: 'Bookings show here once clinics take them.' },
+});
+
+const Live = Html.component(activity.spec).make({
+  ...activity.state,
+  view: (h, model) =>
+    BlockKpiDrilldown(h, {
+      key: 'kpi-drilldown',
+      ...options(kpiMetricsFor(daysOf(model.data.view)), model.data.view),
+      status: loadStatus(model.data.status),
+      errorMessage: 'The diary did not answer. Try again in a moment.',
+      onRangeChange: (view) => activity.ask(LoadIntent.Changed({ view })),
+      onRetry: () => activity.ask(LoadIntent.Retried()),
+    }),
+});
+
+/** The block with activity that loads per range, then its loading, error and empty states. */
 export function galleryBlockKpiDrilldown<M>(h: Html.H<M>) {
   return {
     'block-kpi-drilldown': () =>
-      blockFrame(h).children(BlockKpiDrilldown(h, { key: 'kpi-drilldown' })),
+      blockStates(
+        h,
+        Live(h, { key: 'live', props: loadInitial('30') }),
+        BlockKpiDrilldown(h, {
+          key: 'loading',
+          ...options([], '30'),
+          status: 'loading',
+        }),
+        Live(h, { key: 'error', props: loadInitial('30', 'error') }),
+        BlockKpiDrilldown(h, { key: 'empty', ...options([], '30') }),
+      ),
   };
 }
