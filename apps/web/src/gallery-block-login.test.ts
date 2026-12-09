@@ -40,7 +40,17 @@ test('web login checks the address on the device and shows each layout', () =>
       yield* play.click(button('Continue'));
       expect(play.root.text()).toContain('Add the @ and the domain');
 
-      expect(play.root.text()).toContain('That email and password do not match.');
+      // The server's refusal is an alert with its icon and text.
+      const refusal = play.root
+        .all(HtmlLocator.role('alert'))
+        .find((node) =>
+          Locator.textOf(node).includes(
+            'That email and password do not match. Check them and try again.',
+          ),
+        );
+      expect(
+        refusal !== undefined && Locator.elements(refusal).some((node) => node.tag === 'svg'),
+      ).toBe(true);
       expect(play.root.text()).toContain('Our front desk stopped juggling three diaries.');
       expect(play.root.text()).toContain('Check your email');
       expect(play.root.text()).toContain('Resend in 24 s');

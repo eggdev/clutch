@@ -72,6 +72,8 @@ export const blockLoginWeb = stylex.create({
     color: color.fgMuted,
   },
   fieldError: { color: color.errorFg },
+  /** The server's refusal sits a step below the fields. */
+  serverError: { marginTop: space[3] },
   inputBase: { backgroundColor: color.surface, fontSize: text.body },
   pwRow: { display: 'flex', gap: space[2] },
   pwInput: {

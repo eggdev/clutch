@@ -10,13 +10,14 @@ import { BlockLoginMessage as Message } from '@repo/design-system/ui/block-login
 import type { LoginFlagField, LoginTextField } from '@repo/design-system/ui/block-login-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
 import type { NativePalette } from '@repo/design-system/ui/native-tokens';
+import { Alert } from '@repo/design-system/ui/native/alert';
 import { Button } from '@repo/design-system/ui/native/button';
 import { Icon } from '@repo/design-system/ui/native/icon';
 import { Input } from '@repo/design-system/ui/native/input';
 import { chartPath, chartSurface } from '@repo/design-system/ui/native/internal/chart-svg';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { CircleCheck, Eye, EyeOff, Sprout } from 'lucide';
+import { CircleAlert, CircleCheck, Eye, EyeOff, Sprout } from 'lucide';
 import type { IconNode } from 'lucide';
 
 export type LoginNativeH = ThemedH<typeof Message.Type>;
@@ -163,22 +164,33 @@ export function loginNativePrimaryBtn(
     .children(Button(h, { variant: 'primary', icon, label, loading, onPress }));
 }
 
-/** The server's answer to a form: its refusal as an alert, or what it did as a status. */
+/**
+ * The server's answer to a form: its refusal as a destructive alert, with a
+ * border, an icon and its text, or what it did as a status.
+ */
 export function loginNativeServerNote(
   h: LoginNativeH,
   theme: NativePalette,
   error: string,
   notice: string,
 ) {
-  const note = (text: string, color: string, role: 'alert' | 'none') =>
-    h.text
-      .prop('accessibilityRole', role)
-      .prop('accessibilityLiveRegion', 'polite')
-      .style({ fontFamily: nativeMetrics.fontFamily, fontSize: 12, color, marginTop: 10 })
-      .children(text);
   return [
-    error === '' ? null : note(error, theme.errorFg, 'alert'),
-    notice === '' ? null : note(notice, theme.successFg, 'none'),
+    error === ''
+      ? null
+      : h.view
+          .style({ marginTop: 10 })
+          .children(Alert(h, { variant: 'destructive', icon: CircleAlert, description: error })),
+    notice === ''
+      ? null
+      : h.text
+          .prop('accessibilityLiveRegion', 'polite')
+          .style({
+            fontFamily: nativeMetrics.fontFamily,
+            fontSize: 12,
+            color: theme.successFg,
+            marginTop: 10,
+          })
+          .children(notice),
   ];
 }
 

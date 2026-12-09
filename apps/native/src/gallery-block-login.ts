@@ -15,7 +15,7 @@ export function galleryBlockLogin<M>(h: ThemedH<M>) {
         BlockLogin(h, {
           key: 'login-centred',
           layout: 'centred',
-          error: 'That email and password do not match.',
+          error: 'That email and password do not match. Check them and try again.',
         }),
         BlockLogin(h, {
           key: 'login-split',

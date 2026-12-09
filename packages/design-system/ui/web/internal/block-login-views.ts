@@ -11,6 +11,7 @@ import type {
   LoginFlagField,
   LoginTextField,
 } from '@repo/design-system/ui/block-login-state';
+import { Alert } from '@repo/design-system/ui/web/alert';
 import { Button } from '@repo/design-system/ui/web/button';
 import { Icon } from '@repo/design-system/ui/web/icon';
 import { Input } from '@repo/design-system/ui/web/input';
@@ -18,7 +19,7 @@ import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome
 import { blockLoginWeb as web } from '@repo/design-system/ui/web/internal/block-login.stylex';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
-import { CircleCheck, Eye, EyeOff, Sprout } from 'lucide';
+import { CircleAlert, CircleCheck, Eye, EyeOff, Sprout } from 'lucide';
 import type { IconNode } from 'lucide';
 
 export type LoginH = Html.H<typeof Message.Type>;
@@ -264,16 +265,17 @@ export function loginResendControl(
         .children(labels.resend);
 }
 
-/** The server's answer to a form: its refusal as an alert, or what it did as a status. */
+/**
+ * The server's answer to a form: its refusal as a destructive alert, with a
+ * border, an icon and its text, or what it did as a status.
+ */
 export function loginServerNote(h: LoginH, key: string, error: string, notice: string) {
   return [
     error === ''
       ? ''
-      : h.p
+      : Alert(h, { variant: 'destructive', icon: CircleAlert, description: error })
           .key(`${key}-error`)
-          .class(loginCss(web.fieldMsg, web.fieldError))
-          .attr('role', 'alert')
-          .children(error),
+          .class(loginCss(web.serverError)),
     notice === ''
       ? ''
       : h.p

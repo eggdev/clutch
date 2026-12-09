@@ -47,7 +47,9 @@ test('native login checks the address on the device and shows each layout', asyn
     Effect.gen(function* () {
       const play = yield* Play.make(Root, {});
       expect(play.root.text()).toContain('Welcome back');
-      expect(play.root.text()).toContain('That email and password do not match.');
+      expect(play.root.text()).toContain(
+        'That email and password do not match. Check them and try again.',
+      );
       expect(play.root.text()).toContain('Check your email');
       expect(play.root.text()).toContain('Resend in 24 s');
       expect(play.root.text()).toContain('Create your account');
