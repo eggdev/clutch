@@ -731,9 +731,6 @@
     "packages/design-system/ui/web/button-group.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/button-group.meta.ts": 1 }
     },
-    "packages/design-system/ui/web/calendar.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/calendar.meta.ts": 1 }
-    },
     "packages/design-system/ui/web/candlestick-chart.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/candlestick-chart.meta.ts": 1 }
     },
@@ -802,9 +799,6 @@
     },
     "packages/design-system/ui/web/data-table.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/data-table.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/date-picker.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/date-picker.meta.ts": 1 }
     },
     "packages/design-system/ui/web/diff-table.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/diff-table.meta.ts": 1 }
@@ -4349,9 +4343,6 @@
     },
     "packages/design-system/ui/web/thinking-trace.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/thinking-trace.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/time-picker.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/time-picker.meta.ts": 1 }
     },
     "packages/design-system/ui/web/timeline.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/timeline.meta.ts": 1 }

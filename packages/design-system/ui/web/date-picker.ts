@@ -21,6 +21,7 @@ export function DatePicker<M>(h: Html.H<M>, options: DatePickerOptions<M>) {
     value,
     onChange,
     placeholder = 'Pick a date',
+    locale,
     disabled,
     className,
   } = options;
@@ -46,7 +47,7 @@ export function DatePicker<M>(h: Html.H<M>, options: DatePickerOptions<M>) {
               size: 16,
               className: stylex.props(styles.icon).className,
             }),
-            value === undefined ? placeholder : formatLongDate(value),
+            value === undefined ? placeholder : formatLongDate(value, locale),
           ),
         p.content()?.children(
           Calendar(h, {
