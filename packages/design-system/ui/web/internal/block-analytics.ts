@@ -4,6 +4,7 @@ import type {
   BlockStatusLabels,
 } from '@repo/design-system/ui/block-analytics';
 import { blockAnalytics as s } from '@repo/design-system/ui/styles/block-analytics';
+import { Alert } from '@repo/design-system/ui/web/alert';
 import { Button } from '@repo/design-system/ui/web/button';
 import { EmptyState } from '@repo/design-system/ui/web/empty-state';
 import { css } from '@repo/design-system/ui/web/internal/agent-kit';
@@ -11,7 +12,7 @@ import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome
 import { Skeleton } from '@repo/design-system/ui/web/skeleton';
 import type { View } from 'effect/ui';
 import type { Html } from 'effect/ui/html';
-import { RotateCcw } from 'lucide';
+import { CircleAlert, RotateCcw } from 'lucide';
 
 /** What an analytics block shows under its header in each state. */
 export type StatusBodyOptions<M> = {
@@ -48,10 +49,13 @@ export function StatusBody<M>(h: Html.H<M>, o: StatusBodyOptions<M>): View.Conte
   if (o.status === 'error') {
     return h.div
       .key('error')
-      .attr('role', 'alert')
       .class(css(s.error))
       .children(
-        h.p.class(css(s.errorText)).children(o.errorMessage),
+        Alert(h, {
+          variant: 'destructive',
+          icon: CircleAlert,
+          title: o.errorMessage === '' ? o.labels.error : o.errorMessage,
+        }),
         o.retry !== undefined &&
           Button(h, {
             label: o.labels.retry,

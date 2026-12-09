@@ -1,4 +1,4 @@
-import { color, font, space, text } from '@repo/design-system/ui/tokens.stylex';
+import { color, space } from '@repo/design-system/ui/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
 
 /** The loading, error and empty bodies of an analytics block, under its header. */
@@ -20,13 +20,6 @@ export const blockAnalytics = stylex.create({
     gap: space[3],
     paddingInline: space[5],
     paddingBlock: space[5],
-  },
-  errorText: {
-    margin: 0,
-    fontFamily: font.sans,
-    fontSize: text.label,
-    lineHeight: space[5],
-    color: color.errorFg,
   },
 });
 

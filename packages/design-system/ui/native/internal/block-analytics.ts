@@ -3,12 +3,13 @@ import type {
   BlockStatus,
   BlockStatusLabels,
 } from '@repo/design-system/ui/block-analytics';
+import { Alert } from '@repo/design-system/ui/native/alert';
 import { Button } from '@repo/design-system/ui/native/button';
 import { EmptyState } from '@repo/design-system/ui/native/empty-state';
 import { Skeleton } from '@repo/design-system/ui/native/skeleton';
 import { blockAnalytics } from '@repo/design-system/ui/native/styles/block-analytics';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { RotateCcw } from 'lucide';
+import { CircleAlert, RotateCcw } from 'lucide';
 
 /** What an analytics block shows under its header in each state. */
 export type StatusBodyOptions<M, C> = {
@@ -47,10 +48,13 @@ export function StatusBody<M, C>(h: ThemedH<M>, o: StatusBodyOptions<M, C>) {
   if (o.status === 'error') {
     return h.view
       .key('error')
-      .prop('accessibilityRole', 'alert')
       .style(s.error.view)
       .children(
-        h.text.style(s.errorText.text).children(o.errorMessage),
+        Alert(h, {
+          variant: 'destructive',
+          icon: CircleAlert,
+          title: o.errorMessage === '' ? o.labels.error : o.errorMessage,
+        }),
         o.retry !== undefined &&
           Button(h, {
             label: o.labels.retry,

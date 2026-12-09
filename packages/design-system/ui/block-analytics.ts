@@ -25,8 +25,14 @@ export type BlockStatusLabels = {
   readonly retry: string;
   /** What a screen reader says while the data loads. */
   readonly loading: string;
+  /** The error text when the caller passes no `errorMessage`. */
+  readonly error: string;
 };
-export const blockStatusLabels: BlockStatusLabels = { retry: 'Retry', loading: 'Loading' };
+export const blockStatusLabels: BlockStatusLabels = {
+  retry: 'Retry',
+  loading: 'Loading',
+  error: 'These figures did not load.',
+};
 
 /** The state props every analytics block takes, as its spec holds them. */
 export const blockStatusProps = {

@@ -3,7 +3,7 @@ import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
 import type { NativePalette } from '@repo/design-system/ui/native-tokens';
 
 /** The native style of `blockAnalytics`: `view` and `text` at rest, then each state. */
-export const blockAnalytics = (t: NativePalette) =>
+export const blockAnalytics = (_t: NativePalette) =>
   ({
     header: { view: { flexWrap: 'wrap', rowGap: nativeMetrics.spacing * 3 }, text: {} },
     headerLead: { view: { flexGrow: 1, flexBasis: nativeMetrics.spacing * 60 }, text: {} },
@@ -25,15 +25,6 @@ export const blockAnalytics = (t: NativePalette) =>
         paddingVertical: nativeMetrics.spacing * 5,
       },
       text: {},
-    },
-    errorText: {
-      view: { margin: 0 },
-      text: {
-        fontFamily: nativeMetrics.fontFamily,
-        fontSize: nativeMetrics.textLabel,
-        lineHeight: nativeMetrics.spacing * 5,
-        color: t.errorFg,
-      },
     },
   }) as const;
 /** The native style of `dataFill`: `view` and `text` at rest, then each state. */
