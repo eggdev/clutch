@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.26.0 (2026-12-09)
+
+### Features
+
+- feat(design-system): fold the ix modal, popover, accordion and button
+
 ## 2.25.2 (2026-12-09)
 
 ### Fixes and maintenance
