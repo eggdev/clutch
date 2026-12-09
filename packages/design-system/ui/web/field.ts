@@ -72,7 +72,9 @@ export function Field<M>(h: Html.H<M>, options: FieldOptions<Control<M>>) {
                 .class(stylex.props(field.label, field.error).className)
                 .children('*')
             : optional &&
-                h.span.class(stylex.props(field.optional).className).children('(optional)'),
+                h.span
+                  .class(stylex.props(field.optional).className)
+                  .children(options.labels?.optional ?? '(optional)'),
         ),
       children.attrs({
         id,

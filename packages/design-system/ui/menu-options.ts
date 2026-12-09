@@ -34,5 +34,5 @@ export type MenubarOptions<M> = Omit<MenuContentOptions, 'className'> & {
 /** What a native trigger shows: a labelled press target. */
 export type NativeMenuTrigger = {
   readonly label: string;
-  readonly variant?: 'default' | 'outline' | 'secondary' | 'ghost' | undefined;
+  readonly variant?: 'primary' | 'outline' | 'secondary' | 'ghost' | undefined;
 };

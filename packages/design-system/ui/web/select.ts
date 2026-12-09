@@ -4,6 +4,8 @@ import type {
   SelectParts,
 } from '@repo/design-system/ui/select-options';
 import {
+  legacyBindings,
+  legacyEmpty,
   selectBindings,
   selectCheck,
   selectChevron,
@@ -16,6 +18,7 @@ import { selectInput as s } from '@repo/design-system/ui/styles/select-input';
 import { Icon } from '@repo/design-system/ui/web/icon';
 import { selectOpening } from '@repo/design-system/ui/web/internal/select-opening';
 import { selectList } from '@repo/design-system/ui/web/internal/select.stylex';
+import { Label } from '@repo/design-system/ui/web/label';
 import * as stylex from '@stylexjs/stylex';
 import { constUndefined } from 'effect/Function';
 import type { View } from 'effect/ui';
@@ -136,6 +139,9 @@ function compound<M, R>(h: Html.H<M>, options: Options<M, R>) {
                   .children(
                     ...(children.length ? children : [items.get(o.value)?.label ?? o.value]),
                   ),
+                items.get(o.value)?.hint === undefined
+                  ? false
+                  : h.span.class(stylex.props(s.hint).className).children(items.get(o.value)?.hint),
               ),
           separator: (o = {}) =>
             p.separator(h.div.class(stylex.props(s.line, selectList.line).className, o.className)),
@@ -151,21 +157,21 @@ export function Select<M, R = never>(
   if ('items' in options) {
     return compound(h, options);
   }
+  const id = h.id('select', options.label);
   return compound<M, never>(h, {
-    key: options.key,
-    open: options.open,
-    disabled: options.disabled,
-    value: options.value ?? '',
-    items: options.options,
-    placeholder: options.placeholder ?? options.label,
-    onOpenChange: options.onOpenChange,
-    onValueChange: options.onSelect,
+    ...legacyBindings(options, id),
     view: (p) =>
-      h.div.class(stylex.props(field.item).className).children(
-        // The visible label of a field: the same style as Field's label, not the popup's group heading.
-        h.div.class(stylex.props(field.label).className).children(options.label),
-        p.trigger({ attrs: { 'aria-label': options.label } }, p.value()),
-        p.content({}, ...options.options.map((item) => p.item({ value: item.value }))),
-      ),
+      h.div
+        .class(stylex.props(field.item).className)
+        .children(
+          Label(h, { htmlFor: id, disabled: options.disabled }).children(options.label),
+          p.trigger({}, p.value()),
+          p.content(
+            {},
+            ...(options.options.length === 0
+              ? [h.div.class(stylex.props(s.empty).className).children(legacyEmpty(options))]
+              : options.options.map((item) => p.item({ value: item.value }))),
+          ),
+        ),
   });
 }

@@ -101,6 +101,14 @@ export const selectInput = stylex.create({
     outlineColor: color.focus,
     backgroundColor: { default: color.transparent, ':focus': color.hover },
   },
+  /** An option's muted note, at the end of its row. */
+  hint: {
+    marginLeft: 'auto',
+    paddingLeft: space[3],
+    color: color.fgMuted,
+    fontSize: space[3],
+    lineHeight: space[4],
+  },
   itemMark: {
     position: 'absolute',
     left: space[2],

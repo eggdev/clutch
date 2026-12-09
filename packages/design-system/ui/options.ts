@@ -4,18 +4,10 @@ import type { TextAreaFieldOptions } from '@repo/design-system/ui/text-area-opti
 export type Tone = 'neutral' | 'accent' | 'danger';
 
 /**
- * The visual variant of a Button. Pass `variant` explicitly in product code
- * (`'primary' | 'secondary' | 'outline' | 'ghost' | 'destructive' | 'link'`).
+ * The visual variant of a Button. Left out, a button is `primary`; pass it
+ * explicitly in product code, with one `primary` per view (DESIGN.md rule 3).
  */
-export type ButtonVariant =
-  | 'default'
-  | 'primary'
-  | 'secondary'
-  | 'outline'
-  | 'destructive'
-  | 'danger'
-  | 'ghost'
-  | 'link';
+export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'destructive' | 'ghost' | 'link';
 
 /**
  * The result of a button's last action, which the caller sets and clears; the
@@ -60,7 +52,6 @@ export type ButtonOptions<M, Element = never> = ButtonResult & {
   readonly disabled?: boolean | undefined;
   /** The label while `loading`, such as `Saving…`; a screen reader hears it too. Default: the label. */
   readonly loadingLabel?: string | undefined;
-  readonly primary?: boolean;
   readonly variant?: ButtonVariant;
   /** A shorter control for a fine pointer. A touch screen keeps the full control height. */
   readonly small?: boolean;
@@ -208,6 +199,8 @@ export type NotificationOptions<M, Content = undefined> = SurfacePartOptions & {
   readonly onDismiss?: (() => M | undefined) | undefined;
   readonly variant?: 'default' | 'success' | 'warning' | 'destructive' | undefined;
   readonly unread?: boolean | undefined;
+  /** The generic words, in English by default: `Dismiss`. */
+  readonly labels?: { readonly dismiss?: string | undefined } | undefined;
 };
 
 export type MenuItemOption = {
@@ -318,28 +311,9 @@ export type ToggleOptions<M, Content> = SurfacePartOptions & {
   readonly children?: Content | undefined;
 };
 
-function defaultButtonVariant(primary: boolean | undefined): ButtonVariant {
-  if (primary === true) {
-    return 'primary';
-  }
-  return primary === false ? 'secondary' : 'default';
-}
-
-export function buttonParts(
-  options: Pick<ButtonOptions<never>, 'primary' | 'size' | 'small' | 'variant'>,
-) {
-  const variant = options.variant ?? defaultButtonVariant(options.primary);
+export function buttonParts(options: Pick<ButtonOptions<never>, 'size' | 'small' | 'variant'>) {
+  const variant = options.variant ?? 'primary';
   const size = options.size ?? (options.small ? 'sm' : 'default');
-  const buttonVariants = {
-    default: 'primary',
-    primary: 'primary',
-    danger: 'destructive',
-    destructive: 'destructive',
-    outline: 'outline',
-    secondary: 'secondary',
-    ghost: 'ghost',
-    link: 'link',
-  } as const;
   const sizes = {
     default: 'regular',
     sm: 'sm',
@@ -347,7 +321,7 @@ export function buttonParts(
     icon: 'icon',
     'icon-sm': 'iconSmall',
   } as const;
-  return { variant: buttonVariants[variant], size: sizes[size] };
+  return { variant, size: sizes[size] };
 }
 
 export type InputOptions = SurfacePartOptions & {

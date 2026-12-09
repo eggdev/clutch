@@ -226,7 +226,7 @@ const Control = Html.component(blockResearchRunSpec).make({
       );
 
     const sendBtn = Button(h, {
-      variant: running ? 'outline' : 'default',
+      variant: running ? 'outline' : 'primary',
       size: 'icon',
       disabled: !running && !hasDraft,
       onPress: running ? Message.Stopped() : Message.Submitted(),

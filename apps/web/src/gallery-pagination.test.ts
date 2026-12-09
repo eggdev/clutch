@@ -12,7 +12,7 @@ import { Effect, Layer, Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
 import { Html } from 'effect/ui/html';
 import { HtmlLocator, HtmlPlay } from 'effect/ui/html/testing';
-import { TestHost } from 'effect/ui/testing';
+import { Locator, TestHost } from 'effect/ui/testing';
 
 import { galleryPagination } from '@/src/gallery-pagination';
 
@@ -138,3 +138,56 @@ test('web pagination gallery steps through pages and stays inside the first and 
     ) as Effect.Effect<void, unknown, never>,
   );
 });
+
+const Whole = Html.component({
+  name: 'WholePaginationTest',
+  model: Schema.Null,
+  message: Schema.Never,
+}).make({
+  init: () => null,
+  update: {},
+  view: (h) => galleryPagination(h).pagination(),
+});
+
+test('a whole pagination draws the range with gaps and keeps its page inside', () =>
+  Effect.runPromise(
+    Effect.scoped(
+      Effect.gen(function* () {
+        const play = yield* HtmlPlay.make(Whole, {});
+        const results = HtmlLocator.role('navigation', { name: 'Results pages' });
+        yield* play.expect(results).toExist();
+        const current = Locator.inside(results, HtmlLocator.role('button', { name: 'Page 12' }));
+        expect(play.root.get(current).attrs?.['aria-current']).toBe('page');
+        yield* play.click(
+          Locator.inside(results, HtmlLocator.role('button', { name: 'Go to next page' })),
+        );
+        expect(
+          play.root.get(Locator.inside(results, HtmlLocator.role('button', { name: 'Page 13' })))
+            .attrs?.['aria-current'],
+        ).toBe('page');
+        yield* play.click(Locator.inside(results, HtmlLocator.role('button', { name: 'Page 24' })));
+        yield* play
+          .expect(Locator.inside(results, HtmlLocator.role('button', { name: 'Go to next page' })))
+          .toBeDisabled();
+        yield* play
+          .expect(Locator.inside(results, HtmlLocator.role('button', { name: 'Page 21' })))
+          .toExist();
+      }),
+    ).pipe(Effect.provide(TestHost.layer())),
+  ));
+
+test('a controlled whole pagination asks its parent and follows the page it gets', () =>
+  Effect.runPromise(
+    Effect.scoped(
+      Effect.gen(function* () {
+        const play = yield* HtmlPlay.make(Whole, {});
+        const whole = HtmlLocator.role('navigation', { name: 'Pagination' });
+        yield* play.click(Locator.inside(whole, HtmlLocator.role('button', { name: 'Page 4' })));
+        expect(play.root.text()).toContain('Page 4 of 5');
+        expect(
+          play.root.get(Locator.inside(whole, HtmlLocator.role('button', { name: 'Page 4' })))
+            .attrs?.['aria-current'],
+        ).toBe('page');
+      }),
+    ).pipe(Effect.provide(TestHost.layer())),
+  ));

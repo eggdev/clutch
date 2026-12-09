@@ -28,7 +28,7 @@ export const megaMenuMessage = UiSchema.TaggedEnum({
 
 export const megaMenuSpec = {
   name: 'DesignSystemMegaMenu',
-  props: Schema.Struct({ items: Schema.Array(Item) }),
+  props: Schema.Struct({ items: Schema.Array(Item), label: Schema.optional(Schema.String) }),
   model: Schema.Struct({
     active: Schema.NullOr(Schema.String),
     /** 1 when the panel moved toward the end of the bar, -1 toward the start, 0 from nothing. */

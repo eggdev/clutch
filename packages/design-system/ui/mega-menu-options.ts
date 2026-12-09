@@ -17,4 +17,6 @@ export type MegaMenuOptions = {
   /** Tells two menus in one view apart. */
   readonly key?: string | undefined;
   readonly items: ReadonlyArray<MegaMenuItem>;
+  /** The name of the navigation landmark. Default `Main menu`. */
+  readonly label?: string | undefined;
 };

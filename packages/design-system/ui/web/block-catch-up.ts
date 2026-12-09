@@ -102,7 +102,7 @@ const Control = Html.component(blockCatchUpSpec).make({
           .children(TOOLS.map(toolCard)),
         h.div.class(css(web.goWrap)).children(
           idle
-            ? Button(h, { variant: 'default', className: css(web.goBtn) })
+            ? Button(h, { variant: 'primary', className: css(web.goBtn) })
                 .key('go')
                 .attr('type', 'button')
                 .on('click', Message.Started())

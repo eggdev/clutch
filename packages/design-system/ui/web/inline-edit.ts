@@ -48,7 +48,7 @@ const Control = Html.component(inlineEditSpec).make({
           .on('click', EditMessage.Confirmed())
           .children(
             Icon(h, { icon: Check, size: 14 }),
-            h.span.class(stylex.props(a11y.hidden).className).children('Confirm'),
+            h.span.class(stylex.props(a11y.hidden).className).children(h.props.confirmLabel),
           ),
         h.button
           .attr('type', 'button')
@@ -56,7 +56,7 @@ const Control = Html.component(inlineEditSpec).make({
           .on('click', EditMessage.Cancelled())
           .children(
             Icon(h, { icon: X, size: 14 }),
-            h.span.class(stylex.props(a11y.hidden).className).children('Cancel'),
+            h.span.class(stylex.props(a11y.hidden).className).children(h.props.cancelLabel),
           ),
       );
     }
@@ -99,6 +99,8 @@ export function InlineEdit<M>(h: Html.H<M>, options: InlineEditOptions<M, Host, 
     props: {
       value: options.value,
       placeholder: options.placeholder ?? 'Click to edit',
+      confirmLabel: options.labels?.confirm ?? 'Confirm',
+      cancelLabel: options.labels?.cancel ?? 'Cancel',
       disabled: options.disabled === true,
       ...(options.className === undefined ? {} : { className: options.className }),
       ...(options.inputClassName === undefined ? {} : { inputClassName: options.inputClassName }),

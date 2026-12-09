@@ -133,7 +133,7 @@ const Control = Html.component(blockLeadScoringSpec).make({
           ),
           h.div.class(css(web.sendRow)).children(
             Button(h, {
-              variant: 'default',
+              variant: 'primary',
               onPress: Message.Send({ id: lead.id }),
               className: css(web.sendBtn, (sent || sending) && web.sendBtnDim),
             })

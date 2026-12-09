@@ -46,6 +46,6 @@ export function BreadcrumbEllipsis<M>(h: Html.H<M>, options: SurfacePartOptions 
     .class(stylex.props(breadcrumb.ellipsis).className, options.className)
     .children(
       Icon(h, { icon: Ellipsis, size: 16 }),
-      h.span.class(stylex.props(a11y.hidden).className).children('More'),
+      h.span.class(stylex.props(a11y.hidden).className).children(options.label ?? 'More'),
     );
 }
