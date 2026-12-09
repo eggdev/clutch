@@ -1,5 +1,31 @@
 # Changelog
 
+## 2.43.0 (2026-12-09)
+
+### Features
+
+- feat(design-system): BlockRevenueExplorer takes its months (CL-1188)
+- feat(design-system): BlockChoroplethExplorer takes its regions (CL-1189)
+- feat(design-system): BlockCustomerGalaxy takes its accounts (CL-1190)
+- feat(design-system): BlockRevenueGlobe takes its payments (CL-1191)
+- feat(design-system): BlockSemanticZoom takes its work (CL-1192)
+- feat(design-system): BlockPivotBuilder takes its records (CL-1193)
+- feat(design-system): BlockMarketTerminal takes its listings (CL-1194)
+- feat(design-system): BlockMarketTerminal takes its words (CL-1195)
+- feat(design-system): BlockPivotBuilder reports its layout (CL-1196)
+- feat(gallery): the login page plays the server
+- feat(design-system): issue tracker and priorities take data (CL-1601)
+- feat(local-ci): run agent review in its own pool and order PR jobs by review
+- feat(scope): let a design-system conversion bundle add 4,000 lines
+- feat(ci): run the CI checks on GitHub Actions and keep agent review on local CI
+- feat(design-system): give event calendar, gantt, filter builder labels
+
+### Fixes and maintenance
+
+- fix(design-system): let a native group title win over its aria-label
+- fix(design-system): budget rows say what they show (CL-1197)
+- docs(design-system): chart meta examples read like a product call
+
 ## 2.42.0 (2026-12-09)
 
 ### Features
