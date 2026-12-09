@@ -1,14 +1,20 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import { LOGIN_LAYOUTS } from '@repo/design-system/ui/block-login-data';
 import type { BlockLoginOptions } from '@repo/design-system/ui/block-login-options';
 import {
   BlockLoginMessage as Message,
+  LOGIN_CODE_LENGTH,
+  blockLoginEmit,
+  blockLoginProps,
   blockLoginSpec,
   blockLoginState,
+  loginCodeStatus,
+  loginLabels,
+  loginPending,
 } from '@repo/design-system/ui/block-login-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
 import { Checkbox } from '@repo/design-system/ui/native/checkbox';
+import { InputOTP } from '@repo/design-system/ui/native/input-otp';
 import { loginNativeSignupFlow } from '@repo/design-system/ui/native/internal/block-login-signup';
 import {
   loginNativeCalendarArt,
@@ -19,21 +25,24 @@ import {
   loginNativeMethodBtn,
   loginNativePasswordInput,
   loginNativePrimaryBtn,
+  loginNativeServerNote,
   loginNativeTextInput,
 } from '@repo/design-system/ui/native/internal/block-login-views';
-import { IxOtpInput } from '@repo/design-system/ui/native/ix-otp-input';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
-import { Tabs } from '@repo/design-system/ui/native/tabs';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { ArrowRight, Building2, KeyRound, ShieldCheck } from 'lucide';
 
 const Control = Native.component({ ...blockLoginSpec, reads: nativeThemeReads }).make({
   ...blockLoginState,
-  view: (h: ThemedH<typeof Message.Type>, model) => {
+  view: (h, model) => {
     const { theme } = h.reads;
     const chrome = blockChrome(theme);
+    const { props } = h;
+    const l = loginLabels(props);
     const err = (key: string) => model.errors[key];
+    const pending = (intent: Parameters<typeof loginPending>[1]) => loginPending(props, intent);
+    const serverNote = () => loginNativeServerNote(h, theme, props.error, props.notice);
 
     const titleText = {
       fontFamily: nativeMetrics.fontFamily,
@@ -75,102 +84,108 @@ const Control = Native.component({ ...blockLoginSpec, reads: nativeThemeReads })
         .style({ gap: 0 })
         .children(
           h.text.style(titleText).children(heading),
-          h.text
-            .style({ ...ledeText, marginTop: 4 })
-            .children('We send a six-digit code to your work email. No password to remember.'),
+          h.text.style({ ...ledeText, marginTop: 4 }).children(l.codeLede),
           loginNativeField(
             h,
             theme,
-            { label: 'Work email', error: err('email'), marginTop: 18 },
-            loginNativeTextInput(h, 'email', model.email, 'name@yourclinic.org'),
+            { label: l.workEmail, error: err('email'), marginTop: 18 },
+            loginNativeTextInput(h, 'email', model.email, l.emailPlaceholder),
           ),
+          serverNote(),
           loginNativePrimaryBtn(
             h,
-            theme,
             'continue-email',
-            'Continue',
+            l.continue,
             Message.ContinuedEmail(),
             10,
+            pending('email'),
           ),
           h.view
             .style({ flexDirection: 'row', alignItems: 'center', gap: 12, marginVertical: 16 })
             .children(
-              h.view.style({ flex: 1, height: 1, backgroundColor: theme.line }),
-              h.text.style({ fontSize: 12, color: theme.fgMuted }).children('or'),
-              h.view.style({ flex: 1, height: 1, backgroundColor: theme.line }),
+              h.view.style({
+                flex: 1,
+                height: nativeMetrics.hairline,
+                backgroundColor: theme.line,
+              }),
+              h.text.style({ fontSize: 12, color: theme.fgMuted }).children(l.or),
+              h.view.style({
+                flex: 1,
+                height: nativeMetrics.hairline,
+                backgroundColor: theme.line,
+              }),
             ),
           h.view
             .style({ gap: 8 })
             .children(
               loginNativeMethodBtn(
                 h,
-                theme,
                 'passkey',
-                'Sign in with a passkey',
+                l.passkey,
                 KeyRound,
                 Message.UsedPasskey(),
                 true,
+                pending('passkey'),
               ),
               loginNativeMethodBtn(
                 h,
-                theme,
                 'work',
-                'Continue with work account',
+                l.workAccount,
                 Building2,
                 Message.UsedWorkAccount(),
+                false,
+                pending('workAccount'),
               ),
               loginNativeMethodBtn(
                 h,
-                theme,
                 'sso',
-                'Continue with single sign-on',
+                l.sso,
                 ShieldCheck,
                 Message.UsedSso(),
+                false,
+                pending('sso'),
               ),
             ),
         );
 
-    const codeStep = () =>
-      h.view
+    const codeStep = () => {
+      const check = loginCodeStatus(props, model);
+      return h.view
         .key('code-code')
         .style({ gap: 0 })
         .children(
-          h.text.style(titleText).children('Check your email'),
+          h.text.style(titleText).children(l.checkTitle),
           h.text
             .style({ ...ledeText, marginTop: 4 })
-            .children(`We sent a code to ${model.email.trim()}. It works for 10 minutes.`),
+            .children(`${l.checkLede} ${props.codeSentTo ?? ''}. ${l.checkLedeEnd}`),
           h.view.style({ marginTop: 16 }).children(
-            IxOtpInput(h, {
+            InputOTP(h, {
               key: 'login-otp',
-              label: 'Six-digit code',
+              maxLength: LOGIN_CODE_LENGTH,
+              mode: 'numeric',
+              groupEvery: 3,
+              label: l.codeLabel,
               autoFocus: true,
               fill: true,
-              clearToken: model.clearToken,
-              status: err('code') === undefined ? 'idle' : 'error',
-              errorMessage: err('code') ?? '',
+              value: model.code,
+              status: check.status,
+              errorMessage: check.message,
+              pending: pending('code'),
+              labels: { pending: l.checking },
               onChange: (value: string) => Message.CodeEdited({ value }),
               onComplete: (value: string) => Message.VerifiedCode({ value }),
             }),
           ),
-          model.notice === null
-            ? null
-            : h.text
-                .key('notice')
-                .prop('role', 'status')
-                .style({ fontSize: 12, color: theme.successFg, marginTop: 10 })
-                .children(model.notice),
+          serverNote(),
           loginNativePrimaryBtn(
             h,
-            theme,
             'verify-code',
-            'Verify and sign in',
+            l.verify,
             Message.VerifiedCode({ value: null }),
             14,
+            pending('code'),
             ArrowRight,
           ),
-          h.text
-            .style({ ...ledeText, marginTop: 14 })
-            .children('Sample code for this demo: 204 816'),
           h.view
             .style({
               flexDirection: 'row',
@@ -179,32 +194,28 @@ const Control = Native.component({ ...blockLoginSpec, reads: nativeThemeReads })
               marginTop: 16,
             })
             .children(
-              linkBtn('change-email', 'Use a different email', Message.ChangedEmail()),
-              model.cooldown > 0
+              linkBtn('change-email', l.changeEmail, Message.ChangedEmail()),
+              props.resendInSeconds > 0
                 ? h.text
                     .key('resend-wait')
                     .style({ ...ledeText, fontVariant: ['tabular-nums'] })
-                    .children(`Resend in ${model.cooldown} s`)
-                : linkBtn('resend-now', 'Resend code', Message.ResentCode()),
+                    .children(`${l.resendIn} ${props.resendInSeconds} ${l.seconds}`)
+                : linkBtn('resend-now', l.resend, Message.ResentCode()),
             ),
         );
+    };
 
     const codeFlow = (heading: string) => {
-      if (model.done['code'] !== undefined) {
-        return loginNativeDoneView(
-          h,
-          theme,
-          'code',
-          'You are signed in',
-          `Signed in with ${model.done['code']}. Opening today's schedule at Harbour Street.`,
-        );
+      if (props.done) {
+        return loginNativeDoneView(h, theme, 'code', l.doneTitle, l.doneLede);
       }
-      return model.step === 'code' ? codeStep() : emailStep(heading);
+      return props.codeSentTo === undefined ? emailStep(heading) : codeStep();
     };
 
     const passwordFlow = () =>
-      model.done['password'] === undefined
-        ? h.view
+      props.done
+        ? loginNativeDoneView(h, theme, 'password', l.doneTitle, l.doneLede)
+        : h.view
             .key('password-form')
             .style({ gap: 0 })
             .children(
@@ -212,22 +223,20 @@ const Control = Native.component({ ...blockLoginSpec, reads: nativeThemeReads })
                 .style({ alignItems: 'center', gap: 4 })
                 .children(
                   loginNativeLogoTile(theme, h),
-                  h.text.style({ ...titleText, marginTop: 16 }).children('Welcome back'),
-                  h.text
-                    .style({ ...ledeText, textAlign: 'center' })
-                    .children('Sign in to manage bookings for your clinic.'),
+                  h.text.style({ ...titleText, marginTop: 16 }).children(l.passwordTitle),
+                  h.text.style({ ...ledeText, textAlign: 'center' }).children(l.passwordLede),
                 ),
               loginNativeField(
                 h,
                 theme,
-                { label: 'Email', error: err('pwEmail'), marginTop: 18 },
-                loginNativeTextInput(h, 'pwEmail', model.pwEmail, 'name@yourclinic.org'),
+                { label: l.email, error: err('pwEmail'), marginTop: 18 },
+                loginNativeTextInput(h, 'pwEmail', model.pwEmail, l.emailPlaceholder),
               ),
               loginNativeField(
                 h,
                 theme,
-                { label: 'Password', error: err('pw'), marginTop: 8 },
-                loginNativePasswordInput(h, theme, model, 'pw', model.pw, model.showPw, 'showPw'),
+                { label: l.password, error: err('pw'), marginTop: 8 },
+                loginNativePasswordInput(h, theme, 'pw', model.pw, model.showPw, 'showPw', l),
               ),
               h.view
                 .style({
@@ -239,40 +248,27 @@ const Control = Native.component({ ...blockLoginSpec, reads: nativeThemeReads })
                 .children(
                   Checkbox(h, {
                     key: 'login-keep',
-                    label: 'Keep me signed in',
+                    label: l.keepSignedIn,
                     checked: model.keep,
                     onCheckedChange: (on) => Message.Flagged({ field: 'keep', on }),
                   }),
-                  linkBtn('forgot-pw', 'Forgot password?', Message.ForgotPassword()),
+                  linkBtn('forgot-pw', l.forgot, Message.ForgotPassword()),
                 ),
-              err('notice') === undefined || err('notice') === ''
-                ? null
-                : h.text
-                    .key('pw-notice')
-                    .prop('role', 'status')
-                    .style({ fontSize: 12, color: theme.successFg, marginTop: 10 })
-                    .children(err('notice') ?? ''),
+              serverNote(),
               loginNativePrimaryBtn(
                 h,
-                theme,
                 'submit-pw',
-                'Sign in',
+                l.signIn,
                 Message.SubmittedPassword(),
                 12,
+                pending('password'),
               ),
-              h.text
-                .style({ fontSize: 12, color: theme.fgMuted, textAlign: 'center', marginTop: 12 })
-                .children('Demo: a password that starts with "wrong" is refused.'),
-            )
-        : loginNativeDoneView(
-            h,
-            theme,
-            'password',
-            'You are signed in',
-            "Signed in with your password. Opening today's schedule at Harbour Street.",
-          );
+            );
 
-    const signupFlow = () => loginNativeSignupFlow(h, theme, model);
+    const signupFlow = () =>
+      props.done
+        ? loginNativeDoneView(h, theme, 'signup', l.signupDoneTitle, l.signupDoneLede)
+        : loginNativeSignupFlow(h, theme, model, l, pending('signup'), props);
 
     const body = (layout: string) => {
       switch (layout) {
@@ -289,10 +285,10 @@ const Control = Native.component({ ...blockLoginSpec, reads: nativeThemeReads })
                   loginNativeLogoTile(theme, h, true),
                   h.text
                     .style({ fontSize: 14, fontWeight: '600', color: theme.fg })
-                    .children('Fernhill'),
+                    .children(props.brandName),
                 ),
               loginNativeCalendarArt(h, theme),
-              codeFlow('Sign in to your clinic'),
+              codeFlow(l.codeTitle),
             );
         }
         case 'immersive': {
@@ -300,66 +296,45 @@ const Control = Native.component({ ...blockLoginSpec, reads: nativeThemeReads })
             .style({
               position: 'relative',
               overflow: 'hidden',
-              backgroundColor: '#1e293b',
+              backgroundColor: theme.bg,
               padding: 20,
             })
             .children(
-              loginNativeImmersiveArt(),
+              loginNativeImmersiveArt(theme),
               h.view
                 .style({
                   borderRadius: 12,
-                  borderWidth: 1,
+                  borderWidth: nativeMetrics.hairline,
                   borderStyle: 'solid',
                   borderColor: theme.line,
                   backgroundColor: theme.surface,
                   padding: 20,
                 })
-                .children(codeFlow('Sign in to Fernhill')),
+                .children(codeFlow(l.codeTitle)),
             );
         }
         case 'signup': {
           return h.view.style({ padding: 20 }).children(signupFlow());
         }
         default: {
-          return h.view.style({ padding: 20 }).children(codeFlow('Sign in to Fernhill'));
+          return h.view.style({ padding: 20 }).children(codeFlow(l.codeTitle));
         }
       }
     };
 
-    return h.view.style(chrome.card.view).children(
-      Tabs(h, {
-        key: 'login-layouts',
-        value: model.layout,
-        onValueChange: (layout) => Message.ChoseLayout({ layout }),
-        tabs: LOGIN_LAYOUTS.map((l) => ({ value: l.id })),
-        view: (t) =>
-          t.root().children(
-            h.view
-              .style({
-                ...chrome.header.view,
-                flexDirection: 'column',
-                alignItems: 'flex-start',
-                gap: 10,
-              })
-              .children(
-                h.text
-                  .prop('accessibilityRole', 'header')
-                  .style(chrome.title.text)
-                  .children('Sign in'),
-                t
-                  .list({ props: { accessibilityLabel: 'Layouts' } })
-                  .children(LOGIN_LAYOUTS.map((l) => t.trigger(l.id).children(l.label))),
-              ),
-            LOGIN_LAYOUTS.map((l) => t.content(l.id)?.children(body(l.id)) ?? null),
-          ),
-      }),
-    );
+    return h.view.style(chrome.card.view).children(body(props.layout));
   },
 });
 
-export function BlockLogin<M>(h: ThemedH<M>, options: BlockLoginOptions = {}) {
+/**
+ * Sign-in and sign-up forms in five layouts: an emailed code (plain, beside
+ * art, or over art), a password, and sign up. The block checks an address's
+ * shape and a password's length, and sends each intent for the caller to answer.
+ */
+export function BlockLogin<M>(h: ThemedH<M>, options: BlockLoginOptions<M> = {}) {
   return Control(h, {
-    key: options.key,
-    props: options.className === undefined ? {} : { className: options.className },
+    ...(options.key === undefined ? {} : { key: options.key }),
+    props: blockLoginProps(options),
+    onEmit: blockLoginEmit(options),
   });
 }
