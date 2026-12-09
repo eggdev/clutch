@@ -4,7 +4,7 @@ import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
 
 /** The gallery's ice-cream workspaces: the switcher moves between them on both hosts. */
-export const sidebarNavWorkspaces = [
+const sidebarNavWorkspaces = [
   { name: 'Creamery Ops', detail: 'Production workspace' },
   { name: 'Gelato Lab', detail: 'Test kitchen' },
 ] as const;
