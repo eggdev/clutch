@@ -13,6 +13,8 @@ import { Sheet, SheetFooter, SheetHeader } from '@repo/design-system/ui/web/shee
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 
+import { DialogStates } from '@/src/gallery-dialog-states';
+
 const view = stylex.create({
   row: { display: 'flex', gap: 16, flexWrap: 'wrap' },
   flow: { display: 'contents' },
@@ -55,6 +57,7 @@ export function galleryOverlays<M>(h: Html.H<M>) {
   return {
     dialog: () =>
       h.div.class(stylex.props(view.row).className).children(
+        DialogStates(h, { key: 'dialog-states' }),
         Dialog(h, {
           key: 'profile',
           view: (d) =>

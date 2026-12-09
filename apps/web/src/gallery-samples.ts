@@ -35,6 +35,7 @@ import type { Html } from 'effect/ui/html';
 
 import { galleryAvatar } from '@/src/gallery-avatar';
 import { galleryAvatarGroup } from '@/src/gallery-avatar-group';
+import { buttonStates } from '@/src/gallery-button-states';
 import { galleryChartPorts } from '@/src/gallery-chart-ports';
 import { galleryChecks } from '@/src/gallery-checks';
 import { galleryChoiceGroups } from '@/src/gallery-choice-groups';
@@ -253,6 +254,7 @@ export function gallerySamples<M>(
             ),
             Button(h, { label: 'Custom width', onPress: press }).style({ width: '160px' }),
           ),
+        h.div.class(stylex.props(layout.toggleRow).className).children(buttonStates(h, press)),
       ),
     badge: () =>
       h.div
