@@ -37,28 +37,40 @@ type CheckRun = {
   at: string;
 };
 
-/** The conclusion of a commit status, in the words of a check run. */
-const conclusionOf: Record<string, string> = {
-  success: 'success',
-  failure: 'failure',
-  error: 'error',
-  pending: 'pending',
-};
+/** What one piece of proof says about a check. */
+export type Conclusion = 'success' | 'failure' | 'error' | 'pending' | 'skipped';
 
-/** The conclusion of a check run. A skipped or neutral run passes; one that has not ended is pending. */
-function runConclusion(check: CheckRun) {
-  if (check.status !== 'completed') {
+/** One piece of proof for a check, and when it was made. */
+type Proof = { conclusion: Conclusion; at: string };
+
+/** The conclusion of a commit status, in any case. */
+export function statusConclusion(state: string): Conclusion {
+  const lower = state.toLowerCase();
+  return lower === 'success' || lower === 'failure' || lower === 'error' ? lower : 'pending';
+}
+
+/**
+ * The conclusion of a check run, in any case. Only a success passes. A
+ * skipped or neutral run ran nothing, so it proves nothing. A cancelled or
+ * stale run is an error, and a run that has not ended is pending.
+ */
+export function runConclusion(status: string, conclusion: string | null): Conclusion {
+  if (status.toLowerCase() !== 'completed') {
     return 'pending';
   }
-  if (
-    check.conclusion === 'success' ||
-    check.conclusion === 'neutral' ||
-    check.conclusion === 'skipped'
-  ) {
+  const lower = (conclusion ?? '').toLowerCase();
+  if (lower === 'success') {
     return 'success';
   }
-  return check.conclusion === 'cancelled' || check.conclusion === 'stale' ? 'error' : 'failure';
+  if (lower === 'skipped' || lower === 'neutral') {
+    return 'skipped';
+  }
+  return lower === 'cancelled' || lower === 'stale' ? 'error' : 'failure';
 }
+
+/** The newest of the trusted proofs of one check. On a tie, the later one in the list. */
+export const newest = (proofs: ReadonlyArray<Proof>) =>
+  proofs.toSorted((a, b) => (a.at ?? '').localeCompare(b.at ?? '')).at(-1);
 
 /** Each line of `out` as JSON. */
 const lines = <T>(out: string) =>
@@ -70,7 +82,8 @@ const lines = <T>(out: string) =>
 /**
  * The conclusion of each check in `names` on commit `sha`: the latest status
  * that `login` created, or the latest check run of the GitHub Actions app,
- * whichever is newer. A check with neither is `missing`.
+ * whichever is newer. A check with neither is `missing`. tools/sprig/checks.ts
+ * reads the same proof for many commits at once, with these helpers.
  */
 export async function checkConclusions(
   run: Run,
@@ -99,23 +112,20 @@ export async function checkConclusions(
       '.check_runs[] | {name, status, conclusion, app: .app.slug, at: (.completed_at // .started_at)}',
     ),
   );
-  const latest = new Map<string, { conclusion: string; at: string; id: number }>();
-  const keep = (name: string, found: { conclusion: string; at: string; id: number }) => {
-    const prior = latest.get(name);
-    if (!prior || prior.at < found.at || (prior.at === found.at && prior.id < found.id)) {
-      latest.set(name, found);
-    }
-  };
   // A status from another login, or a check run of another app, is no proof.
-  for (const status of statuses.filter((each) => each.creator === login)) {
-    keep(status.context, {
-      conclusion: conclusionOf[status.state] ?? 'pending',
-      at: status.at,
-      id: status.id,
-    });
-  }
-  for (const check of runs.filter((each) => each.app === actionsApp)) {
-    keep(check.name, { conclusion: runConclusion(check), at: check.at ?? '', id: 0 });
-  }
-  return Object.fromEntries(names.map((name) => [name, latest.get(name)?.conclusion ?? 'missing']));
+  const proofs = (name: string): Array<Proof> => [
+    ...statuses
+      .filter((status) => status.creator === login && status.context === name)
+      .toSorted((a, b) => a.id - b.id)
+      .map((status) => ({ conclusion: statusConclusion(status.state), at: status.at })),
+    ...runs
+      .filter((check) => check.app === actionsApp && check.name === name)
+      .map((check) => ({
+        conclusion: runConclusion(check.status, check.conclusion),
+        at: check.at,
+      })),
+  ];
+  return Object.fromEntries(
+    names.map((name) => [name, newest(proofs(name))?.conclusion ?? 'missing']),
+  );
 }

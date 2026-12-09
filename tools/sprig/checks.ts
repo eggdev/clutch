@@ -1,3 +1,5 @@
+import { newest, runConclusion, statusConclusion } from '@tools/github/auto-merge-checks';
+import type { Conclusion } from '@tools/github/auto-merge-checks';
 import { gh } from '@tools/github/github';
 import type { Run as Runner } from '@tools/github/stack';
 
@@ -51,36 +53,15 @@ type Run = {
 const actionsApp = 'github-actions';
 
 /**
- * The state of a check run. A failed run is red. A cancelled or stale run is
- * no verdict, as a local CI `error` is, and a run that has not ended is pending.
+ * The state of a check for the promoter. Only a failure is red: the job ran
+ * and failed. An error is no verdict: local CI posts it for a cancelled run
+ * and for a fault of its own, such as Docker down or a secret it cannot read,
+ * Actions reports one for a cancelled run, and a fault must never revert an
+ * innocent landing. A skipped run proves nothing. Each leaves the commit
+ * pending, and `sprig status` shows it.
  */
-function runState(check: Run): CheckState {
-  if (check.status !== 'COMPLETED') {
-    return 'pending';
-  }
-  const conclusion = check.conclusion ?? '';
-  if (['SUCCESS', 'NEUTRAL', 'SKIPPED'].includes(conclusion)) {
-    return 'success';
-  }
-  return ['CANCELLED', 'STALE'].includes(conclusion) ? 'pending' : 'failure';
-}
-
-/**
- * The state of a status. Only a `failure` is red: the job ran and failed. An
- * `error` is no verdict. Local CI posts it for a cancelled run and for a
- * fault of its own, such as Docker down or a secret it cannot read, and a
- * fault must never revert an innocent landing. The commit stays pending, and
- * `sprig status` shows the error.
- */
-function stateOf(context: Context): CheckState {
-  const state = context.state.toLowerCase();
-  if (state === 'success') {
-    return 'success';
-  }
-  if (state === 'failure') {
-    return 'failure';
-  }
-  return 'pending';
+function stateOf(conclusion: Conclusion): CheckState {
+  return conclusion === 'success' || conclusion === 'failure' ? conclusion : 'pending';
 }
 
 /** The query that reads the statuses and check runs of `shas`, one alias for each commit. */
@@ -104,21 +85,22 @@ function checkOf(nodes: Array<Context | Run>, name: string, login: string): Chec
     (node): node is Context =>
       node.__typename !== 'CheckRun' && 'context' in node && node.context === name,
   );
-  const run = nodes.findLast(
+  const runs = nodes.filter(
     (node): node is Run =>
       node.__typename === 'CheckRun' &&
       node.name === name &&
       node.checkSuite?.app?.slug === actionsApp,
   );
-  const trusted: Array<Check> = [
+  const proof = newest([
     ...(status && status.creator?.login === login
-      ? [{ state: stateOf(status), at: status.createdAt }]
+      ? [{ conclusion: statusConclusion(status.state), at: status.createdAt }]
       : []),
-    ...(run ? [{ state: runState(run), at: run.completedAt ?? run.startedAt ?? '' }] : []),
-  ];
-  return (
-    trusted.toSorted((a, b) => a.at.localeCompare(b.at)).at(-1) ?? { state: 'missing', at: '' }
-  );
+    ...runs.map((check) => ({
+      conclusion: runConclusion(check.status, check.conclusion),
+      at: check.completedAt ?? check.startedAt ?? '',
+    })),
+  ]);
+  return proof ? { state: stateOf(proof.conclusion), at: proof.at } : { state: 'missing', at: '' };
 }
 
 /** At most this many commits go in one query. */

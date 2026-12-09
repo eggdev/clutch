@@ -602,7 +602,7 @@ At each step, the PR also needs all of these:
   status for a rerun. A check run of the GitHub Actions app counts, and a
   status that the local CI login created: `CLUTCH_CI_LOGIN`, else the `gh`
   user. For one check, the newer of the two counts. A status from another
-  login, or a check run of another app, counts for nothing. A status is
+  login, a check run of another app, or a skipped run counts for nothing. A status is
   weaker proof than a check run. Local CI, the
   session and the owner share one login, so no evidence on GitHub is
   unforgeable by a local actor. The rules guard against a confused agent, not

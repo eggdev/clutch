@@ -36,9 +36,23 @@ test('a check run of the GitHub Actions app counts, and one of another app does 
   expect(await checkConclusions(gh.run, 'acme/shop', sha, names, 'eggdev')).toEqual({
     validate: 'success',
     journeys: 'missing',
-    sast: 'success',
+    // A skipped run ran nothing, so it proves nothing.
+    sast: 'skipped',
     secrets: 'pending',
     commits: 'error',
+  });
+});
+
+test('of several Actions runs of one check, such as a rerun, the newest counts', async () => {
+  const gh = commit(
+    [],
+    [
+      actions('validate', 'success', '2026-12-09T12:00:00Z'),
+      actions('validate', 'failure', '2026-12-09T10:00:00Z'),
+    ],
+  );
+  expect(await checkConclusions(gh.run, 'acme/shop', sha, ['validate'], 'eggdev')).toEqual({
+    validate: 'success',
   });
 });
 

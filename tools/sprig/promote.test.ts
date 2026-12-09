@@ -100,6 +100,10 @@ test('Actions check runs verify main, and a newer local CI rerun answers a red o
   w.post(b, 'validate', 'success', { app: 'someone-else' });
   await tick(w.context);
   expect(w.verified()).toBe(a);
+  // A skipped Actions run proves nothing either.
+  w.post(b, 'validate', 'skipped', actions);
+  await tick(w.context);
+  expect(w.verified()).toBe(a);
   w.post(b, 'validate', 'success', actions);
   await tick(w.context);
   expect(w.verified()).toBe(b);
