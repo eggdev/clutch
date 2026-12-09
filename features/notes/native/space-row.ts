@@ -44,7 +44,7 @@ export const SpaceRow = Native.component({ ...spaceRowDefinition, reads: nativeT
             label: name,
             active: h.props.current,
             onPress: SpaceRowMessage.ClickedOpen(),
-          }).style({ flex: 1 }),
+          }).style({ flex: 1, minWidth: 0 }),
           member
             ? Button(h, {
                 label: leaveLabel,
