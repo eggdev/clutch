@@ -1,80 +1,128 @@
-# Tokens, Surfaces, Typography, and Motion
+# Color tokens
 
-One file owns every visual value: [theme.css](../../packages/design-system/ui/theme.css).
-After editing `theme.css`, regenerate StyleX and native tokens with `mise exec -- bun run tokens`.
-Components reference semantic roles (`bg-surface`, `text-fg-muted`, `color.surface`), never raw hex values, raw pixel sizes, or `dark:` classes.
+One file owns every color: [theme.css](../../packages/design-system/ui/theme.css).
+This page says which role to use for which job.
+Type, spacing, radii and motion are in [type, space and motion](./type-space-motion.md).
 
-## Background decision tree
+## The layer rule
+
+Product code reads semantic roles only. Never a primitive, never a raw value.
+
+| Layer         | Where                                                                   | Who reads it                      |
+| ------------- | ----------------------------------------------------------------------- | --------------------------------- |
+| Primitive     | `:root` in `theme.css`, such as `--surface: #0f1011` or `--data-head`   | `theme.css` and the design system |
+| Semantic role | Tailwind class `bg-surface`, or `color.surface` from `tokens.stylex.ts` | Product code and components       |
+| Component     | `Button`, `Card`, `Alert`                                               | Product code                      |
+
+- In `apps/` and `features/`, style with role classes in `.class(...)`, such as `bg-surface`, `text-fg-muted` or `border-line`.
+- Never call `stylex.create` in a product screen. StyleX belongs to `packages/design-system` and the gallery's demo files, which are not patterns for product code.
+- Never write a hex, `rgb()`, `oklch()`, a bracket value such as `bg-[#0f1011]`, `var(--surface)` in a class, or a `dark:` class.
+- Never pass a color in `.style({ ... })`. The class lint reads classes only, so a color there escapes every check.
+- Never use a Tailwind palette name, such as `bg-white`, `text-gray-500` or `bg-indigo-600`.
+
+Because: `theme.css` starts with `--*: initial`, so only the roles exist as classes.
+A palette class compiles to nothing, and the element silently loses its color.
+A raw value misses the next restyle and the contrast that its role was measured for.
+
+Component-only primitives, such as `--sidebar-tint`, `--item-hover`, `--data-head` and `--field-border-focus`, belong to one component.
+About 40 of the variables in `:root` are like this. They are private to their component, not public roles, so product code renders the component instead.
+
+Some roles share a value today but do different jobs. Pick by the job, never by the value:
+
+- `line-strong` is a selected edge, `focus` is the keyboard ring, and `accent` is the primary fill.
+- `press` is a pressed or current row, and `surface-raised` is a layer that floats above the page.
+
+## Background
+
+Ask in this order. The first yes wins.
 
 ```text
-What layer is this element?
- ├── Page canvas or persistent sidebar rail -> bg-bg (color.bg)
- ├── Standard card, form panel, or list surface -> bg-surface (color.surface)
- ├── Raised surface: popover, dialog, menu, active pill -> bg-surface-raised (color.surfaceRaised)
- ├── Input fill or pressed state -> bg-press (color.press)
- ├── Hovered row or hovered secondary surface -> bg-hover (color.hover)
- └── Modal backdrop -> bg-scrim (color.scrim)
+Is it a button, a badge or an alert?
+ └── Yes -> render Button, Badge or Alert. Never paint bg-accent or bg-danger yourself.
+Is it a modal backdrop?
+ └── Yes -> bg-scrim
+Is it a status wash behind a message?
+ ├── Error   -> bg-error-tint
+ ├── Success -> bg-success-tint
+ ├── Warning -> bg-warning-tint
+ └── Info    -> bg-info-tint
+Is it the page or the desktop sidebar rail?
+ └── Yes -> bg-bg
+Does it float above the page: a popover, a menu, a dialog?
+ └── Yes -> bg-surface-raised
+Is it a card, a panel or a list?
+ └── Yes -> bg-surface
+Is it a hovered row?
+ └── Yes -> hover:bg-hover
+Is it the selected or current row, or a field's fill?
+ └── Yes -> bg-press
+Otherwise -> no background. Let the parent show through.
 ```
 
-Keep surface hierarchy monotonic from darkest (`--bg`) to lightest raised surface (`--surface-raised`).
-Use `border-line` (`1px` solid hairline) for structural separation, and `border-line-strong` only for active focus or selection emphasis.
+Surfaces step from dark to light: `bg`, `surface`, `surface-raised`.
+Never put a darker surface on a lighter one. Because: depth reads as the step in lightness.
 
-## Text color decision tree
+## Text
 
 ```text
-What is the text doing?
- ├── Primary heading, body copy, or interactive label -> text-fg (color.fg)
- ├── Secondary description, timestamp, or helper note -> text-fg-muted (color.fgMuted)
- ├── Uppercase sidebar or section group label -> text-group-label (color.groupLabel)
- ├── Text link or active accent label on dark surface -> text-accent-text (color.accentText)
- ├── Label inside a filled primary button or badge -> text-on-accent (color.onAccent)
- ├── Validation error or downward metric -> text-error-fg (color.errorFg)
- ├── Confirmation or upward metric -> text-success-fg (color.successFg)
- └── Caution notice -> text-warning-fg (color.warningFg)
+Is the text inside a filled accent element, such as a primary button?
+ └── Yes -> text-on-accent (Button sets it for you)
+Is it a validation error or a failure?
+ └── Yes -> text-error-fg
+Is it a success or a confirmation?
+ └── Yes -> text-success-fg
+Is it a warning?
+ └── Yes -> text-warning-fg
+Is it a link, or the label of the current item?
+ └── Yes -> text-accent-text
+Is it an uppercase group label over a list or a sidebar group?
+ └── Yes -> text-group-label
+Is it secondary: a description, a timestamp, a helper note, a count?
+ └── Yes -> text-fg-muted
+Otherwise: a heading, body copy or a control label -> text-fg
 ```
 
-Never place `--accent` directly as small body text on `--bg`.
-Its contrast ratio is `4.24:1`, which fails WCAG AA for small text.
-Use `--accent-text` (`5.63:1`) for accent text and links on dark surfaces.
+- Never use `text-accent` for text. Use `text-accent-text`. Because: `accent` fails WCAG AA contrast for small text on dark surfaces.
+- Never set `text-group-label` on a hovered row. Because: it drops under WCAG AA on `hover`.
+- `text-card-fg` and `text-secondary-fg` belong to `Card` and the insight blocks. Product code uses `text-fg` and `text-fg-muted`.
 
-## Elevation and shadow rules
+## Border
 
-- Cards and grouped workspace panels use `shadow-card` (`--elevation-card`), which pairs a subtle drop shadow with a crisp `1px` top inset highlight.
-- Popovers, menus, and dialogs use `shadow-raised` (`--elevation-raised`) on `bg-surface-raised` with `border-line`.
-- Focus states use `shadow-focus` or `2px` solid `--focus` outline with `2px` offset. Never ship `outline: none` without a replacement focus indicator.
-- Disabled controls use muted color tokens or explicit disabled styles, never ad-hoc `opacity-40` classes in feature code.
+```text
+Is it a field, or a control that shows an error?
+ └── Yes -> border-danger (Field sets it through aria-invalid)
+Is it a keyboard focus ring?
+ └── Yes -> the component's ring. Never draw your own.
+Is it the edge of a selected item?
+ └── Yes -> border-line-strong
+Is it a divider, a card edge or a panel edge?
+ └── Yes -> border-line
+Otherwise -> no border. Use space instead.
+```
 
-## Typography scale
+- Keep every border `1px`. Write `border` with a role, such as `border border-line`.
+- Use `border-line-strong` only for focus or selection. Use `border-line` everywhere else. Because: a `3.54:1` edge on every card reads as a table.
+- Never rely on `border-line` alone as a control's only edge. Because: it is a quiet divider, under the `3:1` that WCAG 1.4.11 asks of a control edge.
 
-Fonts are **Inter** (`--font-sans`) for UI and **Geist Mono** (`--font-mono`) for code, IDs, and keyboard shortcuts.
-Prefer the typed [Typography](../../packages/design-system/ui/web/typography.ts) components (`H1`, `H2`, `H3`, `H4`, `P`, `Lead`, `Small`, `Muted`, `InlineCode`) over ad-hoc heading classes.
+## Status and data colors
 
-| Role           | Tailwind class      | Size and leading | Tracking                              | Use for                               |
-| -------------- | ------------------- | ---------------- | ------------------------------------- | ------------------------------------- |
-| Screen heading | `text-heading`      | `28px` / `1.21`  | Tight (`-0.025em`)                    | One `h1` per screen                   |
-| Section title  | `text-title`        | `20px` / `1.4`   | Tight (`-0.015em`)                    | Panel or section `h2`                 |
-| Body           | `text-body`         | `16px` / `1.5`   | Normal                                | Long-form copy and mobile input floor |
-| Control label  | `text-label`        | `15px` / `1.47`  | Normal                                | Field labels, buttons, secondary copy |
-| Caption        | `text-caption`      | `13px` / `1.38`  | Normal                                | Counts, timestamps, metadata          |
-| Sidebar group  | `SidebarGroupLabel` | `12px` / `16px`  | Loosened (`--tracking-sidebar-label`) | Uppercase navigation group labels     |
+- Status text and icons use `text-success-fg`, `text-warning-fg` and `text-error-fg`. Never a raw hex.
+- Presence dots render `StatusIndicator`. Never write `bg-status-*` in product code, because the owner decided those raw status colors become the `*-fg` roles.
+- Chart series get `--data-*` roles, a fill and an ink for each series, by the owner's decision. Until `theme.css` carries them, a chart component owns its colors. Product code passes a chart its data, never a color.
+- Trends in metrics: `text-trend-up` with `bg-trend-up-tint`, and `text-error-fg` with `bg-trend-down-tint`.
+- Solid status fills, `bg-success-fill` and `bg-warning-fill`, carry white text only. Render `Badge` with `variant: 'success'` or `'warning'`.
+- `rating-star`, `drawer-handle` and `panel-tint` belong to `Rating`, `Drawer` and the insight cards.
 
-Typography floors:
+## Elevation
 
-- Never set visible UI text smaller than `12px`.
-- Cap body paragraphs at `65ch` (`max-w-xl` or `max-w-lg`) so lines stay scannable.
-- Set `tabular-nums` on every counter, price, metric, and numeric table column.
-- Use `…` instead of three periods (`...`).
-- Never underline text that is not a link.
-- Use sentence case for all UI copy, labels, and headings.
+- A card or a panel: `shadow-card`. `Card` sets it.
+- A popover, a menu or a dialog: `shadow-raised` on `bg-surface-raised` with `border-line`.
+- A focus ring: `shadow-focus`, or `shadow-ring-offset` for a `2px` ring with a `2px` offset.
+- Never write `outline-none` without a replacement ring. Because: a keyboard user loses their place.
+- A disabled control uses its component's `disabled` option. Never write `opacity-*` for a disabled look. Because: it drops the text below WCAG AA.
 
-## Spacing, radii, and motion
+## Add a role
 
-- Spacing uses the `4px` base unit (`--spacing: 0.25rem`). Space siblings with parent `gap`, never child `margin-bottom`.
-- Nested radii follow `inner radius = outer radius - padding`. Controls inside `rounded-surface` (`12px`) cards use `rounded-control` (`8px`) or the component's `6.4px` radius.
-- Motion durations come strictly from `--speed-*` tokens (`stylelint` caps durations at `350ms`, except `--speed-drawer` at `500ms`):
-  - `--speed-quick` (`120ms`): hovers, presses, toggles, focus transitions.
-  - `--speed-fade-out` (`150ms`): dismissing banners, popovers, or deleted rows.
-  - `--speed-regular` (`200ms`): sidebar collapse, tab switches, dialog entrance.
-  - `--speed-slow` (`300ms`): toasts, chart tooltip glide.
-- Never write `transition-all`. Name only compositor properties (`transform`, `opacity`) plus short color changes (`background-color`, `border-color`, `color`).
-- Reduced motion zeroes all `--speed-*` tokens automatically in `theme.css`.
+Add a role only when no role above names the job.
+Follow [design tokens](../principles/design-tokens.md), then run `mise exec -- bun run tokens`.
+The run regenerates the StyleX and native tokens.
