@@ -1,7 +1,15 @@
+import { nativeTokens } from '@repo/design-system/ui/native-tokens';
+
 /**
- * The data colors of the blocks: a person's tint, a kind of event, a risk or a
- * status. The theme has no token for them, so they are written out here and
- * both hosts take them as inline colors. Native reads each as a hex.
+ * The data colors of the blocks, as a map onto the roles of theme.css: a
+ * person's tint, a kind of event, a risk or a status. Each hue reads one
+ * categorical slot, `data-N-fill` and `data-N-ink`, and each status reads its
+ * status role. The values come from the generated palette, so both hosts take
+ * them as inline colors and a change to theme.css reaches every block.
+ *
+ * The hue names stay for the blocks that pick a hue today. A converted block
+ * names the role instead: `bg-data-1-fill` or `color.data1Fill` on web,
+ * `theme.data1Fill` on native.
  */
 export const hues = [
   'amber',
@@ -16,21 +24,53 @@ export const hues = [
 ] as const;
 export type Hue = (typeof hues)[number];
 
-/** A hue at its fill strength (500) and its ink strength (300). */
-export const hueColors: Readonly<Record<Hue, { readonly fill: string; readonly ink: string }>> = {
-  amber: { fill: 'oklch(76.9% 0.188 70.08)', ink: 'oklch(87.9% 0.169 91.605)' },
-  sky: { fill: 'oklch(68.5% 0.169 237.323)', ink: 'oklch(82.8% 0.111 230.318)' },
-  emerald: { fill: 'oklch(69.6% 0.17 162.48)', ink: 'oklch(84.5% 0.143 164.978)' },
-  violet: { fill: 'oklch(60.6% 0.25 292.717)', ink: 'oklch(81.1% 0.111 293.571)' },
-  rose: { fill: 'oklch(64.5% 0.246 16.439)', ink: 'oklch(81% 0.117 11.638)' },
-  orange: { fill: 'oklch(70.5% 0.213 47.604)', ink: 'oklch(83.7% 0.128 66.29)' },
-  indigo: { fill: 'oklch(58.5% 0.233 277.117)', ink: 'oklch(78.5% 0.115 274.713)' },
-  pink: { fill: 'oklch(65.6% 0.241 354.308)', ink: 'oklch(82.3% 0.12 346.018)' },
-  green: { fill: 'oklch(72.3% 0.219 149.579)', ink: 'oklch(87.1% 0.15 154.449)' },
+/** A categorical slot of theme.css: `data-1-fill` to `data-9-ink`. */
+export type DataSlot = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
+
+/** The slot that each hue reads. Slot order is the chart order: sky, amber, rose, violet first. */
+export const hueSlot: Readonly<Record<Hue, DataSlot>> = {
+  sky: 1,
+  amber: 2,
+  rose: 3,
+  violet: 4,
+  emerald: 5,
+  orange: 6,
+  indigo: 7,
+  pink: 8,
+  green: 9,
 };
 
-/** The same color at a share of full strength over whatever is behind it. */
+const palette = nativeTokens.dark;
+
+/** A slot at its fill strength, for a mark, and its ink strength, for a line, an icon or text on its tint. */
+export const dataColors = (slot: DataSlot) => ({
+  fill: palette[`data${slot}Fill`],
+  ink: palette[`data${slot}Ink`],
+});
+
+/** Each hue at its fill and its ink strength. */
+export const hueColors: Readonly<Record<Hue, { readonly fill: string; readonly ink: string }>> = {
+  amber: dataColors(hueSlot.amber),
+  sky: dataColors(hueSlot.sky),
+  emerald: dataColors(hueSlot.emerald),
+  violet: dataColors(hueSlot.violet),
+  rose: dataColors(hueSlot.rose),
+  orange: dataColors(hueSlot.orange),
+  indigo: dataColors(hueSlot.indigo),
+  pink: dataColors(hueSlot.pink),
+  green: dataColors(hueSlot.green),
+};
+
+/**
+ * The same color at a share of full strength over whatever is behind it: a
+ * `#rrggbb` hex gains an alpha byte, and a CSS color function such as
+ * `oklch()` gains an alpha channel.
+ */
 export function withAlpha(color: string, alpha: number): string {
+  if (/^#[\da-f]{6}$/iu.test(color)) {
+    const byte = Math.round(Math.min(1, Math.max(0, alpha)) * 255);
+    return `${color}${byte.toString(16).padStart(2, '0')}`;
+  }
   return color.replace(/\)$/u, ` / ${alpha})`);
 }
 
@@ -43,9 +83,9 @@ export const statusLabel: Readonly<Record<Status, string>> = {
   risk: 'At risk',
 };
 
-/** The dot beside a status label. */
+/** The dot beside a status label: the success, warning and error roles. The label carries the meaning. */
 export const statusDot: Readonly<Record<Status, string>> = {
-  good: 'oklch(0.8 0.13 152)',
-  watch: 'oklch(0.85 0.15 88)',
-  risk: 'oklch(0.8 0.12 45)',
+  good: palette.successFg,
+  watch: palette.warningFg,
+  risk: palette.errorFg,
 };
