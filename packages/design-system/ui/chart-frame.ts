@@ -12,6 +12,7 @@ export function chartFrame<M>(options: CartesianChartOptions<M>) {
     loading: 'Loading chart',
     table: 'Chart data',
     category: 'Category',
+    error: 'The chart did not load.',
     ...options.labels,
   };
   let state: 'loading' | 'error' | 'empty' | 'ready' = 'ready';
@@ -30,7 +31,9 @@ export function chartFrame<M>(options: CartesianChartOptions<M>) {
       : options.series.map((s) => ({
           key: s.key,
           label: s.label,
-          total: format.value(options.data.reduce((sum, row) => sum + numeric(row[s.key]), 0)),
+          total: format.value(
+            options.data.reduce((sum, row) => sum + (numeric(row[s.key]) ?? 0), 0),
+          ),
           active: s.key === options.activeSeries,
           onPress: pick(s.key),
         }));
@@ -38,12 +41,17 @@ export function chartFrame<M>(options: CartesianChartOptions<M>) {
     head: [labels.category, ...shown.map((s) => s.label)],
     rows: options.data.map((row) => [
       format.category(String(row[options.xKey] ?? '')),
-      ...shown.map((s) => format.value(numeric(row[s.key]))),
+      ...shown.map((s) => {
+        const value = numeric(row[s.key]);
+        return value === null ? '' : format.value(value);
+      }),
     ]),
   };
   return {
     state,
     labels,
+    /** What the error state says: the caller's message, or the default. */
+    errorText: options.errorMessage ?? labels.error,
     picker,
     table,
     legend: options.legend === true ? shown : [],

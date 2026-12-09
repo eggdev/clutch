@@ -37,7 +37,7 @@ function barPath({ x, y, width: w, height: h }: Rect, radius: number, corner: Co
   ].join(' ');
 }
 
-const text = (
+export const chartText = (
   value: string,
   x: number,
   y: number,
@@ -46,12 +46,16 @@ const text = (
   tone: SceneText['tone'] = 'fg-muted',
 ): SceneText => ({ text: value, x, y, anchor, dy, tone });
 
-/** Drops ticks that would overlap, keeping the first and every one with room. */
-function spaced(ticks: ReadonlyArray<SceneText>, measure: (s: string) => number, limit: number) {
-  let end = Number.NEGATIVE_INFINITY;
+/** Drops ticks that would overlap each other or run past either edge of the chart. */
+export function spacedTicks(
+  ticks: ReadonlyArray<SceneText>,
+  measure: (s: string) => number,
+  limit: number,
+) {
+  let end = 0;
   return ticks.filter((t) => {
     const half = measure(t.text) / 2;
-    if (t.x - half < end || t.x + half > limit + half) {
+    if (t.x - half < end || t.x + half > limit) {
       return false;
     }
     end = t.x + half + 8;
@@ -59,15 +63,28 @@ function spaced(ticks: ReadonlyArray<SceneText>, measure: (s: string) => number,
   });
 }
 
+/** A text cut with an ellipsis to fit `room` px; the tooltip and the table keep it whole. */
+export function fitText(value: string, room: number, measure: (s: string) => number) {
+  if (measure(value) <= room) {
+    return value;
+  }
+  let cut = value;
+  while (cut.length > 1 && measure(`${cut}…`) > room) {
+    cut = cut.slice(0, -1);
+  }
+  return `${cut}…`;
+}
+
 /** The plot box inside the chart, leaving room for the axes and the value labels. */
-function frame(props: CartesianProps, measure: (s: string) => number) {
+function frame(props: CartesianProps, measure: (s: string) => number, width: number) {
   const widest = (texts: ReadonlyArray<string>) => Math.max(0, ...texts.map(measure));
   const ticks = props.rows.map((r) => r.tick);
   const texts = props.rows.flatMap((r) => r.texts);
   if (props.horizontal) {
+    // Category names take at most 40% of the width, value labels 25%.
     return {
-      left: props.categoryAxis ? widest(ticks) + 12 : 4,
-      right: props.valueLabels ? widest(texts) + 12 : 8,
+      left: props.categoryAxis ? Math.min(widest(ticks), width * 0.4) + 12 : 4,
+      right: props.valueLabels ? Math.min(widest(texts), width * 0.25) + 12 : 8,
       top: 4,
       bottom: props.valueAxis ? 28 : 4,
     };
@@ -126,7 +143,7 @@ export function barScene(
   measure = (s: string) => model.widths[s] ?? s.length * 6.8,
 ) {
   const { width, height } = model;
-  const box = frame(props, measure);
+  const box = frame(props, measure, width);
   const w = Math.max(0, width - box.left - box.right);
   const h = Math.max(0, height - box.top - box.bottom);
   const n = Math.max(1, props.rows.length);
@@ -145,7 +162,11 @@ export function barScene(
   const bars = props.rows.flatMap((row, index) => {
     let up = 0;
     let down = 0;
-    return row.values.map((value, j) => {
+    return row.values.flatMap((given, j) => {
+      if (given === null) {
+        return [];
+      }
+      const value = given;
       let base = 0;
       if (props.stacked && value < 0) {
         base = down;
@@ -171,16 +192,18 @@ export function barScene(
             height: Math.abs(end - start),
           };
       const series = props.series[j];
-      return {
-        key: `${index}-${j}`,
-        index,
-        value,
-        text: row.texts[j] ?? '',
-        ...rect,
-        d: barPath(rect, props.radius, cornerOf(props, value, j)),
-        token: barToken(props, row.token, value, series?.token ?? 'data-1'),
-        selected: props.selectedIndex === index,
-      };
+      return [
+        {
+          key: `${index}-${j}`,
+          index,
+          value,
+          text: row.texts[j] ?? '',
+          ...rect,
+          d: barPath(rect, props.radius, cornerOf(props, value, j)),
+          token: barToken(props, row.token, value, series?.token ?? 'data-1'),
+          selected: props.selectedIndex === index,
+        },
+      ];
     });
   });
 
@@ -188,24 +211,42 @@ export function barScene(
   const categoryTicks = props.categoryAxis
     ? props.rows.map((row, i) =>
         props.horizontal
-          ? text(row.tick, box.left - 8, box.top + center(i), 'end')
-          : text(row.tick, box.left + center(i), box.top + h + 8, 'middle', 0.71),
+          ? chartText(
+              fitText(row.tick, box.left - 12, measure),
+              box.left - 8,
+              box.top + center(i),
+              'end',
+            )
+          : chartText(row.tick, box.left + center(i), box.top + h + 8, 'middle', 0.71),
       )
     : [];
   const levels = [0, 1, 2, 3, 4].map((k) => k / 4);
   const valueTicks = props.valueAxis
     ? levels.map((part, k) =>
         props.horizontal
-          ? text(props.valueTicks[k] ?? '', box.left + w * part, box.top + h + 8, 'middle', 0.71)
-          : text(props.valueTicks[k] ?? '', box.left - 8, box.top + h * (1 - part), 'end'),
+          ? chartText(
+              props.valueTicks[k] ?? '',
+              box.left + w * part,
+              box.top + h + 8,
+              'middle',
+              0.71,
+            )
+          : chartText(props.valueTicks[k] ?? '', box.left - 8, box.top + h * (1 - part), 'end'),
       )
     : [];
   const valueLabels =
     props.valueLabels && progress >= 1
       ? bars.map((bar) =>
           props.horizontal
-            ? text(bar.text, bar.x + bar.width + 6, bar.y + bar.height / 2, 'start', 0.355, 'fg')
-            : text(
+            ? chartText(
+                bar.text,
+                bar.x + bar.width + 6,
+                bar.y + bar.height / 2,
+                'start',
+                0.355,
+                'fg',
+              )
+            : chartText(
                 bar.text,
                 bar.x + bar.width / 2,
                 bar.value < 0 ? bar.y + bar.height + 6 : bar.y - 6,
@@ -235,8 +276,8 @@ export function barScene(
     grid,
     zero: zeroLine(props, box, w, h, along(0)),
     texts: [
-      ...(props.horizontal ? categoryTicks : spaced(categoryTicks, measure, width)),
-      ...valueTicks,
+      ...(props.horizontal ? categoryTicks : spacedTicks(categoryTicks, measure, width)),
+      ...(props.horizontal ? spacedTicks(valueTicks, measure, width) : valueTicks),
       ...valueLabels,
     ],
     hover,

@@ -38,6 +38,8 @@ export type ChartLabels = {
   readonly loading?: string;
   /** Spoken before the screen-reader data table. Default `Chart data`. */
   readonly table?: string;
+  /** The error state's sentence when the caller passes no `errorMessage`. Default `The chart did not load.` */
+  readonly error?: string;
   /** The table's category column. Default `Category`. */
   readonly category?: string;
   /** The sentence a screen reader hears first. Default: the kind, the series and the span. */
@@ -104,6 +106,7 @@ export type CartesianChartOptions<M> = {
   readonly activeSeries?: string;
   readonly onActiveSeriesChange?: (key: string) => M;
   readonly status?: ChartStatus;
+  /** What went wrong and what to do, shown in the error state. Default: `labels.error`. */
   readonly errorMessage?: string;
   readonly onRetry?: M;
   /** What the chart says when `data` is empty. */

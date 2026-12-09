@@ -12,8 +12,9 @@ const Row = Schema.Struct({
   tick: Schema.String,
   /** The category as the tooltip heads it. */
   heading: Schema.String,
-  values: Schema.Array(Schema.Number),
-  /** Each value as the chart prints it. */
+  /** Each series' value; null where the row has none, which draws no mark. */
+  values: Schema.Array(Schema.NullOr(Schema.Number)),
+  /** Each value as the chart prints it; empty where the row has none. */
   texts: Schema.Array(Schema.String),
   /** A token for the whole category, from `colorKey`. */
   token: Schema.optional(Schema.String),
@@ -144,7 +145,7 @@ export const cartesianSubscriptions = definition.subscriptions(({ model, props }
 
 /**
  * A round top for a value scale: the rough step of four rounds up to a
- * multiple of 5% of its decimal order (143 -> 150), as recharts picks it.
+ * multiple of 5% of its decimal order (305 -> 320, 143 -> 160), as recharts picks it.
  */
 export function niceCeiling(highest: number) {
   if (highest <= 0) {
@@ -170,8 +171,11 @@ export function valueDomain(values: ReadonlyArray<number>, max?: number) {
   return { lo: 0, hi: max ?? (niceCeiling(top) || 1) };
 }
 
-export const numeric = (value: string | number | undefined) =>
-  typeof value === 'number' ? value : Number(value ?? 0) || 0;
+/** A row's number, or null when the field is missing or not a number: the chart leaves a gap. */
+export function numeric(value: string | number | undefined): number | null {
+  const n = typeof value === 'number' ? value : Number(value ?? Number.NaN);
+  return value === '' || !Number.isFinite(n) ? null : n;
+}
 
 export function visibleSeries<M>(options: CartesianChartOptions<M>): ReadonlyArray<ChartSeries> {
   const picked = options.series.find((s) => s.key === options.activeSeries);
@@ -202,17 +206,17 @@ export function barChartProps<M>(
       tick: format.tick(category),
       heading: format.category(category),
       values,
-      texts: values.map((v) => format.value(v)),
+      texts: values.map((v) => (v === null ? '' : format.value(v))),
       ...(typeof token === 'string' && { token }),
     };
   });
   const sums = rows.flatMap((row) =>
     stacked
       ? [
-          row.values.reduce((sum, v) => sum + Math.max(0, v), 0),
-          row.values.reduce((sum, v) => sum + Math.min(0, v), 0),
+          row.values.reduce<number>((sum, v) => sum + Math.max(0, v ?? 0), 0),
+          row.values.reduce<number>((sum, v) => sum + Math.min(0, v ?? 0), 0),
         ]
-      : row.values,
+      : row.values.flatMap((v) => (v === null ? [] : [v])),
   );
   const { lo, hi } = valueDomain(sums, options.max);
   return {
@@ -242,8 +246,12 @@ export function chartSummary(props: CartesianProps, kind: string) {
   const first = props.rows[0]?.heading;
   const last = props.rows.at(-1)?.heading;
   const names = props.series.map((s) => s.label).join(', ');
-  const span = first === undefined ? '' : `, ${first} to ${last ?? first}`;
-  return `${kind} of ${names}: ${props.rows.length} categories${span}.`;
+  const count = props.rows.length === 1 ? '1 category' : `${props.rows.length} categories`;
+  let span = '';
+  if (first !== undefined) {
+    span = last === undefined || last === first ? `, ${first}` : `, ${first} to ${last}`;
+  }
+  return `${kind}${names === '' ? '' : ` of ${names}`}: ${count}${span}.`;
 }
 
 /** The token a category's bar takes: its own, the negative one, or its series'. */

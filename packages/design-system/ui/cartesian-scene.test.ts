@@ -1,7 +1,14 @@
 import { describe, expect, test } from 'bun:test';
 
 import type { BarChartOptions } from '@repo/design-system/ui/cartesian-chart-options';
-import { barScene, barTooltip, locateBar, stepBar } from '@repo/design-system/ui/cartesian-scene';
+import {
+  barScene,
+  barTooltip,
+  fitText,
+  locateBar,
+  spacedTicks,
+  stepBar,
+} from '@repo/design-system/ui/cartesian-scene';
 import {
   BAR_DRAW_MS,
   barChartProps,
@@ -96,6 +103,59 @@ describe('bars', () => {
     expect(scene({}, start).bars[0]?.height).toBe(0);
     const still = barScene(barChartProps(base, true), start);
     expect(still.bars[0]?.height).toBeGreaterThan(0);
+  });
+});
+
+const measure = (s: string) => s.length * 7;
+const tick = (x: number, value: string) => ({
+  text: value,
+  x,
+  y: 0,
+  anchor: 'middle' as const,
+  dy: 0,
+  tone: 'fg-muted' as const,
+});
+
+describe('text and gaps', () => {
+  test('a missing value draws no bar and prints nothing', () => {
+    const data = [
+      { month: 'Jan', desktop: 186 },
+      { month: 'Feb' },
+      { month: 'Mar', desktop: 'n/a' },
+    ];
+    const props = barChartProps({ ...base, data, series: [desktopSeries] }, false);
+    expect(props.rows.map((r) => r.values[0])).toEqual([186, null, null]);
+    expect(barScene(props, model).bars).toHaveLength(1);
+    expect(chartFrame({ ...base, data, series: [desktopSeries] }).table.rows[1]).toEqual([
+      'Feb',
+      '',
+    ]);
+  });
+  test('a long category name is cut to its gutter, which stays under 40% of the width', () => {
+    const data = [{ month: 'A very long category name for a phone', desktop: 4 }];
+    const s = scene({ data, orientation: 'horizontal', series: [desktopSeries] });
+    expect(s.box.left).toBeLessThanOrEqual(model.width * 0.4 + 12);
+    expect(s.texts[0]?.text.endsWith('…')).toBe(true);
+    expect(fitText('Short', 100, measure)).toBe('Short');
+  });
+  test('ticks past either edge or over the one before are dropped', () => {
+    const kept = spacedTicks(
+      [tick(5, 'Left'), tick(50, 'Mid'), tick(60, 'Near'), tick(98, 'Edge')],
+      measure,
+      100,
+    );
+    expect(kept.map((t) => t.text)).toEqual(['Mid']);
+  });
+  test('the summary reads one category in the singular and no series without "of"', () => {
+    const one = barChartProps({ ...base, data: [months[0] ?? {}] }, false);
+    expect(chartSummary(one, 'Bar chart')).toBe('Bar chart of Desktop, Mobile: 1 category, Jan.');
+    expect(chartSummary({ ...one, series: [] }, 'Bar chart')).toBe('Bar chart: 1 category, Jan.');
+  });
+  test("the error state has a sentence even without the caller's message", () => {
+    expect(chartFrame({ ...base, status: 'error' }).errorText).toBe('The chart did not load.');
+    expect(chartFrame({ ...base, status: 'error', errorMessage: 'Offline.' }).errorText).toBe(
+      'Offline.',
+    );
   });
 });
 
