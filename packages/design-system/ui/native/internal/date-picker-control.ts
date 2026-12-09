@@ -29,6 +29,7 @@ export const DatePickerControl = Native.component({
     today: DateSchema,
     value: Schema.UndefinedOr(DateSchema),
     placeholder: Schema.String,
+    locale: Schema.UndefinedOr(Schema.String),
     disabled: Schema.Boolean,
     /** `date-picker`: the caller owns the day. `data-range-picker`: the picker keeps it. */
     kind: Schema.Literals(['date-picker', 'data-range-picker']),
@@ -52,7 +53,7 @@ export const DatePickerControl = Native.component({
     const keeps = kind === 'data-range-picker';
     const shown = keeps ? model.date : h.props.value;
     const variant = keeps ? b.outline : b.secondary;
-    const format = keeps ? formatPPP : formatLongDate;
+    const format = keeps ? formatPPP : (date: Date) => formatLongDate(date, h.props.locale);
     const label = shown === undefined ? placeholder : format(shown);
     const trigger = disabled ? h.view : Pressable(h, { onPress: message.SetOpen({ open: true }) });
     return h.view.children(

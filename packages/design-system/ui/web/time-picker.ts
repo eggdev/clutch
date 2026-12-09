@@ -1,7 +1,9 @@
 import type { TimePickerOptions } from '@repo/design-system/ui/calendar-options';
 import { timePicker as styles } from '@repo/design-system/ui/styles/time-picker';
 import {
+  shownTime,
   timePickerMessage,
+  timePickerProps,
   timePickerSpec,
   timePickerState,
   twoDigits,
@@ -13,7 +15,8 @@ import { Html } from 'effect/ui/html';
 const Control = Html.component(timePickerSpec).make({
   ...timePickerState,
   view: (h, model) => {
-    const { disabled, className } = h.props;
+    const { disabled, className, labels } = h.props;
+    const time = shownTime(h.props, model);
     const field = (label: string, min: string, max: string, value: number) =>
       h.input
         .attrs({
@@ -26,13 +29,14 @@ const Control = Html.component(timePickerSpec).make({
         })
         .value(twoDigits(value));
     return h.div
+      .attrs({ role: 'group', 'aria-label': labels.group })
       .class(stylex.props(styles.root, disabled && styles.disabled).className, className)
       .children(
-        field('Hours', '1', '12', model.hours).on('input', ({ value }) =>
+        field(labels.hours, '1', '12', time.hours).on('input', ({ value }) =>
           timePickerMessage.TypedHours({ value }),
         ),
         h.span.class(stylex.props(styles.colon).className).children(':'),
-        field('Minutes', '0', '59', model.minutes).on('input', ({ value }) =>
+        field(labels.minutes, '0', '59', time.minutes).on('input', ({ value }) =>
           timePickerMessage.TypedMinutes({ value }),
         ),
         h.button
@@ -42,20 +46,19 @@ const Control = Html.component(timePickerSpec).make({
             class: stylex.props(styles.period).className,
           })
           .on('click', timePickerMessage.TogglePeriod())
-          .children(model.period),
+          .children(time.period === 'AM' ? labels.am : labels.pm),
       );
   },
 });
 
-/** An `HH:MM` field with an AM/PM toggle. `value` only seeds the time, as in the original. */
+/**
+ * An `HH:MM` field with an AM/PM toggle. A caller that passes `value` and
+ * `onChange` owns the time; with `value` alone it seeds the picker's own.
+ */
 export function TimePicker<M>(h: Html.H<M>, options: TimePickerOptions<M>) {
   return Control(h, {
     key: options.key,
-    props: {
-      value: options.value ?? '12:00',
-      disabled: options.disabled === true,
-      className: options.className,
-    },
+    props: timePickerProps(options),
     onEmit: { Changed: ({ value }) => options.onChange?.(value) },
   });
 }

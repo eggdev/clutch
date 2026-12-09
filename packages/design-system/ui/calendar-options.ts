@@ -177,6 +177,12 @@ export type DatePickerOptions<M> = {
   readonly onChange?: ((date: Date | undefined) => M | undefined) | undefined;
   /** Default `"Pick a date"`. */
   readonly placeholder?: string | undefined;
+  /**
+   * A BCP 47 tag for the button's date, such as `"de-DE"`. Default English; a
+   * tag the runtime does not know falls back to English. The month grid keeps
+   * the calendar's own date-fns `locale`.
+   */
+  readonly locale?: string | undefined;
   readonly disabled?: boolean | undefined;
   readonly className?: string | undefined;
 };
@@ -187,12 +193,22 @@ export type DataRangePickerOptions = {
   readonly today: Date;
 };
 
-/** An `HH:MM` field with an AM/PM toggle. `value` only seeds the time, as in the original. */
+/** An `HH:MM` field with an AM/PM toggle. */
 export type TimePickerOptions<M> = {
   readonly key?: string | undefined;
-  /** The initial time, `HH:MM` in 24 hours. Default `"12:00"`. */
+  /** The time, `HH:MM` in 24 hours. With `onChange` the caller owns it; without, it seeds the picker's own. Default `"12:00"`. */
   readonly value?: string | undefined;
   readonly onChange?: ((value: string) => M | undefined) | undefined;
+  /** The group's name and the fields' generic words, in English by default. */
+  readonly labels?:
+    | Partial<{
+        readonly group: string;
+        readonly hours: string;
+        readonly minutes: string;
+        readonly am: string;
+        readonly pm: string;
+      }>
+    | undefined;
   readonly disabled?: boolean | undefined;
   readonly className?: string | undefined;
 };
