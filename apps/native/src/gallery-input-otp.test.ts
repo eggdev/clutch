@@ -1,5 +1,6 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
+import { otpSampleCode, otpSignInCopy } from '@repo/application/ui/gallery-input-otp';
 import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import { Locator, Play, TestHost } from 'effect/ui/testing';
@@ -29,6 +30,8 @@ type Screen = { readonly root: { readonly container: Node } };
 /** The demo's fields in order, with how many slots each draws. */
 const fields = [
   ['Verification code', 6],
+  ['Six-digit code', 6],
+  ['Recovery code', 8],
   ['PIN', 4],
   ['Pasted code', 6],
   ['Plain code', 4],
@@ -97,7 +100,7 @@ test('native input-otp draws every variant as slots over one labelled number-pad
       expect(texts(play, 'Value: empty, completed: none')).toHaveLength(1);
       expect(
         Locator.elements(play.root.container).filter((el) => el.props?.['role'] === 'separator'),
-      ).toHaveLength(1);
+      ).toHaveLength(3);
     }).pipe(Effect.scoped, provide),
   );
 });
@@ -176,6 +179,40 @@ test('native input-otp shows the value of a digits-only parent after a refused e
       yield* play.fire(button('Clear digits'), 'press');
       yield* TestHost.settle;
       expect(valueOf(play, 'Digits only')).toBe('');
+    }).pipe(Effect.scoped, provide),
+  );
+});
+
+test('native input-otp names its input by the label, reads the hint and shows the status message', async () => {
+  await Effect.runPromise(
+    Effect.gen(function* () {
+      const play = yield* Play.make(Root, {});
+      yield* TestHost.settle;
+      const input = () => Locator.get(play.root.container, field('Six-digit code')).props;
+      expect(input()?.['accessibilityHint']).toBe(otpSignInCopy.hint);
+      expect(texts(play, otpSignInCopy.label)).toHaveLength(1);
+      expect(texts(play, otpSignInCopy.hint)).toHaveLength(1);
+      yield* play.fire(field('Six-digit code'), 'input', { value: '111111' });
+      yield* TestHost.settle;
+      expect(texts(play, otpSignInCopy.errorMessage)).toHaveLength(1);
+      expect(input()?.['accessibilityHint']).toBe(otpSignInCopy.errorMessage);
+      const red = slotsOf(play, 'Six-digit code').map((slot) => slot.props?.['borderColor']);
+      expect(new Set(red).size).toBe(1);
+      expect(red[0]).not.toBe(slotsOf(play, 'PIN')[0]?.props?.['borderColor']);
+      yield* play.fire(field('Six-digit code'), 'input', { value: '' });
+      yield* TestHost.settle;
+      expect(texts(play, otpSignInCopy.hint)).toHaveLength(1);
+      yield* play.fire(field('Six-digit code'), 'input', { value: otpSampleCode });
+      yield* TestHost.settle;
+      expect(texts(play, otpSignInCopy.successMessage)).toHaveLength(1);
+      const recovery = Locator.get(play.root.container, field('Recovery code')).props;
+      expect(recovery?.['keyboardType']).toBe('default');
+      yield* play.fire(field('Recovery code'), 'input', { value: 'ab12' });
+      yield* TestHost.settle;
+      expect(chars(slotsOf(play, 'Recovery code'))).toEqual(['a', 'b', '1', '2', '', '', '', '']);
+      yield* play.fire(field('Recovery code'), 'input', { value: 'ab12-' });
+      yield* TestHost.settle;
+      expect(chars(slotsOf(play, 'Recovery code')).join('')).toBe('ab12');
     }).pipe(Effect.scoped, provide),
   );
 });

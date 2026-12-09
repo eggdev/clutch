@@ -2,6 +2,8 @@ import { color, font, size, space, weight } from '@repo/design-system/ui/tokens.
 import * as stylex from '@stylexjs/stylex';
 
 export const inputOtp = stylex.create({
+  /** The label, the slots and the note, stacked. */
+  root: { display: 'flex', flexDirection: 'column', gap: 'calc(var(--spacing) * 1.5)' },
   container: {
     position: 'relative',
     display: 'flex',
@@ -10,6 +12,10 @@ export const inputOtp = stylex.create({
     gap: space[2],
   },
   disabled: { opacity: 0.5 },
+  /** The container, groups and slots of a `fill` field share the width. */
+  fill: { alignSelf: 'stretch' },
+  fillGroup: { flexGrow: 1, flexShrink: 1, flexBasis: 0 },
+  fillSlot: { flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: 0 },
   group: { display: 'flex', flexDirection: 'row', alignItems: 'center', gap: space[2] },
   slot: {
     position: 'relative',
@@ -33,6 +39,9 @@ export const inputOtp = stylex.create({
     transitionDuration: 'var(--speed-quick)',
   },
   active: { zIndex: 10, borderColor: color.fg, boxShadow: 'var(--shadow-input-group-focus)' },
+  error: { borderColor: color.danger },
+  success: { borderColor: color.successFg },
+  successNote: { color: color.successFg },
   caretBox: {
     position: 'absolute',
     top: 0,

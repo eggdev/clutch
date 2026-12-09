@@ -5,6 +5,7 @@ import type { NativePalette } from '@repo/design-system/ui/native-tokens';
 /** The native style of `inputOtp`: `view` and `text` at rest, then each state. */
 export const inputOtp = (t: NativePalette) =>
   ({
+    root: { view: { flexDirection: 'column', gap: nativeMetrics.spacing * 1.5 }, text: {} },
     container: {
       view: {
         position: 'relative',
@@ -15,6 +16,9 @@ export const inputOtp = (t: NativePalette) =>
       text: {},
     },
     disabled: { view: { opacity: 0.5 }, text: {} },
+    fill: { view: { alignSelf: 'stretch' }, text: {} },
+    fillGroup: { view: { flexGrow: 1, flexShrink: 1, flexBasis: 0 }, text: {} },
+    fillSlot: { view: { flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: 0 }, text: {} },
     group: {
       view: { flexDirection: 'row', alignItems: 'center', gap: nativeMetrics.spacing * 2 },
       text: {},
@@ -42,6 +46,9 @@ export const inputOtp = (t: NativePalette) =>
       },
     },
     active: { view: { zIndex: 10, borderColor: t.fg }, text: {} },
+    error: { view: { borderColor: t.danger }, text: {} },
+    success: { view: { borderColor: t.successFg }, text: {} },
+    successNote: { view: {}, text: { color: t.successFg } },
     caretBox: {
       view: {
         position: 'absolute',
