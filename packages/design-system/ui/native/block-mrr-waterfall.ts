@@ -1,19 +1,14 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import {
-  WATERFALL_COLORS,
-  WATERFALL_KINDS,
-  WATERFALL_MAX_ROWS,
-  WATERFALL_PERIODS,
-  fmtPct,
-  fmtSignedPct,
-  fmtSignedUsd,
-  fmtUsd,
-} from '@repo/design-system/ui/block-mrr-waterfall-data';
-import type { WaterfallKind } from '@repo/design-system/ui/block-mrr-waterfall-data';
-import type { BlockMrrWaterfallOptions } from '@repo/design-system/ui/block-mrr-waterfall-options';
+import { WATERFALL_MAX_ROWS } from '@repo/design-system/ui/block-mrr-waterfall-data';
+import type {
+  BlockMrrWaterfallOptions,
+  WaterfallKind,
+} from '@repo/design-system/ui/block-mrr-waterfall-options';
 import {
   BlockMrrWaterfallMessage as Message,
+  blockMrrWaterfallEmit,
+  blockMrrWaterfallProps,
   blockMrrWaterfallSpec,
   blockMrrWaterfallState,
   blockMrrWaterfallView,
@@ -21,19 +16,25 @@ import {
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
 import { BlockRangePicker } from '@repo/design-system/ui/native/block-range-picker';
 import { Icon } from '@repo/design-system/ui/native/icon';
+import { StatusBody } from '@repo/design-system/ui/native/internal/block-analytics';
 import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { ArrowDown, ArrowUp } from 'lucide';
 
-const isKind = (id: string): id is WaterfallKind => WATERFALL_KINDS.some((k) => k.kind === id);
+const KINDS: ReadonlySet<string> = new Set(['new', 'upgrades', 'returned', 'downgrades', 'left']);
+const isKind = (id: string): id is WaterfallKind => KINDS.has(id);
 
 const Control = Native.component({ ...blockMrrWaterfallSpec, reads: nativeThemeReads }).make({
   ...blockMrrWaterfallState,
   view: (h, model) => {
     const { theme } = h.reads;
     const chrome = blockChrome(theme);
+    const { props } = h;
+    const v = blockMrrWaterfallView(props, model);
+    const { labels, f, many } = v;
+    const tone = { total: theme.fgMuted, gain: theme.successFg, loss: theme.warningFg };
     const {
       p,
       percent,
@@ -49,9 +50,8 @@ const Control = Native.component({ ...blockMrrWaterfallSpec, reads: nativeThemeR
       kept,
       keptPlus,
       gain,
-      rose,
       endingDeltaPct,
-    } = blockMrrWaterfallView(model);
+    } = v;
 
     const bodyText = {
       fontFamily: nativeMetrics.fontFamily,
@@ -68,7 +68,7 @@ const Control = Native.component({ ...blockMrrWaterfallSpec, reads: nativeThemeR
     };
 
     const deltaUp = endingDeltaPct >= 0;
-    const deltaColor = deltaUp ? '#4ade80' : '#fb923c';
+    const deltaColor = deltaUp ? theme.successFg : theme.warningFg;
 
     const stat = (
       id: string,
@@ -99,54 +99,77 @@ const Control = Native.component({ ...blockMrrWaterfallSpec, reads: nativeThemeR
           extra,
         );
 
-    return h.view
-      .key('mrr-waterfall')
-      .prop('accessibilityLabel', 'Revenue bridge')
-      .style(chrome.card.view)
+    const header = h.view
+      .style({
+        paddingHorizontal: 20,
+        paddingVertical: 16,
+        gap: 12,
+        borderBottomWidth: 1,
+        borderColor: theme.line,
+      })
       .children(
         h.view
-          .style({
-            paddingHorizontal: 20,
-            paddingVertical: 16,
-            gap: 12,
-            borderBottomWidth: 1,
-            borderColor: theme.line,
-          })
+          .style({ gap: 2 })
           .children(
-            h.view
-              .style({ gap: 2 })
-              .children(
-                h.text
-                  .prop('accessibilityRole', 'header')
-                  .style(chrome.title.text)
-                  .children('Revenue bridge'),
-                h.text.style(chrome.subtitle.text).children(`Recurring revenue, ${p.sentence}`),
-              ),
-            h.view.style({ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }).children(
-              BlockRangePicker(h, {
-                key: 'mrr-waterfall-period',
-                label: 'Period',
-                options: WATERFALL_PERIODS.map((x) => ({ value: x.id, label: x.label })),
-                value: p.id,
-                onChange: (id) => Message.PickedPeriod({ id }),
-              }),
-              BlockRangePicker(h, {
-                key: 'mrr-waterfall-unit',
-                label: 'Unit',
-                options: [
-                  { value: 'dollars', label: 'Dollars' },
-                  { value: 'percent', label: 'Percent' },
-                ],
-                value: model.unit,
-                onChange: (id) => Message.PickedUnit({ id }),
-              }),
-            ),
+            h.text
+              .prop('accessibilityRole', 'header')
+              .style(chrome.title.text)
+              .children(props.title),
+            props.subtitle !== '' && h.text.style(chrome.subtitle.text).children(props.subtitle),
           ),
+        h.view.style({ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }).children(
+          props.periods.length > 1 &&
+            BlockRangePicker(h, {
+              key: 'mrr-waterfall-period',
+              label: labels.period,
+              options: props.periods,
+              value: v.range,
+              onChange: (id) => Message.PickedPeriod({ id }),
+            }),
+          BlockRangePicker(h, {
+            key: 'mrr-waterfall-unit',
+            label: labels.unit,
+            options: [
+              { value: 'money', label: labels.money },
+              { value: 'percent', label: labels.percent },
+            ],
+            value: model.unit,
+            onChange: (id) => Message.PickedUnit({ id }),
+          }),
+        ),
+      );
+    if (props.status !== 'ready' || p.start === 0) {
+      return h.view
+        .key('mrr-waterfall')
+        .prop('accessibilityLabel', props.title)
+        .prop('accessibilityState', { busy: props.status === 'loading' })
+        .style(chrome.card.view)
+        .children(
+          header,
+          StatusBody(h, {
+            status: props.status,
+            errorMessage: props.errorMessage,
+            retry: props.canRetry ? Message.Retried() : undefined,
+            empty: props.empty,
+            isEmpty: p.start === 0,
+            labels,
+            rows: 6,
+            ready: () => null,
+          }),
+        );
+    }
+
+    return h.view
+      .key('mrr-waterfall')
+      .prop('accessibilityLabel', props.title)
+      .style(chrome.card.view)
+      .children(
+        header,
         h.view.style({ borderBottomWidth: 1, borderColor: theme.line }).children(
           stat(
             'ending',
-            'Ending revenue',
-            fmtUsd(p.end),
+            labels.ending,
+            f.money(p.end),
             h.view
               .style({ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 })
               .children(
@@ -158,19 +181,15 @@ const Control = Native.component({ ...blockMrrWaterfallSpec, reads: nativeThemeR
                     color: deltaColor,
                     fontVariant: ['tabular-nums'],
                   })
-                  .children(fmtPct(Math.abs(endingDeltaPct), 1)),
+                  .children(f.pct(Math.abs(endingDeltaPct))),
               ),
           ),
-          stat('keptplus', 'Kept plus upgrades', fmtPct(keptPlus, 1)),
-          stat('kept', 'Revenue kept', fmtPct(kept, 1)),
-          stat('gain', 'Gain to loss', `${gain.toFixed(1)}×`, undefined, true),
+          stat('keptplus', labels.keptPlus, f.pct(keptPlus)),
+          stat('kept', labels.kept, f.pct(kept)),
+          stat('gain', labels.gainToLoss, `${gain.toFixed(1)}×`, undefined, true),
         ),
         h.view.style({ padding: 20, gap: 12 }).children(
-          h.text
-            .style(mutedText)
-            .children(
-              `Revenue ${rose ? 'rose' : 'fell'} from ${fmtUsd(p.start)} to ${fmtUsd(p.end)}.`,
-            ),
+          h.text.style(mutedText).children(v.headline),
           h.view.style({ gap: 6 }).children(
             ...steps.map((s) => {
               const interactive = s.tone !== 'total' && isKind(s.id);
@@ -213,7 +232,7 @@ const Control = Native.component({ ...blockMrrWaterfallSpec, reads: nativeThemeR
                         width: `${barWidthPct}%`,
                         height: 20,
                         borderRadius: 2,
-                        backgroundColor: WATERFALL_COLORS[s.tone],
+                        backgroundColor: tone[s.tone],
                       }),
                     ),
                   h.text
@@ -240,7 +259,7 @@ const Control = Native.component({ ...blockMrrWaterfallSpec, reads: nativeThemeR
                 .prop('accessibilityRole', 'button')
                 .prop(
                   'accessibilityLabel',
-                  `${s.label}: ${accts.length} accounts, ${fmtSignedUsd(s.amount)}`,
+                  `${s.label}: ${many(accts.length, labels.accountOne, labels.accountMany)}, ${f.signedMoney(s.amount)}`,
                 )
                 .prop('accessibilityState', { selected })
                 .children(content);
@@ -254,10 +273,10 @@ const Control = Native.component({ ...blockMrrWaterfallSpec, reads: nativeThemeR
                 paddingTop: 4,
               })
               .children(
-                h.text.style(smallMuted).children(percent ? `${lo.toFixed(1)}%` : fmtUsd(lo)),
+                h.text.style(smallMuted).children(percent ? f.pct(lo) : f.money(lo)),
                 h.text
                   .style(smallMuted)
-                  .children(percent ? `${(lo + 2 * step).toFixed(1)}%` : fmtUsd(lo + 2 * step)),
+                  .children(percent ? f.pct(lo + 2 * step) : f.money(lo + 2 * step)),
               ),
           ),
           h.view
@@ -294,8 +313,8 @@ const Control = Native.component({ ...blockMrrWaterfallSpec, reads: nativeThemeR
                       .style({ ...bodyText, fontVariant: ['tabular-nums'] })
                       .children(
                         percent
-                          ? fmtSignedPct((acct.amount / p.start) * 100)
-                          : fmtSignedUsd(acct.amount),
+                          ? f.signedPct((acct.amount / p.start) * 100)
+                          : f.signedMoney(acct.amount),
                       ),
                   ),
               ),
@@ -304,7 +323,7 @@ const Control = Native.component({ ...blockMrrWaterfallSpec, reads: nativeThemeR
                     .key('more')
                     .style({ ...smallMuted, paddingTop: 6 })
                     .children(
-                      `${list.length - WATERFALL_MAX_ROWS} more account${list.length - WATERFALL_MAX_ROWS === 1 ? '' : 's'}`,
+                      many(list.length - WATERFALL_MAX_ROWS, labels.moreOne, labels.moreMany),
                     )
                 : undefined,
             ),
@@ -317,9 +336,10 @@ const Control = Native.component({ ...blockMrrWaterfallSpec, reads: nativeThemeR
  * Revenue bridge: recurring revenue from the start of a period to its end, one
  * bar for each kind of move.
  */
-export function BlockMrrWaterfall<M>(h: ThemedH<M>, options: BlockMrrWaterfallOptions = {}) {
+export function BlockMrrWaterfall<M>(h: ThemedH<M>, options: BlockMrrWaterfallOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: options.className === undefined ? {} : { className: options.className },
+    props: blockMrrWaterfallProps(options),
+    onEmit: blockMrrWaterfallEmit(options),
   });
 }

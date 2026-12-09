@@ -1,13 +1,19 @@
 import {
-  WATERFALL_KINDS,
-  WATERFALL_PERIODS,
-  fmtSignedPct,
-  fmtSignedUsd,
-  fmtUsd,
+  blockStatusProps,
+  fill,
+  percent as percentOf,
+  statusProps,
+  withLabels,
+} from '@repo/design-system/ui/block-analytics';
+import {
+  WATERFALL_KIND_IDS,
   niceStep,
   pctChange,
+  periodOf,
   stepsOf,
 } from '@repo/design-system/ui/block-mrr-waterfall-data';
+import { mrrWaterfallLabels } from '@repo/design-system/ui/block-mrr-waterfall-options';
+import type { BlockMrrWaterfallOptions } from '@repo/design-system/ui/block-mrr-waterfall-options';
 import { Schema } from 'effect';
 import { Component, UiSchema } from 'effect/ui';
 
@@ -16,11 +22,39 @@ export const BlockMrrWaterfallMessage = UiSchema.TaggedEnum({
   PickedUnit: { id: Schema.String },
   Hovered: { row: Schema.String },
   Selected: { kind: Schema.String },
+  Retried: {},
 });
+
+const BlockMrrWaterfallEvents = UiSchema.TaggedEnum({
+  PeriodChanged: { period: Schema.String },
+  RetryAsked: {},
+});
+
+const accountsSchema = Schema.Array(
+  Schema.Struct({ name: Schema.String, plan: Schema.String, amount: Schema.Number }),
+);
 
 export const blockMrrWaterfallSpec = {
   name: 'DesignSystemBlockMrrWaterfall',
-  props: Schema.Struct({ className: Schema.optional(Schema.String) }),
+  props: Schema.Struct({
+    className: Schema.optional(Schema.String),
+    title: Schema.String,
+    subtitle: Schema.String,
+    periodName: Schema.String,
+    start: Schema.Number,
+    accounts: Schema.Struct({
+      new: accountsSchema,
+      upgrades: accountsSchema,
+      returned: accountsSchema,
+      downgrades: accountsSchema,
+      left: accountsSchema,
+    }),
+    currency: Schema.String,
+    periods: Schema.Array(Schema.Struct({ value: Schema.String, label: Schema.String })),
+    period: Schema.optional(Schema.String),
+    defaultPeriod: Schema.String,
+    ...blockStatusProps,
+  }),
   model: Schema.Struct({
     period: Schema.String,
     unit: Schema.String,
@@ -28,61 +62,104 @@ export const blockMrrWaterfallSpec = {
     hovered: Schema.String,
   }),
   message: BlockMrrWaterfallMessage,
+  events: BlockMrrWaterfallEvents,
 } as const;
+
+type Props = typeof blockMrrWaterfallSpec.props.Type;
 
 const definition = Component.define(blockMrrWaterfallSpec);
 const Message = BlockMrrWaterfallMessage;
-
-const state = {
-  init: definition.init(() => ({
-    period: 'sep',
-    unit: 'dollars',
-    selected: 'new',
-    hovered: '',
-  })),
-  update: definition.update({
-    PickedPeriod: ($, { id }) => $.evolve({ period: id, hovered: '' }),
-    PickedUnit: ($, { id }) => $.evolve({ unit: id }),
-    Hovered: ($, { row }) => ($.model.hovered === row ? $.model : $.evolve({ hovered: row })),
-    Selected: ($, { kind }) => $.evolve({ selected: kind }),
-  }),
-};
 
 type Model = typeof blockMrrWaterfallSpec.model.Type;
 type Update = Component.Update<
   Model,
   typeof Message.Type,
-  never,
-  typeof blockMrrWaterfallSpec.props.Type
+  typeof BlockMrrWaterfallEvents.Type,
+  Props
 >;
 
-const blockMrrWaterfallStateRaw = {
-  init: state.init,
-  update: ($: Update, message: typeof Message.Type) => state.update($, message),
+export const blockMrrWaterfallState = {
+  init: definition.init(($) => ({
+    period: $.props.defaultPeriod,
+    unit: 'money',
+    selected: 'new',
+    hovered: '',
+  })),
+  update: ($: Update, message: typeof Message.Type) =>
+    Message.match(message, {
+      PickedPeriod: ({ id }) =>
+        $.evolve({ period: id, hovered: '' }).emit(
+          BlockMrrWaterfallEvents.PeriodChanged({ period: id }),
+        ),
+      PickedUnit: ({ id }) => $.evolve({ unit: id }),
+      Hovered: ({ row }) => ($.model.hovered === row ? $.model : $.evolve({ hovered: row })),
+      Selected: ({ kind }) => $.evolve({ selected: kind }),
+      Retried: () => $.emit(BlockMrrWaterfallEvents.RetryAsked()),
+    }),
 };
 
+/** What `BlockMrrWaterfall(h, options)` hands the component as props. */
+export const blockMrrWaterfallProps = <M>(options: BlockMrrWaterfallOptions<M>): Props => ({
+  ...(options.className === undefined ? {} : { className: options.className }),
+  title: options.title,
+  subtitle: options.subtitle ?? '',
+  periodName: options.periodName,
+  start: options.start,
+  accounts: options.accounts,
+  currency: options.currency,
+  periods: options.periods,
+  ...(options.period === undefined ? {} : { period: options.period }),
+  defaultPeriod: options.defaultPeriod ?? options.periods[0]?.value ?? '',
+  ...statusProps(options),
+});
+
+/** The options' callbacks, bound to the component's events. */
+export const blockMrrWaterfallEmit = <M>(options: BlockMrrWaterfallOptions<M>) => ({
+  PeriodChanged: ({ period }: { period: string }) => options.onPeriodChange?.(period),
+  RetryAsked: () => options.onRetry?.(),
+});
+
 /** Derived view model for `BlockMrrWaterfall`, shared by web and native. */
-export function blockMrrWaterfallView(model: Model) {
-  const defaultPeriod = {
-    id: 'sep',
-    label: 'Sep',
-    sentence: 'September 2026',
-    start: 16_901,
-    end: 16_901,
-    accounts: { new: [], upgrades: [], returned: [], downgrades: [], left: [] },
-    amounts: { new: 0, upgrades: 0, returned: 0, downgrades: 0, left: 0 },
+export function blockMrrWaterfallView(props: Props, model: Model) {
+  const labels = withLabels(mrrWaterfallLabels, props.labels);
+  const plural = new Intl.PluralRules(props.locale);
+  const many = (n: number, one: string, other: string) =>
+    fill(plural.select(n) === 'one' ? one : other, { n: String(n) });
+  const whole = new Intl.NumberFormat(props.locale, {
+    style: 'currency',
+    currency: props.currency,
+    maximumFractionDigits: 0,
+  });
+  const signedMoney = new Intl.NumberFormat(props.locale, {
+    style: 'currency',
+    currency: props.currency,
+    maximumFractionDigits: 0,
+    signDisplay: 'exceptZero',
+  });
+  const pct = percentOf(props.locale);
+  const signedPct = new Intl.NumberFormat(props.locale, {
+    style: 'percent',
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+    signDisplay: 'exceptZero',
+  });
+  const f = {
+    money: (n: number) => whole.format(n),
+    signedMoney: (n: number) => signedMoney.format(n),
+    pct,
+    signedPct: (n: number) => signedPct.format(n / 100),
   };
-  const defaultKind = { kind: 'new' as const, label: 'New', title: 'New accounts' };
-  const p =
-    WATERFALL_PERIODS.find((x) => x.id === model.period) ??
-    WATERFALL_PERIODS[2] ??
-    WATERFALL_PERIODS[0] ??
-    defaultPeriod;
+  const kinds = WATERFALL_KIND_IDS.map((k) => ({
+    kind: k,
+    label: labels[k],
+    title: labels[`${k}Title`],
+  }));
+  const p = periodOf(props.start, props.accounts);
   const percent = model.unit === 'percent';
-  const steps = stepsOf(p);
-  const scale = (v: number) => (percent ? (v / p.start) * 100 : v);
-  const show = (v: number) => (percent ? `${v.toFixed(1)}%` : fmtUsd(v));
-  const showSigned = (v: number) => (percent ? fmtSignedPct(scale(v)) : fmtSignedUsd(v));
+  const steps = stepsOf(p, kinds, { start: labels.start, end: labels.end });
+  const scale = (v: number) => (percent ? (v / (p.start === 0 ? 1 : p.start)) * 100 : v);
+  const show = (v: number) => (percent ? pct(v) : f.money(v));
+  const showSigned = (v: number) => (percent ? f.signedPct(scale(v)) : f.signedMoney(v));
 
   const edges = steps.flatMap((s) => (s.tone === 'total' ? [] : [s.from, s.to]));
   const lowest = Math.min(p.start, ...edges.map(scale));
@@ -95,19 +172,28 @@ export function blockMrrWaterfallView(model: Model) {
   const at = (v: number) => ((scale(v) - lo) / (hi - lo)) * 100;
   const gridlines = [0, 1, 2, 3].map((i) => lo + i * step);
 
-  const kind =
-    WATERFALL_KINDS.find((k) => k.kind === model.selected) ?? WATERFALL_KINDS[0] ?? defaultKind;
+  const kind = kinds.find((k) => k.kind === model.selected) ?? {
+    kind: 'new' as const,
+    label: labels.new,
+    title: labels.newTitle,
+  };
   const list = p.accounts[kind.kind];
   const added = p.amounts.new + p.amounts.upgrades + p.amounts.returned;
   const removed = -(p.amounts.downgrades + p.amounts.left);
-  const kept = ((p.start + p.amounts.downgrades + p.amounts.left) / p.start) * 100;
+  const base = p.start === 0 ? 1 : p.start;
+  const kept = ((p.start + p.amounts.downgrades + p.amounts.left) / base) * 100;
   const keptPlus =
-    ((p.start + p.amounts.downgrades + p.amounts.left + p.amounts.upgrades) / p.start) * 100;
+    ((p.start + p.amounts.downgrades + p.amounts.left + p.amounts.upgrades) / base) * 100;
   const gain = removed === 0 ? 0 : added / removed;
   const rose = p.end >= p.start;
   const endingDeltaPct = pctChange(p.end, p.start);
 
   return {
+    labels,
+    f,
+    many,
+    kinds,
+    range: props.period ?? model.period,
     p,
     percent,
     steps,
@@ -128,18 +214,18 @@ export function blockMrrWaterfallView(model: Model) {
     gain,
     rose,
     endingDeltaPct,
+    headline: fill(rose ? labels.rose : labels.fell, {
+      from: f.money(p.start),
+      to: f.money(p.end),
+    }),
+    summary: fill(labels.summary, {
+      from: f.money(p.start),
+      to: f.money(p.end),
+      period: props.periodName,
+      added: f.money(added),
+      removed: f.money(removed),
+    }),
   };
 }
 
-type BlockMrrWaterfallStateUpdate = Component.Update<
-  typeof blockMrrWaterfallSpec.model.Type,
-  typeof blockMrrWaterfallSpec.message.Type,
-  never,
-  typeof blockMrrWaterfallSpec.props.Type
->;
-
-export const blockMrrWaterfallState = {
-  ...blockMrrWaterfallStateRaw,
-  update: ($: BlockMrrWaterfallStateUpdate, message: typeof blockMrrWaterfallSpec.message.Type) =>
-    blockMrrWaterfallStateRaw.update($, message),
-};
+export type WaterfallView = ReturnType<typeof blockMrrWaterfallView>;

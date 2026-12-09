@@ -2,10 +2,11 @@ import { expect, test } from 'bun:test';
 
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
+import { TestClock } from 'effect/testing';
 import { UiSchema } from 'effect/ui';
 import { Html } from 'effect/ui/html';
 import { HtmlLocator, HtmlPlay } from 'effect/ui/html/testing';
-import { TestHost } from 'effect/ui/testing';
+import { Locator, TestHost } from 'effect/ui/testing';
 
 import { galleryBlockMrrWaterfall } from '@/src/gallery-block-mrr-waterfall';
 
@@ -20,9 +21,18 @@ const Demo = Html.component({
 });
 
 const run = <A>(body: Effect.Effect<A, unknown, Scope.Scope | TestHost.TestHost>) =>
-  Effect.runPromise(Effect.scoped(body).pipe(Effect.provide(Layer.mergeAll(TestHost.layer()))));
+  Effect.runPromise(
+    Effect.scoped(body).pipe(Effect.provide(Layer.mergeAll(TestHost.layer(), TestClock.layer()))),
+  );
 
-test('web mrr waterfall switches period, unit, and selected bar', () =>
+const first = (locator: Locator.Locator) =>
+  Locator.make(`first ${locator.description}`, (root) => locator.all(root).slice(0, 1));
+const wait = Effect.gen(function* () {
+  yield* TestClock.adjust('700 millis');
+  yield* TestHost.settle;
+});
+
+test('web mrr waterfall picks a bar, loads a period, and switches unit', () =>
   run(
     Effect.gen(function* () {
       const play = yield* HtmlPlay.make(Demo, {});
@@ -31,14 +41,30 @@ test('web mrr waterfall switches period, unit, and selected bar', () =>
       expect(play.root.text()).toContain('New accounts');
       expect(play.root.text()).toContain('Calder Physio');
 
-      yield* play.click(HtmlLocator.role('button', { name: /^Upgrades:/u }));
+      yield* play.click(first(HtmlLocator.role('button', { name: /^Upgrades: 3 accounts/u })));
       expect(play.root.text()).toContain('Accounts that upgraded');
       expect(play.root.text()).toContain('Hollin Dental');
 
-      yield* play.click(HtmlLocator.role('radio', { name: 'Q3' }));
+      yield* play.click(first(HtmlLocator.role('radio', { name: 'Q3' })));
       expect(play.root.text()).toContain('Recurring revenue, the third quarter of 2026');
+      yield* wait;
+      expect(play.root.text()).toContain('Revenue rose from $14,820 to');
 
-      yield* play.click(HtmlLocator.role('radio', { name: 'Percent' }));
+      yield* play.click(first(HtmlLocator.role('radio', { name: 'Percent' })));
       expect(play.root.text()).toContain('%');
+    }),
+  ));
+
+test('web mrr waterfall shows loading, an error that retries and an empty state', () =>
+  run(
+    Effect.gen(function* () {
+      const play = yield* HtmlPlay.make(Demo, {});
+      expect(play.root.text()).toContain('Loading');
+      expect(play.root.text()).toContain('Could not load the revenue. Try again.');
+      expect(play.root.text()).toContain('No revenue yet');
+
+      yield* play.click(HtmlLocator.role('button', { name: 'Retry' }));
+      yield* wait;
+      expect(play.root.all(HtmlLocator.role('button', { name: /^Upgrades:/u })).length).toBe(2);
     }),
   ));

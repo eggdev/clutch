@@ -1,24 +1,22 @@
-import {
-  WATERFALL_COLORS,
-  WATERFALL_KINDS,
-  WATERFALL_MAX_ROWS,
-  WATERFALL_PERIODS,
-  fmtPct,
-  fmtSignedPct,
-  fmtSignedUsd,
-  fmtUsd,
-} from '@repo/design-system/ui/block-mrr-waterfall-data';
-import type { WaterfallKind } from '@repo/design-system/ui/block-mrr-waterfall-data';
-import type { BlockMrrWaterfallOptions } from '@repo/design-system/ui/block-mrr-waterfall-options';
+import { fill } from '@repo/design-system/ui/block-analytics';
+import { WATERFALL_MAX_ROWS } from '@repo/design-system/ui/block-mrr-waterfall-data';
+import type {
+  BlockMrrWaterfallOptions,
+  WaterfallKind,
+} from '@repo/design-system/ui/block-mrr-waterfall-options';
 import {
   BlockMrrWaterfallMessage as Message,
+  blockMrrWaterfallEmit,
+  blockMrrWaterfallProps,
   blockMrrWaterfallSpec,
   blockMrrWaterfallState,
   blockMrrWaterfallView,
 } from '@repo/design-system/ui/block-mrr-waterfall-state';
+import { blockAnalytics as analytics } from '@repo/design-system/ui/styles/block-analytics';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
 import { BlockRangePicker } from '@repo/design-system/ui/web/block-range-picker';
 import { Icon } from '@repo/design-system/ui/web/icon';
+import { StatusBody } from '@repo/design-system/ui/web/internal/block-analytics';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { blockMrrWaterfallWeb as web } from '@repo/design-system/ui/web/internal/block-mrr-waterfall.stylex';
 import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
@@ -30,11 +28,17 @@ import { ArrowDown, ArrowUp } from 'lucide';
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className;
 
-const isKind = (id: string): id is WaterfallKind => WATERFALL_KINDS.some((k) => k.kind === id);
+const KINDS: ReadonlySet<string> = new Set(['new', 'upgrades', 'returned', 'downgrades', 'left']);
+const isKind = (id: string): id is WaterfallKind => KINDS.has(id);
+const TONE = { total: web.toneTotal, gain: web.toneGain, loss: web.toneLoss } as const;
 
 const Control = Html.component(blockMrrWaterfallSpec).make({
   ...blockMrrWaterfallState,
   view: (h, model) => {
+    const { props } = h;
+    const v = blockMrrWaterfallView(props, model);
+    const { labels, f, many } = v;
+    const titleId = h.id('mrr-waterfall-title');
     const {
       p,
       percent,
@@ -49,22 +53,19 @@ const Control = Html.component(blockMrrWaterfallSpec).make({
       gridlines,
       kind,
       list,
-      added,
-      removed,
       kept,
       keptPlus,
       gain,
-      rose,
       endingDeltaPct,
-    } = blockMrrWaterfallView(model);
+    } = v;
 
     const deltaUp = endingDeltaPct >= 0;
     const deltaNode = h.span
       .class(css(web.deltaRow, blockChromeWeb.tabular, deltaUp ? web.deltaGood : web.deltaBad))
       .children(
         Icon(h, { icon: deltaUp ? ArrowUp : ArrowDown, size: 12 }),
-        h.span.class(css(blockChromeWeb.srOnly)).children(deltaUp ? 'Up' : 'Down'),
-        fmtPct(Math.abs(endingDeltaPct), 1),
+        h.span.class(css(blockChromeWeb.srOnly)).children(deltaUp ? labels.up : labels.down),
+        f.pct(Math.abs(endingDeltaPct)),
       );
 
     const stat = (
@@ -137,11 +138,10 @@ const Control = Html.component(blockMrrWaterfallSpec).make({
           const bar = h.span
             .key('bar')
             .attr('aria-hidden', 'true')
-            .class(css(web.bar))
+            .class(css(TONE[s.tone], web.bar))
             .style({
               left: `${s.tone === 'total' ? 0 : left}%`,
               width: `${s.tone === 'total' ? right : Math.max(right - left, 0.6)}%`,
-              background: WATERFALL_COLORS[s.tone],
               opacity: dim ? '0.3' : '1',
             });
           const valueText = s.tone === 'total' ? show(scale(s.amount)) : showSigned(s.amount);
@@ -172,8 +172,8 @@ const Control = Html.component(blockMrrWaterfallSpec).make({
 
           const stepKind = s.id;
           const accts = p.accounts[stepKind];
-          const percentOfStart = (s.amount / p.start) * 100;
-          const kindMeta = WATERFALL_KINDS.find((k) => k.kind === stepKind);
+          const percentOfStart = (s.amount / (p.start === 0 ? 1 : p.start)) * 100;
+          const kindMeta = v.kinds.find((k) => k.kind === stepKind);
 
           return h.div
             .key(s.id)
@@ -184,7 +184,12 @@ const Control = Html.component(blockMrrWaterfallSpec).make({
                 .attrs({
                   type: 'button',
                   'aria-pressed': model.selected === s.id ? 'true' : 'false',
-                  'aria-label': `${s.label}: ${accts.length} account${accts.length === 1 ? '' : 's'}, ${fmtSignedUsd(s.amount)}, ${fmtSignedPct(percentOfStart)} of start. Show the accounts.`,
+                  'aria-label': fill(labels.showAccounts, {
+                    step: s.label,
+                    n: many(accts.length, labels.accountOne, labels.accountMany),
+                    amount: f.signedMoney(s.amount),
+                    pct: f.signedPct(percentOfStart),
+                  }),
                 })
                 .class(
                   css(
@@ -214,30 +219,30 @@ const Control = Html.component(blockMrrWaterfallSpec).make({
                       h.div
                         .class(css(web.tipRow))
                         .children(
-                          h.span.class(css(web.tipLabel)).children('Amount'),
+                          h.span.class(css(web.tipLabel)).children(labels.amount),
                           h.span
                             .class(css(web.tipVal, blockChromeWeb.tabular))
-                            .children(fmtSignedUsd(s.amount)),
+                            .children(f.signedMoney(s.amount)),
                         ),
                       h.div
                         .class(css(web.tipRow))
                         .children(
-                          h.span.class(css(web.tipLabel)).children('Percent of start'),
+                          h.span.class(css(web.tipLabel)).children(labels.ofStart),
                           h.span
                             .class(css(web.tipVal, blockChromeWeb.tabular))
-                            .children(fmtSignedPct(percentOfStart)),
+                            .children(f.signedPct(percentOfStart)),
                         ),
                       h.div
                         .class(css(web.tipRow))
                         .children(
-                          h.span.class(css(web.tipLabel)).children('Total after'),
+                          h.span.class(css(web.tipLabel)).children(labels.totalAfter),
                           h.span
                             .class(css(web.tipVal, blockChromeWeb.tabular))
-                            .children(fmtUsd(s.to)),
+                            .children(f.money(s.to)),
                         ),
                       h.p
                         .class(css(web.tipFooter))
-                        .children(`${accts.length} account${accts.length === 1 ? '' : 's'}`),
+                        .children(many(accts.length, labels.accountOne, labels.accountMany)),
                     )
                 : undefined,
             );
@@ -254,68 +259,80 @@ const Control = Html.component(blockMrrWaterfallSpec).make({
             .key(`t${i}`)
             .class(css(web.axisTick))
             .style({ left: `${(i / 3) * 100}%` })
-            .children(percent ? `${(lo + i * step).toFixed(1)}%` : fmtUsd(lo + i * step)),
+            .children(percent ? f.pct(lo + i * step) : f.money(lo + i * step)),
         ),
       );
 
-    return h.section
-      .attr('aria-labelledby', 'mrr-waterfall-title')
-      .class(css(blockChrome.card), h.props.className)
-      .children(
-        h.header.class(css(web.header)).children(
-          h.div
-            .class(css(blockChrome.headerLead))
-            .children(
-              h.h2
-                .attr('id', 'mrr-waterfall-title')
-                .class(css(blockChrome.title))
-                .children('Revenue bridge'),
-              h.p.class(css(blockChrome.subtitle)).children(`Recurring revenue, ${p.sentence}`),
-            ),
-          h.div.class(css(web.pickers)).children(
-            BlockRangePicker(h, {
-              key: 'mrr-waterfall-period',
-              label: 'Period',
-              options: WATERFALL_PERIODS.map((x) => ({ value: x.id, label: x.label })),
-              value: p.id,
-              onChange: (id) => Message.PickedPeriod({ id }),
-            }),
-            BlockRangePicker(h, {
-              key: 'mrr-waterfall-unit',
-              label: 'Unit',
-              options: [
-                { value: 'dollars', label: 'Dollars' },
-                { value: 'percent', label: 'Percent' },
-              ],
-              value: model.unit,
-              onChange: (id) => Message.PickedUnit({ id }),
-            }),
-          ),
+    const header = h.header.class(css(web.header, analytics.header)).children(
+      h.div
+        .class(css(blockChrome.headerLead, analytics.headerLead))
+        .children(
+          h.h2.attr('id', titleId).class(css(blockChrome.title)).children(props.title),
+          props.subtitle !== '' && h.p.class(css(blockChrome.subtitle)).children(props.subtitle),
         ),
+      h.div.class(css(web.pickers)).children(
+        props.periods.length > 1 &&
+          BlockRangePicker(h, {
+            key: 'mrr-waterfall-period',
+            label: labels.period,
+            options: props.periods,
+            value: v.range,
+            onChange: (id) => Message.PickedPeriod({ id }),
+          }),
+        BlockRangePicker(h, {
+          key: 'mrr-waterfall-unit',
+          label: labels.unit,
+          options: [
+            { value: 'money', label: labels.money },
+            { value: 'percent', label: labels.percent },
+          ],
+          value: model.unit,
+          onChange: (id) => Message.PickedUnit({ id }),
+        }),
+      ),
+    );
+    if (props.status !== 'ready' || p.start === 0) {
+      return h.section
+        .attr('aria-labelledby', titleId)
+        .attr('aria-busy', props.status === 'loading' ? 'true' : undefined)
+        .class(css(blockChrome.card), props.className)
+        .children(
+          header,
+          StatusBody(h, {
+            status: props.status,
+            errorMessage: props.errorMessage,
+            retry: props.canRetry ? Message.Retried() : undefined,
+            empty: props.empty,
+            isEmpty: p.start === 0,
+            labels,
+            rows: 6,
+            ready: () => h.div.key('none'),
+          }),
+        );
+    }
+
+    return h.section
+      .attr('aria-labelledby', titleId)
+      .class(css(blockChrome.card), props.className)
+      .children(
+        header,
         h.div
           .class(css(web.statsGrid))
           .children(
-            stat('ending', 'Ending revenue', fmtUsd(p.end), deltaNode),
-            stat('keptplus', 'Kept plus upgrades', fmtPct(keptPlus, 1)),
-            stat('kept', 'Revenue kept', fmtPct(kept, 1)),
-            stat('gain', 'Gain to loss', `${gain.toFixed(1)}×`, undefined, true),
+            stat('ending', labels.ending, f.money(p.end), deltaNode),
+            stat('keptplus', labels.keptPlus, f.pct(keptPlus)),
+            stat('kept', labels.kept, f.pct(kept)),
+            stat('gain', labels.gainToLoss, `${gain.toFixed(1)}×`, undefined, true),
           ),
         h.div.class(css(web.mainGrid)).children(
-          h.div.key('chart').children(
-            h.p
-              .attr('aria-live', 'polite')
-              .class(css(web.summaryLine))
-              .children(
-                `Revenue ${rose ? 'rose' : 'fell'} from ${fmtUsd(p.start)} to ${fmtUsd(p.end)}.`,
-              ),
-            h.p
-              .class(css(blockChromeWeb.srOnly))
-              .children(
-                `Recurring revenue ${rose ? 'rose' : 'fell'} from ${fmtUsd(p.start)} to ${fmtUsd(p.end)} in ${p.sentence}. Accounts added ${fmtUsd(added)} and removed ${fmtUsd(removed)}.`,
-              ),
-            rows,
-            axis,
-          ),
+          h.div
+            .key('chart')
+            .children(
+              h.p.attr('aria-live', 'polite').class(css(web.summaryLine)).children(v.headline),
+              h.p.class(css(blockChromeWeb.srOnly)).children(v.summary),
+              rows,
+              axis,
+            ),
           h.div
             .key('accounts')
             .attr('aria-live', 'polite')
@@ -338,8 +355,8 @@ const Control = Html.component(blockMrrWaterfallSpec).make({
                         .class(css(web.accountAmt, blockChromeWeb.tabular))
                         .children(
                           percent
-                            ? fmtSignedPct((acct.amount / p.start) * 100)
-                            : fmtSignedUsd(acct.amount),
+                            ? f.signedPct((acct.amount / p.start) * 100)
+                            : f.signedMoney(acct.amount),
                         ),
                     ),
                 ),
@@ -348,7 +365,7 @@ const Control = Html.component(blockMrrWaterfallSpec).make({
                       .key('more')
                       .class(css(web.moreNote))
                       .children(
-                        `${list.length - WATERFALL_MAX_ROWS} more account${list.length - WATERFALL_MAX_ROWS === 1 ? '' : 's'}`,
+                        many(list.length - WATERFALL_MAX_ROWS, labels.moreOne, labels.moreMany),
                       )
                   : undefined,
               ),
@@ -362,9 +379,10 @@ const Control = Html.component(blockMrrWaterfallSpec).make({
  * Revenue bridge: recurring revenue from the start of a period to its end, one
  * bar for each kind of move.
  */
-export function BlockMrrWaterfall<M>(h: Html.H<M>, options: BlockMrrWaterfallOptions = {}) {
+export function BlockMrrWaterfall<M>(h: Html.H<M>, options: BlockMrrWaterfallOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: options.className === undefined ? {} : { className: options.className },
+    props: blockMrrWaterfallProps(options),
+    onEmit: blockMrrWaterfallEmit(options),
   });
 }

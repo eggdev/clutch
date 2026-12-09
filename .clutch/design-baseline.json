@@ -552,9 +552,6 @@
     "packages/design-system/ui/web/block-model-picker.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/block-model-picker.meta.ts": 1 }
     },
-    "packages/design-system/ui/web/block-mrr-waterfall.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/block-mrr-waterfall.meta.ts": 1 }
-    },
     "packages/design-system/ui/web/block-multi-step-form.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/block-multi-step-form.meta.ts": 1 }
     },
@@ -2060,40 +2057,6 @@
         "blockModelPickerWeb.statValue.fontSize `24px`": 1,
         "blockModelPickerWeb.statValue.letterSpacing `-0.025em`": 1,
         "blockModelPickerWeb.statValue.lineHeight `32px`": 1
-      }
-    },
-    "packages/design-system/ui/web/internal/block-mrr-waterfall.stylex.ts": {
-      "design-system/stylex-tokens": {
-        "blockMrrWaterfallWeb.accountRow.gridTemplateColumns `118px 1fr auto`": 1,
-        "blockMrrWaterfallWeb.axis.lineHeight `1`": 1,
-        "blockMrrWaterfallWeb.axis.marginLeft `104px`": 1,
-        "blockMrrWaterfallWeb.axis.width `376px`": 1,
-        "blockMrrWaterfallWeb.bar.borderRadius `2px`": 1,
-        "blockMrrWaterfallWeb.bar.height `24px`": 1,
-        "blockMrrWaterfallWeb.connector.width `1px`": 1,
-        "blockMrrWaterfallWeb.deltaBad.color `oklch(0.8 0.12 45)`": 1,
-        "blockMrrWaterfallWeb.deltaGood.color `oklch(0.8 0.13 152)`": 1,
-        "blockMrrWaterfallWeb.gridLayer.left `104px`": 1,
-        "blockMrrWaterfallWeb.gridLayer.width `376px`": 1,
-        "blockMrrWaterfallWeb.gridLine.width `1px`": 1,
-        "blockMrrWaterfallWeb.mainGrid.columnGap `37px`": 1,
-        "blockMrrWaterfallWeb.mainGrid.gridTemplateColumns `555px 1fr`": 1,
-        "blockMrrWaterfallWeb.rowBtn.borderRadius `4px`": 1,
-        "blockMrrWaterfallWeb.rowCommon.gridTemplateColumns `104px 376px 1fr`": 1,
-        "blockMrrWaterfallWeb.rowCommon.height `44px`": 1,
-        "blockMrrWaterfallWeb.rowValue.paddingRight `6px`": 1,
-        "blockMrrWaterfallWeb.selectedMark.height `28px`": 1,
-        "blockMrrWaterfallWeb.selectedMark.width `2px`": 1,
-        "blockMrrWaterfallWeb.statValue.fontSize `28px`": 1,
-        "blockMrrWaterfallWeb.statValue.lineHeight `36px`": 1,
-        "blockMrrWaterfallWeb.tip.borderRadius `8px`": 1,
-        "blockMrrWaterfallWeb.tip.left `112px`": 1,
-        "blockMrrWaterfallWeb.tip.minWidth `210px`": 1,
-        "blockMrrWaterfallWeb.tip.padding `10px`": 1,
-        "blockMrrWaterfallWeb.tipFooter.marginTop `6px`": 1,
-        "blockMrrWaterfallWeb.tipFooter.paddingTop `6px`": 1,
-        "blockMrrWaterfallWeb.tipRow.lineHeight `18px`": 1,
-        "blockMrrWaterfallWeb.tipTitle.marginBottom `6px`": 1
       }
     },
     "packages/design-system/ui/web/internal/block-multi-step-form.stylex.ts": {
