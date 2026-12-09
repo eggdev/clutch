@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.24.0 (2026-12-09)
+
+### Features
+
+- feat(gallery): a simulator that answers component intents (CL-1154)
+
 ## 2.23.0 (2026-12-09)
 
 ### Features
