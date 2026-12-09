@@ -98,6 +98,11 @@ export const overlay = stylex.create({
     maxWidth: 'calc(var(--spacing) * 96)',
     borderLeftWidth: 1,
   },
+  sideSm: { maxWidth: 'calc(var(--spacing) * 80)' },
+  sideLg: { maxWidth: 'calc(var(--spacing) * 128)' },
+  /** A `parent` overlay covers its positioned parent, not the screen. */
+  // In one pane: the layer covers the nearest positioned parent, not the screen.
+  inParent: { position: 'absolute', inset: 0 },
   top: { left: 0, right: 0, top: 0, width: '100%', borderBottomWidth: 1 },
   bottom: { left: 0, right: 0, bottom: 0, width: '100%', borderTopWidth: 1 },
 });
@@ -122,4 +127,5 @@ export const overlayNative = {
     pointerEvents: null,
   },
   panel: { pointerEvents: null },
+  inParent: { inset: null, left: 0, right: 0, top: 0, bottom: 0 },
 } as const;
