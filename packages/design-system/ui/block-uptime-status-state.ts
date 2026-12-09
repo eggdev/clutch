@@ -56,6 +56,7 @@ export const blockUptimeStatusSpec = {
         minutes: Schema.Number,
         started: Schema.String,
         effect: Schema.String,
+        ongoing: Schema.optional(Schema.Boolean),
       }),
     ),
     start: Schema.String,
