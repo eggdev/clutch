@@ -24,10 +24,11 @@ import path from 'node:path';
 
 /**
  * A loading state in words: "Loading", "Fetching", "Please wait", or an `-ing`
- * verb that ends in an ellipsis, such as "Saving…". "Nothing here yet…" is no verb.
+ * verb that ends in an ellipsis, such as "Saving…". "Nothing here yet…" is no verb,
+ * and "Loading failed" is an error.
  */
 const loadingText =
-  /^\s*(?:(?:loading|fetching|please wait)\b|(?!(?:some|no|any|every)thing\b)\p{L}+ing\b.*(?:…|\.\.\.)\s*$)/iu;
+  /^(?!.*\b(?:fail|error|could ?n[o']t|cannot))\s*(?:(?:loading|fetching|please wait)\b|(?!(?:some|no|any|every)thing\b)\p{L}+ing\b.*(?:…|\.\.\.)\s*$)/iu;
 /** Labels that say nothing about the result of the action. */
 const vagueLabels = new Set(['ok', 'okay', 'submit', 'yes']);
 /** The attributes that name an element with text that no one sees, on the web and on native. */
@@ -105,7 +106,8 @@ function chainOf(node) {
 function innerCalls(node) {
   const calls = [];
   let current = node;
-  while (current?.type === 'CallExpression' && current.callee.type === 'MemberExpression') {
+  // A namespaced component call, `ui.Input(h, ...)`, is the root of its chain.
+  while (methodOf(current) !== null && !/^[A-Z]/u.test(methodOf(current))) {
     calls.push(current);
     current = current.callee.object;
   }

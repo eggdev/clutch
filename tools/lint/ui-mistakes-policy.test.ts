@@ -92,6 +92,8 @@ test('loading words that are no loading state pass, and so does text for a scree
     "export const d = (h) => h.p.children('Something is pending');",
     "export const g = (h) => h.p.children('Nothing here yet…');",
     "export const i = (h) => h.p.children('Something went wrong…');",
+    "export const j = (h) => h.p.children('Loading failed. Try again.');",
+    'export const k = (h) => h.p.children("Couldn\'t load notes. Loading again…");',
     "export const e = (h, loading) => h.p.children(loading ? Skeleton(h) : 'Done');",
     "export const f = (h) => h.p.attr('aria-label', 'Loading…');",
   ].join('\n');
@@ -122,6 +124,7 @@ test('a placeholder beside a visible label passes', async () => {
     "export const f = (h) => SearchInput(h, { attrs: { placeholder: 'Search notes' } });",
     "export const g = (h) => BlurUpImage(h, { src: 'a.png', placeholder: 'data:,' });",
     "export const i = (h) => Input(h).attr('aria-labelledby', 'name-label').attr('placeholder', 'Ada');",
+    "export const l = (h) => ui.Input(h, { id: 'name' }).attr('placeholder', 'Ada');",
     // A plain function or method call with a placeholder key is no field.
     "export const j = (t, name) => t('search.hint', { placeholder: name });",
     "export const k = (i18n, name) => i18n.format('hint', { placeholder: name });",
