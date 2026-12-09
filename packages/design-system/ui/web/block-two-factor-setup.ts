@@ -1,33 +1,33 @@
-import {
-  BACKUP_CODES,
-  CODES_TEXT,
-  QR_PATH,
-  QR_SIZE,
-  SCAN_TIPS,
-  SECRET,
-  STEPS,
-} from '@repo/design-system/fixtures/two-factor-setup';
 import type { BlockTwoFactorSetupOptions } from '@repo/design-system/ui/block-two-factor-setup-options';
 import {
   BlockTwoFactorSetupMessage as Message,
+  TWO_FACTOR_CODE_LENGTH,
+  blockTwoFactorSetupEmit,
+  blockTwoFactorSetupProps,
   blockTwoFactorSetupSpec,
   blockTwoFactorSetupState,
+  twoFactorLabels,
+  twoFactorStep,
 } from '@repo/design-system/ui/block-two-factor-setup-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
 import { Button } from '@repo/design-system/ui/web/button';
 import { Checkbox } from '@repo/design-system/ui/web/checkbox';
 import { Icon } from '@repo/design-system/ui/web/icon';
+import { InputOTP } from '@repo/design-system/ui/web/input-otp';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
+import { blockErrorState } from '@repo/design-system/ui/web/internal/block-states';
 import { blockTwoFactorSetupWeb as web } from '@repo/design-system/ui/web/internal/block-two-factor-setup.stylex';
-import { IxOtpInput } from '@repo/design-system/ui/web/ix-otp-input';
+import { Skeleton } from '@repo/design-system/ui/web/skeleton';
 import * as stylex from '@stylexjs/stylex';
 import { Effect, Schema, Stream } from 'effect';
 import { Component, Mount } from 'effect/ui';
 import { Html } from 'effect/ui/html';
-import { Check, CircleCheck, Copy, Download, Smartphone } from 'lucide';
+import { Check, CircleCheck, CircleX, Copy, Download, Smartphone } from 'lucide';
 
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className;
+
+const writeWebClipboard = (value: string) => navigator.clipboard.writeText(value);
 
 const FocusTitle = Mount.make(
   'TwoFactorFocusTitle',
@@ -44,24 +44,6 @@ const FocusTitle = Mount.make(
             target.focus({ preventScroll: false });
           }
         });
-      }),
-    ).pipe(Effect.as(Component.noop)),
-);
-
-const CopyText = Mount.make(
-  'TwoFactorCopyText',
-  { args: { seq: Schema.Number, text: Schema.String } },
-  (_node: unknown, _args, changes) =>
-    Stream.runForEach(changes, ({ seq, text }) =>
-      Effect.promise(async () => {
-        if (seq === 0) {
-          return;
-        }
-        try {
-          await navigator.clipboard.writeText(text);
-        } catch {
-          // Clipboard access can be denied in tests or restricted contexts.
-        }
       }),
     ).pipe(Effect.as(Component.noop)),
 );
@@ -88,42 +70,45 @@ const DownloadText = Mount.make(
 const Control = Html.component(blockTwoFactorSetupSpec).make({
   ...blockTwoFactorSetupState,
   view: (h, model) => {
-    const { step } = model;
+    const { props } = h;
+    const l = twoFactorLabels(props);
+    const step = twoFactorStep(props, model);
     const stepTitle = (text: string, extra?: stylex.StyleXStyles) =>
       h.h2
         .class(css(web.stepTitle, extra))
-        .attr('data-step-title', step === 1 ? undefined : '')
+        .attr('data-step-title', '')
         .attr('tabindex', '-1')
         .children(text);
     const lede = (text: string) => h.p.class(css(web.lede)).children(text);
 
-    const copyButton = (
-      label: string,
-      copied: boolean,
-      message: typeof Message.Type,
-      mount: ReturnType<typeof CopyText>,
-    ) =>
-      Button(h, {
+    const copyButton = (what: 'key' | 'codes', label: string) => {
+      const shown = model.copied === what;
+      let word = label;
+      let icon = Copy;
+      if (shown) {
+        word = model.copyFailed ? l.copyFailed : l.copied;
+        icon = model.copyFailed ? CircleX : Check;
+      }
+      return Button(h, {
         variant: 'outline',
         size: 'sm',
         className: css(blockChrome.semibold),
-        onPress: message,
-      })
-        .attr('aria-live', 'polite')
-        .onMount(mount)
-        .children(Icon(h, { icon: copied ? Check : Copy, size: 14 }), copied ? 'Copied' : label);
+        onPress: Message.CopyPressed({ what }),
+      }).children(Icon(h, { icon, size: 14 }), h.span.attr('aria-live', 'polite').children(word));
+    };
 
+    const stepNames = [l.stepScan, l.stepConfirm, l.stepSave];
     const progress = h.ol
       .class(css(web.progressList))
-      .attr('aria-label', 'Setup steps')
+      .attr('aria-label', l.progress)
       .children(
-        STEPS.map((label, i) => {
+        stepNames.map((label, i) => {
           const reached = i <= step;
           const done = i < step || step === 3;
           const current = i === step && step < 3;
           const activeLabel = i === step || step === 3;
           return h.li
-            .key(`step-${label}`)
+            .key(`step-${i}`)
             .class(css(web.progressItem))
             .attr('aria-current', current ? 'step' : undefined)
             .children(
@@ -139,7 +124,7 @@ const Control = Html.component(blockTwoFactorSetupSpec).make({
                 .class(css(web.stepLabel, activeLabel && web.stepLabelOn))
                 .children(
                   `${i + 1}. ${label}`,
-                  done ? h.span.class(css(blockChromeWeb.srOnly)).children(', done') : '',
+                  done ? h.span.class(css(blockChromeWeb.srOnly)).children(`, ${l.stepDone}`) : '',
                 ),
             );
         }),
@@ -149,23 +134,22 @@ const Control = Html.component(blockTwoFactorSetupSpec).make({
       .key('scan')
       .class(css(web.col))
       .children(
-        stepTitle('Scan this code'),
-        lede('Open an app that makes time-based codes and add a new account with your camera.'),
+        stepTitle(l.scanTitle),
+        lede(l.scanLede),
         h.div.class(css(web.scanRow)).children(
           h.div.class(css(web.qrBox)).children(
             h.svg
               .attrs({
-                viewBox: `0 0 ${QR_SIZE} ${QR_SIZE}`,
+                viewBox: `0 0 ${props.qrSize} ${props.qrSize}`,
                 class: css(web.qrSvg),
                 role: 'img',
-                'aria-label':
-                  'QR code for the setup key. Scan it with an authenticator app, or type the key below.',
+                'aria-label': l.qrLabel,
                 'shape-rendering': 'crispEdges',
               })
-              .children(h.path.attrs({ d: QR_PATH, class: css(web.qrPath) })),
+              .children(h.path.attrs({ d: props.qrPath, class: css(web.qrPath) })),
           ),
           h.ul.class(css(web.tipList)).children(
-            SCAN_TIPS.map((text) =>
+            [l.scanTipApp, l.scanTipManager, l.scanTipDesktop].map((text) =>
               h.li
                 .key(text)
                 .class(css(web.tipItem))
@@ -179,68 +163,84 @@ const Control = Html.component(blockTwoFactorSetupSpec).make({
         h.div
           .class(css(web.keyPanel))
           .children(
-            h.p.class(css(web.lede)).children('Cannot scan? Type this key into the app instead.'),
+            h.p.class(css(web.lede)).children(l.keyLede),
             h.div
               .class(css(web.keyRow))
               .children(
-                h.code.class(css(web.secretCode)).attr('aria-label', 'Setup key').children(SECRET),
-                copyButton(
-                  'Copy',
-                  model.keyLeft > 0,
-                  Message.CopiedKey(),
-                  CopyText({ seq: model.keySeq, text: SECRET.replaceAll(' ', '') }),
-                ),
+                h.code
+                  .class(css(web.secretCode))
+                  .attr('aria-label', l.keyLabel)
+                  .children(props.secret),
+                copyButton('key', l.copy),
               ),
           ),
         Button(h, {
+          variant: 'primary',
           className: css(web.fullButton),
           onPress: Message.Continued(),
-          label: 'I added it, continue',
+          label: l.continue,
         }),
       );
 
+    const codeStatus = () => {
+      if (model.incomplete) {
+        return { status: 'error' as const, message: l.codeIncomplete };
+      }
+      if (model.step < 2 && props.codeStatus !== 'success') {
+        return { status: 'idle' as const, message: '' };
+      }
+      return { status: props.codeStatus, message: props.codeError };
+    };
+
+    const check = codeStatus();
     const confirm = h.form
       .key('confirm')
       .class(css(web.col))
       .on('submit', Message.Verified({ value: null }), { preventDefault: true })
       .children(
-        stepTitle('Enter the code from the app'),
-        lede('The app now shows a six-digit code for Fernhill. Type it here before it changes.'),
+        stepTitle(l.confirmTitle),
+        lede(l.confirmLede),
         h.div.class(css(web.otpWrap)).children(
-          IxOtpInput(h, {
+          InputOTP(h, {
             key: 'two-factor-otp',
-            label: 'Six-digit code from your authenticator app',
+            maxLength: TWO_FACTOR_CODE_LENGTH,
+            mode: 'numeric',
+            groupEvery: 3,
+            label: l.codeLabel,
             autoFocus: true,
-            defaultValue: model.code,
             fill: true,
-            status: model.error === null ? 'idle' : 'error',
-            errorMessage: model.error ?? '',
+            value: model.code,
+            status: check.status,
+            errorMessage: check.message,
+            successMessage: l.codeAccepted,
+            pending: props.verifyPending,
+            labels: { pending: l.checking },
             onChange: (value) => Message.CodeEdited({ value }),
             onComplete: (value) => Message.Verified({ value }),
           }),
         ),
-        h.p.class(css(web.sampleHint)).children('Sample code for this demo: 482 913'),
-        h.div
-          .class(css(web.navRow))
-          .children(
-            Button(h, { variant: 'outline', onPress: Message.WentBack(), label: 'Back' }),
-            Button(h, { label: 'Confirm code', onPress: Message.Verified({ value: model.code }) }),
-          ),
+        h.div.class(css(web.navRow)).children(
+          Button(h, { variant: 'outline', onPress: Message.WentBack(), label: l.back }),
+          Button(h, {
+            variant: 'primary',
+            label: l.confirm,
+            loading: props.verifyPending,
+            onPress: Message.Verified({ value: null }),
+          }),
+        ),
       );
 
     const codes = h.div
       .key('codes')
       .class(css(web.col))
       .children(
-        stepTitle('Save your backup codes'),
-        lede(
-          'If you lose your phone, each code signs you in once. Keep them somewhere other than the phone.',
-        ),
+        stepTitle(l.saveTitle),
+        lede(l.saveLede),
         h.ol
           .class(css(web.codesGrid))
-          .attr('aria-label', 'Backup codes')
+          .attr('aria-label', l.codesLabel)
           .children(
-            BACKUP_CODES.map((code, i) =>
+            props.backupCodes.map((code, i) =>
               h.li
                 .key(code)
                 .class(css(web.codeItem))
@@ -254,12 +254,7 @@ const Control = Html.component(blockTwoFactorSetupSpec).make({
             ),
           ),
         h.div.class(css(web.codeActions)).children(
-          copyButton(
-            'Copy all',
-            model.codesLeft > 0,
-            Message.CopiedCodes(),
-            CopyText({ seq: model.codesSeq, text: CODES_TEXT }),
-          ),
+          copyButton('codes', l.copyAll),
           Button(h, {
             variant: 'outline',
             size: 'sm',
@@ -269,11 +264,11 @@ const Control = Html.component(blockTwoFactorSetupSpec).make({
             .onMount(
               DownloadText({
                 seq: model.downloadSeq,
-                name: 'fernhill-backup-codes.txt',
-                text: CODES_TEXT,
+                name: props.codesFileName,
+                text: props.codesText,
               }),
             )
-            .children(Icon(h, { icon: Download, size: 14 }), 'Download'),
+            .children(Icon(h, { icon: Download, size: 14 }), l.download),
         ),
         h.div.class(css(web.savedRow)).children(
           Checkbox(h, {
@@ -282,17 +277,16 @@ const Control = Html.component(blockTwoFactorSetupSpec).make({
             checked: model.saved,
             onCheckedChange: (on) => Message.Saved({ on }),
           }),
-          h.label
-            .attr('for', 'two-factor-saved')
-            .class(css(web.savedLabel))
-            .children('I saved these codes somewhere safe'),
+          h.label.attr('for', 'two-factor-saved').class(css(web.savedLabel)).children(l.saved),
         ),
         h.div.class(css(web.codesNavRow)).children(
-          Button(h, { variant: 'outline', onPress: Message.WentBack(), label: 'Back' }),
+          Button(h, { variant: 'outline', onPress: Message.WentBack(), label: l.back }),
           Button(h, {
+            variant: 'primary',
             disabled: !model.saved,
+            loading: props.enablePending,
             onPress: Message.TurnedOn(),
-            label: 'Turn on two-factor',
+            label: l.turnOn,
           }),
         ),
       );
@@ -306,56 +300,75 @@ const Control = Html.component(blockTwoFactorSetupSpec).make({
           .class(css(web.doneBadge))
           .attr('aria-hidden', 'true')
           .children(Icon(h, { icon: CircleCheck, size: 20 })),
-        stepTitle('Two-factor sign-in is on', web.doneTitle),
+        stepTitle(l.doneTitle, web.doneTitle),
+        h.p.class(css(web.doneCopy)).children(l.doneLede),
         h.p
-          .class(css(web.doneCopy))
+          .class(css(web.doneCopy, blockChromeWeb.tabular))
           .children(
-            `From now on Fernhill asks for a code from your app after your password. Backup codes left: ${BACKUP_CODES.length}.`,
+            `${l.codesLeft}: ${new Intl.NumberFormat(props.locale).format(props.backupCodes.length)}`,
           ),
-        Button(h, {
-          variant: 'outline',
-          className: css(web.doneBtn),
-          onPress: Message.Restarted(),
-          label: 'Start again',
-        }),
       );
 
-    const activeStep = () => {
-      if (step === 0) {
-        return scan;
+    const loading = h.div
+      .key('loading')
+      .class(css(web.col))
+      .attr('aria-busy', 'true')
+      .children(
+        Skeleton(h, { className: css(web.skeletonTitle) }),
+        h.div
+          .class(css(web.scanRow))
+          .children(
+            Skeleton(h, { className: css(web.skeletonQr) }),
+            h.div
+              .class(css(web.tipList))
+              .children(
+                Skeleton(h, { className: css(web.skeletonLine) }),
+                Skeleton(h, { className: css(web.skeletonLine) }),
+                Skeleton(h, { className: css(web.skeletonLine) }),
+              ),
+          ),
+        Skeleton(h, { className: css(web.skeletonPanel) }),
+      );
+
+    const body = () => {
+      if (props.status === 'loading') {
+        return loading;
       }
-      if (step === 1) {
-        return confirm;
+      if (props.status === 'error') {
+        return blockErrorState(h, {
+          message: props.errorMessage,
+          retryLabel: l.retry,
+          onRetry: Message.Retried(),
+        });
       }
-      if (step === 2) {
-        return codes;
-      }
-      return done;
+      return [scan, confirm, codes, done][step] ?? done;
     };
 
     return h.section
-      .class(css(blockChrome.card, web.card), h.props.className)
+      .class(css(blockChrome.card, web.card), props.className)
       .attr('aria-labelledby', 'two-factor-title')
       .onMount(FocusTitle({ seq: model.focusSeq }))
       .children(
         h.header
           .class(css(web.header))
           .children(
-            h.h1
-              .attr('id', 'two-factor-title')
-              .class(css(blockChrome.title))
-              .children('Two-factor sign-in'),
+            h.h1.attr('id', 'two-factor-title').class(css(blockChrome.title)).children(l.title),
             progress,
           ),
-        h.div.class(css(web.body)).children(activeStep()),
+        h.div.class(css(web.body)).children(body()),
       );
   },
 });
 
-/** Guided two-factor authenticator setup: scan QR, verify 6-digit code, save backup codes. */
-export function BlockTwoFactorSetup<M>(h: Html.H<M>, options: BlockTwoFactorSetupOptions = {}) {
+/**
+ * Guided two-factor setup: scan the QR code or type the key, confirm a code
+ * from the app, save the backup codes, then turn two-factor on. The caller
+ * owns the secret and answers `onVerify` and `onEnable`.
+ */
+export function BlockTwoFactorSetup<M>(h: Html.H<M>, options: BlockTwoFactorSetupOptions<M>) {
   return Control(h, {
-    key: options.key,
-    props: options.className === undefined ? {} : { className: options.className },
+    ...(options.key === undefined ? {} : { key: options.key }),
+    props: blockTwoFactorSetupProps(options, options.writeText ?? writeWebClipboard),
+    onEmit: blockTwoFactorSetupEmit(options),
   });
 }

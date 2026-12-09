@@ -1,5 +1,6 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
+import { DeviceClipboard } from '@repo/design-system/ui/copy-state';
 import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import { TestClock } from 'effect/testing';
@@ -34,33 +35,61 @@ const labelled = (label: string) =>
     Locator.elements(root).filter((n) => String(n.props?.['accessibilityLabel']).startsWith(label)),
   );
 
-test('native two-factor setup walks through scan, code verification and backup codes', async () => {
+const otpInput = Locator.make('otp', (root) =>
+  Locator.elements(root).filter((n) => n.tag === 'input'),
+);
+const wait = (ms: number) =>
+  Effect.gen(function* () {
+    yield* TestClock.adjust(`${ms} millis`);
+    yield* TestHost.settle;
+  });
+
+test('native two-factor setup copies the key, checks the code with the server and turns on', async () => {
+  let copied = '';
   await Effect.runPromise(
     Effect.gen(function* () {
       const play = yield* Play.make(Root, {});
-      expect(play.root.text()).toContain('Two-factor sign-in');
       expect(play.root.text()).toContain('FHLC 7Q2M WX4K RZTA');
+      expect(play.root.text()).toContain('We could not make a setup key.');
 
       yield* play.fire(labelled('Copy'), 'press');
       expect(play.root.text()).toContain('Copied');
-      yield* TestClock.adjust('2000 millis');
-      yield* TestHost.settle;
+      expect(copied).toBe('FHLC7Q2MWX4KRZTA');
+      yield* wait(1800);
+      expect(play.root.text()).not.toContain('Copied');
 
       yield* play.fire(labelled('I added it, continue'), 'press');
       expect(play.root.text()).toContain('Enter the code from the app');
 
-      const otpInput = Locator.make('otp', (root) =>
-        Locator.elements(root).filter((n) => n.tag === 'input'),
-      );
+      yield* play.fire(otpInput, 'input', { value: '111111' });
+      yield* wait(700);
+      expect(play.root.text()).toContain('That code did not match.');
+
+      yield* play.fire(otpInput, 'input', { value: '' });
       yield* play.fire(otpInput, 'input', { value: '482913' });
+      yield* wait(700);
       expect(play.root.text()).toContain('Save your backup codes');
 
       yield* play.fire(labelled('I saved these codes somewhere safe'), 'press');
       yield* play.fire(labelled('Turn on two-factor'), 'press');
+      expect(
+        play.root.get(labelled('Turn on two-factor')).props?.['accessibilityState'],
+      ).toMatchObject({ busy: true });
+      yield* wait(700);
       expect(play.root.text()).toContain('Two-factor sign-in is on');
     }).pipe(
       Effect.scoped,
-      Effect.provide(Layer.mergeAll(TestHost.layer(), TestClock.layer(), TestDevice.layer('ios'))),
+      Effect.provide(
+        Layer.mergeAll(
+          TestHost.layer(),
+          TestClock.layer(),
+          TestDevice.layer('ios'),
+          Layer.succeed(DeviceClipboard, (value: string) => {
+            copied = value;
+            return Promise.resolve();
+          }),
+        ),
+      ),
     ),
   );
 });

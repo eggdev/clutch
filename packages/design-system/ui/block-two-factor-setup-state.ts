@@ -1,131 +1,232 @@
-import { COPIED_TICKS, SAMPLE_CODE } from '@repo/design-system/fixtures/two-factor-setup';
-import { Schema, Stream } from 'effect';
-import { Component, Subscription, UiSchema } from 'effect/ui';
+import { blockStatus, withLabels } from '@repo/design-system/ui/block-labels';
+import {
+  blockTwoFactorSetupLabels,
+  twoFactorCodesText,
+} from '@repo/design-system/ui/block-two-factor-setup-options';
+import type { BlockTwoFactorSetupOptions } from '@repo/design-system/ui/block-two-factor-setup-options';
+import { ClipboardWriter, DeviceClipboard } from '@repo/design-system/ui/copy-state';
+import { Effect, Schema, Stream } from 'effect';
+import { Command, Component, Subscription, UiSchema } from 'effect/ui';
+
+/** How long "Copied" stays on a copy button. */
+const COPIED_MS = 1800;
+/** A code has this many digits. */
+export const TWO_FACTOR_CODE_LENGTH = 6;
 
 export const BlockTwoFactorSetupMessage = UiSchema.TaggedEnum({
   Continued: {},
   CodeEdited: { value: Schema.String },
+  /** Confirm pressed (`null`: the code typed so far) or the field filled. */
   Verified: { value: Schema.NullOr(Schema.String) },
   WentBack: {},
-  CopiedKey: {},
-  CopiedCodes: {},
+  CopyPressed: { what: Schema.Literals(['key', 'codes']) },
+  /** A copy finished: `ok` false when the clipboard refused. */
+  Copied: { what: Schema.Literals(['key', 'codes']), ok: Schema.Boolean },
+  CopyReset: { generation: Schema.Number },
   Downloaded: {},
   Saved: { on: Schema.Boolean },
   TurnedOn: {},
-  Ticked: {},
-  Restarted: {},
+  Retried: {},
+});
+
+const blockTwoFactorSetupEvents = UiSchema.TaggedEnum({
+  Verify: { code: Schema.String },
+  CodeChange: { code: Schema.String },
+  Enable: {},
+  Retry: {},
+  CopyKey: {},
+  CopyCodes: {},
+  DownloadCodes: {},
 });
 
 export const blockTwoFactorSetupSpec = {
   name: 'DesignSystemBlockTwoFactorSetup',
-  props: Schema.Struct({ className: Schema.optional(Schema.String) }),
+  props: Schema.Struct({
+    className: Schema.optional(Schema.String),
+    secret: Schema.String,
+    qrPath: Schema.String,
+    qrSize: Schema.Number,
+    backupCodes: Schema.Array(Schema.String),
+    codesText: Schema.String,
+    codesFileName: Schema.String,
+    status: blockStatus,
+    errorMessage: Schema.String,
+    codeStatus: Schema.Literals(['idle', 'error', 'success']),
+    codeError: Schema.String,
+    verifyPending: Schema.Boolean,
+    enabled: Schema.Boolean,
+    enablePending: Schema.Boolean,
+    locale: Schema.optional(Schema.String),
+    labels: Schema.Record(Schema.String, Schema.String),
+    /** Web passes the browser clipboard; native leaves it to the app's `DeviceClipboard`. */
+    writeText: Schema.optional(ClipboardWriter),
+  }),
   model: Schema.Struct({
+    /** 0 scan, 1 confirm, 2 the code was sent (the codes once accepted). */
     step: Schema.Number,
     code: Schema.String,
-    error: Schema.NullOr(Schema.String),
-    keyLeft: Schema.Number,
-    keySeq: Schema.Number,
-    codesLeft: Schema.Number,
-    codesSeq: Schema.Number,
+    /** A problem found before asking the server: too few digits. */
+    incomplete: Schema.Boolean,
+    copied: Schema.Literals(['none', 'key', 'codes']),
+    copyFailed: Schema.Boolean,
+    copyGeneration: Schema.Number,
     downloadSeq: Schema.Number,
     saved: Schema.Boolean,
     focusSeq: Schema.Number,
   }),
   message: BlockTwoFactorSetupMessage,
+  events: blockTwoFactorSetupEvents,
 } as const;
 
-const definition = Component.define(blockTwoFactorSetupSpec);
+type Props = typeof blockTwoFactorSetupSpec.props.Type;
+type Model = typeof blockTwoFactorSetupSpec.model.Type;
+type Message = typeof BlockTwoFactorSetupMessage.Type;
+type Update = Component.Update<Model, Message, typeof blockTwoFactorSetupEvents.Type, Props>;
+
+const Events = blockTwoFactorSetupEvents;
 const Message = BlockTwoFactorSetupMessage;
 
-const state = {
-  init: definition.init(() => ({
+const copyText = Command.make(
+  'BlockTwoFactorSetupCopy',
+  {
+    args: {
+      value: Schema.String,
+      what: Schema.Literals(['key', 'codes']),
+      writeText: Schema.optional(ClipboardWriter),
+    },
+  },
+  ({ value, what, writeText }) =>
+    DeviceClipboard.pipe(
+      Effect.flatMap((platform) => Effect.tryPromise(() => (writeText ?? platform)(value))),
+      Effect.match({
+        onFailure: () => Message.Copied({ what, ok: false }),
+        onSuccess: () => Message.Copied({ what, ok: true }),
+      }),
+    ),
+);
+const definition = Component.define(blockTwoFactorSetupSpec);
+
+/** The step on screen: turned on shows the last one, and a sent code waits on step 1 until it is accepted. */
+export function twoFactorStep(props: Props, model: Model): 0 | 1 | 2 | 3 {
+  if (props.enabled) {
+    return 3;
+  }
+  if (model.step >= 2) {
+    return props.codeStatus === 'success' ? 2 : 1;
+  }
+  return model.step === 1 ? 1 : 0;
+}
+
+const update = definition.update({
+  Continued: ($) => $.evolve({ step: 1, incomplete: false }),
+  CodeEdited: ($, { value }) =>
+    $.evolve({ code: value, step: 1, incomplete: false }).emit(Events.CodeChange({ code: value })),
+  Verified: ($, { value }) => {
+    const code = value ?? $.model.code;
+    if ($.props.verifyPending) {
+      return $.model;
+    }
+    if ($.props.codeStatus === 'success' && code === $.model.code) {
+      return $.evolve({ step: 2, focusSeq: $.model.focusSeq + 1 });
+    }
+    if (code.length < TWO_FACTOR_CODE_LENGTH) {
+      return $.evolve({ incomplete: true });
+    }
+    return $.evolve({ code, step: 2, incomplete: false, focusSeq: $.model.focusSeq + 1 }).emit(
+      Events.Verify({ code }),
+    );
+  },
+  WentBack: ($) =>
+    $.evolve({
+      step: Math.max(0, twoFactorStep($.props, $.model) - 1),
+      incomplete: false,
+      focusSeq: $.model.focusSeq + 1,
+    }),
+  CopyPressed: ($, { what }) =>
+    $.run(
+      copyText.make({
+        value: what === 'key' ? $.props.secret.replaceAll(' ', '') : $.props.codesText,
+        what,
+        writeText: $.props.writeText,
+      }),
+    ),
+  Copied: ($, { what, ok }) =>
+    $.evolve({ copied: what, copyFailed: !ok, copyGeneration: $.model.copyGeneration + 1 }).emit(
+      what === 'key' ? Events.CopyKey() : Events.CopyCodes(),
+    ),
+  CopyReset: ($, { generation }) =>
+    generation === $.model.copyGeneration
+      ? $.evolve({ copied: 'none', copyFailed: false })
+      : $.model,
+  Downloaded: ($) =>
+    $.evolve({ downloadSeq: $.model.downloadSeq + 1 }).emit(Events.DownloadCodes()),
+  Saved: ($, { on }) => $.evolve({ saved: on }),
+  TurnedOn: ($) =>
+    $.model.saved && !$.props.enablePending
+      ? $.evolve({ focusSeq: $.model.focusSeq + 1 }).emit(Events.Enable())
+      : $.model,
+  Retried: ($) => $.emit(Events.Retry()),
+});
+
+export const blockTwoFactorSetupState = {
+  init: definition.init((): Model => ({
     step: 0,
     code: '',
-    error: null,
-    keyLeft: 0,
-    keySeq: 0,
-    codesLeft: 0,
-    codesSeq: 0,
+    incomplete: false,
+    copied: 'none',
+    copyFailed: false,
+    copyGeneration: 0,
     downloadSeq: 0,
     saved: false,
     focusSeq: 0,
   })),
-  update: definition.update({
-    Continued: ($) => $.evolve({ step: 1, error: null }),
-    CodeEdited: ($, { value }) => $.evolve({ code: value, error: null }),
-    Verified: ($, { value }) => {
-      const code = value ?? $.model.code;
-      if (code.length < 6) {
-        return $.evolve({ error: 'Enter all six digits.' });
-      }
-      if (code !== SAMPLE_CODE) {
-        return $.evolve({
-          error: 'That code did not match. Codes change every 30 seconds, so use the newest one.',
-        });
-      }
-      return $.evolve({ code, step: 2, error: null, focusSeq: $.model.focusSeq + 1 });
-    },
-    WentBack: ($) =>
-      $.evolve({
-        step: Math.max(0, $.model.step - 1),
-        error: null,
-        focusSeq: $.model.focusSeq + 1,
-      }),
-    CopiedKey: ($) => $.evolve({ keyLeft: COPIED_TICKS, keySeq: $.model.keySeq + 1 }),
-    CopiedCodes: ($) => $.evolve({ codesLeft: COPIED_TICKS, codesSeq: $.model.codesSeq + 1 }),
-    Downloaded: ($) => $.evolve({ downloadSeq: $.model.downloadSeq + 1 }),
-    Saved: ($, { on }) => $.evolve({ saved: on }),
-    TurnedOn: ($) =>
-      $.model.saved ? $.evolve({ step: 3, focusSeq: $.model.focusSeq + 1 }) : $.model,
-    Ticked: ($) =>
-      $.evolve({
-        keyLeft: Math.max(0, $.model.keyLeft - 1),
-        codesLeft: Math.max(0, $.model.codesLeft - 1),
-      }),
-    Restarted: ($) =>
-      $.evolve({
-        step: 0,
-        code: '',
-        error: null,
-        keyLeft: 0,
-        codesLeft: 0,
-        saved: false,
-        focusSeq: $.model.focusSeq + 1,
-      }),
-  }),
+  update: ($: Update, message: Message) => update($, message),
+  /** "Copied" goes back to "Copy" a moment later; a newer copy restarts the wait. */
   subscriptions: definition.subscriptions(({ model }) => [
-    (model.keyLeft > 0 || model.codesLeft > 0) &&
-      Subscription.make('block-two-factor-setup-tick', true, () =>
-        Stream.tick('1000 millis').pipe(Stream.as(Message.Ticked())),
+    model.copied !== 'none' &&
+      Subscription.make('block-two-factor-copy-reset', model.copyGeneration, (generation) =>
+        Stream.fromEffect(Effect.sleep(COPIED_MS)).pipe(
+          Stream.as(Message.CopyReset({ generation })),
+        ),
       ),
   ]),
 };
 
-type Model = typeof blockTwoFactorSetupSpec.model.Type;
-type Update = Component.Update<
-  Model,
-  typeof Message.Type,
-  never,
-  typeof blockTwoFactorSetupSpec.props.Type
->;
+/** What `BlockTwoFactorSetup(h, options)` hands the component as props. */
+export const blockTwoFactorSetupProps = <M>(
+  options: BlockTwoFactorSetupOptions<M>,
+  writeText = options.writeText,
+): Props => ({
+  ...(options.className === undefined ? {} : { className: options.className }),
+  secret: options.secret,
+  qrPath: options.qr.path,
+  qrSize: options.qr.size,
+  backupCodes: options.backupCodes,
+  codesText: twoFactorCodesText(options.codesHeading, options.backupCodes),
+  codesFileName: options.codesFileName,
+  status: options.status ?? 'ready',
+  errorMessage: options.errorMessage ?? '',
+  codeStatus: options.codeStatus ?? 'idle',
+  codeError: options.codeError ?? '',
+  verifyPending: options.verifyPending === true,
+  enabled: options.enabled === true,
+  enablePending: options.enablePending === true,
+  ...(options.locale === undefined ? {} : { locale: options.locale }),
+  labels: withLabels(blockTwoFactorSetupLabels, options.labels),
+  ...(writeText === undefined ? {} : { writeText }),
+});
 
-const blockTwoFactorSetupStateRaw = {
-  init: state.init,
-  subscriptions: state.subscriptions,
-  update: ($: Update, message: typeof Message.Type) => state.update($, message),
-};
+/** The options' callbacks, bound to the component's events. */
+export const blockTwoFactorSetupEmit = <M>(options: BlockTwoFactorSetupOptions<M>) => ({
+  Verify: ({ code }: { readonly code: string }) => options.onVerify?.(code),
+  CodeChange: ({ code }: { readonly code: string }) => options.onCodeChange?.(code),
+  Enable: () => options.onEnable?.(),
+  Retry: () => options.onRetry?.(),
+  CopyKey: () => options.onCopyKey?.(),
+  CopyCodes: () => options.onCopyCodes?.(),
+  DownloadCodes: () => options.onDownloadCodes?.(),
+});
 
-type BlockTwoFactorSetupStateUpdate = Component.Update<
-  typeof blockTwoFactorSetupSpec.model.Type,
-  typeof blockTwoFactorSetupSpec.message.Type,
-  never,
-  typeof blockTwoFactorSetupSpec.props.Type
->;
-
-export const blockTwoFactorSetupState = {
-  ...blockTwoFactorSetupStateRaw,
-  update: (
-    $: BlockTwoFactorSetupStateUpdate,
-    message: typeof blockTwoFactorSetupSpec.message.Type,
-  ) => blockTwoFactorSetupStateRaw.update($, message),
-};
+/** The labels a view reads, typed again from the props' record. */
+export const twoFactorLabels = (props: Props) =>
+  withLabels(blockTwoFactorSetupLabels, props.labels);
