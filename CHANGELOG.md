@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.28.0 (2026-12-09)
+
+### Features
+
+- feat(design-system): fold Sonner into Toast and Toaster
+
 ## 2.27.0 (2026-12-09)
 
 ### Features

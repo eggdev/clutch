@@ -1,4 +1,5 @@
 import * as Native from '@effect/ui-native/Native';
+import { simulatedUpload, toastToneCopy } from '@repo/application/ui/gallery-toast-tones';
 import { Button } from '@repo/design-system/ui/native/button';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -16,6 +17,9 @@ const kinds = [
   'rich',
   'view',
   'background',
+  'success',
+  'error',
+  'promise',
   'dismiss',
 ] as const;
 type Kind = (typeof kinds)[number];
@@ -81,6 +85,19 @@ const raise = (kind: Kind) => {
         duration: LONG,
       });
     }
+    case 'success': {
+      return toast.success(toastToneCopy.saved);
+    }
+    case 'error': {
+      return toast.error(toastToneCopy.failed);
+    }
+    case 'promise': {
+      return toast.promise(simulatedUpload(), {
+        loading: toastToneCopy.uploading,
+        success: toastToneCopy.uploaded,
+        error: toastToneCopy.refused,
+      });
+    }
     case 'dismiss': {
       return dismissToast();
     }
@@ -98,6 +115,9 @@ const labels: ReadonlyArray<readonly [Kind, string]> = [
   ['rich', 'Rich content'],
   ['view', 'Action view'],
   ['background', 'Background'],
+  ['success', 'Success'],
+  ['error', 'Error'],
+  ['promise', 'Promise'],
   ['dismiss', 'Dismiss'],
 ];
 
@@ -131,7 +151,7 @@ const Demo = Native.component({
           borderColor: h.reads.theme.line,
           borderRadius: 8,
         })
-        .children(Toaster(h)),
+        .children(Toaster(h, { visibleToasts: 3 })),
     ),
 });
 
