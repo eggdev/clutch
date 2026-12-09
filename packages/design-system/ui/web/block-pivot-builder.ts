@@ -1,29 +1,21 @@
+import { fill } from '@repo/design-system/ui/block-analytics';
 import type { FieldId, ZoneId } from '@repo/design-system/ui/block-pivot-builder-data';
-import {
-  DIMENSIONS,
-  DIM_VALUES,
-  FIELD_INFO,
-  MEASURES,
-  ZONE_IDS,
-  ZONE_TITLE,
-  allowed,
-  asDimId,
-  asFieldId,
-  clamp,
-  whereOf,
-} from '@repo/design-system/ui/block-pivot-builder-data';
+import { ZONE_IDS, clamp, whereOf } from '@repo/design-system/ui/block-pivot-builder-data';
 import type { BlockPivotBuilderOptions } from '@repo/design-system/ui/block-pivot-builder-options';
 import {
   BlockPivotBuilderMessage as Message,
+  blockPivotBuilderEmit,
+  blockPivotBuilderProps,
   blockPivotBuilderSpec,
-  blockPivotBuilderState,
   blockPivotBuilderView,
   pivotMenuNodes,
 } from '@repo/design-system/ui/block-pivot-builder-state';
+import { blockPivotBuilderState } from '@repo/design-system/ui/block-pivot-builder-update';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
 import { Button } from '@repo/design-system/ui/web/button';
 import { DropdownMenu } from '@repo/design-system/ui/web/dropdown-menu';
 import { Icon } from '@repo/design-system/ui/web/icon';
+import { StatusBody } from '@repo/design-system/ui/web/internal/block-analytics';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import {
   pivotDownloadMount,
@@ -44,25 +36,33 @@ const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undef
 const Control = Html.component(blockPivotBuilderSpec).make({
   ...blockPivotBuilderState,
   view: (h, model) => {
-    const view = blockPivotBuilderView(model);
+    const p = h.props;
+    const view = blockPivotBuilderView(p, model);
+    const { labels: words } = view;
+    const download = Message.Downloaded({ csv: view.csv });
+    const { FIELD_INFO, DIMENSIONS, MEASURES, DIM_VALUES, allowed, asDimId, asFieldId, labelOf } =
+      view.cube;
     const { zones, hidden } = view;
 
     const chip = (where: 'pool' | ZoneId, field: FieldId) => {
-      const info = FIELD_INFO[field];
+      const info = FIELD_INFO[field] ?? { label: labelOf(field), kind: 'dimension' as const };
       const placedIn = whereOf(zones, field);
       const primary = where === 'pool' ? placedIn === undefined : true;
       const dragging = model.dragField === field;
       const dim = asDimId(field);
       let suffix = '';
       if (where === 'pool') {
-        suffix = placedIn ?? '';
+        suffix = placedIn === undefined ? '' : words[placedIn].toLowerCase();
       } else if (where === 'filters' && dim !== undefined) {
-        suffix = `${view.selectedOf(dim).length} of ${DIM_VALUES[dim].length}`;
+        suffix = fill(words.ofCount, {
+          n: String(view.selectedOf(dim).length),
+          count: String((DIM_VALUES[dim] ?? []).length),
+        });
       }
       const menuLabel =
         placedIn === undefined
-          ? `${info.label}: place it`
-          : `${info.label}, ${placedIn}: move or remove`;
+          ? fill(words.placeIt, { field: info.label })
+          : fill(words.moveIt, { field: info.label, zone: words[placedIn].toLowerCase() });
 
       return h.div
         .key(`chip-${where}-${field}`)
@@ -85,7 +85,7 @@ const Control = Html.component(blockPivotBuilderSpec).make({
               .class(css(web.chipMenuBtn, blockChromeWeb.interactive, blockChromeWeb.buttonReset))
               .children(Icon(h, { icon: ChevronDown, size: 16 })),
             align: 'start',
-            nodes: pivotMenuNodes(zones, hidden, field),
+            nodes: pivotMenuNodes(p, zones, hidden, field),
           }),
         );
     };
@@ -113,19 +113,20 @@ const Control = Html.component(blockPivotBuilderSpec).make({
         .attrs({
           'data-zone': zone,
           role: 'group',
-          'aria-label': `${ZONE_TITLE[zone]}: ${
-            list.length === 0 ? 'empty' : list.map((f) => FIELD_INFO[f].label).join(', ')
-          }`,
+          'aria-label': fill(words.zoneList, {
+            zone: words[zone],
+            fields: list.length === 0 ? words.empty : list.map(labelOf).join(', '),
+          }),
         })
         .class(css(web.zoneBox, lit && web.zoneBoxLit))
         .children(
-          h.h3.key('title').class(css(web.zoneTitle)).children(ZONE_TITLE[zone]),
+          h.h3.key('title').class(css(web.zoneTitle)).children(words[zone]),
           h.div
             .key('chips')
             .class(css(web.zoneChips))
             .children(
               children.length === 0 && !lit
-                ? h.span.key('empty').class(css(web.zoneEmpty)).children('Drop a field here')
+                ? h.span.key('empty').class(css(web.zoneEmpty)).children(words.dropHere)
                 : children,
             ),
         );
@@ -151,35 +152,54 @@ const Control = Html.component(blockPivotBuilderSpec).make({
         ? btn.onMount(
             pivotDownloadMount({
               seq: model.downloads,
-              name: 'bookings-pivot.csv',
+              name: words.fileName,
               text: view.csv,
             }),
           )
         : btn;
     };
 
+    const titleId = h.id('pivot-builder-title');
+    const lead = h.div
+      .class(css(blockChrome.headerLead))
+      .children(
+        h.h2.attr('id', titleId).class(css(blockChrome.title)).children(p.title),
+        p.subtitle === '' ? '' : h.p.class(css(blockChrome.subtitle)).children(p.subtitle),
+      );
+    if (p.status !== 'ready' || view.isEmpty) {
+      return h.section
+        .attr('aria-labelledby', titleId)
+        .attr('aria-busy', p.status === 'loading' ? 'true' : 'false')
+        .class(css(blockChrome.card), p.className)
+        .children(
+          h.header.class(css(blockChrome.header)).children(lead),
+          StatusBody(h, {
+            status: p.status,
+            errorMessage: p.errorMessage,
+            retry: p.canRetry ? Message.Retried() : undefined,
+            empty: p.empty,
+            isEmpty: view.isEmpty,
+            labels: words,
+            rows: 6,
+            ready: () => h.div.key('none'),
+          }),
+        );
+    }
+
     return h.section
-      .attr('aria-labelledby', 'pivot-builder-title')
-      .class(css(blockChrome.card), h.props.className)
+      .attr('aria-labelledby', titleId)
+      .class(css(blockChrome.card), p.className)
       .children(
         h.header
           .class(css(blockChrome.header))
           .children(
-            h.div
-              .class(css(blockChrome.headerLead))
-              .children(
-                h.h2
-                  .attr('id', 'pivot-builder-title')
-                  .class(css(blockChrome.title))
-                  .children('Bookings pivot'),
-                h.p.class(css(blockChrome.subtitle)).children('August to October, five clinics'),
-              ),
+            lead,
             h.div
               .class(css(web.headerActions))
               .children(
-                toolButton('Swap', 'rows and columns', Shuffle, Message.Swapped()),
-                toolButton('Clear', 'the table', Trash2, Message.Cleared()),
-                toolButton('Download', 'data', Download, Message.Downloaded(), true),
+                toolButton(words.swap, words.swapNote, Shuffle, Message.Swapped()),
+                toolButton(words.clear, words.clearNote, Trash2, Message.Cleared()),
+                toolButton(words.download, words.downloadNote, Download, download, true),
               ),
           ),
         h.div
@@ -197,12 +217,12 @@ const Control = Html.component(blockPivotBuilderSpec).make({
                 ),
               )
               .children(
-                h.h3.class(css(web.poolHeading)).children('Group by'),
+                h.h3.class(css(web.poolHeading)).children(words.groupBy),
                 h.div
                   .key('dims')
                   .class(css(web.poolList))
                   .children(DIMENSIONS.map((d) => chip('pool', d))),
-                h.h3.class(css(web.poolHeading, web.poolHeadingTop)).children('Figures'),
+                h.h3.class(css(web.poolHeading, web.poolHeadingTop)).children(words.figures),
                 h.div
                   .key('measures')
                   .class(css(web.poolList))
@@ -212,10 +232,7 @@ const Control = Html.component(blockPivotBuilderSpec).make({
               .key('zones')
               .class(css(web.zonesPane))
               .children(
-                h.p
-                  .key('hint')
-                  .class(css(blockChromeWeb.srOnly))
-                  .children('Drag a field into a box, or open its menu to place it.'),
+                h.p.key('hint').class(css(blockChromeWeb.srOnly)).children(words.hint),
                 h.div.class(css(web.zonesGrid)).children(ZONE_IDS.map(zoneBox)),
               ),
           ),
@@ -228,18 +245,18 @@ const Control = Html.component(blockPivotBuilderSpec).make({
               .key('shade')
               .class(css(web.shadeLabel))
               .children(
-                'Shade cells',
+                words.shade,
                 Switch(h, {
                   key: 'pivot-shade',
                   checked: model.shade,
                   onCheckedChange: (on) => Message.Shaded({ on }),
-                  attrs: { 'aria-label': 'Shade cells' },
+                  attrs: { 'aria-label': words.shade },
                 }),
               ),
           ),
         h.div
           .key('table-wrap')
-          .attrs({ role: 'region', 'aria-label': 'Pivot table', tabindex: '0' })
+          .attrs({ role: 'region', 'aria-label': words.table, tabindex: '0' })
           .class(css(web.tableWrap))
           .children(
             renderPivotTableWeb(
@@ -258,6 +275,8 @@ const Control = Html.component(blockPivotBuilderSpec).make({
                 cell: view.cell,
                 formatMeasure: view.formatMeasure,
                 shadeRatio: view.shadeRatio,
+                labels: words,
+                labelOf,
               },
               view.rowDims.length > 0 || view.colDims.length > 0,
             ),
@@ -275,9 +294,10 @@ const Control = Html.component(blockPivotBuilderSpec).make({
  * Interactive pivot table builder: drag or pick fields into Filters, Columns,
  * Rows, and Values, fold subtotals, toggle cell shading, and export CSV.
  */
-export function BlockPivotBuilder<M>(h: Html.H<M>, options: BlockPivotBuilderOptions = {}) {
+export function BlockPivotBuilder<M>(h: Html.H<M>, options: BlockPivotBuilderOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: options.className === undefined ? {} : { className: options.className },
+    props: blockPivotBuilderProps(options),
+    onEmit: blockPivotBuilderEmit(options),
   });
 }
