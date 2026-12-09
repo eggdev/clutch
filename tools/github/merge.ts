@@ -1,11 +1,11 @@
 import { judge, trunkConfig } from '@tools/github/auto-merge';
 import { checkConclusions, ciLogin } from '@tools/github/auto-merge-checks';
 import { prFindings, unanswered } from '@tools/github/findings';
-import { defaultBranch, must, prWithHead } from '@tools/github/github';
+import { defaultBranch, must } from '@tools/github/github';
 import type { Clock } from '@tools/github/github';
 import { requiredChecks } from '@tools/github/main-checks';
 import { reviewRefusal, visibleChangeGates } from '@tools/github/merge-gates';
-import { mergeAtHead, notBottom, openBelow } from '@tools/github/stack';
+import { mergeAtHead, ontoTrunk } from '@tools/github/stack';
 import type { Run } from '@tools/github/stack';
 import { waitForChecks } from '@tools/github/status';
 import type { Released } from '@tools/release/publish';
@@ -65,47 +65,6 @@ async function mergeAsOwner(
     '--jq',
     '.mergeCommit.oid',
   ]);
-}
-
-/**
- * Makes PR `number`, whose base `base` is not the default branch `trunk`, the
- * bottom of its stack on `trunk`, or refuses it. A PR with an open PR below it
- * is refused, with the bottom PR to merge first. A PR whose base has no open
- * PR and sits wholly in `trunk`, as the branch of a merged PR does, is pointed
- * at `trunk`. Then it waits until GitHub works out whether the PR merges.
- */
-async function ontoTrunk(
-  run: Run,
-  pr: { number: string; base: string; trunk: string },
-  timing: { clock: Clock; timeout: number; interval: number },
-) {
-  const { number, base, trunk } = pr;
-  const { below } = await openBelow(base, trunk, (head) => prWithHead(run, head));
-  const [bottom] = below;
-  if (bottom !== undefined) {
-    throw new Error(notBottom(number, bottom, trunk));
-  }
-  const ahead = await must(run, [
-    'gh',
-    'api',
-    `repos/{owner}/{repo}/compare/${trunk}...${base}`,
-    '--jq',
-    '.ahead_by',
-  ]);
-  if (ahead !== '0') {
-    throw new Error(
-      `#${number} targets ${base}, which has no open PR and is not in ${trunk}. Open or merge the PR of ${base} first.`,
-    );
-  }
-  await must(run, ['gh', 'pr', 'edit', number, '--base', trunk]);
-  console.log(
-    `#${number} targeted ${base}, which ${trunk} already holds. It now targets ${trunk}.`,
-  );
-  const end = timing.clock.now() + timing.timeout;
-  const view = ['gh', 'pr', 'view', number, '--json', 'mergeable', '--jq', '.mergeable'];
-  while ((await must(run, view)) === 'UNKNOWN' && timing.clock.now() < end) {
-    await timing.clock.sleep(timing.interval);
-  }
 }
 
 /** The merge commit of PR `number`, once GitHub reports the merge. */

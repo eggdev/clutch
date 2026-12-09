@@ -342,12 +342,13 @@ stack, and `babysit`, `sync` and `merge` follow the bases.
 3. Run `open` with `--base <top branch>`. It puts the new PR on the top of the
    stack.
 
-`open` refuses a `--base` that no open PR has as its head, and a base that
-another open PR already sits on, before it pushes. Two PRs on one base make no
-linear stack, and they can conflict in generated files. To join such PRs,
-rebase the second branch onto the first one. Then run `open --force --base
-<first branch>` for it again: `open` moves an existing PR to the base that
-`--base` names.
+When `open` opens a PR on a branch, or moves a PR there, it refuses a base
+that no open PR has as its head, or that another open PR already sits on,
+before it pushes. A PR that keeps its base opens again, as `sync` does after
+the PR below merged. Two PRs on one base make no linear stack, and they can
+conflict in generated files. To join such PRs, rebase the second branch onto
+the first one. Then run `open --force --base <first branch>` for it again:
+`open` moves an existing PR to the base that `--base` names.
 
 GitHub's linked stacks, which `gh stack link` makes, stay out of the workflow.
 GitHub merges a PR of a linked stack only through its asynchronous merge API,

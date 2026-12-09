@@ -95,6 +95,23 @@ async function checkStackBase(run: Run, pr: { branch: string; base: string; trun
   }
 }
 
+/**
+ * Replaces the body of the branch's open PR and keeps its screens. A branch
+ * rebased onto another one moves its PR there with an explicit `--base`.
+ */
+async function updatePr(
+  run: Run,
+  existing: { number: number; base: string },
+  update: { root: string; bodyFile: string; base: string | undefined },
+) {
+  const number = String(existing.number);
+  await keepScreens(run, number, path.resolve(update.root, update.bodyFile));
+  await setBody(run, number, update.bodyFile);
+  if (update.base !== undefined && existing.base !== update.base) {
+    await must(run, ['gh', 'pr', 'edit', number, '--base', update.base]);
+  }
+}
+
 /** Opens a new PR as the user, with their `gh` login. */
 async function createPr(
   run: Run,
@@ -143,7 +160,10 @@ export async function open(
       `Switch to the branch for this PR. The current branch is ${branch || 'detached'}.`,
     );
   }
-  if (base !== trunk) {
+  // The PR's link is known only once the PR exists, so a first open marks the issue done without it.
+  const existing = await prWithHead(run, branch);
+  // A sync keeps the PR's base, even one whose PR has merged since.
+  if (base !== trunk && existing?.base !== base) {
     await checkStackBase(run, { branch, base, trunk });
   }
   await recordVerification(run, root, {
@@ -154,8 +174,6 @@ export async function open(
   });
   const ticket = await stampTicket(run, branch, path.resolve(root, bodyFile));
   await ensureChangeset(run, tools.write, { root, base, branch, title });
-  // The PR's link is known only once the PR exists, so a first open marks the issue done without it.
-  const existing = await prWithHead(run, branch);
   // Before the push: a merge can come as soon as the checks pass, so the head must already say done.
   await markBranchDone(run, root, branch, existing?.url);
   // After the last commit, so the screens name the head that the push sends.
@@ -179,12 +197,7 @@ export async function open(
   }
   let opened = existing;
   if (existing) {
-    await keepScreens(run, String(existing.number), path.resolve(root, bodyFile));
-    await setBody(run, String(existing.number), bodyFile);
-    // A branch rebased onto another one moves its PR there with an explicit --base.
-    if (options.base !== undefined && existing.base !== options.base) {
-      await must(run, ['gh', 'pr', 'edit', String(existing.number), '--base', options.base]);
-    }
+    await updatePr(run, existing, { root, bodyFile, base: options.base });
   } else {
     opened = await createPr(run, { branch, base, title, bodyFile });
   }

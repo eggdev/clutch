@@ -1,4 +1,5 @@
-import { must } from '@tools/github/github';
+import { must, prWithHead } from '@tools/github/github';
+import type { Clock } from '@tools/github/github';
 
 export type Result = { ok: boolean; out: string; err: string };
 
@@ -48,7 +49,7 @@ export async function stackAbove(
 export async function openBelow(
   base: string,
   defaultBranch: string,
-  prWithHead: (branch: string) => Promise<OpenPr | undefined>,
+  openWithHead: (branch: string) => Promise<OpenPr | undefined>,
   above: Array<number> = [],
 ): Promise<{ below: Array<number>; root: string }> {
   if (base === defaultBranch) {
@@ -57,15 +58,56 @@ export async function openBelow(
   if (above.length >= 20) {
     throw new Error(`The stack is deeper than 20 PRs at ${base}. Check the PR bases.`);
   }
-  const pr = await prWithHead(base);
+  const pr = await openWithHead(base);
   return pr
-    ? openBelow(pr.base, defaultBranch, prWithHead, [pr.number, ...above])
+    ? openBelow(pr.base, defaultBranch, openWithHead, [pr.number, ...above])
     : { below: above, root: base };
 }
 
 /** Why `pr merge` refuses PR `number`, which sits on the open PR `bottom` or on a chain above it. */
-export const notBottom = (number: string, bottom: number, trunk: string) =>
+const notBottom = (number: string, bottom: number, trunk: string) =>
   `#${number} is not the bottom of its stack: #${bottom} is. Merge #${bottom} first with \`bun run pr merge ${bottom}\`. Each merge points the next PR at ${trunk}, so the stack merges from the bottom up.`;
+
+/**
+ * Makes PR `number`, whose base `base` is not the default branch `trunk`, the
+ * bottom of its stack on `trunk`, or refuses it. A PR with an open PR below it
+ * is refused, with the bottom PR to merge first. A PR whose base has no open
+ * PR and sits wholly in `trunk`, as the branch of a merged PR does, is pointed
+ * at `trunk`. Then it waits until GitHub works out whether the PR merges.
+ */
+export async function ontoTrunk(
+  run: Run,
+  pr: { number: string; base: string; trunk: string },
+  timing: { clock: Clock; timeout: number; interval: number },
+) {
+  const { number, base, trunk } = pr;
+  const { below } = await openBelow(base, trunk, (head) => prWithHead(run, head));
+  const [bottom] = below;
+  if (bottom !== undefined) {
+    throw new Error(notBottom(number, bottom, trunk));
+  }
+  const ahead = await must(run, [
+    'gh',
+    'api',
+    `repos/{owner}/{repo}/compare/${trunk}...${base}`,
+    '--jq',
+    '.ahead_by',
+  ]);
+  if (ahead !== '0') {
+    throw new Error(
+      `#${number} targets ${base}, which has no open PR and is not in ${trunk}. Open or merge the PR of ${base} first.`,
+    );
+  }
+  await must(run, ['gh', 'pr', 'edit', number, '--base', trunk]);
+  console.log(
+    `#${number} targeted ${base}, which ${trunk} already holds. It now targets ${trunk}.`,
+  );
+  const end = timing.clock.now() + timing.timeout;
+  const view = ['gh', 'pr', 'view', number, '--json', 'mergeable', '--jq', '.mergeable'];
+  while ((await must(run, view)) === 'UNKNOWN' && timing.clock.now() < end) {
+    await timing.clock.sleep(timing.interval);
+  }
+}
 
 /** What GitHub answers when it refuses a plain merge of a PR in a linked stack. */
 const stackRefusal = /part of a stack/iu;
