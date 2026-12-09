@@ -50,13 +50,15 @@ const checkCard = <M>(
       h.span.class(stylex.props(choice.cardCopy).className).children(
         h.span
           .id(ids.title)
-          .class(stylex.props(choice.cardTitle).className)
+          .class(stylex.props(choice.cardTitle, disabled && choice.disabledText).className)
           .children(props.label ?? ''),
         props.description === undefined
           ? null
           : h.span
               .id(ids.description)
-              .class(stylex.props(choice.cardDescription).className)
+              .class(
+                stylex.props(choice.cardDescription, disabled && choice.disabledText).className,
+              )
               .children(props.description),
       ),
     );

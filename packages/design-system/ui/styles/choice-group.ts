@@ -84,6 +84,8 @@ export const choice = stylex.create({
     transitionDuration: 'var(--speed-regular)',
   },
   label: { position: 'relative', zIndex: 1 },
+  // The text of a disabled control, its secondary lines too, so the hierarchy holds.
+  disabledText: { color: color.disabledFg },
   // Disabled: the disabled fill, edge and label, never opacity.
   disabled: {
     backgroundColor: color.disabled,

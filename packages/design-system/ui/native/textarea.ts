@@ -12,7 +12,10 @@ export function Textarea<M>(h: ThemedH<M>, options: TextareaOptions = {}) {
     .prop('editable', !options.disabled)
     .prop('autoCorrect', mono ? false : undefined)
     .prop('autoCapitalize', mono ? 'none' : undefined)
-    .prop('placeholderTextColor', styles.field.placeholderTextColor)
+    .prop(
+      'placeholderTextColor',
+      options.disabled ? h.reads.theme.disabledFg : styles.field.placeholderTextColor,
+    )
     .style({
       ...styles.field.view,
       ...styles.field.text,
