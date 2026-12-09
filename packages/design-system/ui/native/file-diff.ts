@@ -24,7 +24,8 @@ const Control = Native.component({ ...fileSpec, reads: nativeThemeReads }).make(
   ...fileState,
   view: (h, model) => {
     const s = fileDiff(h.reads.theme);
-    const { rows, file, className } = h.props;
+    const { rows, file, className, labels } = h.props;
+    const lineName = (index: number) => labels.line.replace('{number}', String(index + 1));
     const { added, removed } = diffStats(rows);
     const baseText = { ...s.root.text, ...s.body.text };
 
@@ -88,13 +89,13 @@ const Control = Native.component({ ...fileSpec, reads: nativeThemeReads }).make(
               Pressable(h, { onPress: FileMessage.Select({ mode }) })
                 .key(mode)
                 .prop('accessibilityRole', 'togglebutton')
-                .prop('accessibilityLabel', mode)
+                .prop('accessibilityLabel', labels[mode])
                 .prop('accessibilityState', { checked: mode === model.mode })
                 .style({ ...s.button.view, ...(mode === model.mode && s.active.view) })
                 .children(
                   h.text
                     .style({ ...s.button.text, ...(mode === model.mode && s.active.text) })
-                    .children(mode),
+                    .children(labels[mode]),
                 ),
             ),
           ),
@@ -109,7 +110,7 @@ const Control = Native.component({ ...fileSpec, reads: nativeThemeReads }).make(
                 .children(`-${removed}`),
             ),
         ),
-        model.mode === 'Unified'
+        model.mode === 'unified'
           ? h.view
               .key('unified')
               .style(s.body.view)
@@ -121,7 +122,7 @@ const Control = Native.component({ ...fileSpec, reads: nativeThemeReads }).make(
                   return Pressable(h, { onPress: FileMessage.SelectRow({ index }) })
                     .key(`u-${index}`)
                     .prop('accessibilityRole', 'button')
-                    .prop('accessibilityLabel', row.text.trim() || `Line ${index + 1}`)
+                    .prop('accessibilityLabel', row.text.trim() || lineName(index))
                     .prop('accessibilityState', { selected })
                     .style({
                       ...s.row.view,
@@ -143,7 +144,7 @@ const Control = Native.component({ ...fileSpec, reads: nativeThemeReads }).make(
                     h.text
                       .key('Before')
                       .style({ ...s.half.view, ...s.splitLabel.view, ...s.splitLabel.text })
-                      .children('Before'),
+                      .children(labels.before),
                     h.text
                       .key('After')
                       .style({
@@ -152,11 +153,11 @@ const Control = Native.component({ ...fileSpec, reads: nativeThemeReads }).make(
                         ...s.splitLabel.view,
                         ...s.splitLabel.text,
                       })
-                      .children('After'),
+                      .children(labels.after),
                   ),
                 ...splitRows(rows).map(({ before, after }, index) => {
                   const selected = model.selectedIndex === index;
-                  const label = (before ?? after)?.text.trim() || `Line ${index + 1}`;
+                  const label = (before ?? after)?.text.trim() || lineName(index);
                   return Pressable(h, { onPress: FileMessage.SelectRow({ index }) })
                     .key(`s-${index}`)
                     .prop('accessibilityRole', 'button')
@@ -170,6 +171,10 @@ const Control = Native.component({ ...fileSpec, reads: nativeThemeReads }).make(
   },
 });
 
-export function FileDiff<M>(h: ThemedH<M>, options: FileDiffOptions = {}) {
-  return Control(h, { props: fileProps(options) });
+export function FileDiff<M>(h: ThemedH<M>, options: FileDiffOptions<M>) {
+  return Control(h, {
+    ...(options.key === undefined ? {} : { key: options.key }),
+    props: fileProps(options),
+    onEmit: { LineSelected: ({ index }) => options.onLineSelect?.(index) },
+  });
 }

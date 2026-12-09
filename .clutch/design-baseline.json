@@ -850,6 +850,11 @@
         "packages/design-system/ui/block-billing-overview.meta.ts": 1
       }
     },
+    "packages/design-system/ui/web/block-budget-variance.ts": {
+      "design-system/missing-meta": {
+        "packages/design-system/ui/block-budget-variance.meta.ts": 1
+      }
+    },
     "packages/design-system/ui/web/block-call-insights.ts": {
       "design-system/missing-meta": {
         "packages/design-system/ui/block-call-insights.meta.ts": 1
@@ -1248,6 +1253,11 @@
     "packages/design-system/ui/web/block-team-members.ts": {
       "design-system/missing-meta": {
         "packages/design-system/ui/block-team-members.meta.ts": 1
+      }
+    },
+    "packages/design-system/ui/web/block-two-factor-setup.ts": {
+      "design-system/missing-meta": {
+        "packages/design-system/ui/block-two-factor-setup.meta.ts": 1
       }
     },
     "packages/design-system/ui/web/block-uptime-status.ts": {
@@ -4008,6 +4018,21 @@
         "blockTeamMembersWeb.section.borderBottomWidth `1px`": 1
       }
     },
+    "packages/design-system/ui/web/internal/block-two-factor-setup.stylex.ts": {
+      "design-system/stylex-tokens": {
+        "blockTwoFactorSetupWeb.card.maxWidth `32rem`": 1,
+        "blockTwoFactorSetupWeb.codesGrid.borderWidth `1px`": 1,
+        "blockTwoFactorSetupWeb.doneCopy.maxWidth `24rem`": 1,
+        "blockTwoFactorSetupWeb.header.borderBottomWidth `1px`": 1,
+        "blockTwoFactorSetupWeb.keyPanel.borderWidth `1px`": 1,
+        "blockTwoFactorSetupWeb.progressFill.transitionDuration `var(--speed-slow, 300ms)`": 1,
+        "blockTwoFactorSetupWeb.progressTrack.height `3px`": 1,
+        "blockTwoFactorSetupWeb.qrBox.backgroundColor `#ffffff`": 1,
+        "blockTwoFactorSetupWeb.qrPath.fill `#000000`": 1,
+        "blockTwoFactorSetupWeb.secretCode.letterSpacing `0.025em`": 1,
+        "blockTwoFactorSetupWeb.stepTitle.letterSpacing `-0.015em`": 1
+      }
+    },
     "packages/design-system/ui/web/internal/block-uptime-status.stylex.ts": {
       "design-system/stylex-tokens": {
         "blockUptimeStatusWeb.axisRow.gridTemplateColumns `20rem minmax(0, 1fr)`": 1,
@@ -4919,6 +4944,11 @@
         "packages/design-system/ui/orbs.meta.ts": 1
       }
     },
+    "packages/design-system/ui/web/pagination.ts": {
+      "design-system/missing-meta": {
+        "packages/design-system/ui/pagination.meta.ts": 1
+      }
+    },
     "packages/design-system/ui/web/password-input.ts": {
       "design-system/missing-meta": {
         "packages/design-system/ui/password-input.meta.ts": 1
@@ -5027,6 +5057,11 @@
     "packages/design-system/ui/web/section-header.ts": {
       "design-system/missing-meta": {
         "packages/design-system/ui/section-header.meta.ts": 1
+      }
+    },
+    "packages/design-system/ui/web/select.ts": {
+      "design-system/missing-meta": {
+        "packages/design-system/ui/select.meta.ts": 1
       }
     },
     "packages/design-system/ui/web/separator.ts": {

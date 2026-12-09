@@ -1,175 +1,143 @@
 import type { DiffTableOptions } from '@repo/design-system/ui/diff-table-options';
 import {
-  DiffTableMessage,
-  isTinted,
-  showsAdded,
-  tableProps,
-  tableSpec,
-  tableState,
+  changeWord,
+  diffTableMessage as Message,
+  diffTableProps,
+  diffTableRows,
+  diffTableSpec,
+  diffTableState,
 } from '@repo/design-system/ui/diff-table-state';
-import { diffTable } from '@repo/design-system/ui/styles/diff-table';
-import { diffTableWeb } from '@repo/design-system/ui/web/internal/diff-table.stylex';
+import { diffTable as s } from '@repo/design-system/ui/styles/diff-table';
+import { diffTableWeb as web } from '@repo/design-system/ui/web/internal/diff-table.stylex';
+import { a11y } from '@repo/design-system/ui/web/internal/visually-hidden';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 
-const cls = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
-  stylex.props(...styles).className ?? '';
+type Style = false | null | undefined | stylex.StaticStyles;
+const css = (...parts: ReadonlyArray<Style>) => stylex.props(...parts).className;
+
+const signs = { added: '+', removed: '−', unchanged: '' } as const;
 
 /** Enter and Space select a row, as a click does. */
 const activate =
-  <Message>(message: Message) =>
+  <Msg>(message: Msg) =>
   ({ key }: { readonly key: string }) =>
     key === 'Enter' || key === ' ' ? message : undefined;
 
-const Control = Html.component(tableSpec).make({
-  ...tableState,
+const Control = Html.component(diffTableSpec).make({
+  ...diffTableState,
   view: (h, model) => {
-    const { title, columns, rows, added } = h.props;
-    const tinted = isTinted(model.stage);
-    const addedVisible = showsAdded(model.stage);
-    const addedSelected = model.selectedRow === added[0];
-    const pill = (label: string, isAdded = false) =>
-      h.span
-        .class(cls(diffTable.pill, isAdded && diffTable.addedPill))
-        .children(
-          h.span.class(
-            cls(
-              diffTable.dot,
-              label === 'Classic' && diffTable.dotClassic,
-              label === 'Seasonal' && diffTable.dotSeasonal,
-            ),
-          ),
-          h.span.class(cls(diffTable.pillLabel)).children(label),
-        );
-
-    return h.div.class(cls(diffTable.root), h.props.className).children(
-      h.div.class(cls(diffTable.card)).children(
-        h.div.class(cls(diffTable.heading)).children(
-          h.span.class(cls(diffTable.title)).children(title),
+    const { title, columns, labels, className } = h.props;
+    const rows = diffTableRows(h.props, model);
+    return h.div.class(css(s.root), className).children(
+      h.div.class(css(s.card)).children(
+        h.div.class(css(s.heading)).children(
+          h.span.class(css(s.title)).children(title),
           h.button
             .attrs({ type: 'button', 'aria-pressed': model.changedOnly ? 'true' : 'false' })
-            .class(
-              cls(diffTable.filter, diffTableWeb.button, model.changedOnly && diffTable.active),
-            )
-            .on('click', DiffTableMessage.ToggleFilter())
-            .children('Changed only'),
+            .class(css(s.filter, web.filter, model.changedOnly && s.active))
+            .on('click', Message.ToggledFilter())
+            .children(labels.changedOnly),
         ),
-        h.table.class(cls(diffTableWeb.table)).children(
-          h.colgroup.children(
-            h.col.class(cls(diffTableWeb.nameColumn)),
-            h.col.class(cls(diffTableWeb.categoryColumn)),
-            h.col.class(cls(diffTableWeb.supplierColumn)),
-          ),
-          h.thead.children(
-            h.tr
-              .class(cls(diffTableWeb.headRow))
-              .children(
-                columns.map((column, index) =>
-                  h.th.key(String(index)).class(cls(diffTable.headCell)).children(column),
+        h.div.class(css(web.scroll)).children(
+          h.table
+            .attr('aria-label', title)
+            .class(css(web.table))
+            .children(
+              h.thead.children(
+                h.tr.class(css(s.row)).children(
+                  h.th
+                    .attrs({ scope: 'col', 'aria-hidden': 'true' })
+                    .class(css(s.headCell, s.sign)),
+                  columns.map((column) =>
+                    h.th
+                      .key(column.id)
+                      .attr('scope', 'col')
+                      .class(css(s.headCell))
+                      .children(column.label),
+                  ),
                 ),
               ),
-          ),
-          h.tbody.children(
-            rows
-              .filter((row) => !model.changedOnly || Boolean(row.removed))
-              .map((row) => {
-                const out = Boolean(row.removed) && tinted;
-                const selected = model.selectedRow === row.cells[0];
-                return h.tr
-                  .key(row.cells[0])
-                  .attrs({
-                    'aria-selected': selected ? 'true' : 'false',
-                    'data-selected': String(selected),
-                    tabindex: '0',
-                  })
-                  .class(
-                    cls(
-                      diffTableWeb.row,
-                      diffTableWeb.selectable,
-                      out && diffTableWeb.tinted,
-                      selected && diffTable.selectedRow,
-                    ),
-                  )
-                  .on('click', DiffTableMessage.SelectRow({ key: row.cells[0] }))
-                  .on('keydown', activate(DiffTableMessage.SelectRow({ key: row.cells[0] })), {
-                    preventDefault: true,
-                  })
-                  .children(
-                    h.td
-                      .class(cls(diffTable.cell, diffTable.name, out && diffTable.removed))
-                      .children(row.cells[0]),
-                    h.td
-                      .class(cls(diffTable.cell, out && diffTableWeb.faded))
-                      .children(pill(row.cells[1])),
-                    h.td
-                      .class(
-                        cls(
-                          diffTable.cell,
-                          diffTable.supplier,
-                          diffTableWeb.nowrap,
-                          out && diffTable.removed,
-                          out && diffTableWeb.struck,
-                        ),
-                      )
-                      .children(row.cells[2]),
-                  );
-              }),
-            h.tr
-              .key('added')
-              .attrs({
-                'aria-selected': addedSelected ? 'true' : 'false',
-                'data-selected': String(addedSelected),
-                tabindex: addedVisible ? '0' : '-1',
-              })
-              .on('click', DiffTableMessage.SelectRow({ key: added[0] }))
-              .on('keydown', activate(DiffTableMessage.SelectRow({ key: added[0] })), {
-                preventDefault: true,
-              })
-              .children(
-                h.td
-                  .attr('colspan', '3')
-                  .class(cls(diffTableWeb.flush))
-                  .children(
-                    h.div
-                      .attr('aria-hidden', addedVisible ? 'false' : 'true')
-                      .class(cls(diffTableWeb.reveal, addedVisible && diffTableWeb.revealed))
-                      .children(
-                        h.div
-                          .class(
-                            cls(
-                              diffTableWeb.clip,
-                              diffTableWeb.selectable,
-                              diffTable.addedRow,
-                              addedSelected && diffTable.selectedRow,
-                            ),
-                          )
-                          .children(
-                            h.div
-                              .class(cls(diffTableWeb.addedGrid))
+              h.tbody.children(
+                rows.length === 0
+                  ? h.tr.children(
+                      h.td
+                        .attr('colspan', String(columns.length + 1))
+                        .class(css(s.empty))
+                        .children(labels.empty),
+                    )
+                  : rows.map((row) => {
+                      const selected = model.selected === row.id;
+                      const removed = row.change === 'removed';
+                      const added = row.change === 'added';
+                      const word = changeWord(labels, row.change);
+                      return h.tr
+                        .key(row.id)
+                        .attrs({
+                          tabindex: '0',
+                          'aria-selected': selected ? 'true' : 'false',
+                          'data-change': row.change,
+                          'data-selected': String(selected),
+                        })
+                        .class(
+                          css(
+                            s.row,
+                            web.row,
+                            removed && s.removedRow,
+                            added && s.addedRow,
+                            selected && s.selectedRow,
+                          ),
+                        )
+                        .on('click', Message.Selected({ id: row.id }))
+                        .on('keydown', activate(Message.Selected({ id: row.id })), {
+                          preventDefault: true,
+                        })
+                        .children(
+                          h.td
+                            .attr('aria-hidden', 'true')
+                            .class(
+                              css(s.cell, web.cell, s.sign, removed && s.removed, added && s.added),
+                            )
+                            .children(signs[row.change]),
+                          columns.map((column, index) =>
+                            h.td
+                              .key(column.id)
+                              .class(
+                                css(
+                                  s.cell,
+                                  web.cell,
+                                  removed && s.removed,
+                                  removed && web.struck,
+                                  added && s.added,
+                                ),
+                              )
                               .children(
-                                h.span
-                                  .class(cls(diffTable.cell, diffTable.name, diffTable.added))
-                                  .children(added[0]),
-                                h.span.class(cls(diffTable.cell)).children(pill(added[1], true)),
-                                h.span
-                                  .class(cls(diffTable.cell, diffTable.added))
-                                  .children(added[2]),
+                                index === 0 && word !== ''
+                                  ? h.span.class(css(a11y.hidden)).children(`${word}: `)
+                                  : null,
+                                row.cells[column.id] ?? '',
                               ),
                           ),
-                      ),
-                  ),
+                        );
+                    }),
               ),
-          ),
+            ),
         ),
       ),
     );
   },
 });
 
-/** AI-proposed edits sweeping through a table: rows tint as removals, then the added row expands in and the diff rests. */
-export function DiffTable<M>(h: Html.H<M>, options: DiffTableOptions = {}) {
+/**
+ * Proposed edits to a table, such as an assistant's cleanup: added rows in
+ * green with a plus, removed rows struck through in red with a minus, and a
+ * spoken "Added" or "Removed" so color is not the only signal. A toggle shows
+ * only the changed rows; a row selects with a click, Enter or Space.
+ */
+export function DiffTable<M>(h: Html.H<M>, options: DiffTableOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: tableProps(options),
+    props: diffTableProps(options),
+    onEmit: { SelectionChanged: ({ id }) => options.onRowSelect?.(id) },
   });
 }

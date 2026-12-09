@@ -102,7 +102,7 @@ const Control = Html.component(fileSpec).make({
                 cls(fileDiff.button, fileDiffWeb.button, model.mode === mode && fileDiff.active),
               )
               .on('click', FileMessage.Select({ mode }))
-              .children(mode),
+              .children(h.props.labels[mode]),
           ),
         ),
         h.span
@@ -112,10 +112,10 @@ const Control = Html.component(fileSpec).make({
             h.span.class(cls(fileDiff.delText)).children(`-${removed}`),
           ),
       ),
-      model.mode === 'Split'
+      model.mode === 'split'
         ? h.div
             .key('split')
-            .attrs({ role: 'listbox', 'aria-label': 'Diff lines, before and after' })
+            .attrs({ role: 'listbox', 'aria-label': h.props.labels.linesSplit })
             .class(cls(fileDiff.body))
             .children(
               h.div
@@ -123,10 +123,12 @@ const Control = Html.component(fileSpec).make({
                 .attr('role', 'presentation')
                 .class(cls(fileDiff.splitHeader))
                 .children(
-                  h.span.class(cls(fileDiff.half, fileDiff.splitLabel)).children('Before'),
+                  h.span
+                    .class(cls(fileDiff.half, fileDiff.splitLabel))
+                    .children(h.props.labels.before),
                   h.span
                     .class(cls(fileDiff.half, fileDiff.halfAfter, fileDiff.splitLabel))
-                    .children('After'),
+                    .children(h.props.labels.after),
                 ),
               ...splitRows(rows).map(({ before, after }, index) => {
                 const selected = model.selectedIndex === index;
@@ -150,7 +152,7 @@ const Control = Html.component(fileSpec).make({
             )
         : h.div
             .key('unified')
-            .attrs({ role: 'listbox', 'aria-label': 'Diff lines' })
+            .attrs({ role: 'listbox', 'aria-label': h.props.labels.lines })
             .class(cls(fileDiff.body, fileDiffWeb.body))
             .children(
               h.div.key('gutter').class(cls(fileDiffWeb.gutter)).attr('aria-hidden', 'true'),
@@ -210,6 +212,10 @@ const Control = Html.component(fileSpec).make({
   },
 });
 
-export function FileDiff<M>(h: Html.H<M>, options: FileDiffOptions = {}) {
-  return Control(h, { props: fileProps(options) });
+export function FileDiff<M>(h: Html.H<M>, options: FileDiffOptions<M>) {
+  return Control(h, {
+    ...(options.key === undefined ? {} : { key: options.key }),
+    props: fileProps(options),
+    onEmit: { LineSelected: ({ index }) => options.onLineSelect?.(index) },
+  });
 }
