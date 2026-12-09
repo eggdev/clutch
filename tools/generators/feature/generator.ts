@@ -179,7 +179,7 @@ export function addFeature(tree: Tree, options: FeatureOptions) {
         : `import { ${screen} } from '@features/${name.fileName}/native/${name.fileName}-screen';`;
     const call =
       platform === 'web'
-        ? `${name.className}: () => ${screen}(h, { fallback: () => h.p.children('Loading…') }),`
+        ? `${name.className}: () => ${screen}(h, { fallback: () => h.div.attr('aria-busy', 'true').class('min-h-dvh') }),`
         : `${name.className}: () => ${screen}(s, {}),`;
     const wired = source.replace('NotFound:', `${call}\nNotFound:`);
     tree.write(

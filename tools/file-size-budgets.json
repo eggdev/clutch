@@ -28,6 +28,10 @@
     "tools/lint/import-policy.mjs": {
       "lines": 660,
       "reason": "One oxlint plugin. Its rules share the path model (tier, project, section), the package graph and the registry loader, so a split would pass them between files."
+    },
+    "tools/lint/ui-mistakes-policy.mjs": {
+      "lines": 500,
+      "reason": "One oxlint plugin. Its five rules share the Effect UI call model (element chains, component options, call arguments) and the ratchet reader, and a plugin imports no other file of this repository, so a split would copy that model into each file."
     }
   }
 }

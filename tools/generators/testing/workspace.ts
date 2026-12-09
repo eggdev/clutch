@@ -22,9 +22,17 @@ export async function workspace(): Promise<Tree> {
     'apps/native/src/app.ts',
     'apps/native/package.json',
     'apps/api/package.json',
+    // The ratchets hold the old lint findings of the copied app files, as in a project.
+    '.clutch/ratchets.json',
   ]) {
     tree.write(file, await readFile(path.join(root, file), 'utf-8'));
   }
+  // The lint plugins find the repository root by its workspaces, and read its ratchets there.
+  const manifest = JSON.parse(tree.read('package.json', 'utf-8') ?? '{}');
+  tree.write(
+    'package.json',
+    JSON.stringify({ ...manifest, workspaces: ['apps/*', 'features/*', 'packages/*'] }, null, 2),
+  );
   tree.write(verificationFile, JSON.stringify({ name: 'acme', flows: {} }));
   for (const name of ['effect', '@effect/ui-native', 'vitest', 'flow-remove-types', 'sucrase']) {
     tree.write(`node_modules/${name}/package.json`, JSON.stringify({ version: '1.0.0' }));
