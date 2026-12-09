@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.29.0 (2026-12-09)
+
+### Features
+
+- feat(design-system): shared states for the analytics blocks (CL-1170)
+
 ## 2.28.0 (2026-12-09)
 
 ### Features

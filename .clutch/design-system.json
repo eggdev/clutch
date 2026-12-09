@@ -4908,6 +4908,9 @@
     }
   },
   "metas": {
+    "packages/design-system/ui/block-range-picker": [
+      { "component": "BlockRangePicker", "instead": [] }
+    ],
     "packages/design-system/ui/button": [
       {
         "component": "Button",

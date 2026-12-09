@@ -624,9 +624,6 @@
     "packages/design-system/ui/web/block-prompt-studio.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/block-prompt-studio.meta.ts": 1 }
     },
-    "packages/design-system/ui/web/block-range-picker.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/block-range-picker.meta.ts": 1 }
-    },
     "packages/design-system/ui/web/block-release-readiness.ts": {
       "design-system/missing-meta": {
         "packages/design-system/ui/block-release-readiness.meta.ts": 1
