@@ -464,7 +464,12 @@
     "@repo/design-system/ui/native/block-horizon-chart": {
       "module": "packages/design-system/ui/block-horizon-chart",
       "host": "native",
-      "components": { "BlockHorizonChart": [] }
+      "components": {
+        "BlockHorizonChart": [
+          { "prop": "defaultSort", "values": ["name", "peak", "latest"] },
+          { "prop": "defaultBands", "values": ["1", "2", "3", "4"] }
+        ]
+      }
     },
     "@repo/design-system/ui/native/block-inbox-triage": {
       "module": "packages/design-system/ui/block-inbox-triage",
@@ -2972,7 +2977,12 @@
     "@repo/design-system/ui/web/block-horizon-chart": {
       "module": "packages/design-system/ui/block-horizon-chart",
       "host": "web",
-      "components": { "BlockHorizonChart": [] }
+      "components": {
+        "BlockHorizonChart": [
+          { "prop": "defaultSort", "values": ["name", "peak", "latest"] },
+          { "prop": "defaultBands", "values": ["1", "2", "3", "4"] }
+        ]
+      }
     },
     "@repo/design-system/ui/web/block-inbox-triage": {
       "module": "packages/design-system/ui/block-inbox-triage",
@@ -5035,6 +5045,9 @@
     ],
     "packages/design-system/ui/block-cohort-retention": [
       { "component": "BlockCohortRetention", "instead": [] }
+    ],
+    "packages/design-system/ui/block-horizon-chart": [
+      { "component": "BlockHorizonChart", "instead": [] }
     ],
     "packages/design-system/ui/block-kpi-drilldown": [
       { "component": "BlockKpiDrilldown", "instead": [] }
