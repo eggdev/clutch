@@ -14,7 +14,6 @@ import {
   blockRevenueExplorerView,
 } from '@repo/design-system/ui/block-revenue-explorer-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { BlockRangePicker } from '@repo/design-system/ui/web/block-range-picker';
 import { StatusBody } from '@repo/design-system/ui/web/internal/block-analytics';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import {
@@ -22,6 +21,7 @@ import {
   brushHandle,
   brushKeydown,
   deltaBadge,
+  rangePicker,
   statCell,
 } from '@repo/design-system/ui/web/internal/block-revenue-explorer-parts';
 import { blockRevenueExplorerWeb as web } from '@repo/design-system/ui/web/internal/block-revenue-explorer.stylex';
@@ -47,22 +47,6 @@ const CORAL = SERIES_FILL.lost;
 
 const subtitleOf = (h: Html.H<typeof Message.Type>, text: string) =>
   text === '' ? '' : h.p.class(css(blockChrome.subtitle)).children(text);
-
-/** The range picker; Custom names a window the brush made, so picking it changes nothing. */
-const rangePicker = (
-  h: Html.H<typeof Message.Type>,
-  label: string,
-  options: ReturnType<typeof blockRevenueExplorerView>['rangeOptions'],
-  value: string,
-) =>
-  BlockRangePicker(h, {
-    key: 'revenue-explorer-range',
-    label,
-    options,
-    value,
-    onChange: (picked) =>
-      picked === 'custom' ? Message.Ignored() : Message.PickedRange({ months: Number(picked) }),
-  });
 
 const Control = Html.component(blockRevenueExplorerSpec).make({
   ...blockRevenueExplorerState,
