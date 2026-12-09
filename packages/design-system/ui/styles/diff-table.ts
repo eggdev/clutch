@@ -81,4 +81,6 @@ export const diffTable = stylex.create({
 /** Native overrides read by the style generator: a row is a 44pt target. @public */
 export const diffTableNative = {
   row: { minHeight: space[11], alignItems: 'center' },
+  /** The sign column keeps one fixed width in the header and every row, so the columns line up. */
+  sign: { width: space[10], flexGrow: 0, flexShrink: 0, flexBasis: 'auto' },
 } as const;

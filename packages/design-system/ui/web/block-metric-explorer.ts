@@ -1,24 +1,22 @@
-import {
-  METRIC_BLUE,
-  METRIC_RANGES,
-  clamp,
-  fmtMonthDay,
-  fmtSignedPct,
-  metricChartPaths,
-} from '@repo/design-system/ui/block-metric-explorer-data';
+import { fill } from '@repo/design-system/ui/block-analytics';
+import { clamp, metricChartPaths } from '@repo/design-system/ui/block-metric-explorer-data';
 import type { BlockMetricExplorerOptions } from '@repo/design-system/ui/block-metric-explorer-options';
 import {
   BlockMetricExplorerMessage as Message,
+  blockMetricExplorerEmit,
+  blockMetricExplorerProps,
   blockMetricExplorerSpec,
   blockMetricExplorerState,
   blockMetricExplorerView,
 } from '@repo/design-system/ui/block-metric-explorer-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
+import { StatusBody } from '@repo/design-system/ui/web/internal/block-analytics';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { metricExplorerTrack } from '@repo/design-system/ui/web/internal/block-metric-explorer-mount';
 import { renderMetricExplorerAside } from '@repo/design-system/ui/web/internal/block-metric-explorer-parts';
 import { blockMetricExplorerWeb as web } from '@repo/design-system/ui/web/internal/block-metric-explorer.stylex';
 import * as stylex from '@stylexjs/stylex';
+import type { View } from 'effect/ui';
 import { Html } from 'effect/ui/html';
 
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
@@ -65,17 +63,46 @@ function pillPicker(
     );
 }
 
-const METRIC_LIST_OPTIONS = [
-  { value: 'bookings', label: 'Bookings' },
-  { value: 'patients', label: 'New patients' },
-  { value: 'noshows', label: 'No-shows' },
-  { value: 'rate', label: 'No-show rate' },
-] as const;
+type H = Html.H<typeof Message.Type>;
+
+const subtitleOf = (h: H, subtitle: string) =>
+  subtitle === '' ? '' : h.p.class(css(blockChrome.subtitle)).children(subtitle);
+
+/** The card while the weeks load, fail or have none. */
+function statusCard(
+  h: H,
+  p: typeof blockMetricExplorerSpec.props.Type,
+  v: ReturnType<typeof blockMetricExplorerView>,
+  header: View.Content<typeof Message.Type, never>,
+  titleId: string,
+) {
+  return h.section
+    .class(css(blockChrome.card), p.className)
+    .attr('aria-labelledby', titleId)
+    .attr('aria-busy', p.status === 'loading' ? 'true' : 'false')
+    .children(
+      header,
+      StatusBody(h, {
+        status: p.status,
+        errorMessage: p.errorMessage,
+        retry: p.canRetry ? Message.Retried() : undefined,
+        empty: p.empty,
+        isEmpty: v.isEmpty,
+        labels: v.labels,
+        rows: 6,
+        ready: () => h.div.key('none'),
+      }),
+    );
+}
 
 const Control = Html.component(blockMetricExplorerSpec).make({
   ...blockMetricExplorerState,
   view: (h, model) => {
+    const p = h.props;
+    const v = blockMetricExplorerView(p, model);
+    const titleId = h.id('metric-explorer-title');
     const {
+      labels: words,
       count,
       metric,
       window,
@@ -88,14 +115,11 @@ const Control = Html.component(blockMetricExplorerSpec).make({
       pinValue,
       shown,
       shownValue,
-      diff,
-      good,
       pct,
       hasHover,
-    } = blockMetricExplorerView(model);
+    } = v;
 
     const { stroke, xOf, yOf } = metricChartPaths(window, fit.min, fit.max, 100, 100);
-    const pinDate = pin === null ? undefined : dates[pin];
     const shownDate = dates[shown];
     const hoverIdx = hasHover ? shown : null;
     const hoverX = hoverIdx === null ? 0 : xOf(hoverIdx);
@@ -106,9 +130,9 @@ const Control = Html.component(blockMetricExplorerSpec).make({
     const endY = yOf(window[last] ?? 0);
 
     const describeDiff = (value: number, base: number) =>
-      metric.showPct
-        ? `${metric.diff(value - base)} (${fmtSignedPct(pct)})`
-        : metric.diff(value - base);
+      metric.kind === 'count'
+        ? `${v.diffText(value - base)} (${v.signedPct(pct)})`
+        : v.diffText(value - base);
 
     const onChartKey = (key: string) => {
       let msg: typeof Message.Type | undefined;
@@ -128,28 +152,30 @@ const Control = Html.component(blockMetricExplorerSpec).make({
       return msg;
     };
 
-    return h.section
-      .class(css(blockChrome.card))
-      .attr('aria-labelledby', 'metric-explorer-title')
-      .children(
-        h.div.class(css(blockChrome.header)).children(
-          h.div
-            .class(css(blockChrome.headerLead))
-            .children(
-              h.h2
-                .attr('id', 'metric-explorer-title')
-                .class(css(blockChrome.title))
-                .children('Compare two weeks'),
-              h.p.class(css(blockChrome.subtitle)).children('Fernhill clinics, updated Oct 31'),
-            ),
-          pillPicker(h, 'Range', METRIC_RANGES, model.range, (range) =>
-            Message.PickedRange({ range }),
-          ),
+    const header = h.div.class(css(blockChrome.header)).children(
+      h.div
+        .class(css(blockChrome.headerLead))
+        .children(
+          h.h2.attr('id', titleId).class(css(blockChrome.title)).children(p.title),
+          subtitleOf(h, p.subtitle),
         ),
+      pillPicker(h, words.range, v.rangeOptions, model.range, (range) =>
+        Message.PickedRange({ range }),
+      ),
+    );
+    if (p.status !== 'ready' || v.isEmpty) {
+      return statusCard(h, p, v, header, titleId);
+    }
+
+    return h.section
+      .class(css(blockChrome.card), p.className)
+      .attr('aria-labelledby', titleId)
+      .children(
+        header,
         h.div
           .class(css(web.pickerRow))
           .children(
-            pillPicker(h, 'Metric', METRIC_LIST_OPTIONS, model.metric, (id) =>
+            pillPicker(h, words.metric, v.metricOptions, metric.id, (id) =>
               Message.PickedMetric({ metric: id }),
             ),
           ),
@@ -167,17 +193,14 @@ const Control = Html.component(blockMetricExplorerSpec).make({
                       .key(`y${i}`)
                       .class(css(web.yLabel))
                       .style({ top: `${pctTop}%` })
-                      .children(metric.format(t));
+                      .children(v.format(t));
                   }),
                 ),
               h.div
                 .class(css(web.plotArea))
                 .attr('tabindex', '0')
                 .attr('role', 'application')
-                .attr(
-                  'aria-label',
-                  `${metric.title}. Arrow keys read each week, Enter pins the week, Escape clears the pin.`,
-                )
+                .attr('aria-label', fill(words.chartHelp, { title: metric.title }))
                 .on('keydown', ({ key }) => onChartKey(key))
                 .onMount(metricExplorerTrack({ count }))
                 .children(
@@ -205,7 +228,7 @@ const Control = Html.component(blockMetricExplorerSpec).make({
                       h.path.attrs({
                         d: stroke,
                         fill: 'none',
-                        stroke: METRIC_BLUE,
+                        stroke: 'var(--data-1-fill)',
                         'stroke-width': '1.75',
                         'vector-effect': 'non-scaling-stroke',
                       }),
@@ -250,14 +273,14 @@ const Control = Html.component(blockMetricExplorerSpec).make({
                             cx: String(endX),
                             cy: String(endY),
                             r: '3.5',
-                            fill: METRIC_BLUE,
+                            fill: 'var(--data-1-fill)',
                             'vector-effect': 'non-scaling-stroke',
                           })
                         : h.circle.key('hover-dot').attrs({
                             cx: String(hoverX),
                             cy: String(hoverY),
                             r: '4',
-                            fill: METRIC_BLUE,
+                            fill: 'var(--data-1-fill)',
                             stroke: 'var(--surface)',
                             'stroke-width': '1.5',
                             'vector-effect': 'non-scaling-stroke',
@@ -272,12 +295,12 @@ const Control = Html.component(blockMetricExplorerSpec).make({
                         } else if (hoverX > 75) {
                           tipTransform = 'translate(calc(-100% - 8px), 8px)';
                         }
-                        let footText = 'Click to pin this week';
+                        let footText = words.clickToPin;
                         if (pin !== null) {
                           footText =
                             hoverIdx === pin
-                              ? 'This is the pinned week'
-                              : `${describeDiff(shownValue, pinValue ?? 0)} from the pinned week`;
+                              ? words.thisIsPinned
+                              : `${describeDiff(shownValue, pinValue ?? 0)} ${words.fromPinned}`;
                         }
                         return h.div
                           .key('tip')
@@ -287,21 +310,14 @@ const Control = Html.component(blockMetricExplorerSpec).make({
                             transform: tipTransform,
                           })
                           .children(
-                            h.p
-                              .class(css(web.tipTitle))
-                              .children(shownDate ? `Week of ${fmtMonthDay(shownDate)}` : ''),
+                            h.p.class(css(web.tipTitle)).children(v.weekOf(shownDate)),
                             h.div
                               .class(css(web.tipRow))
                               .children(
                                 h.span
                                   .class(css(web.tipRowLead))
-                                  .children(
-                                    h.span
-                                      .class(css(web.tipSwatch))
-                                      .style({ background: METRIC_BLUE }),
-                                    metric.label,
-                                  ),
-                                h.span.children(metric.format(shownValue)),
+                                  .children(h.span.class(css(web.tipSwatch)), metric.label),
+                                h.span.children(v.format(shownValue)),
                               ),
                             pinValue === null
                               ? ''
@@ -314,9 +330,9 @@ const Control = Html.component(blockMetricExplorerSpec).make({
                                         h.span
                                           .class(css(web.tipSwatch))
                                           .style({ background: 'var(--fg)' }),
-                                        'Pinned',
+                                        words.pinned,
                                       ),
-                                    h.span.children(metric.format(pinValue)),
+                                    h.span.children(v.format(pinValue)),
                                   ),
                             h.p.class(css(web.tipFoot)).children(footText),
                           );
@@ -326,34 +342,26 @@ const Control = Html.component(blockMetricExplorerSpec).make({
                 .class(css(web.xAxis))
                 .attr('aria-hidden', 'true')
                 .children(
-                  h.span.children(dates[0] ? fmtMonthDay(dates[0]) : ''),
-                  h.span.children(dates[mid] ? fmtMonthDay(dates[mid]) : ''),
-                  h.span.children(dates[last] ? fmtMonthDay(dates[last]) : ''),
+                  h.span.children(dates[0] ? v.fmtMonthDay(dates[0]) : ''),
+                  h.span.children(dates[mid] ? v.fmtMonthDay(dates[mid]) : ''),
+                  h.span.children(dates[last] ? v.fmtMonthDay(dates[last]) : ''),
                 ),
             ),
           ),
-          renderMetricExplorerAside(h, {
-            metric,
-            pin,
-            pinValue,
-            pinDate,
-            shown,
-            shownValue,
-            shownDate,
-            last,
-            diff,
-            good,
-            pct,
-            hasHover,
-          }),
+          renderMetricExplorerAside(h, v),
         ),
       );
   },
 });
 
-export function BlockMetricExplorer<M>(h: Html.H<M>, options: BlockMetricExplorerOptions = {}) {
+/**
+ * Weekly metrics on a line chart. Pin a week, then hover or arrow to any
+ * other week to read how far the metric moved from it.
+ */
+export function BlockMetricExplorer<M>(h: Html.H<M>, options: BlockMetricExplorerOptions<M>) {
   return Control(h, {
-    key: options.key,
-    props: options.className === undefined ? {} : { className: options.className },
+    ...(options.key === undefined ? {} : { key: options.key }),
+    props: blockMetricExplorerProps(options),
+    onEmit: blockMetricExplorerEmit(options),
   });
 }

@@ -1,11 +1,40 @@
+import { terrainOptions } from '@repo/application/ui/gallery-activity-terrain';
+import {
+  LoadIntent,
+  loadInitial,
+  loadSimulator,
+  loadStatus,
+} from '@repo/application/ui/gallery-analytics';
 import { BlockActivityTerrain } from '@repo/design-system/ui/web/block-activity-terrain';
-import type { Html } from 'effect/ui/html';
+import { Html } from 'effect/ui/html';
 
-import { blockFrame } from '@/src/gallery-block-frame-core';
+import { blockStates } from '@/src/gallery-block-states';
 
+const activity = loadSimulator('GalleryBlockActivityTerrain');
+
+/** The activity failed to load; Retry loads it. */
+const Failing = Html.component(activity.spec).make({
+  ...activity.state,
+  view: (h, model) =>
+    BlockActivityTerrain(h, {
+      key: 'activity-terrain',
+      ...terrainOptions(model.data.status === 'ready'),
+      status: loadStatus(model.data.status),
+      errorMessage: 'Could not load the activity. Try again.',
+      onRetry: () => activity.ask(LoadIntent.Retried()),
+    }),
+});
+
+/** The terrain with a sample week, then its loading, error and empty states. */
 export function galleryBlockActivityTerrain<M>(h: Html.H<M>) {
   return {
     'block-activity-terrain': () =>
-      blockFrame(h).children(BlockActivityTerrain(h, { key: 'activity-terrain' })),
+      blockStates(
+        h,
+        BlockActivityTerrain(h, { key: 'activity-terrain', ...terrainOptions() }),
+        BlockActivityTerrain(h, { key: 'loading', ...terrainOptions(false), status: 'loading' }),
+        Failing(h, { key: 'error', props: loadInitial('activity', 'error') }),
+        BlockActivityTerrain(h, { key: 'empty', ...terrainOptions(false) }),
+      ),
   };
 }

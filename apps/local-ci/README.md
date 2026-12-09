@@ -9,7 +9,8 @@ use GitHub Actions, and a watched repository needs no change.
 Every `poll_seconds`, the service lists the open pull requests of each watched
 repository. It runs a pull request only when the head branch is in the watched
 repository and the author is in `authors`. A fork never runs. For each new head
-commit, it runs each job in `checks`. The job definition is the one in
+commit, it runs each job in `checks`: for Clutch, `agent-review` and `validate`.
+The other checks run on the default branch after the merge; see [Push mode](#push-mode). The job definition is the one in
 `.github/workflows/` at that commit, and [act](https://github.com/nektos/act) runs it.
 The status `context` is the job name. A newer pull request head cancels the jobs of the older one, running or waiting; a waiting job leaves the queue without taking a slot.
 A run on a default-branch commit or for a `local-ci test` request is never cancelled; see [Push mode](#push-mode).
@@ -45,7 +46,7 @@ defaults: { cpus: 4, memory: 12g, timeout_minutes: 60 }
 action_overrides: { actions/upload-artifact: ea165f8d65b6e75b540449e92b4886f43607fa02 }
 repos:
   eggdev/clutch:
-    checks: [validate, journeys, secrets, commits, sast]
+    checks: [agent-review, validate]
     main: { checks: [validate, journeys, secrets, commits, sast] }
     authors: [eggdev, 'eggdev-clutch-bot[bot]']
     limits: { journeys: { cpus: 6 } }
@@ -125,9 +126,9 @@ Run the installed binary with the repository name:
 ~/.local/share/local-ci/local-ci add <owner>/<repo>
 ```
 
-The command adds validate, journeys, secrets, commits, sast and the host
-agent-review to PR and default-branch checks, with the current `gh` user as
-the author allowlist. It creates empty `.env` and `.op-token` files with mode
+The command adds the host agent-review and validate to PR checks, and
+validate, journeys, secrets, commits and sast to default-branch checks, with
+the current `gh` user as the author allowlist. It creates empty `.env` and `.op-token` files with mode
 600 if missing, prints the block and the service-restart command, and never
 writes credentials or restarts the service. An existing repository block is
 printed without changing any files. Extend the author list and optional

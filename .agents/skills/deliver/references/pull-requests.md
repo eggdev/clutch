@@ -258,8 +258,8 @@ PR, and each change to its checks or reviews starts the next round. Elsewhere,
 
 | Command                                 | When to use it                                                                                                              |
 | --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `bun run pr status <number> [--json]`   | Before each decision. It shows the required checks, the agent review's blocking count, the dry-run verdict, the review decision and the mergeable state at the head commit. A PR that a rule still blocks, such as one waiting on a code-owner review, is not ready. |
-| `bun run pr wait <number> [--timeout 30m]` | After a push. It waits until no check is pending and GitHub shows the commit that the checkout has, then prints the status. It exits 0 when the PR is ready, 1 when it is not, and 2 at the timeout. |
+| `bun run pr status <number> [--json]`   | Before each decision. It shows the required checks, the agent review's blocking count, the dry-run verdict, the review decision and the mergeable state at the head commit. A PR that a rule still blocks, such as one waiting on a code-owner review, is not ready. A check that is not required, such as one that runs on `main` after the merge, shows under `Not required` and holds nothing. |
+| `bun run pr wait <number> [--timeout 30m]` | After a push. It waits until no required check and no agent review is pending and GitHub shows the commit that the checkout has, then prints the status. It reads the full status at the start and at the end, and one GraphQL query in between: first after a minute, then twice as long each time, up to 5 minutes. It exits 0 when the PR is ready, 1 when it is not, and 2 at the timeout. |
 | `bun run pr failures <number>`          | When a check failed. It reads each failed check's local CI log, `~/.local/state/local-ci/logs/<owner>__<repo>/<sha>/<check>.log`, and prints the failed step and the output of every failed Nx task, without ANSI codes. It marks an observed task, which does not fail validate. On a machine that does not run local CI, it says that the log is not there. |
 | `bun run pr findings <number> [--check]` | After the checks finish, and after each new review. It lists every agent review finding from every head, and which ones the `## Review disposition` comment answers. See [answer each finding](#answer-each-finding). |
 | `bun run pr babysit <number>`           | At the start of each babysit round. It prints the round's plan for each PR of the stack, from the bottom up: each open thread, each unanswered comment, each failed check, and the sync that the branch needs. It keeps each plan in the git directory. |
@@ -475,11 +475,13 @@ does, and prints the released version, or that nothing was pending. Then it
 runs `deploy()` of `tools/deploy.ts` on the tip of the default branch, not
 the merge commit, so it never rolls back the release commit or a newer merge.
 It does nothing when `clutch.yaml` names no `deploy:`. Each runs even when the other failed.
-Then it prints local CI's latest status of each required check on `main`,
-which local CI's push mode posts. It does not wait for them. When
-`main` turns red, revert the PR with `bun run pr revert <number>`, as
+Then it prints local CI's latest status of each check of `main`: the required
+checks and `sprig.main_checks`, which local CI's push mode posts. It does not
+wait for them. `journeys`, `secrets`, `commits` and `sast` run there, after the
+merge, not on the PR. Under Sprig, the promoter reverts the change that turns
+`main` red. Without Sprig, revert the PR with `bun run pr revert <number>`, as
 [rollback](../../../../docs/contributing/operations/rollback.md#revert-a-merged-pull-request)
-says.
+says. While a check of `main` is red, the judge merges nothing but a revert.
 
 The exit code of `merge` says what comes next:
 

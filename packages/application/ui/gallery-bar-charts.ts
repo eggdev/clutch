@@ -123,11 +123,11 @@ const barExamples: Record<BarExampleName, BarExample> = {
   },
 };
 
-/** The states page's caller: Retry answers the error with the data. */
-const BarStatesMessage = UiSchema.TaggedEnum({ Retried: {} });
+/** The states page's caller: Retry answers the error with the data, and the empty chart's action widens the range. */
+const BarStatesMessage = UiSchema.TaggedEnum({ Retried: {}, Widened: {} });
 export const barStatesSpec = {
   name: 'GalleryBarStates',
-  model: Schema.Struct({ retried: Schema.Boolean }),
+  model: Schema.Struct({ retried: Schema.Boolean, widened: Schema.Boolean }),
   message: BarStatesMessage,
 } as const;
 
@@ -149,7 +149,14 @@ export const barStateExamples = (model: typeof barStatesSpec.model.Type) => [
     errorMessage: 'The visitor counts did not load. Try again.',
     onRetry: BarStatesMessage.Retried(),
   },
-  { ...months, key: 'empty', title: 'Visitors - Empty', series: [desktop], data: [] },
+  {
+    ...months,
+    key: 'empty',
+    title: 'Visitors - Empty',
+    series: [desktop],
+    data: model.widened ? months.data : [],
+    emptyAction: { label: 'Show all months', onPress: BarStatesMessage.Widened() },
+  },
 ];
 
 const activities = {

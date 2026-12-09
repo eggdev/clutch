@@ -1,6 +1,7 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
-import { DAYS, figures, hourLabel } from '@repo/design-system/ui/block-activity-terrain-data';
+import { activityFigures, activityOpenHours } from '@repo/design-system/fixtures/activity-terrain';
+import { figureStats } from '@repo/design-system/ui/block-activity-terrain-data';
 import { terrainScene, TERRAIN_VIEW } from '@repo/design-system/ui/block-terrain-scene';
 import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
@@ -63,8 +64,11 @@ const outlines = (play: Parameters<typeof paths>[0]) =>
   );
 
 const BOX = { width: 320, height: 360 };
+const counts = activityFigures[0]?.counts ?? [];
 const front = terrainScene({
-  figure: figures.bookings,
+  counts,
+  max: figureStats(counts).max,
+  open: activityOpenHours,
   view: TERRAIN_VIEW,
   flat: 0,
   cell: '',
@@ -76,8 +80,15 @@ const aim = {
   x: ((top[0]?.[0] ?? 0) + (top[2]?.[0] ?? 0)) / 2,
   y: ((top[0]?.[1] ?? 0) + (top[2]?.[1] ?? 0)) / 2,
 };
-const value = front === undefined ? 0 : (figures.bookings.grid[front.day]?.[front.hour] ?? 0);
-const named = `${DAYS[front?.day ?? 0]}, ${hourLabel(front?.hour ?? 0)}: ${value} bookings.`;
+const value = front === undefined ? 0 : (counts[front.day]?.[front.hour] ?? 0);
+const day = new Intl.DateTimeFormat('en-GB', { weekday: 'long' }).format(
+  new Date(2024, 0, 1 + (front?.day ?? 0)),
+);
+const hour = String(front?.hour ?? 0).padStart(2, '0');
+const named = `${day}, ${hour}:00: ${value} bookings.`;
+/** The live block's control, the first of the frames on the page. */
+const firstOf = (locator: Locator.Locator) =>
+  Locator.make(`first ${locator.description}`, (root) => locator.all(root).slice(0, 1));
 
 test('native terrain draws SVG, taps a column, turns, zooms and switches figure', async () => {
   await Effect.runPromise(
@@ -123,13 +134,13 @@ test('native terrain draws SVG, taps a column, turns, zooms and switches figure'
       yield* TestHost.settle;
       expect(String(paths(play)[0]?.props?.['d'])).not.toBe(turned);
 
-      yield* play.fire(labelled('Messages'), 'press');
+      yield* play.fire(firstOf(labelled('Messages')), 'press');
       expect(play.root.text()).toContain('Showing the whole week of messages.');
       expect(play.root.text()).toContain('5.7%');
-      expect(labelled('Down 5.7%')).toBeDefined();
+      expect(play.root.all(labelled('Down 5.7%')).length).toBe(1);
 
       // Flat, the map shows the same columns without turning.
-      yield* play.fire(labelled('Heatmap'), 'press');
+      yield* play.fire(firstOf(labelled('Heatmap')), 'press');
       expect(paths(play).length).toBeGreaterThan(50);
     }).pipe(
       Effect.scoped,
@@ -150,6 +161,25 @@ test('native terrain exposes zoom as an accessibility adjustment', async () => {
       yield* TestClock.adjust('1000 millis');
       yield* TestHost.settle;
       expect(String(paths(play)[0]?.props?.['d'])).not.toBe(before);
+    }).pipe(
+      Effect.scoped,
+      Effect.provide(Layer.mergeAll(TestHost.layer(), TestClock.layer(), TestDevice.layer('ios'))),
+    ),
+  );
+});
+
+test('native terrain shows loading, an error that retries and an empty state', async () => {
+  await Effect.runPromise(
+    Effect.gen(function* () {
+      const play = yield* Play.make(Root, {});
+      expect(play.root.all(labelled('Loading')).length).toBe(1);
+      expect(play.root.text()).toContain('Could not load the activity. Try again.');
+      expect(play.root.text()).toContain('No activity yet');
+
+      yield* play.fire(labelled('Retry'), 'press');
+      yield* TestClock.adjust('700 millis');
+      yield* TestHost.settle;
+      expect(play.root.all(labelled('Bookings by day and hour')).length).toBe(2);
     }).pipe(
       Effect.scoped,
       Effect.provide(Layer.mergeAll(TestHost.layer(), TestClock.layer(), TestDevice.layer('ios'))),

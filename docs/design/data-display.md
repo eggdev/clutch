@@ -125,6 +125,14 @@ Badge(h, { variant: 'red', className: 'size-2' });
 - Never use `IxPagination` or `IxLoadMore`, which are gallery studies.
 - `RecordsTable` is a company grid with search, a strength filter and selection, which the caller owns. See [tables](./tables.md#recordstable).
 
+## Charts
+
+`BarChart`, `LineChart` and `AreaChart` draw the caller's rows: `data`, `xKey` and `series`, where each series names a field, a label and a `data-N` token. Formatters and `locale` print the numbers. The caller owns the hover through `hoveredIndex`, the picked series through `activeSeries` and the period through `range`.
+
+- `status: 'loading'` draws skeleton bars. `status: 'error'` shows `errorMessage`, or a default that names the next step, with Retry when `onRetry` is passed.
+- No rows show the required `emptyMessage` in `EmptyState`. `emptyAction`, a `label` and an `onPress`, adds one secondary button for the next step, such as "Show all months".
+- A screen reader hears a summary and reads the rows as a table.
+
 ## Other data parts
 
 - **StatCard:** `label`, `value` (a number prints in `locale`), `change` with `trend` `up`, `down` or `neutral` (spoken through `labels`), `description` and `icon`. `status` `loading` holds the value's place. `error` shows `errorMessage`, or a default that names the next step, with Retry when `onRetry` is passed. Its value sets `tabular-nums`.
