@@ -1,9 +1,10 @@
+import type { IconShape } from '@repo/design-system/ui/options';
 import { sidebarNavIcons } from '@repo/design-system/ui/sidebar-nav-icons';
 import type { SidebarNavOptions } from '@repo/design-system/ui/sidebar-nav-options';
 import {
-  sidebarNavItems,
+  sidebarNavBindings,
+  sidebarNavCurrent,
   sidebarNavMessage,
-  sidebarNavSections,
   sidebarNavSpec,
   sidebarNavState,
 } from '@repo/design-system/ui/sidebar-nav-state';
@@ -17,62 +18,70 @@ import { Html } from 'effect/ui/html';
 const Control = Html.component(sidebarNavSpec).make({
   ...sidebarNavState,
   view: (h, model) => {
-    const { workspace, detail, className } = h.props;
-    const { active, hovered, query, badge } = model;
-    const glyph = (icon: keyof typeof sidebarNavIcons, size: number, strokeWidth: number) =>
-      Icon(h, { icon: sidebarNavIcons[icon], size, strokeWidth });
-    return h.div.class(stylex.props(s.root).className, className).children(
-      h.button
-        .attrs({ type: 'button' })
-        .class(stylex.props(s.workspace).className)
-        .children(
-          h.span.class(stylex.props(s.avatar).className).children(workspace.charAt(0)),
-          h.span
-            .class(stylex.props(s.workspaceText).className)
-            .children(
-              h.span.class(stylex.props(s.workspaceName).className).children(workspace),
-              h.span.class(stylex.props(s.workspaceDetail).className).children(detail),
-            ),
-          h.span.class(stylex.props(s.glyph).className).children(glyph('chevrons', 12, 2)),
-        ),
-      h.label.class(stylex.props(s.search).className).children(
-        h.span.class(stylex.props(s.glyph).className).children(glyph('search', 12, 2)),
-        h.input
-          .value(query)
-          .on('input', ({ value }) => sidebarNavMessage.Typed({ query: value }))
-          .attrs({ placeholder: 'Quick search', 'aria-label': 'Quick search' })
-          .class(stylex.props(s.searchInput).className),
-        h.kbd.class(stylex.props(s.kbd).className).children('/'),
-      ),
-      h.button
-        .attrs({ type: 'button' })
-        .on('click', sidebarNavMessage.AddedTask())
-        .class(stylex.props(s.action).className)
-        .children(
-          h.span.class(stylex.props(s.actionLabel).className).children('New task'),
-          h.span.class(stylex.props(s.actionPlus).className).children(glyph('plus', 9, 3)),
-        ),
-      h.div
-        .class(stylex.props(s.list).className)
-        .on('pointerleave', sidebarNavMessage.Hovered({ key: null }))
-        .onMount(sidebarNavPill({ target: hovered ?? active }))
-        .children(
-          h.span
-            .attrs({ 'aria-hidden': 'true' })
-            .class(stylex.props(sidebarNavMotion.pill).className),
-          sidebarNavSections.map((section) =>
-            h.div
-              .key(section)
-              .class(stylex.props(s.section).className)
+    const { workspace, detail, className, sections, searchLabel, navLabel, actionLabel } = h.props;
+    const { hovered } = model;
+    const { active, query } = sidebarNavCurrent(h.props, model);
+    const glyph = (icon: ReadonlyArray<IconShape>, size: number, strokeWidth: number) =>
+      Icon(h, { icon, size, strokeWidth });
+    return h.nav
+      .attr('aria-label', navLabel)
+      .class(stylex.props(s.root).className, className)
+      .children(
+        h.button
+          .attrs({ type: 'button' })
+          .on('click', sidebarNavMessage.PressedWorkspace())
+          .class(stylex.props(s.workspace).className)
+          .children(
+            h.span.class(stylex.props(s.avatar).className).children(workspace.charAt(0)),
+            h.span
+              .class(stylex.props(s.workspaceText).className)
               .children(
-                h.div.class(stylex.props(s.sectionLabel).className).children(section),
-                h.div.class(stylex.props(s.items).className).children(
-                  sidebarNavItems
-                    .filter((item) => item.section === section)
-                    .map((item) => {
+                h.span.class(stylex.props(s.workspaceName).className).children(workspace),
+                detail && h.span.class(stylex.props(s.workspaceDetail).className).children(detail),
+              ),
+            h.span
+              .class(stylex.props(s.glyph).className)
+              .children(glyph(sidebarNavIcons.chevrons, 12, 2)),
+          ),
+        h.label.class(stylex.props(s.search).className).children(
+          h.span
+            .class(stylex.props(s.glyph).className)
+            .children(glyph(sidebarNavIcons.search, 12, 2)),
+          h.input
+            .value(query)
+            .on('input', ({ value }) => sidebarNavMessage.Typed({ query: value }))
+            .attrs({ type: 'search', placeholder: searchLabel, 'aria-label': searchLabel })
+            .class(stylex.props(s.searchInput).className),
+        ),
+        actionLabel !== undefined &&
+          h.button
+            .attrs({ type: 'button' })
+            .on('click', sidebarNavMessage.PressedAction())
+            .class(stylex.props(s.action).className)
+            .children(
+              h.span.class(stylex.props(s.actionLabel).className).children(actionLabel),
+              h.span
+                .class(stylex.props(s.actionPlus).className)
+                .children(glyph(sidebarNavIcons.plus, 9, 3)),
+            ),
+        h.div
+          .class(stylex.props(s.list).className)
+          .on('pointerleave', sidebarNavMessage.Hovered({ key: null }))
+          .onMount(sidebarNavPill({ target: hovered ?? active }))
+          .children(
+            h.span
+              .attrs({ 'aria-hidden': 'true' })
+              .class(stylex.props(sidebarNavMotion.pill).className),
+            sections.map((section) =>
+              h.div
+                .key(section.label)
+                .class(stylex.props(s.section).className)
+                .children(
+                  h.div.class(stylex.props(s.sectionLabel).className).children(section.label),
+                  h.div.class(stylex.props(s.items).className).children(
+                    section.items.map((item) => {
                       const current = item.key === active;
-                      return h.button
-                        .key(item.key)
+                      const button = h.button
                         .attrs({
                           type: 'button',
                           'data-nav-key': item.key,
@@ -82,7 +91,7 @@ const Control = Html.component(sidebarNavSpec).make({
                         .on('focus', sidebarNavMessage.Hovered({ key: item.key }))
                         .on('blur', sidebarNavMessage.Hovered({ key: null }))
                         .on('click', sidebarNavMessage.Chose({ key: item.key }))
-                        .class(stylex.props(s.item).className)
+                        .class(stylex.props(s.item, s.entryButton).className)
                         .children(
                           h.span
                             .class(
@@ -91,7 +100,7 @@ const Control = Html.component(sidebarNavSpec).make({
                                 current ? s.itemGlyphActive : s.itemGlyphIdle,
                               ).className,
                             )
-                            .children(glyph(item.key, 13, 1.8)),
+                            .children(glyph(item.icon, 13, 1.8)),
                           h.span
                             .class(
                               stylex.props(
@@ -100,9 +109,10 @@ const Control = Html.component(sidebarNavSpec).make({
                               ).className,
                             )
                             .children(item.label),
-                          item.count
-                            ? h.span
-                                .key(`badge-${badge}`)
+                          item.count === undefined
+                            ? null
+                            : h.span
+                                .key(`badge-${item.count}`)
                                 .class(
                                   stylex.props(
                                     s.badge,
@@ -110,35 +120,51 @@ const Control = Html.component(sidebarNavSpec).make({
                                     sidebarNavMotion.pop,
                                   ).className,
                                 )
-                                .children(String(badge))
-                            : null,
-                          item.plus
-                            ? h.span
+                                .children(new Intl.NumberFormat().format(item.count)),
+                        );
+                      return h.div
+                        .key(item.key)
+                        .class(stylex.props(s.entry).className)
+                        .children(
+                          button,
+                          item.addLabel === undefined
+                            ? null
+                            : h.button
+                                .attrs({ type: 'button', 'aria-label': item.addLabel })
+                                .on('click', sidebarNavMessage.Added({ key: item.key }))
+                                .on('pointerenter', sidebarNavMessage.Hovered({ key: item.key }))
                                 .class(
                                   stylex.props(
                                     s.plus,
+                                    s.add,
                                     (current || hovered === item.key) && s.plusShown,
                                   ).className,
                                 )
-                                .children(glyph('plus', 10, 2.5))
-                            : null,
+                                .children(glyph(sidebarNavIcons.plus, 10, 2.5)),
                         );
                     }),
+                  ),
                 ),
-              ),
+            ),
           ),
-        ),
-    );
+      );
   },
 });
 
-export function SidebarNav<M>(h: Html.H<M>, options: SidebarNavOptions = {}) {
-  return Control(h, {
-    key: options.key,
-    props: {
-      workspace: options.workspace ?? 'Creamery Ops',
-      detail: options.detail ?? 'Production Workspace',
-      className: options.className,
-    },
-  });
+/**
+ * A compact app navigation: the workspace switcher, a quick search, one
+ * primary action and the sections of destinations, with a pill that follows
+ * the pointer.
+ *
+ * ```ts
+ * SidebarNav(h, {
+ *   workspace: { name: 'Creamery Ops', detail: 'Production workspace' },
+ *   sections: model.sections,
+ *   active: model.route,
+ *   onNavigate: (key) => Message.Went({ key }),
+ * });
+ * ```
+ */
+export function SidebarNav<M>(h: Html.H<M>, options: SidebarNavOptions<M>) {
+  return Control(h, sidebarNavBindings(options));
 }

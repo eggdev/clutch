@@ -17,9 +17,10 @@ import {
   SidebarItem,
   SidebarTitle,
 } from '@repo/design-system/ui/native/sidebar';
-import { SidebarNav } from '@repo/design-system/ui/native/sidebar-nav';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
+
+import { SidebarNavSample } from '@/src/gallery-sidebar-nav';
 
 /** The sidebar is 240 points wide and its toggle sits beside it, wrapping below on a narrow screen. */
 const layout = {
@@ -73,6 +74,6 @@ const Demo = Native.component({ ...sidebarGallerySpec, reads: nativeThemeReads }
 export function gallerySidebar<M>(h: ThemedH<M>) {
   return {
     sidebar: () => Demo(h, { key: 'gallery-sidebar' }),
-    'sidebar-nav': () => SidebarNav(h),
+    'sidebar-nav': () => SidebarNavSample(h, {}),
   };
 }

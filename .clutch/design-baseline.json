@@ -3968,9 +3968,6 @@
     "packages/design-system/ui/web/shimmering-text.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/shimmering-text.meta.ts": 1 }
     },
-    "packages/design-system/ui/web/sidebar-nav.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/sidebar-nav.meta.ts": 1 }
-    },
     "packages/design-system/ui/web/sidebar.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/sidebar.meta.ts": 1 }
     },

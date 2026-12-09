@@ -17,10 +17,11 @@ import {
   SidebarItem,
   SidebarTitle,
 } from '@repo/design-system/ui/web/sidebar';
-import { SidebarNav } from '@repo/design-system/ui/web/sidebar-nav';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 import { ChevronLeft, ChevronRight } from 'lucide';
+
+import { SidebarNavSample } from '@/src/gallery-sidebar-nav';
 
 const layout = stylex.create({
   demo: { display: 'flex', alignItems: 'flex-start', gap: 24, height: 420 },
@@ -68,6 +69,7 @@ const Demo = Html.component(sidebarGallerySpec).make({
 export function gallerySidebar<M>(h: Html.H<M>) {
   return {
     sidebar: () => Demo(h, { key: 'gallery-sidebar' }),
-    'sidebar-nav': () => h.div.class(stylex.props(layout.nav).className).children(SidebarNav(h)),
+    'sidebar-nav': () =>
+      h.div.class(stylex.props(layout.nav).className).children(SidebarNavSample(h, {})),
   };
 }
