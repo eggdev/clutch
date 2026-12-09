@@ -1,12 +1,5 @@
-import {
-  METRIC_BLUE,
-  METRIC_GOOD_INK,
-  METRIC_WARN_INK,
-  fmtMonthDay,
-  fmtSignedPct,
-} from '@repo/design-system/ui/block-metric-explorer-data';
-import type { ExplorerMetric } from '@repo/design-system/ui/block-metric-explorer-data';
 import { BlockMetricExplorerMessage as Message } from '@repo/design-system/ui/block-metric-explorer-state';
+import type { blockMetricExplorerView } from '@repo/design-system/ui/block-metric-explorer-state';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { blockMetricExplorerWeb as web } from '@repo/design-system/ui/web/internal/block-metric-explorer.stylex';
 import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
@@ -18,46 +11,16 @@ const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undef
 
 type H = Html.H<typeof Message.Type>;
 
-export function renderMetricExplorerAside(
-  h: H,
-  args: {
-    readonly metric: ExplorerMetric;
-    readonly pin: number | null;
-    readonly pinValue: number | null;
-    readonly pinDate: Date | undefined;
-    readonly shown: number;
-    readonly shownValue: number;
-    readonly shownDate: Date | undefined;
-    readonly last: number;
-    readonly diff: number | null;
-    readonly good: boolean;
-    readonly pct: number;
-    readonly hasHover: boolean;
-  },
-) {
-  const {
-    metric,
-    pin,
-    pinValue,
-    pinDate,
-    shown,
-    shownValue,
-    shownDate,
-    last,
-    diff,
-    good,
-    pct,
-    hasHover,
-  } = args;
-
-  let diffColor = good ? METRIC_GOOD_INK : METRIC_WARN_INK;
-  if (shown === pin) {
-    diffColor = 'var(--fg-muted)';
-  }
+/** The pinned week, the week shown and the difference between them. */
+export function renderMetricExplorerAside(h: H, v: ReturnType<typeof blockMetricExplorerView>) {
+  const { labels: words, metric, pin, pinValue, shown, shownValue, last, diff, pct } = v;
+  const pinDate = pin === null ? undefined : v.dates[pin];
+  const shownDate = v.dates[shown];
+  const diffTone = { good: web.good, bad: web.bad, even: web.even }[v.tone];
 
   return h.aside
     .class(css(web.aside))
-    .attr('aria-label', 'Selected weeks')
+    .attr('aria-label', words.selected)
     .children(
       h.div
         .key('pinned')
@@ -67,28 +30,22 @@ export function renderMetricExplorerAside(
             .class(css(web.statLabel))
             .children(
               h.span.key('diamond').attr('aria-hidden', 'true').class(css(web.diamond)),
-              'Pinned',
+              words.pinned,
             ),
           pinValue === null
-            ? h.p.key('none').class(css(web.statMuted)).children('None')
+            ? h.p.key('none').class(css(web.statMuted)).children(words.none)
             : h.p
                 .key('value')
                 .class(css(web.statValue))
                 .children(
                   RollingNumber(h, {
                     key: 'metric-explorer-pinned',
-                    text: metric.format(pinValue),
+                    text: v.format(pinValue),
                   }),
                 ),
           pinValue === null || pinDate === undefined
-            ? h.p
-                .key('hint')
-                .class(css(blockChromeWeb.srOnly))
-                .children('Click a week on the chart, or press Enter on it, to pin it.')
-            : h.p
-                .key('when')
-                .class(css(web.statSub))
-                .children(`Week of ${fmtMonthDay(pinDate)}`),
+            ? h.p.key('hint').class(css(blockChromeWeb.srOnly)).children(words.pinHint)
+            : h.p.key('when').class(css(web.statSub)).children(v.weekOf(pinDate)),
           pinValue === null
             ? ''
             : h.button
@@ -96,7 +53,7 @@ export function renderMetricExplorerAside(
                 .attr('type', 'button')
                 .class(css(web.clearBtn, blockChromeWeb.interactive, blockChromeWeb.hoverInk))
                 .on('click', Message.Unpinned())
-                .children('Clear pin'),
+                .children(words.clearPin),
         ),
       h.div
         .key('this-week')
@@ -105,57 +62,42 @@ export function renderMetricExplorerAside(
           h.p
             .class(css(web.statLabel))
             .children(
-              h.span
-                .key('dot')
-                .attr('aria-hidden', 'true')
-                .class(css(web.dot))
-                .style({ background: METRIC_BLUE }),
-              hasHover && shown !== last ? 'Hovered week' : 'This week',
+              h.span.key('dot').attr('aria-hidden', 'true').class(css(web.dot)),
+              v.hasHover && shown !== last ? words.hoveredWeek : words.thisWeek,
               shown === last
-                ? h.span.key('latest').class(css(blockChromeWeb.srOnly)).children(', the latest')
+                ? h.span.key('latest').class(css(blockChromeWeb.srOnly)).children(words.latest)
                 : '',
             ),
           h.p.class(css(web.statValue)).children(
             RollingNumber(h, {
               key: 'metric-explorer-shown',
-              text: metric.format(shownValue),
+              text: v.format(shownValue),
             }),
           ),
-          h.p
-            .class(css(web.statSub))
-            .children(shownDate ? `Week of ${fmtMonthDay(shownDate)}` : ''),
+          h.p.class(css(web.statSub)).children(v.weekOf(shownDate)),
         ),
       h.div
         .key('difference')
         .class(css(web.statLast))
         .children(
-          h.p.class(css(web.statLabel)).children('Difference'),
+          h.p.class(css(web.statLabel)).children(words.difference),
           diff === null
-            ? h.p.key('none').class(css(web.statMuted)).children('None')
+            ? h.p.key('none').class(css(web.statMuted)).children(words.none)
             : h.p
                 .key('value')
-                .class(css(web.statValue))
-                .style({
-                  color: diffColor,
-                })
+                .class(css(web.statValue, diffTone))
                 .children(
-                  RollingNumber(h, {
-                    key: 'metric-explorer-diff',
-                    text: metric.diff(diff),
-                  }),
-                  metric.showPct && pinValue !== null
-                    ? h.span.key('pct').class(css(web.pctInline)).children(fmtSignedPct(pct))
+                  RollingNumber(h, { key: 'metric-explorer-diff', text: v.diffText(diff) }),
+                  metric.kind === 'count' && pinValue !== null
+                    ? h.span.key('pct').class(css(web.pctInline)).children(v.signedPct(pct))
                     : '',
                 ),
           diff === null
-            ? h.p
-                .key('hint')
-                .class(css(blockChromeWeb.srOnly))
-                .children('Pin a week to see how far the figure moved from it.')
+            ? h.p.key('hint').class(css(blockChromeWeb.srOnly)).children(words.differenceHint)
             : h.p
                 .key('note')
                 .class(css(web.statSub))
-                .children(shown === pin ? 'The pinned week itself' : 'from the pinned week'),
+                .children(shown === pin ? words.pinnedItself : words.fromPinned),
         ),
     );
 }
