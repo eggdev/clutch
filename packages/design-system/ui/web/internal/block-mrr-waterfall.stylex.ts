@@ -1,4 +1,4 @@
-import { color, font, leading, size, space, weight } from '@repo/design-system/ui/tokens.stylex';
+import { color, font, size, space, weight } from '@repo/design-system/ui/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
 
 const text14 = 'calc(var(--spacing) * 3.5)';
@@ -16,6 +16,9 @@ const geometry = {
   tipLeft: 'calc(var(--spacing) * 28)',
   tipWidth: 'calc(var(--spacing) * 52.5)',
   accountName: 'calc(var(--spacing) * 29.5)',
+  /** The gap between the chart and the accounts, and the tooltip's row height, as drawn. */
+  chartGap: 'calc(var(--spacing) * 9.25)',
+  tipRow: 'calc(var(--spacing) * 4.5)',
 } as const;
 
 export const blockMrrWaterfallWeb = stylex.create({
@@ -93,7 +96,7 @@ export const blockMrrWaterfallWeb = stylex.create({
   mainGrid: {
     display: 'grid',
     gridTemplateColumns: `${geometry.chart} 1fr`,
-    columnGap: space[9],
+    columnGap: geometry.chartGap,
     paddingInline: space[5],
     paddingTop: space[5],
     paddingBottom: space[6],
@@ -221,7 +224,7 @@ export const blockMrrWaterfallWeb = stylex.create({
     gap: space[3],
     fontFamily: font.sans,
     fontSize: text12,
-    lineHeight: leading.label,
+    lineHeight: geometry.tipRow,
   },
   tipLabel: {
     color: color.fgMuted,
