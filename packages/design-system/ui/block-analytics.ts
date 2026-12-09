@@ -31,7 +31,7 @@ export type BlockStatusLabels = {
 export const blockStatusLabels: BlockStatusLabels = {
   retry: 'Retry',
   loading: 'Loading',
-  error: 'These figures did not load.',
+  error: 'These figures did not load. Try again.',
 };
 
 /** The state props every analytics block takes, as its spec holds them. */
