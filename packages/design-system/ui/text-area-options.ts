@@ -2,7 +2,7 @@
  * A multi-line text field: a visible label, the box, and a note under it for
  * the description or the error, with a character count when it has a limit.
  */
-export type TextAreaOptions<M> = {
+export type TextAreaFieldOptions<M> = {
   /** The visible label above the box, and the box's accessible name. */
   readonly label: string;
   readonly value: string;

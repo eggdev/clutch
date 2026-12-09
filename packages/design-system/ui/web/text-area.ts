@@ -1,5 +1,5 @@
+import type { TextAreaOptions } from '@repo/design-system/ui/options';
 import { textAreaCount } from '@repo/design-system/ui/text-area-options';
-import type { TextAreaOptions } from '@repo/design-system/ui/text-area-options';
 import { Field } from '@repo/design-system/ui/web/field';
 import { Textarea } from '@repo/design-system/ui/web/textarea';
 import type { Html } from 'effect/ui/html';

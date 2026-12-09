@@ -1,8 +1,8 @@
 import { Field } from '@repo/design-system/ui/native/field';
 import { Textarea } from '@repo/design-system/ui/native/textarea';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
+import type { TextAreaOptions } from '@repo/design-system/ui/options';
 import { textAreaCount } from '@repo/design-system/ui/text-area-options';
-import type { TextAreaOptions } from '@repo/design-system/ui/text-area-options';
 
 /**
  * A multi-line text field inside `Field`: a visible label, the box, and the
