@@ -364,7 +364,7 @@ mise exec -- bun run clutch worktree prune --dry-run
 - Run it from the main checkout or from a task checkout. Both use the main
   checkout's settings.
 - The commands call a backend interface (`worktree/backend.ts`). Git is the
-  only backend. Sprig is a possible later one (`.clutch/issues/CL-901.md`).
+  only backend.
 
 ## Friction
 
