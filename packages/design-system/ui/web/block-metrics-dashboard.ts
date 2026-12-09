@@ -1,5 +1,6 @@
 import { withLabels } from '@repo/design-system/ui/block-analytics';
 import { csvHref } from '@repo/design-system/ui/block-metrics-dashboard-data';
+import type { MetricWindow } from '@repo/design-system/ui/block-metrics-dashboard-data';
 import { metricsDashboardLabels } from '@repo/design-system/ui/block-metrics-dashboard-options';
 import type { BlockMetricsDashboardOptions } from '@repo/design-system/ui/block-metrics-dashboard-options';
 import type { DashboardView } from '@repo/design-system/ui/block-metrics-dashboard-state';
@@ -10,6 +11,7 @@ import {
   blockMetricsDashboardSpec,
   blockMetricsDashboardState,
   blockMetricsDashboardView,
+  deltaOf,
 } from '@repo/design-system/ui/block-metrics-dashboard-state';
 import { blockAnalytics as analytics } from '@repo/design-system/ui/styles/block-analytics';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
@@ -38,15 +40,18 @@ const Control = Html.component(blockMetricsDashboardSpec).make({
     const view = blockMetricsDashboardView(p, model);
     const labels = view?.labels ?? withLabels(metricsDashboardLabels, p.labels);
     const titleId = h.id('metrics-dashboard-title');
-    const deltaBadge = (v: DashboardView, pct: number, goodDir: 'up' | 'down') => {
-      const up = pct >= 0;
+    const deltaBadge = (v: DashboardView, win: MetricWindow, goodDir: 'up' | 'down') => {
+      const { neutral, up, text } = deltaOf(win, labels, v.pct);
+      if (neutral) {
+        return h.span.class(css(web.deltaRow, web.deltaNeutral)).children(text);
+      }
       const isGood = goodDir === (up ? 'up' : 'down');
       return h.span
         .class(css(web.deltaRow, blockChromeWeb.tabular, isGood ? web.deltaGood : web.deltaBad))
         .children(
           Icon(h, { icon: up ? ArrowUp : ArrowDown, size: 12 }),
           h.span.class(css(blockChromeWeb.srOnly)).children(up ? labels.up : labels.down),
-          v.pct(Math.abs(pct)),
+          text,
         );
     };
 
@@ -112,7 +117,7 @@ const Control = Html.component(blockMetricsDashboardSpec).make({
                           }),
                           m.unit === '' ? undefined : h.span.children(m.unit),
                         ),
-                        deltaBadge(v, win.pct, m.good),
+                        deltaBadge(v, win, m.good),
                       ),
                     h.span
                       .key('spark')

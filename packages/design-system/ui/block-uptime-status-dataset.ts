@@ -43,6 +43,18 @@ export function uptimeDataOf(props: UptimeDataInput) {
     day: 'numeric',
   });
   const clock = new Intl.DateTimeFormat(props.locale, { hour: '2-digit', minute: '2-digit' });
+  const dayAndClock = new Intl.DateTimeFormat(props.locale, {
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+  const uptime = new Intl.NumberFormat(props.locale, {
+    style: 'percent',
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+  const int = count(props.locale);
   const first = dateOf(props.start);
   const dayDate = (day: number) =>
     new Date(first.getFullYear(), first.getMonth(), first.getDate() + day);
@@ -60,7 +72,9 @@ export function uptimeDataOf(props: UptimeDataInput) {
     days,
     points: props.responseTimes.length,
     placed,
-    count: count(props.locale),
+    count: int,
+    /** An uptime share, such as `99.89%`, in the locale's own percent form. */
+    uptimeText: (pct: number) => uptime.format(pct / 100),
     monthDay: (d: Date) => monthDay.format(d),
     longDay: (d: Date) => longDay.format(d),
     /** A time of day, `HH:MM`, in the locale's clock, as the chart's times are. */
@@ -78,11 +92,11 @@ export function uptimeDataOf(props: UptimeDataInput) {
         return { clock: '', long: '' };
       }
       const at = dateOf(iso);
-      return { clock: clock.format(at), long: `${monthDay.format(at)}, ${clock.format(at)}` };
+      return { clock: clock.format(at), long: dayAndClock.format(at) };
     },
     incidentDateText: (inc: PlacedIncident) =>
       inc.day === days - 1 ? labels.today : monthDay.format(dayDate(inc.day)),
-    minutes: (n: number) => fill(labels.minutesShort, { minutes: String(n) }),
+    minutes: (n: number) => fill(labels.minutesShort, { minutes: int(n) }),
   };
 }
 export type UptimeData = ReturnType<typeof uptimeDataOf>;

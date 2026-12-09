@@ -176,11 +176,10 @@ const Control = Html.component(blockUptimeStatusSpec).make({
                 .key('uptime')
                 .class(css(web.uptimeVal))
                 .children(
-                  RollingNumber(h, { key: `uptime-${i}`, text: uptimeOf(i).toFixed(2) }),
-                  h.span.attr('aria-hidden', 'true').children('%'),
+                  RollingNumber(h, { key: `uptime-${i}`, text: d.uptimeText(uptimeOf(i)) }),
                   h.span
                     .class(css(blockChromeWeb.srOnly))
-                    .children(fill(labels.uptimeOver, { days: String(d.days) })),
+                    .children(` ${fill(labels.uptimeOver, { days: d.count(d.days) })}`),
                 ),
             ),
           strip(i),

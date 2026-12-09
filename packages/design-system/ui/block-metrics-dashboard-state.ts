@@ -7,8 +7,12 @@ import {
   withLabels,
 } from '@repo/design-system/ui/block-analytics';
 import { clamp, windowOf } from '@repo/design-system/ui/block-metrics-dashboard-data';
+import type { MetricWindow } from '@repo/design-system/ui/block-metrics-dashboard-data';
 import { metricsDashboardLabels } from '@repo/design-system/ui/block-metrics-dashboard-options';
-import type { BlockMetricsDashboardOptions } from '@repo/design-system/ui/block-metrics-dashboard-options';
+import type {
+  BlockMetricsDashboardLabels,
+  BlockMetricsDashboardOptions,
+} from '@repo/design-system/ui/block-metrics-dashboard-options';
 import { Schema } from 'effect';
 import { Component, UiSchema } from 'effect/ui';
 
@@ -171,6 +175,27 @@ export const blockMetricsDashboardEmit = <M>(options: BlockMetricsDashboardOptio
   MetricChanged: ({ id }: { id: string }) => options.onMetricChange?.(id),
   RetryAsked: () => options.onRetry?.(),
 });
+
+/**
+ * A tile's change in words: New with no period before, No change or from 0
+ * when that period summed to zero, else its share. Neutral ones take no
+ * arrow and no trend color.
+ */
+export const deltaOf = (
+  win: MetricWindow,
+  words: BlockMetricsDashboardLabels,
+  pct: (n: number) => string,
+): { readonly neutral: boolean; readonly up: boolean; readonly text: string } => {
+  if (!win.comparable) {
+    return { neutral: true, up: true, text: words.noBefore };
+  }
+  if (win.fromZero) {
+    return win.total === 0
+      ? { neutral: true, up: true, text: words.noChange }
+      : { neutral: false, up: win.total > 0, text: words.fromZero };
+  }
+  return { neutral: false, up: win.pct >= 0, text: pct(Math.abs(win.pct)) };
+};
 
 /** Derived view model for `BlockMetricsDashboard`, shared by web and native. Null when there is no figure, or the picked one has no days. */
 export function blockMetricsDashboardView(props: Props, model: Model) {

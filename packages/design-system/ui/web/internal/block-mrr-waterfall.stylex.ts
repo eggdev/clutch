@@ -1,8 +1,25 @@
-import { color, font, space, weight } from '@repo/design-system/ui/tokens.stylex';
+import { color, font, size, space, weight } from '@repo/design-system/ui/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
 
 const text14 = 'calc(var(--spacing) * 3.5)';
 const text12 = 'calc(var(--spacing) * 3)';
+
+/**
+ * The bridge's drawing, not spacing: the chart column, the label column and
+ * the bar track are fixed so each bar, its label and the axis under it stay
+ * on one grid. A role would not fit; they change only with the drawing.
+ */
+const geometry = {
+  chart: 'calc(var(--spacing) * 138.75)',
+  labels: 'calc(var(--spacing) * 26)',
+  track: 'calc(var(--spacing) * 94)',
+  tipLeft: 'calc(var(--spacing) * 28)',
+  tipWidth: 'calc(var(--spacing) * 52.5)',
+  accountName: 'calc(var(--spacing) * 29.5)',
+  /** The gap between the chart and the accounts, and the tooltip's row height, as drawn. */
+  chartGap: 'calc(var(--spacing) * 9.25)',
+  tipRow: 'calc(var(--spacing) * 4.5)',
+} as const;
 
 export const blockMrrWaterfallWeb = stylex.create({
   toneTotal: { backgroundColor: color.fgMuted },
@@ -78,8 +95,8 @@ export const blockMrrWaterfallWeb = stylex.create({
   },
   mainGrid: {
     display: 'grid',
-    gridTemplateColumns: 'calc(var(--spacing) * 138.75) 1fr',
-    columnGap: 'calc(var(--spacing) * 9.25)',
+    gridTemplateColumns: `${geometry.chart} 1fr`,
+    columnGap: geometry.chartGap,
     paddingInline: space[5],
     paddingTop: space[5],
     paddingBottom: space[6],
@@ -100,14 +117,14 @@ export const blockMrrWaterfallWeb = stylex.create({
     position: 'absolute',
     top: 0,
     bottom: 0,
-    left: 'calc(var(--spacing) * 26)',
-    width: 'calc(var(--spacing) * 94)',
+    left: geometry.labels,
+    width: geometry.track,
   },
   gridLine: {
     position: 'absolute',
     top: 0,
     bottom: 0,
-    width: 'calc(var(--spacing) * 0.25)',
+    width: size.hairline,
     backgroundColor: color.line,
     opacity: 0.5,
   },
@@ -116,7 +133,7 @@ export const blockMrrWaterfallWeb = stylex.create({
   },
   connector: {
     position: 'absolute',
-    width: 'calc(var(--spacing) * 0.25)',
+    width: size.hairline,
     borderWidth: 0,
     borderLeftWidth: 1,
     borderStyle: 'dotted',
@@ -127,7 +144,7 @@ export const blockMrrWaterfallWeb = stylex.create({
     display: 'grid',
     height: 'calc(var(--spacing) * 11)',
     width: '100%',
-    gridTemplateColumns: 'calc(var(--spacing) * 26) calc(var(--spacing) * 94) 1fr',
+    gridTemplateColumns: `${geometry.labels} ${geometry.track} 1fr`,
     alignItems: 'center',
     textAlign: 'left',
   },
@@ -181,9 +198,9 @@ export const blockMrrWaterfallWeb = stylex.create({
   tip: {
     pointerEvents: 'none',
     position: 'absolute',
-    left: 'calc(var(--spacing) * 28)',
+    left: geometry.tipLeft,
     zIndex: 20,
-    minWidth: 'calc(var(--spacing) * 52.5)',
+    minWidth: geometry.tipWidth,
     borderRadius: 'calc(var(--spacing) * 2)',
     borderWidth: 1,
     borderStyle: 'solid',
@@ -207,7 +224,7 @@ export const blockMrrWaterfallWeb = stylex.create({
     gap: space[3],
     fontFamily: font.sans,
     fontSize: text12,
-    lineHeight: 'calc(var(--spacing) * 4.5)',
+    lineHeight: geometry.tipRow,
   },
   tipLabel: {
     color: color.fgMuted,
@@ -230,9 +247,9 @@ export const blockMrrWaterfallWeb = stylex.create({
   },
   axis: {
     position: 'relative',
-    marginLeft: 'calc(var(--spacing) * 26)',
+    marginLeft: geometry.labels,
     height: space[5],
-    width: 'calc(var(--spacing) * 94)',
+    width: geometry.track,
     fontFamily: font.sans,
     fontSize: text12,
     lineHeight: 'calc(var(--spacing) * 3)',
@@ -258,7 +275,7 @@ export const blockMrrWaterfallWeb = stylex.create({
   accountRow: {
     display: 'grid',
     height: space[9],
-    gridTemplateColumns: 'calc(var(--spacing) * 29.5) 1fr auto',
+    gridTemplateColumns: `${geometry.accountName} 1fr auto`,
     alignItems: 'center',
     columnGap: space[2],
     borderWidth: 0,

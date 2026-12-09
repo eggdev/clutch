@@ -15,7 +15,7 @@ export type DashboardMetric = {
   /** Each day of the range, as an ISO date such as `2026-10-31`. */
   readonly dates: ReadonlyArray<string>;
   readonly current: ReadonlyArray<number>;
-  /** A value per day of the period before, as long as the range. */
+  /** A value per day of the period before, as long as the range; empty in the figure's first period. */
   readonly before: ReadonlyArray<number>;
 };
 
@@ -34,6 +34,15 @@ export type BlockMetricsDashboardLabels = BlockStatusLabels & {
   readonly figure: string;
   readonly download: string;
   readonly up: string;
+  /**
+   * A tile with no period before: the caller passed an empty `before`, which
+   * means the figure's first period.
+   */
+  readonly noBefore: string;
+  /** A tile whose period before summed to zero: the change has no share. */
+  readonly fromZero: string;
+  /** A tile at zero now and before. */
+  readonly noChange: string;
   readonly down: string;
   readonly vs: string;
   readonly compare: string;
@@ -48,6 +57,9 @@ export const metricsDashboardLabels: BlockMetricsDashboardLabels = {
   figure: 'Figure',
   download: 'Download data',
   up: 'Up',
+  noBefore: 'New',
+  fromZero: 'from 0',
+  noChange: 'No change',
   down: 'Down',
   vs: 'vs',
   compare: 'Compare with the {days} days before',

@@ -5,10 +5,21 @@ const text12 = 'calc(var(--spacing) * 3)';
 const text14 = 'calc(var(--spacing) * 3.5)';
 const text24 = 'calc(var(--spacing) * 6)';
 
+/**
+ * The scatter's drawing, not spacing: the plot is as tall as the SVG's
+ * viewBox, so its axis labels sit on the gridlines; the side column holds the
+ * readout at one width. A role would not fit; they change only with the drawing.
+ */
+const geometry = {
+  side: 'calc(var(--spacing) * 72)',
+  plot: 'calc(var(--spacing) * 95.5)',
+  playButton: 'calc(var(--spacing) * 24)',
+} as const;
+
 export const blockConnectedScatterWeb = stylex.create({
   body: {
     display: 'grid',
-    gridTemplateColumns: '1fr calc(var(--spacing) * 72)',
+    gridTemplateColumns: `1fr ${geometry.side}`,
   },
   chartCol: {
     minWidth: 0,
@@ -28,7 +39,7 @@ export const blockConnectedScatterWeb = stylex.create({
   yAxis: {
     position: 'relative',
     width: space[8],
-    height: 'calc(var(--spacing) * 95.5)',
+    height: geometry.plot,
     flexShrink: 0,
     fontFamily: font.sans,
     fontSize: text12,
@@ -45,7 +56,7 @@ export const blockConnectedScatterWeb = stylex.create({
     position: 'relative',
     minWidth: 0,
     flex: '1 1 0%',
-    height: 'calc(var(--spacing) * 95.5)',
+    height: geometry.plot,
   },
   gridLine: {
     position: 'absolute',
@@ -148,7 +159,7 @@ export const blockConnectedScatterWeb = stylex.create({
     gap: space[4],
   },
   playBtn: {
-    width: 'calc(var(--spacing) * 24)',
+    width: geometry.playButton,
     flexShrink: 0,
   },
   scrubber: {
