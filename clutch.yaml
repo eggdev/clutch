@@ -169,7 +169,7 @@ pr_size:
       max: 8000
       reason: Owner asked to merge every open PR at once, 2026-12-09; integration chunk 3 of 5 (CL-1985).
     - repository: eggdev/clutch
-      pr: 525
+      pr: 526
       max: 7500
       reason: Owner asked to merge every open PR at once, 2026-12-09; integration chunk 4 of 5 (CL-1986).
     - repository: eggdev/clutch
