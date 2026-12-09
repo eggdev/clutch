@@ -154,7 +154,7 @@ async function ship(context: Context, target: Judged, tip: string) {
       }
     } catch (error) {
       context.log(
-        `The release failed: ${reason(error)} To release by hand, run \`bun run release\`.`,
+        `The release failed: ${reason(error)}. To release by hand, run \`bun run release\`.`,
       );
     }
   }
