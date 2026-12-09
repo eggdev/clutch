@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.17.1 (2026-12-09)
+
+### Fixes and maintenance
+
+- refactor(design-system): promote ix-kanban to the kanban component
+
 ## 2.17.0 (2026-12-09)
 
 ### Features
