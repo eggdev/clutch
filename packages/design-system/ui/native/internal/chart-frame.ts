@@ -1,0 +1,209 @@
+import { Pressable } from '@effect/ui-native/kit';
+import type { CartesianChartOptions } from '@repo/design-system/ui/cartesian-chart-options';
+import { dataRole } from '@repo/design-system/ui/cartesian-state';
+import type { ChartFrame } from '@repo/design-system/ui/chart-frame';
+import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import { Alert } from '@repo/design-system/ui/native/alert';
+import { Button } from '@repo/design-system/ui/native/button';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@repo/design-system/ui/native/card';
+import { EmptyState } from '@repo/design-system/ui/native/empty-state';
+import { Icon } from '@repo/design-system/ui/native/icon';
+import { Skeleton } from '@repo/design-system/ui/native/skeleton';
+import type { ThemedH } from '@repo/design-system/ui/native/theme';
+import type { View } from 'effect/ui';
+import { TrendingDown, TrendingUp, TriangleAlert } from 'lucide';
+
+type Theme<M> = ThemedH<M>['reads']['theme'];
+
+/** A role of theme.css, such as `data-1-fill` or `fg-muted`, as the palette color. */
+export function themeRole<M>(t: Theme<M>, role: string): string {
+  const key = role.replaceAll(/-([a-z\d])/gu, (_, c: string) => c.toUpperCase());
+  const value: unknown = Reflect.get(t, key);
+  return typeof value === 'string' ? value : t.fg;
+}
+
+export function chartLabel<M>(h: ThemedH<M>, text: string, color: string, size = 12) {
+  return h.text
+    .style({ fontFamily: nativeMetrics.fontFamily, fontSize: size, lineHeight: size + 4, color })
+    .children(text);
+}
+
+/** The plot box: 16:9, or the caller's fixed height. */
+export function plotBox<M>(h: ThemedH<M>, height: number | undefined) {
+  return h.view.style({
+    width: '100%',
+    ...(height === undefined ? { aspectRatio: 16 / 9 } : { height }),
+  });
+}
+
+const BONES = [0.55, 0.8, 0.4, 0.95, 0.65, 0.75];
+
+function body<M, R>(
+  h: ThemedH<M>,
+  options: CartesianChartOptions<M>,
+  frame: ChartFrame<M>,
+  plot: () => Exclude<View.Content<M, R>, View.Text>,
+) {
+  const t = h.reads.theme;
+  switch (frame.state) {
+    case 'loading': {
+      return plotBox(h, options.height)
+        .prop('accessible', true)
+        .prop('accessibilityLabel', frame.labels.loading)
+        .prop('accessibilityState', { busy: true })
+        .style({ flexDirection: 'row', alignItems: 'flex-end', gap: 12, paddingHorizontal: 8 })
+        .children(
+          BONES.map((part, i) =>
+            Skeleton(h)
+              .key(String(i))
+              .style({ flexGrow: 1, flexBasis: 0, height: `${part * 100}%` }),
+          ),
+        );
+    }
+    case 'error': {
+      return plotBox(h, options.height)
+        .style({ alignItems: 'center', justifyContent: 'center', gap: 12 })
+        .children(
+          Alert(h, { variant: 'destructive', icon: TriangleAlert, title: frame.errorText }),
+          options.onRetry !== undefined &&
+            Button(h, { label: frame.labels.retry, onPress: options.onRetry }),
+        );
+    }
+    case 'empty': {
+      return plotBox(h, options.height)
+        .style({ alignItems: 'center', justifyContent: 'center' })
+        .children(EmptyState(h, { title: options.emptyMessage }));
+    }
+    default: {
+      return h.view.children(
+        plot(),
+        frame.legend.length > 0 &&
+          h.view
+            .style({
+              flexDirection: 'row',
+              flexWrap: 'wrap',
+              justifyContent: 'center',
+              gap: 16,
+              paddingTop: 12,
+            })
+            .children(
+              frame.legend.map((s) =>
+                h.view
+                  .key(s.key)
+                  .style({ flexDirection: 'row', alignItems: 'center', gap: 4 })
+                  .children(
+                    h.view.style({
+                      width: 8,
+                      height: 8,
+                      borderRadius: 2,
+                      backgroundColor: themeRole(t, dataRole(s.token)),
+                    }),
+                    chartLabel(h, s.label, t.fgMuted),
+                  ),
+              ),
+            ),
+      );
+    }
+  }
+}
+
+/** The data table a screen reader reads in place of the plot. */
+export function tableText<M>(frame: ChartFrame<M>) {
+  const [, ...series] = frame.table.head;
+  return frame.table.rows
+    .map(([category, ...values]) =>
+      [category, ...values.map((v, i) => `${series[i] ?? ''} ${v}`)].join(', '),
+    )
+    .join('; ');
+}
+
+function picker<M>(h: ThemedH<M>, frame: ChartFrame<M>) {
+  const t = h.reads.theme;
+  if (frame.picker.length === 0) {
+    return null;
+  }
+  return h.view.style({ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }).children(
+    frame.picker.map((choice) =>
+      Pressable(h, { onPress: choice.onPress })
+        .key(choice.key)
+        .prop('accessible', true)
+        .prop('accessibilityRole', 'button')
+        .prop('accessibilityLabel', `${choice.label} ${choice.total}`)
+        .prop('accessibilityState', { selected: choice.active })
+        .style({
+          flexGrow: 1,
+          flexBasis: 112,
+          minWidth: 0,
+          minHeight: 44,
+          gap: 4,
+          paddingHorizontal: 16,
+          paddingVertical: 8,
+          borderRadius: nativeMetrics.radiusControl,
+          borderWidth: 1,
+          borderColor: choice.active ? t.lineStrong : t.line,
+          backgroundColor: choice.active ? t.surfaceRaised : 'transparent',
+        })
+        .children(
+          chartLabel(h, choice.label, t.fgMuted).prop('numberOfLines', 1),
+          h.text
+            .style({
+              fontFamily: nativeMetrics.fontFamily,
+              fontSize: 20,
+              lineHeight: 28,
+              fontWeight: '600',
+              fontVariant: ['tabular-nums'],
+              color: t.fg,
+            })
+            .prop('numberOfLines', 1)
+            .children(choice.total),
+        ),
+    ),
+  );
+}
+
+/** A chart's card: title, picker, the plot or its state, and the footer note. */
+export function chartCard<M, R>(
+  h: ThemedH<M>,
+  options: CartesianChartOptions<M>,
+  frame: ChartFrame<M>,
+  plot: () => Exclude<View.Content<M, R>, View.Text>,
+) {
+  const t = h.reads.theme;
+  if (!frame.card) {
+    return h.view.style({ gap: 12 }).children(picker(h, frame), body(h, options, frame, plot));
+  }
+  const { footer } = options;
+  return Card(h)
+    .style({ width: '100%' })
+    .children(
+      CardHeader(h).children(
+        CardTitle(h).children(options.title),
+        options.description !== undefined && CardDescription(h).children(options.description),
+        picker(h, frame),
+      ),
+      CardContent(h).children(body(h, options, frame, plot)),
+      footer !== undefined &&
+        frame.state === 'ready' &&
+        CardFooter(h)
+          .style({ flexDirection: 'column', alignItems: 'flex-start', gap: 8 })
+          .children(
+            footer.trend !== undefined &&
+              h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 8 }).children(
+                chartLabel(h, footer.trend, t.fg, 14).style({ fontWeight: '500' }),
+                footer.trendDirection !== undefined &&
+                  Icon(h, {
+                    icon: footer.trendDirection === 'down' ? TrendingDown : TrendingUp,
+                    size: 16,
+                  }),
+              ),
+            footer.note !== undefined && chartLabel(h, footer.note, t.fgMuted, 14),
+          ),
+    );
+}
