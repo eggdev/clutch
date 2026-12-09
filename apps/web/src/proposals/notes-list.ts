@@ -42,9 +42,15 @@ const listStates: ReadonlyArray<FrameSpec> = [
   ['Loading', 'phone', 'loading'],
   ['Error', 'phone', 'error'],
 ];
+/** Today's loading state is the plain line "Loading notes…", which the design lint keeps out of any frame. */
+const todayStates: ReadonlyArray<FrameSpec> = [
+  ['Empty', 'phone', 'empty'],
+  ['Error', 'phone', 'error'],
+];
+const todayFrames: ReadonlyArray<TodayState> = ['list', 'empty', 'error'];
 const pick = <T extends string>(frame: string, ids: ReadonlyArray<T>, fallback: T): T =>
   ids.find((id) => id === frame) ?? fallback;
-const stateFrames: ReadonlyArray<State & TodayState> = ['list', 'empty', 'loading', 'error'];
+const stateFrames: ReadonlyArray<State> = ['list', 'empty', 'loading', 'error'];
 const composerFrames: ReadonlyArray<ComposerFrame> = [
   ...stateFrames,
   'cold',
@@ -81,8 +87,8 @@ const directions: ReadonlyArray<Direction> = [
         'Spaces are rows of Open buttons, every note is an open text field, and loading or failure replaces the screen with one line of text.',
       ],
     ],
-    rows: [both('list'), listStates],
-    render: (h, width, frame) => today(h, width, pick(frame, stateFrames, 'list')),
+    rows: [both('list'), todayStates],
+    render: (h, width, frame) => today(h, width, pick(frame, todayFrames, 'list')),
   },
   {
     id: 'a',

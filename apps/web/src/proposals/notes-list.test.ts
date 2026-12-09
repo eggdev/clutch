@@ -32,7 +32,7 @@ test('each direction shows both widths and every state it has', () =>
     Effect.gen(function* () {
       const play = yield* HtmlPlay.make(NotesListProposal, {});
       // Phone and desktop, then the states. A adds "Not joined", B an open note and browsing, C two levels.
-      const expected = { today: 5, a: 8, b: 12, c: 10 };
+      const expected = { today: 4, a: 8, b: 12, c: 10 };
       for (const [id, count] of Object.entries(expected)) {
         expect(play.root.all(figures(id))).toHaveLength(count);
       }

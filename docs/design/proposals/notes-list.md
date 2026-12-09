@@ -35,6 +35,7 @@ A member opens the notes screen to capture a note in a space, and to find it aga
 Today the spaces panel is a list of rows with "Open" buttons, which reads as a demo.
 Every note is an always-open text field, so the list looks like a form.
 Loading and failure replace the whole screen with one line of muted text.
+While the code loads, that line reads "Loading notes…". The design lint keeps plain-text loading out of any frame, so Today shows only the failure line. [CL-1017](../../../.clutch/issues/CL-1017.md) replaces it.
 
 ## Directions
 

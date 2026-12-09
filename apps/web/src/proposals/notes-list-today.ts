@@ -109,15 +109,19 @@ function noteRows(h: ProposalH) {
     );
 }
 
-/** Today's states: the list, an empty space, and the lazy screen's loading and failure fallbacks. */
-export type TodayState = 'list' | 'empty' | 'loading' | 'error';
+/**
+ * Today's states: the list, an empty space, and the lazy screen's failure
+ * fallback. Its loading fallback is the plain line "Loading notes…", which the
+ * design lint keeps out of any frame, so the record states it instead.
+ */
+export type TodayState = 'list' | 'empty' | 'error';
 
-/** The fallback that `features/notes/web/pages.ts` shows while the screen loads, or when it fails. */
-function fallback(h: ProposalH, failed: boolean) {
+/** The fallback that `features/notes/web/pages.ts` shows when the screen fails to load. */
+function fallback(h: ProposalH) {
   return h.div
     .attr('role', 'status')
     .class('p-6 text-label text-fg-muted')
-    .children(failed ? 'Could not load notes. Reload the app to try again.' : 'Loading notes…');
+    .children('Could not load notes. Reload the app to try again.');
 }
 
 function body(h: ProposalH, state: TodayState): Content {
@@ -130,8 +134,8 @@ function body(h: ProposalH, state: TodayState): Content {
 }
 
 export function today(h: ProposalH, width: Width, state: TodayState = 'list') {
-  if (state === 'loading' || state === 'error') {
-    return shell(h, width, 'Overview', fallback(h, state === 'error'));
+  if (state === 'error') {
+    return shell(h, width, 'Overview', fallback(h));
   }
   const count = state === 'list' ? notes.length : 0;
   const screen = Screen(h)
