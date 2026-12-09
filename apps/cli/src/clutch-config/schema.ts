@@ -76,6 +76,7 @@ const Input = Schema.Struct({
       land: optional(Schema.Literals(['off', 'low', 'medium'])),
       verified: optional(string.check(Schema.isPattern(/^[\w./-]+$/u))),
       check: optional(Schema.Array(text).check(Schema.isMinLength(1))),
+      main_checks: optional(Schema.Array(text).check(Schema.isMinLength(1))),
     }),
   ),
   autoRevert: optional(

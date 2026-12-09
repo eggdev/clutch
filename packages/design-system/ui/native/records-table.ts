@@ -137,13 +137,14 @@ export const RecordsTable = <M>(h: ThemedH<M>, options: RecordsTableOptions<M>) 
                 cell(row.website ?? labels.noLink),
               );
           }),
-          loading
-            ? null
-            : h.text.style({ ...text(s.cell), ...s.muted.text }).children(
-                fillLabel(rows.length === 1 ? labels.countOne : labels.count, {
+          // While loading the line keeps its place, so the table does not grow when rows arrive.
+          h.text.style({ ...text(s.cell), ...s.muted.text }).children(
+            loading
+              ? ''
+              : fillLabel(rows.length === 1 ? labels.countOne : labels.count, {
                   count: rows.length,
                 }),
-              ),
+          ),
         ),
     ),
   );

@@ -15,7 +15,7 @@ Rank 91 of the researched practices. About one in five of the leading repositori
 1. Pin gitleaks in `mise.toml`.
 2. Add `.gitleaks.toml` at the root. Extend the default rules.
 3. Run `gitleaks git --staged --redact --no-banner` in the `pre-commit` hook.
-4. Run gitleaks in CI on the commits of each pull request.
+4. Run gitleaks in CI on the commits of each push to the default branch, and name the check in `sprig.main_checks`.
 5. On GitHub, turn on secret scanning and push protection in the security settings of the repository.
 6. Set `secret_scanning` to `adopted` in `clutch.yaml`.
 

@@ -87,7 +87,12 @@ export const galleryRecordsComparison = <M>(h: Html.H<M>) => ({
       },
       {
         label: 'Error',
-        view: RecordsTable(h, { label: 'Companies', records: [], status: 'error' }),
+        view: RecordsTable(h, {
+          label: 'Companies',
+          records: [],
+          status: 'error',
+          labels: { error: 'Could not load companies. Check your connection.' },
+        }),
       },
     ]),
   'comparison-table': () =>

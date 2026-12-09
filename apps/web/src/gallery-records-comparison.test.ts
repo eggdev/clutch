@@ -45,7 +45,7 @@ test('web records and comparison tables render accessible features and tiers', (
         ).toBeUndefined();
         // The loading table waits for its rows before it counts them, and the error says why.
         expect(play.root.all(Locator.attr('aria-busy', 'true'))).toHaveLength(1);
-        expect(play.root.text()).toContain('The records could not load. Check your connection.');
+        expect(play.root.text()).toContain('Could not load companies. Check your connection.');
         expect(play.root.text()).not.toContain('0 records');
         expect(play.root.text()).toContain('Enterprise');
         expect(play.root.text()).toContain('Unlimited projects');

@@ -57,18 +57,20 @@ times a day, so a question that can wait goes into the next stop.
 
 ## Proof decides the rest
 
-Every PR runs the core journeys, whatever its risk tier. A cache change in an
-app can break sign-in as surely as a change to auth.
+Every change runs the core journeys on `main` after it merges, whatever its
+risk tier. A cache change in an app can break sign-in as surely as a change to
+auth. A red journey there makes the Sprig promoter revert the change, and
+nothing but a revert merges until `main` is green. See
+[delivery](../contributing/delivery.md#checks).
 
 A sensitive path in `.clutch/risk.yaml` can name its journeys under `journeys:`.
 When each one exists on the default branch, its path leaves the owner's hold and
 CODEOWNERS. Sensitive paths include auth, billing, roles and access, a migration
-that can lose data, and credentials. A change to a sensitive path merges when:
-
-1. each journey that its paths name passes on the PR head, on each platform
-   that the change reaches
-2. the PR weakens no journey or budget, and removes no screen or route, as
-   `tools/github/weaker-journeys.ts` compares them
+that can lose data, and credentials. A change to a sensitive path merges when
+the PR weakens no journey or budget, and removes no screen or route, as
+`tools/github/weaker-journeys.ts` compares them. After the merge, each journey
+that its paths name runs on `main`, on each platform that the change reaches.
+A red run reverts the change.
 
 A change reaches web when it touches the web app or anything it imports. It
 reaches native when it touches a native app, a native journey, `tools/native/`
@@ -87,8 +89,8 @@ that moves into `webOnly`. A new label in a `tap`, `fill` or `submit` step
 passes. A journey that moves to another form, such as
 from `*.pw.ts` to `*.journey.ts`, goes to the owner too. A
 PR that removes a screen or a route goes to the owner too. So a PR cannot weaken the proof or the gate
-that judges it. A path stays held for the owner until its journeys exist. The required
-`journeys` check proves them on each PR.
+that judges it. A path stays held for the owner until its journeys exist. The `journeys`
+check on `main` proves them after each merge.
 
 One base is no product: the starter of a new project. It is the root commit
 that `gh repo create --template` makes, with `KICKOFF.md` and no install

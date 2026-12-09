@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 
 import { isDocsOnly, stagedCommands } from '@tools/hooks/paths.mjs';
-import { parsePushedRefs, pushTargets } from '@tools/hooks/pre-push';
+import { parsePushedRefs, pushCommand } from '@tools/hooks/pre-push';
 
 test('docs-only covers Markdown, the docs folder and license texts, and nothing else', () => {
   expect(
@@ -44,10 +44,14 @@ test('pre-push reads one ref per line and ignores blank lines', () => {
   ]);
 });
 
-test('pre-push runs the fast checks on each push that changes a path, and the tests and journeys only when code changed', () => {
-  const code = ['test', 'lint-policy-test', 'checks', 'journeys'];
-  expect(pushTargets(['docs/a.md', 'README.md'])).toEqual(['checks']);
-  expect(pushTargets(['docs/a.md', 'tools/a.ts'])).toEqual(code);
-  expect(pushTargets(null)).toEqual(code);
-  expect(pushTargets([])).toEqual([]);
+test('pre-push runs validate --changed against the pushed base, never the journeys, and nothing for no change', () => {
+  const branch = { localSha: 'a'.repeat(40), remoteSha: 'b'.repeat(40) };
+  const deleted = { localSha: '0'.repeat(40), remoteSha: 'c'.repeat(40) };
+  const changed = [process.execPath, 'tools/validate.ts', '--changed'];
+  expect(pushCommand([branch], ['tools/a.ts'])).toEqual([...changed, '--base', 'b'.repeat(40)]);
+  expect(pushCommand([branch, deleted], null)).toEqual([...changed, '--base', 'b'.repeat(40)]);
+  // Two pushed branches compare with the default branch.
+  expect(pushCommand([branch, { ...branch, localSha: 'd'.repeat(40) }], ['a.md'])).toEqual(changed);
+  expect(pushCommand([deleted], [])).toEqual([]);
+  expect(pushCommand([branch], ['docs/a.md']).join(' ')).not.toContain('journeys');
 });
