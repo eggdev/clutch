@@ -106,7 +106,7 @@
   ],
   "exempt": {
     "tools/port-effect-styles.ts": "An author-invoked source converter. It runs outside validation and sets no repository rule.",
-    "AGENTS.md": "check-file-size measures the length of each AGENTS.md file, check-structure allows one in a package, and the doc checks read it as a doc. It sets no rule.",
+    "AGENTS.md": "check-file-size measures the length of each AGENTS.md file, check-structure allows one in a package and checks the links of the root one, and the doc checks read it as a doc. It sets no rule.",
     "docs/contributing/project-intent.md": "tools/check-scope.ts reads its user goals. It sets no rule. No guard holds this page yet: .clutch/risk.yaml puts it in the low tier with docs/**, so a change merges as any doc. CL-916 adds the guard that asks the owner before a change to a hard invariant.",
     "CLAUDE.md": "It holds one line that includes AGENTS.md. check-structure allows it in a package. It sets no rule.",
     "README.md": "check-structure allows it in a package, and the doc checks read it as a doc. It sets no rule.",
@@ -119,7 +119,7 @@
     "CHANGELOG.md": "Each release writes it from the changesets, and tools/release/changeset.ts reads it to add a section. It sets no rule.",
     ".data/dev-run.json": "tools/dev.ts writes the dev servers that a run started here, and reads it to stop them. Git ignores the folder, so no pull request holds it. It sets no rule.",
     "test-results/journeys/hunt.json": "The Playwright JSON report that tools/journeys/run.ts --hunt writes, and that tools/journeys/hunt.ts reads to count the first-run failures of each journey. Git ignores the folder, so no pull request holds it. It sets no rule.",
-    "docs/principles/index.md": "check-docs-claims reads its Held by column to check that each principle page has a row and that each name in a cell exists. The column describes checks, and it sets no rule.",
+    "docs/principles/index.md": "check-docs-claims reads its Held by column to check that each principle page has a row and that each name in a cell exists, and check-structure checks that it lists the product bar. The column describes checks, and it sets no rule.",
     "packages/design-system/ui/native-tokens.ts": "Generated palette values, checked against theme.css; defines no independent rule.",
     "packages/design-system/ui/options.ts": "Shared design-system component options contract checked by tools/check-design-system.ts; defines no guardrail rule.",
     ".clutch/design-system.json": "tools/check-design-system.ts generates it from the components and their metadata, and fails in CI when it differs. It sets no rule of its own: the metadata it copies is a guardrail.",
