@@ -94,11 +94,11 @@ test('host review detection needs the configured dispatch and blocking status im
   await using repo = await gitRepo({
     'apps/local-ci/src/review.ts': "state: blocking ? 'failure' : 'success'",
     'apps/local-ci/src/config.ts': 'agent_review?: AgentReviewConfig;',
-    'apps/local-ci/src/main.ts': 'await io.runReview(request);',
+    'apps/local-ci/src/poller.ts': 'await io.runReview(request);',
   });
   const configured = await detect(repo.root, entries);
   expect(configured.map((item) => item.status)).toEqual(['present', 'present']);
-  await Bun.write(path.join(repo.root, 'apps/local-ci/src/main.ts'), 'no host dispatch');
+  await Bun.write(path.join(repo.root, 'apps/local-ci/src/poller.ts'), 'no host dispatch');
   const missing = await detect(repo.root, entries);
   expect(missing.every((item) => item.status !== 'present')).toBe(true);
 });

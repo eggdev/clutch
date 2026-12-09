@@ -5,6 +5,7 @@ How to operate production. Open only the page you need.
 | Page                                        | Open it when                                         |
 | ------------------------------------------- | ---------------------------------------------------- |
 | [Rollback](./rollback.md)                   | A deploy broke production                            |
+| [Sprig](./sprig.md)                         | Landed changes wait to verify, deploy or release     |
 | [Secret rotation](./secret-rotation.md)     | A key leaked, expires or is due for rotation         |
 | [Operator accounts](./operator-accounts.md) | You need a vendor account, a token or access back    |
 | [Production access](./production-access.md) | You or an agent needs to read production data        |

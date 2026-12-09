@@ -164,7 +164,7 @@ export function ResizablePanelGroup<M>(
             .attrs({
               id: o.id,
               role: 'separator',
-              'aria-label': o.label,
+              'aria-label': o.label ?? 'Resize',
               tabindex: '0',
               'aria-controls': aria ? domId(aria.controls) : undefined,
               'aria-valuemax': aria ? String(aria.max) : undefined,

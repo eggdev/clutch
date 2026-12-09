@@ -41,7 +41,12 @@ certificate paths, plus NO_COLOR. GitHub, provider, 1Password and arbitrary
 local-ci secrets are never forwarded. The service bounds the CLI with a timeout,
 cancels superseded heads, removes its process group and deletes the directory.
 Missing CLI, login failure or malformed output gives a sanitized reason in both
-the status and `agent-review.log`. Raw model output and stderr are not logged.
+the status and `agent-review.log`. A CLI that exits with an error gets a fixed reason. It names a prompt
+too long for the model, a login failure, a rate limit or the exit code. The
+log, which only the host user can read, keeps the detail. It holds the exit
+code, the error of the CLI's result envelope, such as `Prompt is too long`, and
+the last 2 KB of stderr. Model output is never logged, and no CLI output
+reaches a status.
 The service checks that the PR head still matches before publishing.
 
 ## Output contract

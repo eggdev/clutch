@@ -14,17 +14,12 @@ import {
 } from '@repo/design-system/ui/tokens.stylex';
 import { IxLoadMore } from '@repo/design-system/ui/web/ix-load-more';
 import { IxReorderList } from '@repo/design-system/ui/web/ix-reorder-list';
-import { Kanban } from '@repo/design-system/ui/web/kanban';
 import * as stylex from '@stylexjs/stylex';
 import { Effect, Schema } from 'effect';
 import { Command, UiSchema } from 'effect/ui';
 import { Html } from 'effect/ui/html';
 
 const layout = stylex.create({
-  kanbanWrap: {
-    width: '100%',
-    maxWidth: 'calc(var(--spacing) * 190)',
-  },
   taskRow: {
     display: 'flex',
     flexDirection: 'row',
@@ -118,88 +113,6 @@ const layout = stylex.create({
     fontFamily: font.sans,
     fontSize: text.label,
   },
-});
-
-const TaskSchema = Schema.Struct({
-  id: Schema.String,
-  title: Schema.String,
-  tag: Schema.String,
-});
-type Task = typeof TaskSchema.Type;
-
-const KanbanColumnSchema = Schema.Struct({
-  id: Schema.String,
-  title: Schema.String,
-  items: Schema.Array(TaskSchema),
-});
-type KanbanColumn = typeof KanbanColumnSchema.Type;
-
-const initialColumns: ReadonlyArray<KanbanColumn> = [
-  {
-    id: 'backlog',
-    title: 'Backlog',
-    items: [
-      { id: 't1', title: 'Research competitors', tag: 'Research' },
-      { id: 't2', title: 'Draft launch brief', tag: 'Writing' },
-      { id: 't3', title: 'Audit onboarding', tag: 'UX' },
-    ],
-  },
-  {
-    id: 'progress',
-    title: 'In progress',
-    items: [
-      { id: 't4', title: 'Design empty states', tag: 'Design' },
-      { id: 't5', title: 'Build import flow', tag: 'Build' },
-    ],
-  },
-  {
-    id: 'done',
-    title: 'Done',
-    items: [
-      { id: 't6', title: 'Set up analytics', tag: 'Data' },
-      { id: 't7', title: 'Write changelog', tag: 'Writing' },
-    ],
-  },
-];
-
-const KanbanDemoMessage = UiSchema.TaggedEnum({
-  ColumnsChanged: { columns: Schema.Array(KanbanColumnSchema) },
-});
-
-const KanbanDemo = Html.component({
-  name: 'GalleryKanbanDemo',
-  model: Schema.Struct({ columns: Schema.Array(KanbanColumnSchema) }),
-  message: KanbanDemoMessage,
-}).make({
-  init: () => ({ columns: initialColumns }),
-  update: {
-    ColumnsChanged: ($, { columns }) => $.evolve({ columns }),
-  },
-  view: (h, model) =>
-    h.div.class(stylex.props(layout.kanbanWrap).className).children(
-      Kanban(h, {
-        key: 'gallery-kanban',
-        label: 'Sprint tasks',
-        columns: model.columns,
-        getItemId: (task) => task.id,
-        getItemLabel: (task) => task.title,
-        renderItem: (task: Task) =>
-          h.div
-            .class(stylex.props(layout.taskRow).className)
-            .children(
-              h.span.class(stylex.props(layout.taskTitle).className).children(task.title),
-              h.span.class(stylex.props(layout.taskTag).className).children(task.tag),
-            ),
-        onMove: (_move, next) =>
-          KanbanDemoMessage.ColumnsChanged({
-            columns: next.map((col) => ({
-              id: col.id,
-              title: col.title,
-              items: [...col.items],
-            })),
-          }),
-      }),
-    ),
 });
 
 const scheduleItems = [
@@ -379,7 +292,6 @@ const LoadMoreDemo = Html.component({
 
 export function galleryIxLists<M>(h: Html.H<M>) {
   return {
-    kanban: () => KanbanDemo(h, { key: 'gallery-kanban' }),
     'ix-reorder-list': () => ReorderDemo(h, { key: 'gallery-ix-reorder-list' }),
     'ix-load-more': () => LoadMoreDemo(h, { key: 'gallery-ix-load-more' }),
   };

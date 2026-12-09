@@ -209,6 +209,30 @@ export function githubReader(gh: Gh, repo: string, concurrency = 8) {
       return { name, required: [...required] };
     },
 
+    /**
+     * How many minutes before `now` the oldest first-parent commit of
+     * `branch` that `verified` lacks landed: 0 when `verified` is at the tip.
+     * It reads the Sprig promoter's verified branch, and fails when the
+     * branch does not exist.
+     */
+    async verifiedLag(branch: string, verified: string, now: Date) {
+      const { sha: tip } = await get<{ sha: string }>(`repos/${repo}/commits/${branch}`);
+      const compare = await get<{
+        commits: Array<ApiCommit & { commit: { committer: { date: string } } }>;
+      }>(`repos/${repo}/compare/${verified}...${tip}`);
+      const bySha = new Map(compare.commits.map((commit) => [commit.sha, commit]));
+      let oldest: (typeof compare.commits)[number] | undefined;
+      for (let next = bySha.get(tip); next; next = bySha.get(next.parents[0]?.sha ?? '')) {
+        oldest = next;
+      }
+      return oldest
+        ? Math.max(
+            0,
+            Math.round((now.getTime() - Date.parse(oldest.commit.committer.date)) / 60_000),
+          )
+        : 0;
+    },
+
     /** The open issues with `label`, without pull requests. */
     async openIssues(label: string) {
       const items = await list<{

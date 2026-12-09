@@ -5,7 +5,7 @@ import type { NativePalette } from '@repo/design-system/ui/native-tokens';
 /** The native style of `diffTable`: `view` and `text` at rest, then each state. */
 export const diffTable = (t: NativePalette) =>
   ({
-    root: { view: { width: '100%', maxWidth: nativeMetrics.spacing * 95 }, text: {} },
+    root: { view: { width: '100%' }, text: {} },
     card: {
       view: {
         overflow: 'hidden',
@@ -18,18 +18,19 @@ export const diffTable = (t: NativePalette) =>
     },
     heading: {
       view: {
+        flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
+        gap: nativeMetrics.spacing * 2,
         paddingHorizontal: nativeMetrics.spacing * 3,
         paddingVertical: nativeMetrics.spacing * 2,
         borderBottomWidth: nativeMetrics.hairline,
         borderBottomColor: t.line,
-        flexDirection: 'row',
       },
       text: {},
     },
     title: {
-      view: {},
+      view: { flexShrink: 1 },
       text: { color: t.fg, fontSize: nativeMetrics.textCaption, fontWeight: '500' },
     },
     headCell: {
@@ -37,55 +38,54 @@ export const diffTable = (t: NativePalette) =>
         paddingHorizontal: nativeMetrics.spacing * 3,
         paddingVertical: nativeMetrics.spacing * 2,
       },
-      text: { color: t.fgMuted, fontSize: nativeMetrics.textCaption, fontWeight: '500' },
+      text: {
+        color: t.fgMuted,
+        fontSize: nativeMetrics.textCaption,
+        fontWeight: '500',
+        textAlign: 'left',
+      },
+    },
+    row: {
+      view: {
+        flexDirection: 'row',
+        borderBottomWidth: nativeMetrics.hairline,
+        borderBottomColor: t.line,
+        minHeight: nativeMetrics.spacing * 11,
+        alignItems: 'center',
+      },
+      text: {},
     },
     cell: {
       view: {
+        flexGrow: 1,
+        flexShrink: 1,
+        flexBasis: 0,
+        minWidth: 0,
         paddingHorizontal: nativeMetrics.spacing * 3,
         paddingVertical: nativeMetrics.spacing * 2,
       },
       text: { color: t.fg, fontSize: nativeMetrics.textCaption },
     },
-    name: { view: {}, text: { fontWeight: '500' } },
-    supplier: { view: {}, text: { color: t.fgMuted } },
-    pill: {
-      view: {
-        alignItems: 'center',
-        gap: nativeMetrics.spacing * 1,
-        paddingHorizontal: nativeMetrics.spacing * 2,
-        borderWidth: nativeMetrics.hairline,
-        borderColor: t.line,
-        borderRadius: nativeMetrics.radiusPill,
-        backgroundColor: t.surfaceRaised,
-        flexDirection: 'row',
-      },
-      text: {},
+    sign: {
+      view: { width: nativeMetrics.spacing * 4 },
+      text: { color: t.fgMuted, fontSize: nativeMetrics.textCaption, fontWeight: '500' },
     },
-    addedPill: { view: { backgroundColor: t.surface }, text: {} },
-    pillLabel: {
-      view: {},
-      text: { color: t.fg, fontSize: nativeMetrics.textCaption, fontWeight: '500' },
-    },
-    dot: {
-      view: {
-        width: nativeMetrics.spacing * 1.5,
-        height: nativeMetrics.spacing * 1.5,
-        borderRadius: nativeMetrics.radiusPill,
-        backgroundColor: t.fgMuted,
-      },
-      text: {},
-    },
-    dotClassic: { view: { backgroundColor: t.accent }, text: {} },
-    dotSeasonal: { view: { backgroundColor: t.successFill }, text: {} },
     removed: { view: {}, text: { color: t.errorFg } },
     removedRow: { view: { backgroundColor: t.errorTint }, text: {} },
     addedRow: { view: { backgroundColor: t.successTint }, text: {} },
     added: { view: {}, text: { color: t.successFg } },
     selectedRow: { view: { backgroundColor: t.press }, text: {} },
+    empty: {
+      view: {
+        paddingHorizontal: nativeMetrics.spacing * 3,
+        paddingVertical: nativeMetrics.spacing * 4,
+      },
+      text: { color: t.fgMuted, fontSize: nativeMetrics.textCaption },
+    },
     filter: {
       view: {
+        minHeight: nativeMetrics.spacing * 8,
         paddingHorizontal: nativeMetrics.spacing * 2,
-        paddingVertical: nativeMetrics.spacing * 1,
         borderRadius: nativeMetrics.radiusPill,
         backgroundColor: 'transparent',
       },

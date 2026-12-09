@@ -1,4 +1,12 @@
-import { color, shadow, space, weight } from '@repo/design-system/ui/tokens.stylex';
+import {
+  color,
+  font,
+  radius,
+  shadow,
+  space,
+  text,
+  weight,
+} from '@repo/design-system/ui/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
 
 // The date picker's trigger and popup: shadcn's `w-full justify-start
@@ -11,8 +19,38 @@ export const datePicker = stylex.create({
     textAlign: 'left',
     fontWeight: weight.normal,
   },
-  /** The data range picker's `w-[17.5rem]` trigger. */
-  rangeTrigger: { width: 'calc(var(--spacing) * 70)' },
+  /** The range picker's trigger: wide enough for two dates. */
+  rangeTrigger: { width: 'calc(var(--spacing) * 70)', maxWidth: '100%' },
+  /** The range picker's popup: presets beside the calendar, stacked when narrow. */
+  rangeBody: { display: 'flex', flexDirection: 'column' },
+  presets: {
+    display: 'flex',
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: space[1],
+    padding: space[2],
+    borderBottomWidth: 1,
+    borderBottomColor: color.line,
+  },
+  preset: {
+    minHeight: space[8],
+    paddingInline: space[3],
+    borderRadius: radius.control,
+    backgroundColor: color.transparent,
+    color: color.fg,
+    fontFamily: font.sans,
+    fontSize: text.label,
+    fontWeight: weight.normal,
+  },
+  presetOn: { backgroundColor: color.hover, fontWeight: weight.medium },
+  rangeFooter: {
+    display: 'flex',
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    padding: space[2],
+    borderTopWidth: 1,
+    borderTopColor: color.line,
+  },
   placeholder: { color: color.fgMuted },
   icon: { display: 'flex', marginRight: space[2] },
   popup: { width: 'auto', padding: 0 },

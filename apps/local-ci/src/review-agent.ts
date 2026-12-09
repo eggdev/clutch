@@ -5,6 +5,14 @@ import { parseReview } from '@/review-format';
 
 class ReviewFailureError extends Error {
   override name = 'ReviewFailureError';
+
+  /** What the host's log keeps beyond the reason, such as the end of the CLI's stderr. */
+  readonly detail: string;
+
+  constructor(message: string, detail = '') {
+    super(message);
+    this.detail = detail;
+  }
 }
 
 /** Never echo model output, command arguments, stderr or secrets into public statuses. */
@@ -14,9 +22,64 @@ export function reviewReason(error: unknown) {
     : 'Agent review could not complete; read its log';
 }
 
-export async function reviewLog(file: string, reason: string) {
+/** What the host's log keeps of a failure beyond its reason. Empty for an error with none. */
+export function reviewDetail(error: unknown) {
+  return error instanceof ReviewFailureError ? error.detail : '';
+}
+
+/** The review log, readable by the host user only: the reason, then the detail of a CLI failure. */
+export async function reviewLog(file: string, reason: string, detail = '') {
   await mkdir(path.dirname(file), { recursive: true });
-  await writeFile(file, `${reason}\n`, { mode: 0o600 });
+  await writeFile(file, `${reason}\n${detail}`, { mode: 0o600 });
+}
+
+/** The most of the CLI's stderr that the log keeps: its end, where the error is. */
+const stderrTail = 2048;
+
+/** The error text of a JSON result envelope that says `is_error`, such as "Prompt is too long". */
+function errorEnvelope(out: string) {
+  try {
+    const envelope: unknown = JSON.parse(out.trim());
+    if (
+      typeof envelope === 'object' &&
+      envelope !== null &&
+      'is_error' in envelope &&
+      envelope.is_error === true
+    ) {
+      const subtype = 'subtype' in envelope ? String(envelope.subtype) : 'error';
+      const result = 'result' in envelope ? String(envelope.result).slice(0, 500) : '';
+      return `${subtype}: ${result}`;
+    }
+  } catch {
+    // Not an envelope: the CLI failed before it wrote one.
+  }
+  return '';
+}
+
+/**
+ * The status reason and the log detail of a CLI that exited `exit`. The
+ * reason is one of a few fixed sentences, so no CLI output reaches a public
+ * status. The detail keeps the exit code, the error of a result envelope and
+ * the last 2 KB of stderr for the host's log.
+ */
+export function cliFailure(exit: number, out: string, err: string) {
+  const envelope = errorEnvelope(out);
+  const text = `${envelope}\n${err}`;
+  let reason = `Agent review CLI failed with exit ${exit}; read its log`;
+  if (/prompt is too long|context (?:length|window)|too many (?:input )?tokens/iu.test(text)) {
+    reason = 'Agent review CLI failed: the prompt is too long for the model';
+  } else if (/not logged in|log ?in|authenticat|api key|\b401\b/iu.test(text)) {
+    reason = 'Agent review CLI failed; check host login';
+  } else if (/rate.?limit|usage limit|overloaded|\b429\b|\b529\b/iu.test(text)) {
+    reason = 'Agent review CLI failed: the model is rate limited or overloaded';
+  }
+  const detail = [
+    `exit: ${exit}`,
+    ...(envelope ? [`result: ${envelope}`] : []),
+    `stderr (last ${stderrTail} bytes):`,
+    err.slice(-stderrTail),
+  ].join('\n');
+  return { reason, detail: `${detail}\n` };
 }
 
 export function agentEnvironment(source: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv {
@@ -130,7 +193,7 @@ export async function runAgent(options: {
       kill();
     }, options.minutes * 60_000);
     try {
-      const [out, , exit] = await Promise.all([
+      const [out, err, exit] = await Promise.all([
         new Response(child.stdout).text(),
         new Response(child.stderr).text(),
         child.exited,
@@ -139,7 +202,8 @@ export async function runAgent(options: {
         throw new ReviewFailureError(`Agent review ${stopped}`);
       }
       if (exit !== 0) {
-        throw new ReviewFailureError('Agent review CLI failed; check host login');
+        const failure = cliFailure(exit, out, err);
+        throw new ReviewFailureError(failure.reason, failure.detail);
       }
       await reviewLog(options.logFile, 'Agent review CLI completed');
       try {
@@ -154,7 +218,8 @@ export async function runAgent(options: {
     }
   } catch (error) {
     const reason = reviewReason(error);
-    await reviewLog(options.logFile, reason);
-    throw new ReviewFailureError(reason);
+    const detail = reviewDetail(error);
+    await reviewLog(options.logFile, reason, detail);
+    throw new ReviewFailureError(reason, detail);
   }
 }

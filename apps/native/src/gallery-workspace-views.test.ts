@@ -7,7 +7,7 @@ import { expect, test } from 'vitest';
 
 import { galleryWorkspaceViews } from '@/src/gallery-workspace-views';
 
-type Route = 'data-grid' | 'filter-builder' | 'pipeline-board';
+type Route = 'data-grid' | 'filter-builder';
 
 const labelled = (label: string) =>
   Locator.make(label, (root) =>
@@ -118,33 +118,5 @@ test('native filter builder types a text value into a chip', () =>
       yield* play.fire(editor, 'input', { value: 'login' });
       yield* TestHost.settle;
       expect(play.root.text()).toContain('login');
-    }) as never,
-  ));
-
-test('native pipeline board filters cards and moves one between stages', () =>
-  run(
-    Effect.gen(function* () {
-      const play = yield* Play.make(root('NativeWorkspaceBoard', 'pipeline-board'), {});
-      yield* TestHost.settle;
-      const text = () => play.root.text();
-      for (const stage of ['To call', 'Called', 'Qualified']) {
-        expect(text()).toContain(stage);
-      }
-
-      yield* play.fire(labelled('Filter cards'), 'input', { value: 'maren' });
-      yield* TestHost.settle;
-      expect(text()).toContain('Maren Voss');
-      expect(text()).not.toContain('Tobias Kern');
-      yield* play.fire(labelled('Clear search'), 'press');
-      yield* TestHost.settle;
-
-      yield* play.fire(labelled('List'), 'press');
-      yield* TestHost.settle;
-      expect(play.root.get(labelled('List')).props?.['accessibilityState']).toEqual({
-        checked: true,
-      });
-      yield* play.fire(labelled('Move Maren Voss to Called'), 'press');
-      yield* TestHost.settle;
-      expect(text()).toContain('Maren Voss moved to Called, position 3.');
     }) as never,
   ));

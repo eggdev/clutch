@@ -4,7 +4,7 @@ import { codeBlock } from '@repo/design-system/ui/native/styles/code-block';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
 /** A code listing with an optional filename and language header, optional line numbers, and a copy button. */
-export const CodeBlock = <M>(h: ThemedH<M>, options: CodeBlockOptions) => {
+export const CodeBlock = <M>(h: ThemedH<M>, options: CodeBlockOptions<M>) => {
   const s = codeBlock(h.reads.theme);
   const lines = options.code.split('\n');
   const root = h.view.style(s.root.view);
@@ -35,6 +35,8 @@ export const CodeBlock = <M>(h: ThemedH<M>, options: CodeBlockOptions) => {
     CopyButton(h, {
       key: `${options.key ?? 'code'}-copy`,
       value: options.code,
+      label: options.copyLabel ?? 'Copy',
+      ...(options.onCopy === undefined ? {} : { onClick: options.onCopy }),
       ...(options.writeText === undefined ? {} : { writeText: options.writeText }),
     }),
   );

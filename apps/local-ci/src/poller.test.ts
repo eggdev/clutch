@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 
 import type { Config } from '@/config';
-import { createPoller } from '@/main';
+import { createPoller } from '@/poller';
 import type { JobRequest } from '@/sandbox';
 
 const temp = mkdtempSync(path.join(os.tmpdir(), 'local-ci-'));
@@ -67,7 +67,7 @@ const { initializeSlots, poll, idle } = createPoller(temp, {
       await new Promise<void>((resolve) => {
         finish = resolve;
       });
-      return { state: 'error', description: 'Cancelled', cancelled: true };
+      return { state: 'success', description: 'Passed' };
     }
     if (failNext) {
       failNext = false;
@@ -88,7 +88,7 @@ const config: Config = {
   },
 };
 
-test('poll runs main once, cancels superseded heads, posts statuses and preserves old PR state', async () => {
+test('poll runs main once, lets a moved main finish, posts statuses and preserves old PR state', async () => {
   try {
     initializeSlots(1);
     await poll(config, 'test');
@@ -99,7 +99,8 @@ test('poll runs main once, cancels superseded heads, posts statuses and preserve
     expect(jobs).toHaveLength(1);
     sha = newSha;
     await poll(config, 'test');
-    expect(jobs[0]?.signal.aborted).toBe(true);
+    expect(jobs[0]?.signal.aborted).toBe(false);
+    expect(jobs).toHaveLength(1);
     expect(JSON.parse(readFileSync(state, 'utf-8'))[`eggdev/clutch@${oldSha}`]).toBeDefined();
     finish?.();
     await idle();

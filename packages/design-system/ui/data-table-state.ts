@@ -13,8 +13,16 @@ export const DataTableMessage = UiSchema.TaggedEnum({
   ChangedPage: { page: Schema.Number },
 });
 
+const dataTableEvents = UiSchema.TaggedEnum({
+  SortChanged: { key: Schema.String, direction: Schema.NullOr(Schema.Literals(['asc', 'desc'])) },
+  SearchChanged: { query: Schema.String },
+  SelectionChanged: { keys: Schema.Array(Schema.String) },
+  PageChanged: { page: Schema.Number },
+});
+
 export const dataTableSpec = {
   name: 'DataTable',
+  events: dataTableEvents,
   model: Schema.Struct({
     sortKey: Schema.NullOr(Schema.String),
     sortDir: Schema.NullOr(Schema.Literals(['asc', 'desc'])),
@@ -30,7 +38,7 @@ export type DataTableModel = typeof dataTableSpec.model.Type;
 type Update = Component.Update<
   DataTableModel,
   typeof DataTableMessage.Type,
-  never,
+  typeof dataTableEvents.Type,
   Record<never, never>
 >;
 
@@ -45,25 +53,35 @@ export const dataTableState = {
   update: {
     // Click once for ascending, again for descending, a third time to clear.
     SortedBy: ($: Update, { key }: { readonly key: string }) => {
+      const sorted = (sortKey: string | null, sortDir: 'asc' | 'desc' | null) =>
+        $.evolve({ sortKey, sortDir }).emit(
+          dataTableEvents.SortChanged({ key, direction: sortDir }),
+        );
       if ($.model.sortKey !== key) {
-        return $.evolve({ sortKey: key, sortDir: 'asc' });
+        return sorted(key, 'asc');
       }
       if ($.model.sortDir === 'asc') {
-        return $.evolve({ sortDir: 'desc' });
+        return sorted(key, 'desc');
       }
-      if ($.model.sortDir === 'desc') {
-        return $.evolve({ sortKey: null, sortDir: null });
-      }
-      return $.evolve({ sortDir: 'asc' });
+      return $.model.sortDir === 'desc' ? sorted(null, null) : sorted(key, 'asc');
     },
-    Searched: ($: Update, { query }: { readonly query: string }) => $.evolve({ query, page: 0 }),
-    Selected: ($: Update, { key }: { readonly key: string }) =>
-      $.evolve({
-        selected: $.model.selected.includes(key)
-          ? $.model.selected.filter((value) => value !== key)
-          : [...$.model.selected, key],
-      }),
-    ChangedPage: ($: Update, { page }: { readonly page: number }) => $.evolve({ page }),
+    Searched: ($: Update, { query }: { readonly query: string }) => {
+      // A search starts again from the first page, and a caller that tracks the page hears it.
+      const searched = $.evolve({ query, page: 0 }).emit(dataTableEvents.SearchChanged({ query }));
+      return $.model.page === 0
+        ? searched
+        : searched.emit(dataTableEvents.PageChanged({ page: 0 }));
+    },
+    Selected: ($: Update, { key }: { readonly key: string }) => {
+      const selected = $.model.selected.includes(key)
+        ? $.model.selected.filter((value) => value !== key)
+        : [...$.model.selected, key];
+      return $.evolve({ selected }).emit(dataTableEvents.SelectionChanged({ keys: selected }));
+    },
+    ChangedPage: ($: Update, { page }: { readonly page: number }) =>
+      page === $.model.page
+        ? $.model
+        : $.evolve({ page }).emit(dataTableEvents.PageChanged({ page })),
   },
 };
 
@@ -95,7 +113,11 @@ export function dataTableRowKey<T extends Record<string, DataTableCell>>(
   row: T,
   columns: ReadonlyArray<{ readonly key: keyof T & string }>,
   index: number,
+  rowKey?: (row: T) => string,
 ) {
+  if (rowKey !== undefined) {
+    return rowKey(row);
+  }
   const firstKey = columns[0]?.key;
   if (firstKey === undefined) {
     return String(index);
