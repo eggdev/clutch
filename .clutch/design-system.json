@@ -5136,6 +5136,12 @@
         "instead": ["BlockMrrWaterfall for one period from its start to its end."]
       }
     ],
+    "packages/design-system/ui/block-revenue-globe": [
+      {
+        "component": "BlockRevenueGlobe",
+        "instead": ["A ranked bar list of cities, or the choropleth explorer for regions."]
+      }
+    ],
     "packages/design-system/ui/block-small-multiples": [
       { "component": "BlockSmallMultiples", "instead": [] }
     ],
