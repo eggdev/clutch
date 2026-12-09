@@ -30,7 +30,7 @@ import {
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { ArrowDown, ArrowUp, Check, Plus, RotateCw, Sparkles } from 'lucide';
+import { ArrowDown, ArrowUp, Check, CircleAlert, Plus, RotateCw, Sparkles } from 'lucide';
 
 const Control = Native.component({ ...blockAccountHealthSpec, reads: nativeThemeReads }).make({
   ...blockAccountHealthState,
@@ -274,6 +274,15 @@ const Control = Native.component({ ...blockAccountHealthSpec, reads: nativeTheme
                           .children(p.addingTask ? words.addingTask : words.addTask),
                       )),
             ),
+            p.taskError !== '' &&
+              !added &&
+              h.view
+                .prop('accessibilityLiveRegion', 'assertive')
+                .style(s.taskError.view)
+                .children(
+                  Icon(h, { icon: CircleAlert, size: 16, color: theme.errorFg }),
+                  h.text.style({ ...s.taskError.text, flexShrink: 1 }).children(p.taskError),
+                ),
           ),
         ),
       );

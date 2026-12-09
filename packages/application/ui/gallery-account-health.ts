@@ -24,12 +24,15 @@ const AccountData = Schema.Struct({
   writing: Schema.Boolean,
   taskAdded: Schema.Boolean,
   addingTask: Schema.Boolean,
+  taskTries: Schema.Number,
+  taskError: Schema.String,
 });
 type AccountData = typeof AccountData.Type;
 
 /**
  * The CRM of the account health page: a new period loads its signals for a
- * moment, a summary takes a second to write, and a task takes a moment to save.
+ * moment, a summary takes a second to write, and a task takes a moment to
+ * save; the first save fails, so the page shows the failed state and its retry.
  */
 export const accountSimulator = (name: string) =>
   simulator({
@@ -41,7 +44,7 @@ export const accountSimulator = (name: string) =>
       AccountIntent.match(intent, {
         PeriodChanged: ({ period }) => ({ ...data, period, status: 'loading' }),
         Rewrite: () => ({ ...data, writing: true }),
-        TaskAdded: () => ({ ...data, addingTask: true }),
+        TaskAdded: () => ({ ...data, addingTask: true, taskError: '' }),
         Retried: () => ({ ...data, status: 'loading' }),
       }),
     answer: (data, intent) => ({
@@ -52,7 +55,15 @@ export const accountSimulator = (name: string) =>
           writing: false,
           summary: (data.summary + 1) % accountSummaries.length,
         }),
-        TaskAdded: () => ({ ...data, addingTask: false, taskAdded: true }),
+        TaskAdded: () =>
+          data.taskTries === 0
+            ? {
+                ...data,
+                addingTask: false,
+                taskTries: 1,
+                taskError: 'Could not add the task. Try again.',
+              }
+            : { ...data, addingTask: false, taskAdded: true },
         Retried: () => ({ ...data, status: 'ready' }),
       }),
     }),
@@ -66,6 +77,8 @@ export const accountInitial = (status: 'ready' | 'error' = 'ready') => ({
     writing: false,
     taskAdded: false,
     addingTask: false,
+    taskTries: 0,
+    taskError: '',
   },
 });
 
@@ -83,6 +96,7 @@ export const accountOptions = (data: AccountData = accountInitial().initial) => 
     writing: data.writing,
     taskAdded: data.taskAdded,
     addingTask: data.addingTask,
+    taskError: data.taskError,
     empty: { title: 'No signals yet', description: 'Signals show once the clinics start booking.' },
   };
 };

@@ -25,7 +25,7 @@ import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome
 import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
-import { ArrowDown, ArrowUp, Check, Plus, RotateCw, Sparkles } from 'lucide';
+import { ArrowDown, ArrowUp, Check, CircleAlert, Plus, RotateCw, Sparkles } from 'lucide';
 
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className;
@@ -297,6 +297,13 @@ const Control = Html.component(blockAccountHealthSpec).make({
                 h.div
                   .class(css(blockAccountHealth.actions))
                   .children(!added && !p.canAddTask ? '' : addButton(added)),
+                p.taskError !== '' &&
+                  !added &&
+                  h.p
+                    .key('task-error')
+                    .attr('role', 'alert')
+                    .class(css(blockAccountHealth.taskError))
+                    .children(Icon(h, { icon: CircleAlert, size: 16 }), p.taskError),
               ),
           ),
       );

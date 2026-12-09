@@ -90,7 +90,14 @@ test('web account health files the next step as a task', () =>
       expect(adding.attrs).toHaveProperty('disabled');
       expect(adding.attrs?.['aria-busy']).toBe('true');
       yield* wait(700);
+      // The CRM turns the first save down: the card says so and the button offers it again.
+      // The task error joins the error frame's load error as an alert.
+      expect(play.root.all(HtmlLocator.role('alert'))).toHaveLength(2);
+      expect(play.root.text()).toContain('Could not add the task. Try again.');
+      yield* play.click(first(button('Add to my tasks')));
+      yield* wait(700);
       expect(play.root.get(button('Added to my tasks')).attrs).toHaveProperty('disabled');
+      expect(play.root.text()).not.toContain('Could not add the task');
     }),
   ));
 

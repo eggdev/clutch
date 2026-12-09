@@ -66,6 +66,7 @@ test('web connected scatter shows loading, an error that retries, and an empty s
       expect(play.root.text()).toContain('Could not load the clinics. Try again.');
       expect(play.root.text()).toContain('No clinics won yet');
       const latestOnce = play.root.text().split('Oct 2026').length - 1;
+      expect(latestOnce).toBeGreaterThan(0);
 
       yield* play.click(HtmlLocator.role('button', { name: 'Retry' }));
       expect(play.root.text()).not.toContain('Could not load the clinics');

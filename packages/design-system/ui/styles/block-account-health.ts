@@ -177,6 +177,16 @@ export const blockAccountHealth = stylex.create({
   /** The source's buttons end up 36 px high with 16 px of padding: its size class wins over `h-8 px-3`. */
   action: { paddingInline: space[4] },
   nextStep: { ...body, lineHeight: space[6], fontWeight: weight.medium, color: color.fg },
+  /** A task save that failed: icon and text in the error color, under the button. */
+  taskError: {
+    ...body,
+    display: 'flex',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space[2],
+    marginTop: space[2],
+    color: color.errorFg,
+  },
 });
 
 /** Native is a narrow column: the header, the score and the notes stack, and each signal takes two lines. */

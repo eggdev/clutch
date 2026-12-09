@@ -65,6 +65,7 @@ export const blockAccountHealthSpec = {
     nextStep: Schema.String,
     taskAdded: Schema.Boolean,
     addingTask: Schema.Boolean,
+    taskError: Schema.String,
     canAddTask: Schema.Boolean,
     ...blockStatusProps,
   }),
@@ -117,6 +118,7 @@ export const blockAccountHealthProps = <M>(options: BlockAccountHealthOptions<M>
   nextStep: options.nextStep,
   taskAdded: options.taskAdded ?? false,
   addingTask: options.addingTask ?? false,
+  taskError: options.taskError ?? '',
   canAddTask: options.onAddTask !== undefined,
   ...statusProps(options),
 });

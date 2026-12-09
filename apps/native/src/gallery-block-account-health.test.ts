@@ -37,7 +37,12 @@ test('native account health asks for a period, writes a summary and files a task
         busy: true,
       });
       yield* wait(700);
+      // The CRM turns the first save down: the card says so and the button offers it again.
+      expect(play.root.text()).toContain('Could not add the task. Try again.');
+      yield* play.fire(labelled('Add to my tasks'), 'press');
+      yield* wait(700);
       expect(play.root.text()).toContain('Added to my tasks');
+      expect(play.root.text()).not.toContain('Could not add the task');
     }),
   ));
 
