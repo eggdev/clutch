@@ -1,5 +1,29 @@
 # Changelog
 
+## 2.29.0 (2026-12-09)
+
+### Features
+
+- feat(design-system): shared states for the analytics blocks (CL-1170)
+
+## 2.28.0 (2026-12-09)
+
+### Features
+
+- feat(design-system): fold Sonner into Toast and Toaster
+
+## 2.27.0 (2026-12-09)
+
+### Features
+
+- feat(design-system): fold ix-drawer into Sheet and Empty into EmptyState
+
+## 2.26.1 (2026-12-09)
+
+### Fixes and maintenance
+
+- refactor(design-system): env and webhook boxes move onto TextArea
+
 ## 2.26.0 (2026-12-09)
 
 ### Features

@@ -290,6 +290,10 @@ export type EmptyOptions<Content> = SurfacePartOptions & {
   readonly description?: string | undefined;
   readonly action?: Content | undefined;
   readonly icon?: Content | undefined;
+  /** EmptyState: the title is a heading of this level, for a state that stands for a section. Default: a paragraph. */
+  readonly headingLevel?: 2 | 3 | 4 | undefined;
+  /** EmptyState: `error` for a load that failed, in the error colors and spoken at once. Default `neutral`. */
+  readonly tone?: 'neutral' | 'error' | undefined;
 };
 export type SectionHeaderOptions<Content> = Omit<EmptyOptions<Content>, 'icon'> & {
   readonly size?: 'sm' | 'md' | 'lg' | undefined;
