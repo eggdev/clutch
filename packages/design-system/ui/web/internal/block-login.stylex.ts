@@ -151,7 +151,7 @@ export const blockLoginWeb = stylex.create({
     height: space[9],
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 'calc(var(--spacing) * 2.5)',
+    borderRadius: radius.control,
     backgroundColor: color.successFill,
     color: color.onAccent,
   },
@@ -270,7 +270,7 @@ export const blockLoginWeb = stylex.create({
     gridTemplateColumns: 'repeat(5, minmax(0, 1fr))',
     columnGap: space[2],
     paddingBottom: space[2],
-    fontSize: 'calc(var(--spacing) * 2.5)',
+    fontSize: text.caption,
     color: color.fgMuted,
   },
   calBody: {
