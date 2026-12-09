@@ -128,8 +128,8 @@ common dir. The statuses on GitHub stay the source of truth.
 
 ### Install the service
 
-The service runs from a dedicated clean clone at `origin/main`. Nothing else
-works in that clone.
+The service runs from a dedicated clean clone. Nothing else works in that
+clone.
 
 ```sh
 git clone https://github.com/<owner>/<repo>.git ~/.local/share/sprig/clutch
@@ -139,7 +139,9 @@ systemctl --user daemon-reload && systemctl --user enable --now sprig
 journalctl --user -u sprig -f
 ```
 
-Each start updates the clone to `origin/main` and installs its dependencies.
+Each start updates the clone to the verified branch, or to `origin/main` before
+the first promotion, and installs its dependencies. A landing that breaks
+`tools/sprig/` so takes effect only after it is verified.
 The watch stops after an hour, between two ticks, and systemd starts it again
 with the new code. A stop waits for the running tick, so it never cuts a
 revert, a release or a deploy short.
