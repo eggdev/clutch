@@ -107,3 +107,20 @@ test('a rule with a missing field fails with the file and the field', async () =
     'tools/copy-rules.yaml: rule 1 needs `use_instead` as text.',
   );
 });
+
+test("the managed rules reject each filler word of the UX thesis's voice rules", async () => {
+  const repo = path.resolve(import.meta.dir, '..');
+  const { rules } = await loadRules(repo);
+  const phrases = rules.map((rule) => rule.phrase);
+  for (const filler of [
+    'create one to get started',
+    'simply',
+    'easily',
+    'oops',
+    'you can change this later',
+  ]) {
+    expect(phrases).toContain(filler);
+  }
+  const source = "h.p.children('Simply paste the link');\nh.p.children('Easily share a note');\n";
+  expect(findCopy('a.ts', source, rules).map((finding) => finding.line)).toEqual([1, 2]);
+});

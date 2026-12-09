@@ -26,8 +26,8 @@ export type Located = {
   readonly fix: string;
 };
 
-/** The lint plugins whose findings the baseline holds. */
-const designPlugins = new Set(['repo-components', 'repo-classes']);
+/** The lint plugins whose findings the baseline holds: the design lint and the common UI mistakes. */
+const designPlugins = new Set(['repo-components', 'repo-classes', 'repo-ui']);
 
 /** The committed baseline, or none. */
 export function readBaseline(root: string): Counts {

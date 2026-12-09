@@ -1,17 +1,17 @@
-import type { IxKanbanColumn, IxKanbanMoveInfo } from '@repo/design-system/ui/ix-kanban-options';
+import type { KanbanColumn, KanbanMoveInfo } from '@repo/design-system/ui/kanban-options';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
 
-export const ixKanbanLayoutColumnSchema = Schema.Struct({
+export const kanbanLayoutColumnSchema = Schema.Struct({
   id: Schema.String,
   title: Schema.String,
   itemIds: Schema.Array(Schema.String),
   disabled: Schema.Boolean,
 });
 
-export type IxKanbanLayoutColumn = typeof ixKanbanLayoutColumnSchema.Type;
+export type KanbanLayoutColumn = typeof kanbanLayoutColumnSchema.Type;
 
-export const ixKanbanMoveInfoSchema = Schema.Struct({
+export const kanbanMoveInfoSchema = Schema.Struct({
   itemId: Schema.String,
   fromColumnId: Schema.String,
   toColumnId: Schema.String,
@@ -19,7 +19,7 @@ export const ixKanbanMoveInfoSchema = Schema.Struct({
   toIndex: Schema.Number,
 });
 
-export const ixKanbanMessage = UiSchema.TaggedEnum({
+export const kanbanMessage = UiSchema.TaggedEnum({
   Grab: { itemId: Schema.String },
   Drop: {},
   Cancel: {},
@@ -39,35 +39,35 @@ export const ixKanbanMessage = UiSchema.TaggedEnum({
   },
 });
 
-export type IxKanbanMessage = typeof ixKanbanMessage.Type;
+export type KanbanMessage = typeof kanbanMessage.Type;
 
-export const ixKanbanEvents = UiSchema.TaggedEnum({
+export const kanbanEvents = UiSchema.TaggedEnum({
   LayoutChanged: {
-    columns: Schema.Array(ixKanbanLayoutColumnSchema),
-    info: Schema.optional(ixKanbanMoveInfoSchema),
+    columns: Schema.Array(kanbanLayoutColumnSchema),
+    info: Schema.optional(kanbanMoveInfoSchema),
   },
 });
 
-export const ixKanbanSpec = {
-  name: 'IxKanban',
+export const kanbanSpec = {
+  name: 'Kanban',
   props: Schema.Struct({
-    columns: Schema.Array(ixKanbanLayoutColumnSchema),
+    columns: Schema.Array(kanbanLayoutColumnSchema),
     disabled: Schema.Boolean,
   }),
   model: Schema.Struct({
     grabbedId: Schema.NullOr(Schema.String),
     draggingId: Schema.NullOr(Schema.String),
     overColumnId: Schema.NullOr(Schema.String),
-    snapshot: Schema.NullOr(Schema.Array(ixKanbanLayoutColumnSchema)),
+    snapshot: Schema.NullOr(Schema.Array(kanbanLayoutColumnSchema)),
     announcement: Schema.String,
   }),
-  message: ixKanbanMessage,
-  events: ixKanbanEvents,
+  message: kanbanMessage,
+  events: kanbanEvents,
 } as const;
 
-export type IxKanbanLayout = ReadonlyArray<IxKanbanLayoutColumn>;
+export type KanbanLayout = ReadonlyArray<KanbanLayoutColumn>;
 
-export function findKanbanItem(layout: IxKanbanLayout, itemId: string) {
+export function findKanbanItem(layout: KanbanLayout, itemId: string) {
   for (let colIndex = 0; colIndex < layout.length; colIndex++) {
     const col = layout[colIndex];
     if (!col) {
@@ -82,11 +82,11 @@ export function findKanbanItem(layout: IxKanbanLayout, itemId: string) {
 }
 
 export function moveKanbanItemTo(
-  layout: IxKanbanLayout,
+  layout: KanbanLayout,
   itemId: string,
   toColumnId: string,
   toIndex?: number,
-): { readonly layout: IxKanbanLayout; readonly info: IxKanbanMoveInfo } | null {
+): { readonly layout: KanbanLayout; readonly info: KanbanMoveInfo } | null {
   const source = findKanbanItem(layout, itemId);
   if (!source || source.column.disabled) {
     return null;
@@ -126,10 +126,10 @@ export function moveKanbanItemTo(
 }
 
 export function stepKanbanItem(
-  layout: IxKanbanLayout,
+  layout: KanbanLayout,
   itemId: string,
   direction: 'up' | 'down' | 'left' | 'right',
-): { readonly layout: IxKanbanLayout; readonly info: IxKanbanMoveInfo } | null {
+): { readonly layout: KanbanLayout; readonly info: KanbanMoveInfo } | null {
   const source = findKanbanItem(layout, itemId);
   if (!source || source.column.disabled) {
     return null;
@@ -156,10 +156,10 @@ export function stepKanbanItem(
 }
 
 export function applyKanbanLayout<T>(
-  columns: ReadonlyArray<IxKanbanColumn<T>>,
-  layout: IxKanbanLayout,
+  columns: ReadonlyArray<KanbanColumn<T>>,
+  layout: KanbanLayout,
   getItemId: (item: T) => string,
-): ReadonlyArray<IxKanbanColumn<T>> {
+): ReadonlyArray<KanbanColumn<T>> {
   const byId = new Map<string, T>();
   for (const col of columns) {
     for (const item of col.items) {
@@ -186,10 +186,10 @@ export function applyKanbanLayout<T>(
 }
 
 export function adjacentKanbanColumn(
-  layout: IxKanbanLayout,
+  layout: KanbanLayout,
   columnId: string,
   delta: -1 | 1,
-): IxKanbanLayoutColumn | null {
+): KanbanLayoutColumn | null {
   const index = layout.findIndex((col) => col.id === columnId);
   if (index === -1) {
     return null;

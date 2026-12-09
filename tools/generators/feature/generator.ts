@@ -179,12 +179,17 @@ export function addFeature(tree: Tree, options: FeatureOptions) {
         : `import { ${screen} } from '@features/${name.fileName}/native/${name.fileName}-screen';`;
     const call =
       platform === 'web'
-        ? `${name.className}: () => ${screen}(h, { fallback: () => h.p.children('Loading…') }),`
+        ? `${name.className}: () => ${screen}(h, { fallback: () => Skeleton(h, { className: 'h-96 w-full' }) }),`
         : `${name.className}: () => ${screen}(s, {}),`;
     const wired = source.replace('NotFound:', `${call}\nNotFound:`);
+    // The lazy screen's fallback holds the space of the screen while its code loads.
+    const skeleton = "import { Skeleton } from '@repo/design-system/ui/web/skeleton';";
+    const withSkeleton = wired.includes(skeleton) ? wired : `${skeleton}\n${wired}`;
     tree.write(
       appFile,
-      platform === 'web' ? wired.replace('const ', `${imported}\nconst `) : `${imported}\n${wired}`,
+      platform === 'web'
+        ? withSkeleton.replace('const ', `${imported}\nconst `)
+        : `${imported}\n${wired}`,
     );
     addAppDependency(tree, `${app}/package.json`, `@features/${name.fileName}`);
   }

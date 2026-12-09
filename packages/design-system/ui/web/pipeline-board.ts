@@ -14,7 +14,7 @@ import { workspaceViews as styles } from '@repo/design-system/ui/styles/workspac
 import { Icon } from '@repo/design-system/ui/web/icon';
 import { a11y } from '@repo/design-system/ui/web/internal/visually-hidden';
 import { workspaceViewsWeb as web } from '@repo/design-system/ui/web/internal/workspace-views.stylex';
-import { IxKanban } from '@repo/design-system/ui/web/ix-kanban';
+import { Kanban } from '@repo/design-system/ui/web/kanban';
 import { SearchInput } from '@repo/design-system/ui/web/search-input';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
@@ -133,7 +133,7 @@ const Control = Html.component(pipelineBoardSpec).make({
         ...(list
           ? stages()
           : [
-              IxKanban(h, {
+              Kanban(h, {
                 key: `${id}-board`,
                 label: title,
                 columns: columns.map((c) => ({ id: c.id, title: c.label, items: c.cards })),

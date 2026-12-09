@@ -1,7 +1,7 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import { Icon } from '@repo/design-system/ui/native/icon';
-import { IxKanban } from '@repo/design-system/ui/native/ix-kanban';
+import { Kanban } from '@repo/design-system/ui/native/kanban';
 import { SearchInput } from '@repo/design-system/ui/native/search-input';
 import { workspaceViews } from '@repo/design-system/ui/native/styles/workspace-views';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -134,7 +134,7 @@ const Control = Native.component({ ...pipelineBoardSpec, reads: nativeThemeReads
         ...(model.view === 'list'
           ? stages()
           : [
-              IxKanban(h, {
+              Kanban(h, {
                 key: `${id}-board`,
                 label: title,
                 columns: columns.map((c) => ({ id: c.id, title: c.label, items: c.cards })),

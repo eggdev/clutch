@@ -83,6 +83,26 @@ For any other rule, use `mise exec -- bun run clutch ratchet --help`. To count
 a plugin's violations, use [lint-counts](../../../tools/lint/lint-counts.ts).
 An existing ratchet's count can only go down.
 
+## Common UI mistakes
+
+`repo-ui` holds the [common UI mistakes](../../../DESIGN.md#common-ui-mistakes)
+that a machine can see, in `apps/web`, `apps/native` and `features`. The
+design system, its gallery demos and tests are exempt.
+
+| Rule                         | Fails                                                                                 |
+| ---------------------------- | ------------------------------------------------------------------------------------- |
+| `repo-ui/no-loading-text`    | Loading as plain text in `.children(...)`, such as `'Loading…'`. Use `Skeleton`       |
+| `repo-ui/placeholder-label`  | A placeholder with no visible label: no `Field`, `label`, `h.label`, id or labelledby |
+| `repo-ui/icon-button-name`   | An `IconButton` with no `ariaLabel`, `aria-label` or `accessibilityLabel` of its own  |
+| `repo-ui/control-label`      | A `Switch` or `Checkbox` named only by `aria-label`, in a row that shows a title      |
+| `repo-ui/vague-action-label` | A button labelled "OK", "Submit" or "Yes"                                             |
+
+The rules read the Effect UI call style, `Button(h, { label })` and
+`h.p.children(...)`. They follow no value through a variable, so check those
+cases in review. Old findings wait in the
+[design baseline](./checks.md#design-baseline), by file, rule and text. The
+[rule tests](../../../tools/lint/ui-mistakes-policy.test.ts) show each case.
+
 ## Feature gates
 
 Use the feature generator to register a gate. Make all entry points call

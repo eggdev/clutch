@@ -12,9 +12,9 @@ import {
   text,
   weight,
 } from '@repo/design-system/ui/tokens.stylex';
-import { IxKanban } from '@repo/design-system/ui/web/ix-kanban';
 import { IxLoadMore } from '@repo/design-system/ui/web/ix-load-more';
 import { IxReorderList } from '@repo/design-system/ui/web/ix-reorder-list';
+import { Kanban } from '@repo/design-system/ui/web/kanban';
 import * as stylex from '@stylexjs/stylex';
 import { Effect, Schema } from 'effect';
 import { Command, UiSchema } from 'effect/ui';
@@ -167,7 +167,7 @@ const KanbanDemoMessage = UiSchema.TaggedEnum({
 });
 
 const KanbanDemo = Html.component({
-  name: 'GalleryIxKanbanDemo',
+  name: 'GalleryKanbanDemo',
   model: Schema.Struct({ columns: Schema.Array(KanbanColumnSchema) }),
   message: KanbanDemoMessage,
 }).make({
@@ -177,7 +177,7 @@ const KanbanDemo = Html.component({
   },
   view: (h, model) =>
     h.div.class(stylex.props(layout.kanbanWrap).className).children(
-      IxKanban(h, {
+      Kanban(h, {
         key: 'gallery-kanban',
         label: 'Sprint tasks',
         columns: model.columns,
@@ -379,7 +379,7 @@ const LoadMoreDemo = Html.component({
 
 export function galleryIxLists<M>(h: Html.H<M>) {
   return {
-    'ix-kanban': () => KanbanDemo(h, { key: 'gallery-ix-kanban' }),
+    kanban: () => KanbanDemo(h, { key: 'gallery-kanban' }),
     'ix-reorder-list': () => ReorderDemo(h, { key: 'gallery-ix-reorder-list' }),
     'ix-load-more': () => LoadMoreDemo(h, { key: 'gallery-ix-load-more' }),
   };
