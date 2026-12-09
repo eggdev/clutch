@@ -253,6 +253,8 @@ test('web steps expose current, completed and inactive states', async () => {
   );
 });
 
+const mobileSeries = { key: 'mobile', label: 'Mobile', token: 'data-2' } as const;
+const desktopSeries = { key: 'desktop', label: 'Desktop', token: 'data-1' } as const;
 const AreaGradient = Html.component({
   name: 'WebAreaGradientRenderTest',
   model: Schema.Null,
@@ -266,15 +268,9 @@ const AreaGradient = Html.component({
         AreaChart(h, {
           key: gradient ? 'gradient' : 'solid',
           title: gradient ? 'Gradient' : 'Solid',
-          data: [
-            { month: 'Jan', desktop: 186, mobile: 80 },
-            { month: 'Feb', desktop: 305, mobile: 200 },
-          ],
+          data: [{ month: 'Jan', desktop: 186, mobile: 80 }],
           xKey: 'month',
-          series: [
-            { key: 'mobile', label: 'Mobile', token: 'data-2' },
-            { key: 'desktop', label: 'Desktop', token: 'data-1' },
-          ],
+          series: [mobileSeries, desktopSeries],
           gradient,
           emptyMessage: 'No visitors',
         }),
