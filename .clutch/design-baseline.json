@@ -61,7 +61,7 @@
       "repo-components/design-system-only": { "h.text": 1 }
     },
     "apps/native/src/gallery-ix-lists.ts": {
-      "repo-components/design-system-only": { "h.text": 8 }
+      "repo-components/design-system-only": { "h.text": 6 }
     },
     "apps/native/src/gallery-ix-live.ts": { "repo-components/design-system-only": { "h.text": 3 } },
     "apps/native/src/gallery-ix-media.ts": {
