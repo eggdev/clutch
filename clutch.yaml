@@ -94,6 +94,17 @@ screens:
 pr_size:
   warn: 300
   max: 1000
+  # Files a generator writes, so a regenerated index, baseline or token file
+  # does not count: tools/check-design-system.ts writes the design index and
+  # baseline, and tools/design-tokens.ts writes the theme roles, the native
+  # tokens, the StyleX tokens and the native styles.
+  exclude:
+    - .clutch/design-system.json
+    - .clutch/design-baseline.json
+    - packages/design-system/ui/theme-roles.json
+    - packages/design-system/ui/native-tokens.ts
+    - packages/design-system/ui/tokens.stylex.ts
+    - packages/design-system/ui/native/styles/**
   # Owner-approved exceptions, each for one PR. Other PRs keep the default.
   exceptions:
     - repository: eggdev/clutch
@@ -120,7 +131,10 @@ pr_size:
       pr: 408
       max: 420000
       reason: Owner approved porting all 476 Effect UI components and 113 blocks in one PR, 2026-12-06.
-  exclude: []
+    - repository: eggdev/clutch
+      pr: 426
+      max: 5500
+      reason: Owner approved the design-system machinery (CL-614) as one PR, with its generated design data excluded, 2026-12-08.
 # clutch tickets ids are <prefix>-<number>, from 1000. See .clutch/README.md#tickets.
 tickets:
   prefix: CL

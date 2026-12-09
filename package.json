@@ -494,7 +494,9 @@
           "check-factory",
           "check-ratchets",
           "check-changeset",
-          "check-copy"
+          "check-copy",
+          "check-design-tokens",
+          "check-design-system"
         ]
       },
       "check-journeys": {
