@@ -813,18 +813,8 @@
           { "prop": "size", "values": ["sm", "default", "lg", "icon", "icon-sm"] },
           {
             "prop": "variant",
-            "values": [
-              "default",
-              "primary",
-              "secondary",
-              "outline",
-              "destructive",
-              "danger",
-              "ghost",
-              "link"
-            ]
+            "values": ["primary", "secondary", "outline", "destructive", "ghost", "link"]
           },
-          { "prop": "primary", "values": [] },
           { "prop": "small", "values": [] }
         ]
       }
@@ -1847,7 +1837,6 @@
       "module": "packages/design-system/ui/pagination",
       "host": "native",
       "components": {
-        "Pagination": [],
         "PaginationContent": [],
         "PaginationItem": [],
         "PaginationLink": [
@@ -1862,7 +1851,8 @@
           { "prop": "size", "values": ["sm", "default", "lg", "icon", "icon-sm"] },
           { "prop": "isActive", "values": [] }
         ],
-        "PaginationEllipsis": []
+        "PaginationEllipsis": [],
+        "Pagination": []
       }
     },
     "@repo/design-system/ui/native/password-input": {
@@ -3279,18 +3269,8 @@
           { "prop": "size", "values": ["sm", "default", "lg", "icon", "icon-sm"] },
           {
             "prop": "variant",
-            "values": [
-              "default",
-              "primary",
-              "secondary",
-              "outline",
-              "destructive",
-              "danger",
-              "ghost",
-              "link"
-            ]
+            "values": ["primary", "secondary", "outline", "destructive", "ghost", "link"]
           },
-          { "prop": "primary", "values": [] },
           { "prop": "small", "values": [] }
         ]
       }
@@ -4304,7 +4284,6 @@
       "module": "packages/design-system/ui/pagination",
       "host": "web",
       "components": {
-        "Pagination": [],
         "PaginationContent": [],
         "PaginationItem": [],
         "PaginationLink": [
@@ -4319,7 +4298,8 @@
           { "prop": "size", "values": ["sm", "default", "lg", "icon", "icon-sm"] },
           { "prop": "isActive", "values": [] }
         ],
-        "PaginationEllipsis": []
+        "PaginationEllipsis": [],
+        "Pagination": []
       }
     },
     "@repo/design-system/ui/web/password-input": {
@@ -4922,7 +4902,12 @@
     }
   },
   "metas": {
-    "packages/design-system/ui/accordion": [{ "component": "Accordion", "instead": [] }],
+    "packages/design-system/ui/alert": [{ "component": "Alert", "instead": [] }],
+    "packages/design-system/ui/alert-dialog": [{ "component": "AlertDialog", "instead": [] }],
+    "packages/design-system/ui/aspect-ratio": [{ "component": "AspectRatio", "instead": [] }],
+    "packages/design-system/ui/avatar": [{ "component": "Avatar", "instead": [] }],
+    "packages/design-system/ui/avatar-group": [{ "component": "AvatarGroup", "instead": [] }],
+    "packages/design-system/ui/badge": [{ "component": "Badge", "instead": [] }],
     "packages/design-system/ui/block-budget-variance": [
       { "component": "BlockBudgetVariance", "instead": [] }
     ],
@@ -4932,35 +4917,113 @@
     "packages/design-system/ui/block-two-factor-setup": [
       { "component": "BlockTwoFactorSetup", "instead": [] }
     ],
+    "packages/design-system/ui/breadcrumb": [{ "component": "Breadcrumb", "instead": [] }],
     "packages/design-system/ui/button": [
       {
         "component": "Button",
-        "instead": [],
-        "limits": {
-          "maxPerView": {
-            "prop": "variant",
-            "value": ["primary", "default"],
-            "or": [{ "prop": "primary", "value": true }],
-            "max": 1
-          }
-        },
+        "instead": ["a link (Button with an h.a element and an href) or SidebarItem"],
+        "limits": { "maxPerView": { "prop": "variant", "value": "primary", "max": 1 } },
         "replaces": ["button"]
       }
     ],
+    "packages/design-system/ui/button-group": [{ "component": "ButtonGroup", "instead": [] }],
+    "packages/design-system/ui/card": [{ "component": "Card", "instead": [] }],
+    "packages/design-system/ui/checkbox": [{ "component": "Checkbox", "instead": [] }],
+    "packages/design-system/ui/checkbox-group": [{ "component": "CheckboxGroup", "instead": [] }],
+    "packages/design-system/ui/collapsible": [{ "component": "Collapsible", "instead": [] }],
+    "packages/design-system/ui/color-swatch": [{ "component": "ColorSwatch", "instead": [] }],
+    "packages/design-system/ui/combobox": [{ "component": "Combobox", "instead": [] }],
+    "packages/design-system/ui/command": [{ "component": "Command", "instead": [] }],
+    "packages/design-system/ui/command-search": [{ "component": "CommandSearch", "instead": [] }],
+    "packages/design-system/ui/context-menu": [{ "component": "ContextMenu", "instead": [] }],
+    "packages/design-system/ui/copy-button": [{ "component": "CopyButton", "instead": [] }],
     "packages/design-system/ui/dialog": [{ "component": "Dialog", "instead": [] }],
+    "packages/design-system/ui/drawer": [{ "component": "Drawer", "instead": [] }],
+    "packages/design-system/ui/dropdown-menu": [{ "component": "DropdownMenu", "instead": [] }],
     "packages/design-system/ui/empty": [{ "component": "Empty", "instead": ["EmptyState"] }],
     "packages/design-system/ui/empty-state": [{ "component": "EmptyState", "instead": [] }],
+    "packages/design-system/ui/field": [{ "component": "Field", "instead": [] }],
+    "packages/design-system/ui/file-input": [{ "component": "FileInput", "instead": [] }],
+    "packages/design-system/ui/form": [{ "component": "Form", "instead": [] }],
+    "packages/design-system/ui/heading": [
+      {
+        "component": "Heading",
+        "instead": ["Heading, or H1 for the page title"],
+        "replaces": ["h1", "h2", "h3", "h4"]
+      }
+    ],
+    "packages/design-system/ui/hover-card": [{ "component": "HoverCard", "instead": [] }],
+    "packages/design-system/ui/icon": [{ "component": "Icon", "instead": [] }],
+    "packages/design-system/ui/icon-button": [{ "component": "IconButton", "instead": [] }],
+    "packages/design-system/ui/icon-stack": [{ "component": "IconStack", "instead": [] }],
+    "packages/design-system/ui/icon-tile": [{ "component": "IconTile", "instead": [] }],
+    "packages/design-system/ui/inline-edit": [{ "component": "InlineEdit", "instead": [] }],
+    "packages/design-system/ui/input": [
+      { "component": "Input", "instead": [], "replaces": ["input"] }
+    ],
+    "packages/design-system/ui/input-copy": [{ "component": "InputCopy", "instead": [] }],
+    "packages/design-system/ui/input-group": [{ "component": "InputGroup", "instead": [] }],
     "packages/design-system/ui/input-otp": [{ "component": "InputOTP", "instead": [] }],
+    "packages/design-system/ui/item": [{ "component": "Item", "instead": [] }],
     "packages/design-system/ui/kanban": [{ "component": "Kanban", "instead": [] }],
+    "packages/design-system/ui/kbd": [{ "component": "Kbd", "instead": [] }],
+    "packages/design-system/ui/label": [
+      { "component": "Label", "instead": [], "replaces": ["label"] }
+    ],
+    "packages/design-system/ui/list": [
+      { "component": "List", "instead": ["SidebarItem, or MobileTabBar on a phone"] }
+    ],
+    "packages/design-system/ui/loading-state": [{ "component": "LoadingState", "instead": [] }],
+    "packages/design-system/ui/mega-menu": [{ "component": "MegaMenu", "instead": [] }],
+    "packages/design-system/ui/menu": [{ "component": "Menu", "instead": [] }],
+    "packages/design-system/ui/menubar": [{ "component": "Menubar", "instead": [] }],
+    "packages/design-system/ui/multi-select": [{ "component": "MultiSelect", "instead": [] }],
+    "packages/design-system/ui/native-select": [
+      { "component": "NativeSelect", "instead": [], "replaces": ["select"] }
+    ],
+    "packages/design-system/ui/navigation-menu": [{ "component": "NavigationMenu", "instead": [] }],
+    "packages/design-system/ui/notification": [{ "component": "Notification", "instead": [] }],
+    "packages/design-system/ui/number-input": [{ "component": "NumberInput", "instead": [] }],
+    "packages/design-system/ui/pagination": [{ "component": "Pagination", "instead": [] }],
+    "packages/design-system/ui/password-input": [{ "component": "PasswordInput", "instead": [] }],
+    "packages/design-system/ui/phone-input": [{ "component": "PhoneInput", "instead": [] }],
     "packages/design-system/ui/popover": [{ "component": "Popover", "instead": [] }],
+    "packages/design-system/ui/progress": [
+      { "component": "Progress", "instead": [], "replaces": ["progress"] }
+    ],
+    "packages/design-system/ui/radio-group": [{ "component": "RadioGroup", "instead": [] }],
+    "packages/design-system/ui/rating": [{ "component": "Rating", "instead": [] }],
+    "packages/design-system/ui/rolling-number": [{ "component": "RollingNumber", "instead": [] }],
+    "packages/design-system/ui/screen": [{ "component": "Screen", "instead": [] }],
+    "packages/design-system/ui/scroll-area": [{ "component": "ScrollArea", "instead": [] }],
+    "packages/design-system/ui/search-input": [{ "component": "SearchInput", "instead": [] }],
+    "packages/design-system/ui/section-header": [{ "component": "SectionHeader", "instead": [] }],
+    "packages/design-system/ui/select": [{ "component": "Select", "instead": [] }],
+    "packages/design-system/ui/separator": [
+      { "component": "Separator", "instead": [], "replaces": ["hr"] }
+    ],
     "packages/design-system/ui/sheet": [{ "component": "Sheet", "instead": [] }],
+    "packages/design-system/ui/sidebar": [{ "component": "Sidebar", "instead": [] }],
+    "packages/design-system/ui/sidebar-nav": [{ "component": "SidebarNav", "instead": [] }],
     "packages/design-system/ui/skeleton": [{ "component": "Skeleton", "instead": ["Button"] }],
+    "packages/design-system/ui/slider": [{ "component": "Slider", "instead": [] }],
     "packages/design-system/ui/sonner": [
       {
         "component": "Sonner",
         "instead": ["Toaster and toast.success, toast.error or toast.promise"]
       }
     ],
+    "packages/design-system/ui/spinner": [{ "component": "Spinner", "instead": [] }],
+    "packages/design-system/ui/status-indicator": [
+      { "component": "StatusIndicator", "instead": [] }
+    ],
+    "packages/design-system/ui/switch": [
+      { "component": "Switch", "instead": ["Switch with a visible label tied to the row title"] }
+    ],
+    "packages/design-system/ui/tabs": [{ "component": "Tabs", "instead": [] }],
+    "packages/design-system/ui/tabs-subtle": [{ "component": "TabsSubtle", "instead": [] }],
+    "packages/design-system/ui/tag-input": [{ "component": "TagInput", "instead": [] }],
+    "packages/design-system/ui/text": [{ "component": "Text", "instead": [], "replaces": ["p"] }],
     "packages/design-system/ui/text-area": [
       {
         "component": "TextArea",
@@ -4968,8 +5031,19 @@
         "replaces": ["textarea"]
       }
     ],
+    "packages/design-system/ui/text-field": [{ "component": "TextField", "instead": [] }],
     "packages/design-system/ui/textarea": [{ "component": "Textarea", "instead": ["TextArea"] }],
+    "packages/design-system/ui/theme": [
+      { "component": "NativeThemeProvider", "instead": [] },
+      { "component": "Header", "instead": [] }
+    ],
     "packages/design-system/ui/toast": [{ "component": "Toast", "instead": [] }],
-    "packages/design-system/ui/toaster": [{ "component": "Toaster", "instead": [] }]
+    "packages/design-system/ui/toaster": [{ "component": "Toaster", "instead": [] }],
+    "packages/design-system/ui/toggle": [{ "component": "Toggle", "instead": [] }],
+    "packages/design-system/ui/toggle-group": [{ "component": "ToggleGroup", "instead": [] }],
+    "packages/design-system/ui/tooltip": [{ "component": "Tooltip", "instead": [] }],
+    "packages/design-system/ui/typography": [
+      { "component": "H1", "instead": ["H1 for the page title, Heading below it"] }
+    ]
   }
 }
