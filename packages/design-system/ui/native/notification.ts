@@ -30,7 +30,7 @@ export function Notification<M, R = never>(
     options.onDismiss &&
       Pressable(h, { onPress: options.onDismiss })
         .prop('accessibilityRole', 'button')
-        .prop('accessibilityLabel', 'Dismiss')
+        .prop('accessibilityLabel', options.labels?.dismiss ?? 'Dismiss')
         .style(s.dismiss.view)
         .children(Icon(h, { icon: X, size: 16, color: ink?.color ?? h.reads.theme.fgMuted })),
   );

@@ -34,6 +34,8 @@ export const fileInputSpec = {
     accept: Schema.optional(Schema.String),
     multiple: Schema.Boolean,
     disabled: Schema.Boolean,
+    /** The prompt in the drop area. */
+    prompt: Schema.String,
     /** In bytes. */
     maxSize: Schema.optional(Schema.Number),
     className: Schema.optional(Schema.String),

@@ -295,6 +295,7 @@ const ComboboxFixture = Html.component({
   update: {},
   view: (h) =>
     Combobox(h, {
+      label: 'Framework',
       options: [
         { value: 'next', label: 'Next.js' },
         { value: 'astro', label: 'Astro' },
@@ -307,7 +308,7 @@ test('web combobox filters and selects an option', async () => {
       Effect.gen(function* () {
         const play = yield* HtmlPlay.make(ComboboxFixture, {});
         yield* play.click(HtmlLocator.role('combobox'));
-        yield* play.type(HtmlLocator.role('combobox', { name: 'Search framework...' }), 'ast');
+        yield* play.type(HtmlLocator.role('combobox', { name: 'Search…' }), 'ast');
         yield* play.expect(HtmlLocator.role('option', { name: 'Astro' })).toExist();
         yield* play.click(HtmlLocator.role('option', { name: 'Astro' }));
         expect(Locator.textOf(play.root.get(HtmlLocator.role('combobox')))).toContain('Astro');

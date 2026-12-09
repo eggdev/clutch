@@ -26,7 +26,7 @@ const Control = Native.component({ ...fileInputSpec, reads: nativeThemeReads }).
     })
       .prop('accessible', true)
       .prop('accessibilityRole', 'button')
-      .prop('accessibilityLabel', 'Tap to upload')
+      .prop('accessibilityLabel', h.props.prompt)
       .prop('accessibilityState', { disabled })
       .style({ ...styles.zone.view, ...(disabled && styles.disabled.view) })
       .children(
@@ -34,7 +34,7 @@ const Control = Native.component({ ...fileInputSpec, reads: nativeThemeReads }).
         h.view
           .style({ ...styles.copy.view })
           .children(
-            h.text.style(styles.title.text).children('Tap to upload'),
+            h.text.style(styles.title.text).children(h.props.prompt),
             accept ? h.text.style(styles.hint.text).children(accept) : false,
             maxSize === undefined
               ? false
@@ -90,6 +90,7 @@ export function FileInput<M>(h: ThemedH<M>, options: FileInputOptions<M> = {}) {
     props: {
       ...(options.accept === undefined ? {} : { accept: options.accept }),
       multiple: options.multiple === true,
+      prompt: options.labels?.prompt ?? 'Tap to upload',
       disabled: options.disabled === true,
       ...(options.maxSize === undefined ? {} : { maxSize: options.maxSize }),
       ...(options.className === undefined ? {} : { className: options.className }),

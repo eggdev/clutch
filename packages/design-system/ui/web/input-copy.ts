@@ -29,7 +29,7 @@ export function InputCopy<M>(h: Html.H<M>, options: InputCopyOptions) {
       type: 'text',
       value: options.value,
       readonly: '',
-      'aria-label': options.label ?? 'Copyable value',
+      'aria-label': options.label,
     })
     .disabled(options.disabled === true)
     .class(stylex.props(inputCopy.input).className)
@@ -38,11 +38,7 @@ export function InputCopy<M>(h: Html.H<M>, options: InputCopyOptions) {
     input = input.attr(name, value);
   }
   return h.div.class(stylex.props(inputCopy.root).className, options.className).children(
-    options.label &&
-      h.label
-        .attr('for', id)
-        .class(stylex.props(inputCopy.label).className)
-        .children(options.label),
+    h.label.attr('for', id).class(stylex.props(inputCopy.label).className).children(options.label),
     h.div.class(stylex.props(copy.field).className).children(
       input,
       CopyButton(h, {
@@ -50,7 +46,8 @@ export function InputCopy<M>(h: Html.H<M>, options: InputCopyOptions) {
         value: options.value,
         timeout: options.copiedTimeoutMs ?? 1800,
         ...(options.disabled === undefined ? {} : { disabled: options.disabled }),
-        label: 'Copy to clipboard',
+        label: options.labels?.copy ?? 'Copy to clipboard',
+        labels: { copied: options.labels?.copied },
         variant: 'inline',
         ...(options.writeText && { writeText: options.writeText }),
       }),

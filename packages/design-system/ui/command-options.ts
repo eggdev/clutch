@@ -135,9 +135,20 @@ export type CommandShortcutOptions = SurfacePartOptions;
 export type CommandSearchOptions<M> = {
   /** Tells two searches in one view apart. */
   readonly key?: string | undefined;
-  readonly suggestions?: ReadonlyArray<string> | undefined;
-  /** Default `'Search flavors'`. */
+  /** What the search offers: the caller's own suggestions, the first five shown before any typing. */
+  readonly suggestions: ReadonlyArray<string>;
+  /** The visible name of the search box, such as `Search suppliers`, drawn above it. It is the placeholder too unless `placeholder` is set. */
+  readonly label: string;
   readonly placeholder?: string | undefined;
   readonly onSelect?: ((suggestion: string) => M | undefined) | undefined;
   readonly className?: string | undefined;
+  /** The generic words, in English by default. */
+  readonly labels?:
+    | {
+        readonly clear?: string | undefined;
+        readonly noResults?: string | undefined;
+        readonly noResultsHint?: string | undefined;
+        readonly suggestions?: string | undefined;
+      }
+    | undefined;
 };
