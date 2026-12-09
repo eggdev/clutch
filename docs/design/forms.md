@@ -73,6 +73,12 @@ It takes `label`, `value`, `onUpdate`, `placeholder` (an example only, never the
 `hideLabel` keeps the label as the accessible name only, for a composer whose purpose the screen already shows, such as a reply box under its conversation. A form field keeps its visible label.
 `Textarea` is the bare element that `TextArea` wraps. Product code never uses it.
 
+## InputOTP
+
+`InputOTP` takes a one-time code: a box per character over one hidden input, so a password manager, a paste and the SMS autofill all work. Pass `maxLength`, a visible `label`, `value`, `onChange` and `onComplete`. With no `view`, it draws its own slots, grouped by `groupEvery`; `fill` stretches them across the field, and `hint` sits under them.
+`status: 'error'` turns the slots red and shows `errorMessage` with an icon, or the `labels.error` default. `success` shows `successMessage`. `pending` marks the check between `onComplete` and the answer: the field takes no edit, says it is busy and shows `labels.pending`. `focusOnError`, on by default, focuses it again on an error.
+`mode: 'alphanumeric'` takes letters and digits with a text keyboard. `autoFocus` belongs only on a screen that asks for the code alone. The sign-in sample in `apps/web/src/gallery-input-otp.ts` shows every state.
+
 ## Select, RadioGroup and ToggleGroup
 
 - **Select:** a custom listbox. Use the props shape: `label`, `options`, `value`, `onSelect`, and optionally `open` and `onOpenChange`. Without `value` and `open`, it keeps its own choice (from `defaultValue`) and open state. Each option takes a `hint`, a short muted note. `emptyLabel` is the row an empty list shows, and `placeholder` defaults to "Select an option", never the label. It draws its own visible `<label>`, tied to the trigger, so never wrap it in `Field`. The parts shape, with `items` and `view`, is for a trigger inside a toolbar.

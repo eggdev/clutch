@@ -25,6 +25,9 @@ type Message = typeof otpMessage.Type;
  * mount keeps the values it reported until the model returns them. When the
  * model has answered every change and the parent kept its own value, a
  * refused edit shows the old text again.
+ *
+ * It focuses the input on mount for `autoFocus`, and again each time `error`
+ * turns on while `focusOnError` holds.
  */
 export const OtpInput = Mount.makeStream(
   'DesignSystemInputOtp',
@@ -36,6 +39,9 @@ export const OtpInput = Mount.makeStream(
       pattern: Schema.optional(Schema.String),
       pasteTransformer: Schema.optional(otpTransformer),
       pushPasswordManagerStrategy: Schema.optional(Schema.Literals(['increase-width', 'none'])),
+      autoFocus: Schema.optional(Schema.Boolean),
+      error: Schema.optional(Schema.Boolean),
+      focusOnError: Schema.optional(Schema.Boolean),
     },
   },
   (node: unknown, args, changes) =>
@@ -159,6 +165,9 @@ export const OtpInput = Mount.makeStream(
         input.addEventListener('paste', onPaste);
 
         // Mount: set the initial mirror state.
+        if (args.autoFocus === true && !input.disabled) {
+          input.focus();
+        }
         onSelectionChange();
         if (document.activeElement === input) {
           offer(
@@ -182,6 +191,15 @@ export const OtpInput = Mount.makeStream(
           Effect.sync(() => {
             const before = current;
             current = next;
+            if (
+              next.error === true &&
+              before.error !== true &&
+              next.focusOnError === true &&
+              !input.disabled &&
+              document.activeElement !== input
+            ) {
+              input.focus();
+            }
             if (next.value !== before.value) {
               const index = typed.indexOf(next.value);
               if (index === -1) {
