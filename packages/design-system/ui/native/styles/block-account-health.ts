@@ -270,6 +270,21 @@ export const blockAccountHealth = (t: NativePalette) =>
         color: t.fg,
       },
     },
+    taskError: {
+      view: {
+        margin: 0,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: nativeMetrics.spacing * 2,
+        marginTop: nativeMetrics.spacing * 2,
+      },
+      text: {
+        fontFamily: nativeMetrics.fontFamily,
+        fontSize: nativeMetrics.spacing * 3.5,
+        lineHeight: nativeMetrics.spacing * 5,
+        color: t.errorFg,
+      },
+    },
   }) as const;
 /** The native style of `blockAccountHealthNative`: `view` and `text` at rest, then each state. */
 export const blockAccountHealthNative = (_t: NativePalette) =>

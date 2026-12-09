@@ -30,7 +30,7 @@ import {
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { ArrowDown, ArrowUp, Check, Plus, RotateCw, Sparkles } from 'lucide';
+import { ArrowDown, ArrowUp, Check, CircleAlert, Plus, RotateCw, Sparkles } from 'lucide';
 
 const Control = Native.component({ ...blockAccountHealthSpec, reads: nativeThemeReads }).make({
   ...blockAccountHealthState,
@@ -128,7 +128,7 @@ const Control = Native.component({ ...blockAccountHealthSpec, reads: nativeTheme
     });
     const writeLook = button('outline', writing);
     const addedLook = button('secondary', true);
-    const addLook = button('primary', false);
+    const addLook = button('primary', p.addingTask);
     const iconColor = (look: { text: { color?: string | undefined } }) =>
       look.text.color ?? theme.fg;
 
@@ -258,19 +258,32 @@ const Control = Native.component({ ...blockAccountHealthSpec, reads: nativeTheme
                         h.text.style(addedLook.text).children(words.taskAdded),
                       )
                   : Pressable(h, {
-                      onPress: Message.AddedTask(),
+                      onPress: p.addingTask ? undefined : Message.AddedTask(),
                       props: { pressedStyle: { opacity: 0.85 } },
                     })
                       .key('add')
                       .prop('accessible', true)
                       .prop('accessibilityRole', 'button')
-                      .prop('accessibilityLabel', words.addTask)
+                      .prop('accessibilityLabel', p.addingTask ? words.addingTask : words.addTask)
+                      .prop('accessibilityState', { disabled: p.addingTask, busy: p.addingTask })
                       .style(addLook.view)
                       .children(
                         Icon(h, { icon: Plus, size: 16, color: iconColor(addLook) }),
-                        h.text.style(addLook.text).children(words.addTask),
+                        h.text
+                          .style(addLook.text)
+                          .children(p.addingTask ? words.addingTask : words.addTask),
                       )),
             ),
+            p.taskError !== '' &&
+              !added &&
+              !p.addingTask &&
+              h.view
+                .prop('accessibilityLiveRegion', 'assertive')
+                .style(s.taskError.view)
+                .children(
+                  Icon(h, { icon: CircleAlert, size: 16, color: theme.errorFg }),
+                  h.text.style({ ...s.taskError.text, flexShrink: 1 }).children(p.taskError),
+                ),
           ),
         ),
       );

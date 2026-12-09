@@ -47,6 +47,7 @@ export type BlockAccountHealthLabels = BlockStatusLabels & {
   readonly nextStep: string;
   readonly addTask: string;
   readonly taskAdded: string;
+  readonly addingTask: string;
 };
 
 export const accountHealthLabels: BlockAccountHealthLabels = {
@@ -71,6 +72,7 @@ export const accountHealthLabels: BlockAccountHealthLabels = {
   nextStep: 'Next step',
   addTask: 'Add to my tasks',
   taskAdded: 'Added to my tasks',
+  addingTask: 'Adding to my tasks',
 };
 
 /**
@@ -112,6 +114,10 @@ export type BlockAccountHealthOptions<M> = BlockStatusOptions<M> & {
   readonly nextStep: string;
   /** The next step is on the person's tasks. */
   readonly taskAdded?: boolean | undefined;
+  /** The task is saving: "Add to my tasks" waits and a second press sends nothing. */
+  readonly addingTask?: boolean | undefined;
+  /** The caller could not add the task: what to tell the person, such as `Could not add the task. Try again.`. */
+  readonly taskError?: string | undefined;
   /** Left out, the block offers no "Add to my tasks". */
   readonly onAddTask?: (() => M | undefined) | undefined;
   readonly labels?: Partial<BlockAccountHealthLabels> | undefined;

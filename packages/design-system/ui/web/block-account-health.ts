@@ -25,7 +25,7 @@ import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome
 import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
-import { ArrowDown, ArrowUp, Check, Plus, RotateCw, Sparkles } from 'lucide';
+import { ArrowDown, ArrowUp, Check, CircleAlert, Plus, RotateCw, Sparkles } from 'lucide';
 
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className;
@@ -126,9 +126,20 @@ const Control = Html.component(blockAccountHealthSpec).make({
         : h.button
             .key('add')
             .attr('type', 'button')
-            .class(button(blockChrome.primary))
+            .attr('aria-busy', p.addingTask ? 'true' : undefined)
+            .disabled(p.addingTask)
+            .class(
+              button(
+                blockChrome.primary,
+                p.addingTask && blockChrome.disabled,
+                p.addingTask && blockChromeWeb.disabled,
+              ),
+            )
             .on('click', Message.AddedTask())
-            .children(Icon(h, { icon: Plus, size: 16 }), words.addTask);
+            .children(
+              Icon(h, { icon: Plus, size: 16 }),
+              p.addingTask ? words.addingTask : words.addTask,
+            );
 
     const header = h.header.class(css(blockAccountHealth.header)).children(
       h.div
@@ -286,6 +297,14 @@ const Control = Html.component(blockAccountHealthSpec).make({
                 h.div
                   .class(css(blockAccountHealth.actions))
                   .children(!added && !p.canAddTask ? '' : addButton(added)),
+                p.taskError !== '' &&
+                  !added &&
+                  !p.addingTask &&
+                  h.p
+                    .key('task-error')
+                    .attr('role', 'alert')
+                    .class(css(blockAccountHealth.taskError))
+                    .children(Icon(h, { icon: CircleAlert, size: 16 }), p.taskError),
               ),
           ),
       );
