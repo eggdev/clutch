@@ -91,8 +91,8 @@ line on every direction, at phone and desktop width.
   Because: an undesigned state is the one a user meets when something goes
   wrong. In a proposal, check the screen's own states: default, empty,
   loading, error, a refused write and no access. A secondary flow, such as a
-  create form, belongs to the Spec after adoption, so report it as "Spec"
-  rather than as a missing frame.
+  create form, and each write's pending state belong to the Spec after
+  adoption, so report them as "Spec" rather than as a missing frame.
 - **Errors carry three signals.** A border color, an icon and text. Because:
   color alone fails a color-blind user.
 

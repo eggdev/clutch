@@ -133,4 +133,4 @@ Empty while proposed.
 
 ## Spec
 
-Empty while proposed. When a direction is adopted, its Spec adds the secondary flows that the choosing view leaves out. They are "Create space", which opens a "Space name" field with "Cancel" and a confirming "Create space", and renaming a note. "Delete note" opens an `AlertDialog` whose confirm is `destructive`. Every count is the notes this device holds for the space.
+Empty while proposed. When a direction is adopted, its Spec adds the secondary flows that the choosing view leaves out. They are "Create space", which opens a "Space name" field with "Cancel" and a confirming "Create space", and renaming a note. "Delete note" opens an `AlertDialog` whose confirm is `destructive`. While "Add note", "Join space", "Leave space" or "Create space" waits for the server, its button takes `loading: true`. Every count is the notes this device holds for the space.

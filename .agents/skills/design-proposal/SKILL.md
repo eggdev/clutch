@@ -84,8 +84,9 @@ while it waits.
    and any state where the user lacks access. A state the direction does not
    show is a state the build will guess. A secondary flow that the screen
    opens, such as a create form or a rename, is not a frame: the Spec lists
-   it after adoption. Because: the owner chooses from the main screen, and
-   each extra frame makes the choice harder.
+   it after adoption. So is each write's pending state, the control disabled
+   with its label while the server answers. Because: the owner chooses from
+   the main screen, and each extra frame makes the choice harder.
 6. **Render the choosing view.** See [the choosing view](#the-choosing-view).
 7. **Run the foundations review.** Follow
    [the foundations review](./references/foundations.md): a fresh reviewer

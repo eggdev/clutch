@@ -3618,7 +3618,16 @@
     "@repo/design-system/ui/web/icon-button": {
       "module": "packages/design-system/ui/icon-button",
       "host": "web",
-      "components": { "IconButton": [] }
+      "components": {
+        "IconButton": [
+          {
+            "prop": "variant",
+            "values": ["default", "secondary", "ghost", "destructive", "outline"]
+          },
+          { "prop": "size", "values": ["xs", "sm", "default", "lg", "xl"] },
+          { "prop": "corners", "values": ["square", "circle"] }
+        ]
+      }
     },
     "@repo/design-system/ui/web/icon-stack": {
       "module": "packages/design-system/ui/icon-stack",
