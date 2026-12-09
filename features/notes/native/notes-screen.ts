@@ -11,13 +11,14 @@ import {
 import { NoteRow } from '@features/notes/native/note-row';
 import { SpacesPanel } from '@features/notes/native/spaces-panel';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import { Alert } from '@repo/design-system/ui/native/alert';
 import { Button } from '@repo/design-system/ui/native/button';
 import { Heading } from '@repo/design-system/ui/native/heading';
 import { List, ListHeader, ListItem, ListNote, ListRow } from '@repo/design-system/ui/native/list';
 import { Screen } from '@repo/design-system/ui/native/screen';
-import { Text } from '@repo/design-system/ui/native/text';
 import { TextField } from '@repo/design-system/ui/native/text-field';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import { Muted } from '@repo/design-system/ui/native/typography';
 import { maxTitleLength } from '@repo/notes/contract/notes';
 import type { ClientSync } from '@repo/sync/ui/client';
 import type { Router } from 'effect/ui';
@@ -37,39 +38,35 @@ export const NotesScreen = Native.component({ ...notesDefinition, reads: nativeT
     > => {
       const { member, space, count, ids, rejection } = notesContent(h.props.spaceId, h.queries);
       return Screen(h).children(
-        h.view.style({ padding: 16, gap: 12 }).children(
-          ListHeader(h).children(
-            Heading(h).children(space?.name ?? 'General'),
-            count !== undefined &&
-              Text(h)
-                .style({ color: h.reads.theme.fgMuted })
-                .children(count === 1 ? '1 note' : `${count} notes`),
-          ),
-          !member &&
-            ListNote(h).children('You are not in this space. Join it below to see its notes.'),
-          List(h).children(
-            ListItem(h).children(
-              TextField(h, {
-                label: 'New note',
-                value: model.title,
-                maxLength: maxTitleLength,
-                onUpdate: (title) => NotesMessage.UpdatedTitle({ title }),
-              }).on('submit', NotesMessage.SubmittedNote()),
-              Button(h, {
-                label: 'Add',
-                variant: 'primary',
-                onPress: NotesMessage.SubmittedNote(),
-              }),
+        h.view
+          .style({ padding: nativeMetrics.spacing * 4, gap: nativeMetrics.spacing * 3 })
+          .children(
+            ListHeader(h).children(
+              Heading(h).children(space?.name ?? 'General'),
+              count !== undefined && Muted(h).children(count === 1 ? '1 note' : `${count} notes`),
             ),
+            !member &&
+              ListNote(h).children('You are not in this space. Join it below to see its notes.'),
+            List(h).children(
+              ListItem(h).children(
+                TextField(h, {
+                  label: 'New note',
+                  value: model.title,
+                  maxLength: maxTitleLength,
+                  onUpdate: (title) => NotesMessage.UpdatedTitle({ title }),
+                }).on('submit', NotesMessage.SubmittedNote()),
+                Button(h, {
+                  label: 'Add',
+                  variant: 'primary',
+                  onPress: NotesMessage.SubmittedNote(),
+                }),
+              ),
+            ),
+            rejection &&
+              Alert(h, { variant: 'destructive', size: 'sm', description: rejection.reason }),
+            ids.length === 0 &&
+              ListNote(h).children('No notes yet. Type a title above, then press Add.'),
           ),
-          rejection &&
-            ListNote(h)
-              .prop('role', 'alert')
-              .style({ color: h.reads.theme.errorFg })
-              .children(rejection.reason),
-          ids.length === 0 &&
-            ListNote(h).children('No notes yet. Type a title above, then press Add.'),
-        ),
         NoteDrafts(h, {
           view: () =>
             VirtualList(h, {
@@ -98,7 +95,7 @@ export const NotesScreen = Native.component({ ...notesDefinition, reads: nativeT
                             .children(NoteRow(h, { key: id, props: { id } }));
                     }),
                     h.view
-                      .style({ padding: 16 })
+                      .style({ padding: nativeMetrics.spacing * 4 })
                       .children(SpacesPanel(h, { props: { spaceId: h.props.spaceId } })),
                   ),
             }),

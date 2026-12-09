@@ -17,6 +17,7 @@ import {
   field,
   fill,
   heading,
+  link,
   open,
   see,
   shot,
@@ -36,8 +37,8 @@ export const signUp = journey(
   'a visitor creates an account and sees weak-password and duplicate-email refusals',
   [
     open('/'),
-    see(button('Sign up')),
-    tap(button('Sign up')),
+    see(link('Sign up')),
+    tap(link('Sign up')),
     see(heading('Create account', 1)),
     webOnly(accessible('sign-up form'), axe),
     shot('sign-up'),

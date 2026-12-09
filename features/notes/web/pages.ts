@@ -1,4 +1,4 @@
-import { OpenNotes } from '@features/notes/gate';
+import { notesHref, OpenNotes } from '@features/notes/gate';
 import {
   HomeMessage,
   notesHomeDefinition,
@@ -7,11 +7,15 @@ import {
   notesSpaceId,
 } from '@features/notes/model/home';
 import { landingPage } from '@features/notes/model/landing-page';
+import { Alert } from '@repo/design-system/ui/web/alert';
 import { Badge } from '@repo/design-system/ui/web/badge';
 import { Button } from '@repo/design-system/ui/web/button';
-import { Card, CardContent, CardHeader } from '@repo/design-system/ui/web/card';
+import { Card } from '@repo/design-system/ui/web/card';
 import { Screen } from '@repo/design-system/ui/web/screen';
+import { SectionHeader } from '@repo/design-system/ui/web/section-header';
 import { Separator } from '@repo/design-system/ui/web/separator';
+import { Skeleton } from '@repo/design-system/ui/web/skeleton';
+import { H1, Lead } from '@repo/design-system/ui/web/typography';
 import { Component } from 'effect/ui';
 import { Html } from 'effect/ui/html';
 
@@ -32,6 +36,10 @@ const foundations = [
   },
 ] as const;
 
+/** A plain click opens notes through the gate, which loads the space first; a modified click opens a tab. */
+const openNotesOnPlainClick = ({ button, ctrl, meta, shift, alt }: Html.PointerPayload) =>
+  button === 0 && !ctrl && !meta && !shift && !alt ? HomeMessage.ClickedOpenNotes() : undefined;
+
 export const Home = Html.component(notesHomeDefinition)
   .make({
     ...notesHomeLogic,
@@ -41,16 +49,13 @@ export const Home = Html.component(notesHomeDefinition)
           Badge(h, { label: 'Local-first workspace', variant: 'secondary', size: 'sm', dot: true }),
           h.div
             .class('flex max-w-xl flex-col gap-2')
-            .children(
-              h.h1
-                .class('text-heading font-semibold tracking-heading text-fg')
-                .children(landing.title),
-              h.p.class('text-label text-fg-muted').children(notesHomeTagline),
-            ),
+            .children(H1(h).children(landing.title), Lead(h).children(notesHomeTagline)),
           Button(h, {
             label: landing.action,
             variant: 'primary',
-            onPress: HomeMessage.ClickedOpenNotes(),
+            element: h.a
+              .attr('href', notesHref(notesSpaceId()))
+              .on('click', openNotesOnPlainClick, { preventDefault: true }),
           }),
         ),
         Separator(h),
@@ -63,12 +68,7 @@ export const Home = Html.component(notesHomeDefinition)
                 Card(h, { size: 'sm' })
                   .key(item.title)
                   .children(
-                    CardHeader(h, { className: 'p-3 pb-1' }).children(
-                      h.h2.class('text-label font-semibold text-fg').children(item.title),
-                    ),
-                    CardContent(h, { size: 'sm', className: 'px-3 pt-0 pb-3' }).children(
-                      h.p.class('text-caption text-fg-muted').children(item.detail),
-                    ),
+                    SectionHeader(h, { title: item.title, description: item.detail, size: 'sm' }),
                   ),
               ),
             ),
@@ -82,18 +82,40 @@ const NotesScreen = Component.lazy('NotesScreen', async () => {
   return feature.NotesScreen;
 });
 
+/** The notes screen in its own shape while its code loads: the title, the new-note card, the list and the spaces. */
+const notesLoading = <M>(h: Html.H<M>) =>
+  Screen(h)
+    .class('@container')
+    .children(
+      h.div
+        .attr('role', 'status')
+        .class('flex flex-col gap-6 @xl:flex-row-reverse @xl:items-start @xl:gap-8')
+        .children(
+          h.span.class('sr-only').children('Loading notes…'),
+          h.div
+            .class('flex flex-col gap-4 @xl:min-w-0 @xl:flex-1')
+            .children(
+              Skeleton(h, { height: 10, width: 40 }),
+              Skeleton(h, { height: 20 }),
+              Skeleton(h, { height: 40 }),
+            ),
+          h.div.class('@xl:w-64 @xl:shrink-0').children(Skeleton(h, { height: 32 })),
+        ),
+    );
+
 /** The notes of a space. The screen's code loads on the first visit. */
 export const notesPage = <M>(h: Html.H<M>, space: string | undefined) =>
   NotesScreen(h, {
     key: notesSpaceId(space),
     props: { spaceId: notesSpaceId(space) },
     fallback: (result) =>
-      h.p
-        .attr('role', 'status')
-        .class('p-6 text-label text-fg-muted')
-        .children(
-          result._tag === 'Failure'
-            ? 'Could not load notes. Reload the app to try again.'
-            : 'Loading notes…',
-        ),
+      result._tag === 'Failure'
+        ? Screen(h).children(
+            Alert(h, {
+              variant: 'destructive',
+              title: 'Could not load notes',
+              description: 'Reload the app to try again.',
+            }),
+          )
+        : notesLoading(h),
   });

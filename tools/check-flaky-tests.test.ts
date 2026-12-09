@@ -37,6 +37,14 @@ test('an entry with an open issue, a reason and a near expiry passes', async () 
   expect(await inRepo({}, (root) => checkFlakyTests(root, today))).toEqual([]);
 });
 
+test('an entry may name a four-digit issue id', async () => {
+  const files = {
+    ...repo([entry({ issue: 'CL-9000' })]),
+    '.clutch/issues/CL-9000.md': issue('todo').replaceAll('CL-128', 'CL-9000'),
+  };
+  expect(await inRepo(files, (root) => checkFlakyTests(root, today))).toEqual([]);
+});
+
 test('an expired entry fails and names both ways out', async () => {
   const [expired] = await inRepo(repo([entry({ until: '2026-10-31' })]), (root) =>
     checkFlakyTests(root, today),

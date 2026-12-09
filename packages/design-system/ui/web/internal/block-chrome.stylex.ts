@@ -1,3 +1,4 @@
+import { color, size } from '@repo/design-system/ui/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
 
 /**
@@ -16,23 +17,24 @@ export const blockChromeWeb = stylex.create({
     },
     transitionDuration: 'var(--speed-quick)',
     transitionTimingFunction: 'var(--ease-out)',
-    boxShadow: { default: null, ':focus-visible': 'var(--shadow-ring)' },
+    // The 2px keyboard ring sits on a 2px bg gap, so it reads on every surface.
+    boxShadow: { default: null, ':focus-visible': 'var(--shadow-ring-offset)' },
   },
   hoverFill: {
     backgroundColor: {
       default: null,
-      ':hover': { default: null, '@media (hover: hover)': 'var(--hover)' },
+      ':hover': { default: null, '@media (hover: hover)': color.hover },
     },
   },
   hoverInk: {
-    color: { default: null, ':hover': { default: null, '@media (hover: hover)': 'var(--fg)' } },
+    color: { default: null, ':hover': { default: null, '@media (hover: hover)': color.fg } },
   },
   disabled: { cursor: 'not-allowed', pointerEvents: 'none' },
   srOnly: {
     position: 'absolute',
-    width: '1px',
-    height: '1px',
-    margin: '-1px',
+    width: size.hairline,
+    height: size.hairline,
+    margin: `calc(${size.hairline} * -1)`,
     padding: 0,
     overflow: 'hidden',
     clipPath: 'inset(50%)',

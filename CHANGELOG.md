@@ -1,5 +1,65 @@
 # Changelog
 
+## 2.26.0 (2026-12-09)
+
+### Features
+
+- feat(design-system): fold the ix modal, popover, accordion and button
+
+## 2.25.2 (2026-12-09)
+
+### Fixes and maintenance
+
+- fix(issues): overflow full phase ranges to CL-9000, read 4-digit ids in the flake hunt, and quarantine one flaky workflow generator test (CL-9000)
+
+## 2.25.1 (2026-12-09)
+
+### Fixes and maintenance
+
+- docs(design): name Select over IxDropdown and Sheet over IxDrawer
+
+## 2.25.0 (2026-12-09)
+
+### Features
+
+- feat(design-system): SidebarItem links, Slider track and Skeleton sizes
+
+## 2.24.2 (2026-12-09)
+
+### Fixes and maintenance
+
+- fix(design-system): drop the InputOTP error look during a check
+
+## 2.24.1 (2026-12-09)
+
+### Fixes and maintenance
+
+- fix(design): block chrome on tokens, with touch targets (CL-1153)
+
+## 2.24.0 (2026-12-09)
+
+### Features
+
+- feat(gallery): a simulator that answers component intents (CL-1154)
+
+## 2.23.0 (2026-12-09)
+
+### Features
+
+- feat(design-system): fold ix-otp-input into InputOTP
+
+## 2.22.1 (2026-12-09)
+
+### Fixes and maintenance
+
+- fix(ui): compose product screens from the design system
+
+## 2.22.0 (2026-12-09)
+
+### Features
+
+- feat(design): a fixtures section that only samples load (CL-1152)
+
 ## 2.21.0 (2026-12-09)
 
 ### Features
