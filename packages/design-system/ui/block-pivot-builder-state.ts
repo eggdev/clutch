@@ -52,16 +52,17 @@ export const BlockPivotBuilderMessage = UiSchema.TaggedEnum({
   Retried: {},
 });
 
-export const BlockPivotBuilderEvents = UiSchema.TaggedEnum({
-  RetryAsked: {},
-  DownloadAsked: { csv: Schema.String },
-});
-
 const ZoneSchema = Schema.Struct({
   filters: Schema.Array(Schema.String),
   columns: Schema.Array(Schema.String),
   rows: Schema.Array(Schema.String),
   values: Schema.Array(Schema.String),
+});
+
+export const BlockPivotBuilderEvents = UiSchema.TaggedEnum({
+  RetryAsked: {},
+  DownloadAsked: { csv: Schema.String },
+  LayoutChanged: { zones: ZoneSchema },
 });
 
 export const blockPivotBuilderSpec = {
@@ -152,6 +153,8 @@ export const blockPivotBuilderProps = <M>(options: BlockPivotBuilderOptions<M>):
 export const blockPivotBuilderEmit = <M>(options: BlockPivotBuilderOptions<M>) => ({
   RetryAsked: () => options.onRetry?.(),
   DownloadAsked: ({ csv }: { readonly csv: string }) => options.onDownload?.(csv),
+  LayoutChanged: ({ zones }: { readonly zones: typeof ZoneSchema.Type }) =>
+    options.onLayoutChange?.(zones),
 });
 
 type Model = typeof blockPivotBuilderSpec.model.Type;

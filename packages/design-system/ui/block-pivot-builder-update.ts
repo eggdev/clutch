@@ -7,7 +7,7 @@ import {
   place,
   whereOf,
 } from '@repo/design-system/ui/block-pivot-builder-data';
-import type { ZoneId } from '@repo/design-system/ui/block-pivot-builder-data';
+import type { ZoneId, Zones } from '@repo/design-system/ui/block-pivot-builder-data';
 import { pivotBuilderLabels } from '@repo/design-system/ui/block-pivot-builder-options';
 import {
   BlockPivotBuilderEvents,
@@ -23,6 +23,17 @@ import type {
 import { Component } from 'effect/ui';
 
 const definition = Component.define(blockPivotBuilderSpec);
+
+/** The layout as the caller reads it, from the zones it just took. */
+const laidOut = (zones: Zones) =>
+  BlockPivotBuilderEvents.LayoutChanged({
+    zones: {
+      filters: zones.filters,
+      columns: zones.columns,
+      rows: zones.rows,
+      values: zones.values,
+    },
+  });
 
 /** The props' cube and words, with a zone's name as a sentence reads it. */
 const ctx = (props: Props) => {
@@ -61,19 +72,25 @@ const state = {
       }
       const ok = z === '' || allowed(f, z);
       const current = toZones($.props, $.model.zones);
-      const zones = ok ? place(cube, current, f, z, index) : current;
+      if (!ok) {
+        return $.evolve({
+          dragField: '',
+          dragZone: '',
+          dragIndex: 0,
+          note: fill(words.cannotGo, { field: labelOf(f), zone: zoneName(z) }),
+        });
+      }
+      const zones = place(cube, current, f, z, index);
       return $.evolve({
         zones,
         dragField: '',
         dragZone: '',
         dragIndex: 0,
-        note: ok
-          ? fill(z === '' ? words.removed : words.movedTo, {
-              field: labelOf(f),
-              zone: z === '' ? '' : zoneName(z),
-            })
-          : fill(words.cannotGo, { field: labelOf(f), zone: zoneName(z) }),
-      });
+        note: fill(z === '' ? words.removed : words.movedTo, {
+          field: labelOf(f),
+          zone: z === '' ? '' : zoneName(z),
+        }),
+      }).emit(laidOut(zones));
     },
     Placed: ($, { field, zone }) => {
       const { asFieldId, cube, labelOf, words, zoneName } = ctx($.props);
@@ -82,12 +99,13 @@ const state = {
       if (f === undefined || z === undefined) {
         return $;
       }
+      const zones = place(cube, toZones($.props, $.model.zones), f, z, Number.MAX_SAFE_INTEGER);
       return $.evolve({
-        zones: place(cube, toZones($.props, $.model.zones), f, z, Number.MAX_SAFE_INTEGER),
+        zones,
         focusField: f,
         focusSeq: $.model.focusSeq + 1,
         note: fill(words.movedTo, { field: labelOf(f), zone: zoneName(z) }),
-      });
+      }).emit(laidOut(zones));
     },
     Nudged: ($, { field, delta }) => {
       const { asFieldId, cube, labelOf, words, zoneName } = ctx($.props);
@@ -110,7 +128,7 @@ const state = {
                 count: String(zones[zone].length),
                 zone: zoneName(zone),
               }),
-      });
+      }).emit(laidOut(zones));
     },
     Removed: ($, { field }) => {
       const { asFieldId, cube, labelOf, words } = ctx($.props);
@@ -118,30 +136,31 @@ const state = {
       if (f === undefined) {
         return $;
       }
+      const zones = place(cube, toZones($.props, $.model.zones), f, '', 0);
       return $.evolve({
-        zones: place(cube, toZones($.props, $.model.zones), f, '', 0),
+        zones,
         focusField: f,
         focusSeq: $.model.focusSeq + 1,
         note: fill(words.removed, { field: labelOf(f) }),
-      });
+      }).emit(laidOut(zones));
     },
     Swapped: ($) => {
       const { words } = ctx($.props);
       const z = toZones($.props, $.model.zones);
-      return $.evolve({
-        zones: { ...z, rows: z.columns, columns: z.rows },
-        folded: [],
-        note: words.swapped,
-      });
+      const zones = { ...z, rows: z.columns, columns: z.rows };
+      return $.evolve({ zones, folded: [], note: words.swapped }).emit(laidOut(zones));
     },
-    Cleared: ($) => $.evolve({ zones: EMPTY_ZONES, folded: [], note: ctx($.props).words.cleared }),
+    Cleared: ($) =>
+      $.evolve({ zones: EMPTY_ZONES, folded: [], note: ctx($.props).words.cleared }).emit(
+        laidOut(EMPTY_ZONES),
+      ),
     Restored: ($) =>
       $.evolve({
         zones: $.props.defaultZones,
         hidden: [],
         folded: [],
         note: ctx($.props).words.restored,
-      }),
+      }).emit(laidOut($.props.defaultZones)),
     Downloaded: ($, { csv }) =>
       $.evolve({ downloads: $.model.downloads + 1, note: ctx($.props).words.downloaded }).emit(
         BlockPivotBuilderEvents.DownloadAsked({ csv }),
