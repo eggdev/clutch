@@ -41,6 +41,16 @@ export const DialogStates = Native.component({ ...dialogSampleSpec, reads: nativ
             confirmLabel: copy.deleteTrigger,
             destructive: true,
             initialFocus: 'close',
+            pending: model.pending,
+            ...(model.pending
+              ? {
+                  content: Button(h, {
+                    variant: 'ghost',
+                    label: copy.answer,
+                    onPress: Message.Answered(),
+                  }),
+                }
+              : {}),
             onClose: Message.Closed(),
             onConfirm: Message.Confirmed(),
           }),

@@ -86,13 +86,13 @@ It takes two shapes:
 
 - **Props:** `open`, `title`, `description`, `onClose`, `closeLabel` (default "Close"), `confirmLabel`, `onConfirm`, `destructive`, `content`, `size`, `dismissible`, `initialFocus`, `pending` and `footer`. The confirm button is `primary`, or `destructive` when `destructive: true`. It stays open until the model sets `open: false`.
   - `size`: `sm` for a confirmation, `md` (the default), or `lg` for a form.
-  - `dismissible: false`: Escape and a press on the backdrop no longer close it. Use it when the dialog holds unsaved input.
+  - `dismissible: false`: Escape, a press on the backdrop and Android's back request no longer close it. Use it when the dialog holds unsaved input.
   - `initialFocus: 'close'`: focuses Close first, for a confirm the user should not hit by reflex.
-  - `pending`: the confirm button shows a spinner and takes no press while a write waits for the server.
+  - `pending`: the confirm button shows a spinner and takes no press while a write waits for the server, and nothing else closes the dialog until the answer comes.
   - `footer`: replaces the Close and confirm row with actions of your own.
 - **Parts:** `open`, `onOpenChange`, `modal` (default `true`), `view`. The parts are `trigger`, `content`, `title`, `description`, `close`, `cancel` and `action`. `action` closes at once.
 
-For a write that waits for the server, pass `pending` to the props shape, or render a `Button` with `loading` in `DialogFooter` of the parts shape. Close on the server's answer.
+For a write that waits for the server, pass `pending` to the props shape. In the parts shape, render a `Button` with `loading` in `DialogFooter`. Close on the server's answer.
 
 ```ts
 // Correct: from packages/design-system/ui/web/block-kanban-board.ts. The props shape shows details.

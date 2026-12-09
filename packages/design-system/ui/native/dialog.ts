@@ -24,15 +24,17 @@ export function Dialog<M, R = never>(
   const styles = dialog(h.reads.theme);
   const dismissible = options.dismissible !== false;
   const size = options.size ?? 'md';
-  const backdrop = dismissible
+  const pending = options.pending === true;
+  // A dialog that is not dismissible, or whose write is pending, closes only from its buttons.
+  const closable = dismissible && !pending;
+  const backdrop = closable
     ? Pressable(h, { onPress: options.onClose })
         .prop('accessible', false)
         .style(styles.backdrop.view)
     : h.view.prop('accessible', false).style(styles.backdrop.view);
-  const pending = options.pending === true;
   return Modal(h, {
-    // Android's back request closes even a dialog that is not dismissible, as the platform expects.
-    onRequestClose: options.onClose,
+    // Android's back request follows the same rule, so it never drops unsaved input.
+    onRequestClose: () => (closable ? options.onClose : undefined),
     animationType: h.reads.theme.reducedMotion ? 'none' : 'fade',
     transparent: true,
   }).children(
@@ -56,6 +58,7 @@ export function Dialog<M, R = never>(
                   Button(h, {
                     label: options.closeLabel ?? 'Close',
                     variant: 'secondary',
+                    disabled: pending,
                     onPress: options.onClose,
                   }),
                   options.confirmLabel !== undefined && options.onConfirm !== undefined

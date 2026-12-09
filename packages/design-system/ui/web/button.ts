@@ -45,7 +45,9 @@ export function Button<M>(h: Html.H<M>, options: ButtonOptions<M, Link<M>> = {})
       ).className,
       options.className,
     )
-    .attr('aria-busy', options.loading ? 'true' : undefined)
+    // A busy region holds its live announcements, so a loading label that speaks for itself
+    // goes without aria-busy; a bare loading button keeps it as its only signal.
+    .attr('aria-busy', options.loading && options.loadingLabel === undefined ? 'true' : undefined)
     .attr('aria-label', options.accessibleName)
     .attr('title', options.shortcut ? `${options.label ?? ''} (${options.shortcut})` : undefined)
     .attr('aria-keyshortcuts', options.shortcut);

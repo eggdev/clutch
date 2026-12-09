@@ -4,7 +4,6 @@ import { Collapsible } from '@repo/design-system/ui/native/collapsible';
 import { Icon } from '@repo/design-system/ui/native/icon';
 import { button } from '@repo/design-system/ui/native/styles/button';
 import { disclosure } from '@repo/design-system/ui/native/styles/disclosure';
-import { Text } from '@repo/design-system/ui/native/text';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { ChevronsUpDown } from 'lucide';
 
@@ -46,12 +45,6 @@ const accordions = [
       ['z', 'Last item', 'Opening it closes the first.'],
     ],
   },
-] as const;
-
-/** The accordion under a page title: level-2 headings and a count at the end of each row. */
-const files = [
-  ['src', 'Source', '12 files', 'The components and their options.'],
-  ['docs', 'Docs', '3 files', 'The design rules and the component chooser.'],
 ] as const;
 
 const sections = [
@@ -119,27 +112,6 @@ export function galleryDisclosures<M>(h: ThemedH<M>) {
               ),
           }),
         ),
-        Accordion(h, {
-          key: 'files',
-          type: 'multiple',
-          headingLevel: 2,
-          view: (a) =>
-            a.root().children(
-              files.map(([value, title, meta, body]) =>
-                a.item({
-                  value,
-                  view: (i) =>
-                    h.view.children(
-                      i
-                        .trigger({ meta })
-                        .prop('accessibilityLabel', title)
-                        .children(Text(h).children(title)),
-                      i.content().children(Text(h).children(body)),
-                    ),
-                }),
-              ),
-            ),
-        }),
       ),
     collapsible: () =>
       h.view

@@ -196,7 +196,11 @@ const SkeletonView = Native.component({
 }).make({
   init: () => null,
   update: {},
-  view: (h) => Skeleton(h).style({ width: 40, height: 12 }),
+  view: (h) =>
+    h.view.children(
+      Skeleton(h, { width: 10, height: 3 }),
+      Skeleton(h, { width: '50%', height: 12, round: true }),
+    ),
 });
 const SkeletonRoot = Native.component({
   name: 'NativeSkeletonRoot',
@@ -208,7 +212,7 @@ const SkeletonRoot = Native.component({
   view: (h) => NativeThemeProvider(h, { view: () => SkeletonView(h, {}) }),
 });
 
-test('native skeleton pulses at rest, stops for reduced motion, and keeps caller styles chainable', async () => {
+test('native skeleton takes its size in spacing steps, pulses at rest and stops for reduced motion', async () => {
   await Effect.runPromise(
     Effect.scoped(
       Effect.gen(function* () {
@@ -227,6 +231,12 @@ test('native skeleton pulses at rest, stops for reduced motion, and keeps caller
         yield* TestHost.settle;
         expect(skeleton().props?.['animation']).toBeUndefined();
         expect(skeleton().props).toMatchObject({ width: 40, height: 12 });
+        const avatar = play.root.get(
+          Locator.make('avatar', (root) =>
+            Locator.elements(root).filter((node) => node.props?.['width'] === '50%'),
+          ),
+        );
+        expect(avatar.props).toMatchObject({ height: 48, borderRadius: 9999 });
       }),
     ).pipe(Effect.provide(Layer.mergeAll(TestHost.layer(), TestDevice.layer('ios')))),
   );

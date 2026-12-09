@@ -7,13 +7,10 @@ export function gallerySkeleton<M>(h: ThemedH<M>) {
       h.view
         .style({ width: 320, flexDirection: 'row', alignItems: 'center', gap: 16 })
         .children(
-          Skeleton(h).style({ width: 48, height: 48, borderRadius: 24 }),
+          Skeleton(h, { height: 12, width: 12, round: true }),
           h.view
             .style({ gap: 8 })
-            .children(
-              Skeleton(h).style({ width: 250, height: 16 }),
-              Skeleton(h).style({ width: 200, height: 16 }),
-            ),
+            .children(Skeleton(h, { height: 4, width: 62 }), Skeleton(h, { height: 4, width: 50 })),
         ),
   };
 }

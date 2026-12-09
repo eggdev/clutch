@@ -28,7 +28,7 @@ The shell's `Sidebar` lives in `apps/web/src/app.ts`. A feature adds a `SidebarI
 
 - Parts: `Sidebar`, `SidebarHeader`, `SidebarTitle`, `SidebarContent`, `SidebarGroup`, `SidebarGroupLabel`, `SidebarItem` and `SidebarFooter`.
 - `SidebarItem` takes `key`, `icon`, `label`, `active`, `collapsed`, `wrap`, `href` and `onPress`. It sets `aria-current="page"` when `active`.
-- A destination that is a route passes `href`, so the item is a link that opens in a new tab. Without `href` it is a `button`.
+- A destination that is a route passes `href`, so the item is a link that opens in a new tab. With `onPress` too, a plain click sends `onPress` in place of the navigation, and a modified or middle click opens the tab. Without `href` it is a `button`. Native gives an item with `href` the link role. On a touch screen each row is at least 44px tall.
 - `wrap: true` lets a long label wrap instead of ending in an ellipsis. Pass it for names a user types, such as space names, which can start alike.
 - `SidebarGroup` takes `spaced: true` to set a group apart from the one above.
 - `Sidebar` takes `collapsed` for a `4rem` icon rail, and `framed` for a sidebar inside a page.

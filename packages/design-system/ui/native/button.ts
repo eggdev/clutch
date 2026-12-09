@@ -5,12 +5,26 @@ import { Spinner } from '@repo/design-system/ui/native/spinner';
 import { button } from '@repo/design-system/ui/native/styles/button';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { buttonParts } from '@repo/design-system/ui/options';
-import type { ButtonOptions } from '@repo/design-system/ui/options';
+import type { ButtonOptions, ButtonResult } from '@repo/design-system/ui/options';
 import { Check, CircleAlert } from 'lucide';
 
 const results = { success: Check, error: CircleAlert } as const;
 
 type Target<M> = ReturnType<ThemedH<M>['view']['style']>;
+
+/**
+ * The name the button speaks: its accessible name at rest, and its loading or
+ * result label when it has one, so an icon button still says "Saving…".
+ */
+function spokenName(
+  options: Pick<ButtonOptions<never>, 'accessibleName' | 'label' | 'loading' | 'loadingLabel'> &
+    ButtonResult,
+) {
+  const face = buttonFace(options);
+  return face.lead === 'icon'
+    ? (options.accessibleName ?? face.label)
+    : (face.label ?? options.accessibleName);
+}
 export function Button<M>(h: ThemedH<M>, options: ButtonOptions<M, Target<M>> = {}) {
   const { variant, size } = buttonParts(options);
   const styles = button(h.reads.theme);
@@ -30,7 +44,7 @@ export function Button<M>(h: ThemedH<M>, options: ButtonOptions<M, Target<M>> = 
   )
     .prop('accessible', true)
     .prop('accessibilityRole', 'button')
-    .prop('accessibilityLabel', options.accessibleName ?? buttonFace(options).label)
+    .prop('accessibilityLabel', spokenName(options))
     .prop('accessibilityLiveRegion', buttonFace(options).live ? 'polite' : undefined)
     .style({
       ...styles.base.view,

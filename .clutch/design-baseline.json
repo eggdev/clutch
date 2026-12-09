@@ -261,6 +261,9 @@
     "packages/design-system/ui/native/theme.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/theme.meta.ts": 1 }
     },
+    "packages/design-system/ui/web/accordion.ts": {
+      "design-system/missing-meta": { "packages/design-system/ui/accordion.meta.ts": 1 }
+    },
     "packages/design-system/ui/web/advanced-bar-chart.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/advanced-bar-chart.meta.ts": 1 }
     },

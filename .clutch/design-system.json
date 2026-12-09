@@ -2036,7 +2036,7 @@
     "@repo/design-system/ui/native/skeleton": {
       "module": "packages/design-system/ui/skeleton",
       "host": "native",
-      "components": { "Skeleton": [] }
+      "components": { "Skeleton": [{ "prop": "round", "values": [] }] }
     },
     "@repo/design-system/ui/native/slide-to-unlock": {
       "module": "packages/design-system/ui/slide-to-unlock",
@@ -4436,7 +4436,7 @@
     "@repo/design-system/ui/web/skeleton": {
       "module": "packages/design-system/ui/skeleton",
       "host": "web",
-      "components": { "Skeleton": [] }
+      "components": { "Skeleton": [{ "prop": "round", "values": [] }] }
     },
     "@repo/design-system/ui/web/slide-to-unlock": {
       "module": "packages/design-system/ui/slide-to-unlock",
@@ -4808,7 +4808,6 @@
     }
   },
   "metas": {
-    "packages/design-system/ui/accordion": [{ "component": "Accordion", "instead": [] }],
     "packages/design-system/ui/button": [
       {
         "component": "Button",
@@ -4821,9 +4820,7 @@
     "packages/design-system/ui/input-otp": [{ "component": "InputOTP", "instead": [] }],
     "packages/design-system/ui/kanban": [{ "component": "Kanban", "instead": [] }],
     "packages/design-system/ui/popover": [{ "component": "Popover", "instead": [] }],
-    "packages/design-system/ui/skeleton": [
-      { "component": "Skeleton", "instead": ["Button"], "allowedClasses": ["h-*", "size-*"] }
-    ],
+    "packages/design-system/ui/skeleton": [{ "component": "Skeleton", "instead": ["Button"] }],
     "packages/design-system/ui/text-area": [
       {
         "component": "TextArea",

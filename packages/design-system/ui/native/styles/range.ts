@@ -32,7 +32,7 @@ export const range = (t: NativePalette) =>
         right: 0,
         overflow: 'hidden',
         borderRadius: nativeMetrics.radiusPill,
-        backgroundColor: t.surface,
+        backgroundColor: t.line,
       },
       text: {},
     },
@@ -121,7 +121,7 @@ export const range = (t: NativePalette) =>
       view: {
         top: nativeMetrics.spacing * 2.25,
         height: nativeMetrics.spacing * 2.5,
-        backgroundColor: t.press,
+        backgroundColor: t.line,
         borderRadius: nativeMetrics.spacing * 1.2,
       },
       text: {},
