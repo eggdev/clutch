@@ -4873,6 +4873,14 @@
         "instead": ["Toaster and toast.success, toast.error or toast.promise"]
       }
     ],
+    "packages/design-system/ui/text-area": [
+      {
+        "component": "TextArea",
+        "instead": ["TextArea with its visible label"],
+        "replaces": ["textarea"]
+      }
+    ],
+    "packages/design-system/ui/textarea": [{ "component": "Textarea", "instead": ["TextArea"] }],
     "packages/design-system/ui/toast": [{ "component": "Toast", "instead": [] }],
     "packages/design-system/ui/toaster": [{ "component": "Toaster", "instead": [] }]
   }
