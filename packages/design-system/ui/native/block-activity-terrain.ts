@@ -7,9 +7,9 @@ import {
   blockActivityTerrainProps,
   blockActivityTerrainSpec,
   blockActivityTerrainState,
-  blockActivityTerrainView,
   modeOf,
 } from '@repo/design-system/ui/block-activity-terrain-state';
+import { blockActivityTerrainView } from '@repo/design-system/ui/block-activity-terrain-view';
 import { BlockRangePicker } from '@repo/design-system/ui/native/block-range-picker';
 import { Icon } from '@repo/design-system/ui/native/icon';
 import { StatusBody } from '@repo/design-system/ui/native/internal/block-analytics';

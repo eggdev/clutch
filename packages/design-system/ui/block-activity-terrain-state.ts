@@ -1,14 +1,6 @@
 import { ALL_DAY, figureStats } from '@repo/design-system/ui/block-activity-terrain-data';
-import { activityTerrainLabels } from '@repo/design-system/ui/block-activity-terrain-options';
 import type { BlockActivityTerrainOptions } from '@repo/design-system/ui/block-activity-terrain-options';
-import {
-  blockStatusProps,
-  count,
-  fill,
-  percent,
-  statusProps,
-  withLabels,
-} from '@repo/design-system/ui/block-analytics';
+import { blockStatusProps, statusProps } from '@repo/design-system/ui/block-analytics';
 import {
   cellKey,
   clamp,
@@ -115,8 +107,8 @@ export const blockActivityTerrainSpec = {
 const definition = Component.define(blockActivityTerrainSpec);
 const Message = BlockActivityTerrainMessage;
 
-type Model = typeof blockActivityTerrainSpec.model.Type;
-type Props = typeof blockActivityTerrainSpec.props.Type;
+export type Model = typeof blockActivityTerrainSpec.model.Type;
+export type Props = typeof blockActivityTerrainSpec.props.Type;
 
 /** How fast the view and the flattening close their gaps, in 1/s, and the tick between frames. */
 const VIEW_EASE = 7;
@@ -188,7 +180,7 @@ const resetView = ($: Ctx, patch: Partial<Model>) =>
   aim($, { ...patch, cell: '', flown: false }, homeView($.model.mode));
 
 /** The figure picked, or the first one when the props no longer hold it. */
-const figureIn = (props: Props, id: string) =>
+export const figureIn = (props: Props, id: string) =>
   props.figures.find((f) => f.id === id) ?? props.figures[0];
 
 /** The scene of the model's view in a box of this size, painted when `paint` is given. */
@@ -343,78 +335,5 @@ export const blockActivityTerrainEmit = <M>(options: BlockActivityTerrainOptions
   FigureChanged: ({ figure }: { readonly figure: string }) => options.onFigureChange?.(figure),
   RetryAsked: () => options.onRetry?.(),
 });
-
-/** A Monday, so day `d` of the week is this date plus `d`. */
-const MONDAY = new Date(2024, 0, 1);
-const dayAt = (d: number) => new Date(MONDAY.getFullYear(), 0, 1 + d);
-
-/** What a view draws from the props and model, besides the scene. */
-export function blockActivityTerrainView(props: Props, model: Model) {
-  const labels = withLabels(activityTerrainLabels, props.labels);
-  const long = new Intl.DateTimeFormat(props.locale, { weekday: 'long' });
-  const short = new Intl.DateTimeFormat(props.locale, { weekday: 'short' });
-  const clock = new Intl.DateTimeFormat(props.locale, { hour: '2-digit', minute: '2-digit' });
-  const axis = new Intl.DateTimeFormat(props.locale, { hour: 'numeric' });
-  const days = Array.from({ length: 7 }, (_, d) => long.format(dayAt(d)));
-  const dayShort = Array.from({ length: 7 }, (_, d) => short.format(dayAt(d)));
-  const hourName = (hour: number) => clock.format(new Date(2024, 0, 1, hour));
-  const axisHour = (hour: number) => axis.format(new Date(2024, 0, 1, hour));
-  const int = count(props.locale);
-  const figure = figureIn(props, model.figure) ?? {
-    id: '',
-    label: '',
-    noun: '',
-    counts: [],
-    change: 0,
-  };
-  const stats = figureStats(figure.counts);
-  const sel = parseCell(model.cell);
-  const at = sel === null ? 0 : (figure.counts[sel.day]?.[sel.hour] ?? 0);
-  const status =
-    sel === null
-      ? fill(labels.wholeWeek, { noun: figure.noun })
-      : fill(labels.cell, {
-          day: days[sel.day] ?? '',
-          hour: hourName(sel.hour),
-          count: int(at),
-          noun: figure.noun,
-        });
-  const total = int(stats.total);
-  return {
-    labels,
-    figure,
-    stats,
-    sel,
-    status,
-    day: days[stats.busiestDay] ?? '',
-    dayTotal: int(stats.dayTotals[stats.busiestDay] ?? 0),
-    total,
-    peak: fill(labels.peakRange, {
-      from: hourName(stats.peakHour),
-      to: hourName((stats.peakHour + 1) % 24),
-    }),
-    delta: percent(props.locale, 1)(Math.abs(figure.change)),
-    up: figure.change >= 0,
-    gridLabel: fill(labels.grid, { figure: figure.label }),
-    caption: fill(labels.caption, { figure: figure.label, total }),
-    thisWeek: fill(labels.thisWeek, { figure: figure.label }),
-    figureOptions: props.figures.map((f) => ({ value: f.id, label: f.label })),
-    modeOptions: [
-      { value: 'terrain', label: labels.terrain },
-      { value: 'heatmap', label: labels.heatmap },
-    ],
-    isEmpty: props.figures.length === 0,
-    dayShort,
-    axisHours: Array.from({ length: 24 }, (_, hour) => axisHour(hour)),
-    /** The plain-text table behind the canvas. */
-    rows: days.map((name, index) => ({
-      name,
-      total: int(stats.dayTotals[index] ?? 0),
-      busiest: `${hourName(stats.busiest[index]?.hour ?? 0)}, ${int(stats.busiest[index]?.value ?? 0)}`,
-    })),
-    scene: (width: number, height: number, paint?: ScenePaint) =>
-      blockActivityTerrainScene(props, model, width, height, paint),
-  };
-}
 
 export const blockActivityTerrainState = blockActivityTerrainStateRaw;
