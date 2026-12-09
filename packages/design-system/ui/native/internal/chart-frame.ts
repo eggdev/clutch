@@ -84,7 +84,18 @@ function body<M, R>(
     case 'empty': {
       return plotBox(h, options.height)
         .style({ alignItems: 'center', justifyContent: 'center' })
-        .children(EmptyState(h, { title: options.emptyMessage }));
+        .children(
+          EmptyState(h, {
+            title: options.emptyMessage,
+            action:
+              options.emptyAction &&
+              Button(h, {
+                label: options.emptyAction.label,
+                variant: 'secondary',
+                onPress: options.emptyAction.onPress,
+              }),
+          }),
+        );
     }
     default: {
       return h.view.children(
