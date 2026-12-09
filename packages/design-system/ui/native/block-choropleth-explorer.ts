@@ -1,23 +1,19 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
+import { fill } from '@repo/design-system/ui/block-analytics';
 import {
   HEX_R,
   HEX_W,
   MARKER_SPOTS,
-  METRIC_OPTIONS,
-  REGIONS,
-  SHAPES,
   STEPS,
   VIEW,
   ZOOM,
-  fmt,
-  fmtDec,
-  stepColorOklch,
 } from '@repo/design-system/ui/block-choropleth-explorer-data';
-import type { Region } from '@repo/design-system/ui/block-choropleth-explorer-data';
 import type { BlockChoroplethExplorerOptions } from '@repo/design-system/ui/block-choropleth-explorer-options';
 import {
   BlockChoroplethExplorerMessage as Message,
+  blockChoroplethExplorerEmit,
+  blockChoroplethExplorerProps,
   blockChoroplethExplorerSpec,
   blockChoroplethExplorerState,
   blockChoroplethExplorerView,
@@ -25,7 +21,7 @@ import {
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
 import { Button } from '@repo/design-system/ui/native/button';
 import { Icon } from '@repo/design-system/ui/native/icon';
-import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
+import { StatusBody } from '@repo/design-system/ui/native/internal/block-analytics';
 import { chartPath, chartSurface } from '@repo/design-system/ui/native/internal/chart-svg';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
@@ -37,20 +33,20 @@ const Control = Native.component({ ...blockChoroplethExplorerSpec, reads: native
   view: (h, model) => {
     const { theme } = h.reads;
     const chrome = blockChrome(theme);
-    const {
-      metric,
-      values,
-      lo,
-      hi,
-      stepOf,
-      order,
-      highest,
-      lowest,
-      selected,
-      focus,
-      dimmed,
-      rankOf,
-    } = blockChoroplethExplorerView(model);
+    const p = h.props;
+    const v = blockChoroplethExplorerView(p, model);
+    const { labels: words, metric, format, pick, values, lo, hi, stepOf, order } = v;
+    const { selected, focus, dimmed, shapes } = v;
+    const { regions } = p;
+    type Region = (typeof regions)[number];
+    const scale = [
+      theme.dataScale1,
+      theme.dataScale2,
+      theme.dataScale3,
+      theme.dataScale4,
+      theme.dataScale5,
+    ];
+    const stepColor = (step: number) => scale[step] ?? theme.dataScale5;
 
     const bodyText = {
       fontFamily: nativeMetrics.fontFamily,
@@ -66,37 +62,37 @@ const Control = Native.component({ ...blockChoroplethExplorerSpec, reads: native
       color: theme.fgMuted,
     };
 
-    const zoomShape = selected === null ? null : (SHAPES[model.selected] ?? null);
+    const zoomShape = selected === null ? null : (shapes[model.selected] ?? null);
     const vbWidth = zoomShape === null ? VIEW.width : VIEW.width / ZOOM;
     const vbHeight = zoomShape === null ? VIEW.height : VIEW.height / ZOOM;
     const minX = zoomShape === null ? 0 : zoomShape.cx - vbWidth / 2;
     const minY = zoomShape === null ? 0 : zoomShape.cy - vbHeight / 2;
 
-    const mapShapes = REGIONS.flatMap((r, i) => {
-      const shape = SHAPES[i];
+    const mapShapes = regions.flatMap((r, i) => {
+      const shape = shapes[i];
       if (shape === undefined) {
         return [];
       }
       const isSelected = model.selected === i;
-      const fill = nativeColor(stepColorOklch(stepOf(metric.pick(r))));
+      const shade = stepColor(stepOf(pick(r)));
       const stroke = isSelected ? theme.fg : theme.bg;
       const hex = chartPath
         .key(`hex-${i}`)
         .prop('d', shape.d)
-        .prop('fill', fill)
+        .prop('fill', shade)
         .prop('stroke', stroke)
         .prop('strokeWidth', isSelected ? 0.5 : 0.35)
         .prop('opacity', dimmed(i) && !isSelected ? 0.28 : 1);
       if (!isSelected) {
         return [hex];
       }
-      const markers = r.clinics.map((c, k) => {
-        const spot = (MARKER_SPOTS[Math.min(4, r.clinics.length)] ?? [])[k] ?? [0, 0];
+      const markers = r.places.map((c, k) => {
+        const spot = (MARKER_SPOTS[Math.min(4, r.places.length)] ?? [])[k] ?? [0, 0];
         const cx = shape.cx + spot[0] * HEX_W * 0.47;
         const cy = shape.cy + spot[1] * HEX_R * 0.9;
         const radius = 0.5;
         return chartPath
-          .key(`m-${c.name}`)
+          .key(`m-${c.id}`)
           .prop(
             'd',
             `M${cx - radius},${cy}a${radius},${radius} 0 1,0 ${2 * radius},0a${radius},${radius} 0 1,0 -${2 * radius},0`,
@@ -111,7 +107,7 @@ const Control = Native.component({ ...blockChoroplethExplorerSpec, reads: native
     const legend = Array.from({ length: STEPS }, (_, s) => {
       const from = lo + ((hi - lo) / STEPS) * s;
       const to = lo + ((hi - lo) / STEPS) * (s + 1);
-      const count = values.filter((v) => stepOf(v) === s).length;
+      const count = values.filter((value) => stepOf(value) === s).length;
       const pressed = model.step === s;
       return Pressable(h, {
         onPress: Message.ToggledStep({ step: s }),
@@ -119,27 +115,24 @@ const Control = Native.component({ ...blockChoroplethExplorerSpec, reads: native
         .key(`step-${s}`)
         .prop('accessible', true)
         .prop('accessibilityRole', 'button')
-        .prop(
-          'accessibilityLabel',
-          `From ${metric.format(from)} to ${metric.format(to)}, ${count} ${count === 1 ? 'region' : 'regions'}`,
-        )
+        .prop('accessibilityLabel', v.stepLabel(from, to, count))
         .prop('accessibilityState', { selected: pressed })
         .style({ flex: 1, gap: 6 })
         .children(
           h.view.style({
             height: 8,
             borderRadius: 9999,
-            backgroundColor: nativeColor(stepColorOklch(s)),
+            backgroundColor: stepColor(s),
             opacity: model.step >= 0 && !pressed ? 0.4 : 1,
           }),
           h.text
             .style({ ...smallMuted, fontVariant: ['tabular-nums'] })
-            .children(metric.format(from).replace(' days', '')),
+            .children(v.formatOf({ ...metric, unit: undefined })(from)),
         );
     });
 
     const listRow = (i: number, position: number) => {
-      const r = REGIONS[i];
+      const r = regions[i];
       if (r === undefined) {
         return null;
       }
@@ -152,7 +145,12 @@ const Control = Native.component({ ...blockChoroplethExplorerSpec, reads: native
         .prop('accessibilityRole', 'button')
         .prop(
           'accessibilityLabel',
-          `${r.name}: ${metric.format(metric.pick(r))}, ranked ${position + 1} of ${REGIONS.length}`,
+          fill(words.row, {
+            name: r.name,
+            value: format(pick(r)),
+            rank: String(position + 1),
+            count: String(regions.length),
+          }),
         )
         .style({
           flexDirection: 'row',
@@ -177,14 +175,26 @@ const Control = Native.component({ ...blockChoroplethExplorerSpec, reads: native
             width: 10,
             height: 10,
             borderRadius: 3,
-            backgroundColor: nativeColor(stepColorOklch(stepOf(metric.pick(r)))),
+            backgroundColor: stepColor(stepOf(pick(r))),
           }),
           h.text.style({ ...bodyText, flex: 1 }).children(r.name),
-          h.text
-            .style({ ...mutedText, fontVariant: ['tabular-nums'] })
-            .children(metric.format(metric.pick(r))),
+          h.text.style({ ...mutedText, fontVariant: ['tabular-nums'] }).children(format(pick(r))),
         );
     };
+
+    const cells = (place: { readonly values: Readonly<Record<string, number>> }, total: boolean) =>
+      p.metrics.map((m) =>
+        h.text
+          .key(`cell-${m.id}`)
+          .style({
+            ...bodyText,
+            flex: 1,
+            textAlign: 'right',
+            fontVariant: ['tabular-nums'],
+            ...(total ? { fontWeight: '500' as const } : {}),
+          })
+          .children(v.formatOf(m)(place.values[m.id] ?? 0)),
+      );
 
     const detail = (r: Region, index: number) =>
       h.view
@@ -200,7 +210,7 @@ const Control = Native.component({ ...blockChoroplethExplorerSpec, reads: native
             Button(h, {
               variant: 'outline',
               size: 'sm',
-              label: 'All regions',
+              label: words.allRegions,
               onPress: Message.Back(),
             }).children(Icon(h, { icon: ArrowLeft, size: 16, color: theme.fg })),
           ),
@@ -208,11 +218,7 @@ const Control = Native.component({ ...blockChoroplethExplorerSpec, reads: native
             .style({ gap: 2 })
             .children(
               h.text.style({ ...bodyText, fontWeight: '500' }).children(r.name),
-              h.text
-                .style(mutedText)
-                .children(
-                  `Ranked ${rankOf(index)} of ${REGIONS.length} for ${metric.label.toLowerCase()}`,
-                ),
+              h.text.style(mutedText).children(v.ranked(index)),
             ),
           h.view.style({ gap: 4 }).children(
             h.view
@@ -224,14 +230,17 @@ const Control = Native.component({ ...blockChoroplethExplorerSpec, reads: native
                 paddingVertical: 10,
               })
               .children(
-                h.text.style({ ...mutedText, flex: 2 }).children('Clinic'),
-                h.text.style({ ...mutedText, flex: 1, textAlign: 'right' }).children('Bookings'),
-                h.text.style({ ...mutedText, flex: 1, textAlign: 'right' }).children('No-shows'),
-                h.text.style({ ...mutedText, flex: 1, textAlign: 'right' }).children('Wait'),
+                h.text.style({ ...mutedText, flex: 2 }).children(words.place),
+                p.metrics.map((m) =>
+                  h.text
+                    .key(`col-${m.id}`)
+                    .style({ ...mutedText, flex: 1, textAlign: 'right' })
+                    .children(m.label),
+                ),
               ),
-            r.clinics.map((c) =>
+            r.places.map((c) =>
               h.view
-                .key(`clinic-${c.name}`)
+                .key(`place-${c.id}`)
                 .style({
                   flexDirection: 'row',
                   borderBottomWidth: 1,
@@ -239,102 +248,71 @@ const Control = Native.component({ ...blockChoroplethExplorerSpec, reads: native
                   borderColor: theme.line,
                   paddingVertical: 10,
                 })
-                .children(
-                  h.text.style({ ...bodyText, flex: 2 }).children(c.name),
-                  h.text
-                    .style({
-                      ...bodyText,
-                      flex: 1,
-                      textAlign: 'right',
-                      fontVariant: ['tabular-nums'],
-                    })
-                    .children(fmt(c.bookings)),
-                  h.text
-                    .style({
-                      ...bodyText,
-                      flex: 1,
-                      textAlign: 'right',
-                      fontVariant: ['tabular-nums'],
-                    })
-                    .children(`${fmtDec(c.noShows)}%`),
-                  h.text
-                    .style({
-                      ...bodyText,
-                      flex: 1,
-                      textAlign: 'right',
-                      fontVariant: ['tabular-nums'],
-                    })
-                    .children(fmtDec(c.wait)),
-                ),
+                .children(h.text.style({ ...bodyText, flex: 2 }).children(c.name), cells(c, false)),
             ),
             h.view
               .key('region-total')
               .style({ flexDirection: 'row', paddingVertical: 10 })
               .children(
-                h.text.style({ ...bodyText, flex: 2, fontWeight: '500' }).children('Region'),
-                h.text
-                  .style({
-                    ...bodyText,
-                    flex: 1,
-                    textAlign: 'right',
-                    fontWeight: '500',
-                    fontVariant: ['tabular-nums'],
-                  })
-                  .children(fmt(r.bookings)),
-                h.text
-                  .style({
-                    ...bodyText,
-                    flex: 1,
-                    textAlign: 'right',
-                    fontWeight: '500',
-                    fontVariant: ['tabular-nums'],
-                  })
-                  .children(`${fmtDec(r.noShows)}%`),
-                h.text
-                  .style({
-                    ...bodyText,
-                    flex: 1,
-                    textAlign: 'right',
-                    fontWeight: '500',
-                    fontVariant: ['tabular-nums'],
-                  })
-                  .children(fmtDec(r.wait)),
+                h.text.style({ ...bodyText, flex: 2, fontWeight: '500' }).children(words.region),
+                cells(r, true),
               ),
           ),
         );
 
+    const header = h.view.style({ ...chrome.header.view, flexWrap: 'wrap', gap: 12 }).children(
+      h.view
+        .style(chrome.headerLead.view)
+        .children(
+          h.text.prop('accessibilityRole', 'header').style(chrome.title.text).children(p.title),
+          h.text.style(chrome.subtitle.text).children(metric.summary),
+        ),
+      h.view
+        .style({
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 4,
+          borderRadius: 9999,
+          backgroundColor: theme.press,
+          padding: 4,
+        })
+        .children(
+          v.metricOptions.map((opt) =>
+            Button(h, {
+              variant: metric.id === opt.value ? 'secondary' : 'ghost',
+              size: 'sm',
+              label: opt.label,
+              onPress: Message.PickedMetric({ value: opt.value }),
+            }).key(opt.value),
+          ),
+        ),
+    );
+    if (p.status !== 'ready' || v.isEmpty) {
+      return h.view
+        .prop('accessibilityLabel', p.title)
+        .prop('accessibilityState', { busy: p.status === 'loading' })
+        .style(chrome.card.view)
+        .children(
+          header,
+          StatusBody(h, {
+            status: p.status,
+            errorMessage: p.errorMessage,
+            retry: p.canRetry ? Message.Retried() : undefined,
+            empty: p.empty,
+            isEmpty: v.isEmpty,
+            labels: words,
+            rows: 6,
+            ready: () => null,
+          }),
+        );
+    }
+
     return h.view.style(chrome.card.view).children(
-      h.view.style({ ...chrome.header.view, flexWrap: 'wrap', gap: 12 }).children(
-        h.view
-          .style(chrome.headerLead.view)
-          .children(
-            h.text.style(chrome.title.text).children('Service regions'),
-            h.text.style(chrome.subtitle.text).children(metric.subtitle()),
-          ),
-        h.view
-          .style({
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: 4,
-            borderRadius: 9999,
-            backgroundColor: theme.press,
-            padding: 4,
-          })
-          .children(
-            METRIC_OPTIONS.map((opt) =>
-              Button(h, {
-                variant: metric.id === opt.value ? 'secondary' : 'ghost',
-                size: 'sm',
-                label: opt.label,
-                onPress: Message.PickedMetric({ value: opt.value }),
-              }).key(opt.value),
-            ),
-          ),
-      ),
+      header,
       h.view
         .style({ padding: 20, gap: 16 })
         .children(
-          h.text.style(mutedText).children(`${highest.name} is highest, ${lowest.name} lowest.`),
+          h.text.style(mutedText).children(v.lead),
           chartSurface
             .prop('minX', minX)
             .prop('minY', minY)
@@ -356,7 +334,7 @@ const Control = Native.component({ ...blockChoroplethExplorerSpec, reads: native
               gap: 8,
             })
             .children(
-              h.text.style({ ...bodyText, fontWeight: '500' }).children(metric.list),
+              h.text.style({ ...bodyText, fontWeight: '500' }).children(metric.listTitle),
               order.map((i, position) => listRow(i, position)),
             )
         : detail(selected, model.selected),
@@ -364,13 +342,17 @@ const Control = Native.component({ ...blockChoroplethExplorerSpec, reads: native
   },
 });
 
-/** Choropleth hex-map explorer comparing 14 service regions with ranked list and clinic drilldown. */
+/**
+ * Regions on a hex map shaded by the metric picked, a ranked list under it,
+ * and a region's places when it opens. The legend picks out a step.
+ */
 export function BlockChoroplethExplorer<M>(
   h: ThemedH<M>,
-  options: BlockChoroplethExplorerOptions = {},
+  options: BlockChoroplethExplorerOptions<M>,
 ) {
   return Control(h, {
-    key: options.key,
-    props: options.className === undefined ? {} : { className: options.className },
+    ...(options.key === undefined ? {} : { key: options.key }),
+    props: blockChoroplethExplorerProps(options),
+    onEmit: blockChoroplethExplorerEmit(options),
   });
 }
