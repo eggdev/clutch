@@ -10,38 +10,6 @@
       "pattern": "\\?\\?\\s*(\\{\\s*\\.\\.\\.\\s*)?row\\b",
       "files": "packages/*/repo/**/*.ts",
       "counts": {}
-    },
-    "ui-no-loading-text": {
-      "command": "bun tools/lint/lint-counts.ts repo-ui/no-loading-text apps features",
-      "files": "{apps,features}/**/*.{ts,tsx}",
-      "counts": {
-        "apps/web/src/app.ts": 1,
-        "features/auth/web/auth-screens.ts": 1,
-        "features/auth/web/pages.ts": 1,
-        "features/notes/web/pages.ts": 1
-      }
-    },
-    "ui-placeholder-label": {
-      "command": "bun tools/lint/lint-counts.ts repo-ui/placeholder-label apps features",
-      "files": "{apps,features}/**/*.{ts,tsx}",
-      "counts": {
-        "apps/native/src/gallery-calendar.ts": 2,
-        "apps/native/src/gallery-form-inputs.ts": 1,
-        "apps/native/src/gallery-input-group.ts": 4,
-        "apps/native/src/gallery-ix-inputs-b.ts": 1,
-        "apps/native/src/gallery-ix-overlays.ts": 1,
-        "apps/native/src/gallery-multi-select.ts": 1,
-        "apps/native/src/gallery-select.ts": 4,
-        "apps/native/src/gallery-specialty-inputs.ts": 3,
-        "apps/web/src/gallery-calendar.ts": 2,
-        "apps/web/src/gallery-form-inputs.ts": 1,
-        "apps/web/src/gallery-input-group.ts": 4,
-        "apps/web/src/gallery-multi-select.ts": 1,
-        "apps/web/src/gallery-samples.ts": 5,
-        "apps/web/src/gallery-select.ts": 4,
-        "apps/web/src/gallery-specialty-inputs.ts": 3,
-        "apps/web/src/gallery-variants-a.ts": 1
-      }
     }
   }
 }

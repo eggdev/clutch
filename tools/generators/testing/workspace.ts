@@ -22,12 +22,12 @@ export async function workspace(): Promise<Tree> {
     'apps/native/src/app.ts',
     'apps/native/package.json',
     'apps/api/package.json',
-    // The ratchets hold the old lint findings of the copied app files, as in a project.
-    '.clutch/ratchets.json',
+    // The baseline holds the old lint findings of the copied app files, as in a project.
+    '.clutch/design-baseline.json',
   ]) {
     tree.write(file, await readFile(path.join(root, file), 'utf-8'));
   }
-  // The lint plugins find the repository root by its workspaces, and read its ratchets there.
+  // The lint plugins find the repository root by its workspaces, and read its baseline there.
   const manifest = JSON.parse(tree.read('package.json', 'utf-8') ?? '{}');
   tree.write(
     'package.json',

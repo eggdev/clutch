@@ -87,7 +87,7 @@ An existing ratchet's count can only go down.
 
 `repo-ui` holds the [common UI mistakes](../../../DESIGN.md#common-ui-mistakes)
 that a machine can see, in `apps/web`, `apps/native` and `features`. The
-design system and tests are exempt.
+design system, its gallery demos and tests are exempt.
 
 | Rule                         | Fails                                                                                 |
 | ---------------------------- | ------------------------------------------------------------------------------------- |
@@ -99,9 +99,9 @@ design system and tests are exempt.
 
 The rules read the Effect UI call style, `Button(h, { label })` and
 `h.p.children(...)`. They follow no value through a variable, so check those
-cases in review. Old sites wait in the `ui-<rule>` ratchets of
-`.clutch/ratchets.json`. The [rule tests](../../../tools/lint/ui-mistakes-policy.test.ts)
-show each case.
+cases in review. Old findings wait in the
+[design baseline](./checks.md#design-baseline), by file, rule and text. The
+[rule tests](../../../tools/lint/ui-mistakes-policy.test.ts) show each case.
 
 ## Feature gates
 

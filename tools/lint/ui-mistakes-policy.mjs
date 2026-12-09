@@ -12,10 +12,12 @@
  *   row that shows a title.
  * - `vague-action-label`: a button labelled "OK", "Submit" or "Yes".
  *
- * The design system and tests are exempt. Old call sites wait in a ratchet of
- * `.clutch/ratchets.json` for each rule, named `ui-<rule>`. `repositoryOf`
- * copies the one in `component-policy.mjs`: a plugin imports no other file of
- * this repository. See docs/contributing/setup/lint-rules.md#common-ui-mistakes.
+ * The design system, its gallery demos and tests are exempt. Old findings wait
+ * in `.clutch/design-baseline.json`, by file, rule and text, as the design
+ * lint's do, and tools/check-design-system.ts lowers their counts.
+ * `repositoryOf` and the baseline reader copy the ones in
+ * `component-policy.mjs`: a plugin imports no other file of this repository.
+ * See docs/contributing/setup/lint-rules.md#common-ui-mistakes.
  */
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -24,17 +26,12 @@ import path from 'node:path';
 const loadingText = /^\s*(?:(?:loading|fetching|please wait)\b|\p{L}+ing\b.*(?:…|\.\.\.)\s*$)/iu;
 /** Labels that say nothing about the result of the action. */
 const vagueLabels = new Set(['ok', 'okay', 'submit', 'yes']);
-/** The attributes that name an element for a screen reader, on the web and on native. */
-const nameAttributes = new Set([
-  'aria-label',
-  'aria-labelledby',
-  'accessibilityLabel',
-  'accessibilityLabelledBy',
-]);
+/** The attributes that name an element with text that no one sees, on the web and on native. */
+const hiddenNames = new Set(['aria-label', 'accessibilityLabel']);
 /** The attributes that point at a visible label. */
 const labelledBy = new Set(['aria-labelledby', 'accessibilityLabelledBy', 'id', 'nativeID']);
-/** The attributes that name an element with text that no one sees. */
-const hiddenNames = new Set(['aria-label', 'accessibilityLabel']);
+/** The attributes that name an element for a screen reader. */
+const nameAttributes = new Set([...hiddenNames, 'aria-labelledby', 'accessibilityLabelledBy']);
 
 /** The text of a string literal or a template literal with no expressions, or null. */
 function staticText(node) {
@@ -193,10 +190,14 @@ function insideLabel(node) {
   return false;
 }
 
-/** Files that may break these rules: the design system, which defines the components, and tests. */
+/**
+ * Files that may break these rules: the design system, which defines the
+ * components, its gallery demos, which show each prop, and tests.
+ */
 export function isExempt(file) {
   return (
     file.startsWith('packages/design-system/') ||
+    /(?:^|\/)gallery(?:-[^/]+)?\.[cm]?[jt]sx?$/u.test(file) ||
     /(?:^|\/)(?:test|testing)\//u.test(file) ||
     /\.(?:test|spec|pw|journey)\.[cm]?[jt]sx?$/u.test(file)
   );
@@ -216,27 +217,28 @@ function repositoryOf(file) {
   return roots.get(folder);
 }
 
-const ratchets = new Map();
-/**
- * The files that the ratchet `ui-<rule>` holds, read once a run. `clutch
- * ratchet check` counts them with `REPO_LINT_ALL=1`, so a count only goes
- * down. See docs/contributing/setup/lint-rules.md#ratchet-a-rule.
- */
-export function ratchetedFiles(repositoryRoot, rule) {
-  if (process.env.REPO_LINT_ALL === '1') {
-    return new Set();
-  }
-  if (!ratchets.has(repositoryRoot)) {
-    const file = path.join(repositoryRoot, '.clutch/ratchets.json');
-    ratchets.set(
+/** The text of a finding as the baseline keys it: each run of whitespace reads as one space. */
+const baselineText = (text) => text.replaceAll(/\s+/gu, ' ').trim();
+
+const baselines = new Map();
+/** The old findings of a repository, by file, rule and text, read once a run. */
+function baselineOf(repositoryRoot) {
+  if (!baselines.has(repositoryRoot)) {
+    const file = path.join(repositoryRoot, '.clutch/design-baseline.json');
+    baselines.set(
       repositoryRoot,
-      existsSync(file) ? (JSON.parse(readFileSync(file, 'utf-8')).ratchets ?? {}) : {},
+      existsSync(file) ? (JSON.parse(readFileSync(file, 'utf-8')).findings ?? {}) : {},
     );
   }
-  return new Set(Object.keys(ratchets.get(repositoryRoot)[`ui-${rule}`]?.counts ?? {}));
+  return baselines.get(repositoryRoot);
 }
 
-/** A rule that skips exempt and ratcheted files, and otherwise runs `visitors`. */
+/**
+ * A rule that skips exempt files, and otherwise runs `visitors` with a
+ * reporter that leaves out each finding the baseline still counts, by the
+ * source text of its node. `REPO_LINT_ALL=1` reports every finding, so
+ * tools/check-design-system.ts can count them.
+ */
 function productRule(name, messages, visitors) {
   return {
     meta: { type: 'problem', schema: [], messages },
@@ -244,9 +246,24 @@ function productRule(name, messages, visitors) {
       const filename = path.resolve(context.filename ?? context.getFilename());
       const repositoryRoot = repositoryOf(filename);
       const file = path.relative(repositoryRoot, filename).split(path.sep).join('/');
-      return isExempt(file) || ratchetedFiles(repositoryRoot, name).has(file)
-        ? {}
-        : visitors(context);
+      if (isExempt(file)) {
+        return {};
+      }
+      const allowed =
+        process.env.REPO_LINT_ALL === '1'
+          ? {}
+          : (baselineOf(repositoryRoot)[file]?.[`repo-ui/${name}`] ?? {});
+      const seen = new Map();
+      const report = (descriptor) => {
+        const { range } = descriptor.node;
+        const key = baselineText(context.sourceCode.text.slice(range[0], range[1]));
+        const count = (seen.get(key) ?? 0) + 1;
+        seen.set(key, count);
+        if (count > (allowed[key] ?? 0)) {
+          context.report(descriptor);
+        }
+      };
+      return visitors({ report });
     },
   };
 }
@@ -386,17 +403,12 @@ function showsText(node) {
     return false;
   }
   if (node.type === 'CallExpression') {
-    if (methodOf(node) === 'children' && node.arguments.some((item) => staticText(item)?.trim())) {
-      return true;
-    }
-    const options = optionsOf(node);
-    if (
-      componentOf(node) !== null &&
-      (staticText(propertyValue(options, 'title')) || staticText(propertyValue(options, 'label')))
-    ) {
-      return true;
-    }
-    return [node.callee, ...node.arguments].some((child) => showsText(child));
+    const options = componentOf(node) === null ? undefined : optionsOf(node);
+    return (
+      (methodOf(node) === 'children' && node.arguments.some((item) => staticText(item)?.trim())) ||
+      ['title', 'label'].some((key) => staticText(propertyValue(options, key))) ||
+      [node.callee, ...node.arguments].some((child) => showsText(child))
+    );
   }
   if (node.type === 'MemberExpression') {
     return showsText(node.object);

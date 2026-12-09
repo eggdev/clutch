@@ -175,20 +175,30 @@ test('a button labelled OK, Submit or Yes fails, and a verb that names the resul
   ]);
 });
 
-test('the design system and tests are exempt, and a ratcheted file waits until REPO_LINT_ALL', async () => {
+test('the design system, gallery demos and tests are exempt, and the baseline holds old findings by text', async () => {
   const bad = "export const a = (h) => h.p.children('Loading…');";
   expect(isExempt('packages/design-system/ui/web/skeleton.ts')).toBe(true);
+  expect(isExempt('apps/web/src/gallery-select.ts')).toBe(true);
   expect(isExempt('features/notes/web/notes-screen.test.ts')).toBe(true);
   expect(isExempt(screen)).toBe(false);
-  const ratchets = JSON.stringify({
+  const baseline = JSON.stringify({
     schemaVersion: 1,
-    ratchets: { 'ui-no-loading-text': { command: 'x', files: '**', counts: { [screen]: 1 } } },
+    findings: { [screen]: { 'repo-ui/no-loading-text': { "'Loading…'": 1 } } },
   });
   const files = {
-    [screen]: bad,
+    [screen]: `${bad}\nexport const b = (h) => h.p.children('Loading spaces…');`,
     'packages/design-system/ui/web/skeleton.ts': bad,
-    '.clutch/ratchets.json': ratchets,
+    'apps/web/src/gallery-select.ts': bad,
+    '.clutch/design-baseline.json': baseline,
   };
-  expect(await lint(files)).toEqual([]);
-  expect(await lint(files, { REPO_LINT_ALL: '1' })).toEqual([`no-loading-text ${screen}:1`]);
+  // The old finding waits; a new one in the same file still fails.
+  expect(await lint(files)).toEqual([`no-loading-text ${screen}:2`]);
+  // One more copy of the old text is a new finding.
+  expect(await lint({ ...files, [screen]: `${bad}\n${bad.replace(' a ', ' c ')}` })).toEqual([
+    `no-loading-text ${screen}:2`,
+  ]);
+  expect(await lint(files, { REPO_LINT_ALL: '1' })).toEqual([
+    `no-loading-text ${screen}:1`,
+    `no-loading-text ${screen}:2`,
+  ]);
 });
