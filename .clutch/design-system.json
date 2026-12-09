@@ -135,7 +135,14 @@
     "@repo/design-system/ui/native/alert-dialog": {
       "module": "packages/design-system/ui/alert-dialog",
       "host": "native",
-      "components": { "AlertDialog": [], "AlertDialogHeader": [], "AlertDialogFooter": [] }
+      "components": {
+        "AlertDialog": [
+          { "prop": "container", "values": ["viewport", "parent"] },
+          { "prop": "dismissible", "values": [] }
+        ],
+        "AlertDialogHeader": [],
+        "AlertDialogFooter": []
+      }
     },
     "@repo/design-system/ui/native/animated-signature": {
       "module": "packages/design-system/ui/animated-signature",
@@ -155,7 +162,14 @@
     "@repo/design-system/ui/native/area-chart": {
       "module": "packages/design-system/ui/area-chart",
       "host": "native",
-      "components": { "AreaChart": [] }
+      "components": {
+        "AreaChart": [
+          { "prop": "variant", "values": ["stacked", "expanded"] },
+          { "prop": "frame", "values": ["card", "none"] },
+          { "prop": "status", "values": ["ready", "loading", "error"] },
+          { "prop": "curve", "values": ["natural", "monotone", "linear", "step"] }
+        ]
+      }
     },
     "@repo/design-system/ui/native/aspect-ratio": {
       "module": "packages/design-system/ui/aspect-ratio",
@@ -201,7 +215,14 @@
     "@repo/design-system/ui/native/bar-chart": {
       "module": "packages/design-system/ui/bar-chart",
       "host": "native",
-      "components": { "BarChart": [] }
+      "components": {
+        "BarChart": [
+          { "prop": "variant", "values": ["grouped", "stacked"] },
+          { "prop": "frame", "values": ["card", "none"] },
+          { "prop": "status", "values": ["ready", "loading", "error"] },
+          { "prop": "orientation", "values": ["vertical", "horizontal"] }
+        ]
+      }
     },
     "@repo/design-system/ui/native/block-account-health": {
       "module": "packages/design-system/ui/block-account-health",
@@ -520,7 +541,26 @@
     "@repo/design-system/ui/native/block-login": {
       "module": "packages/design-system/ui/block-login",
       "host": "native",
-      "components": { "BlockLogin": [] }
+      "components": {
+        "BlockLogin": [
+          { "prop": "layout", "values": ["code", "centred", "split", "immersive", "signup"] },
+          { "prop": "codeStatus", "values": ["idle", "error", "success"] },
+          {
+            "prop": "pending",
+            "values": [
+              "email",
+              "code",
+              "resend",
+              "passkey",
+              "workAccount",
+              "sso",
+              "password",
+              "reset"
+            ]
+          },
+          { "prop": "done", "values": [] }
+        ]
+      }
     },
     "@repo/design-system/ui/native/block-magic-link": {
       "module": "packages/design-system/ui/block-magic-link",
@@ -755,7 +795,14 @@
     "@repo/design-system/ui/native/block-two-factor-setup": {
       "module": "packages/design-system/ui/block-two-factor-setup",
       "host": "native",
-      "components": { "BlockTwoFactorSetup": [] }
+      "components": {
+        "BlockTwoFactorSetup": [
+          { "prop": "codeStatus", "values": ["idle", "error", "success"] },
+          { "prop": "verifyPending", "values": [] },
+          { "prop": "enabled", "values": [] },
+          { "prop": "enablePending", "values": [] }
+        ]
+      }
     },
     "@repo/design-system/ui/native/block-uptime-status": {
       "module": "packages/design-system/ui/block-uptime-status",
@@ -770,7 +817,7 @@
     "@repo/design-system/ui/native/block-usage-forecast": {
       "module": "packages/design-system/ui/block-usage-forecast",
       "host": "native",
-      "components": { "BlockUsageForecast": [{ "prop": "pendingBudget", "values": [] }] }
+      "components": { "BlockUsageForecast": [] }
     },
     "@repo/design-system/ui/native/block-usage-pricing": {
       "module": "packages/design-system/ui/block-usage-pricing",
@@ -818,18 +865,8 @@
           { "prop": "size", "values": ["sm", "default", "lg", "icon", "icon-sm"] },
           {
             "prop": "variant",
-            "values": [
-              "default",
-              "primary",
-              "secondary",
-              "outline",
-              "destructive",
-              "danger",
-              "ghost",
-              "link"
-            ]
+            "values": ["primary", "secondary", "outline", "destructive", "ghost", "link"]
           },
-          { "prop": "primary", "values": [] },
           { "prop": "small", "values": [] }
         ]
       }
@@ -975,7 +1012,7 @@
     "@repo/design-system/ui/native/combobox": {
       "module": "packages/design-system/ui/combobox",
       "host": "native",
-      "components": { "Combobox": [], "ComboboxDemo": [] }
+      "components": { "Combobox": [] }
     },
     "@repo/design-system/ui/native/command": {
       "module": "packages/design-system/ui/command",
@@ -1036,18 +1073,14 @@
     "@repo/design-system/ui/native/data-grid": {
       "module": "packages/design-system/ui/data-grid",
       "host": "native",
-      "components": { "DataGrid": [] }
-    },
-    "@repo/design-system/ui/native/data-range-picker": {
-      "module": "packages/design-system/ui/data-range-picker",
-      "host": "native",
-      "components": { "DataRangePicker": [] }
+      "components": { "DataGrid": [{ "prop": "status", "values": ["ready", "loading", "error"] }] }
     },
     "@repo/design-system/ui/native/data-table": {
       "module": "packages/design-system/ui/data-table",
       "host": "native",
       "components": {
         "DataTable": [
+          { "prop": "status", "values": ["ready", "loading", "error"] },
           { "prop": "searchable", "values": [] },
           { "prop": "selectable", "values": [] }
         ]
@@ -1057,6 +1090,11 @@
       "module": "packages/design-system/ui/date-picker",
       "host": "native",
       "components": { "DatePicker": [] }
+    },
+    "@repo/design-system/ui/native/date-range-picker": {
+      "module": "packages/design-system/ui/date-range-picker",
+      "host": "native",
+      "components": { "DateRangePicker": [] }
     },
     "@repo/design-system/ui/native/dialog": {
       "module": "packages/design-system/ui/dialog",
@@ -1073,10 +1111,10 @@
       "host": "native",
       "components": {
         "Drawer": [
+          { "prop": "container", "values": ["viewport", "parent"] },
           { "prop": "direction", "values": ["top", "right", "bottom", "left"] },
           { "prop": "dismissible", "values": [] },
-          { "prop": "handleOnly", "values": [] },
-          { "prop": "snapToSequentialPoint", "values": [] }
+          { "prop": "handleOnly", "values": [] }
         ],
         "DrawerHeader": [],
         "DrawerFooter": []
@@ -1090,12 +1128,22 @@
     "@repo/design-system/ui/native/empty": {
       "module": "packages/design-system/ui/empty",
       "host": "native",
-      "components": { "Empty": [] }
+      "components": {
+        "Empty": [
+          { "prop": "tone", "values": ["neutral", "error"] },
+          { "prop": "headingLevel", "values": ["2", "3", "4"] }
+        ]
+      }
     },
     "@repo/design-system/ui/native/empty-state": {
       "module": "packages/design-system/ui/empty-state",
       "host": "native",
-      "components": { "EmptyState": [] }
+      "components": {
+        "EmptyState": [
+          { "prop": "tone", "values": ["neutral", "error"] },
+          { "prop": "headingLevel", "values": ["2", "3", "4"] }
+        ]
+      }
     },
     "@repo/design-system/ui/native/event-calendar": {
       "module": "packages/design-system/ui/event-calendar",
@@ -1115,7 +1163,7 @@
     "@repo/design-system/ui/native/file-diff": {
       "module": "packages/design-system/ui/file-diff",
       "host": "native",
-      "components": { "FileDiff": [] }
+      "components": { "FileDiff": [{ "prop": "defaultMode", "values": ["unified", "split"] }] }
     },
     "@repo/design-system/ui/native/file-input": {
       "module": "packages/design-system/ui/file-input",
@@ -1130,7 +1178,9 @@
     "@repo/design-system/ui/native/filter-table": {
       "module": "packages/design-system/ui/filter-table",
       "host": "native",
-      "components": { "FilterTable": [] }
+      "components": {
+        "FilterTable": [{ "prop": "status", "values": ["ready", "loading", "error"] }]
+      }
     },
     "@repo/design-system/ui/native/fine-tune-card": {
       "module": "packages/design-system/ui/fine-tune-card",
@@ -1679,7 +1729,7 @@
     "@repo/design-system/ui/native/kanban": {
       "module": "packages/design-system/ui/kanban",
       "host": "native",
-      "components": { "Kanban": [] }
+      "components": { "Kanban": [{ "prop": "status", "values": ["ready", "loading", "error"] }] }
     },
     "@repo/design-system/ui/native/kbd": {
       "module": "packages/design-system/ui/kbd",
@@ -1694,7 +1744,14 @@
     "@repo/design-system/ui/native/line-chart": {
       "module": "packages/design-system/ui/line-chart",
       "host": "native",
-      "components": { "LineChart": [] }
+      "components": {
+        "LineChart": [
+          { "prop": "frame", "values": ["card", "none"] },
+          { "prop": "status", "values": ["ready", "loading", "error"] },
+          { "prop": "curve", "values": ["natural", "monotone", "linear", "step"] },
+          { "prop": "pointLabels", "values": ["none", "value", "category"] }
+        ]
+      }
     },
     "@repo/design-system/ui/native/list": {
       "module": "packages/design-system/ui/list",
@@ -1736,10 +1793,7 @@
       "module": "packages/design-system/ui/loading-state",
       "host": "native",
       "components": {
-        "LoadingState": [
-          { "prop": "variant", "values": ["Drive", "Dots", "Orbit"] },
-          { "prop": "showElapsed", "values": [] }
-        ]
+        "LoadingState": [{ "prop": "variant", "values": ["Drive", "Dots", "Orbit"] }]
       }
     },
     "@repo/design-system/ui/native/logo-trace-loader": {
@@ -1842,7 +1896,6 @@
       "module": "packages/design-system/ui/pagination",
       "host": "native",
       "components": {
-        "Pagination": [],
         "PaginationContent": [],
         "PaginationItem": [],
         "PaginationLink": [
@@ -1857,7 +1910,8 @@
           { "prop": "size", "values": ["sm", "default", "lg", "icon", "icon-sm"] },
           { "prop": "isActive", "values": [] }
         ],
-        "PaginationEllipsis": []
+        "PaginationEllipsis": [],
+        "Pagination": []
       }
     },
     "@repo/design-system/ui/native/password-input": {
@@ -1878,7 +1932,12 @@
     "@repo/design-system/ui/native/pipeline-board": {
       "module": "packages/design-system/ui/pipeline-board",
       "host": "native",
-      "components": { "PipelineBoard": [{ "prop": "defaultView", "values": ["kanban", "list"] }] }
+      "components": {
+        "PipelineBoard": [
+          { "prop": "defaultView", "values": ["kanban", "list"] },
+          { "prop": "status", "values": ["ready", "loading", "error"] }
+        ]
+      }
     },
     "@repo/design-system/ui/native/popover": {
       "module": "packages/design-system/ui/popover",
@@ -1928,7 +1987,12 @@
     "@repo/design-system/ui/native/records-table": {
       "module": "packages/design-system/ui/records-table",
       "host": "native",
-      "components": { "RecordsTable": [] }
+      "components": {
+        "RecordsTable": [
+          { "prop": "filter", "values": ["strong", "weak", "veryweak", "none", "all"] },
+          { "prop": "status", "values": ["ready", "loading", "error"] }
+        ]
+      }
     },
     "@repo/design-system/ui/native/resizable": {
       "module": "packages/design-system/ui/resizable",
@@ -2030,7 +2094,14 @@
     "@repo/design-system/ui/native/sheet": {
       "module": "packages/design-system/ui/sheet",
       "host": "native",
-      "components": { "Sheet": [], "SheetHeader": [], "SheetFooter": [] }
+      "components": {
+        "Sheet": [
+          { "prop": "container", "values": ["viewport", "parent"] },
+          { "prop": "dismissible", "values": [] }
+        ],
+        "SheetHeader": [],
+        "SheetFooter": []
+      }
     },
     "@repo/design-system/ui/native/shimmering-text": {
       "module": "packages/design-system/ui/shimmering-text",
@@ -2128,7 +2199,7 @@
     "@repo/design-system/ui/native/stat-card": {
       "module": "packages/design-system/ui/stat-card",
       "host": "native",
-      "components": { "StatCard": [] }
+      "components": { "StatCard": [{ "prop": "status", "values": ["ready", "loading", "error"] }] }
     },
     "@repo/design-system/ui/native/stat-flow-chart": {
       "module": "packages/design-system/ui/stat-flow-chart",
@@ -2289,7 +2360,7 @@
     "@repo/design-system/ui/native/textarea": {
       "module": "packages/design-system/ui/textarea",
       "host": "native",
-      "components": { "Textarea": [{ "prop": "size", "values": ["default", "sm"] }] }
+      "components": { "Textarea": [{ "prop": "mono", "values": [] }] }
     },
     "@repo/design-system/ui/native/theme": {
       "module": "packages/design-system/ui/theme",
@@ -2353,14 +2424,30 @@
         "Toast": [
           { "prop": "variant", "values": ["default", "destructive"] },
           { "prop": "swipeDirection", "values": ["up", "down", "left", "right"] },
-          { "prop": "type", "values": ["foreground", "background"] }
+          { "prop": "type", "values": ["foreground", "background"] },
+          { "prop": "error", "values": [] }
         ]
       }
     },
     "@repo/design-system/ui/native/toaster": {
       "module": "packages/design-system/ui/toaster",
       "host": "native",
-      "components": { "Toaster": [] }
+      "components": {
+        "Toaster": [
+          {
+            "prop": "position",
+            "values": [
+              "top-left",
+              "top-center",
+              "top-right",
+              "bottom-left",
+              "bottom-center",
+              "bottom-right"
+            ]
+          },
+          { "prop": "expand", "values": [] }
+        ]
+      }
     },
     "@repo/design-system/ui/native/toggle": {
       "module": "packages/design-system/ui/toggle",
@@ -2405,11 +2492,6 @@
         ],
         "TooltipProvider": []
       }
-    },
-    "@repo/design-system/ui/native/tooltip-chart": {
-      "module": "packages/design-system/ui/tooltip-chart",
-      "host": "native",
-      "components": { "TooltipChart": [] }
     },
     "@repo/design-system/ui/native/typography": {
       "module": "packages/design-system/ui/typography",
@@ -2573,7 +2655,14 @@
     "@repo/design-system/ui/web/alert-dialog": {
       "module": "packages/design-system/ui/alert-dialog",
       "host": "web",
-      "components": { "AlertDialog": [], "AlertDialogHeader": [], "AlertDialogFooter": [] }
+      "components": {
+        "AlertDialog": [
+          { "prop": "container", "values": ["viewport", "parent"] },
+          { "prop": "dismissible", "values": [] }
+        ],
+        "AlertDialogHeader": [],
+        "AlertDialogFooter": []
+      }
     },
     "@repo/design-system/ui/web/animated-signature": {
       "module": "packages/design-system/ui/animated-signature",
@@ -2593,7 +2682,14 @@
     "@repo/design-system/ui/web/area-chart": {
       "module": "packages/design-system/ui/area-chart",
       "host": "web",
-      "components": { "AreaChart": [] }
+      "components": {
+        "AreaChart": [
+          { "prop": "variant", "values": ["stacked", "expanded"] },
+          { "prop": "frame", "values": ["card", "none"] },
+          { "prop": "status", "values": ["ready", "loading", "error"] },
+          { "prop": "curve", "values": ["natural", "monotone", "linear", "step"] }
+        ]
+      }
     },
     "@repo/design-system/ui/web/aspect-ratio": {
       "module": "packages/design-system/ui/aspect-ratio",
@@ -2639,7 +2735,14 @@
     "@repo/design-system/ui/web/bar-chart": {
       "module": "packages/design-system/ui/bar-chart",
       "host": "web",
-      "components": { "BarChart": [] }
+      "components": {
+        "BarChart": [
+          { "prop": "variant", "values": ["grouped", "stacked"] },
+          { "prop": "frame", "values": ["card", "none"] },
+          { "prop": "status", "values": ["ready", "loading", "error"] },
+          { "prop": "orientation", "values": ["vertical", "horizontal"] }
+        ]
+      }
     },
     "@repo/design-system/ui/web/block-account-health": {
       "module": "packages/design-system/ui/block-account-health",
@@ -2958,7 +3061,26 @@
     "@repo/design-system/ui/web/block-login": {
       "module": "packages/design-system/ui/block-login",
       "host": "web",
-      "components": { "BlockLogin": [] }
+      "components": {
+        "BlockLogin": [
+          { "prop": "layout", "values": ["code", "centred", "split", "immersive", "signup"] },
+          { "prop": "codeStatus", "values": ["idle", "error", "success"] },
+          {
+            "prop": "pending",
+            "values": [
+              "email",
+              "code",
+              "resend",
+              "passkey",
+              "workAccount",
+              "sso",
+              "password",
+              "reset"
+            ]
+          },
+          { "prop": "done", "values": [] }
+        ]
+      }
     },
     "@repo/design-system/ui/web/block-magic-link": {
       "module": "packages/design-system/ui/block-magic-link",
@@ -3193,7 +3315,14 @@
     "@repo/design-system/ui/web/block-two-factor-setup": {
       "module": "packages/design-system/ui/block-two-factor-setup",
       "host": "web",
-      "components": { "BlockTwoFactorSetup": [] }
+      "components": {
+        "BlockTwoFactorSetup": [
+          { "prop": "codeStatus", "values": ["idle", "error", "success"] },
+          { "prop": "verifyPending", "values": [] },
+          { "prop": "enabled", "values": [] },
+          { "prop": "enablePending", "values": [] }
+        ]
+      }
     },
     "@repo/design-system/ui/web/block-uptime-status": {
       "module": "packages/design-system/ui/block-uptime-status",
@@ -3208,7 +3337,7 @@
     "@repo/design-system/ui/web/block-usage-forecast": {
       "module": "packages/design-system/ui/block-usage-forecast",
       "host": "web",
-      "components": { "BlockUsageForecast": [{ "prop": "pendingBudget", "values": [] }] }
+      "components": { "BlockUsageForecast": [] }
     },
     "@repo/design-system/ui/web/block-usage-pricing": {
       "module": "packages/design-system/ui/block-usage-pricing",
@@ -3256,18 +3385,8 @@
           { "prop": "size", "values": ["sm", "default", "lg", "icon", "icon-sm"] },
           {
             "prop": "variant",
-            "values": [
-              "default",
-              "primary",
-              "secondary",
-              "outline",
-              "destructive",
-              "danger",
-              "ghost",
-              "link"
-            ]
+            "values": ["primary", "secondary", "outline", "destructive", "ghost", "link"]
           },
-          { "prop": "primary", "values": [] },
           { "prop": "small", "values": [] }
         ]
       }
@@ -3413,7 +3532,7 @@
     "@repo/design-system/ui/web/combobox": {
       "module": "packages/design-system/ui/combobox",
       "host": "web",
-      "components": { "Combobox": [], "ComboboxDemo": [] }
+      "components": { "Combobox": [] }
     },
     "@repo/design-system/ui/web/command": {
       "module": "packages/design-system/ui/command",
@@ -3474,18 +3593,14 @@
     "@repo/design-system/ui/web/data-grid": {
       "module": "packages/design-system/ui/data-grid",
       "host": "web",
-      "components": { "DataGrid": [] }
-    },
-    "@repo/design-system/ui/web/data-range-picker": {
-      "module": "packages/design-system/ui/data-range-picker",
-      "host": "web",
-      "components": { "DataRangePicker": [] }
+      "components": { "DataGrid": [{ "prop": "status", "values": ["ready", "loading", "error"] }] }
     },
     "@repo/design-system/ui/web/data-table": {
       "module": "packages/design-system/ui/data-table",
       "host": "web",
       "components": {
         "DataTable": [
+          { "prop": "status", "values": ["ready", "loading", "error"] },
           { "prop": "searchable", "values": [] },
           { "prop": "selectable", "values": [] }
         ]
@@ -3495,6 +3610,11 @@
       "module": "packages/design-system/ui/date-picker",
       "host": "web",
       "components": { "DatePicker": [] }
+    },
+    "@repo/design-system/ui/web/date-range-picker": {
+      "module": "packages/design-system/ui/date-range-picker",
+      "host": "web",
+      "components": { "DateRangePicker": [] }
     },
     "@repo/design-system/ui/web/dialog": {
       "module": "packages/design-system/ui/dialog",
@@ -3511,10 +3631,10 @@
       "host": "web",
       "components": {
         "Drawer": [
+          { "prop": "container", "values": ["viewport", "parent"] },
           { "prop": "direction", "values": ["top", "right", "bottom", "left"] },
           { "prop": "dismissible", "values": [] },
-          { "prop": "handleOnly", "values": [] },
-          { "prop": "snapToSequentialPoint", "values": [] }
+          { "prop": "handleOnly", "values": [] }
         ],
         "DrawerHeader": [],
         "DrawerFooter": []
@@ -3528,12 +3648,22 @@
     "@repo/design-system/ui/web/empty": {
       "module": "packages/design-system/ui/empty",
       "host": "web",
-      "components": { "Empty": [] }
+      "components": {
+        "Empty": [
+          { "prop": "tone", "values": ["neutral", "error"] },
+          { "prop": "headingLevel", "values": ["2", "3", "4"] }
+        ]
+      }
     },
     "@repo/design-system/ui/web/empty-state": {
       "module": "packages/design-system/ui/empty-state",
       "host": "web",
-      "components": { "EmptyState": [] }
+      "components": {
+        "EmptyState": [
+          { "prop": "tone", "values": ["neutral", "error"] },
+          { "prop": "headingLevel", "values": ["2", "3", "4"] }
+        ]
+      }
     },
     "@repo/design-system/ui/web/event-calendar": {
       "module": "packages/design-system/ui/event-calendar",
@@ -3553,7 +3683,7 @@
     "@repo/design-system/ui/web/file-diff": {
       "module": "packages/design-system/ui/file-diff",
       "host": "web",
-      "components": { "FileDiff": [] }
+      "components": { "FileDiff": [{ "prop": "defaultMode", "values": ["unified", "split"] }] }
     },
     "@repo/design-system/ui/web/file-input": {
       "module": "packages/design-system/ui/file-input",
@@ -3568,7 +3698,9 @@
     "@repo/design-system/ui/web/filter-table": {
       "module": "packages/design-system/ui/filter-table",
       "host": "web",
-      "components": { "FilterTable": [] }
+      "components": {
+        "FilterTable": [{ "prop": "status", "values": ["ready", "loading", "error"] }]
+      }
     },
     "@repo/design-system/ui/web/fine-tune-card": {
       "module": "packages/design-system/ui/fine-tune-card",
@@ -4117,7 +4249,7 @@
     "@repo/design-system/ui/web/kanban": {
       "module": "packages/design-system/ui/kanban",
       "host": "web",
-      "components": { "Kanban": [] }
+      "components": { "Kanban": [{ "prop": "status", "values": ["ready", "loading", "error"] }] }
     },
     "@repo/design-system/ui/web/kbd": {
       "module": "packages/design-system/ui/kbd",
@@ -4132,7 +4264,14 @@
     "@repo/design-system/ui/web/line-chart": {
       "module": "packages/design-system/ui/line-chart",
       "host": "web",
-      "components": { "LineChart": [] }
+      "components": {
+        "LineChart": [
+          { "prop": "frame", "values": ["card", "none"] },
+          { "prop": "status", "values": ["ready", "loading", "error"] },
+          { "prop": "curve", "values": ["natural", "monotone", "linear", "step"] },
+          { "prop": "pointLabels", "values": ["none", "value", "category"] }
+        ]
+      }
     },
     "@repo/design-system/ui/web/list": {
       "module": "packages/design-system/ui/list",
@@ -4165,10 +4304,7 @@
       "module": "packages/design-system/ui/loading-state",
       "host": "web",
       "components": {
-        "LoadingState": [
-          { "prop": "variant", "values": ["Drive", "Dots", "Orbit"] },
-          { "prop": "showElapsed", "values": [] }
-        ]
+        "LoadingState": [{ "prop": "variant", "values": ["Drive", "Dots", "Orbit"] }]
       }
     },
     "@repo/design-system/ui/web/logo-trace-loader": {
@@ -4271,7 +4407,6 @@
       "module": "packages/design-system/ui/pagination",
       "host": "web",
       "components": {
-        "Pagination": [],
         "PaginationContent": [],
         "PaginationItem": [],
         "PaginationLink": [
@@ -4286,7 +4421,8 @@
           { "prop": "size", "values": ["sm", "default", "lg", "icon", "icon-sm"] },
           { "prop": "isActive", "values": [] }
         ],
-        "PaginationEllipsis": []
+        "PaginationEllipsis": [],
+        "Pagination": []
       }
     },
     "@repo/design-system/ui/web/password-input": {
@@ -4307,7 +4443,12 @@
     "@repo/design-system/ui/web/pipeline-board": {
       "module": "packages/design-system/ui/pipeline-board",
       "host": "web",
-      "components": { "PipelineBoard": [{ "prop": "defaultView", "values": ["kanban", "list"] }] }
+      "components": {
+        "PipelineBoard": [
+          { "prop": "defaultView", "values": ["kanban", "list"] },
+          { "prop": "status", "values": ["ready", "loading", "error"] }
+        ]
+      }
     },
     "@repo/design-system/ui/web/popover": {
       "module": "packages/design-system/ui/popover",
@@ -4357,7 +4498,12 @@
     "@repo/design-system/ui/web/records-table": {
       "module": "packages/design-system/ui/records-table",
       "host": "web",
-      "components": { "RecordsTable": [] }
+      "components": {
+        "RecordsTable": [
+          { "prop": "filter", "values": ["strong", "weak", "veryweak", "none", "all"] },
+          { "prop": "status", "values": ["ready", "loading", "error"] }
+        ]
+      }
     },
     "@repo/design-system/ui/web/resizable": {
       "module": "packages/design-system/ui/resizable",
@@ -4459,7 +4605,14 @@
     "@repo/design-system/ui/web/sheet": {
       "module": "packages/design-system/ui/sheet",
       "host": "web",
-      "components": { "Sheet": [], "SheetHeader": [], "SheetFooter": [] }
+      "components": {
+        "Sheet": [
+          { "prop": "container", "values": ["viewport", "parent"] },
+          { "prop": "dismissible", "values": [] }
+        ],
+        "SheetHeader": [],
+        "SheetFooter": []
+      }
     },
     "@repo/design-system/ui/web/shimmering-text": {
       "module": "packages/design-system/ui/shimmering-text",
@@ -4557,7 +4710,7 @@
     "@repo/design-system/ui/web/stat-card": {
       "module": "packages/design-system/ui/stat-card",
       "host": "web",
-      "components": { "StatCard": [] }
+      "components": { "StatCard": [{ "prop": "status", "values": ["ready", "loading", "error"] }] }
     },
     "@repo/design-system/ui/web/stat-flow-chart": {
       "module": "packages/design-system/ui/stat-flow-chart",
@@ -4718,7 +4871,7 @@
     "@repo/design-system/ui/web/textarea": {
       "module": "packages/design-system/ui/textarea",
       "host": "web",
-      "components": { "Textarea": [{ "prop": "size", "values": ["default", "sm"] }] }
+      "components": { "Textarea": [{ "prop": "mono", "values": [] }] }
     },
     "@repo/design-system/ui/web/thinking-indicator": {
       "module": "packages/design-system/ui/thinking-indicator",
@@ -4777,14 +4930,30 @@
         "Toast": [
           { "prop": "variant", "values": ["default", "destructive"] },
           { "prop": "swipeDirection", "values": ["up", "down", "left", "right"] },
-          { "prop": "type", "values": ["foreground", "background"] }
+          { "prop": "type", "values": ["foreground", "background"] },
+          { "prop": "error", "values": [] }
         ]
       }
     },
     "@repo/design-system/ui/web/toaster": {
       "module": "packages/design-system/ui/toaster",
       "host": "web",
-      "components": { "Toaster": [] }
+      "components": {
+        "Toaster": [
+          {
+            "prop": "position",
+            "values": [
+              "top-left",
+              "top-center",
+              "top-right",
+              "bottom-left",
+              "bottom-center",
+              "bottom-right"
+            ]
+          },
+          { "prop": "expand", "values": [] }
+        ]
+      }
     },
     "@repo/design-system/ui/web/toggle": {
       "module": "packages/design-system/ui/toggle",
@@ -4830,11 +4999,6 @@
         "TooltipProvider": []
       }
     },
-    "@repo/design-system/ui/web/tooltip-chart": {
-      "module": "packages/design-system/ui/tooltip-chart",
-      "host": "web",
-      "components": { "TooltipChart": [] }
-    },
     "@repo/design-system/ui/web/typography": {
       "module": "packages/design-system/ui/typography",
       "host": "web",
@@ -4866,6 +5030,30 @@
     }
   },
   "metas": {
+    "packages/design-system/ui/accordion": [{ "component": "Accordion", "instead": [] }],
+    "packages/design-system/ui/advanced-bar-chart": [
+      { "component": "AdvancedBarChart", "instead": [] }
+    ],
+    "packages/design-system/ui/advanced-pie-chart": [
+      { "component": "AdvancedPieChart", "instead": [] }
+    ],
+    "packages/design-system/ui/advanced-pie-legend": [
+      { "component": "AdvancedPieLegend", "instead": [] }
+    ],
+    "packages/design-system/ui/advanced-radar-chart": [
+      { "component": "AdvancedRadarChart", "instead": [] }
+    ],
+    "packages/design-system/ui/advanced-series-chart": [
+      { "component": "AdvancedSeriesChart", "instead": [] }
+    ],
+    "packages/design-system/ui/alert": [{ "component": "Alert", "instead": [] }],
+    "packages/design-system/ui/alert-dialog": [{ "component": "AlertDialog", "instead": [] }],
+    "packages/design-system/ui/area-chart": [{ "component": "AreaChart", "instead": [] }],
+    "packages/design-system/ui/aspect-ratio": [{ "component": "AspectRatio", "instead": [] }],
+    "packages/design-system/ui/avatar": [{ "component": "Avatar", "instead": [] }],
+    "packages/design-system/ui/avatar-group": [{ "component": "AvatarGroup", "instead": [] }],
+    "packages/design-system/ui/badge": [{ "component": "Badge", "instead": [] }],
+    "packages/design-system/ui/bar-chart": [{ "component": "BarChart", "instead": [] }],
     "packages/design-system/ui/block-account-health": [
       {
         "component": "BlockAccountHealth",
@@ -4914,6 +5102,7 @@
         "instead": ["A line chart, or a KPI drilldown for a series against the period before."]
       }
     ],
+    "packages/design-system/ui/block-login": [{ "component": "BlockLogin", "instead": [] }],
     "packages/design-system/ui/block-metric-explorer": [
       {
         "component": "BlockMetricExplorer",
@@ -4932,32 +5121,157 @@
     "packages/design-system/ui/block-small-multiples": [
       { "component": "BlockSmallMultiples", "instead": [] }
     ],
+    "packages/design-system/ui/block-two-factor-setup": [
+      { "component": "BlockTwoFactorSetup", "instead": [] }
+    ],
     "packages/design-system/ui/block-uptime-status": [
       { "component": "BlockUptimeStatus", "instead": [] }
     ],
     "packages/design-system/ui/block-usage-forecast": [
       { "component": "BlockUsageForecast", "instead": [] }
     ],
+    "packages/design-system/ui/breadcrumb": [{ "component": "Breadcrumb", "instead": [] }],
     "packages/design-system/ui/button": [
       {
         "component": "Button",
-        "instead": [],
-        "limits": {
-          "maxPerView": {
-            "prop": "variant",
-            "value": ["primary", "default"],
-            "or": [{ "prop": "primary", "value": true }],
-            "max": 1
-          }
-        },
+        "instead": ["a link (Button with an h.a element and an href) or SidebarItem"],
+        "limits": { "maxPerView": { "prop": "variant", "value": "primary", "max": 1 } },
         "replaces": ["button"]
       }
     ],
+    "packages/design-system/ui/button-group": [{ "component": "ButtonGroup", "instead": [] }],
+    "packages/design-system/ui/calendar": [{ "component": "Calendar", "instead": [] }],
+    "packages/design-system/ui/card": [{ "component": "Card", "instead": [] }],
+    "packages/design-system/ui/carousel": [{ "component": "Carousel", "instead": [] }],
+    "packages/design-system/ui/checkbox": [{ "component": "Checkbox", "instead": [] }],
+    "packages/design-system/ui/checkbox-group": [{ "component": "CheckboxGroup", "instead": [] }],
+    "packages/design-system/ui/code-block": [{ "component": "CodeBlock", "instead": [] }],
+    "packages/design-system/ui/code-tabs": [{ "component": "CodeTabs", "instead": [] }],
+    "packages/design-system/ui/collapsible": [{ "component": "Collapsible", "instead": [] }],
+    "packages/design-system/ui/color-swatch": [{ "component": "ColorSwatch", "instead": [] }],
+    "packages/design-system/ui/combobox": [{ "component": "Combobox", "instead": [] }],
+    "packages/design-system/ui/command": [{ "component": "Command", "instead": [] }],
+    "packages/design-system/ui/command-search": [{ "component": "CommandSearch", "instead": [] }],
+    "packages/design-system/ui/comparison-table": [
+      { "component": "ComparisonTable", "instead": [] }
+    ],
+    "packages/design-system/ui/context-menu": [{ "component": "ContextMenu", "instead": [] }],
+    "packages/design-system/ui/copy-button": [{ "component": "CopyButton", "instead": [] }],
+    "packages/design-system/ui/data-grid": [{ "component": "DataGrid", "instead": [] }],
+    "packages/design-system/ui/data-table": [{ "component": "DataTable", "instead": [] }],
+    "packages/design-system/ui/date-picker": [{ "component": "DatePicker", "instead": [] }],
+    "packages/design-system/ui/date-range-picker": [
+      { "component": "DateRangePicker", "instead": [] }
+    ],
     "packages/design-system/ui/dialog": [{ "component": "Dialog", "instead": [] }],
+    "packages/design-system/ui/diff-table": [{ "component": "DiffTable", "instead": [] }],
+    "packages/design-system/ui/drawer": [{ "component": "Drawer", "instead": [] }],
+    "packages/design-system/ui/dropdown-menu": [{ "component": "DropdownMenu", "instead": [] }],
+    "packages/design-system/ui/empty": [{ "component": "Empty", "instead": ["EmptyState"] }],
+    "packages/design-system/ui/empty-state": [{ "component": "EmptyState", "instead": [] }],
+    "packages/design-system/ui/field": [{ "component": "Field", "instead": [] }],
+    "packages/design-system/ui/file-diff": [{ "component": "FileDiff", "instead": [] }],
+    "packages/design-system/ui/file-input": [{ "component": "FileInput", "instead": [] }],
+    "packages/design-system/ui/filter-table": [{ "component": "FilterTable", "instead": [] }],
+    "packages/design-system/ui/form": [{ "component": "Form", "instead": [] }],
+    "packages/design-system/ui/heading": [
+      {
+        "component": "Heading",
+        "instead": ["H1 for the page title, Heading below it"],
+        "replaces": ["h2", "h3", "h4"]
+      }
+    ],
+    "packages/design-system/ui/hover-card": [{ "component": "HoverCard", "instead": [] }],
+    "packages/design-system/ui/icon": [{ "component": "Icon", "instead": [] }],
+    "packages/design-system/ui/icon-button": [{ "component": "IconButton", "instead": [] }],
+    "packages/design-system/ui/icon-stack": [{ "component": "IconStack", "instead": [] }],
+    "packages/design-system/ui/icon-tile": [{ "component": "IconTile", "instead": [] }],
+    "packages/design-system/ui/inline-edit": [{ "component": "InlineEdit", "instead": [] }],
+    "packages/design-system/ui/input": [
+      { "component": "Input", "instead": [], "replaces": ["input"] }
+    ],
+    "packages/design-system/ui/input-copy": [{ "component": "InputCopy", "instead": [] }],
+    "packages/design-system/ui/input-group": [{ "component": "InputGroup", "instead": [] }],
     "packages/design-system/ui/input-otp": [{ "component": "InputOTP", "instead": [] }],
+    "packages/design-system/ui/item": [{ "component": "Item", "instead": [] }],
     "packages/design-system/ui/kanban": [{ "component": "Kanban", "instead": [] }],
+    "packages/design-system/ui/kbd": [{ "component": "Kbd", "instead": [] }],
+    "packages/design-system/ui/label": [
+      { "component": "Label", "instead": [], "replaces": ["label"] }
+    ],
+    "packages/design-system/ui/line-chart": [{ "component": "LineChart", "instead": [] }],
+    "packages/design-system/ui/list": [
+      { "component": "List", "instead": ["SidebarItem, or MobileTabBar on a phone"] }
+    ],
+    "packages/design-system/ui/loading-state": [{ "component": "LoadingState", "instead": [] }],
+    "packages/design-system/ui/mega-menu": [{ "component": "MegaMenu", "instead": [] }],
+    "packages/design-system/ui/menu": [{ "component": "Menu", "instead": [] }],
+    "packages/design-system/ui/menubar": [{ "component": "Menubar", "instead": [] }],
+    "packages/design-system/ui/multi-select": [{ "component": "MultiSelect", "instead": [] }],
+    "packages/design-system/ui/native-select": [
+      { "component": "NativeSelect", "instead": [], "replaces": ["select"] }
+    ],
+    "packages/design-system/ui/navigation-menu": [{ "component": "NavigationMenu", "instead": [] }],
+    "packages/design-system/ui/notification": [{ "component": "Notification", "instead": [] }],
+    "packages/design-system/ui/number-input": [{ "component": "NumberInput", "instead": [] }],
+    "packages/design-system/ui/onboarding-stepper": [
+      { "component": "OnboardingStepper", "instead": [] }
+    ],
+    "packages/design-system/ui/pagination": [{ "component": "Pagination", "instead": [] }],
+    "packages/design-system/ui/password-input": [{ "component": "PasswordInput", "instead": [] }],
+    "packages/design-system/ui/phone-input": [{ "component": "PhoneInput", "instead": [] }],
+    "packages/design-system/ui/pipeline-board": [{ "component": "PipelineBoard", "instead": [] }],
     "packages/design-system/ui/popover": [{ "component": "Popover", "instead": [] }],
+    "packages/design-system/ui/progress": [
+      { "component": "Progress", "instead": [], "replaces": ["progress"] }
+    ],
+    "packages/design-system/ui/radio-group": [{ "component": "RadioGroup", "instead": [] }],
+    "packages/design-system/ui/rating": [{ "component": "Rating", "instead": [] }],
+    "packages/design-system/ui/records-table": [{ "component": "RecordsTable", "instead": [] }],
+    "packages/design-system/ui/resizable": [{ "component": "ResizablePanelGroup", "instead": [] }],
+    "packages/design-system/ui/ring-chart": [{ "component": "RingChart", "instead": [] }],
+    "packages/design-system/ui/rolling-number": [{ "component": "RollingNumber", "instead": [] }],
+    "packages/design-system/ui/sankey-chart": [{ "component": "SankeyChart", "instead": [] }],
+    "packages/design-system/ui/screen": [{ "component": "Screen", "instead": [] }],
+    "packages/design-system/ui/scroll-area": [{ "component": "ScrollArea", "instead": [] }],
+    "packages/design-system/ui/search-input": [{ "component": "SearchInput", "instead": [] }],
+    "packages/design-system/ui/section-header": [{ "component": "SectionHeader", "instead": [] }],
+    "packages/design-system/ui/select": [{ "component": "Select", "instead": [] }],
+    "packages/design-system/ui/separator": [
+      { "component": "Separator", "instead": [], "replaces": ["hr"] }
+    ],
+    "packages/design-system/ui/sheet": [{ "component": "Sheet", "instead": [] }],
+    "packages/design-system/ui/sidebar": [{ "component": "Sidebar", "instead": [] }],
+    "packages/design-system/ui/sidebar-nav": [{ "component": "SidebarNav", "instead": [] }],
     "packages/design-system/ui/skeleton": [{ "component": "Skeleton", "instead": ["Button"] }],
+    "packages/design-system/ui/slider": [{ "component": "Slider", "instead": [] }],
+    "packages/design-system/ui/sonner": [
+      {
+        "component": "Sonner",
+        "instead": ["Toaster and toast.success, toast.error or toast.promise"]
+      }
+    ],
+    "packages/design-system/ui/spinner": [{ "component": "Spinner", "instead": [] }],
+    "packages/design-system/ui/stat-card": [{ "component": "StatCard", "instead": [] }],
+    "packages/design-system/ui/status-indicator": [
+      { "component": "StatusIndicator", "instead": [] }
+    ],
+    "packages/design-system/ui/steps": [{ "component": "Steps", "instead": [] }],
+    "packages/design-system/ui/studio-member-chart": [
+      { "component": "StudioMemberChart", "instead": [] }
+    ],
+    "packages/design-system/ui/studio-plan-donut": [
+      { "component": "StudioPlanDonut", "instead": [] }
+    ],
+    "packages/design-system/ui/sunburst-chart": [{ "component": "SunburstChart", "instead": [] }],
+    "packages/design-system/ui/switch": [
+      { "component": "Switch", "instead": ["Switch with a visible label tied to the row title"] }
+    ],
+    "packages/design-system/ui/table": [{ "component": "Table", "instead": [] }],
+    "packages/design-system/ui/tabs": [{ "component": "Tabs", "instead": [] }],
+    "packages/design-system/ui/tabs-subtle": [{ "component": "TabsSubtle", "instead": [] }],
+    "packages/design-system/ui/tag-input": [{ "component": "TagInput", "instead": [] }],
+    "packages/design-system/ui/text": [{ "component": "Text", "instead": [], "replaces": ["p"] }],
     "packages/design-system/ui/text-area": [
       {
         "component": "TextArea",
@@ -4965,6 +5279,25 @@
         "replaces": ["textarea"]
       }
     ],
-    "packages/design-system/ui/textarea": [{ "component": "Textarea", "instead": ["TextArea"] }]
+    "packages/design-system/ui/text-field": [{ "component": "TextField", "instead": [] }],
+    "packages/design-system/ui/textarea": [{ "component": "Textarea", "instead": ["TextArea"] }],
+    "packages/design-system/ui/theme": [
+      { "component": "NativeThemeProvider", "instead": [] },
+      { "component": "Header", "instead": [] }
+    ],
+    "packages/design-system/ui/time-picker": [{ "component": "TimePicker", "instead": [] }],
+    "packages/design-system/ui/timeline": [{ "component": "Timeline", "instead": [] }],
+    "packages/design-system/ui/toast": [{ "component": "Toast", "instead": [] }],
+    "packages/design-system/ui/toaster": [{ "component": "Toaster", "instead": [] }],
+    "packages/design-system/ui/toggle": [{ "component": "Toggle", "instead": [] }],
+    "packages/design-system/ui/toggle-group": [{ "component": "ToggleGroup", "instead": [] }],
+    "packages/design-system/ui/tooltip": [{ "component": "Tooltip", "instead": [] }],
+    "packages/design-system/ui/typography": [
+      {
+        "component": "H1",
+        "instead": ["H1 for the page title, Heading below it"],
+        "replaces": ["h1"]
+      }
+    ]
   }
 }
