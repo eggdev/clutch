@@ -1,13 +1,7 @@
 import { clampColor } from '@repo/design-system/ui/event-calendar-state';
 import { ganttChartLabels } from '@repo/design-system/ui/gantt-chart-options';
 import type { GanttChartOptions, GanttScale } from '@repo/design-system/ui/gantt-chart-options';
-import {
-  ganttScales,
-  scaleNames,
-  steppers,
-  titleOf,
-  windowOf,
-} from '@repo/design-system/ui/gantt-chart-scale';
+import { ganttScales, steppers, titleOf, windowOf } from '@repo/design-system/ui/gantt-chart-scale';
 import type { Span } from '@repo/design-system/ui/gantt-chart-scale';
 import { dayStart, textFor } from '@repo/design-system/ui/scheduling-time';
 import { Schema } from 'effect';
@@ -27,7 +21,7 @@ const TaskSchema = Schema.Struct({
   progress: Schema.Number,
   color: Schema.Number,
 });
-const ScaleSchema = Schema.Literals(scaleNames);
+const ScaleSchema = Schema.Literals(ganttScales);
 export const ganttMessage = UiSchema.TaggedEnum({
   ScaleChosen: { scale: ScaleSchema },
   Zoomed: { direction: Schema.Number },

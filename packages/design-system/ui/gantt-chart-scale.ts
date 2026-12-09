@@ -11,8 +11,14 @@ import type { CalendarText } from '@repo/design-system/ui/scheduling-time';
 
 // The gantt chart's time scales: the window each scale shows, its title and its step.
 
-export const scaleNames = ['day', 'week', 'month', 'quarter', 'year'] as const;
-export const ganttScales: ReadonlyArray<GanttScale> = scaleNames;
+/** The scales, from the finest to the widest. */
+export const ganttScales = [
+  'day',
+  'week',
+  'month',
+  'quarter',
+  'year',
+] as const satisfies ReadonlyArray<GanttScale>;
 const quarterOf = (ms: number) => Math.floor(new Date(ms).getMonth() / 3) + 1;
 /** "Q3 2026", in the caller's words. */
 const quarterName = (labels: GanttChartLabels, t: CalendarText, ms: number) =>
