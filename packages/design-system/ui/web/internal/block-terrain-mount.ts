@@ -1,4 +1,3 @@
-import { figureIds, figures } from '@repo/design-system/ui/block-activity-terrain-data';
 import { BlockActivityTerrainMessage as Message } from '@repo/design-system/ui/block-activity-terrain-state';
 import { cellKey, pickCell, terrainScene } from '@repo/design-system/ui/block-terrain-scene';
 import type { Hit } from '@repo/design-system/ui/block-terrain-scene';
@@ -28,7 +27,13 @@ export const terrainCanvas = Mount.makeStream(
   'BlockActivityTerrainCanvas',
   {
     args: {
-      figure: Schema.Literals(figureIds),
+      counts: Schema.Array(Schema.Array(Schema.Number)),
+      max: Schema.Number,
+      peakHour: Schema.Number,
+      open: Schema.Array(Schema.Tuple([Schema.Number, Schema.Number])),
+      /** Short day names, Monday first, and the axis name of each hour. */
+      days: Schema.Array(Schema.String),
+      hours: Schema.Array(Schema.String),
       mode: Schema.Literals(['terrain', 'heatmap']),
       cell: Schema.String,
       flown: Schema.Boolean,
@@ -53,7 +58,15 @@ export const terrainCanvas = Mount.makeStream(
 
         const draw = () => {
           const scene = terrainScene({
-            figure: figures[cur.figure],
+            counts: cur.counts,
+            max: cur.max,
+            open: cur.open,
+            paint: {
+              stops: [1, 2, 3, 4, 5].map((n) => cssColor(node, `var(--data-scale-${n})`)),
+              dimTo: cssColor(node, 'var(--surface)'),
+              days: cur.days,
+              hour: (hour) => cur.hours[hour] ?? '',
+            },
             view: cur,
             flat: cur.flat,
             width: size.width,

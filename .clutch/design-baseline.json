@@ -213,9 +213,6 @@
       "repo-components/design-system-only": { "h.h1": 1, "h.li": 1, "h.p": 2, "h.ul": 1 }
     },
     "packages/application/ui/web.ts": { "repo-components/design-system-only": { "h.p": 1 } },
-    "packages/design-system/ui/block-activity-terrain-data.ts": {
-      "repo-components/no-fixtures": { "'@repo/design-system/fixtures/random'": 1 }
-    },
     "packages/design-system/ui/block-agent-gallery-data.ts": {
       "repo-components/no-fixtures": { "'@repo/design-system/fixtures/agent-apps'": 1 }
     },
@@ -333,11 +330,6 @@
     },
     "packages/design-system/ui/web/block-activity-feed.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/block-activity-feed.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/block-activity-terrain.ts": {
-      "design-system/missing-meta": {
-        "packages/design-system/ui/block-activity-terrain.meta.ts": 1
-      }
     },
     "packages/design-system/ui/web/block-agent-approvals.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/block-agent-approvals.meta.ts": 1 }
@@ -955,9 +947,6 @@
         "blockActivityFeedWeb.badgeRing.boxShadow `0 0 0 0.125rem var(--surface)`": 1,
         "blockActivityFeedWeb.pillRing.boxShadow `0 0 0 0.125rem var(--surface)`": 1
       }
-    },
-    "packages/design-system/ui/web/internal/block-activity-terrain.stylex.ts": {
-      "design-system/stylex-tokens": { "blockActivityTerrainWeb.canvas.boxShadow `oklch`": 1 }
     },
     "packages/design-system/ui/web/internal/block-agent-approvals.stylex.ts": {
       "design-system/stylex-tokens": {

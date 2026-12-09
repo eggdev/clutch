@@ -1,25 +1,25 @@
 import { Pan, Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import { figureIds, figures } from '@repo/design-system/ui/block-activity-terrain-data';
 import type { BlockActivityTerrainOptions } from '@repo/design-system/ui/block-activity-terrain-options';
 import {
   BlockActivityTerrainMessage as Message,
+  blockActivityTerrainEmit,
+  blockActivityTerrainProps,
   blockActivityTerrainSpec,
   blockActivityTerrainState,
   blockActivityTerrainView,
-  figureOf,
   modeOf,
 } from '@repo/design-system/ui/block-activity-terrain-state';
-import { statusDot } from '@repo/design-system/ui/block-colors';
-import { HEAT_HEX } from '@repo/design-system/ui/block-terrain-scene';
 import { BlockRangePicker } from '@repo/design-system/ui/native/block-range-picker';
 import { Icon } from '@repo/design-system/ui/native/icon';
-import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
+import { StatusBody } from '@repo/design-system/ui/native/internal/block-analytics';
 import { blendHex, terrainSurface } from '@repo/design-system/ui/native/internal/block-terrain-svg';
 import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import {
   blockActivityTerrain,
   blockActivityTerrainNative,
+  terrainDelta,
+  terrainScale,
 } from '@repo/design-system/ui/native/styles/block-activity-terrain';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
@@ -41,8 +41,12 @@ const Control = Native.component({ ...blockActivityTerrainSpec, reads: nativeThe
       stat: { ...own.stat, view: { ...own.stat.view, ...over.stat.view } },
     };
     const chrome = blockChrome(theme);
-    const { figure, status, day, dayTotal, total, peak, delta, up, scene } =
-      blockActivityTerrainView(model);
+    const p = h.props;
+    const v = blockActivityTerrainView(p, model);
+    const { labels: words, figure, status, day, dayTotal, total, peak, delta, up, scene } = v;
+    const scale = terrainScale(theme);
+    const swatches = [scale.s1, scale.s2, scale.s3, scale.s4, scale.s5];
+    const deltaColor = (up ? terrainDelta(theme).up : terrainDelta(theme).down).text.color;
     const { width, height } = model.size;
     const dim = model.flown && model.mode === 'terrain';
 
@@ -67,10 +71,7 @@ const Control = Native.component({ ...blockActivityTerrainSpec, reads: nativeThe
         .style({ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 })
         .prop('accessible', true)
         .prop('accessibilityRole', 'adjustable')
-        .prop(
-          'accessibilityLabel',
-          `${figure.label} by day and hour. Drag to turn, tap a column to fly in.`,
-        )
+        .prop('accessibilityLabel', `${v.gridLabel} ${words.touchHelp}`)
         .prop('accessibilityValue', { text: status })
         .prop('accessibilityActions', [{ name: 'increment' }, { name: 'decrement' }])
         .on('accessibilityAction', ({ actionName }) =>
@@ -84,10 +85,20 @@ const Control = Native.component({ ...blockActivityTerrainSpec, reads: nativeThe
       onCancel: Message.Drop(),
     }).children(
       width > 0 && height > 0
-        ? terrainSurface(scene(width, height), width, height, {
-            fg: theme.fg,
-            muted: dim ? blendHex(theme.fgMuted, theme.surface, 0.6) : theme.fgMuted,
-          })
+        ? terrainSurface(
+            scene(width, height, {
+              stops: swatches.map((sw) => sw.view.backgroundColor),
+              dimTo: theme.surface,
+              days: v.dayShort,
+              hour: (hour) => v.axisHours[hour] ?? '',
+            }),
+            width,
+            height,
+            {
+              fg: theme.fg,
+              muted: dim ? blendHex(theme.fgMuted, theme.surface, 0.6) : theme.fgMuted,
+            },
+          )
         : undefined,
     );
 
@@ -96,56 +107,66 @@ const Control = Native.component({ ...blockActivityTerrainSpec, reads: nativeThe
     const statLabel = (text: string) => h.text.style(s.statLabel.text).children(text);
     const line = () => h.view.style(s.statLine.view);
 
+    const header = h.view.style(s.top.view).children(
+      h.view
+        .style(s.lead.view)
+        .children(
+          h.text.prop('accessibilityRole', 'header').style(chrome.title.text).children(p.title),
+          p.subtitle !== '' && h.text.style(chrome.subtitle.text).children(p.subtitle),
+        ),
+      BlockRangePicker(h, {
+        key: 'activity-terrain-view',
+        label: words.view,
+        options: v.modeOptions,
+        value: model.mode,
+        onChange: (value) => {
+          const mode = modeOf(value);
+          return mode === undefined ? undefined : Message.SetMode({ mode });
+        },
+      }),
+    );
+    if (p.status !== 'ready' || v.isEmpty) {
+      return h.view
+        .key('activity-terrain')
+        .prop('accessibilityState', { busy: p.status === 'loading' })
+        .style(chrome.card.view)
+        .children(
+          header,
+          StatusBody(h, {
+            status: p.status,
+            errorMessage: p.errorMessage,
+            retry: p.canRetry ? Message.Retried() : undefined,
+            empty: p.empty,
+            isEmpty: v.isEmpty,
+            labels: words,
+            rows: 6,
+            ready: () => null,
+          }),
+        );
+    }
+
     return h.view
       .key('activity-terrain')
       .style(chrome.card.view)
       .children(
-        h.view.style(s.top.view).children(
-          h.view
-            .style(s.lead.view)
-            .children(
-              h.text
-                .prop('accessibilityRole', 'header')
-                .style(chrome.title.text)
-                .children('When the clinics are busy'),
-              h.text
-                .style(chrome.subtitle.text)
-                .children('Week of 26 October 2026, every Fernhill clinic, hour by hour.'),
-            ),
-          BlockRangePicker(h, {
-            key: 'activity-terrain-view',
-            label: 'View',
-            options: [
-              { value: 'terrain', label: 'Terrain' },
-              { value: 'heatmap', label: 'Heatmap' },
-            ],
-            value: model.mode,
-            onChange: (value) => {
-              const mode = modeOf(value);
-              return mode === undefined ? undefined : Message.SetMode({ mode });
-            },
-          }),
-        ),
+        header,
         h.view.style(s.controls.view).children(
           BlockRangePicker(h, {
             key: 'activity-terrain-figure',
-            label: 'Figure',
-            options: figureIds.map((id) => ({ value: id, label: figures[id].label })),
-            value: model.figure,
-            onChange: (value) => {
-              const next = figureOf(value);
-              return next === undefined ? undefined : Message.SetFigure({ figure: next });
-            },
+            label: words.figure,
+            options: v.figureOptions,
+            value: figure.id,
+            onChange: (value) => Message.SetFigure({ figure: value }),
           }),
           h.view
             .prop('accessible', false)
             .style(s.legend.view)
             .children(
-              h.text.style(s.legend.text).children('Fewer'),
-              HEAT_HEX.map((color) =>
-                h.view.key(`legend-${color}`).style({ ...s.swatch.view, backgroundColor: color }),
+              h.text.style(s.legend.text).children(words.fewer),
+              swatches.map((sw, i) =>
+                h.view.key(`legend-${i}`).style({ ...s.swatch.view, ...sw.view }),
               ),
-              h.text.style(s.legend.text).children('More'),
+              h.text.style(s.legend.text).children(words.more),
             ),
         ),
         h.view
@@ -155,49 +176,46 @@ const Control = Native.component({ ...blockActivityTerrainSpec, reads: nativeThe
           )
           .children(
             touch,
-            h.text
-              .prop('pointerEvents', 'none')
-              .style(s.hint.text)
-              .children('Drag to turn, tap a column to fly in.'),
+            h.text.prop('pointerEvents', 'none').style(s.hint.text).children(words.touchHint),
             h.view
               .prop('accessibilityRole', 'toolbar')
-              .prop('accessibilityLabel', 'View')
+              .prop('accessibilityLabel', words.view)
               .style(s.zoom.view)
               .children(
-                square('zoom-out', 'Zoom out', Message.ZoomBy({ factor: 1 / 1.3 }), Minus),
-                square('zoom-in', 'Zoom in', Message.ZoomBy({ factor: 1.3 }), Plus),
-                square('fit', 'Show the whole week', Message.Reset(), Maximize),
+                square('zoom-out', words.zoomOut, Message.ZoomBy({ factor: 1 / 1.3 }), Minus),
+                square('zoom-in', words.zoomIn, Message.ZoomBy({ factor: 1.3 }), Plus),
+                square('fit', words.fit, Message.Reset(), Maximize),
               ),
           ),
         h.text.prop('accessibilityLiveRegion', 'polite').style(s.status.text).children(status),
         h.view.style(s.stats.view).children(
           stat('total', false).children(
-            statLabel(`${figure.label} this week`),
+            statLabel(v.thisWeek),
             line().children(
               h.text
                 .style(s.big.text)
                 .children(RollingNumber(h, { key: 'terrain-total', text: total })),
               h.view
                 .prop('accessible', true)
-                .prop('accessibilityLabel', `${up ? 'Up' : 'Down'} ${delta}`)
+                .prop('accessibilityLabel', `${up ? words.up : words.down} ${delta}`)
                 .style(s.delta.view)
                 .children(
                   Icon(h, {
                     icon: up ? ArrowUp : ArrowDown,
                     size: 12,
-                    color: nativeColor(up ? statusDot.good : statusDot.risk),
+                    color: deltaColor,
                   }),
                   h.text
                     .style({
                       ...s.delta.text,
-                      color: nativeColor(up ? statusDot.good : statusDot.risk),
+                      color: deltaColor,
                     })
                     .children(delta),
                 ),
             ),
           ),
           stat('peak', false).children(
-            statLabel('Peak hour'),
+            statLabel(words.peakHour),
             line().children(
               h.text
                 .style(s.mid.text)
@@ -205,7 +223,7 @@ const Control = Native.component({ ...blockActivityTerrainSpec, reads: nativeThe
             ),
           ),
           stat('busiest', true).children(
-            statLabel('Busiest day'),
+            statLabel(words.busiestDay),
             line().children(
               h.text.style(s.mid.text).children(day),
               h.text.style(s.statSub.text).children(`${dayTotal} ${figure.noun}`),
@@ -221,12 +239,10 @@ const Control = Native.component({ ...blockActivityTerrainSpec, reads: nativeThe
  * fly in to that hour, use the buttons to zoom, or flatten the terrain into a
  * heatmap.
  */
-export function BlockActivityTerrain<M>(h: ThemedH<M>, options: BlockActivityTerrainOptions = {}) {
+export function BlockActivityTerrain<M>(h: ThemedH<M>, options: BlockActivityTerrainOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: {
-      ...(options.className === undefined ? {} : { className: options.className }),
-      reduced: h.reads.theme.reducedMotion === true,
-    },
+    props: blockActivityTerrainProps(options, h.reads.theme.reducedMotion === true),
+    onEmit: blockActivityTerrainEmit(options),
   });
 }

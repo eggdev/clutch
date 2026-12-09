@@ -10,10 +10,7 @@ export const blockActivityTerrainWeb = stylex.create({
     touchAction: 'none',
     userSelect: 'none',
     outlineStyle: 'none',
-    boxShadow: {
-      default: null,
-      ':focus-visible': '0 0 0 2px color-mix(in oklch, var(--focus) 70%, transparent)',
-    },
+    boxShadow: { default: null, ':focus-visible': 'var(--shadow-ring-offset)' },
   },
   hint: { pointerEvents: 'none' },
   flipped: { transform: 'rotate(180deg)' },
