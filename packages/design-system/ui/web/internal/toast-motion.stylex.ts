@@ -170,7 +170,9 @@ export const toastWeb = stylex.create({
   /** The toasts behind the newest peek out by 10px each and shrink by 5%. */
   behind1: {
     zIndex: 2,
-    // A card behind peeks out by its edge only: clipped to a short toast's height.
+    // A card behind peeks out by its edge only: clipped to a short toast's height, and set
+    // against the front card's far edge, so it peeks past a front card of any height.
+    alignSelf: { default: null, [hoverable]: 'start' },
     maxHeight: { default: null, [hoverable]: 'calc(var(--spacing) * 16)' },
     overflow: { default: null, [hoverable]: 'hidden' },
     transform: {
@@ -180,14 +182,17 @@ export const toastWeb = stylex.create({
   },
   behind2: {
     zIndex: 1,
+    alignSelf: { default: null, [hoverable]: 'start' },
     maxHeight: { default: null, [hoverable]: 'calc(var(--spacing) * 16)' },
     overflow: { default: null, [hoverable]: 'hidden' },
     transform: { default: null, [hoverable]: 'translateY(calc(var(--spacing) * -5)) scale(0.9)' },
   },
   behind1Top: {
+    alignSelf: { default: null, [hoverable]: 'end' },
     transform: { default: null, [hoverable]: 'translateY(calc(var(--spacing) * 2.5)) scale(0.95)' },
   },
   behind2Top: {
+    alignSelf: { default: null, [hoverable]: 'end' },
     transform: { default: null, [hoverable]: 'translateY(calc(var(--spacing) * 5)) scale(0.9)' },
   },
   /** Past the third, a collapsed stack shows no more cards, so none paints over another. */

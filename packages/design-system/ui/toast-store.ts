@@ -64,10 +64,11 @@ async function settleToast<T, H, P>(
   task: Promise<T>,
   messages: ToastPromiseInput<T, H, P>,
   shown: ReturnType<typeof show<H, P>>,
+  replaced: (result: ReturnType<typeof show<H, P>>) => void,
 ) {
   const settle = (tone: ToastTone, next: ToastInput<H, P>) => {
     shown.dismiss();
-    return show<H, P>({ ...next, tone });
+    replaced(show<H, P>({ ...next, tone }));
   };
   try {
     const value = await task;
@@ -83,11 +84,24 @@ async function settleToast<T, H, P>(
 /**
  * A loading toast that becomes the success or the error toast once the
  * promise settles, as Sonner's `toast.promise`. It hands back the task, and
- * `settled`, which resolves once the toast shows the result.
+ * `settled`, which resolves once the toast shows the result. Its `id`,
+ * `dismiss` and `update` follow the toast on screen: the loading one, then
+ * the result.
  */
 function promise<T, H = never, P = never>(task: Promise<T>, messages: ToastPromiseInput<T, H, P>) {
-  const shown = toned('loading')<H, P>(messages.loading);
-  return { ...shown, result: task, settled: settleToast(task, messages, shown) };
+  let current = toned('loading')<H, P>(messages.loading);
+  const settled = settleToast(task, messages, current, (result) => {
+    current = result;
+  });
+  return {
+    get id() {
+      return current.id;
+    },
+    dismiss: () => current.dismiss(),
+    update: (next: Partial<ToastInput<H, P>>) => current.update(next),
+    result: task,
+    settled,
+  };
 }
 
 /**

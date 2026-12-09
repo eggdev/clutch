@@ -309,12 +309,24 @@ test('web toast tones draw their icon, and a promise toast settles into its succ
       yield* Effect.promise(() => raised.settled);
       yield* TestHost.settle;
       expect(play.root.text()).toContain('notes.csv uploaded');
-      // The loading toast leaves: it is closed, and its exit is the only trace of it.
+      // The loading toast leaves: it is closed, and once its exit ends it is gone from the tree.
       const open = play.root
         .all(item)
         .filter((node) => node.attrs?.['data-state'] === 'open')
         .map((node) => Locator.textOf(node));
       expect(open.some((text) => text.includes('Uploading notes.csv'))).toBe(false);
+      const closed = Locator.and(Locator.tag('li'), Locator.attr('data-state', 'closed'));
+      yield* play.mounted(closed, toastMount, { _tag: 'ExitEnded' });
+      expect(play.root.text()).not.toContain('Uploading notes.csv');
+      expect(play.root.text()).toContain('notes.csv uploaded');
+      // The handle follows the result, so a screen can still dismiss it.
+      raised.dismiss();
+      yield* TestHost.settle;
+      const uploaded = play.root
+        .all(item)
+        .filter((node) => Locator.textOf(node).includes('notes.csv uploaded'))
+        .map((node) => node.attrs?.['data-state']);
+      expect(uploaded).toEqual(['closed']);
     }),
   );
 });
