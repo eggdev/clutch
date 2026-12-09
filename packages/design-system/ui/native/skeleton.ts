@@ -1,7 +1,8 @@
 import { Animation } from '@effect/ui-native/kit';
+import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
 import { skeleton } from '@repo/design-system/ui/native/styles/skeleton';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import type { SurfacePartOptions } from '@repo/design-system/ui/options';
+import type { SkeletonLength, SkeletonOptions } from '@repo/design-system/ui/skeleton-options';
 
 const cubicBezier = (x: number, x1: number, y1: number, x2: number, y2: number) => {
   let low = 0;
@@ -34,9 +35,21 @@ const pulse = {
   },
 };
 
-export function Skeleton<M>(h: ThemedH<M>, _options: SurfacePartOptions = {}) {
-  const style = skeleton(h.reads.theme).root.view;
-  const view = h.view.style({ ...style, opacity: 1 });
+/** A length in points: spacing steps become a multiple of the spacing unit. */
+const points = (length: SkeletonLength | undefined) =>
+  typeof length === 'number' ? nativeMetrics.spacing * length : length;
+
+export function Skeleton<M>(h: ThemedH<M>, options: SkeletonOptions = {}) {
+  const styles = skeleton(h.reads.theme);
+  const height = points(options.height);
+  const width = points(options.width);
+  const view = h.view.style({
+    ...styles.root.view,
+    ...(options.round ? styles.round.view : {}),
+    ...(height === undefined ? {} : { height }),
+    ...(width === undefined ? {} : { width }),
+    opacity: 1,
+  });
   return (
     h.reads.theme.reducedMotion
       ? view

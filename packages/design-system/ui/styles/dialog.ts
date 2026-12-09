@@ -36,6 +36,8 @@ export const dialog = stylex.create({
     boxShadow: 'var(--elevation-raised)',
     outlineStyle: 'none',
   },
+  sm: { maxWidth: 'var(--container-sm)' },
+  lg: { maxWidth: 'var(--container-xl)' },
   title: {
     fontFamily: 'var(--font-sans)',
     fontSize: 'var(--text-title)',
@@ -88,5 +90,7 @@ export const dialogNative = {
   backdrop: { position: 'absolute' },
   viewport: { position: 'absolute' },
   panel: { maxWidth: 'calc(var(--spacing) * 112)' },
+  sm: { maxWidth: 'calc(var(--spacing) * 96)' },
+  lg: { maxWidth: 'calc(var(--spacing) * 144)' },
   title: { letterSpacing: 'calc(var(--spacing) * -0.1)' },
 } as const;

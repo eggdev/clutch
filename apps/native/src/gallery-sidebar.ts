@@ -50,6 +50,7 @@ const Demo = Native.component({ ...sidebarGallerySpec, reads: nativeThemeReads }
                       label: item.label,
                       active: active === item.id,
                       collapsed,
+                      href: `#${item.id}`,
                       onPress: SidebarDemoMessage.ChoseItem({ id: item.id }),
                     }),
                   ),

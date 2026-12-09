@@ -241,9 +241,9 @@ function proposal<M>(h: Html.H<M>, name: string | undefined) {
               .attr('aria-label', 'Loading proposal')
               .class('flex max-w-xl flex-col gap-3')
               .children(
-                Skeleton(h, { className: 'h-7 w-80' }),
-                Skeleton(h, { className: 'h-5 w-full' }),
-                Skeleton(h, { className: 'h-5 w-2/3' }),
+                Skeleton(h, { height: 7, width: 80, className: 'max-w-full' }),
+                Skeleton(h, { height: 5 }),
+                Skeleton(h, { height: 5, width: '66%' }),
               ),
       ),
   });

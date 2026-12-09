@@ -10,12 +10,28 @@ import { Component } from 'effect/ui';
 /** How long "Copied" stays on the button. */
 const COPIED_MS = 1800;
 
+const labelsSchema = Schema.Struct({
+  copy: Schema.String,
+  copied: Schema.String,
+  failed: Schema.String,
+});
+
+/** What the button says in each state. A block passes its own words; these are the English defaults. */
+export type ApiKeyCopyLabels = typeof labelsSchema.Type;
+
+export const apiKeyCopyLabels: ApiKeyCopyLabels = {
+  copy: 'Copy',
+  copied: 'Copied',
+  failed: 'Copy failed',
+};
+
 export const apiKeyCopySpec = {
   name: 'DesignSystemBlockApiKeysCopy',
   props: Schema.Struct({
     value: Schema.String,
     /** The accessible name: `Copy secret`. */
     label: Schema.String,
+    labels: Schema.optional(labelsSchema),
     writeText: Schema.optional(ClipboardWriter),
   }),
   model: Schema.Struct({
@@ -53,20 +69,19 @@ export const apiKeyCopyState = {
 };
 
 /** What the button says, and what a screen reader says for it. */
-export function apiKeyCopyView(model: Model, label: string) {
+export function apiKeyCopyView(
+  model: Model,
+  label: string,
+  labels: ApiKeyCopyLabels = apiKeyCopyLabels,
+) {
   const copied = model.state === 'copied';
   const failed = model.state === 'failed';
-  let word = 'Copy';
+  let word = labels.copy;
   if (copied) {
-    word = 'Copied';
+    word = labels.copied;
   } else if (failed) {
-    word = 'Copy failed';
+    word = labels.failed;
   }
-  let name = label;
-  if (copied) {
-    name = `Copied: ${label}`;
-  } else if (failed) {
-    name = `Copy failed: ${label}`;
-  }
+  const name = copied || failed ? `${word}: ${label}` : label;
   return { copied, failed, word, name, status: copied || failed ? word : '' };
 }
