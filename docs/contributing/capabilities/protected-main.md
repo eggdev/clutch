@@ -34,8 +34,8 @@ required check reaches each project. This repository's file is the example.
    `pr merge` also needs the agent review of the head. `journeys`, `secrets`,
    `commits` and `sast` run on `main` after the merge, where the Sprig
    promoter reverts a change that breaks them (see
-   [delivery](../delivery.md#checks)). No GitHub Actions workflow runs them. Local runners post each one as a commit status with the owner's
-   login, so the file pins no app with `integration_id`. This is a weaker
+   [delivery](../delivery.md#checks)). GitHub Actions runs them. The file pins no app with `integration_id`, so a commit status with the owner's
+   login also passes, as local CI posts for a rerun. This is a weaker
    proof, and the owner accepts it. Any login with write access can post a
    status of the same name and pass the rule.
 4. Block force pushes and branch deletion.

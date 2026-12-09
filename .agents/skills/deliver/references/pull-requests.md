@@ -260,7 +260,7 @@ PR, and each change to its checks or reviews starts the next round. Elsewhere,
 | --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | `bun run pr status <number> [--json]`   | Before each decision. It shows the required checks, the agent review's blocking count, the dry-run verdict, the review decision and the mergeable state at the head commit. A PR that a rule still blocks, such as one waiting on a code-owner review, is not ready. A check that is not required, such as one that runs on `main` after the merge, shows under `Not required` and holds nothing. |
 | `bun run pr wait <number> [--timeout 30m]` | After a push. It waits until no required check and no agent review is pending and GitHub shows the commit that the checkout has, then prints the status. It reads the full status at the start and at the end, and one GraphQL query in between: first after a minute, then twice as long each time, up to 5 minutes. It exits 0 when the PR is ready, 1 when it is not, and 2 at the timeout. |
-| `bun run pr failures <number>`          | When a check failed. It reads each failed check's local CI log, `~/.local/state/local-ci/logs/<owner>__<repo>/<sha>/<check>.log`, and prints the failed step and the output of every failed Nx task, without ANSI codes. It marks an observed task, which does not fail validate. On a machine that does not run local CI, it says that the log is not there. |
+| `bun run pr failures <number>`          | When a check failed. For a GitHub Actions job, it reads the failed steps with `gh run view --log-failed`. Otherwise it reads the check's local CI log, `~/.local/state/local-ci/logs/<owner>__<repo>/<sha>/<check>.log`, and prints the failed step and the output of every failed Nx task, without ANSI codes. It marks an observed task, which does not fail validate. On a machine that does not run local CI, it says that the log is not there. |
 | `bun run pr findings <number> [--check]` | After the checks finish, and after each new review. It lists every agent review finding from every head, and which ones the `## Review disposition` comment answers. See [answer each finding](#answer-each-finding). |
 | `bun run pr babysit <number>`           | At the start of each babysit round. It prints the round's plan for each PR of the stack, from the bottom up: each open thread, each unanswered comment, each failed check, and the sync that the branch needs. It keeps each plan in the git directory. |
 | `bun run pr babysit <number> --answers <file> [--pushed <sha>] [--sync merge]` | After you decide, fix, validate and push. It replies in each thread, resolves the answered ones, reruns each flaky check once with `local-ci rerun`, writes the disposition and the `## Babysit log`, and says when to ask the owner in the session's thread. `--stuck "<why>"` logs a round that a cap or a conflict stopped. |
@@ -407,8 +407,8 @@ agrees, run `bun run pr merge <number> --owner`, as the hold message says.
 
 Add `--owner` only when the owner told this session to merge this PR. `merge`
 then merges with the session's own login, and skips the judge. It still needs
-the clean checkout, a ready PR and a passing status from the local CI login
-for each required check. The owner's word lifts a contract break or a major
+the clean checkout, a ready PR and a passing check run of the GitHub Actions
+app or status from the local CI login for each required check. The owner's word lifts a contract break or a major
 change, which the owner cannot approve on GitHub on a PR their own login
 opened. A plain merge is pinned to the head that was checked, with
 `--match-head-commit`.
@@ -475,8 +475,8 @@ does, and prints the released version, or that nothing was pending. Then it
 runs `deploy()` of `tools/deploy.ts` on the tip of the default branch, not
 the merge commit, so it never rolls back the release commit or a newer merge.
 It does nothing when `clutch.yaml` names no `deploy:`. Each runs even when the other failed.
-Then it prints local CI's latest status of each check of `main`: the required
-checks and `sprig.main_checks`, which local CI's push mode posts. It does not
+Then it prints the latest result of each check of `main`: the required
+checks and `sprig.main_checks`, which GitHub Actions runs on each push. It does not
 wait for them. `journeys`, `secrets`, `commits` and `sast` run there, after the
 merge, not on the PR. Under Sprig, the promoter reverts the change that turns
 `main` red. Without Sprig, revert the PR with `bun run pr revert <number>`, as
@@ -597,11 +597,13 @@ At each step, the PR also needs all of these:
 
 - It is open, not a draft, and its base is the default branch. A stacked PR
   waits.
-- The latest status of each required check of the default branch succeeded
-  on its head commit. Local CI posts these commit statuses. Only statuses that
-  the local CI login created count: `CLUTCH_CI_LOGIN`, else the `gh` user. A
-  status with the same name from another login counts for nothing. This is
-  weaker proof than a check run of the GitHub Actions app. Local CI, the
+- Each required check of the default branch succeeded on its head commit.
+  GitHub Actions reports a check run for each, and local CI posts a commit
+  status for a rerun. A check run of the GitHub Actions app counts, and a
+  status that the local CI login created: `CLUTCH_CI_LOGIN`, else the `gh`
+  user. For one check, the newer of the two counts. A status from another
+  login, or a check run of another app, counts for nothing. A status is
+  weaker proof than a check run. Local CI, the
   session and the owner share one login, so no evidence on GitHub is
   unforgeable by a local actor. The rules guard against a confused agent, not
   an attacker on the owner's machine, and the owner accepted that risk on

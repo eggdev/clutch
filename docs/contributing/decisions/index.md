@@ -66,8 +66,6 @@ A record amended more than once lists each amending record:
 
 - [0009](./0009-observe-prose-checks.md): observe sentence length, rejected terms and temporal phrasing until reports show real mistakes.
 
-- [0010](./0010-ci-runs-on-local-runners.md): no GitHub Actions execution; local-ci runs PR and main checks, pr merge releases and deploys, and T3 runs scheduled tasks.
-
 - [0011](./0011-verified-workflows-with-lemmascript.md): use LemmaScript only on pure `*.machine.ts` workflow kernels across two separate workflow systems (factory and application); no redundant state specs or trivial CRUD proofs.
 
 - [0012](./0012-sqlite-and-better-auth-starter.md): drop PGlite from the starter and default to SQLite with BetterAuth baked into `packages/identity`; keep `repo/` private for future Postgres upgrades.
@@ -78,6 +76,10 @@ A record amended more than once lists each amending record:
 
 - [0015](./0015-pure-effect-sql-and-stream-sync.md): drop Drizzle ORM and the custom IndexedDB/op-sqlite storage stack; standardize on native `effect/sql`, `SqliteMigrator`, and a slim reactive store backed by Effect `KeyValueStore` warm cache and `effect/rpc` live streams.
 
+- [0016](./0016-ci-checks-run-on-github-actions.md): no CI check on local runners but agent review and the promoter's reruns; GitHub Actions runs `validate` on each PR and every check on `main`.
+
 ## Historical
+
+- [0010](./0010-ci-runs-on-local-runners.md): no GitHub Actions execution; local-ci ran PR and main checks. Record 0016 supersedes it: Actions runs the checks, and local CI the agent review.
 
 - [0003](./0003-a-pure-clutch-sync-takes-owner-findings-as-approved-upstream.md): a pure Clutch sync's owner findings held no PR. Record 0005 supersedes it, and no model finding holds a merge.

@@ -24,8 +24,12 @@ export type RepoConfig = {
   /** The job names to run. Each one is the `context` of its commit status. */
   checks: Array<string>;
   authors: Array<string>;
-  /** Jobs to run when the default branch moves. Omit to watch only PRs. */
-  main?: { checks: Array<string> };
+  /**
+   * Jobs to run when the default branch moves, and the jobs a `local-ci test`
+   * request may name. With `push: false`, only test requests run them, as when
+   * GitHub Actions checks each push. Omit to watch only PRs.
+   */
+  main?: { checks: Array<string>; push?: boolean };
   limits?: Record<string, Partial<Limits>>;
   cache_mode?: CacheMode;
   op_environment?: string;

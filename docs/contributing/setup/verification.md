@@ -186,8 +186,8 @@ They run in these places:
 - `pr open` and `pr shots` run the journeys of each touched feature, in the
   session, to capture the screens of a visible change. See
   [screens](../../../.agents/skills/deliver/references/pull-requests.md#screens).
-- CI runs `bun run journey --all` in the `journeys` job on each push to
-  `main`, after the merge. The job caches Chromium for each Playwright
+- GitHub Actions runs `bun run journey --all` in the `journeys` job on each
+  push to `main`, after the merge. The job caches Chromium for each Playwright
   version. A red run sends the Sprig promoter to rerun, bisect and revert.
 - The nightly flake hunt runs `bun run journey --hunt 20`. Each web journey
   runs 20 times on each device with no retry, and the step summary counts the

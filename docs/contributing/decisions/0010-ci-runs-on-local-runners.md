@@ -1,6 +1,6 @@
 # 0010: CI runs on local runners
 
-- **Status:** accepted
+- **Status:** superseded by [0016](./0016-ci-checks-run-on-github-actions.md)
 - **Date:** 2026-12-01
 
 ## Context

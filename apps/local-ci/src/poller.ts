@@ -285,6 +285,16 @@ export function createPoller(stateDir = paths.state, overrides: Partial<typeof r
       .map((request) => ({ target: target(request), checks: request.jobs, kind: 'test' as const }));
   }
 
+  /** Whether a pull request may run. One that may not is logged once, with why. */
+  function trusted(repo: string, pull: Pull, authors: ReadonlyArray<string>) {
+    const why = distrust(repo, pull, authors);
+    const note = `${repo}#${pull.number}: not run, because ${why}.`;
+    if (why && !said.has(note)) {
+      console.log(note);
+    }
+    return said.add(note) && why === null;
+  }
+
   async function poll(config: Config, token: string) {
     await takeReruns();
     const fresh = await readTestRequests(tests, config, accepted);
@@ -331,29 +341,19 @@ export function createPoller(stateDir = paths.state, overrides: Partial<typeof r
           void forget(task);
         }
       };
-      for (const pull of pulls) {
-        const key = `${repo}#${pull.number}`;
-        const why = distrust(repo, pull, rc.authors);
-        if (why) {
-          if (!said.has(`${key} ${why}`)) {
-            said.add(`${key} ${why}`);
-            console.log(`${key}: not run, because ${why}.`);
-          }
-          continue;
-        }
+      for (const pull of pulls.filter((each) => trusted(repo, each, rc.authors))) {
         targets.push({ target: pullTarget(repo, pull), checks: rc.checks, kind: 'pull' });
       }
       if (rc.main) {
         const repository = (await io.api(token, 'GET', `/repos/${repo}`)) as Repository;
-        const branch = encodeURIComponent(repository.default_branch);
-        const commit = (await io.api(token, 'GET', `/repos/${repo}/commits/${branch}`)) as {
-          sha: string;
-        };
         // Test requests go first, so their jobs queue ahead of a new main run's.
         targets.unshift(...(await testTargets(repo, repository, fresh, fetchOnce)));
-        targets.push(mainTarget(repo, repository, commit.sha, rc.main.checks));
+        if (rc.main.push !== false) {
+          const branch = encodeURIComponent(repository.default_branch);
+          const tip = await io.api(token, 'GET', `/repos/${repo}/commits/${branch}`);
+          targets.push(mainTarget(repo, repository, (tip as { sha: string }).sha, rc.main.checks));
+        }
       }
-
       const active = new Set(targets.map(({ target }) => `${repo}@${target.sha}`));
       for (const execution of active) {
         live.add(execution);
