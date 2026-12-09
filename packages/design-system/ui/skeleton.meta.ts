@@ -2,7 +2,8 @@ import type { ComponentMeta } from '@repo/design-system/ui/component-meta';
 
 /**
  * A skeleton takes the shape of the content it stands for, so the caller sets
- * its height as well as its width. docs/design/feedback.md holds the rule.
+ * its `height`, and its `width` when it is not the container's. Its size is a
+ * prop, so no class restyles it. docs/design/feedback.md holds the rule.
  */
 export const skeletonMeta = {
   component: 'Skeleton',
@@ -13,6 +14,5 @@ export const skeletonMeta = {
       instead: 'Button',
     },
   ],
-  example: "Skeleton(h, { className: 'h-9 w-full' })",
-  allowedClasses: ['h-*', 'size-*'],
+  example: "Skeleton(h, { height: 10, width: 80, className: 'max-w-full' })",
 } satisfies ComponentMeta;
