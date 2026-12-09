@@ -787,9 +787,6 @@
     "packages/design-system/ui/web/command.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/command.meta.ts": 1 }
     },
-    "packages/design-system/ui/web/comparison-table.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/comparison-table.meta.ts": 1 }
-    },
     "packages/design-system/ui/web/composed-chart.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/composed-chart.meta.ts": 1 }
     },
@@ -820,9 +817,6 @@
     "packages/design-system/ui/web/dialog.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/dialog.meta.ts": 1 }
     },
-    "packages/design-system/ui/web/diff-table.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/diff-table.meta.ts": 1 }
-    },
     "packages/design-system/ui/web/drawer.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/drawer.meta.ts": 1 }
     },
@@ -840,9 +834,6 @@
     },
     "packages/design-system/ui/web/field.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/field.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/file-diff.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/file-diff.meta.ts": 1 }
     },
     "packages/design-system/ui/web/file-input.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/file-input.meta.ts": 1 }
@@ -3565,12 +3556,6 @@
     },
     "packages/design-system/ui/web/internal/cursor.stylex.ts": {
       "design-system/stylex-tokens": { "cursorWeb.caretBlink.animationDuration `1.2s`": 1 }
-    },
-    "packages/design-system/ui/web/internal/diff-table.stylex.ts": {
-      "design-system/stylex-tokens": {
-        "diffTableWeb.reveal.transitionDuration `0s`": 1,
-        "diffTableWeb.row.transitionDuration `0s`": 1
-      }
     },
     "packages/design-system/ui/web/internal/file-diff.stylex.ts": {
       "design-system/stylex-tokens": { "fileDiffWeb.gutter.width `1`": 1 }

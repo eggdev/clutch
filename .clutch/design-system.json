@@ -1096,7 +1096,7 @@
     "@repo/design-system/ui/native/file-diff": {
       "module": "packages/design-system/ui/file-diff",
       "host": "native",
-      "components": { "FileDiff": [] }
+      "components": { "FileDiff": [{ "prop": "defaultMode", "values": ["unified", "split"] }] }
     },
     "@repo/design-system/ui/native/file-input": {
       "module": "packages/design-system/ui/file-input",
@@ -3515,7 +3515,7 @@
     "@repo/design-system/ui/web/file-diff": {
       "module": "packages/design-system/ui/file-diff",
       "host": "web",
-      "components": { "FileDiff": [] }
+      "components": { "FileDiff": [{ "prop": "defaultMode", "values": ["unified", "split"] }] }
     },
     "@repo/design-system/ui/web/file-input": {
       "module": "packages/design-system/ui/file-input",
@@ -4843,6 +4843,11 @@
         "replaces": ["button"]
       }
     ],
+    "packages/design-system/ui/comparison-table": [
+      { "component": "ComparisonTable", "instead": [] }
+    ],
+    "packages/design-system/ui/diff-table": [{ "component": "DiffTable", "instead": [] }],
+    "packages/design-system/ui/file-diff": [{ "component": "FileDiff", "instead": [] }],
     "packages/design-system/ui/input-otp": [{ "component": "InputOTP", "instead": [] }],
     "packages/design-system/ui/kanban": [{ "component": "Kanban", "instead": [] }],
     "packages/design-system/ui/skeleton": [

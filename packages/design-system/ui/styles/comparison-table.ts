@@ -1,4 +1,4 @@
-import { color, font, space, text, weight } from '@repo/design-system/ui/tokens.stylex';
+import { color, font, radius, space, text, weight } from '@repo/design-system/ui/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
 
 export const comparisonTable = stylex.create({
@@ -8,7 +8,7 @@ export const comparisonTable = stylex.create({
     borderWidth: 1,
     borderStyle: 'solid',
     borderColor: color.line,
-    borderRadius: space[3],
+    borderRadius: radius.surface,
     backgroundColor: color.surface,
     color: color.fg,
     fontFamily: font.sans,
@@ -21,16 +21,17 @@ export const comparisonTable = stylex.create({
     borderBottomColor: color.line,
   },
   cell: {
-    display: 'flex',
     flexGrow: 1,
+    flexShrink: 1,
     flexBasis: 0,
     minWidth: 0,
     padding: space[3],
-    alignItems: 'center',
+    textAlign: 'left',
     fontVariantNumeric: 'tabular-nums',
   },
+  mark: { textAlign: 'center' },
   head: { color: color.fgMuted, fontWeight: weight.medium, backgroundColor: color.surfaceRaised },
-  label: { overflow: 'hidden' },
+  label: { fontWeight: weight.normal },
   yes: { color: color.successFg, fontWeight: weight.semibold },
   no: { color: color.fgMuted },
 });

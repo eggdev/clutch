@@ -12,7 +12,7 @@ export const comparisonTable = (t: NativePalette) =>
         borderWidth: 1,
         borderStyle: 'solid',
         borderColor: t.line,
-        borderRadius: nativeMetrics.spacing * 3,
+        borderRadius: nativeMetrics.radiusSurface,
         backgroundColor: t.surface,
       },
       text: { color: t.fg, fontFamily: nativeMetrics.fontFamily, fontSize: nativeMetrics.textBody },
@@ -24,19 +24,19 @@ export const comparisonTable = (t: NativePalette) =>
     cell: {
       view: {
         flexGrow: 1,
+        flexShrink: 1,
         flexBasis: 0,
         minWidth: 0,
         padding: nativeMetrics.spacing * 3,
-        alignItems: 'center',
-        flexDirection: 'row',
       },
-      text: {},
+      text: { textAlign: 'left' },
     },
+    mark: { view: {}, text: { textAlign: 'center' } },
     head: {
       view: { backgroundColor: t.surfaceRaised },
       text: { color: t.fgMuted, fontWeight: '500' },
     },
-    label: { view: { overflow: 'hidden' }, text: {} },
+    label: { view: {}, text: { fontWeight: '400' } },
     yes: { view: {}, text: { color: t.successFg, fontWeight: '600' } },
     no: { view: {}, text: { color: t.fgMuted } },
   }) as const;
