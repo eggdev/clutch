@@ -5,7 +5,7 @@ The chooser for every overlay is in [overlays](./overlays.md#choose-the-overlay)
 
 ## Popover, Tooltip and HoverCard
 
-- **Popover:** `side` is `bottom` (the default), `top`, `left` or `right`. `align` is `center` (the default), `start` or `end`. `modal` defaults to `false`. `content()` is `undefined` while closed.
+- **Popover:** `side` is `bottom` (the default), `top`, `left` or `right`. `align` is `center` (the default), `start` or `end`. `collisionPadding` keeps it that many pixels from the screen edge as it flips and shifts. `modal` defaults to `false`. `content()` is `undefined` while closed, and `content({ arrow: true })` draws an arrow toward the trigger on web.
 - **Tooltip:** `side` defaults to `top`, and it opens after `700ms`. Text only, at most one short sentence. Never put a control in it.
 - **HoverCard:** a link preview. It opens after `700ms`.
 
