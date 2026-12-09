@@ -74,7 +74,14 @@ export function renderOverlay<M, R>(
   const loose = kind === 'alert' || kind === 'sheet';
   return Control(h, {
     key: options.key,
-    props: { kind, open: options.open, defaultOpen: options.defaultOpen, modal: options.modal },
+    props: {
+      kind,
+      open: options.open,
+      defaultOpen: options.defaultOpen,
+      modal: options.modal,
+      container: options.container,
+      dismissible: options.dismissible,
+    },
     onEmit: { Changed: ({ open }) => options.onOpenChange?.(open) },
     view: (p) =>
       options.view({
@@ -105,43 +112,49 @@ export function renderOverlay<M, R>(
           const side = o.side ?? 'right';
           const close = kind !== 'alert' && kind !== 'drawer' && o.showCloseButton !== false;
           const backdrop = h.view.style(styles.backdrop.view);
+          const inParent = options.container === 'parent';
+          const host = inParent
+            ? h.view.style({ ...styles.backdrop.view, backgroundColor: undefined, opacity: 1 })
+            : p.portal(
+                Modal(h, {
+                  onRequestClose: () => {
+                    /* The owned portal part binds the Back handler. */
+                  },
+                  transparent: true,
+                  animationType: h.reads.theme.reducedMotion ? 'none' : 'fade',
+                }),
+              );
           return h.view
-            .prop('accessibilityViewIsModal', true)
+            .prop('accessibilityViewIsModal', !inParent)
             .prop('accessibilityLabelledBy', p.id)
             .style({
               ...styles.panel.view,
               ...(sheet && styles.side.view),
               ...(sheet && styles[side].view),
+              ...(sheet && o.size === 'sm' && styles.sideSm.view),
+              ...(sheet && o.size === 'lg' && styles.sideLg.view),
             })
             .forward((node) =>
-              p
-                .portal(
-                  Modal(h, {
-                    onRequestClose: () => {
-                      /* The owned portal part binds the Back handler. */
-                    },
-                    transparent: true,
-                    animationType: h.reads.theme.reducedMotion ? 'none' : 'fade',
-                  }),
-                )
-                .children(
-                  h.view.style({ flex: 1 }).children(
-                    kind === 'alert' ? backdrop : p.backdrop(backdrop),
-                    SafeArea(h)
-                      .prop('pointerEvents', 'box-none')
-                      .style(styles.viewport.view)
-                      .children(
-                        node.children(
-                          close &&
-                            p
-                              .press(h.view, false)
-                              .prop('accessibilityLabel', 'Close')
-                              .style(styles.close.view)
-                              .children(Icon(h, { icon: X, size: 16 })),
-                        ),
+              host.children(
+                h.view.style({ flex: 1 }).children(
+                  kind === 'alert' || options.dismissible === false
+                    ? backdrop
+                    : p.backdrop(backdrop),
+                  SafeArea(h)
+                    .prop('pointerEvents', 'box-none')
+                    .style(styles.viewport.view)
+                    .children(
+                      node.children(
+                        close &&
+                          p
+                            .press(h.view, false)
+                            .prop('accessibilityLabel', 'Close')
+                            .style(styles.close.view)
+                            .children(Icon(h, { icon: X, size: 16 })),
                       ),
-                  ),
+                    ),
                 ),
+              ),
             );
         },
       }),

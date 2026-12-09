@@ -82,6 +82,8 @@ export type DrawerOptions<M, Parts, Content> = OverlayOptions<M, Parts, Content>
 export type OverlayContentOptions = SurfacePartOptions & {
   readonly showCloseButton?: boolean;
   readonly side?: OverlaySide;
+  /** A left or right sheet's width: `sm` 20rem, `md` 24rem (the default), `lg` 32rem, never past 75% of the screen. */
+  readonly size?: 'sm' | 'md' | 'lg' | undefined;
 };
 export type OverlayParts<Box, Trigger, Title, Description> = {
   readonly open: boolean;
@@ -99,6 +101,14 @@ export type OverlayOptions<M, Parts, Content> = {
   readonly defaultOpen?: boolean;
   readonly onOpenChange?: (open: boolean) => M | undefined;
   readonly modal?: boolean | 'trap-focus';
+  /**
+   * Default `viewport`: the overlay covers the screen. `parent` draws it in
+   * place, over the nearest positioned parent only, as a side panel of one
+   * pane, and leaves the rest of the screen usable.
+   */
+  readonly container?: 'viewport' | 'parent' | undefined;
+  /** Default `true`: Escape and a press outside close it. `false` leaves its own buttons. */
+  readonly dismissible?: boolean | undefined;
   readonly view: (parts: Parts) => Content;
 };
 

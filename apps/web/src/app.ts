@@ -4,7 +4,7 @@ import { Home, notesPage } from '@features/notes/web/pages';
 import { AppRoute } from '@repo/application/ui/routes';
 import { appShortcuts } from '@repo/application/ui/shortcuts';
 import { Button } from '@repo/design-system/ui/web/button';
-import { Empty } from '@repo/design-system/ui/web/empty';
+import { EmptyState } from '@repo/design-system/ui/web/empty-state';
 import { Screen } from '@repo/design-system/ui/web/screen';
 import {
   Sidebar,
@@ -135,7 +135,7 @@ export const App = Html.component({
         SignUp: () => signUpPage(h),
         NotFound: () =>
           Screen(h).children(
-            Empty(h, {
+            EmptyState(h, {
               title: 'Page not found',
               description: 'The link may be outdated or the route does not exist.',
               action: Button(h, {

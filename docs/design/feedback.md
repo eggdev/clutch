@@ -57,9 +57,10 @@ A failed read says what failed and offers a retry: "Could not load notes." and a
 ## EmptyState
 
 Use `EmptyState` when a read worked and found nothing.
-`Empty` takes the same options. It stays in the system, but product code never picks it.
-`apps/web/src/app.ts` and `features/notes/web/notes-screen.ts` still render `Empty`. Do not copy them.
+`Empty` takes the same options. It stays in the system until its retirement, but product code never picks it.
 `EmptyState` takes `title`, `description`, `icon` and `action`. It has no variant.
+`headingLevel` makes the title a heading, for a state that stands for a section.
+`tone: 'error'` is for a load that failed. It draws the error colors and is spoken at once (`role="alert"`). Without a tone, the state is a `role="status"`.
 
 - `title` says what is empty, in the user's words.
 - `description` says why, or what fills it, in one sentence.
@@ -124,5 +125,5 @@ toast({
 | ------------ | ------------------- | ------------------------------------------------------------------ |
 | `Skeleton`   | `IxSkeletonSwap`    | A gallery study of a swap with no shift. Size the Skeleton instead |
 | `Progress`   | `IxProgressBar`     | A gallery study with its own label row                             |
-| `EmptyState` | `Empty`             | One empty state per product. `Empty` stays in the system           |
+| `EmptyState` | `Empty`             | One empty state per product. `Empty` stays until it is retired     |
 | `Toast`      | `Sonner`            | One toast style per product                                        |

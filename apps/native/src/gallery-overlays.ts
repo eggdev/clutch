@@ -120,6 +120,35 @@ export function galleryOverlays<M>(h: ThemedH<M>) {
               ),
           }),
         ),
+        h.view
+          .style({
+            width: '100%',
+            height: 320,
+            overflow: 'hidden',
+            borderWidth: 1,
+            borderColor: h.reads.theme.line,
+            borderRadius: nativeMetrics.radiusSurface,
+          })
+          .children(
+            Sheet(h, {
+              key: 'pane',
+              container: 'parent',
+              dismissible: false,
+              view: (d) =>
+                h.view.children(
+                  action(d.trigger(), 'Open in pane'),
+                  d
+                    .content({ side: 'right', size: 'sm' })
+                    ?.children(
+                      SheetHeader(h).children(
+                        d.title().children('Filters'),
+                        d.description().children('Only this pane dims; the page stays usable.'),
+                      ),
+                      SheetFooter(h).children(action(d.close(), 'Done', 'primary')),
+                    ),
+                ),
+            }),
+          ),
       ),
   };
 }

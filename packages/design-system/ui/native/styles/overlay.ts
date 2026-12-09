@@ -123,6 +123,9 @@ export const overlay = (t: NativePalette) =>
       },
       text: {},
     },
+    sideSm: { view: { maxWidth: nativeMetrics.spacing * 80 }, text: {} },
+    sideLg: { view: { maxWidth: nativeMetrics.spacing * 128 }, text: {} },
+    inParent: { view: { position: 'absolute' }, text: {} },
     top: { view: { left: 0, right: 0, top: 0, width: '100%', borderBottomWidth: 1 }, text: {} },
     bottom: { view: { left: 0, right: 0, bottom: 0, width: '100%', borderTopWidth: 1 }, text: {} },
   }) as const;

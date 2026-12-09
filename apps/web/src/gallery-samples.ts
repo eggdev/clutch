@@ -319,6 +319,14 @@ export function gallerySamples<M>(
           action: Button(h, { label: 'Upload', small: true, onPress: press }),
         }),
         EmptyState(h, { title: 'Nothing here', description: 'This list has no items.' }),
+        EmptyState(h, {
+          tone: 'error',
+          headingLevel: 3,
+          title: 'Files did not load',
+          icon: Icon(h, { icon: galleryIcons.error, size: 24 }),
+          description: 'The connection dropped. Your files are safe.',
+          action: Button(h, { label: 'Retry', variant: 'outline', small: true, onPress: press }),
+        }),
       ),
     'section-header': () =>
       h.div.class(stylex.props(layout.section).className).children(

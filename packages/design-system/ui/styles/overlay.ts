@@ -98,6 +98,10 @@ export const overlay = stylex.create({
     maxWidth: 'calc(var(--spacing) * 96)',
     borderLeftWidth: 1,
   },
+  sideSm: { maxWidth: 'calc(var(--spacing) * 80)' },
+  sideLg: { maxWidth: 'calc(var(--spacing) * 128)' },
+  /** A `parent` overlay covers its positioned parent, not the screen. */
+  inParent: { position: 'absolute' },
   top: { left: 0, right: 0, top: 0, width: '100%', borderBottomWidth: 1 },
   bottom: { left: 0, right: 0, bottom: 0, width: '100%', borderTopWidth: 1 },
 });

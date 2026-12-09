@@ -447,12 +447,6 @@
     "packages/design-system/ui/web/dropdown-menu.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/dropdown-menu.meta.ts": 1 }
     },
-    "packages/design-system/ui/web/empty-state.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/empty-state.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/empty.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/empty.meta.ts": 1 }
-    },
     "packages/design-system/ui/web/event-calendar.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/event-calendar.meta.ts": 1 }
     },
@@ -3961,9 +3955,6 @@
     },
     "packages/design-system/ui/web/shadcn-chart-showcase.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/shadcn-chart-showcase.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/sheet.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/sheet.meta.ts": 1 }
     },
     "packages/design-system/ui/web/shimmering-text.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/shimmering-text.meta.ts": 1 }

@@ -10,20 +10,20 @@ export const emptyState = (t: NativePalette) =>
         flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'center',
-        gap: nativeMetrics.spacing * 4,
+        gap: nativeMetrics.spacing * 5,
         borderRadius: nativeMetrics.spacing * 5,
         borderStyle: 'dashed',
         borderColor: t.line,
         borderWidth: 1,
         backgroundColor: t.panelTint,
-        padding: nativeMetrics.spacing * 10,
+        padding: nativeMetrics.spacing * 12,
       },
       text: { textAlign: 'center' },
     },
     iconBox: {
       view: {
-        width: nativeMetrics.spacing * 12,
-        height: nativeMetrics.spacing * 12,
+        width: nativeMetrics.spacing * 14,
+        height: nativeMetrics.spacing * 14,
         alignItems: 'center',
         justifyContent: 'center',
         borderRadius: nativeMetrics.spacing * 3,
@@ -35,14 +35,21 @@ export const emptyState = (t: NativePalette) =>
       },
       text: { color: t.fgMuted },
     },
-    copy: { view: { flexDirection: 'column', gap: nativeMetrics.spacing * 1 }, text: {} },
+    copy: {
+      view: {
+        flexDirection: 'column',
+        gap: nativeMetrics.spacing * 1.5,
+        maxWidth: nativeMetrics.spacing * 80,
+      },
+      text: {},
+    },
     title: {
       view: {},
       text: {
         color: t.fg,
         fontSize: nativeMetrics.spacing * 3.5,
-        lineHeight: nativeMetrics.spacing * 5,
-        fontWeight: '500',
+        lineHeight: nativeMetrics.spacing * 4.8125,
+        fontWeight: '600',
         textAlign: 'center',
       },
     },
@@ -51,8 +58,27 @@ export const emptyState = (t: NativePalette) =>
       text: {
         color: t.fgMuted,
         fontSize: nativeMetrics.spacing * 3.5,
-        lineHeight: nativeMetrics.spacing * 5,
+        lineHeight: nativeMetrics.spacing * 5.6875,
         textAlign: 'center',
       },
     },
+    icon: {
+      view: {
+        width: nativeMetrics.spacing * 6,
+        height: nativeMetrics.spacing * 6,
+        alignItems: 'center',
+        justifyContent: 'center',
+        flexDirection: 'row',
+      },
+      text: {},
+    },
+    action: {
+      view: { alignItems: 'center', gap: nativeMetrics.spacing * 2, flexDirection: 'row' },
+      text: {},
+    },
+    errorBox: {
+      view: { backgroundColor: t.errorTint, borderColor: t.errorTint },
+      text: { color: t.errorFg },
+    },
+    errorTitle: { view: {}, text: { color: t.errorFg } },
   }) as const;

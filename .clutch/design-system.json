@@ -135,7 +135,14 @@
     "@repo/design-system/ui/native/alert-dialog": {
       "module": "packages/design-system/ui/alert-dialog",
       "host": "native",
-      "components": { "AlertDialog": [], "AlertDialogHeader": [], "AlertDialogFooter": [] }
+      "components": {
+        "AlertDialog": [
+          { "prop": "container", "values": ["viewport", "parent"] },
+          { "prop": "dismissible", "values": [] }
+        ],
+        "AlertDialogHeader": [],
+        "AlertDialogFooter": []
+      }
     },
     "@repo/design-system/ui/native/animated-signature": {
       "module": "packages/design-system/ui/animated-signature",
@@ -1054,10 +1061,10 @@
       "host": "native",
       "components": {
         "Drawer": [
+          { "prop": "container", "values": ["viewport", "parent"] },
           { "prop": "direction", "values": ["top", "right", "bottom", "left"] },
           { "prop": "dismissible", "values": [] },
-          { "prop": "handleOnly", "values": [] },
-          { "prop": "snapToSequentialPoint", "values": [] }
+          { "prop": "dismissible", "values": [] }
         ],
         "DrawerHeader": [],
         "DrawerFooter": []
@@ -1071,12 +1078,22 @@
     "@repo/design-system/ui/native/empty": {
       "module": "packages/design-system/ui/empty",
       "host": "native",
-      "components": { "Empty": [] }
+      "components": {
+        "Empty": [
+          { "prop": "tone", "values": ["neutral", "error"] },
+          { "prop": "headingLevel", "values": ["2", "3", "4"] }
+        ]
+      }
     },
     "@repo/design-system/ui/native/empty-state": {
       "module": "packages/design-system/ui/empty-state",
       "host": "native",
-      "components": { "EmptyState": [] }
+      "components": {
+        "EmptyState": [
+          { "prop": "tone", "values": ["neutral", "error"] },
+          { "prop": "headingLevel", "values": ["2", "3", "4"] }
+        ]
+      }
     },
     "@repo/design-system/ui/native/event-calendar": {
       "module": "packages/design-system/ui/event-calendar",
@@ -2006,7 +2023,14 @@
     "@repo/design-system/ui/native/sheet": {
       "module": "packages/design-system/ui/sheet",
       "host": "native",
-      "components": { "Sheet": [], "SheetHeader": [], "SheetFooter": [] }
+      "components": {
+        "Sheet": [
+          { "prop": "container", "values": ["viewport", "parent"] },
+          { "prop": "dismissible", "values": [] }
+        ],
+        "SheetHeader": [],
+        "SheetFooter": []
+      }
     },
     "@repo/design-system/ui/native/shimmering-text": {
       "module": "packages/design-system/ui/shimmering-text",
@@ -2549,7 +2573,14 @@
     "@repo/design-system/ui/web/alert-dialog": {
       "module": "packages/design-system/ui/alert-dialog",
       "host": "web",
-      "components": { "AlertDialog": [], "AlertDialogHeader": [], "AlertDialogFooter": [] }
+      "components": {
+        "AlertDialog": [
+          { "prop": "container", "values": ["viewport", "parent"] },
+          { "prop": "dismissible", "values": [] }
+        ],
+        "AlertDialogHeader": [],
+        "AlertDialogFooter": []
+      }
     },
     "@repo/design-system/ui/web/animated-signature": {
       "module": "packages/design-system/ui/animated-signature",
@@ -3468,10 +3499,10 @@
       "host": "web",
       "components": {
         "Drawer": [
+          { "prop": "container", "values": ["viewport", "parent"] },
           { "prop": "direction", "values": ["top", "right", "bottom", "left"] },
           { "prop": "dismissible", "values": [] },
-          { "prop": "handleOnly", "values": [] },
-          { "prop": "snapToSequentialPoint", "values": [] }
+          { "prop": "dismissible", "values": [] }
         ],
         "DrawerHeader": [],
         "DrawerFooter": []
@@ -3485,12 +3516,22 @@
     "@repo/design-system/ui/web/empty": {
       "module": "packages/design-system/ui/empty",
       "host": "web",
-      "components": { "Empty": [] }
+      "components": {
+        "Empty": [
+          { "prop": "tone", "values": ["neutral", "error"] },
+          { "prop": "headingLevel", "values": ["2", "3", "4"] }
+        ]
+      }
     },
     "@repo/design-system/ui/web/empty-state": {
       "module": "packages/design-system/ui/empty-state",
       "host": "web",
-      "components": { "EmptyState": [] }
+      "components": {
+        "EmptyState": [
+          { "prop": "tone", "values": ["neutral", "error"] },
+          { "prop": "headingLevel", "values": ["2", "3", "4"] }
+        ]
+      }
     },
     "@repo/design-system/ui/web/event-calendar": {
       "module": "packages/design-system/ui/event-calendar",
@@ -4411,7 +4452,14 @@
     "@repo/design-system/ui/web/sheet": {
       "module": "packages/design-system/ui/sheet",
       "host": "web",
-      "components": { "Sheet": [], "SheetHeader": [], "SheetFooter": [] }
+      "components": {
+        "Sheet": [
+          { "prop": "container", "values": ["viewport", "parent"] },
+          { "prop": "dismissible", "values": [] }
+        ],
+        "SheetHeader": [],
+        "SheetFooter": []
+      }
     },
     "@repo/design-system/ui/web/shimmering-text": {
       "module": "packages/design-system/ui/shimmering-text",
@@ -4833,7 +4881,10 @@
         "replaces": ["button"]
       }
     ],
+    "packages/design-system/ui/empty": [{ "component": "Empty", "instead": ["EmptyState"] }],
+    "packages/design-system/ui/empty-state": [{ "component": "EmptyState", "instead": [] }],
     "packages/design-system/ui/kanban": [{ "component": "Kanban", "instead": [] }],
+    "packages/design-system/ui/sheet": [{ "component": "Sheet", "instead": [] }],
     "packages/design-system/ui/skeleton": [
       { "component": "Skeleton", "instead": ["Button"], "allowedClasses": ["h-*", "size-*"] }
     ]
