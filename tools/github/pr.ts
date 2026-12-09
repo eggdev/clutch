@@ -15,12 +15,13 @@ import { ask } from '@tools/github/needs-owner';
 import { open } from '@tools/github/open-pr';
 import type { Write } from '@tools/github/open-pr';
 import { prDoctor } from '@tools/github/pr-doctor';
+import { waitForChecks } from '@tools/github/pr-wait';
 import { revert } from '@tools/github/revert-pr';
 import { keepScreens, noCamera, shots } from '@tools/github/screens';
 import { journeyCamera } from '@tools/github/screens-capture';
 import type { Camera } from '@tools/github/screens-capture';
 import type { Run } from '@tools/github/stack';
-import { prStatus, renderStatus, waitForChecks } from '@tools/github/status';
+import { prStatus, renderStatus } from '@tools/github/status';
 import type { PrStatus } from '@tools/github/status';
 import { recordBody } from '@tools/github/verification-record';
 import { release } from '@tools/release/publish';
@@ -159,11 +160,7 @@ export async function runPr(
           branch.out.trim() && sha.out.trim()
             ? { branch: branch.out.trim(), sha: sha.out.trim() }
             : undefined;
-        const options = {
-          timeout: timeout('30m'),
-          interval: 20_000,
-          ...(local === undefined ? {} : { local }),
-        };
+        const options = { timeout: timeout('30m'), ...(local === undefined ? {} : { local }) };
         const { status, code } = await waitForChecks(run, number, clock, options);
         print({ ...status, timedOut: code === 2 });
         if (code === 2) {

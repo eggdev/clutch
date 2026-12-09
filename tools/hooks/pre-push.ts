@@ -1,6 +1,4 @@
 import { defaultBranchBase } from '@tools/check-base';
-import { isDocsOnly } from '@tools/hooks/paths.mjs';
-import { runTargets } from '@tools/validate';
 
 /**
  * Git passes one line per pushed ref on stdin:
@@ -26,17 +24,22 @@ const git = (...args: Array<string>) => {
   return run.exitCode === 0 ? run.stdout.toString().trim() : null;
 };
 
+/** The commit that a pushed ref is compared with: the remote's old tip, or the merge base of a new branch. */
+function baseOf({ localSha, remoteSha }: PushedRef) {
+  return zero.test(remoteSha) ? defaultBranchBase(process.cwd(), localSha) : remoteSha;
+}
+
 /** The paths that each pushed ref changes, or null when Git cannot list them. */
 export function changedPaths(refs: Array<PushedRef>): Array<string> | null {
   const paths: Array<string> = [];
-  for (const { localSha, remoteSha } of refs) {
-    if (zero.test(localSha)) {
+  for (const ref of refs) {
+    if (zero.test(ref.localSha)) {
       continue;
     }
-    const base = zero.test(remoteSha) ? defaultBranchBase(process.cwd(), localSha) : remoteSha;
+    const base = baseOf(ref);
     const listed = base
-      ? git('diff', '--name-only', base, localSha)
-      : git('ls-tree', '-r', '--name-only', localSha);
+      ? git('diff', '--name-only', base, ref.localSha)
+      : git('ls-tree', '-r', '--name-only', ref.localSha);
     if (listed === null) {
       return null;
     }
@@ -46,16 +49,20 @@ export function changedPaths(refs: Array<PushedRef>): Array<string> | null {
 }
 
 /**
- * The Nx targets for a push. A docs-only push can still break a docs check. A
- * push that changes no path, such as a branch deletion, runs nothing. When Git
- * cannot list the paths (null), everything runs. `journeys` drives the web app
- * in a browser, so it runs on a push and in CI, not in `validate`.
+ * The command for a push: `validate --changed` against the base of the one
+ * pushed ref, so it checks what the push changes, through Nx, within its
+ * parallel limit. A push of several refs compares with the default branch.
+ * A push that changes no path, such as a branch deletion, runs nothing.
+ * Journeys run at `pr open` for the screens of a change, and on main after
+ * the merge, never on a push.
  */
-export function pushTargets(paths: Array<string> | null): Array<string> {
+export function pushCommand(refs: Array<PushedRef>, paths: Array<string> | null) {
   if (paths?.length === 0) {
     return [];
   }
-  return paths?.every(isDocsOnly) ? ['checks'] : ['test', 'lint-policy-test', 'checks', 'journeys'];
+  const pushed = refs.filter((ref) => !zero.test(ref.localSha));
+  const base = pushed.length === 1 && pushed[0] ? baseOf(pushed[0]) : null;
+  return [process.execPath, 'tools/validate.ts', '--changed', ...(base ? ['--base', base] : [])];
 }
 
 /** Nested Git fixtures must select their own repository, not the hook's. */
@@ -69,13 +76,18 @@ export function checkEnvironment(environment: NodeJS.ProcessEnv): NodeJS.Process
 }
 
 if (import.meta.main) {
-  const targets = pushTargets(changedPaths(parsePushedRefs(await Bun.stdin.text())));
-  if (!targets.length) {
+  const refs = parsePushedRefs(await Bun.stdin.text());
+  const command = pushCommand(refs, changedPaths(refs));
+  if (command.length === 0) {
     process.exit(0);
   }
-  console.log(`pre-push: nx run-many -t ${targets.join(' ')}`);
-  const exitCode = runTargets(targets, { ...checkEnvironment(process.env), CI: '1' });
-  if (exitCode !== 0) {
+  console.log(`pre-push: ${command.slice(1).join(' ')}`);
+  const child = Bun.spawnSync(command, {
+    env: { ...checkEnvironment(process.env), CI: '1' },
+    stdout: 'inherit',
+    stderr: 'inherit',
+  });
+  if (child.exitCode !== 0) {
     console.error(
       'pre-push: a check failed. Fix it, then push again. Never push with --no-verify.',
     );

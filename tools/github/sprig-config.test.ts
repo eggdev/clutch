@@ -7,12 +7,21 @@ test('sprig is off without the block, and land reaches only the tiers up to its 
     land: 'off',
     verified: 'verified',
     check: ['mise', 'exec', '--', 'bun', 'run', 'validate'],
+    mainChecks: [],
   });
-  expect(parseSprig('sprig:\n  land: low\n  verified: green\n  check: [bun, test]\n')).toEqual({
+  expect(
+    parseSprig(
+      'sprig:\n  land: low\n  verified: green\n  check: [bun, test]\n  main_checks: [journeys]\n',
+    ),
+  ).toEqual({
     land: 'low',
     verified: 'green',
     check: ['bun', 'test'],
+    mainChecks: ['journeys'],
   });
+  expect(() => parseSprig('sprig:\n  main_checks: journeys\n')).toThrow(
+    'sprig.main_checks must be a list of status check names.',
+  );
   expect(() => parseSprig('sprig:\n  land: high\n')).toThrow(
     'sprig.land must be one of off, low, medium.',
   );
