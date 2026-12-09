@@ -1,4 +1,7 @@
-import type { CompoundSelectOptions } from '@repo/design-system/ui/select-options';
+import type {
+  CompoundSelectOptions,
+  LegacySelectOptions,
+} from '@repo/design-system/ui/select-options';
 import { Schema } from 'effect';
 import { Component, UiSchema } from 'effect/ui';
 import { Positioning } from 'effect/ui/kit';
@@ -82,5 +85,29 @@ export function selectBindings<M, P, C>(options: CompoundSelectOptions<M, P, C>)
     },
   };
 }
+/**
+ * The compound options of a select drawn whole: its value and open state
+ * stay inside unless the caller controls them, and the placeholder never
+ * falls back to the label.
+ */
+export function legacyBindings<M>(options: LegacySelectOptions<M>, id: string) {
+  return {
+    key: options.key,
+    id,
+    disabled: options.disabled,
+    items: options.options,
+    placeholder: options.placeholder ?? 'Select an option',
+    ...(options.open === undefined ? {} : { open: options.open }),
+    ...(options.value === undefined ? {} : { value: options.value ?? '' }),
+    ...(options.defaultValue === undefined ? {} : { defaultValue: options.defaultValue }),
+    onOpenChange: options.onOpenChange,
+    onValueChange: options.onSelect,
+  };
+}
+
+/** The row an open list with no options shows. */
+export const legacyEmpty = (options: { readonly emptyLabel?: string | undefined }) =>
+  options.emptyLabel ?? 'No options';
+
 export const selectChevron = [['path', { d: 'm6 9 6 6 6-6' }]] as const;
 export const selectCheck = [['path', { d: 'm5 12 4 4 10-10' }]] as const;

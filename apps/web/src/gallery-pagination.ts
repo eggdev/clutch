@@ -57,6 +57,13 @@ const Demo = Html.component(paginationGallerySpec).make({
         ),
       ),
       h.p.class(stylex.props(pagination.summary).className).children(`Page ${page} of 5`),
+      Pagination(h, { key: 'whole', count: 5, page, onPageChange: go }),
+      Pagination(h, {
+        key: 'results',
+        count: 24,
+        defaultPage: 12,
+        labels: { nav: 'Results pages' },
+      }),
     ),
 });
 export function galleryPagination<M>(h: Html.H<M>) {

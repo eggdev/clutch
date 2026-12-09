@@ -98,6 +98,14 @@ export const selectInput = (t: NativePalette) =>
         lineHeight: nativeMetrics.spacing * 5,
       },
     },
+    hint: {
+      view: { marginLeft: 'auto', paddingLeft: nativeMetrics.spacing * 3 },
+      text: {
+        color: t.fgMuted,
+        fontSize: nativeMetrics.spacing * 3,
+        lineHeight: nativeMetrics.spacing * 4,
+      },
+    },
     itemMark: {
       view: {
         position: 'absolute',
