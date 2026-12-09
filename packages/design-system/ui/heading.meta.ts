@@ -6,10 +6,10 @@ export const headingMeta = {
     {
       when: 'Raw h1 to h4 elements in product code',
       why: 'a raw heading skips the type scale and the outline rules that the system holds',
-      instead: 'Heading, or H1 for the page title',
+      instead: 'H1 for the page title, Heading below it',
     },
   ],
   aliases: ['title', 'section title', 'h2'],
-  replaces: ['h1', 'h2', 'h3', 'h4'],
+  replaces: ['h2', 'h3', 'h4'],
   example: "Heading(h, 2).children(space?.name ?? 'General')",
 } satisfies ComponentMeta;

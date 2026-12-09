@@ -5,5 +5,5 @@ export const menubarMeta = {
   whenNotToUse: [],
   aliases: ['app menu bar'],
   example:
-    "Menubar(h, { key: 'bar', menus: [menubarMenu({ value: 'edit', trigger: 'Edit' }, menuItem({ value: 'copy' }, 'Copy'), menuItem({ value: 'paste' }, 'Paste'))] })",
+    "Menubar(h, { key: 'bar', menus: [menubarMenu({ value: 'edit', trigger: 'Edit' }, menuItem({ value: 'copy', shortcut: '⌘C' }, 'Copy'), menuItem({ value: 'paste', shortcut: '⌘V' }, 'Paste'))] })",
 } satisfies ComponentMeta;
