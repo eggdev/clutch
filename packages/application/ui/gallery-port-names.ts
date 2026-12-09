@@ -117,7 +117,7 @@ export const portedGalleryNames = [
   'ix-filter-grid',
   'ix-sortable-table',
   'ix-tree-view',
-  'ix-kanban',
+  'kanban',
   'ix-reorder-list',
   'ix-load-more',
   'ix-snap-carousel',

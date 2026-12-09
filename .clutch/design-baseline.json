@@ -4259,9 +4259,6 @@
     "packages/design-system/ui/web/ix-inline-validation.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/ix-inline-validation.meta.ts": 1 }
     },
-    "packages/design-system/ui/web/ix-kanban.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/ix-kanban.meta.ts": 1 }
-    },
     "packages/design-system/ui/web/ix-lightbox.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/ix-lightbox.meta.ts": 1 }
     },

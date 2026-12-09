@@ -1,11 +1,11 @@
-export type IxKanbanColumn<T> = {
+export type KanbanColumn<T> = {
   readonly id: string;
   readonly title: string;
   readonly items: ReadonlyArray<T>;
   readonly disabled?: boolean | undefined;
 };
 
-export type IxKanbanMoveInfo = {
+export type KanbanMoveInfo = {
   readonly itemId: string;
   readonly fromColumnId: string;
   readonly toColumnId: string;
@@ -13,15 +13,15 @@ export type IxKanbanMoveInfo = {
   readonly toIndex: number;
 };
 
-export type IxKanbanOptions<M, T, Content = unknown> = {
+export type KanbanOptions<M, T, Content = unknown> = {
   readonly key: string;
-  readonly columns: ReadonlyArray<IxKanbanColumn<T>>;
+  readonly columns: ReadonlyArray<KanbanColumn<T>>;
   readonly getItemId: (item: T) => string;
   readonly getItemLabel: (item: T) => string;
   readonly renderItem: (item: T) => Content;
   readonly onColumnsChange: (
-    next: ReadonlyArray<IxKanbanColumn<T>>,
-    info?: IxKanbanMoveInfo | undefined,
+    next: ReadonlyArray<KanbanColumn<T>>,
+    info?: KanbanMoveInfo | undefined,
   ) => M | undefined;
   readonly label?: string | undefined;
   readonly disabled?: boolean | undefined;
