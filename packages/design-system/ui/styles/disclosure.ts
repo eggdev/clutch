@@ -52,7 +52,12 @@ export const disclosure = stylex.create({
     gap: space[3],
     flexShrink: 0,
   },
+  // One line at most 8rem wide, so a long or translated note never squeezes the title.
   meta: {
+    maxWidth: 'calc(var(--spacing) * 32)',
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap',
     color: color.fgMuted,
     fontFamily: font.sans,
     fontWeight: weight.normal,
@@ -113,4 +118,5 @@ export const disclosureNative = {
     transitionDuration: null,
   },
   panelOpen: { gridTemplateRows: null },
+  meta: { textOverflow: null, whiteSpace: null },
 } as const;

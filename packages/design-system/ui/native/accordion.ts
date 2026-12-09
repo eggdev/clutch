@@ -54,7 +54,11 @@ export function Accordion<M, R = never>(
                     .press(opt.element ?? h.view, item.value, blocked, open, open && !collapsible)
                     .prop('nativeID', id)
                     .prop('aria-controls', panelId)
-                    .prop('accessibilityHint', opt.meta)
+                    // The note is read after the name, like the trigger's text on web; a hint can be off.
+                    .prop(
+                      'accessibilityValue',
+                      opt.meta === undefined ? undefined : { text: opt.meta },
+                    )
                     .style({
                       ...styles.trigger.view,
                       ...(compact && styles.triggerSmall.view),
@@ -75,14 +79,17 @@ export function Accordion<M, R = never>(
                       return node.children(
                         opt.meta === undefined
                           ? chevron
-                          : h.view
-                              .style(styles.end.view)
-                              .children(
-                                h.text
-                                  .style({ ...styles.meta.text, fontVariant: ['tabular-nums'] })
-                                  .children(opt.meta),
-                                chevron,
-                              ),
+                          : h.view.style(styles.end.view).children(
+                              h.text
+                                .prop('numberOfLines', 1)
+                                .style({
+                                  ...styles.meta.view,
+                                  ...styles.meta.text,
+                                  fontVariant: ['tabular-nums'],
+                                })
+                                .children(opt.meta),
+                              chevron,
+                            ),
                       );
                     }),
                 content: () =>

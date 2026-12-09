@@ -44,7 +44,7 @@ export const disclosure = (t: NativePalette) =>
       text: {},
     },
     meta: {
-      view: {},
+      view: { maxWidth: nativeMetrics.spacing * 32, overflow: 'hidden' },
       text: {
         color: t.fgMuted,
         fontFamily: nativeMetrics.fontFamily,
