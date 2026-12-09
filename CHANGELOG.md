@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.37.0 (2026-12-09)
+
+### Features
+
+- feat(design-system): give Kanban its gallery page with every state
+
 ## 2.36.0 (2026-12-09)
 
 ### Features
