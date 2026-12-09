@@ -158,6 +158,7 @@ function picker<M>(h: ThemedH<M>, frame: ChartFrame<M>) {
               fontSize: 20,
               lineHeight: 28,
               fontWeight: '600',
+              fontVariant: ['tabular-nums'],
               color: t.fg,
             })
             .prop('numberOfLines', 1)
