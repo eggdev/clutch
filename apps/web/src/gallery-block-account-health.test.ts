@@ -95,6 +95,8 @@ test('web account health files the next step as a task', () =>
       expect(play.root.all(HtmlLocator.role('alert'))).toHaveLength(2);
       expect(play.root.text()).toContain('Could not add the task. Try again.');
       yield* play.click(first(button('Add to my tasks')));
+      // While the retry saves, the old error steps aside.
+      expect(play.root.text()).not.toContain('Could not add the task');
       yield* wait(700);
       expect(play.root.get(button('Added to my tasks')).attrs).toHaveProperty('disabled');
       expect(play.root.text()).not.toContain('Could not add the task');

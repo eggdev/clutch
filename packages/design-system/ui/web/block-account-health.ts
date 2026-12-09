@@ -299,6 +299,7 @@ const Control = Html.component(blockAccountHealthSpec).make({
                   .children(!added && !p.canAddTask ? '' : addButton(added)),
                 p.taskError !== '' &&
                   !added &&
+                  !p.addingTask &&
                   h.p
                     .key('task-error')
                     .attr('role', 'alert')

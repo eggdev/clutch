@@ -276,6 +276,7 @@ const Control = Native.component({ ...blockAccountHealthSpec, reads: nativeTheme
             ),
             p.taskError !== '' &&
               !added &&
+              !p.addingTask &&
               h.view
                 .prop('accessibilityLiveRegion', 'assertive')
                 .style(s.taskError.view)
