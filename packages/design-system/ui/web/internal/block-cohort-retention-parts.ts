@@ -29,7 +29,7 @@ function renderCohortTooltip(
     readonly title: string;
     readonly month: string;
     readonly pctText: string;
-    readonly clinicsText: string;
+    readonly keptText: string;
   },
 ) {
   return h.div.children(
@@ -50,7 +50,7 @@ function renderCohortTooltip(
       .class(css(web.tipRow))
       .children(
         h.span.class(css(web.tipLabel)).children(v.labels.size),
-        h.span.class(css(web.tipVal)).children(summary.clinicsText),
+        h.span.class(css(web.tipVal)).children(summary.keptText),
       ),
   );
 }
@@ -61,6 +61,7 @@ export function renderCohortHeatmap(
   heat: { readonly cohort: number; readonly month: number },
 ) {
   const { cohorts, months, headline, heatFocused, summaryFor } = v;
+  const columns = `1fr calc(var(--spacing) * 15) calc(var(--spacing) * 1.75) repeat(${months}, calc(var(--spacing) * 19))`;
   return h.div
     .key('heatmap')
     .class(css(web.panel))
@@ -78,6 +79,7 @@ export function renderCohortHeatmap(
             .key('head')
             .attr('role', 'row')
             .class(css(web.gridHeadRow))
+            .style({ gridTemplateColumns: columns })
             .children(
               h.span.key('signed').attr('role', 'columnheader').children(v.labels.cohortColumn),
               h.span
@@ -99,6 +101,7 @@ export function renderCohortHeatmap(
               .key(cohort.id)
               .attr('role', 'row')
               .class(css(web.gridRow))
+              .style({ gridTemplateColumns: columns })
               .children(
                 h.span
                   .key('name')
@@ -148,7 +151,7 @@ export function renderCohortHeatmap(
                         ? h.div
                             .key('tip')
                             .attr('role', 'tooltip')
-                            .class(css(web.tipBox, m >= 5 ? web.tipLeft : web.tipRight))
+                            .class(css(web.tipBox, m >= months / 2 ? web.tipLeft : web.tipRight))
                             .children(renderCohortTooltip(h, v, summaryFor(r, m)))
                         : null,
                     );

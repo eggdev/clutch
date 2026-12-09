@@ -149,8 +149,11 @@ export function blockCohortRetentionView(props: Props, model: BlockCohortRetenti
       label: fill(plural.select(m) === 'one' ? labels.afterOne : labels.afterMany, {
         n: String(m),
       }),
-      pctText: pct(after.pct),
-      sub: fill(labels.ofSize, { kept: int(after.kept), size: int(after.size) }),
+      pctText: after.size === 0 ? labels.notReached : pct(after.pct),
+      sub:
+        after.size === 0
+          ? ''
+          : fill(labels.ofSize, { kept: int(after.kept), size: int(after.size) }),
     };
   });
 
@@ -160,14 +163,13 @@ export function blockCohortRetentionView(props: Props, model: BlockCohortRetenti
       best = i;
     }
   }
-  const headline =
-    cohorts.length === 0
-      ? ''
-      : fill(labels.headline, {
-          cohort: cohorts[best]?.label ?? '',
-          pct: pct(pctOf(cohorts, best, 3)),
-          months: '3',
-        });
+  const headline = cohorts.every((c) => c.kept[3] === undefined)
+    ? ''
+    : fill(labels.headline, {
+        cohort: cohorts[best]?.label ?? '',
+        pct: pct(pctOf(cohorts, best, 3)),
+        months: '3',
+      });
 
   const curveFocused =
     model.cohort >= 0 && model.month >= 0 && cohorts[model.cohort]?.kept[model.month] !== undefined;
@@ -178,14 +180,13 @@ export function blockCohortRetentionView(props: Props, model: BlockCohortRetenti
 
   const summaryFor = (cohort: number, month: number) => {
     const c = cohorts[cohort];
+    const counts = { kept: int(c?.kept[month] ?? 0), size: int(c?.size ?? 0) };
     return {
       title: fill(labels.cohortTitle, { cohort: c?.label ?? '' }),
       month: String(month),
       pctText: pct(pctOf(cohorts, cohort, month)),
-      clinicsText: fill(labels.ofSize, {
-        kept: int(c?.kept[month] ?? 0),
-        size: int(c?.size ?? 0),
-      }),
+      clinicsText: fill(labels.ofSize, counts),
+      keptText: fill(labels.keptOf, counts),
     };
   };
   const cellLabel = (cohort: number, month: number) => {

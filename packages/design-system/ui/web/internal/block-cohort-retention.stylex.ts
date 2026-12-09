@@ -76,8 +76,6 @@ export const blockCohortRetentionWeb = stylex.create({
     fontFamily: font.sans,
     fontSize: text12,
     color: color.fgMuted,
-    gridTemplateColumns:
-      '1fr calc(var(--spacing) * 15) calc(var(--spacing) * 1.75) repeat(9, calc(var(--spacing) * 19))',
     columnGap: 'calc(var(--spacing) * 0.5)',
   },
   gridRow: {
@@ -86,8 +84,6 @@ export const blockCohortRetentionWeb = stylex.create({
     alignItems: 'center',
     fontFamily: font.sans,
     fontSize: text12,
-    gridTemplateColumns:
-      '1fr calc(var(--spacing) * 15) calc(var(--spacing) * 1.75) repeat(9, calc(var(--spacing) * 19))',
     columnGap: 'calc(var(--spacing) * 0.5)',
   },
   colRight: {

@@ -43,7 +43,8 @@ export const shadeOf = (pct: number): 1 | 2 | 3 | 4 | 5 => {
 
 export const SHADE_LABELS = ['<40%', '40%', '55%', '70%', '85%+'] as const;
 
-export const curveYOf = (pct: number) => (100 - pct) / 80;
+/** A share as a height in the plot, held inside it when retention falls under the axis floor. */
+export const curveYOf = (pct: number) => Math.min(1, Math.max(0, (100 - pct) / 80));
 export const curveXOf = (month: number, months: number) => month / Math.max(1, months - 1);
 
 /** Each cohort's curve as heights in the plot, from 0 at the top to 1 at the bottom. */

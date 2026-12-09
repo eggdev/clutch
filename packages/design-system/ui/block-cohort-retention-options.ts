@@ -24,6 +24,8 @@ export type BlockCohortRetentionLabels = BlockStatusLabels & {
   readonly afterOne: string;
   readonly afterMany: string;
   readonly ofSize: string;
+  /** The count beside a label that already names the unit: `{kept} of {size}`. */
+  readonly keptOf: string;
   readonly headline: string;
   readonly cohortTitle: string;
   readonly month: string;
@@ -47,6 +49,7 @@ export const cohortRetentionLabels: BlockCohortRetentionLabels = {
   afterOne: 'After {n} month',
   afterMany: 'After {n} months',
   ofSize: '{kept} of {size}',
+  keptOf: '{kept} of {size}',
   headline: '{cohort} holds best: {pct} retained after {months} months.',
   cohortTitle: '{cohort} cohort',
   month: 'Month',

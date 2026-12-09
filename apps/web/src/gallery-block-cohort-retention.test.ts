@@ -1,5 +1,7 @@
 import { expect, test } from 'bun:test';
 
+import { cohortOptions } from '@repo/application/ui/gallery-cohort-retention';
+import { BlockCohortRetention } from '@repo/design-system/ui/web/block-cohort-retention';
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
 import { TestClock } from 'effect/testing';
@@ -64,5 +66,36 @@ test('web cohort retention shows loading, an error that retries and an empty sta
       yield* play.click(HtmlLocator.role('button', { name: 'Retry' }));
       yield* wait;
       expect(play.root.all(HtmlLocator.role('grid')).length).toBe(2);
+    }),
+  ));
+
+/** Two cohorts too young to reach month 3: nothing after it is measured yet. */
+const Young = Html.component({
+  name: 'BlockCohortRetentionYoungTest',
+  model: Schema.Null,
+  message: UiSchema.TaggedEnum({}),
+}).make({
+  init: () => null,
+  update: {},
+  view: (h) =>
+    BlockCohortRetention(h, {
+      key: 'young',
+      ...cohortOptions('all'),
+      cohorts: [
+        { id: 'sep', label: 'Sep 2026', size: 40, kept: [40, 31, 27] },
+        { id: 'oct', label: 'Oct 2026', size: 50, kept: [50, 39] },
+      ],
+    }),
+});
+
+test('web cohort retention claims no month the cohorts have not reached', () =>
+  run(
+    Effect.gen(function* () {
+      const play = yield* HtmlPlay.make(Young, {});
+      expect(play.root.text()).toContain('After 1 month');
+      expect(play.root.text()).toContain('70 of 90 clinics');
+      expect(play.root.text()).toContain('Not reached yet');
+      expect(play.root.text()).not.toContain('hold best');
+      expect(play.root.text()).not.toContain('0 of 0');
     }),
   ));
