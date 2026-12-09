@@ -10,6 +10,10 @@
  * - `raw-style-values` checks the literal values of `.style({…})`, `style:`
  *   and `StyleSheet.create` in `apps/` and `features/`.
  *
+ * A `:root` variable that theme.css marks `@private <owner>` belongs to that
+ * component: `known-tokens` refuses it outside packages/design-system, and
+ * `raw-style-values` refuses it in product code.
+ *
  * tools/style-tokens.ts reads StyleX files with `styleValueProblem` below.
  * Old findings wait in `.clutch/design-baseline.json`; the reader is a copy
  * of the one in component-policy.mjs, because a plugin imports no other file
@@ -153,7 +157,7 @@ export function tokenOf(utility) {
   return null;
 }
 
-/** The roles of theme.css as tools/design-tokens.ts writes them, and Tailwind's defaults. */
+/** The roles of theme.css as tools/design-tokens.ts writes them, and Tailwind's defaults. `private` maps each private variable to its owner. */
 function readRoles(root) {
   const file = path.join(root, rolesFile);
   if (!existsSync(file)) {
@@ -169,7 +173,7 @@ function readRoles(root) {
       defaults.set(name, value.trim());
     }
   }
-  return { ...roles, variables: new Set(roles.variables), defaults };
+  return { ...roles, private: roles.private ?? {}, variables: new Set(roles.variables), defaults };
 }
 
 /** sRGB channel to linear light. */
@@ -326,9 +330,11 @@ function choices(items) {
 
 /**
  * The problem with a class that names a role, or null: a role theme.css does
- * not declare, a deprecated one, or a variable it does not declare.
+ * not declare, a deprecated one, or a variable it does not declare. With
+ * `outside`, for a file outside packages/design-system, a private variable is
+ * a problem too.
  */
-export function tokenProblem(token, roles) {
+export function tokenProblem(token, roles, outside = false) {
   const { utility } = splitClass(token);
   const found = roles && tokenOf(utility);
   if (!found) {
@@ -337,6 +343,10 @@ export function tokenProblem(token, roles) {
   const prefix = utility.slice(0, utility.length - found.value.length).replace(/-?$/u, '-');
   const variable = /^\((?:[\w-]+:)?--([\w-]+)\)$/u.exec(found.value)?.[1];
   if (variable) {
+    const owner = outside ? roles.private?.[variable] : undefined;
+    if (owner) {
+      return { kind: 'private', variable, owner };
+    }
     return roles.variables.has(variable) ? null : { kind: 'unknownVariable', variable };
   }
   const declared = found.families.find((family) =>
@@ -651,22 +661,34 @@ const knownTokens = {
         '`{{token}}` names a deprecated role. Use {{suggestion}}, because a deprecated role goes away in a later restyle. See DESIGN.md.',
       unknownVariable:
         '`{{token}}` reads `--{{variable}}`, which theme.css does not declare. Use a declared role, because an undeclared variable renders nothing. See DESIGN.md.',
+      private:
+        '`{{token}}` reads `--{{variable}}`, which is private to {{owner}}. Use that component, or a public role, because a private variable changes with its component, not with its job. See docs/design/tokens.md.',
     },
   },
   create(context) {
-    const { roles } = locate(context);
+    const { file, roles } = locate(context);
     if (!roles) {
       return {};
     }
+    const outside = !file.startsWith('packages/design-system/');
     const report = baselineReporter(context, 'repo-classes/known-tokens');
     return eachToken(context, (token, range) => {
-      const problem = classProblem(token) ? null : tokenProblem(token, roles);
+      const problem = classProblem(token) ? null : tokenProblem(token, roles, outside);
       if (problem) {
         report(range, problem.kind, { token, ...problem });
       }
     });
   },
 };
+
+/** The first private variable that a style value reads, with its owner, or undefined. */
+function privateRead(literal, roles) {
+  const read =
+    typeof literal === 'string'
+      ? [...literal.matchAll(variableRead)].find(([, name]) => roles.private[name])
+      : undefined;
+  return read ? { variable: read[1], owner: roles.private[read[1]] } : undefined;
+}
 
 /** Whether a file is product code: `apps/` or `features/`, not a test or a gallery demo. */
 const isProduct = (file) =>
@@ -681,6 +703,8 @@ const rawStyleValues = {
     schema: [],
     messages: {
       raw: '`{{value}}` in `{{property}}` is {{what}}. Use {{suggestion}}, so the value follows the theme and changes in one place. See docs/principles/design-tokens.md.',
+      private:
+        '`{{value}}` in `{{property}}` reads `--{{variable}}`, which is private to {{owner}}. Use that component, or a public role, because a private variable changes with its component, not with its job. See docs/design/tokens.md.',
     },
   },
   create(context) {
@@ -714,6 +738,11 @@ const rawStyleValues = {
           value.argument.type === 'Literal'
             ? -value.argument.value
             : value?.type === 'Literal' && value.value;
+        const hidden = key === null ? undefined : privateRead(literal, roles);
+        if (hidden) {
+          report(property.range, 'private', { value: literal, property: key, ...hidden });
+          continue;
+        }
         const problem =
           key !== null && (typeof literal === 'string' || typeof literal === 'number')
             ? styleValueProblem(key, literal, roles.variables)
