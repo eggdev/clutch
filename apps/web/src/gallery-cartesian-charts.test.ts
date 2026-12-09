@@ -85,7 +85,7 @@ test('loading, error and empty each say what they are and draw no plot', async (
         expect(play.root.all(HtmlLocator.role('application'))).toHaveLength(0);
         expect(play.root.get(HtmlLocator.role('status', { name: 'Loading chart' }))).toBeDefined();
         expect(Locator.textOf(play.root.get(HtmlLocator.role('alert')))).toBe(
-          'The visitor counts did not load.Retry',
+          'The visitor counts did not load.',
         );
         expect(play.root.text()).toContain('No visitors in these months');
         // The caller answers Retry with the data, and the plot replaces the error.
