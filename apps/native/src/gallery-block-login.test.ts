@@ -42,6 +42,13 @@ const input = (placeholder: string) =>
       .filter((n) => n.props?.['placeholder'] === placeholder)
       .slice(0, 1),
   );
+/** The n-th match, for the password layout's fields under the code layout's. */
+const nth = (n: number, keep: (props: Record<string, unknown>) => boolean) =>
+  Locator.make(`match ${n}`, (root) =>
+    Locator.elements(root)
+      .filter((node) => keep(node.props ?? {}))
+      .slice(n, n + 1),
+  );
 const otp = Locator.make('otp', (root) =>
   Locator.elements(root)
     .filter((n) => n.tag === 'input' && n.props?.['maxLength'] === 6)
@@ -62,6 +69,9 @@ test('native login sends a code, counts the resend wait down and signs in', asyn
 
       yield* play.fire(labelled('Continue'), 'press');
       expect(play.root.text()).toContain('Enter your work email.');
+      yield* play.fire(input('name@example.com'), 'input', { value: 'ada@' });
+      yield* play.fire(labelled('Continue'), 'press');
+      expect(play.root.text()).toContain('Add the @ and the domain');
 
       yield* play.fire(input('name@example.com'), 'input', { value: 'ada@fernhill.org' });
       yield* play.fire(labelled('Continue'), 'press');
@@ -80,6 +90,34 @@ test('native login sends a code, counts the resend wait down and signs in', asyn
       yield* play.fire(otp, 'input', { value: '204816' });
       yield* wait(600);
       expect(play.root.text()).toContain('You are signed in');
+    }).pipe(
+      Effect.scoped,
+      Effect.provide(Layer.mergeAll(TestHost.layer(), TestClock.layer(), TestDevice.layer('ios'))),
+    ),
+  );
+});
+
+test('native login shows the server refusing a wrong password', async () => {
+  await Effect.runPromise(
+    Effect.gen(function* () {
+      const play = yield* Play.make(Root, {});
+      yield* play.fire(
+        nth(1, (props) => props['placeholder'] === 'name@example.com'),
+        'input',
+        { value: 'ada@fernhill.org' },
+      );
+      yield* play.fire(
+        nth(0, (props) => props['secureTextEntry'] === true),
+        'input',
+        {
+          value: 'wrongpass',
+        },
+      );
+      yield* play.fire(labelled('Sign in'), 'press');
+      yield* wait(600);
+      expect(play.root.text()).toContain(
+        'That email and password do not match. Check them and try again.',
+      );
     }).pipe(
       Effect.scoped,
       Effect.provide(Layer.mergeAll(TestHost.layer(), TestClock.layer(), TestDevice.layer('ios'))),

@@ -46,6 +46,9 @@ test('web login sends a code, counts the resend wait down and signs in with the 
       const play = yield* HtmlPlay.make(Demo, {});
       yield* play.click(button('Continue'));
       expect(play.root.text()).toContain('Enter your work email.');
+      yield* play.fire(field('Work email'), 'input', { value: 'ada@' });
+      yield* play.click(button('Continue'));
+      expect(play.root.text()).toContain('Add the @ and the domain');
 
       yield* play.fire(field('Work email'), 'input', { value: 'ada@fernhill.org' });
       yield* play.click(button('Continue'));
