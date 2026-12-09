@@ -18,7 +18,7 @@ import {
   nativeKanbanDialogContent,
   nativeKanbanModeSwitch,
 } from '@repo/design-system/ui/native/internal/block-kanban-board-views';
-import { IxKanban } from '@repo/design-system/ui/native/ix-kanban';
+import { Kanban } from '@repo/design-system/ui/native/kanban';
 import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
@@ -47,7 +47,7 @@ const Control = Native.component({ ...blockKanbanBoardSpec, reads: nativeThemeRe
       });
 
     const renderBoard = (keySuffix: string, urgentFilter: boolean | null) =>
-      IxKanban(h, {
+      Kanban(h, {
         key: `kanban-${keySuffix}`,
         label: 'Clinic app board',
         columns: buildColumns(urgentFilter),
