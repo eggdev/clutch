@@ -1,5 +1,7 @@
 import { expect, test } from 'bun:test';
 
+import { pivotOptions } from '@repo/application/ui/gallery-pivot-builder';
+import { BlockPivotBuilder } from '@repo/design-system/ui/web/block-pivot-builder';
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
 import { TestClock } from 'effect/testing';
@@ -64,5 +66,39 @@ test('web pivot builder shows loading, an error that retries, and an empty state
       yield* TestClock.adjust('700 millis');
       yield* TestHost.settle;
       expect(play.root.all(button(/Clear/u)).length).toBe(2);
+    }),
+  ));
+
+const Layout = UiSchema.TaggedEnum({ Laid: { rows: Schema.String, columns: Schema.String } });
+
+/** A caller that keeps the layout the builder reports, and shows it. */
+const Keeper = Html.component({
+  name: 'BlockPivotBuilderLayoutTest',
+  model: Schema.String,
+  message: Layout,
+}).make({
+  init: () => '',
+  update: { Laid: (_, { rows, columns }) => `rows ${rows}; columns ${columns}` },
+  view: (h, model) =>
+    h.div.children(
+      BlockPivotBuilder(h, {
+        key: 'pivot-builder',
+        ...pivotOptions(),
+        onLayoutChange: (zones) =>
+          Layout.Laid({ rows: zones.rows.join(','), columns: zones.columns.join(',') }),
+      }),
+      h.p.children(model),
+    ),
+});
+
+test('web pivot builder reports each new layout', () =>
+  run(
+    Effect.gen(function* () {
+      const play = yield* HtmlPlay.make(Keeper, {});
+      yield* play.click(button(/Swap/u));
+      expect(play.root.text()).toContain('rows month; columns clinic,visit');
+
+      yield* play.click(button(/Clear/u));
+      expect(play.root.text()).toContain('rows ; columns ');
     }),
   ));
