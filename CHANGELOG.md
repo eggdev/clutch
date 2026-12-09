@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.47.0 (2026-12-09)
+
+### Features
+
+- feat(design-system): block empty actions and row links (CL-1602)
+- feat(design-system): give FilterBuilder labels and RecordsTable a noun
+
 ## 2.46.0 (2026-12-09)
 
 ### Features
