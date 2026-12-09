@@ -108,6 +108,27 @@ test('web login refuses a wrong password from the server and checks the sign-up 
     }),
   ));
 
+/** The last match: sign-up is the last layout on the page. */
+const last = (locator: Locator.Locator) =>
+  Locator.make('last', (root) => Locator.all(root, locator).slice(-1));
+
+test('web sign-up shows pending until the server makes the account', () =>
+  run(
+    Effect.gen(function* () {
+      const play = yield* HtmlPlay.make(Demo, {});
+      yield* play.fire(last(HtmlLocator.label('Your name')), 'input', { value: 'Ada Lovelace' });
+      yield* play.fire(last(HtmlLocator.label('Work email')), 'input', {
+        value: 'ada@fernhill.org',
+      });
+      yield* play.fire(last(HtmlLocator.label('Password')), 'input', { value: 'long enough' });
+      yield* play.click(last(HtmlLocator.role('checkbox')));
+      yield* play.click(button('Create account'));
+      expect(play.root.get(button('Create account')).attrs?.['aria-busy']).toBe('true');
+      yield* wait(600);
+      expect(play.root.text()).toContain('Your account is ready');
+    }),
+  ));
+
 const Heard = UiSchema.TaggedEnum({ Heard: { what: Schema.String } });
 
 /** A caller of BlockLogin that writes each intent it hears, so a test can read them. */

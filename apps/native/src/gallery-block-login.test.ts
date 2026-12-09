@@ -124,3 +124,34 @@ test('native login shows the server refusing a wrong password', async () => {
     ),
   );
 });
+
+/** The text inputs of the page in order; sign-up's four are the last. */
+const inputFromEnd = (back: number) =>
+  Locator.make(`input ${back} from the end`, (root) => {
+    const inputs = Locator.elements(root).filter((node) => node.tag === 'input');
+    return inputs.slice(inputs.length - back, inputs.length - back + 1);
+  });
+
+test('native sign-up shows pending until the server makes the account', async () => {
+  await Effect.runPromise(
+    Effect.gen(function* () {
+      const play = yield* Play.make(Root, {});
+      yield* play.fire(inputFromEnd(4), 'input', { value: 'Ada Lovelace' });
+      yield* play.fire(inputFromEnd(2), 'input', { value: 'ada@fernhill.org' });
+      yield* play.fire(inputFromEnd(1), 'input', { value: 'long enough' });
+      yield* play.fire(
+        labelled('I accept the terms of service and the data processing agreement.'),
+        'press',
+      );
+      yield* play.fire(labelled('Create account'), 'press');
+      expect(play.root.get(labelled('Create account')).props?.['accessibilityState']).toMatchObject(
+        { busy: true },
+      );
+      yield* wait(600);
+      expect(play.root.text()).toContain('Your account is ready');
+    }).pipe(
+      Effect.scoped,
+      Effect.provide(Layer.mergeAll(TestHost.layer(), TestClock.layer(), TestDevice.layer('ios'))),
+    ),
+  );
+});
