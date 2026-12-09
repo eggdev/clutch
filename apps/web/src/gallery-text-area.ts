@@ -52,6 +52,14 @@ const Demo = Html.component(textAreaSampleSpec).make({
         onUpdate: (value) => textAreaSampleMessage.Edited({ value }),
       }),
       TextArea(h, {
+        id: 'gallery-text-area-env',
+        label: textAreaSampleCopy.envLabel,
+        value: textAreaSampleCopy.env,
+        rows: 2,
+        mono: true,
+        onUpdate: (value) => textAreaSampleMessage.Edited({ value }),
+      }),
+      TextArea(h, {
         id: 'gallery-text-area-note',
         label: textAreaSampleCopy.noteLabel,
         value: textAreaSampleCopy.note,

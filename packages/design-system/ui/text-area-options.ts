@@ -56,6 +56,8 @@ export type TextAreaFieldOptions<M> = {
    * conversation. A form field keeps the visible label (DESIGN.md rule 4).
    */
   readonly hideLabel?: boolean | undefined;
+  /** Code, such as an .env file or a JSON payload: the mono face, with no spell check, autocorrect or capitals. */
+  readonly mono?: boolean | undefined;
 };
 
 /** The count under a text area with a limit, such as `12/280`, in the given locale. */

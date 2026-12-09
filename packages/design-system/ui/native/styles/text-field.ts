@@ -30,5 +30,6 @@ export const textField = (t: NativePalette) =>
     regular: { view: { height: nativeMetrics.spacing * 9 }, text: {} },
     sm: { view: { height: nativeMetrics.spacing * 8 }, text: {} },
     multiline: { view: { minHeight: nativeMetrics.spacing * 20 }, text: {} },
+    mono: { view: {}, text: { fontFamily: nativeMetrics.monoFamily } },
     file: { view: {}, text: {} },
   }) as const;
