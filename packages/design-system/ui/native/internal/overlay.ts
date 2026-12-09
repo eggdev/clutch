@@ -54,7 +54,10 @@ const Control = Native.component(overlaySpec).make({
     ),
     portal: p.part((b) =>
       b
-        .on('requestClose', overlayMessage.SetOpen({ open: false }))
+        // Android's back request follows `dismissible`, as Escape does on web.
+        .on('requestClose', () =>
+          p.props.dismissible === false ? undefined : overlayMessage.SetOpen({ open: false }),
+        )
         .on('show', overlayMessage.Shown()),
     ),
     title: p.part('text', (b) => b.ref(title)),
@@ -114,7 +117,7 @@ export function renderOverlay<M, R>(
           const backdrop = h.view.style(styles.backdrop.view);
           const inParent = options.container === 'parent';
           const host = inParent
-            ? h.view.style({ ...styles.backdrop.view, backgroundColor: undefined, opacity: 1 })
+            ? h.view.style(styles.inParent.view)
             : p.portal(
                 Modal(h, {
                   onRequestClose: () => {

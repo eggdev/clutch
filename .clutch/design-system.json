@@ -1064,7 +1064,7 @@
           { "prop": "container", "values": ["viewport", "parent"] },
           { "prop": "direction", "values": ["top", "right", "bottom", "left"] },
           { "prop": "dismissible", "values": [] },
-          { "prop": "dismissible", "values": [] }
+          { "prop": "handleOnly", "values": [] }
         ],
         "DrawerHeader": [],
         "DrawerFooter": []
@@ -3507,7 +3507,7 @@
           { "prop": "container", "values": ["viewport", "parent"] },
           { "prop": "direction", "values": ["top", "right", "bottom", "left"] },
           { "prop": "dismissible", "values": [] },
-          { "prop": "dismissible", "values": [] }
+          { "prop": "handleOnly", "values": [] }
         ],
         "DrawerHeader": [],
         "DrawerFooter": []

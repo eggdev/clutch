@@ -76,6 +76,7 @@ export const emptyState = (t: NativePalette) =>
       view: { alignItems: 'center', gap: nativeMetrics.spacing * 2, flexDirection: 'row' },
       text: {},
     },
+    errorRoot: { view: { borderStyle: 'solid', borderColor: t.errorFg }, text: {} },
     errorBox: {
       view: { backgroundColor: t.errorTint, borderColor: t.errorTint },
       text: { color: t.errorFg },

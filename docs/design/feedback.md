@@ -56,11 +56,11 @@ A failed read says what failed and offers a retry: "Could not load notes." and a
 
 ## EmptyState
 
-Use `EmptyState` when a read worked and found nothing.
+Use `EmptyState` when a read worked and found nothing, or with `tone: 'error'` when a load failed and the place stays empty.
 `Empty` takes the same options. It stays in the system until its retirement, but product code never picks it.
-`EmptyState` takes `title`, `description`, `icon` and `action`. It has no variant.
+`EmptyState` takes `title`, `description`, `icon`, `action`, `headingLevel` and `tone`.
 `headingLevel` makes the title a heading, for a state that stands for a section.
-`tone: 'error'` is for a load that failed. It draws the error colors and is spoken at once (`role="alert"`). Without a tone, the state is a `role="status"`.
+`tone: 'error'` is for a load that failed. It draws the error border, an alert icon when none is given, and the error title color, and is spoken at once (`role="alert"`). Without a tone, the state is a `role="status"`.
 
 - `title` says what is empty, in the user's words.
 - `description` says why, or what fills it, in one sentence.

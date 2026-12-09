@@ -95,7 +95,6 @@ export type OverlaySide = 'top' | 'right' | 'bottom' | 'left';
 export type DrawerSnapPoint = number | `${number}px`;
 export type DrawerOptions<M, Parts, Content> = OverlayOptions<M, Parts, Content> & {
   readonly direction?: OverlaySide;
-  readonly dismissible?: boolean;
   readonly snapPoints?: ReadonlyArray<DrawerSnapPoint>;
   readonly activeSnapPoint?: DrawerSnapPoint | null;
   readonly onSnapPointChange?: (point: DrawerSnapPoint | null) => M | undefined;

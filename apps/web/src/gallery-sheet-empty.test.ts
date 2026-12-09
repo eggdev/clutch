@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test';
 
+import { EmptyState } from '@repo/design-system/ui/web/empty-state';
 import { Effect, Schema } from 'effect';
 import type { Scope } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -54,5 +55,24 @@ test('an empty state is a status, and an error one is an alert with a heading', 
         .expect(HtmlLocator.role('heading', { name: 'Files did not load', level: 3 }))
         .toExist();
       yield* play.expect(HtmlLocator.role('button', { name: 'Retry' })).toExist();
+    }),
+  ));
+
+const BareError = Html.component({
+  name: 'BareErrorTest',
+  model: Schema.Null,
+  message: Schema.Never,
+}).make({
+  init: () => null,
+  update: {},
+  view: (h) => h.div.children(EmptyState(h, { tone: 'error', title: 'Notes did not load' })),
+});
+
+test('an error empty state with no icon of its own still draws the alert icon', () =>
+  run(
+    Effect.gen(function* () {
+      const play = yield* HtmlPlay.make(BareError, {});
+      const alert = play.root.get(Locator.attr('role', 'alert'));
+      expect(Locator.elements(alert).some((node) => node.tag === 'svg')).toBe(true);
     }),
   ));

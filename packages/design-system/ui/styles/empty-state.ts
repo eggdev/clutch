@@ -56,7 +56,8 @@ export const emptyState = stylex.create({
     justifyContent: 'center',
   },
   action: { display: 'flex', alignItems: 'center', gap: 'calc(var(--spacing) * 2)' },
-  /** The error tone: the icon box and the title take the error colors. */
+  /** The error tone: the border, the icon box and the title take the error colors. */
+  errorRoot: { borderStyle: 'solid', borderColor: 'var(--error-fg)' },
   errorBox: {
     backgroundColor: 'var(--error-tint)',
     borderColor: 'var(--error-tint)',

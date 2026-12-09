@@ -1,7 +1,9 @@
 import type * as Native from '@effect/ui-native/Native';
+import { Icon } from '@repo/design-system/ui/native/icon';
 import { emptyState } from '@repo/design-system/ui/native/styles/empty-state';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { EmptyOptions } from '@repo/design-system/ui/options';
+import { CircleAlert } from 'lucide';
 
 /**
  * The state of a list, a section or a screen with nothing to show. `tone:
@@ -13,15 +15,19 @@ export function EmptyState<M, R = never>(
 ) {
   const styles = emptyState(h.reads.theme);
   const error = options.tone === 'error';
+  // An error carries three signals, so it draws the alert icon when the caller gives none.
+  const icon =
+    options.icon ??
+    (error ? Icon(h, { icon: CircleAlert, size: 24, color: h.reads.theme.errorFg }) : undefined);
   return h.view
     .prop('accessibilityLiveRegion', error ? 'assertive' : 'polite')
-    .style(styles.root.view)
+    .style({ ...styles.root.view, ...(error && styles.errorRoot.view) })
     .children(
-      options.icon !== undefined &&
-        options.icon !== null &&
+      icon !== undefined &&
+        icon !== null &&
         h.view
           .style({ ...styles.iconBox.view, ...(error && styles.errorBox.view) })
-          .children(h.view.style(styles.icon.view).children(options.icon)),
+          .children(h.view.style(styles.icon.view).children(icon)),
       h.view.style(styles.copy.view).children(
         h.text
           .prop('accessibilityRole', options.headingLevel === undefined ? undefined : 'header')

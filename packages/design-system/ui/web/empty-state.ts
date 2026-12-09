@@ -1,8 +1,10 @@
 import type { EmptyOptions } from '@repo/design-system/ui/options';
 import { emptyState } from '@repo/design-system/ui/styles/empty-state';
+import { Icon } from '@repo/design-system/ui/web/icon';
 import * as stylex from '@stylexjs/stylex';
 import type { View } from 'effect/ui';
 import type { Html } from 'effect/ui/html';
+import { CircleAlert } from 'lucide';
 
 /**
  * The state of a list, a section or a screen with nothing to show: an icon,
@@ -12,15 +14,20 @@ import type { Html } from 'effect/ui/html';
 export function EmptyState<M, R = never>(h: Html.H<M>, options: EmptyOptions<View.Content<M, R>>) {
   const error = options.tone === 'error';
   const title = options.headingLevel === undefined ? h.p : h[`h${options.headingLevel}`];
+  // An error carries three signals, so it draws the alert icon when the caller gives none.
+  const icon = options.icon ?? (error ? Icon(h, { icon: CircleAlert, size: 24 }) : undefined);
   return h.div
     .attr('role', error ? 'alert' : 'status')
-    .class(stylex.props(emptyState.root).className, options.className)
+    .class(
+      stylex.props(emptyState.root, error && emptyState.errorRoot).className,
+      options.className,
+    )
     .children(
-      options.icon !== undefined &&
-        options.icon !== null &&
+      icon !== undefined &&
+        icon !== null &&
         h.div
           .class(stylex.props(emptyState.iconBox, error && emptyState.errorBox).className)
-          .children(h.span.class(stylex.props(emptyState.icon).className).children(options.icon)),
+          .children(h.span.class(stylex.props(emptyState.icon).className).children(icon)),
       h.div
         .class(stylex.props(emptyState.copy).className)
         .children(

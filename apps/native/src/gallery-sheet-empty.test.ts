@@ -44,6 +44,13 @@ test('native sheet in its pane draws in place without a modal, and empty states 
         .map((el) => el.props?.['accessibilityLiveRegion'])
         .filter((region) => region === 'polite' || region === 'assertive');
       expect(regions).toContain('assertive');
+      // The error state's border takes the error color; an empty one keeps the line.
+      const border = (region: string) =>
+        Locator.elements(play.root.container).find(
+          (el) => el.props?.['accessibilityLiveRegion'] === region,
+        )?.props?.['borderColor'];
+      expect(border('assertive')).toBeDefined();
+      expect(border('assertive')).not.toBe(border('polite'));
       expect(Locator.all(play.root.container, Locator.text('Files did not load'))).toHaveLength(1);
       const modals = () => Locator.elements(play.root.container).filter((el) => el.tag === 'modal');
       const before = modals().length;
