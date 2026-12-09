@@ -78,6 +78,10 @@ test('web usage forecast shows loading, an error that retries and an empty state
       expect(play.root.text()).toContain(
         'Could not save the budget. It is still 8,000. Try again.',
       );
+      const failedHandles = play.root
+        .all(HtmlLocator.role('slider', { name: 'Budget' }))
+        .filter((node) => node.attrs?.['aria-invalid'] === 'true');
+      expect(failedHandles).toHaveLength(1);
       expect(play.root.text()).toContain(
         'Could not load usage. Usage is still counted. Try again.',
       );
