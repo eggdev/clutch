@@ -6,12 +6,15 @@ import {
   eventCalendarMessage as message,
   eventCalendarScene,
   eventCalendarSpec,
-  eventCalendarViews,
-  text,
 } from '@repo/design-system/ui/event-calendar-state';
 import { Button } from '@repo/design-system/ui/native/button';
+import { dataError } from '@repo/design-system/ui/native/internal/data-state';
 import { calendarBody } from '@repo/design-system/ui/native/internal/event-calendar-views';
-import { detail, toolbar } from '@repo/design-system/ui/native/internal/scheduling-parts';
+import {
+  detail,
+  loadingBody,
+  toolbar,
+} from '@repo/design-system/ui/native/internal/scheduling-parts';
 import { scheduling } from '@repo/design-system/ui/native/styles/scheduling';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
@@ -30,28 +33,38 @@ const Control = Native.component({ ...eventCalendarSpec, reads: nativeThemeReads
           title: scene.title,
           today: message.WentToday(),
           step: (direction) => message.Stepped({ direction }),
-          views: eventCalendarViews.map((view) => ({
-            label: view.label,
-            active: view.value === scene.view,
-            press: message.ViewChosen({ view: view.value }),
+          words: scene.labels,
+          views: (['month', 'week', 'day', 'agenda'] as const).map((view) => ({
+            label: scene.labels[view],
+            active: view === scene.view,
+            press: message.ViewChosen({ view }),
           })),
           extra: [
             Button(h, {
-              variant: 'default',
+              variant: 'secondary',
               size: 'sm',
-              label: 'New event',
+              label: scene.labels.newEvent,
               onPress: message.Created(),
             }),
           ],
         }),
-        calendarBody(h, scene),
+        h.props.status === 'error'
+          ? dataError(h, {
+              message: h.props.errorMessage === '' ? scene.labels.error : h.props.errorMessage,
+              retryLabel: scene.labels.retry,
+              onRetry: h.props.canRetry ? message.Retried() : undefined,
+            })
+          : null,
+        h.props.status === 'loading' ? loadingBody(h, scene.labels.loading) : null,
+        h.props.status === 'ready' ? calendarBody(h, scene) : null,
         selected === null
           ? null
           : detail(h, {
               color: selected.color,
               title: selected.title,
-              lines: [text.full(selected.start), selected.range],
+              lines: [scene.formatFull(selected.start), selected.range],
               close: message.Selected({ id: selected.id }),
+              words: scene.labels,
             }),
       );
   },

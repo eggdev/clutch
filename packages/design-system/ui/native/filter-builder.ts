@@ -14,6 +14,7 @@ import {
   filterPicker,
 } from '@repo/design-system/ui/filter-builder-state';
 import type { FilterRuleModel } from '@repo/design-system/ui/filter-builder-state';
+import { fillLabel } from '@repo/design-system/ui/labels';
 import { Icon } from '@repo/design-system/ui/native/icon';
 import {
   filterIcon,
@@ -48,7 +49,7 @@ const Control = Native.component({ ...filterBuilderSpec, reads: nativeThemeReads
       if (field === undefined) {
         return null;
       }
-      const info = filterChip(field, rule);
+      const info = filterChip(field, rule, h.props.labels);
       const muted = { ...s.segment.text, color: theme.fgMuted };
       const opened = (kind: string) => model.openKind === kind && model.openUid === rule.uid;
       return h.view
@@ -64,7 +65,12 @@ const Control = Native.component({ ...filterBuilderSpec, reads: nativeThemeReads
                 Icon(h, { icon: filterIcon(filterIconKey(field)), size: 16, color: theme.fg }),
                 h.text.style(s.segment.text).children(field.label),
               ),
-            toggle('op', rule.uid, `${field.label} operator, ${info.opLabel}`, opened('op'))
+            toggle(
+              'op',
+              rule.uid,
+              `${fillLabel(h.props.labels.fieldOperator, { field: field.label })}, ${info.opLabel}`,
+              opened('op'),
+            )
               .style({ ...s.segment.view, ...s.segmentJoin.view })
               .children(h.text.style(muted).children(info.opLabel)),
             info.needsValue
@@ -75,7 +81,12 @@ const Control = Native.component({ ...filterBuilderSpec, reads: nativeThemeReads
                     h.text.style(info.empty ? muted : s.segment.text).children(info.summary),
                   )
               : null,
-            toggle('menu', rule.uid, `${field.label} filter options`, opened('menu'))
+            toggle(
+              'menu',
+              rule.uid,
+              fillLabel(h.props.labels.fieldOptions, { field: field.label }),
+              opened('menu'),
+            )
               .style({
                 ...s.segment.view,
                 ...s.segmentJoin.view,
@@ -97,7 +108,7 @@ const Control = Native.component({ ...filterBuilderSpec, reads: nativeThemeReads
         .style(s.toolbar.view)
         .children(
           ...model.rules.map(chip),
-          toggle('add', 0, 'Add filter', model.openKind === 'add')
+          toggle('add', 0, h.props.labels.addFilter, model.openKind === 'add')
             .style(s.addButton.view)
             .children(Icon(h, { icon: ListFilterPlus, size: 16, color: theme.fg })),
           model.rules.length > 0

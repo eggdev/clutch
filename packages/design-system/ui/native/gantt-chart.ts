@@ -9,8 +9,13 @@ import {
   ganttSpec,
 } from '@repo/design-system/ui/gantt-chart-state';
 import { Button } from '@repo/design-system/ui/native/button';
+import { dataError } from '@repo/design-system/ui/native/internal/data-state';
 import { ganttBody } from '@repo/design-system/ui/native/internal/gantt-chart-views';
-import { detail, toolbar } from '@repo/design-system/ui/native/internal/scheduling-parts';
+import {
+  detail,
+  loadingBody,
+  toolbar,
+} from '@repo/design-system/ui/native/internal/scheduling-parts';
 import { scheduling } from '@repo/design-system/ui/native/styles/scheduling';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
@@ -37,21 +42,37 @@ const Control = Native.component({ ...ganttSpec, reads: nativeThemeReads }).make
           title: scene.title,
           today: message.WentToday(),
           step: (direction) => message.Stepped({ direction }),
+          words: scene.labels,
           views: ganttScales.map((scale) => ({
-            label: scale.label,
-            active: scale.value === scene.scale,
-            press: message.ScaleChosen({ scale: scale.value }),
+            label: scene.labels[scale],
+            active: scale === scene.scale,
+            press: message.ScaleChosen({ scale }),
           })),
-          extra: [zoom('Zoom out', 1, scene.canZoomOut), zoom('Zoom in', -1, scene.canZoomIn)],
+          extra: [
+            zoom(scene.labels.zoomOut, 1, scene.canZoomOut),
+            zoom(scene.labels.zoomIn, -1, scene.canZoomIn),
+          ],
         }),
-        ganttBody(h, scene),
+        h.props.status === 'error'
+          ? dataError(h, {
+              message: h.props.errorMessage === '' ? scene.labels.error : h.props.errorMessage,
+              retryLabel: scene.labels.retry,
+              onRetry: h.props.canRetry ? message.Retried() : undefined,
+            })
+          : null,
+        h.props.status === 'loading' ? loadingBody(h, scene.labels.loading) : null,
+        h.props.status === 'ready' ? ganttBody(h, scene) : null,
         selected === null
           ? null
           : detail(h, {
               color: selected.color,
               title: selected.title,
-              lines: [selected.range, `${selected.progress}% complete`],
+              lines: [
+                selected.range,
+                scene.labels.complete.replace('{percent}', String(selected.progress)),
+              ],
               close: message.Selected({ id: selected.id }),
+              words: scene.labels,
             }),
       );
   },

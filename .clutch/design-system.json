@@ -1084,7 +1084,8 @@
       "components": {
         "EventCalendar": [
           { "prop": "defaultView", "values": ["month", "week", "day", "agenda"] },
-          { "prop": "weekStartsOn", "values": ["0", "1", "2", "3", "4", "5", "6"] }
+          { "prop": "weekStartsOn", "values": ["0", "1", "2", "3", "4", "5", "6"] },
+          { "prop": "status", "values": ["ready", "loading", "error"] }
         ]
       }
     },
@@ -1140,7 +1141,8 @@
       "host": "native",
       "components": {
         "GanttChart": [
-          { "prop": "defaultScale", "values": ["day", "week", "month", "quarter", "year"] }
+          { "prop": "defaultScale", "values": ["day", "week", "month", "quarter", "year"] },
+          { "prop": "status", "values": ["ready", "loading", "error"] }
         ]
       }
     },
@@ -3503,7 +3505,8 @@
       "components": {
         "EventCalendar": [
           { "prop": "defaultView", "values": ["month", "week", "day", "agenda"] },
-          { "prop": "weekStartsOn", "values": ["0", "1", "2", "3", "4", "5", "6"] }
+          { "prop": "weekStartsOn", "values": ["0", "1", "2", "3", "4", "5", "6"] },
+          { "prop": "status", "values": ["ready", "loading", "error"] }
         ]
       }
     },
@@ -3559,7 +3562,8 @@
       "host": "web",
       "components": {
         "GanttChart": [
-          { "prop": "defaultScale", "values": ["day", "week", "month", "quarter", "year"] }
+          { "prop": "defaultScale", "values": ["day", "week", "month", "quarter", "year"] },
+          { "prop": "status", "values": ["ready", "loading", "error"] }
         ]
       }
     },
@@ -4843,6 +4847,9 @@
         "replaces": ["button"]
       }
     ],
+    "packages/design-system/ui/event-calendar": [{ "component": "EventCalendar", "instead": [] }],
+    "packages/design-system/ui/filter-builder": [{ "component": "FilterBuilder", "instead": [] }],
+    "packages/design-system/ui/gantt-chart": [{ "component": "GanttChart", "instead": [] }],
     "packages/design-system/ui/input-otp": [{ "component": "InputOTP", "instead": [] }],
     "packages/design-system/ui/kanban": [{ "component": "Kanban", "instead": [] }],
     "packages/design-system/ui/skeleton": [

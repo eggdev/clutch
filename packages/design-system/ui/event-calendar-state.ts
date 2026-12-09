@@ -5,6 +5,7 @@ import {
   startOfMonth,
   startOfWeek,
 } from '@repo/design-system/ui/calendar-dates';
+import { eventCalendarLabels } from '@repo/design-system/ui/event-calendar-options';
 import type {
   EventCalendarOptions,
   EventCalendarView,
@@ -30,37 +31,40 @@ export const atMinutes = (day: number, minutes: number) => {
   return d.getTime();
 };
 
-const fmt = (options: Intl.DateTimeFormatOptions) => {
-  const f = new Intl.DateTimeFormat('en-US', options);
-  return (ms: number) => f.format(ms);
-};
-export const text = {
-  weekday: fmt({ weekday: 'short' }),
-  weekdayLong: fmt({ weekday: 'long' }),
-  monthShort: fmt({ month: 'short' }),
-  monthLong: fmt({ month: 'long' }),
-  day: fmt({ day: 'numeric' }),
-  year: fmt({ year: 'numeric' }),
-  full: fmt({ weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }),
-};
-const hour12 = (h: number) => (h % 12 === 0 ? 12 : h % 12);
-/** `9:30 AM`. */
-export const timeText = (ms: number) => {
-  const d = new Date(ms);
-  const h = d.getHours();
-  return `${hour12(h)}:${String(d.getMinutes()).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
-};
-const hourLabel = (h: number) => `${hour12(h)} ${h < 12 ? 'AM' : 'PM'}`;
+/** The calendar's date and time words in `locale`, such as `"de-DE"`; left out, the runtime's. */
+export function textFor(locale: string | undefined) {
+  const fmt = (options: Intl.DateTimeFormatOptions) => {
+    const f = new Intl.DateTimeFormat(locale, options);
+    return (ms: number) => f.format(ms);
+  };
+  const range = new Intl.DateTimeFormat(locale, {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  });
+  return {
+    weekday: fmt({ weekday: 'short' }),
+    weekdayLong: fmt({ weekday: 'long' }),
+    monthShort: fmt({ month: 'short' }),
+    monthLong: fmt({ month: 'long' }),
+    monthYear: fmt({ month: 'long', year: 'numeric' }),
+    day: fmt({ day: 'numeric' }),
+    year: fmt({ year: 'numeric' }),
+    full: fmt({ weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }),
+    /** `Dec 4`. */
+    short: fmt({ month: 'short', day: 'numeric' }),
+    /** `Fri 4`. */
+    weekdayDay: fmt({ weekday: 'short', day: 'numeric' }),
+    /** `9:30 AM`. */
+    time: fmt({ hour: 'numeric', minute: '2-digit' }),
+    /** `9 AM`. */
+    hour: fmt({ hour: 'numeric' }),
+    /** `Dec 1 – 7, 2026`, as short as the two days allow. */
+    range: (from: number, to: number) => range.formatRange(from, to),
+  };
+}
+export type CalendarText = ReturnType<typeof textFor>;
 
-export const eventCalendarViews: ReadonlyArray<{
-  readonly value: EventCalendarView;
-  readonly label: string;
-}> = [
-  { value: 'month', label: 'Month' },
-  { value: 'week', label: 'Week' },
-  { value: 'day', label: 'Day' },
-  { value: 'agenda', label: 'Agenda' },
-];
 const viewNames = ['month', 'week', 'day', 'agenda'] as const;
 export const HOUR_HEIGHT = 48;
 const AGENDA_DAYS = 30;
@@ -76,28 +80,17 @@ export function rangeDays(view: EventCalendarView, anchor: number, weekStartsOn:
   return Array.from({ length: viewDays[view] }, (_, i) => shiftDays(first, i));
 }
 
-const span = (days: ReadonlyArray<number>) => {
-  const first = days[0] ?? 0;
-  const last = days.at(-1) ?? first;
-  const sameYear = text.year(first) === text.year(last);
-  const sameMonth = sameYear && text.monthShort(first) === text.monthShort(last);
-  const from = `${text.monthShort(first)} ${text.day(first)}`;
-  if (sameMonth) {
-    return `${from} - ${text.day(last)}, ${text.year(last)}`;
-  }
-  return sameYear
-    ? `${from} - ${text.monthShort(last)} ${text.day(last)}, ${text.year(last)}`
-    : `${from}, ${text.year(first)} - ${text.monthShort(last)} ${text.day(last)}, ${text.year(last)}`;
-};
 export const calendarTitle = (
   view: EventCalendarView,
   anchor: number,
   days: ReadonlyArray<number>,
+  t: CalendarText,
 ) => {
   if (view === 'month') {
-    return `${text.monthLong(anchor)} ${text.year(anchor)}`;
+    return t.monthYear(anchor);
   }
-  return view === 'day' ? text.full(days[0] ?? anchor) : span(days);
+  const first = days[0] ?? anchor;
+  return view === 'day' ? t.full(first) : t.range(first, days.at(-1) ?? first);
 };
 const stepAnchor = (view: EventCalendarView, anchor: number, direction: number) =>
   view === 'month' ? shiftMonths(anchor, direction) : shiftDays(anchor, viewDays[view] * direction);
@@ -122,11 +115,13 @@ export const eventCalendarMessage = UiSchema.TaggedEnum({
   Selected: { id: Schema.String },
   OpenedDay: { day: Schema.Number },
   Created: {},
+  Retried: {},
 });
 const events = UiSchema.TaggedEnum({
   ViewChanged: { view: ViewSchema, start: Schema.Number, end: Schema.Number },
   EventSelected: { id: Schema.String },
   EventCreated: EventSchema.fields,
+  RetryPressed: {},
 });
 export const eventCalendarSpec = {
   name: 'DesignSystemEventCalendar',
@@ -139,14 +134,35 @@ export const eventCalendarSpec = {
     dayStartHour: Schema.Number,
     dayEndHour: Schema.Number,
     label: Schema.String,
+    locale: Schema.UndefinedOr(Schema.String),
+    status: Schema.Literals(['ready', 'loading', 'error']),
+    errorMessage: Schema.String,
+    canRetry: Schema.Boolean,
+    labels: Schema.Struct({
+      views: Schema.String,
+      month: Schema.String,
+      week: Schema.String,
+      day: Schema.String,
+      agenda: Schema.String,
+      today: Schema.String,
+      previous: Schema.String,
+      next: Schema.String,
+      close: Schema.String,
+      details: Schema.String,
+      newEvent: Schema.String,
+      newEventTitle: Schema.String,
+      allDay: Schema.String,
+      noEvents: Schema.String,
+      retry: Schema.String,
+      error: Schema.String,
+      loading: Schema.String,
+    }),
   }),
   model: Schema.Struct({
     view: ViewSchema,
     anchor: Schema.Number,
     /** The id of the event being inspected, or an empty string. */
     selected: Schema.String,
-    /** The events the New event button added. */
-    created: Schema.Array(EventSchema),
   }),
   message: eventCalendarMessage,
   events,
@@ -167,7 +183,6 @@ export const eventCalendarBehavior = {
     view: $.props.defaultView,
     anchor: dayStart($.props.defaultDate),
     selected: '',
-    created: [],
   }),
   update: ($: Update, m: typeof eventCalendarMessage.Type) => {
     const { model, props } = $;
@@ -190,19 +205,21 @@ export const eventCalendarBehavior = {
           : $.evolve({ selected: m.id }).emit(events.EventSelected({ id: m.id }));
       }
       case 'Created': {
+        // A one-hour draft on the open day; the caller adds it to `events` to keep it.
         const hour = Math.min(Math.max(9, props.dayStartHour), Math.max(0, props.dayEndHour - 1));
         const start = atMinutes(model.anchor, hour * 60);
         const made = {
-          id: `new-${model.created.length + 1}`,
-          title: 'New event',
+          id: `new-${start}`,
+          title: props.labels.newEventTitle,
           start,
           end: start + 3_600_000,
           allDay: false,
           color: 1,
         };
-        return $.evolve({ created: [...model.created, made], selected: made.id }).emit(
-          events.EventCreated(made),
-        );
+        return $.evolve({ selected: made.id }).emit(events.EventCreated(made));
+      }
+      case 'Retried': {
+        return $.emit(events.RetryPressed());
       }
     }
   },
@@ -226,7 +243,12 @@ export function eventCalendarBindings<M>(o: EventCalendarOptions<M>) {
       weekStartsOn: o.weekStartsOn ?? 0,
       dayStartHour: o.dayStartHour ?? 8,
       dayEndHour: o.dayEndHour ?? 18,
-      label: o.label ?? 'Event calendar',
+      label: o.label,
+      locale: o.locale,
+      status: o.status ?? 'ready',
+      errorMessage: o.errorMessage ?? '',
+      canRetry: o.onRetry !== undefined,
+      labels: { ...eventCalendarLabels, ...o.labels },
     },
     onEmit: {
       ViewChanged: (range: { view: EventCalendarView; start: number; end: number }) =>
@@ -234,6 +256,7 @@ export function eventCalendarBindings<M>(o: EventCalendarOptions<M>) {
       EventSelected: ({ id }: { id: string }) => o.onEventSelect?.(id),
       EventCreated: (e: typeof EventSchema.Type) =>
         o.onEventCreate?.({ ...e, color: clampColor(e.color) }),
+      RetryPressed: () => o.onRetry?.(),
     },
   };
 }
@@ -321,20 +344,21 @@ function placeDay(
 
 /** What the views draw: the days of the range with their events, laid out for the view. */
 export function eventCalendarScene(props: Props, model: Model) {
+  const t = textFor(props.locale);
   const now = props.today;
   const view: EventCalendarView = model.view;
   const days = rangeDays(view, model.anchor, props.weekStartsOn);
   const today = dayStart(now);
   const boundsStart = props.dayStartHour * 60;
   const boundsEnd = Math.max(boundsStart + 60, props.dayEndHour * 60);
-  const all: ReadonlyArray<SceneEvent> = [...props.events, ...model.created].map((e) => {
-    const range = `${timeText(e.start)} - ${timeText(e.end)}`;
+  const all: ReadonlyArray<SceneEvent> = props.events.map((e) => {
+    const range = `${t.time(e.start)} - ${t.time(e.end)}`;
     return {
       ...e,
       color: clampColor(e.color),
-      range: e.allDay ? 'All day' : range,
-      time: e.allDay ? '' : timeText(e.start),
-      label: e.allDay ? `${e.title}, all day` : `${e.title}, ${range}`,
+      range: e.allDay ? props.labels.allDay : range,
+      time: e.allDay ? '' : t.time(e.start),
+      label: `${e.title}, ${e.allDay ? props.labels.allDay : range}`,
       selected: e.id === model.selected,
     };
   });
@@ -359,10 +383,10 @@ export function eventCalendarScene(props: Props, model: Model) {
       .filter((s) => s.start < boundsEnd && s.end > boundsStart);
     return {
       ms,
-      weekday: text.weekday(ms),
-      number: text.day(ms),
-      label: `${text.weekday(ms)} ${text.day(ms)}`,
-      full: text.full(ms),
+      weekday: t.weekday(ms),
+      number: t.day(ms),
+      label: t.weekdayDay(ms),
+      full: t.full(ms),
       today: ms === today,
       outside: new Date(ms).getMonth() !== month,
       events: list,
@@ -377,14 +401,17 @@ export function eventCalendarScene(props: Props, model: Model) {
   return {
     view,
     label: props.label,
-    title: calendarTitle(view, model.anchor, days),
+    labels: props.labels,
+    /** The long date of a day, such as an event's start in its details. */
+    formatFull: t.full,
+    title: calendarTitle(view, model.anchor, days, t),
     weekdays: sceneDays.slice(0, 7).map((d) => d.weekday),
     days: sceneDays,
     weeks: Array.from({ length: 6 }, (_, r) => sceneDays.slice(r * 7, r * 7 + 7)),
     agenda: sceneDays.filter((d) => d.events.length > 0),
     hours: Array.from({ length: Math.ceil((boundsEnd - boundsStart) / 60) }, (_, i) => ({
       key: String(i),
-      label: i === 0 ? '' : hourLabel(props.dayStartHour + i),
+      label: i === 0 ? '' : t.hour(atMinutes(today, (props.dayStartHour + i) * 60)),
     })),
     minutes: boundsEnd - boundsStart,
     nowTop:

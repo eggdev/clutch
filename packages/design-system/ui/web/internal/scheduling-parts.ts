@@ -3,6 +3,7 @@ import { scheduling as s } from '@repo/design-system/ui/styles/scheduling';
 import { Button } from '@repo/design-system/ui/web/button';
 import { Icon } from '@repo/design-system/ui/web/icon';
 import { IconButton } from '@repo/design-system/ui/web/icon-button';
+import { Skeleton } from '@repo/design-system/ui/web/skeleton';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 import { ChevronLeft, ChevronRight } from 'lucide';
@@ -35,6 +36,8 @@ export function toolbar<M>(
       readonly press: M;
     }>;
     readonly viewsLabel: string;
+    /** Today, Previous and Next, in the caller's words. */
+    readonly words: { readonly today: string; readonly previous: string; readonly next: string };
     readonly extra: ReadonlyArray<ReturnType<Html.H<M>['button']['attr']>>;
   },
 ) {
@@ -43,13 +46,16 @@ export function toolbar<M>(
       .attr('aria-label', label)
       .children(Icon(h, { icon, size: 16 }));
   return h.div.class(cls(s.toolbar)).children(
-    h.div
-      .class(cls(s.group))
-      .children(
-        Button(h, { variant: 'secondary', size: 'sm', label: 'Today', onPress: options.today }),
-        nav(-1, 'Previous', ChevronLeft),
-        nav(1, 'Next', ChevronRight),
-      ),
+    h.div.class(cls(s.group)).children(
+      Button(h, {
+        variant: 'secondary',
+        size: 'sm',
+        label: options.words.today,
+        onPress: options.today,
+      }),
+      nav(-1, options.words.previous, ChevronLeft),
+      nav(1, options.words.next, ChevronRight),
+    ),
     h.div.class(cls(s.title)).attr('aria-live', 'polite').children(options.title),
     h.div
       .class(cls(s.group))
@@ -76,19 +82,39 @@ export function detail<M>(
     readonly title: string;
     readonly lines: ReadonlyArray<string>;
     readonly close: M;
+    /** Close, and the panel's name with `{title}` filled in. */
+    readonly words: { readonly close: string; readonly details: string };
   },
 ) {
   return h.div
     .class(cls(s.detail))
-    .attrs({ role: 'status', 'aria-label': `Details of ${options.title}` })
+    .attrs({
+      role: 'status',
+      'aria-label': options.words.details.replace('{title}', options.title),
+    })
     .children(
-      h.div
-        .class(cls(s.detailHead))
-        .children(
-          dot(h, options.color),
-          h.span.class(cls(s.detailTitle)).children(options.title),
-          Button(h, { variant: 'ghost', size: 'sm', label: 'Close', onPress: options.close }),
-        ),
+      h.div.class(cls(s.detailHead)).children(
+        dot(h, options.color),
+        h.span.class(cls(s.detailTitle)).children(options.title),
+        Button(h, {
+          variant: 'ghost',
+          size: 'sm',
+          label: options.words.close,
+          onPress: options.close,
+        }),
+      ),
       options.lines.map((line) => h.div.class(cls(s.detailMeta)).children(line)),
+    );
+}
+
+/** Placeholder rows where the grid will be, named for a screen reader. */
+export function loadingBody<M>(h: Html.H<M>, label: string) {
+  return h.div
+    .attrs({ role: 'status', 'aria-busy': 'true', 'aria-label': label })
+    .class(cls(s.loading))
+    .children(
+      Array.from({ length: 4 }, (_, index) =>
+        Skeleton(h, { className: cls(s.skeleton) }).key(`row-${index}`),
+      ),
     );
 }

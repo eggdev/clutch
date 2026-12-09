@@ -54,6 +54,8 @@ export function toolbar<M>(
       readonly press: M;
     }>;
     readonly extra: ReadonlyArray<ReturnType<typeof Button<M>>>;
+    /** Today, Previous and Next, in the caller's words. */
+    readonly words: { readonly today: string; readonly previous: string; readonly next: string };
   },
 ) {
   const st = scheduling(h.reads.theme);
@@ -62,13 +64,16 @@ export function toolbar<M>(
       .prop('accessibilityLabel', label)
       .children(Icon(h, { icon, size: 16 }));
   return h.view.style(st.toolbar.view).children(
-    h.view
-      .style(st.group.view)
-      .children(
-        Button(h, { variant: 'secondary', size: 'sm', label: 'Today', onPress: options.today }),
-        nav(-1, 'Previous', ChevronLeft),
-        nav(1, 'Next', ChevronRight),
-      ),
+    h.view.style(st.group.view).children(
+      Button(h, {
+        variant: 'secondary',
+        size: 'sm',
+        label: options.words.today,
+        onPress: options.today,
+      }),
+      nav(-1, options.words.previous, ChevronLeft),
+      nav(1, options.words.next, ChevronRight),
+    ),
     h.text
       .style(textStyle(st.title))
       .prop('accessibilityLiveRegion', 'polite')
@@ -97,20 +102,39 @@ export function detail<M>(
     readonly title: string;
     readonly lines: ReadonlyArray<string>;
     readonly close: M;
+    /** Close, and the panel's name with `{title}` filled in. */
+    readonly words: { readonly close: string; readonly details: string };
   },
 ) {
   const st = scheduling(h.reads.theme);
   return h.view
     .style(st.detail.view)
-    .prop('accessibilityLabel', `Details of ${options.title}`)
+    .prop('accessibilityLabel', options.words.details.replace('{title}', options.title))
     .children(
-      h.view
-        .style(st.detailHead.view)
-        .children(
-          dot(h, options.color),
-          h.text.style(textStyle(st.detailTitle)).children(options.title),
-          Button(h, { variant: 'ghost', size: 'sm', label: 'Close', onPress: options.close }),
-        ),
+      h.view.style(st.detailHead.view).children(
+        dot(h, options.color),
+        h.text.style(textStyle(st.detailTitle)).children(options.title),
+        Button(h, {
+          variant: 'ghost',
+          size: 'sm',
+          label: options.words.close,
+          onPress: options.close,
+        }),
+      ),
       options.lines.map((line) => h.text.style(textStyle(st.detailMeta)).children(line)),
+    );
+}
+
+/** Placeholder rows where the grid will be, named for a screen reader. */
+export function loadingBody<M>(h: ThemedH<M>, label: string) {
+  const st = scheduling(h.reads.theme);
+  return h.view
+    .prop('accessible', true)
+    .prop('accessibilityRole', 'progressbar')
+    .prop('accessibilityLabel', label)
+    .prop('accessibilityState', { busy: true })
+    .style(st.loading.view)
+    .children(
+      Array.from({ length: 4 }, (_, index) => h.view.key(`row-${index}`).style(st.skeleton.view)),
     );
 }

@@ -44,6 +44,23 @@ export const scheduling = (t: NativePalette) =>
       },
     },
     body: { view: { flexDirection: 'column', width: '100%' }, text: {} },
+    loading: {
+      view: {
+        flexDirection: 'column',
+        gap: nativeMetrics.spacing * 2,
+        padding: nativeMetrics.spacing * 3,
+      },
+      text: {},
+    },
+    skeleton: {
+      view: {
+        width: '100%',
+        height: nativeMetrics.spacing * 10,
+        borderRadius: nativeMetrics.radiusControl,
+        backgroundColor: t.panelTint,
+      },
+      text: {},
+    },
     rowLine: {
       view: {
         flexDirection: 'row',
