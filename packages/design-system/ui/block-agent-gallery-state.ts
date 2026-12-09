@@ -1,4 +1,5 @@
-import { app, beatSubscription } from '@repo/design-system/ui/agent-kit';
+import { app } from '@repo/design-system/fixtures/agent-apps';
+import { beatSubscription } from '@repo/design-system/ui/agent-kit';
 import {
   ALLOW_BEATS,
   INSTALL_BEATS,

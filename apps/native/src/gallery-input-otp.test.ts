@@ -1,5 +1,7 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
+import { otpSampleCode, otpSignInCopy } from '@repo/application/ui/gallery-input-otp';
+import { InputOTP } from '@repo/design-system/ui/native/input-otp';
 import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import { Locator, Play, TestHost } from 'effect/ui/testing';
@@ -29,13 +31,21 @@ type Screen = { readonly root: { readonly container: Node } };
 /** The demo's fields in order, with how many slots each draws. */
 const fields = [
   ['Verification code', 6],
+  ['Six-digit code', 6],
+  ['Recovery code', 8],
   ['PIN', 4],
   ['Pasted code', 6],
   ['Plain code', 4],
   ['Locked code', 4],
+  ['Code under check', 6],
   ['Digits only', 6],
 ] as const;
 type Field = (typeof fields)[number][0];
+/** The fields that start with a value: the locked code, and the code under check. */
+const filled: Partial<Record<Field, string>> = {
+  'Locked code': '12',
+  'Code under check': otpSampleCode,
+};
 
 const field = (label: Field) =>
   Locator.make(label, (node) =>
@@ -85,7 +95,7 @@ test('native input-otp draws every variant as slots over one labelled number-pad
       yield* TestHost.settle;
       for (const [label, count] of fields) {
         expect(slotsOf(play, label).length).toBe(count);
-        expect(chars(slotsOf(play, label)).join('')).toBe(label === 'Locked code' ? '12' : '');
+        expect(chars(slotsOf(play, label)).join('')).toBe(filled[label] ?? '');
       }
       const code = Locator.get(play.root.container, field('Verification code')).props;
       expect(code?.['keyboardType']).toBe('number-pad');
@@ -97,7 +107,7 @@ test('native input-otp draws every variant as slots over one labelled number-pad
       expect(texts(play, 'Value: empty, completed: none')).toHaveLength(1);
       expect(
         Locator.elements(play.root.container).filter((el) => el.props?.['role'] === 'separator'),
-      ).toHaveLength(1);
+      ).toHaveLength(3);
     }).pipe(Effect.scoped, provide),
   );
 });
@@ -176,6 +186,100 @@ test('native input-otp shows the value of a digits-only parent after a refused e
       yield* play.fire(button('Clear digits'), 'press');
       yield* TestHost.settle;
       expect(valueOf(play, 'Digits only')).toBe('');
+    }).pipe(Effect.scoped, provide),
+  );
+});
+
+test('native input-otp names its input by the label, reads the hint and shows the status message', async () => {
+  await Effect.runPromise(
+    Effect.gen(function* () {
+      const play = yield* Play.make(Root, {});
+      yield* TestHost.settle;
+      const input = () => Locator.get(play.root.container, field('Six-digit code')).props;
+      expect(input()?.['accessibilityHint']).toBe(otpSignInCopy.hint);
+      expect(texts(play, otpSignInCopy.label)).toHaveLength(1);
+      expect(texts(play, otpSignInCopy.hint)).toHaveLength(1);
+      yield* play.fire(field('Six-digit code'), 'input', { value: '111111' });
+      yield* TestHost.settle;
+      expect(texts(play, otpSignInCopy.errorMessage)).toHaveLength(1);
+      expect(input()?.['accessibilityHint']).toBe(otpSignInCopy.errorMessage);
+      const red = slotsOf(play, 'Six-digit code').map((slot) => slot.props?.['borderColor']);
+      expect(new Set(red).size).toBe(1);
+      expect(red[0]).not.toBe(slotsOf(play, 'PIN')[0]?.props?.['borderColor']);
+      yield* play.fire(field('Six-digit code'), 'input', { value: '' });
+      yield* TestHost.settle;
+      expect(texts(play, otpSignInCopy.hint)).toHaveLength(1);
+      yield* play.fire(field('Six-digit code'), 'input', { value: otpSampleCode });
+      yield* TestHost.settle;
+      expect(texts(play, otpSignInCopy.successMessage)).toHaveLength(1);
+      const recovery = Locator.get(play.root.container, field('Recovery code')).props;
+      expect(recovery?.['keyboardType']).toBe('default');
+      yield* play.fire(field('Recovery code'), 'input', { value: 'ab12' });
+      yield* TestHost.settle;
+      expect(chars(slotsOf(play, 'Recovery code'))).toEqual(['a', 'b', '1', '2', '', '', '', '']);
+      yield* play.fire(field('Recovery code'), 'input', { value: 'ab12-' });
+      yield* TestHost.settle;
+      expect(chars(slotsOf(play, 'Recovery code')).join('')).toBe('ab12');
+    }).pipe(Effect.scoped, provide),
+  );
+});
+
+const Checking = Native.component({
+  name: 'InputOtpChecking',
+  model: Schema.Null,
+  message: Schema.Never,
+  reads: nativeThemeReads,
+}).make({
+  init: () => null,
+  update: {},
+  view: (h) =>
+    h.view.children(
+      InputOTP(h, {
+        key: 'checked',
+        maxLength: 6,
+        label: 'Checked code',
+        value: '123456',
+        status: 'error',
+        pending: true,
+      }),
+      InputOTP(h, { key: 'pin', maxLength: 4, label: 'Card PIN', attrs: { autocomplete: 'off' } }),
+    ),
+});
+const CheckingRoot = Native.component({
+  name: 'InputOtpCheckingRoot',
+  model: Schema.Null,
+  message: Schema.Never,
+}).make({
+  init: () => null,
+  update: {},
+  view: (h) => NativeThemeProvider(h, { view: () => Checking(h, {}) }),
+});
+const input = (label: string) =>
+  Locator.make(label, (node) =>
+    Locator.elements(node).filter(
+      (el) => el.tag === 'input' && el.props?.['accessibilityLabel'] === label,
+    ),
+  );
+
+test('native input-otp says it is busy and takes no edit while its code is checked', async () => {
+  await Effect.runPromise(
+    Effect.gen(function* () {
+      const play = yield* Play.make(CheckingRoot, {});
+      yield* TestHost.settle;
+      const checked = Locator.get(play.root.container, input('Checked code')).props;
+      expect(checked?.['editable']).toBe(false);
+      expect(checked?.['accessibilityState']).toEqual({ disabled: false, busy: true });
+      expect(checked?.['accessibilityHint']).toBe('Checking the code…');
+      expect(checked?.['textContentType']).toBe('oneTimeCode');
+      // The code under check drops the red of the one before it: its slots match the idle PIN's.
+      const boxes = Locator.elements(play.root.container).filter(
+        (el) => el.props?.['importantForAccessibility'] === 'no-hide-descendants',
+      );
+      expect(boxes).toHaveLength(10);
+      expect(boxes[1]?.props?.['borderColor']).toBe(boxes[7]?.props?.['borderColor']);
+      const pin = Locator.get(play.root.container, input('Card PIN')).props;
+      expect(pin?.['textContentType']).toBe('none');
+      expect(pin?.['accessibilityState']).toEqual({ disabled: false, busy: false });
     }).pipe(Effect.scoped, provide),
   );
 });

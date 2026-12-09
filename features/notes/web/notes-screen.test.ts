@@ -187,3 +187,56 @@ test('a warm notes view preserves space filtering, empty states, row identity an
     ),
   );
 });
+
+test('each space row opens its space and names it in its Join or Leave button', async () => {
+  const client = clientOf([accessClient, notesClient]);
+  const pool = createPool(
+    client.commands,
+    {
+      records: client.contracts.flatMap((contract) => contract.records),
+      commands: client.contracts.flatMap((contract) => contract.commands),
+    },
+    { stamps: testStamps() },
+  );
+  const at = '2026-10-28T12:00:00.000Z';
+  pool.load(
+    poolState({
+      lastSyncId: 1,
+      tables: {
+        Space: [
+          { id: 'design', name: 'Design', createdAt: at, updatedAt: at },
+          { id: 'ops', name: 'Ops', createdAt: at, updatedAt: at },
+        ],
+        Membership: [{ id: 'design:u', spaceId: 'design', userId: 'u', joinedAt: at }],
+      },
+      groups: ['space:general'],
+    }),
+  );
+  await withoutNetwork(() =>
+    Effect.runPromise(
+      Effect.scoped(
+        Effect.gen(function* () {
+          const play = yield* HtmlPlay.make(NotesScreen, { spaceId: 'design' });
+          const spaces = HtmlLocator.role('navigation', { name: 'Spaces' });
+          yield* play.expect(spaces).toExist();
+          const design = HtmlLocator.role('button', { name: 'Design' });
+          expect(play.root.get(design).attrs?.['aria-current']).toBe('page');
+          const general = HtmlLocator.role('button', { name: 'General' });
+          expect(play.root.get(general).attrs?.['aria-current']).toBeUndefined();
+          yield* play.expect(HtmlLocator.role('button', { name: 'Leave Design' })).toExist();
+          yield* play.expect(HtmlLocator.role('button', { name: 'Join Ops' })).toExist();
+          expect(play.root.all(HtmlLocator.role('button', { name: 'Open' }))).toHaveLength(0);
+        }),
+      ).pipe(
+        Effect.provide(
+          Layer.mergeAll(
+            TestHost.layer(),
+            htmlHost,
+            ClientSync.layer(pool),
+            Router.memory({ routes, url: '/notes' }),
+          ),
+        ),
+      ),
+    ),
+  );
+});
