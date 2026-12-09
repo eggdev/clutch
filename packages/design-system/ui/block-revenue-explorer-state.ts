@@ -1,17 +1,19 @@
 import {
-  MIN_LEN,
-  MONTHS,
-  RANGES,
-  added,
-  clamp,
-  lost,
-  monthDate,
-  upgrades,
-  windowStats,
-} from '@repo/design-system/ui/block-revenue-explorer-data';
+  blockStatusProps,
+  fill,
+  percent,
+  statusProps,
+  withLabels,
+} from '@repo/design-system/ui/block-analytics';
+import { MIN_LEN, clamp, revenueOf } from '@repo/design-system/ui/block-revenue-explorer-data';
 import type { FlowRow, SeriesId } from '@repo/design-system/ui/block-revenue-explorer-data';
+import { revenueExplorerLabels } from '@repo/design-system/ui/block-revenue-explorer-options';
+import type { BlockRevenueExplorerOptions } from '@repo/design-system/ui/block-revenue-explorer-options';
 import { Schema } from 'effect';
 import { Component, UiSchema } from 'effect/ui';
+
+/** The windows the range picker offers, in months, kept to the months given. */
+const RANGES = [3, 6, 12, 24] as const;
 
 export const BlockRevenueExplorerMessage = UiSchema.TaggedEnum({
   PickedRange: { months: Schema.Number },
@@ -21,23 +23,45 @@ export const BlockRevenueExplorerMessage = UiSchema.TaggedEnum({
   Nudged: { part: Schema.String, delta: Schema.Number },
   Hovered: { index: Schema.Number },
   Ignored: {},
+  Retried: {},
 });
 
-export const nudgeWindow = (s: number, e: number, part: string, delta: number) => {
+const BlockRevenueExplorerEvents = UiSchema.TaggedEnum({
+  WindowChanged: { from: Schema.String, to: Schema.String },
+  RetryAsked: {},
+});
+
+/** A window moved by a handle or the whole body, kept inside `count` months and `MIN_LEN` long. */
+export const nudgeWindow = (s: number, e: number, part: string, delta: number, count: number) => {
   const len = e - s;
   if (part === 'start') {
     return { start: clamp(s + delta, 0, e - (MIN_LEN - 1)), end: e };
   }
   if (part === 'end') {
-    return { start: s, end: clamp(e + delta, s + (MIN_LEN - 1), MONTHS - 1) };
+    return { start: s, end: clamp(e + delta, s + (MIN_LEN - 1), count - 1) };
   }
-  const start = clamp(s + delta, 0, MONTHS - 1 - len);
+  const start = clamp(s + delta, 0, count - 1 - len);
   return { start, end: start + len };
 };
 
 export const blockRevenueExplorerSpec = {
   name: 'DesignSystemBlockRevenueExplorer',
-  props: Schema.Struct({ className: Schema.optional(Schema.String) }),
+  props: Schema.Struct({
+    className: Schema.optional(Schema.String),
+    title: Schema.String,
+    startingMrr: Schema.Number,
+    months: Schema.Array(
+      Schema.Struct({
+        period: Schema.String,
+        added: Schema.Number,
+        upgrades: Schema.Number,
+        lost: Schema.Number,
+      }),
+    ),
+    currency: Schema.String,
+    defaultMonths: Schema.Number,
+    ...blockStatusProps,
+  }),
   model: Schema.Struct({
     start: Schema.Number,
     end: Schema.Number,
@@ -46,121 +70,198 @@ export const blockRevenueExplorerSpec = {
     hoverIndex: Schema.Number,
   }),
   message: BlockRevenueExplorerMessage,
+  events: BlockRevenueExplorerEvents,
 } as const;
+
+type Props = typeof blockRevenueExplorerSpec.props.Type;
+type Model = typeof blockRevenueExplorerSpec.model.Type;
+type Update = Component.Update<
+  Model,
+  typeof BlockRevenueExplorerMessage.Type,
+  typeof BlockRevenueExplorerEvents.Type,
+  Props
+>;
 
 const definition = Component.define(blockRevenueExplorerSpec);
 const Message = BlockRevenueExplorerMessage;
 
-const state = {
-  init: definition.init(() => ({
-    start: 12,
-    end: 23,
-    hidden: [],
-    earlier: false,
-    hoverIndex: -1,
-  })),
-  update: definition.update({
-    PickedRange: ($, { months }) =>
-      $.evolve({ start: MONTHS - months, end: MONTHS - 1, hoverIndex: -1 }),
-    ToggledSeries: ($, { id }) =>
-      $.evolve({
-        hidden: $.model.hidden.includes(id)
-          ? $.model.hidden.filter((x) => x !== id)
-          : [...$.model.hidden, id],
-      }),
-    ToggledEarlier: ($, { on }) => $.evolve({ earlier: on }),
-    SetWindow: ($, { start, end }) =>
-      $.evolve({
-        start: clamp(start, 0, MONTHS - MIN_LEN),
-        end: clamp(end, MIN_LEN - 1, MONTHS - 1),
-        hoverIndex: -1,
-      }),
-    Nudged: ($, { part, delta }) =>
-      $.evolve({ ...nudgeWindow($.model.start, $.model.end, part, delta), hoverIndex: -1 }),
-    Hovered: ($, { index }) => $.evolve({ hoverIndex: index }),
-    Ignored: ($) => $.model,
+/** The window as the caller names it, then the model moved to it. */
+const moveTo = ($: Update, start: number, end: number) =>
+  $.evolve({ start, end, hoverIndex: -1 }).emit(
+    BlockRevenueExplorerEvents.WindowChanged({
+      from: $.props.months[start]?.period ?? '',
+      to: $.props.months[end]?.period ?? '',
+    }),
+  );
+
+export const blockRevenueExplorerState = {
+  init: definition.init(($) => {
+    const count = $.props.months.length;
+    return {
+      start: Math.max(0, count - $.props.defaultMonths),
+      end: Math.max(0, count - 1),
+      hidden: [],
+      earlier: false,
+      hoverIndex: -1,
+    };
   }),
+  update: ($: Update, message: typeof Message.Type) =>
+    Message.match(message, {
+      PickedRange: ({ months }) => {
+        const count = $.props.months.length;
+        return moveTo($, Math.max(0, count - months), count - 1);
+      },
+      ToggledSeries: ({ id }) =>
+        $.evolve({
+          hidden: $.model.hidden.includes(id)
+            ? $.model.hidden.filter((x) => x !== id)
+            : [...$.model.hidden, id],
+        }),
+      ToggledEarlier: ({ on }) => $.evolve({ earlier: on }),
+      SetWindow: ({ start, end }) => {
+        const count = $.props.months.length;
+        return moveTo($, clamp(start, 0, count - MIN_LEN), clamp(end, MIN_LEN - 1, count - 1));
+      },
+      Nudged: ({ part, delta }) => {
+        const next = nudgeWindow($.model.start, $.model.end, part, delta, $.props.months.length);
+        return moveTo($, next.start, next.end);
+      },
+      Hovered: ({ index }) => $.evolve({ hoverIndex: index }),
+      Ignored: () => $.model,
+      Retried: () => $.emit(BlockRevenueExplorerEvents.RetryAsked()),
+    }),
 };
 
-type Model = typeof blockRevenueExplorerSpec.model.Type;
-type Update = Component.Update<
-  Model,
-  typeof Message.Type,
-  never,
-  typeof blockRevenueExplorerSpec.props.Type
->;
+/** What `BlockRevenueExplorer(h, options)` hands the component as props. */
+export const blockRevenueExplorerProps = <M>(options: BlockRevenueExplorerOptions<M>): Props => ({
+  ...(options.className === undefined ? {} : { className: options.className }),
+  title: options.title,
+  startingMrr: options.startingMrr,
+  months: options.months,
+  currency: options.currency,
+  defaultMonths: options.defaultMonths ?? 12,
+  ...statusProps(options),
+});
 
-const blockRevenueExplorerStateRaw = {
-  init: state.init,
-  update: ($: Update, message: typeof Message.Type) => state.update($, message),
+/** The options' callbacks, bound to the component's events. */
+export const blockRevenueExplorerEmit = <M>(options: BlockRevenueExplorerOptions<M>) => ({
+  WindowChanged: (window: { readonly from: string; readonly to: string }) =>
+    options.onWindowChange?.(window),
+  RetryAsked: () => options.onRetry?.(),
+});
+
+const MINUS = '−';
+
+/** `2026-10` as a local date. */
+const monthOf = (iso: string) => {
+  const [y = 1970, m = 1] = iso.split('-').map(Number);
+  return new Date(y, m - 1, 1);
 };
 
-const netOf = (i: number) => (added[i] ?? 0) + (upgrades[i] ?? 0) - (lost[i] ?? 0);
-
-export function blockRevenueExplorerView(model: Model) {
-  const { start, end } = model;
-  const stats = windowStats(start, end);
+export function blockRevenueExplorerView(props: Props, model: Model) {
+  const labels = withLabels(revenueExplorerLabels, props.labels);
+  const r = revenueOf(props.startingMrr, props.months);
+  const { count } = r;
+  const money = new Intl.NumberFormat(props.locale, {
+    style: 'currency',
+    currency: props.currency,
+    maximumFractionDigits: 0,
+  });
+  const short = new Intl.NumberFormat(props.locale, {
+    style: 'currency',
+    currency: props.currency,
+    notation: 'compact',
+    maximumFractionDigits: 0,
+  });
+  const monthYear = new Intl.DateTimeFormat(props.locale, { month: 'short', year: 'numeric' });
+  const fmtMoney = (n: number) => money.format(Math.round(Math.abs(n)));
+  const fmtSignedMoney = (n: number) => `${n < 0 ? MINUS : '+'}${fmtMoney(n)}`;
+  const fmtPct = (n: number) => percent(props.locale, 1)(Math.abs(n));
+  const tickLabel = (n: number) => `${n < 0 ? MINUS : ''}${short.format(Math.abs(n))}`;
+  const dateAt = (i: number) => monthOf(props.months[i]?.period ?? '1970-01');
+  const monthLabel = (i: number) => monthYear.format(dateAt(i));
+  const start = clamp(model.start, 0, Math.max(0, count - 1));
+  const end = clamp(model.end, start, Math.max(0, count - 1));
+  const stats = r.windowStats(start, end);
   const shown = (id: SeriesId) => !model.hidden.includes(id);
-  const rangeNumbers: ReadonlyArray<number> = RANGES;
+  const ranges = RANGES.filter((m) => m <= count);
   const activeRange =
-    end === MONTHS - 1 && rangeNumbers.includes(stats.len) ? String(stats.len) : 'custom';
-  const firstMonth = monthDate(start);
-  const lastMonth = monthDate(end);
+    end === count - 1 && ranges.some((m) => m === stats.len) ? String(stats.len) : 'custom';
 
   const idx = Array.from({ length: stats.len }, (_, i) => start + i);
   const posMax = Math.max(
     ...idx.map(
-      (i) => (shown('new') ? (added[i] ?? 0) : 0) + (shown('upgrades') ? (upgrades[i] ?? 0) : 0),
+      (i) =>
+        (shown('new') ? (r.added[i] ?? 0) : 0) + (shown('upgrades') ? (r.upgrades[i] ?? 0) : 0),
     ),
     0,
   );
-  const lostMax = Math.max(...idx.map((i) => lost[i] ?? 0));
-  const top = Math.max(5000, Math.ceil(posMax / 5000) * 5000);
-  const bottom = shown('lost') ? -Math.max(5000, Math.ceil(lostMax / 5000) * 5000) : 0;
+  const lostMax = Math.max(0, ...idx.map((i) => r.lost[i] ?? 0));
+  const step = 5000;
+  const top = Math.max(step, Math.ceil(posMax / step) * step);
+  const bottom = shown('lost') ? -Math.max(step, Math.ceil(lostMax / step) * step) : 0;
 
   const rows: Array<FlowRow> = idx.map((i, k) => {
     const before = i - stats.len;
     return {
-      date: monthDate(i),
+      date: dateAt(i),
       index: k,
-      added: added[i] ?? 0,
-      upgrades: upgrades[i] ?? 0,
-      lost: lost[i] ?? 0,
-      net: netOf(i),
-      prevNet: before >= 0 ? netOf(before) : null,
-      prevDate: before >= 0 ? monthDate(before) : null,
+      added: r.added[i] ?? 0,
+      upgrades: r.upgrades[i] ?? 0,
+      lost: r.lost[i] ?? 0,
+      net: r.netOf(i),
+      prevNet: before >= 0 ? r.netOf(before) : null,
+      prevDate: before >= 0 ? dateAt(before) : null,
     };
   });
 
   const ticks: Array<number> = [];
-  for (let t = bottom; t <= top; t += 5000) {
+  for (let t = bottom; t <= top; t += step) {
     ticks.push(t);
   }
+  const from = monthLabel(start);
+  const to = monthLabel(end);
 
   return {
+    labels,
+    count,
+    start,
+    end,
     stats,
     shown,
     activeRange,
-    firstMonth,
-    lastMonth,
+    rangeOptions: [
+      ...ranges.map((m) => ({
+        value: String(m),
+        label: fill(labels.rangeMonths, { n: String(m) }),
+      })),
+      ...(activeRange === 'custom' ? [{ value: 'custom', label: labels.custom }] : []),
+    ],
+    windowText: count < MIN_LEN ? '' : fill(labels.window, { from, to, n: String(stats.len) }),
+    since: fill(labels.since, { month: from }),
+    trend: fill(stats.end >= stats.start ? labels.grew : labels.fell, {
+      from: fmtMoney(stats.start),
+      to: fmtMoney(stats.end),
+    }),
+    summary: fill(labels.summary, {
+      n: String(stats.len),
+      added: fmtMoney(stats.sumAdded),
+      upgrades: fmtMoney(stats.sumUpgrades),
+      lost: fmtMoney(stats.sumLost),
+    }),
+    chartLabel: fill(labels.chart, { from, to }),
+    seriesLabel: { new: labels.new, upgrades: labels.upgrades, lost: labels.lost },
     top,
     bottom,
     rows,
     ticks,
+    fmtMoney,
+    fmtSignedMoney,
+    fmtPct,
+    tickLabel,
+    monthLabel,
+    monthOfDate: (d: Date) => monthYear.format(d),
+    strip: r.strip(),
+    isEmpty: count < MIN_LEN,
   };
 }
-
-type BlockRevenueExplorerStateUpdate = Component.Update<
-  typeof blockRevenueExplorerSpec.model.Type,
-  typeof blockRevenueExplorerSpec.message.Type,
-  never,
-  typeof blockRevenueExplorerSpec.props.Type
->;
-
-export const blockRevenueExplorerState = {
-  ...blockRevenueExplorerStateRaw,
-  update: (
-    $: BlockRevenueExplorerStateUpdate,
-    message: typeof blockRevenueExplorerSpec.message.Type,
-  ) => blockRevenueExplorerStateRaw.update($, message),
-};

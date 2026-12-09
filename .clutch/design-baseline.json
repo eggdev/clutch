@@ -1160,11 +1160,6 @@
         "packages/design-system/ui/block-research-run.meta.ts": 1
       }
     },
-    "packages/design-system/ui/web/block-revenue-explorer.ts": {
-      "design-system/missing-meta": {
-        "packages/design-system/ui/block-revenue-explorer.meta.ts": 1
-      }
-    },
     "packages/design-system/ui/web/block-revenue-globe.ts": {
       "design-system/missing-meta": {
         "packages/design-system/ui/block-revenue-globe.meta.ts": 1
@@ -3348,74 +3343,6 @@
         "blockResearchRunWeb.stepsBox.borderRadius `0.75rem`": 1,
         "blockResearchRunWeb.stepsBox.marginTop `1.25rem`": 1,
         "blockResearchRunWeb.stepsList.padding `1rem`": 1
-      }
-    },
-    "packages/design-system/ui/web/internal/block-revenue-explorer.stylex.ts": {
-      "design-system/stylex-tokens": {
-        "blockRevenueExplorerWeb.body.paddingBottom `1.25rem`": 1,
-        "blockRevenueExplorerWeb.body.paddingTop `1.25rem`": 1,
-        "blockRevenueExplorerWeb.chartArea.marginTop `0.625rem`": 1,
-        "blockRevenueExplorerWeb.chartArea.paddingLeft `4.6875rem`": 1,
-        "blockRevenueExplorerWeb.chartArea.paddingRight `1.25rem`": 1,
-        "blockRevenueExplorerWeb.controlsRow.gap `1rem`": 1,
-        "blockRevenueExplorerWeb.controlsRow.paddingInline `1.25rem`": 1,
-        "blockRevenueExplorerWeb.deltaBadge.borderRadius `9999px`": 1,
-        "blockRevenueExplorerWeb.deltaBadge.fontSize `0.75rem`": 1,
-        "blockRevenueExplorerWeb.deltaBadge.fontWeight `500`": 1,
-        "blockRevenueExplorerWeb.deltaBadge.gap `0.25rem`": 1,
-        "blockRevenueExplorerWeb.deltaBadge.paddingBlock `0.125rem`": 1,
-        "blockRevenueExplorerWeb.deltaBadge.paddingInline `0.5rem`": 1,
-        "blockRevenueExplorerWeb.earlierLabel.fontSize `0.875rem`": 1,
-        "blockRevenueExplorerWeb.earlierLabel.gap `0.75rem`": 1,
-        "blockRevenueExplorerWeb.plotWrap.height `16.5rem`": 1,
-        "blockRevenueExplorerWeb.seriesDot.borderRadius `9999px`": 1,
-        "blockRevenueExplorerWeb.seriesDot.height `0.5rem`": 1,
-        "blockRevenueExplorerWeb.seriesDot.width `0.5rem`": 1,
-        "blockRevenueExplorerWeb.seriesGroup.gap `0.5rem`": 1,
-        "blockRevenueExplorerWeb.seriesPill.borderRadius `9999px`": 1,
-        "blockRevenueExplorerWeb.seriesPill.fontSize `0.875rem`": 1,
-        "blockRevenueExplorerWeb.seriesPill.gap `0.5rem`": 1,
-        "blockRevenueExplorerWeb.seriesPill.height `2.5rem`": 1,
-        "blockRevenueExplorerWeb.seriesPill.paddingInline `1rem`": 1,
-        "blockRevenueExplorerWeb.statCell.paddingBlock `0.875rem`": 1,
-        "blockRevenueExplorerWeb.statCell.paddingInline `1.25rem`": 1,
-        "blockRevenueExplorerWeb.statFoot.fontSize `0.75rem`": 1,
-        "blockRevenueExplorerWeb.statFoot.gap `0.5rem`": 1,
-        "blockRevenueExplorerWeb.statFoot.marginTop `0.25rem`": 1,
-        "blockRevenueExplorerWeb.statLabel.fontSize `0.875rem`": 1,
-        "blockRevenueExplorerWeb.statLabel.lineHeight `1.25rem`": 1,
-        "blockRevenueExplorerWeb.statValue.fontSize `1.75rem`": 1,
-        "blockRevenueExplorerWeb.statValue.fontWeight `600`": 1,
-        "blockRevenueExplorerWeb.statValue.lineHeight `2.25rem`": 1,
-        "blockRevenueExplorerWeb.statValue.marginTop `0.25rem`": 1,
-        "blockRevenueExplorerWeb.stripHandle.borderColor `color-mix(in oklch, var(--fg) 60%, transparent)`": 1,
-        "blockRevenueExplorerWeb.stripHandle.borderRadius `9999px`": 1,
-        "blockRevenueExplorerWeb.stripHandle.height `1.75rem`": 1,
-        "blockRevenueExplorerWeb.stripHandle.width `0.625rem`": 1,
-        "blockRevenueExplorerWeb.stripLabels.fontSize `0.75rem`": 1,
-        "blockRevenueExplorerWeb.stripLabels.lineHeight `1`": 1,
-        "blockRevenueExplorerWeb.stripLabels.marginTop `0.5rem`": 1,
-        "blockRevenueExplorerWeb.stripTrack.height `3.5rem`": 1,
-        "blockRevenueExplorerWeb.stripWindow.backgroundColor `color-mix(in oklch, var(--fg) 14%, transparent)`": 1,
-        "blockRevenueExplorerWeb.stripWindow.borderColor `color-mix(in oklch, var(--fg) 40%, transparent)`": 1,
-        "blockRevenueExplorerWeb.stripWindow.borderRadius `0.375rem`": 1,
-        "blockRevenueExplorerWeb.stripWrap.marginLeft `4.6875rem`": 1,
-        "blockRevenueExplorerWeb.stripWrap.marginRight `1.25rem`": 1,
-        "blockRevenueExplorerWeb.stripWrap.marginTop `0.75rem`": 1,
-        "blockRevenueExplorerWeb.summaryLine.fontSize `0.875rem`": 1,
-        "blockRevenueExplorerWeb.summaryLine.lineHeight `1.25rem`": 1,
-        "blockRevenueExplorerWeb.summaryLine.marginTop `1rem`": 1,
-        "blockRevenueExplorerWeb.summaryLine.paddingInline `1.25rem`": 1,
-        "blockRevenueExplorerWeb.tooltipBox.borderRadius `0.625rem`": 1,
-        "blockRevenueExplorerWeb.tooltipBox.boxShadow `0 8px 24px rgb(0 0 0 / 0.25)`": 1,
-        "blockRevenueExplorerWeb.tooltipBox.fontSize `0.75rem`": 1,
-        "blockRevenueExplorerWeb.tooltipBox.padding `0.625rem 0.75rem`": 1,
-        "blockRevenueExplorerWeb.tooltipBox.right `0.5rem`": 1,
-        "blockRevenueExplorerWeb.tooltipBox.top `0.5rem`": 1,
-        "blockRevenueExplorerWeb.xLabels.fontSize `0.75rem`": 1,
-        "blockRevenueExplorerWeb.xLabels.marginTop `0.375rem`": 1,
-        "blockRevenueExplorerWeb.yLabel.fontSize `0.75rem`": 1,
-        "blockRevenueExplorerWeb.yLabel.right `calc(100% + 0.75rem)`": 1
       }
     },
     "packages/design-system/ui/web/internal/block-revenue-globe.stylex.ts": {
