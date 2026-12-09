@@ -3462,15 +3462,6 @@
         "ixTextWeb.typingDotWave.animationDuration `1.25s`": 1
       }
     },
-    "packages/design-system/ui/web/internal/label-sample.stylex.ts": {
-      "design-system/stylex-tokens": {
-        "labelSample.input.fontSize `14`": 1,
-        "labelSample.input.height `36`": 1,
-        "labelSample.input.lineHeight `20px`": 1,
-        "labelSample.input.paddingInline `12`": 1,
-        "labelSample.input.width `256`": 1
-      }
-    },
     "packages/design-system/ui/web/internal/liveline.stylex.ts": {
       "design-system/stylex-tokens": {
         "livelineWeb.loadingWave.animationDuration `1.6s`": 1,
@@ -3493,13 +3484,6 @@
         "loadingMotion.drive.animationDuration `650ms`": 1,
         "loadingMotion.orbit.animationDuration `950ms`": 1,
         "loadingMotion.shimmer.animationDuration `1.4s`": 1
-      }
-    },
-    "packages/design-system/ui/web/internal/mega-menu.stylex.ts": {
-      "design-system/stylex-tokens": {
-        "megaMenuStyle.link.lineHeight `1.5`": 1,
-        "megaMenuStyle.title.lineHeight `1.5`": 1,
-        "megaMenuStyle.trigger.lineHeight `1.5`": 1
       }
     },
     "packages/design-system/ui/web/internal/micro-craft.stylex.ts": {
@@ -3624,13 +3608,6 @@
         "rangeDetent.value.gridRow `1`": 1,
         "rangeDetent.widest.gridColumn `1`": 1,
         "rangeDetent.widest.gridRow `1`": 1
-      }
-    },
-    "packages/design-system/ui/web/internal/rolling-number.stylex.ts": {
-      "design-system/stylex-tokens": {
-        "rollingNumberWeb.srOnly.height `1px`": 1,
-        "rollingNumberWeb.srOnly.margin `-1px`": 1,
-        "rollingNumberWeb.srOnly.width `1px`": 1
       }
     },
     "packages/design-system/ui/web/internal/scheduling.stylex.ts": {
