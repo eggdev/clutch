@@ -107,7 +107,10 @@ jobs:
           if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
             bun run validate --changed
           else
-            bun run validate
+            # A full run on a 4-core hosted runner picks 3 Nx tasks at once, and
+            # the tests that start the CLI in several processes then pass bun's
+            # 5 s timeout. Two at a time is slower, and nothing waits on main.
+            NX_PARALLEL=2 bun run validate
           fi
       # The quarantined tests in tools/flaky-tests.json run here on their own,
       # up to 3 times each. The step never fails the job, so a flaky test
