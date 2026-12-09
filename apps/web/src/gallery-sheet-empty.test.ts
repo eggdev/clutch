@@ -36,7 +36,7 @@ test('a sheet in its pane draws in place, small, and ignores the backdrop', () =
       expect(portal.attrs?.['popover']).toBeUndefined();
       yield* play.click(Locator.attr('data-dialog-backdrop'));
       yield* play.expect(HtmlLocator.role('dialog', { name: 'Filters' })).toExist();
-      yield* play.click(HtmlLocator.role('button', { name: 'Done' }));
+      yield* play.click(HtmlLocator.role('button', { name: 'Apply filters' }));
       yield* play.expect(HtmlLocator.role('dialog', { name: 'Filters' })).toBeAbsent();
     }),
   ));

@@ -25,7 +25,7 @@ import type { Html } from 'effect/ui/html';
 export function TextArea<M>(h: Html.H<M>, options: TextAreaOptions<M>) {
   const { maxLength, onSubmit, submitShortcut } = options;
   const disabled = options.disabled === true;
-  const box = Textarea(h, { disabled })
+  const box = Textarea(h, { disabled, mono: options.mono })
     .value(options.value)
     .attrs({
       placeholder: options.placeholder,
