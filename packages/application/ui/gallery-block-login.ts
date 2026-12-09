@@ -22,7 +22,7 @@ export const LoginIntent = UiSchema.TaggedEnum({
   ForgotPassword: { email: Schema.String },
   SignUp: { email: Schema.String },
   /** One second of the resend wait: the server's clock, not the block's. */
-  Tick: {},
+  Tick: { clock: Schema.Number },
 });
 type Intent = typeof LoginIntent.Type;
 
@@ -32,6 +32,8 @@ const LoginData = Schema.Struct({
   codeStatus: Schema.Literals(['idle', 'error', 'success']),
   codeError: Schema.String,
   resendIn: Schema.Number,
+  /** Which wait the ticks belong to: a new wait or a new address starts another. */
+  clock: Schema.Number,
   error: Schema.String,
   notice: Schema.String,
   done: Schema.Boolean,
@@ -39,12 +41,19 @@ const LoginData = Schema.Struct({
 type Data = typeof LoginData.Type;
 
 const signedIn = (data: Data): Data => ({ ...data, done: true, error: '', notice: '' });
-const tick = (data: Data) => (data.resendIn > 0 ? LoginIntent.Tick() : undefined);
+const tick = (data: Data) =>
+  data.resendIn > 0 ? LoginIntent.Tick({ clock: data.clock }) : undefined;
 
 const answer = (data: Data, intent: Intent): { data: Data; next?: Intent | undefined } =>
   LoginIntent.match(intent, {
     SubmitEmail: ({ email }) => {
-      const next: Data = { ...data, codeSentTo: email, resendIn: LOGIN_RESEND_SECONDS, notice: '' };
+      const next: Data = {
+        ...data,
+        codeSentTo: email,
+        resendIn: LOGIN_RESEND_SECONDS,
+        clock: data.clock + 1,
+        notice: '',
+      };
       return { data: next, next: tick(next) };
     },
     VerifyCode: ({ code }) =>
@@ -61,6 +70,7 @@ const answer = (data: Data, intent: Intent): { data: Data; next?: Intent | undef
       const next: Data = {
         ...data,
         resendIn: LOGIN_RESEND_SECONDS,
+        clock: data.clock + 1,
         notice: `We sent a new code to ${email}.`,
       };
       return { data: next, next: tick(next) };
@@ -83,7 +93,10 @@ const answer = (data: Data, intent: Intent): { data: Data; next?: Intent | undef
       data: { ...data, error: '', notice: `We sent a reset link to ${email}.` },
     }),
     SignUp: () => ({ data: signedIn(data) }),
-    Tick: () => {
+    Tick: ({ clock }) => {
+      if (clock !== data.clock) {
+        return { data };
+      }
       const next: Data = { ...data, resendIn: Math.max(0, data.resendIn - 1) };
       return { data: next, next: tick(next) };
     },
@@ -97,7 +110,16 @@ export const loginSample = simulator({
   delayMs: (intent) => (intent._tag === 'Tick' ? 1000 : 600),
   asked: (data, intent): Data => {
     if (intent._tag === 'ChangeEmail') {
-      return { ...data, codeSentTo: null, codeStatus: 'idle', codeError: '', notice: '' };
+      // A new address starts over: the running wait's ticks no longer count.
+      return {
+        ...data,
+        codeSentTo: null,
+        codeStatus: 'idle',
+        codeError: '',
+        notice: '',
+        resendIn: 0,
+        clock: data.clock + 1,
+      };
     }
     return intent._tag === 'VerifyCode' || intent._tag === 'SubmitPassword'
       ? { ...data, codeStatus: 'idle', codeError: '', error: '' }
@@ -131,6 +153,7 @@ export const loginInitial = (layout: LoginLayout): typeof loginSample.spec.props
     codeStatus: 'idle',
     codeError: '',
     resendIn: 0,
+    clock: 0,
     error: '',
     notice: '',
     done: false,
