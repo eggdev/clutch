@@ -21,6 +21,7 @@ export const pagination = (t: NativePalette) =>
     item: { view: { flexDirection: 'row', alignItems: 'center' }, text: {} },
     link: {
       view: {
+        position: 'relative',
         alignItems: 'center',
         justifyContent: 'center',
         gap: nativeMetrics.spacing * 1,

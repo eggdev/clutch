@@ -1,5 +1,6 @@
 import { Link, Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
+import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
 import { Icon } from '@repo/design-system/ui/native/icon';
 import { pagination } from '@repo/design-system/ui/native/styles/pagination';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
@@ -46,6 +47,11 @@ export function PaginationContent<M>(h: ThemedH<M>, _options: PaginationClassOpt
 export function PaginationItem<M>(h: ThemedH<M>, _options: PaginationClassOptions = {}) {
   return h.view.prop('role', 'listitem').style(pagination(h.reads.theme).item.view);
 }
+/** Touch slop that grows a cell of `height` to the 44pt control size, as web's coarse hit area. */
+const slop = (height: number) => {
+  const grow = Math.max(0, (nativeMetrics.controlHeight - height) / 2);
+  return { top: grow, bottom: grow, left: grow, right: grow };
+};
 function targetFor<M>(h: ThemedH<M>, options: PaginationLinkOptions<M>) {
   const s = pagination(h.reads.theme);
   const disabled = options.disabled === true;
@@ -66,6 +72,10 @@ function targetFor<M>(h: ThemedH<M>, options: PaginationLinkOptions<M>) {
         }).prop('accessibilityRole', 'link');
   return target
     .prop('accessible', true)
+    .prop(
+      'hitSlop',
+      slop('height' in sizeStyles.view ? sizeStyles.view.height : s.link.view.height),
+    )
     .prop('accessibilityLabel', options.label)
     .prop('accessibilityState', { selected: options.isActive === true, disabled })
     .style({
@@ -158,6 +168,7 @@ function wholePagination<M>(h: ThemedH<M>, options: PaginationOptions<M>) {
         p
           .go(h.view, Math.min(Math.max(page, 1), last), flags.disabled)
           .prop('accessible', true)
+          .prop('hitSlop', slop(s.link.view.height))
           .prop('accessibilityRole', 'button')
           .prop('accessibilityLabel', label)
           .prop('accessibilityState', { selected: flags.active, disabled: flags.disabled })

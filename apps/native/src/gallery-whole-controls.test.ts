@@ -44,6 +44,10 @@ test('native whole pagination keeps its page inside and marks the current one', 
           (node) => node.props?.['accessibilityState'],
         );
       expect(page('Page 12')).toEqual([{ selected: true, disabled: false }]);
+      // A 36pt cell reaches the 44pt touch size through its slop.
+      expect(
+        Locator.all(play.root.container, byLabel('Page 12')).map((node) => node.props?.['hitSlop']),
+      ).toEqual([{ top: 4, bottom: 4, left: 4, right: 4 }]);
       expect(Locator.all(play.root.container, byLabel('Results pages'))).toHaveLength(1);
       yield* play.fire(byLabel('Page 24'), 'press');
       yield* TestHost.settle;
