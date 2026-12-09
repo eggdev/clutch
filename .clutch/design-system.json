@@ -4860,6 +4860,9 @@
     "packages/design-system/ui/block-small-multiples": [
       { "component": "BlockSmallMultiples", "instead": [] }
     ],
+    "packages/design-system/ui/block-uptime-status": [
+      { "component": "BlockUptimeStatus", "instead": [] }
+    ],
     "packages/design-system/ui/block-usage-forecast": [
       { "component": "BlockUsageForecast", "instead": [] }
     ],

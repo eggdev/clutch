@@ -1,20 +1,14 @@
-import { statusLabel } from '@repo/design-system/ui/block-colors';
+import { fill as fillIn } from '@repo/design-system/ui/block-analytics';
 import type { Status } from '@repo/design-system/ui/block-colors';
+import type { UptimeData } from '@repo/design-system/ui/block-uptime-status-dataset';
 import {
-  STATUS_INK,
-  UPTIME_BLUE,
-  UPTIME_POINTS,
+  averagedParts,
   clockAdd,
-  fmtCount,
-  incidentDateText,
-  pointTime,
+  midPoint,
   responsePaths,
-  serviceByIndex,
-} from '@repo/design-system/ui/block-uptime-status-data';
-import type {
-  UptimeIncident,
-  UptimeService,
-} from '@repo/design-system/ui/block-uptime-status-data';
+} from '@repo/design-system/ui/block-uptime-status-format';
+import type { PlacedIncident } from '@repo/design-system/ui/block-uptime-status-format';
+import type { UptimeService } from '@repo/design-system/ui/block-uptime-status-options';
 import { BlockUptimeStatusMessage as Message } from '@repo/design-system/ui/block-uptime-status-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
 import { Icon } from '@repo/design-system/ui/web/icon';
@@ -34,6 +28,7 @@ const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undef
 
 const CHART_KEYS = new Set(['ArrowLeft', 'ArrowRight', 'Home', 'End']);
 const STATUS_ICONS = { good: CircleCheck, watch: TriangleAlert, risk: CircleX } as const;
+const STATUS_INK = { good: web.inkGood, watch: web.inkWatch, risk: web.inkRisk } as const;
 
 export function tipTransform(leftPct: number): string {
   if (leftPct < 15) {
@@ -53,8 +48,7 @@ export function statusMark<M>(
 ) {
   return h.span
     .attr('aria-hidden', 'true')
-    .class(css(extra))
-    .style({ color: STATUS_INK[status], display: 'inline-flex', flexShrink: '0' })
+    .class(css(web.statusMark, STATUS_INK[status], extra))
     .children(Icon(h, { icon: STATUS_ICONS[status], size }));
 }
 
@@ -62,6 +56,7 @@ type H = Html.H<typeof Message.Type>;
 
 export function renderResponsePane(
   h: H,
+  d: UptimeData,
   args: {
     readonly service: UptimeService;
     readonly series: ReadonlyArray<number>;
@@ -82,13 +77,13 @@ export function renderResponsePane(
     .key('response')
     .class(css(web.responsePane))
     .children(
-      h.h3.class(css(web.sectionHeading)).children('Response time'),
+      h.h3.class(css(web.sectionHeading)).children(d.labels.responseTime),
       h.p
         .class(css(web.avgLine))
         .children(
-          `${service.name} averaged `,
-          RollingNumber(h, { key: 'avg', text: fmtCount(avgMs) }),
-          ' ms over 24 hours.',
+          ...averagedParts(d.labels.averaged, service.name).map((part) =>
+            part === '{ms}' ? RollingNumber(h, { key: 'avg', text: d.count(avgMs) }) : part,
+          ),
         ),
       h.div.class(css(web.chartRow)).children(
         h.div
@@ -100,7 +95,7 @@ export function renderResponsePane(
                 .key(`tick-${k}`)
                 .class(css(web.yTick))
                 .style({ top: `${(k / 3) * 100}%` })
-                .children(fmtCount(t)),
+                .children(d.count(t)),
             ),
           ),
         h.div.class(css(web.plotCol)).children(
@@ -109,11 +104,11 @@ export function renderResponsePane(
             .attrs({
               role: 'application',
               tabindex: '0',
-              'aria-roledescription': 'response time chart',
-              'aria-label': `${service.name} response time by half hour, last 24 hours. Use the arrow keys to read each point.`,
+              'aria-roledescription': d.labels.chartRole,
+              'aria-label': fillIn(d.labels.chartHelp, { service: service.name }),
             })
             .class(css(web.plot))
-            .onMount(uptimeChartTrack({ on: '1' }))
+            .onMount(uptimeChartTrack({ points: series.length }))
             .on('focus', Message.ChartFocused())
             .on('blur', Message.ChartBlurred())
             .on(
@@ -140,12 +135,13 @@ export function renderResponsePane(
                 .children(
                   h.path.key('fill').attrs({
                     d: fill,
-                    fill: `color-mix(in oklch, ${UPTIME_BLUE} 12%, transparent)`,
+                    fill: 'var(--data-1-fill)',
+                    'fill-opacity': '0.12',
                   }),
                   h.path.key('line').attrs({
                     d: stroke,
                     fill: 'none',
-                    stroke: UPTIME_BLUE,
+                    stroke: 'var(--data-1-ink)',
                     'stroke-width': '1.5',
                     'stroke-linejoin': 'round',
                     'vector-effect': 'non-scaling-stroke',
@@ -166,7 +162,7 @@ export function renderResponsePane(
                     .style({
                       left: `${xOf(chartAt)}%`,
                       top: `${yOf(chartValue)}%`,
-                      backgroundColor: UPTIME_BLUE,
+                      backgroundColor: 'var(--data-1-ink)',
                     })
                 : undefined,
               chartAt >= 0 && chartValue !== undefined
@@ -181,10 +177,10 @@ export function renderResponsePane(
                       transform: tipTransform(xOf(chartAt)),
                     })
                     .children(
-                      h.p.class(css(web.tipSmall)).children(pointTime(chartAt).long),
+                      h.p.class(css(web.tipSmall)).children(d.pointTime(chartAt).long),
                       h.p
                         .class(css(web.tipMain, blockChromeWeb.tabular))
-                        .children(`${fmtCount(chartValue)} ms`),
+                        .children(`${d.count(chartValue)} ms`),
                     )
                 : undefined,
             ),
@@ -192,16 +188,16 @@ export function renderResponsePane(
             .attr('aria-hidden', 'true')
             .class(css(web.times))
             .children(
-              h.span.key('t0').class(css(web.timeStart)).children(pointTime(0).long),
+              h.span.key('t0').class(css(web.timeStart)).children(d.pointTime(0).long),
               h.span
                 .key('t1')
                 .class(css(web.timeMid))
-                .style({ left: `${xOf(24)}%` })
-                .children(pointTime(24).clock),
+                .style({ left: `${xOf(midPoint(series.length))}%` })
+                .children(d.pointTime(midPoint(series.length)).clock),
               h.span
                 .key('t2')
                 .class(css(web.timeEnd))
-                .children(pointTime(UPTIME_POINTS - 1).clock),
+                .children(d.pointTime(series.length - 1).clock),
             ),
         ),
       ),
@@ -215,9 +211,10 @@ export function renderResponsePane(
 
 export function renderIncidentsPane(
   h: H,
+  d: UptimeData,
   args: {
-    readonly listed: ReadonlyArray<UptimeIncident>;
-    readonly opened: UptimeIncident | undefined;
+    readonly listed: ReadonlyArray<PlacedIncident>;
+    readonly opened: PlacedIncident | undefined;
     readonly selected: number;
     readonly lastOpen: string;
     readonly returned: number;
@@ -225,7 +222,7 @@ export function renderIncidentsPane(
 ) {
   const { listed, opened, selected, lastOpen, returned } = args;
 
-  const listRow = (inc: UptimeIncident) =>
+  const listRow = (inc: PlacedIncident) =>
     h.button
       .key(`inc-${inc.id}`)
       .attr('type', 'button')
@@ -239,15 +236,15 @@ export function renderIncidentsPane(
             h.span.class(css(web.incTitle, blockChromeWeb.truncate)).children(inc.title),
             h.span
               .class(css(web.incMeta))
-              .children(`${incidentDateText(inc)}, ${serviceByIndex(inc.service).name}`),
+              .children(`${d.incidentDateText(inc)}, ${d.serviceByIndex(inc.service).name}`),
           ),
         h.span
           .class(css(web.incRight))
           .children(
             h.span
               .class(css(web.incStatus))
-              .children(statusMark(h, inc.status, 14), statusLabel[inc.status]),
-            h.span.class(css(web.incMeta)).children(`${inc.minutes} min`),
+              .children(statusMark(h, inc.status, 14), d.statusLabel[inc.status]),
+            h.span.class(css(web.incMeta)).children(d.minutes(inc.minutes)),
           ),
       );
 
@@ -268,8 +265,12 @@ export function renderIncidentsPane(
         ? h.div
             .key('list')
             .children(
-              h.h3.class(css(web.sectionHeading)).children('Incidents'),
-              h.div.class(css(web.incList)).children(listed.map(listRow)),
+              h.h3.class(css(web.sectionHeading)).children(d.labels.incidents),
+              listed.length === 0
+                ? h.p
+                    .class(css(web.detailEffect))
+                    .children(fillIn(d.labels.noIncidents, { days: String(d.days) }))
+                : h.div.class(css(web.incList)).children(listed.map(listRow)),
             )
         : h.div.key('detail').children(
             h.button
@@ -285,7 +286,7 @@ export function renderIncidentsPane(
               )
               .onMount(uptimeFocusOn({ seq: 1 }))
               .on('click', Message.ClosedIncident())
-              .children(Icon(h, { icon: ArrowLeft, size: 16 }), 'All incidents'),
+              .children(Icon(h, { icon: ArrowLeft, size: 16 }), d.labels.allIncidents),
             h.h3
               .class(css(web.detailTitle))
               .children(statusMark(h, opened.status, 16), opened.title),
@@ -293,17 +294,17 @@ export function renderIncidentsPane(
             h.dl
               .class(css(web.detailDl))
               .children(
-                detailRow('Service', serviceByIndex(opened.service).name),
-                detailRow('Date', incidentDateText(opened)),
-                detailRow('Started', opened.started),
+                detailRow(d.labels.service, d.serviceByIndex(opened.service).name),
+                detailRow(d.labels.date, d.incidentDateText(opened)),
+                detailRow(d.labels.started, opened.started),
                 detailRow(
-                  'Resolved',
-                  opened.day < 0
-                    ? 'Not resolved (simulation)'
+                  d.labels.resolved,
+                  opened.ongoing === true
+                    ? d.labels.ongoing
                     : clockAdd(opened.started, opened.minutes),
                 ),
-                detailRow('Length', `${opened.minutes} min`),
-                detailRow('Status', statusLabel[opened.status]),
+                detailRow(d.labels.length, d.minutes(opened.minutes)),
+                detailRow(d.labels.statusWord, d.statusLabel[opened.status]),
               ),
             opened.service === selected
               ? undefined
@@ -320,7 +321,11 @@ export function renderIncidentsPane(
                     ),
                   )
                   .on('click', Message.ShownInChart({ index: opened.service }))
-                  .children(`Show ${serviceByIndex(opened.service).name} in the chart`),
+                  .children(
+                    fillIn(d.labels.showInChart, {
+                      service: d.serviceByIndex(opened.service).name,
+                    }),
+                  ),
           ),
     );
 }
