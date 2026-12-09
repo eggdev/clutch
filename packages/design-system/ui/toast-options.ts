@@ -7,6 +7,20 @@
  */
 export type ToastSwipeDirection = 'up' | 'down' | 'left' | 'right';
 export type ToastVariant = 'default' | 'destructive';
+/**
+ * What a toast reports, as Sonner types it: each tone draws its icon before
+ * the text. `error` is announced at once; `loading` spins and never closes
+ * by itself until it is updated.
+ */
+export type ToastTone = 'success' | 'info' | 'warning' | 'error' | 'loading';
+/** Where the Toaster stacks its toasts. */
+export type ToastPosition =
+  | 'top-left'
+  | 'top-center'
+  | 'top-right'
+  | 'bottom-left'
+  | 'bottom-center'
+  | 'bottom-right';
 /** How a toast is announced: `foreground` assertively, `background` politely. */
 export type ToastKind = 'foreground' | 'background';
 
@@ -50,6 +64,8 @@ export type ToasterToast<H = never, P = never> = {
   readonly action?: ToastActionSpec | ToastActionView<H, P> | undefined;
   readonly type?: ToastKind | undefined;
   readonly variant?: ToastVariant | null | undefined;
+  /** The icon and the announcement, as `toast.success(...)` and the others set it. */
+  readonly tone?: ToastTone | undefined;
   readonly className?: string | undefined;
   readonly duration?: number | undefined;
   readonly open?: boolean | undefined;
@@ -104,8 +120,29 @@ export type ToastOptions<M, Children, Parts> = {
   /** Milliseconds, in place of the provider's. */
   readonly duration?: number | undefined;
   readonly type?: ToastKind | undefined;
+  /** A failed result: the card's border takes the error color, beside the error icon and text. */
+  readonly error?: boolean | undefined;
   /** The toast's children. */
   readonly view: (toast: Parts) => Children;
 };
 
-export type ToasterOptions = { readonly key?: string | undefined };
+export type ToasterOptions = {
+  readonly key?: string | undefined;
+  /** Where the toasts stack from a tablet up; a phone keeps them full width at the top. Default `bottom-right`. Native: top or bottom, start, center or end. */
+  readonly position?: ToastPosition | undefined;
+  /** How many toasts show at once, newest first; a new one past the count drops the oldest. Default 1, as shadcn's toast; Sonner shows 3. */
+  readonly visibleToasts?: number | undefined;
+  /**
+   * Default `false`: on web the older toasts stack behind the newest one and
+   * spread out while the pointer or focus is on them, as Sonner does. `true`
+   * always shows them as a list. Native always shows a list.
+   */
+  readonly expand?: boolean | undefined;
+};
+
+/** What `toast.promise` shows while the promise waits, and once it settles. */
+export type ToastPromiseInput<T, H = never, P = never> = {
+  readonly loading: ToastInput<H, P>;
+  readonly success: ToastInput<H, P> | ((value: T) => ToastInput<H, P>);
+  readonly error: ToastInput<H, P> | ((error: unknown) => ToastInput<H, P>);
+};

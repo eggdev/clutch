@@ -11,6 +11,7 @@ import {
   otpNote,
   otpSpec,
   otpState,
+  otpStatus,
   otpView,
 } from '@repo/design-system/ui/input-otp-state';
 import { field } from '@repo/design-system/ui/styles/field';
@@ -185,7 +186,8 @@ export function InputOTP<M, R = never>(h: Html.H<M>, options: InputOTPOptions<M,
   const { pattern } = bindings.props;
   const { autocomplete = 'one-time-code', ...attrs } = options.attrs ?? {};
   const note = otpNote(options);
-  const error = options.status === 'error';
+  const status = otpStatus(options);
+  const error = status === 'error';
   const inputId = attrs['id'] ?? h.id('otp', options.key);
   const disabled = options.disabled === true;
   const pending = options.pending === true;
@@ -198,7 +200,7 @@ export function InputOTP<M, R = never>(h: Html.H<M>, options: InputOTPOptions<M,
   return Control(h, {
     ...bindings,
     view: (p) => {
-      const otp: InputOTPContext = { slots: p.slots, status: options.status, fill: options.fill };
+      const otp: InputOTPContext = { slots: p.slots, status, fill: options.fill };
       const input = p
         .input(h.input, {
           value: p.value,

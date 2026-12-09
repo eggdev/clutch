@@ -1,10 +1,6 @@
 {
   "limit": 400,
   "files": {
-    "apps/native/src/gallery-samples.ts": {
-      "lines": 410,
-      "reason": "This is the native gallery's exhaustive sample registry, with each GalleryName mapped to its example beside the component imports. Keeping the typed map together makes omissions visible at its satisfies check."
-    },
     "packages/design-system/ui/native/styles/block-agent-approvals.ts": {
       "lines": 530,
       "reason": "Generated native StyleX output emitted by tools/design-tokens.ts from packages/design-system/ui/styles/block-agent-approvals.ts."

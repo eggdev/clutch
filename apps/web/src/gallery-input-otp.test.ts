@@ -174,10 +174,12 @@ test('web input-otp gallery shows every variant and its fill and clear buttons',
         'Pasted code',
         'Plain code',
         'Locked code',
+        'Code under check',
         'Digits only',
       ]) {
         yield* play.expect(labelled(name)).toExist();
       }
+      expect(play.root.get(labelled('Code under check')).attrs?.['aria-busy']).toBe('true');
       yield* play.expect(labelled('Locked code')).toBeDisabled();
       expect(play.root.get(labelled('PIN')).attrs?.['disabled']).toBeUndefined();
       expect(play.root.get(labelled('PIN')).attrs?.['pattern']).toBe('^[0-9]+$');
@@ -300,7 +302,8 @@ const Checking = Html.component({
 }).make({
   init: () => null,
   update: {},
-  view: (h) => InputOTP(h, { maxLength: 6, label: 'Code', value: '123456', pending: true }),
+  view: (h) =>
+    InputOTP(h, { maxLength: 6, label: 'Code', value: '123456', status: 'error', pending: true }),
 });
 
 test('web input-otp says it is busy and takes no edit while its code is checked', () =>
@@ -309,6 +312,9 @@ test('web input-otp says it is busy and takes no edit while its code is checked'
       const play = yield* HtmlPlay.make(Checking, {});
       const input = play.root.get(Locator.tag('input'));
       expect(input.attrs?.['aria-busy']).toBe('true');
+      // The code under check drops the red of the one before it.
+      expect(input.attrs?.['aria-invalid']).toBeUndefined();
+      expect(play.root.all(HtmlLocator.role('alert'))).toHaveLength(0);
       expect(input.attrs?.['readonly']).toBe('');
       expect(play.root.text()).toContain('Checking the code…');
     }),

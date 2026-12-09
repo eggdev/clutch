@@ -14,6 +14,7 @@ export const popperFields = {
   align: Schema.optional(Schema.Literals(['start', 'center', 'end'])),
   sideOffset: Schema.optional(Schema.Number),
   alignOffset: Schema.optional(Schema.Number),
+  collisionPadding: Schema.optional(Schema.Number),
   openDelay: Schema.optional(Schema.Number),
   closeDelay: Schema.optional(Schema.Number),
   disableHoverableContent: Schema.optional(Schema.Boolean),

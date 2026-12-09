@@ -82,10 +82,6 @@ const NotesScreen = Component.lazy('NotesScreen', async () => {
   return feature.NotesScreen;
 });
 
-/** A skeleton block: `height` on its row, `width` on the block, so the block stays a layout child. */
-const block = <M>(h: Html.H<M>, height: string, width: string) =>
-  h.div.class(`flex ${height}`).children(Skeleton(h, { className: width }));
-
 /** The notes screen in its own shape while its code loads: the title, the new-note card, the list and the spaces. */
 const notesLoading = <M>(h: Html.H<M>) =>
   Screen(h)
@@ -99,11 +95,11 @@ const notesLoading = <M>(h: Html.H<M>) =>
           h.div
             .class('flex flex-col gap-4 @xl:min-w-0 @xl:flex-1')
             .children(
-              block(h, 'h-10', 'w-40'),
-              block(h, 'h-20', 'flex-1'),
-              block(h, 'h-40', 'flex-1'),
+              Skeleton(h, { height: 10, width: 40 }),
+              Skeleton(h, { height: 20 }),
+              Skeleton(h, { height: 40 }),
             ),
-          h.div.class('@xl:w-64 @xl:shrink-0').children(block(h, 'h-32', 'flex-1')),
+          h.div.class('@xl:w-64 @xl:shrink-0').children(Skeleton(h, { height: 32 })),
         ),
     );
 
