@@ -1,5 +1,6 @@
 import type { CartesianChartOptions } from '@repo/design-system/ui/cartesian-chart-options';
 import { dataRole } from '@repo/design-system/ui/cartesian-state';
+import type { CartesianProps } from '@repo/design-system/ui/cartesian-state';
 import type { ChartFrame } from '@repo/design-system/ui/chart-frame';
 import { Alert } from '@repo/design-system/ui/web/alert';
 import { Button } from '@repo/design-system/ui/web/button';
@@ -89,28 +90,31 @@ function body<M, R>(
                 ),
             ),
           ),
-        h.table
+        // A table ignores a 1px box, so a hidden wrapper clips it.
+        h.div
           .class(css(a11y.hidden))
           .children(
-            h.caption.children(`${frame.labels.table}: ${options.title}`),
-            h.thead.children(
-              h.tr.children(
-                frame.table.head.map((cell, i) =>
-                  h.th.key(String(i)).attr('scope', 'col').children(cell),
+            h.table.children(
+              h.caption.children(`${frame.labels.table}: ${options.title}`),
+              h.thead.children(
+                h.tr.children(
+                  frame.table.head.map((cell, i) =>
+                    h.th.key(String(i)).attr('scope', 'col').children(cell),
+                  ),
                 ),
               ),
-            ),
-            h.tbody.children(
-              frame.table.rows.map((row, r) =>
-                h.tr
-                  .key(String(r))
-                  .children(
-                    row.map((cell, i) =>
-                      i === 0
-                        ? h.th.key('0').attr('scope', 'row').children(cell)
-                        : h.td.key(String(i)).children(cell),
+              h.tbody.children(
+                frame.table.rows.map((row, r) =>
+                  h.tr
+                    .key(String(r))
+                    .children(
+                      row.map((cell, i) =>
+                        i === 0
+                          ? h.th.key('0').attr('scope', 'row').children(cell)
+                          : h.td.key(String(i)).children(cell),
+                      ),
                     ),
-                  ),
+                ),
               ),
             ),
           ),
@@ -119,9 +123,26 @@ function body<M, R>(
   }
 }
 
+/** The caller's periods as chips; the chosen one is pressed. */
+function ranges<M>(h: Html.H<M>, frame: ChartFrame<M>) {
+  if (frame.ranges.length === 0) {
+    return null;
+  }
+  return h.div.class(css(styles.picker)).children(
+    frame.ranges.map((range) =>
+      h.button
+        .key(range.key)
+        .attrs({ type: 'button', 'aria-pressed': range.active ? 'true' : 'false' })
+        .class(css(styles.choice, styles.chip, range.active && styles.chosen))
+        .on('click', range.onPress)
+        .children(h.span.class(css(styles.clip)).children(range.label)),
+    ),
+  );
+}
+
 function picker<M>(h: Html.H<M>, frame: ChartFrame<M>) {
   if (frame.picker.length === 0) {
-    return null;
+    return ranges(h, frame);
   }
   return h.div.class(css(styles.picker)).children(
     frame.picker.map((choice) =>
@@ -183,4 +204,66 @@ export function chartCard<M, R>(
         ),
       ),
   );
+}
+
+type Row = CartesianProps['rows'][number];
+type Place = { x: number; y: number; right: boolean; bottom: boolean };
+
+/** The tooltip's size until it is measured: a heading and a line per value. */
+export const tipEstimate = (row: Row) => ({
+  width: 140,
+  height: 24 + 20 * (row.values.length + 1),
+});
+
+/** The hovered category's tooltip: where it sits and what it lists. */
+export function chartTooltip<M>(
+  h: Html.H<M>,
+  options: CartesianChartOptions<M>,
+  series: CartesianProps['series'],
+  row: Row | undefined,
+  place: Place | undefined,
+  size: { width: number; height: number },
+) {
+  const settings = options.tooltip === false ? undefined : (options.tooltip ?? {});
+  if (row === undefined || settings === undefined || place === undefined) {
+    return null;
+  }
+  const indicator = settings.indicator ?? 'dot';
+  const heading = settings.heading === false ? undefined : (settings.heading ?? row.heading);
+  return {
+    style: {
+      [place.right ? 'right' : 'left']: `${(place.right ? size.width - place.x : place.x) + 10}px`,
+      [place.bottom ? 'bottom' : 'top']:
+        `${(place.bottom ? size.height - place.y : place.y) + 10}px`,
+    },
+    children: [
+      heading !== undefined && h.div.class(css(styles.tipHeading)).children(heading),
+      series.map((one, j) => {
+        const fill = roleColor(dataRole(row.token ?? one.token));
+        return h.div
+          .key(one.label)
+          .class(css(styles.tipLine))
+          .children(
+            h.span
+              .class(css(styles.key, styles.muted))
+              .children(
+                indicator !== 'none' &&
+                  h.span
+                    .class(
+                      css(
+                        styles.swatch,
+                        indicator === 'line' && styles.line,
+                        indicator === 'dashed' && styles.dashed,
+                      ),
+                    )
+                    .style(
+                      indicator === 'dashed' ? { borderColor: fill } : { backgroundColor: fill },
+                    ),
+                one.label,
+              ),
+            h.span.class(css(styles.value)).children(row.texts[j] ?? ''),
+          );
+      }),
+    ],
+  };
 }

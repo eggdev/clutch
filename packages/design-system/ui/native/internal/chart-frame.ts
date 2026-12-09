@@ -1,6 +1,7 @@
 import { Pressable } from '@effect/ui-native/kit';
 import type { CartesianChartOptions } from '@repo/design-system/ui/cartesian-chart-options';
 import { dataRole } from '@repo/design-system/ui/cartesian-state';
+import type { CartesianProps } from '@repo/design-system/ui/cartesian-state';
 import type { ChartFrame } from '@repo/design-system/ui/chart-frame';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
 import { Alert } from '@repo/design-system/ui/native/alert';
@@ -124,10 +125,38 @@ export function tableText<M>(frame: ChartFrame<M>) {
     .join('; ');
 }
 
+/** The caller's periods as chips; the chosen one is selected. */
+function ranges<M>(h: ThemedH<M>, frame: ChartFrame<M>) {
+  const t = h.reads.theme;
+  if (frame.ranges.length === 0) {
+    return null;
+  }
+  return h.view.style({ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }).children(
+    frame.ranges.map((range) =>
+      Pressable(h, { onPress: range.onPress })
+        .key(range.key)
+        .prop('accessible', true)
+        .prop('accessibilityRole', 'button')
+        .prop('accessibilityLabel', range.label)
+        .prop('accessibilityState', { selected: range.active })
+        .style({
+          minHeight: 44,
+          justifyContent: 'center',
+          paddingHorizontal: 16,
+          borderRadius: nativeMetrics.radiusControl,
+          borderWidth: 1,
+          borderColor: range.active ? t.lineStrong : t.line,
+          backgroundColor: range.active ? t.surfaceRaised : 'transparent',
+        })
+        .children(chartLabel(h, range.label, range.active ? t.fg : t.fgMuted, 14)),
+    ),
+  );
+}
+
 function picker<M>(h: ThemedH<M>, frame: ChartFrame<M>) {
   const t = h.reads.theme;
   if (frame.picker.length === 0) {
-    return null;
+    return ranges(h, frame);
   }
   return h.view.style({ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }).children(
     frame.picker.map((choice) =>
@@ -207,3 +236,81 @@ export function chartCard<M, R>(
           ),
     );
 }
+
+type Row = CartesianProps['rows'][number];
+type Place = { x: number; y: number; right: boolean; bottom: boolean };
+
+/** The tooltip's size until it is measured: a heading and a line per value. */
+export const tipEstimate = (row: Row) => ({
+  width: 140,
+  height: 24 + 20 * (row.values.length + 1),
+});
+
+/** The hovered category's tooltip: where it sits and what it lists. */
+export function chartTooltip<M>(
+  h: ThemedH<M>,
+  options: CartesianChartOptions<M>,
+  series: CartesianProps['series'],
+  row: Row | undefined,
+  place: Place | undefined,
+  size: { width: number; height: number },
+) {
+  const t = h.reads.theme;
+  const settings = options.tooltip === false ? undefined : (options.tooltip ?? {});
+  if (row === undefined || settings === undefined || place === undefined) {
+    return;
+  }
+  const indicator = settings.indicator ?? 'dot';
+  const heading = settings.heading === false ? undefined : (settings.heading ?? row.heading);
+  return {
+    style: {
+      ...(place.right ? { right: size.width - place.x + 10 } : { left: place.x + 10 }),
+      ...(place.bottom ? { bottom: size.height - place.y + 10 } : { top: place.y + 10 }),
+    },
+    children: [
+      heading !== undefined && chartLabel(h, heading, t.fg).style({ fontWeight: '500' }),
+      ...series.map((one, j) => {
+        const fill = themeRole(t, dataRole(row.token ?? one.token));
+        let mark = null;
+        if (indicator === 'dot') {
+          mark = h.view.style({ width: 8, height: 8, borderRadius: 2, backgroundColor: fill });
+        } else if (indicator === 'line') {
+          mark = h.view.style({ width: 2, height: 10, backgroundColor: fill });
+        } else if (indicator === 'dashed') {
+          mark = h.view.style({
+            width: 0,
+            height: 10,
+            borderLeftWidth: 2,
+            borderStyle: 'dashed',
+            borderColor: fill,
+          });
+        }
+        return h.view
+          .key(one.label)
+          .style({ flexDirection: 'row', alignItems: 'center', gap: 12 })
+          .children(
+            h.view
+              .style({ flexDirection: 'row', alignItems: 'center', gap: 6, flexGrow: 1 })
+              .children(mark, chartLabel(h, one.label, t.fgMuted)),
+            chartLabel(h, row.texts[j] ?? '', t.fg).style({ fontWeight: '500' }),
+          );
+      }),
+    ],
+  };
+}
+
+/** The tooltip box, at the place `chartTooltip` picks. */
+export const tipBox = <M>(h: ThemedH<M>, style: Record<string, number>) =>
+  h.view.style({
+    position: 'absolute',
+    pointerEvents: 'none',
+    borderWidth: 1,
+    borderColor: h.reads.theme.line,
+    backgroundColor: h.reads.theme.bg,
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    gap: 4,
+    minWidth: 128,
+    ...style,
+  });

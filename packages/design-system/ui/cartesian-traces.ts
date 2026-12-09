@@ -137,7 +137,12 @@ export function traceScene(
         });
   const levels = [0, 1, 2, 3, 4].map((k) => k / 4);
   const categoryTicks = props.categoryAxis
-    ? props.rows.map((row, i) => chartText(row.tick, x(i), box.top + h + 8, 'middle', 0.71))
+    ? props.rows.map((row, i) => {
+        // The end points sit on the plot edge, so their ticks move in to fit.
+        const half = measure(row.tick) / 2;
+        const at = Math.min(Math.max(x(i), half), width - half);
+        return chartText(row.tick, at, box.top + h + 8, 'middle', 0.71);
+      })
     : [];
   const valueTicks = props.valueAxis
     ? levels.map((part, k) =>
@@ -274,5 +279,22 @@ export function areaChartProps<M>(
     curve: options.curve ?? 'natural',
     expanded,
     gradient: options.gradient === true,
+  };
+}
+
+/** Where the tooltip sits beside the hovered category's guide, flipped to stay inside the plot. */
+export function traceTooltip(s: TraceScene, estimate: { width: number; height: number }) {
+  if (s.cursor === undefined) {
+    return;
+  }
+  const { x } = s.cursor;
+  const y = s.pointer.y > 0 ? s.pointer.y : s.box.top + s.h / 2;
+  const width = s.tip.width || estimate.width;
+  const height = s.tip.height || estimate.height;
+  return {
+    x,
+    y,
+    right: x + 10 + width > s.box.left + s.w,
+    bottom: y + 10 + height > s.box.top + s.h,
   };
 }
