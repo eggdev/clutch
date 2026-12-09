@@ -171,7 +171,7 @@ export function isErrorKey(name: string) {
   );
 }
 
-/** The strings a value can resolve to: through parentheses, `as`, `? :`, `??` and `||`. */
+/** The strings a value can resolve to: through parentheses, `as`, `? :`, `??`, `||` and `&&`. */
 function resultStrings(node: ts.Expression): Array<ts.Expression> {
   if (
     ts.isParenthesizedExpression(node) ||
@@ -185,13 +185,41 @@ function resultStrings(node: ts.Expression): Array<ts.Expression> {
   }
   if (
     ts.isBinaryExpression(node) &&
-    [ts.SyntaxKind.QuestionQuestionToken, ts.SyntaxKind.BarBarToken].includes(
-      node.operatorToken.kind,
-    )
+    [
+      ts.SyntaxKind.QuestionQuestionToken,
+      ts.SyntaxKind.BarBarToken,
+      ts.SyntaxKind.AmpersandAmpersandToken,
+    ].includes(node.operatorToken.kind)
   ) {
     return resultStrings(node.right);
   }
   return textOf(node) === null ? [] : [node];
+}
+
+/**
+ * The strings that `node` gives an error key: a property such as
+ * `error: '…'`, a variable such as `const loadError = '…'`, or a JSX attribute
+ * such as `errorMessage="…"`.
+ */
+function errorValues(node: ts.Node): Array<ts.Expression> {
+  if (
+    (ts.isPropertyAssignment(node) || ts.isVariableDeclaration(node)) &&
+    (ts.isIdentifier(node.name) || ts.isStringLiteral(node.name)) &&
+    isErrorKey(node.name.text) &&
+    node.initializer
+  ) {
+    return resultStrings(node.initializer);
+  }
+  if (ts.isJsxAttribute(node) && ts.isIdentifier(node.name) && isErrorKey(node.name.text)) {
+    const value = node.initializer;
+    if (value && ts.isStringLiteral(value)) {
+      return [value];
+    }
+    return value && ts.isJsxExpression(value) && value.expression
+      ? resultStrings(value.expression)
+      : [];
+  }
+  return [];
 }
 
 /**
@@ -207,14 +235,8 @@ export function copyStrings(file: string, content: string) {
     if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) {
       return;
     }
-    if (
-      ts.isPropertyAssignment(node) &&
-      (ts.isIdentifier(node.name) || ts.isStringLiteral(node.name)) &&
-      isErrorKey(node.name.text)
-    ) {
-      for (const value of resultStrings(node.initializer)) {
-        errors.add(value);
-      }
+    for (const value of errorValues(node)) {
+      errors.add(value);
     }
     const text = ts.isJsxText(node) ? node.text : textOf(node);
     if (text !== null && (!ts.isJsxText(node) || text.trim())) {

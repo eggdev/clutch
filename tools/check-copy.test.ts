@@ -163,15 +163,23 @@ test('an error string that names no next step fails, with its reason and what to
     "$.evolve({ urlError: code === '' ? 'Enter a web address.' : 'That page is already a source.' });",
     ['$.evolve({ codeError: `$', '{code} is not a valid code.` });'].join(''),
     "const view = { loadError: options.loadError ?? 'Could not load' };",
+    "a({ error: failed && 'The list could not load.' });",
+    "const saveError = 'The note did not save.';",
+    'const view = <Alert errorMessage="The rows did not load." />;',
+    "const other = <Alert errorMessage={failed ? 'The rows did not load.' : ''} />;",
   ].join('\n');
-  expect(findCopy('a.ts', source, rules, errorCopy).map(formatFinding)).toEqual([
-    'a.ts:2: the error "The issues could not load." names no next step. It says what failed but not what to do. Use instead: End with the step that fixes it.',
-    'a.ts:5: the error "The visitor counts did not load." names no next step. It says what failed but not what to do. Use instead: End with the step that fixes it.',
-    'a.ts:6: the error "That page is already a source." names no next step. It says what failed but not what to do. Use instead: End with the step that fixes it.',
-    'a.ts:7: the error "{} is not a valid code." names no next step. It says what failed but not what to do. Use instead: End with the step that fixes it.',
-    'a.ts:8: the error "Could not load" names no next step. It says what failed but not what to do. Use instead: End with the step that fixes it.',
+  expect(findCopy('a.tsx', source, rules, errorCopy).map(formatFinding)).toEqual([
+    'a.tsx:2: the error "The issues could not load." names no next step. It says what failed but not what to do. Use instead: End with the step that fixes it.',
+    'a.tsx:5: the error "The visitor counts did not load." names no next step. It says what failed but not what to do. Use instead: End with the step that fixes it.',
+    'a.tsx:6: the error "That page is already a source." names no next step. It says what failed but not what to do. Use instead: End with the step that fixes it.',
+    'a.tsx:7: the error "{} is not a valid code." names no next step. It says what failed but not what to do. Use instead: End with the step that fixes it.',
+    'a.tsx:8: the error "Could not load" names no next step. It says what failed but not what to do. Use instead: End with the step that fixes it.',
+    'a.tsx:9: the error "The list could not load." names no next step. It says what failed but not what to do. Use instead: End with the step that fixes it.',
+    'a.tsx:10: the error "The note did not save." names no next step. It says what failed but not what to do. Use instead: End with the step that fixes it.',
+    'a.tsx:11: the error "The rows did not load." names no next step. It says what failed but not what to do. Use instead: End with the step that fixes it.',
+    'a.tsx:12: the error "The rows did not load." names no next step. It says what failed but not what to do. Use instead: End with the step that fixes it.',
   ]);
-  expect(findCopy('a.ts', source, rules, errorCopy)[0]?.id).toBe('check-copy/error-next-action');
+  expect(findCopy('a.tsx', source, rules, errorCopy)[0]?.id).toBe('check-copy/error-next-action');
 });
 
 test('an error string passes when a sentence starts with a next step, and code words, empty strings and other keys pass', async () => {
