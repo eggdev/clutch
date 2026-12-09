@@ -221,7 +221,9 @@
     "@repo/design-system/ui/native/block-activity-terrain": {
       "module": "packages/design-system/ui/block-activity-terrain",
       "host": "native",
-      "components": { "BlockActivityTerrain": [] }
+      "components": {
+        "BlockActivityTerrain": [{ "prop": "defaultMode", "values": ["terrain", "heatmap"] }]
+      }
     },
     "@repo/design-system/ui/native/block-agent-approvals": {
       "module": "packages/design-system/ui/block-agent-approvals",
@@ -2657,7 +2659,9 @@
     "@repo/design-system/ui/web/block-activity-terrain": {
       "module": "packages/design-system/ui/block-activity-terrain",
       "host": "web",
-      "components": { "BlockActivityTerrain": [] }
+      "components": {
+        "BlockActivityTerrain": [{ "prop": "defaultMode", "values": ["terrain", "heatmap"] }]
+      }
     },
     "@repo/design-system/ui/web/block-agent-approvals": {
       "module": "packages/design-system/ui/block-agent-approvals",
@@ -4866,6 +4870,12 @@
       {
         "component": "BlockAccountHealth",
         "instead": ["A table of accounts with a score column and a status badge."]
+      }
+    ],
+    "packages/design-system/ui/block-activity-terrain": [
+      {
+        "component": "BlockActivityTerrain",
+        "instead": ["A heatmap table of days by hours, or a bar list of the busiest hours."]
       }
     ],
     "packages/design-system/ui/block-budget-variance": [
