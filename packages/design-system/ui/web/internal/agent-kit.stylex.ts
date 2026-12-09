@@ -1,4 +1,4 @@
-import { color, radius, space, weight } from '@repo/design-system/ui/tokens.stylex';
+import { color, radius, size, space, tracking, weight } from '@repo/design-system/ui/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
 
 const hover = { default: null, '@media (hover: hover)': color.fg } as const;
@@ -8,13 +8,13 @@ export const agentKitWeb = stylex.create({
   pill: {
     cursor: 'pointer',
     color: { default: color.fgMuted, ':hover': hover },
-    boxShadow: { default: null, ':has(:focus-visible)': 'var(--shadow-ring)' },
+    boxShadow: { default: null, ':has(:focus-visible)': 'var(--shadow-ring-offset)' },
     transitionProperty: 'background-color, color, box-shadow',
     transitionDuration: 'var(--speed-quick)',
   },
   pillDisabled: { pointerEvents: 'none' },
-  /** The card title tightens by 1% of its size, which no token states. */
-  title: { letterSpacing: '-0.01em' },
+  /** The card title tightens, as a title does. */
+  title: { letterSpacing: tracking.tight },
   spin: { flexShrink: 0, animation: 'var(--animate-spin)' },
   /** The source's buttons: a semibold label on an 8px radius, at three heights. */
   btn: { borderRadius: radius.control, fontWeight: weight.semibold },
@@ -43,13 +43,13 @@ export const agentKitWeb = stylex.create({
     backgroundColor: 'currentColor',
   },
   pulse: { animation: 'var(--animate-skeleton)' },
-  /** The blinking bar after streamed text. */
+  /** The blinking bar after streamed text. Reduced motion stops it, as it stops every animation token. */
   caret: {
     display: 'inline-block',
-    width: 1,
-    height: '1.05em',
+    width: size.hairline,
+    height: space[4],
     marginLeft: 'calc(var(--spacing) * 0.5)',
-    transform: 'translateY(0.2em)',
+    verticalAlign: 'text-bottom',
     animation: 'var(--animate-skeleton)',
     backgroundColor: color.accent,
   },
@@ -58,10 +58,10 @@ export const agentKitWeb = stylex.create({
   truncate: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
   srOnly: {
     position: 'absolute',
-    width: 1,
-    height: 1,
+    width: size.hairline,
+    height: size.hairline,
     padding: 0,
-    margin: -1,
+    margin: `calc(${size.hairline} * -1)`,
     overflow: 'hidden',
     clipPath: 'inset(50%)',
     whiteSpace: 'nowrap',

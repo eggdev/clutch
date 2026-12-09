@@ -45,10 +45,6 @@ export const brandMark = <M>(h: Html.H<M>) =>
 export const authCanvas = <M>(h: Html.H<M>) =>
   h.main.class('flex min-h-dvh flex-col items-center justify-center bg-bg px-4 py-12');
 
-/** A skeleton block: `height` on its row, `width` on the block, so the block stays a layout child. */
-const block = <M>(h: Html.H<M>, height: string, width: string) =>
-  h.div.class(`flex ${height}`).children(Skeleton(h, { className: width }));
-
 /**
  * The auth screen while its code or the session check loads: the title, the
  * line under it and the switch link are already known, and each field is a
@@ -71,14 +67,14 @@ export const authLoading = <M>(h: Html.H<M>, mode: AuthMode) =>
             h.div
               .class('flex flex-col gap-4')
               .children(
-                mode === 'sign-up' && block(h, 'h-14', 'flex-1'),
-                block(h, 'h-14', 'flex-1'),
+                mode === 'sign-up' && Skeleton(h, { height: 14 }),
+                Skeleton(h, { height: 14 }),
                 mode === 'sign-up'
                   ? h.div
                       .class('flex flex-col gap-2')
-                      .children(block(h, 'h-14', 'flex-1'), block(h, 'h-4', 'w-40'))
-                  : block(h, 'h-14', 'flex-1'),
-                block(h, 'h-9', 'flex-1'),
+                      .children(Skeleton(h, { height: 14 }), Skeleton(h, { height: 4, width: 40 }))
+                  : Skeleton(h, { height: 14 }),
+                Skeleton(h, { height: 9 }),
               ),
           ),
         ),
