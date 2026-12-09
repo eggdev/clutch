@@ -141,6 +141,10 @@ pr_size:
       pr: 426
       max: 5500
       reason: Owner approved the design-system machinery (CL-614) as one PR, with its generated design data excluded, 2026-12-08.
+    - repository: eggdev/clutch
+      pr: 425
+      max: 4500
+      reason: Owner commissioned the design-docs chooser, the proposal skill, the demo proposal and their checks as one PR (CL-599), 2026-12-08.
 # clutch tickets ids are <prefix>-<number>, from 1000. See .clutch/README.md#tickets.
 tickets:
   prefix: CL
