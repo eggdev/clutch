@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.43.1 (2026-12-09)
+
+### Fixes and maintenance
+
+- fix(journeys): stop WebKit offline steps reloading the page (CL-1931)
+
 ## 2.43.0 (2026-12-09)
 
 ### Features
