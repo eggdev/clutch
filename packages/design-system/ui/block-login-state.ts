@@ -197,10 +197,9 @@ const update = definition.update({
     if (email !== null) {
       errors['pwEmail'] = email;
     }
+    // Sign-in asks only for a password: the length rule is sign-up's, and the server judges the rest.
     if ($.model.pw === '') {
       errors['pw'] = labels.passwordRequired;
-    } else if ($.model.pw.length < 8) {
-      errors['pw'] = labels.passwordShort;
     }
     if (Object.keys(errors).length > 0) {
       return $.evolve({ errors: { ...$.model.errors, ...errors } });

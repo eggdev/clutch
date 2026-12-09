@@ -59,18 +59,6 @@ test('web login checks the address on the device and shows each layout', () =>
     }),
   ));
 
-test('web login checks the password and sign-up forms before sending them', () =>
-  run(
-    Effect.gen(function* () {
-      const play = yield* HtmlPlay.make(Demo, {});
-      yield* play.click(button('Sign in'));
-      expect(play.root.text()).toContain('Enter your password.');
-      yield* play.fire(field('Password'), 'input', { value: 'short' });
-      yield* play.click(button('Sign in'));
-      expect(play.root.text()).toContain('Use at least 8 characters.');
-    }),
-  ));
-
 const Heard = UiSchema.TaggedEnum({ Heard: { what: Schema.String } });
 
 /** A caller of BlockLogin that writes each intent it hears, so a test can read them. */
@@ -169,5 +157,32 @@ test('web login shows its last step once signed in', () =>
       );
       expect(play.root.text()).toContain('You are signed in');
       expect(play.root.text()).toContain('Taking you to your workspace.');
+    }),
+  ));
+
+test('web sign-in asks for a password and leaves its length to the server', () =>
+  run(
+    Effect.gen(function* () {
+      const play = yield* HtmlPlay.make(Demo, {});
+      yield* play.click(button('Sign in'));
+      expect(play.root.text()).toContain('Enter your password.');
+
+      const short = yield* HtmlPlay.make(
+        caller('BlockLoginShortPassword', { layout: 'centred' }),
+        {},
+      );
+      yield* short.fire(field('Email'), 'input', { value: 'ada@fernhill.org' });
+      yield* short.fire(field('Password'), 'input', { value: 'short' });
+      yield* short.click(button('Sign in'));
+      expect(short.root.text()).not.toContain('Use at least 8 characters.');
+      expect(short.root.text()).toContain('Heard: password ada@fernhill.org');
+
+      const signup = yield* HtmlPlay.make(
+        caller('BlockLoginShortSignup', { layout: 'signup' }),
+        {},
+      );
+      yield* signup.fire(field('Password'), 'input', { value: 'short' });
+      yield* signup.click(button('Create account'));
+      expect(signup.root.text()).toContain('Use at least 8 characters.');
     }),
   ));
