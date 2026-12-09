@@ -37,7 +37,7 @@ import { Typography } from '@repo/design-system/ui/native/typography';
 
 import { galleryAvatar } from '@/src/gallery-avatar';
 import { galleryAvatarGroup } from '@/src/gallery-avatar-group';
-import { buttonStates } from '@/src/gallery-button-states';
+import { galleryButton } from '@/src/gallery-button-states';
 import { galleryChartPorts } from '@/src/gallery-chart-ports';
 import { galleryChecks } from '@/src/gallery-checks';
 import { galleryChoiceGroups } from '@/src/gallery-choice-groups';
@@ -76,6 +76,7 @@ export function gallerySamples<M>(
   onPressedChange: (value: boolean) => M,
 ) {
   return {
+    ...galleryButton(h, press),
     ...gallerySpecialtyInputs(h),
     ...galleryRanges(h),
     ...galleryTable(h),
@@ -200,31 +201,6 @@ export function gallerySamples<M>(
             .style({ minHeight: 112 })
             .value('Ship the port before Friday.'),
         ),
-    button: () =>
-      h.view.style({ gap: 16 }).children(
-        ...(['default', 'secondary', 'outline', 'ghost', 'destructive', 'link'] as const).map(
-          (variant) =>
-            h.view
-              .style({ flexDirection: 'row', flexWrap: 'wrap', gap: 12 })
-              .key(variant)
-              .children(
-                ...(['sm', 'default', 'lg'] as const).map((size) =>
-                  Button(h, { variant, size, label: `${variant} ${size}`, onPress: press }).key(
-                    size,
-                  ),
-                ),
-                Button(h, { variant, size: 'icon', onPress: press, label: '+' }),
-              ),
-        ),
-        h.view
-          .style({ flexDirection: 'row', flexWrap: 'wrap', gap: 12 })
-          .children(
-            Button(h, { loading: true, label: 'Saving' }),
-            Button(h, { disabled: true, label: 'Disabled' }),
-            Button(h, { label: 'Custom width', onPress: press }),
-            ...buttonStates(h, press),
-          ),
-      ),
     badge: () =>
       h.view
         .style({ flexDirection: 'column', gap: 16 })
