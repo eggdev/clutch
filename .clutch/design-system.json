@@ -5069,6 +5069,12 @@
     "packages/design-system/ui/block-budget-variance": [
       { "component": "BlockBudgetVariance", "instead": [] }
     ],
+    "packages/design-system/ui/block-choropleth-explorer": [
+      {
+        "component": "BlockChoroplethExplorer",
+        "instead": ["A map from the maps layer, or a ranked bar list."]
+      }
+    ],
     "packages/design-system/ui/block-cohort-retention": [
       { "component": "BlockCohortRetention", "instead": [] }
     ],
