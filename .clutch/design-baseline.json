@@ -249,9 +249,6 @@
     "packages/design-system/ui/native/internal/block-agent-gallery-panels.ts": {
       "repo-components/no-fixtures": { "'@repo/design-system/fixtures/agent-apps'": 1 }
     },
-    "packages/design-system/ui/web/advanced-bar-chart.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/advanced-bar-chart.meta.ts": 1 }
-    },
     "packages/design-system/ui/web/advanced-line-annotation.ts": {
       "design-system/missing-meta": {
         "packages/design-system/ui/advanced-line-annotation.meta.ts": 1
@@ -267,18 +264,6 @@
     },
     "packages/design-system/ui/web/advanced-pie-center.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/advanced-pie-center.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/advanced-pie-chart.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/advanced-pie-chart.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/advanced-pie-legend.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/advanced-pie-legend.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/advanced-radar-chart.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/advanced-radar-chart.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/advanced-series-chart.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/advanced-series-chart.meta.ts": 1 }
     },
     "packages/design-system/ui/web/agent-chat.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/agent-chat.meta.ts": 1 }
@@ -303,12 +288,6 @@
     },
     "packages/design-system/ui/web/approval-card.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/approval-card.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/area-chart.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/area-chart.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/bar-chart.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/bar-chart.meta.ts": 1 }
     },
     "packages/design-system/ui/web/block-account-health.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/block-account-health.meta.ts": 1 }
@@ -503,9 +482,6 @@
     },
     "packages/design-system/ui/web/block-line-replay.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/block-line-replay.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/block-login.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/block-login.meta.ts": 1 }
     },
     "packages/design-system/ui/web/block-magic-link.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/block-magic-link.meta.ts": 1 }
@@ -1717,31 +1693,7 @@
       }
     },
     "packages/design-system/ui/web/internal/block-login.stylex.ts": {
-      "design-system/stylex-tokens": {
-        "blockLoginWeb.acceptRow.gap `0.625rem`": 1,
-        "blockLoginWeb.calBody.height `11.75rem`": 1,
-        "blockLoginWeb.calDays.fontSize `10px`": 1,
-        "blockLoginWeb.calLine.height `1px`": 1,
-        "blockLoginWeb.calWrap.width `20rem`": 1,
-        "blockLoginWeb.colCentred.maxWidth `23.5rem`": 1,
-        "blockLoginWeb.colCode.maxWidth `21rem`": 1,
-        "blockLoginWeb.colSignup.maxWidth `25rem`": 1,
-        "blockLoginWeb.dividerLine.height `1px`": 1,
-        "blockLoginWeb.doneBadge.height `2.75rem`": 1,
-        "blockLoginWeb.doneBadge.width `2.75rem`": 1,
-        "blockLoginWeb.fieldLabel.lineHeight `1`": 1,
-        "blockLoginWeb.fieldMsg.paddingTop `0.375rem`": 1,
-        "blockLoginWeb.fieldMt35.marginTop `0.875rem`": 1,
-        "blockLoginWeb.immersiveCard.maxWidth `24rem`": 1,
-        "blockLoginWeb.immersiveWrap.backgroundColor `#1e293b`": 1,
-        "blockLoginWeb.immersiveWrap.minHeight `36rem`": 1,
-        "blockLoginWeb.ledeMax.maxWidth `20rem`": 1,
-        "blockLoginWeb.logoTile.borderRadius `10px`": 1,
-        "blockLoginWeb.splitFormBox.maxWidth `20.75rem`": 1,
-        "blockLoginWeb.splitGrid.minHeight `29.7rem`": 1,
-        "blockLoginWeb.submitBtn.marginTop `0.9375rem`": 1,
-        "blockLoginWeb.title.letterSpacing `-0.015em`": 1
-      }
+      "design-system/stylex-tokens": { "blockLoginWeb.fieldLabel.lineHeight `1`": 1 }
     },
     "packages/design-system/ui/web/internal/block-magic-link.stylex.ts": {
       "design-system/stylex-tokens": {
@@ -3761,9 +3713,6 @@
         "workspaceViewsWeb.rowButton.transitionDuration `0s`": 1
       }
     },
-    "packages/design-system/ui/web/line-chart.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/line-chart.meta.ts": 1 }
-    },
     "packages/design-system/ui/web/live-line-chart.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/live-line-chart.meta.ts": 1 }
     },
@@ -3790,12 +3739,6 @@
     },
     "packages/design-system/ui/web/recommendation-card.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/recommendation-card.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/ring-chart.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/ring-chart.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/sankey-chart.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/sankey-chart.meta.ts": 1 }
     },
     "packages/design-system/ui/web/scatter-chart.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/scatter-chart.meta.ts": 1 }
@@ -3827,17 +3770,8 @@
     "packages/design-system/ui/web/streaming-text.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/streaming-text.meta.ts": 1 }
     },
-    "packages/design-system/ui/web/studio-member-chart.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/studio-member-chart.meta.ts": 1 }
-    },
     "packages/design-system/ui/web/studio-payments-chart.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/studio-payments-chart.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/studio-plan-donut.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/studio-plan-donut.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/sunburst-chart.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/sunburst-chart.meta.ts": 1 }
     },
     "packages/design-system/ui/web/task-list.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/task-list.meta.ts": 1 }
@@ -3868,9 +3802,6 @@
     },
     "packages/design-system/ui/web/tool-chips.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/tool-chips.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/tooltip-chart.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/tooltip-chart.meta.ts": 1 }
     },
     "packages/design-system/ui/web/web-search.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/web-search.meta.ts": 1 }

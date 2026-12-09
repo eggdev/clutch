@@ -1,6 +1,10 @@
 import type { ChoroplethChartOptions } from '@repo/design-system/ui/choropleth-chart-options';
 import { choroplethScene } from '@repo/design-system/ui/choropleth-chart-scene';
-import { chartPath, chartSurface } from '@repo/design-system/ui/native/internal/chart-svg';
+import {
+  chartPath,
+  chartSurface,
+  themePaint,
+} from '@repo/design-system/ui/native/internal/chart-svg';
 import {
   specialtyLegendView,
   specialtyTipView,
@@ -46,7 +50,7 @@ export function ChoroplethChart<M>(h: ThemedH<M>, props: ChoroplethChartOptions<
       return chartPath
         .key(region.id)
         .prop('d', region.path)
-        .prop('fill', region.color)
+        .prop('fill', themePaint(t, region.color))
         .prop('stroke', active ? t.fg : t.bg)
         .prop('strokeWidth', ((active ? 2 : 1) * view.width) / scene.width)
         .prop('opacity', hovered === null || active ? 1 : 0.6);

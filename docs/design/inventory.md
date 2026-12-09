@@ -25,7 +25,7 @@ toggle-group tooltip typography
 calendar date-picker date-range-picker time-picker event-calendar wheel-picker phone-input
 file-input input-copy inline-edit rating filter-builder comparison-table diff-table file-diff
 code-block kanban pipeline-board gantt-chart onboarding-stepper resizable carousel scroll-fade-list
-color-swatch icon-tile icon-stack tooltip-chart
+color-swatch icon-tile icon-stack
 ```
 
 **Charts**:

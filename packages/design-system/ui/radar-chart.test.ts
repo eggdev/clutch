@@ -41,9 +41,9 @@ describe('radar chart geometry', () => {
     ]);
     expect(standard.data[0]?.values).toEqual({ desktop: 186 });
     expect(standard.polygons[0]).toMatchObject({
-      color: '#5e6ad2',
+      color: '#00a6f4',
       fillOpacity: 0.6,
-      stroke: '#5e6ad2',
+      stroke: '#00a6f4',
     });
     expect(radarChartGeometry('chart-radar-grid-circle-fill').polygons[0]?.fillOpacity).toBe(0.5);
     expect(
@@ -57,8 +57,8 @@ describe('radar chart geometry', () => {
     ]);
     const icons = radarChartGeometry('chart-radar-icons');
     expect(icons.legend).toEqual([
-      { key: 'desktop', label: 'Desktop', color: '#5e6ad2', icon: 'ArrowDownFromLine' },
-      { key: 'mobile', label: 'Mobile', color: '#4851ad', icon: 'ArrowUpFromLine' },
+      { key: 'desktop', label: 'Desktop', color: '#00a6f4', icon: 'ArrowDownFromLine' },
+      { key: 'mobile', label: 'Mobile', color: '#fe9a00', icon: 'ArrowUpFromLine' },
     ]);
     expect(icons.polygons.map((item) => item.fillOpacity)).toEqual([0.6, 1]);
     expect(radarChartGeometry('chart-radar-grid-circle-no-lines').data[3]?.values).toEqual({
@@ -152,7 +152,7 @@ describe('radar chart inspection', () => {
     expect(radarTooltip(scene, 1)).toMatchObject({
       heading: 'February',
       line: false,
-      rows: [{ key: 'desktop', label: 'Desktop', color: '#5e6ad2', value: '305' }],
+      rows: [{ key: 'desktop', label: 'Desktop', color: '#00a6f4', value: '305' }],
     });
     expect(radarTooltip(scene, 1)?.dots[0]?.x).toBeCloseTo(204.2413, 3);
     expect(radarTooltip(scene, 9)).toBeUndefined();

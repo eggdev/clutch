@@ -184,7 +184,7 @@ function buildCells(
         : levelFor(bin.count, maxCount, palette.length);
       const color = isLoading
         ? (HEATMAP_SKELETON_PALETTE[level] ?? HEATMAP_SKELETON_PALETTE[0])
-        : (palette[level] ?? palette[0] ?? '#16171b');
+        : (palette[level] ?? palette[0] ?? 'var(--hover)');
       cells.push({
         index: flatIndex,
         col: c,

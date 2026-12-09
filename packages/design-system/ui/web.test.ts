@@ -8,7 +8,6 @@ import { Checkbox } from '@repo/design-system/ui/web/checkbox';
 import { Combobox } from '@repo/design-system/ui/web/combobox';
 import { Dialog } from '@repo/design-system/ui/web/dialog';
 import { Heading } from '@repo/design-system/ui/web/heading';
-import { CartesianChart } from '@repo/design-system/ui/web/internal/cartesian-chart';
 import { List, ListHeader, ListItem, ListNote } from '@repo/design-system/ui/web/list';
 import { Menu } from '@repo/design-system/ui/web/menu';
 import { Screen } from '@repo/design-system/ui/web/screen';
@@ -248,39 +247,6 @@ test('web steps expose current, completed and inactive states', async () => {
         ]);
         expect(list.children?.[1]?.attrs?.['aria-current']).toBe('step');
         yield* play.expect(Locator.text('Property')).toExist();
-      }),
-    ).pipe(Effect.provide(Layer.mergeAll(TestHost.layer()))),
-  );
-});
-
-const AreaGradient = Html.component({
-  name: 'WebAreaGradientRenderTest',
-  model: Schema.Null,
-  message: Schema.Never,
-}).make({
-  init: () => null,
-  update: {},
-  view: (h) =>
-    h.div.children(CartesianChart(h, 'chart-area-gradient'), CartesianChart(h, 'chart-area')),
-});
-
-test('web area gradient chart renders gradient stops and references them from area paths', async () => {
-  await Effect.runPromise(
-    Effect.scoped(
-      Effect.gen(function* () {
-        const play = yield* HtmlPlay.make(AreaGradient, {});
-        const nodes = Locator.elements(play.root.container);
-        expect(nodes.find((node) => node.attrs?.['id'] === 'fillMobile')).toBeDefined();
-        expect(
-          nodes.map((node) => node.attrs).filter((attrs) => attrs?.['stop-opacity'] !== undefined),
-        ).toEqual(
-          expect.arrayContaining([
-            expect.objectContaining({ offset: '5%', 'stop-opacity': '0.8' }),
-            expect.objectContaining({ offset: '95%', 'stop-opacity': '0.1' }),
-          ]),
-        );
-        expect(nodes.some((node) => node.attrs?.['fill'] === 'url(#fillMobile)')).toBe(true);
-        expect(nodes.some((node) => node.attrs?.['fill'] === '#5e6ad2')).toBe(true);
       }),
     ).pipe(Effect.provide(Layer.mergeAll(TestHost.layer()))),
   );
