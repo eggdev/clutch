@@ -28,7 +28,10 @@ export type RecordsTableLabels = {
   readonly actions: string;
   readonly selectRow: string;
   readonly empty: string;
+  /** The row count, such as "4 records". */
   readonly count: string;
+  /** The row count when it is one, such as "1 record". */
+  readonly countOne: string;
   readonly retry: string;
   readonly error: string;
   readonly loading: string;
@@ -52,6 +55,7 @@ export const recordsTableLabels: RecordsTableLabels = {
   selectRow: 'Select {name}',
   empty: 'No matching records.',
   count: '{count} records',
+  countOne: '{count} record',
   retry: 'Retry',
   error: 'The records could not load. Check your connection.',
   loading: 'Loading records',

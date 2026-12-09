@@ -30,7 +30,8 @@ test('web records and comparison tables render accessible features and tiers', (
         expect(play.root.text()).toContain('Aurora Scoops');
         expect(play.root.text()).toContain('4 records');
         yield* play.type(HtmlLocator.role('textbox', { name: 'Search records' }), 'tokyo');
-        expect(play.root.text()).toContain('1 records');
+        expect(play.root.text()).toContain('1 record');
+        expect(play.root.text()).not.toContain('1 records');
         expect(play.root.text()).not.toContain('Aurora Scoops');
         yield* play.click(HtmlLocator.role('checkbox', { name: 'Select Kumo Creamery, Tokyo' }));
         expect(

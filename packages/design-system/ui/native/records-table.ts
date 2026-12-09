@@ -139,7 +139,9 @@ export const RecordsTable = <M>(h: ThemedH<M>, options: RecordsTableOptions<M>) 
           }),
           h.text
             .style({ ...text(s.cell), ...s.muted.text })
-            .children(fillLabel(labels.count, { count: rows.length })),
+            .children(
+              fillLabel(rows.length === 1 ? labels.countOne : labels.count, { count: rows.length }),
+            ),
         ),
     ),
   );

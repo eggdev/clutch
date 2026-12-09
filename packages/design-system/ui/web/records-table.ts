@@ -160,7 +160,11 @@ export const RecordsTable = <M>(h: Html.H<M>, options: RecordsTableOptions<M>) =
                 h.td
                   .attr('colspan', String(columns.length))
                   .class(cls(s.cell, s.muted))
-                  .children(fillLabel(labels.count, { count: rows.length })),
+                  .children(
+                    fillLabel(rows.length === 1 ? labels.countOne : labels.count, {
+                      count: rows.length,
+                    }),
+                  ),
               ),
             ),
           ),
