@@ -1,17 +1,12 @@
 import { Pressable } from '@effect/ui-native/kit';
-import { statusLabel } from '@repo/design-system/ui/block-colors';
+import { fill } from '@repo/design-system/ui/block-analytics';
 import type { Status } from '@repo/design-system/ui/block-colors';
-import {
-  STATUS_INK,
-  clockAdd,
-  incidentDateText,
-  serviceByIndex,
-} from '@repo/design-system/ui/block-uptime-status-data';
-import type { UptimeIncident } from '@repo/design-system/ui/block-uptime-status-data';
+import type { UptimeData } from '@repo/design-system/ui/block-uptime-status-dataset';
+import { clockAdd } from '@repo/design-system/ui/block-uptime-status-format';
+import type { PlacedIncident } from '@repo/design-system/ui/block-uptime-status-format';
 import { BlockUptimeStatusMessage as Message } from '@repo/design-system/ui/block-uptime-status-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
 import { Icon } from '@repo/design-system/ui/native/icon';
-import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { ArrowLeft, CircleCheck, CircleX, TriangleAlert } from 'lucide';
@@ -19,16 +14,19 @@ import { ArrowLeft, CircleCheck, CircleX, TriangleAlert } from 'lucide';
 const STATUS_ICONS = { good: CircleCheck, watch: TriangleAlert, risk: CircleX } as const;
 
 export function nativeStatusMark<M>(h: ThemedH<M>, status: Status, size: number) {
-  return Icon(h, { icon: STATUS_ICONS[status], size, color: nativeColor(STATUS_INK[status]) });
+  const t = h.reads.theme;
+  const ink = { good: t.successFg, watch: t.warningFg, risk: t.errorFg };
+  return Icon(h, { icon: STATUS_ICONS[status], size, color: ink[status] });
 }
 
 type H = ThemedH<typeof Message.Type>;
 
 export function renderNativeIncidentsPane(
   h: H,
+  d: UptimeData,
   args: {
-    readonly listed: ReadonlyArray<UptimeIncident>;
-    readonly opened: UptimeIncident | undefined;
+    readonly listed: ReadonlyArray<PlacedIncident>;
+    readonly opened: PlacedIncident | undefined;
     readonly selected: number;
   },
 ) {
@@ -49,7 +47,7 @@ export function renderNativeIncidentsPane(
     color: theme.fgMuted,
   };
 
-  const listRow = (inc: UptimeIncident) =>
+  const listRow = (inc: PlacedIncident) =>
     Pressable(h, {
       onPress: Message.OpenedIncident({ id: inc.id }),
       props: { pressedStyle: { opacity: 0.85 } },
@@ -59,7 +57,7 @@ export function renderNativeIncidentsPane(
       .prop('accessibilityRole', 'button')
       .prop(
         'accessibilityLabel',
-        `${inc.title}, ${incidentDateText(inc)}, ${serviceByIndex(inc.service).name}, ${statusLabel[inc.status]}, ${inc.minutes} min`,
+        `${inc.title}, ${d.incidentDateText(inc)}, ${d.serviceByIndex(inc.service).name}, ${d.statusLabel[inc.status]}, ${d.minutes(inc.minutes)}`,
       )
       .style({
         flexDirection: 'row',
@@ -76,7 +74,7 @@ export function renderNativeIncidentsPane(
             .children(inc.title),
           h.text
             .style(smallMuted)
-            .children(`${incidentDateText(inc)}, ${serviceByIndex(inc.service).name}`),
+            .children(`${d.incidentDateText(inc)}, ${d.serviceByIndex(inc.service).name}`),
         ),
         h.view
           .style({ alignItems: 'flex-end' })
@@ -85,9 +83,9 @@ export function renderNativeIncidentsPane(
               .style({ flexDirection: 'row', alignItems: 'center', gap: 6 })
               .children(
                 nativeStatusMark(h, inc.status, 14),
-                h.text.style(bodyText).children(statusLabel[inc.status]),
+                h.text.style(bodyText).children(d.statusLabel[inc.status]),
               ),
-            h.text.style(smallMuted).children(`${inc.minutes} min`),
+            h.text.style(smallMuted).children(d.minutes(inc.minutes)),
           ),
       );
 
@@ -113,7 +111,12 @@ export function renderNativeIncidentsPane(
         ? h.view
             .key('list')
             .children(
-              h.text.style({ ...bodyText, fontWeight: '500' }).children('Incidents'),
+              h.text.style({ ...bodyText, fontWeight: '500' }).children(d.labels.incidents),
+              listed.length === 0
+                ? h.text
+                    .style(mutedText)
+                    .children(fill(d.labels.noIncidents, { days: String(d.days) }))
+                : null,
               ...listed.map(listRow),
             )
         : h.view
@@ -126,7 +129,7 @@ export function renderNativeIncidentsPane(
               })
                 .prop('accessible', true)
                 .prop('accessibilityRole', 'button')
-                .prop('accessibilityLabel', 'All incidents')
+                .prop('accessibilityLabel', d.labels.allIncidents)
                 .style({
                   ...chrome.button.view,
                   ...chrome.h8.view,
@@ -137,7 +140,7 @@ export function renderNativeIncidentsPane(
                   Icon(h, { icon: ArrowLeft, size: 16, color: theme.fg }),
                   h.text
                     .style({ ...chrome.button.text, ...chrome.outline.text })
-                    .children('All incidents'),
+                    .children(d.labels.allIncidents),
                 ),
               h.view
                 .style({ flexDirection: 'row', alignItems: 'center', gap: 8 })
@@ -149,17 +152,17 @@ export function renderNativeIncidentsPane(
               h.view
                 .style({ borderTopWidth: 1, borderColor: theme.line })
                 .children(
-                  detailRow('Service', serviceByIndex(opened.service).name),
-                  detailRow('Date', incidentDateText(opened)),
-                  detailRow('Started', opened.started),
+                  detailRow(d.labels.service, d.serviceByIndex(opened.service).name),
+                  detailRow(d.labels.date, d.incidentDateText(opened)),
+                  detailRow(d.labels.started, opened.started),
                   detailRow(
-                    'Resolved',
-                    opened.day < 0
-                      ? 'Not resolved (simulation)'
+                    d.labels.resolved,
+                    opened.ongoing === true
+                      ? d.labels.ongoing
                       : clockAdd(opened.started, opened.minutes),
                   ),
-                  detailRow('Length', `${opened.minutes} min`),
-                  detailRow('Status', statusLabel[opened.status]),
+                  detailRow(d.labels.length, d.minutes(opened.minutes)),
+                  detailRow(d.labels.statusWord, d.statusLabel[opened.status]),
                 ),
               opened.service === selected
                 ? undefined
@@ -171,7 +174,9 @@ export function renderNativeIncidentsPane(
                     .prop('accessibilityRole', 'button')
                     .prop(
                       'accessibilityLabel',
-                      `Show ${serviceByIndex(opened.service).name} in the chart`,
+                      fill(d.labels.showInChart, {
+                        service: d.serviceByIndex(opened.service).name,
+                      }),
                     )
                     .style({
                       ...chrome.button.view,
@@ -180,9 +185,11 @@ export function renderNativeIncidentsPane(
                       alignSelf: 'flex-start',
                     })
                     .children(
-                      h.text
-                        .style({ ...bodyText, fontWeight: '500' })
-                        .children(`Show ${serviceByIndex(opened.service).name} in the chart`),
+                      h.text.style({ ...bodyText, fontWeight: '500' }).children(
+                        fill(d.labels.showInChart, {
+                          service: d.serviceByIndex(opened.service).name,
+                        }),
+                      ),
                     ),
             ),
     );

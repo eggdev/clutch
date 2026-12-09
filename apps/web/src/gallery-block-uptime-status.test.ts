@@ -1,11 +1,14 @@
 import { expect, test } from 'bun:test';
 
+import { uptimeOptions } from '@repo/application/ui/gallery-uptime-status';
+import { BlockUptimeStatus } from '@repo/design-system/ui/web/block-uptime-status';
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
+import { TestClock } from 'effect/testing';
 import { UiSchema } from 'effect/ui';
 import { Html } from 'effect/ui/html';
 import { HtmlLocator, HtmlPlay } from 'effect/ui/html/testing';
-import { TestHost } from 'effect/ui/testing';
+import { Locator, TestHost } from 'effect/ui/testing';
 
 import { galleryBlockUptimeStatus } from '@/src/gallery-block-uptime-status';
 
@@ -20,11 +23,20 @@ const Demo = Html.component({
 });
 
 const run = <A>(body: Effect.Effect<A, unknown, Scope.Scope | TestHost.TestHost>) =>
-  Effect.runPromise(Effect.scoped(body).pipe(Effect.provide(Layer.mergeAll(TestHost.layer()))));
+  Effect.runPromise(
+    Effect.scoped(body).pipe(Effect.provide(Layer.mergeAll(TestHost.layer(), TestClock.layer()))),
+  );
 
-const button = (name: string) => HtmlLocator.role('button', { name });
+const first = (locator: Locator.Locator) =>
+  Locator.make(`first ${locator.description}`, (root) => locator.all(root).slice(0, 1));
+const button = (name: string | RegExp) => first(HtmlLocator.role('button', { name }));
+const wait = (ms: number) =>
+  Effect.gen(function* () {
+    yield* TestClock.adjust(`${ms} millis`);
+    yield* TestHost.settle;
+  });
 
-test('web uptime status switches services and toggles outage simulation', () =>
+test('web uptime status takes a simulated outage from its data and back', () =>
   run(
     Effect.gen(function* () {
       const play = yield* HtmlPlay.make(Demo, {});
@@ -32,12 +44,19 @@ test('web uptime status switches services and toggles outage simulation', () =>
       expect(play.root.text()).toContain('Booking page averaged');
 
       yield* play.click(button('Simulate incident'));
+      yield* wait(300);
       expect(play.root.text()).toContain('Reminders at risk');
       expect(play.root.text()).toContain('Simulated outage');
       expect(play.root.text()).toContain('Reminders averaged');
       expect(play.root.text()).toContain('99.89');
 
+      yield* play.click(button(/Simulated outage/u));
+      expect(play.root.text()).toContain('Ongoing');
+      expect(play.root.text()).not.toContain('13:58');
+      yield* play.click(button('All incidents'));
+
       yield* play.click(button('End simulation'));
+      yield* wait(300);
       expect(play.root.text()).toContain('All 5 services good');
       expect(play.root.text()).not.toContain('Simulated outage');
     }),
@@ -47,7 +66,7 @@ test('web uptime status opens incident details, shows service in chart, and retu
   run(
     Effect.gen(function* () {
       const play = yield* HtmlPlay.make(Demo, {});
-      yield* play.click(HtmlLocator.role('button', { name: /Reminder texts sent late/u }));
+      yield* play.click(button(/Reminder texts sent late/u));
       expect(play.root.text()).toContain(
         'Appointment reminders left the queue up to 47 minutes late.',
       );
@@ -58,5 +77,40 @@ test('web uptime status opens incident details, shows service in chart, and retu
 
       yield* play.click(button('All incidents'));
       expect(play.root.text()).toContain('Booking page slow to load');
+    }),
+  ));
+
+test('web uptime status shows loading, an error that retries and an empty state', () =>
+  run(
+    Effect.gen(function* () {
+      const play = yield* HtmlPlay.make(Demo, {});
+      expect(play.root.text()).toContain('Loading');
+      expect(play.root.text()).toContain('Could not load the status. Try again.');
+      expect(play.root.text()).toContain('No services yet');
+      expect(play.root.text()).toContain('Service status');
+      expect(play.root.text()).not.toContain('All 0 services good');
+
+      yield* play.click(HtmlLocator.role('button', { name: 'Retry' }));
+      yield* wait(700);
+      expect(play.root.all(HtmlLocator.role('radiogroup')).length).toBe(2);
+    }),
+  ));
+
+/** Healthy services with no incidents in the window. */
+const Quiet = Html.component({
+  name: 'BlockUptimeStatusQuietTest',
+  model: Schema.Null,
+  message: UiSchema.TaggedEnum({}),
+}).make({
+  init: () => null,
+  update: {},
+  view: (h) => BlockUptimeStatus(h, { key: 'quiet', ...uptimeOptions(false), incidents: [] }),
+});
+
+test('web uptime status says when the window had no incidents', () =>
+  run(
+    Effect.gen(function* () {
+      const play = yield* HtmlPlay.make(Quiet, {});
+      expect(play.root.text()).toContain('No incidents in the last 90 days.');
     }),
   ));
