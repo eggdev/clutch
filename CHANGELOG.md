@@ -1,5 +1,37 @@
 # Changelog
 
+## 2.32.0 (2026-12-09)
+
+### Features
+
+- feat(design-system): BlockBudgetVariance takes its spend (CL-1171)
+- feat(design-system): two-factor setup takes data and emits intents
+
+## 2.31.0 (2026-12-09)
+
+### Features
+
+- feat(design-system): give TextArea a monospace face
+
+## 2.30.0 (2026-12-09)
+
+### Features
+
+- feat(design-system): give Kanban the component contract
+
+Kanban callers change: `onColumnsChange(columns)` becomes
+`onMove(move, columns)`, where `move` (`KanbanMove`, formerly `KanbanMoveInfo`)
+names the card, its column and index before and after. `label` is
+required and names the board. A board without `onMove` is read-only. New props:
+`status`, `errorMessage` and `onRetry` for loading and error, `pending` for
+cards whose move waits for an answer, and `labels` for the generic words.
+
+## 2.29.1 (2026-12-09)
+
+### Fixes and maintenance
+
+- fix(design-system): read tokens in four L1 web style files
+
 ## 2.29.0 (2026-12-09)
 
 ### Features
