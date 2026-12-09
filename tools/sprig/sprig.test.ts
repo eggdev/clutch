@@ -1,0 +1,50 @@
+import { expect, test } from 'bun:test';
+
+import { fakeClock } from '@tools/github/fake-run';
+import { sprigOf } from '@tools/sprig/config';
+import { runSprig, usage, watch } from '@tools/sprig/sprig';
+
+test('watch runs a tick at each interval and outlives a failed tick', async () => {
+  const clock = fakeClock();
+  const lines: Array<string> = [];
+  let ticks = 0;
+  const step = () => {
+    ticks += 1;
+    return ticks === 2 ? Promise.reject(new Error('GitHub is down')) : Promise.resolve();
+  };
+  await watch(step, { interval: 30_000, clock, log: (line) => lines.push(line), span: 90_000 });
+  expect(ticks).toBe(3);
+  expect(clock.slept).toBe(90_000);
+  expect(lines).toEqual(['The tick failed: GitHub is down']);
+});
+
+test('a stop signal ends watch after the running tick', async () => {
+  const clock = fakeClock();
+  const stop = new AbortController();
+  let ticks = 0;
+  const step = () => {
+    ticks += 1;
+    stop.abort();
+    return Promise.resolve();
+  };
+  await watch(step, { interval: 30_000, clock, log: () => {}, stop: stop.signal });
+  expect(ticks).toBe(1);
+  expect(clock.slept).toBe(0);
+});
+
+test('an unknown command prints the usage before it reads GitHub', async () => {
+  await expect(runSprig(['promote'])).rejects.toThrow(usage);
+  await expect(runSprig(['tick', 'extra'])).rejects.toThrow(usage);
+});
+
+test('Sprig is on only with land low or medium, and the verified branch defaults to verified', () => {
+  expect(sprigOf(null)).toBeNull();
+  expect(sprigOf('project: shop\n')).toBeNull();
+  expect(sprigOf('sprig:\n  land: off\n')).toBeNull();
+  expect(sprigOf('sprig:\n  land: high\n')).toBeNull();
+  expect(sprigOf('sprig:\n  land: low\n')).toEqual({ land: 'low', verified: 'verified' });
+  expect(sprigOf('sprig:\n  land: medium\n  verified: green\n')).toEqual({
+    land: 'medium',
+    verified: 'green',
+  });
+});

@@ -4,6 +4,7 @@
     "tools/deploy.ts",
     "tools/flake-hunt.ts",
     "tools/deploy-lock.ts",
+    "tools/sprig/**",
     "apps/cli/src/risk-command.ts",
     "oxlint.config.ts",
     "stylelint.config.ts",
