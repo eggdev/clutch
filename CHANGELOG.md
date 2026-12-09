@@ -1,5 +1,27 @@
 # Changelog
 
+## 2.38.0 (2026-12-09)
+
+### Features
+
+- feat(design-system): SidebarNav and LoadingState take caller data
+- feat(design-system): add metadata for the core primitives and menus
+- feat(design-system): fold ix-accordion into Accordion
+- feat(design-system): make pipeline-board a controlled component
+- feat(design-system): make DataTable and FilterTable usable components
+- feat(design-system): make comparison, diff table and file diff usable
+- feat(design-system): make RecordsTable, DataGrid and Table usable
+- feat(design-system): give carousel, resizable and onboarding metas
+- feat(design-system): give code, stat, steps and timeline modules metas
+- feat(design-system): give the calendar pickers metas, labels and locales
+- feat(design-system): turn data-range-picker into a date-range-picker
+
+### Fixes and maintenance
+
+- fix(design-system): keep a toast.promise result, stack on hover only
+- fix(journeys): judge reduced motion by the frames that moved
+- fix(github): merge a stack's bottom PR with no manual unstack
+
 ## 2.37.1 (2026-12-09)
 
 ### Fixes and maintenance
