@@ -1,4 +1,4 @@
-import { palette } from '@repo/design-system/ui/cartesian-variants';
+import { scale } from '@repo/design-system/ui/chart-palette';
 import { gaugeGeometry } from '@repo/design-system/ui/gauge-chart';
 import type { GaugeOptions } from '@repo/design-system/ui/gauge-options';
 import { enterNotch, notchHidden } from '@repo/design-system/ui/web/internal/gauge-enter';
@@ -28,14 +28,14 @@ function notchSvg<M>(h: Html.H<M>, scene: Scene, options: GaugeOptions) {
           h.linearGradient
             .attrs({ id: gradientId, x1: '0%', x2: '100%', y1: '0%', y2: '0%' })
             .children(
-              h.stop.attrs({ offset: '0%', 'stop-color': palette[0] }),
-              h.stop.attrs({ offset: '100%', 'stop-color': palette[4] }),
+              h.stop.attrs({ offset: '0%', 'stop-color': scale[2] }),
+              h.stop.attrs({ offset: '100%', 'stop-color': scale[0] }),
             ),
         ),
       scene.notches.map((n) => {
         let fill = 'var(--line)';
         if (scene.linear) {
-          fill = scene.themeGradient ? palette[0] : 'var(--press)';
+          fill = scene.themeGradient ? scale[2] : 'var(--press)';
         }
         return h.path
           .key(`background-${n.index}`)

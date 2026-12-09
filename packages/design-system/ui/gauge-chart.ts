@@ -1,4 +1,4 @@
-import { palette } from '@repo/design-system/ui/cartesian-variants';
+import { scale } from '@repo/design-system/ui/chart-palette';
 import { gaugeCenterBox } from '@repo/design-system/ui/gauge-layout';
 import { createNotchPath } from '@repo/design-system/ui/gauge-notch';
 import type { GaugeOptions } from '@repo/design-system/ui/gauge-options';
@@ -159,7 +159,7 @@ export function gaugeGeometry(options: GaugeOptions) {
   const notches = slots.map((slot) => {
     const t = slot.index / Math.max(1, slots.length - 1);
     const color =
-      options.activeFill ?? (options.useGradient && active ? formatHex(active(t)) : palette[0]);
+      options.activeFill ?? (options.useGradient && active ? formatHex(active(t)) : scale[2]);
     const background =
       options.inactiveFill ??
       (options.useGradient && inactive ? formatHex(inactive(t)) : undefined);

@@ -1,4 +1,3 @@
-import type { LineName, AreaName } from '@repo/design-system/ui/classic-chart-names';
 import type { PieChartName } from '@repo/design-system/ui/pie-chart';
 import type { PieGeometryOptions } from '@repo/design-system/ui/pie-geometry';
 import type {
@@ -19,10 +18,6 @@ export type RadarChartOptions = GeometryRadarChartOptions & {
 export type RadialChartOptions = GeometryRadialChartOptions & {
   readonly name: RadialChartName;
 };
-
-export type LineChartOptions = { readonly name: LineName };
-
-export type AreaChartOptions = { readonly name: AreaName };
 
 /**
  * What a donut hole says: a value and a label, stacked as in the source's two center layouts.

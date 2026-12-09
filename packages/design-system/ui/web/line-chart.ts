@@ -1,7 +1,14 @@
-import type { LineChartOptions } from '@repo/design-system/ui/chart-options';
-import { CartesianChart } from '@repo/design-system/ui/web/internal/cartesian-chart';
+import type { LineChartOptions } from '@repo/design-system/ui/cartesian-chart-options';
+import { lineChartProps } from '@repo/design-system/ui/cartesian-traces';
+import { prefersReducedMotion } from '@repo/design-system/ui/web/internal/chart-observe';
+import { traceChart } from '@repo/design-system/ui/web/internal/trace-chart';
 import type { Html } from 'effect/ui/html';
 
-export function LineChart<M>(h: Html.H<M>, { name }: LineChartOptions) {
-  return CartesianChart(h, name);
+/**
+ * One or more series as lines across categories, with optional point marks
+ * and labels. The caller owns the data, the hover, the chosen series and the
+ * period; the chart draws its loading, error and empty states.
+ */
+export function LineChart<M>(h: Html.H<M>, options: LineChartOptions<M>) {
+  return traceChart(h, options, lineChartProps(options, prefersReducedMotion()), 'Line chart');
 }
