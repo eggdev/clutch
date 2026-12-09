@@ -56,6 +56,8 @@ A remote rule reads the repository settings on GitHub. Doctor checks it only wit
 | [Nested / scoped agent rules](./nested-agent-rules.md)                                       | Agent context     | core  |
 | [Agent skills directory](./skills-dir.md)                                                    | Agent context     | core  |
 | [Factory as code (agents, runners and models in a checked tree)](./factory-as-code.md)       | Agent context     | extra |
+| [UX thesis (reference product, screens, honest states, copy)](./ux-thesis.md)                | Agent context     | core  |
+| [Product bar principle (done means each state designed)](./product-bar.md)                   | Agent context     | core  |
 | [Git hooks (pre-commit / lefthook / husky / prek)](./git-hooks.md)                           | Verification      | core  |
 | [Single canonical check command](./canonical-check.md)                                       | Verification      | core  |
 | [One-command local setup](./dev-bootstrap.md)                                                | Verification      | core  |
@@ -64,10 +66,13 @@ A remote rule reads the repository settings on GitHub. Doctor checks it only wit
 | [Changed-files / affected-scope check](./changed-scope-check.md)                             | Verification      | core  |
 | [Flaky-test quarantine / registry](./flaky-quarantine.md)                                    | Verification      | core  |
 | [Accessibility checks in journeys (axe)](./a11y-checks.md)                                   | Verification      | extra |
+| [Verification gate on PR open, enforced](./verification-enforced.md)                         | Verification      | core  |
 | [In-repo custom lint plugin / rules](./custom-lint-plugin.md)                                | Lint & guardrails | extra |
 | [Lint-suppression discipline (reason required / no-disable)](./suppression-discipline.md)    | Lint & guardrails | core  |
 | [Ratchets / shrink-only baselines](./ratchets.md)                                            | Lint & guardrails | core  |
 | [File-size / blob-size caps](./file-size-caps.md)                                            | Lint & guardrails | core  |
+| [Blocking check for filler and internal words in UI copy](./copy-check.md)                   | Lint & guardrails | core  |
+| [Component metadata and a blocking design-system validator](./design-metadata.md)            | Lint & guardrails | core  |
 | [CODEOWNERS / ownership registry](./codeowners.md)                                           | Review & merge    | core  |
 | [PR template](./pr-template.md)                                                              | Review & merge    | core  |
 | [AI review bot configured in repo](./ai-review-bot.md)                                       | Review & merge    | core  |
@@ -76,6 +81,8 @@ A remote rule reads the repository settings on GitHub. Doctor checks it only wit
 | [PR size limits / size labels](./pr-size-limits.md)                                          | Review & merge    | core  |
 | [Merge queue / merge trains](./merge-queue.md)                                               | Review & merge    | core  |
 | [Risk-tiered / scoped auto-merge or auto-approve](./risk-tier-automerge.md)                  | Review & merge    | core  |
+| [Screens of each visible change on the PR (screens gate)](./screens-evidence.md)             | Review & merge    | core  |
+| [Direction before code (proposals gate)](./proposals-gate.md)                                | Review & merge    | core  |
 | [Protected default branch (PR-only, required checks)](./protected-main.md)                   | Trust             | core  |
 | [Secret scanning](./secret-scanning.md)                                                      | Trust             | core  |
 | [CodeQL / SAST](./codeql-sast.md)                                                            | Trust             | core  |

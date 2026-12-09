@@ -40,7 +40,7 @@ meets the product bar.
 | --------------------------------------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [Mobile first](./mobile-first.md)                   | Adding a screen, a component, a breakpoint or a fixed width                | `repo-layout/no-viewport-reads` (only a window width read outside the app shell)                                                                                          |
 | [Tokens for every visual value](./design-tokens.md) | Adding a color, a size, a radius, a shadow, a font or a theme              | `repo-classes/no-arbitrary-values`, `repo-classes/no-dark-variant`, `repo-classes/speed-tokens-only`, `declaration-property-value-disallowed-list`, `check-design-tokens` |
-| [Hold the product bar](./product-bar.md)            | Adding or changing anything a user sees or reads, or writing a design rule | `check-structure` (only that AGENTS.md leads with the product, the UX thesis keeps its sections and this page stays indexed)                                              |
+| [Hold the product bar](./product-bar.md)            | Adding or changing anything a user sees or reads, or writing a design rule | `check-structure` (only the guidance shape), `check-copy`, `tools/github/proposals-gate.ts` and `tools/github/screens-gate.ts` (in pr merge)                              |
 
 ## Everything else
 
