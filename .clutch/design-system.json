@@ -4908,6 +4908,12 @@
     "packages/design-system/ui/block-kpi-drilldown": [
       { "component": "BlockKpiDrilldown", "instead": [] }
     ],
+    "packages/design-system/ui/block-line-replay": [
+      {
+        "component": "BlockLineReplay",
+        "instead": ["A line chart, or a KPI drilldown for a series against the period before."]
+      }
+    ],
     "packages/design-system/ui/block-metrics-dashboard": [
       { "component": "BlockMetricsDashboard", "instead": [] }
     ],
