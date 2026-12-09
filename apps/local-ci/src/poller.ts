@@ -1,5 +1,5 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { rm } from 'node:fs/promises';
+import { rename, rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 
@@ -9,7 +9,7 @@ import { api } from '@/github';
 import type { Outcome, Pull, Target } from '@/plan';
 import { distrust, pullTarget, pushTarget } from '@/plan';
 import type { TestRequest } from '@/requests';
-import { isAncestor, readTestRequests } from '@/requests';
+import { acceptedSuffix, isAncestor, readTestRequests } from '@/requests';
 import { runReview } from '@/review';
 import { fetchMirror, runJob } from '@/sandbox';
 import type { Seen } from '@/store';
@@ -53,9 +53,7 @@ export function createPoller(stateDir = paths.state, overrides: Partial<typeof r
   /** Test requests that passed their checks, by file name. Each file stays until its run ends. */
   const accepted = new Map<string, TestRequest>();
 
-  function busy(execution: string) {
-    return [...running].some((job) => job.startsWith(`${execution}/`));
-  }
+  const busy = (execution: string) => [...running].some((job) => job.startsWith(`${execution}/`));
 
   /** Waits for one of the `max_jobs` slots and gives its number. */
   function slot(first: boolean) {
@@ -142,24 +140,27 @@ export function createPoller(stateDir = paths.state, overrides: Partial<typeof r
     running.delete(`${execution}/${job}`);
   }
 
+  /** Forgets the results of `jobs` (all when null) at `sha`; a running job keeps going. */
+  function forgetResults(sha: string, jobs: ReadonlyArray<string> | null) {
+    const keep = ([job]: [string, unknown]) =>
+      (jobs !== null && !jobs.includes(job)) ||
+      [...running].some((each) => each.endsWith(`@${sha}/${job}`));
+    for (const record of [...seen.values()].filter((each) => each.sha === sha)) {
+      record.done = Object.fromEntries(Object.entries(record.done).filter(keep));
+      record.pending = Object.fromEntries(Object.entries(record.pending ?? {}).filter(keep));
+      record.skippedDrafts = Object.fromEntries(
+        Object.entries(record.skippedDrafts ?? {}).filter(keep),
+      );
+    }
+  }
+
   /** `local-ci rerun` leaves one file for each request. The service forgets those results. */
   async function takeReruns() {
     for (const name of existsSync(reruns) ? readdirSync(reruns) : []) {
       const [key = '', job] = readFileSync(path.join(reruns, name), 'utf-8').trim().split(' ');
       const record = seen.get(key);
       if (record) {
-        const kept = Object.entries(record.done).filter(([done]) => job && job !== done);
-        for (const other of seen.values()) {
-          if (other.sha === record.sha) {
-            other.done = Object.fromEntries(kept);
-            other.pending = Object.fromEntries(
-              Object.entries(other.pending ?? {}).filter(([done]) => job && job !== done),
-            );
-            other.skippedDrafts = Object.fromEntries(
-              Object.entries(other.skippedDrafts ?? {}).filter(([done]) => job && job !== done),
-            );
-          }
-        }
+        forgetResults(record.sha, job ? [job] : null);
       }
       await rm(path.join(reruns, name));
     }
@@ -266,7 +267,16 @@ export function createPoller(stateDir = paths.state, overrides: Partial<typeof r
         await rm(path.join(tests, request.file), { force: true });
         continue;
       }
-      accepted.set(request.file, request);
+      // A new request runs its jobs again where a result exists (a flake rerun);
+      // `acceptedSuffix` then lets a restart resume it without a repeat.
+      let accept = request;
+      if (!request.file.endsWith(acceptedSuffix)) {
+        forgetResults(request.sha, request.jobs);
+        const file = `${request.file}${acceptedSuffix}`;
+        await rename(path.join(tests, request.file), path.join(tests, file));
+        accept = { ...request, file };
+      }
+      accepted.set(accept.file, accept);
       console.log(`${repo} ${request.sha}: test request queued for ${request.jobs.join(', ')}`);
     }
     return [...accepted.values()]

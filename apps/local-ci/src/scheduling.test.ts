@@ -263,6 +263,36 @@ test('a test request runs every main check when it names none, and survives a re
   }
 });
 
+test('a test request runs a job again at a commit that already has its result, such as a red main head', async () => {
+  const h = harness([], ['validate', 'journeys']);
+  try {
+    const ci = h.start();
+    await ci.tick();
+    await h.until(1);
+    h.runs[0]?.release();
+    await h.until(2);
+    h.runs[1]?.release('failure');
+    await ci.idle();
+    await ci.tick();
+    expect(h.finals()).toEqual(['a validate success', 'a journeys failure']);
+    await writeTestRequest(h.dir, 'eggdev/clutch', at('a'), ['journeys']);
+    await ci.tick();
+    await h.until(3);
+    expect(h.jobs()).toEqual(['a validate', 'a journeys', 'a journeys']);
+    h.runs[2]?.release();
+    await ci.idle();
+    await ci.tick();
+    expect(h.finals()).toEqual(['a validate success', 'a journeys failure', 'a journeys success']);
+    expect(h.logs).toContain(`eggdev/clutch ${at('a')}: test request finished journeys`);
+    // The finished request is gone, and a later poll runs nothing more.
+    await ci.tick();
+    expect(h.runs).toHaveLength(3);
+    expect(readdirSync(path.join(h.dir, 'test'))).toEqual([]);
+  } finally {
+    h.close();
+  }
+});
+
 test('a test request outside the default branch history, main checks or config is refused', async () => {
   const h = harness(['validate'], ['validate']);
   const side = at('9');

@@ -96,12 +96,13 @@ request in `~/.local/state/local-ci/test/`. At its next poll, the service
 refuses the request when the repository has no `main.checks`, a named job is not
 in them, or the commit is not in the default branch's history. Otherwise it runs
 the named jobs, or every main check, with `act push` at that commit, and posts
-their statuses on that commit with the same contexts as main runs. A job that
-has a result at a commit the service still tracks, such as the current main
-head, does not run again; `rerun <owner>/<repo>#main [job]` forces that. Test jobs
+their statuses on that commit with the same contexts as main runs. A request
+runs its jobs again even when they have a result at that commit, such as a red
+main head, so it can tell a flaky failure from a real one. Test jobs
 take normal slots, queue ahead of every other waiting job, and do not count as
 the repository's main run. The request file stays until its jobs end, so a
-restart picks it up again without repeating finished jobs. The log says
+restart picks it up again without repeating finished jobs. An accepted request
+file ends in `.accepted`. The log says
 `test request queued`, `refused`, `started` and `finished`.
 
 ## Add a repository

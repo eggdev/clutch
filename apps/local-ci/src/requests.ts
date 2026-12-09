@@ -8,6 +8,9 @@ import { paths } from '@/config';
 const commitId = /^[0-9a-f]{40}$/u;
 const jobName = /^[\w.-]+$/u;
 
+/** The suffix of a request file that the service has accepted and reset its results for. */
+export const acceptedSuffix = '.accepted';
+
 /** One `local-ci test` request: run `jobs` (or every main check) at `sha` as a push. */
 export type TestRequest = { file: string; repo: string; sha: string; jobs: Array<string> };
 
