@@ -79,3 +79,18 @@ test('native text-area shows the error, keeps return for new lines and sends fro
     }).pipe(Effect.scoped, provide),
   );
 });
+
+test('native text-area mono draws code in the mono face with no autocorrect', async () => {
+  await Effect.runPromise(
+    Effect.gen(function* () {
+      const play = yield* Play.make(Root, {});
+      yield* TestHost.settle;
+      const env = Locator.get(play.root.container, box(textAreaSampleCopy.envLabel)).props;
+      const note = Locator.get(play.root.container, box(textAreaSampleCopy.noteLabel)).props;
+      expect(env?.['fontFamily']).toBe('Geist Mono');
+      expect(note?.['fontFamily']).not.toBe('Geist Mono');
+      expect(env?.['autoCorrect']).toBe(false);
+      expect(env?.['autoCapitalize']).toBe('none');
+    }).pipe(Effect.scoped, provide),
+  );
+});

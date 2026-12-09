@@ -190,7 +190,7 @@ const KanbanDemo = Html.component({
               h.span.class(stylex.props(layout.taskTitle).className).children(task.title),
               h.span.class(stylex.props(layout.taskTag).className).children(task.tag),
             ),
-        onColumnsChange: (next) =>
+        onMove: (_move, next) =>
           KanbanDemoMessage.ColumnsChanged({
             columns: next.map((col) => ({
               id: col.id,
