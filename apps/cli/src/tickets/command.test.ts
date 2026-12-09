@@ -6,6 +6,13 @@ import { defined } from '@/testing/defined';
 import { gitRepo } from '@/testing/git-repo';
 import { storeFile } from '@/tickets/store';
 
+/**
+ * The tests that start the CLI in several processes. On a loaded 4-core
+ * runner, such as a GitHub-hosted one during a full validate, one passes bun's
+ * 5 s default.
+ */
+const spawnBudget = 30_000;
+
 const main = path.join(import.meta.dir, '..', 'main.ts');
 
 const config = (prefix: string) =>
@@ -38,25 +45,29 @@ async function clutch(cwd: string, ...args: Array<string>) {
 
 const tickets = (cwd: string, ...args: Array<string>) => clutch(cwd, 'tickets', ...args);
 
-test('a ticket added in one worktree shows in another worktree of the project, with no commit', async () => {
-  await using repo = await gitRepo({ 'clutch.yaml': config('SH') });
-  const other = path.join(repo.parent, 'other');
-  await gitOrThrow(repo.root, 'worktree', 'add', '--quiet', '-b', 'other', other);
+test(
+  'a ticket added in one worktree shows in another worktree of the project, with no commit',
+  async () => {
+    await using repo = await gitRepo({ 'clutch.yaml': config('SH') });
+    const other = path.join(repo.parent, 'other');
+    await gitOrThrow(repo.root, 'worktree', 'add', '--quiet', '-b', 'other', other);
 
-  const added = await tickets(repo.root, 'add', 'Fix the login', '--description', 'It breaks.');
-  expect(added).toMatchObject({
-    code: 0,
-    json: { schemaVersion: 1, ticket: { id: 'SH-1000' } },
-  });
-  const shown = await tickets(other, 'show', 'SH-1000');
-  expect(shown).toMatchObject({
-    code: 0,
-    json: { ticket: { title: 'Fix the login' } },
-  });
-  expect(shown.json.ticket.phases).toMatchObject([{ phase: 'triage', status: 'ready' }]);
-  expect(await storeFile(other)).toBe(path.join(repo.root, '.git', 'clutch', 'tickets.sqlite'));
-  expect(await gitOrThrow(repo.root, 'status', '--porcelain')).toBe('');
-});
+    const added = await tickets(repo.root, 'add', 'Fix the login', '--description', 'It breaks.');
+    expect(added).toMatchObject({
+      code: 0,
+      json: { schemaVersion: 1, ticket: { id: 'SH-1000' } },
+    });
+    const shown = await tickets(other, 'show', 'SH-1000');
+    expect(shown).toMatchObject({
+      code: 0,
+      json: { ticket: { title: 'Fix the login' } },
+    });
+    expect(shown.json.ticket.phases).toMatchObject([{ phase: 'triage', status: 'ready' }]);
+    expect(await storeFile(other)).toBe(path.join(repo.root, '.git', 'clutch', 'tickets.sqlite'));
+    expect(await gitOrThrow(repo.root, 'status', '--porcelain')).toBe('');
+  },
+  spawnBudget,
+);
 
 test('when 20 processes claim one phase at once, 1 exits 0 and 19 exit 1', async () => {
   await using repo = await gitRepo({ 'clutch.yaml': config('SH') });
@@ -80,83 +91,95 @@ test('when 20 processes claim one phase at once, 1 exits 0 and 19 exit 1', async
   );
 }, 60_000);
 
-test('route exits 1 and names each missing requirement, then exits 0 once they are set', async () => {
-  await using repo = await gitRepo({ 'clutch.yaml': config('SH') });
-  await tickets(repo.root, 'add', 'Fix', '--description', 'x', '--hold');
-  const route = ['route', 'SH-1000', '--phases', 'build,review,deploy', '--reason', 'Clear bug.'];
-  const refused = await tickets(repo.root, ...route);
-  expect(refused).toMatchObject({
-    code: 1,
-    json: { schemaVersion: 1, status: 'error' },
-  });
-  expect(refused.json.missing).toEqual([
-    'now',
-    'expected',
-    'location',
-    'acceptance (at least one check)',
-    'major: no',
-  ]);
-  const edit = [
-    '--now',
-    'a',
-    '--expected',
-    'b',
-    '--location',
-    'c',
-    '--acceptance',
-    'd',
-    '--major',
-    'no',
-  ];
-  expect(await tickets(repo.root, 'edit', 'SH-1000', ...edit)).toMatchObject({
-    code: 0,
-  });
-  expect(await tickets(repo.root, ...route)).toMatchObject({ code: 0 });
-  const inbox = await tickets(repo.root, 'list', '--inbox');
-  expect(inbox.json.tickets).toEqual([]);
+test(
+  'route exits 1 and names each missing requirement, then exits 0 once they are set',
+  async () => {
+    await using repo = await gitRepo({ 'clutch.yaml': config('SH') });
+    await tickets(repo.root, 'add', 'Fix', '--description', 'x', '--hold');
+    const route = ['route', 'SH-1000', '--phases', 'build,review,deploy', '--reason', 'Clear bug.'];
+    const refused = await tickets(repo.root, ...route);
+    expect(refused).toMatchObject({
+      code: 1,
+      json: { schemaVersion: 1, status: 'error' },
+    });
+    expect(refused.json.missing).toEqual([
+      'now',
+      'expected',
+      'location',
+      'acceptance (at least one check)',
+      'major: no',
+    ]);
+    const edit = [
+      '--now',
+      'a',
+      '--expected',
+      'b',
+      '--location',
+      'c',
+      '--acceptance',
+      'd',
+      '--major',
+      'no',
+    ];
+    expect(await tickets(repo.root, 'edit', 'SH-1000', ...edit)).toMatchObject({
+      code: 0,
+    });
+    expect(await tickets(repo.root, ...route)).toMatchObject({ code: 0 });
+    const inbox = await tickets(repo.root, 'list', '--inbox');
+    expect(inbox.json.tickets).toEqual([]);
 
-  // The hold kept triage not_ready. Release, then finish each phase up to build.
-  const released = await tickets(repo.root, 'release', 'SH-1000');
-  expect(defined(released.json.ticket.phases[0]).status).toBe('ready');
-  await tickets(repo.root, 'phase', 'SH-1000', 'triage', 'done');
-  const ready = await tickets(repo.root, 'ready');
-  expect(ready.json.phases).toMatchObject([{ phase: 'build' }]);
-  const done = await tickets(repo.root, 'phase', 'SH-1000', 'build', 'done');
-  expect(done.json.ticket.phases.map((row: { status: string }) => row.status)).toEqual([
-    'done',
-    'done',
-    'ready',
-    'not_ready',
-  ]);
-  expect(done.json.event).toMatchObject({
-    type: 'Phase',
-    updatedFrom: { status: 'ready' },
-  });
-});
+    // The hold kept triage not_ready. Release, then finish each phase up to build.
+    const released = await tickets(repo.root, 'release', 'SH-1000');
+    expect(defined(released.json.ticket.phases[0]).status).toBe('ready');
+    await tickets(repo.root, 'phase', 'SH-1000', 'triage', 'done');
+    const ready = await tickets(repo.root, 'ready');
+    expect(ready.json.phases).toMatchObject([{ phase: 'build' }]);
+    const done = await tickets(repo.root, 'phase', 'SH-1000', 'build', 'done');
+    expect(done.json.ticket.phases.map((row: { status: string }) => row.status)).toEqual([
+      'done',
+      'done',
+      'ready',
+      'not_ready',
+    ]);
+    expect(done.json.event).toMatchObject({
+      type: 'Phase',
+      updatedFrom: { status: 'ready' },
+    });
+  },
+  spawnBudget,
+);
 
-test('two projects have two store files, and neither reads the tickets of the other', async () => {
-  await using shop = await gitRepo({ 'clutch.yaml': config('SH') });
-  await using blog = await gitRepo({ 'clutch.yaml': config('BL') });
-  await tickets(shop.root, 'add', 'Shop work', '--description', 'x');
-  expect(await storeFile(shop.root)).not.toBe(await storeFile(blog.root));
-  expect(await tickets(blog.root, 'show', 'SH-1000')).toMatchObject({
-    code: 1,
-    json: { message: 'No ticket SH-1000.' },
-  });
-  const list = await tickets(blog.root, 'list');
-  expect(list.json.tickets).toEqual([]);
-  const blogTicket = await tickets(blog.root, 'add', 'Blog work', '--description', 'y');
-  expect(blogTicket.json.ticket.id).toBe('BL-1000');
-});
+test(
+  'two projects have two store files, and neither reads the tickets of the other',
+  async () => {
+    await using shop = await gitRepo({ 'clutch.yaml': config('SH') });
+    await using blog = await gitRepo({ 'clutch.yaml': config('BL') });
+    await tickets(shop.root, 'add', 'Shop work', '--description', 'x');
+    expect(await storeFile(shop.root)).not.toBe(await storeFile(blog.root));
+    expect(await tickets(blog.root, 'show', 'SH-1000')).toMatchObject({
+      code: 1,
+      json: { message: 'No ticket SH-1000.' },
+    });
+    const list = await tickets(blog.root, 'list');
+    expect(list.json.tickets).toEqual([]);
+    const blogTicket = await tickets(blog.root, 'add', 'Blog work', '--description', 'y');
+    expect(blogTicket.json.ticket.id).toBe('BL-1000');
+  },
+  spawnBudget,
+);
 
-test('clutch issues prints the same output after ticket writes', async () => {
-  await using repo = await gitRepo({
-    'clutch.yaml': config('CL'),
-    '.clutch/issues/CL-001.md':
-      "---\nid: CL-001\ntitle: 'One'\nphase: P0\nstatus: todo\ndepends_on: []\npr: ''\nowner: agent\n---\n\n# CL-001: One\n",
-  });
-  const before = await clutch(repo.root, 'issues', '--json');
-  await tickets(repo.root, 'add', 'A ticket', '--description', 'x');
-  expect(await clutch(repo.root, 'issues', '--json')).toEqual(before);
-  expect(before.json.issues).toHaveLength(1);
-});
+test(
+  'clutch issues prints the same output after ticket writes',
+  async () => {
+    await using repo = await gitRepo({
+      'clutch.yaml': config('CL'),
+      '.clutch/issues/CL-001.md':
+        "---\nid: CL-001\ntitle: 'One'\nphase: P0\nstatus: todo\ndepends_on: []\npr: ''\nowner: agent\n---\n\n# CL-001: One\n",
+    });
+    const before = await clutch(repo.root, 'issues', '--json');
+    await tickets(repo.root, 'add', 'A ticket', '--description', 'x');
+    expect(await clutch(repo.root, 'issues', '--json')).toEqual(before);
+    expect(before.json.issues).toHaveLength(1);
+  },
+  spawnBudget,
+);
