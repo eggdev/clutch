@@ -206,7 +206,12 @@
     "@repo/design-system/ui/native/block-account-health": {
       "module": "packages/design-system/ui/block-account-health",
       "host": "native",
-      "components": { "BlockAccountHealth": [] }
+      "components": {
+        "BlockAccountHealth": [
+          { "prop": "writing", "values": [] },
+          { "prop": "taskAdded", "values": [] }
+        ]
+      }
     },
     "@repo/design-system/ui/native/block-activity-feed": {
       "module": "packages/design-system/ui/block-activity-feed",
@@ -2637,7 +2642,12 @@
     "@repo/design-system/ui/web/block-account-health": {
       "module": "packages/design-system/ui/block-account-health",
       "host": "web",
-      "components": { "BlockAccountHealth": [] }
+      "components": {
+        "BlockAccountHealth": [
+          { "prop": "writing", "values": [] },
+          { "prop": "taskAdded", "values": [] }
+        ]
+      }
     },
     "@repo/design-system/ui/web/block-activity-feed": {
       "module": "packages/design-system/ui/block-activity-feed",
@@ -4852,6 +4862,12 @@
     }
   },
   "metas": {
+    "packages/design-system/ui/block-account-health": [
+      {
+        "component": "BlockAccountHealth",
+        "instead": ["A table of accounts with a score column and a status badge."]
+      }
+    ],
     "packages/design-system/ui/block-budget-variance": [
       { "component": "BlockBudgetVariance", "instead": [] }
     ],

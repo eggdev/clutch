@@ -213,9 +213,6 @@
       "repo-components/design-system-only": { "h.h1": 1, "h.li": 1, "h.p": 2, "h.ul": 1 }
     },
     "packages/application/ui/web.ts": { "repo-components/design-system-only": { "h.p": 1 } },
-    "packages/design-system/ui/block-account-health-data.ts": {
-      "repo-components/no-fixtures": { "'@repo/design-system/fixtures/random'": 1 }
-    },
     "packages/design-system/ui/block-activity-terrain-data.ts": {
       "repo-components/no-fixtures": { "'@repo/design-system/fixtures/random'": 1 }
     },
@@ -333,9 +330,6 @@
     },
     "packages/design-system/ui/web/bar-chart.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/bar-chart.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/block-account-health.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/block-account-health.meta.ts": 1 }
     },
     "packages/design-system/ui/web/block-activity-feed.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/block-activity-feed.meta.ts": 1 }
@@ -955,9 +949,6 @@
         "aicssStreamingTextWeb.caret.animationDuration `1s`": 1,
         "aicssStreamingTextWeb.caret.height `1.05em`": 1
       }
-    },
-    "packages/design-system/ui/web/internal/block-account-health.stylex.ts": {
-      "design-system/stylex-tokens": { "blockAccountHealthWeb.sparkLine.strokeOpacity `0.75`": 1 }
     },
     "packages/design-system/ui/web/internal/block-activity-feed.stylex.ts": {
       "design-system/stylex-tokens": {

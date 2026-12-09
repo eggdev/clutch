@@ -1,96 +1,173 @@
-import { SUMMARIES } from '@repo/design-system/ui/block-account-health-data';
-import type { Period } from '@repo/design-system/ui/block-account-health-data';
-import { Effect, Schema, Stream } from 'effect';
-import { Component, Subscription, UiSchema } from 'effect/ui';
-
-/** How long a new summary takes to write. */
-export const WRITE_MS = 1100;
+import { band, elapsedPercent } from '@repo/design-system/ui/block-account-health-data';
+import { accountHealthLabels } from '@repo/design-system/ui/block-account-health-options';
+import type { BlockAccountHealthOptions } from '@repo/design-system/ui/block-account-health-options';
+import {
+  blockStatusProps,
+  fill,
+  percent,
+  statusProps,
+  withLabels,
+} from '@repo/design-system/ui/block-analytics';
+import { Schema } from 'effect';
+import { Component, UiSchema } from 'effect/ui';
 
 export const BlockAccountHealthMessage = UiSchema.TaggedEnum({
   ChangedPeriod: { value: Schema.String },
   Rewrite: {},
-  Rewritten: { run: Schema.Number },
   AddedTask: {},
+  Retried: {},
 });
+
+const BlockAccountHealthEvents = UiSchema.TaggedEnum({
+  PeriodChanged: { period: Schema.String },
+  RewriteAsked: {},
+  TaskAdded: {},
+  RetryAsked: {},
+});
+
+const IconSchema = Schema.Array(
+  Schema.Tuple([
+    Schema.String,
+    Schema.Record(Schema.String, Schema.Union([Schema.String, Schema.Number, Schema.Undefined])),
+  ]),
+);
 
 export const blockAccountHealthSpec = {
   name: 'DesignSystemBlockAccountHealth',
-  props: Schema.Struct({ className: Schema.optional(Schema.String) }),
-  model: Schema.Struct({
-    period: Schema.String,
-    summary: Schema.Number,
+  props: Schema.Struct({
+    className: Schema.optional(Schema.String),
+    title: Schema.String,
+    subtitle: Schema.String,
+    score: Schema.Number,
+    scoreChange: Schema.Number,
+    renewal: Schema.Struct({
+      date: Schema.String,
+      daysLeft: Schema.Number,
+      termDays: Schema.Number,
+    }),
+    signals: Schema.Array(
+      Schema.Struct({
+        id: Schema.String,
+        label: Schema.String,
+        icon: IconSchema,
+        value: Schema.String,
+        status: Schema.Literals(['good', 'watch', 'risk']),
+        change: Schema.Number,
+        trend: Schema.Array(Schema.Number),
+      }),
+    ),
+    periods: Schema.Array(Schema.Struct({ value: Schema.String, label: Schema.String })),
+    period: Schema.optional(Schema.String),
+    defaultPeriod: Schema.String,
+    summary: Schema.String,
     writing: Schema.Boolean,
-    run: Schema.Number,
-    added: Schema.Boolean,
+    canRewrite: Schema.Boolean,
+    nextStep: Schema.String,
+    taskAdded: Schema.Boolean,
+    canAddTask: Schema.Boolean,
+    ...blockStatusProps,
   }),
+  model: Schema.Struct({ period: Schema.String }),
   message: BlockAccountHealthMessage,
+  events: BlockAccountHealthEvents,
 } as const;
 
+type Props = typeof blockAccountHealthSpec.props.Type;
 const definition = Component.define(blockAccountHealthSpec);
 const Message = BlockAccountHealthMessage;
-
-const state = {
-  init: definition.init(() => ({
-    period: '30',
-    summary: 0,
-    writing: false,
-    run: 0,
-    added: false,
-  })),
-  update: definition.update({
-    ChangedPeriod: ($, { value }) => $.evolve({ period: value === '90' ? '90' : '30' }),
-    Rewrite: ($) => ($.model.writing ? $.model : $.evolve({ writing: true, run: $.model.run + 1 })),
-    // A summary that finishes after a newer request began is dropped.
-    Rewritten: ($, { run }) =>
-      run === $.model.run
-        ? $.evolve({ writing: false, summary: ($.model.summary + 1) % SUMMARIES.length })
-        : $.model,
-    AddedTask: ($) => $.evolve({ added: true }),
-  }),
-  /** Writing takes a moment, then the next summary lands. */
-  subscriptions: definition.subscriptions(({ model }) => [
-    model.writing &&
-      Subscription.make('block-account-health-write', model.run, (run) =>
-        Stream.fromEffect(Effect.sleep(`${WRITE_MS} millis`)).pipe(
-          Stream.as(Message.Rewritten({ run })),
-        ),
-      ),
-  ]),
-};
-
 type Model = typeof blockAccountHealthSpec.model.Type;
 type Update = Component.Update<
   Model,
   typeof Message.Type,
-  never,
-  typeof blockAccountHealthSpec.props.Type
->;
-const blockAccountHealthStateRaw = {
-  init: state.init,
-  subscriptions: state.subscriptions,
-  update: ($: Update, message: typeof Message.Type) => state.update($, message),
-};
-
-/** What a view draws from the model: the period, the summary and whether one is being written. */
-export function blockAccountHealthView(model: Model) {
-  const period: Period = model.period === '90' ? '90' : '30';
-  return {
-    period,
-    summary: SUMMARIES[model.summary] ?? SUMMARIES[0] ?? '',
-    writing: model.writing,
-    added: model.added,
-  };
-}
-
-type BlockAccountHealthStateUpdate = Component.Update<
-  typeof blockAccountHealthSpec.model.Type,
-  typeof blockAccountHealthSpec.message.Type,
-  never,
-  typeof blockAccountHealthSpec.props.Type
+  typeof BlockAccountHealthEvents.Type,
+  Props
 >;
 
 export const blockAccountHealthState = {
-  ...blockAccountHealthStateRaw,
-  update: ($: BlockAccountHealthStateUpdate, message: typeof blockAccountHealthSpec.message.Type) =>
-    blockAccountHealthStateRaw.update($, message),
+  init: definition.init(($) => ({ period: $.props.defaultPeriod })),
+  update: ($: Update, message: typeof Message.Type) =>
+    Message.match(message, {
+      ChangedPeriod: ({ value }) =>
+        $.evolve({ period: value }).emit(BlockAccountHealthEvents.PeriodChanged({ period: value })),
+      Rewrite: () => ($.props.writing ? $.model : $.emit(BlockAccountHealthEvents.RewriteAsked())),
+      AddedTask: () => ($.props.taskAdded ? $.model : $.emit(BlockAccountHealthEvents.TaskAdded())),
+      Retried: () => $.emit(BlockAccountHealthEvents.RetryAsked()),
+    }),
 };
+
+/** What `BlockAccountHealth(h, options)` hands the component as props. */
+export const blockAccountHealthProps = <M>(options: BlockAccountHealthOptions<M>): Props => ({
+  ...(options.className === undefined ? {} : { className: options.className }),
+  title: options.title,
+  subtitle: options.subtitle ?? '',
+  score: options.score,
+  scoreChange: options.scoreChange,
+  renewal: options.renewal,
+  signals: options.signals,
+  periods: options.periods,
+  ...(options.period === undefined ? {} : { period: options.period }),
+  defaultPeriod: options.defaultPeriod ?? options.periods[0]?.value ?? '',
+  summary: options.summary,
+  writing: options.writing ?? false,
+  canRewrite: options.onRewrite !== undefined,
+  nextStep: options.nextStep,
+  taskAdded: options.taskAdded ?? false,
+  canAddTask: options.onAddTask !== undefined,
+  ...statusProps(options),
+});
+
+/** The options' callbacks, bound to the component's events. */
+export const blockAccountHealthEmit = <M>(options: BlockAccountHealthOptions<M>) => ({
+  PeriodChanged: ({ period }: { readonly period: string }) => options.onPeriodChange?.(period),
+  RewriteAsked: () => options.onRewrite?.(),
+  TaskAdded: () => options.onAddTask?.(),
+  RetryAsked: () => options.onRetry?.(),
+});
+
+/** `2026-12-12` as a local date. */
+const dayOf = (iso: string) => {
+  const [y = 1970, m = 1, d = 1] = iso.split('-').map(Number);
+  return new Date(y, m - 1, d);
+};
+
+/** What a view draws from the props and model: the period, the words and the figures. */
+export function blockAccountHealthView(props: Props, model: Model) {
+  const labels = withLabels(accountHealthLabels, props.labels);
+  const period = props.period ?? model.period;
+  const periodLabel = props.periods.find((p) => p.value === period)?.label ?? period;
+  const pct = percent(props.locale, 1);
+  const whole = percent(props.locale, 0);
+  const points = new Intl.NumberFormat(props.locale, { maximumFractionDigits: 0 });
+  const status = band(props.score);
+  const statusWord = { good: labels.good, watch: labels.watch, risk: labels.risk };
+  const elapsed = elapsedPercent(props.renewal.daysLeft, props.renewal.termDays);
+  const date = new Intl.DateTimeFormat(props.locale, { month: 'short', day: 'numeric' }).format(
+    dayOf(props.renewal.date),
+  );
+  const { scoreChange } = props;
+  let scoreTemplate = labels.scoreSame;
+  if (scoreChange < 0) {
+    scoreTemplate = labels.scoreDown;
+  } else if (scoreChange > 0) {
+    scoreTemplate = labels.scoreUp;
+  }
+  return {
+    labels,
+    period,
+    status,
+    statusWord,
+    elapsed,
+    score: points.format(props.score),
+    scoreSentence: fill(scoreTemplate, {
+      points: points.format(Math.abs(scoreChange)),
+      period: periodLabel,
+    }),
+    renews: fill(props.renewal.daysLeft === 1 ? labels.renewsOne : labels.renews, {
+      date,
+      days: points.format(props.renewal.daysLeft),
+    }),
+    termPassed: fill(labels.termPassed, { pct: whole(elapsed) }),
+    /** `12.6%`: a change without its sign, which the arrow carries. */
+    changeText: (change: number) => pct(Math.abs(change)),
+  };
+}
