@@ -1,3 +1,4 @@
+import { rng } from '@repo/design-system/fixtures/random';
 import {
   MARKET_BOOKS,
   MARKET_DAYS,
@@ -15,7 +16,6 @@ import {
   symbolIndex,
 } from '@repo/design-system/ui/block-market-terminal-data';
 import type { MarketRow } from '@repo/design-system/ui/block-market-terminal-data';
-import { rng } from '@repo/design-system/ui/block-random';
 import { Schema, Stream } from 'effect';
 import { Component, Subscription, UiSchema } from 'effect/ui';
 

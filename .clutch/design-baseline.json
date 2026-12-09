@@ -269,6 +269,51 @@
       }
     },
     "packages/application/ui/web.ts": { "repo-components/design-system-only": { "h.p": 1 } },
+    "packages/design-system/ui/block-account-health-data.ts": {
+      "repo-components/no-fixtures": { "'@repo/design-system/fixtures/random'": 1 }
+    },
+    "packages/design-system/ui/block-activity-terrain-data.ts": {
+      "repo-components/no-fixtures": { "'@repo/design-system/fixtures/random'": 1 }
+    },
+    "packages/design-system/ui/block-agent-gallery-data.ts": {
+      "repo-components/no-fixtures": { "'@repo/design-system/fixtures/agent-apps'": 1 }
+    },
+    "packages/design-system/ui/block-agent-gallery-state.ts": {
+      "repo-components/no-fixtures": { "'@repo/design-system/fixtures/agent-apps'": 1 }
+    },
+    "packages/design-system/ui/block-api-keys-data.ts": {
+      "repo-components/no-fixtures": { "'@repo/design-system/fixtures/random'": 1 }
+    },
+    "packages/design-system/ui/block-market-terminal-data.ts": {
+      "repo-components/no-fixtures": { "'@repo/design-system/fixtures/random'": 1 }
+    },
+    "packages/design-system/ui/block-market-terminal-state.ts": {
+      "repo-components/no-fixtures": { "'@repo/design-system/fixtures/random'": 1 }
+    },
+    "packages/design-system/ui/block-metric-explorer-data.ts": {
+      "repo-components/no-fixtures": { "'@repo/design-system/fixtures/random'": 1 }
+    },
+    "packages/design-system/ui/block-small-multiples-data.ts": {
+      "repo-components/no-fixtures": { "'@repo/design-system/fixtures/random'": 1 }
+    },
+    "packages/design-system/ui/block-uptime-status-data.ts": {
+      "repo-components/no-fixtures": { "'@repo/design-system/fixtures/random'": 1 }
+    },
+    "packages/design-system/ui/block-usage-forecast-data.ts": {
+      "repo-components/no-fixtures": { "'@repo/design-system/fixtures/random'": 1 }
+    },
+    "packages/design-system/ui/native/block-agent-builder.ts": {
+      "repo-components/no-fixtures": { "'@repo/design-system/fixtures/agent-apps'": 1 }
+    },
+    "packages/design-system/ui/native/block-agent-gallery.ts": {
+      "repo-components/no-fixtures": { "'@repo/design-system/fixtures/agent-apps'": 1 }
+    },
+    "packages/design-system/ui/native/block-agent-routines.ts": {
+      "repo-components/no-fixtures": { "'@repo/design-system/fixtures/agent-apps'": 1 }
+    },
+    "packages/design-system/ui/native/internal/block-agent-gallery-panels.ts": {
+      "repo-components/no-fixtures": { "'@repo/design-system/fixtures/agent-apps'": 1 }
+    },
     "packages/design-system/ui/native/theme.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/theme.meta.ts": 1 }
     },
@@ -369,10 +414,12 @@
       "design-system/missing-meta": { "packages/design-system/ui/block-agent-approvals.meta.ts": 1 }
     },
     "packages/design-system/ui/web/block-agent-builder.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/block-agent-builder.meta.ts": 1 }
+      "design-system/missing-meta": { "packages/design-system/ui/block-agent-builder.meta.ts": 1 },
+      "repo-components/no-fixtures": { "'@repo/design-system/fixtures/agent-apps'": 1 }
     },
     "packages/design-system/ui/web/block-agent-gallery.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/block-agent-gallery.meta.ts": 1 }
+      "design-system/missing-meta": { "packages/design-system/ui/block-agent-gallery.meta.ts": 1 },
+      "repo-components/no-fixtures": { "'@repo/design-system/fixtures/agent-apps'": 1 }
     },
     "packages/design-system/ui/web/block-agent-memory.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/block-agent-memory.meta.ts": 1 }
@@ -383,7 +430,8 @@
       }
     },
     "packages/design-system/ui/web/block-agent-routines.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/block-agent-routines.meta.ts": 1 }
+      "design-system/missing-meta": { "packages/design-system/ui/block-agent-routines.meta.ts": 1 },
+      "repo-components/no-fixtures": { "'@repo/design-system/fixtures/agent-apps'": 1 }
     },
     "packages/design-system/ui/web/block-agent-run.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/block-agent-run.meta.ts": 1 }
@@ -1053,6 +1101,9 @@
         "blockAgentBuilderWeb.title.letterSpacing `-0.01em`": 1,
         "blockAgentBuilderWeb.trackOff.backgroundColor `color-mix(in oklab, var(--fg-muted) 35%, transparent)`": 1
       }
+    },
+    "packages/design-system/ui/web/internal/block-agent-gallery-panels.ts": {
+      "repo-components/no-fixtures": { "'@repo/design-system/fixtures/agent-apps'": 1 }
     },
     "packages/design-system/ui/web/internal/block-agent-gallery.stylex.ts": {
       "design-system/stylex-tokens": {
