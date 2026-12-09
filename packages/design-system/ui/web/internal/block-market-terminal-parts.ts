@@ -1,11 +1,5 @@
-import {
-  MARKET_CORAL,
-  MARKET_GREEN,
-  MARKET_PURPLE,
-  fmtMarketMonthDay,
-  fmtMoney,
-} from '@repo/design-system/ui/block-market-terminal-data';
-import type { MarketBook, MarketRow } from '@repo/design-system/ui/block-market-terminal-data';
+import type { MarketFormats, MarketRow } from '@repo/design-system/ui/block-market-terminal-format';
+import type { MarketInstrument } from '@repo/design-system/ui/block-market-terminal-options';
 import { BlockMarketTerminalMessage as Message } from '@repo/design-system/ui/block-market-terminal-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
@@ -18,6 +12,9 @@ const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undef
   stylex.props(...styles).className;
 
 type H = Html.H<typeof Message.Type>;
+
+const UP = 'var(--success-fg)';
+const DOWN = 'var(--error-fg)';
 
 export function marketPillPicker(
   h: H,
@@ -70,9 +67,10 @@ export function renderCandlestickSvg(
     readonly ma10: boolean;
     readonly ma40: boolean;
     readonly shown: number;
+    readonly f: MarketFormats;
   },
 ) {
-  const { rows, priceMin, priceMax, priceTicks, ma10, ma40, shown } = args;
+  const { rows, priceMin, priceMax, priceTicks, ma10, ma40, shown, f } = args;
   const W = 600;
   const plotW = 540;
   const priceH = 190;
@@ -129,14 +127,14 @@ export function renderCandlestickSvg(
               fill: 'var(--fg-muted)',
               'font-size': '11',
             })
-            .children(String(t)),
+            .children(f.plain(t)),
         );
       }),
       ma40D
         ? h.path.key('ma40').attrs({
             d: ma40D,
             fill: 'none',
-            stroke: MARKET_PURPLE,
+            stroke: 'var(--data-2-fill)',
             'stroke-width': '1.5',
           })
         : '',
@@ -144,14 +142,14 @@ export function renderCandlestickSvg(
         ? h.path.key('ma10').attrs({
             d: ma10D,
             fill: 'none',
-            stroke: MARKET_GREEN,
+            stroke: 'var(--data-1-fill)',
             'stroke-width': '1.5',
           })
         : '',
       rows.map((r, i) => {
         const cx = (i + 0.5) * stepX;
         const up = r.close >= r.open;
-        const col = up ? MARKET_GREEN : MARKET_CORAL;
+        const col = up ? UP : DOWN;
         const top = yOf(Math.max(r.open, r.close));
         const bot = yOf(Math.min(r.open, r.close));
         const bodyH = Math.max(1.5, bot - top);
@@ -204,7 +202,7 @@ export function renderCandlestickSvg(
                 'font-size': '11',
                 'font-weight': '600',
               })
-              .children(lastRow.close.toFixed(2)),
+              .children(f.plain(lastRow.close)),
           )
         : '',
       labels.map((idx, k) => {
@@ -229,20 +227,16 @@ export function renderCandlestickSvg(
             fill: 'var(--fg-muted)',
             'font-size': '11',
           })
-          .children(fmtMarketMonthDay(row.date));
+          .children(f.monthDay(row.date));
       }),
     );
 }
 
-export function renderWatchlistRow(
-  h: H,
-  b: MarketBook,
-  price: number,
-  history: ReadonlyArray<number>,
-  selected: boolean,
-) {
-  const ch = ((price - b.prev) / b.prev) * 100;
-  const col = ch >= 0 ? MARKET_GREEN : MARKET_CORAL;
+export function renderWatchlistRow(h: H, b: MarketInstrument, selected: boolean, f: MarketFormats) {
+  const price = b.candles.at(-1)?.close ?? b.previousClose;
+  const history = b.recent;
+  const ch = b.previousClose === 0 ? 0 : ((price - b.previousClose) / b.previousClose) * 100;
+  const col = ch >= 0 ? UP : DOWN;
   const lo = Math.min(...history);
   const hi = Math.max(...history);
   const span = hi - lo || 1;
@@ -253,13 +247,13 @@ export function renderWatchlistRow(
     )
     .join(' ');
 
-  return h.li.key(b.spec.id).children(
+  return h.li.key(b.id).children(
     h.button
       .attr('type', 'button')
       .attr('aria-pressed', selected ? 'true' : 'false')
       .attr(
         'aria-label',
-        `${b.spec.id}, ${b.spec.short}, ${fmtMoney(price)}, ${ch >= 0 ? 'up' : 'down'} ${Math.abs(ch).toFixed(2)} percent`,
+        `${b.id}, ${b.name}, ${f.money(price)}, ${ch >= 0 ? 'up' : 'down'} ${f.pct(Math.abs(ch))}`,
       )
       .class(
         css(
@@ -270,13 +264,13 @@ export function renderWatchlistRow(
           selected && web.watchBtnOn,
         ),
       )
-      .on('click', Message.Selected({ symbol: b.spec.id }))
+      .on('click', Message.Selected({ symbol: b.id }))
       .children(
         h.span
           .class(css(web.watchLead))
           .children(
-            h.span.class(css(web.watchId)).children(b.spec.id),
-            h.span.class(css(web.watchShort, blockChromeWeb.truncate)).children(b.spec.short),
+            h.span.class(css(web.watchId)).children(b.id),
+            h.span.class(css(web.watchShort, blockChromeWeb.truncate)).children(b.name),
           ),
         h.svg
           .attrs({
@@ -298,14 +292,11 @@ export function renderWatchlistRow(
           ),
         h.span.class(css(web.watchRight)).children(
           h.span
-            .key(`pill-${b.spec.id}`)
+            .key(`pill-${b.id}`)
             .class(css(web.watchPill))
             .style({ background: `color-mix(in oklch, ${col} 12%, transparent)` })
-            .children(RollingNumber(h, { key: `w-${b.spec.id}`, text: fmtMoney(price) })),
-          h.span
-            .class(css(web.watchPct))
-            .style({ color: col })
-            .children(`${ch < 0 ? '-' : '+'}${Math.abs(ch).toFixed(2)}%`),
+            .children(RollingNumber(h, { key: `w-${b.id}`, text: f.money(price) })),
+          h.span.class(css(web.watchPct)).style({ color: col }).children(f.pct(ch)),
         ),
       ),
   );

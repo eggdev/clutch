@@ -1,26 +1,19 @@
-import { rng } from '@repo/design-system/fixtures/random';
+import { blockStatusProps, count, statusProps } from '@repo/design-system/ui/block-analytics';
 import {
-  MARKET_BOOKS,
-  MARKET_DAYS,
   MARKET_MIN_WINDOW,
   MARKET_RANGES,
-  MarketOrderSchema,
-  capWord,
   clamp,
-  fmtMoney,
+  dayOf,
   limitError,
   nicePriceTicks,
-  round2,
   sharesError,
-  startHistory,
-  symbolIndex,
-} from '@repo/design-system/ui/block-market-terminal-data';
-import type { MarketRow } from '@repo/design-system/ui/block-market-terminal-data';
-import { Schema, Stream } from 'effect';
-import { Component, Subscription, UiSchema } from 'effect/ui';
+} from '@repo/design-system/ui/block-market-terminal-format';
+import type { MarketRow } from '@repo/design-system/ui/block-market-terminal-format';
+import type { BlockMarketTerminalOptions } from '@repo/design-system/ui/block-market-terminal-options';
+import { Schema } from 'effect';
+import { Component, UiSchema } from 'effect/ui';
 
 export const BlockMarketTerminalMessage = UiSchema.TaggedEnum({
-  Ticked: {},
   Lived: { on: Schema.Boolean },
   Selected: { symbol: Schema.String },
   Ranged: { win: Schema.Number },
@@ -35,13 +28,64 @@ export const BlockMarketTerminalMessage = UiSchema.TaggedEnum({
   TypedLimit: { value: Schema.String },
   Placed: {},
   MeasuredChart: { width: Schema.Number },
+  Retried: {},
+});
+
+const BlockMarketTerminalEvents = UiSchema.TaggedEnum({
+  SymbolChanged: { symbol: Schema.String },
+  LiveChanged: { live: Schema.Boolean },
+  OrderPlaced: {
+    symbol: Schema.String,
+    side: Schema.Literals(['buy', 'sell']),
+    kind: Schema.Literals(['market', 'limit']),
+    shares: Schema.Number,
+    limit: Schema.optional(Schema.Number),
+  },
+  RetryAsked: {},
+});
+
+const Candle = Schema.Struct({
+  date: Schema.String,
+  open: Schema.Number,
+  high: Schema.Number,
+  low: Schema.Number,
+  close: Schema.Number,
+  volume: Schema.Number,
 });
 
 const Message = BlockMarketTerminalMessage;
 
 export const blockMarketTerminalSpec = {
   name: 'BlockMarketTerminal',
-  props: Schema.Struct({ className: Schema.optional(Schema.String) }),
+  props: Schema.Struct({
+    className: Schema.optional(Schema.String),
+    instruments: Schema.Array(
+      Schema.Struct({
+        id: Schema.String,
+        name: Schema.String,
+        fullName: Schema.String,
+        previousClose: Schema.Number,
+        candles: Schema.Array(Candle),
+        recent: Schema.Array(Schema.Number),
+      }),
+    ),
+    orders: Schema.Array(
+      Schema.Struct({
+        id: Schema.String,
+        side: Schema.Literals(['buy', 'sell']),
+        symbol: Schema.String,
+        shares: Schema.Number,
+        price: Schema.Number,
+        kind: Schema.Literals(['market', 'limit']),
+        status: Schema.Literals(['open', 'filled']),
+      }),
+    ),
+    currency: Schema.String,
+    live: Schema.Boolean,
+    defaultSymbol: Schema.String,
+    maxShares: Schema.Number,
+    ...blockStatusProps,
+  }),
   model: Schema.Struct({
     symbol: Schema.String,
     win: Schema.Number,
@@ -49,184 +93,57 @@ export const blockMarketTerminalSpec = {
     ma10: Schema.Boolean,
     ma40: Schema.Boolean,
     hover: Schema.Number,
-    live: Schema.Boolean,
-    tick: Schema.Number,
-    prices: Schema.Array(Schema.Number),
-    highs: Schema.Array(Schema.Number),
-    lows: Schema.Array(Schema.Number),
-    moves: Schema.Array(Schema.Number),
-    history: Schema.Array(Schema.Array(Schema.Number)),
     side: Schema.String,
     kind: Schema.String,
     shares: Schema.String,
     limit: Schema.String,
-    orders: Schema.Array(MarketOrderSchema),
-    nextId: Schema.Number,
     notice: Schema.String,
     chartWidth: Schema.Number,
   }),
   message: Message,
+  events: BlockMarketTerminalEvents,
 } as const;
 
-const definition = Component.define(blockMarketTerminalSpec);
+type Props = typeof blockMarketTerminalSpec.props.Type;
+type Instrument = Props['instruments'][number];
 
-const blockMarketTerminalStateRaw = {
-  init: () => ({
-    symbol: 'FERN',
-    win: 65,
-    off: 0,
-    ma10: true,
-    ma40: true,
-    hover: -1,
-    live: true,
-    tick: 0,
-    prices: MARKET_BOOKS.map((b) => b.spec.price),
-    highs: MARKET_BOOKS.map((b) => b.candles[MARKET_DAYS - 1]?.high ?? b.spec.price),
-    lows: MARKET_BOOKS.map((b) => b.candles[MARKET_DAYS - 1]?.low ?? b.spec.price),
-    moves: MARKET_BOOKS.map(() => 0),
-    history: MARKET_BOOKS.map(startHistory),
-    side: 'buy',
-    kind: 'market',
-    shares: '10',
-    limit: '182.85',
-    orders: [],
-    nextId: 1,
-    notice: '',
-    chartWidth: 320,
-  }),
-  update: definition.update({
-    Ticked: ($) => {
-      const m = $.model;
-      const tick = m.tick + 1;
-      const prices: Array<number> = [];
-      const moves: Array<number> = [];
-      const highs: Array<number> = [];
-      const lows: Array<number> = [];
-      const history: Array<Array<number>> = [];
-      for (const [i, b] of MARKET_BOOKS.entries()) {
-        const old = m.prices[i] ?? b.spec.price;
-        const r = rng(tick * 7919 + i * 104_729 + 13)();
-        const next = clamp(
-          round2(old * (1 + (r - 0.5) * 0.0018 + ((b.spec.price - old) / b.spec.price) * 0.03)),
-          b.spec.price * 0.8,
-          b.spec.price * 1.2,
-        );
-        prices.push(next);
-        let move = 0;
-        if (next > old) {
-          move = 1;
-        } else if (next < old) {
-          move = -1;
-        }
-        moves.push(move);
-        highs.push(Math.max(m.highs[i] ?? next, next));
-        lows.push(Math.min(m.lows[i] ?? next, next));
-        history.push([...(m.history[i] ?? []).slice(-39), next]);
-      }
-      let { notice } = m;
-      const orders = m.orders.map((o) => {
-        if (o.status !== 'Open') {
-          return o;
-        }
-        const p = prices[symbolIndex(o.symbol)] ?? 0;
-        const hit = o.side === 'buy' ? p <= o.price : p >= o.price;
-        if (!hit) {
-          return o;
-        }
-        notice = `${capWord(o.side)} order for ${o.shares} ${o.symbol} filled at ${fmtMoney(p)}.`;
-        return { ...o, status: 'Filled' };
-      });
-      return $.evolve({ tick, prices, moves, highs, lows, history, orders, notice });
-    },
-    Lived: ($, { on }) => $.evolve({ live: on }),
-    Selected: ($, { symbol }) =>
-      $.evolve({
-        symbol,
-        hover: -1,
-        limit:
-          $.model.kind === 'limit'
-            ? ($.model.prices[symbolIndex(symbol)] ?? 0).toFixed(2)
-            : $.model.limit,
-      }),
-    Ranged: ($, { win }) => $.evolve({ win, off: 0, hover: -1 }),
-    Zoomed: ($, { factor, anchor }) => {
-      const win = clamp(Math.round($.model.win * factor), MARKET_MIN_WINDOW, MARKET_DAYS);
-      if (win === $.model.win) {
-        return $.model;
-      }
-      const start = MARKET_DAYS - $.model.off - $.model.win;
-      const pivot = start + anchor * $.model.win;
-      const nextStart = clamp(Math.round(pivot - anchor * win), 0, MARKET_DAYS - win);
-      return $.evolve({ win, off: MARKET_DAYS - (nextStart + win), hover: -1 });
-    },
-    Panned: ($, { by }) => {
-      const start = clamp(
-        MARKET_DAYS - $.model.off - $.model.win + by,
-        0,
-        MARKET_DAYS - $.model.win,
-      );
-      return $.evolve({ off: MARKET_DAYS - (start + $.model.win), hover: -1 });
-    },
-    ZoomedTo: ($, { from, to }) => {
-      const a = clamp(from, 0, MARKET_DAYS - MARKET_MIN_WINDOW);
-      const b = clamp(to, a + MARKET_MIN_WINDOW, MARKET_DAYS);
-      return $.evolve({ win: b - a, off: MARKET_DAYS - b, hover: -1 });
-    },
-    Averaged: ($, { which }) =>
-      which === '10' ? $.evolve({ ma10: !$.model.ma10 }) : $.evolve({ ma40: !$.model.ma40 }),
-    Hovered: ($, { index }) => $.evolve({ hover: index }),
-    Sided: ($, { side }) => $.evolve({ side }),
-    Kinded: ($, { kind }) =>
-      $.evolve({
-        kind,
-        limit:
-          kind === 'limit'
-            ? ($.model.prices[symbolIndex($.model.symbol)] ?? 0).toFixed(2)
-            : $.model.limit,
-      }),
-    TypedShares: ($, { value }) => $.evolve({ shares: value }),
-    TypedLimit: ($, { value }) => $.evolve({ limit: value }),
-    Placed: ($) => {
-      const m = $.model;
-      if (sharesError(m.shares) !== null || (m.kind === 'limit' && limitError(m.limit) !== null)) {
-        return $.model;
-      }
-      const shares = Number(m.shares);
-      const price = m.prices[symbolIndex(m.symbol)] ?? 0;
-      const limit = Number(m.limit);
-      const fills = m.kind === 'market' || (m.side === 'buy' ? limit >= price : limit <= price);
-      const order = {
-        id: m.nextId,
-        side: m.side,
-        symbol: m.symbol,
-        shares,
-        price: m.kind === 'market' || fills ? price : limit,
-        kind: m.kind,
-        status: fills ? 'Filled' : 'Open',
-      };
-      return $.evolve({
-        orders: [order, ...m.orders].slice(0, 8),
-        nextId: m.nextId + 1,
-        notice: `${capWord(m.side)} order for ${shares} ${m.symbol} placed.`,
-      });
-    },
-    MeasuredChart: ($, { width }) =>
-      width > 0 && Math.abs(width - $.model.chartWidth) >= 2
-        ? $.evolve({ chartWidth: width })
-        : $.model,
-  }),
-  subscriptions: definition.subscriptions(({ model }) => [
-    model.live &&
-      Subscription.make('block-market-terminal-ticker', 'live', () =>
-        Stream.tick('1000 millis').pipe(Stream.as(Message.Ticked())),
-      ),
-  ]),
+/** The listing picked, or the first. */
+const bookOf = (props: Props, symbol: string): Instrument | undefined =>
+  props.instruments.find((b) => b.id === symbol) ?? props.instruments[0];
+/** The latest trade: today's candle's close. */
+const priceOf = (b: Instrument | undefined) => b?.candles.at(-1)?.close ?? b?.previousClose ?? 0;
+const daysOf = (props: Props, symbol: string) => bookOf(props, symbol)?.candles.length ?? 0;
+
+const NO_BOOK: Instrument = {
+  id: '',
+  name: '',
+  fullName: '',
+  previousClose: 0,
+  candles: [],
+  recent: [],
 };
 
-export type BlockMarketTerminalModel = typeof blockMarketTerminalSpec.model.Type;
+/** Today's candle as a row, for the readout when no candle is in view. */
+const todayOf = (book: Instrument, price: number): MarketRow => {
+  const last = book.candles.at(-1);
+  return {
+    date: last === undefined ? new Date(0) : dayOf(last.date),
+    open: last?.open ?? price,
+    high: last?.high ?? price,
+    low: last?.low ?? price,
+    close: price,
+    volume: last?.volume ?? 0,
+    ma10: null,
+    ma40: null,
+  };
+};
 
-function computeOrderSummary(model: BlockMarketTerminalModel, price: number) {
-  const sErr = sharesError(model.shares);
+function computeOrderSummary(
+  props: Props,
+  model: typeof blockMarketTerminalSpec.model.Type,
+  price: number,
+) {
+  const sErr = sharesError(model.shares, props.maxShares, count(props.locale)(props.maxShares));
   const lErr = model.kind === 'limit' ? limitError(model.limit) : null;
   const valid = sErr === null && lErr === null;
   let unit = price;
@@ -237,27 +154,113 @@ function computeOrderSummary(model: BlockMarketTerminalModel, price: number) {
   return { sErr, lErr, valid, total };
 }
 
-export function blockMarketTerminalView(model: BlockMarketTerminalModel) {
-  const si = symbolIndex(model.symbol);
-  const book = MARKET_BOOKS[si] ?? MARKET_BOOKS[0];
-  if (book === undefined) {
-    throw new Error('MARKET_BOOKS must not be empty');
-  }
-  const price = model.prices[si] ?? book.spec.price;
-  const change = price - book.prev;
-  const pct = (change / book.prev) * 100;
+const definition = Component.define(blockMarketTerminalSpec);
+
+const blockMarketTerminalStateRaw = {
+  init: definition.init(($) => ({
+    symbol: bookOf($.props, $.props.defaultSymbol)?.id ?? '',
+    win: Math.min(65, daysOf($.props, $.props.defaultSymbol)),
+    off: 0,
+    ma10: true,
+    ma40: true,
+    hover: -1,
+    side: 'buy',
+    kind: 'market',
+    shares: '10',
+    limit: priceOf(bookOf($.props, $.props.defaultSymbol)).toFixed(2),
+    notice: '',
+    chartWidth: 320,
+  })),
+  update: definition.update({
+    Lived: ($, { on }) => $.emit(BlockMarketTerminalEvents.LiveChanged({ live: on })),
+    Selected: ($, { symbol }) =>
+      $.evolve({
+        symbol,
+        hover: -1,
+        win: Math.min($.model.win, daysOf($.props, symbol)),
+        off: 0,
+        limit:
+          $.model.kind === 'limit' ? priceOf(bookOf($.props, symbol)).toFixed(2) : $.model.limit,
+      }).emit(BlockMarketTerminalEvents.SymbolChanged({ symbol })),
+    Ranged: ($, { win }) =>
+      $.evolve({ win: Math.min(win, daysOf($.props, $.model.symbol)), off: 0, hover: -1 }),
+    Zoomed: ($, { factor, anchor }) => {
+      const days = daysOf($.props, $.model.symbol);
+      const win = clamp(Math.round($.model.win * factor), MARKET_MIN_WINDOW, days);
+      if (win === $.model.win) {
+        return $.model;
+      }
+      const start = days - $.model.off - $.model.win;
+      const pivot = start + anchor * $.model.win;
+      const nextStart = clamp(Math.round(pivot - anchor * win), 0, days - win);
+      return $.evolve({ win, off: days - (nextStart + win), hover: -1 });
+    },
+    Panned: ($, { by }) => {
+      const days = daysOf($.props, $.model.symbol);
+      const start = clamp(days - $.model.off - $.model.win + by, 0, days - $.model.win);
+      return $.evolve({ off: days - (start + $.model.win), hover: -1 });
+    },
+    ZoomedTo: ($, { from, to }) => {
+      const days = daysOf($.props, $.model.symbol);
+      const a = clamp(from, 0, days - MARKET_MIN_WINDOW);
+      const b = clamp(to, a + MARKET_MIN_WINDOW, days);
+      return $.evolve({ win: b - a, off: days - b, hover: -1 });
+    },
+    Averaged: ($, { which }) =>
+      which === '10' ? $.evolve({ ma10: !$.model.ma10 }) : $.evolve({ ma40: !$.model.ma40 }),
+    Hovered: ($, { index }) => $.evolve({ hover: index }),
+    Sided: ($, { side }) => $.evolve({ side }),
+    Kinded: ($, { kind }) =>
+      $.evolve({
+        kind,
+        limit:
+          kind === 'limit' ? priceOf(bookOf($.props, $.model.symbol)).toFixed(2) : $.model.limit,
+      }),
+    TypedShares: ($, { value }) => $.evolve({ shares: value }),
+    TypedLimit: ($, { value }) => $.evolve({ limit: value }),
+    Placed: ($) => {
+      const m = $.model;
+      const { valid } = computeOrderSummary($.props, m, 0);
+      if (!valid) {
+        return $.model;
+      }
+      const side = m.side === 'sell' ? 'sell' : 'buy';
+      const kind = m.kind === 'limit' ? 'limit' : 'market';
+      const shares = Number(m.shares);
+      return $.evolve({
+        notice: `${side === 'buy' ? 'Buy' : 'Sell'} order for ${shares} ${m.symbol} sent.`,
+      }).emit(
+        BlockMarketTerminalEvents.OrderPlaced({
+          symbol: m.symbol,
+          side,
+          kind,
+          shares,
+          ...(kind === 'limit' ? { limit: Number(m.limit) } : {}),
+        }),
+      );
+    },
+    Retried: ($) => $.emit(BlockMarketTerminalEvents.RetryAsked()),
+    MeasuredChart: ($, { width }) =>
+      width > 0 && Math.abs(width - $.model.chartWidth) >= 2
+        ? $.evolve({ chartWidth: width })
+        : $.model,
+  }),
+};
+
+export type BlockMarketTerminalModel = typeof blockMarketTerminalSpec.model.Type;
+
+/** Derived view model for `BlockMarketTerminal`, shared by web and native. */
+export function blockMarketTerminalView(props: Props, model: BlockMarketTerminalModel) {
+  const book = bookOf(props, model.symbol) ?? NO_BOOK;
+  const days = book.candles.length;
+  const price = priceOf(book);
+  const change = price - book.previousClose;
+  const pct = book.previousClose === 0 ? 0 : (change / book.previousClose) * 100;
   const up = change >= 0;
-  const day = book.candles[MARKET_DAYS - 1] ?? {
-    date: new Date(2025, 9, 31),
-    open: price,
-    high: price,
-    low: price,
-    close: price,
-    volume: 0,
-  };
-  const closes = book.candles.map((c, i) => (i === MARKET_DAYS - 1 ? price : c.close));
-  const start = MARKET_DAYS - model.off - model.win;
-  const end = MARKET_DAYS - model.off;
+  const day = todayOf(book, price);
+  const closes = book.candles.map((c) => c.close);
+  const start = Math.max(0, days - model.off - model.win);
+  const end = days - model.off;
 
   const avg = (n: number, i: number) => {
     if (i < n - 1) {
@@ -276,50 +279,18 @@ export function blockMarketTerminalView(model: BlockMarketTerminalModel) {
     if (c === undefined) {
       continue;
     }
-    rows.push(
-      i === MARKET_DAYS - 1
-        ? {
-            date: c.date,
-            open: c.open,
-            high: model.highs[si] ?? c.high,
-            low: model.lows[si] ?? c.low,
-            close: price,
-            volume: c.volume + model.tick * 0.02,
-            ma10: avg(10, i),
-            ma40: avg(40, i),
-          }
-        : {
-            date: c.date,
-            open: c.open,
-            high: c.high,
-            low: c.low,
-            close: c.close,
-            volume: c.volume,
-            ma10: avg(10, i),
-            ma40: avg(40, i),
-          },
-    );
+    rows.push({ ...c, date: dayOf(c.date), ma10: avg(10, i), ma40: avg(40, i) });
   }
 
   const shown =
     model.hover >= 0 && model.hover < rows.length ? model.hover : Math.max(0, rows.length - 1);
-  const read = rows[shown] ??
-    rows[0] ?? {
-      date: day.date,
-      open: day.open,
-      high: day.high,
-      low: day.low,
-      close: day.close,
-      volume: day.volume,
-      ma10: null,
-      ma40: null,
-    };
+  const read = rows[shown] ?? rows[0] ?? day;
   const readIndex = start + shown;
   let readPrev = read.open;
   if (readIndex > 0) {
-    readPrev = readIndex === MARKET_DAYS ? book.prev : (closes[readIndex - 1] ?? read.open);
+    readPrev = closes[readIndex - 1] ?? read.open;
   }
-  const readPct = ((read.close - readPrev) / readPrev) * 100;
+  const readPct = readPrev === 0 ? 0 : ((read.close - readPrev) / readPrev) * 100;
   const activeRange = MARKET_RANGES.find(([, n]) => n === model.win && model.off === 0)?.[0] ?? '';
 
   const loPrice = Math.min(...rows.map((r) => r.low));
@@ -328,11 +299,11 @@ export function blockMarketTerminalView(model: BlockMarketTerminalModel) {
   const priceMin = loPrice - padPrice;
   const priceMax = hiPrice + padPrice;
   const priceTicks = nicePriceTicks(priceMin, priceMax);
-  const { sErr, lErr, valid, total } = computeOrderSummary(model, price);
+  const { sErr, lErr, valid, total } = computeOrderSummary(props, model, price);
 
   return {
-    si,
     book,
+    days,
     price,
     change,
     pct,
@@ -351,14 +322,42 @@ export function blockMarketTerminalView(model: BlockMarketTerminalModel) {
     lErr,
     valid,
     total,
+    isEmpty: props.instruments.length === 0,
   };
 }
+
+/** What `BlockMarketTerminal(h, options)` hands the component as props. */
+export const blockMarketTerminalProps = <M>(options: BlockMarketTerminalOptions<M>): Props => ({
+  ...(options.className === undefined ? {} : { className: options.className }),
+  instruments: options.instruments,
+  orders: options.orders,
+  currency: options.currency,
+  live: options.live,
+  defaultSymbol: options.defaultSymbol ?? '',
+  maxShares: options.maxShares ?? 100_000,
+  ...statusProps(options),
+});
+
+/** The options' callbacks, bound to the component's events. */
+export const blockMarketTerminalEmit = <M>(options: BlockMarketTerminalOptions<M>) => ({
+  SymbolChanged: ({ symbol }: { readonly symbol: string }) => options.onSymbolChange?.(symbol),
+  LiveChanged: ({ live }: { readonly live: boolean }) => options.onLiveChange?.(live),
+  OrderPlaced: (order: typeof BlockMarketTerminalEvents.Type & { readonly _tag: 'OrderPlaced' }) =>
+    options.onPlaceOrder?.({
+      symbol: order.symbol,
+      side: order.side,
+      kind: order.kind,
+      shares: order.shares,
+      ...(order.limit === undefined ? {} : { limit: order.limit }),
+    }),
+  RetryAsked: () => options.onRetry?.(),
+});
 
 type BlockMarketTerminalStateUpdate = Component.Update<
   typeof blockMarketTerminalSpec.model.Type,
   typeof blockMarketTerminalSpec.message.Type,
-  never,
-  typeof blockMarketTerminalSpec.props.Type
+  typeof BlockMarketTerminalEvents.Type,
+  Props
 >;
 
 export const blockMarketTerminalState = {

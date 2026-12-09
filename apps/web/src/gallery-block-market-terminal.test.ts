@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test';
 
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
+import { TestClock } from 'effect/testing';
 import { UiSchema } from 'effect/ui';
 import { Html } from 'effect/ui/html';
 import { HtmlLocator, HtmlPlay } from 'effect/ui/html/testing';
@@ -20,7 +21,9 @@ const Demo = Html.component({
 });
 
 const run = <A>(body: Effect.Effect<A, unknown, Scope.Scope | TestHost.TestHost>) =>
-  Effect.runPromise(Effect.scoped(body).pipe(Effect.provide(Layer.mergeAll(TestHost.layer()))));
+  Effect.runPromise(
+    Effect.scoped(body).pipe(Effect.provide(Layer.mergeAll(TestHost.layer(), TestClock.layer()))),
+  );
 
 const button = (name: string) => HtmlLocator.role('button', { name });
 const radio = (name: string) => HtmlLocator.role('radio', { name });
@@ -42,6 +45,25 @@ test('web market terminal switches symbol, toggles range, validates and places o
 
       yield* play.type(HtmlLocator.role('textbox', { name: 'Shares' }), '5');
       yield* play.click(button('Place buy order'));
+      expect(play.root.text()).toContain('Buy order for 5 MDBK sent.');
+      yield* TestClock.adjust('700 millis');
+      yield* TestHost.settle;
       expect(play.root.text()).toContain('Buy 5 MDBK');
+    }),
+  ));
+
+test('web market terminal shows loading, an error that retries, and an empty state', () =>
+  run(
+    Effect.gen(function* () {
+      const play = yield* HtmlPlay.make(Demo, {});
+      expect(play.root.text()).toContain('Loading');
+      expect(play.root.text()).toContain('Could not load the listings. Try again.');
+      expect(play.root.text()).toContain('No listings yet');
+
+      yield* play.click(button('Retry'));
+      expect(play.root.text()).not.toContain('Could not load the listings');
+      yield* TestClock.adjust('700 millis');
+      yield* TestHost.settle;
+      expect(play.root.all(button('Place buy order')).length).toBe(2);
     }),
   ));
