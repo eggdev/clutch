@@ -5084,6 +5084,12 @@
         "instead": ["A line chart or a KPI tile with a sparkline."]
       }
     ],
+    "packages/design-system/ui/block-customer-galaxy": [
+      {
+        "component": "BlockCustomerGalaxy",
+        "instead": ["A table of accounts, or BlockAccountHealth for one account."]
+      }
+    ],
     "packages/design-system/ui/block-exploded-view": [
       {
         "component": "BlockExplodedView",
