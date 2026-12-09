@@ -1,4 +1,4 @@
-import type { BlockStatus } from '@repo/design-system/ui/block-labels';
+import type { BlockEmptyAction, BlockStatus } from '@repo/design-system/ui/block-labels';
 import type { Priority } from '@repo/design-system/ui/block-priority-badges-options';
 import { ChevronDown, ChevronUp, ChevronsUp, Equal } from 'lucide';
 
@@ -42,6 +42,8 @@ export type BlockIssueTrackerOptions<M> = {
   readonly issues: ReadonlyArray<Issue>;
   /** What the table says when `issues` is empty. */
   readonly emptyMessage: string;
+  /** The empty state's one next action, such as `Create issue`. */
+  readonly emptyAction?: BlockEmptyAction<M> | undefined;
   /** Default `ready`. `loading` draws skeleton rows, `error` the message with a retry. */
   readonly status?: BlockStatus | undefined;
   /** What went wrong and what to do, in the user's words. Default: `labels.error`, or `labels.errorNoRetry` with no `onRetry`. */
@@ -49,6 +51,8 @@ export type BlockIssueTrackerOptions<M> = {
   readonly onRetry?: M | undefined;
   /** The user opened an issue. Without it the titles are plain text. */
   readonly onOpen?: ((id: string) => M) | undefined;
+  /** Each issue's address. The title becomes a link that opens in a new tab; a plain click still sends `onOpen`. */
+  readonly href?: ((id: string) => string) | undefined;
   readonly labels?: Partial<BlockIssueTrackerLabels> | undefined;
 };
 

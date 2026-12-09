@@ -21,3 +21,9 @@ export function withLabels<L extends Readonly<Record<string, string>>>(
   );
   return { ...defaults, ...Object.fromEntries(given) };
 }
+
+/**
+ * The one next action of a block's empty state, such as `Create issue`. The
+ * block draws it as a secondary button. Charts take the same shape.
+ */
+export type BlockEmptyAction<M> = { readonly label: string; readonly onPress: M };

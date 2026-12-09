@@ -18,7 +18,17 @@ set the states and the look. [Styling](./styling.md) covers tokens and metadata.
   empty text, plan names and entity text.
 - **`status`** is `'ready' | 'loading' | 'error'` where data loads, with
   `errorMessage` and `onRetry`. Error is distinct from empty, and empty has its
-  own slot or props.
+  own slot or props. A default error in `labels` says what happened and the next
+  action: "Try again" beside a retry, and another step, such as checking the
+  connection, when the caller gives no `onRetry`.
+- **`emptyAction`** is the empty state's one next action, `{ label, onPress }`,
+  such as `Create issue`. A block draws it with `blockEmptyState`, as a
+  secondary button, in the same shape charts take.
+- **`href`** gives each row that opens an item its address, such as
+  `(id) => '/issues/' + id`. On web the row's open target becomes a link
+  (`blockOpenTarget`), so it opens in a new tab and can be shared, and a plain
+  click still sends `on<Open>` for in-app handling. Native takes the link role
+  (`blockOpenRow`) and follows `on<Open>`.
 - **`pending`** marks each write that waits for its answer. The control shows
   it and sends nothing twice.
 - **`locale`** and formatters print numbers and dates. Never hardcode `en-US`.

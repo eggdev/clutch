@@ -1,4 +1,3 @@
-import { Pressable } from '@effect/ui-native/kit';
 import {
   ISSUE_PRIORITY_ICON,
   blockIssueTrackerLabels,
@@ -16,6 +15,8 @@ import { Avatar } from '@repo/design-system/ui/native/avatar';
 import { Button } from '@repo/design-system/ui/native/button';
 import { EmptyState } from '@repo/design-system/ui/native/empty-state';
 import { Icon } from '@repo/design-system/ui/native/icon';
+import { blockOpenRow } from '@repo/design-system/ui/native/internal/block-open';
+import { blockEmptyState } from '@repo/design-system/ui/native/internal/block-states';
 import { Skeleton } from '@repo/design-system/ui/native/skeleton';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
@@ -83,7 +84,9 @@ export function BlockIssueTracker<M>(h: ThemedH<M>, options: BlockIssueTrackerOp
       );
   }
   if (options.issues.length === 0) {
-    return keyed.children(EmptyState(h, { title: options.emptyMessage }));
+    return keyed.children(
+      blockEmptyState(h, { message: options.emptyMessage, action: options.emptyAction }),
+    );
   }
 
   const row = (issue: Issue) => {
@@ -93,18 +96,16 @@ export function BlockIssueTracker<M>(h: ThemedH<M>, options: BlockIssueTrackerOp
         ? l.unassigned
         : fillLabel(l.assignee, { name: issue.assignee.name });
     const children = [
-      h.view
-        .style({ width: 72, flexDirection: 'row', alignItems: 'center', gap: sp * 2 })
-        .children(
-          Icon(h, {
-            icon: ISSUE_PRIORITY_ICON[issue.priority],
-            size: 14,
-            color: dotColor[issue.priority],
-          }),
-          h.text
-            .style({ ...caption, fontFamily: nativeMetrics.monoFamily, color: theme.fgMuted })
-            .children(issue.id),
-        ),
+      h.view.style({ width: 72, flexDirection: 'row', alignItems: 'center', gap: sp * 2 }).children(
+        Icon(h, {
+          icon: ISSUE_PRIORITY_ICON[issue.priority],
+          size: 14,
+          color: dotColor[issue.priority],
+        }),
+        h.text
+          .style({ ...caption, fontFamily: nativeMetrics.monoFamily, color: theme.fgMuted })
+          .children(issue.id),
+      ),
       h.text
         .style({
           ...caption,
@@ -147,20 +148,12 @@ export function BlockIssueTracker<M>(h: ThemedH<M>, options: BlockIssueTrackerOp
     ];
     // One row reads as one sentence: key, title, priority, status and who has it.
     const spoken = [issue.id, issue.title, l[issue.priority], issue.status, assignee].join(', ');
-    const { onOpen } = options;
-    if (onOpen === undefined) {
-      return h.view
-        .key(issue.id)
-        .prop('accessible', true)
-        .prop('accessibilityLabel', spoken)
-        .style(rowStyle)
-        .children(...children);
-    }
-    return Pressable(h, { onPress: onOpen(issue.id) })
-      .key(issue.id)
-      .prop('accessible', true)
-      .prop('accessibilityRole', 'button')
-      .prop('accessibilityLabel', spoken)
+    return blockOpenRow(h, {
+      key: issue.id,
+      label: spoken,
+      href: options.href?.(issue.id),
+      onOpen: options.onOpen?.(issue.id),
+    })
       .style(rowStyle)
       .children(...children);
   };

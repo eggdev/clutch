@@ -58,8 +58,22 @@ test('native issue tracker reads each row as one sentence and opens it on press'
         ),
       ).toBeDefined();
 
+      const row = play.root.get(labelled('ENG-141'));
+      expect(row?.props?.['accessibilityRole']).toBe('link');
       yield* play.fire(labelled('ENG-141'), 'press');
       expect(play.root.text()).toContain('Opened ENG-141');
+    }).pipe(Effect.scoped, Effect.provide(layers)),
+  ));
+
+test('native issue tracker offers Create issue when the cycle is empty', () =>
+  run(
+    Effect.gen(function* () {
+      const play = yield* Play.make(Root, {});
+      expect(play.root.text()).toContain('No issues in this cycle yet.');
+      yield* play.fire(labelled('Create issue'), 'press');
+      yield* TestClock.adjust('700 millis');
+      yield* TestHost.settle;
+      expect(play.root.text()).not.toContain('No issues in this cycle yet.');
     }).pipe(Effect.scoped, Effect.provide(layers)),
   ));
 

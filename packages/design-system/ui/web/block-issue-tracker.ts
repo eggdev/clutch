@@ -15,6 +15,8 @@ import { EmptyState } from '@repo/design-system/ui/web/empty-state';
 import { Icon } from '@repo/design-system/ui/web/icon';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { blockIssueTrackerWeb as web } from '@repo/design-system/ui/web/internal/block-issue-tracker.stylex';
+import { blockOpenTarget } from '@repo/design-system/ui/web/internal/block-open';
+import { blockEmptyState } from '@repo/design-system/ui/web/internal/block-states';
 import { Skeleton } from '@repo/design-system/ui/web/skeleton';
 import { Table, TableBody, TableCell, TableRow } from '@repo/design-system/ui/web/table';
 import * as stylex from '@stylexjs/stylex';
@@ -48,21 +50,27 @@ export function BlockIssueTracker<M>(h: Html.H<M>, options: BlockIssueTrackerOpt
     );
   }
   if (status === 'ready' && options.issues.length === 0) {
-    return keyed.children(EmptyState(h, { title: options.emptyMessage }));
+    return keyed.children(
+      blockEmptyState(h, { message: options.emptyMessage, action: options.emptyAction }),
+    );
   }
 
   const title = (issue: Issue) => {
     const text = h.span
       .class(css(web.title, issue.done === true && web.titleDone))
       .children(issue.title);
-    const { onOpen } = options;
-    return onOpen === undefined
-      ? text
-      : h.button
-          .attr('type', 'button')
-          .class(css(blockChromeWeb.buttonReset, blockChromeWeb.interactive, web.open))
-          .on('click', onOpen(issue.id))
-          .children(text);
+    if (options.onOpen === undefined && options.href === undefined) {
+      return text;
+    }
+    return blockOpenTarget(
+      h,
+      {
+        href: options.href?.(issue.id),
+        onOpen: options.onOpen?.(issue.id),
+        className: css(web.open),
+      },
+      text,
+    );
   };
 
   const row = (issue: Issue) =>
