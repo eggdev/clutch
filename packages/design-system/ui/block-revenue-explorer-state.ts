@@ -201,7 +201,7 @@ export function blockRevenueExplorerView(props: Props, model: Model) {
     ),
     0,
   );
-  const lostMax = Math.max(0, ...idx.map((i) => r.lost[i] ?? 0));
+  const lostMax = shown('lost') ? Math.max(0, ...idx.map((i) => r.lost[i] ?? 0)) : 0;
   /** About two gridlines above zero for the tallest month, whatever the flows' size. */
   const step = niceStep(Math.max(posMax, lostMax, 1) / 2);
   const top = Math.max(step, Math.ceil(posMax / step) * step);
