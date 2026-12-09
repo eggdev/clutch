@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.24.2 (2026-12-09)
+
+### Fixes and maintenance
+
+- fix(design-system): drop the InputOTP error look during a check
+
 ## 2.24.1 (2026-12-09)
 
 ### Fixes and maintenance
