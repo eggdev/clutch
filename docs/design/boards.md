@@ -1,12 +1,13 @@
 # Boards
 
-Source of truth: [kanban-options.ts](../../packages/design-system/ui/kanban-options.ts) and [kanban-state.ts](../../packages/design-system/ui/kanban-state.ts).
+Source of truth: [kanban-options.ts](../../packages/design-system/ui/kanban-options.ts), [kanban-state.ts](../../packages/design-system/ui/kanban-state.ts) and [pipeline-board-options.ts](../../packages/design-system/ui/pipeline-board-options.ts).
 
 ## Choose the board
 
 ```text
 Do cards move between named columns, such as a status or a stage?
- └── Yes -> Kanban
+ ├── Leads or deals with a name, a detail and an age, with a list view and a filter -> PipelineBoard
+ └── Cards of any shape, drawn by the caller -> Kanban
 Is it rows that compare values?
  └── Yes -> DataTable (see lists and tables)
 ```
@@ -44,3 +45,21 @@ h.div.class('flex gap-3').children(columns.map((column) => h.div.children(column
 ```
 
 Never show a move as saved before the server answers. Put the card's id in `pending` until it does, and on a refusal pass the old columns back.
+
+## PipelineBoard
+
+A titled sales board of `stages` and `cards`, with a Kanban view, a List view and a filter. Each card is `{ id, stage, name, detail?, age?, note? }`.
+
+- `onMove(move)` reports `{ id, from, to, index }`. `applyPipelineMove(cards, move)` is the usual answer. Without `onMove` the board is read-only.
+- `status`, `errorMessage`, `onRetry`, `pending` and `labels` work as on Kanban. `defaultView` picks the first view, and `onViewChange` reports a switch.
+
+```ts
+// Correct: from apps/web/src/gallery-pipeline-board.ts
+PipelineBoard(h, {
+  key,
+  title: 'Sales pipeline',
+  stages: samplePipelineStages,
+  cards: model.cards,
+  onMove: (move: PipelineMove) => PipelineDemoMessage.Moved({ move }),
+});
+```

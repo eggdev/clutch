@@ -8,6 +8,19 @@ import * as stylex from '@stylexjs/stylex';
 /** "Today" is fixed so screenshots do not depend on the clock: 2026-12-15, local noon. */
 export const today = new Date(2026, 11, 15, 12);
 
+/** The range presets a caller offers, counted back from `today`: gallery copy, not the picker's. */
+export const rangePresets = (day: Date) => {
+  const back = (days: number) => new Date(day.getFullYear(), day.getMonth(), day.getDate() - days);
+  return [
+    { label: 'Last 7 days', range: { from: back(6), to: day } },
+    { label: 'Last 30 days', range: { from: back(29), to: day } },
+    {
+      label: 'This month',
+      range: { from: new Date(day.getFullYear(), day.getMonth(), 1), to: day },
+    },
+  ];
+};
+
 export const label = (date: Date | undefined) =>
   date === undefined ? 'none' : `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
 

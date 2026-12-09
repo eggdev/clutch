@@ -61,61 +61,21 @@ test('open on the default branch base creates a ready PR and links no stack', as
   expect(gh.calls.some((call) => call.includes('--draft'))).toBe(false);
 });
 
-test('open on a stacked base reuses the open PR and links the whole chain', async () => {
-  const gh = fake([
-    trunk,
-    ['git branch --show-current', { out: 'cl-024\n' }],
-    [
-      'gh pr list --state open --head cl-024',
-      {
-        out: '[{"number":12,"baseRefName":"cl-007","url":"https://github.com/o/r/pull/12","isDraft":true}]',
-      },
-    ],
-    [
-      'gh pr list --state open --head cl-007',
-      { out: '[{"number":10,"baseRefName":"cl-003","url":"u","isDraft":false}]' },
-    ],
-    [
-      'gh pr list --state open --head cl-003',
-      { out: '[{"number":8,"baseRefName":"main","url":"u","isDraft":false}]' },
-    ],
-  ]);
-  expect(
-    await runPr(
-      ['open', '--title', 'feat: add it', '--body-file', 'body.md', '--base', 'cl-007'],
-      gh.run,
-      noWrite,
-    ),
-  ).toBe(0);
-  expect(gh.calls).toContain(
-    'gh api --method PATCH repos/{owner}/{repo}/pulls/12 --field body=@body.md --silent',
-  );
-  expect(gh.calls.some((call) => call.startsWith('gh pr create'))).toBe(false);
-  expect(gh.calls.at(-1)).toBe('gh stack link 8 10 12 --open');
-});
-
-test('doctor reports a gh that does not match mise.toml, and --fix installs the pinned extension', async () => {
+test('doctor reports a gh that does not match mise.toml, and a missing sign-in', async () => {
   const old = fake([
     ['gh --version', { out: 'gh version 2.45.0 (2026-03-17)' }],
-    ['gh extension list', { out: '' }],
+    ['gh auth status', { ok: false }],
   ]);
   allowConsole(
     'error',
     'gh is 2.45.0, but mise.toml pins 2.103.3. Run: mise install, then use mise exec -- bun run pr.',
   );
-  allowConsole(
-    'error',
-    'github/gh-stack is not installed, not v0.3.0. Run: bun run pr doctor --fix',
-  );
+  allowConsole('error', 'gh is not signed in. Run: gh auth login');
   expect(await runPr(['doctor'], old.run, noWrite)).toBe(1);
 
-  const fixable = fake([
-    ['gh --version', { out: 'gh version 2.103.3 (2026-10-26)' }],
-    ['gh extension list', { out: 'gh stack\tgithub/gh-stack\tv0.2.1' }],
-  ]);
-  expect(await runPr(['doctor', '--fix'], fixable.run, noWrite)).toBe(0);
-  expect(fixable.calls).toContain('gh extension remove gh-stack');
-  expect(fixable.calls).toContain('gh extension install github/gh-stack --pin v0.3.0');
+  const ready = fake([['gh --version', { out: 'gh version 2.103.3 (2026-10-26)' }]]);
+  expect(await runPr(['doctor'], ready.run, noWrite)).toBe(0);
+  expect(ready.calls.some((call) => call.startsWith('gh extension'))).toBe(false);
 });
 
 test('--help prints the usage, runs no command and exits 0', async () => {

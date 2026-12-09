@@ -20,7 +20,24 @@ export type CarouselParts<Box> = {
   readonly next: (options?: CarouselButtonOptions) => Box;
 };
 
+/** The carousel's generic words, in English by default. */
+export type CarouselLabels = {
+  readonly previous: string;
+  readonly next: string;
+  /** How a screen reader names the region and each slide. */
+  readonly carousel: string;
+  readonly slide: string;
+};
+
+export const carouselLabels: CarouselLabels = {
+  previous: 'Previous slide',
+  next: 'Next slide',
+  carousel: 'carousel',
+  slide: 'slide',
+};
+
 export type CarouselOptions<M, Parts, Content> = SurfacePartOptions & {
+  readonly labels?: Partial<CarouselLabels> | undefined;
   /** Tells two carousels in one view apart. */
   readonly key?: string;
   /** The number of slides the view builds with `item`. */

@@ -1,109 +1,173 @@
-import type { RecordsTableOptions } from '@repo/design-system/ui/records-table-options';
-import {
-  defaultRecords,
-  filterRecords,
-  initialRecordsTableState,
-  recordStrengths,
-  recordsColumns,
-  strengthLabel,
-} from '@repo/design-system/ui/records-table-state';
+import { fillLabel } from '@repo/design-system/ui/labels';
+import { recordsTableLabels } from '@repo/design-system/ui/records-table-options';
+import type {
+  RecordsTableOptions,
+  RecordStrength,
+} from '@repo/design-system/ui/records-table-options';
+import { filterRecords, recordStrengths } from '@repo/design-system/ui/records-table-state';
 import { recordsTable as s } from '@repo/design-system/ui/styles/records-table';
+import { dataError } from '@repo/design-system/ui/web/internal/data-state';
 import { recordsTableWeb } from '@repo/design-system/ui/web/internal/records-table.stylex';
+import { a11y } from '@repo/design-system/ui/web/internal/visually-hidden';
+import { SearchInput } from '@repo/design-system/ui/web/search-input';
+import { Skeleton } from '@repo/design-system/ui/web/skeleton';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 
 const cls = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className ?? '';
 
-/** The records grid: a toolbar, a sticky header, selectable rows and a count footer. */
-export const RecordsTable = <M>(h: Html.H<M>, options: RecordsTableOptions<M> = {}) => {
+const isFilter = (value: string): value is RecordStrength | 'all' =>
+  value === 'all' || recordStrengths.some((strength) => strength === value);
+
+/**
+ * A CRM-style grid of companies: a search box, a strength filter, a bulk
+ * action, a sticky header, selectable rows and a count. The caller owns the
+ * records, the search, the filter and the selection.
+ */
+export const RecordsTable = <M>(h: Html.H<M>, options: RecordsTableOptions<M>) => {
+  const labels = { ...recordsTableLabels, ...options.labels };
   const selected = options.selected ?? [];
-  const rows = filterRecords(options.records ?? defaultRecords, {
-    ...initialRecordsTableState,
-    query: options.search ?? '',
-    filter: options.filter ?? 'All',
-    selected,
-  });
-  const cell = h.td.class(cls(s.cell));
+  const filter = options.filter ?? 'all';
+  const columns = [
+    labels.company,
+    labels.categories,
+    labels.lastInteraction,
+    labels.strength,
+    labels.links,
+  ];
+  if (options.status === 'error') {
+    return h.div.class(cls(s.root), options.className).children(
+      dataError(h, {
+        message: options.errorMessage ?? labels.error,
+        retryLabel: labels.retry,
+        onRetry: options.onRetry?.(),
+      }),
+    );
+  }
+  const loading = options.status === 'loading';
+  const rows = loading ? [] : filterRecords(options.records, options.search ?? '', filter, labels);
+  const cell = () => h.td.class(cls(s.cell));
   return h.div.class(cls(s.root), options.className).children(
     h.div.class(cls(s.toolbar)).children(
-      h.input
-        .attr('aria-label', 'Search records')
-        .attr('placeholder', 'Search records')
-        .attr('value', options.search ?? '')
-        .class(cls(s.control))
-        .on('input', ({ value }) => options.onSearch?.(value)),
+      h.div.class(cls(s.search)).children(
+        SearchInput(h, {
+          value: options.search ?? '',
+          attrs: { 'aria-label': labels.search, placeholder: labels.search },
+          ...(options.onSearch === undefined
+            ? {}
+            : { onInput: options.onSearch, onClear: () => options.onSearch?.('') }),
+        }),
+      ),
       h.select
-        .attr('aria-label', 'Filter by strength')
-        .class(cls(s.control))
+        .attr('aria-label', labels.filterBy)
+        .class(cls(s.control, recordsTableWeb.focus))
+        .on('change', ({ value }) => (isFilter(value) ? options.onFilter?.(value) : undefined))
         .children(
-          recordStrengths.map((value) =>
+          (['all', ...recordStrengths] as const).map((value) =>
             h.option
               .key(value)
               .attr('value', value)
-              .children(value === 'All' ? 'All strengths' : value),
+              .attr('selected', value === filter ? 'selected' : undefined)
+              .children(value === 'all' ? labels.allStrengths : labels[value]),
           ),
         ),
-      h.button
-        .attr('type', 'button')
-        .attr('aria-label', 'Bulk actions')
-        .class(cls(s.action))
-        .on('click', () => options.onAction?.('bulk'))
-        .children(`Actions (${selected.length})`),
+      options.onBulkAction === undefined
+        ? null
+        : h.button
+            .attr('type', 'button')
+            .attr('disabled', selected.length === 0 ? '' : undefined)
+            .class(cls(s.action, recordsTableWeb.action, recordsTableWeb.focus))
+            .on('click', options.onBulkAction())
+            .children(fillLabel(labels.actions, { count: selected.length })),
     ),
-    h.div.class(cls(s.scroller)).children(
-      h.table.class(cls(s.table, recordsTableWeb.table)).children(
-        h.thead.children(
-          h.tr.children(
-            recordsColumns.map((label) =>
-              h.th.key(label).class(cls(s.head, recordsTableWeb.head)).children(label),
+    h.div
+      .attrs({ role: 'region', 'aria-label': options.label, tabindex: '0' })
+      .class(cls(s.scroller, recordsTableWeb.focus))
+      .children(
+        h.table
+          .attrs({ 'aria-label': options.label, 'aria-busy': loading ? 'true' : undefined })
+          .class(cls(s.table, recordsTableWeb.table))
+          .children(
+            h.thead.children(
+              h.tr.children(
+                columns.map((label) =>
+                  h.th
+                    .key(label)
+                    .attr('scope', 'col')
+                    .class(cls(s.head, recordsTableWeb.head))
+                    .children(label),
+                ),
+              ),
+            ),
+            h.tbody.children(
+              loading &&
+                Array.from({ length: 4 }, (_, index) =>
+                  h.tr.key(`skeleton-${index}`).children(
+                    h.td
+                      .attr('colspan', String(columns.length))
+                      .class(cls(s.cell))
+                      .children(
+                        Skeleton(h, { className: cls(s.skeleton) }),
+                        index === 0
+                          ? h.span.class(cls(a11y.hidden)).children(labels.loading)
+                          : null,
+                      ),
+                  ),
+                ),
+              !loading &&
+                rows.length === 0 &&
+                h.tr.key('empty').children(
+                  h.td
+                    .attr('colspan', String(columns.length))
+                    .class(cls(s.cell, s.muted, s.center))
+                    .children(labels.empty),
+                ),
+              rows.map((row) => {
+                const isSelected = selected.includes(row.id);
+                return h.tr
+                  .key(row.id)
+                  .attr('aria-selected', isSelected ? 'true' : 'false')
+                  .class(cls(s.row, recordsTableWeb.row, isSelected && s.selected))
+                  .children(
+                    h.th
+                      .attr('scope', 'row')
+                      .class(cls(s.cell, s.name))
+                      .children(
+                        options.onSelect === undefined
+                          ? null
+                          : h.input
+                              .attr('type', 'checkbox')
+                              .attr('aria-label', fillLabel(labels.selectRow, { name: row.name }))
+                              .attr('checked', isSelected ? 'checked' : undefined)
+                              .class(cls(recordsTableWeb.checkbox))
+                              .on('change', ({ checked }) => options.onSelect?.(row.id, checked)),
+                        row.name,
+                      ),
+                    cell().children(
+                      row.tags.map((tag) =>
+                        h.span.key(tag).class(cls(s.tag, recordsTableWeb.tag)).children(tag),
+                      ),
+                    ),
+                    cell().children(row.last),
+                    cell().children(labels[row.strength]),
+                    cell().children(row.website ?? labels.noLink),
+                  );
+              }),
+            ),
+            h.tfoot.children(
+              h.tr.children(
+                h.td
+                  .attr('colspan', String(columns.length))
+                  .class(cls(s.cell, s.muted))
+                  .children(
+                    fillLabel(rows.length === 1 ? labels.countOne : labels.count, {
+                      count: rows.length,
+                    }),
+                  ),
+              ),
             ),
           ),
-        ),
-        h.tbody.children(
-          rows.length === 0 &&
-            h.tr
-              .key('empty')
-              .children(
-                h.td
-                  .attr('colspan', String(recordsColumns.length))
-                  .class(cls(s.cell, s.muted))
-                  .style({ textAlign: 'center' })
-                  .children('No matching records.'),
-              ),
-          rows.map((row) => {
-            const isSelected = selected.includes(row.id);
-            return h.tr
-              .key(row.id)
-              .class(cls(s.row, recordsTableWeb.row, isSelected && s.selected))
-              .children(
-                cell.children(
-                  h.input
-                    .attr('type', 'checkbox')
-                    .attr('aria-label', `Select ${row.name}`)
-                    .attr('checked', isSelected ? 'checked' : undefined)
-                    .on('change', ({ checked }) => options.onSelect?.(row.id, checked)),
-                  ' ',
-                  row.name,
-                ),
-                cell.children(
-                  row.tags.map((tag) => h.span.key(tag).class(cls(s.tag)).children(tag, ' ')),
-                ),
-                cell.children(row.last),
-                cell.children(strengthLabel(row.strength)),
-                cell.children(row.website ?? '—'),
-              );
-          }),
-        ),
-        h.tfoot.children(
-          h.tr.children(
-            h.td
-              .attr('colspan', String(recordsColumns.length))
-              .class(cls(s.cell, s.muted))
-              .children(`${rows.length} records · Add calculation`),
-          ),
-        ),
       ),
-    ),
   );
 };

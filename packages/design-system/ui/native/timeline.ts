@@ -18,7 +18,7 @@ export function Timeline<M, R = never>(
   return h.view
     .style(s.root.view)
     .prop('accessibilityRole', 'list')
-    .prop('accessibilityLabel', 'Timeline')
+    .prop('accessibilityLabel', options.label ?? 'Timeline')
     .children(
       options.items.map((item: TimelineItem<M, Native.NoTextInput<M, R>>, index) => {
         const last = index === options.items.length - 1;

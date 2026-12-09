@@ -1,89 +1,90 @@
-import type {
-  DiffCells,
-  DiffRow,
-  DiffTableOptions,
-} from '@repo/design-system/ui/diff-table-options';
-import { Effect, Schema, Stream } from 'effect';
-import type { Component } from 'effect/ui';
-import { Subscription, UiSchema } from 'effect/ui';
+import { diffTableLabels } from '@repo/design-system/ui/diff-table-options';
+import type { DiffTableOptions } from '@repo/design-system/ui/diff-table-options';
+import { Schema } from 'effect';
+import { Component, UiSchema } from 'effect/ui';
 
-export const defaultRows: ReadonlyArray<DiffRow> = [
-  { cells: ['Rocky Road', 'Classic', 'aurora-scoops'], removed: true },
-  { cells: ['Bubblegum', 'Retro', 'kumo-creamery'], removed: true },
-  { cells: ['Mint Chip', 'Classic', 'maple-orbit'], removed: false },
-];
-export const defaultAdded: DiffCells = ['Pistachio', 'Seasonal', 'maple-orbit'];
-export const defaultColumns: DiffCells = ['Flavor', 'Category', 'Supplier'];
-export const defaultTitle = 'Proposed menu cleanup';
-
-/** The proposed edit plays once: the first step waits 800ms, then each later step waits 1000ms. */
-export const stageSteps: ReadonlyArray<number> = [800, 1000, 1000];
-
-export const DiffTableMessage = UiSchema.TaggedEnum({
-  Advanced: { from: Schema.Number },
-  ToggleFilter: {},
-  SelectRow: { key: Schema.String },
+export const diffTableMessage = UiSchema.TaggedEnum({
+  ToggledFilter: {},
+  /** A row was clicked or activated with Enter or Space: it toggles its selection. */
+  Selected: { id: Schema.String },
 });
 
-export const DiffTableModel = Schema.Struct({
-  stage: Schema.Number,
-  changedOnly: Schema.Boolean,
-  selectedRow: Schema.NullOr(Schema.String),
+const diffTableEvents = UiSchema.TaggedEnum({
+  SelectionChanged: { id: Schema.UndefinedOr(Schema.String) },
 });
 
-/** Removed rows tint from stage 2, and the added row expands in at stage 3. */
-export const isTinted = (stage: number) => stage >= 2;
-export const showsAdded = (stage: number) => stage >= 3;
+const Change = Schema.Literals(['added', 'removed', 'unchanged']);
 
-/** One timer per stage: it restarts when the stage changes and stops once the diff rests. */
-export const diffTableSubscriptions = (model: { readonly stage: number }) => [
-  model.stage < stageSteps.length &&
-    Subscription.make('diff-table-stage', [model.stage], ([from]) =>
-      Stream.fromEffect(Effect.sleep(stageSteps[from] ?? 0)).pipe(
-        Stream.as(DiffTableMessage.Advanced({ from })),
-      ),
-    ),
-];
-
-const Cells = Schema.Tuple([Schema.String, Schema.String, Schema.String]);
-
-export const tableSpec = {
-  name: 'DiffTable',
+export const diffTableSpec = {
+  name: 'DesignSystemDiffTable',
   props: Schema.Struct({
     title: Schema.String,
-    columns: Cells,
-    rows: Schema.Array(Schema.Struct({ cells: Cells, removed: Schema.optional(Schema.Boolean) })),
-    added: Cells,
-    className: Schema.optional(Schema.String),
+    columns: Schema.Array(Schema.Struct({ id: Schema.String, label: Schema.String })),
+    rows: Schema.Array(
+      Schema.Struct({
+        id: Schema.String,
+        cells: Schema.Record(Schema.String, Schema.String),
+        change: Change,
+      }),
+    ),
+    defaultChangedOnly: Schema.Boolean,
+    labels: Schema.Struct({
+      changedOnly: Schema.String,
+      added: Schema.String,
+      removed: Schema.String,
+      empty: Schema.String,
+    }),
+    className: Schema.String,
   }),
-  model: DiffTableModel,
-  message: DiffTableMessage,
-};
+  model: Schema.Struct({
+    changedOnly: Schema.Boolean,
+    selected: Schema.UndefinedOr(Schema.String),
+  }),
+  message: diffTableMessage,
+  events: diffTableEvents,
+} as const;
 
+type Model = typeof diffTableSpec.model.Type;
+type Props = typeof diffTableSpec.props.Type;
 type Update = Component.Update<
-  typeof DiffTableModel.Type,
-  typeof DiffTableMessage.Type,
-  never,
-  typeof tableSpec.props.Type
+  Model,
+  typeof diffTableMessage.Type,
+  typeof diffTableEvents.Type,
+  Props
 >;
 
-export const tableState = {
-  init: (): typeof DiffTableModel.Type => ({ stage: 0, changedOnly: false, selectedRow: null }),
+export const diffTableState = {
+  init: Component.define(diffTableSpec).init(($): Model => ({
+    changedOnly: $.props.defaultChangedOnly,
+    selected: undefined,
+  })),
   update: {
-    ToggleFilter: ($: Update) => $.evolve({ changedOnly: !$.model.changedOnly }),
-    SelectRow: ($: Update, { key }: { readonly key: string }) =>
-      $.evolve({ selectedRow: $.model.selectedRow === key ? null : key }),
-    Advanced: ($: Update, { from }: { readonly from: number }) =>
-      from === $.model.stage ? $.evolve({ stage: from + 1 }) : $.model,
+    ToggledFilter: ($: Update) => $.evolve({ changedOnly: !$.model.changedOnly }),
+    Selected: ($: Update, { id }: { readonly id: string }) => {
+      const selected = $.model.selected === id ? undefined : id;
+      return $.evolve({ selected }).emit(diffTableEvents.SelectionChanged({ id: selected }));
+    },
   },
-  subscriptions: ({ model }: { readonly model: typeof DiffTableModel.Type }) =>
-    diffTableSubscriptions(model),
 };
 
-export const tableProps = (options: DiffTableOptions) => ({
-  title: options.title ?? defaultTitle,
-  columns: options.columns ?? defaultColumns,
-  rows: options.rows ?? defaultRows,
-  added: options.added ?? defaultAdded,
-  ...(options.className === undefined ? {} : { className: options.className }),
+/** The rows on show: every row, or only the changed ones. */
+export const diffTableRows = (props: Props, model: Model) =>
+  model.changedOnly ? props.rows.filter((row) => row.change !== 'unchanged') : props.rows;
+
+/** The words a screen reader hears before a changed row, so color is not the only signal. */
+export const changeWord = (labels: Props['labels'], change: Props['rows'][number]['change']) => {
+  if (change === 'added') {
+    return labels.added;
+  }
+  return change === 'removed' ? labels.removed : '';
+};
+
+/** What the options hand the component as props. */
+export const diffTableProps = <M>(options: DiffTableOptions<M>): Props => ({
+  title: options.title,
+  columns: options.columns.map((c) => ({ id: c.id, label: c.label })),
+  rows: options.rows.map((r) => ({ id: r.id, cells: { ...r.cells }, change: r.change })),
+  defaultChangedOnly: options.defaultChangedOnly === true,
+  labels: { ...diffTableLabels, ...options.labels },
+  className: options.className ?? '',
 });

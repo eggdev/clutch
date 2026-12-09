@@ -1,13 +1,8 @@
 import type { DataGridColumn, DataGridRow } from '@repo/design-system/ui/data-grid-options';
 import { sampleFilterFields } from '@repo/design-system/ui/filter-builder-options';
-import {
-  samplePipelineCards,
-  samplePipelineStages,
-} from '@repo/design-system/ui/pipeline-board-options';
 import { color, font, space } from '@repo/design-system/ui/tokens.stylex';
 import { DataGrid } from '@repo/design-system/ui/web/data-grid';
 import { FilterBuilder } from '@repo/design-system/ui/web/filter-builder';
-import { PipelineBoard } from '@repo/design-system/ui/web/pipeline-board';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 
@@ -79,16 +74,6 @@ export function galleryWorkspaceViews<M>(h: Html.H<M>) {
             { field: 'status', operator: 'any_of', values: ['in-progress', 'in-review'] },
             { field: 'priority', operator: 'any_of', values: ['urgent'] },
           ],
-        }),
-      ),
-    'pipeline-board': () =>
-      frame().children(
-        PipelineBoard(h, {
-          key: 'workspace-pipeline-board',
-          title: 'Sales pipeline',
-          description: 'Drag cards. Keyboard: press Space or Enter, then use arrows to move.',
-          stages: samplePipelineStages,
-          cards: samplePipelineCards,
         }),
       ),
   };

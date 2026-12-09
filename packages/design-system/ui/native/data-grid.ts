@@ -13,7 +13,9 @@ import {
   dataGridText,
   dataGridWindow,
 } from '@repo/design-system/ui/data-grid-state';
+import { fillLabel } from '@repo/design-system/ui/labels';
 import { Icon } from '@repo/design-system/ui/native/icon';
+import { dataError } from '@repo/design-system/ui/native/internal/data-state';
 import { Select } from '@repo/design-system/ui/native/select';
 import { dataGrid } from '@repo/design-system/ui/native/styles/data-grid';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -26,7 +28,8 @@ const flexibleWidth = 160;
 const Control = Native.component({ ...dataGridSpec, reads: nativeThemeReads }).make({
   ...dataGridState,
   view: (h, model) => {
-    const { columns, pageSizes, label } = h.props;
+    const { columns, pageSizes, label, labels, status } = h.props;
+    const format = { locale: h.props.locale, currency: h.props.currency };
     const { theme } = h.reads;
     const s = dataGrid(theme);
     const { visible, pages, page, range } = dataGridPage(h.props, model);
@@ -63,12 +66,23 @@ const Control = Native.component({ ...dataGridSpec, reads: nativeThemeReads }).m
                 .children(String(target + 1)),
         );
 
+    if (status === 'error') {
+      return h.view.style(s.root.view).children(
+        dataError(h, {
+          message: h.props.errorMessage === '' ? labels.error : h.props.errorMessage,
+          retryLabel: labels.retry,
+          onRetry: h.props.canRetry ? dataGridMessage.Retried() : undefined,
+        }),
+      );
+    }
+    const loading = status === 'loading';
     return h.view.style(s.root.view).children(
       h.scroll.horizontal().children(
         h.view
           .prop('accessible', true)
           .prop('role', 'table')
           .prop('accessibilityLabel', label)
+          .prop('accessibilityState', { busy: loading })
           .style({ minWidth: '100%', width })
           .children(
             h.view
@@ -112,7 +126,19 @@ const Control = Native.component({ ...dataGridSpec, reads: nativeThemeReads }).m
                     );
                 }),
               ),
-            ...(visible.length === 0
+            ...(loading
+              ? Array.from({ length: model.size }, (_, index) =>
+                  h.view
+                    .key(`${id}-skeleton-${index}`)
+                    .style(s.cell.view)
+                    .children(
+                      h.view
+                        .prop('accessibilityLabel', index === 0 ? labels.loading : undefined)
+                        .style(s.skeleton.view),
+                    ),
+                )
+              : []),
+            ...(!loading && visible.length === 0
               ? [
                   h.view
                     .key(`${id}-empty`)
@@ -121,11 +147,11 @@ const Control = Native.component({ ...dataGridSpec, reads: nativeThemeReads }).m
                     .children(
                       h.text
                         .style({ ...s.root.text, color: theme.fgMuted, textAlign: 'center' })
-                        .children('No rows match your view.'),
+                        .children(labels.empty),
                     ),
                 ]
               : []),
-            ...visible.map((row, index) =>
+            ...(loading ? [] : visible).map((row, index) =>
               h.view
                 .key(`${id}-row-${String(row['id'])}`)
                 .prop('role', 'row')
@@ -159,7 +185,7 @@ const Control = Native.component({ ...dataGridSpec, reads: nativeThemeReads }).m
                                       .style({ ...s.root.text, color: theme.fgMuted })
                                       .children(String(row[c.secondary] ?? '')),
                               )
-                          : h.text.style(s.root.text).children(dataGridText(c, value)),
+                          : h.text.style(s.root.text).children(dataGridText(c, value, format)),
                       );
                   }),
                 ),
@@ -175,20 +201,19 @@ const Control = Native.component({ ...dataGridSpec, reads: nativeThemeReads }).m
               h.view
                 .style(s.pager.view)
                 .children(
-                  pageButton(
-                    'prev',
-                    'Go to previous page',
-                    page - 1,
-                    page === 0,
-                    false,
-                    ChevronLeft,
-                  ),
+                  pageButton('prev', labels.previousPage, page - 1, page === 0, false, ChevronLeft),
                   ...dataGridWindow(page, pages).map((p) =>
-                    pageButton(`page-${p}`, `Go to page ${p + 1}`, p, false, p === page),
+                    pageButton(
+                      `page-${p}`,
+                      fillLabel(labels.goToPage, { page: p + 1 }),
+                      p,
+                      false,
+                      p === page,
+                    ),
                   ),
                   pageButton(
                     'next',
-                    'Go to next page',
+                    labels.nextPage,
                     page + 1,
                     page >= pages - 1,
                     false,
@@ -201,14 +226,14 @@ const Control = Native.component({ ...dataGridSpec, reads: nativeThemeReads }).m
                 .children(range),
             ),
           h.view.style({ ...s.footerRows.view, justifyContent: 'center' }).children(
-            h.text.style(s.label.text).children('Rows per page'),
+            h.text.style(s.label.text).children(labels.rowsPerPage),
             Select(h, {
               key: `${id}-size`,
               value: String(model.size),
               onValueChange: (value) => dataGridMessage.ResizedPage({ size: Number(value) }),
               items: pageSizes.map((n) => ({ value: String(n), label: String(n) })),
               view: (p) => [
-                p.trigger({ size: 'sm', attrs: { 'aria-label': 'Rows per page' } }, p.value()),
+                p.trigger({ size: 'sm', attrs: { 'aria-label': labels.rowsPerPage } }, p.value()),
                 p.content({}, ...pageSizes.map((n) => p.item({ value: String(n) }))),
               ],
             }),

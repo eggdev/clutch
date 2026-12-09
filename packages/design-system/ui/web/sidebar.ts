@@ -7,6 +7,7 @@ import type {
 } from '@repo/design-system/ui/sidebar-options';
 import { sidebar } from '@repo/design-system/ui/styles/sidebar';
 import { Icon } from '@repo/design-system/ui/web/icon';
+import { isPlainClick } from '@repo/design-system/ui/web/internal/plain-click';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 
@@ -44,10 +45,6 @@ export const SidebarGroup = <M>(h: Html.H<M>, options: SidebarGroupOptions = {})
 
 export const SidebarGroupLabel = <M>(h: Html.H<M>, options: SidebarGroupLabelOptions = {}) =>
   h.p.class(stylex.props(sidebar.groupLabel).className, options.className);
-
-/** A primary click with no modifier key: the click that follows a link in place. */
-const isPlainClick = ({ button, ctrl, meta, shift, alt }: Html.PointerPayload) =>
-  button === 0 && !ctrl && !meta && !shift && !alt;
 
 /**
  * A navigation item. It names itself by its label, which a collapsed sidebar

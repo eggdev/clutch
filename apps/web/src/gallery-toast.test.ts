@@ -309,7 +309,24 @@ test('web toast tones draw their icon, and a promise toast settles into its succ
       yield* Effect.promise(() => raised.settled);
       yield* TestHost.settle;
       expect(play.root.text()).toContain('notes.csv uploaded');
+      // The loading toast leaves: it is closed, and once its exit ends it is gone from the tree.
+      const open = play.root
+        .all(item)
+        .filter((node) => node.attrs?.['data-state'] === 'open')
+        .map((node) => Locator.textOf(node));
+      expect(open.some((text) => text.includes('Uploading notes.csv'))).toBe(false);
+      const closed = Locator.and(Locator.tag('li'), Locator.attr('data-state', 'closed'));
+      yield* play.mounted(closed, toastMount, { _tag: 'ExitEnded' });
       expect(play.root.text()).not.toContain('Uploading notes.csv');
+      expect(play.root.text()).toContain('notes.csv uploaded');
+      // The handle follows the result, so a screen can still dismiss it.
+      raised.dismiss();
+      yield* TestHost.settle;
+      const uploaded = play.root
+        .all(item)
+        .filter((node) => Locator.textOf(node).includes('notes.csv uploaded'))
+        .map((node) => node.attrs?.['data-state']);
+      expect(uploaded).toEqual(['closed']);
     }),
   );
 });
@@ -352,6 +369,27 @@ test('a default Toaster keeps one toast: a second replaces the first', async () 
         play.root.all(item).filter((node) => node.attrs?.['data-state'] === 'open'),
       ).toHaveLength(1);
       expect(play.root.text()).toContain('Second toast');
+    }),
+  );
+});
+
+test('a promise toast shows its result even after a newer toast pushed it out', async () => {
+  await run(
+    Effect.gen(function* () {
+      const play = yield* HtmlPlay.make(DefaultToaster, {});
+      const { promise: upload, resolve: finish } = Promise.withResolvers<string>();
+      const raised = raise.promise(upload, {
+        loading: { title: 'Uploading notes.csv' },
+        success: (name) => ({ title: `${name} uploaded` }),
+        error: { title: 'notes.csv not uploaded' },
+      });
+      yield* TestHost.settle;
+      raise({ title: 'Draft saved' });
+      yield* TestHost.settle;
+      finish('notes.csv');
+      yield* Effect.promise(() => raised.settled);
+      yield* TestHost.settle;
+      expect(play.root.text()).toContain('notes.csv uploaded');
     }),
   );
 });

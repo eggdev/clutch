@@ -23,7 +23,7 @@ test('web timeline is a list whose five items name their title, date and descrip
       Effect.gen(function* () {
         const play = yield* HtmlPlay.make(Samples, {});
         const list = Locator.get(play.root.container, Locator.attr('role', 'list'));
-        expect(list.attrs?.['aria-label']).toBe('Timeline');
+        expect(list.attrs?.['aria-label']).toBe('Order history');
         const labels = Locator.all(play.root.container, Locator.attr('role', 'listitem')).map(
           (node) => node.attrs?.['aria-label'],
         );

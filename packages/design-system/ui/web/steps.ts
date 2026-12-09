@@ -1,7 +1,8 @@
-import { stepState } from '@repo/design-system/ui/steps-options';
+import { stepState, stepStateLabel, stepsLabels } from '@repo/design-system/ui/steps-options';
 import type { Step, StepsOptions } from '@repo/design-system/ui/steps-options';
 import { steps } from '@repo/design-system/ui/styles/steps';
 import { Icon } from '@repo/design-system/ui/web/icon';
+import { a11y } from '@repo/design-system/ui/web/internal/visually-hidden';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 
@@ -9,6 +10,7 @@ const checkIcon = [['path', { d: 'M20 6 9 17l-5-5' }]] as const;
 
 export function Steps<M>(h: Html.H<M>, options: StepsOptions) {
   const horizontal = (options.orientation ?? 'horizontal') === 'horizontal';
+  const labels = { ...stepsLabels, ...options.labels };
   return h.div
     .class(
       stylex.props(steps.root, horizontal ? null : steps.verticalRoot).className,
@@ -16,7 +18,7 @@ export function Steps<M>(h: Html.H<M>, options: StepsOptions) {
     )
     .attrs({
       role: 'list',
-      'aria-label': 'Steps',
+      'aria-label': labels.list,
       'data-orientation': horizontal ? 'horizontal' : 'vertical',
     })
     .children(
@@ -64,7 +66,12 @@ export function Steps<M>(h: Html.H<M>, options: StepsOptions) {
               .children(
                 h.p
                   .class(stylex.props(steps.title, current ? steps.currentTitle : null).className)
-                  .children(step.title),
+                  .children(
+                    step.title,
+                    h.span
+                      .class(stylex.props(a11y.hidden).className)
+                      .children(`, ${stepStateLabel(labels, state)}`),
+                  ),
                 step.description === undefined
                   ? null
                   : h.p.class(stylex.props(steps.description).className).children(step.description),

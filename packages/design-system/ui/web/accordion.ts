@@ -4,6 +4,7 @@ import { disclosure } from '@repo/design-system/ui/styles/disclosure';
 import { Icon } from '@repo/design-system/ui/web/icon';
 import type { Box, Trigger } from '@repo/design-system/ui/web/internal/disclosure-control';
 import { DisclosureControl, panel } from '@repo/design-system/ui/web/internal/disclosure-control';
+import { tabular } from '@repo/design-system/ui/web/internal/tabular.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { Effect, Stream } from 'effect';
 import { Component, Mount } from 'effect/ui';
@@ -66,6 +67,7 @@ export function Accordion<M, R = never>(
   const collapsible = multiple || options.collapsible === true;
   const variant = options.variant ?? 'default';
   const compact = variant !== 'default';
+  const heading = h[`h${options.headingLevel ?? 3}`];
   return DisclosureControl(h, {
     key,
     props: {
@@ -129,22 +131,34 @@ export function Accordion<M, R = never>(
                       ).className,
                       opt.className,
                     )
-                    .forward((node) =>
-                      h.h3.class(stylex.props(disclosure.header).className).children(
-                        node.children(
-                          Icon(h, {
-                            icon: disclosureChevron,
-                            size: compact ? 20 : 16,
-                            strokeWidth: 1.5,
-                            className: stylex.props(
-                              disclosure.chevron,
-                              compact && disclosure.chevronMuted,
-                              open && disclosure.rotated,
-                            ).className,
-                          }),
-                        ),
-                      ),
-                    ),
+                    .forward((node) => {
+                      const chevron = Icon(h, {
+                        icon: disclosureChevron,
+                        size: compact ? 20 : 16,
+                        strokeWidth: 1.5,
+                        className: stylex.props(
+                          disclosure.chevron,
+                          compact && disclosure.chevronMuted,
+                          open && disclosure.rotated,
+                        ).className,
+                      });
+                      return heading
+                        .class(stylex.props(disclosure.header).className)
+                        .children(
+                          node.children(
+                            opt.meta === undefined
+                              ? chevron
+                              : h.span
+                                  .class(stylex.props(disclosure.end).className)
+                                  .children(
+                                    h.span
+                                      .class(stylex.props(disclosure.meta, tabular.nums).className)
+                                      .children(opt.meta),
+                                    chevron,
+                                  ),
+                          ),
+                        );
+                    }),
                 content: (opt = {}) =>
                   panel(
                     h,

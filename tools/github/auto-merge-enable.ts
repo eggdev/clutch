@@ -1,7 +1,7 @@
 import { enabledMarker } from '@tools/github/auto-merge-rules';
 import type { Step } from '@tools/github/auto-merge-rules';
 import { gh } from '@tools/github/github';
-import { unstackAdvice } from '@tools/github/stack';
+import { mergeAtHead } from '@tools/github/stack';
 import type { Run } from '@tools/github/stack';
 
 /** Whether a comment on the PR holds `text`, such as a verdict marker. */
@@ -17,27 +17,25 @@ export async function hasMarker(run: Run, repo: string, pr: string, text: string
   return out.includes(text);
 }
 
-/** What GitHub answers when it will not merge a PR on its own because of its stack. */
-const stackRefusal = /part of a stack/u;
-
 /**
- * Merges PR `pr` with a merge commit at `sha`, the commit that was judged, as
- * the session's `gh` user, and says so once in a comment with the step.
- * `--match-head-commit` makes GitHub refuse when the head moved since the
- * decision. A stack merge would not keep that pin, so a PR that GitHub
- * refuses for its stack is refused here too.
+ * Merges PR `pr.number` with a merge commit at `pr.head`, the commit that was
+ * judged, as the session's `gh` user, and says so once in a comment with the
+ * step. `--match-head-commit` makes GitHub refuse when the head moved since
+ * the decision. As `pr merge --owner` does, it unlinks a linked GitHub stack
+ * when GitHub asks for that, keeping the pin, and then points the next PR at
+ * the default branch `pr.trunk`. See `mergeAtHead` in stack.ts.
  */
-export async function mergeJudged(run: Run, repo: string, pr: string, sha: string, step: Step) {
-  const merged = await run(['gh', 'pr', 'merge', pr, '--merge', '--match-head-commit', sha]);
-  if (!merged.ok) {
-    throw new Error(
-      stackRefusal.test(merged.err || merged.out)
-        ? unstackAdvice(pr, '<default branch>')
-        : `gh pr merge ${pr} failed: ${merged.err || merged.out}`,
-    );
-  }
-  if (!(await hasMarker(run, repo, pr, enabledMarker(step, sha)))) {
-    const body = `${enabledMarker(step, sha)}\n**Auto-merge:** merged at ${sha.slice(0, 7)}, at the step \`${step}\`, with every required check green.`;
-    await gh(run, 'pr', 'comment', pr, '--body', body);
+export async function mergeJudged(
+  run: Run,
+  repo: string,
+  pr: { number: string; head: string; branch: string; trunk: string },
+  step: Step,
+  log: (line: string) => void,
+) {
+  const { number, head } = pr;
+  await mergeAtHead(run, { repo, ...pr }, log);
+  if (!(await hasMarker(run, repo, number, enabledMarker(step, head)))) {
+    const body = `${enabledMarker(step, head)}\n**Auto-merge:** merged at ${head.slice(0, 7)}, at the step \`${step}\`, with every required check green.`;
+    await gh(run, 'pr', 'comment', number, '--body', body);
   }
 }

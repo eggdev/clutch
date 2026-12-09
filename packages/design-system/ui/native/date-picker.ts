@@ -14,6 +14,7 @@ export function DatePicker<M>(h: ThemedH<M>, options: DatePickerOptions<M>) {
     value,
     onChange,
     placeholder = 'Pick a date',
+    locale,
     disabled,
   } = options;
   return DatePickerControl(h, {
@@ -23,8 +24,8 @@ export function DatePicker<M>(h: ThemedH<M>, options: DatePickerOptions<M>) {
       today,
       value,
       placeholder,
+      locale,
       disabled: disabled === true,
-      kind: 'date-picker',
       controlled: onChange !== undefined,
     },
     onEmit: { Changed: ({ date }) => onChange?.(date) },
