@@ -1,9 +1,11 @@
 import { expect, test } from 'bun:test';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { checkDesignSystem } from '@tools/check-design-system';
+import { isDesignFile, validateDesignSystem } from '@tools/check-design-system';
+import { readBaseline } from '@tools/design-system/baseline';
+import { checkParity } from '@tools/design-system/parity';
 
 const repoRoot = path.resolve(import.meta.dir, '..');
 
@@ -20,7 +22,7 @@ async function makeTempDesignSystem(files: Record<string, string>) {
 }
 
 test('the repository design system passes adapter parity and shared options checks', () => {
-  expect(checkDesignSystem(repoRoot)).toEqual([]);
+  expect(checkParity(repoRoot)).toEqual([]);
 });
 
 test('missing web or native component files and exports fail the parity check', async () => {
@@ -40,7 +42,7 @@ test('missing web or native component files and exports fail the parity check', 
     'native/only-native.ts': 'export function NativeCard(_h: unknown) { return null; }\n',
   });
   try {
-    expect(checkDesignSystem(root).map((finding) => finding.id)).toEqual([
+    expect(checkParity(root).map((finding) => finding.id)).toEqual([
       'design-system/missing-native-export',
       'design-system/missing-web-export',
       'design-system/missing-native-file',
@@ -71,7 +73,7 @@ test('mismatched or unshared option types and parameter arity fail the parity ch
     ].join('\n'),
   });
   try {
-    expect(checkDesignSystem(root).map((finding) => finding.id)).toEqual([
+    expect(checkParity(root).map((finding) => finding.id)).toEqual([
       'design-system/options-type-mismatch',
       'design-system/unshared-options',
       'design-system/unshared-options',
@@ -96,7 +98,7 @@ test('split option contracts recognize aliased imports by their owning module an
     ].join('\n'),
   });
   try {
-    expect(checkDesignSystem(root)).toEqual([]);
+    expect(checkParity(root)).toEqual([]);
   } finally {
     await rm(root, { recursive: true, force: true });
   }
@@ -122,7 +124,7 @@ test('legacy union helper types remain canonical by their exported owner and sym
     ].join('\n'),
   });
   try {
-    expect(checkDesignSystem(root)).toEqual([]);
+    expect(checkParity(root)).toEqual([]);
   } finally {
     await rm(root, { recursive: true, force: true });
   }
@@ -143,7 +145,7 @@ test('same-named option types from different owners do not count as one contract
     ].join('\n'),
   });
   try {
-    expect(checkDesignSystem(root).map((finding) => finding.id)).toEqual([
+    expect(checkParity(root).map((finding) => finding.id)).toEqual([
       'design-system/options-type-mismatch',
     ]);
   } finally {
@@ -177,4 +179,114 @@ test('every original options.ts export remains declared there', async () => {
     expect(source).toMatch(new RegExp(`export type ${name}(?:<|\\s|=)`, 'u'));
   }
   expect(source).not.toContain('export type {');
+});
+
+/**
+ * A scratch repository with a small system, the repository's lint plugins and
+ * one product screen, for the validator end to end.
+ */
+async function makeValidatorRepository(files: Record<string, string> = {}) {
+  const root = await mkdtemp(path.join(tmpdir(), 'check-ds-run-'));
+  await symlink(path.join(repoRoot, 'node_modules'), path.join(root, 'node_modules'));
+  const plugin = (name: string, file: string) => ({
+    name,
+    specifier: path.join(repoRoot, 'tools/lint', file),
+  });
+  for (const [name, source] of Object.entries({
+    'package.json': '{ "workspaces": ["features/*", "packages/*"] }',
+    'oxlint.config.ts': `export default ${JSON.stringify({
+      plugins: [],
+      jsPlugins: [
+        plugin('repo-components', 'component-policy.mjs'),
+        plugin('repo-classes', 'class-policy.mjs'),
+      ],
+      rules: { 'repo-components/no-restyle': 'error' },
+    })};\n`,
+    '.clutch/.keep': '',
+    'DESIGN.md': '## Components\n- Folders: `packages/kit/ui/web`\n',
+    'packages/kit/package.json': '{ "name": "@repo/kit" }',
+    'packages/kit/ui/web/button.ts':
+      'export function Button(h: unknown, options: { size?: "sm" | "lg" } = {}) { return h; }',
+    'packages/kit/ui/web/card.ts': 'export function Card(h: unknown) { return h; }',
+    'packages/kit/ui/button.meta.ts':
+      "export const buttonMeta = { component: 'Button', whenNotToUse: [], example: 'Button(h)' };",
+    'features/notes/web/screen.ts': [
+      "import { Button } from '@repo/kit/ui/web/button';",
+      "export const view = (h) => Button(h).class('px-8');",
+    ].join('\n'),
+    ...files,
+  })) {
+    await mkdir(path.dirname(path.join(root, name)), { recursive: true });
+    await writeFile(path.join(root, name), source);
+  }
+  return root;
+}
+
+test('the validator records a baseline, lowers it locally and fails CI on a stale or new finding', async () => {
+  const root = await makeValidatorRepository();
+  try {
+    validateDesignSystem(root, { ci: false });
+    const recorded = validateDesignSystem(root, { ci: false, writeBaseline: true });
+    expect(recorded.baseline).toEqual({
+      'features/notes/web/screen.ts': { 'repo-components/no-restyle': { "class('px-8')": 1 } },
+      'packages/kit/ui/web/card.ts': {
+        'design-system/missing-meta': { 'packages/kit/ui/card.meta.ts': 1 },
+      },
+    });
+    expect(validateDesignSystem(root, { ci: true }).errors).toEqual([]);
+
+    await writeFile(
+      path.join(root, 'features/notes/web/screen.ts'),
+      "import { Button } from '@repo/kit/ui/web/button';\nexport const view = (h) => Button(h, { size: 'lg' });",
+    );
+    await writeFile(
+      path.join(root, 'packages/kit/ui/web/badge.ts'),
+      'export function Badge(h: unknown) { return h; }',
+    );
+    const ci = validateDesignSystem(root, { ci: true });
+    expect(ci.errors.map(({ id, file }) => `${id} ${file}`)).toEqual([
+      'design-system/stale-index .clutch/design-system.json',
+      'design-system/missing-meta packages/kit/ui/web/badge.ts',
+    ]);
+    expect(ci.stale).toEqual([
+      {
+        file: 'features/notes/web/screen.ts',
+        rule: 'repo-components/no-restyle',
+        text: "class('px-8')",
+        from: 1,
+        to: 0,
+      },
+    ]);
+
+    const local = validateDesignSystem(root, { ci: false });
+    expect(local.wrote).toEqual(['.clutch/design-system.json', '.clutch/design-baseline.json']);
+    expect(local.errors.map(({ id }) => id)).toEqual(['design-system/missing-meta']);
+    expect(Object.keys(readBaseline(root))).toEqual(['packages/kit/ui/web/card.ts']);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('a hook run checks only the edited design files, and a meta that breaks the shape fails outright', async () => {
+  const root = await makeValidatorRepository({
+    'packages/kit/ui/card.meta.ts': "export const cardMeta = { component: 'Card' };",
+  });
+  try {
+    validateDesignSystem(root, { ci: false, writeBaseline: true });
+    expect(
+      validateDesignSystem(root, { ci: false, hook: ['features/notes/web/screen.ts'] }).errors,
+    ).toEqual([]);
+    expect(isDesignFile(root, 'features/notes/web/screen.ts')).toBe(false);
+    expect(isDesignFile(root, 'packages/kit/ui/card.meta.ts')).toBe(true);
+    const hook = validateDesignSystem(root, {
+      ci: false,
+      hook: ['packages/kit/ui/card.meta.ts'],
+    });
+    expect(hook.errors.map(({ id, file, problem }) => `${id} ${file} ${problem}`)).toEqual([
+      'design-system/invalid-meta packages/kit/ui/card.meta.ts The meta needs `whenNotToUse` as a list of `{ when, why, instead }`, each a sentence.',
+      'design-system/invalid-meta packages/kit/ui/card.meta.ts The meta needs an `example`: the canonical call.',
+    ]);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
 });

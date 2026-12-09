@@ -41,6 +41,13 @@ Agents make these mistakes most. Check each one before handoff.
 - **Animated keyboard navigation or pointer-following.** A list moved by arrow keys and a highlight that tracks the pointer change instantly. Motion there makes the interface feel slow.
 - **`transition-all`.** It animates layout properties by accident. Name each property, or use `transition-control` or `transition-field`.
 
+## Components
+
+- Folders: `packages/design-system/ui/web`, `packages/design-system/ui/native`
+- Outside the system: `block-*`, `ix-*`
+
+`check-design-system` reads this list. Every other module is in the system and needs its metadata.
+
 ## Reference guides
 
 Load only the file your current task needs:

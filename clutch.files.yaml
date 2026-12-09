@@ -11,6 +11,10 @@ files:
   # The accessibility check that each web journey, and the feature journey template, imports.
   - path: packages/journeys/
     rule: managed
+  # The shape of component metadata, which tools/check-design-system.ts and the
+  # design lint read. Each project writes its own <name>.meta.ts files.
+  - path: packages/design-system/ui/component-meta.ts
+    rule: managed
   # The contract vocabulary: how a package declares its records, commands, load functions,
   # jobs and routes. Effect Schema validates and exports their fields independently
   # of the sync engine each project owns. The rest of packages/sync belongs to the project.

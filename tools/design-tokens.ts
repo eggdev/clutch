@@ -4,6 +4,7 @@ import path from 'node:path';
 import { emitNativeStyles } from '@tools/native-styles';
 import type { Namespaces, NativeValues, StyleModule } from '@tools/native-styles';
 import { styleTokenProblems } from '@tools/style-tokens';
+import { themeRoles } from '@tools/theme-roles';
 import { Option, Predicate } from 'effect';
 
 /**
@@ -14,70 +15,22 @@ import { Option, Predicate } from 'effect';
 const root = path.resolve(import.meta.dirname, '..');
 const ui = path.join(root, 'packages/design-system/ui');
 const source = readFileSync(path.join(ui, 'theme.css'), 'utf-8');
-const roles = [
-  'bg',
-  'surface',
-  'info-tint',
-  'info-fg',
-  'error-tint',
-  'error-fg',
-  'success-fill',
-  'success-tint',
-  'success-fg',
-  'rating-star',
+/**
+ * Colors that only native reads, with no class of their own, so `@theme inline`
+ * does not hold them. Each color role of `@theme inline` joins the native
+ * palette on its own: see `paletteRoles`.
+ */
+const nativeOnlyColors = [
   'notification-success-line',
   'notification-success-bg',
   'notification-warning-line',
   'notification-warning-bg',
   'notification-error-line',
   'notification-error-bg',
-  'drawer-handle',
   'drawer-scrim',
-  'trend-up',
-  'trend-up-tint',
-  'trend-down-tint',
-  'warning-fill',
-  'warning-tint',
-  'warning-fg',
-  'secondary-fg',
-  'panel-tint',
-  'card-fg',
-  'surface-raised',
-  'hover',
-  'press',
-  'fg',
-  'fg-muted',
-  'on-accent',
-  'line',
-  'line-strong',
-  'focus',
-  'accent',
-  'accent-hover',
-  'accent-text',
-  'group-label',
-  'danger',
-  'scrim',
-  'status-online',
-  'status-offline',
-  'status-away',
-  'status-idle',
 ];
 const camel = (name: string) =>
   name.replaceAll(/-([a-z])/gu, (_, letter: string) => letter.toUpperCase());
-const palette = () => {
-  const block = Option.getOrThrow(
-    Option.fromUndefinedOr(source.slice(source.indexOf(':root {')).split('}')[0]),
-  );
-  return Object.fromEntries(
-    roles.map((role) => {
-      const value = block.match(new RegExp(`--${role}:\\s*([^;]+);`, 'u'))?.[1];
-      if (!value) {
-        throw new Error(`The shared palette is missing --${role}.`);
-      }
-      return [camel(role), value];
-    }),
-  );
-};
 const value = (name: string) => {
   const raw = source.match(new RegExp(`--${name}:\\s*([^;]+);`, 'u'))?.[1];
   if (!raw) {
@@ -141,6 +94,30 @@ const themeBlock = (prelude: string) => {
     ([, name = '', raw = '']) => [name, raw.replaceAll(/\s+/gu, ' ').trim()] as const,
   );
 };
+/** The native palette: the variable that each color role of `@theme inline` reads, then the native-only colors. */
+const paletteRoles = () => [
+  ...new Set([
+    ...themeBlock('@theme inline').flatMap(([name, raw]) => {
+      const read = name.startsWith('color-') ? /^var\(--([\w-]+)\)$/u.exec(raw)?.[1] : undefined;
+      return read ? [read] : [];
+    }),
+    ...nativeOnlyColors,
+  ]),
+];
+const palette = () => {
+  const block = Option.getOrThrow(
+    Option.fromUndefinedOr(source.slice(source.indexOf(':root {')).split('}')[0]),
+  );
+  return Object.fromEntries(
+    paletteRoles().map((role) => {
+      const color = block.match(new RegExp(`--${role}:\\s*([^;]+);`, 'u'))?.[1];
+      if (!color) {
+        throw new Error(`The shared palette is missing --${role}.`);
+      }
+      return [camel(role), color];
+    }),
+  );
+};
 /** The steps of `space`: each multiple of `--spacing`, as Tailwind writes `p-4`. */
 const spaceSteps = Array.from({ length: 16 }, (_, index) => index + 1);
 /**
@@ -189,7 +166,7 @@ const nativeValues = (): NativeValues => {
     ['font-sans', 'nativeMetrics.fontFamily'],
     ['font-mono', 'nativeMetrics.monoFamily'],
   ]);
-  for (const role of roles) {
+  for (const role of paletteRoles()) {
     variables.set(role, `t.${camel(role)}`);
   }
   for (const [key, name] of Object.entries(sizeVars)) {
@@ -226,6 +203,17 @@ Bun.plugin({
           return namespaces;
         },
         defineConsts: (consts: object) => consts,
+        // The rest of the API that a web-only `*.stylex.ts` file calls. Each
+        // returns a value that keeps the token rules, so only literals report.
+        keyframes: () => 'keyframes',
+        firstThatWorks: (...candidates: Array<unknown>) => candidates[0],
+        defineVars: (vars: object) =>
+          Object.fromEntries(Object.keys(vars).map((key) => [key, 'inherit'])),
+        createTheme: () => ({}),
+        defineMarker: () => ({}),
+        defaultMarker: () => ({}),
+        when: new Proxy({}, { get: () => () => ':when' }),
+        props: () => ({}),
       },
     }));
     build.module('@repo/design-system/ui/tokens.stylex', () => ({
@@ -283,6 +271,17 @@ const generated = new Map<string, string>([
       '',
     ].join('\n'),
   ],
+  [
+    path.join(ui, 'theme-roles.json'),
+    JSON.stringify({
+      generated:
+        'By tools/design-tokens.ts from theme.css. Run `bun run tokens` after changing it.',
+      ...themeRoles(source, [...themeBlock('@theme inline'), ...themeBlock('@theme static')], {
+        palette: sharedPalette,
+        metrics: nativeMetrics,
+      }),
+    }),
+  ],
 ]);
 
 const stylesDir = path.join(ui, 'styles');
@@ -314,6 +313,34 @@ if (unknown.length > 0) {
 const values = nativeValues();
 /** Each variable that theme.css declares, so a style file names only theme variables. */
 const themeVariables = new Set([...source.matchAll(/--([\w-]+):/gu)].map(([, name = '']) => name));
+/**
+ * `--stylex-problems [file...]` prints, as JSON, the token problems of each
+ * web-only `*.stylex.ts` file in the design system (or of the named files),
+ * and writes nothing. tools/check-design-system.ts holds them in the design
+ * baseline, because the shared style files above must pass outright.
+ */
+if (process.argv.includes('--stylex-problems')) {
+  const named = process.argv.slice(process.argv.indexOf('--stylex-problems') + 1);
+  const files = (
+    named.length > 0
+      ? named.map((file) => path.resolve(root, file))
+      : [...new Bun.Glob('**/*.stylex.ts').scanSync(ui)].map((file) => path.join(ui, file))
+  )
+    .filter((file) => file.startsWith(`${ui}/`) && file.endsWith('.stylex.ts'))
+    .filter((file) => !file.startsWith(`${stylesDir}/`) && !file.startsWith(`${nativeStylesDir}/`))
+    .filter((file) => path.basename(file) !== 'tokens.stylex.ts')
+    .toSorted();
+  const found: Array<{ file: string; problem: string }> = [];
+  for (const file of files.filter((item) => existsSync(item))) {
+    const relative = path.relative(root, file);
+    const loaded = await loadStyleModule(file);
+    for (const problem of styleTokenProblems(relative, loaded.styles, themeVariables)) {
+      found.push({ file: relative, problem: problem.slice(relative.length + 2) });
+    }
+  }
+  console.log(JSON.stringify(found));
+  process.exit(0);
+}
 const tokenProblems: Array<string> = [];
 for (const file of only ? styleFiles.filter((name) => only.has(name)) : styleFiles) {
   const relative = path.relative(root, path.join(stylesDir, file));

@@ -107,7 +107,9 @@ design choice. Choose the direction before the code. A new visible feature or
 a material UI change starts from an adopted
 [design proposal](../design-proposal/SKILL.md). A routine visible change needs
 none: write `routine: <reason>` in the PR's Intent section, such as
-`routine: copy fix inside the adopted settings spec`. Build each visible change
+`routine: copy fix inside the adopted settings spec`. `pr merge` refuses a
+visible change with neither: see [direction](./references/pull-requests.md#direction).
+Build each visible change
 against the [UX thesis](../../../docs/design/ux.md) and
 [DESIGN.md](../../../DESIGN.md). A feature is not done when it only works: each
 state is designed and shown on screen. Check the

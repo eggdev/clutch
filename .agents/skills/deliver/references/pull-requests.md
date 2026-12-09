@@ -169,6 +169,32 @@ body file has neither screens nor that line.
 whose section has neither screens of its head nor a reason. Under `observe`,
 `merge` prints that it would refuse, and goes on.
 
+### Direction
+
+A change to a file that a user can see names its direction in the `## Intent`
+section, so the direction comes before the code. Write one of these lines:
+
+- `Design: docs/design/proposals/<slug>.md (adopted B)`, for a build of an
+  adopted [design proposal](../../design-proposal/SKILL.md). On the base
+  branch, the record's status must be `adopted` or `current`, with the same
+  `adopted` letter. So a PR never adopts the direction that it builds. A build
+  that changes the record keeps that letter, such as the last build, which
+  marks it `current`.
+- `Proposal: docs/design/proposals/<slug>.md`, for the PR that opens,
+  iterates or adopts a proposal. It changes that record, which stays
+  `proposed` or becomes `adopted`. Each visible file that it changes sits in
+  the folder of the record's `prototype`, which is a `proposals/` folder.
+- `routine: <reason>`, for a routine change, such as
+  `routine: copy fix inside the adopted settings spec`.
+
+A change with `Screens: none (<reason>)` has no visible effect, so it needs no
+direction. `pr merge` reads the record on GitHub, at the base branch and at
+the head. The `proposals` key of `clutch.yaml` holds the `gate`: `enforce`,
+the default, `observe` or `off`. `tools/github/proposals-gate.ts` reads it.
+`pr status` shows the direction, and `pr merge` refuses a visible change that
+names none, or names a record that does not back it. Under `observe`, `merge`
+prints that it would refuse, and goes on.
+
 ### Who opens the pull request
 
 The session opens each PR with the user's own `gh` login, and the agent
@@ -399,7 +425,8 @@ too. It names the state, such as an error when the host's agent CLI is logged
 out, and the command to run on the local CI host:
 `local-ci rerun <owner>/<repo>#<number> agent-review`. A review of the head
 with a blocking finding refuses the merge until a new head clears it.
-`merge` also refuses a visible change without [screens](#screens) of its head.
+`merge` also refuses a visible change without [screens](#screens) of its head,
+or without a [direction](#direction).
 
 The agent hooks refuse `gh pr merge`, `gh stack merge`, a PUT to a PR's merge
 API and a GraphQL merge call, so an agent does not merge around these gates

@@ -45,6 +45,17 @@
           }
         ]
       }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && mise exec -- bun .agents/hooks/end-of-turn.ts claude",
+            "timeout": 300
+          }
+        ]
+      }
     ]
   }
 }

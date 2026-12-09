@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { classProblem, splitClass } from '@tools/lint/class-policy.mjs';
+import { classProblem, splitClass, tokenProblem } from '@tools/lint/class-policy.mjs';
 
 const root = path.resolve(import.meta.dir, '../..');
 
@@ -125,4 +125,224 @@ test('class lint reads Effect UI builder .class(...) calls', async () => {
     'no-transition-all transition-all',
     'speed-tokens-only duration-300',
   ]);
+});
+
+test('class lint reads className and class option properties, as a component takes them', async () => {
+  expect(
+    await lint(`
+      export const view = (h: unknown, Badge: (h: unknown, o: object) => unknown) =>
+        Badge(h, { className: 'p-[13px] transition-all', class: 'dark:bg-surface' });
+    `),
+  ).toEqual([
+    'no-arbitrary-values p-[13px]',
+    'no-dark-variant dark:bg-surface',
+    'no-transition-all transition-all',
+  ]);
+});
+
+/** Roles as tools/design-tokens.ts writes them, small enough to read in a test. */
+const roles = {
+  families: {
+    color: ['bg', 'fg', 'fg-muted', 'line', 'accent', 'old-line'],
+    text: ['caption', 'label', 'body'],
+    radius: ['control', 'surface'],
+    shadow: ['card', 'raised'],
+    'font-weight': ['medium', 'semibold'],
+    container: ['md', 'xl'],
+    spacing: ['control'],
+  },
+  values: {
+    'color-bg': '#08090a',
+    'color-fg': '#f7f8f8',
+    'color-fg-muted': '#9b9eab',
+    'color-line': '#24262b',
+    'color-accent': '#5e6ad2',
+    'color-old-line': '#24262b',
+    'text-caption': '0.8125rem',
+    'text-label': '0.9375rem',
+    'text-body': '1rem',
+    'radius-control': '0.5rem',
+    'radius-surface': '0.75rem',
+    'font-weight-medium': '500',
+    'font-weight-semibold': '600',
+  },
+  deprecated: { 'color-old-line': ['line'] },
+  variables: ['bg', 'fg', 'line', 'spacing', 'color-bg', 'speed-quick'],
+  native: {
+    palette: {},
+    metrics: { spacing: 4, controlHeight: 44, radiusControl: 8, textBody: 16 },
+  },
+};
+
+/** Tailwind's defaults for the values the test uses, as node_modules/tailwindcss/theme.css writes them. */
+const tailwindDefaults = [
+  '--color-gray-500: oklch(55.1% 0.027 264.364);',
+  '--text-sm: 0.875rem;',
+  '--radius-lg: 0.5rem;',
+  '--font-weight-bold: 700;',
+].join('\n');
+
+/**
+ * Lints files of a fake repository that holds `roles`, with every rule of
+ * this plugin, and lists `file rule message` for each diagnostic.
+ */
+async function lintRepository(files: Record<string, string>): Promise<Array<string>> {
+  const directory = await mkdtemp(path.join(tmpdir(), 'class-repo-'));
+  try {
+    for (const [name, source] of Object.entries({
+      'package.json': '{ "workspaces": ["apps/*", "features/*", "packages/*"] }',
+      'packages/design-system/ui/theme-roles.json': JSON.stringify(roles),
+      'node_modules/tailwindcss/theme.css': tailwindDefaults,
+      '.oxlintrc.json': JSON.stringify({
+        plugins: [],
+        jsPlugins: [
+          { name: 'repo-classes', specifier: path.join(import.meta.dir, 'class-policy.mjs') },
+        ],
+        rules: { 'repo-classes/known-tokens': 'error', 'repo-classes/raw-style-values': 'error' },
+      }),
+      ...files,
+    })) {
+      await mkdir(path.dirname(path.join(directory, name)), { recursive: true });
+      await writeFile(path.join(directory, name), source);
+    }
+    const run = Bun.spawnSync([
+      path.resolve(root, 'node_modules/.bin/oxlint'),
+      '-c',
+      path.join(directory, '.oxlintrc.json'),
+      '--format',
+      'json',
+      path.join(directory, 'apps'),
+      path.join(directory, 'features'),
+    ]);
+    return JSON.parse(run.stdout.toString())
+      .diagnostics.map(
+        (item: { code: string; filename: string; message: string }) =>
+          `${path.relative(directory, path.resolve(item.filename))} ${item.code.slice('repo-classes('.length, -1)} ${item.message}`,
+      )
+      .toSorted();
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+}
+
+test('known-tokens names the nearest roles of a class theme.css does not declare', async () => {
+  const found = await lintRepository({
+    'features/notes/web/screen.ts': `export const view = (h) => h.div.class('bg-gray-500 text-sm rounded-lg font-bold bg-old-line text-(--purple) max-w-2xl rounded shadow bg-surface-2 text-fg text-label rounded-control max-w-md h-control w-1/2 border-l bg-accent/50');`,
+  });
+  expect(found).toEqual([
+    'features/notes/web/screen.ts known-tokens `bg-gray-500` names no color role of theme.css, so it renders nothing. Use one of `bg-accent` or `bg-fg-muted`, by job, because each role holds a measured value for one job. See DESIGN.md.',
+    'features/notes/web/screen.ts known-tokens `bg-old-line` names a deprecated role. Use `bg-line`, because a deprecated role goes away in a later restyle. See DESIGN.md.',
+    'features/notes/web/screen.ts known-tokens `bg-surface-2` names no color role of theme.css, so it renders nothing. Use one of `bg-accent`, `bg-fg`, `bg-fg-muted`, `bg-line`, `bg-bg` or `bg-old-line`, by job, because each role holds a measured value for one job. See DESIGN.md.',
+    'features/notes/web/screen.ts known-tokens `font-bold` names no font-weight or font role of theme.css, so it renders nothing. Use `font-semibold`, because each role holds a measured value for one job. See DESIGN.md.',
+    'features/notes/web/screen.ts known-tokens `max-w-2xl` names no container or spacing role of theme.css, so it renders nothing. Use one of `max-w-xl`, `max-w-md` or `max-w-control`, by job, because each role holds a measured value for one job. See DESIGN.md.',
+    'features/notes/web/screen.ts known-tokens `rounded-lg` names no radius role of theme.css, so it renders nothing. Use `rounded-control`, because each role holds a measured value for one job. See DESIGN.md.',
+    'features/notes/web/screen.ts known-tokens `rounded` names no radius role of theme.css, so it renders nothing. Use one of `rounded-control` or `rounded-surface`, by job, because each role holds a measured value for one job. See DESIGN.md.',
+    'features/notes/web/screen.ts known-tokens `shadow` names no shadow or color role of theme.css, so it renders nothing. Use one of `shadow-bg`, `shadow-fg`, `shadow-card`, `shadow-line`, `shadow-accent` or `shadow-raised`, by job, because each role holds a measured value for one job. See DESIGN.md.',
+    'features/notes/web/screen.ts known-tokens `text-(--purple)` reads `--purple`, which theme.css does not declare. Use a declared role, because an undeclared variable renders nothing. See DESIGN.md.',
+    'features/notes/web/screen.ts known-tokens `text-sm` names no text or color role of theme.css, so it renders nothing. Use one of `text-caption` or `text-label`, by job, because each role holds a measured value for one job. See DESIGN.md.',
+  ]);
+});
+
+test('raw-style-values flags literal colors and sizes in product style objects, and names the token', async () => {
+  const native = `
+    import { StyleSheet } from 'react-native';
+    export const view = (h, theme, nativeMetrics) => [
+      h.view.style({ padding: 16, gap: nativeMetrics.spacing * 2, flex: 1, borderRadius: 8, color: '#9b9eab', opacity: 0.5 }),
+      h.view.prop('style', { height: 44, backgroundColor: theme.bg, borderColor: 'red' }),
+      h.text.style({ fontSize: 15, margin: 0 }),
+      StyleSheet.create({ row: { paddingVertical: '13px', color: 'var(--purple)' } }),
+    ];
+  `;
+  const found = await lintRepository({
+    'features/notes/native/screen.ts': native,
+    'features/notes/native/screen.test.ts': native,
+    'apps/native/src/gallery-rows.ts': native,
+  });
+  expect(
+    found.map((line) => line.replace('features/notes/native/screen.ts raw-style-values ', '')),
+  ).toEqual([
+    '`#9b9eab` in `color` is a raw color. Use the `fg-muted` role, so the value follows the theme and changes in one place. See docs/principles/design-tokens.md.',
+    '`13px` in `paddingVertical` is a raw size. Use a size token: a class, `var(--spacing)` or `nativeMetrics`, so the value follows the theme and changes in one place. See docs/principles/design-tokens.md.',
+    '`15` in `fontSize` is a raw size. Use a size token: a class, `var(--spacing)` or `nativeMetrics`, so the value follows the theme and changes in one place. See docs/principles/design-tokens.md.',
+    '`16` in `padding` is a raw size. Use `nativeMetrics.spacing * 4`, so the value follows the theme and changes in one place. See docs/principles/design-tokens.md.',
+    '`44` in `height` is a raw size. Use `nativeMetrics.controlHeight`, so the value follows the theme and changes in one place. See docs/principles/design-tokens.md.',
+    '`8` in `borderRadius` is a raw size. Use `nativeMetrics.radiusControl`, so the value follows the theme and changes in one place. See docs/principles/design-tokens.md.',
+    '`red` in `borderColor` is a raw color. Use a color role of theme.css, so the value follows the theme and changes in one place. See docs/principles/design-tokens.md.',
+    '`var(--purple)` in `color` is a variable that theme.css does not declare. Use a variable of theme.css, so the value follows the theme and changes in one place. See docs/principles/design-tokens.md.',
+  ]);
+});
+
+test('known-tokens agrees with Tailwind on which classes render with the repository theme', async () => {
+  const { compile } = await import('@tailwindcss/node');
+  const compiler = await compile(
+    "@import 'tailwindcss/theme.css' layer(theme);\n@import 'tailwindcss/utilities.css';\n@import './packages/design-system/ui/theme.css';\n",
+    { base: root, onDependency: () => null },
+  );
+  const repoRoles = JSON.parse(
+    await Bun.file(path.join(root, 'packages/design-system/ui/theme-roles.json')).text(),
+  );
+  const read = { ...repoRoles, variables: new Set(repoRoles.variables), defaults: new Map() };
+  const colors = ['bg', 'text', 'border', 'ring', 'outline', 'fill', 'divide', 'from', 'shadow'];
+  const sample = [
+    ...colors.flatMap((prefix) =>
+      ['gray-500', 'black', 'accent', 'fg'].map((role) => `${prefix}-${role}`),
+    ),
+    'text-sm',
+    'text-label',
+    'text-center',
+    'text-transparent',
+    'bg-current',
+    'bg-none',
+    'rounded',
+    'rounded-lg',
+    'rounded-t',
+    'rounded-control',
+    'rounded-t-surface',
+    'rounded-full',
+    'shadow',
+    'shadow-lg',
+    'shadow-card',
+    'shadow-none',
+    'font-bold',
+    'font-medium',
+    'font-mono',
+    'tracking-wide',
+    'tracking-tight',
+    'leading-tight',
+    'leading-6',
+    'leading-none',
+    'border',
+    'border-2',
+    'border-l',
+    'border-b-line',
+    'ring-2',
+    'outline-none',
+    'divide-y',
+    'max-w-2xl',
+    'max-w-md',
+    'w-md',
+    'w-64',
+    'w-1/2',
+    'w-full',
+    'h-lg',
+    'h-64',
+    'h-control',
+    'size-md',
+    'size-4',
+    'min-h-dvh',
+    'basis-md',
+    'bg-accent/50',
+    'bg-(--accent)',
+    'text-(--nope)',
+  ];
+  const disagree = sample.filter((token) => {
+    const css = compiler.build([token]);
+    const escaped = token
+      .replaceAll(/[/()%.]/gu, (char) => `\\${char}`)
+      .replaceAll(/[\\()[\].*+?^$|]/gu, (char) => `\\${char}`);
+    const renders =
+      new RegExp(`\\.${escaped}(?![\\w-])`, 'u').test(css) && !token.includes('--nope');
+    return renders === Boolean(tokenProblem(token, read));
+  });
+  expect(disagree).toEqual([]);
 });
