@@ -9,6 +9,7 @@ import {
   filterOperatorLabel,
   filterOperators,
   isFilterOperator,
+  filterBuilderLabels,
 } from '@repo/design-system/ui/filter-builder-options';
 import type {
   FilterBuilderOptions,
@@ -16,6 +17,7 @@ import type {
   FilterPickItem as PickItemOf,
   FilterTone,
 } from '@repo/design-system/ui/filter-builder-options';
+import { fillLabel } from '@repo/design-system/ui/labels';
 import { Component } from 'effect/ui';
 
 type Model = typeof filterBuilderSpec.model.Type;
@@ -29,7 +31,9 @@ const commit = ($: Update, rules: ReadonlyArray<FilterRuleModel>, extra: Partial
   $.evolve({
     rules,
     ...extra,
-    status: `${rules.length} ${rules.length === 1 ? 'filter' : 'filters'}`,
+    status: fillLabel(rules.length === 1 ? $.props.labels.countOne : $.props.labels.count, {
+      count: rules.length,
+    }),
   }).emit(
     filterBuilderEvents.Changed({
       rules: rules.map((r) => ({ field: r.field, operator: r.operator, values: [...r.values] })),
@@ -170,22 +174,29 @@ const asTone = (tone: string): FilterTone | undefined =>
     ? tone
     : undefined;
 
-const chipSummary = (type: string, needs: boolean, labels: ReadonlyArray<string>) => {
+const chipSummary = (
+  type: string,
+  needs: boolean,
+  labels: ReadonlyArray<string>,
+  words: Props['labels'],
+) => {
   if (!needs) {
     return '';
   }
   if (labels.length === 0) {
-    return type === 'text' ? 'Enter text' : 'Select…';
+    return type === 'text' ? words.enterText : words.selectValue;
   }
-  return labels.length === 1 ? (labels[0] ?? '') : `${labels.length} selected`;
+  return labels.length === 1
+    ? (labels[0] ?? '')
+    : fillLabel(words.selected, { count: labels.length });
 };
 
 /** The chip's summary line and its accessible name. */
-export function filterChip(field: FilterFieldProps, rule: FilterRuleModel) {
+export function filterChip(field: FilterFieldProps, rule: FilterRuleModel, words: Props['labels']) {
   const labels = rule.values.map((v) => field.options.find((o) => o.value === v)?.label ?? v);
   const count = labels.length;
   const needs = filterNeedsValue(rule.operator);
-  const summary = chipSummary(field.type, needs, labels);
+  const summary = chipSummary(field.type, needs, labels, words);
   const op = filterOperatorLabel(field, rule.operator);
   const aria = `${field.label} ${op}${needs && count > 0 ? ` ${summary}` : ''}`;
   const only = count === 1 ? field.options.find((o) => o.value === rule.values[0]) : undefined;
@@ -220,8 +231,8 @@ export function filterPicker(props: Props, model: Model): FilterPicker | undefin
     }));
     return {
       kind: 'list',
-      label: 'Add a filter',
-      search: { placeholder: 'Search attributes…', empty: 'No attributes found.' },
+      label: props.labels.addMenu,
+      search: { placeholder: props.labels.searchFields, empty: props.labels.noFields },
       items: narrow(items),
     };
   }
@@ -231,7 +242,7 @@ export function filterPicker(props: Props, model: Model): FilterPicker | undefin
   if (kind === 'op') {
     return {
       kind: 'list',
-      label: `${field.label} operator`,
+      label: fillLabel(props.labels.fieldOperator, { field: field.label }),
       items: filterOperators(field).map((op) => ({
         key: op,
         label: filterOperatorLabel(field, op),
@@ -243,11 +254,11 @@ export function filterPicker(props: Props, model: Model): FilterPicker | undefin
   if (kind === 'menu') {
     return {
       kind: 'list',
-      label: `${field.label} filter options`,
+      label: fillLabel(props.labels.fieldOptions, { field: field.label }),
       items: [
         {
           key: 'duplicate',
-          label: 'Duplicate',
+          label: props.labels.duplicate,
           icon: 'copy',
           checked: false,
           message: filterBuilderMessage.Duplicated({ uid }),
@@ -257,7 +268,7 @@ export function filterPicker(props: Props, model: Model): FilterPicker | undefin
           : [
               {
                 key: 'negate',
-                label: 'Negate',
+                label: props.labels.negate,
                 icon: 'ban',
                 checked: false,
                 message: filterBuilderMessage.Negated({ uid }),
@@ -265,7 +276,7 @@ export function filterPicker(props: Props, model: Model): FilterPicker | undefin
             ]),
         {
           key: 'remove',
-          label: 'Remove',
+          label: props.labels.remove,
           icon: 'trash',
           checked: false,
           danger: true,
@@ -281,6 +292,7 @@ export function filterPicker(props: Props, model: Model): FilterPicker | undefin
     return {
       kind: 'text',
       label: `${field.label} ${filterOperatorLabel(field, rule.operator)}`,
+      typeValue: props.labels.typeValue,
       value: rule.values[0] ?? '',
       uid,
     };
@@ -288,7 +300,10 @@ export function filterPicker(props: Props, model: Model): FilterPicker | undefin
   return {
     kind: 'list',
     label: field.label,
-    search: field.options.length > 6 ? { placeholder: 'Search…', empty: 'No results.' } : undefined,
+    search:
+      field.options.length > 6
+        ? { placeholder: props.labels.searchValues, empty: props.labels.noValues }
+        : undefined,
     items: (field.options.length > 6 ? narrow : (items: ReadonlyArray<FilterPickItem>) => items)(
       field.options.map((o) => ({
         key: o.value,
@@ -329,6 +344,7 @@ export const filterBuilderProps = <M>(options: FilterBuilderOptions<M>): Props =
   })),
   label: options.label ?? 'Filters',
   clearLabel: options.clearLabel ?? 'Clear',
+  labels: { ...filterBuilderLabels, ...options.labels },
   className: options.className ?? '',
 });
 

@@ -72,7 +72,7 @@ export function renderPicker(h: Html.H<FilterBuilderMessage>, picker: FilterPick
     return panel.children(
       h.input
         .value(picker.value)
-        .attrs({ type: 'text', 'aria-label': picker.label, placeholder: 'Type a value…' })
+        .attrs({ type: 'text', 'aria-label': picker.label, placeholder: picker.typeValue })
         .class(css(styles.textInput, web.field))
         .on('input', ({ value }: { readonly value: string }) =>
           Message.TypedValue({ uid: picker.uid, text: value }),

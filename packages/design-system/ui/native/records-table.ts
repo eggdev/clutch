@@ -4,7 +4,7 @@ import { dataError } from '@repo/design-system/ui/native/internal/data-state';
 import { SearchInput } from '@repo/design-system/ui/native/search-input';
 import { recordsTable } from '@repo/design-system/ui/native/styles/records-table';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { recordsTableLabels } from '@repo/design-system/ui/records-table-options';
+import { recordsTableWords } from '@repo/design-system/ui/records-table-options';
 import type { RecordsTableOptions } from '@repo/design-system/ui/records-table-options';
 import { filterRecords, recordStrengths } from '@repo/design-system/ui/records-table-state';
 
@@ -20,7 +20,7 @@ const text = (style: { readonly view: object; readonly text: object }) => ({
  */
 export const RecordsTable = <M>(h: ThemedH<M>, options: RecordsTableOptions<M>) => {
   const s = recordsTable(h.reads.theme);
-  const labels = { ...recordsTableLabels, ...options.labels };
+  const labels = recordsTableWords(options);
   const selected = options.selected ?? [];
   const filter = options.filter ?? 'all';
   const columns = [

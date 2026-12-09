@@ -47,6 +47,7 @@ Each status becomes a filter chip with a colored dot, after All, and each row sh
 ## RecordsTable
 
 A CRM grid of companies. `records` holds `{ id, name, tags, last, strength, website }`, with `strength` `strong`, `weak`, `veryweak` or `none`.
+A required `noun`, such as `{ one: 'company', many: 'companies' }`, names the rows in the search prompt, the count, the empty text and the loading text.
 The caller owns the search, the strength filter and the selection. It passes `search`, `filter` (a strength or `'all'`) and `selected` (row ids), and hears `onSearch`, `onFilter` and `onSelect`.
 `onBulkAction` adds an Actions button for the selected rows. Without it, the table draws no button. `status`, `errorMessage` and `onRetry` work as in the other tables.
 

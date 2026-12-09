@@ -12,6 +12,7 @@ import {
   filterPicker,
 } from '@repo/design-system/ui/filter-builder-state';
 import type { FilterRuleModel } from '@repo/design-system/ui/filter-builder-state';
+import { fillLabel } from '@repo/design-system/ui/labels';
 import { workspaceViews as styles } from '@repo/design-system/ui/styles/workspace-views';
 import { Icon } from '@repo/design-system/ui/web/icon';
 import {
@@ -43,7 +44,7 @@ const Control = Html.component(filterBuilderSpec).make({
       if (field === undefined) {
         return null;
       }
-      const info = filterChip(field, rule);
+      const info = filterChip(field, rule, h.props.labels);
       return h.div
         .key(`rule-${rule.uid}`)
         .attrs({ role: 'group', 'aria-label': info.aria, 'data-rule-id': field.id })
@@ -79,7 +80,7 @@ const Control = Html.component(filterBuilderSpec).make({
             h.button
               .attrs({
                 type: 'button',
-                'aria-label': `${field.label} filter options`,
+                'aria-label': fillLabel(h.props.labels.fieldOptions, { field: field.label }),
                 'aria-haspopup': 'listbox',
                 'aria-expanded': open('menu', rule.uid) ? 'true' : 'false',
               })
@@ -105,7 +106,7 @@ const Control = Html.component(filterBuilderSpec).make({
             h.button
               .attrs({
                 type: 'button',
-                'aria-label': 'Add filter',
+                'aria-label': h.props.labels.addFilter,
                 'aria-haspopup': 'listbox',
                 'aria-expanded': open('add', 0) ? 'true' : 'false',
               })
