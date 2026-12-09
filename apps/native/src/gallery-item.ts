@@ -1,4 +1,10 @@
 import * as Native from '@effect/ui-native/Native';
+import {
+  loadingSampleMessage,
+  loadingSampleSeconds,
+  loadingSampleSpec,
+  loadingSampleState,
+} from '@repo/application/ui/gallery-loading-state';
 import { Button } from '@repo/design-system/ui/native/button';
 import { Icon } from '@repo/design-system/ui/native/icon';
 import { Item, ItemList } from '@repo/design-system/ui/native/item';
@@ -6,8 +12,6 @@ import { LoadingState } from '@repo/design-system/ui/native/loading-state';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { ToggleGroup } from '@repo/design-system/ui/native/toggle-group';
-import { Schema } from 'effect';
-import { UiSchema } from 'effect/ui';
 import {
   Bold,
   ChevronRight,
@@ -67,30 +71,25 @@ function itemDemo<M>(h: ThemedH<M>) {
   );
 }
 
-const Started = UiSchema.TaggedEnum({ Started: {} });
-// The elapsed counter ticks from mount, so the loaders mount on a press, as on web.
-const LoadingDemo = Native.component({
-  name: 'GalleryLoadingState',
-  reads: nativeThemeReads,
-  model: Schema.Struct({ started: Schema.Boolean }),
-  message: Started,
-}).make({
-  init: () => ({ started: false }),
-  update: { Started: ($) => $.evolve({ started: true }) },
+// The loaders mount on a press, as on web; the gallery's clock passes the seconds.
+const LoadingDemo = Native.component({ ...loadingSampleSpec, reads: nativeThemeReads }).make({
+  ...loadingSampleState,
   view: (h, model) =>
     model.started
-      ? h.view
-          .style({ gap: 24 })
-          .children(
-            LoadingState(h, { key: 'churning', label: 'Churning' }),
-            LoadingState(h, { key: 'reading', label: 'Reading files', variant: 'Dots' }),
-            LoadingState(h, { key: 'indexing', label: 'Indexing', variant: 'Orbit' }),
-          )
+      ? h.view.style({ gap: 24 }).children(
+          LoadingState(h, {
+            key: 'churning',
+            label: 'Churning',
+            elapsed: loadingSampleSeconds(model),
+          }),
+          LoadingState(h, { key: 'reading', label: 'Reading files', variant: 'Dots' }),
+          LoadingState(h, { key: 'indexing', label: 'Indexing', variant: 'Orbit' }),
+        )
       : Button(h, {
           variant: 'outline',
           size: 'sm',
           label: 'Start',
-          onPress: Started.Started(),
+          onPress: loadingSampleMessage.Started(),
         }),
 });
 

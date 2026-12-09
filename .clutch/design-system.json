@@ -1734,10 +1734,7 @@
       "module": "packages/design-system/ui/loading-state",
       "host": "native",
       "components": {
-        "LoadingState": [
-          { "prop": "variant", "values": ["Drive", "Dots", "Orbit"] },
-          { "prop": "showElapsed", "values": [] }
-        ]
+        "LoadingState": [{ "prop": "variant", "values": ["Drive", "Dots", "Orbit"] }]
       }
     },
     "@repo/design-system/ui/native/logo-trace-loader": {
@@ -4184,10 +4181,7 @@
       "module": "packages/design-system/ui/loading-state",
       "host": "web",
       "components": {
-        "LoadingState": [
-          { "prop": "variant", "values": ["Drive", "Dots", "Orbit"] },
-          { "prop": "showElapsed", "values": [] }
-        ]
+        "LoadingState": [{ "prop": "variant", "values": ["Drive", "Dots", "Orbit"] }]
       }
     },
     "@repo/design-system/ui/web/logo-trace-loader": {
@@ -4938,6 +4932,7 @@
     "packages/design-system/ui/kanban": [{ "component": "Kanban", "instead": [] }],
     "packages/design-system/ui/popover": [{ "component": "Popover", "instead": [] }],
     "packages/design-system/ui/sheet": [{ "component": "Sheet", "instead": [] }],
+    "packages/design-system/ui/sidebar-nav": [{ "component": "SidebarNav", "instead": [] }],
     "packages/design-system/ui/skeleton": [{ "component": "Skeleton", "instead": ["Button"] }],
     "packages/design-system/ui/sonner": [
       {
