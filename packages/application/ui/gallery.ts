@@ -110,6 +110,7 @@ export const galleryNames = [
   'ix-onboarding-stepper-vertical',
   'ix-onboarding-stepper',
   'typography',
+  'text-area',
   ...portedGalleryNames,
 ] as const;
 export type GalleryName = (typeof galleryNames)[number];
