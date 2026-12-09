@@ -24,6 +24,9 @@ Live samples are at `/gallery` in development.
 | On or off, applied at once             | `Switch`                                    | [forms](./forms.md)                   |
 | On or off, saved with the form         | `Checkbox`                                  | [forms](./forms.md)                   |
 | Filter chips over one list             | `ToggleGroup`, `variant: 'pill'`            | [forms](./forms.md)                   |
+| A day in a form                        | `DatePicker`                                | [dates](./dates.md)                   |
+| A span of days                         | `DateRangePicker`                           | [dates](./dates.md)                   |
+| A time of day                          | `TimePicker`                                | [dates](./dates.md)                   |
 | Confirm a delete                       | `AlertDialog`                               | [overlays](./overlays.md)             |
 | A short task that needs full attention | `Dialog`                                    | [overlays](./overlays.md)             |
 | Details beside the page                | `Sheet`                                     | [overlays](./overlays.md)             |

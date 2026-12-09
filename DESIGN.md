@@ -61,6 +61,7 @@ Load only the file your current task needs:
 | Type, space and motion                | [docs/design/type-space-motion.md](./docs/design/type-space-motion.md)                   | Choosing a type size, a gap, a radius or a duration                   |
 | Buttons, icon buttons and links       | [docs/design/buttons.md](./docs/design/buttons.md)                                       | Adding any action, toolbar control or navigation link                 |
 | Forms, fields and choices             | [docs/design/forms.md](./docs/design/forms.md)                                           | Building inputs, selects, checkboxes, switches or validation          |
+| Dates and times                       | [docs/design/dates.md](./docs/design/dates.md)                                           | Asking for a day, a span of days or a time                            |
 | Overlays: dialogs, sheets and drawers | [docs/design/overlays.md](./docs/design/overlays.md)                                     | Confirming an action, or opening a task over the page                 |
 | Menus and popovers                    | [docs/design/menus-and-popovers.md](./docs/design/menus-and-popovers.md)                 | Adding a menu, a popover, a tooltip or a hover card                   |
 | Feedback: loading, empty, error       | [docs/design/feedback.md](./docs/design/feedback.md)                                     | Designing a loading, empty, error or success state                    |
