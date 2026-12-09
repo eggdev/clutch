@@ -208,7 +208,7 @@ folders that hold the system from the Components section of DESIGN.md:
 ## Components
 
 - Folders: `packages/design-system/ui/web`, `packages/design-system/ui/native`
-- Outside the system: `block-*`, `ix-*`
+- Outside the system: `ix-*`
 ```
 
 Without the section it reads `packages/design-system/ui/web` and `native/`. A
