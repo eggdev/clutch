@@ -1,30 +1,22 @@
 import { Pan, Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import {
-  BLUE,
-  MINUS,
-  MONTHS,
-  RANGES,
-  SERIES_INFO,
+  SERIES_IDS,
   buildExplorerGeometry,
-  fmtMonthYear,
-  fmtPct,
-  fmtSignedUsd,
-  fmtUsd,
-  monthDate,
   pctChange,
-  stripGeometry,
 } from '@repo/design-system/ui/block-revenue-explorer-data';
 import type { BlockRevenueExplorerOptions } from '@repo/design-system/ui/block-revenue-explorer-options';
 import {
   BlockRevenueExplorerMessage as Message,
+  blockRevenueExplorerEmit,
+  blockRevenueExplorerProps,
   blockRevenueExplorerSpec,
   blockRevenueExplorerState,
   blockRevenueExplorerView,
 } from '@repo/design-system/ui/block-revenue-explorer-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
 import { BlockRangePicker } from '@repo/design-system/ui/native/block-range-picker';
-import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
+import { StatusBody } from '@repo/design-system/ui/native/internal/block-analytics';
 import {
   nativeDeltaBadge,
   nativeExplorerPlot,
@@ -41,16 +33,18 @@ const PLOT_H = 180;
 const STRIP_W = 300;
 const STRIP_H = 48;
 
-const tickLabel = (n: number) => (n === 0 ? '$0' : `${n < 0 ? MINUS : ''}$${Math.abs(n) / 1000}K`);
-
 const Control = Native.component({ ...blockRevenueExplorerSpec, reads: nativeThemeReads }).make({
   ...blockRevenueExplorerState,
   view: (h, model) => {
     const { theme } = h.reads;
     const chrome = blockChrome(theme);
-    const { start, end } = model;
-    const { stats, shown, activeRange, firstMonth, lastMonth, top, bottom, rows, ticks } =
-      blockRevenueExplorerView(model);
+    const p = h.props;
+    const v = blockRevenueExplorerView(p, model);
+    const { labels: words, start, end, count, stats, shown, activeRange, top, bottom, rows } = v;
+    const { ticks, fmtMoney, fmtSignedMoney, fmtPct, tickLabel } = v;
+    const seriesFill = { new: theme.data1Fill, upgrades: theme.data2Fill, lost: theme.data6Fill };
+    const badge = (value: number, good: 'up' | 'down') =>
+      nativeDeltaBadge(h, value, good, fmtPct(value));
     const geom = buildExplorerGeometry(
       rows,
       shown('new'),
@@ -60,81 +54,93 @@ const Control = Native.component({ ...blockRevenueExplorerSpec, reads: nativeThe
       PLOT_W,
       PLOT_H,
     );
-    const { stripLine, stripFill } = stripGeometry();
+    const { stripLine, stripFill } = v.strip;
     const lastIdx = rows.length - 1;
     const midIdx = Math.floor(lastIdx / 2);
-    const blue = nativeColor(BLUE);
+    const blue = theme.data1Fill;
+
+    const header = h.view.style(chrome.header.view).children(
+      h.view
+        .style(chrome.headerLead.view)
+        .children(
+          h.text.prop('accessibilityRole', 'header').style(chrome.title.text).children(p.title),
+          v.isEmpty ? null : h.text.style(chrome.subtitle.text).children(v.windowText),
+        ),
+      BlockRangePicker(h, {
+        key: 'revenue-explorer-range',
+        label: words.range,
+        options: v.rangeOptions,
+        value: activeRange,
+        onChange: (value) =>
+          value === 'custom' ? Message.Ignored() : Message.PickedRange({ months: Number(value) }),
+      }),
+    );
+    if (p.status !== 'ready' || v.isEmpty) {
+      return h.view
+        .prop('accessibilityLabel', p.title)
+        .prop('accessibilityState', { busy: p.status === 'loading' })
+        .style(chrome.card.view)
+        .children(
+          header,
+          StatusBody(h, {
+            status: p.status,
+            errorMessage: p.errorMessage,
+            retry: p.canRetry ? Message.Retried() : undefined,
+            empty: p.empty,
+            isEmpty: v.isEmpty,
+            labels: words,
+            rows: 6,
+            ready: () => null,
+          }),
+        );
+    }
 
     return h.view
       .prop('accessible', false)
-      .prop('accessibilityLabel', 'Recurring revenue')
+      .prop('accessibilityLabel', p.title)
       .style(chrome.card.view)
       .children(
-        h.view.style(chrome.header.view).children(
-          h.view
-            .style(chrome.headerLead.view)
-            .children(
-              h.text.style(chrome.title.text).children('Recurring revenue'),
-              h.text
-                .style(chrome.subtitle.text)
-                .children(
-                  `${fmtMonthYear(firstMonth)} to ${fmtMonthYear(lastMonth)}, ${stats.len} months`,
-                ),
-            ),
-          BlockRangePicker(h, {
-            key: 'revenue-explorer-range',
-            label: 'Range',
-            options: [
-              ...RANGES.map((m) => ({ value: String(m), label: `${m}M` })),
-              ...(activeRange === 'custom' ? [{ value: 'custom', label: 'Custom' }] : []),
-            ],
-            value: activeRange,
-            onChange: (value) =>
-              value === 'custom'
-                ? Message.Ignored()
-                : Message.PickedRange({ months: Number(value) }),
-          }),
-        ),
+        header,
         nativeStatCard(
           h,
           'latest',
-          'Latest month',
-          fmtUsd(stats.end),
-          nativeDeltaBadge(h, pctChange(stats.end, stats.start), 'up'),
-          `since ${fmtMonthYear(firstMonth)}`,
+          words.latest,
+          fmtMoney(stats.end),
+          badge(pctChange(stats.end, stats.start), 'up'),
+          v.since,
         ),
         nativeStatCard(
           h,
           'added',
-          'Added per month',
-          fmtSignedUsd(stats.perMonth),
+          words.addedPerMonth,
+          fmtSignedMoney(stats.perMonth),
           stats.prior === null
-            ? h.text.style({ fontSize: 12, color: theme.fgMuted }).children('No earlier months')
-            : nativeDeltaBadge(h, pctChange(stats.perMonth, stats.prior.perMonth), 'up'),
-          stats.prior === null ? '' : 'on the period before',
+            ? h.text.style({ fontSize: 12, color: theme.fgMuted }).children(words.noEarlier)
+            : badge(pctChange(stats.perMonth, stats.prior.perMonth), 'up'),
+          stats.prior === null ? '' : words.periodBefore,
         ),
         nativeStatCard(
           h,
           'lost',
-          'Lost per month',
-          fmtPct(stats.churn, 1),
+          words.lostPerMonth,
+          fmtPct(stats.churn),
           stats.prior === null
-            ? h.text.style({ fontSize: 12, color: theme.fgMuted }).children('No earlier months')
-            : nativeDeltaBadge(h, pctChange(stats.churn, stats.prior.churn), 'down'),
-          stats.prior === null ? '' : 'on the period before',
+            ? h.text.style({ fontSize: 12, color: theme.fgMuted }).children(words.noEarlier)
+            : badge(pctChange(stats.churn, stats.prior.churn), 'down'),
+          stats.prior === null ? '' : words.periodBefore,
         ),
         h.view
           .style({ padding: nativeMetrics.spacing * 5, gap: nativeMetrics.spacing * 3 })
           .children(
             h.view.style({ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }).children(
-              SERIES_INFO.map((s) => {
-                const on = shown(s.id);
-                const c = nativeColor(s.color);
-                return Pressable(h, { onPress: Message.ToggledSeries({ id: s.id }) })
-                  .key(s.id)
+              SERIES_IDS.map((id) => {
+                const on = shown(id);
+                const c = seriesFill[id];
+                return Pressable(h, { onPress: Message.ToggledSeries({ id }) })
+                  .key(id)
                   .prop('accessible', true)
                   .prop('accessibilityRole', 'button')
-                  .prop('accessibilityLabel', s.label)
+                  .prop('accessibilityLabel', v.seriesLabel[id])
                   .prop('accessibilityState', { selected: on })
                   .style({
                     flexDirection: 'row',
@@ -161,7 +167,7 @@ const Control = Native.component({ ...blockRevenueExplorerSpec, reads: nativeThe
                         fontSize: 13,
                         color: on ? theme.fg : theme.fgMuted,
                       })
-                      .children(s.label),
+                      .children(v.seriesLabel[id]),
                   );
               }),
             ),
@@ -178,19 +184,17 @@ const Control = Native.component({ ...blockRevenueExplorerSpec, reads: nativeThe
                     fontSize: 14,
                     color: theme.fgMuted,
                   })
-                  .children('Show earlier months'),
+                  .children(words.earlier),
                 Switch(h, {
                   key: 'revenue-explorer-earlier',
                   checked: model.earlier,
                   onCheckedChange: (on) => Message.ToggledEarlier({ on }),
-                  attrs: { 'aria-label': 'Show earlier months' },
+                  attrs: { 'aria-label': words.earlier },
                 }),
               ),
             h.text
               .style({ fontFamily: nativeMetrics.fontFamily, fontSize: 14, color: theme.fgMuted })
-              .children(
-                `Revenue ${stats.end >= stats.start ? 'grew' : 'fell'} from ${fmtUsd(stats.start)} to ${fmtUsd(stats.end)}.`,
-              ),
+              .children(v.trend),
             h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 8 }).children(
               h.view.style({ justifyContent: 'space-between', height: PLOT_H }).children(
                 ticks.toReversed().map((t) =>
@@ -226,7 +230,7 @@ const Control = Native.component({ ...blockRevenueExplorerSpec, reads: nativeThe
                         fontSize: 12,
                         color: theme.fgMuted,
                       })
-                      .children(fmtMonthYear(row.date)),
+                      .children(v.monthOfDate(row.date)),
               ),
             ),
             Pan(h, {
@@ -261,8 +265,8 @@ const Control = Native.component({ ...blockRevenueExplorerSpec, reads: nativeThe
                   position: 'absolute',
                   top: 0,
                   bottom: 0,
-                  left: (start / (MONTHS - 1)) * STRIP_W,
-                  width: Math.max(12, ((end - start) / (MONTHS - 1)) * STRIP_W),
+                  left: (start / Math.max(1, count - 1)) * STRIP_W,
+                  width: Math.max(12, ((end - start) / Math.max(1, count - 1)) * STRIP_W),
                   borderRadius: 6,
                   borderWidth: 1,
                   borderColor: theme.fgMuted,
@@ -277,21 +281,28 @@ const Control = Native.component({ ...blockRevenueExplorerSpec, reads: nativeThe
                   fontSize: 12,
                   color: theme.fgMuted,
                 })
-                .children(fmtMonthYear(monthDate(0))),
+                .children(v.monthLabel(0)),
               h.text
                 .style({
                   fontFamily: nativeMetrics.fontFamily,
                   fontSize: 12,
                   color: theme.fgMuted,
                 })
-                .children(fmtMonthYear(monthDate(MONTHS - 1))),
+                .children(v.monthLabel(count - 1)),
             ),
           ),
       );
   },
 });
 
-export function BlockRevenueExplorer<M>(h: ThemedH<M>, options: BlockRevenueExplorerOptions = {}) {
-  const props = options.className === undefined ? {} : { className: options.className };
-  return Control(h, { key: options.key, props });
+/**
+ * Recurring revenue month by month as new, upgrade and lost flows, with
+ * figures for the months picked and a strip to drag through the history.
+ */
+export function BlockRevenueExplorer<M>(h: ThemedH<M>, options: BlockRevenueExplorerOptions<M>) {
+  return Control(h, {
+    ...(options.key === undefined ? {} : { key: options.key }),
+    props: blockRevenueExplorerProps(options),
+    onEmit: blockRevenueExplorerEmit(options),
+  });
 }

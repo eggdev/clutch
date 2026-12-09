@@ -1,29 +1,21 @@
+import { fill } from '@repo/design-system/ui/block-analytics';
 import {
-  BLUE,
-  CORAL,
-  GREEN,
-  MINUS,
-  MONTHS,
-  RANGES,
-  SERIES_INFO,
+  SERIES_IDS,
   buildExplorerGeometry,
-  fmtMonthYear,
-  fmtPct,
-  fmtSignedUsd,
-  fmtUsd,
-  monthDate,
   pctChange,
-  stripGeometry,
 } from '@repo/design-system/ui/block-revenue-explorer-data';
 import type { BlockRevenueExplorerOptions } from '@repo/design-system/ui/block-revenue-explorer-options';
 import {
   BlockRevenueExplorerMessage as Message,
+  blockRevenueExplorerEmit,
+  blockRevenueExplorerProps,
   blockRevenueExplorerSpec,
   blockRevenueExplorerState,
   blockRevenueExplorerView,
 } from '@repo/design-system/ui/block-revenue-explorer-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
 import { BlockRangePicker } from '@repo/design-system/ui/web/block-range-picker';
+import { StatusBody } from '@repo/design-system/ui/web/internal/block-analytics';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import {
   BrushDrag,
@@ -43,15 +35,28 @@ const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undef
 const PLOT_W = 640;
 const PLOT_H = 240;
 
-const pct = (i: number) => `${(i / (MONTHS - 1)) * 100}%`;
-const tickLabel = (n: number) => (n === 0 ? '$0' : `${n < 0 ? MINUS : ''}$${Math.abs(n) / 1000}K`);
+/** The data role of each flow: new accounts, upgrades and lost revenue. */
+const SERIES_FILL = {
+  new: 'var(--data-1-fill)',
+  upgrades: 'var(--data-2-fill)',
+  lost: 'var(--data-6-fill)',
+} as const;
+const BLUE = SERIES_FILL.new;
+const GREEN = SERIES_FILL.upgrades;
+const CORAL = SERIES_FILL.lost;
+
+const subtitleOf = (h: Html.H<typeof Message.Type>, text: string) =>
+  text === '' ? '' : h.p.class(css(blockChrome.subtitle)).children(text);
 
 const Control = Html.component(blockRevenueExplorerSpec).make({
   ...blockRevenueExplorerState,
   view: (h, model) => {
-    const { start, end } = model;
-    const { stats, shown, activeRange, firstMonth, lastMonth, top, bottom, rows, ticks } =
-      blockRevenueExplorerView(model);
+    const p = h.props;
+    const v = blockRevenueExplorerView(p, model);
+    const { labels: words, start, end, count, stats, shown, activeRange, top, bottom, rows } = v;
+    const { ticks, fmtMoney, fmtSignedMoney, fmtPct, tickLabel } = v;
+    const titleId = h.id('revenue-explorer-title');
+    const pct = (i: number) => `${(i / Math.max(1, count - 1)) * 100}%`;
     const geom = buildExplorerGeometry(
       rows,
       shown('new'),
@@ -61,73 +66,83 @@ const Control = Html.component(blockRevenueExplorerSpec).make({
       PLOT_W,
       PLOT_H,
     );
-    const { stripLine, stripFill } = stripGeometry();
+    const { stripLine, stripFill } = v.strip;
     const lastIdx = rows.length - 1;
     const midIdx = Math.floor(lastIdx / 2);
     const activeRow = model.hoverIndex >= 0 ? rows[model.hoverIndex] : undefined;
+    const badge = (value: number, good: 'up' | 'down') => deltaBadge(h, value, good, fmtPct(value));
+
+    const header = h.div.class(css(blockChrome.header)).children(
+      h.div
+        .class(css(blockChrome.headerLead))
+        .children(
+          h.h2.attr('id', titleId).class(css(blockChrome.title)).children(p.title),
+          subtitleOf(h, v.windowText),
+        ),
+      BlockRangePicker(h, {
+        key: 'revenue-explorer-range',
+        label: words.range,
+        options: v.rangeOptions,
+        value: activeRange,
+        onChange: (value) =>
+          value === 'custom' ? Message.Ignored() : Message.PickedRange({ months: Number(value) }),
+      }),
+    );
+    if (p.status !== 'ready' || v.isEmpty) {
+      return h.section
+        .class(css(blockChrome.card), p.className)
+        .attr('aria-labelledby', titleId)
+        .attr('aria-busy', p.status === 'loading' ? 'true' : 'false')
+        .children(
+          header,
+          StatusBody(h, {
+            status: p.status,
+            errorMessage: p.errorMessage,
+            retry: p.canRetry ? Message.Retried() : undefined,
+            empty: p.empty,
+            isEmpty: v.isEmpty,
+            labels: words,
+            rows: 6,
+            ready: () => h.div.key('none'),
+          }),
+        );
+    }
 
     return h.section
-      .class(css(blockChrome.card), h.props.className)
-      .attr('aria-labelledby', 'revenue-explorer-title')
+      .class(css(blockChrome.card), p.className)
+      .attr('aria-labelledby', titleId)
       .children(
-        h.div.class(css(blockChrome.header)).children(
-          h.div
-            .class(css(blockChrome.headerLead))
-            .children(
-              h.h2
-                .attr('id', 'revenue-explorer-title')
-                .class(css(blockChrome.title))
-                .children('Recurring revenue'),
-              h.p
-                .class(css(blockChrome.subtitle))
-                .children(
-                  `${fmtMonthYear(firstMonth)} to ${fmtMonthYear(lastMonth)}, ${stats.len} months`,
-                ),
-            ),
-          BlockRangePicker(h, {
-            key: 'revenue-explorer-range',
-            label: 'Range',
-            options: [
-              ...RANGES.map((m) => ({ value: String(m), label: `${m}M` })),
-              ...(activeRange === 'custom' ? [{ value: 'custom', label: 'Custom' }] : []),
-            ],
-            value: activeRange,
-            onChange: (value) =>
-              value === 'custom'
-                ? Message.Ignored()
-                : Message.PickedRange({ months: Number(value) }),
-          }),
-        ),
+        header,
         h.div
           .class(css(web.statsGrid))
           .children(
             statCell(
               h,
               'latest',
-              'Latest month',
-              fmtUsd(stats.end),
-              deltaBadge(h, pctChange(stats.end, stats.start), 'up'),
-              `since ${fmtMonthYear(firstMonth)}`,
+              words.latest,
+              fmtMoney(stats.end),
+              badge(pctChange(stats.end, stats.start), 'up'),
+              v.since,
             ),
             statCell(
               h,
               'added',
-              'Added per month',
-              fmtSignedUsd(stats.perMonth),
+              words.addedPerMonth,
+              fmtSignedMoney(stats.perMonth),
               stats.prior === null
-                ? h.span.key('none').children('No earlier months')
-                : deltaBadge(h, pctChange(stats.perMonth, stats.prior.perMonth), 'up'),
-              stats.prior === null ? '' : 'on the period before',
+                ? h.span.key('none').children(words.noEarlier)
+                : badge(pctChange(stats.perMonth, stats.prior.perMonth), 'up'),
+              stats.prior === null ? '' : words.periodBefore,
             ),
             statCell(
               h,
               'lost',
-              'Lost per month',
-              fmtPct(stats.churn, 1),
+              words.lostPerMonth,
+              fmtPct(stats.churn),
               stats.prior === null
-                ? h.span.key('none').children('No earlier months')
-                : deltaBadge(h, pctChange(stats.churn, stats.prior.churn), 'down'),
-              stats.prior === null ? '' : 'on the period before',
+                ? h.span.key('none').children(words.noEarlier)
+                : badge(pctChange(stats.churn, stats.prior.churn), 'down'),
+              stats.prior === null ? '' : words.periodBefore,
               true,
             ),
           ),
@@ -135,50 +150,41 @@ const Control = Html.component(blockRevenueExplorerSpec).make({
           h.div.class(css(web.controlsRow)).children(
             h.div
               .attr('role', 'group')
-              .attr('aria-label', 'Series')
+              .attr('aria-label', words.series)
               .class(css(web.seriesGroup))
               .children(
-                SERIES_INFO.map((s) =>
+                SERIES_IDS.map((id) =>
                   h.button
-                    .key(s.id)
+                    .key(id)
                     .attr('type', 'button')
-                    .attr('aria-pressed', shown(s.id) ? 'true' : 'false')
-                    .class(css(web.seriesPill, !shown(s.id) && web.seriesPillHidden))
-                    .on('click', Message.ToggledSeries({ id: s.id }))
+                    .attr('aria-pressed', shown(id) ? 'true' : 'false')
+                    .class(css(web.seriesPill, !shown(id) && web.seriesPillHidden))
+                    .on('click', Message.ToggledSeries({ id }))
                     .children(
                       h.span
                         .key('dot')
                         .attr('aria-hidden', 'true')
                         .class(css(web.seriesDot))
                         .style({
-                          backgroundColor: shown(s.id) ? s.color : 'transparent',
-                          borderColor: s.color,
+                          backgroundColor: shown(id) ? SERIES_FILL[id] : 'transparent',
+                          borderColor: SERIES_FILL[id],
                         }),
-                      s.label,
+                      v.seriesLabel[id],
                     ),
                 ),
               ),
             h.label.class(css(web.earlierLabel)).children(
-              'Show earlier months',
+              words.earlier,
               Switch(h, {
                 key: 'revenue-explorer-earlier',
                 checked: model.earlier,
                 onCheckedChange: (on) => Message.ToggledEarlier({ on }),
-                attrs: { 'aria-label': 'Show earlier months' },
+                attrs: { 'aria-label': words.earlier },
               }),
             ),
           ),
-          h.p
-            .class(css(web.summaryLine))
-            .attr('aria-live', 'polite')
-            .children(
-              `Revenue ${stats.end >= stats.start ? 'grew' : 'fell'} from ${fmtUsd(stats.start)} to ${fmtUsd(stats.end)}.`,
-            ),
-          h.p
-            .class(css(blockChromeWeb.srOnly))
-            .children(
-              `Over ${stats.len} months, new accounts added ${fmtUsd(stats.sumAdded)}, upgrades added ${fmtUsd(stats.sumUpgrades)}, and ${fmtUsd(stats.sumLost)} was lost.`,
-            ),
+          h.p.class(css(web.summaryLine)).attr('aria-live', 'polite').children(v.trend),
+          h.p.class(css(blockChromeWeb.srOnly)).children(v.summary),
           h.div.class(css(web.chartArea)).children(
             h.div
               .class(css(web.plotWrap))
@@ -195,7 +201,7 @@ const Control = Html.component(blockRevenueExplorerSpec).make({
                   .attrs({
                     viewBox: `0 0 ${PLOT_W} ${PLOT_H}`,
                     preserveAspectRatio: 'none',
-                    'aria-label': `Monthly revenue flows, ${fmtMonthYear(firstMonth)} to ${fmtMonthYear(lastMonth)}.`,
+                    'aria-label': v.chartLabel,
                     class: css(web.plotSvg),
                   })
                   .children(
@@ -284,8 +290,8 @@ const Control = Html.component(blockRevenueExplorerSpec).make({
                   : h.div
                       .class(css(web.tooltipBox))
                       .children(
-                        h.div.children(fmtMonthYear(activeRow.date)),
-                        h.div.children(`Net ${fmtSignedUsd(activeRow.net)}`),
+                        h.div.children(v.monthOfDate(activeRow.date)),
+                        h.div.children(fill(words.net, { amount: fmtSignedMoney(activeRow.net) })),
                       ),
               ),
             h.div
@@ -294,7 +300,7 @@ const Control = Html.component(blockRevenueExplorerSpec).make({
                 [rows[0], rows[midIdx], rows[lastIdx]].map((row, idx) =>
                   row === undefined
                     ? null
-                    : h.span.key(`xl-${idx}`).children(fmtMonthYear(row.date)),
+                    : h.span.key(`xl-${idx}`).children(v.monthOfDate(row.date)),
                 ),
               ),
           ),
@@ -304,7 +310,7 @@ const Control = Html.component(blockRevenueExplorerSpec).make({
             .children(
               h.div
                 .class(css(web.stripTrack))
-                .onMount(BrushDrag({ start, end }))
+                .onMount(BrushDrag({ start, end, count }))
                 .children(
                   h.svg
                     .attrs({
@@ -331,29 +337,41 @@ const Control = Html.component(blockRevenueExplorerSpec).make({
                       'data-part': 'body',
                       role: 'slider',
                       tabindex: '0',
-                      'aria-label': 'Months shown',
+                      'aria-label': words.monthsShown,
                       'aria-valuemin': '0',
-                      'aria-valuemax': String(MONTHS - 1),
+                      'aria-valuemax': String(count - 1),
                       'aria-valuenow': String(start),
-                      'aria-valuetext': `${fmtMonthYear(firstMonth)} to ${fmtMonthYear(lastMonth)}`,
+                      'aria-valuetext': `${v.monthLabel(start)} – ${v.monthLabel(end)}`,
                     })
                     .class(css(web.stripWindow))
-                    .style({ left: pct(start), width: `${((end - start) / (MONTHS - 1)) * 100}%` })
+                    .style({ left: pct(start), width: pct(end - start) })
                     .on(
                       'keydown',
                       ({ key, shift }: { readonly key: string; readonly shift: boolean }) =>
                         brushKeydown('body', key, shift),
                       { preventDefault: true },
                     ),
-                  brushHandle(h, 'start', start, (k, s) => brushKeydown('start', k, s)),
-                  brushHandle(h, 'end', end, (k, s) => brushKeydown('end', k, s)),
+                  brushHandle(
+                    h,
+                    'start',
+                    start,
+                    { count, name: words.startOfRange, month: v.monthLabel(start) },
+                    (k, s) => brushKeydown('start', k, s),
+                  ),
+                  brushHandle(
+                    h,
+                    'end',
+                    end,
+                    { count, name: words.endOfRange, month: v.monthLabel(end) },
+                    (k, s) => brushKeydown('end', k, s),
+                  ),
                 ),
               h.div
                 .class(css(web.stripLabels))
                 .attr('aria-hidden', 'true')
                 .children(
-                  h.span.key('a').children(fmtMonthYear(monthDate(0))),
-                  h.span.key('b').children(fmtMonthYear(monthDate(MONTHS - 1))),
+                  h.span.key('a').children(v.monthLabel(0)),
+                  h.span.key('b').children(v.monthLabel(count - 1)),
                 ),
             ),
         ),
@@ -361,7 +379,14 @@ const Control = Html.component(blockRevenueExplorerSpec).make({
   },
 });
 
-export function BlockRevenueExplorer<M>(h: Html.H<M>, options: BlockRevenueExplorerOptions = {}) {
-  const props = options.className === undefined ? {} : { className: options.className };
-  return Control(h, { key: options.key, props });
+/**
+ * Recurring revenue month by month as new, upgrade and lost flows, with
+ * figures for the months picked and a brush over the whole history.
+ */
+export function BlockRevenueExplorer<M>(h: Html.H<M>, options: BlockRevenueExplorerOptions<M>) {
+  return Control(h, {
+    ...(options.key === undefined ? {} : { key: options.key }),
+    props: blockRevenueExplorerProps(options),
+    onEmit: blockRevenueExplorerEmit(options),
+  });
 }
