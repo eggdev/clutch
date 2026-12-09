@@ -47,15 +47,24 @@ export const blockStatusProps = {
 
 /** The state options every analytics block takes. */
 export type BlockStatusOptions<M> = {
-  /** `loading` shows the shape of the content; `error` shows `errorMessage` and a retry. Defaults to `ready`. */
-  readonly status?: BlockStatus | undefined;
-  readonly errorMessage?: string | undefined;
-  readonly onRetry?: (() => M | undefined) | undefined;
   /** What the block says when its data holds nothing. */
   readonly empty: BlockEmpty;
   /** A BCP 47 tag for numbers and dates, such as `en-GB`. Left out, the host's locale. */
   readonly locale?: string | undefined;
-};
+} & (
+  | {
+      /** `loading` shows the shape of the content. Defaults to `ready`. */
+      readonly status?: 'ready' | 'loading' | undefined;
+      readonly errorMessage?: string | undefined;
+      readonly onRetry?: (() => M | undefined) | undefined;
+    }
+  | {
+      /** An error always offers a way out: it shows `errorMessage` and a Retry that sends `onRetry`. */
+      readonly status: 'error';
+      readonly errorMessage?: string | undefined;
+      readonly onRetry: () => M | undefined;
+    }
+);
 
 /** The spec props of the state options and the caller's label overrides. */
 export const statusProps = <M>(
