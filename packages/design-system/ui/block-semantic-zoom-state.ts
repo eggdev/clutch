@@ -1,10 +1,21 @@
 import {
+  blockStatusProps,
+  count,
+  fill,
+  percent,
+  statusProps,
+  withLabels,
+} from '@repo/design-system/ui/block-analytics';
+import { semanticZoomLabels } from '@repo/design-system/ui/block-semantic-zoom-options';
+import type { BlockSemanticZoomOptions } from '@repo/design-system/ui/block-semantic-zoom-options';
+import {
   ASPECT,
   WORLD_H,
   WORLD_W,
-  mapNode,
-  pathTo,
-} from '@repo/design-system/ui/block-semantic-zoom-data';
+  mapPercent,
+  semanticWorldOf,
+} from '@repo/design-system/ui/block-semantic-zoom-world';
+import type { MapNode, SemanticWorld } from '@repo/design-system/ui/block-semantic-zoom-world';
 import { Effect, Schema, Stream } from 'effect';
 import { Component, Subscription, UiSchema } from 'effect/ui';
 
@@ -48,13 +59,13 @@ export const camAt = (cx: number, cy: number, w: number): Cam => ({
   w,
 });
 
-export const frameOf = (id: string): Cam => {
-  const n = mapNode(id);
+export const frameOf = (w: SemanticWorld, id: string): Cam => {
+  const n = w.mapNode(id);
   if (n.kind === 'root') {
     return { x: 0, y: 0, w: WORLD_W };
   }
   if (n.kind === 'task' && n.parent !== null) {
-    return frameOf(n.parent);
+    return frameOf(w, n.parent);
   }
   return camAt(n.x + n.w / 2, n.y + n.h / 2, Math.max(n.w * MARGIN, (n.h * MARGIN) / ASPECT));
 };
@@ -73,19 +84,19 @@ export const zoomAt = (c: Cam, factor: number, fx: number, fy: number): Cam => {
 };
 
 export const zoomText = (c: Cam) => `${(WORLD_W / c.w).toFixed(1)}x`;
-export const ancestorAt = (id: string, depth: number) => pathTo(id)[depth]?.id;
+export const ancestorAt = (w: SemanticWorld, id: string, depth: number) => w.pathTo(id)[depth]?.id;
 
-export function findSiblingNode(selected: string, dx: number, dy: number) {
-  const here = mapNode(selected);
+export function findSiblingNode(w: SemanticWorld, selected: string, dx: number, dy: number) {
+  const here = w.mapNode(selected);
   const cx = here.x + here.w / 2;
   const cy = here.y + here.h / 2;
-  let best: ReturnType<typeof mapNode> | undefined;
+  let best: MapNode | undefined;
   let bestScore = Infinity;
-  for (const id of mapNode(here.parent ?? 'root').children) {
+  for (const id of w.mapNode(here.parent ?? 'root').children) {
     if (id === selected) {
       continue;
     }
-    const s = mapNode(id);
+    const s = w.mapNode(id);
     const ox = s.x + s.w / 2 - cx;
     const oy = s.y + s.h / 2 - cy;
     const along = ox * dx + oy * dy;
@@ -113,11 +124,43 @@ export const BlockSemanticZoomMessage = UiSchema.TaggedEnum({
   ZoomBy: { factor: Schema.Number },
   ToggleTour: {},
   TourStep: { step: Schema.Number },
+  Retried: {},
+});
+
+const BlockSemanticZoomEvents = UiSchema.TaggedEnum({
+  Opened: { id: Schema.String },
+  RetryAsked: {},
+});
+
+const Task = Schema.Struct({
+  id: Schema.String,
+  name: Schema.String,
+  status: Schema.Literals(['open', 'done', 'blocked']),
+  due: Schema.NullOr(Schema.String),
+  owner: Schema.String,
 });
 
 export const blockSemanticZoomSpec = {
   name: 'DesignSystemBlockSemanticZoom',
-  props: Schema.Struct({ className: Schema.optional(Schema.String) }),
+  props: Schema.Struct({
+    className: Schema.optional(Schema.String),
+    title: Schema.String,
+    subtitle: Schema.String,
+    rootName: Schema.String,
+    teams: Schema.Array(
+      Schema.Struct({
+        id: Schema.String,
+        name: Schema.String,
+        projects: Schema.Array(
+          Schema.Struct({ id: Schema.String, name: Schema.String, tasks: Schema.Array(Task) }),
+        ),
+      }),
+    ),
+    people: Schema.Array(
+      Schema.Struct({ id: Schema.String, name: Schema.String, initials: Schema.String }),
+    ),
+    ...blockStatusProps,
+  }),
   model: Schema.Struct({
     selected: Schema.String,
     focus: Schema.String,
@@ -129,14 +172,19 @@ export const blockSemanticZoomSpec = {
     tourStep: Schema.Number,
   }),
   message: BlockSemanticZoomMessage,
+  events: BlockSemanticZoomEvents,
 } as const;
+
+type Props = typeof blockSemanticZoomSpec.props.Type;
+/** The map of the props' work. */
+export const worldFor = (props: Props) => semanticWorldOf(props.teams, props.rootName);
 
 const definition = Component.define(blockSemanticZoomSpec);
 const Message = BlockSemanticZoomMessage;
 
-const applyFlyInto = (id: string, cameFrom?: string) => {
-  const n = mapNode(id);
-  const cam = limitCam(frameOf(id));
+const applyFlyInto = (w: SemanticWorld, id: string, cameFrom?: string) => {
+  const n = w.mapNode(id);
+  const cam = limitCam(frameOf(w, id));
   if (n.kind === 'task' && n.parent !== null) {
     return {
       focus: n.parent,
@@ -159,6 +207,23 @@ const applyFlyInto = (id: string, cameFrom?: string) => {
   };
 };
 
+type Model = typeof blockSemanticZoomSpec.model.Type;
+type Update = Component.Update<
+  Model,
+  typeof Message.Type,
+  typeof BlockSemanticZoomEvents.Type,
+  Props
+>;
+
+/** The original id of a node the caller named, for `onOpen`. */
+const sourceId = (props: Props, nodeId: string) => {
+  const [, ti, pi, ki] = /^team-(\d+)(?:-p(\d+))?(?:-t(\d+))?$/u.exec(nodeId) ?? [];
+  const team = props.teams[Number(ti)];
+  const project = pi === undefined ? undefined : team?.projects[Number(pi)];
+  const task = ki === undefined ? undefined : project?.tasks[Number(ki)];
+  return task?.id ?? project?.id ?? team?.id ?? '';
+};
+
 const state = {
   init: definition.init(() => ({
     selected: 'team-0',
@@ -170,36 +235,42 @@ const state = {
     camW: WORLD_W,
     tourStep: 0,
   })),
-  update: definition.update({
-    State: ($, { selected, focus, zoom, touring }) => $.evolve({ selected, focus, zoom, touring }),
-    FlyInto: ($, { id }) => $.evolve({ ...applyFlyInto(id), touring: false }),
-    ZoomBy: ($, { factor }) => {
-      const next = limitCam(
-        zoomAt({ x: $.model.camX, y: $.model.camY, w: $.model.camW }, factor, 0.5, 0.5),
-      );
-      return $.evolve({
-        camX: next.x,
-        camY: next.y,
-        camW: next.w,
-        zoom: zoomText(next),
-        touring: false,
-      });
-    },
-    ToggleTour: ($) => {
-      if ($.model.touring) {
-        return $.evolve({ touring: false });
-      }
-      const first = TOUR[0];
-      return $.evolve({ ...applyFlyInto(first), touring: true, tourStep: 0 });
-    },
-    TourStep: ($, { step }) => {
-      if (!$.model.touring || step >= TOUR.length) {
-        return $.evolve({ touring: false });
-      }
-      const targetId = TOUR[step] ?? 'root';
-      return $.evolve({ ...applyFlyInto(targetId), tourStep: step });
-    },
-  }),
+  update: ($: Update, message: typeof Message.Type) =>
+    Message.match(message, {
+      State: ({ selected, focus, zoom, touring }) => $.evolve({ selected, focus, zoom, touring }),
+      FlyInto: ({ id }) => {
+        const next = $.evolve({ ...applyFlyInto(worldFor($.props), id), touring: false });
+        const opened = sourceId($.props, id);
+        return opened === '' ? next : next.emit(BlockSemanticZoomEvents.Opened({ id: opened }));
+      },
+      Retried: () => $.emit(BlockSemanticZoomEvents.RetryAsked()),
+      ZoomBy: ({ factor }) => {
+        const next = limitCam(
+          zoomAt({ x: $.model.camX, y: $.model.camY, w: $.model.camW }, factor, 0.5, 0.5),
+        );
+        return $.evolve({
+          camX: next.x,
+          camY: next.y,
+          camW: next.w,
+          zoom: zoomText(next),
+          touring: false,
+        });
+      },
+      ToggleTour: () => {
+        if ($.model.touring) {
+          return $.evolve({ touring: false });
+        }
+        const first = TOUR[0];
+        return $.evolve({ ...applyFlyInto(worldFor($.props), first), touring: true, tourStep: 0 });
+      },
+      TourStep: ({ step }) => {
+        if (!$.model.touring || step >= TOUR.length) {
+          return $.evolve({ touring: false });
+        }
+        const targetId = TOUR[step] ?? 'root';
+        return $.evolve({ ...applyFlyInto(worldFor($.props), targetId), tourStep: step });
+      },
+    }),
   subscriptions: definition.subscriptions(({ model }) => [
     model.touring &&
       Subscription.make('block-semantic-zoom-tour', model.tourStep, (step) =>
@@ -210,29 +281,87 @@ const state = {
   ]),
 };
 
-type Model = typeof blockSemanticZoomSpec.model.Type;
-type Update = Component.Update<
-  Model,
-  typeof Message.Type,
-  never,
-  typeof blockSemanticZoomSpec.props.Type
->;
+/** What `BlockSemanticZoom(h, options)` hands the component as props. */
+export const blockSemanticZoomProps = <M>(options: BlockSemanticZoomOptions<M>): Props => ({
+  ...(options.className === undefined ? {} : { className: options.className }),
+  title: options.title,
+  subtitle: options.subtitle ?? '',
+  rootName: options.rootName,
+  teams: options.teams,
+  people: options.people,
+  ...statusProps(options),
+});
 
-const blockSemanticZoomStateRaw = {
-  init: state.init,
-  subscriptions: state.subscriptions,
-  update: ($: Update, message: typeof Message.Type) => state.update($, message),
+/** The options' callbacks, bound to the component's events. */
+export const blockSemanticZoomEmit = <M>(options: BlockSemanticZoomOptions<M>) => ({
+  Opened: ({ id }: { readonly id: string }) => options.onOpen?.(id),
+  RetryAsked: () => options.onRetry?.(),
+});
+
+/** `2026-11-20` as a local date. */
+const dayOf = (iso: string) => {
+  const [y = 1970, m = 1, d = 1] = iso.split('-').map(Number);
+  return new Date(y, m - 1, d);
 };
 
-type BlockSemanticZoomStateUpdate = Component.Update<
-  typeof blockSemanticZoomSpec.model.Type,
-  typeof blockSemanticZoomSpec.message.Type,
-  never,
-  typeof blockSemanticZoomSpec.props.Type
->;
+/** What a view draws from the props and model: the map, the words and a node's description. */
+export function blockSemanticZoomView(props: Props) {
+  const labels = withLabels(semanticZoomLabels, props.labels);
+  const world = worldFor(props);
+  const int = count(props.locale);
+  const pct = percent(props.locale, 0);
+  const dateFmt = new Intl.DateTimeFormat(props.locale, { day: 'numeric', month: 'short' });
+  const dateOf = (iso: string | null) =>
+    iso === null || iso === '' ? '' : dateFmt.format(dayOf(iso));
+  const levelName = {
+    root: labels.company,
+    team: labels.team,
+    project: labels.project,
+    task: labels.task,
+  };
+  const peopleById = new Map(props.people.map((p) => [p.id, p]));
+  const describe = (id: string) => {
+    const n = world.mapNode(id);
+    const share = mapPercent(n);
+    const sentence = fill(n.stats.open === 1 ? labels.openTask : labels.openTasks, {
+      name: n.name,
+      count: int(n.stats.open),
+      pct: pct(share),
+    });
+    return {
+      name: n.name,
+      level: levelName[n.kind],
+      open: n.stats.open,
+      blocked: n.stats.blocked,
+      nextDue: n.stats.nextDue === '' ? labels.nothingDue : dateOf(n.stats.nextDue),
+      progress: fill(labels.progress, { done: int(n.stats.done), total: int(n.stats.total) }),
+      percent: share,
+      people: n.stats.people.map((p) => ({
+        initials: peopleById.get(p)?.initials ?? p,
+        name: peopleById.get(p)?.name ?? p,
+      })),
+      status: n.children.length > 0 ? `${sentence} ${labels.enterZooms}` : sentence,
+    };
+  };
+  /** What a task row says on its right: done, or when it is due. */
+  const rightText = (n: MapNode): string => {
+    if (!n.task) {
+      return '';
+    }
+    if (n.task.status === 'done') {
+      return labels.done;
+    }
+    return fill(n.task.status === 'blocked' ? labels.blockedDue : labels.due, {
+      date: dateOf(n.task.due),
+    });
+  };
+  return {
+    labels,
+    world,
+    describe,
+    rightText,
+    isEmpty: props.teams.length === 0,
+  };
+}
 
-export const blockSemanticZoomState = {
-  ...blockSemanticZoomStateRaw,
-  update: ($: BlockSemanticZoomStateUpdate, message: typeof blockSemanticZoomSpec.message.Type) =>
-    blockSemanticZoomStateRaw.update($, message),
-};
+export const blockSemanticZoomState = state;

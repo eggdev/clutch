@@ -1,4 +1,3 @@
-import { ASPECT, WORLD_W, mapNode, pathTo } from '@repo/design-system/ui/block-semantic-zoom-data';
 import {
   BlockSemanticZoomMessage as Message,
   DWELL_MS,
@@ -16,20 +15,24 @@ import {
   zoomText,
 } from '@repo/design-system/ui/block-semantic-zoom-state';
 import type { Cam } from '@repo/design-system/ui/block-semantic-zoom-state';
-import { Effect, Queue, Stream } from 'effect';
+import { ASPECT, WORLD_W } from '@repo/design-system/ui/block-semantic-zoom-world';
+import { semanticWorldById } from '@repo/design-system/ui/web/internal/block-semantic-zoom-registry';
+import { Effect, Queue, Schema, Stream } from 'effect';
 import { Mount } from 'effect/ui';
 
 const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 
 export const SemanticZoomCamera = Mount.makeStream(
   'BlockSemanticZoomCamera',
-  { args: {} },
-  (root: unknown) =>
+  { args: { world: Schema.String } },
+  (root: unknown, first) =>
     Stream.callback<typeof Message.Type>((queue) =>
       Effect.gen(function* () {
-        if (!(root instanceof HTMLElement)) {
+        const found = semanticWorldById(first.world);
+        if (!(root instanceof HTMLElement) || found === undefined) {
           return;
         }
+        const w = found;
         const app = root.querySelector<HTMLElement>('[data-map]');
         const svg = app?.querySelector<SVGSVGElement>('svg');
         const readout = root.querySelector<HTMLElement>('[data-zoom-label]');
@@ -108,8 +111,9 @@ export const SemanticZoomCamera = Mount.makeStream(
             start ??= now;
             const raw = Math.min(1, (now - start) / (duration * 1000));
             const t = easeInOutCubic(raw);
-            const w = Math.exp(lw0 + (lw1 - lw0) * t);
-            show(raw >= 1 ? end : limitCam(camAt(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, w)));
+            const span = Math.exp(lw0 + (lw1 - lw0) * t);
+            const step = camAt(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, span);
+            show(raw >= 1 ? end : limitCam(step));
             if (raw < 1) {
               rafId = requestAnimationFrame(tick);
             } else {
@@ -121,7 +125,7 @@ export const SemanticZoomCamera = Mount.makeStream(
         };
 
         const flyInto = (id: string, cameFrom?: string) => {
-          const n = mapNode(id);
+          const n = w.mapNode(id);
           if (n.kind === 'task' && n.parent !== null) {
             focus = n.parent;
             selected = id;
@@ -132,18 +136,18 @@ export const SemanticZoomCamera = Mount.makeStream(
                 ? cameFrom
                 : (n.children[0] ?? id);
           }
-          fly(frameOf(id));
+          fly(frameOf(w, id));
           publish();
         };
 
         const flyOut = () => {
           if (focus === 'root') {
             if (target.w !== WORLD_W || target.x !== 0 || target.y !== 0) {
-              flyInto('root', ancestorAt(selected, 1));
+              flyInto('root', ancestorAt(w, selected, 1));
             }
             return;
           }
-          const { parent } = mapNode(focus);
+          const { parent } = w.mapNode(focus);
           if (parent !== null) {
             flyInto(parent, focus);
           }
@@ -188,7 +192,7 @@ export const SemanticZoomCamera = Mount.makeStream(
         };
         const moveSelection = (key: string) => {
           const [dx, dy] = ARROW_DIRS[key] ?? [0, 0];
-          const best = findSiblingNode(selected, dx, dy);
+          const best = findSiblingNode(w, selected, dx, dy);
           if (best === undefined) {
             return;
           }
@@ -216,7 +220,7 @@ export const SemanticZoomCamera = Mount.makeStream(
           } else if (key === '-' || key === '_') {
             zoomBy(1 / STEP);
           } else if (key === 'Home') {
-            flyInto('root', ancestorAt(selected, 1));
+            flyInto('root', ancestorAt(w, selected, 1));
           } else if (key === 'Escape') {
             flyOut();
           } else if (key === 'Enter' || key === ' ') {
@@ -253,7 +257,7 @@ export const SemanticZoomCamera = Mount.makeStream(
             if (!id) {
               return;
             }
-            const next = pathTo(focus).find((n) => n.parent === id)?.id;
+            const next = w.pathTo(focus).find((n) => n.parent === id)?.id;
             flyInto(id, next);
             requestAnimationFrame(() => {
               if (!btn.isConnected) {

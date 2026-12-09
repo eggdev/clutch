@@ -82,6 +82,33 @@ test('a PR needs only validate, and main is judged on the checks that run after 
   expect(w.verified()).toBe(a);
 });
 
+test('Actions check runs verify main, and a newer local CI rerun answers a red one', async () => {
+  const w = await started({ required: ['validate'] });
+  const start = w.tip();
+  const a = await w.land();
+  const actions = { app: 'github-actions' };
+  w.post(a, 'validate', 'failure', actions);
+  await tick(w.context);
+  expect(w.verified()).toBe(start);
+  expect(w.tests).toEqual([`${short(a)} validate`]);
+  // Local CI's rerun passes after the Actions run failed, so the commit is green.
+  w.post(a, 'validate', 'success');
+  await tick(w.context);
+  expect(w.verified()).toBe(a);
+  // A check run of another app proves nothing.
+  const b = await w.land();
+  w.post(b, 'validate', 'success', { app: 'someone-else' });
+  await tick(w.context);
+  expect(w.verified()).toBe(a);
+  // A skipped Actions run proves nothing either.
+  w.post(b, 'validate', 'skipped', actions);
+  await tick(w.context);
+  expect(w.verified()).toBe(a);
+  w.post(b, 'validate', 'success', actions);
+  await tick(w.context);
+  expect(w.verified()).toBe(b);
+});
+
 test('nothing is promoted past a red commit', async () => {
   const w = await started();
   const start = w.tip();

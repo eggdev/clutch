@@ -2,7 +2,6 @@ import type { EventCalendarScene, SceneEvent } from '@repo/design-system/ui/even
 import {
   eventCalendarMessage as message,
   HOUR_HEIGHT,
-  text,
 } from '@repo/design-system/ui/event-calendar-state';
 import {
   dot,
@@ -147,7 +146,7 @@ function timeGrid(h: H, scene: EventCalendarScene) {
       h.view.style(st.allDay.view).children(
         h.view
           .style(st.gutter.view)
-          .children(h.text.style(textStyle(st.gutterLabel)).children('All day')),
+          .children(h.text.style(textStyle(st.gutterLabel)).children(scene.labels.allDay)),
         scene.days.map((day) =>
           h.view
             .key(String(day.ms))
@@ -182,7 +181,7 @@ function agenda(h: H, scene: EventCalendarScene) {
     .prop('accessibilityLabel', scene.title)
     .children(
       scene.agenda.length === 0
-        ? h.text.style(textStyle(st.empty)).children('No events')
+        ? h.text.style(textStyle(st.empty)).children(scene.labels.noEvents)
         : scene.agenda.map((day) =>
             h.view
               .key(String(day.ms))
@@ -191,9 +190,7 @@ function agenda(h: H, scene: EventCalendarScene) {
               .children(
                 h.text
                   .style(textStyle(st.agendaHead, day.today && st.agendaToday))
-                  .children(
-                    `${text.weekdayLong(day.ms)}, ${text.monthShort(day.ms)} ${day.number}${day.today ? ' (today)' : ''}`,
-                  ),
+                  .children(day.today ? `${day.full}, ${scene.labels.today}` : day.full),
                 day.events.map((event) =>
                   press(h, message.Selected({ id: event.id }), event.label, event.selected)
                     .key(event.id)

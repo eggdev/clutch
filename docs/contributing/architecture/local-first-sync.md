@@ -159,8 +159,10 @@ the same, so loading the local database needs no decode.
 - Each transaction has an ID. The server applies a transaction once, also when
   the client sends it again. This holds after the trim deleted its event too.
   The accepted outcome then names the sync ID of that first event.
-- The queue survives a reload. A transaction made offline goes to the server
-  when the socket opens again.
+- The queue survives a dropped socket. A transaction made offline goes to the
+  server when the socket opens again. A reload drops the queue: `hydrateCache`
+  carries no waiting transaction across it. See
+  [decision 0015](../decisions/0015-pure-effect-sql-and-stream-sync.md).
 - After a socket drops, it opens again, and the engine pulls again. The new
   `Pull` names the last sync ID and the loaded groups of the pool, so the
   client gets each change that it missed. A group that a gate asked for and
@@ -205,9 +207,9 @@ job `sync/trim-log` trims the log of each organization:
   delete is older than the oldest event kept.
 - It moves the transaction ID of each event that it deletes to
   `sync_transactions`, in the statement that deletes the event. A client can
-  hold an accepted transaction as waiting, such as when its tab closed before
-  the delta came. When it sends the transaction again, the server finds it
-  there, and does not apply it a second time.
+  hold an accepted transaction as waiting, such as when its socket dropped
+  before the answer came. When it sends the transaction again, the server
+  finds it there, and does not apply it a second time.
 
 With `SYNC_LOG_KEEP_DAYS` set to D, an organization that writes W events a day
 keeps about D × W events, and at least one. `sync_transactions` keeps one

@@ -112,9 +112,18 @@ The status succeeds with no blocking findings and fails otherwise. Owner and
 note findings stay visible for the author to answer. The status and journal link
 to the summary; the deterministic weaker-journey gate still applies.
 
+With `validate`, the review is one of the two checks a PR waits for. Reviews
+run on the host in their own pool of `max_reviews` (default 4), so they take no
+CPU slot from `validate`. A head whose review blocks stops its `validate`,
+waiting or running, which posts `Not run: the agent review of this head has
+blocking findings`. A head whose review passed takes the next CPU slot before
+newer heads. Some reviews fail the same way on every try, such as a diff too long for the
+model or a bad review command. Such a review ends with that error and no retry.
+
 Retry with `local-ci rerun <owner>/<repo>#<number> agent-review`; new heads run
-automatically. `pr merge` refuses a head whose review is missing, still pending
-or ended in an error, and names that rerun. The owner's word does not lift it.
+automatically. A passing rerun lets the head's `validate` run. `pr merge`
+refuses a head whose review is missing, still pending or ended in an error,
+and names that rerun. The owner's word does not lift it.
 
 <!-- kickoff: Whether the agent-review job is a required status check on the main branch, and who reviews when the agent finds a blocking problem. -->
 

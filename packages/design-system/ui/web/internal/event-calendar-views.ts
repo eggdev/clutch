@@ -2,7 +2,6 @@ import type { EventCalendarScene, SceneEvent } from '@repo/design-system/ui/even
 import {
   eventCalendarMessage as message,
   HOUR_HEIGHT,
-  text,
 } from '@repo/design-system/ui/event-calendar-state';
 import { scheduling as s } from '@repo/design-system/ui/styles/scheduling';
 import { cls, dot, fill, flag } from '@repo/design-system/ui/web/internal/scheduling-parts';
@@ -150,7 +149,7 @@ function timeGrid(h: H, scene: EventCalendarScene) {
         ),
       ),
       h.div.class(cls(s.allDay)).children(
-        gutter().children(h.span.class(cls(s.gutterLabel)).children('All day')),
+        gutter().children(h.span.class(cls(s.gutterLabel)).children(scene.labels.allDay)),
         scene.days.map((day) =>
           h.div
             .key(String(day.ms))
@@ -182,7 +181,7 @@ function agenda(h: H, scene: EventCalendarScene) {
     .attrs({ role: 'group', 'aria-label': scene.title })
     .children(
       scene.agenda.length === 0
-        ? h.div.class(cls(s.empty)).children('No events')
+        ? h.div.class(cls(s.empty)).children(scene.labels.noEvents)
         : scene.agenda.map((day) =>
             h.div
               .key(String(day.ms))
@@ -191,9 +190,7 @@ function agenda(h: H, scene: EventCalendarScene) {
               .children(
                 h.div
                   .class(cls(s.agendaHead, day.today && s.agendaToday))
-                  .children(
-                    `${text.weekdayLong(day.ms)}, ${text.monthShort(day.ms)} ${day.number}${day.today ? ' (today)' : ''}`,
-                  ),
+                  .children(day.today ? `${day.full}, ${scene.labels.today}` : day.full),
                 day.events.map((event) =>
                   h.button
                     .key(event.id)

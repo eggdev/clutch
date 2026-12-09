@@ -1,8 +1,12 @@
+import * as Native from '@effect/ui-native/Native';
 import type { CalendarEvent } from '@repo/design-system/ui/event-calendar-options';
 import type { GanttTask } from '@repo/design-system/ui/gantt-chart-options';
 import { EventCalendar } from '@repo/design-system/ui/native/event-calendar';
 import { GanttChart } from '@repo/design-system/ui/native/gantt-chart';
+import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
+import { Schema } from 'effect';
+import { UiSchema } from 'effect/ui';
 
 // The demos stand on a fixed day, Wednesday 13 May 2026, so they open on the same events every time.
 const now = new Date(2026, 4, 13, 10, 30).getTime();
@@ -97,16 +101,41 @@ const tasks: ReadonlyArray<GanttTask> = [
 ];
 
 /** The scheduling demos: the event calendar on this week, and the Gantt chart on a project plan. */
+const EventSchema = Schema.Struct({
+  id: Schema.String,
+  title: Schema.String,
+  start: Schema.Number,
+  end: Schema.Number,
+  allDay: Schema.optional(Schema.Boolean),
+  color: Schema.optional(Schema.Literals([1, 2, 3, 4, 5])),
+});
+const CalendarMessage = UiSchema.TaggedEnum({ Created: { event: EventSchema } });
+
+/** The caller side of the calendar: it keeps each event the New event button proposes. */
+const CalendarDemo = Native.component({
+  name: 'GalleryEventCalendar',
+  reads: nativeThemeReads,
+  model: Schema.Struct({ events: Schema.Array(EventSchema) }),
+  message: CalendarMessage,
+}).make({
+  init: () => ({ events }),
+  update: {
+    Created: ($, { event }) => $.evolve({ events: [...$.model.events, event] }),
+  },
+  view: (h, model) =>
+    EventCalendar(h, {
+      key: 'event-calendar',
+      today: now,
+      events: model.events,
+      defaultView: 'week',
+      label: 'Team calendar',
+      onEventCreate: (event) => CalendarMessage.Created({ event }),
+    }),
+});
+
 export function galleryScheduling<M>(h: ThemedH<M>) {
   return {
-    'event-calendar': () =>
-      EventCalendar(h, {
-        key: 'event-calendar',
-        today: now,
-        events,
-        defaultView: 'week',
-        label: 'Team calendar',
-      }),
+    'event-calendar': () => CalendarDemo(h, { key: 'gallery-event-calendar' }),
     'gantt-chart': () =>
       GanttChart(h, {
         key: 'gantt-chart',

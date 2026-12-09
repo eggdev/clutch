@@ -117,20 +117,22 @@ Sprig is on.
 
 ## Checks
 
-A PR merges on two checks. `validate` runs on what the PR changes, and it is
-the one required status check of the `main` ruleset. Local CI's
-[agent review](./agent-review.md) of the head must be finished with no blocking
-finding. `pr open` writes the verification record and captures the screens of
-a visible change in the session, and `pr merge` refuses a head without them.
-None of these wait in local CI's queue behind other PRs' journeys.
+A PR merges on two checks. GitHub Actions runs `validate` on what the PR
+changes, and it is the one required status check of the `main` ruleset. Local
+CI's [agent review](./agent-review.md) of the head must be finished with no
+blocking finding. `pr open` writes the verification record and captures the
+screens of a visible change in the session, and `pr merge` refuses a head
+without them. See [decision 0016](./decisions/0016-ci-checks-run-on-github-actions.md).
 
-`journeys`, `secrets`, `commits` and `sast` run after the merge. Local CI runs
-them on each push to `main` (`main.checks` in its config), and
-`sprig.main_checks` in `clutch.yaml` names them. The Sprig promoter judges
+`journeys`, `secrets`, `commits` and `sast` run after the merge. GitHub Actions
+runs them on each push to `main`, and `sprig.main_checks` in `clutch.yaml`
+names them. The gate and the promoter trust a check run of the GitHub Actions
+app and a status of the local CI login. For one check, the newer of the two counts. The Sprig promoter judges
 each commit of `main` on the required checks and those. It promotes, releases
 and deploys only a commit where all of them passed. A red check gets
 a rerun, then a bisect, then a revert of the change that broke it, with a
-comment on its PR. While a check of `main` is red, the merge judge merges
+comment on its PR. Local CI runs those reruns and bisect steps as
+`local-ci test` requests. While a check of `main` is red, the merge judge merges
 nothing but a revert. When the promoter cannot revert, it asks the owner and
 promotes nothing until `main` is green. See [Sprig](./operations/sprig.md).
 

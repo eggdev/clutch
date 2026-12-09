@@ -1,11 +1,14 @@
 import { Pressable } from '@effect/ui-native/kit';
 import type { SchedulingColor } from '@repo/design-system/ui/event-calendar-options';
+import { fillLabel } from '@repo/design-system/ui/labels';
 import { Button } from '@repo/design-system/ui/native/button';
 import { Icon } from '@repo/design-system/ui/native/icon';
 import { IconButton } from '@repo/design-system/ui/native/icon-button';
+import { Skeleton } from '@repo/design-system/ui/native/skeleton';
 import { button } from '@repo/design-system/ui/native/styles/button';
 import { scheduling } from '@repo/design-system/ui/native/styles/scheduling';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
+import type { LoadingShape } from '@repo/design-system/ui/scheduling-time';
 import { ChevronLeft, ChevronRight } from 'lucide';
 
 type Styles = ReturnType<typeof scheduling>;
@@ -54,6 +57,8 @@ export function toolbar<M>(
       readonly press: M;
     }>;
     readonly extra: ReadonlyArray<ReturnType<typeof Button<M>>>;
+    /** Today, Previous and Next, in the caller's words. */
+    readonly words: { readonly today: string; readonly previous: string; readonly next: string };
   },
 ) {
   const st = scheduling(h.reads.theme);
@@ -62,13 +67,16 @@ export function toolbar<M>(
       .prop('accessibilityLabel', label)
       .children(Icon(h, { icon, size: 16 }));
   return h.view.style(st.toolbar.view).children(
-    h.view
-      .style(st.group.view)
-      .children(
-        Button(h, { variant: 'secondary', size: 'sm', label: 'Today', onPress: options.today }),
-        nav(-1, 'Previous', ChevronLeft),
-        nav(1, 'Next', ChevronRight),
-      ),
+    h.view.style(st.group.view).children(
+      Button(h, {
+        variant: 'secondary',
+        size: 'sm',
+        label: options.words.today,
+        onPress: options.today,
+      }),
+      nav(-1, options.words.previous, ChevronLeft),
+      nav(1, options.words.next, ChevronRight),
+    ),
     h.text
       .style(textStyle(st.title))
       .prop('accessibilityLiveRegion', 'polite')
@@ -97,20 +105,43 @@ export function detail<M>(
     readonly title: string;
     readonly lines: ReadonlyArray<string>;
     readonly close: M;
+    /** Close, and the panel's name with `{title}` filled in. */
+    readonly words: { readonly close: string; readonly details: string };
   },
 ) {
   const st = scheduling(h.reads.theme);
   return h.view
     .style(st.detail.view)
-    .prop('accessibilityLabel', `Details of ${options.title}`)
+    .prop('accessibilityLabel', fillLabel(options.words.details, { title: options.title }))
     .children(
-      h.view
-        .style(st.detailHead.view)
-        .children(
-          dot(h, options.color),
-          h.text.style(textStyle(st.detailTitle)).children(options.title),
-          Button(h, { variant: 'ghost', size: 'sm', label: 'Close', onPress: options.close }),
-        ),
+      h.view.style(st.detailHead.view).children(
+        dot(h, options.color),
+        h.text.style(textStyle(st.detailTitle)).children(options.title),
+        Button(h, {
+          variant: 'ghost',
+          size: 'sm',
+          label: options.words.close,
+          onPress: options.close,
+        }),
+      ),
       options.lines.map((line) => h.text.style(textStyle(st.detailMeta)).children(line)),
+    );
+}
+
+/** Placeholder rows where the grid will be, named for a screen reader. */
+/** The grid's loading state: a block per heading and row, in the loaded grid's shape. Skeleton heights are spacing steps of 4pt. */
+export function loadingBody<M>(h: ThemedH<M>, label: string, shape: LoadingShape) {
+  const st = scheduling(h.reads.theme);
+  return h.view
+    .prop('accessible', true)
+    .prop('accessibilityRole', 'progressbar')
+    .prop('accessibilityLabel', label)
+    .prop('accessibilityState', { busy: true })
+    .style(st.loading.view)
+    .children(
+      shape.head === 0 ? null : Skeleton(h, { height: shape.head / 4 }).key('head'),
+      Array.from({ length: shape.rows }, (_, index) =>
+        Skeleton(h, { height: shape.row / 4 }).key(`row-${index}`),
+      ),
     );
 }

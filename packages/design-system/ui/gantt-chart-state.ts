@@ -1,14 +1,9 @@
-import {
-  atMinutes,
-  clampColor,
-  dayStart,
-  monthStart,
-  shiftDays,
-  shiftMonths,
-  text,
-  weekStart,
-} from '@repo/design-system/ui/event-calendar-state';
+import { clampColor } from '@repo/design-system/ui/event-calendar-state';
+import { ganttChartLabels } from '@repo/design-system/ui/gantt-chart-options';
 import type { GanttChartOptions, GanttScale } from '@repo/design-system/ui/gantt-chart-options';
+import { ganttScales, steppers, titleOf, windowOf } from '@repo/design-system/ui/gantt-chart-scale';
+import type { Span } from '@repo/design-system/ui/gantt-chart-scale';
+import { dayStart, textFor } from '@repo/design-system/ui/scheduling-time';
 import { Schema } from 'effect';
 import type { Component } from 'effect/ui';
 import { UiSchema } from 'effect/ui';
@@ -16,131 +11,8 @@ import { UiSchema } from 'effect/ui';
 /** Points or pixels of one row, and of each of the two heading rows. */
 export const ROW_HEIGHT = 40;
 export const HEAD_HEIGHT = 28;
-
-export const ganttScales: ReadonlyArray<{ readonly value: GanttScale; readonly label: string }> = [
-  { value: 'day', label: 'Day' },
-  { value: 'week', label: 'Week' },
-  { value: 'month', label: 'Month' },
-  { value: 'quarter', label: 'Quarter' },
-  { value: 'year', label: 'Year' },
-];
-const scaleNames = ['day', 'week', 'month', 'quarter', 'year'] as const;
-const shortDate = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' });
-const short = (ms: number) => shortDate.format(ms);
-
-type Span = { readonly start: number; readonly end: number; readonly label: string };
-const run = (
-  from: number,
-  to: number,
-  advance: (ms: number) => number,
-  name: (ms: number) => string,
-) => {
-  const spans: Array<Span> = [];
-  for (let ms = from; ms < to; ms = advance(ms)) {
-    spans.push({ start: ms, end: Math.min(advance(ms), to), label: name(ms) });
-  }
-  return spans;
-};
-const day = (ms: number) => shiftDays(ms, 1);
-const week = (ms: number) => shiftDays(ms, 7);
-const month = (ms: number) => shiftMonths(ms, 1);
-const quarter = (ms: number) => shiftMonths(ms, 3);
-const weekLabel = (ms: number) => `${text.monthShort(ms)} ${text.day(ms)}`;
-const startOfQuarter = (ms: number) => shiftMonths(monthStart(ms), -(new Date(ms).getMonth() % 3));
-
-/** The timeline around an anchor day: heading spans over cells, and the width of one cell. */
-function windowOf(scale: GanttScale, anchor: number) {
-  const a = dayStart(anchor);
-  const weekOf = weekStart(a, 0);
-  switch (scale) {
-    case 'day': {
-      const start = shiftDays(a, -1);
-      const end = shiftDays(a, 2);
-      const hours = run(
-        start,
-        end,
-        (ms) => atMinutes(ms, new Date(ms).getHours() * 60 + 60),
-        (ms) => {
-          const h = new Date(ms).getHours();
-          return `${h % 12 === 0 ? 12 : h % 12} ${h < 12 ? 'AM' : 'PM'}`;
-        },
-      );
-      return { start, end, cellPx: 56, cells: hours, groups: run(start, end, day, text.full) };
-    }
-    case 'week': {
-      const start = shiftDays(weekOf, -7);
-      const end = shiftDays(start, 21);
-      const days = run(start, end, day, (ms) => `${text.weekday(ms)} ${text.day(ms)}`);
-      return { start, end, cellPx: 56, cells: days, groups: run(start, end, week, weekLabel) };
-    }
-    case 'month': {
-      const start = shiftDays(weekOf, -14);
-      const end = shiftDays(start, 56);
-      const days = run(start, end, day, (ms) => `${text.weekday(ms)} ${text.day(ms)}`);
-      return { start, end, cellPx: 40, cells: days, groups: run(start, end, week, weekLabel) };
-    }
-    case 'quarter': {
-      const start = shiftMonths(startOfQuarter(a), -3);
-      const end = shiftMonths(start, 9);
-      const weeks = run(weekStart(start, 0), end, week, weekLabel).map((s) => ({
-        ...s,
-        start: Math.max(s.start, start),
-      }));
-      return {
-        start,
-        end,
-        cellPx: 72,
-        cells: weeks,
-        groups: run(start, end, month, text.monthLong),
-      };
-    }
-    case 'year': {
-      const start = shiftMonths(monthStart(a), -new Date(a).getMonth());
-      const end = shiftMonths(start, 24);
-      const quarters = run(
-        start,
-        end,
-        quarter,
-        (ms) => `Q${Math.floor(new Date(ms).getMonth() / 3) + 1} ${text.year(ms)}`,
-      );
-      return {
-        start,
-        end,
-        cellPx: 80,
-        cells: run(start, end, month, text.monthShort),
-        groups: quarters,
-      };
-    }
-  }
-}
-
-const titleOf = (scale: GanttScale, anchor: number) => {
-  switch (scale) {
-    case 'day': {
-      return text.full(anchor);
-    }
-    case 'week': {
-      const first = weekStart(anchor, 0);
-      return `${text.monthShort(first)} ${text.day(first)} - ${short(shiftDays(first, 6))}, ${text.year(anchor)}`;
-    }
-    case 'month': {
-      return `${text.monthLong(anchor)} ${text.year(anchor)}`;
-    }
-    case 'quarter': {
-      return `Q${Math.floor(new Date(anchor).getMonth() / 3) + 1} ${text.year(anchor)}`;
-    }
-    case 'year': {
-      return text.year(anchor);
-    }
-  }
-};
-const steppers: Record<GanttScale, (anchor: number, direction: number) => number> = {
-  day: (anchor, direction) => shiftDays(anchor, direction),
-  week: (anchor, direction) => shiftDays(anchor, 7 * direction),
-  month: (anchor, direction) => shiftMonths(anchor, direction),
-  quarter: (anchor, direction) => shiftMonths(anchor, 3 * direction),
-  year: (anchor, direction) => shiftMonths(anchor, 12 * direction),
-};
+/** The loading chart keeps the two heading rows and six task rows. */
+export const ganttLoadingShape = { head: HEAD_HEIGHT * 2, rows: 6, row: ROW_HEIGHT } as const;
 
 const TaskSchema = Schema.Struct({
   id: Schema.String,
@@ -151,7 +23,7 @@ const TaskSchema = Schema.Struct({
   progress: Schema.Number,
   color: Schema.Number,
 });
-const ScaleSchema = Schema.Literals(scaleNames);
+const ScaleSchema = Schema.Literals(ganttScales);
 export const ganttMessage = UiSchema.TaggedEnum({
   ScaleChosen: { scale: ScaleSchema },
   Zoomed: { direction: Schema.Number },
@@ -159,10 +31,14 @@ export const ganttMessage = UiSchema.TaggedEnum({
   WentToday: {},
   Toggled: { id: Schema.String },
   Selected: { id: Schema.String },
+  Retried: {},
+  EmptyActionPressed: {},
 });
 const events = UiSchema.TaggedEnum({
   ScaleChanged: { scale: ScaleSchema },
   TaskSelected: { id: Schema.String },
+  RetryPressed: {},
+  EmptyActionPressed: {},
 });
 export const ganttSpec = {
   name: 'DesignSystemGanttChart',
@@ -174,7 +50,37 @@ export const ganttSpec = {
     /** Epoch ms of the day to center on. */
     defaultDate: Schema.Number,
     label: Schema.String,
-    resourcesLabel: Schema.String,
+    locale: Schema.UndefinedOr(Schema.String),
+    status: Schema.Literals(['ready', 'loading', 'error']),
+    errorMessage: Schema.String,
+    canRetry: Schema.Boolean,
+    /** The empty plan's button label, or '' for none. */
+    emptyActionLabel: Schema.String,
+    labels: Schema.Struct({
+      views: Schema.String,
+      day: Schema.String,
+      week: Schema.String,
+      month: Schema.String,
+      quarter: Schema.String,
+      year: Schema.String,
+      quarterName: Schema.String,
+      today: Schema.String,
+      previous: Schema.String,
+      next: Schema.String,
+      close: Schema.String,
+      details: Schema.String,
+      zoomIn: Schema.String,
+      zoomOut: Schema.String,
+      expand: Schema.String,
+      collapse: Schema.String,
+      complete: Schema.String,
+      resources: Schema.String,
+      retry: Schema.String,
+      error: Schema.String,
+      loading: Schema.String,
+      empty: Schema.String,
+      emptyDescription: Schema.String,
+    }),
   }),
   model: Schema.Struct({
     scale: ScaleSchema,
@@ -208,10 +114,10 @@ export const ganttBehavior = {
         return rescale($, m.scale);
       }
       case 'Zoomed': {
-        const at = ganttScales.findIndex((s) => s.value === model.scale) + m.direction;
+        const at = ganttScales.indexOf(model.scale) + m.direction;
         return rescale(
           $,
-          ganttScales[Math.min(ganttScales.length - 1, Math.max(0, at))]?.value ?? model.scale,
+          ganttScales[Math.min(ganttScales.length - 1, Math.max(0, at))] ?? model.scale,
         );
       }
       case 'Stepped': {
@@ -226,6 +132,12 @@ export const ganttBehavior = {
             ? model.collapsed.filter((id) => id !== m.id)
             : [...model.collapsed, m.id],
         });
+      }
+      case 'Retried': {
+        return $.emit(events.RetryPressed());
+      }
+      case 'EmptyActionPressed': {
+        return $.emit(events.EmptyActionPressed());
       }
       case 'Selected': {
         return m.id === model.selected
@@ -254,12 +166,19 @@ export function ganttBindings<M>(o: GanttChartOptions<M>) {
       defaultScale: o.defaultScale ?? 'month',
       today: o.today,
       defaultDate: o.defaultDate ?? o.today,
-      label: o.label ?? 'Gantt chart',
-      resourcesLabel: o.resourcesLabel ?? 'Resources',
+      label: o.label,
+      locale: o.locale,
+      status: o.status ?? 'ready',
+      errorMessage: o.errorMessage ?? '',
+      canRetry: o.onRetry !== undefined,
+      emptyActionLabel: o.emptyAction?.label ?? '',
+      labels: { ...ganttChartLabels, ...o.labels },
     },
     onEmit: {
       ScaleChanged: ({ scale }: { scale: GanttScale }) => o.onScaleChange?.(scale),
       TaskSelected: ({ id }: { id: string }) => o.onTaskSelect?.(id),
+      RetryPressed: () => o.onRetry?.(),
+      EmptyActionPressed: () => o.emptyAction?.onPress(),
     },
   };
 }
@@ -326,7 +245,8 @@ function flatten(tasks: Props['tasks']): ReadonlyArray<Flat> {
 /** What the views draw: the heading spans, the visible rows with their bars, and the inspected task. */
 export function ganttScene(props: Props, model: Model) {
   const now = props.today;
-  const win = windowOf(model.scale, model.anchor);
+  const t = textFor(props.locale);
+  const win = windowOf(model.scale, model.anchor, t, props.labels);
   const length = win.end - win.start;
   const pct = (ms: number) => ((ms - win.start) / length) * 100;
   const flat = flatten(props.tasks);
@@ -342,7 +262,7 @@ export function ganttScene(props: Props, model: Model) {
   const rows: ReadonlyArray<GanttRow> = flat
     .filter((row) => !hidden(row))
     .map((row) => {
-      const range = `${short(row.start)} - ${short(Math.max(row.start, row.end - 1))}`;
+      const range = t.range(row.start, Math.max(row.start, row.end - 1));
       const left = Math.max(0, pct(row.start));
       const right = Math.min(100, pct(row.end));
       return {
@@ -364,12 +284,12 @@ export function ganttScene(props: Props, model: Model) {
     });
   const widthOf = (c: Span) => ((c.end - c.start) / length) * 100;
   const dailyScale = model.scale === 'week' || model.scale === 'month';
-  const zoom = ganttScales.findIndex((s) => s.value === model.scale);
+  const zoom = ganttScales.indexOf(model.scale);
   return {
     label: props.label,
-    resourcesLabel: props.resourcesLabel,
+    labels: props.labels,
     scale: model.scale,
-    title: titleOf(model.scale, model.anchor),
+    title: titleOf(model.scale, model.anchor, t, props.labels),
     cells: win.cells.map((c, i) => ({
       key: `${i}-${c.start}`,
       label: c.label,
@@ -380,7 +300,6 @@ export function ganttScene(props: Props, model: Model) {
     /** Points or pixels across the whole timeline. */
     width: win.cells.length * win.cellPx,
     rows,
-    zoomLabel: ganttScales[zoom]?.label ?? '',
     canZoomIn: zoom > 0,
     canZoomOut: zoom < ganttScales.length - 1,
     today: now >= win.start && now < win.end ? pct(now) : null,

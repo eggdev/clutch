@@ -167,21 +167,36 @@ async function runStep(
   }
 }
 
-/** WebKit leaves existing WebSockets open when setOffline blocks HTTP. Close both transports. */
+/**
+ * Whether a socket is the hot-reload socket of the Vite dev server, which its
+ * client opens at `<base>?token=<token>`. When it closes, the client reloads
+ * the page as soon as the server answers, and a reload drops each transaction
+ * that waits for the server. No device in use has this socket.
+ */
+const hotReloadSocket = (url: URL) => url.searchParams.size === 1 && url.searchParams.has('token');
+
+/**
+ * WebKit leaves existing WebSockets open when setOffline blocks HTTP. Close
+ * both transports of each socket of the app. The hot-reload socket stays
+ * open, so an offline step never reloads the page.
+ */
 async function offlineControl(context: BrowserContext) {
   if (context.browser()?.browserType().name() !== 'webkit') {
     return { set: (value: boolean) => context.setOffline(value), close: () => Promise.resolve() };
   }
   let offline = false;
   const sockets = new Set<WebSocketRoute>();
-  await context.routeWebSocket('**', async (socket): Promise<void> => {
-    if (offline) {
-      await socket.close();
-      return;
-    }
-    sockets.add(socket);
-    sockets.add(socket.connectToServer());
-  });
+  await context.routeWebSocket(
+    (url) => !hotReloadSocket(url),
+    async (socket): Promise<void> => {
+      if (offline) {
+        await socket.close();
+        return;
+      }
+      sockets.add(socket);
+      sockets.add(socket.connectToServer());
+    },
+  );
   const set = async (value: boolean) => {
     offline = value;
     await context.setOffline(value);

@@ -13,7 +13,7 @@ export function CheckboxGroup<M, R = never>(h: ThemedH<M>, options: CheckboxGrou
   const group = h.view
     .key(options.key)
     .prop('accessibilityRole', 'list')
-    .prop('accessibilityLabel', options.attrs?.['aria-label'] ?? options.label)
+    .prop('accessibilityLabel', options.label ?? options.attrs?.['aria-label'])
     .prop('accessibilityHint', options.description)
     .style({ ...styles.group.view, ...(horizontal && styles.horizontal.view) })
     .children(

@@ -14,7 +14,15 @@ import type { Context } from '@tools/sprig/context';
  * and GitHub's commit statuses live in memory.
  */
 
-type Posted = { context: string; state: string; description: string; login: string; at: string };
+/** A commit status of `login`, or with `app`, a check run of that app. */
+type Posted = {
+  context: string;
+  state: string;
+  description: string;
+  login: string;
+  at: string;
+  app?: string;
+};
 
 /** The login of local CI in these tests. */
 const ci = 'eggdev';
@@ -87,7 +95,7 @@ export async function world(options: { required?: Array<string>; yaml?: string }
   const lines: Array<string> = [];
   let released: Released['outcome'] = 'nothing';
 
-  /** GitHub's answer to the promoter's statuses query: the latest status of each context. */
+  /** GitHub's answer to the promoter's query: the latest status of each context and check run of each name. */
   const graphql = (query: string) => {
     const repository: Record<string, unknown> = {};
     for (const [index, sha] of [...query.matchAll(/object\(oid: "(\w+)"\)/gu)]
@@ -95,21 +103,29 @@ export async function world(options: { required?: Array<string>; yaml?: string }
       .entries()) {
       const latest = new Map<string, Posted>();
       for (const status of statuses.get(sha) ?? []) {
-        latest.set(status.context, status);
+        latest.set(`${status.app ? 'run' : 'status'} ${status.context}`, status);
       }
+      const nodes = [...latest.values()].map((posted) =>
+        posted.app
+          ? {
+              __typename: 'CheckRun',
+              name: posted.context,
+              status: posted.state === 'pending' ? 'IN_PROGRESS' : 'COMPLETED',
+              conclusion: posted.state === 'pending' ? null : posted.state.toUpperCase(),
+              startedAt: posted.at,
+              completedAt: posted.state === 'pending' ? null : posted.at,
+              checkSuite: { app: { slug: posted.app } },
+            }
+          : {
+              __typename: 'StatusContext',
+              context: posted.context,
+              state: posted.state.toUpperCase(),
+              createdAt: posted.at,
+              creator: { login: posted.login },
+            },
+      );
       repository[`c${index}`] = {
-        status:
-          latest.size === 0
-            ? null
-            : {
-                contexts: [...latest.values()].map((status) => ({
-                  context: status.context,
-                  state: status.state.toUpperCase(),
-                  description: status.description,
-                  createdAt: status.at,
-                  creator: { login: status.login },
-                })),
-              },
+        statusCheckRollup: nodes.length === 0 ? null : { contexts: { nodes } },
       };
     }
     return JSON.stringify({ data: { repository } });

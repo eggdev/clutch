@@ -130,6 +130,66 @@ test('offline closes an existing WebKit socket and online permits a new connecti
   }
 }, 30_000);
 
+test('offline in WebKit leaves the hot-reload socket of the dev server open', async () => {
+  // Vite's client opens its socket at `<base>?token=<token>`, and reloads the page when it closes.
+  const connections = { app: 0, hotReload: 0 };
+  const sockets = Bun.serve({
+    port: 0,
+    fetch: (request, serving) => {
+      const hotReload = new URL(request.url).searchParams.has('token');
+      if (serving.upgrade(request)) {
+        connections[hotReload ? 'hotReload' : 'app'] += 1;
+        return;
+      }
+      return new Response(
+        `<p id="app">Waiting</p><p id="hot">Waiting</p><button onclick="hot.send('ping')">Ping</button>
+<script>function watch(id, name, path) {
+  const socket = new WebSocket(location.origin.replace('http', 'ws') + path);
+  socket.onmessage = (event) => document.getElementById(id).textContent = name + ' ' + event.data;
+  socket.onclose = () => document.getElementById(id).textContent = name + ' disconnected';
+  return socket;
+}
+watch('app', 'App', '/sync');
+const hot = watch('hot', 'Hot reload', '/?token=dev');</script>`,
+        { headers: { 'content-type': 'text/html' } },
+      );
+    },
+    websocket: {
+      open: (socket) => {
+        socket.send('connected');
+      },
+      message: (socket) => {
+        socket.send('answered');
+      },
+    },
+  });
+  const kit = await webkit.launch();
+  const baseURL = `http://127.0.0.1:${sockets.port}`;
+  const context = await kit.newContext({ baseURL });
+  try {
+    const first = await context.newPage();
+    await runSteps(
+      [
+        open('/'),
+        see(text('App connected')),
+        see(text('Hot reload connected')),
+        offline(true),
+        see(text('App disconnected')),
+        // The hot-reload socket still carries a message both ways, so its client sees no drop.
+        tap(button('Ping')),
+        see(text('Hot reload answered')),
+        offline(false),
+      ],
+      { first, browser: kit, baseURL },
+    );
+    expect(connections).toEqual({ app: 1, hotReload: 1 });
+  } finally {
+    await context.close();
+    await kit.close();
+    await sockets.stop(true);
+  }
+}, 30_000);
+
 test('email verification repeats cleanly and rejects foreign inbox links before navigation', async () => {
   const { mkdtempSync, readdirSync, rmSync } = await import('node:fs');
   const { tmpdir } = await import('node:os');

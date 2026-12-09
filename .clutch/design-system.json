@@ -570,7 +570,12 @@
     "@repo/design-system/ui/native/block-market-terminal": {
       "module": "packages/design-system/ui/block-market-terminal",
       "host": "native",
-      "components": { "BlockMarketTerminal": [] }
+      "components": {
+        "BlockMarketTerminal": [
+          { "prop": "live", "values": [] },
+          { "prop": "pendingOrder", "values": [] }
+        ]
+      }
     },
     "@repo/design-system/ui/native/block-mcp-servers": {
       "module": "packages/design-system/ui/block-mcp-servers",
@@ -1151,7 +1156,8 @@
       "components": {
         "EventCalendar": [
           { "prop": "defaultView", "values": ["month", "week", "day", "agenda"] },
-          { "prop": "weekStartsOn", "values": ["0", "1", "2", "3", "4", "5", "6"] }
+          { "prop": "weekStartsOn", "values": ["0", "1", "2", "3", "4", "5", "6"] },
+          { "prop": "status", "values": ["ready", "loading", "error"] }
         ]
       }
     },
@@ -1209,7 +1215,8 @@
       "host": "native",
       "components": {
         "GanttChart": [
-          { "prop": "defaultScale", "values": ["day", "week", "month", "quarter", "year"] }
+          { "prop": "defaultScale", "values": ["day", "week", "month", "quarter", "year"] },
+          { "prop": "status", "values": ["ready", "loading", "error"] }
         ]
       }
     },
@@ -3090,7 +3097,12 @@
     "@repo/design-system/ui/web/block-market-terminal": {
       "module": "packages/design-system/ui/block-market-terminal",
       "host": "web",
-      "components": { "BlockMarketTerminal": [] }
+      "components": {
+        "BlockMarketTerminal": [
+          { "prop": "live", "values": [] },
+          { "prop": "pendingOrder", "values": [] }
+        ]
+      }
     },
     "@repo/design-system/ui/web/block-mcp-servers": {
       "module": "packages/design-system/ui/block-mcp-servers",
@@ -3671,7 +3683,8 @@
       "components": {
         "EventCalendar": [
           { "prop": "defaultView", "values": ["month", "week", "day", "agenda"] },
-          { "prop": "weekStartsOn", "values": ["0", "1", "2", "3", "4", "5", "6"] }
+          { "prop": "weekStartsOn", "values": ["0", "1", "2", "3", "4", "5", "6"] },
+          { "prop": "status", "values": ["ready", "loading", "error"] }
         ]
       }
     },
@@ -3729,7 +3742,8 @@
       "host": "web",
       "components": {
         "GanttChart": [
-          { "prop": "defaultScale", "values": ["day", "week", "month", "quarter", "year"] }
+          { "prop": "defaultScale", "values": ["day", "week", "month", "quarter", "year"] },
+          { "prop": "status", "values": ["ready", "loading", "error"] }
         ]
       }
     },
@@ -5069,6 +5083,12 @@
     "packages/design-system/ui/block-budget-variance": [
       { "component": "BlockBudgetVariance", "instead": [] }
     ],
+    "packages/design-system/ui/block-choropleth-explorer": [
+      {
+        "component": "BlockChoroplethExplorer",
+        "instead": ["A map from the maps layer, or a ranked bar list."]
+      }
+    ],
     "packages/design-system/ui/block-cohort-retention": [
       { "component": "BlockCohortRetention", "instead": [] }
     ],
@@ -5076,6 +5096,12 @@
       {
         "component": "BlockConnectedScatter",
         "instead": ["A line chart or a KPI tile with a sparkline."]
+      }
+    ],
+    "packages/design-system/ui/block-customer-galaxy": [
+      {
+        "component": "BlockCustomerGalaxy",
+        "instead": ["A table of accounts, or BlockAccountHealth for one account."]
       }
     ],
     "packages/design-system/ui/block-exploded-view": [
@@ -5086,6 +5112,9 @@
     ],
     "packages/design-system/ui/block-horizon-chart": [
       { "component": "BlockHorizonChart", "instead": [] }
+    ],
+    "packages/design-system/ui/block-issue-tracker": [
+      { "component": "BlockIssueTracker", "instead": [] }
     ],
     "packages/design-system/ui/block-journey-flow": [
       {
@@ -5103,6 +5132,12 @@
       }
     ],
     "packages/design-system/ui/block-login": [{ "component": "BlockLogin", "instead": [] }],
+    "packages/design-system/ui/block-market-terminal": [
+      {
+        "component": "BlockMarketTerminal",
+        "instead": ["A stat with a sparkline, or a line chart of the price."]
+      }
+    ],
     "packages/design-system/ui/block-metric-explorer": [
       {
         "component": "BlockMetricExplorer",
@@ -5115,8 +5150,35 @@
     "packages/design-system/ui/block-mrr-waterfall": [
       { "component": "BlockMrrWaterfall", "instead": [] }
     ],
+    "packages/design-system/ui/block-pivot-builder": [
+      {
+        "component": "BlockPivotBuilder",
+        "instead": ["A data table with the totals already grouped."]
+      }
+    ],
+    "packages/design-system/ui/block-priority-badges": [
+      { "component": "BlockPriorityBadges", "instead": [] }
+    ],
     "packages/design-system/ui/block-range-picker": [
       { "component": "BlockRangePicker", "instead": [] }
+    ],
+    "packages/design-system/ui/block-revenue-explorer": [
+      {
+        "component": "BlockRevenueExplorer",
+        "instead": ["BlockMrrWaterfall for one period from its start to its end."]
+      }
+    ],
+    "packages/design-system/ui/block-revenue-globe": [
+      {
+        "component": "BlockRevenueGlobe",
+        "instead": ["A ranked bar list of cities, or the choropleth explorer for regions."]
+      }
+    ],
+    "packages/design-system/ui/block-semantic-zoom": [
+      {
+        "component": "BlockSemanticZoom",
+        "instead": ["A task table or a board with the same tasks."]
+      }
     ],
     "packages/design-system/ui/block-small-multiples": [
       { "component": "BlockSmallMultiples", "instead": [] }
@@ -5169,11 +5231,13 @@
     "packages/design-system/ui/dropdown-menu": [{ "component": "DropdownMenu", "instead": [] }],
     "packages/design-system/ui/empty": [{ "component": "Empty", "instead": ["EmptyState"] }],
     "packages/design-system/ui/empty-state": [{ "component": "EmptyState", "instead": [] }],
+    "packages/design-system/ui/event-calendar": [{ "component": "EventCalendar", "instead": [] }],
     "packages/design-system/ui/field": [{ "component": "Field", "instead": [] }],
     "packages/design-system/ui/file-diff": [{ "component": "FileDiff", "instead": [] }],
     "packages/design-system/ui/file-input": [{ "component": "FileInput", "instead": [] }],
     "packages/design-system/ui/filter-table": [{ "component": "FilterTable", "instead": [] }],
     "packages/design-system/ui/form": [{ "component": "Form", "instead": [] }],
+    "packages/design-system/ui/gantt-chart": [{ "component": "GanttChart", "instead": [] }],
     "packages/design-system/ui/heading": [
       {
         "component": "Heading",

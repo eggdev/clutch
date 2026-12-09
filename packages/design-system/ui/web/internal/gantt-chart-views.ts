@@ -4,6 +4,7 @@ import {
   ganttMessage as message,
 } from '@repo/design-system/ui/gantt-chart-state';
 import type { GanttRow, GanttScene } from '@repo/design-system/ui/gantt-chart-state';
+import { fillLabel } from '@repo/design-system/ui/labels';
 import { scheduling as s } from '@repo/design-system/ui/styles/scheduling';
 import { Icon } from '@repo/design-system/ui/web/icon';
 import { cls, fill, flag } from '@repo/design-system/ui/web/internal/scheduling-parts';
@@ -16,7 +17,7 @@ const px = (n: number) => `${n}px`;
 /** Points or pixels of indent for each level of the tree. */
 const INDENT = 16;
 
-function treeRow(h: H, row: GanttRow) {
+function treeRow(h: H, row: GanttRow, labels: GanttScene['labels']) {
   return h.div
     .key(row.id)
     .class(cls(s.treeRow, row.selected && s.treeRowSelected))
@@ -26,7 +27,10 @@ function treeRow(h: H, row: GanttRow) {
         ? h.button
             .attr('type', 'button')
             .attr('aria-expanded', flag(!row.collapsed))
-            .attr('aria-label', `${row.collapsed ? 'Expand' : 'Collapse'} ${row.title}`)
+            .attr(
+              'aria-label',
+              fillLabel(row.collapsed ? labels.expand : labels.collapse, { title: row.title }),
+            )
             .class(cls(s.toggle, w.control))
             .on('click', message.Toggled({ id: row.id }))
             .children(Icon(h, { icon: row.collapsed ? ChevronRight : ChevronDown, size: 16 }))
@@ -107,13 +111,13 @@ export function ganttBody(h: H, scene: GanttScene) {
     .children(
       h.div
         .class(cls(s.tree))
-        .attrs({ role: 'group', 'aria-label': scene.resourcesLabel })
+        .attrs({ role: 'group', 'aria-label': scene.labels.resources })
         .children(
           h.div
             .class(cls(s.treeHead))
             .style({ height: px(HEAD_HEIGHT * 2) })
-            .children(scene.resourcesLabel),
-          scene.rows.map((row) => treeRow(h, row)),
+            .children(scene.labels.resources),
+          scene.rows.map((row) => treeRow(h, row, scene.labels)),
         ),
       h.div.class(cls(s.scroller, w.scroller)).children(
         h.div

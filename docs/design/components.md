@@ -47,6 +47,7 @@ Live samples are at `/gallery` in development.
 | A status label                         | `Badge`                                     | [lists and tables](./data-display.md) |
 | A count beside a title                 | Caption text with `tabular-nums`            | [lists and tables](./data-display.md) |
 | A metric                               | `StatCard`                                  | [lists and tables](./data-display.md) |
+| Events by day, or tasks over time      | `EventCalendar` or `GanttChart`             | [schedules](./schedules.md)           |
 | Plans compared by feature              | `ComparisonTable`                           | [comparisons](./comparisons.md)       |
 | Proposed edits to rows, or to a file   | `DiffTable` or `FileDiff`                   | [comparisons](./comparisons.md)       |
 | Cards moved between columns            | `Kanban`                                    | [boards](./boards.md)                 |

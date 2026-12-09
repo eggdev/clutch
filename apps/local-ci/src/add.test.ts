@@ -23,7 +23,8 @@ test('add creates defaults and private empty files, and existing blocks change n
     const file = path.join(dir, 'config.yaml');
     const config = parse(readFileSync(file, 'utf-8'));
     expect(config.max_jobs).toBe(2);
-    expect(config.repos['owner/repo'].checks).toEqual(['agent-review', 'validate']);
+    expect(config.repos['owner/repo'].checks).toEqual(['agent-review']);
+    expect(config.repos['owner/repo'].main.push).toBe(false);
     expect(config.repos['owner/repo'].main.checks).toEqual([
       'validate',
       'journeys',

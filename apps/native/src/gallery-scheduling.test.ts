@@ -115,7 +115,7 @@ test('native event calendar inspects an event, opens a day and creates an event'
       yield* TestHost.settle;
       expect(play.root.all(labelled(/^Details of /u))).toHaveLength(0);
 
-      yield* play.fire(labelled('New event'), 'press', {});
+      yield* play.fire(labelled('Add event'), 'press', {});
       yield* TestHost.settle;
       expect(selectedOf(play.root.get(labelled(/^New event, 9:00 AM - 10:00 AM/u)))).toBe(true);
       expect(play.root.get(labelled('Details of New event'))).toBeDefined();
