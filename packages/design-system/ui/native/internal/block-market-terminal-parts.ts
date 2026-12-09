@@ -127,7 +127,7 @@ export function renderNativeWatchlistRow(
             .children(RollingNumber(h, { key: `w-${b.id}`, text: f.money(price) })),
           h.text
             .style({ ...smallMuted, color: col, fontVariant: ['tabular-nums'] })
-            .children(`${ch < 0 ? '-' : '+'}${Math.abs(ch).toFixed(2)}%`),
+            .children(f.pct(ch)),
         ),
     );
 }
