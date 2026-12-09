@@ -103,9 +103,10 @@ test('a placeholder with no visible label fails, on an element chain and in opti
     "export const c = (h) => Select(h, { items: [], placeholder: 'Pick a fruit' });",
     "export const d = (h) => PasswordInput(h, { attrs: { placeholder: 'Password', 'aria-label': 'Password' } });",
     "export const e = (h) => Input(h, { size: 'sm' }).prop('placeholder', 'Your name');",
+    "export const f = (h) => Input(h, { attrs: { 'aria-label': 'Email' } }).attr('placeholder', 'Email');",
   ].join('\n');
   expect(await lint({ [screen]: source })).toEqual(
-    Array.from({ length: 5 }, (_, index) => `placeholder-label ${screen}:${index + 1}`),
+    Array.from({ length: 6 }, (_, index) => `placeholder-label ${screen}:${index + 1}`),
   );
 });
 
@@ -119,6 +120,9 @@ test('a placeholder beside a visible label passes', async () => {
     "export const f = (h) => SearchInput(h, { attrs: { placeholder: 'Search notes' } });",
     "export const g = (h) => BlurUpImage(h, { src: 'a.png', placeholder: 'data:,' });",
     "export const i = (h) => Input(h).attr('aria-labelledby', 'name-label').attr('placeholder', 'Ada');",
+    // A plain function or method call with a placeholder key is no field.
+    "export const j = (t, name) => t('search.hint', { placeholder: name });",
+    "export const k = (i18n, name) => i18n.format('hint', { placeholder: name });",
   ].join('\n');
   expect(await lint({ [screen]: source })).toEqual([]);
 });

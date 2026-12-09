@@ -123,21 +123,24 @@ function setsAttribute(calls, names) {
   });
 }
 
-/** Whether a component's options name it: `label`, `ariaLabel`, or `attrs` with an ARIA name. */
-function optionsName(options, keys) {
+/**
+ * Whether a component's options give it a name: one of `keys`, a spread, or
+ * `attrs` with one of `names`. Options that are not an object literal count
+ * as `unknown`.
+ */
+function namedBy(options, keys, names, unknown = false) {
   if (options?.type !== 'ObjectExpression') {
-    return options !== undefined;
-  }
-  if (options.properties.some((property) => property.type === 'SpreadElement')) {
-    return true;
+    return options === undefined ? false : unknown;
   }
   const attrs = propertyValue(options, 'attrs');
   return (
+    options.properties.some((property) => property.type === 'SpreadElement') ||
     keys.some((key) => propertyValue(options, key) !== undefined) ||
-    (attrs?.type === 'ObjectExpression' &&
-      attrs.properties.some((property) => nameAttributes.has(keyOf(property) ?? '')))
+    [...names].some((name) => propertyValue(attrs, name) !== undefined)
   );
 }
+/** Options tied to a visible label: `label`, `id`, or `attrs` that point at one. */
+const labelledOptions = (options) => namedBy(options, ['label', 'id'], labelledBy);
 
 /** Nodes that pass one value through: a ternary branch, an `&&` operand, an array item, a cast. */
 const passThrough = new Set([
@@ -328,7 +331,7 @@ const placeholderLabel = productRule(
       const named =
         setsAttribute(chain, labelledBy) ||
         chain.some((call) => methodOf(call) === 'id') ||
-        (root?.type === 'CallExpression' && optionsName(optionsOf(root), ['label', 'id']));
+        (root?.type === 'CallExpression' && labelledOptions(optionsOf(root)));
       if (!named && !insideLabel(whole)) {
         report(node);
       }
@@ -342,12 +345,7 @@ const placeholderLabel = productRule(
       if (placeholder === undefined || /search|image|img|avatar/iu.test(componentOf(node))) {
         return;
       }
-      const label = propertyValue(options, 'label') !== undefined;
-      const associated =
-        propertyValue(options, 'id') !== undefined ||
-        [...labelledBy].some((name) => propertyValue(attrs, name) !== undefined) ||
-        options.properties.some((property) => property.type === 'SpreadElement');
-      if (!label && !associated && !insideLabel(chainOf(node).outer)) {
+      if (!labelledOptions(options) && !insideLabel(chainOf(node).outer)) {
         report(placeholder);
       }
     };
@@ -359,7 +357,10 @@ const placeholderLabel = productRule(
           staticText(node.arguments[0]) === 'placeholder'
         ) {
           checkChain(node);
-        } else if (componentOf(node) !== null && optionsOf(node)?.type === 'ObjectExpression') {
+        } else if (
+          /^[A-Z]/u.test(componentOf(node) ?? '') &&
+          optionsOf(node)?.type === 'ObjectExpression'
+        ) {
           checkOptions(node, optionsOf(node));
         }
       },
@@ -379,7 +380,7 @@ const iconButtonName = productRule(
       }
       const { calls } = chainOf(node);
       const named =
-        optionsName(optionsOf(node), ['ariaLabel']) ||
+        namedBy(optionsOf(node), ['ariaLabel'], nameAttributes, true) ||
         setsAttribute(calls, nameAttributes) ||
         calls.some(
           (call) =>
@@ -445,11 +446,7 @@ const controlLabel = productRule(
         [...hiddenNames].some((name) => propertyValue(attrs, name) !== undefined) ||
         setsAttribute(calls, hiddenNames);
       // An `id` lets a `Label` with `htmlFor` name the control.
-      const associated =
-        propertyValue(options, 'label') !== undefined ||
-        propertyValue(options, 'id') !== undefined ||
-        [...labelledBy].some((name) => propertyValue(attrs, name) !== undefined) ||
-        setsAttribute(calls, labelledBy);
+      const associated = labelledOptions(options) || setsAttribute(calls, labelledBy);
       const row = argumentOf(outer);
       const siblings = row && methodOf(row) === 'children' ? row.arguments : [];
       if (
