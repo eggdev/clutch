@@ -3,14 +3,14 @@ import {
   LOGIN_HOUR_LINES,
   LOGIN_SCHEDULE,
   loginFieldProps,
-} from '@repo/design-system/ui/block-login-data';
-import type {
-  LoginFlagField,
-  LoginFlow,
-  LoginTextField,
-} from '@repo/design-system/ui/block-login-data';
+} from '@repo/design-system/ui/block-login-art';
+import type { BlockLoginLabels } from '@repo/design-system/ui/block-login-options';
 import { BlockLoginMessage as Message } from '@repo/design-system/ui/block-login-state';
-import type { BlockLoginModel } from '@repo/design-system/ui/block-login-state';
+import type {
+  BlockLoginModel,
+  LoginFlagField,
+  LoginTextField,
+} from '@repo/design-system/ui/block-login-state';
 import { Button } from '@repo/design-system/ui/web/button';
 import { Icon } from '@repo/design-system/ui/web/icon';
 import { Input } from '@repo/design-system/ui/web/input';
@@ -126,6 +126,7 @@ export function loginPasswordInput(
   shown: boolean,
   flag: LoginFlagField,
   auto: string,
+  labels: BlockLoginLabels,
 ) {
   return h.div.class(loginCss(web.pwRow)).children(
     Input(h, { className: loginCss(web.pwInput) })
@@ -143,7 +144,7 @@ export function loginPasswordInput(
       onPress: Message.Flagged({ field: flag, on: !shown }),
     })
       .key(`${id}-toggle`)
-      .attr('aria-label', shown ? 'Hide password' : 'Show password')
+      .attr('aria-label', shown ? labels.hidePassword : labels.showPassword)
       .attr('aria-pressed', shown ? 'true' : 'false')
       .children(Icon(h, { icon: shown ? EyeOff : Eye, size: 16 })),
   );
@@ -156,19 +157,21 @@ export function loginMethodButton(
   icon: IconNode,
   message: typeof Message.Type,
   quiet = false,
+  loading = false,
 ) {
   return Button(h, {
     variant: quiet ? 'secondary' : 'outline',
     onPress: message,
+    loading,
     className: loginCss(web.methodBtn, quiet && web.methodBtnQuiet),
   })
     .key(key)
     .children(Icon(h, { icon, size: 14 }), label);
 }
 
-export function loginDoneView(h: LoginH, flow: LoginFlow, heading: string, text: string) {
+export function loginDoneView(h: LoginH, key: string, heading: string, text: string) {
   return h.div
-    .key(`done-${flow}`)
+    .key(`done-${key}`)
     .class(loginCss(web.doneWrap))
     .attr('role', 'status')
     .children(
@@ -178,11 +181,6 @@ export function loginDoneView(h: LoginH, flow: LoginFlow, heading: string, text:
         .children(Icon(h, { icon: CircleCheck, size: 20 })),
       loginTitle(h, heading, web.titleMt4),
       loginLede(h, text, web.ledeMax),
-      Button(h, {
-        variant: 'outline',
-        onPress: Message.Restarted({ flow }),
-        className: loginCss(web.restartBtn),
-      }).children('Start again'),
     );
 }
 
@@ -227,38 +225,61 @@ export function loginImmersiveArt(h: LoginH) {
       'aria-hidden': 'true',
     })
     .children(
-      h.circle.attrs({ cx: '70', cy: '110', r: '270', fill: 'rgba(96,165,250,0.45)' }),
-      h.circle.attrs({ cx: '960', cy: '60', r: '250', fill: 'rgba(129,140,248,0.45)' }),
+      h.circle.attrs({ cx: '70', cy: '110', r: '270', class: loginCss(web.artSky) }),
+      h.circle.attrs({ cx: '960', cy: '60', r: '250', class: loginCss(web.artDusk) }),
       h.path.attrs({
         d: 'M0 400 C 180 320 330 330 520 390 S 860 450 1008 340 L1008 580 L0 580 Z',
-        fill: 'rgba(74,222,128,0.4)',
+        class: loginCss(web.artHill),
       }),
       h.path.attrs({
         d: 'M0 470 C 200 440 360 500 560 480 S 860 400 1008 430 L1008 580 L0 580 Z',
-        fill: 'rgba(254,205,211,0.75)',
+        class: loginCss(web.artField),
       }),
       h.path.attrs({
         d: 'M470 580 C 495 540 500 500 520 470 M560 580 C 560 540 575 510 585 470',
-        fill: 'none',
-        stroke: 'rgb(74,222,128)',
-        'stroke-width': '4',
-        'stroke-linecap': 'round',
+        class: loginCss(web.artStem),
       }),
     );
 }
 
-export function loginResendControl(h: LoginH, cooldown: number) {
-  return cooldown > 0
+export function loginResendControl(
+  h: LoginH,
+  seconds: number,
+  labels: BlockLoginLabels,
+  loading: boolean,
+) {
+  return seconds > 0
     ? h.span
         .key('resend-wait')
         .class(loginCss(web.resendWait, blockChromeWeb.tabular))
         .attr('aria-live', 'off')
-        .children(`Resend in ${cooldown} s`)
+        .children(`${labels.resendIn} ${seconds} ${labels.seconds}`)
     : Button(h, {
         variant: 'link',
+        loading,
         onPress: Message.ResentCode(),
         className: loginCss(web.linkBtn),
       })
         .key('resend-now')
-        .children('Resend code');
+        .children(labels.resend);
+}
+
+/** The server's answer to a form: its refusal as an alert, or what it did as a status. */
+export function loginServerNote(h: LoginH, key: string, error: string, notice: string) {
+  return [
+    error === ''
+      ? ''
+      : h.p
+          .key(`${key}-error`)
+          .class(loginCss(web.fieldMsg, web.fieldError))
+          .attr('role', 'alert')
+          .children(error),
+    notice === ''
+      ? ''
+      : h.p
+          .key(`${key}-notice`)
+          .class(loginCss(web.notice))
+          .attr('role', 'status')
+          .children(notice),
+  ];
 }

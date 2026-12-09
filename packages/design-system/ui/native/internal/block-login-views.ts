@@ -4,16 +4,13 @@ import {
   LOGIN_DAYS,
   LOGIN_HOUR_LINES,
   LOGIN_SCHEDULE,
-} from '@repo/design-system/ui/block-login-data';
-import type {
-  LoginFlagField,
-  LoginFlow,
-  LoginTextField,
-} from '@repo/design-system/ui/block-login-data';
+} from '@repo/design-system/ui/block-login-art';
+import type { BlockLoginLabels } from '@repo/design-system/ui/block-login-options';
 import { BlockLoginMessage as Message } from '@repo/design-system/ui/block-login-state';
-import type { BlockLoginModel } from '@repo/design-system/ui/block-login-state';
+import type { LoginFlagField, LoginTextField } from '@repo/design-system/ui/block-login-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
 import type { NativePalette } from '@repo/design-system/ui/native-tokens';
+import { Button } from '@repo/design-system/ui/native/button';
 import { Icon } from '@repo/design-system/ui/native/icon';
 import { Input } from '@repo/design-system/ui/native/input';
 import { chartPath, chartSurface } from '@repo/design-system/ui/native/internal/chart-svg';
@@ -103,11 +100,11 @@ export function loginNativeTextInput(
 export function loginNativePasswordInput(
   h: LoginNativeH,
   theme: NativePalette,
-  model: BlockLoginModel,
   field: 'pw' | 'suPw',
   value: string,
   shown: boolean,
   flag: LoginFlagField,
+  labels: BlockLoginLabels,
 ) {
   const chrome = blockChrome(theme);
   return h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 8 }).children(
@@ -121,93 +118,80 @@ export function loginNativePasswordInput(
       onPress: Message.Flagged({ field: flag, on: !shown }),
       props: { pressedStyle: { opacity: 0.85 } },
     })
-      .key(`${field}-toggle-${model.layout}`)
+      .key(`${field}-toggle`)
       .prop('accessible', true)
       .prop('accessibilityRole', 'button')
-      .prop('accessibilityLabel', shown ? 'Hide password' : 'Show password')
-      .style({ ...chrome.button.view, ...chrome.outline.view, width: 40, height: 40 })
+      .prop('accessibilityLabel', shown ? labels.hidePassword : labels.showPassword)
+      .style({
+        ...chrome.button.view,
+        ...chrome.outline.view,
+        width: nativeMetrics.spacing * 11,
+        height: nativeMetrics.spacing * 11,
+      })
       .children(Icon(h, { icon: shown ? EyeOff : Eye, size: 16, color: theme.fg })),
   );
 }
 
 export function loginNativeMethodBtn(
   h: LoginNativeH,
-  theme: NativePalette,
   key: string,
   label: string,
   icon: IconNode,
   onPress: typeof Message.Type,
   quiet = false,
+  loading = false,
 ) {
-  const chrome = blockChrome(theme);
-  return Pressable(h, {
-    onPress,
-    props: { pressedStyle: { opacity: 0.85 } },
-  })
+  return h.view
     .key(key)
-    .prop('accessible', true)
-    .prop('accessibilityRole', 'button')
-    .prop('accessibilityLabel', label)
-    .style({
-      ...chrome.button.view,
-      ...chrome.h9.view,
-      ...(quiet ? chrome.secondary.view : chrome.outline.view),
-      width: '100%',
-    })
     .children(
-      Icon(h, { icon, size: 14, color: quiet ? theme.fgMuted : theme.fg }),
-      h.text
-        .style({
-          ...chrome.button.text,
-          ...(quiet ? chrome.secondary.text : chrome.outline.text),
-          fontWeight: quiet ? '500' : '600',
-        })
-        .children(label),
+      Button(h, { variant: quiet ? 'secondary' : 'outline', icon, label, loading, onPress }),
     );
 }
 
 export function loginNativePrimaryBtn(
   h: LoginNativeH,
-  theme: NativePalette,
   key: string,
   label: string,
   onPress: typeof Message.Type,
   marginTop = 12,
+  loading = false,
   icon?: IconNode,
 ) {
-  const chrome = blockChrome(theme);
-  return Pressable(h, {
-    onPress,
-    props: { pressedStyle: { opacity: 0.85 } },
-  })
+  return h.view
     .key(key)
-    .prop('accessible', true)
-    .prop('accessibilityRole', 'button')
-    .prop('accessibilityLabel', label)
-    .style({
-      ...chrome.button.view,
-      ...chrome.h9.view,
-      ...chrome.primary.view,
-      width: '100%',
-      marginTop,
-    })
-    .children(
-      icon === undefined ? null : Icon(h, { icon, size: 16, color: theme.onAccent }),
-      h.text.style({ ...chrome.button.text, ...chrome.primary.text }).children(label),
-    );
+    .style({ marginTop })
+    .children(Button(h, { variant: 'primary', icon, label, loading, onPress }));
+}
+
+/** The server's answer to a form: its refusal as an alert, or what it did as a status. */
+export function loginNativeServerNote(
+  h: LoginNativeH,
+  theme: NativePalette,
+  error: string,
+  notice: string,
+) {
+  const note = (text: string, color: string, role: 'alert' | 'none') =>
+    h.text
+      .prop('accessibilityRole', role)
+      .prop('accessibilityLiveRegion', 'polite')
+      .style({ fontFamily: nativeMetrics.fontFamily, fontSize: 12, color, marginTop: 10 })
+      .children(text);
+  return [
+    error === '' ? null : note(error, theme.errorFg, 'alert'),
+    notice === '' ? null : note(notice, theme.successFg, 'none'),
+  ];
 }
 
 export function loginNativeDoneView(
   h: LoginNativeH,
   theme: NativePalette,
-  flow: LoginFlow,
+  key: string,
   heading: string,
   text: string,
 ) {
-  const chrome = blockChrome(theme);
   return h.view
-    .key(`done-${flow}`)
-    .prop('role', 'status')
+    .key(`done-${key}`)
+    .prop('accessibilityLiveRegion', 'polite')
     .style({ alignItems: 'center', paddingVertical: 16, gap: 8 })
     .children(
       h.view
@@ -240,18 +224,6 @@ export function loginNativeDoneView(
           maxWidth: 300,
         })
         .children(text),
-      Pressable(h, {
-        onPress: Message.Restarted({ flow }),
-        props: { pressedStyle: { opacity: 0.85 } },
-      })
-        .key(`restart-${flow}`)
-        .prop('accessible', true)
-        .prop('accessibilityRole', 'button')
-        .prop('accessibilityLabel', 'Start again')
-        .style({ ...chrome.button.view, ...chrome.h9.view, ...chrome.outline.view, marginTop: 12 })
-        .children(
-          h.text.style({ ...chrome.button.text, ...chrome.outline.text }).children('Start again'),
-        ),
     );
 }
 
@@ -316,7 +288,7 @@ export function loginNativeCalendarArt(h: LoginNativeH, theme: NativePalette) {
 const circlePath = (cx: number, cy: number, r: number) =>
   `M ${cx - r},${cy} a ${r},${r} 0 1,0 ${2 * r},0 a ${r},${r} 0 1,0 ${-2 * r},0`;
 
-export function loginNativeImmersiveArt() {
+export function loginNativeImmersiveArt(theme: NativePalette) {
   return chartSurface
     .style({ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 })
     .prop('vbWidth', 1008)
@@ -324,13 +296,21 @@ export function loginNativeImmersiveArt() {
     .prop('bbWidth', 360)
     .prop('bbHeight', 360)
     .children(
-      chartPath.prop('d', circlePath(70, 110, 270)).prop('fill', 'rgba(96,165,250,0.45)'),
-      chartPath.prop('d', circlePath(960, 60, 250)).prop('fill', 'rgba(129,140,248,0.45)'),
+      chartPath
+        .prop('d', circlePath(70, 110, 270))
+        .prop('fill', theme.data1Fill)
+        .prop('fillOpacity', 0.45),
+      chartPath
+        .prop('d', circlePath(960, 60, 250))
+        .prop('fill', theme.data4Fill)
+        .prop('fillOpacity', 0.45),
       chartPath
         .prop('d', 'M0 400 C 180 320 330 330 520 390 S 860 450 1008 340 L1008 580 L0 580 Z')
-        .prop('fill', 'rgba(74,222,128,0.4)'),
+        .prop('fill', theme.data2Fill)
+        .prop('fillOpacity', 0.4),
       chartPath
         .prop('d', 'M0 470 C 200 440 360 500 560 480 S 860 400 1008 430 L1008 580 L0 580 Z')
-        .prop('fill', 'rgba(254,205,211,0.75)'),
+        .prop('fill', theme.data5Fill)
+        .prop('fillOpacity', 0.6),
     );
 }

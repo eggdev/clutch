@@ -524,9 +524,6 @@
     "packages/design-system/ui/web/block-line-replay.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/block-line-replay.meta.ts": 1 }
     },
-    "packages/design-system/ui/web/block-login.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/block-login.meta.ts": 1 }
-    },
     "packages/design-system/ui/web/block-magic-link.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/block-magic-link.meta.ts": 1 }
     },
@@ -1916,31 +1913,7 @@
       }
     },
     "packages/design-system/ui/web/internal/block-login.stylex.ts": {
-      "design-system/stylex-tokens": {
-        "blockLoginWeb.acceptRow.gap `0.625rem`": 1,
-        "blockLoginWeb.calBody.height `11.75rem`": 1,
-        "blockLoginWeb.calDays.fontSize `10px`": 1,
-        "blockLoginWeb.calLine.height `1px`": 1,
-        "blockLoginWeb.calWrap.width `20rem`": 1,
-        "blockLoginWeb.colCentred.maxWidth `23.5rem`": 1,
-        "blockLoginWeb.colCode.maxWidth `21rem`": 1,
-        "blockLoginWeb.colSignup.maxWidth `25rem`": 1,
-        "blockLoginWeb.dividerLine.height `1px`": 1,
-        "blockLoginWeb.doneBadge.height `2.75rem`": 1,
-        "blockLoginWeb.doneBadge.width `2.75rem`": 1,
-        "blockLoginWeb.fieldLabel.lineHeight `1`": 1,
-        "blockLoginWeb.fieldMsg.paddingTop `0.375rem`": 1,
-        "blockLoginWeb.fieldMt35.marginTop `0.875rem`": 1,
-        "blockLoginWeb.immersiveCard.maxWidth `24rem`": 1,
-        "blockLoginWeb.immersiveWrap.backgroundColor `#1e293b`": 1,
-        "blockLoginWeb.immersiveWrap.minHeight `36rem`": 1,
-        "blockLoginWeb.ledeMax.maxWidth `20rem`": 1,
-        "blockLoginWeb.logoTile.borderRadius `10px`": 1,
-        "blockLoginWeb.splitFormBox.maxWidth `20.75rem`": 1,
-        "blockLoginWeb.splitGrid.minHeight `29.7rem`": 1,
-        "blockLoginWeb.submitBtn.marginTop `0.9375rem`": 1,
-        "blockLoginWeb.title.letterSpacing `-0.015em`": 1
-      }
+      "design-system/stylex-tokens": { "blockLoginWeb.fieldLabel.lineHeight `1`": 1 }
     },
     "packages/design-system/ui/web/internal/block-magic-link.stylex.ts": {
       "design-system/stylex-tokens": {
