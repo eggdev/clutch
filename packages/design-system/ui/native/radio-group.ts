@@ -33,7 +33,7 @@ export function RadioGroup<M, R = never>(
         root: () =>
           h.view
             .prop('accessibilityRole', 'radiogroup')
-            .prop('accessibilityLabel', options.attrs?.['aria-label'] ?? options.label)
+            .prop('accessibilityLabel', options.label ?? options.attrs?.['aria-label'])
             .prop('accessibilityHint', options.description)
             .style(styles.radios.view),
         item: (value, opt = {}) => {

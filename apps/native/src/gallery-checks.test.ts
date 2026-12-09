@@ -1,5 +1,6 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
+import { CheckboxGroup } from '@repo/design-system/ui/native/checkbox-group';
 import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import { Locator, Play, TestHost } from 'effect/ui/testing';
@@ -99,6 +100,48 @@ test('native radio and toggle groups preserve single, multiple, disabled and con
       expect(state('Underline')).toMatchObject({ disabled: true });
       yield* play.fire(labelled('Month'), 'press');
       yield* play.expect(Locator.text('Range: month')).toExist();
+    }).pipe(
+      Effect.scoped,
+      Effect.provide(Layer.mergeAll(TestHost.layer(), TestDevice.layer('ios'))),
+    ),
+  );
+});
+
+const Both = Native.component({
+  name: 'ChoiceNameTest',
+  reads: nativeThemeReads,
+  model: Schema.Null,
+  message: Schema.Never,
+}).make({
+  init: () => null,
+  update: {},
+  view: (h) =>
+    CheckboxGroup(h, {
+      key: 'days',
+      label: 'Days',
+      attrs: { 'aria-label': 'Weekdays' },
+      value: [],
+      onValueChange: () => {},
+      options: [{ value: 'mon', label: 'Mon' }],
+    }),
+});
+const BothRoot = Native.component({
+  name: 'ChoiceNameRoot',
+  model: Schema.Null,
+  message: Schema.Never,
+}).make({
+  init: () => null,
+  update: {},
+  view: (h) => NativeThemeProvider(h, { view: () => Both(h, {}) }),
+});
+
+test('a native group with a title and an aria-label takes the title as its name, as web does', async () => {
+  await Effect.runPromise(
+    Effect.gen(function* () {
+      const play = yield* Play.make(BothRoot, {});
+      yield* TestHost.settle;
+      expect(Locator.all(play.root.container, labelled('Days'))).toHaveLength(1);
+      expect(Locator.all(play.root.container, labelled('Weekdays'))).toHaveLength(0);
     }).pipe(
       Effect.scoped,
       Effect.provide(Layer.mergeAll(TestHost.layer(), TestDevice.layer('ios'))),

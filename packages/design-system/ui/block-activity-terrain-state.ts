@@ -1,9 +1,6 @@
-import {
-  DAYS,
-  figureIds,
-  figures,
-  hourLabel,
-} from '@repo/design-system/ui/block-activity-terrain-data';
+import { ALL_DAY, figureStats } from '@repo/design-system/ui/block-activity-terrain-data';
+import type { BlockActivityTerrainOptions } from '@repo/design-system/ui/block-activity-terrain-options';
+import { blockStatusProps, statusProps } from '@repo/design-system/ui/block-analytics';
 import {
   cellKey,
   clamp,
@@ -18,7 +15,7 @@ import {
   worldZ,
   ZOOM_RANGE,
 } from '@repo/design-system/ui/block-terrain-scene';
-import type { View } from '@repo/design-system/ui/block-terrain-scene';
+import type { ScenePaint, View } from '@repo/design-system/ui/block-terrain-scene';
 import { Clock, Schema, Stream } from 'effect';
 import { Component, Subscription, UiSchema } from 'effect/ui';
 
@@ -31,13 +28,12 @@ const Cam = Schema.Struct({
 });
 const Modes = ['terrain', 'heatmap'] as const;
 
-/** The mode or figure a picker value names, or undefined for anything else. */
+/** The mode a picker value names, or undefined for anything else. */
 export const modeOf = (value: string) => Modes.find((mode) => mode === value);
-export const figureOf = (value: string) => figureIds.find((id) => id === value);
 
 export const BlockActivityTerrainMessage = UiSchema.TaggedEnum({
   SetMode: { mode: Schema.Literals(Modes) },
-  SetFigure: { figure: Schema.Literals(figureIds) },
+  SetFigure: { figure: Schema.String },
   /** The hour under the pointer or the keyboard, as `day,hour`; empty for none. */
   Highlight: { cell: Schema.String },
   FlyIn: { cell: Schema.String },
@@ -59,6 +55,12 @@ export const BlockActivityTerrainMessage = UiSchema.TaggedEnum({
   /** A touch began and ended at these points of the box: a tap when it did not travel. */
   Press: { x: Schema.Number, y: Schema.Number },
   Lift: { x: Schema.Number, y: Schema.Number },
+  Retried: {},
+});
+
+const BlockActivityTerrainEvents = UiSchema.TaggedEnum({
+  FigureChanged: { figure: Schema.String },
+  RetryAsked: {},
 });
 
 export const blockActivityTerrainSpec = {
@@ -67,10 +69,25 @@ export const blockActivityTerrainSpec = {
     className: Schema.optional(Schema.String),
     /** The person asked for less motion: the view jumps instead of easing. */
     reduced: Schema.optional(Schema.Boolean),
+    title: Schema.String,
+    subtitle: Schema.String,
+    figures: Schema.Array(
+      Schema.Struct({
+        id: Schema.String,
+        label: Schema.String,
+        noun: Schema.String,
+        counts: Schema.Array(Schema.Array(Schema.Number)),
+        change: Schema.Number,
+      }),
+    ),
+    open: Schema.Array(Schema.Tuple([Schema.Number, Schema.Number])),
+    defaultFigure: Schema.String,
+    defaultMode: Schema.Literals(Modes),
+    ...blockStatusProps,
   }),
   model: Schema.Struct({
     mode: Schema.Literals(Modes),
-    figure: Schema.Literals(figureIds),
+    figure: Schema.String,
     cell: Schema.String,
     flown: Schema.Boolean,
     view: Cam,
@@ -84,13 +101,14 @@ export const blockActivityTerrainSpec = {
     ),
   }),
   message: BlockActivityTerrainMessage,
+  events: BlockActivityTerrainEvents,
 } as const;
 
 const definition = Component.define(blockActivityTerrainSpec);
 const Message = BlockActivityTerrainMessage;
 
-type Model = typeof blockActivityTerrainSpec.model.Type;
-type Props = typeof blockActivityTerrainSpec.props.Type;
+export type Model = typeof blockActivityTerrainSpec.model.Type;
+export type Props = typeof blockActivityTerrainSpec.props.Type;
 
 /** How fast the view and the flattening close their gaps, in 1/s, and the tick between frames. */
 const VIEW_EASE = 7;
@@ -109,7 +127,12 @@ export const terrainMoving = (model: Model) =>
   model.flat !== flatOf(model.mode) ||
   VIEW_KEYS.some((key) => model.view[key] !== model.target[key]);
 
-type Ctx = Component.Update<Model, typeof Message.Type, never, Props>;
+type Ctx = Component.Update<
+  Model,
+  typeof Message.Type,
+  typeof BlockActivityTerrainEvents.Type,
+  Props
+>;
 
 /** Moves the target, kept in range, along with any other change; the view jumps to it when motion is reduced. */
 function aim($: Ctx, patch: Partial<Model>, next: Partial<View>) {
@@ -156,10 +179,24 @@ const flyIn = ($: Ctx, cell: string, patch: Partial<Model>) =>
 const resetView = ($: Ctx, patch: Partial<Model>) =>
   aim($, { ...patch, cell: '', flown: false }, homeView($.model.mode));
 
-/** The scene of the model's view in a box of this size. */
-export const blockActivityTerrainScene = (model: Model, width: number, height: number) =>
-  terrainScene({
-    figure: figures[model.figure],
+/** The figure picked, or the first one when the props no longer hold it. */
+export const figureIn = (props: Props, id: string) =>
+  props.figures.find((f) => f.id === id) ?? props.figures[0];
+
+/** The scene of the model's view in a box of this size, painted when `paint` is given. */
+export const blockActivityTerrainScene = (
+  props: Props,
+  model: Model,
+  width: number,
+  height: number,
+  paint?: ScenePaint,
+) => {
+  const counts = figureIn(props, model.figure)?.counts ?? [];
+  return terrainScene({
+    counts,
+    max: figureStats(counts).max,
+    open: props.open,
+    paint,
     view: model.view,
     flat: model.flat,
     width,
@@ -167,16 +204,17 @@ export const blockActivityTerrainScene = (model: Model, width: number, height: n
     cell: model.cell,
     dim: model.flown && model.mode === 'terrain',
   });
+};
 
 const state = {
-  init: definition.init(() => ({
-    mode: 'terrain',
-    figure: 'bookings',
+  init: definition.init(($) => ({
+    mode: $.props.defaultMode,
+    figure: $.props.defaultFigure,
     cell: '',
     flown: false,
-    view: TERRAIN_VIEW,
-    target: TERRAIN_VIEW,
-    flat: 0,
+    view: homeView($.props.defaultMode),
+    target: homeView($.props.defaultMode),
+    flat: flatOf($.props.defaultMode),
     grab: { dx: 0, dy: 0 },
     size: { width: 0, height: 0 },
     press: null,
@@ -188,7 +226,9 @@ const state = {
       }
       return aim($, { mode, flown: mode === 'heatmap' ? false : $.model.flown }, homeView(mode));
     },
-    SetFigure: ($, { figure }) => $.evolve({ figure }),
+    SetFigure: ($, { figure }) =>
+      $.evolve({ figure }).emit(BlockActivityTerrainEvents.FigureChanged({ figure })),
+    Retried: ($) => $.emit(BlockActivityTerrainEvents.RetryAsked()),
     Highlight: ($, { cell }) => ($.model.flown && cell === '' ? $.model : $.evolve({ cell })),
     FlyIn: ($, { cell }) => flyIn($, cell, {}),
     Reset: ($) => resetView($, {}),
@@ -219,7 +259,11 @@ const state = {
       if (!tapped) {
         return $.evolve({ press: null });
       }
-      const hit = pickCell(blockActivityTerrainScene($.model, size.width, size.height).hits, x, y);
+      const hit = pickCell(
+        blockActivityTerrainScene($.props, $.model, size.width, size.height).hits,
+        x,
+        y,
+      );
       if (hit === null) {
         return $.model.flown ? resetView($, { press: null }) : $.evolve({ press: null });
       }
@@ -270,49 +314,26 @@ const blockActivityTerrainStateRaw = {
   update: ($: Ctx, message: typeof Message.Type) => state.update($, message),
 };
 
-const groupedNumber = (n: number) => n.toLocaleString('en-US');
+/** What `BlockActivityTerrain(h, options)` hands the component as props. */
+export const blockActivityTerrainProps = <M>(
+  options: BlockActivityTerrainOptions<M>,
+  reduced: boolean,
+): Props => ({
+  ...(options.className === undefined ? {} : { className: options.className }),
+  reduced,
+  title: options.title,
+  subtitle: options.subtitle ?? '',
+  figures: options.figures,
+  open: options.openHours ?? ALL_DAY,
+  defaultFigure: options.defaultFigure ?? options.figures[0]?.id ?? '',
+  defaultMode: options.defaultMode ?? 'terrain',
+  ...statusProps(options),
+});
 
-/** What a view draws from the model, besides the scene. */
-export function blockActivityTerrainView(model: Model) {
-  const figure = figures[model.figure];
-  const sel = parseCell(model.cell);
-  const day = DAYS[figure.busiestDay] ?? '';
-  const at = sel === null ? 0 : (figure.grid[sel.day]?.[sel.hour] ?? 0);
-  const status =
-    sel === null
-      ? `Showing the whole week of ${figure.noun}.`
-      : `${DAYS[sel.day] ?? ''}, ${hourLabel(sel.hour)}: ${groupedNumber(at)} ${figure.noun}.`;
-  return {
-    figure,
-    sel,
-    status,
-    day,
-    dayTotal: groupedNumber(figure.dayTotals[figure.busiestDay] ?? 0),
-    total: groupedNumber(figure.total),
-    peak: `${hourLabel(figure.peakHour)} to ${hourLabel(figure.peakHour + 1)}`,
-    delta: `${Math.abs(figure.delta).toFixed(1)}%`,
-    up: figure.delta >= 0,
-    /** The plain-text table behind the canvas. */
-    rows: DAYS.map((name, index) => ({
-      name,
-      total: String(figure.dayTotals[index] ?? 0),
-      busiest: `${hourLabel(figure.busiest[index]?.hour ?? 0)}, ${figure.busiest[index]?.value ?? 0}`,
-    })),
-    scene: (width: number, height: number) => blockActivityTerrainScene(model, width, height),
-  };
-}
+/** The options' callbacks, bound to the component's events. */
+export const blockActivityTerrainEmit = <M>(options: BlockActivityTerrainOptions<M>) => ({
+  FigureChanged: ({ figure }: { readonly figure: string }) => options.onFigureChange?.(figure),
+  RetryAsked: () => options.onRetry?.(),
+});
 
-type BlockActivityTerrainStateUpdate = Component.Update<
-  typeof blockActivityTerrainSpec.model.Type,
-  typeof blockActivityTerrainSpec.message.Type,
-  never,
-  typeof blockActivityTerrainSpec.props.Type
->;
-
-export const blockActivityTerrainState = {
-  ...blockActivityTerrainStateRaw,
-  update: (
-    $: BlockActivityTerrainStateUpdate,
-    message: typeof blockActivityTerrainSpec.message.Type,
-  ) => blockActivityTerrainStateRaw.update($, message),
-};
+export const blockActivityTerrainState = blockActivityTerrainStateRaw;

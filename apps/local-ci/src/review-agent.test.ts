@@ -3,7 +3,7 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 
-import { cliFailure, runAgent } from '@/review-agent';
+import { agentCommand, cliFailure, reviewPermanent, runAgent } from '@/review-agent';
 
 /** The envelope that `claude -p --output-format json` prints when the prompt does not fit. */
 const tooLong = JSON.stringify({
@@ -17,7 +17,9 @@ test('a CLI failure gets a fixed reason, and the log keeps the exit, the envelop
   expect(cliFailure(1, tooLong, '')).toEqual({
     reason: 'Agent review CLI failed: the prompt is too long for the model',
     detail: 'exit: 1\nresult: success: Prompt is too long\nstderr (last 2048 bytes):\n\n',
+    permanent: true,
   });
+  expect(cliFailure(1, '', 'API Error: 429 rate_limit_error').permanent).toBe(false);
   expect(cliFailure(1, '', 'Not logged in. Run claude login.').reason).toBe(
     'Agent review CLI failed; check host login',
   );
@@ -59,9 +61,45 @@ test('runAgent names a prompt that is too long and writes the detail to the log'
         logFile,
       }),
     ).rejects.toThrow('the prompt is too long for the model');
+    const failure = await runAgent({
+      command: [process.execPath, script],
+      cwd: dir,
+      prompt: 'the same diff again',
+      signal: new AbortController().signal,
+      minutes: 1,
+      logFile,
+    }).catch((error: unknown) => error);
+    // The same diff fails the same way, so the service ends this head's review instead of retrying it.
+    expect(reviewPermanent(failure)).toBe(true);
     expect(await readFile(logFile, 'utf-8')).toBe(
       'Agent review CLI failed: the prompt is too long for the model\nexit: 1\nresult: success: Prompt is too long\nstderr (last 2048 bytes):\nstderr line\n\n',
     );
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('a bad review command is permanent, and a missing CLI or a login failure is not', async () => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'local-ci-agent-permanent-'));
+  try {
+    const bad = (() => {
+      try {
+        return agentCommand(['claude', '--dangerously-skip-permissions'], '{}');
+      } catch (error) {
+        return error;
+      }
+    })();
+    expect(reviewPermanent(bad)).toBe(true);
+    const missing = await runAgent({
+      command: ['claude-review-cli-that-does-not-exist'],
+      cwd: dir,
+      prompt: '',
+      signal: new AbortController().signal,
+      minutes: 1,
+      logFile: path.join(dir, 'review.log'),
+    }).catch((error: unknown) => error);
+    expect(reviewPermanent(missing)).toBe(false);
+    expect(cliFailure(1, '', 'Not logged in. Run claude login.').permanent).toBe(false);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }

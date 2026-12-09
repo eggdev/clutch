@@ -33,7 +33,7 @@ test('a missing verified branch starts at the newest commit whose checks all pas
   await tick(w.context);
   expect(w.verified()).toBe(first);
   expect(w.lines).toEqual([
-    `Created verified at ${short(first)}, the newest commit of main whose required checks all passed.`,
+    `Created verified at ${short(first)}, the newest commit of main whose checks all passed.`,
   ]);
   w.red(second);
   w.lines.length = 0;
@@ -58,6 +58,28 @@ test('the newest green commit is promoted, past commits that local CI skipped', 
   expect(w.releases).toEqual([c]);
   // clutch.yaml names no deploy, so nothing deploys.
   expect(w.deploys).toEqual([]);
+});
+
+test('a PR needs only validate, and main is judged on the checks that run after the merge too', async () => {
+  const w = await started({
+    required: ['validate'],
+    yaml: 'sprig:\n  land: medium\n  verified: verified\n  main_checks: [validate, journeys, sast]\n',
+  });
+  const start = w.tip();
+  const a = await w.land();
+  // validate alone is not enough: journeys and sast have not run on main yet.
+  w.green(a, ['validate']);
+  await tick(w.context);
+  expect(w.verified()).toBe(start);
+  // A journey that fails after the merge makes the commit red, and the promoter reruns it.
+  w.post(a, 'sast', 'success');
+  w.post(a, 'journeys', 'failure');
+  await tick(w.context);
+  expect(w.verified()).toBe(start);
+  expect(w.tests).toEqual([`${short(a)} journeys`]);
+  w.post(a, 'journeys', 'success');
+  await tick(w.context);
+  expect(w.verified()).toBe(a);
 });
 
 test('nothing is promoted past a red commit', async () => {

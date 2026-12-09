@@ -1,99 +1,22 @@
-export const BLUE = 'oklch(0.72 0.12 250)';
-export const GREEN = 'oklch(0.74 0.13 150)';
-export const CORAL = 'oklch(0.74 0.14 38)';
-export const MINUS = '\u2212';
+import type { RevenueMonth } from '@repo/design-system/ui/block-revenue-explorer-options';
 
-export const MONTHS = 24;
+/** The shortest window, in months. */
 export const MIN_LEN = 3;
-export const RANGES = [3, 6, 12, 24] as const;
 
 export type SeriesId = 'new' | 'upgrades' | 'lost';
-
-export const SERIES_INFO: ReadonlyArray<{
-  readonly id: SeriesId;
-  readonly label: string;
-  readonly color: string;
-}> = [
-  { id: 'new', label: 'New', color: BLUE },
-  { id: 'upgrades', label: 'Upgrades', color: GREEN },
-  { id: 'lost', label: 'Lost', color: CORAL },
-];
+export const SERIES_IDS: ReadonlyArray<SeriesId> = ['new', 'upgrades', 'lost'];
 
 export const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
-function rng(seed: number) {
-  let s = Math.trunc(seed) || 1;
-  return () => {
-    s = Math.trunc(s + 0x6d_2b_79_f5);
-    let t = Math.imul(s ^ (s >>> 15), 1 | s);
-    t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
-    return ((t ^ (t >>> 14)) >>> 0) / 4_294_967_296;
-  };
-}
-
-export const monthDate = (i: number) => new Date(2024, 10 + i, 1);
-
-const SHORT_MONTHS = [
-  'Jan',
-  'Feb',
-  'Mar',
-  'Apr',
-  'May',
-  'Jun',
-  'Jul',
-  'Aug',
-  'Sep',
-  'Oct',
-  'Nov',
-  'Dec',
-] as const;
-
-export const fmtMonthYear = (d: Date) =>
-  `${SHORT_MONTHS[d.getMonth()] ?? 'Jan'} ${d.getFullYear()}`;
-
-export const fmtUsd = (n: number) => `$${Math.round(Math.abs(n)).toLocaleString('en-US')}`;
-export const fmtSignedUsd = (n: number) => (n < 0 ? `${MINUS}${fmtUsd(n)}` : `+${fmtUsd(n)}`);
-export const fmtPct = (n: number, digits = 1) => `${Math.abs(n).toFixed(digits)}%`;
 export const pctChange = (now: number, prior: number) =>
   prior === 0 ? 0 : ((now - prior) / Math.abs(prior)) * 100;
 
-const flow = (seed: number, wobble: number, prior: number, now: number): ReadonlyArray<number> => {
-  const next = rng(seed);
-  const raw = Array.from(
-    { length: MONTHS },
-    (_, i) =>
-      (1 + (next() - 0.5) * 2 * wobble) *
-      (i < 12 ? 0.8 + (0.2 * i) / 11 : 0.9 + (0.2 * (i - 12)) / 11),
-  );
-  const year = (from: number, total: number) => {
-    const part = raw.slice(from, from + 12);
-    const sum = part.reduce((a, b) => a + b, 0);
-    const scaled = part.map((v) => Math.round((v / sum) * total));
-    scaled[11] = total - scaled.slice(0, 11).reduce((a, b) => a + b, 0);
-    return scaled;
-  };
-  return [...year(0, prior), ...year(12, now)];
-};
-
-export const added = flow(5, 0.28, 33_600, 51_357);
-export const upgrades = flow(9, 0.3, 15_800, 24_332);
-export const lost = flow(13, 0.25, 17_678, 26_648);
-
-const mrr: Array<number> = [58_974];
-for (let i = 0; i < MONTHS; i++) {
-  mrr.push((mrr[i] ?? 0) + (added[i] ?? 0) + (upgrades[i] ?? 0) - (lost[i] ?? 0));
-}
-
-const sumOf = (xs: ReadonlyArray<number>, from: number, to: number) =>
-  xs.slice(from, to + 1).reduce((a, b) => a + b, 0);
-
-const churnOf = (from: number, to: number) => {
+const sumOf = (xs: ReadonlyArray<number>, from: number, to: number) => {
   let total = 0;
   for (let i = from; i <= to; i++) {
-    const m = mrr[i] ?? 1;
-    total += ((lost[i] ?? 0) / m) * 100;
+    total += xs[i] ?? 0;
   }
-  return total / (to - from + 1);
+  return total;
 };
 
 export type WindowStats = {
@@ -108,24 +31,59 @@ export type WindowStats = {
   readonly prior: { readonly perMonth: number; readonly churn: number } | null;
 };
 
-export const windowStats = (s: number, e: number): WindowStats => {
-  const len = e - s + 1;
-  const ps = Math.max(0, s - len);
-  const mStart = mrr[s] ?? 0;
-  const mEnd = mrr[e + 1] ?? 0;
-  const mPs = mrr[ps] ?? 0;
-  return {
-    len,
-    start: mStart,
-    end: mEnd,
-    sumAdded: sumOf(added, s, e),
-    sumUpgrades: sumOf(upgrades, s, e),
-    sumLost: sumOf(lost, s, e),
-    perMonth: (mEnd - mStart) / len,
-    churn: churnOf(s, e),
-    prior: s === 0 ? null : { perMonth: (mStart - mPs) / (s - ps), churn: churnOf(ps, s - 1) },
+/**
+ * The caller's months as the block reads them: each flow, the recurring
+ * revenue before each month, and the figures of any window of months.
+ */
+export function revenueOf(startingMrr: number, months: ReadonlyArray<RevenueMonth>) {
+  const added = months.map((m) => m.added);
+  const upgrades = months.map((m) => m.upgrades);
+  const lost = months.map((m) => m.lost);
+  const mrr: Array<number> = [startingMrr];
+  for (const [i, m] of months.entries()) {
+    mrr.push((mrr[i] ?? 0) + m.added + m.upgrades - m.lost);
+  }
+  const churnOf = (from: number, to: number) => {
+    let total = 0;
+    for (let i = from; i <= to; i++) {
+      total += ((lost[i] ?? 0) / (mrr[i] || 1)) * 100;
+    }
+    return total / Math.max(1, to - from + 1);
   };
-};
+  const windowStats = (s: number, e: number): WindowStats => {
+    const len = e - s + 1;
+    const ps = Math.max(0, s - len);
+    const mStart = mrr[s] ?? 0;
+    const mEnd = mrr[e + 1] ?? 0;
+    const mPs = mrr[ps] ?? 0;
+    return {
+      len,
+      start: mStart,
+      end: mEnd,
+      sumAdded: sumOf(added, s, e),
+      sumUpgrades: sumOf(upgrades, s, e),
+      sumLost: sumOf(lost, s, e),
+      perMonth: (mEnd - mStart) / len,
+      churn: churnOf(s, e),
+      prior: s === 0 ? null : { perMonth: (mStart - mPs) / (s - ps), churn: churnOf(ps, s - 1) },
+    };
+  };
+  const netOf = (i: number) => (added[i] ?? 0) + (upgrades[i] ?? 0) - (lost[i] ?? 0);
+  /** The whole history as a strip in a 0–100 box, for the range brush. */
+  const strip = () => {
+    const after = mrr.slice(1);
+    const lo = Math.min(...after);
+    const hi = Math.max(...after);
+    const n = Math.max(1, after.length - 1);
+    const pts = after.map(
+      (v, i) => [(i / n) * 100, 92 - ((v - lo) / (hi - lo || 1)) * 70] as const,
+    );
+    const stripLine =
+      pts.length === 0 ? '' : `M ${pts.map(([px, py]) => `${px} ${py}`).join(' L ')}`;
+    return { stripLine, stripFill: stripLine === '' ? '' : `${stripLine} L 100 100 L 0 100 Z` };
+  };
+  return { count: months.length, added, upgrades, lost, mrr, windowStats, netOf, strip };
+}
 
 export type FlowRow = {
   readonly date: Date;
@@ -219,14 +177,3 @@ export function buildExplorerGeometry(
     prevLine: prevSegments.length > 0 ? prevSegments.join(' ') : null,
   };
 }
-
-export const stripGeometry = () => {
-  const lo = Math.min(...mrr.slice(1));
-  const hi = Math.max(...mrr.slice(1));
-  const pts = mrr
-    .slice(1)
-    .map((v, i) => [(i / (MONTHS - 1)) * 100, 92 - ((v - lo) / (hi - lo)) * 70] as const);
-  const stripLine = `M ${pts.map(([px, py]) => `${px} ${py}`).join(' L ')}`;
-  const stripFill = `${stripLine} L 100 100 L 0 100 Z`;
-  return { stripLine, stripFill };
-};

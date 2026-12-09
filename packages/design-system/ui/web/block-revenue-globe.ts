@@ -1,16 +1,19 @@
-import { REGIONS, clock, fmtInt, usd } from '@repo/design-system/ui/block-revenue-globe-data';
+import { fill } from '@repo/design-system/ui/block-analytics';
 import { circlePath } from '@repo/design-system/ui/block-revenue-globe-geo';
 import type { BlockRevenueGlobeOptions } from '@repo/design-system/ui/block-revenue-globe-options';
 import {
   BlockRevenueGlobeMessage as Message,
   blockRevenueGlobeSpec,
   blockRevenueGlobeState,
+  blockRevenueGlobeEmit,
+  blockRevenueGlobeProps,
   blockRevenueGlobeView,
   buildGlobeScene,
 } from '@repo/design-system/ui/block-revenue-globe-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
 import { Button } from '@repo/design-system/ui/web/button';
 import { Icon } from '@repo/design-system/ui/web/icon';
+import { StatusBody } from '@repo/design-system/ui/web/internal/block-analytics';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { GlobeDrag } from '@repo/design-system/ui/web/internal/block-revenue-globe-parts';
 import { blockRevenueGlobeWeb as web } from '@repo/design-system/ui/web/internal/block-revenue-globe.stylex';
@@ -27,13 +30,18 @@ const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undef
 const STAGE_W = 540;
 const STAGE_H = 420;
 
+/** A region's categorical slot as its fill. */
+const slotFill = (slot: number) => `var(--data-${slot}-fill)`;
+
 const Control = Html.component(blockRevenueGlobeSpec).make({
   ...blockRevenueGlobeState,
   view: (h, model) => {
-    const { t, totals, ranked, top, topMax, hours, hourMax, inReplay, status } =
-      blockRevenueGlobeView(model);
-    const scene = buildGlobeScene(model, STAGE_W, STAGE_H);
-    const badgeColor = inReplay ? REGIONS.mea.color : REGIONS.americas.color;
+    const p = h.props;
+    const v = blockRevenueGlobeView(p, model);
+    const { labels: words, t, totals, ranked, top, topMax, hours, hourMax, inReplay, status } = v;
+    const { clock, fmtMoney, fmtCount } = v;
+    const titleId = h.id('revenue-globe-title');
+    const scene = buildGlobeScene(p, model, STAGE_W, STAGE_H);
 
     const cityButton = (
       r: (typeof ranked)[number],
@@ -41,58 +49,71 @@ const Control = Html.component(blockRevenueGlobeSpec).make({
     ) =>
       h.button
         .attr('type', 'button')
-        .attr('aria-pressed', model.city === r.c.name ? 'true' : 'false')
+        .attr('aria-pressed', model.city === r.c.id ? 'true' : 'false')
         .class(css(web.cityBtn))
-        .on('click', Message.Select({ city: model.city === r.c.name ? '' : r.c.name }))
+        .on('click', Message.Select({ city: model.city === r.c.id ? '' : r.c.id }))
         .children(children);
 
-    return h.section
-      .attr('aria-labelledby', 'revenue-globe-title')
-      .class(css(blockChrome.card), h.props.className)
+    const lead = h.div
+      .class(css(blockChrome.headerLead))
       .children(
-        h.header.class(css(web.header)).children(
-          h.div
-            .class(css(blockChrome.headerLead))
-            .children(
-              h.h2
-                .attr('id', 'revenue-globe-title')
-                .class(css(blockChrome.title))
-                .children('Payments arriving in Larkfield'),
-              h.p
-                .class(css(blockChrome.subtitle))
-                .children('22 cities settle to one head office. Wednesday 11 November.'),
-            ),
-          h.div.class(css(web.headerControls)).children(
-            h.span
-              .class(css(web.liveBadge))
-              .style({
-                backgroundColor: `color-mix(in oklch, ${badgeColor} 16%, transparent)`,
-                color: badgeColor,
-              })
-              .children(
-                h.span.attr('aria-hidden', 'true').class(css(web.liveDot)),
-                inReplay ? 'Replay' : 'Live',
-              ),
-            h.span
-              .class(css(web.clockText, blockChromeWeb.tabular))
-              .children(RollingNumber(h, { key: 'rg-clock', text: clock(t) })),
-            Button(h, {
-              variant: 'outline',
-              size: 'sm',
-              onPress: Message.Replay(),
-            })
-              .attr('aria-label', 'Replay today')
-              .children(Icon(h, { icon: RotateCw, size: 16 }), 'Replay today'),
-            Button(h, {
-              variant: 'outline',
-              size: 'icon-sm',
-              onPress: Message.ToggleSpin(),
-            })
-              .attr('aria-label', model.spin ? 'Pause rotation' : 'Resume rotation')
-              .attr('aria-pressed', model.spin ? 'false' : 'true')
-              .children(Icon(h, { icon: model.spin ? Pause : Play, size: 16 })),
+        h.h2.attr('id', titleId).class(css(blockChrome.title)).children(p.title),
+        p.subtitle === '' ? '' : h.p.class(css(blockChrome.subtitle)).children(p.subtitle),
+      );
+    const header = h.header.class(css(web.header)).children(
+      lead,
+      h.div.class(css(web.headerControls)).children(
+        h.span
+          .class(css(web.liveBadge, inReplay ? web.replayTone : web.liveTone))
+          .children(
+            h.span.attr('aria-hidden', 'true').class(css(web.liveDot)),
+            inReplay ? words.replay : words.live,
           ),
-        ),
+        h.span
+          .class(css(web.clockText, blockChromeWeb.tabular))
+          .children(RollingNumber(h, { key: 'rg-clock', text: clock(t) })),
+        Button(h, {
+          variant: 'outline',
+          size: 'sm',
+          onPress: Message.Replay(),
+        })
+          .attr('aria-label', words.replayToday)
+          .children(Icon(h, { icon: RotateCw, size: 16 }), words.replayToday),
+        Button(h, {
+          variant: 'outline',
+          size: 'icon-sm',
+          onPress: Message.ToggleSpin(),
+        })
+          .attr('aria-label', model.spin ? words.pause : words.resume)
+          .attr('aria-pressed', model.spin ? 'false' : 'true')
+          .children(Icon(h, { icon: model.spin ? Pause : Play, size: 16 })),
+      ),
+    );
+    if (p.status !== 'ready' || v.isEmpty) {
+      return h.section
+        .attr('aria-labelledby', titleId)
+        .attr('aria-busy', p.status === 'loading' ? 'true' : 'false')
+        .class(css(blockChrome.card), p.className)
+        .children(
+          h.header.class(css(web.header)).children(lead),
+          StatusBody(h, {
+            status: p.status,
+            errorMessage: p.errorMessage,
+            retry: p.canRetry ? Message.Retried() : undefined,
+            empty: p.empty,
+            isEmpty: v.isEmpty,
+            labels: words,
+            rows: 6,
+            ready: () => h.div.key('none'),
+          }),
+        );
+    }
+
+    return h.section
+      .attr('aria-labelledby', titleId)
+      .class(css(blockChrome.card), p.className)
+      .children(
+        header,
         h.div.class(css(web.mainGrid)).children(
           h.div.class(css(web.stageWrap)).children(
             h.svg
@@ -100,8 +121,7 @@ const Control = Html.component(blockRevenueGlobeSpec).make({
                 viewBox: `0 0 ${STAGE_W} ${STAGE_H}`,
                 tabindex: '0',
                 role: 'img',
-                'aria-label':
-                  'Globe of payments to Larkfield. Arrows spin it, Escape clears the chosen city.',
+                'aria-label': words.globeHelp,
                 class: css(web.stageSvg),
               })
               .onMount(GlobeDrag({}))
@@ -136,34 +156,35 @@ const Control = Html.component(blockRevenueGlobeSpec).make({
                   cx: String(scene.cx),
                   cy: String(scene.cy),
                   r: String(scene.radius),
-                  fill: 'rgb(22,29,39)',
-                  stroke: 'rgba(150,180,230,0.18)',
+                  fill: 'var(--surface-raised)',
+                  stroke: 'var(--line)',
                   'stroke-width': '1',
                 }),
                 scene.dots.map((d, i) =>
                   h.path.key(`d-${i}`).attrs({
                     d: circlePath(d.x, d.y, 1.2),
-                    fill: `rgba(196,206,222,${d.alpha})`,
+                    fill: 'var(--fg-muted)',
+                    'fill-opacity': String(d.alpha),
                   }),
                 ),
                 scene.arcs.map((a, i) =>
                   h.path.key(`a-${i}`).attrs({
                     d: a.d,
                     fill: 'none',
-                    stroke: a.color,
+                    stroke: slotFill(a.slot),
                     'stroke-width': '1.5',
                     'stroke-opacity': '0.85',
                   }),
                 ),
                 scene.cities.map((c) =>
-                  h.g.key(`c-${c.name}`).children(
+                  h.g.key(`c-${c.id}`).children(
                     h.path
                       .attrs({
                         d: circlePath(c.x, c.y, c.r),
-                        fill: c.color,
+                        fill: slotFill(c.slot),
                         'fill-opacity': c.dim ? '0.35' : '1',
                       })
-                      .on('click', Message.Select({ city: model.city === c.name ? '' : c.name })),
+                      .on('click', Message.Select({ city: model.city === c.id ? '' : c.id })),
                     c.chosen
                       ? h.circle.attrs({
                           cx: String(c.x),
@@ -184,33 +205,33 @@ const Control = Html.component(blockRevenueGlobeSpec).make({
                         cy: String(scene.hq.y),
                         r: '6',
                         fill: 'none',
-                        stroke: '#ffffff',
+                        stroke: 'var(--fg)',
                         'stroke-width': '2',
                       }),
                       h.path.attrs({
                         d: circlePath(scene.hq.x, scene.hq.y, 2.2),
-                        fill: '#ffffff',
+                        fill: 'var(--fg)',
                       }),
                     ),
               ),
-            h.p.class(css(web.stageHint)).children('Drag to turn, click a city to look at it.'),
+            h.p.class(css(web.stageHint)).children(words.hint),
             h.div.class(css(web.zoomGroup)).children(
               Button(h, {
                 variant: 'outline',
                 size: 'icon-sm',
                 onPress: Message.Zoom({ dir: 'out' }),
               })
-                .attr('aria-label', 'Zoom out')
+                .attr('aria-label', words.zoomOut)
                 .children(Icon(h, { icon: Minus, size: 16 })),
               Button(h, {
                 variant: 'outline',
                 size: 'icon-sm',
                 onPress: Message.Zoom({ dir: 'in' }),
               })
-                .attr('aria-label', 'Zoom in')
+                .attr('aria-label', words.zoomIn)
                 .children(Icon(h, { icon: Plus, size: 16 })),
               Button(h, { variant: 'outline', size: 'icon-sm', onPress: Message.Reset() })
-                .attr('aria-label', 'Show the whole globe')
+                .attr('aria-label', words.fit)
                 .children(Icon(h, { icon: Maximize, size: 16 })),
             ),
           ),
@@ -219,77 +240,77 @@ const Control = Html.component(blockRevenueGlobeSpec).make({
               .class(css(web.kpisRow))
               .children(
                 h.div.children(
-                  h.p.class(css(web.kpiLabel)).children('Revenue today'),
+                  h.p.class(css(web.kpiLabel)).children(words.revenue),
                   h.p
                     .class(css(web.kpiValue, blockChromeWeb.tabular))
-                    .children(RollingNumber(h, { key: 'rg-revenue', text: usd(totals.revenue) })),
+                    .children(
+                      RollingNumber(h, { key: 'rg-revenue', text: fmtMoney(totals.revenue) }),
+                    ),
                 ),
                 h.div.children(
-                  h.p.class(css(web.kpiLabel)).children('Payments'),
+                  h.p.class(css(web.kpiLabel)).children(words.payments),
                   h.p
                     .class(css(web.kpiValue, blockChromeWeb.tabular))
-                    .children(RollingNumber(h, { key: 'rg-count', text: fmtInt(totals.count) })),
+                    .children(RollingNumber(h, { key: 'rg-count', text: fmtCount(totals.count) })),
                 ),
               ),
             h.ul
               .class(css(web.topList))
-              .attr('aria-label', 'Top six cities by revenue')
+              .attr('aria-label', words.topCities)
               .children(
                 top.map((r) =>
-                  h.li.key(r.c.name).children(
+                  h.li.key(r.c.id).children(
                     cityButton(r, [
-                      h.span
-                        .class(css(web.cityRow))
-                        .children(
-                          h.span
-                            .class(
-                              css(
-                                blockChromeWeb.truncate,
-                                model.city === r.c.name && web.cityNameActive,
-                              ),
-                            )
-                            .children(r.c.name),
-                          h.span
-                            .class(css(blockChromeWeb.tabular))
-                            .children(
-                              RollingNumber(h, { key: `rg-top-${r.c.name}`, text: usd(r.revenue) }),
+                      h.span.class(css(web.cityRow)).children(
+                        h.span
+                          .class(
+                            css(
+                              blockChromeWeb.truncate,
+                              model.city === r.c.id && web.cityNameActive,
                             ),
+                          )
+                          .children(r.c.name),
+                        h.span.class(css(blockChromeWeb.tabular)).children(
+                          RollingNumber(h, {
+                            key: `rg-top-${r.c.id}`,
+                            text: fmtMoney(r.revenue),
+                          }),
                         ),
+                      ),
                       h.span
                         .attr('aria-hidden', 'true')
                         .class(css(web.cityBar))
                         .style({
                           width: `${(r.revenue / topMax) * 100}%`,
-                          backgroundColor: REGIONS[r.c.region].color,
+                          backgroundColor: slotFill(v.slotOf(r.c.region)),
                         }),
                     ]),
                   ),
                 ),
               ),
             h.details.children(
-              h.summary.class(css(web.allSummary)).children('All 22 cities'),
-              h.ul
-                .class(css(web.allList))
-                .children(
-                  ranked.map((r) =>
-                    h.li
-                      .key(`all-${r.c.name}`)
-                      .children(
-                        cityButton(r, [
-                          h.span
-                            .class(css(web.allRow))
-                            .children(
-                              h.span
-                                .class(css(model.city === r.c.name && web.cityNameActive))
-                                .children(r.c.name),
-                              h.span
-                                .class(css(blockChromeWeb.tabular))
-                                .children(`${usd(r.revenue)}, ${r.count}`),
-                            ),
-                        ]),
+              h.summary
+                .class(css(web.allSummary))
+                .children(fill(words.allCities, { count: String(p.cities.length) })),
+              h.ul.class(css(web.allList)).children(
+                ranked.map((r) =>
+                  h.li.key(`all-${r.c.id}`).children(
+                    cityButton(r, [
+                      h.span.class(css(web.allRow)).children(
+                        h.span
+                          .class(css(model.city === r.c.id && web.cityNameActive))
+                          .children(r.c.name),
+                        h.span.class(css(blockChromeWeb.tabular)).children(
+                          fill(words.cityRow, {
+                            revenue: fmtMoney(r.revenue),
+                            count: fmtCount(r.count),
+                          }),
+                        ),
                       ),
+                    ]),
                   ),
                 ),
+              ),
             ),
           ),
         ),
@@ -306,7 +327,7 @@ const Control = Html.component(blockRevenueGlobeSpec).make({
                     .class(css(web.hourBar))
                     .style({
                       height: `${(sum / hourMax) * 100}%`,
-                      backgroundColor: REGIONS[hours.lead[hr] ?? 'europe'].color,
+                      backgroundColor: slotFill(v.slotOf(hours.lead[hr] ?? '')),
                       opacity: sum === 0 ? '0' : '0.92',
                     }),
                 ),
@@ -322,7 +343,7 @@ const Control = Html.component(blockRevenueGlobeSpec).make({
               min: 0,
               max: 1440,
               step: 10,
-              onValueChange: (v) => Message.Seek({ to: v[0] ?? 0 }),
+              onValueChange: (to) => Message.Seek({ to: to[0] ?? 0 }),
             }),
           ),
           h.div
@@ -334,7 +355,7 @@ const Control = Html.component(blockRevenueGlobeSpec).make({
                   .key(`lbl-${hr}`)
                   .class(css(web.axisTick, hr === 24 ? web.axisEnd : hr > 0 && web.axisMid))
                   .style({ left: `${(hr / 24) * 100}%` })
-                  .children(`${String(hr).padStart(2, '0')}:00`),
+                  .children(clock(hr * 60)),
               ),
             ),
         ),
@@ -342,7 +363,14 @@ const Control = Html.component(blockRevenueGlobeSpec).make({
   },
 });
 
-export function BlockRevenueGlobe<M>(h: Html.H<M>, options: BlockRevenueGlobeOptions = {}) {
-  const props = options.className === undefined ? {} : { className: options.className };
-  return Control(h, { key: options.key, props });
+/**
+ * A day of payments arriving at a head office on a turning globe, with the
+ * running total, the top cities and revenue by hour. Replay walks the day.
+ */
+export function BlockRevenueGlobe<M>(h: Html.H<M>, options: BlockRevenueGlobeOptions<M>) {
+  return Control(h, {
+    ...(options.key === undefined ? {} : { key: options.key }),
+    props: blockRevenueGlobeProps(options),
+    onEmit: blockRevenueGlobeEmit(options),
+  });
 }

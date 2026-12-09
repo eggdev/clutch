@@ -1,24 +1,18 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import {
-  EXPLORER_METRICS,
-  METRIC_BLUE,
-  METRIC_GOOD_INK,
-  METRIC_RANGES,
-  METRIC_WARN_INK,
-  clamp,
-  fmtMonthDay,
-  fmtSignedPct,
-} from '@repo/design-system/ui/block-metric-explorer-data';
+import { fill } from '@repo/design-system/ui/block-analytics';
+import { clamp } from '@repo/design-system/ui/block-metric-explorer-data';
 import type { BlockMetricExplorerOptions } from '@repo/design-system/ui/block-metric-explorer-options';
 import {
   BlockMetricExplorerMessage as Message,
   blockMetricExplorerSpec,
   blockMetricExplorerState,
+  blockMetricExplorerEmit,
+  blockMetricExplorerProps,
   blockMetricExplorerView,
 } from '@repo/design-system/ui/block-metric-explorer-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
+import { StatusBody } from '@repo/design-system/ui/native/internal/block-analytics';
 import {
   METRIC_CHART_HEIGHT,
   metricExplorerChartSvg,
@@ -28,12 +22,41 @@ import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
+/** The card while the weeks load, fail or have none. */
+function statusCard(
+  h: ThemedH<typeof Message.Type>,
+  p: typeof blockMetricExplorerSpec.props.Type,
+  v: ReturnType<typeof blockMetricExplorerView>,
+  header: Native.NoTextInput<typeof Message.Type, never>,
+) {
+  return h.view
+    .prop('accessibilityLabel', p.title)
+    .prop('accessibilityState', { busy: p.status === 'loading' })
+    .style(blockChrome(h.reads.theme).card.view)
+    .children(
+      header,
+      StatusBody(h, {
+        status: p.status,
+        errorMessage: p.errorMessage,
+        retry: p.canRetry ? Message.Retried() : undefined,
+        empty: p.empty,
+        isEmpty: v.isEmpty,
+        labels: v.labels,
+        rows: 6,
+        ready: () => null,
+      }),
+    );
+}
+
 const Control = Native.component({ ...blockMetricExplorerSpec, reads: nativeThemeReads }).make({
   ...blockMetricExplorerState,
-  view: (h: ThemedH<typeof Message.Type>, model) => {
+  view: (h, model) => {
     const { theme } = h.reads;
     const chrome = blockChrome(theme);
+    const p = h.props;
+    const v = blockMetricExplorerView(p, model);
     const {
+      labels: words,
       count,
       metric,
       window,
@@ -47,10 +70,9 @@ const Control = Native.component({ ...blockMetricExplorerSpec, reads: nativeThem
       shown,
       shownValue,
       diff,
-      good,
       pct,
       hasHover,
-    } = blockMetricExplorerView(model);
+    } = v;
 
     const bodyText = {
       fontFamily: nativeMetrics.fontFamily,
@@ -111,28 +133,32 @@ const Control = Native.component({ ...blockMetricExplorerSpec, reads: nativeThem
 
     const pinDate = pin === null ? undefined : dates[pin];
     const shownDate = dates[shown];
-    const blueHex = nativeColor(METRIC_BLUE);
-    const diffHex =
-      shown === pin ? theme.fgMuted : nativeColor(good ? METRIC_GOOD_INK : METRIC_WARN_INK);
+    const blueHex = theme.data1Fill;
+    const diffHex = { good: theme.successFg, bad: theme.warningFg, even: theme.fgMuted }[v.tone];
+
+    const header = h.view
+      .style({
+        ...chrome.header.view,
+        flexWrap: 'wrap',
+        gap: 12,
+      })
+      .children(
+        h.view
+          .style(chrome.headerLead.view)
+          .children(
+            h.text.prop('accessibilityRole', 'header').style(chrome.title.text).children(p.title),
+            p.subtitle !== '' && h.text.style(chrome.subtitle.text).children(p.subtitle),
+          ),
+        pillPicker(words.range, v.rangeOptions, model.range, (range) =>
+          Message.PickedRange({ range }),
+        ),
+      );
+    if (p.status !== 'ready' || v.isEmpty) {
+      return statusCard(h, p, v, header);
+    }
 
     return h.view.style(chrome.card.view).children(
-      h.view
-        .style({
-          ...chrome.header.view,
-          flexWrap: 'wrap',
-          gap: 12,
-        })
-        .children(
-          h.view
-            .style(chrome.headerLead.view)
-            .children(
-              h.text.style(chrome.title.text).children('Compare two weeks'),
-              h.text.style(chrome.subtitle.text).children('Fernhill clinics, updated Oct 31'),
-            ),
-          pillPicker('Range', METRIC_RANGES, model.range, (range) =>
-            Message.PickedRange({ range }),
-          ),
-        ),
+      header,
       h.view
         .style({
           paddingHorizontal: 16,
@@ -141,11 +167,8 @@ const Control = Native.component({ ...blockMetricExplorerSpec, reads: nativeThem
           borderColor: theme.line,
         })
         .children(
-          pillPicker(
-            'Metric',
-            EXPLORER_METRICS.map((m) => ({ value: m.id, label: m.label })),
-            model.metric,
-            (id) => Message.PickedMetric({ metric: id }),
+          pillPicker(words.metric, v.metricOptions, model.metric, (id) =>
+            Message.PickedMetric({ metric: id }),
           ),
         ),
       h.view.style({ padding: 16, gap: 16 }).children(
@@ -163,13 +186,13 @@ const Control = Native.component({ ...blockMetricExplorerSpec, reads: nativeThem
                 h.text
                   .key(`y${i}`)
                   .style({ ...smallMuted, fontVariant: ['tabular-nums'] })
-                  .children(metric.format(t)),
+                  .children(v.format(t)),
               ),
             ),
           h.view
             .style({ flex: 1, height: METRIC_CHART_HEIGHT })
             .prop('accessible', true)
-            .prop('accessibilityLabel', `${metric.title} chart`)
+            .prop('accessibilityLabel', fill(words.chartName, { title: metric.title }))
             .on('layout', ({ layout }) => Message.MeasuredChart({ width: layout.width }))
             .on('pointerDown', ({ offsetX }) => Message.Activated({ index: indexAtX(offsetX) }))
             .children(
@@ -185,6 +208,7 @@ const Control = Native.component({ ...blockMetricExplorerSpec, reads: nativeThem
                 lineColor: theme.line,
                 fgColor: theme.fg,
                 surfaceColor: theme.surface,
+                seriesColor: theme.data1Fill,
               }),
             ),
         ),
@@ -195,9 +219,9 @@ const Control = Native.component({ ...blockMetricExplorerSpec, reads: nativeThem
             justifyContent: 'space-between',
           })
           .children(
-            h.text.style(smallMuted).children(dates[0] ? fmtMonthDay(dates[0]) : ''),
-            h.text.style(smallMuted).children(dates[mid] ? fmtMonthDay(dates[mid]) : ''),
-            h.text.style(smallMuted).children(dates[last] ? fmtMonthDay(dates[last]) : ''),
+            h.text.style(smallMuted).children(dates[0] ? v.fmtMonthDay(dates[0]) : ''),
+            h.text.style(smallMuted).children(dates[mid] ? v.fmtMonthDay(dates[mid]) : ''),
+            h.text.style(smallMuted).children(dates[last] ? v.fmtMonthDay(dates[last]) : ''),
           ),
         h.view
           .style({
@@ -215,24 +239,21 @@ const Control = Native.component({ ...blockMetricExplorerSpec, reads: nativeThem
                   backgroundColor: theme.fg,
                   transform: [{ rotate: '45deg' }],
                 }),
-                h.text.style(mutedText).children('Pinned'),
+                h.text.style(mutedText).children(words.pinned),
               ),
               pinValue === null
-                ? h.text.key('none').style(mutedText).children('None')
+                ? h.text.key('none').style(mutedText).children(words.none)
                 : h.text
                     .key('val')
                     .style({ ...bodyText, fontSize: 16, fontWeight: '600' })
                     .children(
                       RollingNumber(h, {
                         key: 'metric-explorer-pinned',
-                        text: metric.format(pinValue),
+                        text: v.format(pinValue),
                       }),
                     ),
               pinValue !== null && pinDate !== undefined
-                ? h.text
-                    .key('when')
-                    .style(mutedText)
-                    .children(`Week of ${fmtMonthDay(pinDate)}`)
+                ? h.text.key('when').style(mutedText).children(v.weekOf(pinDate))
                 : undefined,
               pinValue === null
                 ? undefined
@@ -243,11 +264,11 @@ const Control = Native.component({ ...blockMetricExplorerSpec, reads: nativeThem
                     .key('clear')
                     .prop('accessible', true)
                     .prop('accessibilityRole', 'button')
-                    .prop('accessibilityLabel', 'Clear pin')
+                    .prop('accessibilityLabel', words.clearPin)
                     .children(
                       h.text
                         .style({ ...mutedText, textDecorationLine: 'underline' })
-                        .children('Clear pin'),
+                        .children(words.clearPin),
                     ),
             ),
             h.view.style({ gap: 4 }).children(
@@ -260,22 +281,20 @@ const Control = Native.component({ ...blockMetricExplorerSpec, reads: nativeThem
                 }),
                 h.text
                   .style(mutedText)
-                  .children(hasHover && shown !== last ? 'Hovered week' : 'This week'),
+                  .children(hasHover && shown !== last ? words.hoveredWeek : words.thisWeek),
               ),
               h.text.style({ ...bodyText, fontSize: 16, fontWeight: '600' }).children(
                 RollingNumber(h, {
                   key: 'metric-explorer-shown',
-                  text: metric.format(shownValue),
+                  text: v.format(shownValue),
                 }),
               ),
-              h.text
-                .style(mutedText)
-                .children(shownDate ? `Week of ${fmtMonthDay(shownDate)}` : ''),
+              h.text.style(mutedText).children(v.weekOf(shownDate)),
             ),
             h.view.style({ gap: 4 }).children(
-              h.text.style(mutedText).children('Difference'),
+              h.text.style(mutedText).children(words.difference),
               diff === null
-                ? h.text.key('none').style(mutedText).children('None')
+                ? h.text.key('none').style(mutedText).children(words.none)
                 : h.view
                     .key('val')
                     .style({ flexDirection: 'row', alignItems: 'baseline', gap: 8 })
@@ -290,11 +309,11 @@ const Control = Native.component({ ...blockMetricExplorerSpec, reads: nativeThem
                         .children(
                           RollingNumber(h, {
                             key: 'metric-explorer-diff',
-                            text: metric.diff(diff),
+                            text: v.diffText(diff),
                           }),
                         ),
-                      metric.showPct && pinValue !== null
-                        ? h.text.style(mutedText).children(fmtSignedPct(pct))
+                      metric.kind === 'count' && pinValue !== null
+                        ? h.text.style(mutedText).children(v.signedPct(pct))
                         : undefined,
                     ),
               diff === null
@@ -302,7 +321,7 @@ const Control = Native.component({ ...blockMetricExplorerSpec, reads: nativeThem
                 : h.text
                     .key('note')
                     .style(mutedText)
-                    .children(shown === pin ? 'The pinned week itself' : 'from the pinned week'),
+                    .children(shown === pin ? words.pinnedItself : words.fromPinned),
             ),
           ),
       ),
@@ -310,9 +329,14 @@ const Control = Native.component({ ...blockMetricExplorerSpec, reads: nativeThem
   },
 });
 
-export function BlockMetricExplorer<M>(h: ThemedH<M>, options: BlockMetricExplorerOptions = {}) {
+/**
+ * Weekly metrics on a line chart. Pin a week, then tap any other week to read
+ * how far the metric moved from it.
+ */
+export function BlockMetricExplorer<M>(h: ThemedH<M>, options: BlockMetricExplorerOptions<M>) {
   return Control(h, {
-    key: options.key,
-    props: options.className === undefined ? {} : { className: options.className },
+    ...(options.key === undefined ? {} : { key: options.key }),
+    props: blockMetricExplorerProps(options),
+    onEmit: blockMetricExplorerEmit(options),
   });
 }

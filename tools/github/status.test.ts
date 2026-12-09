@@ -202,6 +202,27 @@ test('a failed or pending local CI status counts like a check run', async () => 
   expect(status.ready).toBe(false);
 });
 
+test('a check that runs only after the merge holds nothing, and status lists it as not required', async () => {
+  const gh = reviewed(
+    [agentReview(head170)],
+    [
+      ...trustReview({ number: '7', head: head170 }),
+      [
+        'gh pr view 7',
+        view(head170, [
+          local('validate', 'SUCCESS'),
+          local('agent-review', 'SUCCESS'),
+          local('journeys', 'PENDING'),
+        ]),
+      ],
+    ],
+  );
+  const status = await prStatus(gh.run, '7');
+  expect(status.counts).toEqual({ pass: 2, fail: 0, pending: 0 });
+  expect(status.ready).toBe(true);
+  expect(renderStatus(status)).toContain('Not required: journeys pending');
+});
+
 /** A PR 7 whose diff changes contract.json and whose snapshot names Note.title, with the owner's reviews `reviews`. */
 const broken = (reviews: string) =>
   fake([

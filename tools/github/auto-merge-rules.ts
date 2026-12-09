@@ -36,7 +36,14 @@ export const nextStep = (step: Step): Step =>
 export const lastStepOn = (mode: Mode, step: Step) => mode === 'on' && nextStep(step) === step;
 
 /** `owner` is the login whose approval of a head lets it merge at any tier. */
-export type Config = { mode: Mode; step: Step; owner?: string; branchPrefix?: string };
+export type Config = {
+  mode: Mode;
+  step: Step;
+  owner?: string;
+  branchPrefix?: string;
+  /** `sprig.main_checks`: the checks beside the required ones that verify main, and hold merges while red. */
+  mainChecks?: Array<string>;
+};
 
 export type Pr = {
   state: string;
@@ -216,7 +223,7 @@ export function blockers(facts: Facts, step: Step): Array<string> {
   if (botKind(pr.headRefName) !== 'revert') {
     for (const name of mainRed) {
       reasons.push(
-        `The required check ${name} is red on ${defaultBranch}. Nothing merges until it is green.`,
+        `The check ${name} is red on ${defaultBranch}. Nothing merges until it is green.`,
       );
     }
   }

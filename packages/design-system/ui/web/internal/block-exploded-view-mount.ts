@@ -1,5 +1,5 @@
 import {
-  EXPLODED_LAYERS,
+  LAYER_AT,
   explodedClamp,
   explodedSceneAt,
 } from '@repo/design-system/ui/block-exploded-view-data';
@@ -97,13 +97,13 @@ export const explodedSceneMount = Mount.makeStream(
           event.preventDefault();
           event.stopPropagation();
           const chip = chips[next];
-          const layer = EXPLODED_LAYERS[next];
+          const at = LAYER_AT[next];
           if (chip !== undefined) {
             chip.tabIndex = 0;
             chip.focus({ preventScroll: true });
           }
-          if (layer !== undefined) {
-            goTo(layer.at);
+          if (at !== undefined) {
+            goTo(at);
           }
         };
 
@@ -116,9 +116,9 @@ export const explodedSceneMount = Mount.makeStream(
             return;
           }
           const now = explodedSceneAt(fraction());
-          const layer = EXPLODED_LAYERS[i];
-          if (layer !== undefined && (i === 0 ? (now.label[0] ?? 0) < 0.5 : now.focus !== i)) {
-            goTo(layer.at);
+          const at = LAYER_AT[i];
+          if (at !== undefined && (i === 0 ? (now.label[0] ?? 0) < 0.5 : now.focus !== i)) {
+            goTo(at);
           }
         };
 

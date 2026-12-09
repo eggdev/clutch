@@ -5,7 +5,6 @@ import { changedFiles, ownerApproved } from '@tools/github/auto-merge';
 import { marker } from '@tools/github/auto-merge-rules';
 import { contractBreaks } from '@tools/github/contract-breaks';
 import { must } from '@tools/github/github';
-import type { Clock } from '@tools/github/github';
 import { majorChange } from '@tools/github/major-change';
 import type { Run } from '@tools/github/stack';
 import { visibleChange } from '@tools/github/visible-change';
@@ -13,7 +12,7 @@ import { visibleChange } from '@tools/github/visible-change';
 type State = 'pass' | 'fail' | 'pending' | 'skipped';
 export type Check = { name: string; state: State; url: string };
 
-type Rollup = {
+export type Rollup = {
   __typename?: string;
   name?: string;
   context?: string;
@@ -34,7 +33,7 @@ const failed = new Set([
 ]);
 
 /** One entry of `statusCheckRollup`: a check run or a commit status. */
-function checkOf(item: Rollup): Check {
+export function checkOf(item: Rollup): Check {
   const name = item.name ?? item.context ?? '?';
   const url = item.detailsUrl ?? item.targetUrl ?? '';
   const result = item.__typename === 'StatusContext' ? item.state : item.conclusion;
@@ -51,6 +50,26 @@ function checkOf(item: Rollup): Check {
 }
 
 const root = path.resolve(import.meta.dir, '../..');
+
+/** The status that local CI posts for the agent review of a head. */
+const reviewContext = 'agent-review';
+
+/**
+ * The checks that hold a merge, of `checks`: each required check of the base
+ * branch, pending until it starts, and the agent review. Any other check,
+ * such as one that runs on main after the merge, shows in `pr status` and
+ * holds nothing.
+ */
+export function gateChecks(checks: ReadonlyArray<Check>, required: ReadonlyArray<string>) {
+  const listed = required.map(
+    (name) =>
+      checks.find((check) => check.name === name) ?? { name, state: 'pending' as State, url: '' },
+  );
+  const review = checks.filter(
+    (check) => check.name === reviewContext && !required.includes(check.name),
+  );
+  return { required: listed, gate: [...listed, ...review] };
+}
 
 /** The default owner in CODEOWNERS: the owner of the `*` rule, else the login that the file names most. */
 function codeownersDefault(text: string) {
@@ -165,14 +184,11 @@ export async function prStatus(run: Run, number: string) {
   const checks = (pr.statusCheckRollup ?? []).map(checkOf);
   const names = await requiredChecks(run, pr.baseRefName);
   // A required check that has not started yet is pending.
-  const required = names.map(
-    (name) =>
-      checks.find((check) => check.name === name) ?? { name, state: 'pending' as State, url: '' },
-  );
+  const { required, gate } = gateChecks(checks, names);
   const all = [...checks, ...required.filter((check) => !checks.includes(check))];
   const { posted, agentReview } = await readReview(run, number, pr.headRefOid);
   const dryRun = posted.findLast((note) => note.body.includes(marker(pr.headRefOid)));
-  const count = (state: State) => all.filter((check) => check.state === state).length;
+  const count = (state: State) => gate.filter((check) => check.state === state).length;
   // The trusted review is always required, so a PR cannot merge before local CI posts one.
   const reviewed = agentReview.posted;
   // A rule such as a code-owner review can still hold the merge after every check passes.
@@ -212,7 +228,10 @@ export async function prStatus(run: Run, number: string) {
     mergeState: pr.mergeStateStatus,
     required,
     checks: all,
+    /** The required checks and the agent review: what `pr wait` waits for and `pr merge` needs green. */
     counts: { pass: count('pass'), fail: count('fail'), pending: count('pending') },
+    /** The checks that hold nothing, such as the checks that run on main after the merge. */
+    others: all.filter((check) => !gate.includes(check)),
     agentReview,
     review: review || 'none required',
     contractBreaks: breaks,
@@ -271,13 +290,16 @@ function directionLine(proposals: PrStatus['proposals'], screens: PrStatus['scre
 /** The status as a short block. */
 export function renderStatus(status: PrStatus) {
   const failing = status.checks
-    .filter((check) => check.state === 'fail')
+    .filter((check) => check.state === 'fail' && !status.others.includes(check))
     .map((check) => check.name);
   return [
     `PR #${status.number} ${status.url}`,
     `Head ${status.head.slice(0, 7)} into ${status.base}. ${status.state}, ${status.mergeable} (${status.mergeState}).`,
     `Required: ${status.required.map((check) => `${check.name} ${check.state}`).join(', ') || 'none'}`,
     `Checks: ${status.counts.pass} pass, ${status.counts.fail} fail, ${status.counts.pending} pending${failing.length > 0 ? ` (failed: ${failing.join(', ')})` : ''}`,
+    ...(status.others.length > 0
+      ? [`Not required: ${status.others.map((check) => `${check.name} ${check.state}`).join(', ')}`]
+      : []),
     `Agent review: ${reviewLine(status.agentReview)}. Review decision: ${status.review}.`,
     `Screens: ${screensLine(status.screens)}`,
     `Direction: ${directionLine(status.proposals, status.screens)}`,
@@ -290,33 +312,4 @@ export function renderStatus(status: PrStatus) {
     `Dry run: ${status.dryRun ? `${status.dryRun} auto-merge at ${status.head.slice(0, 7)}` : 'no verdict for this head'}`,
     `Ready to merge: ${status.ready ? 'yes' : 'no'}`,
   ].join('\n');
-}
-
-/**
- * Polls until no check is pending, then returns the status. Exit code 0 when
- * the PR is ready, 1 when a check failed or it is not ready, 2 at the timeout.
- */
-export async function waitForChecks(
-  run: Run,
-  number: string,
-  clock: Clock,
-  options: { timeout: number; interval: number; local?: { branch: string; sha: string } },
-) {
-  const end = clock.now() + options.timeout;
-  for (;;) {
-    const status = await prStatus(run, number);
-    // Right after a push, GitHub can still report the old head and its green
-    // checks. Wait until it shows the commit that this checkout has.
-    const behind =
-      options.local !== undefined &&
-      status.headRef === options.local.branch &&
-      status.head !== options.local.sha;
-    if (status.counts.pending === 0 && !behind) {
-      return { status, code: status.ready ? 0 : 1 };
-    }
-    if (clock.now() >= end) {
-      return { status, code: 2 };
-    }
-    await clock.sleep(options.interval);
-  }
 }

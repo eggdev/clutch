@@ -34,7 +34,10 @@ export type RepoConfig = {
 
 export type Config = {
   poll_seconds: number;
+  /** The CPU slots: jobs that run in containers at once. */
   max_jobs: number;
+  /** The agent reviews that run on the host at once. They take no CPU slot. */
+  max_reviews?: number;
   log_days: number;
   image: string;
   cache_mode?: CacheMode;

@@ -1,15 +1,8 @@
-import {
-  GALAXY_HEALTHS,
-  GALAXY_HEALTH_COLORS,
-  GALAXY_N,
-  clamp,
-  galaxyAccounts,
-  resolveGalaxyGroup,
-} from '@repo/design-system/ui/block-customer-galaxy-data';
-import type { GalaxyHealth } from '@repo/design-system/ui/block-customer-galaxy-data';
 import { galaxyLayoutOf } from '@repo/design-system/ui/block-customer-galaxy-layout';
+import type { AccountStatus } from '@repo/design-system/ui/block-customer-galaxy-options';
+import { STATUSES, clamp } from '@repo/design-system/ui/block-customer-galaxy-world';
+import type { GalaxyWorld } from '@repo/design-system/ui/block-customer-galaxy-world';
 
-/** What a view needs to draw the cloud: which group, which cluster is flown into, and the camera. */
 export type GalaxyCamera = {
   readonly group: string;
   readonly cluster: string;
@@ -25,7 +18,7 @@ export type GalaxyDot = {
   readonly x: number;
   readonly y: number;
   readonly r: number;
-  readonly health: GalaxyHealth;
+  readonly status: AccountStatus;
   readonly alpha: number;
 };
 
@@ -59,8 +52,8 @@ type Frame = {
 };
 
 /** The camera's frame: how big a world unit is on screen and where the view is centered. */
-function frameOf(camera: GalaxyCamera, width: number, height: number): Frame {
-  const layout = galaxyLayoutOf(resolveGalaxyGroup(camera.group));
+function frameOf(world: GalaxyWorld, camera: GalaxyCamera, width: number, height: number): Frame {
+  const layout = galaxyLayoutOf(world, camera.group);
   const flown = layout.clusters.find((c) => c.key === camera.cluster);
   const fit = Math.min(
     (width * 0.5) / (layout.bound + 0.55),
@@ -82,12 +75,13 @@ function frameOf(camera: GalaxyCamera, width: number, height: number): Frame {
 }
 
 /** Every account's screen place, size and depth under the camera. */
-function projectAll(camera: GalaxyCamera, f: Frame) {
-  const sx = new Float32Array(GALAXY_N);
-  const sy = new Float32Array(GALAXY_N);
-  const sr = new Float32Array(GALAXY_N);
-  const sz = new Float32Array(GALAXY_N);
-  for (let i = 0; i < GALAXY_N; i++) {
+function projectAll(world: GalaxyWorld, camera: GalaxyCamera, f: Frame) {
+  const n = world.accounts.length;
+  const sx = new Float32Array(n);
+  const sy = new Float32Array(n);
+  const sr = new Float32Array(n);
+  const sz = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
     const [rx, ry, rz] = rotate3(
       (f.layout.pos[i * 3] ?? 0) - f.vx,
       (f.layout.pos[i * 3 + 1] ?? 0) - f.vy,
@@ -96,7 +90,7 @@ function projectAll(camera: GalaxyCamera, f: Frame) {
       camera.pitch,
     );
     const k = DEPTH / Math.max(0.5, DEPTH - rz);
-    const base = clamp(0.0027 * Math.sqrt(galaxyAccounts[i]?.revenue ?? 0), 0.014, 0.13);
+    const base = clamp(0.0027 * Math.sqrt(world.accounts[i]?.revenue ?? 0), 0.014, 0.13);
     sx[i] = f.cx + rx * f.scale * k;
     sy[i] = f.cy - ry * f.scale * k;
     sz[i] = rz;
@@ -142,23 +136,28 @@ function labelsOf(camera: GalaxyCamera, f: Frame) {
  * near, each with the shade its depth earns, the ring on the account in
  * focus and the cluster names above their clouds.
  */
-export function galaxyScene(camera: GalaxyCamera, width: number, height: number) {
-  const f = frameOf(camera, width, height);
-  const { sx, sy, sr, sz } = projectAll(camera, f);
-  const order = Array.from({ length: GALAXY_N }, (_, i) => i).toSorted(
+export function galaxyScene(
+  world: GalaxyWorld,
+  camera: GalaxyCamera,
+  width: number,
+  height: number,
+) {
+  const f = frameOf(world, camera, width, height);
+  const { sx, sy, sr, sz } = projectAll(world, camera, f);
+  const order = Array.from({ length: world.accounts.length }, (_, i) => i).toSorted(
     (a, b) => (sz[a] ?? 0) - (sz[b] ?? 0),
   );
 
   const dots: Array<GalaxyDot> = [];
   for (const id of order) {
-    const health = galaxyAccounts[id]?.health;
+    const status = world.accounts[id]?.status;
     const x = sx[id] ?? 0;
     const y = sy[id] ?? 0;
     const r = sr[id] ?? 0;
-    if (health === undefined || x < -r || y < -r || x > width + r || y > height + r) {
+    if (status === undefined || x < -r || y < -r || x > width + r || y > height + r) {
       continue;
     }
-    dots.push({ id, x, y, r, health, alpha: alphaOf(camera, f, id, sz[id] ?? 0) });
+    dots.push({ id, x, y, r, status, alpha: alphaOf(camera, f, id, sz[id] ?? 0) });
   }
 
   const ring =
@@ -175,13 +174,14 @@ export function galaxyScene(camera: GalaxyCamera, width: number, height: number)
 
 /** The account under a point, nearest the viewer first, or -1. */
 export function galaxyPick(
+  world: GalaxyWorld,
   dots: ReadonlyArray<GalaxyDot>,
   clusterKey: string,
   group: string,
   x: number,
   y: number,
 ): number {
-  const layout = galaxyLayoutOf(resolveGalaxyGroup(group));
+  const layout = galaxyLayoutOf(world, group);
   for (let k = dots.length - 1; k >= 0; k--) {
     const d = dots[k];
     if (d === undefined) {
@@ -200,13 +200,14 @@ export function galaxyPick(
 
 /** The cluster under a point, or an empty key. */
 export function galaxyClusterAt(
+  world: GalaxyWorld,
   camera: GalaxyCamera,
   width: number,
   height: number,
   x: number,
   y: number,
 ): string {
-  const { layout, scale } = galaxyScene(camera, width, height);
+  const { layout, scale } = galaxyScene(world, camera, width, height);
   const flown = layout.clusters.find((c) => c.key === camera.cluster);
   const cx = width / 2;
   const cy = height / 2 + 8;
@@ -229,15 +230,21 @@ export function galaxyClusterAt(
  * The same frame as a few SVG paths for hosts with no canvas: dots of one
  * health and one shade share a path, so painting is a few dozen nodes.
  */
-export function buildGalaxyScene(camera: GalaxyCamera, width: number, height: number) {
-  const { dots, ring, labels } = galaxyScene(camera, width, height);
-  const groups = new Map<string, { health: GalaxyHealth; alpha: number; d: Array<string> }>();
+export function buildGalaxyScene(
+  world: GalaxyWorld,
+  camera: GalaxyCamera,
+  width: number,
+  height: number,
+  colors: Readonly<Record<AccountStatus, string>>,
+) {
+  const { dots, ring, labels } = galaxyScene(world, camera, width, height);
+  const groups = new Map<string, { status: AccountStatus; alpha: number; d: Array<string> }>();
   for (const dot of dots) {
     const alpha = Math.round(dot.alpha * 12) / 12;
-    const key = `${dot.health}-${alpha}`;
+    const key = `${dot.status}-${alpha}`;
     let g = groups.get(key);
     if (g === undefined) {
-      g = { health: dot.health, alpha, d: [] };
+      g = { status: dot.status, alpha, d: [] };
       groups.set(key, g);
     }
     const r = dot.r.toFixed(1);
@@ -248,8 +255,8 @@ export function buildGalaxyScene(camera: GalaxyCamera, width: number, height: nu
   const layers = [...groups.entries()].map(([key, g]) => ({
     key,
     d: g.d.join(''),
-    color: GALAXY_HEALTH_COLORS[g.health],
+    color: colors[g.status],
     opacity: g.alpha,
   }));
-  return { layers, labels, focusRing: ring, health: GALAXY_HEALTHS };
+  return { layers, labels, focusRing: ring, statuses: STATUSES };
 }

@@ -9,13 +9,13 @@ mise exec -- bun run validate
 ```
 
 Run it before you say a change is done. CI runs it on each push to `main`, and
-`validate --changed` on each PR. See [CI](#ci).
+`validate --changed` on each PR, where it is the one required check. See [CI](#ci).
 Nx caches results, so a second run with no changes takes seconds. A failure
 names its target and prints that task's full output. A passing or cached task
 prints one line.
 
 [`tools/validate.ts`](../../../tools/validate.ts) holds the target list and
-runs Nx for `validate`, `check` (`--quick`) and the pre-push hook. It passes
+runs Nx for `validate`, `check` (`--quick`) and `validate --changed`, which the pre-push hook runs. It passes
 `--outputStyle=static-failures-only`. Without it, Nx 23 picks the `summary`
 style when an AI agent runs it. That style prints only the path of each failing
 task's log under `~/.nx`. Clutch syncs `tools/`, so a project gets a change to
@@ -57,16 +57,16 @@ to run while you work. `validate` stays the gate before you say "done".
 the hooks in `.githooks/`. Each hook runs through `mise`, so it uses the pinned
 Bun and Node.
 
-| Hook         | Runs                                                                                                                                                                   | Skips when                                                                                                   |
-| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `pre-commit` | On staged files: `gitleaks` for secrets, `oxlint --fix` and `stylelint --fix`, then `oxfmt`. Then `bun install --frozen-lockfile` and the typecheck of the staged tree | The install check and typecheck skip a docs-only commit                                                      |
-| `commit-msg` | [`tools/hooks/commit-msg.ts`](../../../tools/hooks/commit-msg.ts) on the message: a Conventional Commits header, `type(scope)!: subject`, of 72 characters or fewer    | Git's own merge, revert, fixup and squash messages                                                           |
-| `pre-push`   | `test`, `lint-policy-test`, `checks` (every fast check and `knip`) and `journeys`, with `CI=1` so the Nx cache matches `validate`                                      | `test`, `lint-policy-test` and `journeys` skip a docs-only push. Nothing runs when the push deletes a branch |
+| Hook         | Runs                                                                                                                                                                   | Skips when                                                                              |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `pre-commit` | On staged files: `gitleaks` for secrets, `oxlint --fix` and `stylelint --fix`, then `oxfmt`. Then `bun install --frozen-lockfile` and the typecheck of the staged tree | The install check and typecheck skip a docs-only commit                                 |
+| `commit-msg` | [`tools/hooks/commit-msg.ts`](../../../tools/hooks/commit-msg.ts) on the message: a Conventional Commits header, `type(scope)!: subject`, of 72 characters or fewer    | Git's own merge, revert, fixup and squash messages                                      |
+| `pre-push`   | `validate --changed` against the pushed base, with `CI=1` so the Nx cache matches `validate`. Journeys run at `pr open` and on `main`, not here                        | A docs-only push runs only the root checks. Nothing runs when the push deletes a branch |
 
 [`tools/hooks/paths.mjs`](../../../tools/hooks/paths.mjs) defines docs-only:
 Markdown anywhere, any file under `docs/`, or a license text. A pushed branch is
-compared with the remote tip. A new branch is compared with its merge base on
-`origin/HEAD`.
+compared with the remote tip. A new branch, or a push of several branches, is
+compared with its merge base on `origin/HEAD`.
 
 Lint-staged hides unstaged changes while the pre-commit commands run. The
 typecheck reads the staged tree, and the formatter changes only staged content.
@@ -446,20 +446,24 @@ mise exec -- bun run format   # write formatting
 
 ## CI
 
-Local CI runs the `validate` job on each PR and each push to `main`. On a
-PR it runs `bun run validate --changed` against the PR's target branch, so it
-checks only what the PR affects. See [only what changed](#only-what-changed).
-A push to `main` runs the full `validate`, and so does a PR whose base is all
-zeros. The job keeps the name `validate`, so the ruleset's required check still
-matches. A second job, `journeys`, runs
-every web journey in Chromium. See
-[`.github/workflows/ci.yml`](../../../.github/workflows/ci.yml) and
-[journeys](./verification.md#where-journeys-run).
+A PR gets two checks from local CI: the `validate` job and the agent review.
+On a PR, `validate` runs `bun run validate --changed` against the PR's target
+branch, so it checks only what the PR affects. See
+[only what changed](#only-what-changed). A PR whose base is all zeros runs the
+full `validate`. `validate` is the one required check of the `main` ruleset,
+and `pr merge` also needs an agent review of the head with no blocking finding.
+See [delivery](../delivery.md#checks).
 
-Two more jobs repeat checks that a local hook also runs, because
-`--no-verify` or another machine skips the hook. The `secrets` job scans the
-PR's commits with gitleaks. The `commits` job checks each PR commit message
-with the `commit-msg` rule in [Git hooks](#git-hooks).
+Each push to `main` runs the full `validate` and four checks that run only
+after the merge. `journeys` runs every web journey in Chromium. See
+[`.github/workflows/ci.yml`](../../../.github/workflows/ci.yml) and
+[journeys](./verification.md#where-journeys-run). `sast` scans with Semgrep or
+CodeQL. `secrets` and `commits` repeat checks that a local hook also runs,
+because `--no-verify` or another machine skips the hook. `secrets` scans the
+commits with gitleaks. `commits` checks each commit message of the push with
+the `commit-msg` rule in [Git hooks](#git-hooks). `sprig.main_checks` in
+`clutch.yaml` names these checks, and the Sprig promoter reverts the change
+that turns one red. See [Sprig](../operations/sprig.md).
 
 `clutch risk` gives each PR a tier, `low`, `medium`, `high` or
 `one-way-door`, from the paths it touches, with the rules in
@@ -482,6 +486,17 @@ An owner-approved `pr_size.exceptions` entry can set a different maximum for one
 repository and PR number. Each entry requires `repository`, `pr`, `max` and a
 nonblank `reason`. CI supplies the repository and `SCOPE_PR`; other PRs retain
 the `pr_size.max` budget for added lines. The exception changes only the line budget, not other scope checks.
+
+A `pr_size.path_limits` entry sets the maximum of a PR whose every changed file
+matches one of its `paths` globs. Each entry requires `max`, `paths` and a
+nonblank `reason`. A file that the count skips, such as the tracker, a lockfile
+or a `pr_size.exclude` glob, matches any entry. One file outside the globs gives
+the PR the `pr_size.max` budget again, and an exception for the PR wins over
+both. This repository allows 4,000 added lines for a bundle of design-system
+conversion blocks. Such a PR changes only files under `packages/design-system/`
+and `docs/design/`, and the gallery files of `apps/web/src`, `apps/native/src`
+and `packages/application/ui`. Its changeset, its issue and the friction log
+count as part of the bundle.
 
 <!-- kickoff: The globs of the project's payment and billing code, as the paths of the billing rule in .clutch/risk.yaml. Leave the list empty when the product bills nothing. -->
 

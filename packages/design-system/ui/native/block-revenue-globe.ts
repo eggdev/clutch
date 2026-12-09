@@ -1,19 +1,20 @@
 import { Pan, Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import { REGIONS, clock, fmtInt, usd } from '@repo/design-system/ui/block-revenue-globe-data';
 import { circlePath } from '@repo/design-system/ui/block-revenue-globe-geo';
 import type { BlockRevenueGlobeOptions } from '@repo/design-system/ui/block-revenue-globe-options';
 import {
   BlockRevenueGlobeMessage as Message,
   blockRevenueGlobeSpec,
   blockRevenueGlobeState,
+  blockRevenueGlobeEmit,
+  blockRevenueGlobeProps,
   blockRevenueGlobeView,
   buildGlobeScene,
 } from '@repo/design-system/ui/block-revenue-globe-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
 import { Button } from '@repo/design-system/ui/native/button';
 import { Icon } from '@repo/design-system/ui/native/icon';
-import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
+import { StatusBody } from '@repo/design-system/ui/native/internal/block-analytics';
 import { chartPath, chartSurface } from '@repo/design-system/ui/native/internal/chart-svg';
 import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { Slider } from '@repo/design-system/ui/native/slider';
@@ -30,28 +31,61 @@ const Control = Native.component({ ...blockRevenueGlobeSpec, reads: nativeThemeR
   view: (h, model) => {
     const { theme } = h.reads;
     const chrome = blockChrome(theme);
-    const { t, totals, top, topMax, hours, hourMax, inReplay, status } =
-      blockRevenueGlobeView(model);
-    const scene = buildGlobeScene(model, STAGE_W, STAGE_H);
-    const badgeColor = nativeColor(inReplay ? REGIONS.mea.color : REGIONS.americas.color);
+    const p = h.props;
+    const v = blockRevenueGlobeView(p, model);
+    const { labels: words, t, totals, top, topMax, hours, hourMax, inReplay, status } = v;
+    const { clock, fmtMoney, fmtCount } = v;
+    const scene = buildGlobeScene(p, model, STAGE_W, STAGE_H);
+    const badgeColor = inReplay ? theme.warningFg : theme.successFg;
+    const slots = [
+      theme.data1Fill,
+      theme.data2Fill,
+      theme.data3Fill,
+      theme.data4Fill,
+      theme.data5Fill,
+      theme.data6Fill,
+      theme.data7Fill,
+      theme.data8Fill,
+      theme.data9Fill,
+    ];
+    const slotFill = (slot: number) => slots[slot - 1] ?? theme.data1Fill;
+
+    const header = h.view
+      .style(chrome.header.view)
+      .children(
+        h.view
+          .style(chrome.headerLead.view)
+          .children(
+            h.text.prop('accessibilityRole', 'header').style(chrome.title.text).children(p.title),
+            p.subtitle !== '' && h.text.style(chrome.subtitle.text).children(p.subtitle),
+          ),
+      );
+    if (p.status !== 'ready' || v.isEmpty) {
+      return h.view
+        .prop('accessibilityLabel', p.title)
+        .prop('accessibilityState', { busy: p.status === 'loading' })
+        .style(chrome.card.view)
+        .children(
+          header,
+          StatusBody(h, {
+            status: p.status,
+            errorMessage: p.errorMessage,
+            retry: p.canRetry ? Message.Retried() : undefined,
+            empty: p.empty,
+            isEmpty: v.isEmpty,
+            labels: words,
+            rows: 6,
+            ready: () => null,
+          }),
+        );
+    }
 
     return h.view
       .prop('accessible', false)
-      .prop('accessibilityLabel', 'Payments arriving in Larkfield')
+      .prop('accessibilityLabel', p.title)
       .style(chrome.card.view)
       .children(
-        h.view
-          .style(chrome.header.view)
-          .children(
-            h.view
-              .style(chrome.headerLead.view)
-              .children(
-                h.text.style(chrome.title.text).children('Payments arriving in Larkfield'),
-                h.text
-                  .style(chrome.subtitle.text)
-                  .children('22 cities settle to one head office. Wednesday 11 November.'),
-              ),
-          ),
+        header,
         h.view
           .style({
             flexDirection: 'row',
@@ -86,7 +120,7 @@ const Control = Native.component({ ...blockRevenueGlobeSpec, reads: nativeThemeR
                     fontWeight: '500',
                     color: badgeColor,
                   })
-                  .children(inReplay ? 'Replay' : 'Live'),
+                  .children(inReplay ? words.replay : words.live),
               ),
             h.text
               .style({ fontFamily: nativeMetrics.fontFamily, fontSize: 14, color: theme.fg })
@@ -94,13 +128,13 @@ const Control = Native.component({ ...blockRevenueGlobeSpec, reads: nativeThemeR
             Button(h, {
               variant: 'outline',
               size: 'sm',
-              label: 'Replay today',
+              label: words.replayToday,
               onPress: Message.Replay(),
             }).children(Icon(h, { icon: RotateCw, size: 14, color: theme.fg })),
             Button(h, {
               variant: 'outline',
               size: 'icon-sm',
-              label: model.spin ? 'Pause rotation' : 'Resume rotation',
+              label: model.spin ? words.pause : words.resume,
               onPress: Message.ToggleSpin(),
             }).children(Icon(h, { icon: model.spin ? Pause : Play, size: 14, color: theme.fg })),
           ),
@@ -120,14 +154,14 @@ const Control = Native.component({ ...blockRevenueGlobeSpec, reads: nativeThemeR
                 chartPath
                   .key('ocean')
                   .prop('d', circlePath(scene.cx, scene.cy, scene.radius))
-                  .prop('fill', '#161d27')
-                  .prop('stroke', '#334155')
+                  .prop('fill', theme.surfaceRaised)
+                  .prop('stroke', theme.line)
                   .prop('strokeWidth', 1),
                 scene.dots.map((d, i) =>
                   chartPath
                     .key(`d-${i}`)
                     .prop('d', circlePath(d.x, d.y, 1.1))
-                    .prop('fill', '#c4cede')
+                    .prop('fill', theme.fgMuted)
                     .prop('fillOpacity', d.alpha),
                 ),
                 scene.arcs.map((a, i) =>
@@ -135,14 +169,14 @@ const Control = Native.component({ ...blockRevenueGlobeSpec, reads: nativeThemeR
                     .key(`a-${i}`)
                     .prop('d', a.d)
                     .prop('fill', 'none')
-                    .prop('stroke', nativeColor(a.color))
+                    .prop('stroke', slotFill(a.slot))
                     .prop('strokeWidth', 1.4),
                 ),
                 scene.cities.map((c) =>
                   chartPath
-                    .key(`c-${c.name}`)
+                    .key(`c-${c.id}`)
                     .prop('d', circlePath(c.x, c.y, c.r))
-                    .prop('fill', nativeColor(c.color))
+                    .prop('fill', slotFill(c.slot))
                     .prop('fillOpacity', c.dim ? 0.35 : 1),
                 ),
                 scene.hq === null
@@ -150,7 +184,7 @@ const Control = Native.component({ ...blockRevenueGlobeSpec, reads: nativeThemeR
                   : chartPath
                       .key('hq')
                       .prop('d', circlePath(scene.hq.x, scene.hq.y, 3.5))
-                      .prop('fill', '#ffffff'),
+                      .prop('fill', theme.fg),
               ),
           ),
         h.view
@@ -164,19 +198,19 @@ const Control = Native.component({ ...blockRevenueGlobeSpec, reads: nativeThemeR
             Button(h, {
               variant: 'outline',
               size: 'icon-sm',
-              label: 'Zoom out',
+              label: words.zoomOut,
               onPress: Message.Zoom({ dir: 'out' }),
             }).children(Icon(h, { icon: Minus, size: 14, color: theme.fg })),
             Button(h, {
               variant: 'outline',
               size: 'icon-sm',
-              label: 'Zoom in',
+              label: words.zoomIn,
               onPress: Message.Zoom({ dir: 'in' }),
             }).children(Icon(h, { icon: Plus, size: 14, color: theme.fg })),
             Button(h, {
               variant: 'outline',
               size: 'icon-sm',
-              label: 'Show the whole globe',
+              label: words.fit,
               onPress: Message.Reset(),
             }).children(Icon(h, { icon: Maximize, size: 14, color: theme.fg })),
           ),
@@ -195,7 +229,7 @@ const Control = Native.component({ ...blockRevenueGlobeSpec, reads: nativeThemeR
                     fontSize: 13,
                     color: theme.fgMuted,
                   })
-                  .children('Revenue today'),
+                  .children(words.revenue),
                 h.text
                   .style({
                     fontFamily: nativeMetrics.fontFamily,
@@ -203,7 +237,9 @@ const Control = Native.component({ ...blockRevenueGlobeSpec, reads: nativeThemeR
                     fontWeight: '600',
                     color: theme.fg,
                   })
-                  .children(RollingNumber(h, { key: 'rg-revenue', text: usd(totals.revenue) })),
+                  .children(
+                    RollingNumber(h, { key: 'rg-revenue', text: fmtMoney(totals.revenue) }),
+                  ),
               ),
               h.view.children(
                 h.text
@@ -212,7 +248,7 @@ const Control = Native.component({ ...blockRevenueGlobeSpec, reads: nativeThemeR
                     fontSize: 13,
                     color: theme.fgMuted,
                   })
-                  .children('Payments'),
+                  .children(words.payments),
                 h.text
                   .style({
                     fontFamily: nativeMetrics.fontFamily,
@@ -220,12 +256,12 @@ const Control = Native.component({ ...blockRevenueGlobeSpec, reads: nativeThemeR
                     fontWeight: '600',
                     color: theme.fg,
                   })
-                  .children(RollingNumber(h, { key: 'rg-count', text: fmtInt(totals.count) })),
+                  .children(RollingNumber(h, { key: 'rg-count', text: fmtCount(totals.count) })),
               ),
             ),
             top.map((r) =>
               Pressable(h, {
-                onPress: Message.Select({ city: model.city === r.c.name ? '' : r.c.name }),
+                onPress: Message.Select({ city: model.city === r.c.id ? '' : r.c.id }),
               })
                 .key(r.c.name)
                 .prop('accessible', true)
@@ -240,7 +276,7 @@ const Control = Native.component({ ...blockRevenueGlobeSpec, reads: nativeThemeR
                         .style({
                           fontFamily: nativeMetrics.fontFamily,
                           fontSize: 14,
-                          fontWeight: model.city === r.c.name ? '600' : '400',
+                          fontWeight: model.city === r.c.id ? '600' : '400',
                           color: theme.fg,
                         })
                         .children(r.c.name),
@@ -251,14 +287,14 @@ const Control = Native.component({ ...blockRevenueGlobeSpec, reads: nativeThemeR
                           color: theme.fg,
                         })
                         .children(
-                          RollingNumber(h, { key: `rg-top-${r.c.name}`, text: usd(r.revenue) }),
+                          RollingNumber(h, { key: `rg-top-${r.c.id}`, text: fmtMoney(r.revenue) }),
                         ),
                     ),
                   h.view.style({
                     height: 3,
                     width: `${(r.revenue / topMax) * 100}%`,
                     borderRadius: 9999,
-                    backgroundColor: nativeColor(REGIONS[r.c.region].color),
+                    backgroundColor: slotFill(v.slotOf(r.c.region)),
                   }),
                 ),
             ),
@@ -274,7 +310,7 @@ const Control = Native.component({ ...blockRevenueGlobeSpec, reads: nativeThemeR
                     height: `${(sum / hourMax) * 100}%`,
                     borderTopLeftRadius: 3,
                     borderTopRightRadius: 3,
-                    backgroundColor: nativeColor(REGIONS[hours.lead[hr] ?? 'europe'].color),
+                    backgroundColor: slotFill(v.slotOf(hours.lead[hr] ?? '')),
                     opacity: sum === 0 ? 0 : 0.92,
                   }),
                 ),
@@ -285,14 +321,21 @@ const Control = Native.component({ ...blockRevenueGlobeSpec, reads: nativeThemeR
               min: 0,
               max: 1440,
               step: 10,
-              onValueChange: (v) => Message.Seek({ to: v[0] ?? 0 }),
+              onValueChange: (to) => Message.Seek({ to: to[0] ?? 0 }),
             }),
           ),
       );
   },
 });
 
-export function BlockRevenueGlobe<M>(h: ThemedH<M>, options: BlockRevenueGlobeOptions = {}) {
-  const props = options.className === undefined ? {} : { className: options.className };
-  return Control(h, { key: options.key, props });
+/**
+ * A day of payments arriving at a head office on a turning globe, with the
+ * running total, the top cities and revenue by hour. Replay walks the day.
+ */
+export function BlockRevenueGlobe<M>(h: ThemedH<M>, options: BlockRevenueGlobeOptions<M>) {
+  return Control(h, {
+    ...(options.key === undefined ? {} : { key: options.key }),
+    props: blockRevenueGlobeProps(options),
+    onEmit: blockRevenueGlobeEmit(options),
+  });
 }

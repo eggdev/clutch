@@ -1,56 +1,44 @@
-import * as Native from '@effect/ui-native/Native';
-import { TestDevice } from '@effect/ui-native/testing';
-import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
-import { Effect, Layer, Schema } from 'effect';
-import { Locator, Play, TestHost } from 'effect/ui/testing';
+import { Effect } from 'effect';
+import { Play } from 'effect/ui/testing';
 import { expect, test } from 'vitest';
 
 import { galleryBlockConnectedScatter } from '@/src/gallery-block-connected-scatter';
+import { first, galleryRoot, labelled, runNative, wait } from '@/src/gallery-block-testing';
 
-const Inner = Native.component({
-  name: 'NativeConnectedScatterInner',
-  reads: nativeThemeReads,
-  model: Schema.Null,
-  message: Schema.Never,
-}).make({
-  init: () => null,
-  update: {},
-  view: (h) => galleryBlockConnectedScatter(h)['block-connected-scatter'](),
-});
+const Root = galleryRoot('NativeConnectedScatterTest', (h) =>
+  galleryBlockConnectedScatter(h)['block-connected-scatter'](),
+);
 
-const Root = Native.component({
-  name: 'NativeConnectedScatterTest',
-  model: Schema.Null,
-  message: Schema.Never,
-}).make({
-  init: () => null,
-  update: {},
-  view: (h) => NativeThemeProvider(h, { view: () => Inner(h, {}) }),
-});
-
-const labelled = (label: string) =>
-  Locator.make(label, (root) =>
-    Locator.elements(root).filter((n) => String(n.props?.['accessibilityLabel']).startsWith(label)),
-  );
-
-test('native connected scatter switches channels and toggles play/pause', async () => {
-  await Effect.runPromise(
+test('native connected scatter switches channels and plays through the months', () =>
+  runNative(
     Effect.gen(function* () {
       const play = yield* Play.make(Root, {});
       expect(play.root.text()).toContain('Cost of new clinics');
       expect(play.root.text()).toContain('Oct 2026');
       expect(play.root.text()).toContain('Out of target');
 
-      yield* play.fire(labelled('Referrals'), 'press');
+      yield* play.fire(first(labelled('Referrals')), 'press');
       expect(play.root.text()).toContain('In target');
       expect(play.root.text()).toContain('$770');
 
       yield* play.fire(labelled('Play'), 'press');
       expect(play.root.text()).toContain('Nov 2025');
       expect(play.root.text()).toContain('Pause');
-    }).pipe(
-      Effect.scoped,
-      Effect.provide(Layer.mergeAll(TestHost.layer(), TestDevice.layer('ios'))),
-    ),
-  );
-});
+      yield* wait(700);
+      expect(play.root.text()).toContain('Dec 2025');
+    }),
+  ));
+
+test('native connected scatter shows loading, an error that retries and an empty state', () =>
+  runNative(
+    Effect.gen(function* () {
+      const play = yield* Play.make(Root, {});
+      expect(play.root.all(labelled('Loading')).length).toBe(1);
+      expect(play.root.text()).toContain('Could not load the clinics. Try again.');
+      expect(play.root.text()).toContain('No clinics won yet');
+
+      yield* play.fire(labelled('Retry'), 'press');
+      yield* wait(700);
+      expect(play.root.all(labelled('Play')).length).toBe(2);
+    }),
+  ));

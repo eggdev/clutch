@@ -1,10 +1,10 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { rename, rm } from 'node:fs/promises';
-import os from 'node:os';
 import path from 'node:path';
 
-import type { Config, RepoConfig } from '@/config';
+import type { Config } from '@/config';
 import { paths, readPrivate, readSecrets } from '@/config';
+import { execute, poster } from '@/execute';
 import { api } from '@/github';
 import type { Outcome, Pull, Target } from '@/plan';
 import { distrust, pullTarget, pushTarget } from '@/plan';
@@ -12,6 +12,8 @@ import type { TestRequest } from '@/requests';
 import { acceptedSuffix, isAncestor, readTestRequests } from '@/requests';
 import { runReview } from '@/review';
 import { fetchMirror, runJob } from '@/sandbox';
+import type { Kind } from '@/slots';
+import { cancelled, createPool, defaultReviews, heldByReview, pullRank } from '@/slots';
 import type { Seen } from '@/store';
 import { createStore } from '@/store';
 
@@ -28,11 +30,8 @@ const runtime = {
 
 type Repository = { default_branch: string; [key: string]: unknown };
 
-/** Hands a free slot to one waiting job. */
-type Wake = (at: number) => void;
-
 /** A target of one poll, with the jobs to run there. */
-type Planned = { target: Target; checks: Array<string>; kind: 'pull' | 'main' | 'test' };
+type Planned = { target: Target; checks: Array<string>; kind: Kind };
 
 /** The scheduler owns its state directory and job execution boundary. */
 export function createPoller(stateDir = paths.state, overrides: Partial<typeof runtime> = {}) {
@@ -42,12 +41,14 @@ export function createPoller(stateDir = paths.state, overrides: Partial<typeof r
   const tests = path.join(stateDir, 'test');
   /** Aborts the jobs of a pull request when a newer commit replaces its head. */
   const heads = new Map<string, AbortController>();
+  /** Aborts the CPU jobs of a pull request head when its agent review blocks. */
+  const holds = new Map<string, AbortController>();
   const running = new Set<string>();
   const tasks = new Set<Promise<void>>();
-  /** Waiting jobs by rank: test requests (bisects), the main run Sprig verifies, then PRs. */
-  const waiting = { test: [] as Array<Wake>, main: [] as Array<Wake>, pull: [] as Array<Wake> };
   const said = new Set<string>();
-  const free: Array<number> = [];
+  /** The CPU slots of `max_jobs`. Agent reviews run on the host, in their own pool of `max_reviews`. */
+  const cpu = createPool();
+  const reviews = createPool();
   /** The default-branch commit that this process started each repository's main run on. */
   const startedMain = new Map<string, string>();
   /** The newer default-branch tips that waited while a repository's main run was in flight. */
@@ -57,14 +58,33 @@ export function createPoller(stateDir = paths.state, overrides: Partial<typeof r
 
   const busy = (execution: string) => [...running].some((job) => job.startsWith(`${execution}/`));
 
-  /** Waits for one of the `max_jobs` slots and gives its number. */
-  function slot(kind: Planned['kind']) {
-    const at = free.pop();
-    return at === undefined
-      ? new Promise<number>((resolve) => {
-          waiting[kind].push(resolve);
-        })
-      : at;
+  /** The signal of one job: a PR's CPU job also stops when its head's review blocks. */
+  function signalOf(execution: string, job: string, kind: Kind) {
+    const head = heads.get(execution)?.signal ?? AbortSignal.abort();
+    const hold = holds.get(execution)?.signal;
+    return job === 'agent-review' || kind !== 'pull' || !hold
+      ? head
+      : AbortSignal.any([head, hold]);
+  }
+
+  /** Keeps and posts the result of a job. A blocking review of a PR head stops the head's other jobs. */
+  async function settle(
+    token: string,
+    repo: string,
+    ended: { target: Target; job: string; kind: Kind; result: Outcome },
+  ) {
+    const { target, job, kind, result } = ended;
+    const execution = `${repo}@${target.sha}`;
+    const record = seen.get(execution);
+    if (!record) {
+      return;
+    }
+    remember(record, result, job, target.draft);
+    await save();
+    await deliver(token, repo, target.sha, job, record);
+    if (record.review === 'blocking' && kind === 'pull') {
+      holds.get(execution)?.abort();
+    }
   }
 
   async function runCheck(
@@ -73,70 +93,32 @@ export function createPoller(stateDir = paths.state, overrides: Partial<typeof r
     repo: string,
     target: Target,
     job: string,
-    kind: Planned['kind'],
+    kind: Kind,
   ) {
     const { key, sha } = target;
     const execution = `${repo}@${sha}`;
-    const signal = heads.get(execution)?.signal ?? AbortSignal.abort();
-    const rc: RepoConfig = config.repos[repo] ?? { checks: [], authors: [] };
+    const review = job === 'agent-review';
+    const signal = signalOf(execution, job, kind);
     const logFile = path.join(stateDir, 'logs', repo.replace('/', '__'), sha, `${job}.log`);
-    async function post(state: Outcome['state'] | 'pending', description: string) {
-      const status = { state, description, context: job };
-      try {
-        await io.api(token, 'POST', `/repos/${repo}/statuses/${sha}`, status);
-      } catch (error) {
-        console.log(`${key} ${job}: the status ${state} was not posted: ${String(error)}`);
-      }
-    }
+    const post = poster(io, token, repo, target, job);
     running.add(`${execution}/${job}`);
-    await post('pending', 'Waiting for a local CI slot');
-    const at = await slot(kind);
-    const limits = { ...config.defaults, ...rc.limits?.[job] };
-    // Each slot owns its cores, so a job sees a machine of that size and no job takes another's.
-    const width = Math.floor(os.availableParallelism() / config.max_jobs);
-    let result: Outcome;
-    try {
-      if (job === 'agent-review') {
-        await post('pending', 'Running agent review on the host');
-        result = await io.runReview({
-          repo,
-          target,
-          token,
-          config: rc.agent_review ?? {},
-          signal,
-          logFile,
-        });
-      } else {
-        result = await io.runJob({
-          repo,
-          target,
-          job,
-          limits,
-          cpuset: `${at * width}-${at * width + Math.min(limits.cpus, width) - 1}`,
-          overrides: config.action_overrides ?? {},
-          image: config.image,
-          cacheMode: rc.cache_mode ?? config.cache_mode ?? 'read-write',
-          token: config.job_token_file ? io.readPrivate(config.job_token_file).trim() : token,
-          secrets: io.readSecrets(repo),
-          ...(rc.op_environment === undefined ? {} : { environment: rc.op_environment }),
-          vars: rc.vars ?? {},
-          logFile,
-          signal,
-          onStart: () => post('pending', 'Running on local CI'),
-        });
-      }
-    } catch (error) {
-      console.log(`${key} ${job}: ${String(error)}`);
-      result = { state: 'error', description: 'Local CI could not run the job. Read its log.' };
+    await post(
+      'pending',
+      review ? 'Waiting for an agent review slot' : 'Waiting for a local CI slot',
+    );
+    const pool = review ? reviews : cpu;
+    const at = await pool.take(kind, signal, () => pullRank(seen.get(execution), target));
+    let result = cancelled;
+    if (at !== null) {
+      result = await execute(io, config, token, { repo, target, job, at, signal, logFile, post });
+      pool.give(at);
     }
-    const next = [waiting.test, waiting.main, waiting.pull].find((each) => each.length > 0);
-    (next?.shift() ?? ((slotNumber: number) => free.push(slotNumber)))(at);
-    const record = seen.get(execution);
-    if (record) {
-      remember(record, result, job, target.draft);
-      await save();
-      await deliver(token, repo, sha, job, record);
+    // A PR job that its head's blocking review stopped says so. It runs after a passing rerun of the review.
+    const stopped = holds.get(execution)?.signal.aborted && !heads.get(execution)?.signal.aborted;
+    if (!review && kind === 'pull' && result.cancelled && stopped) {
+      result = heldByReview;
     }
+    await settle(token, repo, { target, job, kind, result });
     console.log(`${key} ${sha.slice(0, 8)} ${job}: ${result.state}: ${result.description}`);
     running.delete(`${execution}/${job}`);
   }
@@ -147,6 +129,9 @@ export function createPoller(stateDir = paths.state, overrides: Partial<typeof r
       (jobs !== null && !jobs.includes(job)) ||
       [...running].some((each) => each.endsWith(`@${sha}/${job}`));
     for (const record of [...seen.values()].filter((each) => each.sha === sha)) {
+      if (!keep(['agent-review', null])) {
+        delete record.review;
+      }
       record.done = Object.fromEntries(Object.entries(record.done).filter(keep));
       record.pending = Object.fromEntries(Object.entries(record.pending ?? {}).filter(keep));
       record.skippedDrafts = Object.fromEntries(
@@ -313,10 +298,18 @@ export function createPoller(stateDir = paths.state, overrides: Partial<typeof r
         if (!heads.has(execution)) {
           heads.set(execution, new AbortController());
         }
+        // A head whose review blocks holds its other PR jobs; a passing rerun of the review lets them run.
+        const blocked = kind === 'pull' && record.review === 'blocking';
+        if (!blocked && (holds.get(execution)?.signal.aborted ?? true)) {
+          holds.set(execution, new AbortController());
+        }
         if (kind === 'main') {
           startedMain.set(repo, target.sha);
         }
-        const todo = checks.filter((job) => shouldRun(record, target, execution, job));
+        const todo = checks.filter(
+          (job) =>
+            shouldRun(record, target, execution, job) && (!blocked || job === 'agent-review'),
+        );
         if (todo.length > 0) {
           await fetchOnce();
           console.log(
@@ -364,6 +357,7 @@ export function createPoller(stateDir = paths.state, overrides: Partial<typeof r
         if (execution.startsWith(`${repo}@`) && !active.has(execution)) {
           controller.abort();
           heads.delete(execution);
+          holds.delete(execution);
         }
       }
       for (const planned of targets) {
@@ -388,8 +382,10 @@ export function createPoller(stateDir = paths.state, overrides: Partial<typeof r
     await save();
   }
 
-  function initializeSlots(count: number) {
-    free.push(...Array.from({ length: count }, (_, at) => at));
+  /** `count` CPU slots, and `reviewCount` agent reviews at once. */
+  function initializeSlots(count: number, reviewCount = defaultReviews) {
+    cpu.add(count);
+    reviews.add(reviewCount);
   }
 
   async function idle() {

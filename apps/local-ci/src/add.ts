@@ -5,7 +5,9 @@ import { parseDocument, stringify } from 'yaml';
 
 import { paths } from '@/config';
 
-const checks = ['validate', 'journeys', 'secrets', 'commits', 'sast', 'agent-review'];
+/** A PR runs agent review and validate. The rest of the checks run on the default branch, after the merge. */
+const checks = ['agent-review', 'validate'];
+const mainChecks = ['validate', 'journeys', 'secrets', 'commits', 'sast'];
 
 function githubLogin() {
   const result = Bun.spawnSync(['gh', 'api', 'user', '--jq', '.login']);
@@ -30,7 +32,7 @@ export function addRepository(repo: string, directory = paths.config, login = gi
   if (existing !== undefined) {
     return stringify({ [repo]: document.toJS().repos[repo] });
   }
-  const block = { checks, main: { checks: [...checks] }, authors: [login()] };
+  const block = { checks, main: { checks: mainChecks }, authors: [login()] };
   document.setIn(['repos', repo], block);
   mkdirSync(path.join(directory, 'secrets'), { recursive: true });
   for (const suffix of ['env', 'op-token']) {
