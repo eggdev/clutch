@@ -111,6 +111,7 @@ export const chartFrameStyles = stylex.create({
     display: 'grid',
     gap: space['1'],
     minWidth: unit(32),
+    maxWidth: '100%',
     backgroundColor: color.bg,
     borderWidth: 1,
     borderStyle: 'solid',
@@ -121,6 +122,8 @@ export const chartFrameStyles = stylex.create({
     color: color.fg,
     pointerEvents: 'none',
     whiteSpace: 'nowrap',
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
   },
   tipHeading: { fontWeight: weight.medium },
   tipLine: {

@@ -136,7 +136,7 @@ function picker<M>(h: Html.H<M>, frame: ChartFrame<M>) {
         .on('click', choice.onPress)
         .children(
           h.span.class(css(styles.choiceLabel, styles.clip)).children(choice.label),
-          h.span.class(css(styles.choiceTotal)).children(choice.total),
+          h.span.class(css(styles.choiceTotal, styles.clip)).children(choice.total),
         ),
     ),
   );

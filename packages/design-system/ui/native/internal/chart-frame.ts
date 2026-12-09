@@ -160,6 +160,7 @@ function picker<M>(h: ThemedH<M>, frame: ChartFrame<M>) {
               fontWeight: '600',
               color: t.fg,
             })
+            .prop('numberOfLines', 1)
             .children(choice.total),
         ),
     ),
