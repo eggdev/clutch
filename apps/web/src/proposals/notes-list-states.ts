@@ -115,15 +115,18 @@ function noteRows(h: ProposalH) {
       notes.map((note) =>
         ListItem(h)
           .key(note.id)
-          .class('items-center gap-3 py-2')
           .children(
             h.div
-              .class('flex min-w-0 flex-1 flex-col gap-1')
+              .class('flex min-w-0 flex-1 items-center gap-3 py-2')
               .children(
-                h.p.class('text-label text-fg').children(note.title),
-                h.p.class('text-caption text-fg-muted tabular-nums').children(note.edited),
+                h.div
+                  .class('flex min-w-0 flex-1 flex-col gap-1')
+                  .children(
+                    h.span.class('text-label text-fg').children(note.title),
+                    h.span.class('text-caption text-fg-muted tabular-nums').children(note.edited),
+                  ),
+                noteMenu(h, note),
               ),
-            noteMenu(h, note),
           ),
       ),
     );
@@ -160,10 +163,13 @@ export function loadingRows(h: ProposalH, shape: 'list' | 'items', label: string
       widths.map((width) =>
         ListItem(h)
           .key(width)
-          .class('flex-col items-start gap-2 py-3')
           .children(
-            Skeleton(h, { className: `h-4 ${width}` }),
-            Skeleton(h, { className: 'h-3 w-16' }),
+            h.div
+              .class('flex flex-1 flex-col items-start gap-2 py-3')
+              .children(
+                Skeleton(h, { className: `h-4 ${width}` }),
+                Skeleton(h, { className: 'h-3 w-16' }),
+              ),
           ),
       ),
     );
@@ -245,7 +251,7 @@ export function title(h: ProposalH, text: string, state?: State) {
   return h.div
     .class('flex min-w-0 flex-1 flex-col gap-1')
     .children(
-      H1(h, { className: 'min-w-0 break-words' }).children(text),
+      h.div.class('min-w-0 break-words').children(H1(h).children(text)),
       state !== undefined && slot(),
     );
 }
@@ -268,28 +274,3 @@ export const join = (h: ProposalH, candidate: Space) =>
 
 /** Everyone is in General, and no one can leave it, so it offers no "Leave". */
 export const canLeave = (space: Space) => space.id !== 'general';
-
-/**
- * A space the member has not joined: "Join space" leads, and a note stands in
- * for the notes. With `titleAction`, such as B's switcher, the title row keeps
- * that way out, and "Join space" sits under the note.
- */
-export function notJoined(h: ProposalH, space: Space, titleAction?: Content) {
-  const joinSpace = Button(h, {
-    label: 'Join space',
-    variant: 'primary',
-    size: 'sm',
-    onPress: press,
-  });
-  const note = Alert(h, {
-    size: 'sm',
-    description: 'You are not in this space. Join it to see and add notes.',
-  });
-  return titleAction === undefined
-    ? [titleRow(h, title(h, space.name), joinSpace), note]
-    : [
-        titleRow(h, title(h, space.name), titleAction),
-        note,
-        h.div.class('flex').children(joinSpace),
-      ];
-}

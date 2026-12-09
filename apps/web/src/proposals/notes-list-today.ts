@@ -8,6 +8,7 @@ import { Card } from '@repo/design-system/ui/web/card';
 import { Empty } from '@repo/design-system/ui/web/empty';
 import { List, ListItem } from '@repo/design-system/ui/web/list';
 import { Screen } from '@repo/design-system/ui/web/screen';
+import { SidebarGroupLabel } from '@repo/design-system/ui/web/sidebar';
 import { Text } from '@repo/design-system/ui/web/text';
 import { TextField } from '@repo/design-system/ui/web/text-field';
 
@@ -30,44 +31,55 @@ function spacesPanel(h: ProposalH) {
       h.div
         .class('flex items-center justify-between gap-2 px-1')
         .children(
-          h.h2
-            .class('text-caption font-medium tracking-sidebar-label text-group-label uppercase')
-            .children('Spaces'),
+          SidebarGroupLabel(h).children('Spaces'),
           Button(h, { label: 'New space', variant: 'secondary', size: 'sm', onPress: press }),
         ),
       List(h).children(
         spaces.map((space) => {
           const here = space.id === current.id;
+          // The current space's tint spans the row, past the item's side padding.
           return ListItem(h)
             .key(space.id)
-            .class(here ? 'flex-wrap gap-y-2 bg-press py-2' : 'flex-wrap gap-y-2 py-2')
             .children(
-              Text(h)
+              h.div
                 .class(
                   here
-                    ? 'min-w-0 grow basis-28 font-medium text-accent-text'
-                    : 'min-w-0 grow basis-28 text-fg',
+                    ? '-mx-4 flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-2 bg-press px-4 py-2'
+                    : 'flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-2 py-2',
                 )
-                .children(space.name),
-              h.div.class('flex gap-1').children(
-                space.member
-                  ? [
-                      Button(h, {
-                        label: 'Open',
-                        variant: 'ghost',
-                        size: 'sm',
-                        disabled: here,
-                        onPress: press,
-                      }),
-                      Button(h, { label: 'Leave', variant: 'ghost', size: 'sm', onPress: press }),
-                    ]
-                  : Button(h, {
-                      label: 'Join',
-                      variant: 'secondary',
-                      size: 'sm',
-                      onPress: press,
-                    }),
-              ),
+                .children(
+                  Text(h)
+                    .class('min-w-0 grow basis-28')
+                    .children(
+                      h.span
+                        .class(here ? 'font-medium text-accent-text' : 'text-fg')
+                        .children(space.name),
+                    ),
+                  h.div.class('flex gap-1').children(
+                    space.member
+                      ? [
+                          Button(h, {
+                            label: 'Open',
+                            variant: 'ghost',
+                            size: 'sm',
+                            disabled: here,
+                            onPress: press,
+                          }),
+                          Button(h, {
+                            label: 'Leave',
+                            variant: 'ghost',
+                            size: 'sm',
+                            onPress: press,
+                          }),
+                        ]
+                      : Button(h, {
+                          label: 'Join',
+                          variant: 'secondary',
+                          size: 'sm',
+                          onPress: press,
+                        }),
+                  ),
+                ),
             );
         }),
       ),
@@ -102,7 +114,7 @@ export type TodayState = 'list' | 'empty' | 'loading' | 'error';
 
 /** The fallback that `features/notes/web/pages.ts` shows while the screen loads, or when it fails. */
 function fallback(h: ProposalH, failed: boolean) {
-  return h.p
+  return h.div
     .attr('role', 'status')
     .class('p-6 text-label text-fg-muted')
     .children(failed ? 'Could not load notes. Reload the app to try again.' : 'Loading notes…');
@@ -128,7 +140,11 @@ export function today(h: ProposalH, width: Width, state: TodayState = 'list') {
       h.div.class('flex flex-col gap-6 @xl:flex-row-reverse @xl:items-start @xl:gap-8').children(
         h.section.class('flex flex-col gap-4 @xl:min-w-0 @xl:flex-1').children(
           h.div.class('flex items-baseline justify-between gap-3').children(
-            h.h1
+            // Today's screen draws its title smaller than H1. The frame keeps that look, as a
+            // level-1 heading, and the directions use H1.
+            h.div
+              .attr('role', 'heading')
+              .attr('aria-level', '1')
               .class('text-heading font-semibold tracking-heading text-fg')
               .children(current.name),
             Badge(h, {

@@ -218,10 +218,7 @@
     },
     "features/auth/web/auth-screens.ts": {
       "repo-components/design-system-only": { "h.h1": 3, "h.p": 2 },
-      "repo-components/no-restyle": {
-        "class('break-all text-label text-fg')": 1,
-        "className: 'h-9 w-full'": 2
-      }
+      "repo-components/no-restyle": { "class('break-all text-label text-fg')": 1 }
     },
     "features/auth/web/pages.ts": { "repo-components/design-system-only": { "h.p": 1 } },
     "features/notes/native/note-row.ts": { "repo-classes/raw-style-values": { "gap: 8": 1 } },
@@ -3967,9 +3964,6 @@
     },
     "packages/design-system/ui/web/sidebar.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/sidebar.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/skeleton.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/skeleton.meta.ts": 1 }
     },
     "packages/design-system/ui/web/slide-to-unlock.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/slide-to-unlock.meta.ts": 1 }

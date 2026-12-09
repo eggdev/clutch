@@ -126,9 +126,9 @@ export function shell(h: ProposalH, width: Width, section: string, screen: Conte
     .class('flex min-h-160 bg-bg text-fg')
     .children(
       h.div
-        .class('relative w-60 shrink-0')
+        .class('w-60 shrink-0')
         .children(
-          Sidebar(h, { className: 'absolute inset-0' }).children(
+          Sidebar(h).children(
             SidebarHeader(h).children(
               h.span
                 .class('flex items-center gap-2.5 text-fg')

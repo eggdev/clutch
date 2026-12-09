@@ -16,6 +16,7 @@ import { Item, ItemList } from '@repo/design-system/ui/web/item';
 import { Screen } from '@repo/design-system/ui/web/screen';
 import { ChevronRight, Plus } from 'lucide';
 
+import { notJoined } from '@/src/proposals/notes-list-outside';
 import type { ProposalH, Space, Width } from '@/src/proposals/notes-list-parts';
 import {
   countLabel,
@@ -32,7 +33,6 @@ import {
   failure,
   join,
   loadingRows,
-  notJoined,
   notesBody,
   title,
   titleRow,

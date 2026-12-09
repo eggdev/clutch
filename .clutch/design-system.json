@@ -4823,6 +4823,9 @@
         },
         "replaces": ["button"]
       }
+    ],
+    "packages/design-system/ui/skeleton": [
+      { "component": "Skeleton", "instead": ["Button"], "allowedClasses": ["h-*", "size-*"] }
     ]
   }
 }

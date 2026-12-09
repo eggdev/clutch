@@ -22,6 +22,7 @@ import { SidebarGroup, SidebarGroupLabel, SidebarItem } from '@repo/design-syste
 import { TextArea } from '@repo/design-system/ui/web/text-area';
 import { ChevronLeft, ChevronsUpDown, Hash, Plus } from 'lucide';
 
+import { notJoined } from '@/src/proposals/notes-list-outside';
 import type { ProposalH, Space, Width } from '@/src/proposals/notes-list-parts';
 import { current, notes, outside, press, shell, spaces } from '@/src/proposals/notes-list-parts';
 import type { State } from '@/src/proposals/notes-list-states';
@@ -30,7 +31,6 @@ import {
   composer,
   editedLabel,
   join,
-  notJoined,
   notesBody,
   title,
   titleRow,

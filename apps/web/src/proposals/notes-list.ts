@@ -1,10 +1,12 @@
+import { Badge } from '@repo/design-system/ui/web/badge';
 /**
  * The choosing view of the notes-list design proposal: today next to three
  * directions, each at phone and desktop width, with its states, a
  * recommendation and one question. Development only, at
  * /gallery/proposal-notes-list. The record is docs/design/proposals/notes-list.md.
  */
-import { Badge } from '@repo/design-system/ui/web/badge';
+import { Text } from '@repo/design-system/ui/web/text';
+import { H1, H2, Muted } from '@repo/design-system/ui/web/typography';
 import { Schema } from 'effect';
 import { Html } from 'effect/ui/html';
 
@@ -174,7 +176,7 @@ const Frame = Html.component({
     const { direction, width, frame } = h.props;
     const found = directions.find((candidate) => candidate.id === direction);
     if (!found) {
-      return h.p.children(`Unknown direction ${direction}`);
+      return Text(h).children(`Unknown direction ${direction}`);
     }
     return h.div.children(found.render(h, width, frame));
   },
@@ -211,10 +213,7 @@ function section(h: ProposalH, direction: Direction) {
           h.div
             .class('flex items-center gap-3')
             .children(
-              h.h2
-                .id(`proposal-${direction.id}`)
-                .class('text-title font-semibold tracking-tight text-fg')
-                .children(direction.heading),
+              H2(h).id(`proposal-${direction.id}`).children(direction.heading),
               isPick && Badge(h, { label: 'Recommended', variant: 'secondary', size: 'sm' }),
             ),
           h.dl
@@ -230,7 +229,7 @@ function section(h: ProposalH, direction: Direction) {
                   ),
               ),
             ),
-          isPick && h.p.class('text-label text-accent-text').children(`Why A: ${reason}`),
+          isPick && Text(h).children(`Why A: ${reason}`),
         ),
       direction.rows.map((row, index) =>
         h.div
@@ -253,25 +252,18 @@ export const NotesListProposal = Html.component({
       h.header
         .class('flex max-w-xl flex-col gap-2')
         .children(
-          h.h1
-            .class('text-heading font-semibold tracking-heading text-fg')
-            .children('Notes screen: choose a direction'),
-          h.p
-            .class('text-label text-fg-muted')
-            .children(
-              'The job: capture a note in a space in one step, and find it again. Today first, then three directions.',
-            ),
+          H1(h).children('Notes screen: choose a direction'),
+          Muted(h).children(
+            'The job: capture a note in a space in one step, and find it again. Today first, then three directions.',
+          ),
         ),
       directions.map((direction) => section(h, direction)),
       h.section
         .attr('aria-labelledby', 'proposal-question')
         .class('flex max-w-xl flex-col gap-2 border-t border-line pt-6')
         .children(
-          h.h2
-            .id('proposal-question')
-            .class('text-title font-semibold tracking-tight text-fg')
-            .children('Which direction: A, B or C?'),
-          h.p.class('text-label text-fg-muted').children('“B, but …” works too.'),
+          H2(h).id('proposal-question').children('Which direction: A, B or C?'),
+          Muted(h).children('“B, but …” works too.'),
         ),
     ),
 });
