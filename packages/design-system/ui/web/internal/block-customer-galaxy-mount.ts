@@ -1,8 +1,5 @@
-import {
-  GALAXY_HEALTH_COLORS,
-  resolveGalaxyGroup,
-} from '@repo/design-system/ui/block-customer-galaxy-data';
 import { galaxyLayoutOf } from '@repo/design-system/ui/block-customer-galaxy-layout';
+import type { AccountStatus } from '@repo/design-system/ui/block-customer-galaxy-options';
 import {
   galaxyClusterAt,
   galaxyPick,
@@ -10,6 +7,7 @@ import {
 } from '@repo/design-system/ui/block-customer-galaxy-scene';
 import type { GalaxyCamera, GalaxyDot } from '@repo/design-system/ui/block-customer-galaxy-scene';
 import { BlockCustomerGalaxyMessage as Message } from '@repo/design-system/ui/block-customer-galaxy-state';
+import type { GalaxyWorld } from '@repo/design-system/ui/block-customer-galaxy-world';
 import { cssColor } from '@repo/design-system/ui/web/internal/block-terrain-paint';
 import { Effect, Queue, Schema, Stream } from 'effect';
 import { Mount } from 'effect/ui';
@@ -17,10 +15,23 @@ import { Mount } from 'effect/ui';
 /** How far a press may wander before it counts as a drag, in pixels. */
 const SLOP = 4;
 
-/** `rgba(...)` of a `#rrggbb` color at an alpha. */
-const rgba = (hex: string, alpha: number) => {
-  const n = Number.parseInt(hex.slice(1), 16);
-  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${alpha})`;
+/**
+ * The accounts each canvas draws, by its component id. The view sets them on
+ * every render, so the canvas reads the caller's accounts without carrying
+ * all of them in its arguments.
+ */
+const worlds = new Map<string, GalaxyWorld>();
+export const setGalaxyWorld = (id: string, world: GalaxyWorld) => {
+  worlds.set(id, world);
+};
+const EMPTY: GalaxyWorld = { accounts: [], groupings: [], all: '' };
+
+/** The status roles a dot is painted in, resolved on the canvas. */
+const STATUS_VAR: Readonly<Record<AccountStatus, string>> = {
+  healthy: 'var(--success-fg)',
+  steady: 'var(--data-1-fill)',
+  risk: 'var(--warning-fg)',
+  leaving: 'var(--error-fg)',
 };
 
 const paint = (
@@ -30,13 +41,16 @@ const paint = (
   labels: ReadonlyArray<{ readonly text: string; readonly x: number; readonly y: number }>,
   ink: string,
   family: string,
+  colors: Readonly<Record<AccountStatus, string>>,
 ) => {
   for (const d of dots) {
-    g.fillStyle = rgba(GALAXY_HEALTH_COLORS[d.health], d.alpha);
+    g.globalAlpha = d.alpha;
+    g.fillStyle = colors[d.status];
     g.beginPath();
     g.arc(d.x, d.y, d.r, 0, Math.PI * 2);
     g.fill();
   }
+  g.globalAlpha = 1;
   if (ring !== null) {
     g.strokeStyle = ink;
     g.lineWidth = 2;
@@ -63,6 +77,7 @@ export const customerGalaxyCanvas = Mount.makeStream(
   'BlockCustomerGalaxyCanvas',
   {
     args: {
+      world: Schema.String,
       group: Schema.String,
       cluster: Schema.String,
       account: Schema.Number,
@@ -79,14 +94,15 @@ export const customerGalaxyCanvas = Mount.makeStream(
         if (!(node instanceof HTMLCanvasElement) || g === null) {
           return;
         }
-        let cur: GalaxyCamera = first;
+        let cur: GalaxyCamera & { readonly world: string } = first;
+        const world = () => worlds.get(cur.world) ?? EMPTY;
         let size = { width: 1, height: 1, dpr: 1 };
         let dots: ReadonlyArray<GalaxyDot> = [];
         const abort = new AbortController();
         const listen = { signal: abort.signal };
 
         const draw = () => {
-          const scene = galaxyScene(cur, size.width, size.height);
+          const scene = galaxyScene(world(), cur, size.width, size.height);
           ({ dots } = scene);
           g.setTransform(size.dpr, 0, 0, size.dpr, 0, 0);
           g.clearRect(0, 0, size.width, size.height);
@@ -97,6 +113,12 @@ export const customerGalaxyCanvas = Mount.makeStream(
             scene.labels,
             cssColor(node, 'var(--fg)'),
             getComputedStyle(node).fontFamily,
+            {
+              healthy: cssColor(node, STATUS_VAR.healthy),
+              steady: cssColor(node, STATUS_VAR.steady),
+              risk: cssColor(node, STATUS_VAR.risk),
+              leaving: cssColor(node, STATUS_VAR.leaving),
+            },
           );
         };
         const measure = () => {
@@ -137,7 +159,7 @@ export const customerGalaxyCanvas = Mount.makeStream(
           (event) => {
             const p = local(event);
             node.style.cursor =
-              press === null && galaxyPick(dots, cur.cluster, cur.group, p.x, p.y) >= 0
+              press === null && galaxyPick(world(), dots, cur.cluster, cur.group, p.x, p.y) >= 0
                 ? 'pointer'
                 : '';
             if (press === null) {
@@ -162,9 +184,9 @@ export const customerGalaxyCanvas = Mount.makeStream(
             return;
           }
           const p = local(event);
-          const id = galaxyPick(dots, cur.cluster, cur.group, p.x, p.y);
+          const id = galaxyPick(world(), dots, cur.cluster, cur.group, p.x, p.y);
           if (id >= 0) {
-            const layout = galaxyLayoutOf(resolveGalaxyGroup(cur.group));
+            const layout = galaxyLayoutOf(world(), cur.group);
             const key = layout.clusters[layout.of[id] ?? 0]?.key ?? '';
             send(
               cur.cluster === key || layout.clusters.length === 1
@@ -173,7 +195,7 @@ export const customerGalaxyCanvas = Mount.makeStream(
             );
             return;
           }
-          const key = galaxyClusterAt(cur, size.width, size.height, p.x, p.y);
+          const key = galaxyClusterAt(world(), cur, size.width, size.height, p.x, p.y);
           if (key !== '' && key !== cur.cluster) {
             send(Message.Fly({ cluster: key }));
           } else if (key === '' && (cur.cluster !== '' || cur.account >= 0)) {

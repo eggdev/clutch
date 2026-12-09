@@ -105,6 +105,8 @@ export type CartesianChartOptions<M> = {
   readonly onRetry?: M;
   /** What the chart says when `data` is empty. */
   readonly emptyMessage: string;
+  /** The one next step from the empty state, such as widening the range. */
+  readonly emptyAction?: { readonly label: string; readonly onPress: M };
   readonly labels?: ChartLabels;
 };
 

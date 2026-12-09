@@ -20,8 +20,11 @@ const BarPicker = Native.component({ ...barPickerSpec, reads: nativeThemeReads }
 });
 
 const BarStates = Native.component({ ...barStatesSpec, reads: nativeThemeReads }).make({
-  init: () => ({ retried: false }),
-  update: { Retried: ($) => $.evolve({ retried: true }) },
+  init: () => ({ retried: false, widened: false }),
+  update: {
+    Retried: ($) => $.evolve({ retried: true }),
+    Widened: ($) => $.evolve({ widened: true }),
+  },
   view: (h, model) =>
     h.view
       .style({ width: '100%', gap: 24 })

@@ -8,7 +8,7 @@ Rank 16 of the researched practices. About two thirds of the leading repositorie
 
 ## How Clutch runs it
 
-`.github/workflows/sast.yml` runs on each pull request, on each push to the default branch and weekly. Its one `sast` job picks the engine, scans and is the required check. So one ruleset fits public and private repositories, and a private repository pays for one runner. A pull request that changes only Markdown, images or the friction log skips the scan, since no scanned file changed. The job picks the engine from `sast` in `clutch.yaml`, which kickoff sets:
+`.github/workflows/sast.yml` runs on each push to the default branch, after the merge. Its one `sast` job picks the engine and scans, so a private repository pays for one runner. `sprig.main_checks` in `clutch.yaml` names `sast`, so the Sprig promoter judges each commit of `main` on it, and reverts a change that turns it red. A pull request does not wait for it. See [delivery](../delivery.md#checks). The job picks the engine from `sast` in `clutch.yaml`, which kickoff sets:
 
 - `auto`, the default, picks the engine from the table below.
 - `codeql` always runs CodeQL. Where code scanning takes no results, the `sast` job exits with an error, so the `sast` check fails.
@@ -61,7 +61,7 @@ Fix the code first. When the finding is wrong, name the rule and the reason on i
 4. Grant `contents: read` at the top level. Grant `security-events: write` only to the job that runs CodeQL.
 5. List each language of the repository for CodeQL, such as `javascript-typescript` and `actions`.
 6. Keep CodeQL default setup off in the code security settings on GitHub: GitHub refuses the workflow's results while default setup is on.
-7. Make `sast` a required check in the main ruleset.
+7. Add `sast` to `sprig.main_checks` in `clutch.yaml`, and to local CI's `main.checks`.
 8. Set `codeql_sast` to `adopted` in `clutch.yaml`.
 
 ## Waive

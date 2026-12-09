@@ -1,9 +1,4 @@
-import {
-  MARKET_CORAL,
-  MARKET_GREEN,
-  MARKET_PURPLE,
-} from '@repo/design-system/ui/block-market-terminal-data';
-import type { MarketRow } from '@repo/design-system/ui/block-market-terminal-data';
+import type { MarketRow } from '@repo/design-system/ui/block-market-terminal-format';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
 import { chartPath, chartSurface } from '@repo/design-system/ui/native/internal/chart-svg';
 
@@ -18,6 +13,13 @@ export function marketCandlesSvg(args: {
   readonly ma40: boolean;
   readonly width: number;
   readonly lineColor: string;
+  /** Rising and falling candles, and the two averages: role colors from the theme. */
+  readonly colors: {
+    readonly up: string;
+    readonly down: string;
+    readonly ma10: string;
+    readonly ma40: string;
+  };
 }) {
   const safeW = Math.max(160, args.width);
   const priceH = 148;
@@ -29,9 +31,8 @@ export function marketCandlesSvg(args: {
   const barW = Math.max(1.5, Math.min(stepX * 0.6, 8));
   const maxVol = Math.max(...args.rows.map((r) => r.volume), 1);
 
-  const greenHex = nativeColor(MARKET_GREEN);
-  const coralHex = nativeColor(MARKET_CORAL);
-  const purpleHex = nativeColor(MARKET_PURPLE);
+  const greenHex = args.colors.up;
+  const coralHex = args.colors.down;
 
   let upPath = '';
   let downPath = '';
@@ -93,7 +94,7 @@ export function marketCandlesSvg(args: {
             .key('ma40')
             .prop('d', ma40D)
             .prop('fill', 'none')
-            .prop('stroke', purpleHex)
+            .prop('stroke', args.colors.ma40)
             .prop('strokeWidth', 1.5)
         : undefined,
       ma10D
@@ -101,7 +102,7 @@ export function marketCandlesSvg(args: {
             .key('ma10')
             .prop('d', ma10D)
             .prop('fill', 'none')
-            .prop('stroke', greenHex)
+            .prop('stroke', args.colors.ma10)
             .prop('strokeWidth', 1.5)
         : undefined,
       upPath

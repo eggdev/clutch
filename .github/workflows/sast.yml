@@ -1,7 +1,8 @@
-# Static analysis (SAST) on each PR, on each push to main, through local CI. One `sast` job picks the engine, scans and is the
-# required check, so one ruleset fits every repository and a private
-# repository pays for one runner. A pull request that changes only Markdown,
-# images or the friction log skips the scan, since no scanned file changed. See https://github.com/eggdev/clutch/blob/main/docs/contributing/capabilities/codeql-sast.md.
+# Static analysis (SAST) on each push to main, through local CI, after the merge.
+# One `sast` job picks the engine and scans, so a private repository pays for
+# one runner. The Sprig promoter reads its status with the other checks of main,
+# and reverts a change that turns it red. On a pull request the job skips itself,
+# so the PR waits only for validate and its agent review. See https://github.com/eggdev/clutch/blob/main/docs/contributing/capabilities/codeql-sast.md.
 #
 # `sast` in clutch.yaml picks the engine: auto (the default), codeql or semgrep.
 # Under auto, where GitHub code scanning takes results (a public repository, or
@@ -20,14 +21,14 @@ on:
 permissions:
   contents: read
 
-# A new push to a PR cancels its older run. Runs on main all finish.
+# Each run on main finishes.
 concurrency:
   group: sast-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: false
 
 jobs:
-  # The required check.
   sast:
+    if: github.event_name == 'push'
     runs-on: ubuntu-26.04
     timeout-minutes: 25
     permissions:
@@ -82,32 +83,10 @@ jobs:
           esac
           echo "::notice title=SAST engine::$ENGINE (sast: $CHOICE)"
           echo "engine=$ENGINE" >> "$GITHUB_OUTPUT"
-      # A pull request that changes only Markdown, images and the friction log
-      # leaves every scanned file as the base has it, and the base was scanned
-      # on its push. Changesets and tracker issues are Markdown too. GitHub lists at most 300 files,
-      # so a longer list always scans.
-      - name: Skip a docs-only pull request
-        id: scope
-        env:
-          GH_TOKEN: ${{ github.token }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: |
-          scan=true
-          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
-            files="$(gh api "repos/$GITHUB_REPOSITORY/compare/$BASE_SHA...$HEAD_SHA" --jq '.files[].filename')"
-            count="$(printf '%s\n' "$files" | grep -c . || true)"
-            code="$(printf '%s\n' "$files" | grep -vE '\.(md|png|webp)$|^\.clutch/friction\.jsonl$' | grep -c . || true)"
-            if [ "$count" -gt 0 ] && [ "$count" -lt 300 ] && [ "$code" = 0 ]; then
-              scan=false
-              echo "::notice title=SAST skipped::This pull request changes only Markdown, images or the friction log, so no scanned file changed."
-            fi
-          fi
-          echo "scan=$scan" >> "$GITHUB_OUTPUT"
       # CodeQL reads each language here without a build, so one job runs all
       # three. actions covers the workflows. python covers tools/verification
       # and the skill scripts.
-      - if: steps.pick.outputs.engine == 'codeql' && steps.scope.outputs.scan == 'true'
+      - if: steps.pick.outputs.engine == 'codeql'
         uses: github/codeql-action/init@9b3254085494b55a0f7c4c2b3d2d52cc712ce370 # v4.39.1
         with:
           languages: javascript-typescript, actions, python
@@ -119,9 +98,9 @@ jobs:
       # nothing: it keeps its results in the job, where the step after it
       # reads them. On GitHub the results go to the Security tab, as before.
       - name: Name the analysis, under local CI
-        if: env.ACT && steps.pick.outputs.engine == 'codeql' && steps.scope.outputs.scan == 'true'
+        if: env.ACT && steps.pick.outputs.engine == 'codeql'
         run: echo "CODEQL_ACTION_ANALYSIS_KEY=.github/workflows/sast.yml:sast" >> "$GITHUB_ENV"
-      - if: steps.pick.outputs.engine == 'codeql' && steps.scope.outputs.scan == 'true'
+      - if: steps.pick.outputs.engine == 'codeql'
         id: analyze
         uses: github/codeql-action/analyze@9b3254085494b55a0f7c4c2b3d2d52cc712ce370 # v4.39.1
         with:
@@ -131,7 +110,7 @@ jobs:
       # same file that is not fixed: an open one, or one that a person
       # dismissed. Any other finding is new: it prints, and it fails the job.
       - name: Fail on a new CodeQL finding, under local CI
-        if: env.ACT && steps.pick.outputs.engine == 'codeql' && steps.scope.outputs.scan == 'true'
+        if: env.ACT && steps.pick.outputs.engine == 'codeql'
         env:
           GH_TOKEN: ${{ github.token }}
           SARIF_DIR: ${{ steps.analyze.outputs.sarif-output }}
@@ -171,7 +150,7 @@ jobs:
       # Semgrep Community Edition, the LGPL engine, pinned by digest. It needs
       # no account and no token, and uploads nothing.
       - name: Scan with Semgrep
-        if: steps.pick.outputs.engine == 'semgrep' && steps.scope.outputs.scan == 'true'
+        if: steps.pick.outputs.engine == 'semgrep'
         uses: docker://semgrep/semgrep:1.182.1@sha256:451b3d875c00dac7ed5db5293e584a07de11449a409c10b3c2d2652f429630b6
         with:
           entrypoint: semgrep

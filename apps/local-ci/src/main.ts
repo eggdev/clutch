@@ -8,14 +8,16 @@ import { readToken } from '@/github';
 import { createPoller } from '@/poller';
 import { writeTestRequest } from '@/requests';
 import { prune, sweep } from '@/sandbox';
+import { defaultReviews } from '@/slots';
 
 async function serve() {
   const config = loadConfig();
   const { poll, initializeSlots } = createPoller();
-  initializeSlots(config.max_jobs);
+  const reviews = config.max_reviews ?? defaultReviews;
+  initializeSlots(config.max_jobs, reviews);
   await sweep();
   console.log(
-    `local-ci watches ${Object.keys(config.repos).join(', ')} with ${config.max_jobs} job slots.`,
+    `local-ci watches ${Object.keys(config.repos).join(', ')} with ${config.max_jobs} job slots and ${reviews} review slots.`,
   );
   for (;;) {
     try {

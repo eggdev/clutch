@@ -134,8 +134,10 @@ Before the coordinator asks the owner for approval, each lane checks whether
 After the approval, a lane pushes only to a PR that GitHub reports as `DIRTY`.
 A push drops the approval. A `CLEAN` PR merges as it is with
 `bun run pr merge <top>`, even when `main` moved, because the ruleset does not
-require an up-to-date branch. The push to `main` runs the full `validate`, so a
-break between two PRs shows there, and the coordinator fixes forward.
+require an up-to-date branch. The push to `main` runs the full `validate`,
+`journeys`, `secrets`, `commits` and `sast`, so a break between two PRs, or one
+that only a journey finds, shows there. The Sprig promoter reverts the change
+that broke it, and the judge merges nothing but a revert until `main` is green.
 
 When `main` turns red anyway, the coordinator names one lane to fix it, and the
 other lanes stop merging until it is green. Record each such incident in the

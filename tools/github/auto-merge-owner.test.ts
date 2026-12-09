@@ -33,7 +33,7 @@ test("the owner's approval of the head lifts the tier and the owner findings, an
     ),
   ).toEqual([
     'The required check validate is pending.',
-    'The required check validate is red on main. Nothing merges until it is green.',
+    'The check validate is red on main. Nothing merges until it is green.',
   ]);
   expect(blockers({ ...held, ownerApproved: true }, 'medium')).toEqual([]);
   expect(blockers(facts({ ownerApproved: true }, { isDraft: true }), 'medium')).toEqual([

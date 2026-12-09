@@ -12,3 +12,17 @@ export async function requiredChecks(run: Run, repo: string, branch: string) {
   );
   return [...new Set(JSON.parse(out) as Array<string>)];
 }
+
+/**
+ * The checks that verify a commit of `branch`: its required checks, and
+ * `extra`, the checks of `sprig.main_checks` that run only after the merge.
+ * The promoter judges main on these, and `pr merge` reports them.
+ */
+export async function mainChecks(
+  run: Run,
+  repo: string,
+  branch: string,
+  extra: ReadonlyArray<string>,
+) {
+  return [...new Set([...(await requiredChecks(run, repo, branch)), ...extra])];
+}

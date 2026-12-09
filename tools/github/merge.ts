@@ -3,12 +3,12 @@ import { checkConclusions, ciLogin } from '@tools/github/auto-merge-checks';
 import { prFindings, unanswered } from '@tools/github/findings';
 import { defaultBranch, must } from '@tools/github/github';
 import type { Clock } from '@tools/github/github';
-import { requiredChecks } from '@tools/github/main-checks';
+import { mainChecks, requiredChecks } from '@tools/github/main-checks';
 import { reviewRefusal, visibleChangeGates } from '@tools/github/merge-gates';
+import { waitForChecks } from '@tools/github/pr-wait';
 import { trunkSprig } from '@tools/github/sprig-config';
 import { mergeAtHead, ontoTrunk } from '@tools/github/stack';
 import type { Run } from '@tools/github/stack';
-import { waitForChecks } from '@tools/github/status';
 import type { Released } from '@tools/release/publish';
 
 /** The exit code of `pr merge` when the PR waits for the owner. */
@@ -226,14 +226,14 @@ async function mergeOpen(
 }
 
 /**
- * The latest local CI status of each required check on the head of the
- * default branch. Local CI's push mode posts them. It reports and never waits,
- * and a failed read is only a note.
+ * The latest local CI status of each check of main on the head of the
+ * default branch: the required checks and `sprig.main_checks`. Local CI's
+ * push mode posts them. It reports and never waits, and a failed read is only a note.
  */
-async function reportMain(run: Run, repo: string, trunk: string) {
+async function reportMain(run: Run, repo: string, trunk: string, extra: ReadonlyArray<string>) {
   try {
     const sha = await must(run, ['gh', 'api', `repos/${repo}/commits/${trunk}`, '--jq', '.sha']);
-    const names = await requiredChecks(run, repo, trunk);
+    const names = await mainChecks(run, repo, trunk, extra);
     const checks = await checkConclusions(run, repo, sha, names, await ciLogin(run));
     const line = Object.entries(checks)
       .map(([name, conclusion]) => `${name} ${conclusion}`)
@@ -371,6 +371,6 @@ export async function merge(
     '--jq',
     '.nameWithOwner',
   ]);
-  await reportMain(run, repo, trunk);
+  await reportMain(run, repo, trunk, sprig.mainChecks);
   return shipped;
 }

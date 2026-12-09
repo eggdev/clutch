@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.42.0 (2026-12-09)
+
+### Features
+
+- feat(ci): gate PRs on validate and agent review, and run journeys, secrets, commits and sast on main
+- feat(design-system): a chart's empty state takes a next action
+
+### Fixes and maintenance
+
+- fix(design-system): answer the diff and records table review notes
+
 ## 2.41.0 (2026-12-09)
 
 ### Features

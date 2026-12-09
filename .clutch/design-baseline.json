@@ -222,12 +222,6 @@
     "packages/design-system/ui/block-api-keys-data.ts": {
       "repo-components/no-fixtures": { "'@repo/design-system/fixtures/random'": 1 }
     },
-    "packages/design-system/ui/block-market-terminal-data.ts": {
-      "repo-components/no-fixtures": { "'@repo/design-system/fixtures/random'": 1 }
-    },
-    "packages/design-system/ui/block-market-terminal-state.ts": {
-      "repo-components/no-fixtures": { "'@repo/design-system/fixtures/random'": 1 }
-    },
     "packages/design-system/ui/native/block-agent-builder.ts": {
       "repo-components/no-fixtures": { "'@repo/design-system/fixtures/agent-apps'": 1 }
     },
@@ -374,16 +368,8 @@
         "packages/design-system/ui/block-checkout-summary.meta.ts": 1
       }
     },
-    "packages/design-system/ui/web/block-choropleth-explorer.ts": {
-      "design-system/missing-meta": {
-        "packages/design-system/ui/block-choropleth-explorer.meta.ts": 1
-      }
-    },
     "packages/design-system/ui/web/block-credit-topup.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/block-credit-topup.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/block-customer-galaxy.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/block-customer-galaxy.meta.ts": 1 }
     },
     "packages/design-system/ui/web/block-cycle-progress.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/block-cycle-progress.meta.ts": 1 }
@@ -452,9 +438,6 @@
     "packages/design-system/ui/web/block-magic-link.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/block-magic-link.meta.ts": 1 }
     },
-    "packages/design-system/ui/web/block-market-terminal.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/block-market-terminal.meta.ts": 1 }
-    },
     "packages/design-system/ui/web/block-mcp-servers.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/block-mcp-servers.meta.ts": 1 }
     },
@@ -479,9 +462,6 @@
       "design-system/missing-meta": {
         "packages/design-system/ui/block-onboarding-survey.meta.ts": 1
       }
-    },
-    "packages/design-system/ui/web/block-pivot-builder.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/block-pivot-builder.meta.ts": 1 }
     },
     "packages/design-system/ui/web/block-pricing-calculator.ts": {
       "design-system/missing-meta": {
@@ -519,14 +499,6 @@
     "packages/design-system/ui/web/block-research-run.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/block-research-run.meta.ts": 1 }
     },
-    "packages/design-system/ui/web/block-revenue-explorer.ts": {
-      "design-system/missing-meta": {
-        "packages/design-system/ui/block-revenue-explorer.meta.ts": 1
-      }
-    },
-    "packages/design-system/ui/web/block-revenue-globe.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/block-revenue-globe.meta.ts": 1 }
-    },
     "packages/design-system/ui/web/block-roles-permissions.ts": {
       "design-system/missing-meta": {
         "packages/design-system/ui/block-roles-permissions.meta.ts": 1
@@ -550,9 +522,6 @@
       "design-system/missing-meta": {
         "packages/design-system/ui/block-selection-toolbar.meta.ts": 1
       }
-    },
-    "packages/design-system/ui/web/block-semantic-zoom.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/block-semantic-zoom.meta.ts": 1 }
     },
     "packages/design-system/ui/web/block-settings-command.ts": {
       "design-system/missing-meta": {
@@ -1074,24 +1043,6 @@
         "blockCheckoutSummaryWeb.totalValue.lineHeight `2rem`": 1
       }
     },
-    "packages/design-system/ui/web/internal/block-choropleth-explorer.stylex.ts": {
-      "design-system/stylex-tokens": {
-        "blockChoroplethExplorerWeb.body.gridTemplateColumns `1fr 21rem`": 1,
-        "blockChoroplethExplorerWeb.detailSub.marginTop `2px`": 1,
-        "blockChoroplethExplorerWeb.hexGroup.transitionDuration `200ms`": 1,
-        "blockChoroplethExplorerWeb.legend.maxWidth `37.125rem`": 1,
-        "blockChoroplethExplorerWeb.listRow.height `38px`": 1,
-        "blockChoroplethExplorerWeb.mapScene.transitionDuration `500ms`": 1,
-        "blockChoroplethExplorerWeb.mapWrap.maxWidth `37.125rem`": 1,
-        "blockChoroplethExplorerWeb.rowSwatch.borderRadius `3px`": 1,
-        "blockChoroplethExplorerWeb.rowSwatch.height `10px`": 1,
-        "blockChoroplethExplorerWeb.rowSwatch.width `10px`": 1,
-        "blockChoroplethExplorerWeb.stepBtn.gap `6px`": 1,
-        "blockChoroplethExplorerWeb.tip.paddingBlock `6px`": 1,
-        "blockChoroplethExplorerWeb.tip.transform `translate(-50%, calc(-100% - 10px))`": 1,
-        "blockChoroplethExplorerWeb.tip.width `108px`": 1
-      }
-    },
     "packages/design-system/ui/web/internal/block-credit-topup.stylex.ts": {
       "design-system/stylex-tokens": {
         "blockCreditTopupWeb.autoNote.marginTop `-8px`": 1,
@@ -1121,30 +1072,6 @@
         "blockCreditTopupWeb.totalBig.lineHeight `1`": 1,
         "blockCreditTopupWeb.warnBadge.backgroundColor `oklch(0.84 0.14 90 / 0.15)`": 1,
         "blockCreditTopupWeb.warnBadge.color `oklch(0.87 0.14 90)`": 1
-      }
-    },
-    "packages/design-system/ui/web/internal/block-customer-galaxy.stylex.ts": {
-      "design-system/stylex-tokens": {
-        "blockCustomerGalaxyWeb.hint.fontSize `11px`": 1,
-        "blockCustomerGalaxyWeb.legendDot.height `10px`": 1,
-        "blockCustomerGalaxyWeb.legendDot.width `10px`": 1,
-        "blockCustomerGalaxyWeb.legendItem.gap `6px`": 1,
-        "blockCustomerGalaxyWeb.mainGrid.gridTemplateColumns `1fr 280px`": 1,
-        "blockCustomerGalaxyWeb.rankBar.height `3px`": 1,
-        "blockCustomerGalaxyWeb.rankBar.marginTop `6px`": 1,
-        "blockCustomerGalaxyWeb.rankBtn.borderRadius `8px`": 1,
-        "blockCustomerGalaxyWeb.rankBtn.paddingBlock `6px`": 1,
-        "blockCustomerGalaxyWeb.sizeDotLg.borderWidth `1px`": 1,
-        "blockCustomerGalaxyWeb.sizeDotLg.height `14px`": 1,
-        "blockCustomerGalaxyWeb.sizeDotLg.width `14px`": 1,
-        "blockCustomerGalaxyWeb.sizeDotMd.borderWidth `1px`": 1,
-        "blockCustomerGalaxyWeb.sizeDotMd.height `10px`": 1,
-        "blockCustomerGalaxyWeb.sizeDotMd.width `10px`": 1,
-        "blockCustomerGalaxyWeb.sizeDotSm.borderWidth `1px`": 1,
-        "blockCustomerGalaxyWeb.sizeDotSm.height `6px`": 1,
-        "blockCustomerGalaxyWeb.sizeDotSm.width `6px`": 1,
-        "blockCustomerGalaxyWeb.stageWrap.height `416px`": 1,
-        "blockCustomerGalaxyWeb.zoomGroup.gap `6px`": 1
       }
     },
     "packages/design-system/ui/web/internal/block-delivery-tracker.stylex.ts": {
@@ -1571,32 +1498,6 @@
         "blockMagicLinkWeb.title.letterSpacing `-0.015em`": 1
       }
     },
-    "packages/design-system/ui/web/internal/block-market-terminal.stylex.ts": {
-      "design-system/stylex-tokens": {
-        "blockMarketTerminalWeb.bigPrice.fontSize `1.875rem`": 1,
-        "blockMarketTerminalWeb.bigPrice.lineHeight `2.25rem`": 1,
-        "blockMarketTerminalWeb.bodyGrid.gridTemplateColumns `minmax(0, 1fr) 19rem`": 1,
-        "blockMarketTerminalWeb.candleSvg.height `20rem`": 1,
-        "blockMarketTerminalWeb.errText.marginTop `-8px`": 1,
-        "blockMarketTerminalWeb.fieldCol.gap `6px`": 1,
-        "blockMarketTerminalWeb.liveDot.height `6px`": 1,
-        "blockMarketTerminalWeb.liveDot.width `6px`": 1,
-        "blockMarketTerminalWeb.livePill.gap `10px`": 1,
-        "blockMarketTerminalWeb.livePill.paddingLeft `14px`": 1,
-        "blockMarketTerminalWeb.maDot.height `10px`": 1,
-        "blockMarketTerminalWeb.maDot.width `10px`": 1,
-        "blockMarketTerminalWeb.maPill.gap `10px`": 1,
-        "blockMarketTerminalWeb.orderItem.paddingBlock `10px`": 1,
-        "blockMarketTerminalWeb.orderStatus.paddingBlock `2px`": 1,
-        "blockMarketTerminalWeb.statCol.gap `2px`": 1,
-        "blockMarketTerminalWeb.watchBtn.gridTemplateColumns `minmax(0, 1fr) 4rem auto`": 1,
-        "blockMarketTerminalWeb.watchBtn.paddingBlock `10px`": 1,
-        "blockMarketTerminalWeb.watchList.marginInline `-12px`": 1,
-        "blockMarketTerminalWeb.watchPill.paddingBlock `2px`": 1,
-        "blockMarketTerminalWeb.watchPill.paddingInline `6px`": 1,
-        "blockMarketTerminalWeb.watchRight.gap `2px`": 1
-      }
-    },
     "packages/design-system/ui/web/internal/block-mcp-servers.stylex.ts": {
       "design-system/stylex-tokens": {
         "blockMcpServersWeb.busyBar.left `-13px`": 1,
@@ -1743,35 +1644,6 @@
         "blockOnboardingSurveyWeb.taskDotDone.backgroundColor `#4ade80`": 1,
         "blockOnboardingSurveyWeb.taskDotDone.borderColor `#4ade80`": 1,
         "blockOnboardingSurveyWeb.taskList.gap `10px`": 1
-      }
-    },
-    "packages/design-system/ui/web/internal/block-pivot-builder.stylex.ts": {
-      "design-system/stylex-tokens": {
-        "blockPivotBuilderWeb.builder.borderBottomWidth `1px`": 1,
-        "blockPivotBuilderWeb.builder.gridTemplateColumns `16rem minmax(0, 1fr)`": 1,
-        "blockPivotBuilderWeb.chip.borderWidth `1px`": 1,
-        "blockPivotBuilderWeb.chip.height `37px`": 1,
-        "blockPivotBuilderWeb.chip.paddingLeft `10px`": 1,
-        "blockPivotBuilderWeb.colLead.width `24.5rem`": 1,
-        "blockPivotBuilderWeb.dropMark.height `37px`": 1,
-        "blockPivotBuilderWeb.dropMark.width `2px`": 1,
-        "blockPivotBuilderWeb.emptyTable.borderWidth `1px`": 1,
-        "blockPivotBuilderWeb.foldBtn.margin `-4px`": 1,
-        "blockPivotBuilderWeb.foldWrap.gap `14px`": 1,
-        "blockPivotBuilderWeb.indentGroup0.paddingLeft `18px`": 1,
-        "blockPivotBuilderWeb.indentGroup1.paddingLeft `34px`": 1,
-        "blockPivotBuilderWeb.pool.borderBottomWidth `1px`": 1,
-        "blockPivotBuilderWeb.pool.borderRightWidth `1px`": 1,
-        "blockPivotBuilderWeb.poolList.gap `9px`": 1,
-        "blockPivotBuilderWeb.tableWrap.marginTop `14px`": 1,
-        "blockPivotBuilderWeb.thCorner.paddingBottom `10px`": 1,
-        "blockPivotBuilderWeb.thGroup.borderBottomWidth `1px`": 1,
-        "blockPivotBuilderWeb.thGroup.borderLeftWidth `1px`": 1,
-        "blockPivotBuilderWeb.thMeasure.borderBottomWidth `1px`": 1,
-        "blockPivotBuilderWeb.trBody.borderBottomWidth `1px`": 1,
-        "blockPivotBuilderWeb.zoneBox.borderWidth `1px`": 1,
-        "blockPivotBuilderWeb.zoneBox.minHeight `6rem`": 1,
-        "blockPivotBuilderWeb.zoneChips.minHeight `37px`": 1
       }
     },
     "packages/design-system/ui/web/internal/block-pricing-calculator.stylex.ts": {
@@ -2142,146 +2014,6 @@
         "blockResearchRunWeb.stepsList.padding `1rem`": 1
       }
     },
-    "packages/design-system/ui/web/internal/block-revenue-explorer.stylex.ts": {
-      "design-system/stylex-tokens": {
-        "blockRevenueExplorerWeb.body.paddingBottom `1.25rem`": 1,
-        "blockRevenueExplorerWeb.body.paddingTop `1.25rem`": 1,
-        "blockRevenueExplorerWeb.chartArea.marginTop `0.625rem`": 1,
-        "blockRevenueExplorerWeb.chartArea.paddingLeft `4.6875rem`": 1,
-        "blockRevenueExplorerWeb.chartArea.paddingRight `1.25rem`": 1,
-        "blockRevenueExplorerWeb.controlsRow.gap `1rem`": 1,
-        "blockRevenueExplorerWeb.controlsRow.paddingInline `1.25rem`": 1,
-        "blockRevenueExplorerWeb.deltaBadge.borderRadius `9999px`": 1,
-        "blockRevenueExplorerWeb.deltaBadge.fontSize `0.75rem`": 1,
-        "blockRevenueExplorerWeb.deltaBadge.fontWeight `500`": 1,
-        "blockRevenueExplorerWeb.deltaBadge.gap `0.25rem`": 1,
-        "blockRevenueExplorerWeb.deltaBadge.paddingBlock `0.125rem`": 1,
-        "blockRevenueExplorerWeb.deltaBadge.paddingInline `0.5rem`": 1,
-        "blockRevenueExplorerWeb.earlierLabel.fontSize `0.875rem`": 1,
-        "blockRevenueExplorerWeb.earlierLabel.gap `0.75rem`": 1,
-        "blockRevenueExplorerWeb.plotWrap.height `16.5rem`": 1,
-        "blockRevenueExplorerWeb.seriesDot.borderRadius `9999px`": 1,
-        "blockRevenueExplorerWeb.seriesDot.height `0.5rem`": 1,
-        "blockRevenueExplorerWeb.seriesDot.width `0.5rem`": 1,
-        "blockRevenueExplorerWeb.seriesGroup.gap `0.5rem`": 1,
-        "blockRevenueExplorerWeb.seriesPill.borderRadius `9999px`": 1,
-        "blockRevenueExplorerWeb.seriesPill.fontSize `0.875rem`": 1,
-        "blockRevenueExplorerWeb.seriesPill.gap `0.5rem`": 1,
-        "blockRevenueExplorerWeb.seriesPill.height `2.5rem`": 1,
-        "blockRevenueExplorerWeb.seriesPill.paddingInline `1rem`": 1,
-        "blockRevenueExplorerWeb.statCell.paddingBlock `0.875rem`": 1,
-        "blockRevenueExplorerWeb.statCell.paddingInline `1.25rem`": 1,
-        "blockRevenueExplorerWeb.statFoot.fontSize `0.75rem`": 1,
-        "blockRevenueExplorerWeb.statFoot.gap `0.5rem`": 1,
-        "blockRevenueExplorerWeb.statFoot.marginTop `0.25rem`": 1,
-        "blockRevenueExplorerWeb.statLabel.fontSize `0.875rem`": 1,
-        "blockRevenueExplorerWeb.statLabel.lineHeight `1.25rem`": 1,
-        "blockRevenueExplorerWeb.statValue.fontSize `1.75rem`": 1,
-        "blockRevenueExplorerWeb.statValue.fontWeight `600`": 1,
-        "blockRevenueExplorerWeb.statValue.lineHeight `2.25rem`": 1,
-        "blockRevenueExplorerWeb.statValue.marginTop `0.25rem`": 1,
-        "blockRevenueExplorerWeb.stripHandle.borderColor `color-mix(in oklch, var(--fg) 60%, transparent)`": 1,
-        "blockRevenueExplorerWeb.stripHandle.borderRadius `9999px`": 1,
-        "blockRevenueExplorerWeb.stripHandle.height `1.75rem`": 1,
-        "blockRevenueExplorerWeb.stripHandle.width `0.625rem`": 1,
-        "blockRevenueExplorerWeb.stripLabels.fontSize `0.75rem`": 1,
-        "blockRevenueExplorerWeb.stripLabels.lineHeight `1`": 1,
-        "blockRevenueExplorerWeb.stripLabels.marginTop `0.5rem`": 1,
-        "blockRevenueExplorerWeb.stripTrack.height `3.5rem`": 1,
-        "blockRevenueExplorerWeb.stripWindow.backgroundColor `color-mix(in oklch, var(--fg) 14%, transparent)`": 1,
-        "blockRevenueExplorerWeb.stripWindow.borderColor `color-mix(in oklch, var(--fg) 40%, transparent)`": 1,
-        "blockRevenueExplorerWeb.stripWindow.borderRadius `0.375rem`": 1,
-        "blockRevenueExplorerWeb.stripWrap.marginLeft `4.6875rem`": 1,
-        "blockRevenueExplorerWeb.stripWrap.marginRight `1.25rem`": 1,
-        "blockRevenueExplorerWeb.stripWrap.marginTop `0.75rem`": 1,
-        "blockRevenueExplorerWeb.summaryLine.fontSize `0.875rem`": 1,
-        "blockRevenueExplorerWeb.summaryLine.lineHeight `1.25rem`": 1,
-        "blockRevenueExplorerWeb.summaryLine.marginTop `1rem`": 1,
-        "blockRevenueExplorerWeb.summaryLine.paddingInline `1.25rem`": 1,
-        "blockRevenueExplorerWeb.tooltipBox.borderRadius `0.625rem`": 1,
-        "blockRevenueExplorerWeb.tooltipBox.boxShadow `0 8px 24px rgb(0 0 0 / 0.25)`": 1,
-        "blockRevenueExplorerWeb.tooltipBox.fontSize `0.75rem`": 1,
-        "blockRevenueExplorerWeb.tooltipBox.padding `0.625rem 0.75rem`": 1,
-        "blockRevenueExplorerWeb.tooltipBox.right `0.5rem`": 1,
-        "blockRevenueExplorerWeb.tooltipBox.top `0.5rem`": 1,
-        "blockRevenueExplorerWeb.xLabels.fontSize `0.75rem`": 1,
-        "blockRevenueExplorerWeb.xLabels.marginTop `0.375rem`": 1,
-        "blockRevenueExplorerWeb.yLabel.fontSize `0.75rem`": 1,
-        "blockRevenueExplorerWeb.yLabel.right `calc(100% + 0.75rem)`": 1
-      }
-    },
-    "packages/design-system/ui/web/internal/block-revenue-globe.stylex.ts": {
-      "design-system/stylex-tokens": {
-        "blockRevenueGlobeWeb.allList.marginTop `0.25rem`": 1,
-        "blockRevenueGlobeWeb.allList.maxHeight `10rem`": 1,
-        "blockRevenueGlobeWeb.allRow.fontSize `0.75rem`": 1,
-        "blockRevenueGlobeWeb.allRow.gap `0.75rem`": 1,
-        "blockRevenueGlobeWeb.allSummary.borderRadius `0.375rem`": 1,
-        "blockRevenueGlobeWeb.allSummary.fontSize `0.75rem`": 1,
-        "blockRevenueGlobeWeb.allSummary.paddingBlock `0.25rem`": 1,
-        "blockRevenueGlobeWeb.allSummary.paddingInline `0.25rem`": 1,
-        "blockRevenueGlobeWeb.axisLabels.fontSize `0.75rem`": 1,
-        "blockRevenueGlobeWeb.axisLabels.height `1rem`": 1,
-        "blockRevenueGlobeWeb.axisLabels.marginTop `0.5rem`": 1,
-        "blockRevenueGlobeWeb.axisTick.lineHeight `1rem`": 1,
-        "blockRevenueGlobeWeb.barsRow.gap `3px`": 1,
-        "blockRevenueGlobeWeb.cityBar.borderRadius `9999px`": 1,
-        "blockRevenueGlobeWeb.cityBar.height `3px`": 1,
-        "blockRevenueGlobeWeb.cityBar.marginTop `0.375rem`": 1,
-        "blockRevenueGlobeWeb.cityBtn.borderRadius `0.5rem`": 1,
-        "blockRevenueGlobeWeb.cityBtn.paddingBlock `0.375rem`": 1,
-        "blockRevenueGlobeWeb.cityBtn.paddingInline `0.25rem`": 1,
-        "blockRevenueGlobeWeb.cityNameActive.fontWeight `600`": 1,
-        "blockRevenueGlobeWeb.cityRow.fontSize `0.875rem`": 1,
-        "blockRevenueGlobeWeb.cityRow.gap `0.75rem`": 1,
-        "blockRevenueGlobeWeb.cityRow.lineHeight `1.25rem`": 1,
-        "blockRevenueGlobeWeb.clockText.fontSize `0.875rem`": 1,
-        "blockRevenueGlobeWeb.clockText.paddingInline `0.25rem`": 1,
-        "blockRevenueGlobeWeb.cursorLine.width `1px`": 1,
-        "blockRevenueGlobeWeb.header.gap `1.5rem`": 1,
-        "blockRevenueGlobeWeb.header.paddingInline `1.25rem`": 1,
-        "blockRevenueGlobeWeb.header.paddingTop `1.25rem`": 1,
-        "blockRevenueGlobeWeb.headerControls.gap `0.5rem`": 1,
-        "blockRevenueGlobeWeb.hourBar.borderTopLeftRadius `0.25rem`": 1,
-        "blockRevenueGlobeWeb.hourBar.borderTopRightRadius `0.25rem`": 1,
-        "blockRevenueGlobeWeb.kpiLabel.fontSize `0.875rem`": 1,
-        "blockRevenueGlobeWeb.kpiLabel.lineHeight `1.25rem`": 1,
-        "blockRevenueGlobeWeb.kpisRow.gap `2rem`": 1,
-        "blockRevenueGlobeWeb.kpiValue.fontSize `1.5rem`": 1,
-        "blockRevenueGlobeWeb.kpiValue.fontWeight `600`": 1,
-        "blockRevenueGlobeWeb.kpiValue.lineHeight `2rem`": 1,
-        "blockRevenueGlobeWeb.liveBadge.borderRadius `9999px`": 1,
-        "blockRevenueGlobeWeb.liveBadge.fontSize `0.75rem`": 1,
-        "blockRevenueGlobeWeb.liveBadge.fontWeight `500`": 1,
-        "blockRevenueGlobeWeb.liveBadge.gap `0.375rem`": 1,
-        "blockRevenueGlobeWeb.liveBadge.height `1.75rem`": 1,
-        "blockRevenueGlobeWeb.liveBadge.paddingInline `0.625rem`": 1,
-        "blockRevenueGlobeWeb.liveDot.borderRadius `9999px`": 1,
-        "blockRevenueGlobeWeb.liveDot.height `0.375rem`": 1,
-        "blockRevenueGlobeWeb.liveDot.width `0.375rem`": 1,
-        "blockRevenueGlobeWeb.mainGrid.gap `0.5rem`": 1,
-        "blockRevenueGlobeWeb.mainGrid.gridTemplateColumns `minmax(0, 1fr) 17.5rem`": 1,
-        "blockRevenueGlobeWeb.mainGrid.paddingInline `1.25rem`": 1,
-        "blockRevenueGlobeWeb.sidebar.gap `1.25rem`": 1,
-        "blockRevenueGlobeWeb.sidebar.paddingLeft `1rem`": 1,
-        "blockRevenueGlobeWeb.stageHint.bottom `0.25rem`": 1,
-        "blockRevenueGlobeWeb.stageHint.fontSize `0.6875rem`": 1,
-        "blockRevenueGlobeWeb.stageHint.left `0.25rem`": 1,
-        "blockRevenueGlobeWeb.stageHint.lineHeight `1rem`": 1,
-        "blockRevenueGlobeWeb.stageSvg.borderRadius `0.75rem`": 1,
-        "blockRevenueGlobeWeb.stageWrap.height `27rem`": 1,
-        "blockRevenueGlobeWeb.statusLine.fontSize `0.875rem`": 1,
-        "blockRevenueGlobeWeb.statusLine.lineHeight `1.25rem`": 1,
-        "blockRevenueGlobeWeb.statusLine.marginInline `1.25rem`": 1,
-        "blockRevenueGlobeWeb.statusLine.marginTop `0.75rem`": 1,
-        "blockRevenueGlobeWeb.timelineBox.height `4.75rem`": 1,
-        "blockRevenueGlobeWeb.timelinePad.paddingBottom `1.25rem`": 1,
-        "blockRevenueGlobeWeb.timelinePad.paddingInline `1.25rem`": 1,
-        "blockRevenueGlobeWeb.timelinePad.paddingTop `1rem`": 1,
-        "blockRevenueGlobeWeb.topList.gap `0.25rem`": 1,
-        "blockRevenueGlobeWeb.zoomGroup.gap `0.25rem`": 1
-      }
-    },
     "packages/design-system/ui/web/internal/block-roles-permissions.stylex.ts": {
       "design-system/stylex-tokens": {
         "blockRolesPermissionsWeb.avatarCircle.borderRadius `9999px`": 1,
@@ -2538,18 +2270,6 @@
         "blockSelectionToolbarWeb.clearButton.borderRadius `9999px`": 1,
         "blockSelectionToolbarWeb.header.borderBottomWidth `1px`": 1,
         "blockSelectionToolbarWeb.selectAllBar.borderBottomWidth `1px`": 1
-      }
-    },
-    "packages/design-system/ui/web/internal/block-semantic-zoom.stylex.ts": {
-      "design-system/stylex-tokens": {
-        "blockSemanticZoomWeb.grid.gridTemplateColumns `minmax(0, 1fr) 15rem`": 1,
-        "blockSemanticZoomWeb.personBadge.borderRadius `9999px`": 1,
-        "blockSemanticZoomWeb.progressFill.borderRadius `9999px`": 1,
-        "blockSemanticZoomWeb.progressFill.transitionDuration `300ms`": 1,
-        "blockSemanticZoomWeb.progressTrack.borderRadius `9999px`": 1,
-        "blockSemanticZoomWeb.zoomBtn.borderRadius `9999px`": 1,
-        "blockSemanticZoomWeb.zoomControls.borderRadius `9999px`": 1,
-        "blockSemanticZoomWeb.zoomControls.borderWidth `1px`": 1
       }
     },
     "packages/design-system/ui/web/internal/block-settings-command.stylex.ts": {

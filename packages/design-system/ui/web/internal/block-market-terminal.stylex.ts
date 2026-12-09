@@ -40,8 +40,8 @@ export const blockMarketTerminalWeb = stylex.create({
     gap: space[3],
   },
   bigPrice: {
-    fontSize: '1.875rem',
-    lineHeight: '2.25rem',
+    fontSize: 'calc(var(--spacing) * 7.5)',
+    lineHeight: 'calc(var(--spacing) * 9)',
     fontWeight: weight.semibold,
     color: color.fg,
   },
@@ -57,7 +57,7 @@ export const blockMarketTerminalWeb = stylex.create({
   statCol: {
     display: 'flex',
     flexDirection: 'column',
-    gap: '2px',
+    gap: 'calc(var(--spacing) * 0.5)',
   },
   statLabel: {
     fontSize: text12,
@@ -76,26 +76,26 @@ export const blockMarketTerminalWeb = stylex.create({
     height: space[10],
     flexShrink: 0,
     alignItems: 'center',
-    gap: '10px',
+    gap: 'calc(var(--spacing) * 2.5)',
     borderRadius: radius.pill,
     borderWidth: 1,
     borderStyle: 'solid',
     borderColor: color.line,
-    paddingLeft: '14px',
+    paddingLeft: 'calc(var(--spacing) * 3.5)',
     paddingRight: space[2],
     fontSize: text14,
     color: color.fg,
     cursor: 'pointer',
   },
   liveDot: {
-    width: '6px',
-    height: '6px',
+    width: 'calc(var(--spacing) * 1.5)',
+    height: 'calc(var(--spacing) * 1.5)',
     borderRadius: radius.pill,
     backgroundColor: color.fgMuted,
   },
   bodyGrid: {
     display: 'grid',
-    gridTemplateColumns: 'minmax(0, 1fr) 19rem',
+    gridTemplateColumns: 'minmax(0, 1fr) calc(var(--spacing) * 76)',
   },
   chartPane: {
     minWidth: 0,
@@ -119,7 +119,7 @@ export const blockMarketTerminalWeb = stylex.create({
     display: 'inline-flex',
     height: space[10],
     alignItems: 'center',
-    gap: '10px',
+    gap: 'calc(var(--spacing) * 2.5)',
     borderRadius: radius.pill,
     borderWidth: 1,
     borderStyle: 'solid',
@@ -131,8 +131,8 @@ export const blockMarketTerminalWeb = stylex.create({
   },
   maPillOn: { color: color.fg },
   maDot: {
-    width: '10px',
-    height: '10px',
+    width: 'calc(var(--spacing) * 2.5)',
+    height: 'calc(var(--spacing) * 2.5)',
     borderRadius: radius.pill,
   },
   readout: {
@@ -160,7 +160,7 @@ export const blockMarketTerminalWeb = stylex.create({
   candleSvg: {
     display: 'block',
     width: '100%',
-    height: '20rem',
+    height: 'calc(var(--spacing) * 80)',
     overflow: 'visible',
   },
   aside: {
@@ -184,7 +184,7 @@ export const blockMarketTerminalWeb = stylex.create({
   watchList: {
     margin: 0,
     marginTop: space[3],
-    marginInline: '-12px',
+    marginInline: 'calc(var(--spacing) * -3)',
     padding: 0,
     listStyle: 'none',
     display: 'flex',
@@ -193,14 +193,14 @@ export const blockMarketTerminalWeb = stylex.create({
   watchBtn: {
     display: 'grid',
     width: '100%',
-    gridTemplateColumns: 'minmax(0, 1fr) 4rem auto',
+    gridTemplateColumns: 'minmax(0, 1fr) calc(var(--spacing) * 16) auto',
     alignItems: 'center',
     gap: space[3],
     borderRadius: radius.surface,
     borderWidth: 0,
     backgroundColor: color.transparent,
     paddingInline: space[3],
-    paddingBlock: '10px',
+    paddingBlock: 'calc(var(--spacing) * 2.5)',
     textAlign: 'left',
   },
   watchBtnOn: { backgroundColor: color.press },
@@ -222,12 +222,12 @@ export const blockMarketTerminalWeb = stylex.create({
     display: 'flex',
     flexDirection: 'column',
     alignItems: 'flex-end',
-    gap: '2px',
+    gap: 'calc(var(--spacing) * 0.5)',
   },
   watchPill: {
     borderRadius: radius.control,
-    paddingInline: '6px',
-    paddingBlock: '2px',
+    paddingInline: 'calc(var(--spacing) * 1.5)',
+    paddingBlock: 'calc(var(--spacing) * 0.5)',
     fontSize: text14,
     fontWeight: weight.medium,
     lineHeight: space[5],
@@ -257,7 +257,7 @@ export const blockMarketTerminalWeb = stylex.create({
   fieldCol: {
     display: 'flex',
     flexDirection: 'column',
-    gap: '6px',
+    gap: 'calc(var(--spacing) * 1.5)',
   },
   fieldLabel: {
     fontSize: text12,
@@ -279,7 +279,7 @@ export const blockMarketTerminalWeb = stylex.create({
   },
   errText: {
     margin: 0,
-    marginTop: '-8px',
+    marginTop: 'calc(var(--spacing) * -2)',
     fontSize: text12,
   },
   totalRow: {
@@ -321,7 +321,7 @@ export const blockMarketTerminalWeb = stylex.create({
     borderStyle: 'solid',
     borderColor: color.line,
     paddingInline: space[3],
-    paddingBlock: '10px',
+    paddingBlock: 'calc(var(--spacing) * 2.5)',
   },
   orderTitle: {
     display: 'block',
@@ -340,7 +340,7 @@ export const blockMarketTerminalWeb = stylex.create({
   orderStatus: {
     borderRadius: radius.pill,
     paddingInline: space[2],
-    paddingBlock: '2px',
+    paddingBlock: 'calc(var(--spacing) * 0.5)',
     fontSize: text12,
     fontWeight: weight.medium,
   },
