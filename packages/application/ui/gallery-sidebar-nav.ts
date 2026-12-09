@@ -3,30 +3,49 @@ import type { SidebarNavSection } from '@repo/design-system/ui/sidebar-nav-optio
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
 
-/** The gallery's ice-cream workspace: what both hosts' SidebarNav samples show. */
-export const sidebarNavWorkspace = { name: 'Creamery Ops', detail: 'Production workspace' };
+/** The gallery's ice-cream workspaces: the switcher moves between them on both hosts. */
+export const sidebarNavWorkspaces = [
+  { name: 'Creamery Ops', detail: 'Production workspace' },
+  { name: 'Gelato Lab', detail: 'Test kitchen' },
+] as const;
 
 export const sidebarNavSampleMessage = UiSchema.TaggedEnum({
   Went: { key: Schema.String },
   AddedTask: {},
   Added: { key: Schema.String },
+  SwitchedWorkspace: {},
 });
 export const sidebarNavSampleSpec = {
   name: 'GallerySidebarNav',
-  model: Schema.Struct({ active: Schema.String, tasks: Schema.Number, note: Schema.String }),
+  model: Schema.Struct({
+    active: Schema.String,
+    tasks: Schema.Number,
+    suppliers: Schema.Number,
+    workspace: Schema.Number,
+  }),
   message: sidebarNavSampleMessage,
 } as const;
 type Model = typeof sidebarNavSampleSpec.model.Type;
 
 export const sidebarNavSampleState = {
-  init: (): Model => ({ active: 'tasks', tasks: 4, note: '' }),
+  init: (): Model => ({ active: 'tasks', tasks: 4, suppliers: 12, workspace: 0 }),
   update: ($: { readonly model: Model }, message: typeof sidebarNavSampleMessage.Type): Model =>
     sidebarNavSampleMessage.match(message, {
       Went: ({ key }) => ({ ...$.model, active: key }),
       AddedTask: () => ({ ...$.model, active: 'tasks', tasks: $.model.tasks + 1 }),
-      Added: ({ key }) => ({ ...$.model, note: `Add to ${key}` }),
+      // The quick-add answers with one more supplier, so a press shows on the row.
+      Added: ({ key }) =>
+        key === 'spaces' ? { ...$.model, suppliers: $.model.suppliers + 1 } : $.model,
+      SwitchedWorkspace: () => ({
+        ...$.model,
+        workspace: ($.model.workspace + 1) % sidebarNavWorkspaces.length,
+      }),
     }),
 };
+
+/** The workspace the sample's header names. */
+export const sidebarNavWorkspace = (model: Model) =>
+  sidebarNavWorkspaces[model.workspace] ?? sidebarNavWorkspaces[0];
 
 /** The sections the sample draws, with the live task count. */
 export const sidebarNavSections = (model: Model): ReadonlyArray<SidebarNavSection> => [
@@ -41,7 +60,13 @@ export const sidebarNavSections = (model: Model): ReadonlyArray<SidebarNavSectio
   {
     label: 'Objects',
     items: [
-      { key: 'spaces', label: 'Suppliers', icon: sidebarNavIcons.spaces, addLabel: 'Add supplier' },
+      {
+        key: 'spaces',
+        label: 'Suppliers',
+        icon: sidebarNavIcons.spaces,
+        count: model.suppliers,
+        addLabel: 'Add supplier',
+      },
       { key: 'analytics', label: 'Inventory', icon: sidebarNavIcons.analytics },
     ],
   },

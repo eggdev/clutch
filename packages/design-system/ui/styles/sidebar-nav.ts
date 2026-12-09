@@ -214,13 +214,6 @@ export const sidebarNav = stylex.create({
   /** An item and its quick-add control, side by side: two buttons, never one inside the other. */
   entry: { position: 'relative', display: 'flex', flexDirection: 'row', alignItems: 'center' },
   entryButton: { flexGrow: 1, minWidth: 0 },
-  add: {
-    position: 'absolute',
-    right: space[2],
-    zIndex: 11,
-    borderWidth: 0,
-    opacity: { default: 0, ':focus-visible': 1 },
-  },
 });
 
 /**

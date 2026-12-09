@@ -1,7 +1,11 @@
 import { expect, test } from 'bun:test';
 
-import { Effect } from 'effect';
+import { sidebarNavIcons } from '@repo/design-system/ui/sidebar-nav-icons';
+import { SidebarNav } from '@repo/design-system/ui/web/sidebar-nav';
+import { Effect, Schema } from 'effect';
 import type { Scope } from 'effect';
+import { UiSchema } from 'effect/ui';
+import { Html } from 'effect/ui/html';
 import { HtmlLocator, HtmlPlay } from 'effect/ui/html/testing';
 import { Locator, TestHost } from 'effect/ui/testing';
 
@@ -40,7 +44,50 @@ test('web sidebar nav sends its action and quick-add, and the parent answers wit
       expect(tasks()).toContain('4');
       yield* play.click(item('New task'));
       expect(tasks()).toContain('5');
+      // The quick-add answers with one more supplier on the row, and the switcher moves on.
+      const suppliers = () => Locator.textOf(play.root.get(Locator.attr('data-nav-key', 'spaces')));
+      expect(suppliers()).toContain('12');
       yield* play.click(item('Add supplier'));
-      expect(play.root.all(Locator.tag('kbd'))).toHaveLength(0);
+      expect(suppliers()).toContain('13');
+      yield* play.click(item('Creamery Ops, Production workspace'));
+      expect(play.root.text()).toContain('Gelato Lab');
+    }),
+  ));
+
+const Links = Html.component({
+  name: 'SidebarNavLinksTest',
+  model: Schema.Struct({ active: Schema.String }),
+  message: UiSchema.TaggedEnum({ Went: { key: Schema.String } }),
+}).make({
+  init: () => ({ active: 'home' }),
+  update: { Went: ($, { key }) => $.evolve({ active: key }) },
+  view: (h, model) =>
+    SidebarNav(h, {
+      workspace: { name: 'Creamery Ops' },
+      active: model.active,
+      onNavigate: (key) => ({ _tag: 'Went', key }) as const,
+      sections: [
+        {
+          label: 'Workspace',
+          items: [
+            { key: 'home', label: 'Home', icon: sidebarNavIcons.activity, href: '/home' },
+            { key: 'inbox', label: 'Inbox', icon: sidebarNavIcons.dashboard, href: '/inbox' },
+          ],
+        },
+      ],
+    }),
+});
+
+test('web sidebar nav draws a destination with an href as a link, and a header with no switcher', () =>
+  run(
+    Effect.gen(function* () {
+      const play = yield* HtmlPlay.make(Links, {});
+      const inbox = play.root.get(Locator.attr('data-nav-key', 'inbox'));
+      expect([inbox.tag, inbox.attrs?.['href']]).toEqual(['a', '/inbox']);
+      yield* play.click(Locator.attr('data-nav-key', 'inbox'));
+      expect(current(play.root.container)).toEqual(['inbox']);
+      // No onWorkspace, so the workspace header is no button.
+      expect(play.root.all(HtmlLocator.role('button', { name: 'Creamery Ops' }))).toHaveLength(0);
+      expect(play.root.text()).toContain('Creamery Ops');
     }),
   ));

@@ -34,6 +34,8 @@ export const sidebarNavSpec = {
     defaultActive: Schema.optional(Schema.String),
     workspace: Schema.String,
     detail: Schema.String,
+    /** The workspace header is a switcher only when the caller answers it. */
+    switchable: Schema.Boolean,
     query: Schema.optional(Schema.String),
     searchLabel: Schema.String,
     navLabel: Schema.String,
@@ -100,6 +102,7 @@ export function sidebarNavBindings<M>(options: SidebarNavOptions<M>) {
       defaultActive: options.defaultActive,
       workspace: options.workspace.name,
       detail: options.workspace.detail ?? '',
+      switchable: options.onWorkspace !== undefined,
       query: options.query,
       searchLabel: options.labels?.search ?? 'Quick search',
       navLabel: options.labels?.nav ?? 'Workspace navigation',

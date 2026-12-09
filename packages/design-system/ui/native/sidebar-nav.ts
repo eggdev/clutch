@@ -38,9 +38,12 @@ const Control = Native.component({ ...sidebarNavSpec, reads: nativeThemeReads })
       .prop('accessibilityLabel', h.props.navLabel)
       .style({ ...s.root.view, ...s.root.text })
       .children(
-        button(
-          h.props.detail ? `${h.props.workspace}, ${h.props.detail}` : h.props.workspace,
-          sidebarNavMessage.PressedWorkspace(),
+        (h.props.switchable
+          ? button(
+              h.props.detail ? `${h.props.workspace}, ${h.props.detail}` : h.props.workspace,
+              sidebarNavMessage.PressedWorkspace(),
+            )
+          : h.view.prop('accessibilityRole', 'header')
         )
           .style({ ...s.workspace.view, ...s.workspace.text })
           .children(
@@ -54,9 +57,10 @@ const Control = Native.component({ ...sidebarNavSpec, reads: nativeThemeReads })
                 Boolean(h.props.detail) &&
                   h.text.style(s.workspaceDetail.text).children(h.props.detail),
               ),
-            h.view
-              .style(s.glyph.view)
-              .children(glyph(sidebarNavIcons.chevrons, 12, 2, s.glyph.text.color)),
+            h.props.switchable &&
+              h.view
+                .style(s.glyph.view)
+                .children(glyph(sidebarNavIcons.chevrons, 12, 2, s.glyph.text.color)),
           ),
         h.view.style({ ...s.search.view, ...s.search.text }).children(
           h.view
@@ -96,11 +100,12 @@ const Control = Native.component({ ...sidebarNavSpec, reads: nativeThemeReads })
                       const current = item.key === active;
                       const itemStyle = current ? s.itemLabelActive : s.itemLabelIdle;
                       const glyphStyle = current ? s.itemGlyphActive : s.itemGlyphIdle;
-                      return button(item.label, sidebarNavMessage.Chose({ key: item.key }))
-                        .key(item.key)
+                      const entry = button(item.label, sidebarNavMessage.Chose({ key: item.key }))
+                        .prop('accessibilityRole', item.href === undefined ? 'button' : 'link')
                         .prop('accessibilityState', { selected: current })
                         .style({
                           ...s.item.view,
+                          ...s.entryButton.view,
                           ...(current ? { backgroundColor: activeBackground } : {}),
                         })
                         .children(
@@ -123,6 +128,14 @@ const Control = Native.component({ ...sidebarNavSpec, reads: nativeThemeReads })
                                   ...(current ? s.badgeActive.text : s.badgeIdle.text),
                                 })
                                 .children(new Intl.NumberFormat().format(item.count)),
+                        );
+                      // The quick-add sits beside the item, never inside its button, and shows on
+                      // the current item only, since a finger does not hover.
+                      return h.view
+                        .key(item.key)
+                        .style(s.entry.view)
+                        .children(
+                          entry,
                           item.addLabel !== undefined && current
                             ? button(item.addLabel, sidebarNavMessage.Added({ key: item.key }))
                                 .style({ ...s.plus.view, ...s.plusShown.view })

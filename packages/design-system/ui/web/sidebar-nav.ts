@@ -10,7 +10,11 @@ import {
 } from '@repo/design-system/ui/sidebar-nav-state';
 import { sidebarNav as s } from '@repo/design-system/ui/styles/sidebar-nav';
 import { Icon } from '@repo/design-system/ui/web/icon';
-import { sidebarNavMotion } from '@repo/design-system/ui/web/internal/sidebar-nav-motion.stylex';
+import { isPlainClick } from '@repo/design-system/ui/web/internal/plain-click';
+import {
+  sidebarNavAdd,
+  sidebarNavMotion,
+} from '@repo/design-system/ui/web/internal/sidebar-nav-motion.stylex';
 import { sidebarNavPill } from '@repo/design-system/ui/web/internal/sidebar-nav-pill';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
@@ -18,7 +22,16 @@ import { Html } from 'effect/ui/html';
 const Control = Html.component(sidebarNavSpec).make({
   ...sidebarNavState,
   view: (h, model) => {
-    const { workspace, detail, className, sections, searchLabel, navLabel, actionLabel } = h.props;
+    const {
+      workspace,
+      detail,
+      switchable,
+      className,
+      sections,
+      searchLabel,
+      navLabel,
+      actionLabel,
+    } = h.props;
     const { hovered } = model;
     const { active, query } = sidebarNavCurrent(h.props, model);
     const glyph = (icon: ReadonlyArray<IconShape>, size: number, strokeWidth: number) =>
@@ -27,9 +40,15 @@ const Control = Html.component(sidebarNavSpec).make({
       .attr('aria-label', navLabel)
       .class(stylex.props(s.root).className, className)
       .children(
-        h.button
-          .attrs({ type: 'button' })
-          .on('click', sidebarNavMessage.PressedWorkspace())
+        (switchable
+          ? h.button
+              .attrs({
+                type: 'button',
+                'aria-label': detail ? `${workspace}, ${detail}` : workspace,
+              })
+              .on('click', sidebarNavMessage.PressedWorkspace())
+          : h.div
+        )
           .class(stylex.props(s.workspace).className)
           .children(
             h.span.class(stylex.props(s.avatar).className).children(workspace.charAt(0)),
@@ -39,9 +58,10 @@ const Control = Html.component(sidebarNavSpec).make({
                 h.span.class(stylex.props(s.workspaceName).className).children(workspace),
                 detail && h.span.class(stylex.props(s.workspaceDetail).className).children(detail),
               ),
-            h.span
-              .class(stylex.props(s.glyph).className)
-              .children(glyph(sidebarNavIcons.chevrons, 12, 2)),
+            switchable &&
+              h.span
+                .class(stylex.props(s.glyph).className)
+                .children(glyph(sidebarNavIcons.chevrons, 12, 2)),
           ),
         h.label.class(stylex.props(s.search).className).children(
           h.span
@@ -81,17 +101,32 @@ const Control = Html.component(sidebarNavSpec).make({
                   h.div.class(stylex.props(s.items).className).children(
                     section.items.map((item) => {
                       const current = item.key === active;
-                      const button = h.button
+                      const chose = sidebarNavMessage.Chose({ key: item.key });
+                      // With an href the item is a link: a plain click stays in place, and a
+                      // modified or middle click is the browser's, so it opens a new tab.
+                      const target =
+                        item.href === undefined
+                          ? h.button.attrs({ type: 'button' }).on('click', chose)
+                          : h.a
+                              .attr('href', item.href)
+                              .on('click', (click) => (isPlainClick(click) ? chose : undefined), {
+                                preventDefault: true,
+                              });
+                      const button = target
                         .attrs({
-                          type: 'button',
                           'data-nav-key': item.key,
                           'aria-current': current ? 'page' : undefined,
                         })
                         .on('pointerenter', sidebarNavMessage.Hovered({ key: item.key }))
                         .on('focus', sidebarNavMessage.Hovered({ key: item.key }))
                         .on('blur', sidebarNavMessage.Hovered({ key: null }))
-                        .on('click', sidebarNavMessage.Chose({ key: item.key }))
-                        .class(stylex.props(s.item, s.entryButton).className)
+                        .class(
+                          stylex.props(
+                            s.item,
+                            s.entryButton,
+                            item.addLabel !== undefined && sidebarNavAdd.room,
+                          ).className,
+                        )
                         .children(
                           h.span
                             .class(
@@ -136,8 +171,11 @@ const Control = Html.component(sidebarNavSpec).make({
                                 .class(
                                   stylex.props(
                                     s.plus,
-                                    s.add,
-                                    (current || hovered === item.key) && s.plusShown,
+                                    sidebarNavAdd.add,
+                                    (current || hovered === item.key) && [
+                                      s.plusShown,
+                                      sidebarNavAdd.shown,
+                                    ],
                                   ).className,
                                 )
                                 .children(glyph(sidebarNavIcons.plus, 10, 2.5)),

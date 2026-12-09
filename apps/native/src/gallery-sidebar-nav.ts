@@ -18,7 +18,8 @@ export const SidebarNavSample = Native.component({
   view: (h, model) =>
     SidebarNav(h, {
       key: 'gallery-sidebar-nav',
-      workspace: sidebarNavWorkspace,
+      workspace: sidebarNavWorkspace(model),
+      onWorkspace: () => Message.SwitchedWorkspace(),
       sections: sidebarNavSections(model),
       active: model.active,
       onNavigate: (key) => Message.Went({ key }),

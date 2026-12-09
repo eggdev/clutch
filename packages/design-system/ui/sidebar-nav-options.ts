@@ -10,6 +10,8 @@ export type SidebarNavEntry = {
   readonly count?: number | undefined;
   /** The spoken name of a quick-add control, shown while the item is hovered or current; a press sends `onAdd(key)`. */
   readonly addLabel?: string | undefined;
+  /** Where the destination lives. The item draws as a link a user can open in a new tab; a plain click still sends `onNavigate`. */
+  readonly href?: string | undefined;
 };
 
 /** A titled group of destinations. */
@@ -32,7 +34,7 @@ export type SidebarNavOptions<M> = {
   readonly defaultActive?: string | undefined;
   readonly onNavigate?: ((key: string) => M | undefined) | undefined;
   readonly onAdd?: ((key: string) => M | undefined) | undefined;
-  /** The workspace the switcher names; a press on it sends `onWorkspace`. */
+  /** The workspace the header names. With `onWorkspace` it is a switcher, and a press sends it; without, it is a plain heading. */
   readonly workspace: { readonly name: string; readonly detail?: string | undefined };
   readonly onWorkspace?: (() => M | undefined) | undefined;
   /** The search text. Controlled; leave it out to keep it inside. */
