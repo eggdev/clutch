@@ -1,8 +1,15 @@
-import { Schema, Stream } from 'effect';
-import { Component, Subscription, UiSchema } from 'effect/ui';
+import { withLabels } from '@repo/design-system/ui/block-labels';
+import { blockMagicLinkLabels } from '@repo/design-system/ui/block-magic-link-options';
+import type {
+  BlockMagicLinkLabels,
+  BlockMagicLinkOptions,
+} from '@repo/design-system/ui/block-magic-link-options';
+import { ClipboardWriter, DeviceClipboard } from '@repo/design-system/ui/copy-state';
+import { Effect, Schema, Stream } from 'effect';
+import { Command, Component, Subscription, UiSchema } from 'effect/ui';
 
-export const RESEND_SECONDS = 30;
-export const MAGIC_LINK_SUBJECT = 'Your Fernhill sign-in link';
+/** How long "Copied" stays on the copy button. */
+const COPIED_MS = 1800;
 
 const KNOWN_DOMAINS = [
   'gmail.com',
@@ -50,15 +57,15 @@ function editDistance(a: string, b: string): number {
 }
 
 /** What is wrong with an address, or `null` when it can be used. */
-export function emailProblem(value: string): string | null {
+export function emailProblem(
+  value: string,
+  labels: Pick<BlockMagicLinkLabels, 'emailRequired' | 'emailInvalid'> = blockMagicLinkLabels,
+): string | null {
   const text = value.trim();
   if (text === '') {
-    return 'Enter your work email.';
+    return labels.emailRequired;
   }
-  if (!EMAIL_RE.test(text)) {
-    return 'Add the @ and the domain, such as name@clinic.org.';
-  }
-  return null;
+  return EMAIL_RE.test(text) ? null : labels.emailInvalid;
 }
 
 /** A corrected address when the domain is a near miss of a common one, else `null`. */
@@ -90,137 +97,192 @@ export const BlockMagicLinkMessage = UiSchema.TaggedEnum({
   AcceptedSuggestion: {},
   ResentLink: {},
   ChangedEmail: {},
-  CopiedSubject: {},
-  Ticked: {},
+  CopyPressed: {},
+  OpenedMail: {},
+  Copied: { ok: Schema.Boolean },
+  CopyReset: { generation: Schema.Number },
   UsedWorkAccount: {},
   UsedSso: {},
-  Restarted: {},
 });
 
 const Message = BlockMagicLinkMessage;
 
+const blockMagicLinkEvents = UiSchema.TaggedEnum({
+  Submit: { email: Schema.String },
+  Resend: { email: Schema.String },
+  ChangeEmail: {},
+  WorkAccount: {},
+  Sso: {},
+  CopySubject: {},
+  OpenMail: {},
+});
+const Events = blockMagicLinkEvents;
+
 export const blockMagicLinkSpec = {
   name: 'BlockMagicLink',
-  props: Schema.Struct({ className: Schema.optional(Schema.String) }),
+  props: Schema.Struct({
+    className: Schema.optional(Schema.String),
+    sentTo: Schema.optional(Schema.String),
+    subject: Schema.String,
+    termsHref: Schema.String,
+    privacyHref: Schema.String,
+    resendInSeconds: Schema.Number,
+    error: Schema.String,
+    notice: Schema.String,
+    pending: Schema.String,
+    done: Schema.Boolean,
+    labels: Schema.Record(Schema.String, Schema.String),
+    writeText: Schema.optional(ClipboardWriter),
+  }),
   model: Schema.Struct({
     email: Schema.String,
+    /** A problem found on the device, before asking the server. */
     error: Schema.NullOr(Schema.String),
     suggestion: Schema.NullOr(Schema.String),
     suggestionFor: Schema.NullOr(Schema.String),
-    sent: Schema.Boolean,
-    cooldown: Schema.Number,
-    notice: Schema.NullOr(Schema.String),
-    copyLeft: Schema.Number,
-    copySeq: Schema.Number,
-    done: Schema.NullOr(Schema.String),
+    copied: Schema.Literals(['idle', 'copied', 'failed']),
+    copyGeneration: Schema.Number,
     focusSeq: Schema.Number,
   }),
   message: Message,
+  events: blockMagicLinkEvents,
 } as const;
+
+type Props = typeof blockMagicLinkSpec.props.Type;
+export type BlockMagicLinkModel = typeof blockMagicLinkSpec.model.Type;
+type Update = Component.Update<
+  BlockMagicLinkModel,
+  typeof Message.Type,
+  typeof blockMagicLinkEvents.Type,
+  Props
+>;
 
 const definition = Component.define(blockMagicLinkSpec);
 
-const blockMagicLinkStateRaw = {
-  init: () => ({
+/** The labels a view reads, typed again from the props' record. */
+export const magicLinkLabels = (props: Props): BlockMagicLinkLabels =>
+  withLabels(blockMagicLinkLabels, props.labels);
+
+const copySubject = Command.make(
+  'BlockMagicLinkCopy',
+  { args: { value: Schema.String, writeText: Schema.optional(ClipboardWriter) } },
+  ({ value, writeText }) =>
+    DeviceClipboard.pipe(
+      Effect.flatMap((platform) => Effect.tryPromise(() => (writeText ?? platform)(value))),
+      Effect.match({
+        onFailure: () => Message.Copied({ ok: false }),
+        onSuccess: () => Message.Copied({ ok: true }),
+      }),
+    ),
+);
+
+const busy = (props: Props) => props.pending !== '';
+
+const update = definition.update({
+  Edited: ($, { value }) =>
+    $.evolve({ email: value, error: null, suggestion: null, suggestionFor: null }),
+  Submitted: ($) => {
+    const problem = emailProblem($.model.email, magicLinkLabels($.props));
+    if (problem !== null) {
+      return $.evolve({ error: problem, suggestion: null });
+    }
+    const email = $.model.email.trim();
+    const fix = suggestEmail(email);
+    if (fix !== null && $.model.suggestionFor !== email) {
+      return $.evolve({ suggestion: fix, suggestionFor: email, error: null });
+    }
+    return busy($.props)
+      ? $.model
+      : $.evolve({ email, suggestion: null, error: null, focusSeq: $.model.focusSeq + 1 }).emit(
+          Events.Submit({ email }),
+        );
+  },
+  AcceptedSuggestion: ($) =>
+    $.model.suggestion === null
+      ? $.model
+      : $.evolve({
+          email: $.model.suggestion,
+          suggestion: null,
+          suggestionFor: null,
+          error: null,
+        }),
+  ResentLink: ($) =>
+    $.props.resendInSeconds > 0 || busy($.props)
+      ? $.model
+      : $.emit(Events.Resend({ email: $.props.sentTo ?? $.model.email })),
+  ChangedEmail: ($) =>
+    $.evolve({ copied: 'idle', focusSeq: $.model.focusSeq + 1 }).emit(Events.ChangeEmail()),
+  CopyPressed: ($) =>
+    $.run(copySubject.make({ value: $.props.subject, writeText: $.props.writeText })),
+  Copied: ($, { ok }) =>
+    $.evolve({
+      copied: ok ? 'copied' : 'failed',
+      copyGeneration: $.model.copyGeneration + 1,
+    }).emit(Events.CopySubject()),
+  CopyReset: ($, { generation }) =>
+    generation === $.model.copyGeneration ? $.evolve({ copied: 'idle' }) : $.model,
+  OpenedMail: ($) => $.emit(Events.OpenMail()),
+  UsedWorkAccount: ($) => (busy($.props) ? $.model : $.emit(Events.WorkAccount())),
+  UsedSso: ($) => (busy($.props) ? $.model : $.emit(Events.Sso())),
+});
+
+export const blockMagicLinkState = {
+  init: definition.init((): BlockMagicLinkModel => ({
     email: '',
     error: null,
     suggestion: null,
     suggestionFor: null,
-    sent: false,
-    cooldown: 0,
-    notice: null,
-    copyLeft: 0,
-    copySeq: 0,
-    done: null,
+    copied: 'idle',
+    copyGeneration: 0,
     focusSeq: 0,
-  }),
-  update: definition.update({
-    Edited: ($, { value }) =>
-      $.evolve({ email: value, error: null, suggestion: null, suggestionFor: null }),
-    Submitted: ($) => {
-      const problem = emailProblem($.model.email);
-      if (problem !== null) {
-        return $.evolve({ error: problem, suggestion: null });
-      }
-      const email = $.model.email.trim();
-      const fix = suggestEmail(email);
-      if (fix !== null && $.model.suggestionFor !== email) {
-        return $.evolve({ suggestion: fix, suggestionFor: email, error: null });
-      }
-      return $.evolve({
-        email,
-        sent: true,
-        cooldown: RESEND_SECONDS,
-        notice: null,
-        suggestion: null,
-        error: null,
-        focusSeq: $.model.focusSeq + 1,
-      });
-    },
-    AcceptedSuggestion: ($) =>
-      $.model.suggestion === null
-        ? $.model
-        : $.evolve({
-            email: $.model.suggestion,
-            suggestion: null,
-            suggestionFor: null,
-            error: null,
-          }),
-    ResentLink: ($) =>
-      $.model.cooldown > 0
-        ? $.model
-        : $.evolve({
-            cooldown: RESEND_SECONDS,
-            notice: `We sent the link to ${$.model.email} again.`,
-          }),
-    ChangedEmail: ($) =>
-      $.evolve({
-        sent: false,
-        notice: null,
-        cooldown: 0,
-        copyLeft: 0,
-        focusSeq: $.model.focusSeq + 1,
-      }),
-    CopiedSubject: ($) => $.evolve({ copyLeft: 2, copySeq: $.model.copySeq + 1 }),
-    Ticked: ($) =>
-      $.evolve({
-        cooldown: Math.max(0, $.model.cooldown - 1),
-        copyLeft: Math.max(0, $.model.copyLeft - 1),
-      }),
-    UsedWorkAccount: ($) => $.evolve({ done: 'your work account', focusSeq: $.model.focusSeq + 1 }),
-    UsedSso: ($) => $.evolve({ done: 'single sign-on', focusSeq: $.model.focusSeq + 1 }),
-    Restarted: ($) =>
-      $.evolve({
-        done: null,
-        sent: false,
-        email: '',
-        error: null,
-        suggestion: null,
-        suggestionFor: null,
-        notice: null,
-        cooldown: 0,
-        copyLeft: 0,
-      }),
-  }),
+  })),
+  update: ($: Update, message: typeof Message.Type) => update($, message),
+  /** "Copied" goes back a moment later; a newer copy restarts the wait. */
   subscriptions: definition.subscriptions(({ model }) => [
-    (model.cooldown > 0 || model.copyLeft > 0) &&
-      Subscription.make('block-magic-link-timer', 'tick', () =>
-        Stream.tick('1000 millis').pipe(Stream.as(Message.Ticked())),
+    model.copied !== 'idle' &&
+      Subscription.make('block-magic-link-copy-reset', model.copyGeneration, (generation) =>
+        Stream.fromEffect(Effect.sleep(COPIED_MS)).pipe(
+          Stream.as(Message.CopyReset({ generation })),
+        ),
       ),
   ]),
 };
 
-export type BlockMagicLinkModel = typeof blockMagicLinkSpec.model.Type;
+/** What `BlockMagicLink(h, options)` hands the component as props. */
+export const blockMagicLinkProps = <M>(
+  options: BlockMagicLinkOptions<M>,
+  writeText = options.writeText,
+): Props => ({
+  ...(options.className === undefined ? {} : { className: options.className }),
+  ...(options.sentTo === undefined ? {} : { sentTo: options.sentTo }),
+  subject: options.subject ?? '',
+  termsHref: options.legal?.termsHref ?? '',
+  privacyHref: options.legal?.privacyHref ?? '',
+  resendInSeconds: options.resendInSeconds ?? 0,
+  error: options.error ?? '',
+  notice: options.notice ?? '',
+  pending: options.pending ?? '',
+  done: options.done === true,
+  labels: withLabels(blockMagicLinkLabels, options.labels),
+  ...(writeText === undefined ? {} : { writeText }),
+});
 
-type BlockMagicLinkStateUpdate = Component.Update<
-  typeof blockMagicLinkSpec.model.Type,
-  typeof blockMagicLinkSpec.message.Type,
-  never,
-  typeof blockMagicLinkSpec.props.Type
->;
+/** The options' callbacks, bound to the component's events. */
+export const blockMagicLinkEmit = <M>(options: BlockMagicLinkOptions<M>) => ({
+  Submit: ({ email }: { readonly email: string }) => options.onSubmit?.(email),
+  Resend: ({ email }: { readonly email: string }) => options.onResend?.(email),
+  ChangeEmail: () => options.onChangeEmail?.(),
+  WorkAccount: () => options.onWorkAccount?.(),
+  Sso: () => options.onSso?.(),
+  CopySubject: () => options.onCopySubject?.(),
+  OpenMail: () => options.onOpenMail?.(),
+});
 
-export const blockMagicLinkState = {
-  ...blockMagicLinkStateRaw,
-  update: ($: BlockMagicLinkStateUpdate, message: typeof blockMagicLinkSpec.message.Type) =>
-    blockMagicLinkStateRaw.update($, message),
-};
+/** The copy button's word, and the device check on the address. The server's refusal is its own alert. */
+export function magicLinkView(model: BlockMagicLinkModel, l: BlockMagicLinkLabels) {
+  let copyWord = l.copySubject;
+  if (model.copied !== 'idle') {
+    copyWord = model.copied === 'copied' ? l.copied : l.copyFailed;
+  }
+  return { copyWord, error: model.error };
+}

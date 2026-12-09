@@ -21,27 +21,3 @@ export const magicLinkFocusTitle = Mount.make(
       }
     }).pipe(Effect.as(Component.noop)),
 );
-
-/** Copies `text` to the clipboard whenever `seq` advances after the initial render. */
-export const magicLinkCopyText = Mount.make(
-  'BlockMagicLinkCopyText',
-  { args: { seq: Schema.Number, text: Schema.String } },
-  (node, args) =>
-    Effect.sync(() => {
-      if (!(node instanceof HTMLElement)) {
-        return;
-      }
-      const seen = node.dataset['copySeq'];
-      node.dataset['copySeq'] = String(args.seq);
-      if (seen === undefined || Number(seen) === args.seq) {
-        return;
-      }
-      void (async () => {
-        try {
-          await navigator.clipboard?.writeText(args.text);
-        } catch {
-          // ignore clipboard errors in headless environments
-        }
-      })();
-    }).pipe(Effect.as(Component.noop)),
-);
