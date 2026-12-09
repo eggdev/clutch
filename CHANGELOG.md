@@ -1,5 +1,23 @@
 # Changelog
 
+## 2.25.2 (2026-12-09)
+
+### Fixes and maintenance
+
+- fix(issues): overflow full phase ranges to CL-9000, read 4-digit ids in the flake hunt, and quarantine one flaky workflow generator test (CL-9000)
+
+## 2.25.1 (2026-12-09)
+
+### Fixes and maintenance
+
+- docs(design): name Select over IxDropdown and Sheet over IxDrawer
+
+## 2.25.0 (2026-12-09)
+
+### Features
+
+- feat(design-system): SidebarItem links, Slider track and Skeleton sizes
+
 ## 2.24.2 (2026-12-09)
 
 ### Fixes and maintenance

@@ -1,3 +1,4 @@
+import { notesHref } from '@features/notes/gate';
 import {
   ChangeMembership,
   spaceRowDefinition,
@@ -40,6 +41,7 @@ export const SpaceRow = Html.component(spaceRowDefinition)
             label: name,
             active: h.props.current,
             className: 'min-w-0 flex-1',
+            href: notesHref(h.props.id),
             onPress: SpaceRowMessage.ClickedOpen(),
           }),
           member
