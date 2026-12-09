@@ -1,3 +1,4 @@
+import { weight } from '@repo/design-system/ui/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
 
 const motion = '@media (prefers-reduced-motion: reduce)';
@@ -33,7 +34,7 @@ export const blockSemanticZoomWeb = stylex.create({
     height: 'calc(var(--spacing) * 7)',
     paddingInline: 'calc(var(--spacing) * 2)',
     fontSize: 'calc(var(--spacing) * 3.5)',
-    fontWeight: '500',
+    fontWeight: weight.medium,
     borderWidth: 0,
     backgroundColor: 'transparent',
     color: 'var(--fg-muted)',
@@ -48,7 +49,7 @@ export const blockSemanticZoomWeb = stylex.create({
     paddingBlock: 'calc(var(--spacing) * 3)',
     gridTemplateColumns: {
       default: 'minmax(0, 1fr)',
-      '@container (min-width: 48rem)': 'minmax(0, 1fr) 15rem',
+      '@container (min-width: 48rem)': 'minmax(0, 1fr) calc(var(--spacing) * 60)',
     },
   },
   mapCol: {
@@ -80,8 +81,8 @@ export const blockSemanticZoomWeb = stylex.create({
     display: 'flex',
     alignItems: 'center',
     gap: 'calc(var(--spacing) * 1)',
-    borderRadius: '9999px',
-    borderWidth: '1px',
+    borderRadius: 'calc(var(--spacing) * 2499.75)',
+    borderWidth: 'calc(var(--spacing) * 0.25)',
     borderStyle: 'solid',
     borderColor: 'var(--line)',
     backgroundColor: 'var(--surface-raised)',
@@ -92,7 +93,7 @@ export const blockSemanticZoomWeb = stylex.create({
     width: 'calc(var(--spacing) * 7)',
     height: 'calc(var(--spacing) * 7)',
     padding: 0,
-    borderRadius: '9999px',
+    borderRadius: 'calc(var(--spacing) * 2499.75)',
     borderWidth: 0,
     backgroundColor: 'transparent',
     color: 'var(--fg)',
@@ -116,7 +117,7 @@ export const blockSemanticZoomWeb = stylex.create({
   panelTitle: {
     margin: 0,
     fontSize: 'calc(var(--spacing) * 4)',
-    fontWeight: '600',
+    fontWeight: weight.semibold,
     color: 'var(--fg)',
   },
   panelLevel: {
@@ -147,7 +148,7 @@ export const blockSemanticZoomWeb = stylex.create({
   statDef: {
     margin: 0,
     fontSize: 'calc(var(--spacing) * 3.5)',
-    fontWeight: '600',
+    fontWeight: weight.semibold,
     color: 'var(--fg)',
   },
   progressWrap: {
@@ -165,14 +166,14 @@ export const blockSemanticZoomWeb = stylex.create({
   progressTrack: {
     height: 'calc(var(--spacing) * 1.5)',
     overflow: 'hidden',
-    borderRadius: '9999px',
+    borderRadius: 'calc(var(--spacing) * 2499.75)',
     backgroundColor: 'var(--press)',
   },
   progressFill: {
     height: '100%',
-    borderRadius: '9999px',
+    borderRadius: 'calc(var(--spacing) * 2499.75)',
     transitionProperty: { default: 'width', [motion]: 'none' },
-    transitionDuration: '300ms',
+    transitionDuration: 'var(--speed-quick)',
   },
   peopleWrap: {
     display: 'flex',
@@ -193,10 +194,10 @@ export const blockSemanticZoomWeb = stylex.create({
     height: 'calc(var(--spacing) * 7)',
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: '9999px',
+    borderRadius: 'calc(var(--spacing) * 2499.75)',
     backgroundColor: 'var(--press)',
     fontSize: 'calc(var(--spacing) * 3)',
-    fontWeight: '500',
+    fontWeight: weight.medium,
     color: 'var(--fg)',
   },
 });
