@@ -29,7 +29,7 @@ const Control = Native.component({ ...commandSearchSpec, reads: nativeThemeReads
         h.view.style(s.row.view).children(
           Icon(h, { icon: commandSearchGlyph, size: 14, color: s.glyph.text.color }),
           h.input
-            .prop('placeholder', placeholder)
+            .prop('placeholder', placeholder || undefined)
             .prop('placeholderTextColor', s.input.placeholderTextColor)
             .prop('accessibilityLabel', label)
             .prop('autoCorrect', false)

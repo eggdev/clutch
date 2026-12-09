@@ -4,5 +4,6 @@ export const commandSearchMeta = {
   component: 'CommandSearch',
   whenNotToUse: [],
   aliases: ['search palette'],
-  example: "CommandSearch(h, { key: 'default' })",
+  example:
+    "CommandSearch(h, { key: 'suppliers', label: 'Search suppliers', suggestions: model.suppliers, onSelect: (name) => Message.OpenedSupplier({ name }) })",
 } satisfies ComponentMeta;

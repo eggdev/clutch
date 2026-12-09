@@ -55,7 +55,7 @@ export function commandSearchBindings<M>(options: CommandSearchOptions<M>) {
     props: {
       suggestions: options.suggestions,
       label: options.label,
-      placeholder: options.placeholder ?? options.label,
+      placeholder: options.placeholder ?? '',
       className: options.className,
       clearLabel: options.labels?.clear ?? 'Clear search',
       noResults: options.labels?.noResults ?? 'No results found',

@@ -14,6 +14,8 @@ export function Textarea<M>(h: Html.H<M>, options: TextareaOptions = {}) {
     .attrs({
       spellcheck: mono ? 'false' : undefined,
       autocapitalize: mono ? 'off' : undefined,
+      // Safari corrects words as the user types unless told not to.
+      autocorrect: mono ? 'off' : undefined,
     })
     .disabled(options.disabled === true);
 }

@@ -10,5 +10,6 @@ export const typographyMeta = {
     },
   ],
   aliases: ['page title', 'prose'],
+  replaces: ['h1'],
   example: "Typography.H1(h).children('Settings')",
 } satisfies ComponentMeta;

@@ -62,7 +62,7 @@ const RadioCardsGallery = Native.component({
         key: 'payment',
         defaultValue: 'card',
         variant: 'card',
-        attrs: { 'aria-label': 'Payment method' },
+        label: 'Payment method',
         view: (g) =>
           g
             .root()

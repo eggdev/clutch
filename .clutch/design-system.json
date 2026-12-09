@@ -5073,8 +5073,8 @@
     "packages/design-system/ui/heading": [
       {
         "component": "Heading",
-        "instead": ["Heading, or H1 for the page title"],
-        "replaces": ["h1", "h2", "h3", "h4"]
+        "instead": ["H1 for the page title, Heading below it"],
+        "replaces": ["h2", "h3", "h4"]
       }
     ],
     "packages/design-system/ui/hover-card": [{ "component": "HoverCard", "instead": [] }],
@@ -5189,7 +5189,11 @@
     "packages/design-system/ui/toggle-group": [{ "component": "ToggleGroup", "instead": [] }],
     "packages/design-system/ui/tooltip": [{ "component": "Tooltip", "instead": [] }],
     "packages/design-system/ui/typography": [
-      { "component": "H1", "instead": ["H1 for the page title, Heading below it"] }
+      {
+        "component": "H1",
+        "instead": ["H1 for the page title, Heading below it"],
+        "replaces": ["h1"]
+      }
     ]
   }
 }
