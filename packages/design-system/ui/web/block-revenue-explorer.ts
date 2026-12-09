@@ -48,6 +48,22 @@ const CORAL = SERIES_FILL.lost;
 const subtitleOf = (h: Html.H<typeof Message.Type>, text: string) =>
   text === '' ? '' : h.p.class(css(blockChrome.subtitle)).children(text);
 
+/** The range picker; Custom names a window the brush made, so picking it changes nothing. */
+const rangePicker = (
+  h: Html.H<typeof Message.Type>,
+  label: string,
+  options: ReturnType<typeof blockRevenueExplorerView>['rangeOptions'],
+  value: string,
+) =>
+  BlockRangePicker(h, {
+    key: 'revenue-explorer-range',
+    label,
+    options,
+    value,
+    onChange: (picked) =>
+      picked === 'custom' ? Message.Ignored() : Message.PickedRange({ months: Number(picked) }),
+  });
+
 const Control = Html.component(blockRevenueExplorerSpec).make({
   ...blockRevenueExplorerState,
   view: (h, model) => {
@@ -72,23 +88,19 @@ const Control = Html.component(blockRevenueExplorerSpec).make({
     const activeRow = model.hoverIndex >= 0 ? rows[model.hoverIndex] : undefined;
     const badge = (value: number, good: 'up' | 'down') => deltaBadge(h, value, good, fmtPct(value));
 
-    const header = h.div.class(css(blockChrome.header)).children(
-      h.div
-        .class(css(blockChrome.headerLead))
-        .children(
-          h.h2.attr('id', titleId).class(css(blockChrome.title)).children(p.title),
-          subtitleOf(h, v.windowText),
-        ),
-      BlockRangePicker(h, {
-        key: 'revenue-explorer-range',
-        label: words.range,
-        options: v.rangeOptions,
-        value: activeRange,
-        onChange: (value) =>
-          value === 'custom' ? Message.Ignored() : Message.PickedRange({ months: Number(value) }),
-      }),
-    );
-    if (p.status !== 'ready' || v.isEmpty) {
+    const { ready } = v;
+    const header = h.div
+      .class(css(blockChrome.header))
+      .children(
+        h.div
+          .class(css(blockChrome.headerLead))
+          .children(
+            h.h2.attr('id', titleId).class(css(blockChrome.title)).children(p.title),
+            subtitleOf(h, v.windowText),
+          ),
+        ready && rangePicker(h, words.range, v.rangeOptions, activeRange),
+      );
+    if (!ready) {
       return h.section
         .class(css(blockChrome.card), p.className)
         .attr('aria-labelledby', titleId)
@@ -99,7 +111,7 @@ const Control = Html.component(blockRevenueExplorerSpec).make({
             status: p.status,
             errorMessage: p.errorMessage,
             retry: p.canRetry ? Message.Retried() : undefined,
-            empty: p.empty,
+            empty: v.empty,
             isEmpty: v.isEmpty,
             labels: words,
             rows: 6,

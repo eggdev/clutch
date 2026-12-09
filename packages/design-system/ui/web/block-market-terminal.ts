@@ -48,6 +48,7 @@ const Control = Html.component(blockMarketTerminalSpec).make({
     const {
       book,
       days,
+      win,
       price,
       change,
       pct,
@@ -129,7 +130,7 @@ const Control = Html.component(blockMarketTerminalSpec).make({
 
     return h.section
       .attr('aria-labelledby', titleId)
-      .class(css(blockChrome.card), p.className)
+      .class(css(blockChrome.card, web.container), p.className)
       .children(
         h.header.class(css(web.headerRow)).children(
           h.div.class(css(web.headerLead)).children(
@@ -199,7 +200,7 @@ const Control = Html.component(blockMarketTerminalSpec).make({
                 Button(h, {
                   variant: 'ghost',
                   size: 'icon',
-                  disabled: model.win <= MARKET_MIN_WINDOW,
+                  disabled: win <= MARKET_MIN_WINDOW,
                   onPress: Message.Zoomed({ factor: 0.7, anchor: 0.5 }),
                 })
                   .key('zoom-in')
@@ -208,7 +209,7 @@ const Control = Html.component(blockMarketTerminalSpec).make({
                 Button(h, {
                   variant: 'ghost',
                   size: 'icon',
-                  disabled: model.win >= days,
+                  disabled: win >= days,
                   onPress: Message.Zoomed({ factor: 1 / 0.7, anchor: 0.5 }),
                 })
                   .key('zoom-out')

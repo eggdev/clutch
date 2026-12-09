@@ -122,6 +122,15 @@ const bookOf = (props: Props, symbol: string): Instrument | undefined =>
 /** The latest trade: today's candle's close. */
 const priceOf = (b: Instrument | undefined) => b?.candles.at(-1)?.close ?? b?.previousClose ?? 0;
 const daysOf = (props: Props, symbol: string) => bookOf(props, symbol)?.candles.length ?? 0;
+/** The days the chart opens on until the person picks a range. */
+const OPENING_WINDOW = 65;
+/**
+ * The days in view, read from the listings each time: 0 in the model means the
+ * person has not picked a range, so listings that arrive after a loading mount
+ * still open on three months.
+ */
+const winOf = (props: Props, model: { readonly symbol: string; readonly win: number }) =>
+  Math.min(model.win > 0 ? model.win : OPENING_WINDOW, daysOf(props, model.symbol));
 
 const NO_BOOK: Instrument = {
   id: '',
@@ -168,7 +177,7 @@ const definition = Component.define(blockMarketTerminalSpec);
 const blockMarketTerminalStateRaw = {
   init: definition.init(($) => ({
     symbol: bookOf($.props, $.props.defaultSymbol)?.id ?? '',
-    win: Math.min(65, daysOf($.props, $.props.defaultSymbol)),
+    win: 0,
     off: 0,
     ma10: true,
     ma40: true,
@@ -186,7 +195,6 @@ const blockMarketTerminalStateRaw = {
       $.evolve({
         symbol,
         hover: -1,
-        win: Math.min($.model.win, daysOf($.props, symbol)),
         off: 0,
         limit:
           $.model.kind === 'limit' ? priceOf(bookOf($.props, symbol)).toFixed(2) : $.model.limit,
@@ -195,19 +203,21 @@ const blockMarketTerminalStateRaw = {
       $.evolve({ win: Math.min(win, daysOf($.props, $.model.symbol)), off: 0, hover: -1 }),
     Zoomed: ($, { factor, anchor }) => {
       const days = daysOf($.props, $.model.symbol);
-      const win = clamp(Math.round($.model.win * factor), MARKET_MIN_WINDOW, days);
-      if (win === $.model.win) {
+      const was = winOf($.props, $.model);
+      const win = clamp(Math.round(was * factor), MARKET_MIN_WINDOW, days);
+      if (win === was) {
         return $.model;
       }
-      const start = days - $.model.off - $.model.win;
-      const pivot = start + anchor * $.model.win;
+      const start = days - $.model.off - was;
+      const pivot = start + anchor * was;
       const nextStart = clamp(Math.round(pivot - anchor * win), 0, days - win);
       return $.evolve({ win, off: days - (nextStart + win), hover: -1 });
     },
     Panned: ($, { by }) => {
       const days = daysOf($.props, $.model.symbol);
-      const start = clamp(days - $.model.off - $.model.win + by, 0, days - $.model.win);
-      return $.evolve({ off: days - (start + $.model.win), hover: -1 });
+      const win = winOf($.props, $.model);
+      const start = clamp(days - $.model.off - win + by, 0, days - win);
+      return $.evolve({ off: days - (start + win), hover: -1 });
     },
     ZoomedTo: ($, { from, to }) => {
       const days = daysOf($.props, $.model.symbol);
@@ -269,7 +279,8 @@ export function blockMarketTerminalView(props: Props, model: BlockMarketTerminal
   const up = change >= 0;
   const day = todayOf(book, price);
   const closes = book.candles.map((c) => c.close);
-  const start = Math.max(0, days - model.off - model.win);
+  const win = winOf(props, model);
+  const start = Math.max(0, days - model.off - win);
   const end = days - model.off;
 
   const avg = (n: number, i: number) => {
@@ -301,7 +312,8 @@ export function blockMarketTerminalView(props: Props, model: BlockMarketTerminal
     readPrev = closes[readIndex - 1] ?? read.open;
   }
   const readPct = readPrev === 0 ? 0 : ((read.close - readPrev) / readPrev) * 100;
-  const activeRange = MARKET_RANGES.find(([, n]) => n === model.win && model.off === 0)?.[0] ?? '';
+  const activeRange =
+    MARKET_RANGES.find(([, n]) => Math.min(n, days) === win && model.off === 0)?.[0] ?? '';
 
   const loPrice = Math.min(...rows.map((r) => r.low));
   const hiPrice = Math.max(...rows.map((r) => r.high));
@@ -316,6 +328,7 @@ export function blockMarketTerminalView(props: Props, model: BlockMarketTerminal
   return {
     book,
     days,
+    win,
     price,
     change,
     pct,

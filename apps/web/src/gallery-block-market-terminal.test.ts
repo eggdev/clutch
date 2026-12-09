@@ -73,6 +73,11 @@ test('web market terminal shows loading, an error that retries, and an empty sta
       yield* TestClock.adjust('700 millis');
       yield* TestHost.settle;
       expect(play.root.all(button('Place buy order')).length).toBe(2);
+      // The terminal that mounted with no listings opens on three months once they arrive.
+      const opening = play.root
+        .all(HtmlLocator.role('radio', { name: '3M' }))
+        .filter((node) => node.attrs?.['aria-checked'] === 'true');
+      expect(opening).toHaveLength(2);
       // Each ticket's Shares label names its own input.
       const ids = play.root
         .all(HtmlLocator.role('textbox', { name: 'Shares' }))

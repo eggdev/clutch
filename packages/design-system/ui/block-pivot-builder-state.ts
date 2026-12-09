@@ -113,14 +113,25 @@ export const blockPivotBuilderSpec = {
 } as const;
 
 type Props = typeof blockPivotBuilderSpec.props.Type;
-/** The props' records as the pivot reads them, worked out once per records list. */
-const cubes = new WeakMap<object, ReturnType<typeof pivotCube>>();
-export const cubeFor = (props: Props) => {
-  let cube = cubes.get(props.records);
-  if (cube === undefined) {
-    cube = pivotCube(props);
-    cubes.set(props.records, cube);
+/**
+ * The props' records as the pivot reads them, worked out once per records list
+ * and worked out again when the dimensions or measures that name them change.
+ */
+const cubes = new WeakMap<
+  object,
+  {
+    readonly cube: ReturnType<typeof pivotCube>;
+    readonly dimensions: Props['dimensions'];
+    readonly measures: Props['measures'];
   }
+>();
+export const cubeFor = (props: Props) => {
+  const hit = cubes.get(props.records);
+  if (hit !== undefined && hit.dimensions === props.dimensions && hit.measures === props.measures) {
+    return hit.cube;
+  }
+  const cube = pivotCube(props);
+  cubes.set(props.records, { cube, dimensions: props.dimensions, measures: props.measures });
   return cube;
 };
 

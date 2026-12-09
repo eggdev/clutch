@@ -236,12 +236,13 @@ const Control = Html.component(blockChoroplethExplorerSpec).make({
           ),
         );
 
+    const ready = p.status === 'ready' && !v.isEmpty;
     const header = h.header.class(css(blockChrome.header)).children(
       h.div
         .class(css(blockChrome.headerLead))
         .children(
           h.h2.attr('id', titleId).class(css(blockChrome.title)).children(p.title),
-          h.p.class(css(blockChrome.subtitle)).children(metric.summary),
+          ready && h.p.class(css(blockChrome.subtitle)).children(metric.summary),
         ),
       BlockRangePicker(h, {
         key: 'choropleth-metric',
@@ -251,7 +252,7 @@ const Control = Html.component(blockChoroplethExplorerSpec).make({
         onChange: (value) => Message.PickedMetric({ value }),
       }),
     );
-    if (p.status !== 'ready' || v.isEmpty) {
+    if (!ready) {
       return statusCard(h, p, v, header, titleId);
     }
 

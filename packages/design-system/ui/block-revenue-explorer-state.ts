@@ -5,7 +5,12 @@ import {
   statusProps,
   withLabels,
 } from '@repo/design-system/ui/block-analytics';
-import { MIN_LEN, clamp, revenueOf } from '@repo/design-system/ui/block-revenue-explorer-data';
+import {
+  MIN_LEN,
+  clamp,
+  niceStep,
+  revenueOf,
+} from '@repo/design-system/ui/block-revenue-explorer-data';
 import type { FlowRow, SeriesId } from '@repo/design-system/ui/block-revenue-explorer-data';
 import { revenueExplorerLabels } from '@repo/design-system/ui/block-revenue-explorer-options';
 import type { BlockRevenueExplorerOptions } from '@repo/design-system/ui/block-revenue-explorer-options';
@@ -197,7 +202,8 @@ export function blockRevenueExplorerView(props: Props, model: Model) {
     0,
   );
   const lostMax = Math.max(0, ...idx.map((i) => r.lost[i] ?? 0));
-  const step = 5000;
+  /** About two gridlines above zero for the tallest month, whatever the flows' size. */
+  const step = niceStep(Math.max(posMax, lostMax, 1) / 2);
   const top = Math.max(step, Math.ceil(posMax / step) * step);
   const bottom = shown('lost') ? -Math.max(step, Math.ceil(lostMax / step) * step) : 0;
 
@@ -263,5 +269,12 @@ export function blockRevenueExplorerView(props: Props, model: Model) {
     monthOfDate: (d: Date) => monthYear.format(d),
     strip: r.strip(),
     isEmpty: count < MIN_LEN,
+    /** Loaded, with enough months to draw: the chart, its range picker and its subtitle show. */
+    ready: props.status === 'ready' && count >= MIN_LEN,
+    /** Fewer billed months than the explorer draws, or none: the empty state says which. */
+    empty:
+      count > 0 && count < MIN_LEN
+        ? { title: labels.shortTitle, description: fill(labels.shortHelp, { n: String(MIN_LEN) }) }
+        : props.empty,
   };
 }

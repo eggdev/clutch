@@ -111,7 +111,7 @@ const Control = Html.component(blockRevenueGlobeSpec).make({
 
     return h.section
       .attr('aria-labelledby', titleId)
-      .class(css(blockChrome.card), p.className)
+      .class(css(blockChrome.card, web.container), p.className)
       .children(
         header,
         h.div.class(css(web.mainGrid)).children(
@@ -355,7 +355,7 @@ const Control = Html.component(blockRevenueGlobeSpec).make({
                   .key(`lbl-${hr}`)
                   .class(css(web.axisTick, hr === 24 ? web.axisEnd : hr > 0 && web.axisMid))
                   .style({ left: `${(hr / 24) * 100}%` })
-                  .children(clock(hr * 60)),
+                  .children(v.axisHour(hr)),
               ),
             ),
         ),

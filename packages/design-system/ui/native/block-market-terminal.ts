@@ -45,6 +45,7 @@ const Control = Native.component({ ...blockMarketTerminalSpec, reads: nativeThem
     const {
       book,
       days,
+      win,
       price,
       change,
       pct,
@@ -229,25 +230,22 @@ const Control = Native.component({ ...blockMarketTerminalSpec, reads: nativeThem
             maPill(words.average40, model.ma40, theme.data2Fill, '40'),
             Pressable(h, {
               onPress:
-                model.win <= MARKET_MIN_WINDOW
-                  ? undefined
-                  : Message.Zoomed({ factor: 0.7, anchor: 0.5 }),
+                win <= MARKET_MIN_WINDOW ? undefined : Message.Zoomed({ factor: 0.7, anchor: 0.5 }),
               props: { pressedStyle: { opacity: 0.7 } },
             })
               .prop('accessible', true)
               .prop('accessibilityRole', 'button')
               .prop('accessibilityLabel', words.zoomIn)
-              .style({ padding: 6, opacity: model.win <= MARKET_MIN_WINDOW ? 0.4 : 1 })
+              .style({ padding: 6, opacity: win <= MARKET_MIN_WINDOW ? 0.4 : 1 })
               .children(Icon(h, { icon: ZoomIn, size: 16, color: theme.fgMuted })),
             Pressable(h, {
-              onPress:
-                model.win >= days ? undefined : Message.Zoomed({ factor: 1 / 0.7, anchor: 0.5 }),
+              onPress: win >= days ? undefined : Message.Zoomed({ factor: 1 / 0.7, anchor: 0.5 }),
               props: { pressedStyle: { opacity: 0.7 } },
             })
               .prop('accessible', true)
               .prop('accessibilityRole', 'button')
               .prop('accessibilityLabel', words.zoomOut)
-              .style({ padding: 6, opacity: model.win >= days ? 0.4 : 1 })
+              .style({ padding: 6, opacity: win >= days ? 0.4 : 1 })
               .children(Icon(h, { icon: ZoomOut, size: 16, color: theme.fgMuted })),
           ),
         h.text.style({ ...smallMuted, fontVariant: ['tabular-nums'] }).children(

@@ -3,6 +3,19 @@ import type { RevenueMonth } from '@repo/design-system/ui/block-revenue-explorer
 /** The shortest window, in months. */
 export const MIN_LEN = 3;
 
+/** A round axis step near `raw`: 1, 2 or 5 times a power of ten. */
+export const niceStep = (raw: number) => {
+  const power = 10 ** Math.floor(Math.log10(Math.max(raw, 1e-9)));
+  const unit = raw / power;
+  if (unit <= 1) {
+    return power;
+  }
+  if (unit <= 2) {
+    return 2 * power;
+  }
+  return unit <= 5 ? 5 * power : 10 * power;
+};
+
 export type SeriesId = 'new' | 'upgrades' | 'lost';
 export const SERIES_IDS: ReadonlyArray<SeriesId> = ['new', 'upgrades', 'lost'];
 

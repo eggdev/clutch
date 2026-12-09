@@ -59,6 +59,8 @@ test('web choropleth explorer shows loading, an error that retries, and an empty
       expect(play.root.text()).toContain('Loading');
       expect(play.root.text()).toContain('Could not load the regions. Try again.');
       expect(play.root.text()).toContain('No regions yet');
+      // Only the ready card states its metric's summary.
+      expect(play.root.text().split('bookings, last 30 days')).toHaveLength(2);
 
       yield* play.click(HtmlLocator.role('button', { name: 'Retry' }));
       expect(play.root.text()).not.toContain('Could not load the regions');

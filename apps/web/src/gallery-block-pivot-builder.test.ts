@@ -102,3 +102,38 @@ test('web pivot builder reports each new layout', () =>
       expect(play.root.text()).toContain('rows ; columns ');
     }),
   ));
+
+const Rename = UiSchema.TaggedEnum({ Renamed: {} });
+
+/** A caller that renames a dimension while the records stay the same list. */
+const Renamer = Html.component({
+  name: 'BlockPivotBuilderRenameTest',
+  model: Schema.Boolean,
+  message: Rename,
+}).make({
+  init: () => false,
+  update: { Renamed: () => true },
+  view: (h, renamed) => {
+    const options = pivotOptions();
+    return h.div.children(
+      h.button.attr('type', 'button').on('click', Rename.Renamed()).children('Rename clinic'),
+      BlockPivotBuilder(h, {
+        key: 'pivot-builder',
+        ...options,
+        dimensions: renamed
+          ? options.dimensions.map((d) => (d.id === 'clinic' ? { ...d, label: 'Practice' } : d))
+          : options.dimensions,
+      }),
+    );
+  },
+});
+
+test('web pivot builder reads new field names when only the dimensions change', () =>
+  run(
+    Effect.gen(function* () {
+      const play = yield* HtmlPlay.make(Renamer, {});
+      expect(play.root.text()).not.toContain('Practice');
+      yield* play.click(button('Rename clinic'));
+      expect(play.root.text()).toContain('Practice');
+    }),
+  ));

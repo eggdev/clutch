@@ -29,6 +29,8 @@ test('web revenue globe selects a city, replays the day and toggles spin', () =>
   run(
     Effect.gen(function* () {
       const play = yield* HtmlPlay.make(Demo, {});
+      // The hour axis ends the day at 24:00, not back at 00:00.
+      expect(play.root.text()).toContain('24:00');
       expect(play.root.text()).toContain('Payments arriving in Larkfield');
       expect(play.root.text()).toContain('London has sent the most so far');
 

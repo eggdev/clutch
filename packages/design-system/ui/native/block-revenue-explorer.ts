@@ -59,6 +59,7 @@ const Control = Native.component({ ...blockRevenueExplorerSpec, reads: nativeThe
     const midIdx = Math.floor(lastIdx / 2);
     const blue = theme.data1Fill;
 
+    const { ready } = v;
     const header = h.view.style(chrome.header.view).children(
       h.view
         .style(chrome.headerLead.view)
@@ -66,16 +67,17 @@ const Control = Native.component({ ...blockRevenueExplorerSpec, reads: nativeThe
           h.text.prop('accessibilityRole', 'header').style(chrome.title.text).children(p.title),
           v.isEmpty ? null : h.text.style(chrome.subtitle.text).children(v.windowText),
         ),
-      BlockRangePicker(h, {
-        key: 'revenue-explorer-range',
-        label: words.range,
-        options: v.rangeOptions,
-        value: activeRange,
-        onChange: (value) =>
-          value === 'custom' ? Message.Ignored() : Message.PickedRange({ months: Number(value) }),
-      }),
+      ready &&
+        BlockRangePicker(h, {
+          key: 'revenue-explorer-range',
+          label: words.range,
+          options: v.rangeOptions,
+          value: activeRange,
+          onChange: (value) =>
+            value === 'custom' ? Message.Ignored() : Message.PickedRange({ months: Number(value) }),
+        }),
     );
-    if (p.status !== 'ready' || v.isEmpty) {
+    if (!ready) {
       return h.view
         .prop('accessibilityLabel', p.title)
         .prop('accessibilityState', { busy: p.status === 'loading' })
@@ -86,7 +88,7 @@ const Control = Native.component({ ...blockRevenueExplorerSpec, reads: nativeThe
             status: p.status,
             errorMessage: p.errorMessage,
             retry: p.canRetry ? Message.Retried() : undefined,
-            empty: p.empty,
+            empty: v.empty,
             isEmpty: v.isEmpty,
             labels: words,
             rows: 6,
