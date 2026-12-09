@@ -211,6 +211,9 @@ export const sidebarNav = stylex.create({
     transitionDuration: 'var(--speed-quick)',
   },
   plusShown: { opacity: 1 },
+  /** An item and its quick-add control, side by side: two buttons, never one inside the other. */
+  entry: { position: 'relative', display: 'flex', flexDirection: 'row', alignItems: 'center' },
+  entryButton: { flexGrow: 1, minWidth: 0 },
 });
 
 /**

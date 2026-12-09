@@ -32,7 +32,7 @@ The shell's `Sidebar` lives in `apps/web/src/app.ts`. A feature adds a `SidebarI
 - `wrap: true` lets a long label wrap instead of ending in an ellipsis. Pass it for names a user types, such as space names, which can start alike.
 - `SidebarGroup` takes `spaced: true` to set a group apart from the one above.
 - `Sidebar` takes `collapsed` for a `4rem` icon rail, and `framed` for a sidebar inside a page.
-- `SidebarNav` draws hard-coded sample items. Never use it in product code.
+- `SidebarNav` is a compact nav over the caller's `sections`: a workspace header, a quick search, one primary action and destinations with counts and quick-adds. A destination with `href` is a link. The product shell uses `Sidebar` and `SidebarItem`; use `SidebarNav` only for a workspace shell with those parts.
 
 ```ts
 // Correct: from apps/web/src/app.ts
@@ -83,7 +83,7 @@ Tabs(h, { tabs: ['Notes', 'Billing', 'Team'], view: (t) => /* ... */ });
 | ------------- | ---------------------------------- | --------------------------------------------------------------------- |
 | `Tabs`        | `TabsSubtle`, `IxTabs`, `CodeTabs` | `CodeTabs` only shows code samples. The other two are gallery studies |
 | `ToggleGroup` | `IxSegmentedControl`               | Never. A gallery study with a sliding thumb                           |
-| `SidebarItem` | `SidebarNav`                       | Never. Sample data only                                               |
+| `SidebarItem` | `SidebarNav`                       | A workspace shell with a switcher, a search and one primary action    |
 | `Pagination`  | `IxPagination`                     | Never. See [lists and tables](./data-display.md)                      |
 
 ## Breadcrumb

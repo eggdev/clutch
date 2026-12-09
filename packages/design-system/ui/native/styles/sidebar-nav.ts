@@ -252,4 +252,6 @@ export const sidebarNav = (t: NativePalette) =>
       text: { color: t.fgMuted },
     },
     plusShown: { view: { opacity: 1 }, text: {} },
+    entry: { view: { position: 'relative', flexDirection: 'row', alignItems: 'center' }, text: {} },
+    entryButton: { view: { flexGrow: 1, minWidth: 0 }, text: {} },
   }) as const;

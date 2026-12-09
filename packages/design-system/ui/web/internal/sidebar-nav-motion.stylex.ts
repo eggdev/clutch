@@ -38,3 +38,21 @@ export const sidebarNavMotion = stylex.create({
     animationFillMode: 'both',
   },
 });
+
+/*
+ * Web only: the quick-add sits over the right end of its item, which keeps
+ * room for it, so it never covers the count badge. Hidden, it takes no
+ * pointer, so a click on the row's edge still opens the destination.
+ */
+export const sidebarNavAdd = stylex.create({
+  add: {
+    position: 'absolute',
+    right: 'calc(var(--spacing) * 2)',
+    zIndex: 11,
+    borderWidth: 0,
+    pointerEvents: 'none',
+    opacity: { default: 0, ':focus-visible': 1 },
+  },
+  shown: { pointerEvents: 'auto' },
+  room: { paddingRight: 'calc(var(--spacing) * 7.5)' },
+});
