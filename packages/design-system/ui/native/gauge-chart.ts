@@ -1,4 +1,4 @@
-import { palette } from '@repo/design-system/ui/cartesian-variants';
+import { scale } from '@repo/design-system/ui/chart-palette';
 import { gaugeGeometry } from '@repo/design-system/ui/gauge-chart';
 import type { GaugeOptions } from '@repo/design-system/ui/gauge-options';
 import {
@@ -34,14 +34,14 @@ export function Gauge<M>(h: ThemedH<M>, options: GaugeOptions) {
       scene.themeGradient &&
         chartDefs.children(
           chartGradient(gradientId, true, [
-            [0, palette[0], 1],
-            [1, palette[4], 1],
+            [0, scale[2], 1],
+            [1, scale[0], 1],
           ]),
         ),
       scene.notches.map((n) => {
         let fill = theme.line;
         if (scene.linear) {
-          fill = scene.themeGradient ? palette[0] : theme.press;
+          fill = scene.themeGradient ? scale[2] : theme.press;
         }
         return chartPath
           .key(`background-${n.index}`)

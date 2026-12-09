@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test';
 
 import { Alert } from '@repo/design-system/ui/web/alert';
+import { AreaChart } from '@repo/design-system/ui/web/area-chart';
 import { Badge } from '@repo/design-system/ui/web/badge';
 import { Button } from '@repo/design-system/ui/web/button';
 import { Card } from '@repo/design-system/ui/web/card';
@@ -8,7 +9,6 @@ import { Checkbox } from '@repo/design-system/ui/web/checkbox';
 import { Combobox } from '@repo/design-system/ui/web/combobox';
 import { Dialog } from '@repo/design-system/ui/web/dialog';
 import { Heading } from '@repo/design-system/ui/web/heading';
-import { CartesianChart } from '@repo/design-system/ui/web/internal/cartesian-chart';
 import { List, ListHeader, ListItem, ListNote } from '@repo/design-system/ui/web/list';
 import { Menu } from '@repo/design-system/ui/web/menu';
 import { Screen } from '@repo/design-system/ui/web/screen';
@@ -261,7 +261,25 @@ const AreaGradient = Html.component({
   init: () => null,
   update: {},
   view: (h) =>
-    h.div.children(CartesianChart(h, 'chart-area-gradient'), CartesianChart(h, 'chart-area')),
+    h.div.children(
+      ...[true, false].map((gradient) =>
+        AreaChart(h, {
+          key: gradient ? 'gradient' : 'solid',
+          title: gradient ? 'Gradient' : 'Solid',
+          data: [
+            { month: 'Jan', desktop: 186, mobile: 80 },
+            { month: 'Feb', desktop: 305, mobile: 200 },
+          ],
+          xKey: 'month',
+          series: [
+            { key: 'mobile', label: 'Mobile', token: 'data-2' },
+            { key: 'desktop', label: 'Desktop', token: 'data-1' },
+          ],
+          gradient,
+          emptyMessage: 'No visitors',
+        }),
+      ),
+    ),
 });
 
 test('web area gradient chart renders gradient stops and references them from area paths', async () => {
@@ -270,7 +288,7 @@ test('web area gradient chart renders gradient stops and references them from ar
       Effect.gen(function* () {
         const play = yield* HtmlPlay.make(AreaGradient, {});
         const nodes = Locator.elements(play.root.container);
-        expect(nodes.find((node) => node.attrs?.['id'] === 'fillMobile')).toBeDefined();
+        expect(nodes.find((node) => node.attrs?.['id'] === 'gradient-fill-0')).toBeDefined();
         expect(
           nodes.map((node) => node.attrs).filter((attrs) => attrs?.['stop-opacity'] !== undefined),
         ).toEqual(
@@ -279,8 +297,9 @@ test('web area gradient chart renders gradient stops and references them from ar
             expect.objectContaining({ offset: '95%', 'stop-opacity': '0.1' }),
           ]),
         );
-        expect(nodes.some((node) => node.attrs?.['fill'] === 'url(#fillMobile)')).toBe(true);
-        expect(nodes.some((node) => node.attrs?.['fill'] === '#5e6ad2')).toBe(true);
+        expect(nodes.some((node) => node.attrs?.['fill'] === 'url(#gradient-fill-0)')).toBe(true);
+        // Without a gradient the fill is the series' data role.
+        expect(nodes.some((node) => node.attrs?.['fill'] === 'var(--data-1-fill)')).toBe(true);
       }),
     ).pipe(Effect.provide(Layer.mergeAll(TestHost.layer()))),
   );

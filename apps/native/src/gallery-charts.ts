@@ -1,7 +1,3 @@
-import { areaDemos } from '@repo/design-system/ui/area-chart';
-import { lineDemos } from '@repo/design-system/ui/line-chart';
-import { AreaChart } from '@repo/design-system/ui/native/area-chart';
-import { LineChart } from '@repo/design-system/ui/native/line-chart';
 import { PieChart } from '@repo/design-system/ui/native/pie-chart';
 import { RadarChart } from '@repo/design-system/ui/native/radar-chart';
 import { RadialChart } from '@repo/design-system/ui/native/radial-chart';
@@ -12,12 +8,12 @@ import { radialDemos } from '@repo/design-system/ui/radial-chart';
 
 import { galleryAdvancedSeries } from '@/src/gallery-advanced-series';
 import { galleryBarCharts } from '@/src/gallery-bar-charts';
+import { galleryTraceCharts } from '@/src/gallery-trace-charts';
 
 export function galleryCharts<M>(h: ThemedH<M>) {
   return {
     ...galleryAdvancedSeries(h),
-    ...areaDemos((name) => AreaChart(h, { name })),
-    ...lineDemos((name) => LineChart(h, { name })),
+    ...galleryTraceCharts(h),
     ...pieDemos((name) => PieChart(h, { name })),
     ...radialDemos((name) => RadialChart(h, { name })),
     ...radarDemos((name) => RadarChart(h, { name })),

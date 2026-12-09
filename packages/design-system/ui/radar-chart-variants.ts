@@ -1,4 +1,4 @@
-import { palette } from '@repo/design-system/ui/cartesian-variants';
+import { palette } from '@repo/design-system/ui/chart-palette';
 import type { RadarChartName, RadarDatum, RadarSeries } from '@repo/design-system/ui/radar-chart';
 
 const months = ['January', 'February', 'March', 'April', 'May', 'June'] as const;

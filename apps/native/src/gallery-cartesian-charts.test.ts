@@ -1,12 +1,14 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
 import { tooltipExamples } from '@repo/application/ui/gallery-bar-charts';
-import { AreaChart } from '@repo/design-system/ui/native/area-chart';
+import { nativeTokens } from '@repo/design-system/ui/native-tokens';
 import { BarChart } from '@repo/design-system/ui/native/bar-chart';
 import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import { Locator, Play, TestHost } from 'effect/ui/testing';
 import { expect, test } from 'vitest';
+
+import { galleryCharts } from '@/src/gallery-charts';
 
 const Charts = Native.component({
   name: 'CartesianChartsTest',
@@ -18,7 +20,7 @@ const Charts = Native.component({
   update: {},
   view: (h) =>
     h.view.children(
-      AreaChart(h, { name: 'chart-area' }),
+      galleryCharts(h)['chart-area'](),
       BarChart(h, { key: 'tooltip', ...tooltipExamples['chart-tooltip-label-custom'] }),
     ),
 });
@@ -41,24 +43,24 @@ const texts = (root: Parameters<typeof Locator.elements>[0]) =>
     .filter((n) => Locator.elements(n).length === 1)
     .map((n) => Locator.textOf(n))
     .filter((t) => t !== '');
-test('the area card puts the source description in the header and the date range in the footer', async () => {
+test('the area card puts its description in the header and its note in the footer', async () => {
   await Effect.runPromise(
     Effect.gen(function* () {
       const play = yield* Play.make(Root, {});
       yield* TestHost.settle;
       yield* play.expect(Locator.text('Area Chart')).toExist();
       const order = texts(play.root.container);
-      const description = order.indexOf('Showing total visitors for the last 6 months');
+      const description = order.indexOf('January - June 2024');
       const trend = order.indexOf('Trending up by 5.2% this month');
-      const note = order.indexOf('January - June 2024');
+      const note = order.indexOf('Showing total visitors for the last 6 months');
       expect(description).toBeGreaterThanOrEqual(0);
       expect(description).toBeLessThan(trend);
       expect(trend).toBeLessThan(note);
-      // The area edge keeps the SVG default 1px stroke of the source Area.
+      // The area edge is a 2px line in the series' ink.
       const edges = Locator.elements(play.root.container).filter(
-        (n) => n.tag === 'chartPath' && n.props?.['stroke'] === '#5e6ad2',
+        (n) => n.tag === 'chartPath' && n.props?.['stroke'] === nativeTokens.light.data1Ink,
       );
-      expect(edges.map((n) => n.props?.['strokeWidth'])).toEqual([1]);
+      expect(edges.map((n) => n.props?.['strokeWidth'])).toEqual([2]);
     }).pipe(
       Effect.scoped,
       Effect.provide(Layer.mergeAll(TestHost.layer(), TestDevice.layer('ios'))),

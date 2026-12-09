@@ -325,9 +325,6 @@
     "packages/design-system/ui/web/approval-card.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/approval-card.meta.ts": 1 }
     },
-    "packages/design-system/ui/web/area-chart.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/area-chart.meta.ts": 1 }
-    },
     "packages/design-system/ui/web/aspect-ratio.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/aspect-ratio.meta.ts": 1 }
     },
@@ -4190,9 +4187,6 @@
     },
     "packages/design-system/ui/web/label.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/label.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/line-chart.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/line-chart.meta.ts": 1 }
     },
     "packages/design-system/ui/web/list.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/list.meta.ts": 1 }

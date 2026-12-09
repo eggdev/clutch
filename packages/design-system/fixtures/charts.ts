@@ -3,14 +3,14 @@
  * journeys. A chart never reads these itself: the caller passes them as `data`.
  */
 
-/** Visitors by month on each platform, with a month-on-month change that dips below zero. */
+/** Visitors by month on each platform and other devices, with a month-on-month change that dips below zero. */
 export const monthlyVisitors = [
-  { month: 'January', desktop: 186, mobile: 80, change: 186 },
-  { month: 'February', desktop: 305, mobile: 200, change: 205 },
-  { month: 'March', desktop: 237, mobile: 120, change: -207 },
-  { month: 'April', desktop: 73, mobile: 190, change: 173 },
-  { month: 'May', desktop: 209, mobile: 130, change: -209 },
-  { month: 'June', desktop: 214, mobile: 140, change: 214 },
+  { month: 'January', desktop: 186, mobile: 80, other: 45, change: 186 },
+  { month: 'February', desktop: 305, mobile: 200, other: 100, change: 205 },
+  { month: 'March', desktop: 237, mobile: 120, other: 150, change: -207 },
+  { month: 'April', desktop: 73, mobile: 190, other: 50, change: 173 },
+  { month: 'May', desktop: 209, mobile: 130, other: 100, change: -209 },
+  { month: 'June', desktop: 214, mobile: 140, other: 160, change: 214 },
 ] as const;
 
 /** Visitors by browser, each with its fixed categorical slot. */

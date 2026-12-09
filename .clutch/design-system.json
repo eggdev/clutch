@@ -155,7 +155,14 @@
     "@repo/design-system/ui/native/area-chart": {
       "module": "packages/design-system/ui/area-chart",
       "host": "native",
-      "components": { "AreaChart": [] }
+      "components": {
+        "AreaChart": [
+          { "prop": "variant", "values": ["stacked", "expanded"] },
+          { "prop": "frame", "values": ["card", "none"] },
+          { "prop": "status", "values": ["ready", "loading", "error"] },
+          { "prop": "curve", "values": ["natural", "monotone", "linear", "step"] }
+        ]
+      }
     },
     "@repo/design-system/ui/native/aspect-ratio": {
       "module": "packages/design-system/ui/aspect-ratio",
@@ -1682,7 +1689,14 @@
     "@repo/design-system/ui/native/line-chart": {
       "module": "packages/design-system/ui/line-chart",
       "host": "native",
-      "components": { "LineChart": [] }
+      "components": {
+        "LineChart": [
+          { "prop": "frame", "values": ["card", "none"] },
+          { "prop": "status", "values": ["ready", "loading", "error"] },
+          { "prop": "curve", "values": ["natural", "monotone", "linear", "step"] },
+          { "prop": "pointLabels", "values": ["none", "value", "category"] }
+        ]
+      }
     },
     "@repo/design-system/ui/native/list": {
       "module": "packages/design-system/ui/list",
@@ -2576,7 +2590,14 @@
     "@repo/design-system/ui/web/area-chart": {
       "module": "packages/design-system/ui/area-chart",
       "host": "web",
-      "components": { "AreaChart": [] }
+      "components": {
+        "AreaChart": [
+          { "prop": "variant", "values": ["stacked", "expanded"] },
+          { "prop": "frame", "values": ["card", "none"] },
+          { "prop": "status", "values": ["ready", "loading", "error"] },
+          { "prop": "curve", "values": ["natural", "monotone", "linear", "step"] }
+        ]
+      }
     },
     "@repo/design-system/ui/web/aspect-ratio": {
       "module": "packages/design-system/ui/aspect-ratio",
@@ -4103,7 +4124,14 @@
     "@repo/design-system/ui/web/line-chart": {
       "module": "packages/design-system/ui/line-chart",
       "host": "web",
-      "components": { "LineChart": [] }
+      "components": {
+        "LineChart": [
+          { "prop": "frame", "values": ["card", "none"] },
+          { "prop": "status", "values": ["ready", "loading", "error"] },
+          { "prop": "curve", "values": ["natural", "monotone", "linear", "step"] },
+          { "prop": "pointLabels", "values": ["none", "value", "category"] }
+        ]
+      }
     },
     "@repo/design-system/ui/web/list": {
       "module": "packages/design-system/ui/list",
@@ -4832,6 +4860,7 @@
     }
   },
   "metas": {
+    "packages/design-system/ui/area-chart": [{ "component": "AreaChart", "instead": [] }],
     "packages/design-system/ui/bar-chart": [{ "component": "BarChart", "instead": [] }],
     "packages/design-system/ui/button": [
       {
@@ -4850,6 +4879,7 @@
     ],
     "packages/design-system/ui/input-otp": [{ "component": "InputOTP", "instead": [] }],
     "packages/design-system/ui/kanban": [{ "component": "Kanban", "instead": [] }],
+    "packages/design-system/ui/line-chart": [{ "component": "LineChart", "instead": [] }],
     "packages/design-system/ui/skeleton": [{ "component": "Skeleton", "instead": ["Button"] }],
     "packages/design-system/ui/text-area": [
       {
