@@ -167,6 +167,8 @@ test('an error string that names no next step fails, with its reason and what to
     "const saveError = 'The note did not save.';",
     'const view = <Alert errorMessage="The rows did not load." />;',
     "const other = <Alert errorMessage={failed ? 'The rows did not load.' : ''} />;",
+    "function Card({ errorMessage = 'The card did not load.' }) {}",
+    "function show(error = 'The page did not load.') {}",
   ].join('\n');
   expect(findCopy('a.tsx', source, rules, errorCopy).map(formatFinding)).toEqual([
     'a.tsx:2: the error "The issues could not load." names no next step. It says what failed but not what to do. Use instead: End with the step that fixes it.',
@@ -178,6 +180,8 @@ test('an error string that names no next step fails, with its reason and what to
     'a.tsx:10: the error "The note did not save." names no next step. It says what failed but not what to do. Use instead: End with the step that fixes it.',
     'a.tsx:11: the error "The rows did not load." names no next step. It says what failed but not what to do. Use instead: End with the step that fixes it.',
     'a.tsx:12: the error "The rows did not load." names no next step. It says what failed but not what to do. Use instead: End with the step that fixes it.',
+    'a.tsx:13: the error "The card did not load." names no next step. It says what failed but not what to do. Use instead: End with the step that fixes it.',
+    'a.tsx:14: the error "The page did not load." names no next step. It says what failed but not what to do. Use instead: End with the step that fixes it.',
   ]);
   expect(findCopy('a.tsx', source, rules, errorCopy)[0]?.id).toBe('check-copy/error-next-action');
 });

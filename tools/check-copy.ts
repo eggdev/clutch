@@ -198,12 +198,15 @@ function resultStrings(node: ts.Expression): Array<ts.Expression> {
 
 /**
  * The strings that `node` gives an error key: a property such as
- * `error: '…'`, a variable such as `const loadError = '…'`, or a JSX attribute
- * such as `errorMessage="…"`.
+ * `error: '…'`, a variable such as `const loadError = '…'`, a default such as
+ * `({ errorMessage = '…' })`, or a JSX attribute such as `errorMessage="…"`.
  */
 function errorValues(node: ts.Node): Array<ts.Expression> {
   if (
-    (ts.isPropertyAssignment(node) || ts.isVariableDeclaration(node)) &&
+    (ts.isPropertyAssignment(node) ||
+      ts.isVariableDeclaration(node) ||
+      ts.isBindingElement(node) ||
+      ts.isParameter(node)) &&
     (ts.isIdentifier(node.name) || ts.isStringLiteral(node.name)) &&
     isErrorKey(node.name.text) &&
     node.initializer
