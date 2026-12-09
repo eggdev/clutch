@@ -188,6 +188,7 @@ export function InputOTP<M, R = never>(h: Html.H<M>, options: InputOTPOptions<M,
   const error = options.status === 'error';
   const inputId = attrs['id'] ?? h.id('otp', options.key);
   const disabled = options.disabled === true;
+  const pending = options.pending === true;
   const slots = (otp: InputOTPContext) =>
     options.view === undefined
       ? defaultSlots(h, otp, options.maxLength, options.groupEvery)
@@ -215,6 +216,8 @@ export function InputOTP<M, R = never>(h: Html.H<M>, options: InputOTPOptions<M,
           'aria-labelledby': options.label === undefined ? undefined : `${inputId}-label`,
           'aria-describedby': note === undefined ? undefined : `${inputId}-note`,
           'aria-invalid': error ? 'true' : undefined,
+          'aria-busy': pending ? 'true' : undefined,
+          readonly: pending ? '' : undefined,
           autocomplete,
           'data-input-otp': 'true',
           'data-input-otp-placeholder-shown': p.value.length === 0 ? 'true' : undefined,

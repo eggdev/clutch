@@ -58,8 +58,16 @@ export type InputOTPOptions<M, Content> = {
   readonly status?: InputOTPStatus | undefined;
   /** Shown under the slots, with an icon, while `status` is `error`. Default: `labels.error`. */
   readonly errorMessage?: string | undefined;
-  /** The generic words the field shows, in English by default: `error` when no `errorMessage` says why. */
-  readonly labels?: { readonly error?: string | undefined } | undefined;
+  /**
+   * The code is being checked, as between `onComplete` and the server's
+   * answer: the field takes no edit, says it is busy, and the note reads
+   * `labels.pending`.
+   */
+  readonly pending?: boolean | undefined;
+  /** The generic words the field shows, in English by default: `error` when no `errorMessage` says why, and `pending` while the code is checked. */
+  readonly labels?:
+    | { readonly error?: string | undefined; readonly pending?: string | undefined }
+    | undefined;
   /** Shown under the slots while `status` is `success`. */
   readonly successMessage?: string | undefined;
   /**

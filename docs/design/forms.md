@@ -73,6 +73,31 @@ It takes `label`, `value`, `onUpdate`, `placeholder` (an example only, never the
 `hideLabel` keeps the label as the accessible name only, for a composer whose purpose the screen already shows, such as a reply box under its conversation. A form field keeps its visible label.
 `Textarea` is the bare element that `TextArea` wraps. Product code never uses it.
 
+## InputOTP
+
+`InputOTP` takes a one-time code: a box per character over one hidden input, so a password manager, a paste and the SMS autofill all work.
+Pass `maxLength`, a visible `label`, and `value` with `onChange` and `onComplete`. Without a `view`, it draws its own slots, in groups of `groupEvery` with a separator between.
+`hint` sits under the slots. `status: 'error'` turns the slots red and shows `errorMessage` with an icon, or the `labels.error` default. `status: 'success'` shows `successMessage`.
+`pending` marks the check in flight between `onComplete` and the answer. The field takes no edit, says it is busy, and the note reads `labels.pending`.
+`mode: 'alphanumeric'` takes letters and digits and asks for a text keyboard, and `numeric` takes digits only. `autoFocus` focuses it on a screen that asks only for the code. `focusOnError`, on by default, focuses it again when the status turns to `error`. `fill` stretches the slots across the field.
+
+```ts
+// Correct: from apps/web/src/gallery-input-otp.ts. A labelled code with a hint and both results.
+InputOTP(h, {
+  key: 'sign-in',
+  maxLength: 6,
+  label: 'Six-digit code',
+  hint: 'Sent to ada@example.com.',
+  groupEvery: 3,
+  value: model.signIn,
+  status: model.signInStatus,
+  errorMessage: 'That code is not right. Check the email and try again.',
+  successMessage: 'Code accepted.',
+  onChange: (value) => Message.SignInChanged({ value }),
+  onComplete: (value) => Message.SignInCompleted({ value }),
+});
+```
+
 ## Select, RadioGroup and ToggleGroup
 
 - **Select:** a custom listbox. Use the props shape: `label`, `open`, `value`, `options`, `placeholder`, `onOpenChange` and `onSelect`. It draws its own visible label, so never wrap it in `Field`. The parts shape, with `items` and `view`, is for a trigger inside a toolbar.

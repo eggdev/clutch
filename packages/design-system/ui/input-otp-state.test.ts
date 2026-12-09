@@ -30,6 +30,10 @@ test('otpNote shows the status message over the hint, and the hint without one',
     text: 'Falscher Code.',
   });
   expect(otpNote({})).toBeUndefined();
+  expect(otpNote({ ...copy, status: 'error', pending: true })).toEqual({
+    tone: 'hint',
+    text: 'Checking the code…',
+  });
 });
 
 test('the mode names a pattern and a keyboard unless the field sets its own', () => {

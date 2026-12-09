@@ -292,3 +292,24 @@ test('web input-otp in alphanumeric mode takes letters and asks for a text keybo
       expect(signIn.attrs?.['pattern']).toBeUndefined();
     }),
   ));
+
+const Checking = Html.component({
+  name: 'InputOtpCheckingTest',
+  model: Schema.Null,
+  message: Schema.Never,
+}).make({
+  init: () => null,
+  update: {},
+  view: (h) => InputOTP(h, { maxLength: 6, label: 'Code', value: '123456', pending: true }),
+});
+
+test('web input-otp says it is busy and takes no edit while its code is checked', () =>
+  run(
+    Effect.gen(function* () {
+      const play = yield* HtmlPlay.make(Checking, {});
+      const input = play.root.get(Locator.tag('input'));
+      expect(input.attrs?.['aria-busy']).toBe('true');
+      expect(input.attrs?.['readonly']).toBe('');
+      expect(play.root.text()).toContain('Checking the code…');
+    }),
+  ));

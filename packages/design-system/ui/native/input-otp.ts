@@ -170,11 +170,16 @@ export function InputOTP<M, R = never>(h: ThemedH<M>, options: InputOTPOptions<M
           p
             .input(h.input)
             .value(p.value)
-            .prop('editable', !disabled)
+            .prop('editable', !disabled && options.pending !== true)
             .prop('maxLength', options.maxLength)
             .prop('keyboardType', keyboards.get(otpInputMode(options)) ?? 'number-pad')
             .prop('autoFocus', options.autoFocus === true)
-            .prop('textContentType', 'oneTimeCode')
+            .prop(
+              'textContentType',
+              (attrs['autocomplete'] ?? 'one-time-code') === 'one-time-code'
+                ? 'oneTimeCode'
+                : 'none',
+            )
             .prop('selectionColor', 'transparent')
             .prop('autoCorrect', false)
             .prop('autoCapitalize', 'none')
@@ -182,7 +187,7 @@ export function InputOTP<M, R = never>(h: ThemedH<M>, options: InputOTPOptions<M
             .prop('testID', attrs['data-testid'])
             .prop('accessibilityLabel', name)
             .prop('accessibilityHint', note?.text ?? attrs['aria-description'])
-            .prop('accessibilityState', { disabled })
+            .prop('accessibilityState', { disabled, busy: options.pending === true })
             .onMount(focusOnError({ error, focusOnError: options.focusOnError !== false }))
             .style({ ...styles.field.view, ...styles.field.text }),
         );

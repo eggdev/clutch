@@ -74,7 +74,10 @@ export const otpInputMode = (options: Pick<InputOTPOptions<never, never>, 'input
   options.inputMode ?? (options.mode === 'alphanumeric' ? 'text' : 'numeric');
 
 /** The error a field shows when its caller names none: an error always carries its words. */
-export const otpDefaultLabels = { error: 'That code is not right. Check it and try again.' };
+export const otpDefaultLabels = {
+  error: 'That code is not right. Check it and try again.',
+  pending: 'Checking the code…',
+};
 
 /**
  * The note under the slots: the status message, or else the hint. An error
@@ -84,9 +87,12 @@ export const otpDefaultLabels = { error: 'That code is not right. Check it and t
 export function otpNote(
   options: Pick<
     InputOTPOptions<never, never>,
-    'status' | 'errorMessage' | 'successMessage' | 'hint' | 'labels'
+    'status' | 'errorMessage' | 'successMessage' | 'hint' | 'labels' | 'pending'
   >,
 ): { readonly tone: 'error' | 'success' | 'hint'; readonly text: string } | undefined {
+  if (options.pending === true) {
+    return { tone: 'hint', text: options.labels?.pending ?? otpDefaultLabels.pending };
+  }
   if (options.status === 'error') {
     return {
       tone: 'error',
