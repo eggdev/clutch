@@ -90,6 +90,8 @@ test('loading words that are no loading state pass, and so does text for a scree
     "export const b = (h) => Empty(h, { title: 'Loading' });",
     "export const c = (h) => h.p.children('Load more');",
     "export const d = (h) => h.p.children('Something is pending');",
+    "export const g = (h) => h.p.children('Nothing here yet…');",
+    "export const i = (h) => h.p.children('Something went wrong…');",
     "export const e = (h, loading) => h.p.children(loading ? Skeleton(h) : 'Done');",
     "export const f = (h) => h.p.attr('aria-label', 'Loading…');",
   ].join('\n');
@@ -183,6 +185,8 @@ test('the design system, gallery demos and tests are exempt, and the baseline ho
   const bad = "export const a = (h) => h.p.children('Loading…');";
   expect(isExempt('packages/design-system/ui/web/skeleton.ts')).toBe(true);
   expect(isExempt('apps/web/src/gallery-select.ts')).toBe(true);
+  // Only the app's gallery demos: a product screen named gallery still counts.
+  expect(isExempt('features/photos/web/gallery-screen.ts')).toBe(false);
   expect(isExempt('features/notes/web/notes-screen.test.ts')).toBe(true);
   expect(isExempt(screen)).toBe(false);
   const baseline = JSON.stringify({

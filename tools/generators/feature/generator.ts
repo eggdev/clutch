@@ -188,7 +188,7 @@ export function addFeature(tree: Tree, options: FeatureOptions) {
     tree.write(
       appFile,
       platform === 'web'
-        ? withSkeleton.replace(/^const /mu, `${imported}\nconst `)
+        ? withSkeleton.replace('const ', `${imported}\nconst `)
         : `${imported}\n${wired}`,
     );
     addAppDependency(tree, `${app}/package.json`, `@features/${name.fileName}`);

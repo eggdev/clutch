@@ -22,8 +22,12 @@
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
-/** A loading state in words: "Loading", "Fetching", "Please wait", or an `-ing` word that ends in an ellipsis. */
-const loadingText = /^\s*(?:(?:loading|fetching|please wait)\b|\p{L}+ing\b.*(?:…|\.\.\.)\s*$)/iu;
+/**
+ * A loading state in words: "Loading", "Fetching", "Please wait", or an `-ing`
+ * verb that ends in an ellipsis, such as "Saving…". "Nothing here yet…" is no verb.
+ */
+const loadingText =
+  /^\s*(?:(?:loading|fetching|please wait)\b|(?!(?:some|no|any|every)thing\b)\p{L}+ing\b.*(?:…|\.\.\.)\s*$)/iu;
 /** Labels that say nothing about the result of the action. */
 const vagueLabels = new Set(['ok', 'okay', 'submit', 'yes']);
 /** The attributes that name an element with text that no one sees, on the web and on native. */
@@ -200,7 +204,7 @@ function insideLabel(node) {
 export function isExempt(file) {
   return (
     file.startsWith('packages/design-system/') ||
-    /(?:^|\/)gallery(?:-[^/]+)?\.[cm]?[jt]sx?$/u.test(file) ||
+    /^apps\/[^/]+\/src\/gallery(?:-[^/]+)?\.[cm]?[jt]sx?$/u.test(file) ||
     /(?:^|\/)(?:test|testing)\//u.test(file) ||
     /\.(?:test|spec|pw|journey)\.[cm]?[jt]sx?$/u.test(file)
   );
