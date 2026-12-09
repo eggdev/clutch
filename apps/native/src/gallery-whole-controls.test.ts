@@ -48,7 +48,7 @@ test('native whole pagination keeps its page inside and marks the current one', 
       yield* play.fire(byLabel('Page 24'), 'press');
       yield* TestHost.settle;
       expect(page('Page 24')).toEqual([{ selected: true, disabled: false }]);
-      const next = Locator.all(play.root.container, byLabel('Next')).map(
+      const next = Locator.all(play.root.container, byLabel('Go to next page')).map(
         (node) => node.props?.['accessibilityState'],
       );
       expect(next.some((state) => (state as { disabled?: boolean })?.disabled === true)).toBe(true);
