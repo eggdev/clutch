@@ -1,11 +1,62 @@
+import {
+  LoadIntent,
+  loadInitial,
+  loadSimulator,
+  loadStatus,
+} from '@repo/application/ui/gallery-analytics';
+import {
+  BudgetIntent,
+  budgetSimulator,
+  savingMeter,
+  metersWith,
+  usageCopy,
+  usageInitial,
+} from '@repo/application/ui/gallery-usage-forecast';
 import { BlockUsageForecast } from '@repo/design-system/ui/web/block-usage-forecast';
-import type { Html } from 'effect/ui/html';
+import { Html } from 'effect/ui/html';
 
-import { blockFrame } from '@/src/gallery-block-frame-core';
+import { blockStates } from '@/src/gallery-block-states';
 
+const billing = budgetSimulator('GalleryBlockUsageForecast');
+
+const Live = Html.component(billing.spec).make({
+  ...billing.state,
+  view: (h, model) =>
+    BlockUsageForecast(h, {
+      key: 'usage-forecast',
+      ...usageCopy,
+      meters: metersWith(model.data.budgets),
+      pendingBudget: savingMeter((match) => billing.pending(model, match)),
+      onBudgetChange: (change) => billing.ask(BudgetIntent.BudgetChanged(change)),
+    }),
+});
+
+const meters = loadSimulator('GalleryBlockUsageForecastLoad');
+
+/** The meters failed to report; Retry loads them. */
+const Failing = Html.component(meters.spec).make({
+  ...meters.state,
+  view: (h, model) =>
+    BlockUsageForecast(h, {
+      key: 'usage-forecast',
+      ...usageCopy,
+      meters: model.data.status === 'ready' ? metersWith({}) : [],
+      status: loadStatus(model.data.status),
+      errorMessage: 'Could not load usage. Usage is still counted. Try again.',
+      onRetry: () => meters.ask(LoadIntent.Retried()),
+    }),
+});
+
+/** The forecast with budgets that save through the simulator, then its loading, error and empty states. */
 export function galleryBlockUsageForecast<M>(h: Html.H<M>) {
   return {
     'block-usage-forecast': () =>
-      blockFrame(h).children(BlockUsageForecast(h, { key: 'usage-forecast' })),
+      blockStates(
+        h,
+        Live(h, { key: 'live', props: usageInitial }),
+        BlockUsageForecast(h, { key: 'loading', ...usageCopy, meters: [], status: 'loading' }),
+        Failing(h, { key: 'error', props: loadInitial('meters', 'error') }),
+        BlockUsageForecast(h, { key: 'empty', ...usageCopy, meters: [] }),
+      ),
   };
 }
