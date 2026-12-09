@@ -11,7 +11,11 @@ import { AsyncResult } from 'effect/reactivity';
 import { Component } from 'effect/ui';
 import { Html } from 'effect/ui/html';
 
-/** One space in the spaces panel: the row opens the space, and its button joins or leaves it. */
+/**
+ * One space in the spaces panel: the row opens the space, and its button joins
+ * or leaves it. On a touch screen the row is at least 44px tall, and the item
+ * stretches to fill it.
+ */
 export const SpaceRow = Html.component(spaceRowDefinition)
   .make({
     ...spaceRowLogic,
@@ -30,7 +34,7 @@ export const SpaceRow = Html.component(spaceRowDefinition)
       const joinLabel = pending ? 'Joining…' : 'Join';
       return h.div
         .attr('role', 'listitem')
-        .class('flex items-center gap-1')
+        .class('flex gap-1 pointer-coarse:min-h-11')
         .children(
           SidebarItem(h, {
             label: name,
@@ -45,6 +49,7 @@ export const SpaceRow = Html.component(spaceRowDefinition)
                 size: 'sm',
                 loading: pending,
                 accessibleName: `${leaveLabel} ${name}`,
+                className: 'self-center',
                 onPress: SpaceRowMessage.ClickedLeave(),
               })
             : Button(h, {
@@ -53,6 +58,7 @@ export const SpaceRow = Html.component(spaceRowDefinition)
                 size: 'sm',
                 loading: pending,
                 accessibleName: `${joinLabel} ${name}`,
+                className: 'self-center',
                 onPress: SpaceRowMessage.ClickedJoin(),
               }),
         );

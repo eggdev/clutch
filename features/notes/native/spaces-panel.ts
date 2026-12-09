@@ -41,11 +41,13 @@ export const SpacesPanel = Native.component({ ...spacesDefinition, reads: native
               }),
           ),
           SidebarGroup(h).children(
-            SidebarItem(h, {
-              label: 'General',
-              active: h.props.spaceId === generalSpaceId,
-              onPress: SpacesMessage.ClickedOpen({ spaceId: generalSpaceId }),
-            }),
+            h.view.style({ flexDirection: 'row', minHeight: nativeMetrics.controlHeight }).children(
+              SidebarItem(h, {
+                label: 'General',
+                active: h.props.spaceId === generalSpaceId,
+                onPress: SpacesMessage.ClickedOpen({ spaceId: generalSpaceId }),
+              }).style({ flex: 1 }),
+            ),
             AsyncResult.isSuccess(h.queries.spaces) &&
               h.queries.spaces.value.map((id) =>
                 SpaceRow(h, { key: id, props: { id, current: id === h.props.spaceId } }),

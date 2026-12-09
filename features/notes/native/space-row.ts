@@ -13,7 +13,10 @@ import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import { AsyncResult } from 'effect/reactivity';
 import { Component } from 'effect/ui';
 
-/** One space in the spaces panel: the row opens the space, and its button joins or leaves it. */
+/**
+ * One space in the spaces panel: the row opens the space, and its button joins
+ * or leaves it. The row is a 44pt touch target, and the item stretches to fill it.
+ */
 export const SpaceRow = Native.component({ ...spaceRowDefinition, reads: nativeThemeReads })
   .make({
     ...spaceRowLogic,
@@ -31,7 +34,11 @@ export const SpaceRow = Native.component({ ...spaceRowDefinition, reads: nativeT
       const leaveLabel = pending ? 'Leaving…' : 'Leave';
       const joinLabel = pending ? 'Joining…' : 'Join';
       return h.view
-        .style({ flexDirection: 'row', alignItems: 'center', gap: nativeMetrics.spacing })
+        .style({
+          flexDirection: 'row',
+          minHeight: nativeMetrics.controlHeight,
+          gap: nativeMetrics.spacing,
+        })
         .children(
           SidebarItem(h, {
             label: name,
@@ -46,7 +53,7 @@ export const SpaceRow = Native.component({ ...spaceRowDefinition, reads: nativeT
                 loading: pending,
                 accessibleName: `${leaveLabel} ${name}`,
                 onPress: SpaceRowMessage.ClickedLeave(),
-              })
+              }).style({ alignSelf: 'center' })
             : Button(h, {
                 label: joinLabel,
                 variant: 'secondary',
@@ -54,7 +61,7 @@ export const SpaceRow = Native.component({ ...spaceRowDefinition, reads: nativeT
                 loading: pending,
                 accessibleName: `${joinLabel} ${name}`,
                 onPress: SpaceRowMessage.ClickedJoin(),
-              }),
+              }).style({ alignSelf: 'center' }),
         );
     },
   })

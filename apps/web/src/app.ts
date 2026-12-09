@@ -37,13 +37,13 @@ const block = <M>(h: Html.H<M>, height: string, width: string) =>
 const galleryLoading = <M>(h: Html.H<M>) =>
   h.div
     .attr('role', 'status')
-    .class('flex min-h-dvh flex-col gap-4 p-10')
+    .class('@container flex min-h-dvh flex-col gap-4 p-10')
     .children(
       h.span.class('sr-only').children('Loading gallery…'),
       block(h, 'h-10', 'w-80 max-w-full'),
       block(h, 'h-5', 'w-xl max-w-full'),
       h.div
-        .class('grid grid-cols-1 gap-4 pt-4 sm:grid-cols-2 xl:grid-cols-3')
+        .class('grid grid-cols-1 gap-4 pt-4 @2xl:grid-cols-2 @5xl:grid-cols-3')
         .children([0, 1, 2, 3, 4, 5].map((index) => block(h, 'h-40', 'flex-1').key(String(index)))),
     );
 
@@ -56,7 +56,6 @@ function gallery<M>(h: Html.H<M>, onRetry: M, name?: string) {
             Alert(h, {
               variant: 'destructive',
               title: 'Could not load the gallery',
-              description: 'Try reloading.',
               className: 'max-w-md',
             }),
             Button(h, { label: 'Retry', variant: 'secondary', size: 'sm', onPress: onRetry }),

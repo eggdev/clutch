@@ -40,15 +40,19 @@ export const SpacesPanel = Html.component(spacesDefinition)
           SidebarGroup(h)
             .attr('role', 'list')
             .children(
-              h.div.attr('role', 'listitem').children(
-                SidebarItem(h, {
-                  label: 'General',
-                  active: h.props.spaceId === generalSpaceId,
-                  onPress: SpacesMessage.ClickedOpen({
-                    spaceId: generalSpaceId,
+              h.div
+                .attr('role', 'listitem')
+                .class('flex pointer-coarse:min-h-11')
+                .children(
+                  SidebarItem(h, {
+                    label: 'General',
+                    active: h.props.spaceId === generalSpaceId,
+                    className: 'flex-1',
+                    onPress: SpacesMessage.ClickedOpen({
+                      spaceId: generalSpaceId,
+                    }),
                   }),
-                }),
-              ),
+                ),
               AsyncResult.isSuccess(h.queries.spaces) &&
                 h.queries.spaces.value.map((id) =>
                   SpaceRow(h, {

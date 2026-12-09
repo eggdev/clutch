@@ -224,6 +224,12 @@ none proves nothing about the act. The compile is `toMaestro` in
 `tools/journeys/maestro.ts`. `tools/journeys/native.test.ts` runs it on a fake
 device host.
 
+A step acts on a target. `button(name)` and `link(name)` find an element by
+its role and accessible name, `heading(name, level)` a heading,
+`field(label)` and `fieldWith(label, value)` a field, and `text(value)`
+visible text. A route change is a link, so a journey reaches it with `link`.
+On native, `button` and `link` both match by text.
+
 A journey never sleeps. A step may wait for a target, with a limit, and
 `settled()` waits until no command of the device waits for the server.
 `advance(ms)` moves the clock of the device forward and fires each timer that
