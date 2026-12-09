@@ -1,6 +1,7 @@
 import type { CartesianChartOptions } from '@repo/design-system/ui/cartesian-chart-options';
 import { dataRole } from '@repo/design-system/ui/cartesian-state';
 import type { ChartFrame } from '@repo/design-system/ui/chart-frame';
+import { Alert } from '@repo/design-system/ui/web/alert';
 import { Button } from '@repo/design-system/ui/web/button';
 import {
   Card,
@@ -10,6 +11,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@repo/design-system/ui/web/card';
+import { EmptyState } from '@repo/design-system/ui/web/empty-state';
 import { Icon } from '@repo/design-system/ui/web/icon';
 import { chartFrameStyles as styles } from '@repo/design-system/ui/web/internal/chart-frame.stylex';
 import { a11y } from '@repo/design-system/ui/web/internal/visually-hidden';
@@ -17,7 +19,7 @@ import { Skeleton } from '@repo/design-system/ui/web/skeleton';
 import * as stylex from '@stylexjs/stylex';
 import type { View } from 'effect/ui';
 import type { Html } from 'effect/ui/html';
-import { TrendingDown, TrendingUp } from 'lucide';
+import { TrendingDown, TrendingUp, TriangleAlert } from 'lucide';
 
 const css = (...parts: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...parts).className;
@@ -59,9 +61,8 @@ function body<M, R>(
     case 'error': {
       return plotBox(h, options.height)
         .class(css(styles.state))
-        .attr('role', 'alert')
         .children(
-          h.p.children(options.errorMessage ?? ''),
+          Alert(h, { variant: 'destructive', icon: TriangleAlert, title: frame.errorText }),
           options.onRetry !== undefined &&
             Button(h, { label: frame.labels.retry, onPress: options.onRetry }),
         );
@@ -69,7 +70,7 @@ function body<M, R>(
     case 'empty': {
       return plotBox(h, options.height)
         .class(css(styles.state))
-        .children(h.p.children(options.emptyMessage));
+        .children(EmptyState(h, { title: options.emptyMessage }));
     }
     default: {
       return h.div.children(
@@ -134,7 +135,7 @@ function picker<M>(h: Html.H<M>, frame: ChartFrame<M>) {
         .class(css(styles.choice, choice.active && styles.chosen))
         .on('click', choice.onPress)
         .children(
-          h.span.class(css(styles.choiceLabel)).children(choice.label),
+          h.span.class(css(styles.choiceLabel, styles.clip)).children(choice.label),
           h.span.class(css(styles.choiceTotal)).children(choice.total),
         ),
     ),
@@ -149,7 +150,7 @@ export function chartCard<M, R>(
   plot: () => View.Content<M, R>,
 ) {
   if (!frame.card) {
-    return h.div.children(picker(h, frame), body(h, options, frame, plot));
+    return h.div.class(css(styles.bare)).children(picker(h, frame), body(h, options, frame, plot));
   }
   const { footer } = options;
   return Card(h, { className: css(styles.card) }).children(

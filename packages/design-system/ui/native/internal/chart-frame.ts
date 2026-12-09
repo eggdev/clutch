@@ -3,6 +3,7 @@ import type { CartesianChartOptions } from '@repo/design-system/ui/cartesian-cha
 import { dataRole } from '@repo/design-system/ui/cartesian-state';
 import type { ChartFrame } from '@repo/design-system/ui/chart-frame';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import { Alert } from '@repo/design-system/ui/native/alert';
 import { Button } from '@repo/design-system/ui/native/button';
 import {
   Card,
@@ -12,11 +13,12 @@ import {
   CardHeader,
   CardTitle,
 } from '@repo/design-system/ui/native/card';
+import { EmptyState } from '@repo/design-system/ui/native/empty-state';
 import { Icon } from '@repo/design-system/ui/native/icon';
 import { Skeleton } from '@repo/design-system/ui/native/skeleton';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { View } from 'effect/ui';
-import { TrendingDown, TrendingUp } from 'lucide';
+import { TrendingDown, TrendingUp, TriangleAlert } from 'lucide';
 
 type Theme<M> = ThemedH<M>['reads']['theme'];
 
@@ -67,10 +69,9 @@ function body<M, R>(
     }
     case 'error': {
       return plotBox(h, options.height)
-        .prop('accessibilityRole', 'alert')
         .style({ alignItems: 'center', justifyContent: 'center', gap: 12 })
         .children(
-          chartLabel(h, options.errorMessage ?? '', t.fgMuted, 14),
+          Alert(h, { variant: 'destructive', icon: TriangleAlert, title: frame.errorText }),
           options.onRetry !== undefined &&
             Button(h, { label: frame.labels.retry, onPress: options.onRetry }),
         );
@@ -78,7 +79,7 @@ function body<M, R>(
     case 'empty': {
       return plotBox(h, options.height)
         .style({ alignItems: 'center', justifyContent: 'center' })
-        .children(chartLabel(h, options.emptyMessage, t.fgMuted, 14));
+        .children(EmptyState(h, { title: options.emptyMessage }));
     }
     default: {
       return h.view.children(
@@ -128,7 +129,7 @@ function picker<M>(h: ThemedH<M>, frame: ChartFrame<M>) {
   if (frame.picker.length === 0) {
     return null;
   }
-  return h.view.style({ flexDirection: 'row', gap: 8 }).children(
+  return h.view.style({ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }).children(
     frame.picker.map((choice) =>
       Pressable(h, { onPress: choice.onPress })
         .key(choice.key)
@@ -137,7 +138,9 @@ function picker<M>(h: ThemedH<M>, frame: ChartFrame<M>) {
         .prop('accessibilityLabel', `${choice.label} ${choice.total}`)
         .prop('accessibilityState', { selected: choice.active })
         .style({
-          minWidth: 112,
+          flexGrow: 1,
+          flexBasis: 112,
+          minWidth: 0,
           minHeight: 44,
           gap: 4,
           paddingHorizontal: 16,
@@ -148,7 +151,7 @@ function picker<M>(h: ThemedH<M>, frame: ChartFrame<M>) {
           backgroundColor: choice.active ? t.surfaceRaised : 'transparent',
         })
         .children(
-          chartLabel(h, choice.label, t.fgMuted),
+          chartLabel(h, choice.label, t.fgMuted).prop('numberOfLines', 1),
           h.text
             .style({
               fontFamily: nativeMetrics.fontFamily,
