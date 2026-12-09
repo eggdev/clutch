@@ -41,7 +41,7 @@ const Control = Native.component({ ...diffTableSpec, reads: nativeThemeReads }).
           ),
       ),
       h.view.style(s.row.view).children(
-        h.view.style(s.sign.view),
+        h.view.style({ ...s.cell.view, ...s.sign.view }),
         columns.map((column) =>
           h.view
             .key(column.id)
