@@ -163,7 +163,9 @@ export function Kanban<M, T, R = never>(
                 h.view
                   .style(styles.columnHeader.view)
                   .children(
-                    h.text.style(styles.columnTitle.text).children(column.title),
+                    h.text
+                      .style({ ...styles.columnTitle.view, ...styles.columnTitle.text })
+                      .children(column.title),
                     h.text.style(styles.columnCount.text).children(String(column.items.length)),
                   ),
                 h.view.style(styles.columnContent.view).children(

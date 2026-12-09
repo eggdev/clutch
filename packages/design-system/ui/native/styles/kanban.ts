@@ -40,7 +40,7 @@ export const kanban = (t: NativePalette) =>
       text: {},
     },
     columnTitle: {
-      view: { minWidth: 0 },
+      view: { minWidth: 0, flexShrink: 1 },
       text: {
         color: t.fg,
         fontFamily: nativeMetrics.fontFamily,

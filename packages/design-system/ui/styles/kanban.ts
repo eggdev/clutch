@@ -51,6 +51,7 @@ export const kanban = stylex.create({
   },
   columnTitle: {
     minWidth: 0,
+    flexShrink: 1,
     color: color.fg,
     fontFamily: font.sans,
     fontSize: text.label,

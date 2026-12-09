@@ -365,7 +365,11 @@ export function kanbanAnnouncementText(
   nameOf: (id: string) => string,
 ) {
   const at = findKanbanItem(layout, announcement.itemId);
-  if (at === null || at.column.id !== announcement.columnId) {
+  if (
+    at === null ||
+    at.column.id !== announcement.columnId ||
+    at.itemIndex + 1 !== announcement.position
+  ) {
     return '';
   }
   const column = layout.find((c) => c.id === announcement.columnId)?.title ?? announcement.columnId;

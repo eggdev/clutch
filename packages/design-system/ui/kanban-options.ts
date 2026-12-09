@@ -40,7 +40,7 @@ export type KanbanLabels = {
 export const kanbanLabels: KanbanLabels = {
   empty: 'No cards',
   retry: 'Retry',
-  error: 'The board could not load. Check your connection and try again.',
+  error: 'The board could not load. Check your connection.',
   loading: 'Loading the board',
   hint: 'Drag a card, or press Space to pick it up, the arrow keys to move it, Space to drop it and Escape to cancel. Arrow keys move between cards.',
   moveTo: 'Move {item} to {column}',
