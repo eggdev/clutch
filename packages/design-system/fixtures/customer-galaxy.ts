@@ -1,4 +1,11 @@
-export const galaxyRng = (seed: number) => {
+import type {
+  AccountStatus,
+  GalaxyAccount,
+  GalaxyGrouping,
+} from '@repo/design-system/ui/block-customer-galaxy-options';
+
+/** Sample book of 1,800 clinic accounts for BlockCustomerGalaxy, in dollars a month. */
+const galaxyRng = (seed: number) => {
   let a = seed >>> 0;
   return () => {
     a = (a + 0x6d_2b_79_f5) >>> 0;
@@ -9,75 +16,17 @@ export const galaxyRng = (seed: number) => {
   };
 };
 
-export type GalaxyGroupId = 'all' | 'plan' | 'region' | 'health' | 'industry';
-const GALAXY_GROUP_IDS: ReadonlyArray<GalaxyGroupId> = [
-  'all',
-  'plan',
-  'region',
-  'health',
-  'industry',
-];
-const GALAXY_GROUP_LABELS: Record<GalaxyGroupId, string> = {
-  all: 'All',
-  plan: 'Plan',
-  region: 'Region',
-  health: 'Health',
-  industry: 'Industry',
-};
-export const GALAXY_GROUP_OPTIONS = GALAXY_GROUP_IDS.map((id) => ({
-  value: id,
-  label: GALAXY_GROUP_LABELS[id],
-}));
-
-export const GALAXY_PLANS = ['Solo', 'Team', 'Group'] as const;
-export const GALAXY_HEALTHS = ['Healthy', 'Steady', 'At risk', 'Leaving'] as const;
-export const GALAXY_REGIONS = ['North', 'Wales', 'South', 'Scotland', 'Midlands'] as const;
-export const GALAXY_INDUSTRIES = [
-  'Family practice',
-  'Vets',
-  'Dental',
-  'Physio',
-  'Therapy',
-] as const;
+const GALAXY_PLANS = ['Solo', 'Team', 'Group'] as const;
+const GALAXY_HEALTHS = ['Healthy', 'Steady', 'At risk', 'Leaving'] as const;
+const GALAXY_REGIONS = ['North', 'Wales', 'South', 'Scotland', 'Midlands'] as const;
+const GALAXY_INDUSTRIES = ['Family practice', 'Vets', 'Dental', 'Physio', 'Therapy'] as const;
 
 type GalaxyPlan = (typeof GALAXY_PLANS)[number];
-export type GalaxyHealth = (typeof GALAXY_HEALTHS)[number];
+type GalaxyHealth = (typeof GALAXY_HEALTHS)[number];
 type GalaxyRegion = (typeof GALAXY_REGIONS)[number];
 type GalaxyIndustry = (typeof GALAXY_INDUSTRIES)[number];
 
-export const GALAXY_HEALTH_COLORS: Record<GalaxyHealth, string> = {
-  Healthy: '#5dd39a',
-  Steady: '#6eb6ff',
-  'At risk': '#ff8f6b',
-  Leaving: '#fb8cc6',
-};
-
-const CLUSTER_COLORS = ['#6eb6ff', '#5dd39a', '#ff8f6b', '#a99cff', '#fb8cc6'] as const;
-
-export function galaxyClusterColor(group: GalaxyGroupId, key: string, index: number): string {
-  if (group === 'health') {
-    if (key === 'Healthy') {
-      return GALAXY_HEALTH_COLORS.Healthy;
-    }
-    if (key === 'Steady') {
-      return GALAXY_HEALTH_COLORS.Steady;
-    }
-    if (key === 'At risk') {
-      return GALAXY_HEALTH_COLORS['At risk'];
-    }
-    return GALAXY_HEALTH_COLORS.Leaving;
-  }
-  return CLUSTER_COLORS[index % CLUSTER_COLORS.length] ?? '#6eb6ff';
-}
-
-export function resolveGalaxyGroup(id: string): GalaxyGroupId {
-  if (id === 'all' || id === 'plan' || id === 'region' || id === 'health' || id === 'industry') {
-    return id;
-  }
-  return 'plan';
-}
-
-export type GalaxyAccount = {
+type Account = {
   readonly id: number;
   readonly name: string;
   readonly plan: GalaxyPlan;
@@ -199,9 +148,9 @@ const INDUSTRY_COUNTS: ReadonlyArray<readonly [GalaxyIndustry, number]> = [
 const PLAN_REVENUE: Record<GalaxyPlan, number> = { Solo: 68_289, Team: 144_845, Group: 200_740 };
 const PLAN_FLOOR: Record<GalaxyPlan, number> = { Solo: 12, Team: 90, Group: 260 };
 
-export const GALAXY_N = 1800;
+const GALAXY_N = 1800;
 
-export const galaxyAccounts: ReadonlyArray<GalaxyAccount> = (() => {
+const ACCOUNTS: ReadonlyArray<Account> = (() => {
   const next = galaxyRng(20_261_111);
   const plans = spread(PLAN_COUNTS, next);
   const healths = spread(HEALTH_COUNTS, next);
@@ -258,9 +207,30 @@ export const galaxyAccounts: ReadonlyArray<GalaxyAccount> = (() => {
   });
 })();
 
-export const galaxyTotalRevenue = galaxyAccounts.reduce((acc, c) => acc + c.revenue, 0);
+const STATUS: Record<GalaxyHealth, AccountStatus> = {
+  Healthy: 'healthy',
+  Steady: 'steady',
+  'At risk': 'risk',
+  Leaving: 'leaving',
+};
 
-const intFormat = new Intl.NumberFormat('en-US');
-export const fmtInt = (n: number) => intFormat.format(n);
-export const galaxyUsd = (n: number) => `$${fmtInt(n)}`;
-export const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+const valuesOf = (list: ReadonlyArray<string>) => list.map((v) => ({ id: v, label: v }));
+
+export const galaxyGroupings: ReadonlyArray<GalaxyGrouping> = [
+  { id: 'plan', label: 'Plan', values: valuesOf(GALAXY_PLANS) },
+  { id: 'region', label: 'Region', values: valuesOf(GALAXY_REGIONS) },
+  {
+    id: 'health',
+    label: 'Health',
+    values: GALAXY_HEALTHS.map((v) => ({ id: v, label: v, status: STATUS[v] })),
+  },
+  { id: 'industry', label: 'Industry', values: valuesOf(GALAXY_INDUSTRIES) },
+];
+
+export const galaxyAccounts: ReadonlyArray<GalaxyAccount> = ACCOUNTS.map((a) => ({
+  id: `account-${a.id}`,
+  name: a.name,
+  revenue: a.revenue,
+  status: STATUS[a.health],
+  groups: { plan: a.plan, region: a.region, health: a.health, industry: a.industry },
+}));
