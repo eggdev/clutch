@@ -38,7 +38,7 @@ export const tabs = (t: NativePalette) =>
     },
     selected: { view: { backgroundColor: t.bg }, text: { color: t.fg } },
     idle: { view: {}, text: { color: t.fgMuted } },
-    disabled: { view: { opacity: 0.5 }, text: {} },
+    disabled: { view: {}, text: { color: t.disabledFg } },
     panel: { view: { marginTop: nativeMetrics.spacing * 2 }, text: {} },
     underlineList: {
       view: {

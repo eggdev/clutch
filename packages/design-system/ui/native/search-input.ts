@@ -19,6 +19,7 @@ export function SearchInput<M>(h: ThemedH<M>, options: SearchInputOptions<M> = {
       ...style.search.view,
       ...(showClear && style.suffix.view),
       ...(attrs?.['disabled'] !== undefined && style.input.disabled),
+      ...(attrs?.['disabled'] !== undefined && { color: h.reads.theme.disabledFg }),
     })
     .on('input', ({ value: next }) => onInput?.(next));
   return h.view.style(style.relative.view).children(

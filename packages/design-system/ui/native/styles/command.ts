@@ -96,7 +96,7 @@ export const command = (t: NativePalette) =>
     },
     itemDialog: { view: { paddingVertical: nativeMetrics.spacing * 3 }, text: {} },
     selected: { view: { backgroundColor: t.hover }, text: {} },
-    disabled: { view: { opacity: 0.5 }, text: {} },
+    disabled: { view: { backgroundColor: 'transparent' }, text: { color: t.disabledFg } },
     separator: {
       view: {
         height: nativeMetrics.hairline,

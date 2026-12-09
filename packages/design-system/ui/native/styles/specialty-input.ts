@@ -30,7 +30,6 @@ export const specialty = (t: NativePalette) =>
         backgroundColor: t.bg,
         paddingHorizontal: nativeMetrics.spacing * 3,
         paddingVertical: nativeMetrics.spacing * 2,
-        opacity: 1,
       },
       text: {
         color: t.fg,
@@ -38,7 +37,7 @@ export const specialty = (t: NativePalette) =>
         fontFamily: nativeMetrics.fontFamily,
         lineHeight: nativeMetrics.spacing * 5,
       },
-      disabled: { backgroundColor: t.press, opacity: 0.7 },
+      disabled: { backgroundColor: t.disabled },
       placeholderTextColor: t.fgMuted,
     },
     search: { view: { paddingLeft: nativeMetrics.spacing * 9 }, text: {} },
@@ -103,7 +102,7 @@ export const specialty = (t: NativePalette) =>
       placeholderTextColor: t.fgMuted,
     },
     tagEntry: { view: { minWidth: nativeMetrics.spacing * 30 }, text: {} },
-    disabled: { view: { opacity: 0.7 }, text: {} },
+    disabled: { view: { backgroundColor: t.disabled }, text: { color: t.disabledFg } },
     boxed: { view: { height: nativeMetrics.spacing * 10, overflow: 'hidden' }, text: {} },
     step: {
       view: {
@@ -112,11 +111,9 @@ export const specialty = (t: NativePalette) =>
         width: nativeMetrics.spacing * 10,
         height: '100%',
         backgroundColor: 'transparent',
-        opacity: 1,
         flexDirection: 'row',
       },
       text: { color: t.fgMuted },
-      disabled: { opacity: 0.4 },
     },
     minus: {
       view: { borderRightWidth: 1, borderRightColor: t.line, borderStyle: 'solid' },

@@ -109,7 +109,7 @@ const expected = (t: NativePalette) => {
     link: 'transparent',
   };
   const disabledBackground = (variant: ButtonVariant) =>
-    variant === 'ghost' || variant === 'link' ? 'transparent' : t.press;
+    variant === 'ghost' || variant === 'link' ? 'transparent' : t.disabled;
   const item = {
     minHeight: 56,
     flexDirection: 'row',
@@ -135,13 +135,12 @@ const expected = (t: NativePalette) => {
     borderWidth: 1,
     borderStyle: 'solid',
     borderColor: t.line,
-    backgroundColor: disabled ? t.surface : t.press,
+    backgroundColor: disabled ? t.disabled : t.press,
     lineHeight: 20,
     fontFamily: 'Inter',
     fontSize: 14,
-    color: t.fg,
+    color: disabled ? t.disabledFg : t.fg,
     borderRadius: 6.4,
-    opacity: disabled ? 0.5 : 1,
   });
   return {
     buttons: buttonSamples.map(({ variant, small, disabled, label }) => ({
@@ -163,7 +162,7 @@ const expected = (t: NativePalette) => {
           : {}),
         ...(disabled ? { borderColor: t.line } : {}),
         ...(small ? { hitSlop: { top: 8, bottom: 8, left: 8, right: 8 } } : {}),
-        // A disabled button draws a quiet fill and muted text, never opacity.
+        // A disabled button draws the disabled fill and label, never opacity.
         ...(disabled
           ? { accessibilityState: { disabled: true, busy: false } }
           : {
@@ -174,7 +173,7 @@ const expected = (t: NativePalette) => {
       },
       pressed: disabled ? undefined : { opacity: 0.95 },
       text: {
-        color: disabled ? t.fgMuted : foreground[variant],
+        color: disabled ? t.disabledFg : foreground[variant],
         fontFamily: 'Inter',
         fontSize: small ? 13 : 15,
         lineHeight: small ? 18 : 22,

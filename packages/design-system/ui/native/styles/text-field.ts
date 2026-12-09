@@ -16,7 +16,6 @@ export const textField = (t: NativePalette) =>
         borderWidth: 1,
         borderColor: t.line,
         backgroundColor: t.press,
-        opacity: 1,
       },
       text: {
         fontFamily: nativeMetrics.fontFamily,
@@ -24,7 +23,7 @@ export const textField = (t: NativePalette) =>
         lineHeight: nativeMetrics.spacing * 5,
         color: t.fg,
       },
-      disabled: { backgroundColor: t.surface, opacity: 0.5 },
+      disabled: { backgroundColor: t.disabled },
       placeholderTextColor: t.fgMuted,
     },
     regular: { view: { height: nativeMetrics.spacing * 9 }, text: {} },

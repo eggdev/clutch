@@ -28,7 +28,8 @@ export const selectInput = stylex.create({
     boxShadow: { default: 'var(--shadow-field)', ':focus-visible': 'var(--shadow-field-focus)' },
   },
   small: { height: space[8] },
-  dim: { opacity: 0.5 },
+  // A disabled option: the disabled label, never opacity. A disabled trigger takes nativeDisabled.
+  dim: { color: color.disabledFg, cursor: 'not-allowed' },
   muted: { color: color.fgMuted },
   chevron: { flexShrink: 0, opacity: 0.5 },
   // A long value stays on one line in the trigger's fixed height, and ends in an ellipsis.
@@ -161,7 +162,12 @@ export const selectInput = stylex.create({
     },
   },
   error: { borderColor: color.danger },
-  nativeDisabled: { opacity: 0.7, backgroundColor: color.press, cursor: 'not-allowed' },
+  // Disabled: the disabled fill and label, never opacity.
+  nativeDisabled: {
+    backgroundColor: color.disabled,
+    color: color.disabledFg,
+    cursor: 'not-allowed',
+  },
   overlayChevron: {
     position: 'absolute',
     right: space[3],

@@ -55,7 +55,7 @@ export const phoneInput = (t: NativePalette) =>
       },
       placeholderTextColor: t.fgMuted,
     },
-    disabled: { view: { opacity: 0.6 }, text: {} },
+    disabled: { view: { backgroundColor: t.disabled }, text: { color: t.disabledFg } },
     list: {
       view: {
         width: nativeMetrics.spacing * 56,

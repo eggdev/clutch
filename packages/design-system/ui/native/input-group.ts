@@ -88,7 +88,11 @@ export function InputGroup<M, R = never>(
                 'editable',
                 options.disabled ? false : options.children.elementProps['editable'] !== false,
               )
-              .style({ ...s.control.view, ...s.control.text }),
+              .style({
+                ...s.control.view,
+                ...s.control.text,
+                ...(options.disabled && s.disabled.text),
+              }),
           ),
           options.suffix !== undefined &&
             options.suffix !== null &&

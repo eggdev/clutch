@@ -80,21 +80,29 @@ export function tabsView<M, R, Parts>(
         trigger: (value, o = {}) => {
           const active = p.value === value;
           const selection = active ? styles.selected : styles.idle;
-          return h.text.style({ ...styles.tab.text, ...selection.text }).forward((label) => {
-            const trigger = p
-              .trigger(h.view.key(value), value, disabled.has(value))
-              .prop('nativeID', `${groupId}-${value}`)
-              .prop('accessibilityRole', 'tab')
-              .prop('accessibilityLabel', labels.get(value))
-              .prop('accessible', true)
-              .prop('accessibilityState', { selected: active, disabled: disabled.has(value) })
-              .style({
-                ...styles.tab.view,
-                ...selection.view,
-                ...(disabled.has(value) && styles.disabled.view),
-              });
-            return o.icon === undefined ? trigger.children(label) : trigger.children(o.icon, label);
-          });
+          return h.text
+            .style({
+              ...styles.tab.text,
+              ...selection.text,
+              ...(disabled.has(value) && styles.disabled.text),
+            })
+            .forward((label) => {
+              const trigger = p
+                .trigger(h.view.key(value), value, disabled.has(value))
+                .prop('nativeID', `${groupId}-${value}`)
+                .prop('accessibilityRole', 'tab')
+                .prop('accessibilityLabel', labels.get(value))
+                .prop('accessible', true)
+                .prop('accessibilityState', { selected: active, disabled: disabled.has(value) })
+                .style({
+                  ...styles.tab.view,
+                  ...selection.view,
+                  ...(disabled.has(value) && styles.disabled.view),
+                });
+              return o.icon === undefined
+                ? trigger.children(label)
+                : trigger.children(o.icon, label);
+            });
         },
         content: (value) =>
           p.value === value

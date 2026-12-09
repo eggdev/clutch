@@ -32,7 +32,7 @@ export const selectInput = (t: NativePalette) =>
       },
     },
     small: { view: { height: nativeMetrics.spacing * 8 }, text: {} },
-    dim: { view: { opacity: 0.5 }, text: {} },
+    dim: { view: {}, text: { color: t.disabledFg } },
     muted: { view: {}, text: { color: t.fgMuted } },
     chevron: { view: { opacity: 0.5 }, text: {} },
     value: { view: { minWidth: 0 }, text: {} },
@@ -167,7 +167,7 @@ export const selectInput = (t: NativePalette) =>
       },
     },
     error: { view: { borderColor: t.danger }, text: {} },
-    nativeDisabled: { view: { opacity: 0.7, backgroundColor: t.press }, text: {} },
+    nativeDisabled: { view: { backgroundColor: t.disabled }, text: { color: t.disabledFg } },
     overlayChevron: {
       view: { position: 'absolute', right: nativeMetrics.spacing * 3, top: '50%' },
       text: { color: t.fgMuted },

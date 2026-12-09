@@ -32,8 +32,10 @@ type Condition = State | 'apply' | 'drop';
 
 /** Native is a touch screen: it has no hover, no keyboard focus ring and no breakpoint. */
 const conditions: ReadonlyArray<readonly [RegExp, Condition]> = [
-  [/^:(?:hover|focus|focus-visible|focus-within)$/u, 'drop'],
-  [/^:active$/u, 'pressed'],
+  // `:enabled:` keeps a hover or press off a disabled control on web; native has no hover,
+  // and a disabled Pressable takes no press, so the state maps as the bare one does.
+  [/^(?::enabled)?:(?:hover|focus|focus-visible|focus-within)$/u, 'drop'],
+  [/^(?::enabled)?:active$/u, 'pressed'],
   [/^(?::disabled|\[aria-disabled=(?:"true"|true)\])$/u, 'disabled'],
   [/^:first-child$/u, 'first'],
   [/^:last-child$/u, 'last'],

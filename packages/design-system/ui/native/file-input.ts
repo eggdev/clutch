@@ -34,7 +34,9 @@ const Control = Native.component({ ...fileInputSpec, reads: nativeThemeReads }).
         h.view
           .style({ ...styles.copy.view })
           .children(
-            h.text.style(styles.title.text).children(h.props.prompt),
+            h.text
+              .style({ ...styles.title.text, ...(disabled && styles.disabled.text) })
+              .children(h.props.prompt),
             accept ? h.text.style(styles.hint.text).children(accept) : false,
             maxSize === undefined
               ? false

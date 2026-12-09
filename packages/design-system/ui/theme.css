@@ -37,6 +37,11 @@
   /* A pressed or current row, and the fill of a field. Use: bg-press on the
      selected row. Not a floating layer: that job is surface-raised. */
   --color-press: var(--press);
+  /* The fill of a disabled control: a step over surface and under press and hover,
+     so a disabled control never reads as a pressed or hovered one. Use: a
+     component's disabled state sets it, with text-disabled-fg and border-line.
+     Avoid: opacity-*. */
+  --color-disabled: var(--disabled);
   /* The modal backdrop. Use: Dialog, Sheet and Drawer set it. */
   --color-scrim: var(--scrim);
   /* No fill. Use: to clear a fill that a variant sets. */
@@ -47,6 +52,10 @@
   /* Secondary text: a description, a timestamp, a helper note or a count. Use:
      text-fg-muted. It keeps WCAG AA on hover, so it may sit on any row. */
   --color-fg-muted: var(--fg-muted);
+  /* The label of a disabled control: a step under fg-muted, so it reads as off,
+     and still WCAG AA on every surface. Use: a component's disabled state sets it.
+     Avoid: opacity-*, which drops the label under AA. */
+  --color-disabled-fg: var(--disabled-fg);
   /* An uppercase group label over a list or a sidebar group. Use:
      text-group-label. Avoid: a hovered row, where it drops under WCAG AA. */
   --color-group-label: var(--group-label);
@@ -301,11 +310,19 @@
   --surface-raised: #16171b;
   --hover: #1d1e22;
   --press: #16171b;
+  /* 1.03:1 over surface and 1.12:1 under hover: lighter than the page, darker than
+     a hovered or pressed control. disabled-fg on it is 5.12:1. */
+  --disabled: #121315;
   /* 17.9:1 on surface, worst case 15.7:1 on hover. */
   --fg: #f7f8f8;
   /* 7.14:1 on surface, worst case 6.24:1 on hover (WCAG AA is 4.5:1). Muted text
      carries labels and meta, so it keeps AA on every surface. */
   --fg-muted: #9b9eab;
+  /* 5.25:1 on surface, 5.49:1 on bg, 4.94:1 on press, 5.12:1 on disabled and
+     worst case 4.59:1 on hover (WCAG AA is 4.5:1); fg-muted is 1.36 times its
+     contrast. Lighten it toward fg-muted and disabled stops reading as off;
+     darken it and a disabled label fails AA. */
+  --disabled-fg: #84868f;
   /* 4.70:1 on accent, just over WCAG AA. The primary button label depends on it. */
   --on-accent: #ffffff;
   /* 1.26:1 on surface: a quiet divider, not a boundary. WCAG 1.4.11 asks 3:1 of a

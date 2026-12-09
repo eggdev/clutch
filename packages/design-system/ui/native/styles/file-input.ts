@@ -20,7 +20,7 @@ export const fileInput = (t: NativePalette) =>
       },
       text: {},
     },
-    disabled: { view: { opacity: 0.5 }, text: {} },
+    disabled: { view: { backgroundColor: t.disabled }, text: { color: t.disabledFg } },
     badge: {
       view: {
         alignItems: 'center',

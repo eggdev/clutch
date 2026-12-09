@@ -98,7 +98,7 @@ function compound<M, R>(h: ThemedH<M>, options: Options<M, R>) {
                   ...s.trigger.view,
                   ...(o.size === 'sm' && s.small.view),
                   ...(o.attrs?.['aria-invalid'] === 'true' && s.error.view),
-                  ...(options.disabled && s.dim.view),
+                  ...(options.disabled && s.nativeDisabled.view),
                 })
                 .children(
                   elements(h, ...children),
@@ -106,7 +106,11 @@ function compound<M, R>(h: ThemedH<M>, options: Options<M, R>) {
                 ),
             value: () =>
               h.text
-                .style({ ...s.trigger.text, ...(!current && s.muted.text) })
+                .style({
+                  ...s.trigger.text,
+                  ...(!current && s.muted.text),
+                  ...(options.disabled && s.nativeDisabled.text),
+                })
                 .children(current?.label ?? options.placeholder ?? ''),
             content: (_o = {}, ...children) =>
               p.open
@@ -170,7 +174,7 @@ function compound<M, R>(h: ThemedH<M>, options: Options<M, R>) {
                         .children(Icon(h, { icon: selectCheck, size: 16 }))
                     : null,
                   h.text
-                    .style(s.item.text)
+                    .style({ ...s.item.text, ...(item?.disabled && s.dim.text) })
                     .children(...(children.length ? children : [item?.label ?? o.value])),
                   item?.hint === undefined
                     ? null

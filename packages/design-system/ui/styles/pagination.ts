@@ -86,7 +86,8 @@ export const pagination = stylex.create({
       ':hover': { default: null, '@media (hover: hover)': color.onAccent },
     },
   },
-  disabled: { opacity: 0.4, cursor: 'not-allowed', pointerEvents: 'none' },
+  // Disabled: the disabled label, never opacity.
+  disabled: { color: color.disabledFg, cursor: 'not-allowed', pointerEvents: 'none' },
   // The chevron side of Previous and Next takes less padding than the label side.
   previous: { paddingLeft: 'calc(var(--spacing) * 2.5)' },
   next: { paddingRight: 'calc(var(--spacing) * 2.5)' },

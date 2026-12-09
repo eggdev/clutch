@@ -31,7 +31,7 @@ export const toggle = (t: NativePalette) =>
       text: {},
     },
     selected: { view: { backgroundColor: t.hover }, text: { color: t.cardFg } },
-    disabled: { view: { opacity: 0.5 }, text: {} },
+    disabled: { view: {}, text: { color: t.disabledFg } },
     regular: {
       view: { height: nativeMetrics.spacing * 10, paddingHorizontal: nativeMetrics.spacing * 3 },
       text: {},

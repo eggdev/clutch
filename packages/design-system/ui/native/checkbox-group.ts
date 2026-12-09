@@ -54,7 +54,9 @@ export function CheckboxGroup<M, R = never>(h: ThemedH<M>, options: CheckboxGrou
             h.view
               .style(styles.copy.view)
               .children(
-                h.text.style(styles.label.text).children(checkboxContent(option.label)),
+                h.text
+                  .style({ ...styles.label.text, ...(disabled && styles.disabled.text) })
+                  .children(checkboxContent(option.label)),
                 description.length
                   ? h.text.style(styles.description.text).children(description)
                   : null,

@@ -59,7 +59,8 @@ export const phoneInput = stylex.create({
     transitionProperty: 'border-color,box-shadow',
     transitionDuration: 'var(--speed-quick)',
   },
-  disabled: { opacity: 0.6, cursor: 'not-allowed' },
+  // Disabled: the disabled fill and label, never opacity.
+  disabled: { backgroundColor: color.disabled, color: color.disabledFg, cursor: 'not-allowed' },
   list: {
     position: 'absolute',
     left: 0,

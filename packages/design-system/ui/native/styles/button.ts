@@ -62,8 +62,8 @@ export const button = (t: NativePalette) =>
       text: { color: t.accentText, textDecorationLine: 'none' },
     },
     disabled: {
-      view: { backgroundColor: t.press, borderColor: t.line },
-      text: { color: t.fgMuted },
+      view: { backgroundColor: t.disabled, borderColor: t.line },
+      text: { color: t.disabledFg },
     },
     disabledBare: {
       view: { backgroundColor: 'transparent' },

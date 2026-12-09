@@ -17,7 +17,7 @@ export const item = (t: NativePalette) =>
       text: { textAlign: 'start', color: t.fg, fontFamily: nativeMetrics.fontFamily },
     },
     interactive: { view: { borderRadius: nativeMetrics.spacing * 2.5 }, text: {} },
-    disabled: { view: { opacity: 0.5 }, text: {} },
+    disabled: { view: {}, text: { color: t.disabledFg } },
     divider: {
       view: { borderBottomWidth: nativeMetrics.hairline, borderBottomColor: t.line },
       text: {},

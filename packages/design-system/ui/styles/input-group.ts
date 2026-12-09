@@ -33,7 +33,8 @@ export const inputGroup = stylex.create({
       ':focus-within': 'var(--shadow-input-group-error)',
     },
   },
-  disabled: { cursor: 'not-allowed', backgroundColor: color.press, opacity: 0.7 },
+  // Disabled: the disabled fill and label, never opacity.
+  disabled: { backgroundColor: color.disabled, color: color.disabledFg, cursor: 'not-allowed' },
   input: { display: 'flex', flex: 1, minWidth: 0 },
   control: {
     fontSize: 'calc(var(--spacing) * 3.5)',

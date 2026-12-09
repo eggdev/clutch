@@ -71,7 +71,8 @@ export const navigationMenu = stylex.create({
       ':hover': { default: null, [hover]: color.hover },
       ':focus': color.hover,
     },
-    color: color.fg,
+    // Disabled: the disabled label, never opacity; it takes no pointer, so no hover fill.
+    color: { default: color.fg, ':disabled': color.disabledFg },
     paddingInline: space[4],
     paddingBlock: space[2],
     fontFamily: font.sans,
@@ -85,7 +86,6 @@ export const navigationMenu = stylex.create({
     transitionDuration: 'var(--speed-quick)',
     transitionTimingFunction: 'var(--ease-out)',
     pointerEvents: { default: null, ':disabled': 'none' },
-    opacity: { default: 1, ':disabled': 0.5 },
   },
   /** The trigger of the open item, and a link to the page being shown. */
   lit: {

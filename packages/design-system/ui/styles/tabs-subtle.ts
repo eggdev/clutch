@@ -39,7 +39,8 @@ export const tabsSubtle = stylex.create({
       ':hover': { default: null, '@media (hover: hover)': color.fg },
     },
   },
-  disabled: { opacity: 0.5 },
+  // Disabled: the disabled label and no hover, never opacity.
+  disabled: { color: color.disabledFg, cursor: 'not-allowed' },
   panel: {
     outlineStyle: 'none',
     boxShadow: { default: null, ':focus-visible': 'var(--elevation-focus)' },

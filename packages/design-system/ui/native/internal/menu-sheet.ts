@@ -48,6 +48,7 @@ const Control = Native.component({ ...menuSheetSpec, reads: nativeThemeReads }).
       const text = h.text.style({
         ...parts.item.text,
         ...(entry.destructive && parts.destructive.text),
+        ...(entry.disabled && parts.disabled.text),
       });
       const shortcut =
         entry.shortcut === ''

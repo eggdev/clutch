@@ -25,6 +25,14 @@ function trailingLabel<M>(
 }
 
 /** Modal action sheet shared by native Select and Menu, with an explicit iOS-accessible Cancel action. */
+/** An option's label color: disabled, destructive, or the plain one. */
+const optionColor = (item: { readonly disabled?: boolean; readonly destructive?: boolean }) => {
+  if (item.disabled === true) {
+    return 'disabledFg' as const;
+  }
+  return item.destructive === true ? ('danger' as const) : ('fg' as const);
+};
+
 export function optionSheet<M>(
   h: ThemedH<M>,
   options: {
@@ -88,12 +96,12 @@ export function optionSheet<M>(
                     paddingHorizontal: nativeMetrics.spacing * 4,
                     borderBottomWidth: 1,
                     borderBottomColor: colors.line,
-                    opacity: item.disabled ? 0.5 : 1,
                   })
                   .children(
                     h.text
                       .style({
-                        color: item.destructive ? colors.danger : colors.fg,
+                        // A disabled option: the disabled label, never opacity.
+                        color: colors[optionColor(item)],
                         fontFamily: nativeMetrics.fontFamily,
                         fontSize: nativeMetrics.textLabel,
                         fontWeight: '500',

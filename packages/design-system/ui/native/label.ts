@@ -6,5 +6,5 @@ export function Label<M>(h: ThemedH<M>, options: LabelOptions = {}) {
   const style = field(h.reads.theme);
   return h.text
     .prop('nativeID', options.htmlFor && `${options.htmlFor}-label`)
-    .style({ ...style.label.text, ...(options.disabled && style.disabledLabel.view) });
+    .style({ ...style.label.text, ...(options.disabled && style.disabledLabel.text) });
 }

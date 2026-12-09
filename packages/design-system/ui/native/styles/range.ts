@@ -54,7 +54,7 @@ export const range = (t: NativePalette) =>
       },
       text: {},
     },
-    disabled: { view: { opacity: 0.5 }, text: {} },
+    disabled: { view: { backgroundColor: t.disabled, borderColor: t.disabledFg }, text: {} },
     progress: {
       view: {
         position: 'relative',

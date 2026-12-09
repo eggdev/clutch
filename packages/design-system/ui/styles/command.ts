@@ -84,7 +84,8 @@ export const command = stylex.create({
   },
   itemDialog: { paddingBlock: space[3] },
   selected: { backgroundColor: color.hover },
-  disabled: { opacity: 0.5, pointerEvents: 'none' },
+  // Disabled: the disabled label and no hover fill, never opacity.
+  disabled: { color: color.disabledFg, backgroundColor: 'transparent', pointerEvents: 'none' },
   separator: {
     height: size.hairline,
     marginInline: 'calc(var(--spacing) * -1)',

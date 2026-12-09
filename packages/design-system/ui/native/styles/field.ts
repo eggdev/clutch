@@ -20,7 +20,7 @@ export const field = (t: NativePalette) =>
         color: t.fg,
       },
     },
-    disabledLabel: { view: { opacity: 0.7 }, text: {} },
+    disabledLabel: { view: {}, text: { color: t.disabledFg } },
     optional: {
       view: {},
       text: {

@@ -34,7 +34,8 @@ export const iconButton = stylex.create({
   },
   lg: { width: space[10], height: space[10], borderRadius: round, fontSize: space[4] },
   xl: { width: space[11], height: space[11], borderRadius: space[3], fontSize: space[4] },
-  disabled: { opacity: 0.5, pointerEvents: 'none' },
+  // Disabled: the disabled fill and glyph, never opacity.
+  disabled: { backgroundColor: color.disabled, color: color.disabledFg, pointerEvents: 'none' },
   circle: { borderRadius: radius.pill },
   default: {
     backgroundColor: {

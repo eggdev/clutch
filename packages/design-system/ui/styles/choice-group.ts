@@ -84,7 +84,13 @@ export const choice = stylex.create({
     transitionDuration: 'var(--speed-regular)',
   },
   label: { position: 'relative', zIndex: 1 },
-  disabled: { opacity: 0.5, cursor: 'not-allowed' },
+  // Disabled: the disabled fill, edge and label, never opacity.
+  disabled: {
+    backgroundColor: color.disabled,
+    borderColor: color.line,
+    color: color.disabledFg,
+    cursor: 'not-allowed',
+  },
   demo: { display: 'flex', flexDirection: 'column', gap: space[6] },
   demoRadio: { gap: space[8] },
   card: {

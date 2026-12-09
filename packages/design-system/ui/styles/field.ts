@@ -16,7 +16,8 @@ export const field = stylex.create({
     fontWeight: weight.medium,
     color: color.fg,
   },
-  disabledLabel: { opacity: 0.7, cursor: 'not-allowed' },
+  // The label of a disabled control: the disabled label color, never opacity.
+  disabledLabel: { color: color.disabledFg, cursor: 'not-allowed' },
   optional: {
     color: color.fgMuted,
     fontSize: space[3],

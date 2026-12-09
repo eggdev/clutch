@@ -18,7 +18,6 @@ export const menu = (t: NativePalette) =>
         backgroundColor: t.surface,
         paddingHorizontal: nativeMetrics.spacing * 4,
         flexDirection: 'row',
-        opacity: 1,
       },
       text: {
         fontFamily: nativeMetrics.fontFamily,
@@ -28,7 +27,7 @@ export const menu = (t: NativePalette) =>
         color: t.fg,
       },
       pressed: { backgroundColor: t.press },
-      disabled: { opacity: 0.5 },
+      disabled: { backgroundColor: t.disabled },
     },
     positioner: { view: { zIndex: 50 }, text: {} },
     popup: {
@@ -64,7 +63,7 @@ export const menu = (t: NativePalette) =>
     },
     destructive: { view: {}, text: { color: t.danger } },
     label: { view: {}, text: { color: t.fg } },
-    disabled: { view: { opacity: 0.5 }, text: {} },
+    disabled: { view: { backgroundColor: 'transparent' }, text: { color: t.disabledFg } },
     shortcut: {
       view: {},
       text: {

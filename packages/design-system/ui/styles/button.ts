@@ -97,12 +97,12 @@ export const button = stylex.create({
     textUnderlineOffset: space[1],
     textDecorationLine: { default: 'none', ':hover': { '@media (hover: hover)': 'underline' } },
   },
-  // A disabled control: a quiet fill and muted text (6.7:1), never opacity, which drops the
-  // label under WCAG AA. The block chrome's button draws the same look.
+  // A disabled control: the disabled fill and label (5.12:1), never opacity, which drops the
+  // label under WCAG AA. Every disabled control reads these two roles.
   disabled: {
-    backgroundColor: color.press,
+    backgroundColor: color.disabled,
     borderColor: color.line,
-    color: color.fgMuted,
+    color: color.disabledFg,
     boxShadow: 'none',
     cursor: 'not-allowed',
   },
