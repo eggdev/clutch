@@ -743,7 +743,14 @@
     "@repo/design-system/ui/native/block-two-factor-setup": {
       "module": "packages/design-system/ui/block-two-factor-setup",
       "host": "native",
-      "components": { "BlockTwoFactorSetup": [] }
+      "components": {
+        "BlockTwoFactorSetup": [
+          { "prop": "codeStatus", "values": ["idle", "error", "success"] },
+          { "prop": "verifyPending", "values": [] },
+          { "prop": "enabled", "values": [] },
+          { "prop": "enablePending", "values": [] }
+        ]
+      }
     },
     "@repo/design-system/ui/native/block-uptime-status": {
       "module": "packages/design-system/ui/block-uptime-status",
@@ -3202,7 +3209,14 @@
     "@repo/design-system/ui/web/block-two-factor-setup": {
       "module": "packages/design-system/ui/block-two-factor-setup",
       "host": "web",
-      "components": { "BlockTwoFactorSetup": [] }
+      "components": {
+        "BlockTwoFactorSetup": [
+          { "prop": "codeStatus", "values": ["idle", "error", "success"] },
+          { "prop": "verifyPending", "values": [] },
+          { "prop": "enabled", "values": [] },
+          { "prop": "enablePending", "values": [] }
+        ]
+      }
     },
     "@repo/design-system/ui/web/block-uptime-status": {
       "module": "packages/design-system/ui/block-uptime-status",
@@ -4910,6 +4924,9 @@
   "metas": {
     "packages/design-system/ui/block-range-picker": [
       { "component": "BlockRangePicker", "instead": [] }
+    ],
+    "packages/design-system/ui/block-two-factor-setup": [
+      { "component": "BlockTwoFactorSetup", "instead": [] }
     ],
     "packages/design-system/ui/button": [
       {
