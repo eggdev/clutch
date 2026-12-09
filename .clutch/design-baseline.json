@@ -808,9 +808,6 @@
     "packages/design-system/ui/web/data-table.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/data-table.meta.ts": 1 }
     },
-    "packages/design-system/ui/web/dialog.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/dialog.meta.ts": 1 }
-    },
     "packages/design-system/ui/web/diff-table.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/diff-table.meta.ts": 1 }
     },
@@ -904,9 +901,6 @@
     "packages/design-system/ui/web/input-group.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/input-group.meta.ts": 1 }
     },
-    "packages/design-system/ui/web/input-otp.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/input-otp.meta.ts": 1 }
-    },
     "packages/design-system/ui/web/input.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/input.meta.ts": 1 }
     },
@@ -979,17 +973,6 @@
       "design-system/stylex-tokens": {
         "agentChatWeb.entryEnter.animationDuration `320ms`": 1,
         "agentChatWeb.resolving.filter `blur(0.5px)`": 1
-      }
-    },
-    "packages/design-system/ui/web/internal/agent-kit.stylex.ts": {
-      "design-system/stylex-tokens": {
-        "agentKitWeb.caret.height `1.05em`": 1,
-        "agentKitWeb.caret.transform `translateY(0.2em)`": 1,
-        "agentKitWeb.caret.width `1`": 1,
-        "agentKitWeb.srOnly.height `1`": 1,
-        "agentKitWeb.srOnly.margin `-1`": 1,
-        "agentKitWeb.srOnly.width `1`": 1,
-        "agentKitWeb.title.letterSpacing `-0.01em`": 1
       }
     },
     "packages/design-system/ui/web/internal/ai-agent-input.stylex.ts": {
@@ -1363,13 +1346,6 @@
         "blockChoroplethExplorerWeb.tip.paddingBlock `6px`": 1,
         "blockChoroplethExplorerWeb.tip.transform `translate(-50%, calc(-100% - 10px))`": 1,
         "blockChoroplethExplorerWeb.tip.width `108px`": 1
-      }
-    },
-    "packages/design-system/ui/web/internal/block-chrome.stylex.ts": {
-      "design-system/stylex-tokens": {
-        "blockChromeWeb.srOnly.height `1px`": 1,
-        "blockChromeWeb.srOnly.margin `-1px`": 1,
-        "blockChromeWeb.srOnly.width `1px`": 1
       }
     },
     "packages/design-system/ui/web/internal/block-cohort-retention.stylex.ts": {
@@ -4271,9 +4247,6 @@
     },
     "packages/design-system/ui/web/pipeline-board.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/pipeline-board.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/popover.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/popover.meta.ts": 1 }
     },
     "packages/design-system/ui/web/progress.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/progress.meta.ts": 1 }

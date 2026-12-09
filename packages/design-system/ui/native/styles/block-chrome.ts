@@ -62,6 +62,8 @@ export const blockChrome = (t: NativePalette) =>
         justifyContent: 'center',
         gap: nativeMetrics.spacing * 2,
         borderRadius: nativeMetrics.spacing * 1.6,
+        minWidth: nativeMetrics.controlHeight,
+        minHeight: nativeMetrics.controlHeight,
       },
       text: {
         fontFamily: nativeMetrics.fontFamily,
@@ -97,7 +99,10 @@ export const blockChrome = (t: NativePalette) =>
       view: { borderWidth: 1, borderStyle: 'solid', borderColor: t.line, backgroundColor: t.press },
       text: { color: t.secondaryFg },
     },
-    disabled: { view: { opacity: 0.4 }, text: {} },
+    disabled: {
+      view: { backgroundColor: t.press, borderColor: t.line },
+      text: { color: t.fgMuted },
+    },
     picker: {
       view: { flexDirection: 'row', alignItems: 'center', borderRadius: nativeMetrics.radiusPill },
       text: {},
@@ -111,6 +116,8 @@ export const blockChrome = (t: NativePalette) =>
         paddingHorizontal: nativeMetrics.spacing * 4,
         paddingVertical: nativeMetrics.spacing * 2,
         borderRadius: nativeMetrics.spacing * 2.8,
+        minWidth: nativeMetrics.controlHeight,
+        minHeight: nativeMetrics.controlHeight,
       },
       text: {
         fontFamily: nativeMetrics.fontFamily,

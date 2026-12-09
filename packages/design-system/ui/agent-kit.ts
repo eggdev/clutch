@@ -69,6 +69,11 @@ export type App = {
  * for the next beat only while it runs, so the subscription restarts at every
  * beat and stops at once when the run does. Nothing polls and no timer is set:
  * a pause before a message is an Effect sleep that the runtime interrupts.
+ *
+ * @deprecated A component runs no server of its own. A converted block emits an
+ * intent and takes the run as props; the gallery simulator plays the server. See
+ * docs/contributing/architecture/component-contract.md#the-gallery-simulator.
+ * It goes when the last block stops calling it.
  */
 export const beatSubscription = <M>(
   name: string,

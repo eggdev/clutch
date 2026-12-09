@@ -19,7 +19,7 @@ import { Option } from 'effect';
 export const maxDays = 30;
 
 const datePattern = /^\d{4}-\d{2}-\d{2}$/u;
-const issuePattern = /^CL-\d{3}[a-z]?$/u;
+const issuePattern = /^CL-\d{3,}[a-z]?$/u;
 const bunTest = /\.test\.[cm]?[jt]sx?$/u;
 
 /** The `status:` of an issue file, or null when the file or the field is missing. */

@@ -177,7 +177,11 @@ export type DatePickerOptions<M> = {
   readonly onChange?: ((date: Date | undefined) => M | undefined) | undefined;
   /** Default `"Pick a date"`. */
   readonly placeholder?: string | undefined;
-  /** A BCP 47 tag for the button's date, such as `"de-DE"`. Default English. */
+  /**
+   * A BCP 47 tag for the button's date, such as `"de-DE"`. Default English; a
+   * tag the runtime does not know falls back to English. The month grid keeps
+   * the calendar's own date-fns `locale`.
+   */
   readonly locale?: string | undefined;
   readonly disabled?: boolean | undefined;
   readonly className?: string | undefined;
