@@ -54,7 +54,6 @@ export type BlockTwoFactorSetupLabels = {
  * `codeStatus`, `onEnable` with `enabled`.
  */
 export type BlockTwoFactorSetupOptions<M> = {
-  /** Tells two cards in one view apart. */
   readonly key?: string | undefined;
   readonly className?: string | undefined;
   /** The setup key the app takes when the user cannot scan, grouped for reading: `FHLC 7Q2M WX4K RZTA`. */
@@ -65,13 +64,13 @@ export type BlockTwoFactorSetupOptions<M> = {
   readonly backupCodes: ReadonlyArray<string>;
   /** The first line of the copied and downloaded codes, such as `Fernhill backup codes`. */
   readonly codesHeading: string;
-  /** The name of the downloaded file of codes, such as `fernhill-backup-codes.txt`. */
+  /** Web: the name of the downloaded file of codes, such as `fernhill-backup-codes.txt`. Native copies instead. */
   readonly codesFileName: string;
   /** Default `ready`. `loading` while the secret is made, `error` when it could not be. */
   readonly status?: BlockStatus | undefined;
   /** What went wrong, in the user's words, while `status` is `error`. */
   readonly errorMessage?: string | undefined;
-  /** Whether the server took the last code: `error` shows `codeError`, `success` opens the backup codes. */
+  /** Whether the server took the code last sent. Reset it or set `verifyPending` on each `onVerify`. */
   readonly codeStatus?: 'idle' | 'error' | 'success' | undefined;
   /** Why the server refused the code, while `codeStatus` is `error`. */
   readonly codeError?: string | undefined;

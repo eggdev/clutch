@@ -9,6 +9,7 @@ import {
   twoFactorView,
 } from '@repo/design-system/ui/block-two-factor-setup-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
+import { Alert } from '@repo/design-system/ui/web/alert';
 import { Button } from '@repo/design-system/ui/web/button';
 import { Checkbox } from '@repo/design-system/ui/web/checkbox';
 import { Icon } from '@repo/design-system/ui/web/icon';
@@ -21,7 +22,7 @@ import * as stylex from '@stylexjs/stylex';
 import { Effect, Schema, Stream } from 'effect';
 import { Component, Mount } from 'effect/ui';
 import { Html } from 'effect/ui/html';
-import { Check, CircleCheck, CircleX, Copy, Download, Smartphone } from 'lucide';
+import { Check, CircleAlert, CircleCheck, CircleX, Copy, Download, Smartphone } from 'lucide';
 
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className;
@@ -278,7 +279,13 @@ const Control = Html.component(blockTwoFactorSetupSpec).make({
         ),
         props.enableError === ''
           ? ''
-          : h.p.attr('role', 'alert').class(css(web.enableError)).children(props.enableError),
+          : Alert(h, {
+              variant: 'destructive',
+              size: 'sm',
+              icon: CircleAlert,
+              description: props.enableError,
+              className: css(web.enableError),
+            }),
       );
 
     const done = h.div

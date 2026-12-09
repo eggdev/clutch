@@ -11,6 +11,7 @@ import {
   twoFactorView,
 } from '@repo/design-system/ui/block-two-factor-setup-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import { Alert } from '@repo/design-system/ui/native/alert';
 import { Button } from '@repo/design-system/ui/native/button';
 import { Checkbox } from '@repo/design-system/ui/native/checkbox';
 import { Icon } from '@repo/design-system/ui/native/icon';
@@ -27,7 +28,7 @@ import {
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { Check, CircleCheck, CircleX, Copy, Download, Smartphone } from 'lucide';
+import { Check, CircleAlert, CircleCheck, CircleX, Copy, Smartphone } from 'lucide';
 
 const Control = Native.component({ ...blockTwoFactorSetupSpec, reads: nativeThemeReads }).make({
   ...blockTwoFactorSetupState,
@@ -278,10 +279,7 @@ const Control = Native.component({ ...blockTwoFactorSetupSpec, reads: nativeThem
           ),
         h.view
           .style({ marginTop: sp * 3, flexDirection: 'row', gap: sp * 2 })
-          .children(
-            copyAction('codes', l.copyAll),
-            outlineAction(l.download, Download, Message.Downloaded()),
-          ),
+          .children(copyAction('codes', l.copyAll)),
         h.view
           .style({ marginTop: sp * 6, flexDirection: 'row', alignItems: 'center', gap: sp * 2.5 })
           .children(
@@ -312,10 +310,14 @@ const Control = Native.component({ ...blockTwoFactorSetupSpec, reads: nativeThem
           ),
         props.enableError === ''
           ? null
-          : h.text
-              .prop('accessibilityRole', 'alert')
-              .style({ marginTop: sp * 3, fontSize: sp * 3.5, color: theme.errorFg })
-              .children(props.enableError),
+          : h.view.style({ marginTop: sp * 3 }).children(
+              Alert(h, {
+                variant: 'destructive',
+                size: 'sm',
+                icon: CircleAlert,
+                description: props.enableError,
+              }),
+            ),
       );
 
     const done = h.view
