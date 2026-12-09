@@ -1,4 +1,4 @@
-import { color } from '@repo/design-system/ui/tokens.stylex';
+import { color, radius } from '@repo/design-system/ui/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
 
 export const skeleton = stylex.create({
@@ -9,6 +9,7 @@ export const skeleton = stylex.create({
     backgroundColor: color.hover,
     animation: 'var(--animate-skeleton)',
   },
+  round: { borderRadius: radius.pill },
 });
 
 /** @public */
