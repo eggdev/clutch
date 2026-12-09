@@ -72,12 +72,14 @@ const PipelineDemo = Html.component({
       PipelineBoard(h, {
         key,
         title: 'Sales pipeline',
-        description: 'Drag cards. Keyboard: press Space or Enter, then use arrows to move.',
         stages: samplePipelineStages,
         cards,
-        // Only the stored leads take moves; the sample boards are read-only.
-        ...(cards === model.cards
-          ? { onMove: (move: PipelineMove) => PipelineDemoMessage.Moved({ move }) }
+        // Only the stored leads take moves, so only they say how; the sample boards are read-only.
+        ...(cards === model.cards && extra.status === undefined
+          ? {
+              description: 'Drag cards. Keyboard: press Space or Enter, then use arrows to move.',
+              onMove: (move: PipelineMove) => PipelineDemoMessage.Moved({ move }),
+            }
           : {}),
         ...extra,
       });

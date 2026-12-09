@@ -62,12 +62,14 @@ const NativePipelineDemo = Native.component({
       PipelineBoard(h, {
         key,
         title: 'Sales pipeline',
-        description: 'Move cards between stages with the arrows on each card.',
         stages: samplePipelineStages,
         cards,
-        // Only the stored leads take moves; the sample boards are read-only.
-        ...(cards === model.cards
-          ? { onMove: (move: PipelineMove) => PipelineDemoMessage.Moved({ move }) }
+        // Only the stored leads take moves, so only they say how; the sample boards are read-only.
+        ...(cards === model.cards && extra.status === undefined
+          ? {
+              description: 'Move cards between stages with the arrows on each card.',
+              onMove: (move: PipelineMove) => PipelineDemoMessage.Moved({ move }),
+            }
           : {}),
         ...extra,
       });

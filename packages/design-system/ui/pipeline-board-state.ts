@@ -130,7 +130,14 @@ export function pipelineAnnouncement(props: Props, model: Model) {
   const card = last === null ? undefined : props.cards.find((c) => c.id === last.id);
   const index =
     card === undefined ? -1 : props.cards.filter((c) => c.stage === card.stage).indexOf(card);
-  if (last === null || card === undefined || card.stage !== last.to || index !== last.index) {
+  // Said once the caller's cards show the move and its write is no longer pending.
+  if (
+    last === null ||
+    card === undefined ||
+    card.stage !== last.to ||
+    index !== last.index ||
+    props.pending.includes(card.id)
+  ) {
     return '';
   }
   const stage = props.stages.find((s) => s.id === last.to)?.label ?? last.to;

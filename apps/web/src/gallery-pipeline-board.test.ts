@@ -176,4 +176,6 @@ test('a move is announced once the cards show it, and a board without onMove is 
   expect(stored.readOnly).toBe(false);
   expect(stored.canRetry).toBe(false);
   expect(pipelineAnnouncement(stored, model)).toBe('Maren Voss moved to Called, position 1.');
+  // While the move is being saved, the live region waits.
+  expect(pipelineAnnouncement({ ...stored, pending: ['c1'] }, model)).toBe('');
 });
