@@ -161,7 +161,7 @@ export function galleryOverlays<M>(h: Html.H<M>) {
                         d.title().children('Filters'),
                         d.description().children('Only this pane dims; the page stays usable.'),
                       ),
-                      SheetFooter(h).children(d.close().class(primary).children('Done')),
+                      SheetFooter(h).children(d.close().class(primary).children('Apply filters')),
                     ),
                 ),
           }),

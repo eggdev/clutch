@@ -141,7 +141,7 @@ const Control = Native.component({ ...pipelineBoardSpec, reads: nativeThemeReads
                 getItemId: (card) => card.id,
                 getItemLabel: (card) => card.name,
                 renderItem: body,
-                onColumnsChange: pipelineDropMessage,
+                onMove: (move, next) => pipelineDropMessage(next, move),
               }),
             ]),
       ),

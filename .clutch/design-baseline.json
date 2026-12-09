@@ -425,9 +425,6 @@
         "packages/design-system/ui/block-billing-overview.meta.ts": 1
       }
     },
-    "packages/design-system/ui/web/block-budget-variance.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/block-budget-variance.meta.ts": 1 }
-    },
     "packages/design-system/ui/web/block-call-insights.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/block-call-insights.meta.ts": 1 }
     },
@@ -703,11 +700,6 @@
     },
     "packages/design-system/ui/web/block-team-members.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/block-team-members.meta.ts": 1 }
-    },
-    "packages/design-system/ui/web/block-two-factor-setup.ts": {
-      "design-system/missing-meta": {
-        "packages/design-system/ui/block-two-factor-setup.meta.ts": 1
-      }
     },
     "packages/design-system/ui/web/block-uptime-status.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/block-uptime-status.meta.ts": 1 }
@@ -3329,21 +3321,6 @@
         "blockTeamMembersWeb.section.borderBottomWidth `1px`": 1
       }
     },
-    "packages/design-system/ui/web/internal/block-two-factor-setup.stylex.ts": {
-      "design-system/stylex-tokens": {
-        "blockTwoFactorSetupWeb.card.maxWidth `32rem`": 1,
-        "blockTwoFactorSetupWeb.codesGrid.borderWidth `1px`": 1,
-        "blockTwoFactorSetupWeb.doneCopy.maxWidth `24rem`": 1,
-        "blockTwoFactorSetupWeb.header.borderBottomWidth `1px`": 1,
-        "blockTwoFactorSetupWeb.keyPanel.borderWidth `1px`": 1,
-        "blockTwoFactorSetupWeb.progressFill.transitionDuration `var(--speed-slow, 300ms)`": 1,
-        "blockTwoFactorSetupWeb.progressTrack.height `3px`": 1,
-        "blockTwoFactorSetupWeb.qrBox.backgroundColor `#ffffff`": 1,
-        "blockTwoFactorSetupWeb.qrPath.fill `#000000`": 1,
-        "blockTwoFactorSetupWeb.secretCode.letterSpacing `0.025em`": 1,
-        "blockTwoFactorSetupWeb.stepTitle.letterSpacing `-0.015em`": 1
-      }
-    },
     "packages/design-system/ui/web/internal/block-uptime-status.stylex.ts": {
       "design-system/stylex-tokens": {
         "blockUptimeStatusWeb.axisRow.gridTemplateColumns `20rem minmax(0, 1fr)`": 1,
@@ -3676,7 +3653,6 @@
     "packages/design-system/ui/web/internal/ix-lists.stylex.ts": {
       "design-system/stylex-tokens": {
         "ixListsWeb.actionButton.boxShadow `0 0 0 0.125rem var(--focus)`": 1,
-        "ixListsWeb.kanbanCard.boxShadow `0 0 0 0.125rem var(--focus)`": 1,
         "ixListsWeb.loadMoreButton.boxShadow `0 0 0 0.125rem var(--focus)`": 1,
         "ixListsWeb.reorderRow.boxShadow `0 0 0 0.125rem var(--focus)`": 1,
         "ixListsWeb.srOnly.height `1`": 1,
@@ -3813,15 +3789,6 @@
         "ixTextWeb.typingDotWave.animationDuration `1.25s`": 1
       }
     },
-    "packages/design-system/ui/web/internal/label-sample.stylex.ts": {
-      "design-system/stylex-tokens": {
-        "labelSample.input.fontSize `14`": 1,
-        "labelSample.input.height `36`": 1,
-        "labelSample.input.lineHeight `20px`": 1,
-        "labelSample.input.paddingInline `12`": 1,
-        "labelSample.input.width `256`": 1
-      }
-    },
     "packages/design-system/ui/web/internal/liveline.stylex.ts": {
       "design-system/stylex-tokens": {
         "livelineWeb.loadingWave.animationDuration `1.6s`": 1,
@@ -3844,13 +3811,6 @@
         "loadingMotion.drive.animationDuration `650ms`": 1,
         "loadingMotion.orbit.animationDuration `950ms`": 1,
         "loadingMotion.shimmer.animationDuration `1.4s`": 1
-      }
-    },
-    "packages/design-system/ui/web/internal/mega-menu.stylex.ts": {
-      "design-system/stylex-tokens": {
-        "megaMenuStyle.link.lineHeight `1.5`": 1,
-        "megaMenuStyle.title.lineHeight `1.5`": 1,
-        "megaMenuStyle.trigger.lineHeight `1.5`": 1
       }
     },
     "packages/design-system/ui/web/internal/micro-craft.stylex.ts": {
@@ -3880,9 +3840,6 @@
         "navigationMenu.motionFromStart.animationDuration `0s`": 1,
         "navigationMenu.motionToEnd.animationDuration `0s`": 1,
         "navigationMenu.motionToStart.animationDuration `0s`": 1,
-        "navigationMenu.proxy.height `1`": 1,
-        "navigationMenu.proxy.margin `-1`": 1,
-        "navigationMenu.proxy.width `1`": 1,
         "navigationMenu.viewport.height `var(--nm-viewport-height)`": 1,
         "navigationMenu.viewport.width `var(--nm-viewport-width)`": 1,
         "navigationMenu.viewportClosed.animationDuration `0s`": 1,
@@ -3975,13 +3932,6 @@
         "rangeDetent.value.gridRow `1`": 1,
         "rangeDetent.widest.gridColumn `1`": 1,
         "rangeDetent.widest.gridRow `1`": 1
-      }
-    },
-    "packages/design-system/ui/web/internal/rolling-number.stylex.ts": {
-      "design-system/stylex-tokens": {
-        "rollingNumberWeb.srOnly.height `1px`": 1,
-        "rollingNumberWeb.srOnly.margin `-1px`": 1,
-        "rollingNumberWeb.srOnly.width `1px`": 1
       }
     },
     "packages/design-system/ui/web/internal/scheduling.stylex.ts": {
