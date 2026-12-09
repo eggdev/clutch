@@ -1,4 +1,5 @@
 import {
+  otpSampleCode,
   otpSampleLines,
   otpSampleMessage,
   otpSampleSpec,
@@ -95,6 +96,13 @@ const Demo = Html.component(otpSampleSpec).make({
         disabled: true,
         attrs: { 'aria-label': 'Locked code' },
         view: (otp) => slots(otp, 0, 4),
+      }),
+      InputOTP(h, {
+        key: 'checking',
+        maxLength: 6,
+        value: otpSampleCode,
+        label: 'Code under check',
+        pending: true,
       }),
       InputOTP(h, {
         key: 'digits',

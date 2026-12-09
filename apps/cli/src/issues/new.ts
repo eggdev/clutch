@@ -24,6 +24,9 @@ const phaseRanges: Record<string, Range> = {
   later: { low: 900, high: 999 },
 };
 
+/** Where every phase takes its ids once its own range is full, clear of the tickets from CL-1000. See .clutch/README.md#id-ranges. */
+const overflowRange: Range = { low: 9000, high: 9999 };
+
 const idOf = (number: number) => `CL-${String(number).padStart(3, '0')}`;
 
 /** Reads `--range CL-118..CL-120` into its bounds. */
@@ -36,21 +39,36 @@ export function parseRange(text: string): Range {
   return { low, high };
 }
 
-/**
- * The next free id in `range`: one above the highest id taken in it, so an id
- * that a renumbered or deleted issue once used never comes back.
- */
-export function nextId(taken: Set<number>, range: Range) {
+/** One above the highest id number taken in `range`, or its low end when none is. */
+function nextNumber(taken: Set<number>, range: Range) {
   let next = range.low;
   for (const number of taken) {
     if (number >= range.low && number <= range.high && number >= next) {
       next = number + 1;
     }
   }
+  return next;
+}
+
+/**
+ * The next free id in `range`: one above the highest id taken in it, so an id
+ * that a renumbered or deleted issue once used never comes back.
+ */
+export function nextId(taken: Set<number>, range: Range) {
+  const next = nextNumber(taken, range);
   if (next > range.high) {
     throw new Error(`No free id in ${idOf(range.low)}..${idOf(range.high)}.`);
   }
   return idOf(next);
+}
+
+/** The next free id of `phase`: in its own range, or in the shared overflow range once that is full. */
+export function nextPhaseId(taken: Set<number>, phase: string) {
+  const range = phaseRanges[phase];
+  if (!range) {
+    throw new Error(`No issue range for phase ${phase}.`);
+  }
+  return nextId(taken, nextNumber(taken, range) > range.high ? overflowRange : range);
 }
 
 /**
@@ -126,7 +144,8 @@ type NewOptions = {
 
 /**
  * `clutch issues new`: fetches origin, picks the next free id in the phase's
- * range or in `--range` across every branch, and writes the issue file.
+ * range (or the overflow range once it is full) or in `--range` across every
+ * branch, and writes the issue file.
  * Returns the id and the file.
  */
 export async function newIssue(root: string, options: NewOptions) {
@@ -153,11 +172,8 @@ export async function newIssue(root: string, options: NewOptions) {
   if (remotes.split('\n').includes('origin')) {
     await gitOrThrow(root, 'fetch', '--quiet', '--prune', 'origin');
   }
-  const range = options.range ? parseRange(options.range) : phaseRanges[phase];
-  if (!range) {
-    throw new Error(`No issue range for phase ${phase}.`);
-  }
-  const id = nextId(await takenIds(root), range);
+  const taken = await takenIds(root);
+  const id = options.range ? nextId(taken, parseRange(options.range)) : nextPhaseId(taken, phase);
   const file = `${issuesDir}/${id}.md`;
   await mkdir(path.join(root, issuesDir), { recursive: true });
   await writeFile(

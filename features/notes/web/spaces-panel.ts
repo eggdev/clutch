@@ -1,3 +1,4 @@
+import { notesHref } from '@features/notes/gate';
 import {
   CreateSpace,
   spacesDefinition,
@@ -48,6 +49,7 @@ export const SpacesPanel = Html.component(spacesDefinition)
                     label: 'General',
                     active: h.props.spaceId === generalSpaceId,
                     className: 'flex-1',
+                    href: notesHref(generalSpaceId),
                     onPress: SpacesMessage.ClickedOpen({
                       spaceId: generalSpaceId,
                     }),
