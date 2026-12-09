@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.36.0 (2026-12-09)
+
+### Features
+
+- feat(pr): `bun run pr land` lands a verified low or medium-risk change straight on main under Sprig, and `pr merge` leaves the release and deploy to the promoter while Sprig is on
+- feat(local-ci): finish moved main runs, coalesce to the newest head, and test one main commit on request
+- Add the Sprig promoter: `bun run sprig tick | watch | status` moves the verified branch to each commit that local CI passed, deploys it, releases on quiet green, and reruns, bisects and reverts a red commit. `clutch metrics` gains a Sprig row.
+
+### Fixes and maintenance
+
+- Local CI gives a free slot to a main job before any pull request job, so Sprig's verification of a landing never waits behind a backlog of pull requests.
+- The Sprig service runs `origin/main` while the verified commit predates the promoter, so its first start does not fail.
+- The Sprig install guide says the promoter service runs the code of the verified branch.
+
 ## 2.35.0 (2026-12-09)
 
 ### Features
