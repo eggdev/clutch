@@ -1026,11 +1026,6 @@
       "host": "native",
       "components": { "DataGrid": [] }
     },
-    "@repo/design-system/ui/native/data-range-picker": {
-      "module": "packages/design-system/ui/data-range-picker",
-      "host": "native",
-      "components": { "DataRangePicker": [] }
-    },
     "@repo/design-system/ui/native/data-table": {
       "module": "packages/design-system/ui/data-table",
       "host": "native",
@@ -1045,6 +1040,11 @@
       "module": "packages/design-system/ui/date-picker",
       "host": "native",
       "components": { "DatePicker": [] }
+    },
+    "@repo/design-system/ui/native/date-range-picker": {
+      "module": "packages/design-system/ui/date-range-picker",
+      "host": "native",
+      "components": { "DateRangePicker": [] }
     },
     "@repo/design-system/ui/native/dialog": {
       "module": "packages/design-system/ui/dialog",
@@ -2133,7 +2133,7 @@
     "@repo/design-system/ui/native/stat-card": {
       "module": "packages/design-system/ui/stat-card",
       "host": "native",
-      "components": { "StatCard": [{ "prop": "status", "values": ["ready", "loading"] }] }
+      "components": { "StatCard": [] }
     },
     "@repo/design-system/ui/native/stat-flow-chart": {
       "module": "packages/design-system/ui/stat-flow-chart",
@@ -3485,11 +3485,6 @@
       "host": "web",
       "components": { "DataGrid": [] }
     },
-    "@repo/design-system/ui/web/data-range-picker": {
-      "module": "packages/design-system/ui/data-range-picker",
-      "host": "web",
-      "components": { "DataRangePicker": [] }
-    },
     "@repo/design-system/ui/web/data-table": {
       "module": "packages/design-system/ui/data-table",
       "host": "web",
@@ -3504,6 +3499,11 @@
       "module": "packages/design-system/ui/date-picker",
       "host": "web",
       "components": { "DatePicker": [] }
+    },
+    "@repo/design-system/ui/web/date-range-picker": {
+      "module": "packages/design-system/ui/date-range-picker",
+      "host": "web",
+      "components": { "DateRangePicker": [] }
     },
     "@repo/design-system/ui/web/dialog": {
       "module": "packages/design-system/ui/dialog",
@@ -4583,7 +4583,7 @@
     "@repo/design-system/ui/web/stat-card": {
       "module": "packages/design-system/ui/stat-card",
       "host": "web",
-      "components": { "StatCard": [{ "prop": "status", "values": ["ready", "loading"] }] }
+      "components": { "StatCard": [] }
     },
     "@repo/design-system/ui/web/stat-flow-chart": {
       "module": "packages/design-system/ui/stat-flow-chart",
@@ -4926,8 +4926,11 @@
         "replaces": ["button"]
       }
     ],
-    "packages/design-system/ui/code-block": [{ "component": "CodeBlock", "instead": [] }],
-    "packages/design-system/ui/code-tabs": [{ "component": "CodeTabs", "instead": [] }],
+    "packages/design-system/ui/calendar": [{ "component": "Calendar", "instead": [] }],
+    "packages/design-system/ui/date-picker": [{ "component": "DatePicker", "instead": [] }],
+    "packages/design-system/ui/date-range-picker": [
+      { "component": "DateRangePicker", "instead": [] }
+    ],
     "packages/design-system/ui/dialog": [{ "component": "Dialog", "instead": [] }],
     "packages/design-system/ui/empty": [{ "component": "Empty", "instead": ["EmptyState"] }],
     "packages/design-system/ui/empty-state": [{ "component": "EmptyState", "instead": [] }],
@@ -4942,8 +4945,6 @@
         "instead": ["Toaster and toast.success, toast.error or toast.promise"]
       }
     ],
-    "packages/design-system/ui/stat-card": [{ "component": "StatCard", "instead": [] }],
-    "packages/design-system/ui/steps": [{ "component": "Steps", "instead": [] }],
     "packages/design-system/ui/text-area": [
       {
         "component": "TextArea",
@@ -4952,7 +4953,7 @@
       }
     ],
     "packages/design-system/ui/textarea": [{ "component": "Textarea", "instead": ["TextArea"] }],
-    "packages/design-system/ui/timeline": [{ "component": "Timeline", "instead": [] }],
+    "packages/design-system/ui/time-picker": [{ "component": "TimePicker", "instead": [] }],
     "packages/design-system/ui/toast": [{ "component": "Toast", "instead": [] }],
     "packages/design-system/ui/toaster": [{ "component": "Toaster", "instead": [] }]
   }
