@@ -162,7 +162,14 @@
     "@repo/design-system/ui/native/area-chart": {
       "module": "packages/design-system/ui/area-chart",
       "host": "native",
-      "components": { "AreaChart": [] }
+      "components": {
+        "AreaChart": [
+          { "prop": "variant", "values": ["stacked", "expanded"] },
+          { "prop": "frame", "values": ["card", "none"] },
+          { "prop": "status", "values": ["ready", "loading", "error"] },
+          { "prop": "curve", "values": ["natural", "monotone", "linear", "step"] }
+        ]
+      }
     },
     "@repo/design-system/ui/native/aspect-ratio": {
       "module": "packages/design-system/ui/aspect-ratio",
@@ -208,7 +215,14 @@
     "@repo/design-system/ui/native/bar-chart": {
       "module": "packages/design-system/ui/bar-chart",
       "host": "native",
-      "components": { "BarChart": [] }
+      "components": {
+        "BarChart": [
+          { "prop": "variant", "values": ["grouped", "stacked"] },
+          { "prop": "frame", "values": ["card", "none"] },
+          { "prop": "status", "values": ["ready", "loading", "error"] },
+          { "prop": "orientation", "values": ["vertical", "horizontal"] }
+        ]
+      }
     },
     "@repo/design-system/ui/native/block-account-health": {
       "module": "packages/design-system/ui/block-account-health",
@@ -832,18 +846,8 @@
           { "prop": "size", "values": ["sm", "default", "lg", "icon", "icon-sm"] },
           {
             "prop": "variant",
-            "values": [
-              "default",
-              "primary",
-              "secondary",
-              "outline",
-              "destructive",
-              "danger",
-              "ghost",
-              "link"
-            ]
+            "values": ["primary", "secondary", "outline", "destructive", "ghost", "link"]
           },
-          { "prop": "primary", "values": [] },
           { "prop": "small", "values": [] }
         ]
       }
@@ -989,7 +993,7 @@
     "@repo/design-system/ui/native/combobox": {
       "module": "packages/design-system/ui/combobox",
       "host": "native",
-      "components": { "Combobox": [], "ComboboxDemo": [] }
+      "components": { "Combobox": [] }
     },
     "@repo/design-system/ui/native/command": {
       "module": "packages/design-system/ui/command",
@@ -1718,7 +1722,14 @@
     "@repo/design-system/ui/native/line-chart": {
       "module": "packages/design-system/ui/line-chart",
       "host": "native",
-      "components": { "LineChart": [] }
+      "components": {
+        "LineChart": [
+          { "prop": "frame", "values": ["card", "none"] },
+          { "prop": "status", "values": ["ready", "loading", "error"] },
+          { "prop": "curve", "values": ["natural", "monotone", "linear", "step"] },
+          { "prop": "pointLabels", "values": ["none", "value", "category"] }
+        ]
+      }
     },
     "@repo/design-system/ui/native/list": {
       "module": "packages/design-system/ui/list",
@@ -1866,7 +1877,6 @@
       "module": "packages/design-system/ui/pagination",
       "host": "native",
       "components": {
-        "Pagination": [],
         "PaginationContent": [],
         "PaginationItem": [],
         "PaginationLink": [
@@ -1881,7 +1891,8 @@
           { "prop": "size", "values": ["sm", "default", "lg", "icon", "icon-sm"] },
           { "prop": "isActive", "values": [] }
         ],
-        "PaginationEllipsis": []
+        "PaginationEllipsis": [],
+        "Pagination": []
       }
     },
     "@repo/design-system/ui/native/password-input": {
@@ -2453,11 +2464,6 @@
         "TooltipProvider": []
       }
     },
-    "@repo/design-system/ui/native/tooltip-chart": {
-      "module": "packages/design-system/ui/tooltip-chart",
-      "host": "native",
-      "components": { "TooltipChart": [] }
-    },
     "@repo/design-system/ui/native/typography": {
       "module": "packages/design-system/ui/typography",
       "host": "native",
@@ -2647,7 +2653,14 @@
     "@repo/design-system/ui/web/area-chart": {
       "module": "packages/design-system/ui/area-chart",
       "host": "web",
-      "components": { "AreaChart": [] }
+      "components": {
+        "AreaChart": [
+          { "prop": "variant", "values": ["stacked", "expanded"] },
+          { "prop": "frame", "values": ["card", "none"] },
+          { "prop": "status", "values": ["ready", "loading", "error"] },
+          { "prop": "curve", "values": ["natural", "monotone", "linear", "step"] }
+        ]
+      }
     },
     "@repo/design-system/ui/web/aspect-ratio": {
       "module": "packages/design-system/ui/aspect-ratio",
@@ -2693,7 +2706,14 @@
     "@repo/design-system/ui/web/bar-chart": {
       "module": "packages/design-system/ui/bar-chart",
       "host": "web",
-      "components": { "BarChart": [] }
+      "components": {
+        "BarChart": [
+          { "prop": "variant", "values": ["grouped", "stacked"] },
+          { "prop": "frame", "values": ["card", "none"] },
+          { "prop": "status", "values": ["ready", "loading", "error"] },
+          { "prop": "orientation", "values": ["vertical", "horizontal"] }
+        ]
+      }
     },
     "@repo/design-system/ui/web/block-account-health": {
       "module": "packages/design-system/ui/block-account-health",
@@ -3317,18 +3337,8 @@
           { "prop": "size", "values": ["sm", "default", "lg", "icon", "icon-sm"] },
           {
             "prop": "variant",
-            "values": [
-              "default",
-              "primary",
-              "secondary",
-              "outline",
-              "destructive",
-              "danger",
-              "ghost",
-              "link"
-            ]
+            "values": ["primary", "secondary", "outline", "destructive", "ghost", "link"]
           },
-          { "prop": "primary", "values": [] },
           { "prop": "small", "values": [] }
         ]
       }
@@ -3474,7 +3484,7 @@
     "@repo/design-system/ui/web/combobox": {
       "module": "packages/design-system/ui/combobox",
       "host": "web",
-      "components": { "Combobox": [], "ComboboxDemo": [] }
+      "components": { "Combobox": [] }
     },
     "@repo/design-system/ui/web/command": {
       "module": "packages/design-system/ui/command",
@@ -4203,7 +4213,14 @@
     "@repo/design-system/ui/web/line-chart": {
       "module": "packages/design-system/ui/line-chart",
       "host": "web",
-      "components": { "LineChart": [] }
+      "components": {
+        "LineChart": [
+          { "prop": "frame", "values": ["card", "none"] },
+          { "prop": "status", "values": ["ready", "loading", "error"] },
+          { "prop": "curve", "values": ["natural", "monotone", "linear", "step"] },
+          { "prop": "pointLabels", "values": ["none", "value", "category"] }
+        ]
+      }
     },
     "@repo/design-system/ui/web/list": {
       "module": "packages/design-system/ui/list",
@@ -4342,7 +4359,6 @@
       "module": "packages/design-system/ui/pagination",
       "host": "web",
       "components": {
-        "Pagination": [],
         "PaginationContent": [],
         "PaginationItem": [],
         "PaginationLink": [
@@ -4357,7 +4373,8 @@
           { "prop": "size", "values": ["sm", "default", "lg", "icon", "icon-sm"] },
           { "prop": "isActive", "values": [] }
         ],
-        "PaginationEllipsis": []
+        "PaginationEllipsis": [],
+        "Pagination": []
       }
     },
     "@repo/design-system/ui/web/password-input": {
@@ -4924,11 +4941,6 @@
         "TooltipProvider": []
       }
     },
-    "@repo/design-system/ui/web/tooltip-chart": {
-      "module": "packages/design-system/ui/tooltip-chart",
-      "host": "web",
-      "components": { "TooltipChart": [] }
-    },
     "@repo/design-system/ui/web/typography": {
       "module": "packages/design-system/ui/typography",
       "host": "web",
@@ -4960,6 +4972,23 @@
     }
   },
   "metas": {
+    "packages/design-system/ui/advanced-bar-chart": [
+      { "component": "AdvancedBarChart", "instead": [] }
+    ],
+    "packages/design-system/ui/advanced-pie-chart": [
+      { "component": "AdvancedPieChart", "instead": [] }
+    ],
+    "packages/design-system/ui/advanced-pie-legend": [
+      { "component": "AdvancedPieLegend", "instead": [] }
+    ],
+    "packages/design-system/ui/advanced-radar-chart": [
+      { "component": "AdvancedRadarChart", "instead": [] }
+    ],
+    "packages/design-system/ui/advanced-series-chart": [
+      { "component": "AdvancedSeriesChart", "instead": [] }
+    ],
+    "packages/design-system/ui/area-chart": [{ "component": "AreaChart", "instead": [] }],
+    "packages/design-system/ui/bar-chart": [{ "component": "BarChart", "instead": [] }],
     "packages/design-system/ui/block-budget-variance": [
       { "component": "BlockBudgetVariance", "instead": [] }
     ],
@@ -4973,15 +5002,8 @@
     "packages/design-system/ui/button": [
       {
         "component": "Button",
-        "instead": [],
-        "limits": {
-          "maxPerView": {
-            "prop": "variant",
-            "value": ["primary", "default"],
-            "or": [{ "prop": "primary", "value": true }],
-            "max": 1
-          }
-        },
+        "instead": ["a link (Button with an h.a element and an href) or SidebarItem"],
+        "limits": { "maxPerView": { "prop": "variant", "value": "primary", "max": 1 } },
         "replaces": ["button"]
       }
     ],
@@ -4990,7 +5012,12 @@
     "packages/design-system/ui/empty-state": [{ "component": "EmptyState", "instead": [] }],
     "packages/design-system/ui/input-otp": [{ "component": "InputOTP", "instead": [] }],
     "packages/design-system/ui/kanban": [{ "component": "Kanban", "instead": [] }],
+    "packages/design-system/ui/line-chart": [{ "component": "LineChart", "instead": [] }],
+    "packages/design-system/ui/pagination": [{ "component": "Pagination", "instead": [] }],
     "packages/design-system/ui/popover": [{ "component": "Popover", "instead": [] }],
+    "packages/design-system/ui/ring-chart": [{ "component": "RingChart", "instead": [] }],
+    "packages/design-system/ui/sankey-chart": [{ "component": "SankeyChart", "instead": [] }],
+    "packages/design-system/ui/select": [{ "component": "Select", "instead": [] }],
     "packages/design-system/ui/sheet": [{ "component": "Sheet", "instead": [] }],
     "packages/design-system/ui/skeleton": [{ "component": "Skeleton", "instead": ["Button"] }],
     "packages/design-system/ui/sonner": [
@@ -4999,6 +5026,13 @@
         "instead": ["Toaster and toast.success, toast.error or toast.promise"]
       }
     ],
+    "packages/design-system/ui/studio-member-chart": [
+      { "component": "StudioMemberChart", "instead": [] }
+    ],
+    "packages/design-system/ui/studio-plan-donut": [
+      { "component": "StudioPlanDonut", "instead": [] }
+    ],
+    "packages/design-system/ui/sunburst-chart": [{ "component": "SunburstChart", "instead": [] }],
     "packages/design-system/ui/text-area": [
       {
         "component": "TextArea",
