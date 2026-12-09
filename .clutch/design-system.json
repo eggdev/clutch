@@ -1677,7 +1677,7 @@
     "@repo/design-system/ui/native/kanban": {
       "module": "packages/design-system/ui/kanban",
       "host": "native",
-      "components": { "Kanban": [] }
+      "components": { "Kanban": [{ "prop": "status", "values": ["ready", "loading", "error"] }] }
     },
     "@repo/design-system/ui/native/kbd": {
       "module": "packages/design-system/ui/kbd",
@@ -2294,7 +2294,7 @@
     "@repo/design-system/ui/native/textarea": {
       "module": "packages/design-system/ui/textarea",
       "host": "native",
-      "components": { "Textarea": [{ "prop": "size", "values": ["default", "sm"] }] }
+      "components": { "Textarea": [{ "prop": "mono", "values": [] }] }
     },
     "@repo/design-system/ui/native/theme": {
       "module": "packages/design-system/ui/theme",
@@ -4136,7 +4136,7 @@
     "@repo/design-system/ui/web/kanban": {
       "module": "packages/design-system/ui/kanban",
       "host": "web",
-      "components": { "Kanban": [] }
+      "components": { "Kanban": [{ "prop": "status", "values": ["ready", "loading", "error"] }] }
     },
     "@repo/design-system/ui/web/kbd": {
       "module": "packages/design-system/ui/kbd",
@@ -4744,7 +4744,7 @@
     "@repo/design-system/ui/web/textarea": {
       "module": "packages/design-system/ui/textarea",
       "host": "web",
-      "components": { "Textarea": [{ "prop": "size", "values": ["default", "sm"] }] }
+      "components": { "Textarea": [{ "prop": "mono", "values": [] }] }
     },
     "@repo/design-system/ui/web/thinking-indicator": {
       "module": "packages/design-system/ui/thinking-indicator",

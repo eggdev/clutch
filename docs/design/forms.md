@@ -71,6 +71,7 @@ Use it only where the row names the field: an inline title edit, or a quick-add 
 It takes `label`, `value`, `onUpdate`, `placeholder` (an example only, never the label), `description`, `error`, `required`, `optional`, `rows` (default `4`), `maxLength`, `showCount`, `locale` and `autoFocus`.
 `onSubmit` fires on the chord that `submitShortcut` passes from the app's shortcut registry on web, and on the return key on native only with `returnKeySends`.
 `hideLabel` keeps the label as the accessible name only. Use it for a composer whose purpose the screen already shows, such as a reply box under its conversation. A form field keeps its visible label.
+`mono` draws code, such as an `.env` file or a JSON payload, in the mono face, with no spell check, autocorrect or capitals.
 `Textarea` is the bare element that `TextArea` wraps. Product code never uses it.
 
 ## InputOTP
