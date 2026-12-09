@@ -99,9 +99,7 @@ export function cartesianUpdate(
   const point = ($: CartesianUpdate, x: number, y: number) => {
     const index = locate($.props, $.model, x, y);
     const next = $.evolve({ hover: index, x, y });
-    return index === hoverOf($.props, $.model)
-      ? next
-      : next.emit(cartesianEvents.HoverChanged({ index }));
+    return index === $.model.hover ? next : next.emit(cartesianEvents.HoverChanged({ index }));
   };
   const update = definition.update({
     Resize: ($, { width, height, widths }) =>
@@ -114,9 +112,7 @@ export function cartesianUpdate(
     Pointer: ($, { x, y }) => point($, x, y),
     Hover: ($, { index, x, y }) => {
       const next = $.evolve({ hover: index, x, y });
-      return index === hoverOf($.props, $.model)
-        ? next
-        : next.emit(cartesianEvents.HoverChanged({ index }));
+      return index === $.model.hover ? next : next.emit(cartesianEvents.HoverChanged({ index }));
     },
     TipSize: ($, { width, height }) =>
       $.model.tip.width === width && $.model.tip.height === height
@@ -153,7 +149,7 @@ export function niceCeiling(highest: number) {
   }
   const rough = highest / 4;
   const order = 10 ** (Math.floor(Math.log10(rough)) + 1);
-  const unit = order <= 10 ? Math.max(order * 0.1, 0.01) : order * 0.05;
+  const unit = order <= 10 ? order * 0.1 : order * 0.05;
   return Math.ceil(rough / unit) * unit * 4;
 }
 
@@ -207,7 +203,7 @@ export function barChartProps<M>(
       heading: format.category(category),
       values,
       texts: values.map((v) => (v === null ? '' : format.value(v))),
-      ...(typeof token === 'string' && { token }),
+      ...(typeof token === 'string' && /^data-[1-9]$/u.test(token) && { token }),
     };
   });
   const sums = rows.flatMap((row) =>

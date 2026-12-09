@@ -75,6 +75,16 @@ export function fitText(value: string, room: number, measure: (s: string) => num
   return `${cut}…`;
 }
 
+/** Room under the plot for the value labels of negative upright bars. */
+const labelRoom = (props: CartesianProps) =>
+  props.valueLabels && !props.horizontal && props.lo < 0 ? 16 : 0;
+
+/** Keeps a centred text inside the chart's width. */
+const inside = (x: number, text: string, width: number, measure: (s: string) => number) => {
+  const half = measure(text) / 2;
+  return Math.min(Math.max(x, half), width - half);
+};
+
 /** The plot box inside the chart, leaving room for the axes and the value labels. */
 function frame(props: CartesianProps, measure: (s: string) => number, width: number) {
   const widest = (texts: ReadonlyArray<string>) => Math.max(0, ...texts.map(measure));
@@ -90,10 +100,11 @@ function frame(props: CartesianProps, measure: (s: string) => number, width: num
     };
   }
   return {
-    left: props.valueAxis ? widest(props.valueTicks) + 12 : 4,
+    left: props.valueAxis ? Math.min(widest(props.valueTicks), width * 0.3) + 12 : 4,
     right: 4,
     top: props.valueLabels ? 22 : 8,
-    bottom: props.categoryAxis ? 28 : 4,
+    // A label under a negative bar needs a line of its own above the axis.
+    bottom: (props.categoryAxis ? 28 : 4) + labelRoom(props),
   };
 }
 type Box = ReturnType<typeof frame>;
@@ -217,7 +228,13 @@ export function barScene(
               box.top + center(i),
               'end',
             )
-          : chartText(row.tick, box.left + center(i), box.top + h + 8, 'middle', 0.71),
+          : chartText(
+              fitText(row.tick, band - 4, measure),
+              box.left + center(i),
+              box.top + h + labelRoom(props) + 8,
+              'middle',
+              0.71,
+            ),
       )
     : [];
   const levels = [0, 1, 2, 3, 4].map((k) => k / 4);
@@ -226,7 +243,7 @@ export function barScene(
         props.horizontal
           ? chartText(
               props.valueTicks[k] ?? '',
-              box.left + w * part,
+              inside(box.left + w * part, props.valueTicks[k] ?? '', width, measure),
               box.top + h + 8,
               'middle',
               0.71,
@@ -236,25 +253,28 @@ export function barScene(
     : [];
   const valueLabels =
     props.valueLabels && progress >= 1
-      ? bars.map((bar) =>
-          props.horizontal
-            ? chartText(
-                fitText(bar.text, Math.max(0, width - bar.x - bar.width - 8), measure),
-                bar.x + bar.width + 6,
-                bar.y + bar.height / 2,
-                'start',
-                0.355,
-                'fg',
-              )
-            : chartText(
-                bar.text,
-                bar.x + bar.width / 2,
-                bar.value < 0 ? bar.y + bar.height + 6 : bar.y - 6,
-                'middle',
-                bar.value < 0 ? 0.71 : 0,
-                'fg',
-              ),
-        )
+      ? bars
+          // An upright label wider than its bar's band would run over its neighbour.
+          .filter((bar) => props.horizontal || measure(bar.text) <= band)
+          .map((bar) =>
+            props.horizontal
+              ? chartText(
+                  fitText(bar.text, Math.max(0, width - bar.x - bar.width - 8), measure),
+                  bar.x + bar.width + 6,
+                  bar.y + bar.height / 2,
+                  'start',
+                  0.355,
+                  'fg',
+                )
+              : chartText(
+                  bar.text,
+                  bar.x + bar.width / 2,
+                  bar.value < 0 ? bar.y + bar.height + 6 : bar.y - 6,
+                  'middle',
+                  bar.value < 0 ? 0.71 : 0,
+                  'fg',
+                ),
+          )
       : [];
   const grid = props.grid
     ? levels.map((part) =>

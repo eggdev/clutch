@@ -49,6 +49,7 @@ describe('the value scale', () => {
     expect(niceCeiling(143)).toBe(160);
     expect(niceCeiling(305)).toBe(320);
     expect(niceCeiling(0)).toBe(0);
+    expect(niceCeiling(0.004)).toBeCloseTo(0.004);
   });
   test('mirrors below zero, keeps an all-negative scale under it, and takes a fixed top', () => {
     expect(valueDomain([186, -207])).toEqual({ lo: -220, hi: 220 });
@@ -145,6 +146,30 @@ describe('text and gaps', () => {
       formatValue: wordy,
     });
     expect(s.texts.find((t) => t.tone === 'fg')?.text.endsWith('…')).toBe(true);
+  });
+  test('an upright label wider than its band is left out, and a negative one gets its own line', () => {
+    const narrow = scene(
+      { series: [desktopSeries], valueLabels: true, formatValue: wordy },
+      { ...model, width: 240 },
+    );
+    expect(narrow.texts.filter((t) => t.tone === 'fg')).toHaveLength(0);
+    const negative = scene({
+      series: [{ key: 'change', label: 'Change', token: 'data-1' }],
+      valueLabels: true,
+      data: [
+        { month: 'Jan', change: 40 },
+        { month: 'Feb', change: -40 },
+      ],
+    });
+    const feb = negative.texts.find((t) => t.text === 'Feb');
+    const label = negative.texts.find((t) => t.text === '-40');
+    expect((feb?.y ?? 0) - (label?.y ?? 0)).toBeGreaterThanOrEqual(8);
+  });
+  test('a row token that is not a data role falls back to the series token', () => {
+    const data = [{ month: 'Jan', desktop: 1, token: 'red' }];
+    expect(scene({ data, colorKey: 'token', series: [desktopSeries] }).bars[0]?.token).toBe(
+      'data-1',
+    );
   });
   test('ticks past either edge or over the one before are dropped', () => {
     const kept = spacedTicks(

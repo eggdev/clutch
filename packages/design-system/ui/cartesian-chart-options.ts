@@ -1,20 +1,7 @@
-/**
- * The public options of the cartesian charts: BarChart now, and LineChart and
- * AreaChart as they move onto the same data API. The caller passes rows and
- * names which fields to plot; the chart owns only hover, size and motion.
- */
+/** The cartesian charts' options: the caller's rows and fields; the chart owns hover, size and motion. */
 
 /** A categorical slot of theme.css: the chart reads `data-N-fill` and `data-N-ink`. */
-export type DataToken =
-  | 'data-1'
-  | 'data-2'
-  | 'data-3'
-  | 'data-4'
-  | 'data-5'
-  | 'data-6'
-  | 'data-7'
-  | 'data-8'
-  | 'data-9';
+export type DataToken = `data-${1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9}`;
 
 /** One row of chart data: the category under `xKey` and a number under each series key. */
 export type ChartRow = Readonly<Record<string, string | number>>;
