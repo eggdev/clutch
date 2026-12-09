@@ -122,9 +122,12 @@ function without(
 export const loginLabels = (props: Props): BlockLoginLabels =>
   withLabels(blockLoginLabels, props.labels);
 
-/** Whether an intent waits for the server, so a second press sends nothing. */
+/**
+ * Whether an intent waits for the server, so a second press of its control
+ * sends nothing. Each intent guards only its own repeat: the other controls
+ * stay live, and the caller decides what a second intent does.
+ */
 export const loginPending = (props: Props, intent: LoginPending) => props.pending === intent;
-const busy = (props: Props) => props.pending !== '';
 
 const TEXT_FIELDS = new Set(['email', 'pwEmail', 'pw', 'suName', 'suClinic', 'suEmail', 'suPw']);
 const FLAG_FIELDS = new Set(['showPw', 'keep', 'suShow', 'suAccept']);
@@ -143,7 +146,7 @@ const update = definition.update({
     if (problem !== null) {
       return $.evolve({ errors: { ...$.model.errors, email: problem } });
     }
-    return busy($.props)
+    return loginPending($.props, 'email')
       ? $.model
       : $.evolve({ code: '', focusSeq: $.model.focusSeq + 1 }).emit(
           Events.SubmitEmail({ email: $.model.email.trim() }),
@@ -155,14 +158,14 @@ const update = definition.update({
     if (code.length < LOGIN_CODE_LENGTH) {
       return $.evolve({ errors: { ...$.model.errors, code: loginLabels($.props).codeIncomplete } });
     }
-    return busy($.props)
+    return loginPending($.props, 'code')
       ? $.model
       : $.evolve({ code }).emit(
           Events.VerifyCode({ email: $.props.codeSentTo ?? $.model.email.trim(), code }),
         );
   },
   ResentCode: ($) =>
-    $.props.resendInSeconds > 0 || busy($.props)
+    $.props.resendInSeconds > 0 || loginPending($.props, 'resend')
       ? $.model
       : $.evolve({ code: '', errors: without($.model.errors, 'code') }).emit(
           Events.ResendCode({ email: $.props.codeSentTo ?? $.model.email.trim() }),
@@ -173,14 +176,17 @@ const update = definition.update({
       errors: without($.model.errors, 'code'),
       focusSeq: $.model.focusSeq + 1,
     }).emit(Events.ChangeEmail()),
-  UsedPasskey: ($) => (busy($.props) ? $.model : $.evolve({ errors: {} }).emit(Events.Passkey())),
+  UsedPasskey: ($) =>
+    loginPending($.props, 'passkey') ? $.model : $.evolve({ errors: {} }).emit(Events.Passkey()),
   UsedWorkAccount: ($) =>
-    busy($.props) ? $.model : $.evolve({ errors: {} }).emit(Events.WorkAccount()),
+    loginPending($.props, 'workAccount')
+      ? $.model
+      : $.evolve({ errors: {} }).emit(Events.WorkAccount()),
   UsedSso: ($) => {
     if (loginEmailProblem($.model.email, loginLabels($.props)) !== null) {
       return $.evolve({ errors: { ...$.model.errors, email: loginLabels($.props).ssoEmail } });
     }
-    return busy($.props)
+    return loginPending($.props, 'sso')
       ? $.model
       : $.evolve({ errors: {} }).emit(Events.Sso({ email: $.model.email.trim() }));
   },
@@ -199,7 +205,7 @@ const update = definition.update({
     if (Object.keys(errors).length > 0) {
       return $.evolve({ errors: { ...$.model.errors, ...errors } });
     }
-    return busy($.props)
+    return loginPending($.props, 'password')
       ? $.model
       : $.evolve({ errors: {} }).emit(
           Events.SubmitPassword({
@@ -213,7 +219,7 @@ const update = definition.update({
     if (loginEmailProblem($.model.pwEmail, loginLabels($.props)) !== null) {
       return $.evolve({ errors: { ...$.model.errors, pwEmail: loginLabels($.props).resetEmail } });
     }
-    return busy($.props)
+    return loginPending($.props, 'reset')
       ? $.model
       : $.evolve({ errors: without($.model.errors, 'pwEmail', 'pw') }).emit(
           Events.ForgotPassword({ email: $.model.pwEmail.trim() }),
@@ -238,7 +244,7 @@ const update = definition.update({
     if (Object.keys(errors).length > 0) {
       return $.evolve({ errors: { ...$.model.errors, ...errors } });
     }
-    return busy($.props)
+    return loginPending($.props, 'signup')
       ? $.model
       : $.evolve({ errors: {} }).emit(
           Events.SignUp({

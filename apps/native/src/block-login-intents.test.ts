@@ -27,6 +27,7 @@ const caller = (name: string, options: BlockLoginOptions<typeof Heard.Type>) => 
           ...options,
           onSubmitEmail: (email) => Heard.Heard({ what: `email ${email}` }),
           onResendCode: (email) => Heard.Heard({ what: `resend ${email}` }),
+          onPasskey: () => Heard.Heard({ what: 'passkey' }),
         }),
         h.text.children(`Heard: ${model.heard.join(', ') || 'nothing'}`),
       ),
@@ -100,4 +101,23 @@ test('native Resend code and Forgot password read as busy while their intent is 
       }).pipe(Effect.scoped, provide),
     );
   }
+});
+
+test('native login leaves the other intents live while one is pending, and shows its last step', async () => {
+  await run(
+    Effect.gen(function* () {
+      const play = yield* Play.make(
+        caller('NativeLoginLiveSibling', { layout: 'code', pending: 'email' }),
+        {},
+      );
+      yield* play.fire(labelled('Sign in with a passkey'), 'press');
+      expect(play.root.text()).toContain('Heard: passkey');
+    }).pipe(Effect.scoped, provide),
+  );
+  await run(
+    Effect.gen(function* () {
+      const play = yield* Play.make(caller('NativeLoginDone', { layout: 'code', done: true }), {});
+      expect(play.root.text()).toContain('You are signed in');
+    }).pipe(Effect.scoped, provide),
+  );
 });

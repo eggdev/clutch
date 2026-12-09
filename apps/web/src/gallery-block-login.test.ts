@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test';
 
 import type { BlockLoginOptions } from '@repo/design-system/ui/block-login-options';
 import { BlockLogin } from '@repo/design-system/ui/web/block-login';
+import { OtpInput } from '@repo/design-system/ui/web/internal/input-otp-input';
 import { Effect, Schema } from 'effect';
 import type { Scope } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -88,6 +89,11 @@ const caller = (name: string, options: BlockLoginOptions<typeof Heard.Type>) =>
           ...options,
           onSubmitEmail: (email) => Heard.Heard({ what: `email ${email}` }),
           onSignUp: (form) => Heard.Heard({ what: `signup ${form.email}` }),
+          onPasskey: () => Heard.Heard({ what: 'passkey' }),
+          onWorkAccount: () => Heard.Heard({ what: 'work account' }),
+          onSso: (email) => Heard.Heard({ what: `sso ${email}` }),
+          onVerifyCode: ({ email, code }) => Heard.Heard({ what: `code ${email} ${code}` }),
+          onSubmitPassword: (form) => Heard.Heard({ what: `password ${form.email}` }),
         }),
         h.p.children(`Heard: ${model.heard.join(', ') || 'nothing'}`),
       ),
@@ -119,5 +125,49 @@ test('web login emits an email it checked, and a pending one sends nothing twice
       expect(busy.root.get(button('Continue')).attrs?.['aria-busy']).toBe('true');
       yield* Effect.exit(busy.click(button('Continue')));
       expect(busy.root.text()).toContain('Heard: nothing');
+    }),
+  ));
+
+test('web login emits each sign-in intent, and a pending one leaves the others live', () =>
+  run(
+    Effect.gen(function* () {
+      const play = yield* HtmlPlay.make(
+        caller('BlockLoginMethods', { layout: 'code', pending: 'email' }),
+        {},
+      );
+      yield* play.click(button('Sign in with a passkey'));
+      yield* play.click(button('Continue with work account'));
+      yield* play.fire(field('Work email'), 'input', { value: 'ada@fernhill.org' });
+      yield* play.click(button('Continue with single sign-on'));
+      expect(play.root.text()).toContain('Heard: passkey, work account, sso ada@fernhill.org');
+
+      const code = yield* HtmlPlay.make(
+        caller('BlockLoginCode', { layout: 'code', codeSentTo: 'ada@fernhill.org' }),
+        {},
+      );
+      yield* code.mounted(OtpInput, { _tag: 'Changed', value: '123456' });
+      yield* code.mounted(OtpInput, { _tag: 'Completed', value: '123456' });
+      expect(code.root.text()).toContain('Heard: code ada@fernhill.org 123456');
+
+      const password = yield* HtmlPlay.make(
+        caller('BlockLoginPassword', { layout: 'centred' }),
+        {},
+      );
+      yield* password.fire(field('Email'), 'input', { value: 'ada@fernhill.org' });
+      yield* password.fire(field('Password'), 'input', { value: 'correct horse' });
+      yield* password.click(button('Sign in'));
+      expect(password.root.text()).toContain('Heard: password ada@fernhill.org');
+    }),
+  ));
+
+test('web login shows its last step once signed in', () =>
+  run(
+    Effect.gen(function* () {
+      const play = yield* HtmlPlay.make(
+        caller('BlockLoginDone', { layout: 'code', done: true }),
+        {},
+      );
+      expect(play.root.text()).toContain('You are signed in');
+      expect(play.root.text()).toContain('Taking you to your workspace.');
     }),
   ));

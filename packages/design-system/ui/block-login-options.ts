@@ -110,7 +110,7 @@ export type BlockLoginOptions<M> = {
   readonly error?: string | undefined;
   /** What the server did, such as sending a reset link. */
   readonly notice?: string | undefined;
-  /** The intent that waits for its answer. */
+  /** The intent that waits for its answer. Its control shows pending and sends nothing twice; the other controls stay live. */
   readonly pending?: LoginPending | undefined;
   /** Signed in, or the account is made: the block shows its last step. */
   readonly done?: boolean | undefined;
