@@ -1,11 +1,40 @@
+import {
+  LoadIntent,
+  loadInitial,
+  loadSimulator,
+  loadStatus,
+} from '@repo/application/ui/gallery-analytics';
+import { explodedOptions } from '@repo/application/ui/gallery-exploded-view';
 import { BlockExplodedView } from '@repo/design-system/ui/web/block-exploded-view';
-import type { Html } from 'effect/ui/html';
+import { Html } from 'effect/ui/html';
 
-import { blockFrame } from '@/src/gallery-block-frame-core';
+import { blockStates } from '@/src/gallery-block-states';
 
+const takings = loadSimulator('GalleryBlockExplodedView');
+
+/** The takings failed to load; Retry loads them. */
+const Failing = Html.component(takings.spec).make({
+  ...takings.state,
+  view: (h, model) =>
+    BlockExplodedView(h, {
+      key: 'exploded-view',
+      ...explodedOptions(model.data.status === 'ready'),
+      status: loadStatus(model.data.status),
+      errorMessage: 'Could not load the takings. Try again.',
+      onRetry: () => takings.ask(LoadIntent.Retried()),
+    }),
+});
+
+/** The screen with sample takings, then its loading, error and empty states. */
 export function galleryBlockExplodedView<M>(h: Html.H<M>) {
   return {
     'block-exploded-view': () =>
-      blockFrame(h).children(BlockExplodedView(h, { key: 'exploded-view' })),
+      blockStates(
+        h,
+        BlockExplodedView(h, { key: 'exploded-view', ...explodedOptions() }),
+        BlockExplodedView(h, { key: 'loading', ...explodedOptions(false), status: 'loading' }),
+        Failing(h, { key: 'error', props: loadInitial('takings', 'error') }),
+        BlockExplodedView(h, { key: 'empty', ...explodedOptions(false) }),
+      ),
   };
 }

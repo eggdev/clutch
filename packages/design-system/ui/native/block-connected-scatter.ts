@@ -1,25 +1,10 @@
 import * as Native from '@effect/ui-native/Native';
-import {
-  SCATTER_BAD,
-  SCATTER_CHANNEL_OPTIONS,
-  SCATTER_GOOD,
-  SCATTER_LAST,
-  SCATTER_SKY,
-  SCATTER_TARGET_COST,
-  SCATTER_TARGET_MONTHS,
-  SCATTER_X,
-  SCATTER_Y,
-  SCATTER_ZONE_BG,
-  fmtDec,
-  fmtInt,
-  fmtUsd,
-  scatterCost,
-  scatterPx,
-  scatterPy,
-} from '@repo/design-system/ui/block-connected-scatter-data';
+import { scatterCost } from '@repo/design-system/ui/block-connected-scatter-data';
 import type { BlockConnectedScatterOptions } from '@repo/design-system/ui/block-connected-scatter-options';
 import {
   BlockConnectedScatterMessage as Message,
+  blockConnectedScatterEmit,
+  blockConnectedScatterProps,
   blockConnectedScatterSpec,
   blockConnectedScatterState,
   blockConnectedScatterView,
@@ -28,7 +13,7 @@ import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
 import { BlockRangePicker } from '@repo/design-system/ui/native/block-range-picker';
 import { Button } from '@repo/design-system/ui/native/button';
 import { Icon } from '@repo/design-system/ui/native/icon';
-import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
+import { StatusBody } from '@repo/design-system/ui/native/internal/block-analytics';
 import {
   chartPath,
   chartSurface,
@@ -56,27 +41,29 @@ const Control = Native.component({ ...blockConnectedScatterSpec, reads: nativeTh
   view: (h, model) => {
     const { theme } = h.reads;
     const chrome = blockChrome(theme);
-    const { id, channel, index, row, ok, points, monthLabel, description } =
-      blockConnectedScatterView(model);
-    const sky = nativeColor(SCATTER_SKY);
-    const good = nativeColor(SCATTER_GOOD);
-    const bad = nativeColor(SCATTER_BAD);
-    const zoneBg = nativeColor(SCATTER_ZONE_BG);
+    const p = h.props;
+    const v = blockConnectedScatterView(p, model);
+    const { labels: words, id, index, row, ok, points, monthLabel } = v;
+    const { px, py, fmtMoney, fmtInt, fmtDec } = v;
+    const sky = theme.data1Fill;
+    const good = theme.successFg;
+    const bad = theme.warningFg;
+    const zoneBg = theme.successTint;
 
     const plotW = SVG_W - PAD_L - PAD_R;
     const plotH = SVG_H - PAD_T - PAD_B;
     const sx = (pctX: number) => PAD_L + (pctX / 100) * plotW;
     const sy = (pctY: number) => PAD_T + (pctY / 100) * plotH;
 
-    const svgPoints = points.map((p) => ({ x: sx(p.x), y: sy(p.y) }));
+    const svgPoints = points.map((pt) => ({ x: sx(pt.x), y: sy(pt.y) }));
     const pathFor = (n: number) =>
       svgPoints
         .slice(0, n + 1)
-        .map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`)
+        .map((pt, i) => `${i === 0 ? 'M' : 'L'} ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`)
         .join(' ');
 
-    const zoneX = sx(scatterPx(SCATTER_TARGET_COST));
-    const zoneY = sy(scatterPy(SCATTER_TARGET_MONTHS));
+    const zoneX = sx(v.zone.width);
+    const zoneY = sy(100 - v.zone.height);
     const zoneW = zoneX - PAD_L;
     const zoneH = PAD_T + plotH - zoneY;
 
@@ -106,44 +93,62 @@ const Control = Native.component({ ...blockConnectedScatterSpec, reads: nativeTh
 
     const currentSvg = svgPoints[index] ?? svgPoints[0] ?? { x: PAD_L, y: PAD_T };
 
-    return h.view
-      .key('connected-scatter')
-      .prop('accessibilityLabel', 'Cost of new clinics')
-      .style(chrome.card.view)
+    const header = h.view
+      .style({
+        paddingHorizontal: 20,
+        paddingVertical: 16,
+        gap: 12,
+        borderBottomWidth: 1,
+        borderColor: theme.line,
+      })
       .children(
         h.view
-          .style({
-            paddingHorizontal: 20,
-            paddingVertical: 16,
-            gap: 12,
-            borderBottomWidth: 1,
-            borderColor: theme.line,
-          })
+          .style({ gap: 2 })
           .children(
-            h.view
-              .style({ gap: 2 })
-              .children(
-                h.text
-                  .prop('accessibilityRole', 'header')
-                  .style(chrome.title.text)
-                  .children('Cost of new clinics'),
-                h.text
-                  .style(chrome.subtitle.text)
-                  .children('Target: under $1,500, back in 12 months'),
-              ),
-            BlockRangePicker(h, {
-              key: 'connected-scatter-channel',
-              label: 'Channel',
-              options: SCATTER_CHANNEL_OPTIONS,
-              value: id,
-              onChange: (value) => Message.PickedChannel({ value }),
-            }),
+            h.text.prop('accessibilityRole', 'header').style(chrome.title.text).children(p.title),
+            p.subtitle !== '' && h.text.style(chrome.subtitle.text).children(p.subtitle),
           ),
+        p.channels.length > 1 &&
+          BlockRangePicker(h, {
+            key: 'connected-scatter-channel',
+            label: words.channel,
+            options: v.channelOptions,
+            value: id,
+            onChange: (value) => Message.PickedChannel({ value }),
+          }),
+      );
+    if (p.status !== 'ready' || v.isEmpty) {
+      return h.view
+        .key('connected-scatter')
+        .prop('accessibilityLabel', p.title)
+        .prop('accessibilityState', { busy: p.status === 'loading' })
+        .style(chrome.card.view)
+        .children(
+          header,
+          StatusBody(h, {
+            status: p.status,
+            errorMessage: p.errorMessage,
+            retry: p.canRetry ? Message.Retried() : undefined,
+            empty: p.empty,
+            isEmpty: v.isEmpty,
+            labels: words,
+            rows: 6,
+            ready: () => null,
+          }),
+        );
+    }
+
+    return h.view
+      .key('connected-scatter')
+      .prop('accessibilityLabel', p.title)
+      .style(chrome.card.view)
+      .children(
+        header,
         h.view.style({ padding: 16, gap: 12 }).children(
           h.view
             .prop('accessible', true)
             .prop('accessibilityRole', 'image')
-            .prop('accessibilityLabel', `${channel.label}. ${description}`)
+            .prop('accessibilityLabel', v.chartLabel)
             .style({ alignItems: 'center' })
             .children(
               chartSurface
@@ -153,8 +158,8 @@ const Control = Native.component({ ...blockConnectedScatterSpec, reads: nativeTh
                 .prop('bbHeight', SVG_H)
                 .style({ width: SVG_W, height: SVG_H })
                 .children(
-                  ...SCATTER_Y.ticks.slice(0, -1).map((t) => {
-                    const y = sy(scatterPy(t));
+                  ...v.yTicks.slice(0, -1).map((t) => {
+                    const y = sy(py(t));
                     return chartPath
                       .key(`grid-${t}`)
                       .prop('d', `M ${PAD_L} ${y} L ${SVG_W - PAD_R} ${y}`)
@@ -169,29 +174,22 @@ const Control = Native.component({ ...blockConnectedScatterSpec, reads: nativeTh
                     .prop('stroke', theme.fgMuted)
                     .prop('strokeWidth', 1)
                     .prop('strokeDasharray', [4, 4]),
-                  chartText(PAD_L + 6, PAD_T + plotH - 8, 'Target zone', good, 'start', 10),
-                  ...SCATTER_Y.ticks.map((t) =>
-                    chartText(PAD_L - 6, sy(scatterPy(t)) + 3, String(t), theme.fgMuted, 'end', 10),
+                  chartText(PAD_L + 6, PAD_T + plotH - 8, words.targetZone, good, 'start', 10),
+                  ...v.yTicks.map((t) =>
+                    chartText(PAD_L - 6, sy(py(t)) + 3, fmtDec(t), theme.fgMuted, 'end', 10),
                   ),
-                  ...SCATTER_X.ticks.map((t, i) => {
+                  ...v.xAxis.ticks.map((t, i) => {
                     let anchor: 'start' | 'middle' | 'end' = 'middle';
                     if (i === 0) {
                       anchor = 'start';
-                    } else if (i === SCATTER_X.ticks.length - 1) {
+                    } else if (i === v.xAxis.ticks.length - 1) {
                       anchor = 'end';
                     }
-                    return chartText(
-                      sx(scatterPx(t)),
-                      SVG_H - 6,
-                      fmtUsd(t),
-                      theme.fgMuted,
-                      anchor,
-                      9,
-                    );
+                    return chartText(sx(px(t)), SVG_H - 6, fmtMoney(t), theme.fgMuted, anchor, 9);
                   }),
                   chartPath
                     .key('ghost')
-                    .prop('d', pathFor(SCATTER_LAST))
+                    .prop('d', pathFor(v.last))
                     .prop('fill', 'none')
                     .prop('stroke', theme.fgMuted)
                     .prop('strokeOpacity', 0.45)
@@ -203,12 +201,12 @@ const Control = Native.component({ ...blockConnectedScatterSpec, reads: nativeTh
                     .prop('fill', 'none')
                     .prop('stroke', sky)
                     .prop('strokeWidth', 1.75),
-                  ...svgPoints.map((p, i) =>
+                  ...svgPoints.map((pt, i) =>
                     i === index
                       ? null
                       : chartPath
                           .key(`dot-${i}`)
-                          .prop('d', circlePath(p.x, p.y, i > index ? 2.5 : 3.5))
+                          .prop('d', circlePath(pt.x, pt.y, i > index ? 2.5 : 3.5))
                           .prop('fill', i > index ? theme.fgMuted : sky)
                           .prop('fillOpacity', i > index ? 0.65 : 1),
                   ),
@@ -224,10 +222,10 @@ const Control = Native.component({ ...blockConnectedScatterSpec, reads: nativeTh
               size: 'sm',
               onPress: Message.TogglePlay(),
             })
-              .prop('accessibilityLabel', model.playing ? 'Pause' : 'Play')
+              .prop('accessibilityLabel', model.playing ? words.pause : words.play)
               .children(
                 Icon(h, { icon: model.playing ? Pause : Play, size: 14, color: theme.fg }),
-                model.playing ? ' Pause' : ' Play',
+                ` ${model.playing ? words.pause : words.play}`,
               ),
             h.view.style({ flex: 1, gap: 6 }).children(
               h.view.style({ flexDirection: 'row', justifyContent: 'space-between' }).children(
@@ -238,18 +236,18 @@ const Control = Native.component({ ...blockConnectedScatterSpec, reads: nativeTh
                     fontWeight: '500',
                     color: theme.fg,
                   })
-                  .children('Month'),
+                  .children(words.period),
                 h.text.style(muted12).children(monthLabel),
               ),
               Slider(h, {
                 key: 'connected-scatter-month',
                 value: [index],
                 min: 0,
-                max: SCATTER_LAST,
+                max: v.last,
                 step: 1,
                 onValueChange: ([next]) =>
                   next === undefined ? undefined : Message.Scrubbed({ index: next }),
-                attrs: { 'aria-label': 'Month' },
+                attrs: { 'aria-label': words.period },
               }),
             ),
           ),
@@ -285,27 +283,29 @@ const Control = Native.component({ ...blockConnectedScatterSpec, reads: nativeTh
                     fontWeight: '500',
                     color: ok ? good : bad,
                   })
-                  .children(ok ? 'In target' : 'Out of target'),
+                  .children(ok ? words.inTarget : words.outOfTarget),
               ),
             h.view
               .style({ flexDirection: 'row', flexWrap: 'wrap', gap: 12 })
               .children(
-                stat('Spend', fmtUsd(row.spend), 'spend'),
-                stat('Clinics won', fmtInt(row.won), 'won'),
-                stat('Cost per clinic', fmtUsd(scatterCost(row)), 'cost'),
-                stat('Months to earn back', fmtDec(row.months), 'months'),
+                stat(words.spend, fmtMoney(row.spend), 'spend'),
+                stat(words.won, fmtInt(row.won), 'won'),
+                stat(words.cost, fmtMoney(scatterCost(row)), 'cost'),
+                stat(words.months, fmtDec(row.months), 'months'),
               ),
           ),
       );
   },
 });
 
-export function BlockConnectedScatter<M>(
-  h: ThemedH<M>,
-  options: BlockConnectedScatterOptions = {},
-) {
+/**
+ * Each channel's cost to win a customer against the months to earn it back,
+ * period by period, as a connected scatter with a target zone.
+ */
+export function BlockConnectedScatter<M>(h: ThemedH<M>, options: BlockConnectedScatterOptions<M>) {
   return Control(h, {
-    key: options.key,
-    props: options.className === undefined ? {} : { className: options.className },
+    ...(options.key === undefined ? {} : { key: options.key }),
+    props: blockConnectedScatterProps(options),
+    onEmit: blockConnectedScatterEmit(options),
   });
 }

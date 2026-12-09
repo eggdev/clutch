@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test';
 
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
+import { TestClock } from 'effect/testing';
 import { UiSchema } from 'effect/ui';
 import { Html } from 'effect/ui/html';
 import { HtmlLocator, HtmlPlay } from 'effect/ui/html/testing';
@@ -20,7 +21,9 @@ const Demo = Html.component({
 });
 
 const run = <A>(body: Effect.Effect<A, unknown, Scope.Scope | TestHost.TestHost>) =>
-  Effect.runPromise(Effect.scoped(body).pipe(Effect.provide(Layer.mergeAll(TestHost.layer()))));
+  Effect.runPromise(
+    Effect.scoped(body).pipe(Effect.provide(Layer.mergeAll(TestHost.layer(), TestClock.layer()))),
+  );
 
 test('web exploded view renders layers and jumps between steps', () =>
   run(
@@ -40,5 +43,21 @@ test('web exploded view renders layers and jumps between steps', () =>
 
       yield* play.click(HtmlLocator.role('button', { name: 'Together' }));
       expect(play.root.text()).toContain('The layers close and the screen stands up again.');
+    }),
+  ));
+
+test('web exploded view shows loading, an error that retries, and an empty state', () =>
+  run(
+    Effect.gen(function* () {
+      const play = yield* HtmlPlay.make(Demo, {});
+      expect(play.root.text()).toContain('Loading');
+      expect(play.root.text()).toContain('Could not load the takings. Try again.');
+      expect(play.root.text()).toContain('Nothing on this screen yet');
+
+      yield* play.click(HtmlLocator.role('button', { name: 'Retry' }));
+      expect(play.root.text()).not.toContain('Could not load the takings');
+      yield* TestClock.adjust('700 millis');
+      yield* TestHost.settle;
+      expect(play.root.all(HtmlLocator.role('button', { name: 'Together' })).length).toBe(2);
     }),
   ));

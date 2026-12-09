@@ -1,25 +1,19 @@
 import { Pan } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import { hueColors } from '@repo/design-system/ui/block-colors';
-import {
-  EXPLODED_BAR_HUES,
-  EXPLODED_DAYS,
-  EXPLODED_LAYERS,
-  EXPLODED_PAYMENTS,
-  EXPLODED_STEPS,
-  explodedClamp,
-  explodedSceneAt,
-} from '@repo/design-system/ui/block-exploded-view-data';
+import { explodedClamp, explodedSceneAt } from '@repo/design-system/ui/block-exploded-view-data';
 import type { BlockExplodedViewOptions } from '@repo/design-system/ui/block-exploded-view-options';
 import {
   BlockExplodedViewMessage as Message,
+  blockExplodedViewEmit,
+  blockExplodedViewProps,
   blockExplodedViewSpec,
   blockExplodedViewState,
+  blockExplodedViewView,
 } from '@repo/design-system/ui/block-exploded-view-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
 import { Button } from '@repo/design-system/ui/native/button';
 import { Icon } from '@repo/design-system/ui/native/icon';
-import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
+import { StatusBody } from '@repo/design-system/ui/native/internal/block-analytics';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -32,7 +26,10 @@ const Control = Native.component({ ...blockExplodedViewSpec, reads: nativeThemeR
     const chrome = blockChrome(theme);
     const sp = nativeMetrics.spacing;
     const scene = explodedSceneAt(model.requestP);
-    const current = EXPLODED_STEPS[model.step] ?? EXPLODED_STEPS[0] ?? { label: '', text: '' };
+    const p = h.props;
+    const { screen } = p;
+    const v = blockExplodedViewView(p, model);
+    const { labels: words, current } = v;
 
     const mutedSmall = {
       fontFamily: nativeMetrics.fontFamily,
@@ -60,8 +57,8 @@ const Control = Native.component({ ...blockExplodedViewSpec, reads: nativeThemeR
               paddingTop: sp * 2,
             })
             .children(
-              h.text.style(mutedSmall).children('09:41'),
-              h.text.style(mutedSmall).children('Harbour Street'),
+              h.text.style(mutedSmall).children(screen.clock),
+              h.text.style(mutedSmall).children(screen.place),
             ),
         ),
       h.view
@@ -99,13 +96,13 @@ const Control = Native.component({ ...blockExplodedViewSpec, reads: nativeThemeR
                       fontWeight: '500',
                       color: theme.fg,
                     })
-                    .children('Week'),
+                    .children(screen.periods[0]),
                 ),
               h.view
                 .style({ paddingHorizontal: sp * 2, paddingVertical: 2 })
-                .children(h.text.style(mutedSmall).children('Month')),
+                .children(h.text.style(mutedSmall).children(screen.periods[1])),
             ),
-          h.text.style(mutedSmall).children('Takings this week'),
+          h.text.style(mutedSmall).children(screen.totalLabel),
           h.text
             .style({
               fontFamily: nativeMetrics.fontFamily,
@@ -113,7 +110,7 @@ const Control = Native.component({ ...blockExplodedViewSpec, reads: nativeThemeR
               fontWeight: '600',
               color: theme.fg,
             })
-            .children('$4,820'),
+            .children(v.total),
         ),
       h.view
         .style({
@@ -127,9 +124,8 @@ const Control = Native.component({ ...blockExplodedViewSpec, reads: nativeThemeR
           gap: 6,
         })
         .children(
-          ...EXPLODED_DAYS.map((d, i) => {
-            const hue = EXPLODED_BAR_HUES[i % EXPLODED_BAR_HUES.length] ?? 'sky';
-            return h.view
+          ...screen.bars.map((d, i) =>
+            h.view
               .key(`day-${i}`)
               .style({
                 flex: 1,
@@ -142,14 +138,14 @@ const Control = Native.component({ ...blockExplodedViewSpec, reads: nativeThemeR
               .children(
                 h.view.style({
                   width: '100%',
-                  height: `${d.value}%`,
+                  height: `${v.heights[i] ?? 0}%`,
                   borderTopLeftRadius: 6,
                   borderTopRightRadius: 6,
-                  backgroundColor: nativeColor(hueColors[hue].fill),
+                  backgroundColor: theme.data1Fill,
                 }),
-                h.text.style(mutedSmall).children(d.day),
-              );
-          }),
+                h.text.style(mutedSmall).children(d.label),
+              ),
+          ),
         ),
       h.view
         .style({
@@ -161,9 +157,9 @@ const Control = Native.component({ ...blockExplodedViewSpec, reads: nativeThemeR
           gap: 6,
         })
         .children(
-          ...EXPLODED_PAYMENTS.map((p) =>
+          ...screen.items.map((item) =>
             h.view
-              .key(p.who)
+              .key(item.id)
               .style({
                 flexDirection: 'row',
                 alignItems: 'center',
@@ -182,8 +178,8 @@ const Control = Native.component({ ...blockExplodedViewSpec, reads: nativeThemeR
                       fontWeight: '500',
                       color: theme.fg,
                     })
-                    .children(p.who),
-                  h.text.style(mutedSmall).children(p.what),
+                    .children(item.who),
+                  h.text.style(mutedSmall).children(item.what),
                 ),
                 h.text
                   .style({
@@ -193,7 +189,7 @@ const Control = Native.component({ ...blockExplodedViewSpec, reads: nativeThemeR
                     fontVariant: ['tabular-nums'],
                     color: theme.fg,
                   })
-                  .children(p.amount),
+                  .children(v.amount(item.amount)),
               ),
           ),
         ),
@@ -220,23 +216,42 @@ const Control = Native.component({ ...blockExplodedViewSpec, reads: nativeThemeR
               fontSize: nativeMetrics.textCaption,
               color: theme.surface,
             })
-            .children('Deposit of $30 received from A. Mistry'),
+            .children(screen.notice),
         ),
     ];
 
+    const header = h.view
+      .style({ paddingHorizontal: sp * 5, paddingTop: sp * 5 })
+      .children(
+        h.text.prop('accessibilityRole', 'header').style(chrome.title.text).children(p.title),
+        p.subtitle !== '' && h.text.style(chrome.subtitle.text).children(p.subtitle),
+      );
+    if (p.status !== 'ready' || v.isEmpty) {
+      return h.view
+        .prop('accessibilityLabel', p.title)
+        .prop('accessibilityState', { busy: p.status === 'loading' })
+        .style(chrome.card.view)
+        .children(
+          header,
+          StatusBody(h, {
+            status: p.status,
+            errorMessage: p.errorMessage,
+            retry: p.canRetry ? Message.Retried() : undefined,
+            empty: p.empty,
+            isEmpty: v.isEmpty,
+            labels: words,
+            rows: 6,
+            ready: () => null,
+          }),
+        );
+    }
+
     return h.view
       .prop('accessible', false)
-      .prop('accessibilityLabel', 'Inside the takings screen')
+      .prop('accessibilityLabel', p.title)
       .style(chrome.card.view)
       .children(
-        h.view
-          .style({ paddingHorizontal: sp * 5, paddingTop: sp * 5 })
-          .children(
-            h.text.style(chrome.title.text).children('Inside the takings screen'),
-            h.text
-              .style(chrome.subtitle.text)
-              .children('Drag the frame or tap a step to take the screen apart, layer by layer.'),
-          ),
+        header,
         Pan(h, {
           onMove: (g) => Message.Scrubbed({ p: explodedClamp(model.requestP + g.dy / 360, 0, 1) }),
           onEnd: () => Message.Scrolled({ step: scene.step, focus: scene.focus }),
@@ -246,7 +261,7 @@ const Control = Native.component({ ...blockExplodedViewSpec, reads: nativeThemeR
             marginHorizontal: sp * 5,
             marginTop: sp * 4,
             borderRadius: sp * 3,
-            backgroundColor: nativeColor('color-mix(in oklch, #888 12%, transparent)'),
+            backgroundColor: theme.surfaceRaised,
             alignItems: 'center',
             justifyContent: 'center',
             overflow: 'hidden',
@@ -260,7 +275,7 @@ const Control = Native.component({ ...blockExplodedViewSpec, reads: nativeThemeR
                 transform: [{ scale: scene.size }, { translateX: scene.turn * 0.4 }],
               })
               .children(
-                ...EXPLODED_LAYERS.map((layer, i) => {
+                ...p.layers.map((layer, i) => {
                   const lift = scene.lift[i] ?? 0;
                   const shade = scene.shade[i] ?? 1;
                   const labelAlpha = scene.label[i] ?? 0;
@@ -325,7 +340,7 @@ const Control = Native.component({ ...blockExplodedViewSpec, reads: nativeThemeR
               })
               .children(`${current.label}. ${current.text}`),
             h.view.style({ flexDirection: 'row', flexWrap: 'wrap', gap: sp }).children(
-              ...EXPLODED_STEPS.map((s, i) =>
+              ...p.steps.map((s, i) =>
                 Button(h, {
                   variant: i === model.step ? 'secondary' : 'ghost',
                   size: 'sm',
@@ -341,6 +356,14 @@ const Control = Native.component({ ...blockExplodedViewSpec, reads: nativeThemeR
   },
 });
 
-export function BlockExplodedView<M>(h: ThemedH<M>, options: BlockExplodedViewOptions = {}) {
-  return Control(h, { key: options.key });
+/**
+ * A screen taken apart layer by layer as the frame is dragged, with a caption
+ * per step and a step bar that jumps through the story.
+ */
+export function BlockExplodedView<M>(h: ThemedH<M>, options: BlockExplodedViewOptions<M>) {
+  return Control(h, {
+    ...(options.key === undefined ? {} : { key: options.key }),
+    props: blockExplodedViewProps(options),
+    onEmit: blockExplodedViewEmit(options),
+  });
 }

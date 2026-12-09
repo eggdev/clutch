@@ -171,3 +171,18 @@ export const blockActivityTerrainNative = stylex.create({
   stats: { flexDirection: 'column' },
   stat: { flexGrow: 0, flexBasis: 'auto' },
 });
+
+/** The legend's swatches, fewer to more: the sequential data scale the columns use. */
+export const terrainScale = stylex.create({
+  s1: { backgroundColor: color.dataScale1 },
+  s2: { backgroundColor: color.dataScale2 },
+  s3: { backgroundColor: color.dataScale3 },
+  s4: { backgroundColor: color.dataScale4 },
+  s5: { backgroundColor: color.dataScale5 },
+});
+
+/** The week's change: a rise reads success, a fall error. */
+export const terrainDelta = stylex.create({
+  up: { color: color.successFg },
+  down: { color: color.errorFg },
+});

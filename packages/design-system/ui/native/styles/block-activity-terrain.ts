@@ -211,3 +211,18 @@ export const blockActivityTerrainNative = (_t: NativePalette) =>
     stats: { view: { flexDirection: 'column' }, text: {} },
     stat: { view: { flexGrow: 0, flexBasis: 'auto' }, text: {} },
   }) as const;
+/** The native style of `terrainDelta`: `view` and `text` at rest, then each state. */
+export const terrainDelta = (t: NativePalette) =>
+  ({
+    up: { view: {}, text: { color: t.successFg } },
+    down: { view: {}, text: { color: t.errorFg } },
+  }) as const;
+/** The native style of `terrainScale`: `view` and `text` at rest, then each state. */
+export const terrainScale = (t: NativePalette) =>
+  ({
+    s1: { view: { backgroundColor: t.dataScale1 }, text: {} },
+    s2: { view: { backgroundColor: t.dataScale2 }, text: {} },
+    s3: { view: { backgroundColor: t.dataScale3 }, text: {} },
+    s4: { view: { backgroundColor: t.dataScale4 }, text: {} },
+    s5: { view: { backgroundColor: t.dataScale5 }, text: {} },
+  }) as const;
