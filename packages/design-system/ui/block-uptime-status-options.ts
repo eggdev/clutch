@@ -1,5 +1,5 @@
 import { blockStatusLabels } from '@repo/design-system/ui/block-analytics';
-import type { BlockStatusLabels } from '@repo/design-system/ui/block-analytics';
+import type { BlockStatusLabels, BlockStatusOptions } from '@repo/design-system/ui/block-analytics';
 import type { Status } from '@repo/design-system/ui/block-colors';
 
 /** One monitored service: its uptime over the strips' days, its status now and its latest response times. */
@@ -86,8 +86,28 @@ export const uptimeStatusLabels: BlockUptimeStatusLabels = {
   showInChart: 'Show {service} in the chart',
 };
 
-/** The options of `BlockUptimeStatus`. Web and native take the same shape. */
-export type BlockUptimeStatusOptions = {
+/**
+ * The options of `BlockUptimeStatus`: services as daily status strips, the
+ * picked service's response times, and incidents with a detail view. The
+ * caller owns the services and incidents. Web and native take the same shape.
+ */
+export type BlockUptimeStatusOptions<M> = BlockStatusOptions<M> & {
   readonly key?: string | undefined;
   readonly className?: string | undefined;
+  /** Under the headline, such as `Fernhill status, last 90 days`. */
+  readonly subtitle?: string | undefined;
+  readonly services: ReadonlyArray<UptimeService>;
+  readonly incidents: ReadonlyArray<UptimeIncident>;
+  /** The first day of the strips, as an ISO date, and how many days they show. */
+  readonly start: string;
+  readonly days: number;
+  /** The time of each response point, as ISO date-times such as `2026-10-30T14:30`. */
+  readonly responseTimes: ReadonlyArray<string>;
+  readonly defaultService?: string | undefined;
+  /** A service shown in the chart, so the caller can load its response times. */
+  readonly onServiceChange?: ((id: string) => M | undefined) | undefined;
+  readonly onIncidentOpen?: ((id: string) => M | undefined) | undefined;
+  /** How many incidents the list shows. Defaults to 4. */
+  readonly maxIncidents?: number | undefined;
+  readonly labels?: Partial<BlockUptimeStatusLabels> | undefined;
 };

@@ -237,9 +237,6 @@
     "packages/design-system/ui/block-metric-explorer-data.ts": {
       "repo-components/no-fixtures": { "'@repo/design-system/fixtures/random'": 1 }
     },
-    "packages/design-system/ui/block-uptime-status-data.ts": {
-      "repo-components/no-fixtures": { "'@repo/design-system/fixtures/random'": 1 }
-    },
     "packages/design-system/ui/native/block-agent-builder.ts": {
       "repo-components/no-fixtures": { "'@repo/design-system/fixtures/agent-apps'": 1 }
     },
@@ -683,9 +680,6 @@
       "design-system/missing-meta": {
         "packages/design-system/ui/block-two-factor-setup.meta.ts": 1
       }
-    },
-    "packages/design-system/ui/web/block-uptime-status.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/block-uptime-status.meta.ts": 1 }
     },
     "packages/design-system/ui/web/block-usage-billing.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/block-usage-billing.meta.ts": 1 }
@@ -3232,41 +3226,6 @@
         "blockTwoFactorSetupWeb.qrPath.fill `#000000`": 1,
         "blockTwoFactorSetupWeb.secretCode.letterSpacing `0.025em`": 1,
         "blockTwoFactorSetupWeb.stepTitle.letterSpacing `-0.015em`": 1
-      }
-    },
-    "packages/design-system/ui/web/internal/block-uptime-status.stylex.ts": {
-      "design-system/stylex-tokens": {
-        "blockUptimeStatusWeb.axisRow.gridTemplateColumns `20rem minmax(0, 1fr)`": 1,
-        "blockUptimeStatusWeb.axisRow.paddingBottom `14px`": 1,
-        "blockUptimeStatusWeb.axisRow.paddingTop `6px`": 1,
-        "blockUptimeStatusWeb.barMark.borderRadius `3px`": 1,
-        "blockUptimeStatusWeb.barRisk.height `8px`": 1,
-        "blockUptimeStatusWeb.barWatch.height `18px`": 1,
-        "blockUptimeStatusWeb.cursor.width `1px`": 1,
-        "blockUptimeStatusWeb.detailRow.paddingBlock `10px`": 1,
-        "blockUptimeStatusWeb.dot.height `10px`": 1,
-        "blockUptimeStatusWeb.dot.width `10px`": 1,
-        "blockUptimeStatusWeb.headerMark.marginTop `4px`": 1,
-        "blockUptimeStatusWeb.incRow.boxShadow `0 0 0 0.125rem var(--focus)`": 1,
-        "blockUptimeStatusWeb.incRow.marginInline `-8px`": 1,
-        "blockUptimeStatusWeb.incRow.paddingBlock `13px`": 1,
-        "blockUptimeStatusWeb.incRow.width `calc(100% + 16px)`": 1,
-        "blockUptimeStatusWeb.incStatus.gap `6px`": 1,
-        "blockUptimeStatusWeb.lower.gridTemplateColumns `minmax(0, 1fr) 25rem`": 1,
-        "blockUptimeStatusWeb.plot.boxShadow `0 0 0 0.125rem var(--focus)`": 1,
-        "blockUptimeStatusWeb.plot.height `223px`": 1,
-        "blockUptimeStatusWeb.radioBtn.boxShadow `0 0 0 0.125rem var(--bg), 0 0 0 0.25rem var(--focus)`": 1,
-        "blockUptimeStatusWeb.radioNameCell.width `11.25rem`": 1,
-        "blockUptimeStatusWeb.serviceRow.gridTemplateColumns `20rem minmax(0, 1fr)`": 1,
-        "blockUptimeStatusWeb.serviceRow.paddingBlock `14px`": 1,
-        "blockUptimeStatusWeb.strip.boxShadow `0 0 0 0.125rem var(--bg), 0 0 0 0.25rem var(--focus)`": 1,
-        "blockUptimeStatusWeb.strip.gap `1px`": 1,
-        "blockUptimeStatusWeb.swatchBar.borderRadius `2px`": 1,
-        "blockUptimeStatusWeb.swatchBar.width `4px`": 1,
-        "blockUptimeStatusWeb.times.marginTop `6px`": 1,
-        "blockUptimeStatusWeb.tip.gap `6px`": 1,
-        "blockUptimeStatusWeb.tip.paddingBlock `10px`": 1,
-        "blockUptimeStatusWeb.yAxis.height `223px`": 1
       }
     },
     "packages/design-system/ui/web/internal/block-usage-billing.stylex.ts": {

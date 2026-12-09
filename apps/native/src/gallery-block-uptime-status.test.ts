@@ -1,60 +1,48 @@
-import * as Native from '@effect/ui-native/Native';
-import { TestDevice } from '@effect/ui-native/testing';
-import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
-import { Effect, Layer, Schema } from 'effect';
-import { Locator, Play, TestHost } from 'effect/ui/testing';
+import { Effect } from 'effect';
+import { Play } from 'effect/ui/testing';
 import { expect, test } from 'vitest';
 
+import { first, galleryRoot, labelled, runNative, wait } from '@/src/gallery-block-testing';
 import { galleryBlockUptimeStatus } from '@/src/gallery-block-uptime-status';
 
-const Inner = Native.component({
-  name: 'NativeUptimeStatusInner',
-  reads: nativeThemeReads,
-  model: Schema.Null,
-  message: Schema.Never,
-}).make({
-  init: () => null,
-  update: {},
-  view: (h) => galleryBlockUptimeStatus(h)['block-uptime-status'](),
-});
+const Root = galleryRoot('NativeUptimeStatusTest', (h) =>
+  galleryBlockUptimeStatus(h)['block-uptime-status'](),
+);
 
-const Root = Native.component({
-  name: 'NativeUptimeStatusTest',
-  model: Schema.Null,
-  message: Schema.Never,
-}).make({
-  init: () => null,
-  update: {},
-  view: (h) => NativeThemeProvider(h, { view: () => Inner(h, {}) }),
-});
-
-const labelled = (label: string) =>
-  Locator.make(label, (root) =>
-    Locator.elements(root).filter((n) => String(n.props?.['accessibilityLabel']).startsWith(label)),
-  );
-
-test('native uptime status simulates outage and opens incident details', async () => {
-  await Effect.runPromise(
+test('native uptime status takes a simulated outage and opens incident details', () =>
+  runNative(
     Effect.gen(function* () {
       const play = yield* Play.make(Root, {});
       expect(play.root.text()).toContain('All 5 services good');
       expect(play.root.text()).toContain('Booking page averaged');
 
-      yield* play.fire(labelled('Simulate incident'), 'press');
+      yield* play.fire(first(labelled('Simulate incident')), 'press');
+      yield* wait(300);
       expect(play.root.text()).toContain('Reminders at risk');
       expect(play.root.text()).toContain('Simulated outage');
 
-      yield* play.fire(labelled('Simulated outage'), 'press');
-      expect(play.root.text()).toContain('Not resolved (simulation)');
+      yield* play.fire(first(labelled(/^Simulated outage/u)), 'press');
+      expect(play.root.text()).toContain('This is a simulation. No clinic is affected.');
 
-      yield* play.fire(labelled('All incidents'), 'press');
+      yield* play.fire(first(labelled('All incidents')), 'press');
       expect(play.root.text()).toContain('Reminder texts sent late');
 
-      yield* play.fire(labelled('End simulation'), 'press');
+      yield* play.fire(first(labelled('End simulation')), 'press');
+      yield* wait(300);
       expect(play.root.text()).toContain('All 5 services good');
-    }).pipe(
-      Effect.scoped,
-      Effect.provide(Layer.mergeAll(TestHost.layer(), TestDevice.layer('ios'))),
-    ),
-  );
-});
+    }),
+  ));
+
+test('native uptime status shows loading, an error that retries and an empty state', () =>
+  runNative(
+    Effect.gen(function* () {
+      const play = yield* Play.make(Root, {});
+      expect(play.root.all(labelled('Loading')).length).toBe(1);
+      expect(play.root.text()).toContain('Could not load the status. Try again.');
+      expect(play.root.text()).toContain('No services yet');
+
+      yield* play.fire(labelled('Retry'), 'press');
+      yield* wait(700);
+      expect(play.root.all(labelled('Service shown in the response time chart')).length).toBe(2);
+    }),
+  ));
