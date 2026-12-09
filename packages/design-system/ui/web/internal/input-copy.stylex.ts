@@ -25,7 +25,7 @@ export const inputCopy = stylex.create({
     },
     color: {
       default: color.fg,
-      '::placeholder': color.fgMuted,
+      '::placeholder': { default: color.fgMuted, ':disabled': color.disabledFg },
       '::selection': color.onAccent,
       ':disabled': color.disabledFg,
     },

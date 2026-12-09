@@ -39,15 +39,28 @@ const Control = Html.component(fileInputSpec).make({
           .onMount(FileZone({ disabled }))
           .children(
             h.div
-              .class(stylex.props(fileInput.badge).className)
+              .class(stylex.props(fileInput.badge, disabled && fileInput.disabledText).className)
               .children(Icon(h, { icon: Upload, size: 20 })),
             h.div
               .class(stylex.props(fileInput.copy).className)
               .children(
-                h.p.class(stylex.props(fileInput.title).className).children(h.props.prompt),
-                accept && h.p.class(stylex.props(fileInput.hint).className).children(accept),
+                h.p
+                  .class(
+                    stylex.props(fileInput.title, disabled && fileInput.disabledText).className,
+                  )
+                  .children(h.props.prompt),
+                accept &&
+                  h.p
+                    .class(
+                      stylex.props(fileInput.hint, disabled && fileInput.disabledText).className,
+                    )
+                    .children(accept),
                 maxSize !== undefined &&
-                  h.p.class(stylex.props(fileInput.hint).className).children(maxSizeLabel(maxSize)),
+                  h.p
+                    .class(
+                      stylex.props(fileInput.hint, disabled && fileInput.disabledText).className,
+                    )
+                    .children(maxSizeLabel(maxSize)),
               ),
             h.input
               .class(stylex.props(fileInputWeb.hidden).className)
