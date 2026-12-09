@@ -1,6 +1,7 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
 import { otpSampleCode, otpSignInCopy } from '@repo/application/ui/gallery-input-otp';
+import { InputOTP } from '@repo/design-system/ui/native/input-otp';
 import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import { Locator, Play, TestHost } from 'effect/ui/testing';
@@ -213,6 +214,59 @@ test('native input-otp names its input by the label, reads the hint and shows th
       yield* play.fire(field('Recovery code'), 'input', { value: 'ab12-' });
       yield* TestHost.settle;
       expect(chars(slotsOf(play, 'Recovery code')).join('')).toBe('ab12');
+    }).pipe(Effect.scoped, provide),
+  );
+});
+
+const Checking = Native.component({
+  name: 'InputOtpChecking',
+  model: Schema.Null,
+  message: Schema.Never,
+  reads: nativeThemeReads,
+}).make({
+  init: () => null,
+  update: {},
+  view: (h) =>
+    h.view.children(
+      InputOTP(h, {
+        key: 'checked',
+        maxLength: 6,
+        label: 'Checked code',
+        value: '123456',
+        pending: true,
+      }),
+      InputOTP(h, { key: 'pin', maxLength: 4, label: 'Card PIN', attrs: { autocomplete: 'off' } }),
+    ),
+});
+const CheckingRoot = Native.component({
+  name: 'InputOtpCheckingRoot',
+  model: Schema.Null,
+  message: Schema.Never,
+}).make({
+  init: () => null,
+  update: {},
+  view: (h) => NativeThemeProvider(h, { view: () => Checking(h, {}) }),
+});
+const input = (label: string) =>
+  Locator.make(label, (node) =>
+    Locator.elements(node).filter(
+      (el) => el.tag === 'input' && el.props?.['accessibilityLabel'] === label,
+    ),
+  );
+
+test('native input-otp says it is busy and takes no edit while its code is checked', async () => {
+  await Effect.runPromise(
+    Effect.gen(function* () {
+      const play = yield* Play.make(CheckingRoot, {});
+      yield* TestHost.settle;
+      const checked = Locator.get(play.root.container, input('Checked code')).props;
+      expect(checked?.['editable']).toBe(false);
+      expect(checked?.['accessibilityState']).toEqual({ disabled: false, busy: true });
+      expect(checked?.['accessibilityHint']).toBe('Checking the code…');
+      expect(checked?.['textContentType']).toBe('oneTimeCode');
+      const pin = Locator.get(play.root.container, input('Card PIN')).props;
+      expect(pin?.['textContentType']).toBe('none');
+      expect(pin?.['accessibilityState']).toEqual({ disabled: false, busy: false });
     }).pipe(Effect.scoped, provide),
   );
 });
