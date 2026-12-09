@@ -2,10 +2,11 @@ import { expect, test } from 'bun:test';
 
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
+import { TestClock } from 'effect/testing';
 import { UiSchema } from 'effect/ui';
 import { Html } from 'effect/ui/html';
 import { HtmlLocator, HtmlPlay } from 'effect/ui/html/testing';
-import { TestHost } from 'effect/ui/testing';
+import { Locator, TestHost } from 'effect/ui/testing';
 
 import { galleryBlockCohortRetention } from '@/src/gallery-block-cohort-retention';
 
@@ -20,9 +21,18 @@ const Demo = Html.component({
 });
 
 const run = <A>(body: Effect.Effect<A, unknown, Scope.Scope | TestHost.TestHost>) =>
-  Effect.runPromise(Effect.scoped(body).pipe(Effect.provide(Layer.mergeAll(TestHost.layer()))));
+  Effect.runPromise(
+    Effect.scoped(body).pipe(Effect.provide(Layer.mergeAll(TestHost.layer(), TestClock.layer()))),
+  );
 
-test('web cohort retention switches segments and toggles between heatmap and curves', () =>
+const first = (locator: Locator.Locator) =>
+  Locator.make(`first ${locator.description}`, (root) => locator.all(root).slice(0, 1));
+const wait = Effect.gen(function* () {
+  yield* TestClock.adjust('700 millis');
+  yield* TestHost.settle;
+});
+
+test('web cohort retention loads a segment and toggles between heatmap and curves', () =>
   run(
     Effect.gen(function* () {
       const play = yield* HtmlPlay.make(Demo, {});
@@ -32,11 +42,27 @@ test('web cohort retention switches segments and toggles between heatmap and cur
       );
       expect(play.root.text()).toContain('80.9%');
 
-      yield* play.click(HtmlLocator.role('radio', { name: 'Self-serve' }));
+      yield* play.click(first(HtmlLocator.role('radio', { name: 'Self-serve' })));
+      expect(play.root.text()).not.toContain('80.9%');
+      yield* wait;
       expect(play.root.text()).toContain('77.3%');
 
-      yield* play.click(HtmlLocator.role('radio', { name: 'Curves' }));
+      yield* play.click(first(HtmlLocator.role('radio', { name: 'Curves' })));
       expect(play.root.text()).toContain('Months since signup');
-      expect(play.root.get(HtmlLocator.role('application'))).toBeDefined();
+      expect(play.root.all(HtmlLocator.role('application')).length).toBe(1);
+    }),
+  ));
+
+test('web cohort retention shows loading, an error that retries and an empty state', () =>
+  run(
+    Effect.gen(function* () {
+      const play = yield* HtmlPlay.make(Demo, {});
+      expect(play.root.text()).toContain('Loading');
+      expect(play.root.text()).toContain('Could not load the signups. Try again.');
+      expect(play.root.text()).toContain('No signups yet');
+
+      yield* play.click(HtmlLocator.role('button', { name: 'Retry' }));
+      yield* wait;
+      expect(play.root.all(HtmlLocator.role('grid')).length).toBe(2);
     }),
   ));
