@@ -62,6 +62,8 @@ export const blockUsageForecastSpec = {
     defaultMeter: Schema.String,
     currency: Schema.String,
     pendingBudget: Schema.String,
+    budgetErrorMeter: Schema.String,
+    budgetError: Schema.String,
     ...blockStatusProps,
   }),
   model: Schema.Struct({
@@ -144,6 +146,8 @@ export const blockUsageForecastProps = <M>(options: BlockUsageForecastOptions<M>
   defaultMeter: options.defaultMeter ?? options.meters[0]?.id ?? '',
   currency: options.currency,
   pendingBudget: options.pendingBudget ?? '',
+  budgetErrorMeter: options.budgetError?.meter ?? '',
+  budgetError: options.budgetError?.message ?? '',
   ...statusProps(options),
 });
 

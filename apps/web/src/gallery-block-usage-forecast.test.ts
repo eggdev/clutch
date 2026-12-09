@@ -36,11 +36,11 @@ test('web usage forecast switches meters and updates headline and cost', () =>
       expect(play.root.text()).toContain('Text reminders reach the budget on Nov 6.');
       expect(play.root.text()).toContain('$44.85');
 
-      yield* play.click(HtmlLocator.role('radio', { name: 'Video' }));
+      yield* play.click(first(HtmlLocator.role('radio', { name: 'Video' })));
       expect(play.root.text()).toContain('Video visits stay under the budget this period.');
       expect(play.root.text()).toContain('None expected');
 
-      yield* play.click(HtmlLocator.role('radio', { name: 'Forms' }));
+      yield* play.click(first(HtmlLocator.role('radio', { name: 'Forms' })));
       expect(play.root.text()).toContain('Intake forms passed the budget on');
     }),
   ));
@@ -74,7 +74,10 @@ test('web usage forecast shows loading, an error that retries and an empty state
     Effect.gen(function* () {
       const play = yield* HtmlPlay.make(Demo, {});
       expect(play.root.text()).toContain('Loading');
-      expect(play.root.all(HtmlLocator.role('alert')).length).toBe(1);
+      expect(play.root.all(HtmlLocator.role('alert')).length).toBe(2);
+      expect(play.root.text()).toContain(
+        'Could not save the budget. It is still 8,000. Try again.',
+      );
       expect(play.root.text()).toContain(
         'Could not load usage. Usage is still counted. Try again.',
       );
@@ -83,6 +86,6 @@ test('web usage forecast shows loading, an error that retries and an empty state
       yield* play.click(HtmlLocator.role('button', { name: 'Retry' }));
       yield* TestClock.adjust('700 millis');
       yield* TestHost.settle;
-      expect(play.root.all(HtmlLocator.role('slider', { name: 'Budget' })).length).toBe(2);
+      expect(play.root.all(HtmlLocator.role('slider', { name: 'Budget' })).length).toBe(3);
     }),
   ));

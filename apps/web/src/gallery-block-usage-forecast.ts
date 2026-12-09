@@ -8,6 +8,7 @@ import {
   BudgetIntent,
   budgetSimulator,
   savingMeter,
+  usageSaveFailed,
   metersWith,
   usageCopy,
   usageInitial,
@@ -47,7 +48,7 @@ const Failing = Html.component(meters.spec).make({
     }),
 });
 
-/** The forecast with budgets that save through the simulator, then its loading, error and empty states. */
+/** The forecast with budgets that save through the simulator, then its loading, error, empty and failed-save states. */
 export function galleryBlockUsageForecast<M>(h: Html.H<M>) {
   return {
     'block-usage-forecast': () =>
@@ -57,6 +58,12 @@ export function galleryBlockUsageForecast<M>(h: Html.H<M>) {
         BlockUsageForecast(h, { key: 'loading', ...usageCopy, meters: [], status: 'loading' }),
         Failing(h, { key: 'error', props: loadInitial('meters', 'error') }),
         BlockUsageForecast(h, { key: 'empty', ...usageCopy, meters: [] }),
+        BlockUsageForecast(h, {
+          key: 'save-failed',
+          ...usageCopy,
+          meters: metersWith(usageInitial.initial.budgets),
+          budgetError: usageSaveFailed,
+        }),
       ),
   };
 }

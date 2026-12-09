@@ -40,6 +40,18 @@ export const blockUsageForecastWeb = stylex.create({
     fontWeight: weight.semibold,
     color: color.fg,
   },
+  /** A budget save the caller could not make, beside the budget it names. */
+  budgetError: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: space[2],
+    margin: 0,
+    paddingInline: space[5],
+    paddingBlock: space[3],
+    fontFamily: font.sans,
+    fontSize: text.label,
+    color: color.errorFg,
+  },
   stats: {
     display: 'grid',
     gridTemplateColumns: { default: 'repeat(3, minmax(0, 1fr))', [narrow]: 'minmax(0, 1fr)' },

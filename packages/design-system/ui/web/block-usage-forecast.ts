@@ -12,12 +12,14 @@ import {
 import { blockAnalytics as analytics } from '@repo/design-system/ui/styles/block-analytics';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
 import { BlockRangePicker } from '@repo/design-system/ui/web/block-range-picker';
+import { Icon } from '@repo/design-system/ui/web/icon';
 import { StatusBody } from '@repo/design-system/ui/web/internal/block-analytics';
 import { renderForecastChart } from '@repo/design-system/ui/web/internal/block-usage-forecast-chart';
 import { blockUsageForecastWeb as web } from '@repo/design-system/ui/web/internal/block-usage-forecast.stylex';
 import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
+import { CircleAlert } from 'lucide';
 
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className;
@@ -54,40 +56,45 @@ const Control = Html.component(blockUsageForecastSpec).make({
 
     const ready = (x: NonNullable<typeof v>, f: NonNullable<typeof t>) => {
       const { usage } = x;
-      return h.div
-        .key('ready')
-        .children(
-          h.h3.attr('aria-live', 'polite').class(css(web.headline)).children(x.headline),
-          h.div
-            .class(css(web.stats))
-            .children(
-              stat(
-                'used',
-                f.labels.usedSoFar,
-                f.int(usage.used),
-                `${f.pct(x.usedPct)} ${f.labels.ofBudget}`,
-                usage.unit,
-              ),
-              stat(
-                'projected',
-                `${f.labels.by} ${f.monthDay(x.lastDate)}`,
-                f.int(usage.projected),
-                `${f.int(usage.low)} ${f.labels.to} ${f.int(usage.high)}`,
-                usage.unit,
-              ),
-              stat(
-                'cost',
-                f.labels.extraCost,
-                f.money(x.costMid),
-                x.noExtra
-                  ? f.labels.noneExpected
-                  : `${f.money(x.costLow)} ${f.labels.to} ${f.money(x.costHigh)}`,
-                '',
-                true,
-              ),
+      return h.div.key('ready').children(
+        h.h3.attr('aria-live', 'polite').class(css(web.headline)).children(x.headline),
+        h.div
+          .class(css(web.stats))
+          .children(
+            stat(
+              'used',
+              f.labels.usedSoFar,
+              f.int(usage.used),
+              `${f.pct(x.usedPct)} ${f.labels.ofBudget}`,
+              usage.unit,
             ),
-          renderForecastChart(h, x, p.pendingBudget === x.usage.id),
-        );
+            stat(
+              'projected',
+              `${f.labels.by} ${f.monthDay(x.lastDate)}`,
+              f.int(usage.projected),
+              `${f.int(usage.low)} ${f.labels.to} ${f.int(usage.high)}`,
+              usage.unit,
+            ),
+            stat(
+              'cost',
+              f.labels.extraCost,
+              f.money(x.costMid),
+              x.noExtra
+                ? f.labels.noneExpected
+                : `${f.money(x.costLow)} ${f.labels.to} ${f.money(x.costHigh)}`,
+              '',
+              true,
+            ),
+          ),
+        renderForecastChart(h, x, p.pendingBudget === x.usage.id),
+        p.budgetError !== '' &&
+          p.budgetErrorMeter === x.usage.id &&
+          h.p
+            .key('budget-error')
+            .attr('role', 'alert')
+            .class(css(web.budgetError))
+            .children(Icon(h, { icon: CircleAlert, size: 14 }), p.budgetError),
+      );
     };
 
     return h.section

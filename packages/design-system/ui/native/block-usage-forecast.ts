@@ -22,7 +22,7 @@ import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { GripVertical, Minus, Plus } from 'lucide';
+import { CircleAlert, GripVertical, Minus, Plus } from 'lucide';
 
 const Control = Native.component({ ...blockUsageForecastSpec, reads: nativeThemeReads }).make({
   ...blockUsageForecastState,
@@ -205,6 +205,17 @@ const Control = Native.component({ ...blockUsageForecastSpec, reads: nativeTheme
                   stepButton('budget-up', t.labels.increaseBudget, usage.step, Plus),
                 ),
             ),
+          p.budgetError !== '' &&
+            p.budgetErrorMeter === usage.id &&
+            h.view
+              .prop('accessibilityLiveRegion', 'assertive')
+              .style({ flexDirection: 'row', alignItems: 'center', gap: 6 })
+              .children(
+                Icon(h, { icon: CircleAlert, size: 14, color: theme.errorFg }),
+                h.text
+                  .style({ ...subText, color: theme.errorFg, flexShrink: 1 })
+                  .children(p.budgetError),
+              ),
           h.view.style({ flexDirection: 'row', gap: 8 }).children(
             h.view
               .prop('accessible', false)
