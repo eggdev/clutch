@@ -8,6 +8,7 @@ import {
   commandSearchState,
 } from '@repo/design-system/ui/command-search-state';
 import { commandSearch as styles } from '@repo/design-system/ui/styles/command-search';
+import { field } from '@repo/design-system/ui/styles/field';
 import { Icon } from '@repo/design-system/ui/web/icon';
 import { fadeIn } from '@repo/design-system/ui/web/internal/command-search-motion.stylex';
 import * as stylex from '@stylexjs/stylex';
@@ -20,6 +21,8 @@ const Control = Html.component(commandSearchSpec).make({
     const { suggestions, label, placeholder, className } = h.props;
     const { results, empty } = commandSearchResults(suggestions, model.query);
     return h.div.class(stylex.props(styles.root).className, className).children(
+      // The visible name stays when the placeholder goes; the box speaks it as its own.
+      h.div.attr('aria-hidden', 'true').class(stylex.props(field.label).className).children(label),
       h.div.class(stylex.props(styles.card).className).children(
         h.div.class(stylex.props(styles.row).className).children(
           Icon(h, {

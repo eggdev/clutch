@@ -26,12 +26,24 @@ const Demo = Native.component({
   init: () => null,
   update: {},
   view: (h) =>
-    h.view
-      .style({ height: 360, gap: 32 })
-      .children(
-        Combobox(h, { key: 'first', ...frameworkCopy, options: frameworks }),
-        Combobox(h, { key: 'second', ...frameworkCopy, options: frameworks }),
-      ),
+    h.view.style({ height: 360, gap: 32 }).children(
+      Combobox(h, { key: 'first', ...frameworkCopy, options: frameworks }),
+      Combobox(h, {
+        key: 'starter',
+        ...frameworkCopy,
+        label: 'Starter framework',
+        error: 'Choose a framework to create the project.',
+        options: frameworks,
+      }),
+      Combobox(h, {
+        key: 'team',
+        ...frameworkCopy,
+        label: 'Team framework',
+        defaultValue: 'next.js',
+        disabled: true,
+        options: frameworks,
+      }),
+    ),
 });
 export function galleryCombobox<M>(h: ThemedH<M>) {
   return { combobox: () => Demo(h, { key: 'gallery-combobox' }) };

@@ -137,7 +137,7 @@ export type CommandSearchOptions<M> = {
   readonly key?: string | undefined;
   /** What the search offers: the caller's own suggestions, the first five shown before any typing. */
   readonly suggestions: ReadonlyArray<string>;
-  /** The name of the search box, such as `Search suppliers`. It is the placeholder too unless `placeholder` is set. */
+  /** The visible name of the search box, such as `Search suppliers`, drawn above it. It is the placeholder too unless `placeholder` is set. */
   readonly label: string;
   readonly placeholder?: string | undefined;
   readonly onSelect?: ((suggestion: string) => M | undefined) | undefined;

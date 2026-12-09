@@ -91,6 +91,8 @@ test('the generic words of the core components take the caller labels', () =>
     Effect.gen(function* () {
       const play = yield* HtmlPlay.make(Root, {});
       yield* play.expect(HtmlLocator.role('textbox', { name: 'Aufgaben suchen' })).toExist();
+      // The search box's name stays drawn above it, not only in its placeholder.
+      yield* play.expect(Locator.text('Aufgaben suchen')).toExist();
       yield* play.expect(HtmlLocator.role('listbox', { name: 'Vorschläge' })).toExist();
       yield* play.expect(HtmlLocator.role('button', { name: 'Schließen' })).toExist();
       expect(play.root.text()).toContain('(freiwillig)');

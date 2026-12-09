@@ -54,3 +54,60 @@ test('native combobox opens as a modal and selects an option', async () => {
     ),
   );
 });
+
+const States = Native.component({
+  name: 'NativeComboStates',
+  reads: nativeThemeReads,
+  model: Schema.Null,
+  message: Schema.Never,
+}).make({
+  init: () => null,
+  update: {},
+  view: (h) =>
+    h.view.children(
+      NativeCombobox(h, { key: 'starter', label: 'Starter', error: 'Choose a starter.', options }),
+      NativeCombobox(h, {
+        key: 'team',
+        label: 'Team',
+        defaultValue: 'next',
+        disabled: true,
+        options,
+      }),
+    ),
+});
+const named = (label: string) =>
+  Locator.make(label, (root) =>
+    Locator.elements(root).filter((n) => n.props?.['accessibilityLabel'] === label),
+  );
+const StatesRoot = Native.component({
+  name: 'NativeComboStatesRoot',
+  model: Schema.Null,
+  message: Schema.Never,
+}).make({
+  init: () => null,
+  update: {},
+  view: (h) => NativeThemeProvider(h, { view: () => States(h, {}) }),
+});
+
+test('native combobox draws its name, says what is wrong, and stays shut while disabled', async () => {
+  await Effect.runPromise(
+    Effect.gen(function* () {
+      const play = yield* Play.make(StatesRoot, {});
+      yield* TestHost.settle;
+      yield* play.expect(Locator.text('Starter')).toExist();
+      yield* play.expect(Locator.text('Choose a starter.')).toExist();
+      expect(play.root.get(named('Starter: Select…')).props?.['accessibilityHint']).toBe(
+        'Choose a starter.',
+      );
+      const team = named('Team: Next.js');
+      expect(play.root.get(team).props?.['accessibilityState']).toMatchObject({ disabled: true });
+      // A disabled trigger has no press to handle, so the list never opens.
+      const pressed = yield* Effect.exit(play.fire(team, 'press'));
+      expect(pressed._tag).toBe('Failure');
+      expect(Locator.all(play.root.container, named('Astro'))).toHaveLength(0);
+    }).pipe(
+      Effect.scoped,
+      Effect.provide(Layer.mergeAll(TestHost.layer(), TestDevice.layer('ios'))),
+    ),
+  );
+});

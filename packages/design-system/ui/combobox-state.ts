@@ -21,6 +21,8 @@ export const comboboxSpec = {
     cancelLabel: Schema.String,
     value: Schema.optional(Schema.String),
     defaultValue: Schema.optional(Schema.String),
+    disabled: Schema.optional(Schema.Boolean),
+    error: Schema.optional(Schema.String),
     className: Schema.optional(Schema.String),
   }),
   model: Schema.Struct({ open: Schema.Boolean, query: Schema.String, value: Schema.String }),
@@ -49,7 +51,7 @@ export const comboboxState = {
     m: typeof comboboxMessage.Type,
   ) => {
     if (m._tag === 'Open') {
-      return $.evolve({ open: true, query: '' });
+      return $.props.disabled === true ? $.model : $.evolve({ open: true, query: '' });
     }
     if (m._tag === 'Close') {
       return $.evolve({ open: false, query: '' });
@@ -82,6 +84,8 @@ export function comboboxBindings<M>(options: ComboboxOptions<M>) {
       cancelLabel: options.labels?.cancel ?? 'Cancel',
       value: options.value,
       defaultValue: options.defaultValue,
+      disabled: options.disabled,
+      error: options.error,
       className: options.className,
     },
     onEmit: { Changed: ({ value }: { readonly value: string }) => options.onChange?.(value) },

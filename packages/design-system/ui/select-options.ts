@@ -88,7 +88,7 @@ export type MultiSelectOptions<M> = {
 export type ComboboxOptions<M = never> = {
   readonly key?: string;
   readonly options: ReadonlyArray<SelectOption>;
-  /** The name of the control, such as `Framework`, spoken with the pick. Domain copy, so required. */
+  /** The visible name of the control, such as `Framework`, drawn above it and spoken with the pick. Domain copy, so required. */
   readonly label: string;
   /** The picked value; `''` is no pick. Controlled; leave it out to keep the pick inside. */
   readonly value?: string | undefined;
@@ -101,6 +101,10 @@ export type ComboboxOptions<M = never> = {
   readonly searchPlaceholder?: string;
   /** The row a search that matches nothing shows. Default `No results.` */
   readonly emptyText?: string;
+  /** Turns the trigger off, so the list does not open. */
+  readonly disabled?: boolean;
+  /** What is wrong with the pick: drawn under the control with its icon, with the error border on the trigger. */
+  readonly error?: string;
   readonly className?: string;
   /** The generic words, in English by default: native's `Cancel`. */
   readonly labels?: { readonly cancel?: string | undefined } | undefined;

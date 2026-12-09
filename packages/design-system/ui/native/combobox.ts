@@ -7,16 +7,21 @@ import {
   comboboxState,
   comboboxValue,
 } from '@repo/design-system/ui/combobox-state';
+import { Icon } from '@repo/design-system/ui/native/icon';
 import { combobox as command } from '@repo/design-system/ui/native/styles/combobox';
+import { field } from '@repo/design-system/ui/native/styles/field';
 import { selectInput as combobox } from '@repo/design-system/ui/native/styles/select-input';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ComboboxOptions } from '@repo/design-system/ui/select-options';
+import { CircleAlert } from 'lucide';
 
 const Control = Native.component({ ...comboboxSpec, reads: nativeThemeReads }).make({
   ...comboboxState,
   view: (h, model) => {
-    const { options, placeholder, searchPlaceholder, emptyText, label } = h.props;
+    const { options, placeholder, searchPlaceholder, emptyText, label, error } = h.props;
+    const disabled = h.props.disabled === true;
+    const f = field(h.reads.theme);
     const current = comboboxValue(h.props, model);
     const s = combobox(h.reads.theme);
     const popup = command(h.reads.theme);
@@ -24,18 +29,44 @@ const Control = Native.component({ ...comboboxSpec, reads: nativeThemeReads }).m
     const filtered = options.filter((o) =>
       o.label.toLowerCase().includes(model.query.toLowerCase()),
     );
-    return h.view.children(
-      Pressable(h, { onPress: comboboxMessage[model.open ? 'Close' : 'Open']() })
+    return h.view.style(f.item.view).children(
+      // The visible name; the trigger speaks it with the pick.
+      h.text
+        .prop('accessible', false)
+        .style({ ...f.label.text, ...(error !== undefined && f.error.text) })
+        .children(label),
+      Pressable(h, {
+        onPress: disabled ? undefined : comboboxMessage[model.open ? 'Close' : 'Open'](),
+        props: { disabled },
+      })
         .prop('accessible', true)
         .prop('accessibilityRole', 'combobox')
         .prop('accessibilityLabel', `${label}: ${selected ?? placeholder}`)
-        .prop('accessibilityState', { expanded: model.open })
-        .style({ ...s.trigger.view, ...s.combo.view })
+        .prop('accessibilityHint', error)
+        .prop('accessibilityState', { expanded: model.open, disabled })
+        .style({
+          ...s.trigger.view,
+          ...s.combo.view,
+          ...(error !== undefined && s.error.view),
+          ...(disabled && popup.disabled.view),
+        })
         .children(
           h.text
-            .style({ ...s.trigger.text, ...(selected ? {} : s.muted.text) })
+            .style({
+              ...s.trigger.text,
+              ...(selected ? {} : s.muted.text),
+              ...(disabled && popup.disabled.text),
+            })
             .children(selected ?? placeholder),
           h.text.style(s.chevron.view).children('⌄'),
+        ),
+      error !== undefined &&
+        h.view.style(f.errorRow.view).children(
+          Icon(h, { icon: CircleAlert, size: 12, color: h.reads.theme.errorFg }),
+          h.text
+            .prop('accessibilityLiveRegion', 'polite')
+            .style({ ...f.note.text, ...f.error.text })
+            .children(error),
         ),
       model.open &&
         h.view

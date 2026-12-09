@@ -11,6 +11,7 @@ import {
 } from '@repo/design-system/ui/command-search-state';
 import { Icon } from '@repo/design-system/ui/native/icon';
 import { commandSearch as styles } from '@repo/design-system/ui/native/styles/command-search';
+import { field } from '@repo/design-system/ui/native/styles/field';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import { X } from 'lucide';
@@ -22,6 +23,8 @@ const Control = Native.component({ ...commandSearchSpec, reads: nativeThemeReads
     const s = styles(h.reads.theme);
     const { results, empty } = commandSearchResults(suggestions, model.query);
     return h.view.style(s.root.view).children(
+      // The visible name stays when the placeholder goes; the box speaks it as its own.
+      h.text.prop('accessible', false).style(field(h.reads.theme).label.text).children(label),
       h.view.style(s.card.view).children(
         h.view.style(s.row.view).children(
           Icon(h, { icon: commandSearchGlyph, size: 14, color: s.glyph.text.color }),
