@@ -76,6 +76,7 @@
     ".clutch/risk.yaml",
     ".clutch/ratchets.json",
     "tools/github/**",
+    "apps/local-ci/src/review*.ts",
     "apps/cli/src/labels/**",
     "docs/contributing/capabilities/registry.yaml",
     ".clutch/doctor-baseline.json",
