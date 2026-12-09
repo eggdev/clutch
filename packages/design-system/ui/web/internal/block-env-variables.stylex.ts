@@ -206,14 +206,7 @@ export const blockEnvVariablesWeb = stylex.create({
     justifyContent: 'flex-end',
     gap: space[2],
   },
-  importTextarea: {
-    height: '10rem',
-    resize: 'none',
-    whiteSpace: 'pre',
-    fontFamily: font.mono,
-    fontSize: 'calc(var(--spacing) * 3.5)',
-    lineHeight: space[6],
-  },
+
   importTools: {
     display: 'flex',
     alignItems: 'center',

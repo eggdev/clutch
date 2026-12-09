@@ -275,7 +275,7 @@ export const kanbanDnd = Mount.makeStream(
           if (current.disabled) {
             return;
           }
-          // A held card that turned pending can still be dropped or put back.
+          // A held card that turned pending can still be let go.
           if (card.dataset['disabled'] === 'true' && heldId !== itemId) {
             return;
           }
@@ -300,10 +300,7 @@ export const kanbanDnd = Mount.makeStream(
           const direction = keyDirection(event.key);
           if (direction && heldId === itemId) {
             event.preventDefault();
-            Queue.offerUnsafe(
-              queue,
-              kanbanMessage.StepCard({ itemId, direction, keepGrabbed: true }),
-            );
+            Queue.offerUnsafe(queue, kanbanMessage.StepCard({ itemId, direction }));
             keepFocus = itemId;
           }
         };

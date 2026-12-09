@@ -33,12 +33,6 @@ const KanbanControl = Native.component({
         ? next
         : next.viewTransition([LayoutAnimation.spring]);
     },
-    StepCard: ($, payload) => {
-      const next = kanbanState.update.StepCard($, payload);
-      return $.reads.theme.reducedMotion || !('viewTransition' in next)
-        ? next
-        : next.viewTransition([LayoutAnimation.spring]);
-    },
   },
   parts: (p) => ({
     moveButton: p.part(
@@ -187,7 +181,7 @@ export function Kanban<M, T, R = never>(
                                   ),
                               h.view.style(styles.cardBody.view).children(options.renderItem(item)),
                             ),
-                            readOnly || (before === null && after === null)
+                            readOnly || (before === null && after === null && !busy)
                               ? null
                               : h.view
                                   .style(styles.cardActions.view)

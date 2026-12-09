@@ -1,6 +1,6 @@
 import type { KanbanLabels, KanbanOptions } from '@repo/design-system/ui/kanban-options';
 import { kanbanLabels } from '@repo/design-system/ui/kanban-options';
-import type { KanbanAnnouncement, KanbanLayout } from '@repo/design-system/ui/kanban-state';
+import type { KanbanLayout } from '@repo/design-system/ui/kanban-state';
 import {
   adjacentKanbanColumn,
   applyKanbanLayout,
@@ -34,6 +34,7 @@ const KanbanControl = Html.component(kanbanSpec).make({
     draggingId: model.draggingId,
     overColumnId: model.overColumnId,
     announcement: model.announcement,
+    draft: model.draft,
     hintId: p.id('hint'),
     root: p.part('div', (el) =>
       el.onMount(kanbanDnd({ disabled: p.props.disabled, grabbedId: model.grabbedId })),
@@ -107,13 +108,6 @@ const cardAttrs = (
     'data-disabled': f.locked ? 'true' : undefined,
   }) as const;
 
-const announce = (
-  announcement: KanbanAnnouncement,
-  labels: KanbanLabels,
-  layout: KanbanLayout,
-  nameOf: (id: string) => string,
-) => (announcement === null ? '' : kanbanAnnouncementText(announcement, labels, layout, nameOf));
-
 /**
  * A board of columns of cards. Cards drag between and within columns; from
  * the keyboard, the arrow keys walk the cards, Space or Enter picks one up,
@@ -137,6 +131,10 @@ export function Kanban<M, T, R = never>(
     ),
   );
   const nameOf = (id: string) => names.get(id) ?? id;
+  // A held card shows where the keys put it; the drop saves it.
+  const shown = (draft: KanbanLayout | null) => draft ?? layout;
+  const columnsOf = (draft: KanbanLayout | null) =>
+    applyKanbanLayout(options.columns, shown(draft), options.getItemId);
   const frame = h.div
     .attrs({ role: 'region', 'aria-label': options.label, 'data-slot': 'kanban' })
     .class(css(kanban.root), options.className);
@@ -167,7 +165,7 @@ export function Kanban<M, T, R = never>(
           .attr('data-slot', 'kanban-board')
           .class(css(kanban.board, web.boardGrid))
           .children(
-            options.columns.map((column) => {
+            columnsOf(parts.draft).map((column) => {
               const columnDisabled = options.disabled === true || column.disabled === true;
               const columnLocked = columnDisabled || readOnly;
               const before = adjacentKanbanColumn(layout, column.id, -1);
@@ -270,7 +268,7 @@ export function Kanban<M, T, R = never>(
                                     .class(css(kanban.cardBody))
                                     .children(options.renderItem(item)),
                                 ),
-                                readOnly || (before === null && after === null)
+                                readOnly || (before === null && after === null && !busy)
                                   ? null
                                   : h.div
                                       .class(css(kanban.cardActions))
@@ -307,7 +305,7 @@ export function Kanban<M, T, R = never>(
         h.span
           .attrs({ role: 'status', 'aria-live': 'polite' })
           .class(css(a11y.hidden))
-          .children(announce(parts.announcement, labels, layout, nameOf)),
+          .children(kanbanAnnouncementText(parts.announcement, labels, shown(parts.draft), nameOf)),
       ),
   });
 }
