@@ -67,6 +67,7 @@ export function BlockRangePicker<M>(h: Html.H<M>, options: BlockRangePickerOptio
                       blockChrome.pickerLabel,
                       checked && blockChrome.pickerLabelOn,
                       blockChromeWeb.relative,
+                      blockChromeWeb.nowrap,
                     ),
                   )
                   .children(option.label),
