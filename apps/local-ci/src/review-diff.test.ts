@@ -105,6 +105,28 @@ test('the review command reviews a diff with the host agent of local CI config a
     const missing = await review(dir, [...args, ...subject, '--repo', 'eggdev/other'], bare);
     expect(missing.code).toBe(1);
     expect(missing.err).toContain('Agent review CLI is missing; install it and check host login');
+    const empty = await review(dir, [
+      '--git-dir',
+      gitDir,
+      '--base',
+      head,
+      '--head',
+      head,
+      ...subject,
+    ]);
+    expect(empty.code).toBe(1);
+    expect(empty.err).toContain('have no change between them, so there is nothing to review.');
+    const unknown = await review(dir, [
+      '--git-dir',
+      gitDir,
+      '--base',
+      'nope',
+      '--head',
+      head,
+      ...subject,
+    ]);
+    expect(unknown.code).toBe(1);
+    expect(unknown.err).toContain('names no commit');
     const usage = await review(dir, args);
     expect(usage.code).toBe(2);
     expect(usage.err).toContain('Usage: review-diff');

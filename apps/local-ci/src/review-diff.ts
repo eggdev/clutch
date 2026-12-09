@@ -31,6 +31,15 @@ export function hostReviewConfig(repo: string | undefined): AgentReviewConfig {
   return loadConfig().repos[repo]?.agent_review ?? {};
 }
 
+/** The full commit id that `name` resolves to in `gitDir`, or null. */
+function commitOf(gitDir: string, name: string) {
+  const resolved = Bun.spawnSync(
+    ['git', '--git-dir', gitDir, 'rev-parse', '--verify', '--quiet', `${name}^{commit}`],
+    { stderr: 'ignore' },
+  );
+  return resolved.exitCode === 0 ? resolved.stdout.toString().trim() : null;
+}
+
 export async function main(args: Array<string>) {
   const { values } = parseArgs({
     args,
@@ -43,11 +52,25 @@ export async function main(args: Array<string>) {
       branch: { type: 'string' },
     },
   });
-  const { base, head, subject } = values;
+  const { subject } = values;
   const gitDir = values['git-dir'];
-  if (!gitDir || !base || !head || !subject) {
+  if (!gitDir || !values.base || !values.head || !subject) {
     console.error('Usage: review-diff --git-dir DIR --base SHA --head SHA --subject TEXT');
     return 2;
+  }
+  // A name such as HEAD can mean another commit in `gitDir`, and an empty diff
+  // reviews clean, so the review takes commit ids and refuses an empty diff.
+  const base = commitOf(gitDir, values.base);
+  const head = commitOf(gitDir, values.head);
+  if (!base || !head) {
+    console.error(`${values.base} or ${values.head} names no commit in ${gitDir}.`);
+    return 1;
+  }
+  if (Bun.spawnSync(['git', '--git-dir', gitDir, 'diff', '--quiet', base, head]).exitCode === 0) {
+    console.error(
+      `${base} and ${head} have no change between them, so there is nothing to review.`,
+    );
+    return 1;
   }
   const work = await mkdtemp(path.join(os.tmpdir(), 'local-ci-review-'));
   const logFile = path.join(paths.state, 'logs', 'reviews', `${head}.log`);
