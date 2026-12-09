@@ -8,6 +8,7 @@ import { issueOf, land, landMessage } from '@tools/github/land';
 import type { LandDeps } from '@tools/github/land';
 import { localCiReviewer } from '@tools/github/land-gates';
 import type { LandReview, ReviewInput } from '@tools/github/land-gates';
+import { runPr, usage } from '@tools/github/pr';
 import type { Result } from '@tools/github/stack';
 
 type Answers = Array<[string, Partial<Result> | Array<Partial<Result>>]>;
@@ -374,4 +375,18 @@ test('the issue comes from the branch name, and the message carries the trailers
   expect(landMessage({ branch: 'clutch/sprig-land', subject: 'feat: land', tier: 'medium' })).toBe(
     'Land clutch/sprig-land: feat: land\n\nSprig-Land: clutch/sprig-land\nRisk: medium',
   );
+});
+
+test('pr land runs land with its flags, and the usage names it', async () => {
+  expect(usage).toContain('bun run pr land [--issue CL-123] [--dry-run]');
+  const git = repo([['git branch --show-current', { out: 'main\n' }]]);
+  const { log } = console;
+  const printed: Array<string> = [];
+  console.log = (line: string) => printed.push(line);
+  try {
+    expect(await runPr(['land', '--dry-run', '--issue', 'CL-1'], git.run)).toBe(1);
+  } finally {
+    console.log = log;
+  }
+  expect(printed).toEqual(['Not landed. land runs from a task branch, not main.']);
 });
