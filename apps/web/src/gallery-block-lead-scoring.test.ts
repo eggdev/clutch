@@ -82,7 +82,7 @@ test('web lead scoring shows its loading, error and empty states, and retries', 
       const play = yield* HtmlPlay.make(Demo, {});
       expect(play.root.text()).toContain('Loading the leads');
       expect(play.root.text()).toContain('The leads did not load.');
-      expect(play.root.text()).toContain('No new leads this week');
+      expect(play.root.text()).toContain('No new leads');
       yield* play.click(live('Try again'));
       yield* wait(600);
       expect(play.root.text()).not.toContain('The leads did not load.');

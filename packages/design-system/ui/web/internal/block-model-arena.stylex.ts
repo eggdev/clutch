@@ -11,9 +11,12 @@ import {
 } from '@repo/design-system/ui/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
 
-const wide = '@media (min-width: 48rem)';
+const wide = '@container (min-width: 48rem)';
 
 export const blockModelArenaWeb = stylex.create({
+  root: {
+    containerType: 'inline-size',
+  },
   shell: {
     display: 'grid',
     gridTemplateColumns: {
@@ -117,6 +120,7 @@ export const blockModelArenaWeb = stylex.create({
     color: color.fg,
   },
   main: {
+    containerType: 'inline-size',
     display: 'flex',
     minWidth: 0,
     flexDirection: 'column',
@@ -125,7 +129,7 @@ export const blockModelArenaWeb = stylex.create({
   },
   form: {
     display: 'flex',
-    alignItems: 'flex-start',
+    alignItems: 'flex-end',
     gap: space[3],
   },
   inputWrap: {
@@ -162,7 +166,7 @@ export const blockModelArenaWeb = stylex.create({
     display: 'grid',
     gridTemplateColumns: {
       default: 'minmax(0, 1fr)',
-      '@media (min-width: 40rem)': 'repeat(2, minmax(0, 1fr))',
+      '@container (min-width: 32rem)': 'repeat(2, minmax(0, 1fr))',
     },
     gap: space[3],
   },

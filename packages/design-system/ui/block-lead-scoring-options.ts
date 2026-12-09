@@ -19,8 +19,12 @@ export type Lead = {
 
 /** The words of the block, in English by default. `{name}` slots are filled in. */
 export const blockLeadScoringLabels = {
-  summary: '{count} leads, {strong} strong fits',
-  rescoringSummary: 'Rescoring {count} leads',
+  leadOne: '{count} lead',
+  leadMany: '{count} leads',
+  strongOne: '{count} strong fit',
+  strongMany: '{count} strong fits',
+  summary: '{leads}, {strong}',
+  rescoringSummary: 'Rescoring {leads}',
   sort: 'Sort leads',
   byScore: 'Score',
   byNewest: 'Newest',

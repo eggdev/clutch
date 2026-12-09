@@ -13,6 +13,7 @@ import * as stylex from '@stylexjs/stylex';
 
 export const blockModelPickerWeb = stylex.create({
   cardBody: {
+    containerType: 'inline-size',
     display: 'flex',
     flexDirection: 'column',
     gap: space[4],
@@ -112,6 +113,12 @@ export const blockModelPickerWeb = stylex.create({
   modelItemOn: {
     backgroundColor: color.press,
   },
+  modelItemDisabled: {
+    backgroundColor: color.transparent,
+  },
+  modelItemOnDisabled: {
+    backgroundColor: color.press,
+  },
   modelText: {
     display: 'flex',
     flexDirection: 'column',
@@ -124,6 +131,9 @@ export const blockModelPickerWeb = stylex.create({
     lineHeight: leading.label,
     fontWeight: weight.medium,
     color: color.fg,
+  },
+  modelNameDisabled: {
+    color: color.fgMuted,
   },
   modelBlurb: {
     fontFamily: font.sans,
@@ -176,6 +186,24 @@ export const blockModelPickerWeb = stylex.create({
     backgroundColor: color.bg,
     color: color.fg,
   },
+  effortBtnDisabled: {
+    color: color.fgMuted,
+  },
+  savingBar: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: space[2],
+    borderWidth: 0,
+    borderTopWidth: size.hairline,
+    borderStyle: 'solid',
+    borderColor: color.line,
+    paddingInline: space[4],
+    paddingBlock: space[2],
+    fontFamily: font.sans,
+    fontSize: text.caption,
+    lineHeight: leading.caption,
+    color: color.fgMuted,
+  },
   blurb: {
     margin: 0,
     fontFamily: font.sans,
@@ -188,7 +216,7 @@ export const blockModelPickerWeb = stylex.create({
     display: 'grid',
     gridTemplateColumns: {
       default: 'repeat(2, minmax(0, 1fr))',
-      '@media (min-width: 40rem)': 'repeat(4, minmax(0, 1fr))',
+      '@container (min-width: 40rem)': 'repeat(4, minmax(0, 1fr))',
     },
     gap: size.hairline,
     borderRadius: radius.surface,

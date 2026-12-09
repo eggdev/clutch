@@ -158,6 +158,9 @@ export function blockModelArenaView(props: Props, model: Model) {
   const live = phase === 'live';
   const revealed = props.vote !== null || !model.hide;
   const int = count(props.locale);
+  const plural = new Intl.PluralRules(props.locale);
+  const votesText = (n: number) =>
+    fill(plural.select(n) === 'one' ? l.voteOne : l.voteMany, { votes: int(n) });
   const nameOf = (id: string) => props.models.find((m) => m.id === id)?.name ?? id;
   const ranked = props.standings.toSorted((x, y) => y.rating - x.rating);
   const top = ranked[0]?.rating ?? 0;
@@ -209,7 +212,7 @@ export function blockModelArenaView(props: Props, model: Model) {
     nameOf,
     slotOf: (id: string) => modelSlot(props.models, id),
     rankLabel: (s: (typeof ranked)[number]) =>
-      fill(l.rank, { model: nameOf(s.modelId), rating: int(s.rating), votes: int(s.votes) }),
+      fill(l.rank, { model: nameOf(s.modelId), rating: int(s.rating), votes: votesText(s.votes) }),
     rating: (n: number) => int(n),
     canVote: phase === 'done' && props.vote === null && !props.votePending,
   };

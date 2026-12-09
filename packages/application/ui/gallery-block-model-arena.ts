@@ -132,6 +132,7 @@ const voted = (data: Data, choice: typeof vote.Type): Data => {
   };
   return {
     ...data,
+    vote: choice,
     standings: data.standings.map((s) => {
       if (s.modelId === round.a.modelId) {
         return { ...s, rating: s.rating + delta(s.modelId, round.b.modelId), votes: s.votes + 1 };
@@ -191,7 +192,7 @@ export const arenaSample = simulator({
                   : data.round.b,
               },
             },
-      Vote: ({ vote: choice }) => ({ ...data, vote: choice }),
+      Vote: () => data,
       NextRound: () => ({ ...data, round: null, vote: null, number: data.number + 1 }),
     }),
   answer: (data, intent) => {

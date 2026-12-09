@@ -151,6 +151,9 @@ const ageFormat = (locale: string | undefined, now: string) => {
 export function blockLeadScoringView(props: Props, model: Model) {
   const l = withLabels(blockLeadScoringLabels, props.labels);
   const int = count(props.locale);
+  const plural = new Intl.PluralRules(props.locale);
+  const many = (n: number, one: string, other: string) =>
+    fill(plural.select(n) === 'one' ? one : other, { count: int(n) });
   const age = ageFormat(props.locale, props.now);
   const strong = props.leads.filter((lead) => scoreOf(lead) >= props.strongAt).length;
   const order = props.leads
@@ -166,8 +169,8 @@ export function blockLeadScoringView(props: Props, model: Model) {
     l,
     order,
     summary: fill(props.rescoring ? l.rescoringSummary : l.summary, {
-      count: int(props.leads.length),
-      strong: int(strong),
+      leads: many(props.leads.length, l.leadOne, l.leadMany),
+      strong: many(strong, l.strongOne, l.strongMany),
     }),
     factors: props.factors.map((label, i) => ({ label, slot: slotAt(i) })),
     lead: (lead: LeadData) => {

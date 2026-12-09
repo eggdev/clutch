@@ -64,10 +64,15 @@ const definition = Component.define(blockModelPickerSpec);
 const update = definition.update({
   Opened: ($, { open }) => $.evolve({ open }),
   // Picking a model closes the list; picking an effort leaves it open to compare.
-  PickedModel: ($, { id }) =>
-    $.props.pending || id === $.props.modelId
+  // While a save is in flight, neither pick acts or closes the list.
+  PickedModel: ($, { id }) => {
+    if ($.props.pending) {
+      return $.model;
+    }
+    return id === $.props.modelId
       ? $.evolve({ open: false })
-      : $.evolve({ open: false }).emit(Events.ModelChanged({ id })),
+      : $.evolve({ open: false }).emit(Events.ModelChanged({ id }));
+  },
   PickedEffort: ($, { id }) =>
     $.props.pending || id === $.props.effort ? $.model : $.emit(Events.EffortChanged({ id })),
   Retried: ($) => $.emit(Events.RetryAsked()),

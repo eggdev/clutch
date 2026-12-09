@@ -48,6 +48,7 @@ test('native model arena streams both answers, takes a vote and starts the next 
     Effect.gen(function* () {
       const play = yield* Play.make(Root, {});
       expect(play.root.text()).toContain('Model arena');
+      expect(play.root.text()).toContain('Prompt');
       expect(play.root.text()).toContain('Hidden model');
 
       yield* play.fire(live('Run'), 'press');
@@ -56,11 +57,19 @@ test('native model arena streams both answers, takes a vote and starts the next 
       expect(play.root.text()).toContain('Done');
       expect(play.root.text()).toContain('Friday at 9:20');
 
-      yield* play.fire(live('A is better'), 'press');
-      expect(play.root.text()).toContain('You picked Juniper 3.');
+      yield* play.fire(live('Pick A'), 'press');
+      expect(play.root.text()).toContain('Saving your vote');
+      expect(play.root.text()).not.toContain('You picked Juniper 3.');
+      expect(play.root.get(live('Call a tie')).props?.['accessibilityState']).toMatchObject({
+        disabled: true,
+      });
+      expect(play.root.get(live('Pick B')).props?.['accessibilityState']).toMatchObject({
+        disabled: true,
+      });
       yield* wait(400);
+      expect(play.root.text()).toContain('You picked Juniper 3.');
       expect(play.root.text()).toContain('1,296');
-      yield* play.fire(live('Next round'), 'press');
+      yield* play.fire(live('Start next round'), 'press');
       expect(play.root.text()).toContain('Run a prompt to see this answer.');
     }).pipe(Effect.scoped, Effect.provide(layer)),
   );

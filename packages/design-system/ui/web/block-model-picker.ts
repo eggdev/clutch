@@ -36,12 +36,15 @@ const Control = Html.component(blockModelPickerSpec).make({
       return h.button
         .key(`model-${m.id}`)
         .attrs({ type: 'button', role: 'radio', 'aria-checked': selected ? 'true' : 'false' })
+        .disabled(props.pending)
         .class(
           css(
             web.modelItem,
             selected && web.modelItemOn,
             blockChromeWeb.interactive,
             blockChromeWeb.buttonReset,
+            props.pending && (selected ? web.modelItemOnDisabled : web.modelItemDisabled),
+            props.pending && blockChromeWeb.disabled,
           ),
         )
         .on('click', Message.PickedModel({ id: m.id }))
@@ -53,17 +56,29 @@ const Control = Html.component(blockModelPickerSpec).make({
           h.span
             .class(css(web.modelText))
             .children(
-              h.span.class(css(web.modelName)).children(m.name),
+              h.span
+                .class(css(web.modelName, props.pending && web.modelNameDisabled))
+                .children(m.name),
               h.span.class(css(web.modelBlurb, blockChromeWeb.truncate)).children(m.blurb),
             ),
-          selected ? Icon(h, { icon: Check, size: 16, color: 'var(--fg)' }) : undefined,
+          selected
+            ? Icon(h, {
+                icon: Check,
+                size: 16,
+                color: props.pending ? 'var(--fg-muted)' : 'var(--fg)',
+              })
+            : undefined,
         );
     };
 
     const effortRow = h.div.class(css(web.effortBar)).children(
       h.span.class(css(web.effortLabel)).children(l.effort),
       h.div
-        .attrs({ role: 'radiogroup', 'aria-label': l.effort })
+        .attrs({
+          role: 'radiogroup',
+          'aria-label': l.effort,
+          'aria-disabled': props.pending ? 'true' : undefined,
+        })
         .class(css(web.effortGroup))
         .children(
           props.efforts.map((e) => {
@@ -71,12 +86,15 @@ const Control = Html.component(blockModelPickerSpec).make({
             return h.button
               .key(`effort-${e.id}`)
               .attrs({ type: 'button', role: 'radio', 'aria-checked': on ? 'true' : 'false' })
+              .disabled(props.pending)
               .class(
                 css(
                   web.effortBtn,
                   on && web.effortBtnOn,
                   blockChromeWeb.interactive,
                   blockChromeWeb.buttonReset,
+                  props.pending && web.effortBtnDisabled,
+                  props.pending && blockChromeWeb.disabled,
                 ),
               )
               .on('click', Message.PickedEffort({ id: e.id }))
@@ -113,7 +131,11 @@ const Control = Html.component(blockModelPickerSpec).make({
             ),
           p.content({ className: css(web.popoverContent) })?.children(
             h.div
-              .attrs({ role: 'radiogroup', 'aria-label': l.model })
+              .attrs({
+                role: 'radiogroup',
+                'aria-label': l.model,
+                'aria-disabled': props.pending ? 'true' : undefined,
+              })
               .class(css(web.modelList))
               .children(
                 ...v.makers.flatMap((maker) => [
@@ -122,6 +144,12 @@ const Control = Html.component(blockModelPickerSpec).make({
                 ]),
               ),
             effortRow,
+            props.pending
+              ? h.div
+                  .attr('role', 'status')
+                  .class(css(web.savingBar))
+                  .children(Spinner(h, { size: 'sm' }).attr('aria-hidden', 'true'), l.saving)
+              : undefined,
           ),
         ),
     });

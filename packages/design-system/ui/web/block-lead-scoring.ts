@@ -171,7 +171,9 @@ const Control = Html.component(blockLeadScoringSpec).make({
                     ),
                   h.span.class(css(web.leadWhy)).children(lead.why),
                 ),
-              h.span.class(css(web.leadAge, blockChromeWeb.tabular)).children(r.age),
+              h.span
+                .class(css(web.leadAge, blockChromeWeb.tabular, blockChromeWeb.nowrap))
+                .children(r.age),
               ring(lead.id, r.score, r.band, lead.scoring, r.scoreText),
               h.span
                 .attr('aria-hidden', 'true')
@@ -183,7 +185,7 @@ const Control = Html.component(blockLeadScoringSpec).make({
     };
 
     return h.section
-      .class(css(blockChrome.card), props.className)
+      .class(css(blockChrome.card, web.root), props.className)
       .attr('aria-labelledby', h.id('leads-title'))
       .attr('aria-busy', props.status === 'loading' ? 'true' : undefined)
       .on(

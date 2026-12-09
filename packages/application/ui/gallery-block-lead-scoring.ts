@@ -103,7 +103,7 @@ export const leadData = {
   sentNote: 'Deal created in the New leads stage',
   defaultOpenId: 'hannah',
   empty: {
-    title: 'No new leads this week',
+    title: 'No new leads',
     description: 'Leads from the sign-up form and demo requests show here.',
   },
 };

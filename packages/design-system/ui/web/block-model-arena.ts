@@ -13,6 +13,7 @@ import {
 } from '@repo/design-system/ui/block-model-arena-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
 import { Button } from '@repo/design-system/ui/web/button';
+import { Field } from '@repo/design-system/ui/web/field';
 import { Icon } from '@repo/design-system/ui/web/icon';
 import { Input } from '@repo/design-system/ui/web/input';
 import { StatusBody } from '@repo/design-system/ui/web/internal/block-analytics';
@@ -82,15 +83,17 @@ const Control = Html.component(blockModelArenaSpec).make({
         );
     };
 
-    const voteButton = (vote: 'a' | 'b' | 'tie', label: string) =>
-      Button(h, {
+    const voteButton = (vote: 'a' | 'b' | 'tie', label: string) => {
+      const loading = props.votePending && model.pressed === vote;
+      return Button(h, {
         variant: 'secondary',
         label,
-        disabled: !v.canVote && !props.votePending,
-        loading: props.votePending && model.pressed === vote,
+        disabled: !v.canVote && !loading,
+        loading,
         loadingLabel: l.voting,
         onPress: Message.Voted({ vote }),
       }).key(`vote-${vote}`);
+    };
 
     const leaderboard = () =>
       h.ol
@@ -166,15 +169,18 @@ const Control = Html.component(blockModelArenaSpec).make({
         .class(css(web.form))
         .on('submit', Message.Ran(), { preventDefault: true })
         .children(
-          Input(h, { className: css(web.inputWrap) })
-            .attrs({
-              'aria-label': l.prompt,
-              autocomplete: 'off',
-              placeholder: l.placeholder,
-              readonly: live ? '' : undefined,
-            })
-            .value(model.prompt)
-            .on('input', ({ value }: { readonly value: string }) => Message.Typed({ value })),
+          Field(h, {
+            label: l.prompt,
+            className: css(web.inputWrap),
+            children: Input(h)
+              .attrs({
+                autocomplete: 'off',
+                placeholder: l.placeholder,
+                readonly: live ? '' : undefined,
+              })
+              .value(model.prompt)
+              .on('input', ({ value }: { readonly value: string }) => Message.Typed({ value })),
+          }),
           Button(h, {
             variant: 'primary',
             icon: live ? Square : Play,
@@ -243,14 +249,14 @@ const Control = Html.component(blockModelArenaSpec).make({
     return h.section
       .attr('aria-labelledby', h.id('arena-title'))
       .attr('data-phase', phase)
-      .class(css(blockChrome.card, web.shell), props.className)
+      .class(css(blockChrome.card, web.root), props.className)
       .on(
         'keydown',
         ({ key }: { readonly key: string }) =>
           key === 'Escape' && live ? Message.Stopped() : undefined,
         { preventDefault: false },
       )
-      .children(aside, main);
+      .children(h.div.class(css(web.shell)).children(aside, main));
   },
 });
 

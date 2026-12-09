@@ -46,8 +46,18 @@ test('web model picker asks the server for a model and an effort and shows the c
       expect(play.root.text()).toContain('Thorough');
       const saving = HtmlLocator.role('button', { name: /Model: Juniper 3, High effort/u });
       expect(play.root.get(saving).attrs?.['aria-busy']).toBe('true');
+      expect(play.root.get(HtmlLocator.role('radio', { name: 'Low' })).attrs).toHaveProperty(
+        'disabled',
+      );
+      expect(
+        play.root.get(HtmlLocator.role('radio', { name: /Larch Flash/u })).attrs,
+      ).toHaveProperty('disabled');
+      expect(play.root.text()).toContain('Saving the choice');
       yield* wait(500);
       expect(play.root.get(saving).attrs?.['aria-busy']).toBeUndefined();
+      expect(
+        play.root.get(HtmlLocator.role('radio', { name: /Larch Flash/u })).attrs,
+      ).not.toHaveProperty('disabled');
 
       yield* play.click(HtmlLocator.role('radio', { name: /Larch Flash/u }));
       expect(play.root.text()).toContain('Larch Flash from Brightwater.');

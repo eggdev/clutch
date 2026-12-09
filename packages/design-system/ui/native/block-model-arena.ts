@@ -16,6 +16,7 @@ import {
 } from '@repo/design-system/ui/block-model-arena-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
 import { Button } from '@repo/design-system/ui/native/button';
+import { Field } from '@repo/design-system/ui/native/field';
 import { Icon } from '@repo/design-system/ui/native/icon';
 import { Input } from '@repo/design-system/ui/native/input';
 import { StatusBody } from '@repo/design-system/ui/native/internal/block-analytics';
@@ -114,15 +115,17 @@ const Control = Native.component({ ...blockModelArenaSpec, reads: nativeThemeRea
         );
     };
 
-    const voteButton = (vote: 'a' | 'b' | 'tie', text: string) =>
-      Button(h, {
+    const voteButton = (vote: 'a' | 'b' | 'tie', text: string) => {
+      const loading = props.votePending && model.pressed === vote;
+      return Button(h, {
         variant: 'secondary',
         label: text,
-        disabled: !v.canVote && !props.votePending,
-        loading: props.votePending && model.pressed === vote,
+        disabled: !v.canVote && !loading,
+        loading,
         loadingLabel: l.voting,
         onPress: Message.Voted({ vote }),
       }).key(`vote-${vote}`);
+    };
 
     const leaderboard = () =>
       h.view
@@ -223,14 +226,17 @@ const Control = Native.component({ ...blockModelArenaSpec, reads: nativeThemeRea
               ),
           ),
         h.view.style({ padding: sp * 4, gap: sp * 3 }).children(
-          h.view.style({ flexDirection: 'row', alignItems: 'center', gap: sp * 3 }).children(
-            Input(h, { disabled: live })
-              .prop('accessibilityLabel', l.prompt)
-              .prop('placeholder', l.placeholder)
-              .style({ flex: 1 })
-              .value(model.prompt)
-              .on('input', ({ value }: { readonly value: string }) => Message.Typed({ value }))
-              .on('submit', Message.Ran()),
+          h.view.style({ flexDirection: 'row', alignItems: 'flex-end', gap: sp * 3 }).children(
+            h.view.style({ flex: 1, minWidth: 0 }).children(
+              Field(h, {
+                label: l.prompt,
+                children: Input(h, { disabled: live })
+                  .prop('placeholder', l.placeholder)
+                  .value(model.prompt)
+                  .on('input', ({ value }: { readonly value: string }) => Message.Typed({ value }))
+                  .on('submit', Message.Ran()),
+              }),
+            ),
             Button(h, {
               variant: 'primary',
               icon: live ? Square : Play,

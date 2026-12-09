@@ -50,13 +50,13 @@ const Control = Native.component({ ...blockModelPickerSpec, reads: nativeThemeRe
       const selected = m.id === props.modelId;
       return Pressable(h, {
         onPress: Message.PickedModel({ id: m.id }),
-        props: { pressedStyle: { backgroundColor: theme.press } },
+        props: { disabled: props.pending, pressedStyle: { backgroundColor: theme.press } },
       })
         .key(`model-${m.id}`)
         .prop('accessible', true)
         .prop('accessibilityRole', 'radio')
         .prop('accessibilityLabel', `${m.name}: ${m.blurb}`)
-        .prop('accessibilityState', { checked: selected })
+        .prop('accessibilityState', { checked: selected, disabled: props.pending })
         .style({
           flexDirection: 'row',
           alignItems: 'flex-start',
@@ -75,13 +75,19 @@ const Control = Native.component({ ...blockModelPickerSpec, reads: nativeThemeRe
             marginTop: sp * 2,
             backgroundColor: dot(v.slotOf(m.id)),
           }),
-          h.view
-            .style({ flex: 1, minWidth: 0 })
-            .children(
-              h.text.style({ ...label, fontWeight: '500' }).children(m.name),
-              h.text.prop('numberOfLines', 1).style(caption).children(m.blurb),
-            ),
-          selected ? Icon(h, { icon: Check, size: 16, color: theme.fg }) : undefined,
+          h.view.style({ flex: 1, minWidth: 0 }).children(
+            h.text
+              .style({
+                ...label,
+                fontWeight: '500',
+                color: props.pending ? theme.fgMuted : theme.fg,
+              })
+              .children(m.name),
+            h.text.prop('numberOfLines', 1).style(caption).children(m.blurb),
+          ),
+          selected
+            ? Icon(h, { icon: Check, size: 16, color: props.pending ? theme.fgMuted : theme.fg })
+            : undefined,
         );
     };
 
@@ -113,13 +119,13 @@ const Control = Native.component({ ...blockModelPickerSpec, reads: nativeThemeRe
               const on = props.effort === e.id;
               return Pressable(h, {
                 onPress: Message.PickedEffort({ id: e.id }),
-                props: { pressedStyle: { opacity: 0.85 } },
+                props: { disabled: props.pending, pressedStyle: { opacity: 0.85 } },
               })
                 .key(`effort-${e.id}`)
                 .prop('accessible', true)
                 .prop('accessibilityRole', 'radio')
                 .prop('accessibilityLabel', `${e.label}, ${e.note}`)
-                .prop('accessibilityState', { checked: on })
+                .prop('accessibilityState', { checked: on, disabled: props.pending })
                 .style({
                   minHeight: nativeMetrics.controlHeight,
                   minWidth: nativeMetrics.controlHeight,
@@ -131,7 +137,11 @@ const Control = Native.component({ ...blockModelPickerSpec, reads: nativeThemeRe
                 })
                 .children(
                   h.text
-                    .style({ ...caption, fontWeight: '500', color: on ? theme.fg : theme.fgMuted })
+                    .style({
+                      ...caption,
+                      fontWeight: '500',
+                      color: on && !props.pending ? theme.fg : theme.fgMuted,
+                    })
                     .children(e.label),
                 );
             }),
@@ -198,6 +208,27 @@ const Control = Native.component({ ...blockModelPickerSpec, reads: nativeThemeRe
                 ]),
               ),
             effortRow,
+            props.pending
+              ? h.view
+                  .style({
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    gap: sp * 2,
+                    paddingHorizontal: sp * 4,
+                    paddingVertical: sp * 2,
+                    borderTopWidth: nativeMetrics.hairline,
+                    borderColor: theme.line,
+                  })
+                  .children(
+                    Spinner(h, { size: 'sm' })
+                      .prop('accessible', false)
+                      .prop('accessibilityElementsHidden', true),
+                    h.text
+                      .prop('accessibilityLiveRegion', 'polite')
+                      .style(caption)
+                      .children(l.saving),
+                  )
+              : undefined,
           ),
         ),
     });

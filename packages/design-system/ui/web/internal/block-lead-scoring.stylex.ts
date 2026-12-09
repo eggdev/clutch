@@ -11,6 +11,9 @@ import {
 import * as stylex from '@stylexjs/stylex';
 
 export const blockLeadScoringWeb = stylex.create({
+  root: {
+    containerType: 'inline-size',
+  },
   header: {
     flexWrap: 'wrap',
     rowGap: space[3],
@@ -59,7 +62,7 @@ export const blockLeadScoringWeb = stylex.create({
     gap: space[3],
     borderWidth: 0,
     backgroundColor: color.transparent,
-    paddingInline: { default: space[4], '@media (min-width: 40rem)': space[5] },
+    paddingInline: { default: space[4], '@container (min-width: 40rem)': space[5] },
     paddingBlock: space[3],
     textAlign: 'left',
   },
@@ -111,7 +114,6 @@ export const blockLeadScoringWeb = stylex.create({
     color: color.fgMuted,
   },
   leadAge: {
-    display: { default: 'none', '@media (min-width: 30rem)': 'block' },
     marginTop: space[2],
     flexShrink: 0,
     fontFamily: font.sans,
@@ -149,7 +151,7 @@ export const blockLeadScoringWeb = stylex.create({
   },
   detailWrap: {
     paddingBottom: space[5],
-    paddingLeft: { default: space[4], '@media (min-width: 40rem)': space[16] },
+    paddingLeft: { default: space[4], '@container (min-width: 40rem)': space[16] },
     paddingRight: space[5],
   },
   tagsList: {
@@ -179,7 +181,7 @@ export const blockLeadScoringWeb = stylex.create({
     display: 'grid',
     gridTemplateColumns: {
       default: 'minmax(0, 1fr)',
-      '@media (min-width: 30rem)': 'repeat(2, minmax(0, 1fr))',
+      '@container (min-width: 30rem)': 'repeat(2, minmax(0, 1fr))',
     },
     columnGap: space[6],
     rowGap: space[3],

@@ -44,6 +44,7 @@ test('web model arena streams both answers, takes a vote and starts the next rou
     Effect.gen(function* () {
       const play = yield* HtmlPlay.make(Demo, {});
       expect(play.root.text()).toContain('Model arena');
+      expect(play.root.text()).toContain('Prompt');
       expect(play.root.text()).toContain('Hidden model');
       expect(play.root.text()).toContain('Run a prompt to see this answer.');
 
@@ -56,12 +57,16 @@ test('web model arena streams both answers, takes a vote and starts the next rou
       expect(play.root.text()).toContain('Done');
       expect(play.root.text()).toContain('$40 fee');
 
-      yield* play.click(live('A is better'));
-      expect(play.root.text()).toContain('You picked Juniper 3.');
+      yield* play.click(live('Pick A'));
+      expect(play.root.text()).toContain('Saving your vote');
+      expect(play.root.text()).not.toContain('You picked Juniper 3.');
+      expect(play.root.get(live('Call a tie')).attrs).toHaveProperty('disabled');
+      expect(play.root.get(live('Pick B')).attrs).toHaveProperty('disabled');
       yield* wait(400);
+      expect(play.root.text()).toContain('You picked Juniper 3.');
       expect(play.root.text()).toContain('1,296');
 
-      yield* play.click(live('Next round'));
+      yield* play.click(live('Start next round'));
       expect(play.root.text()).toContain('Run a prompt to see this answer.');
     }),
   ));
@@ -75,7 +80,7 @@ test('web model arena stops a round with Escape', () =>
       yield* play.keydown(live('Stop'), 'Escape');
       yield* wait(400);
       expect(play.root.text()).toContain('Stopped');
-      expect(play.root.get(live('A is better')).attrs).toHaveProperty('disabled');
+      expect(play.root.get(live('Pick A')).attrs).toHaveProperty('disabled');
     }),
   ));
 

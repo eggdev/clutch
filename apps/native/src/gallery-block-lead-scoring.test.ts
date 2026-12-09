@@ -71,7 +71,7 @@ test('native lead scoring shows its loading, error and empty states, and retries
       const play = yield* Play.make(Root, {});
       expect(play.root.get(live('Loading the leads'))).toBeDefined();
       expect(play.root.text()).toContain('The leads did not load.');
-      expect(play.root.text()).toContain('No new leads this week');
+      expect(play.root.text()).toContain('No new leads');
       yield* play.fire(live('Try again'), 'press');
       yield* wait(600);
       expect(play.root.text()).not.toContain('The leads did not load.');
