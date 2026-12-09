@@ -11,7 +11,7 @@ repository. It runs a pull request only when the head branch is in the watched
 repository and the author is in `authors`. A fork never runs. For each new head
 commit, it runs each job in `checks`. The job definition is the one in
 `.github/workflows/` at that commit, and [act](https://github.com/nektos/act) runs it.
-The status `context` is the job name. A newer pull request head cancels the jobs of the older one.
+The status `context` is the job name. A newer pull request head cancels the jobs of the older one, running or waiting; a waiting job leaves the queue without taking a slot.
 A run on a default-branch commit or for a `local-ci test` request is never cancelled; see [Push mode](#push-mode).
 The service calls GitHub with its user's `gh` login. A job gets that token, or the one in `job_token_file`.
 
@@ -40,6 +40,7 @@ systemctl --user daemon-reload && systemctl --user enable local-ci && systemctl 
 
 ```yaml
 max_jobs: 3
+max_reviews: 4
 defaults: { cpus: 4, memory: 12g, timeout_minutes: 60 }
 action_overrides: { actions/upload-artifact: ea165f8d65b6e75b540449e92b4886f43607fa02 }
 repos:
@@ -53,6 +54,7 @@ repos:
 ```
 
 Each of the `max_jobs` slots owns an equal share of the machine's cores, and a job gets `cpus` of them.
+`agent-review` runs on the host and takes no CPU slot: up to `max_reviews` reviews (default 4) run at once.
 `timeout_minutes` is the most that a job can ask for. `action_overrides` names the commit to
 run for an action that act cannot run as pinned.
 
@@ -87,7 +89,13 @@ of the actual branch name. Omit `main` from config to disable push checks.
 
 A free slot goes to a waiting test-request job first, then to a main job, then
 to a pull request job. Sprig waits on the main run to verify each landing, so
-the main run never queues behind a backlog of pull requests.
+the main run never queues behind a backlog of pull requests. Among pull request
+jobs, a head whose agent review passed goes first, then a PR whose base is the
+default branch (the bottom of a stack), then the job that waited longest.
+A head whose agent review has blocking findings holds its other jobs: a waiting
+one leaves the queue and a running one stops, and each posts `error`, `Not run:
+the agent review of this head has blocking findings`. A passing rerun of the
+review lets them run.
 
 ### Test a default-branch commit
 
@@ -145,7 +153,9 @@ the Claude executable and model with `agent_review.command`, for example
 arguments cannot be overridden.
 The service applies fixed isolation flags and an environment allowlist.
 `agent_review.timeout_minutes` defaults to 30. Missing CLI, login failure,
-malformed output or timeout reports an error. The check posts its findings list
+malformed output or timeout reports an error, and the next poll tries again. A
+prompt too long for the model or a bad `agent_review.command` fails the same way
+each time, so it reports an error once and only `rerun` tries it again. The check posts its findings list
 and fails for blocking findings. Draft PRs skip it. See
 [the review format](../../docs/contributing/agent-review.md).
 

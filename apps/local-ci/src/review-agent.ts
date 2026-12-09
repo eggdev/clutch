@@ -9,9 +9,13 @@ class ReviewFailureError extends Error {
   /** What the host's log keeps beyond the reason, such as the end of the CLI's stderr. */
   readonly detail: string;
 
-  constructor(message: string, detail = '') {
+  /** The same input fails the same way, such as a prompt too long for the model or a bad command. */
+  readonly permanent: boolean;
+
+  constructor(message: string, detail = '', permanent = false) {
     super(message);
     this.detail = detail;
+    this.permanent = permanent;
   }
 }
 
@@ -20,6 +24,11 @@ export function reviewReason(error: unknown) {
   return error instanceof ReviewFailureError
     ? error.message
     : 'Agent review could not complete; read its log';
+}
+
+/** Whether a retry of the same head would fail the same way, so the service does not retry it. */
+export function reviewPermanent(error: unknown) {
+  return error instanceof ReviewFailureError && error.permanent;
 }
 
 /** What the host's log keeps of a failure beyond its reason. Empty for an error with none. */
@@ -66,7 +75,10 @@ export function cliFailure(exit: number, out: string, err: string) {
   const envelope = errorEnvelope(out);
   const text = `${envelope}\n${err}`;
   let reason = `Agent review CLI failed with exit ${exit}; read its log`;
-  if (/prompt is too long|context (?:length|window)|too many (?:input )?tokens/iu.test(text)) {
+  const tooLong = /prompt is too long|context (?:length|window)|too many (?:input )?tokens/iu.test(
+    text,
+  );
+  if (tooLong) {
     reason = 'Agent review CLI failed: the prompt is too long for the model';
   } else if (/not logged in|log ?in|authenticat|api key|\b401\b/iu.test(text)) {
     reason = 'Agent review CLI failed; check host login';
@@ -79,7 +91,7 @@ export function cliFailure(exit: number, out: string, err: string) {
     `stderr (last ${stderrTail} bytes):`,
     err.slice(-stderrTail),
   ].join('\n');
-  return { reason, detail: `${detail}\n` };
+  return { reason, detail: `${detail}\n`, permanent: tooLong };
 }
 
 export function agentEnvironment(source: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv {
@@ -102,7 +114,7 @@ export function agentEnvironment(source: NodeJS.ProcessEnv = process.env): NodeJ
 export function agentCommand(configured: Array<string> | undefined, schema: string) {
   const [binary = 'claude', ...options] = configured ?? [];
   if (path.basename(binary) !== 'claude') {
-    throw new ReviewFailureError('Agent review requires the isolated Claude CLI');
+    throw new ReviewFailureError('Agent review requires the isolated Claude CLI', '', true);
   }
   const model: Array<string> = [];
   for (let at = 0; at < options.length; at += 1) {
@@ -110,14 +122,14 @@ export function agentCommand(configured: Array<string> | undefined, schema: stri
     if (option === '--model' || option === '-m') {
       const value = options[at + 1];
       if (!value || !/^[\w][\w./:-]*$/u.test(value)) {
-        throw new ReviewFailureError('Agent review model argument is invalid');
+        throw new ReviewFailureError('Agent review model argument is invalid', '', true);
       }
       model.push('--model', value);
       at += 1;
     } else if (option === '-p') {
       continue;
     } else {
-      throw new ReviewFailureError('Agent review command has unsupported arguments');
+      throw new ReviewFailureError('Agent review command has unsupported arguments', '', true);
     }
   }
   return [
@@ -203,7 +215,7 @@ export async function runAgent(options: {
       }
       if (exit !== 0) {
         const failure = cliFailure(exit, out, err);
-        throw new ReviewFailureError(failure.reason, failure.detail);
+        throw new ReviewFailureError(failure.reason, failure.detail, failure.permanent);
       }
       await reviewLog(options.logFile, 'Agent review CLI completed');
       try {
@@ -220,6 +232,6 @@ export async function runAgent(options: {
     const reason = reviewReason(error);
     const detail = reviewDetail(error);
     await reviewLog(options.logFile, reason, detail);
-    throw new ReviewFailureError(reason, detail);
+    throw new ReviewFailureError(reason, detail, reviewPermanent(error));
   }
 }
