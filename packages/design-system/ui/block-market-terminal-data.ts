@@ -1,4 +1,4 @@
-import { rng } from '@repo/design-system/ui/block-random';
+import { rng } from '@repo/design-system/fixtures/random';
 import { Schema } from 'effect';
 
 export const MARKET_GREEN = 'oklch(0.8 0.14 152)';

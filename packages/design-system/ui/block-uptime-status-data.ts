@@ -1,5 +1,5 @@
+import { rng } from '@repo/design-system/fixtures/random';
 import type { Status } from '@repo/design-system/ui/block-colors';
-import { rng } from '@repo/design-system/ui/block-random';
 import { area, curveLinear, line } from 'd3-shape';
 
 export const UPTIME_DAYS = 90;

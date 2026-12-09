@@ -1,4 +1,4 @@
-import { rng } from '@repo/design-system/ui/block-random';
+import { rng } from '@repo/design-system/fixtures/random';
 
 export const BLUE = 'oklch(0.707 0.165 254.6)';
 const GREEN = 'oklch(0.78 0.12 150)';
