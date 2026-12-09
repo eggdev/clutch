@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+import { existsSync } from 'node:fs';
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -167,7 +168,8 @@ const roles = {
     'font-weight-semibold': '600',
   },
   deprecated: { 'color-old-line': ['line'] },
-  variables: ['bg', 'fg', 'line', 'spacing', 'color-bg', 'speed-quick'],
+  private: { 'sidebar-tint': 'Sidebar' },
+  variables: ['bg', 'fg', 'line', 'spacing', 'color-bg', 'speed-quick', 'sidebar-tint'],
   native: {
     palette: {},
     metrics: { spacing: 4, controlHeight: 44, radiusControl: 8, textBody: 16 },
@@ -211,8 +213,9 @@ async function lintRepository(files: Record<string, string>): Promise<Array<stri
       path.join(directory, '.oxlintrc.json'),
       '--format',
       'json',
-      path.join(directory, 'apps'),
-      path.join(directory, 'features'),
+      ...['apps', 'features', 'packages/design-system/ui/web']
+        .map((folder) => path.join(directory, folder))
+        .filter((folder) => existsSync(folder)),
     ]);
     return JSON.parse(run.stdout.toString())
       .diagnostics.map(
@@ -269,6 +272,17 @@ test('raw-style-values flags literal colors and sizes in product style objects, 
     '`8` in `borderRadius` is a raw size. Use `nativeMetrics.radiusControl`, so the value follows the theme and changes in one place. See docs/principles/design-tokens.md.',
     '`red` in `borderColor` is a raw color. Use a color role of theme.css, so the value follows the theme and changes in one place. See docs/principles/design-tokens.md.',
     '`var(--purple)` in `color` is a variable that theme.css does not declare. Use a variable of theme.css, so the value follows the theme and changes in one place. See docs/principles/design-tokens.md.',
+  ]);
+});
+
+test('the class and style lint refuse a private variable outside its component', async () => {
+  const found = await lintRepository({
+    'features/notes/web/screen.ts': `export const view = (h) => h.div.class('bg-(--sidebar-tint) bg-(--bg)').style({ color: 'var(--sidebar-tint)', borderColor: 'var(--line)' });`,
+    'packages/design-system/ui/web/sidebar.ts': `export const view = (h) => h.div.class('bg-(--sidebar-tint)');`,
+  });
+  expect(found).toEqual([
+    'features/notes/web/screen.ts known-tokens `bg-(--sidebar-tint)` reads `--sidebar-tint`, which is private to Sidebar. Use that component, or a public role, because a private variable changes with its component, not with its job. See docs/design/tokens.md.',
+    'features/notes/web/screen.ts raw-style-values `var(--sidebar-tint)` in `color` reads `--sidebar-tint`, which is private to Sidebar. Use that component, or a public role, because a private variable changes with its component, not with its job. See docs/design/tokens.md.',
   ]);
 });
 

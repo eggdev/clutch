@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
-import { entryFor, issueBody, issueTitle, newFlakes, tally } from '@tools/flake-hunt';
+import { createdIssue, entryFor, issueBody, issueTitle, newFlakes, tally } from '@tools/flake-hunt';
 import { inRepo } from '@tools/testing/in-repo';
 
 /** A test that fails on every third run. It counts its runs in a file, because --rerun-each reloads the module. */
@@ -78,4 +78,16 @@ test('a new flake gets a 14-day quarantine entry from today and an issue that na
 test('the issue for a flake names its file and test, so the owner finds the test', () => {
   const flake = { file: 'tools/a.test.ts', name: 'slow', passed: 18, failed: 2 };
   expect(issueTitle(flake)).toBe('Fix the flaky test tools/a.test.ts: slow');
+});
+
+test('the filed issue reads from clutch issues new output, three or four digits', () => {
+  expect(createdIssue('CL-140  .clutch/issues/CL-140.md\n')).toEqual({
+    id: 'CL-140',
+    file: '.clutch/issues/CL-140.md',
+  });
+  expect(createdIssue('CL-9000  .clutch/issues/CL-9000.md\n')).toEqual({
+    id: 'CL-9000',
+    file: '.clutch/issues/CL-9000.md',
+  });
+  expect(createdIssue('No free id in CL-900..CL-999.')).toBeNull();
 });

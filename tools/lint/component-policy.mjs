@@ -6,6 +6,8 @@
  * - `require-button-variant`: a `Button` without an explicit `variant`.
  * - `no-restyle`: a class, a style or a `className` beyond layout on a component.
  * - `max-label-chars` and `max-per-view`: the `limits` of a component's metadata.
+ * - `no-fixtures`: an import of a package's `fixtures/` sample data from a
+ *   component or product code. Only tests, the gallery and journeys load it.
  *
  * The rules keep no list of components. They read `.clutch/design-system.json`,
  * which tools/check-design-system.ts writes from the code: each component's
@@ -660,9 +662,51 @@ const requireButtonVariant = {
   },
 };
 
+/** Files that may load sample data: tests, the gallery, journeys and other fixtures. */
+export function loadsFixtures(file) {
+  return (
+    isGallery(file) ||
+    /(?:^|\/)(?:test|testing|journeys|fixtures)\//u.test(file) ||
+    /\.(?:test|spec|pw|journey)\.[cm]?[jt]sx?$/u.test(file)
+  );
+}
+
+const noFixtures = {
+  meta: {
+    type: 'problem',
+    schema: [],
+    messages: {
+      fixture:
+        '`{{source}}` is sample data, which only tests, the gallery and journeys load. Pass the data in as a prop, or read it from its store, because sample data in a component or a screen ships to users. See docs/contributing/architecture/index.md#package-sections.',
+    },
+  },
+  create(context) {
+    const { file } = locate(context);
+    if (loadsFixtures(file)) {
+      return {};
+    }
+    const report = baselineReporter(context, 'repo-components/no-fixtures');
+    const check = (source) => {
+      if (
+        typeof source?.value === 'string' &&
+        /^@repo\/[^/]+\/fixtures(?:\/|$)/u.test(source.value)
+      ) {
+        report(source.range, 'fixture', { source: source.value });
+      }
+    };
+    return {
+      ImportDeclaration: (node) => check(node.source),
+      ExportNamedDeclaration: (node) => check(node.source),
+      ExportAllDeclaration: (node) => check(node.source),
+      ImportExpression: (node) => check(node.source),
+    };
+  },
+};
+
 export default {
   meta: { name: 'repo-components' },
   rules: {
+    'no-fixtures': noFixtures,
     'design-system-only': useDesignSystem,
     'require-button-variant': requireButtonVariant,
     'no-restyle': noRestyle,

@@ -218,7 +218,8 @@ rendered screen when the PR attaches one, and the code when it does not. See
 
   Because: [DESIGN.md](../../DESIGN.md#load-bearing-rules), and [UX thesis](../design/ux.md#what-users-never-see).
 
-- **Loud copy.** Flag a filler phrase that the UX thesis lists, as `blocking`.
+- **Loud copy.** Flag a filler phrase that `tools/copy-rules.yaml` or
+  `.clutch/copy-rules.yaml` lists, wherever it appears in the copy, as `blocking`.
   Flag a description that restates the title, the label or the action, or
   that no user needs. Flag a button label that does not start with a verb.
   Each of those is a `note`. Quote the copy and suggest the

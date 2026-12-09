@@ -117,23 +117,11 @@ test('a feature never imports another feature, and private sections stay in thei
   ).toEqual(['packages/notes/testing/notes.ts section-access']);
 });
 
-test('only apps, tests, journeys and other fixtures import sample data', async () => {
-  const fixture = 'import "@repo/design-system/fixtures/kanban";';
+test('fixtures/ is a package section, so its imports pass the boundary rules', async () => {
   expect(
     await lint({
-      'packages/design-system/ui/web/kanban.ts': fixture,
-      'features/notes/screens/list.tsx': fixture,
-    }),
-  ).toEqual([
-    'features/notes/screens/list.tsx section-access',
-    'packages/design-system/ui/web/kanban.ts section-access',
-  ]);
-  expect(
-    await lint({
-      'apps/web/src/gallery-kanban.ts': fixture,
-      'apps/web/src/gallery-kanban.test.ts': fixture,
-      'features/notes/journeys/board.journey.ts': fixture,
-      'packages/design-system/fixtures/board.ts': fixture,
+      'apps/web/src/gallery-agents.ts': 'import "@repo/design-system/fixtures/agent-apps";',
+      'packages/design-system/fixtures/agent-apps.ts': 'import "@repo/design-system/ui/agent-kit";',
     }),
   ).toEqual([]);
 });

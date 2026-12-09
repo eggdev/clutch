@@ -1,5 +1,5 @@
+import { rng } from '@repo/design-system/fixtures/random';
 import type { Status } from '@repo/design-system/ui/block-colors';
-import { rng } from '@repo/design-system/ui/block-random';
 import type { IconShape } from '@repo/design-system/ui/options';
 import { line } from 'd3-shape';
 import { Bell, Calendar, Globe, MessageSquare, Users } from 'lucide';

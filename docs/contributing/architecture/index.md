@@ -78,16 +78,17 @@ section is a folder, never a single file.
 | `runtime/`   | Apps only  | Live Layers, registrations and client boot code                            |
 | `ui/`        | Public     | Hooks and components                                                       |
 | `testing/`   | Tests only | Fakes and Test Layers                                                      |
-| `fixtures/`  | Samples    | Typed sample data for galleries, tests and journeys                        |
+| `fixtures/`  | Samples    | Typed sample data for the gallery, the tests and the journeys              |
 
 - **Public** sections are the interface of the package. Any code may import
   them, subject to the server rule below.
 - **Private** sections are imported only inside their own package.
 - **`runtime/`** is imported only by an app, by its own package, or by a test.
 - **`testing/`** is imported only by a test or by another `testing/` file.
-- **`fixtures/`** is imported only by an app, a test, a journey or another
-  `fixtures/` file. A component takes its data from the caller, never from a
-  fixture.
+- **`fixtures/`** is imported only by a test, a gallery file, a journey or
+  another fixture. A component or a screen takes its data as props instead.
+  `repo-components/no-fixtures` holds it, with old findings in the design
+  baseline.
 - **Server code** is `config/`, `repo/`, `service/`, `jobs/`, `testing/` and
   each `.server.ts` file. Only server code, a server app or a test imports it.
 
@@ -142,6 +143,8 @@ feature folder with other parts. The
   check for each one
 - [Styling](./styling.md): the token roles, the theme, the platforms and the
   styling checks
+- [Component contract](./component-contract.md): data in, events out, sample
+  data in fixtures, and the gallery simulator that answers each event
 - [Factory tree](./factory-tree.md): the agent, automation, runner, scorer
   and model files, and `check-factory`, which rejects a bad tree
 

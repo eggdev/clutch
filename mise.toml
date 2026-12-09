@@ -14,3 +14,11 @@ zizmor = "1.31.1"
 # The clutch CLI from the latest Clutch release. tools/clutch.ts runs it in a project.
 # Clutch releases on each merge, so its own releases skip mise's 24-hour minimum age.
 "github:eggdev/clutch" = { version = "latest", minimum_release_age = "0s" }
+
+[settings]
+# Each command that mise starts finds the pinned tools first on PATH, before a
+# directory that the shell put ahead of mise. Without it, a stale bun such as
+# one in ~/.local/bin ran every Nx target, hook and nested script, while only
+# the outer command ran the pinned bun. tools/testing/bun-pin.ts fails a bun test
+# run on any other Bun.
+activate_aggressive = true

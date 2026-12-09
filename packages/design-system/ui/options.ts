@@ -1,4 +1,5 @@
 import type { CompoundTabsOptions } from '@repo/design-system/ui/tabs-options';
+import type { TextAreaFieldOptions } from '@repo/design-system/ui/text-area-options';
 /** The semantic tone of an inline status element such as a Badge or Alert. */
 export type Tone = 'neutral' | 'accent' | 'danger';
 
@@ -16,8 +17,31 @@ export type ButtonVariant =
   | 'ghost'
   | 'link';
 
+/**
+ * The result of a button's last action, which the caller sets and clears; the
+ * button keeps no timer. `success` shows a check and `successLabel`, `error` an
+ * alert icon in the error color and `errorLabel`. Each result names what
+ * happened, such as `Draft saved` or `Retry save`, so its label is required.
+ */
+export type ButtonResult =
+  | {
+      readonly status?: 'idle' | undefined;
+      readonly successLabel?: string | undefined;
+      readonly errorLabel?: string | undefined;
+    }
+  | {
+      readonly status: 'success';
+      readonly successLabel: string;
+      readonly errorLabel?: string | undefined;
+    }
+  | {
+      readonly status: 'error';
+      readonly errorLabel: string;
+      readonly successLabel?: string | undefined;
+    };
+
 /** The options of the design-system components. Web and native take the same shape. */
-export type ButtonOptions<M, Element = never> = {
+export type ButtonOptions<M, Element = never> = ButtonResult & {
   readonly element?: Element | undefined;
   readonly className?: string | undefined;
   readonly loading?: boolean | undefined;
@@ -33,7 +57,9 @@ export type ButtonOptions<M, Element = never> = {
   /** A 16px icon drawn before the label, in the label's color. A loading spinner takes its place. */
   readonly icon?: IconOptions['icon'] | undefined;
   readonly onPress?: M | undefined;
-  readonly disabled?: boolean;
+  readonly disabled?: boolean | undefined;
+  /** The label while `loading`, such as `Saving…`; a screen reader hears it too. Default: the label. */
+  readonly loadingLabel?: string | undefined;
   readonly primary?: boolean;
   readonly variant?: ButtonVariant;
   /** A shorter control for a fine pointer. A touch screen keeps the full control height. */
@@ -51,15 +77,8 @@ export type TextFieldOptions<M> = {
   readonly disabled?: boolean;
 };
 
-export type TextAreaOptions<M> = {
-  readonly label: string;
-  readonly value: string;
-  readonly onUpdate: (value: string) => M;
-  readonly placeholder?: string;
-  readonly rows?: number;
-  readonly maxLength?: number;
-  readonly disabled?: boolean;
-};
+/** The options of `TextArea`, declared with its count helper in text-area-options.ts. */
+export type TextAreaOptions<M> = TextAreaFieldOptions<M>;
 
 export type CheckboxOptions<M> = {
   readonly key?: string;

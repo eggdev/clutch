@@ -1,4 +1,4 @@
-import { app } from '@repo/design-system/ui/agent-kit';
+import { app } from '@repo/design-system/fixtures/agent-apps';
 
 export type Agent = {
   readonly id: number;

@@ -23,7 +23,13 @@ export const breadcrumb = (t: NativePalette) =>
       view: { flexDirection: 'row', alignItems: 'center', gap: nativeMetrics.spacing * 1.5 },
       text: {},
     },
-    link: { view: {}, text: { color: t.fgMuted } },
+    link: {
+      view: {
+        paddingVertical: nativeMetrics.spacing * 3,
+        marginVertical: nativeMetrics.spacing * -3,
+      },
+      text: { color: t.fgMuted },
+    },
     page: { view: {}, text: { fontWeight: '500', color: t.fg } },
     ellipsis: {
       view: {

@@ -49,6 +49,7 @@ import { galleryStudioKit } from '@/src/gallery-studio-kit';
 import { gallerySvgTraces } from '@/src/gallery-svg-traces';
 import { galleryTabsVariants } from '@/src/gallery-tabs-variants';
 import { galleryTasks } from '@/src/gallery-tasks';
+import { galleryTextArea } from '@/src/gallery-text-area';
 import { galleryTextCitations } from '@/src/gallery-text-citations';
 import { galleryTextEffects } from '@/src/gallery-text-effects';
 import { galleryThinkingBasic } from '@/src/gallery-thinking-basic';
@@ -71,6 +72,7 @@ export function galleryUiPorts<M>(h: Html.H<M>) {
     ...galleryTabsVariants(h),
     ...galleryToast(h),
     ...galleryInputOtp(h),
+    ...galleryTextArea(h),
     ...galleryCarousel(h),
     ...galleryScrollArea(h),
     ...galleryResizable(h),
