@@ -1,3 +1,4 @@
+import type { InputOptions } from '@repo/design-system/ui/options';
 /** A key chord from the app's shortcut registry: `key` with `mod` (Cmd on Apple, Ctrl elsewhere) and `shift`. */
 export type TextAreaShortcut = {
   readonly key: string;
@@ -56,6 +57,8 @@ export type TextAreaFieldOptions<M> = {
    * conversation. A form field keeps the visible label (DESIGN.md rule 4).
    */
   readonly hideLabel?: boolean | undefined;
+  /** Code, such as an .env file or a JSON payload: the mono face, with no spell check, autocorrect or capitals. */
+  readonly mono?: boolean | undefined;
 };
 
 /** The count under a text area with a limit, such as `12/280`, in the given locale. */
@@ -93,3 +96,9 @@ export function textAreaKeyShortcuts(shortcut: TextAreaShortcut) {
         .join(' ')
     : shortcut.display;
 }
+
+/** What the bare `Textarea` takes: the input options, and `mono` for code. */
+export type TextareaOptions = InputOptions & {
+  /** Code, in the mono face, with no spell check, autocorrect or capitals. */
+  readonly mono?: boolean | undefined;
+};

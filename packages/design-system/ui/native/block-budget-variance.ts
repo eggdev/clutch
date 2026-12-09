@@ -1,15 +1,17 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import { AXIS, PERIODS, summary } from '@repo/design-system/ui/block-budget-variance-data';
 import type { BlockBudgetVarianceOptions } from '@repo/design-system/ui/block-budget-variance-options';
 import {
   BlockBudgetVarianceMessage as Message,
+  blockBudgetVarianceEmit,
+  blockBudgetVarianceProps,
   blockBudgetVarianceSpec,
   blockBudgetVarianceState,
   blockBudgetVarianceView,
 } from '@repo/design-system/ui/block-budget-variance-state';
 import { BlockRangePicker } from '@repo/design-system/ui/native/block-range-picker';
 import { Icon } from '@repo/design-system/ui/native/icon';
+import { StatusBody } from '@repo/design-system/ui/native/internal/block-analytics';
 import {
   Bar,
   FigureBlock,
@@ -42,12 +44,13 @@ const Control = Native.component({ ...blockBudgetVarianceSpec, reads: nativeThem
     const own = blockBudgetVariance(theme);
     const over = blockBudgetVarianceNative(theme);
     const chrome = blockChrome(theme);
-    const { period, name, total, teams } = blockBudgetVarianceView(model);
+    const p = h.props;
+    const { period, labels, total, totalText, teams, axis } = blockBudgetVarianceView(p, model);
 
     const totalCard = h.view
       .key('total')
       .prop('accessible', true)
-      .prop('accessibilityLabel', `${summary(total, 'Total operating spend')} for ${name}`)
+      .prop('accessibilityLabel', totalText.summary)
       .style(own.total.view)
       .children(
         h.view
@@ -56,15 +59,15 @@ const Control = Native.component({ ...blockBudgetVarianceSpec, reads: nativeThem
             h.view
               .style(own.lead.view)
               .children(
-                h.text.style(own.totalName.text).children('Total operating spend'),
-                SubLine(h, total),
+                h.text.style(own.totalName.text).children(p.totalLabel),
+                SubLine(h, totalText, labels.of),
               ),
-            FigureBlock(h, total),
+            FigureBlock(h, total, totalText),
           ),
-        Bar(h, { ratio: total.actual / total.budget, color: null, size: 'total' }),
+        Bar(h, { figures: total, slot: null, size: 'total' }),
       );
 
-    const teamRow = ({ team, figures, open, lines }: (typeof teams)[number]) =>
+    const teamRow = ({ team, slot, figures, text, open, lines }: (typeof teams)[number]) =>
       h.view
         .key(team.id)
         .style(own.team.view)
@@ -75,16 +78,19 @@ const Control = Native.component({ ...blockBudgetVarianceSpec, reads: nativeThem
           })
             .prop('accessible', true)
             .prop('accessibilityRole', 'button')
-            .prop('accessibilityLabel', summary(figures, team.name))
+            .prop('accessibilityLabel', text.summary)
             .prop('accessibilityState', { expanded: open })
             .style(own.trigger.view)
             .children(
               h.view.style(own.top.view).children(
                 h.view
                   .style(own.lead.view)
-                  .children(h.text.style(own.name.text).children(team.name), SubLine(h, figures)),
+                  .children(
+                    h.text.style(own.name.text).children(team.name),
+                    SubLine(h, text, labels.of),
+                  ),
                 h.view.style(own.trail.view).children(
-                  FigureBlock(h, figures),
+                  FigureBlock(h, figures, text),
                   h.view.style(own.chevron.view).children(
                     Icon(h, {
                       icon: open ? ChevronUp : ChevronDown,
@@ -94,19 +100,19 @@ const Control = Native.component({ ...blockBudgetVarianceSpec, reads: nativeThem
                   ),
                 ),
               ),
-              Bar(h, { ratio: figures.actual / figures.budget, color: team.color, size: 'thick' }),
+              Bar(h, { figures, slot, size: 'thick' }),
             ),
           open
             ? h.view
                 .key('body')
-                .prop('accessibilityLabel', `${team.name} lines`)
+                .prop('accessibilityLabel', `${team.name} ${labels.lines}`)
                 .style(own.lines.view)
                 .children(
-                  lines.map(({ line, figures: lf }) =>
+                  lines.map(({ line, figures: lf, text: lt }) =>
                     h.view
                       .key(line.name)
                       .prop('accessible', true)
-                      .prop('accessibilityLabel', summary(lf, line.name))
+                      .prop('accessibilityLabel', lt.summary)
                       .style(own.line.view)
                       .children(
                         h.view
@@ -116,11 +122,11 @@ const Control = Native.component({ ...blockBudgetVarianceSpec, reads: nativeThem
                               .style(own.lead.view)
                               .children(
                                 h.text.style(own.name.text).children(line.name),
-                                SubLine(h, lf),
+                                SubLine(h, lt, labels.of),
                               ),
-                            FigureBlock(h, lf),
+                            FigureBlock(h, lf, lt),
                           ),
-                        Bar(h, { ratio: lf.actual / lf.budget, color: team.color, size: 'thin' }),
+                        Bar(h, { figures: lf, slot, size: 'thin' }),
                       ),
                   ),
                 )
@@ -129,56 +135,69 @@ const Control = Native.component({ ...blockBudgetVarianceSpec, reads: nativeThem
 
     return h.view
       .key('budget-variance')
-      .prop('accessibilityLabel', 'Budget against actual')
+      .prop('accessibilityLabel', p.title)
+      .prop('accessibilityState', { busy: p.status === 'loading' })
       .style(chrome.card.view)
       .children(
         h.view.style({ ...chrome.header.view, ...over.head.view }).children(
           h.view
             .style(chrome.headerLead.view)
             .children(
-              h.text
-                .prop('accessibilityRole', 'header')
-                .style(chrome.title.text)
-                .children('Budget against actual'),
-              h.text.style(chrome.subtitle.text).children(`Fernhill operating spend, ${name}`),
+              h.text.prop('accessibilityRole', 'header').style(chrome.title.text).children(p.title),
+              p.subtitle !== '' && h.text.style(chrome.subtitle.text).children(p.subtitle),
             ),
-          h.view.style({ ...own.controls.view, ...over.controls.view }).children(
-            BlockRangePicker(h, {
-              key: 'budget-variance-period',
-              label: 'Period',
-              options: PERIODS,
-              value: period,
-              onChange: (value) => Message.PickedPeriod({ period: value }),
-            }),
-          ),
+          p.periods.length > 1 &&
+            h.view.style({ ...own.controls.view, ...over.controls.view }).children(
+              BlockRangePicker(h, {
+                key: 'budget-variance-period',
+                label: labels.period,
+                options: p.periods,
+                value: period,
+                onChange: (value) => Message.PickedPeriod({ period: value }),
+              }),
+            ),
         ),
-        h.view.style(own.body.view).children(
-          h.view
-            .prop('accessible', false)
-            .style(own.axis.view)
-            .children(
-              AXIS.map((tick) =>
+        StatusBody(h, {
+          status: p.status,
+          errorMessage: p.errorMessage,
+          retry: p.canRetry ? Message.Retried() : undefined,
+          empty: p.empty,
+          isEmpty: teams.length === 0,
+          labels,
+          rows: 5,
+          ready: () =>
+            h.view
+              .key('ready')
+              .style(own.body.view)
+              .children(
                 h.view
-                  .key(tick.label)
-                  .style({ position: 'absolute', top: 0, ...axisPlace(tick.at, tick.align) })
-                  .children(h.text.style(own.axisLabel.text).children(tick.label)),
+                  .prop('accessible', false)
+                  .style(own.axis.view)
+                  .children(
+                    axis.map((tick) =>
+                      h.view
+                        .key(String(tick.at))
+                        .style({ position: 'absolute', top: 0, ...axisPlace(tick.at, tick.align) })
+                        .children(h.text.style(own.axisLabel.text).children(tick.label)),
+                    ),
+                  ),
+                totalCard,
+                h.view.style(own.teams.view).children(teams.map(teamRow)),
               ),
-            ),
-          totalCard,
-          h.view.style(own.teams.view).children(teams.map(teamRow)),
-        ),
+        }),
       );
   },
 });
 
 /**
  * Budget against actual: each team's spend as a bar against its budget (the
- * tick is 100%, anything past it turns coral), for a month, a quarter or the
- * year to date. A team opens to show its lines; one team is open at a time.
+ * tick is 100%, anything past it takes the warning fill) for the period the
+ * caller passes. A team opens to show its lines; one team is open at a time.
  */
-export function BlockBudgetVariance<M>(h: ThemedH<M>, options: BlockBudgetVarianceOptions = {}) {
+export function BlockBudgetVariance<M>(h: ThemedH<M>, options: BlockBudgetVarianceOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: options.className === undefined ? {} : { className: options.className },
+    props: blockBudgetVarianceProps(options),
+    onEmit: blockBudgetVarianceEmit(options),
   });
 }
