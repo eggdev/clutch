@@ -78,7 +78,7 @@ export function comboboxBindings<M>(options: ComboboxOptions<M>) {
       placeholder: options.placeholder ?? 'Select…',
       searchPlaceholder: options.searchPlaceholder ?? 'Search…',
       emptyText: options.emptyText ?? 'No results.',
-      label: options.label ?? options.placeholder ?? 'Select…',
+      label: options.label,
       cancelLabel: options.labels?.cancel ?? 'Cancel',
       value: options.value,
       defaultValue: options.defaultValue,

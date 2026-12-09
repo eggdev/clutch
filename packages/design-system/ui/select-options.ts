@@ -88,8 +88,8 @@ export type MultiSelectOptions<M> = {
 export type ComboboxOptions<M = never> = {
   readonly key?: string;
   readonly options: ReadonlyArray<SelectOption>;
-  /** The name of the control, such as `Framework`, spoken with the pick. */
-  readonly label?: string | undefined;
+  /** The name of the control, such as `Framework`, spoken with the pick. Domain copy, so required. */
+  readonly label: string;
   /** The picked value; `''` is no pick. Controlled; leave it out to keep the pick inside. */
   readonly value?: string | undefined;
   readonly defaultValue?: string | undefined;

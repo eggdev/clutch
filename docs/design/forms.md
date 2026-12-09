@@ -83,7 +83,7 @@ It takes `label`, `value`, `onUpdate`, `placeholder` (an example only, never the
 
 - **Select:** a custom listbox. Use the props shape: `label`, `open`, `value`, `options`, `placeholder`, `onOpenChange` and `onSelect`. It draws its own visible label, so never wrap it in `Field`. The parts shape, with `items` and `view`, is for a trigger inside a toolbar.
 - **NativeSelect:** the OS `<select>`. Use it only where the OS picker matters, such as a long country list on a phone.
-- **Combobox:** never in product code. It has no `value` or `onChange`, so the screen cannot read the pick.
+- **Combobox:** a pick from a long list with a search box, when typing finds the option faster than scrolling. It takes a required `label`, `value` or `defaultValue`, `onChange`, and `labels.cancel`. For six to about fifteen options, use `Select`.
 - **RadioGroup:** `variant` is `dot` (the default) or `card`. A `dot` item has no visible text, so draw each label beside it. Use `card` for options that need a description, such as plans.
 - **ToggleGroup:** pass `variant: 'pill'` for filter chips, or `variant: 'toolbar'` for icon toggles. Give it `attrs: { 'aria-label': ... }`.
   Never pass `variant: 'default'`, `variant: 'outline'` or `size`. The union accepts them, but the code ignores them, so they change nothing.
@@ -138,11 +138,11 @@ Switch(h, {
 
 ## Duplicates
 
-| Use           | Not in product code                       | Why                                                      |
-| ------------- | ----------------------------------------- | -------------------------------------------------------- |
-| `Field`       | `Form`                                    | `Form` is a separate render-prop form that skips `Field` |
-| `TextArea`    | `Textarea`                                | `Textarea` is the bare element `TextArea` wraps          |
-| `Select`      | `Combobox`, `IxDropdown`, `GooeyDropdown` | No readable value, or gallery studies                    |
-| `ToggleGroup` | `IxSegmentedControl`, `Toggle`            | A gallery study, and a single pressed button             |
-| `InputOTP`    | `IxOtpInput`                              | Template inventory, outside the system                   |
-| `TagInput`    | `IxTagInput`                              | A gallery study with a counter and hint                  |
+| Use           | Not in product code            | Why                                                      |
+| ------------- | ------------------------------ | -------------------------------------------------------- |
+| `Field`       | `Form`                         | `Form` is a separate render-prop form that skips `Field` |
+| `TextArea`    | `Textarea`                     | `Textarea` is the bare element `TextArea` wraps          |
+| `Select`      | `IxDropdown`, `GooeyDropdown`  | Gallery studies                                          |
+| `ToggleGroup` | `IxSegmentedControl`, `Toggle` | A gallery study, and a single pressed button             |
+| `InputOTP`    | `IxOtpInput`                   | Template inventory, outside the system                   |
+| `TagInput`    | `IxTagInput`                   | A gallery study with a counter and hint                  |

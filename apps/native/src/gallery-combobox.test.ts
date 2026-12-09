@@ -15,7 +15,11 @@ const Inner = Native.component({
   reads: nativeThemeReads,
   model: Schema.Null,
   message: Schema.Never,
-}).make({ init: () => null, update: {}, view: (h) => NativeCombobox(h, { options }) });
+}).make({
+  init: () => null,
+  update: {},
+  view: (h) => NativeCombobox(h, { label: 'Framework', options }),
+});
 const Root = Native.component({
   name: 'NativeComboTest',
   model: Schema.Null,

@@ -1,6 +1,6 @@
 /** The command-search samples: an ice-cream shop's planning tasks, shared by both hosts. */
 export const commandSearchSample = {
-  label: 'Search flavors',
+  label: 'Search planning tasks',
   suggestions: [
     'Forecast summer demand',
     'Find waffle cone suppliers',

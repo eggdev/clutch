@@ -50,7 +50,12 @@ const Root = Html.component({
         key: 'search',
         label: 'Aufgaben suchen',
         suggestions: ['Lieferanten finden'],
-        labels: { suggestions: 'Vorschläge' },
+        labels: {
+          suggestions: 'Vorschläge',
+          clear: 'Suche leeren',
+          noResults: 'Nichts gefunden',
+          noResultsHint: 'Andere Wörter versuchen',
+        },
       }),
       Notification(h, {
         title: 'Sync failed',
@@ -92,6 +97,15 @@ test('the generic words of the core components take the caller labels', () =>
       yield* play.expect(HtmlLocator.role('button', { name: 'Kopieren' })).toExist();
       yield* play.expect(HtmlLocator.role('textbox', { name: 'API-Schlüssel' })).toExist();
       yield* play.click(HtmlLocator.role('button', { name: 'Schließen' }));
+      // A query that finds nothing shows the caller's words, and the clear button speaks theirs.
+      yield* play.type(HtmlLocator.role('textbox', { name: 'Aufgaben suchen' }), 'zzz');
+      expect(play.root.text()).toContain('Nichts gefunden');
+      expect(play.root.text()).toContain('Andere Wörter versuchen');
+      yield* play.expect(HtmlLocator.role('button', { name: 'Suche leeren' })).toExist();
+      // An inline edit, once open, names its buttons in the caller's words.
+      yield* play.click(HtmlLocator.role('button', { name: 'Plan' }));
+      yield* play.expect(HtmlLocator.role('button', { name: 'Bestätigen' })).toExist();
+      yield* play.expect(HtmlLocator.role('button', { name: 'Abbrechen' })).toExist();
     }),
   ));
 

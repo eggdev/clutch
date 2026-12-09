@@ -295,6 +295,7 @@ const ComboboxFixture = Html.component({
   update: {},
   view: (h) =>
     Combobox(h, {
+      label: 'Framework',
       options: [
         { value: 'next', label: 'Next.js' },
         { value: 'astro', label: 'Astro' },

@@ -154,7 +154,7 @@ test('native command search filters suggestions, clears and shows its empty stat
       const play = yield* Play.make(Search, {});
       const box = where(
         'first search',
-        (props) => props['accessibilityLabel'] === 'Search flavors',
+        (props) => props['accessibilityLabel'] === 'Search planning tasks',
       );
       yield* play.expect(Locator.text('Forecast summer demand')).toExist();
       yield* play.fire(box, 'input', { value: 'cold' });
