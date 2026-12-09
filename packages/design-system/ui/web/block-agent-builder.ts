@@ -1,4 +1,5 @@
-import { app, toneColors } from '@repo/design-system/ui/agent-kit';
+import { app } from '@repo/design-system/fixtures/agent-apps';
+import { toneColors } from '@repo/design-system/ui/agent-kit';
 import { LIMIT, MODELS, TOOLS, kb, same } from '@repo/design-system/ui/block-agent-builder-data';
 import type { FileRef, ToolDef } from '@repo/design-system/ui/block-agent-builder-data';
 import { defaultBuilderBeatMs } from '@repo/design-system/ui/block-agent-builder-options';

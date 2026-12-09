@@ -6,7 +6,7 @@ import type { NativePalette } from '@repo/design-system/ui/native-tokens';
 export const skeleton = (t: NativePalette) =>
   ({
     root: {
-      view: { borderRadius: nativeMetrics.spacing * 1.5, backgroundColor: t.panelTint },
+      view: { borderRadius: nativeMetrics.spacing * 1.5, backgroundColor: t.hover },
       text: {},
     },
   }) as const;

@@ -52,7 +52,9 @@ export function Item<M, R = never>(
       h.div
         .class(stylex.props(item.text).className)
         .children(
-          h.span.class(stylex.props(item.title).className).children(options.title),
+          h.span
+            .class(stylex.props(item.title, options.wrap === true && item.titleWrap).className)
+            .children(options.title),
           options.subtitle === undefined
             ? null
             : h.span.class(stylex.props(item.subtitle).className).children(options.subtitle),

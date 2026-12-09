@@ -1275,13 +1275,18 @@
       "module": "packages/design-system/ui/input-otp",
       "host": "native",
       "components": {
+        "InputOTPGroup": [{ "prop": "fill", "values": [] }],
+        "InputOTPSlot": [
+          { "prop": "status", "values": ["idle", "error", "success"] },
+          { "prop": "fill", "values": [] }
+        ],
+        "InputOTPSeparator": [],
         "InputOTP": [
+          { "prop": "status", "values": ["idle", "error", "success"] },
+          { "prop": "mode", "values": ["numeric", "alphanumeric"] },
           { "prop": "textAlign", "values": ["left", "center", "right"] },
           { "prop": "pushPasswordManagerStrategy", "values": ["increase-width", "none"] }
-        ],
-        "InputOTPGroup": [],
-        "InputOTPSlot": [],
-        "InputOTPSeparator": []
+        ]
       }
     },
     "@repo/design-system/ui/native/insight-cards": {
@@ -1294,6 +1299,7 @@
       "host": "native",
       "components": {
         "Item": [
+          { "prop": "wrap", "values": [] },
           { "prop": "interactive", "values": [] },
           { "prop": "divider", "values": [] }
         ],
@@ -2026,7 +2032,10 @@
         "SidebarFooter": [],
         "SidebarGroup": [{ "prop": "spaced", "values": [] }],
         "SidebarGroupLabel": [],
-        "SidebarItem": [{ "prop": "collapsed", "values": [] }]
+        "SidebarItem": [
+          { "prop": "wrap", "values": [] },
+          { "prop": "collapsed", "values": [] }
+        ]
       }
     },
     "@repo/design-system/ui/native/sidebar-nav": {
@@ -3685,13 +3694,18 @@
       "module": "packages/design-system/ui/input-otp",
       "host": "web",
       "components": {
+        "InputOTPGroup": [{ "prop": "fill", "values": [] }],
+        "InputOTPSlot": [
+          { "prop": "status", "values": ["idle", "error", "success"] },
+          { "prop": "fill", "values": [] }
+        ],
+        "InputOTPSeparator": [],
         "InputOTP": [
+          { "prop": "status", "values": ["idle", "error", "success"] },
+          { "prop": "mode", "values": ["numeric", "alphanumeric"] },
           { "prop": "textAlign", "values": ["left", "center", "right"] },
           { "prop": "pushPasswordManagerStrategy", "values": ["increase-width", "none"] }
-        ],
-        "InputOTPGroup": [],
-        "InputOTPSlot": [],
-        "InputOTPSeparator": []
+        ]
       }
     },
     "@repo/design-system/ui/web/insight-cards": {
@@ -3704,6 +3718,7 @@
       "host": "web",
       "components": {
         "Item": [
+          { "prop": "wrap", "values": [] },
           { "prop": "interactive", "values": [] },
           { "prop": "divider", "values": [] }
         ],
@@ -4427,7 +4442,10 @@
         "SidebarFooter": [],
         "SidebarGroup": [{ "prop": "spaced", "values": [] }],
         "SidebarGroupLabel": [],
-        "SidebarItem": [{ "prop": "collapsed", "values": [] }]
+        "SidebarItem": [
+          { "prop": "wrap", "values": [] },
+          { "prop": "collapsed", "values": [] }
+        ]
       }
     },
     "@repo/design-system/ui/web/sidebar-nav": {
@@ -4825,6 +4843,18 @@
         "replaces": ["button"]
       }
     ],
-    "packages/design-system/ui/kanban": [{ "component": "Kanban", "instead": [] }]
+    "packages/design-system/ui/input-otp": [{ "component": "InputOTP", "instead": [] }],
+    "packages/design-system/ui/kanban": [{ "component": "Kanban", "instead": [] }],
+    "packages/design-system/ui/skeleton": [
+      { "component": "Skeleton", "instead": ["Button"], "allowedClasses": ["h-*", "size-*"] }
+    ],
+    "packages/design-system/ui/text-area": [
+      {
+        "component": "TextArea",
+        "instead": ["TextArea with its visible label"],
+        "replaces": ["textarea"]
+      }
+    ],
+    "packages/design-system/ui/textarea": [{ "component": "Textarea", "instead": ["TextArea"] }]
   }
 }
