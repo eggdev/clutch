@@ -13,10 +13,17 @@ export type LegacyDialogOptions<M, Content = undefined> = {
   readonly content?: Content;
 };
 
+/** What an accordion trigger takes besides its builder. */
+export type AccordionTriggerOptions<Trigger> = SurfacePartOptions & {
+  readonly element?: Trigger;
+  /** A short note at the end of the row, before the chevron, such as `3 files` or `2 min read`. */
+  readonly meta?: string | undefined;
+};
+
 export type AccordionItemParts<Box, Trigger> = {
   readonly open: boolean;
   readonly disabled: boolean;
-  readonly trigger: (options?: SurfacePartOptions & { readonly element?: Trigger }) => Trigger;
+  readonly trigger: (options?: AccordionTriggerOptions<Trigger>) => Trigger;
   readonly content: (options?: SurfacePartOptions) => Box;
 };
 
@@ -43,6 +50,12 @@ export type AccordionOptions<M, Box, Trigger, Content> = {
   readonly dir?: 'ltr' | 'rtl';
   /** `bordered` boxes each item; `flush` drops item rules and tightens the rows. */
   readonly variant?: 'default' | 'bordered' | 'flush';
+  /**
+   * The level of the heading that holds each trigger on web, so the outline
+   * of the page stays in order: 2 under a page title, 3 (the default) under a
+   * section heading. Native has no heading levels.
+   */
+  readonly headingLevel?: 2 | 3 | 4 | 5 | 6 | undefined;
   readonly onValueChange?: (value: string | ReadonlyArray<string>) => M | undefined;
   readonly view: (parts: AccordionParts<Box, Trigger, Content>) => Content;
 };

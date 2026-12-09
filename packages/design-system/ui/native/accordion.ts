@@ -54,26 +54,37 @@ export function Accordion<M, R = never>(
                     .press(opt.element ?? h.view, item.value, blocked, open, open && !collapsible)
                     .prop('nativeID', id)
                     .prop('aria-controls', panelId)
+                    .prop('accessibilityHint', opt.meta)
                     .style({
                       ...styles.trigger.view,
                       ...(compact && styles.triggerSmall.view),
                       ...(variant === 'bordered' && styles.triggerBordered.view),
                       ...(variant === 'flush' && styles.triggerFlush.view),
                     })
-                    .forward((node) =>
-                      node.children(
-                        h.view
-                          .style({ transform: [{ rotate: open ? '180deg' : '0deg' }] })
-                          .children(
-                            Icon(h, {
-                              icon: disclosureChevron,
-                              size: compact ? 20 : 16,
-                              strokeWidth: 1.5,
-                              color: compact ? h.reads.theme.fgMuted : undefined,
-                            }),
-                          ),
-                      ),
-                    ),
+                    .forward((node) => {
+                      const chevron = h.view
+                        .style({ transform: [{ rotate: open ? '180deg' : '0deg' }] })
+                        .children(
+                          Icon(h, {
+                            icon: disclosureChevron,
+                            size: compact ? 20 : 16,
+                            strokeWidth: 1.5,
+                            color: compact ? h.reads.theme.fgMuted : undefined,
+                          }),
+                        );
+                      return node.children(
+                        opt.meta === undefined
+                          ? chevron
+                          : h.view
+                              .style(styles.end.view)
+                              .children(
+                                h.text
+                                  .style({ ...styles.meta.text, fontVariant: ['tabular-nums'] })
+                                  .children(opt.meta),
+                                chevron,
+                              ),
+                      );
+                    }),
                 content: () =>
                   panel(
                     h.view

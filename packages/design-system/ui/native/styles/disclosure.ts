@@ -39,6 +39,20 @@ export const disclosure = (t: NativePalette) =>
     chevron: { view: {}, text: {} },
     rotated: { view: {}, text: {} },
     chevronMuted: { view: {}, text: { color: t.fgMuted } },
+    end: {
+      view: { flexDirection: 'row', alignItems: 'center', gap: nativeMetrics.spacing * 3 },
+      text: {},
+    },
+    meta: {
+      view: {},
+      text: {
+        color: t.fgMuted,
+        fontFamily: nativeMetrics.fontFamily,
+        fontWeight: '400',
+        fontSize: nativeMetrics.textCaption,
+        lineHeight: nativeMetrics.captionLineHeight,
+      },
+    },
     itemBordered: {
       view: {
         borderWidth: 1,
