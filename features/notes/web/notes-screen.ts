@@ -12,7 +12,7 @@ import { Alert } from '@repo/design-system/ui/web/alert';
 import { Badge } from '@repo/design-system/ui/web/badge';
 import { Button } from '@repo/design-system/ui/web/button';
 import { Card } from '@repo/design-system/ui/web/card';
-import { Empty } from '@repo/design-system/ui/web/empty';
+import { EmptyState } from '@repo/design-system/ui/web/empty-state';
 import { List, ListItem } from '@repo/design-system/ui/web/list';
 import { Screen } from '@repo/design-system/ui/web/screen';
 import { TextField } from '@repo/design-system/ui/web/text-field';
@@ -92,7 +92,7 @@ export const NotesScreen = Html.component(notesDefinition)
                               ),
                             ),
                         })
-                      : Empty(h, {
+                      : EmptyState(h, {
                           title: 'Start writing',
                           description: 'No notes yet. Type a title above, then press Add.',
                         }),
