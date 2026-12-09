@@ -30,11 +30,13 @@ export const ganttMessage = UiSchema.TaggedEnum({
   Toggled: { id: Schema.String },
   Selected: { id: Schema.String },
   Retried: {},
+  EmptyActionPressed: {},
 });
 const events = UiSchema.TaggedEnum({
   ScaleChanged: { scale: ScaleSchema },
   TaskSelected: { id: Schema.String },
   RetryPressed: {},
+  EmptyActionPressed: {},
 });
 export const ganttSpec = {
   name: 'DesignSystemGanttChart',
@@ -50,6 +52,8 @@ export const ganttSpec = {
     status: Schema.Literals(['ready', 'loading', 'error']),
     errorMessage: Schema.String,
     canRetry: Schema.Boolean,
+    /** The empty plan's button label, or '' for none. */
+    emptyActionLabel: Schema.String,
     labels: Schema.Struct({
       views: Schema.String,
       day: Schema.String,
@@ -72,6 +76,8 @@ export const ganttSpec = {
       retry: Schema.String,
       error: Schema.String,
       loading: Schema.String,
+      empty: Schema.String,
+      emptyDescription: Schema.String,
     }),
   }),
   model: Schema.Struct({
@@ -128,6 +134,9 @@ export const ganttBehavior = {
       case 'Retried': {
         return $.emit(events.RetryPressed());
       }
+      case 'EmptyActionPressed': {
+        return $.emit(events.EmptyActionPressed());
+      }
       case 'Selected': {
         return m.id === model.selected
           ? $.evolve({ selected: '' })
@@ -160,12 +169,14 @@ export function ganttBindings<M>(o: GanttChartOptions<M>) {
       status: o.status ?? 'ready',
       errorMessage: o.errorMessage ?? '',
       canRetry: o.onRetry !== undefined,
+      emptyActionLabel: o.emptyAction?.label ?? '',
       labels: { ...ganttChartLabels, ...o.labels },
     },
     onEmit: {
       ScaleChanged: ({ scale }: { scale: GanttScale }) => o.onScaleChange?.(scale),
       TaskSelected: ({ id }: { id: string }) => o.onTaskSelect?.(id),
       RetryPressed: () => o.onRetry?.(),
+      EmptyActionPressed: () => o.emptyAction?.onPress(),
     },
   };
 }

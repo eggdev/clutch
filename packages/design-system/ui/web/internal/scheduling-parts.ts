@@ -1,4 +1,5 @@
 import type { SchedulingColor } from '@repo/design-system/ui/event-calendar-options';
+import { fillLabel } from '@repo/design-system/ui/labels';
 import { scheduling as s } from '@repo/design-system/ui/styles/scheduling';
 import { Button } from '@repo/design-system/ui/web/button';
 import { Icon } from '@repo/design-system/ui/web/icon';
@@ -90,7 +91,7 @@ export function detail<M>(
     .class(cls(s.detail))
     .attrs({
       role: 'status',
-      'aria-label': options.words.details.replace('{title}', options.title),
+      'aria-label': fillLabel(options.words.details, { title: options.title }),
     })
     .children(
       h.div.class(cls(s.detailHead)).children(

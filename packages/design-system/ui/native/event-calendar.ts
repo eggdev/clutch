@@ -39,14 +39,16 @@ const Control = Native.component({ ...eventCalendarSpec, reads: nativeThemeReads
             active: view === scene.view,
             press: message.ViewChosen({ view }),
           })),
-          extra: [
-            Button(h, {
-              variant: 'primary',
-              size: 'sm',
-              label: scene.labels.newEvent,
-              onPress: message.Created(),
-            }),
-          ],
+          extra: h.props.canCreate
+            ? [
+                Button(h, {
+                  variant: 'primary',
+                  size: 'sm',
+                  label: scene.labels.newEvent,
+                  onPress: message.Created(),
+                }),
+              ]
+            : [],
         }),
         h.props.status === 'error'
           ? dataError(h, {

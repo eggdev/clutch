@@ -1,5 +1,6 @@
 import { Pressable } from '@effect/ui-native/kit';
 import type { SchedulingColor } from '@repo/design-system/ui/event-calendar-options';
+import { fillLabel } from '@repo/design-system/ui/labels';
 import { Button } from '@repo/design-system/ui/native/button';
 import { Icon } from '@repo/design-system/ui/native/icon';
 import { IconButton } from '@repo/design-system/ui/native/icon-button';
@@ -110,7 +111,7 @@ export function detail<M>(
   const st = scheduling(h.reads.theme);
   return h.view
     .style(st.detail.view)
-    .prop('accessibilityLabel', options.words.details.replace('{title}', options.title))
+    .prop('accessibilityLabel', fillLabel(options.words.details, { title: options.title }))
     .children(
       h.view.style(st.detailHead.view).children(
         dot(h, options.color),

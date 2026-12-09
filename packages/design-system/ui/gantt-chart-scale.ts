@@ -1,4 +1,5 @@
 import type { GanttChartLabels, GanttScale } from '@repo/design-system/ui/gantt-chart-options';
+import { fillLabel } from '@repo/design-system/ui/labels';
 import {
   atMinutes,
   dayStart,
@@ -22,7 +23,7 @@ export const ganttScales = [
 const quarterOf = (ms: number) => Math.floor(new Date(ms).getMonth() / 3) + 1;
 /** "Q3 2026", in the caller's words. */
 const quarterName = (labels: GanttChartLabels, t: CalendarText, ms: number) =>
-  labels.quarterName.replace('{quarter}', String(quarterOf(ms))).replace('{year}', t.year(ms));
+  fillLabel(labels.quarterName, { quarter: quarterOf(ms), year: t.year(ms) });
 
 export type Span = { readonly start: number; readonly end: number; readonly label: string };
 const run = (

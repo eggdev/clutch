@@ -4,6 +4,7 @@ import {
   ganttMessage as message,
 } from '@repo/design-system/ui/gantt-chart-state';
 import type { GanttRow, GanttScene } from '@repo/design-system/ui/gantt-chart-state';
+import { fillLabel } from '@repo/design-system/ui/labels';
 import { Icon } from '@repo/design-system/ui/native/icon';
 import { fills, press, textStyle } from '@repo/design-system/ui/native/internal/scheduling-parts';
 import { scheduling } from '@repo/design-system/ui/native/styles/scheduling';
@@ -29,7 +30,7 @@ function treeRow(h: H, row: GanttRow, labels: GanttScene['labels']) {
         ? press(
             h,
             message.Toggled({ id: row.id }),
-            (row.collapsed ? labels.expand : labels.collapse).replace('{title}', row.title),
+            fillLabel(row.collapsed ? labels.expand : labels.collapse, { title: row.title }),
           )
             .prop('accessibilityState', { expanded: !row.collapsed })
             .style(st.toggle.view)

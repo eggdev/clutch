@@ -5,6 +5,7 @@ import {
   startOfMonth,
   startOfWeek,
 } from '@repo/design-system/ui/calendar-dates';
+import { formatSpan, knownLocale } from '@repo/design-system/ui/date-picker-state';
 
 // The scheduling views' day arithmetic and their date words, shared by the
 // event calendar and the gantt chart.
@@ -25,8 +26,7 @@ export const atMinutes = (day: number, minutes: number) => {
   return d.getTime();
 };
 
-/** The calendar's date and time words in `locale`, such as `"de-DE"`; left out, the runtime's. */
-export function textFor(locale: string | undefined) {
+function buildText(locale: string | undefined) {
   const fmt = (options: Intl.DateTimeFormatOptions) => {
     const f = new Intl.DateTimeFormat(locale, options);
     return (ms: number) => f.format(ms);
@@ -54,7 +54,22 @@ export function textFor(locale: string | undefined) {
     /** `9 AM`. */
     hour: fmt({ hour: 'numeric' }),
     /** `Dec 1 – 7, 2026`, as short as the two days allow. */
-    range: (from: number, to: number) => range.formatRange(from, to),
+    range: (from: number, to: number) => formatSpan(range, from, to),
   };
 }
-export type CalendarText = ReturnType<typeof textFor>;
+const texts = new Map<string, CalendarText>();
+
+/** The calendar's date and time words in `locale`, such as `"de-DE"`; left out, the runtime's. Built once per locale. */
+export function textFor(locale: string | undefined) {
+  const tag = locale === undefined ? undefined : knownLocale(locale);
+  const key = tag ?? '';
+  const known = texts.get(key);
+  if (known !== undefined) {
+    return known;
+  }
+  const text = buildText(tag);
+  texts.set(key, text);
+  return text;
+}
+
+export type CalendarText = ReturnType<typeof buildText>;

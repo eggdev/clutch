@@ -92,6 +92,8 @@ export const eventCalendarSpec = {
     status: Schema.Literals(['ready', 'loading', 'error']),
     errorMessage: Schema.String,
     canRetry: Schema.Boolean,
+    /** The caller hears a new event, so the Add event button draws. */
+    canCreate: Schema.Boolean,
     labels: Schema.Struct({
       views: Schema.String,
       month: Schema.String,
@@ -163,7 +165,8 @@ export const eventCalendarBehavior = {
         const hour = Math.min(Math.max(9, props.dayStartHour), Math.max(0, props.dayEndHour - 1));
         const start = atMinutes(model.anchor, hour * 60);
         const made = {
-          id: `new-${start}`,
+          // The count of events the caller holds keeps each press's id unique once it keeps the last.
+          id: `new-${start}-${props.events.length}`,
           title: props.labels.newEventTitle,
           start,
           end: start + 3_600_000,
@@ -202,6 +205,7 @@ export function eventCalendarBindings<M>(o: EventCalendarOptions<M>) {
       status: o.status ?? 'ready',
       errorMessage: o.errorMessage ?? '',
       canRetry: o.onRetry !== undefined,
+      canCreate: o.onEventCreate !== undefined,
       labels: { ...eventCalendarLabels, ...o.labels },
     },
     onEmit: {

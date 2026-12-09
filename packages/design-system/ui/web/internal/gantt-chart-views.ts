@@ -4,6 +4,7 @@ import {
   ganttMessage as message,
 } from '@repo/design-system/ui/gantt-chart-state';
 import type { GanttRow, GanttScene } from '@repo/design-system/ui/gantt-chart-state';
+import { fillLabel } from '@repo/design-system/ui/labels';
 import { scheduling as s } from '@repo/design-system/ui/styles/scheduling';
 import { Icon } from '@repo/design-system/ui/web/icon';
 import { cls, fill, flag } from '@repo/design-system/ui/web/internal/scheduling-parts';
@@ -28,7 +29,7 @@ function treeRow(h: H, row: GanttRow, labels: GanttScene['labels']) {
             .attr('aria-expanded', flag(!row.collapsed))
             .attr(
               'aria-label',
-              (row.collapsed ? labels.expand : labels.collapse).replace('{title}', row.title),
+              fillLabel(row.collapsed ? labels.expand : labels.collapse, { title: row.title }),
             )
             .class(cls(s.toggle, w.control))
             .on('click', message.Toggled({ id: row.id }))

@@ -42,6 +42,9 @@ export type GanttChartLabels = {
   readonly retry: string;
   readonly error: string;
   readonly loading: string;
+  /** The title and the next step when the plan has no tasks. */
+  readonly empty: string;
+  readonly emptyDescription: string;
 };
 
 export const ganttChartLabels: GanttChartLabels = {
@@ -66,6 +69,8 @@ export const ganttChartLabels: GanttChartLabels = {
   retry: 'Retry',
   error: 'The plan could not load. Check your connection.',
   loading: 'Loading the plan',
+  empty: 'No tasks yet',
+  emptyDescription: 'Tasks you add appear here on the timeline.',
 };
 
 export type GanttChartOptions<M> = {
@@ -90,4 +95,8 @@ export type GanttChartOptions<M> = {
   readonly onTaskSelect?: ((id: string) => M | undefined) | undefined;
   /** The scale changed, by the scale buttons or the zoom buttons. */
   readonly onScaleChange?: ((scale: GanttScale) => M | undefined) | undefined;
+  /** The empty plan's button, such as Add a task. Left out, the empty plan draws no button. */
+  readonly emptyAction?:
+    | { readonly label: string; readonly onPress: () => M | undefined }
+    | undefined;
 };

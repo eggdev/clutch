@@ -56,7 +56,7 @@ export const eventCalendarLabels: EventCalendarLabels = {
   next: 'Next',
   close: 'Close',
   details: 'Details of {title}',
-  newEvent: 'New event',
+  newEvent: 'Add event',
   newEventTitle: 'New event',
   allDay: 'All day',
   noEvents: 'No events',

@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test';
 
+import { GanttChart } from '@repo/design-system/ui/web/gantt-chart';
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -81,7 +82,7 @@ test('web event calendar inspects an event, opens a day and creates an event', (
       yield* play.click(button('Close'));
       expect(play.root.all(HtmlLocator.role('status'))).toHaveLength(0);
 
-      yield* play.click(button('New event'));
+      yield* play.click(button('Add event'));
       expect(play.root.text()).toContain('New event');
       expect(play.root.get(button(/^New event, 9:00 AM - 10:00 AM/u)).attrs?.['aria-pressed']).toBe(
         'true',
@@ -89,6 +90,9 @@ test('web event calendar inspects an event, opens a day and creates an event', (
       expect(
         play.root.get(HtmlLocator.role('status', { name: 'Details of New event' })),
       ).toBeDefined();
+      // A second press proposes a second event with its own id, so both rows draw.
+      yield* play.click(button('Add event'));
+      expect(play.root.all(button(/^New event, 9:00 AM - 10:00 AM/u))).toHaveLength(2);
 
       yield* play.click(button('Month'));
       yield* play.click(firstDay);
@@ -143,5 +147,32 @@ test('web gantt chart selects a task and folds a group', () =>
       expect(play.root.all(button(/^Back end, /u))).toHaveLength(0);
       yield* play.click(button('Expand Build'));
       expect(play.root.get(button('Front end'))).toBeDefined();
+    }),
+  ));
+
+const EmptyPlan = Html.component({
+  name: 'GalleryGanttEmptyTest',
+  model: Schema.Null,
+  message: UiSchema.TaggedEnum({}),
+}).make({
+  init: () => null,
+  update: {},
+  view: (h) =>
+    GanttChart(h, {
+      key: 'empty-plan',
+      today: 0,
+      tasks: [],
+      label: 'Project plan',
+      emptyAction: { label: 'Add a task', onPress: () => {} },
+    }),
+});
+
+test('web gantt chart says why it is empty and offers the next step', () =>
+  run(
+    Effect.gen(function* () {
+      const play = yield* HtmlPlay.make(EmptyPlan, {});
+      expect(play.root.text()).toContain('No tasks yet');
+      expect(play.root.text()).toContain('Tasks you add appear here on the timeline.');
+      expect(play.root.all(button('Add a task'))).toHaveLength(1);
     }),
   ));
