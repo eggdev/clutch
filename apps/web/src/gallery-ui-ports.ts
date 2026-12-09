@@ -37,6 +37,7 @@ import { galleryKanban } from '@/src/gallery-kanban';
 import { galleryMenus } from '@/src/gallery-menus';
 import { galleryMicroCraft } from '@/src/gallery-micro-craft';
 import { galleryNavigation } from '@/src/gallery-navigation';
+import { galleryPipelineBoard } from '@/src/gallery-pipeline-board';
 import { galleryPopovers } from '@/src/gallery-popovers';
 import { galleryRecordsComparison } from '@/src/gallery-records-comparison';
 import { galleryResizable } from '@/src/gallery-resizable';
@@ -115,6 +116,7 @@ export function galleryUiPorts<M>(h: Html.H<M>) {
     ...galleryMicroCraft(h),
     ...galleryAdvancedPickers(h),
     ...galleryWorkspaceViews(h),
+    ...galleryPipelineBoard(h),
     ...galleryScheduling(h),
     ...galleryStudioKit(h),
     ...galleryBlockPorts(h),

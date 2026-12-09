@@ -4438,9 +4438,6 @@
     "packages/design-system/ui/web/pie-chart.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/pie-chart.meta.ts": 1 }
     },
-    "packages/design-system/ui/web/pipeline-board.ts": {
-      "design-system/missing-meta": { "packages/design-system/ui/pipeline-board.meta.ts": 1 }
-    },
     "packages/design-system/ui/web/popover.ts": {
       "design-system/missing-meta": { "packages/design-system/ui/popover.meta.ts": 1 }
     },
