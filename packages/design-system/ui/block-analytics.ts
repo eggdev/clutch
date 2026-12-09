@@ -93,6 +93,10 @@ export const withLabels = <L extends object>(
   ...set,
 });
 
+/** A label template with its `{name}` slots filled: `fill('{noun} passed', { noun: 'Forms' })`. */
+export const fill = (template: string, values: Readonly<Record<string, string>>) =>
+  template.replaceAll(/\{(\w+)\}/gu, (whole, name: string) => values[name] ?? whole);
+
 /** The categorical slot of the nth series: data-1 for the first, wrapping after nine. */
 const slots: ReadonlyArray<DataSlot> = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 export const slotAt = (index: number): DataSlot => slots[((index % 9) + 9) % 9] ?? 1;

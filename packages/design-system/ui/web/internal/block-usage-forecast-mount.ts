@@ -1,4 +1,4 @@
-import { FORECAST_DAYS, clamp } from '@repo/design-system/ui/block-usage-forecast-data';
+import { clamp } from '@repo/design-system/ui/block-usage-forecast-data';
 import { BlockUsageForecastMessage as Message } from '@repo/design-system/ui/block-usage-forecast-state';
 import { Effect, Queue, Schema, Stream } from 'effect';
 import { Mount } from 'effect/ui';
@@ -86,8 +86,8 @@ export const budgetHandleDrag = Mount.makeStream(
 /** Pointer tracking over the forecast plot surface to inspect any day. */
 export const forecastPlotTrack = Mount.makeStream(
   'BlockUsageForecastPlotTrack',
-  { args: { enabled: Schema.Boolean } },
-  (node: unknown, _first, changes) =>
+  { args: { days: Schema.Number } },
+  (node: unknown, first, changes) =>
     Stream.callback<typeof Message.Type>((queue) =>
       Effect.gen(function* () {
         if (!(node instanceof HTMLElement)) {
@@ -96,6 +96,7 @@ export const forecastPlotTrack = Mount.makeStream(
         const abort = new AbortController();
         const listen = { signal: abort.signal };
         let last = -1;
+        let { days } = first;
 
         const onMove = (event: PointerEvent) => {
           const target =
@@ -108,11 +109,7 @@ export const forecastPlotTrack = Mount.makeStream(
             return;
           }
           const x = clamp(event.clientX - box.left, 0, box.width);
-          const index = clamp(
-            Math.round((x / box.width) * (FORECAST_DAYS - 1)),
-            0,
-            FORECAST_DAYS - 1,
-          );
+          const index = clamp(Math.round((x / box.width) * (days - 1)), 0, days - 1);
           if (index !== last) {
             last = index;
             Queue.offerUnsafe(queue, Message.HoveredDay({ index }));
@@ -130,7 +127,11 @@ export const forecastPlotTrack = Mount.makeStream(
         node.addEventListener('pointerleave', onLeave, listen);
 
         yield* Effect.addFinalizer(() => Effect.sync(() => abort.abort()));
-        yield* Stream.runDrain(changes);
+        yield* Stream.runForEach(changes, (next) =>
+          Effect.sync(() => {
+            ({ days } = next);
+          }),
+        );
       }),
     ),
 );

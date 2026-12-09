@@ -751,7 +751,7 @@
     "@repo/design-system/ui/native/block-usage-forecast": {
       "module": "packages/design-system/ui/block-usage-forecast",
       "host": "native",
-      "components": { "BlockUsageForecast": [] }
+      "components": { "BlockUsageForecast": [{ "prop": "pendingBudget", "values": [] }] }
     },
     "@repo/design-system/ui/native/block-usage-pricing": {
       "module": "packages/design-system/ui/block-usage-pricing",
@@ -3170,7 +3170,7 @@
     "@repo/design-system/ui/web/block-usage-forecast": {
       "module": "packages/design-system/ui/block-usage-forecast",
       "host": "web",
-      "components": { "BlockUsageForecast": [] }
+      "components": { "BlockUsageForecast": [{ "prop": "pendingBudget", "values": [] }] }
     },
     "@repo/design-system/ui/web/block-usage-pricing": {
       "module": "packages/design-system/ui/block-usage-pricing",
@@ -4836,6 +4836,9 @@
     ],
     "packages/design-system/ui/block-range-picker": [
       { "component": "BlockRangePicker", "instead": [] }
+    ],
+    "packages/design-system/ui/block-usage-forecast": [
+      { "component": "BlockUsageForecast", "instead": [] }
     ],
     "packages/design-system/ui/button": [
       {
