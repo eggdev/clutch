@@ -51,6 +51,12 @@ test('web market terminal switches symbol, toggles range, validates and places o
       yield* TestHost.settle;
       expect(play.root.text()).toContain('Buy 5 MDBK');
       expect(play.root.text()).toContain('Buy order for 5 MDBK filled.');
+
+      // A second order reads as sent, not as the last one's fill, until the exchange answers.
+      yield* play.type(HtmlLocator.role('textbox', { name: 'Shares' }), '5');
+      yield* play.click(button('Place buy order'));
+      expect(play.root.text()).toContain('Buy order for 5 MDBK sent.');
+      expect(play.root.text()).not.toContain('Buy order for 5 MDBK filled.');
     }),
   ));
 

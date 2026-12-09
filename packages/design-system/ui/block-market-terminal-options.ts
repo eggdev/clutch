@@ -131,7 +131,7 @@ export type BlockMarketTerminalOptions<M> = BlockStatusOptions<M> & {
   readonly maxShares?: number | undefined;
   /** An order is on its way: the ticket waits. */
   readonly pendingOrder?: boolean | undefined;
-  /** What the caller announces, such as an order that filled. */
+  /** What the caller announces, such as an order that filled. It wins over the ticket's own line, so clear it when a new order is placed. */
   readonly notice?: string | undefined;
   readonly onSymbolChange?: ((symbol: string) => M | undefined) | undefined;
   readonly onLiveChange?: ((live: boolean) => M | undefined) | undefined;

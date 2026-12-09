@@ -145,8 +145,10 @@ export const marketSimulator = (name: string) => ({
       MarketIntent.match(m, {
         Ticked: () => ticked($.model),
         LiveChanged: ({ live }) => ({ ...$.model, live }),
+        // A new order clears the last answer, so the block's own "sent" line shows until this one fills.
         OrderPlaced: ({ _tag, ...request }) => ({
           ...$.model,
+          notice: '',
           waiting: [...$.model.waiting, { id: $.model.nextId, request }],
           nextId: $.model.nextId + 1,
         }),
