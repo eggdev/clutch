@@ -4,6 +4,8 @@ import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
 import { Html } from 'effect/ui/html';
 
+import { galleryStates } from '@/src/gallery-states';
+
 /** Gallery sample: companies a sales team tracks. */
 const sampleRecords = [
   {
@@ -77,7 +79,22 @@ const RecordsDemo = Html.component({
 });
 
 export const galleryRecordsComparison = <M>(h: Html.H<M>) => ({
-  'records-table': () => RecordsDemo(h, { key: 'gallery-records-table' }),
+  'records-table': () =>
+    galleryStates(h, RecordsDemo(h, { key: 'gallery-records-table' }), [
+      {
+        label: 'Loading',
+        view: RecordsTable(h, { label: 'Companies', records: [], status: 'loading' }),
+      },
+      {
+        label: 'Error',
+        view: RecordsTable(h, {
+          label: 'Companies',
+          records: [],
+          status: 'error',
+          labels: { error: 'Could not load companies. Check your connection.' },
+        }),
+      },
+    ]),
   'comparison-table': () =>
     ComparisonTable(h, {
       label: 'Plan features',

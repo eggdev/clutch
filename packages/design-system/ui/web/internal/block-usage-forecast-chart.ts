@@ -1,22 +1,7 @@
-import {
-  FORECAST_BLUE,
-  FORECAST_DAYS,
-  FORECAST_TODAY_DAY,
-  buildForecastGeometry,
-  clamp,
-  fmtInt,
-  fmtK,
-  fmtMonthDay,
-  fmtPct,
-  fmtWeekdayMonthDay,
-  forecastDayDate,
-} from '@repo/design-system/ui/block-usage-forecast-data';
-import type {
-  Crossing,
-  ForecastRow,
-  UsageDef,
-} from '@repo/design-system/ui/block-usage-forecast-data';
+import { buildForecastGeometry, clamp } from '@repo/design-system/ui/block-usage-forecast-data';
+import type { ForecastRow, UsageDef } from '@repo/design-system/ui/block-usage-forecast-data';
 import { BlockUsageForecastMessage as Message } from '@repo/design-system/ui/block-usage-forecast-state';
+import type { UsageText, UsageView } from '@repo/design-system/ui/block-usage-forecast-state';
 import { Icon } from '@repo/design-system/ui/web/icon';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import {
@@ -74,39 +59,30 @@ function handleBudgetKey(
 
 function handlePlotKey(
   activeIndex: number,
+  days: number,
   key: string,
   shift: boolean,
 ): typeof Message.Type | undefined {
-  const at = activeIndex >= 0 ? activeIndex : FORECAST_DAYS - 1;
+  const at = activeIndex >= 0 ? activeIndex : days - 1;
   const step = shift ? 4 : 1;
   if (key === 'ArrowLeft' || key === 'ArrowDown') {
-    return Message.FocusedDay({ index: clamp(at - step, 0, FORECAST_DAYS - 1) });
+    return Message.FocusedDay({ index: clamp(at - step, 0, days - 1) });
   }
   if (key === 'ArrowRight' || key === 'ArrowUp') {
-    return Message.FocusedDay({ index: clamp(at + step, 0, FORECAST_DAYS - 1) });
+    return Message.FocusedDay({ index: clamp(at + step, 0, days - 1) });
   }
   if (key === 'Home') {
     return Message.FocusedDay({ index: 0 });
   }
   if (key === 'End') {
-    return Message.FocusedDay({ index: FORECAST_DAYS - 1 });
+    return Message.FocusedDay({ index: days - 1 });
   }
   return undefined;
 }
 
-export type ForecastChartArgs = {
-  readonly usage: UsageDef;
-  readonly rows: ReadonlyArray<ForecastRow>;
-  readonly budget: number;
-  readonly crossing: Crossing | null;
-  readonly ticks: ReadonlyArray<number>;
-  readonly activeIndex: number;
-  readonly activeRow: ForecastRow | undefined;
-  readonly handleText: string;
-};
-
 function renderForecastTooltip(
   h: Html.H<typeof Message.Type>,
+  t: UsageText,
   usage: UsageDef,
   budget: number,
   activeRow: ForecastRow,
@@ -121,7 +97,9 @@ function renderForecastTooltip(
     .children(
       h.p
         .class(css(web.tipTitle))
-        .children(`${fmtWeekdayMonthDay(activeRow.date)}${activeRow.forecast ? ', forecast' : ''}`),
+        .children(
+          `${t.longDay(activeRow.date)}${activeRow.forecast ? `, ${t.labels.forecastDay}` : ''}`,
+        ),
       h.div
         .class(css(web.tipRows))
         .children(
@@ -131,56 +109,61 @@ function renderForecastTooltip(
               h.span
                 .class(css(web.tipLabel))
                 .children(
-                  h.span
-                    .class(css(web.tipSwatch, activeRow.forecast && web.tipSwatchDashed))
-                    .style({ borderColor: FORECAST_BLUE }),
-                  activeRow.forecast ? 'Forecast' : 'Used so far',
+                  h.span.class(css(web.tipSwatch, activeRow.forecast && web.tipSwatchDashed)),
+                  activeRow.forecast ? t.labels.forecast : t.labels.usedSoFar,
                 ),
-              h.span.class(css(web.tipVal)).children(`${fmtInt(activeRow.y)} ${usage.unit}`),
+              h.span.class(css(web.tipVal)).children(`${t.int(activeRow.y)} ${usage.unit}`),
             ),
           activeRow.forecast
             ? h.div
                 .class(css(web.tipRow))
                 .children(
-                  h.span.class(css(web.tipLabel)).children('Range'),
+                  h.span.class(css(web.tipLabel)).children(t.labels.range),
                   h.span
                     .class(css(web.tipVal))
-                    .children(`${fmtInt(activeRow.low)} to ${fmtInt(activeRow.high)}`),
+                    .children(`${t.int(activeRow.low)} ${t.labels.to} ${t.int(activeRow.high)}`),
                 )
             : undefined,
           h.div
             .class(css(web.tipRow))
             .children(
-              h.span.class(css(web.tipLabel)).children('Share of budget'),
-              h.span.class(css(web.tipVal)).children(fmtPct((activeRow.y / budget) * 100)),
+              h.span.class(css(web.tipLabel)).children(t.labels.shareOfBudget),
+              h.span
+                .class(css(web.tipVal))
+                .children(t.pct(budget === 0 ? 0 : (activeRow.y / budget) * 100)),
             ),
         ),
       h.p
         .class(css(web.tipFooter))
         .children(
           activeGap >= 0
-            ? `${fmtInt(activeGap)} ${usage.unit} under the budget`
-            : `${fmtInt(-activeGap)} ${usage.unit} over the budget`,
+            ? `${t.int(activeGap)} ${usage.unit} ${t.labels.underBudget}`
+            : `${t.int(-activeGap)} ${usage.unit} ${t.labels.overBudget}`,
         ),
     );
 }
 
 /** Interactive SVG forecast chart, draggable budget slider handle and hover tooltip. */
-export function renderForecastChart(h: Html.H<typeof Message.Type>, args: ForecastChartArgs) {
-  const { usage, rows, budget, crossing, ticks, activeIndex, activeRow, handleText } = args;
-  const geom = buildForecastGeometry(rows, usage.top, budget, crossing, 100, 100);
-  const gradientId = `usage-forecast-fill-${usage.id}`;
-  const firstDate = rows[0]?.date ?? forecastDayDate(1);
-  const todayDate = rows[FORECAST_TODAY_DAY - 1]?.date ?? forecastDayDate(FORECAST_TODAY_DAY);
-  const lastDate = rows[FORECAST_DAYS - 1]?.date ?? forecastDayDate(FORECAST_DAYS);
-  const todayPct = ((FORECAST_TODAY_DAY - 1) / (FORECAST_DAYS - 1)) * 100;
+export function renderForecastChart(
+  h: Html.H<typeof Message.Type>,
+  v: UsageView,
+  pending: boolean,
+) {
+  const { t, usage, rows, today, budget, crossing, ticks, activeIndex, activeRow, handleText } = v;
+  const days = rows.length;
+  const geom = buildForecastGeometry(rows, usage.top, budget, crossing, today, 100, 100);
+  const gradientId = h.id(`usage-forecast-fill-${usage.id}`);
+  const firstDate = rows[0]?.date ?? v.lastDate;
+  const todayDate = rows[today - 1]?.date ?? v.lastDate;
+  const { lastDate } = v;
+  const todayPct = ((today - 1) / Math.max(1, days - 1)) * 100;
   const budgetTopPct = (1 - budget / usage.top) * 100;
   const activeX = activeIndex >= 0 ? geom.xAtIndex(activeIndex) : 0;
   const activeY = activeRow === undefined ? 0 : geom.yAtValue(activeRow.y);
   const chartAnnouncement =
     activeRow === undefined
       ? ''
-      : `${fmtWeekdayMonthDay(activeRow.date)}: ${fmtInt(activeRow.y)} ${usage.unit}${activeRow.forecast ? ', forecast' : ''}`;
+      : `${t.longDay(activeRow.date)}: ${t.int(activeRow.y)} ${usage.unit}${activeRow.forecast ? `, ${t.labels.forecastDay}` : ''}`;
 
   return h.div.class(css(web.chartShell)).children(
     h.div
@@ -192,7 +175,7 @@ export function renderForecastChart(h: Html.H<typeof Message.Type>, args: Foreca
             .key(`y-${tick}`)
             .class(css(web.yTick))
             .style({ top: `${(1 - tick / usage.top) * 100}%` })
-            .children(fmtK(tick)),
+            .children(t.short(tick)),
         ),
       ),
     h.div.class(css(web.plotCol)).children(
@@ -201,16 +184,16 @@ export function renderForecastChart(h: Html.H<typeof Message.Type>, args: Foreca
         .attrs({
           role: 'application',
           tabindex: '0',
-          'aria-label': `Usage by day, ${fmtMonthDay(firstDate)} to ${fmtMonthDay(lastDate)}. Arrow keys read each day.`,
+          'aria-label': `${t.labels.usageByDay}, ${t.monthDay(firstDate)} ${t.labels.to} ${t.monthDay(lastDate)}. ${t.labels.chartHelp}`,
         })
         .class(css(web.plot))
-        .onMount(forecastPlotTrack({ enabled: true }))
-        .on('focus', Message.FocusedDay({ index: FORECAST_DAYS - 1 }))
+        .onMount(forecastPlotTrack({ days }))
+        .on('focus', Message.FocusedDay({ index: days - 1 }))
         .on('blur', Message.BlurredChart())
         .on(
           'keydown',
           ({ key, shift }) =>
-            PLOT_KEYS.has(key) ? handlePlotKey(activeIndex, key, shift) : undefined,
+            PLOT_KEYS.has(key) ? handlePlotKey(activeIndex, days, key, shift) : undefined,
           { preventDefault: true },
         )
         .children(
@@ -228,12 +211,12 @@ export function renderForecastChart(h: Html.H<typeof Message.Type>, args: Foreca
                   .children(
                     h.stop.attrs({
                       offset: '0%',
-                      'stop-color': FORECAST_BLUE,
+                      'stop-color': 'var(--data-1-fill)',
                       'stop-opacity': '0.2',
                     }),
                     h.stop.attrs({
                       offset: '100%',
-                      'stop-color': FORECAST_BLUE,
+                      'stop-color': 'var(--data-1-fill)',
                       'stop-opacity': '0.1',
                     }),
                   ),
@@ -255,14 +238,14 @@ export function renderForecastChart(h: Html.H<typeof Message.Type>, args: Foreca
                 .attrs({ d: geom.pastFill, fill: `url(#${gradientId})`, stroke: 'none' }),
               h.path.key('band').attrs({
                 d: geom.bandPath,
-                fill: FORECAST_BLUE,
+                fill: 'var(--data-1-fill)',
                 'fill-opacity': '0.2',
                 stroke: 'none',
               }),
               h.path.key('past').attrs({
                 d: geom.pastLine,
                 fill: 'none',
-                stroke: FORECAST_BLUE,
+                stroke: 'var(--data-1-ink)',
                 'stroke-width': '1.75',
                 'stroke-linejoin': 'round',
                 'vector-effect': 'non-scaling-stroke',
@@ -270,7 +253,7 @@ export function renderForecastChart(h: Html.H<typeof Message.Type>, args: Foreca
               h.path.key('future').attrs({
                 d: geom.futureLine,
                 fill: 'none',
-                stroke: FORECAST_BLUE,
+                stroke: 'var(--data-1-ink)',
                 'stroke-width': '1.75',
                 'stroke-dasharray': '5 3',
                 'vector-effect': 'non-scaling-stroke',
@@ -326,19 +309,20 @@ export function renderForecastChart(h: Html.H<typeof Message.Type>, args: Foreca
             .attr('aria-hidden', 'true')
             .class(css(web.caption, web.captionToday))
             .style({ left: `${todayPct}%` })
-            .children('Today'),
+            .children(t.labels.today),
           h.span
             .key('caption-forecast')
             .attr('aria-hidden', 'true')
             .class(css(web.caption, web.captionForecast))
             .style({ left: `${todayPct}%` })
-            .children('Forecast'),
+            .children(t.labels.forecast),
           h.div
             .key('budget-handle')
             .attrs({
               role: 'slider',
               tabindex: '0',
-              'aria-label': 'Budget',
+              'aria-label': t.labels.budget,
+              'aria-busy': pending ? 'true' : undefined,
               'aria-orientation': 'vertical',
               'aria-valuemin': String(usage.step),
               'aria-valuemax': String(usage.top),
@@ -356,7 +340,11 @@ export function renderForecastChart(h: Html.H<typeof Message.Type>, args: Foreca
             )
             .children(
               Icon(h, { icon: GripVertical, size: 12 }),
-              h.span.key('label').children(`Budget ${fmtInt(budget)}`),
+              h.span
+                .key('label')
+                .children(
+                  `${t.labels.budget} ${t.int(budget)}${pending ? ` · ${t.labels.saving}` : ''}`,
+                ),
             ),
           activeRow === undefined
             ? undefined
@@ -364,10 +352,14 @@ export function renderForecastChart(h: Html.H<typeof Message.Type>, args: Foreca
                 .key('hover-dot')
                 .attr('aria-hidden', 'true')
                 .class(css(web.hoverDot))
-                .style({ left: `${activeX}%`, top: `${activeY}%`, backgroundColor: FORECAST_BLUE }),
+                .style({
+                  left: `${activeX}%`,
+                  top: `${activeY}%`,
+                  backgroundColor: 'var(--data-1-ink)',
+                }),
           activeRow === undefined
             ? undefined
-            : renderForecastTooltip(h, usage, budget, activeRow, activeX),
+            : renderForecastTooltip(h, t, usage, budget, activeRow, activeX),
           h.span
             .key('chart-sr')
             .attr('aria-live', 'polite')
@@ -378,13 +370,13 @@ export function renderForecastChart(h: Html.H<typeof Message.Type>, args: Foreca
         .attr('aria-hidden', 'true')
         .class(css(web.xAxis))
         .children(
-          h.span.key('x0').class(css(web.xLabelStart)).children(fmtMonthDay(firstDate)),
+          h.span.key('x0').class(css(web.xLabelStart)).children(t.monthDay(firstDate)),
           h.span
             .key('x1')
             .class(css(web.xLabelMid))
             .style({ left: `${todayPct}%` })
-            .children(fmtMonthDay(todayDate)),
-          h.span.key('x2').class(css(web.xLabelEnd)).children(fmtMonthDay(lastDate)),
+            .children(t.monthDay(todayDate)),
+          h.span.key('x2').class(css(web.xLabelEnd)).children(t.monthDay(lastDate)),
         ),
     ),
   );

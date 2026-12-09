@@ -1,4 +1,4 @@
-import { color, font, radius, space, weight } from '@repo/design-system/ui/tokens.stylex';
+import { color, font, radius, space, tracking, weight } from '@repo/design-system/ui/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
 
 const text12 = 'calc(var(--spacing) * 3)';
@@ -8,7 +8,7 @@ const text24 = 'calc(var(--spacing) * 6)';
 export const blockConnectedScatterWeb = stylex.create({
   body: {
     display: 'grid',
-    gridTemplateColumns: '1fr 288px',
+    gridTemplateColumns: '1fr calc(var(--spacing) * 72)',
   },
   chartCol: {
     minWidth: 0,
@@ -28,7 +28,7 @@ export const blockConnectedScatterWeb = stylex.create({
   yAxis: {
     position: 'relative',
     width: space[8],
-    height: '382px',
+    height: 'calc(var(--spacing) * 95.5)',
     flexShrink: 0,
     fontFamily: font.sans,
     fontSize: text12,
@@ -39,13 +39,13 @@ export const blockConnectedScatterWeb = stylex.create({
     position: 'absolute',
     right: space[3],
     transform: 'translateY(-50%)',
-    lineHeight: 1,
+    lineHeight: space[4],
   },
   plot: {
     position: 'relative',
     minWidth: 0,
     flex: '1 1 0%',
-    height: '382px',
+    height: 'calc(var(--spacing) * 95.5)',
   },
   gridLine: {
     position: 'absolute',
@@ -89,13 +89,13 @@ export const blockConnectedScatterWeb = stylex.create({
     borderRadius: radius.pill,
   },
   dotFuture: {
-    width: '6px',
-    height: '6px',
+    width: 'calc(var(--spacing) * 1.5)',
+    height: 'calc(var(--spacing) * 1.5)',
   },
   dotCurrent: {
     position: 'absolute',
-    width: '14px',
-    height: '14px',
+    width: 'calc(var(--spacing) * 3.5)',
+    height: 'calc(var(--spacing) * 3.5)',
     transform: 'translate(-50%, -50%)',
     borderRadius: radius.pill,
   },
@@ -103,13 +103,13 @@ export const blockConnectedScatterWeb = stylex.create({
     position: 'absolute',
     transform: 'translateX(-50%)',
     whiteSpace: 'nowrap',
-    borderRadius: '4px',
+    borderRadius: radius.control,
     paddingInline: space[1],
     fontFamily: font.sans,
     fontSize: text12,
     lineHeight: space[4],
     color: color.fgMuted,
-    backgroundColor: 'color-mix(in oklch, var(--bg) 80%, transparent)',
+    backgroundColor: color.bg,
   },
   xAxis: {
     position: 'relative',
@@ -148,7 +148,7 @@ export const blockConnectedScatterWeb = stylex.create({
     gap: space[4],
   },
   playBtn: {
-    width: '96px',
+    width: 'calc(var(--spacing) * 24)',
     flexShrink: 0,
   },
   scrubber: {
@@ -222,7 +222,13 @@ export const blockConnectedScatterWeb = stylex.create({
     fontSize: text24,
     lineHeight: space[8],
     fontWeight: weight.semibold,
-    letterSpacing: '-0.02em',
+    letterSpacing: tracking.tight,
     color: color.fg,
   },
+  /** The target zone's fill and label, and the in-target and out-of-target status. */
+  zoneFill: { backgroundColor: color.successTint },
+  good: { color: color.successFg },
+  bad: { color: color.warningFg },
+  goodDot: { backgroundColor: color.successFg },
+  badDot: { backgroundColor: color.warningFg },
 });

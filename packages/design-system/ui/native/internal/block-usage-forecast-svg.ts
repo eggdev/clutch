@@ -1,14 +1,10 @@
-import {
-  FORECAST_BLUE,
-  buildForecastGeometry,
-} from '@repo/design-system/ui/block-usage-forecast-data';
+import { buildForecastGeometry } from '@repo/design-system/ui/block-usage-forecast-data';
 import type {
   Crossing,
   ForecastRow,
   UsageDef,
 } from '@repo/design-system/ui/block-usage-forecast-data';
 import { dotPath } from '@repo/design-system/ui/chart-traces';
-import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
 import {
   chartDefs,
   chartGradient,
@@ -21,6 +17,7 @@ export type ForecastSvgOptions = {
   readonly rows: ReadonlyArray<ForecastRow>;
   readonly budget: number;
   readonly crossing: Crossing | null;
+  readonly today: number;
   readonly ticks: ReadonlyArray<number>;
   readonly activeIndex: number;
   readonly activeRow: ForecastRow | undefined;
@@ -29,6 +26,9 @@ export type ForecastSvgOptions = {
   readonly lineColor: string;
   readonly fgColor: string;
   readonly surfaceColor: string;
+  /** The series' fill and line: `data1Fill` and `data1Ink` of the theme. */
+  readonly fill: string;
+  readonly ink: string;
 };
 
 /** Fabric SVG surface for the usage forecast plot, with explicit `vb*` and `bb*` props. */
@@ -38,6 +38,7 @@ export function forecastSurfaceSvg(options: ForecastSvgOptions) {
     rows,
     budget,
     crossing,
+    today,
     ticks,
     activeIndex,
     activeRow,
@@ -46,9 +47,10 @@ export function forecastSurfaceSvg(options: ForecastSvgOptions) {
     lineColor,
     fgColor,
     surfaceColor,
+    fill,
+    ink,
   } = options;
-  const blue = nativeColor(FORECAST_BLUE);
-  const geom = buildForecastGeometry(rows, usage.top, budget, crossing, width, height);
+  const geom = buildForecastGeometry(rows, usage.top, budget, crossing, today, width, height);
   const gradientName = `forecastFill_${usage.id}`;
 
   return chartSurface
@@ -60,8 +62,8 @@ export function forecastSurfaceSvg(options: ForecastSvgOptions) {
     .children(
       chartDefs.children(
         chartGradient(gradientName, false, [
-          [0, blue, 0.22],
-          [1, blue, 0.08],
+          [0, fill, 0.22],
+          [1, fill, 0.08],
         ]),
       ),
       ticks.map((tick) => {
@@ -81,20 +83,20 @@ export function forecastSurfaceSvg(options: ForecastSvgOptions) {
       chartPath
         .key('band')
         .prop('d', geom.bandPath)
-        .prop('fill', blue)
+        .prop('fill', fill)
         .prop('fillOpacity', 0.2)
         .prop('stroke', 'none'),
       chartPath
         .key('past')
         .prop('d', geom.pastLine)
         .prop('fill', 'none')
-        .prop('stroke', blue)
+        .prop('stroke', ink)
         .prop('strokeWidth', 1.75),
       chartPath
         .key('future')
         .prop('d', geom.futureLine)
         .prop('fill', 'none')
-        .prop('stroke', blue)
+        .prop('stroke', ink)
         .prop('strokeWidth', 1.75)
         .prop('strokeDasharray', [5, 3]),
       chartPath
@@ -148,13 +150,13 @@ export function forecastSurfaceSvg(options: ForecastSvgOptions) {
                 x: geom.xAtIndex(activeIndex),
                 y: geom.yAtValue(activeRow.y),
                 r: 4.5,
-                fill: blue,
+                fill: ink,
                 stroke: surfaceColor,
                 kind: 'circle',
                 active: true,
               }),
             )
-            .prop('fill', blue)
+            .prop('fill', ink)
             .prop('stroke', surfaceColor)
             .prop('strokeWidth', 1.5),
     );

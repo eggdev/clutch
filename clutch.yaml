@@ -165,6 +165,14 @@ pr_size:
       max: 6500
       reason: Owner asked to merge every open PR at once, 2026-12-09; integration chunk 2 of 5 (CL-1984).
     - repository: eggdev/clutch
+      pr: 522
+      max: 8000
+      reason: Owner asked to merge every open PR at once, 2026-12-09; integration chunk 3 of 5 (CL-1985).
+    - repository: eggdev/clutch
+      pr: 526
+      max: 7500
+      reason: Owner asked to merge every open PR at once, 2026-12-09; integration chunk 4 of 5 (CL-1986).
+    - repository: eggdev/clutch
       pr: 425
       max: 4500
       reason: Owner commissioned the design-docs chooser, the proposal skill, the demo proposal and their checks as one PR (CL-599), 2026-12-08.

@@ -1,12 +1,14 @@
-export const KPI_BLUE = 'oklch(0.707 0.165 254.6)';
+import { rng } from '@repo/design-system/fixtures/random';
+import type { KpiMetric } from '@repo/design-system/ui/block-kpi-drilldown-options';
 
-export const KPI_RANGES = [
+/** Sample clinic activity for BlockKpiDrilldown, for the gallery, the tests and the journeys. */
+export const kpiRanges = [
   { value: '7', label: '7 days', days: 7 },
   { value: '30', label: '30 days', days: 30 },
   { value: '90', label: '90 days', days: 90 },
 ] as const;
 
-export type KpiMetric = {
+type SampleMetric = {
   readonly id: string;
   readonly label: string;
   readonly good: 'up' | 'down';
@@ -17,19 +19,7 @@ const KPI_TODAY = new Date(2026, 9, 31);
 const KPI_HISTORY = 180;
 const CLINIC_WEEK = [0.92, 1.01, 1.05, 1.07, 1.03, 0.98, 0.93] as const;
 
-export const kpiAddDays = (d: Date, n: number) =>
-  new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
-
-function rng(seed: number): () => number {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d_2b_79_f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4_294_967_296;
-  };
-}
+const kpiAddDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 
 function dailySeries(
   seed: number,
@@ -61,7 +51,7 @@ function fitWindows(
   return series.map((v, i) => (i >= n - window ? v * a : v * b));
 }
 
-export const KPIS: ReadonlyArray<KpiMetric> = [
+const KPIS: ReadonlyArray<SampleMetric> = [
   {
     id: 'bookings',
     label: 'Bookings',
@@ -98,10 +88,7 @@ const KPI_CLINICS = [
 
 const sum = (xs: ReadonlyArray<number>) => xs.reduce((a, b) => a + b, 0);
 
-export const kpiPctChange = (current: number, before: number) =>
-  before === 0 ? 0 : ((current - before) / Math.abs(before)) * 100;
-
-export function kpiWindowOf(k: KpiMetric, days: number) {
+function kpiWindowOf(k: SampleMetric, days: number) {
   const n = k.days.length;
   const current = k.days.slice(n - days);
   const before = k.days.slice(n - 2 * days, n - days);
@@ -113,11 +100,10 @@ export function kpiWindowOf(k: KpiMetric, days: number) {
     before,
     total,
     totalBefore,
-    pct: kpiPctChange(total, totalBefore),
   };
 }
 
-export function kpiSplitByClinic(k: KpiMetric, total: number, totalBefore: number) {
+function kpiSplitByClinic(k: SampleMetric, total: number, totalBefore: number) {
   const next = rng(k.id.length * 131 + 7);
   const drift = KPI_CLINICS.map(() => 0.9 + next() * 0.22);
   const beforeShares = KPI_CLINICS.map((c, i) => c.share / (drift[i] ?? 1));
@@ -127,36 +113,32 @@ export function kpiSplitByClinic(k: KpiMetric, total: number, totalBefore: numbe
   const was = beforeShares.map((s) => Math.round((s / norm) * totalBefore));
   was[was.length - 1] = totalBefore - sum(was.slice(0, -1));
   return KPI_CLINICS.map((c, i) => ({
+    id: c.name.toLowerCase().replaceAll(' ', '-'),
     name: c.name,
-    share: c.share,
     now: now[i] ?? 0,
     was: was[i] ?? 0,
   }));
 }
 
-export function kpiLinePath(values: ReadonlyArray<number>, lo: number, hi: number): string {
-  const span = Math.max(hi - lo, 1);
-  const last = Math.max(1, values.length - 1);
-  return values
-    .map((v, i) => {
-      const x = ((i / last) * 100).toFixed(2);
-      const y = (100 - ((v - lo) / span) * 100).toFixed(2);
-      return `${i === 0 ? 'M' : 'L'} ${x} ${y}`;
-    })
-    .join(' ');
-}
+const isoDay = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const monthDay = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' });
 
-export const kpiEndDate = KPI_TODAY;
-const intFmt = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
-const monthDayFmt = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' });
-const weekdayMonthDayFmt = new Intl.DateTimeFormat('en-US', {
-  weekday: 'long',
-  month: 'short',
-  day: 'numeric',
-});
+/** The four metrics over the last `days` days and the days before them, as a caller passes them. */
+export const kpiMetricsFor = (days: number): ReadonlyArray<KpiMetric> =>
+  KPIS.map((k) => {
+    const w = kpiWindowOf(k, days);
+    return {
+      id: k.id,
+      label: k.label,
+      good: k.good,
+      dates: w.dates.map(isoDay),
+      current: w.current,
+      before: w.before,
+      breakdown: kpiSplitByClinic(k, w.total, w.totalBefore),
+    };
+  });
 
-export const kpiFmtInt = (n: number) =>
-  `${n < 0 ? '−' : ''}${intFmt.format(Math.abs(Math.round(n)))}`;
-export const kpiFmtPct = (n: number) => `${n < 0 ? '−' : ''}${Math.abs(n).toFixed(1)}%`;
-export const kpiFmtMonthDay = (d: Date) => monthDayFmt.format(d);
-export const kpiFmtWeekdayMonthDay = (d: Date) => weekdayMonthDayFmt.format(d);
+/** `Oct 2 to Oct 31, five clinics`: the subtitle for the last `days` days. */
+export const kpiSubtitleFor = (days: number) =>
+  `${monthDay.format(kpiAddDays(KPI_TODAY, -(days - 1)))} to ${monthDay.format(KPI_TODAY)}, five clinics`;

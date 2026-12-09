@@ -1,27 +1,21 @@
-import {
-  DASHBOARD_CHANNELS,
-  DASHBOARD_CLINICS,
-  DASHBOARD_METRICS,
-  DASHBOARD_RANGES,
-  DASHBOARD_TODAY,
-  csvHref,
-  fmtInt,
-  fmtMonthDay,
-  fmtPct,
-  fmtWeekdayMonthDay,
-  formatMetricTotal,
-  windowOf,
-} from '@repo/design-system/ui/block-metrics-dashboard-data';
+import { withLabels } from '@repo/design-system/ui/block-analytics';
+import { csvHref } from '@repo/design-system/ui/block-metrics-dashboard-data';
+import { metricsDashboardLabels } from '@repo/design-system/ui/block-metrics-dashboard-options';
 import type { BlockMetricsDashboardOptions } from '@repo/design-system/ui/block-metrics-dashboard-options';
+import type { DashboardView } from '@repo/design-system/ui/block-metrics-dashboard-state';
 import {
   BlockMetricsDashboardMessage as Message,
+  blockMetricsDashboardEmit,
+  blockMetricsDashboardProps,
   blockMetricsDashboardSpec,
   blockMetricsDashboardState,
   blockMetricsDashboardView,
 } from '@repo/design-system/ui/block-metrics-dashboard-state';
+import { blockAnalytics as analytics } from '@repo/design-system/ui/styles/block-analytics';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
 import { BlockRangePicker } from '@repo/design-system/ui/web/block-range-picker';
 import { Icon } from '@repo/design-system/ui/web/icon';
+import { StatusBody } from '@repo/design-system/ui/web/internal/block-analytics';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import {
   renderDashboardSparkline,
@@ -40,46 +34,30 @@ const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undef
 const Control = Html.component(blockMetricsDashboardSpec).make({
   ...blockMetricsDashboardState,
   view: (h, model) => {
-    const {
-      range,
-      metric,
-      w,
-      bookings,
-      first,
-      peakDate,
-      domainLow,
-      domainHigh,
-      ticks,
-      money,
-      chartAt,
-      activeCurrent,
-      activeText,
-    } = blockMetricsDashboardView(model);
-
-    const deltaBadge = (pct: number, goodDir: 'up' | 'down') => {
+    const p = h.props;
+    const view = blockMetricsDashboardView(p, model);
+    const labels = view?.labels ?? withLabels(metricsDashboardLabels, p.labels);
+    const titleId = h.id('metrics-dashboard-title');
+    const deltaBadge = (v: DashboardView, pct: number, goodDir: 'up' | 'down') => {
       const up = pct >= 0;
       const isGood = goodDir === (up ? 'up' : 'down');
       return h.span
         .class(css(web.deltaRow, blockChromeWeb.tabular, isGood ? web.deltaGood : web.deltaBad))
         .children(
           Icon(h, { icon: up ? ArrowUp : ArrowDown, size: 12 }),
-          h.span.class(css(blockChromeWeb.srOnly)).children(up ? 'Up' : 'Down'),
-          fmtPct(Math.abs(pct), 1),
+          h.span.class(css(blockChromeWeb.srOnly)).children(up ? labels.up : labels.down),
+          v.pct(Math.abs(pct)),
         );
     };
 
-    const splitList = (
-      title: string,
-      items: ReadonlyArray<{ readonly name: string; readonly share: number }>,
-      total: number,
-    ) =>
+    const splitList = (v: DashboardView, split: (typeof p.splits)[number]) =>
       h.section
-        .key(title)
-        .attr('aria-label', title)
+        .key(split.id)
+        .attr('aria-label', split.title)
         .children(
-          h.h3.class(css(web.splitTitle)).children(title),
+          h.h3.class(css(web.splitTitle)).children(split.title),
           h.ul.class(css(web.splitList)).children(
-            items.map((item) =>
+            split.items.map((item) =>
               h.li
                 .key(item.name)
                 .class(css(web.splitRow))
@@ -88,77 +66,36 @@ const Control = Html.component(blockMetricsDashboardSpec).make({
                   h.span
                     .class(css(web.splitCount, blockChromeWeb.tabular))
                     .children(
-                      h.span.class(css(blockChromeWeb.srOnly)).children('Bookings: '),
-                      fmtInt(total * item.share),
+                      h.span.class(css(blockChromeWeb.srOnly)).children(`${split.countLabel}: `),
+                      v.int(item.value),
                     ),
                 ),
             ),
           ),
         );
 
-    return h.section
-      .attr('aria-labelledby', 'metrics-dashboard-title')
-      .class(css(blockChrome.card), h.props.className)
-      .children(
-        h.header.class(css(web.header)).children(
-          h.div
-            .class(css(blockChrome.headerLead))
-            .children(
-              h.h2
-                .attr('id', 'metrics-dashboard-title')
-                .class(css(blockChrome.title))
-                .children('Fernhill clinics'),
-              h.p
-                .class(css(blockChrome.subtitle))
-                .children(`${fmtMonthDay(first)} to ${fmtMonthDay(DASHBOARD_TODAY)}`),
-            ),
-          h.div.class(css(web.headerActions)).children(
-            BlockRangePicker(h, {
-              key: 'metrics-dashboard-range',
-              label: 'Range',
-              options: DASHBOARD_RANGES.map((r) => ({ value: r.value, label: r.label })),
-              value: model.range,
-              onChange: (r) => Message.PickedRange({ range: r }),
-            }),
-            h.a
-              .attrs({
-                href: csvHref(w),
-                download: `fernhill-${metric.id}.csv`,
-              })
-              .class(
-                css(
-                  blockChrome.button,
-                  blockChrome.h9,
-                  blockChrome.outline,
-                  blockChromeWeb.interactive,
-                  blockChromeWeb.hoverFill,
-                  web.downloadLink,
-                ),
-              )
-              .children(Icon(h, { icon: Download, size: 14 }), 'Download data'),
-          ),
-        ),
+    const ready = (v: DashboardView) =>
+      h.div.key('ready').children(
         h.div.class(css(web.midGrid)).children(
           h.div
-            .attrs({ role: 'group', 'aria-label': 'Figure' })
+            .attrs({ role: 'group', 'aria-label': labels.figure })
             .class(css(web.tilesCol))
             .children(
-              DASHBOARD_METRICS.map((m, i) => {
-                const win = windowOf(m, range.days);
-                const on = i === model.metric;
+              v.tiles.map(({ m, win }, i) => {
+                const on = m.id === v.metric.id;
                 return h.button
                   .key(m.id)
                   .attrs({ type: 'button', 'aria-pressed': on ? 'true' : 'false' })
                   .class(
                     css(
                       web.tileBtn,
-                      i === DASHBOARD_METRICS.length - 1 && web.tileBtnLast,
+                      i === v.tiles.length - 1 && web.tileBtnLast,
                       on && web.tileBtnOn,
                       blockChromeWeb.interactive,
                       blockChromeWeb.buttonReset,
                     ),
                   )
-                  .on('click', Message.PickedMetric({ index: i }))
+                  .on('click', Message.PickedMetric({ id: m.id }))
                   .children(
                     on
                       ? h.span.key('mark').attr('aria-hidden', 'true').class(css(web.tileMark))
@@ -171,11 +108,11 @@ const Control = Html.component(blockMetricsDashboardSpec).make({
                         h.span.class(css(web.tileValueRow)).children(
                           RollingNumber(h, {
                             key: `${m.id}-value`,
-                            text: formatMetricTotal(m, win.total),
+                            text: v.totalOf(m, win.total),
                           }),
                           m.unit === '' ? undefined : h.span.children(m.unit),
                         ),
-                        deltaBadge(win.pct, m.good),
+                        deltaBadge(v, win.pct, m.good),
                       ),
                     h.span
                       .key('spark')
@@ -187,41 +124,73 @@ const Control = Html.component(blockMetricsDashboardSpec).make({
             ),
           h.div.class(css(web.chartPane)).children(
             h.div.class(css(web.chartTop)).children(
-              h.h3.class(css(web.chartTitle)).children(`${metric.noun} by day`),
+              h.h3.class(css(web.chartTitle)).children(v.byDay),
               h.label.class(css(web.compareLabel)).children(
-                `Compare with the ${range.days} days before`,
+                v.compareText,
                 Switch(h, {
                   key: 'metrics-dashboard-compare',
                   checked: model.compare,
                   onCheckedChange: (on) => Message.ToggledCompare({ on }),
-                  attrs: { 'aria-label': `Compare with the ${range.days} days before` },
                 }),
               ),
             ),
-            h.p
-              .attr('aria-live', 'polite')
-              .class(css(web.peakLine))
-              .children(`${metric.noun} peaked on ${fmtWeekdayMonthDay(peakDate)}.`),
-            renderDashboardTrendChart(h, {
-              metric,
-              w,
-              compare: model.compare,
-              domainLow,
-              domainHigh,
-              ticks,
-              money,
-              chartAt,
-              activeCurrent,
-              activeText,
-            }),
+            h.p.attr('aria-live', 'polite').class(css(web.peakLine)).children(v.peakText),
+            renderDashboardTrendChart(h, v, model.compare),
           ),
         ),
-        h.div
-          .class(css(web.splitsGrid))
-          .children(
-            splitList('Busiest clinics', DASHBOARD_CLINICS, bookings.total),
-            splitList('How patients booked', DASHBOARD_CHANNELS, bookings.total),
+        p.splits.length > 0 &&
+          h.div.class(css(web.splitsGrid)).children(p.splits.map((split) => splitList(v, split))),
+      );
+
+    return h.section
+      .attr('aria-labelledby', titleId)
+      .attr('aria-busy', p.status === 'loading' ? 'true' : undefined)
+      .class(css(blockChrome.card), p.className)
+      .children(
+        h.header.class(css(web.header, analytics.header)).children(
+          h.div
+            .class(css(blockChrome.headerLead, analytics.headerLead))
+            .children(
+              h.h2.attr('id', titleId).class(css(blockChrome.title)).children(p.title),
+              p.subtitle !== '' && h.p.class(css(blockChrome.subtitle)).children(p.subtitle),
+            ),
+          h.div.class(css(web.headerActions)).children(
+            p.ranges.length > 1 &&
+              BlockRangePicker(h, {
+                key: 'metrics-dashboard-range',
+                label: labels.range,
+                options: p.ranges,
+                value: p.range ?? model.range,
+                onChange: (r) => Message.PickedRange({ range: r }),
+              }),
+            view !== null &&
+              p.downloadName !== '' &&
+              p.status === 'ready' &&
+              h.a
+                .attrs({ href: csvHref(view.w), download: `${p.downloadName}.csv` })
+                .class(
+                  css(
+                    blockChrome.button,
+                    blockChrome.h9,
+                    blockChrome.outline,
+                    blockChromeWeb.interactive,
+                    blockChromeWeb.hoverFill,
+                    web.downloadLink,
+                  ),
+                )
+                .children(Icon(h, { icon: Download, size: 14 }), labels.download),
           ),
+        ),
+        StatusBody(h, {
+          status: p.status,
+          errorMessage: p.errorMessage,
+          retry: p.canRetry ? Message.Retried() : undefined,
+          empty: p.empty,
+          isEmpty: view === null,
+          labels,
+          rows: 4,
+          ready: () => (view === null ? h.div.key('none') : ready(view)),
+        }),
       );
   },
 });
@@ -230,9 +199,10 @@ const Control = Html.component(blockMetricsDashboardSpec).make({
  * Metrics dashboard: pick a range and a figure, read its trend against the
  * period before, and see where it came from.
  */
-export function BlockMetricsDashboard<M>(h: Html.H<M>, options: BlockMetricsDashboardOptions = {}) {
+export function BlockMetricsDashboard<M>(h: Html.H<M>, options: BlockMetricsDashboardOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: options.className === undefined ? {} : { className: options.className },
+    props: blockMetricsDashboardProps(options),
+    onEmit: blockMetricsDashboardEmit(options),
   });
 }

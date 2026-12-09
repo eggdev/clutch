@@ -1,11 +1,44 @@
+import {
+  LoadIntent,
+  loadInitial,
+  loadSimulator,
+  loadStatus,
+} from '@repo/application/ui/gallery-analytics';
+import { smallMultiplesOptions } from '@repo/application/ui/gallery-small-multiples';
 import { BlockSmallMultiples } from '@repo/design-system/ui/web/block-small-multiples';
-import type { Html } from 'effect/ui/html';
+import { Html } from 'effect/ui/html';
 
-import { blockFrame } from '@/src/gallery-block-frame-core';
+import { blockStates } from '@/src/gallery-block-states';
 
+const bookings = loadSimulator('GalleryBlockSmallMultiples');
+
+/** The bookings failed to load; Retry loads them. */
+const Failing = Html.component(bookings.spec).make({
+  ...bookings.state,
+  view: (h, model) =>
+    BlockSmallMultiples(h, {
+      key: 'small-multiples',
+      ...smallMultiplesOptions(model.data.status === 'ready'),
+      status: loadStatus(model.data.status),
+      errorMessage: 'Could not load the bookings. Try again.',
+      onRetry: () => bookings.ask(LoadIntent.Retried()),
+    }),
+});
+
+/** The charts with sample bookings, then their loading, error and empty states. */
 export function galleryBlockSmallMultiples<M>(h: Html.H<M>) {
   return {
     'block-small-multiples': () =>
-      blockFrame(h).children(BlockSmallMultiples(h, { key: 'small-multiples' })),
+      blockStates(
+        h,
+        BlockSmallMultiples(h, { key: 'small-multiples', ...smallMultiplesOptions() }),
+        BlockSmallMultiples(h, {
+          key: 'loading',
+          ...smallMultiplesOptions(false),
+          status: 'loading',
+        }),
+        Failing(h, { key: 'error', props: loadInitial('bookings', 'error') }),
+        BlockSmallMultiples(h, { key: 'empty', ...smallMultiplesOptions(false) }),
+      ),
   };
 }

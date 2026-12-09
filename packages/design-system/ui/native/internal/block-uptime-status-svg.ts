@@ -1,37 +1,32 @@
-import {
-  BAR_INK,
-  UPTIME_BLUE,
-  UPTIME_DAYS,
-  responsePaths,
-  statusOn,
-} from '@repo/design-system/ui/block-uptime-status-data';
+import type { Status } from '@repo/design-system/ui/block-colors';
+import { responsePaths } from '@repo/design-system/ui/block-uptime-status-format';
 import { dotPath } from '@repo/design-system/ui/chart-traces';
-import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
 import { chartPath, chartSurface } from '@repo/design-system/ui/native/internal/chart-svg';
 
 const STRIP_HEIGHT = 28;
 
 /** Draws a 90-day daily uptime strip as one Fabric SVG with explicit `vb*` and `bb*` props. */
 export function uptimeStripSvg(
-  serviceIndex: number,
-  simulating: boolean,
+  statusOn: (day: number) => Status,
+  days: number,
   activeDay: number,
   width: number,
+  ink: Readonly<Record<Status, string>>,
 ) {
   const safeW = Math.max(90, width);
   const gap = 1;
-  const barW = Math.max(1, (safeW - gap * (UPTIME_DAYS - 1)) / UPTIME_DAYS);
-  const goodHex = nativeColor(BAR_INK.good);
-  const watchHex = nativeColor(BAR_INK.watch);
-  const riskHex = nativeColor(BAR_INK.risk);
+  const barW = Math.max(1, (safeW - gap * (days - 1)) / days);
+  const goodHex = ink.good;
+  const watchHex = ink.watch;
+  const riskHex = ink.risk;
   const buckets = { good: '', watch: '', risk: '' };
   let activeBar: { readonly d: string; readonly color: string } | undefined;
 
   const barHeights = { good: STRIP_HEIGHT, watch: 16, risk: 8 } as const;
   const barHex = { good: goodHex, watch: watchHex, risk: riskHex } as const;
 
-  for (let day = 0; day < UPTIME_DAYS; day++) {
-    const status = statusOn(serviceIndex, day, simulating);
+  for (let day = 0; day < days; day++) {
+    const status = statusOn(day);
     const barH = barHeights[status];
     const x = day * (barW + gap);
     const y = STRIP_HEIGHT - barH;
@@ -97,6 +92,9 @@ export function uptimeResponseSvg(options: {
   readonly lineColor: string;
   readonly fgColor: string;
   readonly surfaceColor: string;
+  /** The series' fill and line: theme roles. */
+  readonly fill: string;
+  readonly ink: string;
 }) {
   const {
     series,
@@ -109,7 +107,7 @@ export function uptimeResponseSvg(options: {
     fgColor,
     surfaceColor,
   } = options;
-  const blue = nativeColor(UPTIME_BLUE);
+  const blue = options.ink;
   const { stroke, fill, xOf, yOf } = responsePaths(series, domainLow, domainHigh, width, height);
   const activeVal = chartAt >= 0 ? series[chartAt] : undefined;
 
@@ -132,7 +130,7 @@ export function uptimeResponseSvg(options: {
       chartPath
         .key('fill')
         .prop('d', fill)
-        .prop('fill', blue)
+        .prop('fill', options.fill)
         .prop('fillOpacity', 0.14)
         .prop('stroke', 'none'),
       chartPath

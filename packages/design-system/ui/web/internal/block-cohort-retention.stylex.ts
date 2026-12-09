@@ -1,4 +1,4 @@
-import { color, font, radius, space, weight } from '@repo/design-system/ui/tokens.stylex';
+import { color, font, radius, shadow, space, weight } from '@repo/design-system/ui/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
 
 const text12 = 'calc(var(--spacing) * 3)';
@@ -23,7 +23,7 @@ export const blockCohortRetentionWeb = stylex.create({
     display: 'flex',
     flexDirection: 'column',
     paddingInline: space[5],
-    paddingBlock: '14px',
+    paddingBlock: 'calc(var(--spacing) * 3.5)',
   },
   statRule: {
     borderWidth: 0,
@@ -39,7 +39,7 @@ export const blockCohortRetentionWeb = stylex.create({
   },
   statValue: {
     fontFamily: font.sans,
-    fontSize: '28px',
+    fontSize: 'calc(var(--spacing) * 7)',
     lineHeight: space[9],
     fontWeight: weight.semibold,
     color: color.fg,
@@ -53,7 +53,7 @@ export const blockCohortRetentionWeb = stylex.create({
   panel: {
     display: 'flex',
     flexDirection: 'column',
-    height: '460px',
+    height: 'calc(var(--spacing) * 115)',
   },
   headline: {
     margin: 0,
@@ -76,8 +76,7 @@ export const blockCohortRetentionWeb = stylex.create({
     fontFamily: font.sans,
     fontSize: text12,
     color: color.fgMuted,
-    gridTemplateColumns: '1fr 60px 7px repeat(9, 76px)',
-    columnGap: '2px',
+    columnGap: 'calc(var(--spacing) * 0.5)',
   },
   gridRow: {
     display: 'grid',
@@ -85,8 +84,7 @@ export const blockCohortRetentionWeb = stylex.create({
     alignItems: 'center',
     fontFamily: font.sans,
     fontSize: text12,
-    gridTemplateColumns: '1fr 60px 7px repeat(9, 76px)',
-    columnGap: '2px',
+    columnGap: 'calc(var(--spacing) * 0.5)',
   },
   colRight: {
     textAlign: 'right',
@@ -112,7 +110,7 @@ export const blockCohortRetentionWeb = stylex.create({
     width: '100%',
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: '6px',
+    borderRadius: 'calc(var(--spacing) * 1.5)',
     borderWidth: 0,
     fontFamily: font.sans,
     fontSize: text12,
@@ -122,8 +120,8 @@ export const blockCohortRetentionWeb = stylex.create({
     outlineStyle: 'none',
     boxShadow: {
       default: null,
-      ':hover': '0 0 0 2px var(--fg)',
-      ':focus-visible': '0 0 0 2px var(--fg)',
+      ':hover': '0 0 0 calc(var(--spacing) * 0.5) var(--fg)',
+      ':focus-visible': '0 0 0 calc(var(--spacing) * 0.5) var(--fg)',
     },
   },
   tipBox: {
@@ -131,21 +129,21 @@ export const blockCohortRetentionWeb = stylex.create({
     position: 'absolute',
     top: 0,
     zIndex: 20,
-    minWidth: '188px',
-    borderRadius: '8px',
-    borderWidth: '1px',
+    minWidth: 'calc(var(--spacing) * 47)',
+    borderRadius: 'calc(var(--spacing) * 2)',
+    borderWidth: 'calc(var(--spacing) * 0.25)',
     borderStyle: 'solid',
     borderColor: color.line,
     backgroundColor: color.surfaceRaised,
     paddingInline: space[3],
     paddingBlock: space[2],
-    boxShadow: '0 8px 24px rgb(0 0 0 / 35%)',
+    boxShadow: shadow.raised,
   },
   tipLeft: {
-    right: 'calc(100% + 8px)',
+    right: 'calc(100% + calc(var(--spacing) * 2))',
   },
   tipRight: {
-    left: 'calc(100% + 8px)',
+    left: 'calc(100% + calc(var(--spacing) * 2))',
   },
   tipTitle: {
     margin: 0,
@@ -172,6 +170,7 @@ export const blockCohortRetentionWeb = stylex.create({
     fontVariantNumeric: 'tabular-nums',
     color: color.fg,
   },
+  tipAccent: { color: color.data1Ink },
   legend: {
     marginTop: space[5],
     display: 'flex',
@@ -185,25 +184,25 @@ export const blockCohortRetentionWeb = stylex.create({
   legendItem: {
     display: 'inline-flex',
     alignItems: 'center',
-    gap: '6px',
+    gap: 'calc(var(--spacing) * 1.5)',
   },
   legendSwatch: {
     width: space[3],
     height: space[3],
-    borderRadius: '3px',
+    borderRadius: 'calc(var(--spacing) * 0.75)',
   },
   plotOuter: {
     position: 'relative',
     marginRight: space[5],
-    marginTop: '17px',
-    marginLeft: '75px',
-    height: '338px',
+    marginTop: 'calc(var(--spacing) * 4.25)',
+    marginLeft: 'calc(var(--spacing) * 18.75)',
+    height: 'calc(var(--spacing) * 84.5)',
     flexShrink: 0,
   },
   plot: {
     position: 'absolute',
     inset: 0,
-    borderRadius: '2px',
+    borderRadius: 'calc(var(--spacing) * 0.5)',
     outlineStyle: 'none',
     boxShadow: { default: null, ':focus-visible': 'var(--shadow-ring)' },
   },
@@ -234,7 +233,7 @@ export const blockCohortRetentionWeb = stylex.create({
     transform: 'translateY(-50%)',
     fontFamily: font.sans,
     fontSize: text12,
-    lineHeight: 1,
+    lineHeight: 'calc(var(--spacing) * 3)',
     fontVariantNumeric: 'tabular-nums',
     color: color.fgMuted,
   },
@@ -246,19 +245,19 @@ export const blockCohortRetentionWeb = stylex.create({
     transform: 'translateX(-50%)',
     fontFamily: font.sans,
     fontSize: text12,
-    lineHeight: 1,
+    lineHeight: 'calc(var(--spacing) * 3)',
     fontVariantNumeric: 'tabular-nums',
     color: color.fgMuted,
   },
   axisCaption: {
     pointerEvents: 'none',
     position: 'absolute',
-    left: '-2px',
+    left: 'calc(var(--spacing) * -0.5)',
     top: '100%',
     marginTop: space[9],
     fontFamily: font.sans,
     fontSize: text12,
-    lineHeight: 1,
+    lineHeight: 'calc(var(--spacing) * 3)',
     color: color.fgMuted,
   },
   crosshair: {
@@ -266,7 +265,7 @@ export const blockCohortRetentionWeb = stylex.create({
     position: 'absolute',
     top: 0,
     bottom: 0,
-    width: '1px',
+    width: 'calc(var(--spacing) * 0.25)',
     backgroundColor: color.fg,
     opacity: 0.35,
   },
@@ -277,8 +276,9 @@ export const blockCohortRetentionWeb = stylex.create({
     height: space[3],
     transform: 'translate(-50%, -50%)',
     borderRadius: radius.pill,
-    borderWidth: '2px',
+    borderWidth: 'calc(var(--spacing) * 0.5)',
     borderStyle: 'solid',
+    borderColor: color.data1Ink,
     backgroundColor: color.bg,
   },
 });

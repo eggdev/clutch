@@ -1,5 +1,35 @@
 # Changelog
 
+## 2.41.0 (2026-12-09)
+
+### Features
+
+- feat(design-system): BlockHorizonChart takes its series (CL-1180)
+- feat(design-system): BlockJourneyFlow takes its channels (CL-1181)
+- feat(design-system): BlockAccountHealth takes its account (CL-1182)
+- feat(design-system): BlockActivityTerrain takes its week (CL-1183)
+- feat(design-system): BlockConnectedScatter takes its channels (CL-1184)
+- feat(design-system): BlockExplodedView takes its screen (CL-1185)
+- feat(design-system): BlockLineReplay takes its day (CL-1186)
+- feat(design-system): BlockMetricExplorer takes its metrics (CL-1187)
+
+### Fixes and maintenance
+
+- fix(design-system): give the records table honest states and targets
+
+## 2.40.0 (2026-12-09)
+
+### Features
+
+- feat(design-system): BlockKpiDrilldown takes its metrics (CL-1172)
+- feat(design-system): BlockUsageForecast takes its meters (CL-1173)
+- feat(design-system): BlockMetricsDashboard takes its figures (CL-1174)
+- feat(design-system): BlockSmallMultiples takes its series (CL-1175)
+- feat(design-system): BlockCohortRetention takes its cohorts (CL-1176)
+- feat(design-system): the data model of BlockUptimeStatus (CL-1177)
+- feat(design-system): BlockUptimeStatus takes its services (CL-1178)
+- feat(design-system): BlockMrrWaterfall takes its revenue moves (CL-1179)
+
 ## 2.39.0 (2026-12-09)
 
 ### Features

@@ -227,7 +227,12 @@
     "@repo/design-system/ui/native/block-account-health": {
       "module": "packages/design-system/ui/block-account-health",
       "host": "native",
-      "components": { "BlockAccountHealth": [] }
+      "components": {
+        "BlockAccountHealth": [
+          { "prop": "writing", "values": [] },
+          { "prop": "taskAdded", "values": [] }
+        ]
+      }
     },
     "@repo/design-system/ui/native/block-activity-feed": {
       "module": "packages/design-system/ui/block-activity-feed",
@@ -237,7 +242,9 @@
     "@repo/design-system/ui/native/block-activity-terrain": {
       "module": "packages/design-system/ui/block-activity-terrain",
       "host": "native",
-      "components": { "BlockActivityTerrain": [] }
+      "components": {
+        "BlockActivityTerrain": [{ "prop": "defaultMode", "values": ["terrain", "heatmap"] }]
+      }
     },
     "@repo/design-system/ui/native/block-agent-approvals": {
       "module": "packages/design-system/ui/block-agent-approvals",
@@ -382,7 +389,9 @@
     "@repo/design-system/ui/native/block-cohort-retention": {
       "module": "packages/design-system/ui/block-cohort-retention",
       "host": "native",
-      "components": { "BlockCohortRetention": [] }
+      "components": {
+        "BlockCohortRetention": [{ "prop": "defaultView", "values": ["heatmap", "curves"] }]
+      }
     },
     "@repo/design-system/ui/native/block-connected-scatter": {
       "module": "packages/design-system/ui/block-connected-scatter",
@@ -462,7 +471,12 @@
     "@repo/design-system/ui/native/block-horizon-chart": {
       "module": "packages/design-system/ui/block-horizon-chart",
       "host": "native",
-      "components": { "BlockHorizonChart": [] }
+      "components": {
+        "BlockHorizonChart": [
+          { "prop": "defaultSort", "values": ["name", "peak", "latest"] },
+          { "prop": "defaultBands", "values": ["1", "2", "3", "4"] }
+        ]
+      }
     },
     "@repo/design-system/ui/native/block-inbox-triage": {
       "module": "packages/design-system/ui/block-inbox-triage",
@@ -736,7 +750,12 @@
     "@repo/design-system/ui/native/block-small-multiples": {
       "module": "packages/design-system/ui/block-small-multiples",
       "host": "native",
-      "components": { "BlockSmallMultiples": [] }
+      "components": {
+        "BlockSmallMultiples": [
+          { "prop": "defaultSort", "values": ["latest", "growth", "name"] },
+          { "prop": "defaultScale", "values": ["own", "shared"] }
+        ]
+      }
     },
     "@repo/design-system/ui/native/block-smart-scheduler": {
       "module": "packages/design-system/ui/block-smart-scheduler",
@@ -2730,7 +2749,12 @@
     "@repo/design-system/ui/web/block-account-health": {
       "module": "packages/design-system/ui/block-account-health",
       "host": "web",
-      "components": { "BlockAccountHealth": [] }
+      "components": {
+        "BlockAccountHealth": [
+          { "prop": "writing", "values": [] },
+          { "prop": "taskAdded", "values": [] }
+        ]
+      }
     },
     "@repo/design-system/ui/web/block-activity-feed": {
       "module": "packages/design-system/ui/block-activity-feed",
@@ -2740,7 +2764,9 @@
     "@repo/design-system/ui/web/block-activity-terrain": {
       "module": "packages/design-system/ui/block-activity-terrain",
       "host": "web",
-      "components": { "BlockActivityTerrain": [] }
+      "components": {
+        "BlockActivityTerrain": [{ "prop": "defaultMode", "values": ["terrain", "heatmap"] }]
+      }
     },
     "@repo/design-system/ui/web/block-agent-approvals": {
       "module": "packages/design-system/ui/block-agent-approvals",
@@ -2885,7 +2911,9 @@
     "@repo/design-system/ui/web/block-cohort-retention": {
       "module": "packages/design-system/ui/block-cohort-retention",
       "host": "web",
-      "components": { "BlockCohortRetention": [] }
+      "components": {
+        "BlockCohortRetention": [{ "prop": "defaultView", "values": ["heatmap", "curves"] }]
+      }
     },
     "@repo/design-system/ui/web/block-connected-scatter": {
       "module": "packages/design-system/ui/block-connected-scatter",
@@ -2965,7 +2993,12 @@
     "@repo/design-system/ui/web/block-horizon-chart": {
       "module": "packages/design-system/ui/block-horizon-chart",
       "host": "web",
-      "components": { "BlockHorizonChart": [] }
+      "components": {
+        "BlockHorizonChart": [
+          { "prop": "defaultSort", "values": ["name", "peak", "latest"] },
+          { "prop": "defaultBands", "values": ["1", "2", "3", "4"] }
+        ]
+      }
     },
     "@repo/design-system/ui/web/block-inbox-triage": {
       "module": "packages/design-system/ui/block-inbox-triage",
@@ -3239,7 +3272,12 @@
     "@repo/design-system/ui/web/block-small-multiples": {
       "module": "packages/design-system/ui/block-small-multiples",
       "host": "web",
-      "components": { "BlockSmallMultiples": [] }
+      "components": {
+        "BlockSmallMultiples": [
+          { "prop": "defaultSort", "values": ["latest", "growth", "name"] },
+          { "prop": "defaultScale", "values": ["own", "shared"] }
+        ]
+      }
     },
     "@repo/design-system/ui/web/block-smart-scheduler": {
       "module": "packages/design-system/ui/block-smart-scheduler",
@@ -5020,15 +5058,81 @@
     "packages/design-system/ui/avatar-group": [{ "component": "AvatarGroup", "instead": [] }],
     "packages/design-system/ui/badge": [{ "component": "Badge", "instead": [] }],
     "packages/design-system/ui/bar-chart": [{ "component": "BarChart", "instead": [] }],
+    "packages/design-system/ui/block-account-health": [
+      {
+        "component": "BlockAccountHealth",
+        "instead": ["A table of accounts with a score column and a status badge."]
+      }
+    ],
+    "packages/design-system/ui/block-activity-terrain": [
+      {
+        "component": "BlockActivityTerrain",
+        "instead": ["A heatmap table of days by hours, or a bar list of the busiest hours."]
+      }
+    ],
     "packages/design-system/ui/block-budget-variance": [
       { "component": "BlockBudgetVariance", "instead": [] }
     ],
+    "packages/design-system/ui/block-cohort-retention": [
+      { "component": "BlockCohortRetention", "instead": [] }
+    ],
+    "packages/design-system/ui/block-connected-scatter": [
+      {
+        "component": "BlockConnectedScatter",
+        "instead": ["A line chart or a KPI tile with a sparkline."]
+      }
+    ],
+    "packages/design-system/ui/block-exploded-view": [
+      {
+        "component": "BlockExplodedView",
+        "instead": ["A KPI drilldown or a metrics dashboard block with the same figures."]
+      }
+    ],
+    "packages/design-system/ui/block-horizon-chart": [
+      { "component": "BlockHorizonChart", "instead": [] }
+    ],
+    "packages/design-system/ui/block-journey-flow": [
+      {
+        "component": "BlockJourneyFlow",
+        "instead": ["A bar list or KPI row of each step and its drop."]
+      }
+    ],
+    "packages/design-system/ui/block-kpi-drilldown": [
+      { "component": "BlockKpiDrilldown", "instead": [] }
+    ],
+    "packages/design-system/ui/block-line-replay": [
+      {
+        "component": "BlockLineReplay",
+        "instead": ["A line chart, or a KPI drilldown for a series against the period before."]
+      }
+    ],
     "packages/design-system/ui/block-login": [{ "component": "BlockLogin", "instead": [] }],
+    "packages/design-system/ui/block-metric-explorer": [
+      {
+        "component": "BlockMetricExplorer",
+        "instead": ["A KPI drilldown, which sets a range against the period before."]
+      }
+    ],
+    "packages/design-system/ui/block-metrics-dashboard": [
+      { "component": "BlockMetricsDashboard", "instead": [] }
+    ],
+    "packages/design-system/ui/block-mrr-waterfall": [
+      { "component": "BlockMrrWaterfall", "instead": [] }
+    ],
     "packages/design-system/ui/block-range-picker": [
       { "component": "BlockRangePicker", "instead": [] }
     ],
+    "packages/design-system/ui/block-small-multiples": [
+      { "component": "BlockSmallMultiples", "instead": [] }
+    ],
     "packages/design-system/ui/block-two-factor-setup": [
       { "component": "BlockTwoFactorSetup", "instead": [] }
+    ],
+    "packages/design-system/ui/block-uptime-status": [
+      { "component": "BlockUptimeStatus", "instead": [] }
+    ],
+    "packages/design-system/ui/block-usage-forecast": [
+      { "component": "BlockUsageForecast", "instead": [] }
     ],
     "packages/design-system/ui/breadcrumb": [{ "component": "Breadcrumb", "instead": [] }],
     "packages/design-system/ui/button": [

@@ -1,52 +1,39 @@
-import * as Native from '@effect/ui-native/Native';
-import { TestDevice } from '@effect/ui-native/testing';
-import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
-import { Effect, Layer, Schema } from 'effect';
-import { Locator, Play, TestHost } from 'effect/ui/testing';
+import { Effect } from 'effect';
+import { Play } from 'effect/ui/testing';
 import { expect, test } from 'vitest';
 
 import { galleryBlockSmallMultiples } from '@/src/gallery-block-small-multiples';
+import { first, galleryRoot, labelled, runNative, wait } from '@/src/gallery-block-testing';
 
-const Inner = Native.component({
-  name: 'NativeSmallMultiplesInner',
-  reads: nativeThemeReads,
-  model: Schema.Null,
-  message: Schema.Never,
-}).make({
-  init: () => null,
-  update: {},
-  view: (h) => galleryBlockSmallMultiples(h)['block-small-multiples'](),
-});
-const Root = Native.component({
-  name: 'NativeSmallMultiplesTest',
-  model: Schema.Null,
-  message: Schema.Never,
-}).make({
-  init: () => null,
-  update: {},
-  view: (h) => NativeThemeProvider(h, { view: () => Inner(h, {}) }),
-});
+const Root = galleryRoot('NativeSmallMultiplesTest', (h) =>
+  galleryBlockSmallMultiples(h)['block-small-multiples'](),
+);
 
-const labelled = (label: string) =>
-  Locator.make(label, (root) =>
-    Locator.elements(root).filter((n) => String(n.props?.['accessibilityLabel']).startsWith(label)),
-  );
-
-test('native small multiples switches scale, sort, and week crosshair', async () => {
-  await Effect.runPromise(
+test('native small multiples switches scale and steps the week crosshair', () =>
+  runNative(
     Effect.gen(function* () {
       const play = yield* Play.make(Root, {});
       expect(play.root.text()).toContain('Bookings by clinic');
       expect(play.root.text()).toContain('Latest week Oct 26');
 
-      yield* play.fire(labelled('Shared scale'), 'press');
+      yield* play.fire(first(labelled('Shared scale')), 'press');
       expect(play.root.text()).toContain('594');
 
-      yield* play.fire(labelled('Previous week'), 'press');
+      yield* play.fire(first(labelled('Previous week')), 'press');
       expect(play.root.text()).toContain('Week of Oct 19');
-    }).pipe(
-      Effect.scoped,
-      Effect.provide(Layer.mergeAll(TestHost.layer(), TestDevice.layer('ios'))),
-    ),
-  );
-});
+    }),
+  ));
+
+test('native small multiples shows loading, an error that retries and an empty state', () =>
+  runNative(
+    Effect.gen(function* () {
+      const play = yield* Play.make(Root, {});
+      expect(play.root.all(labelled('Loading')).length).toBe(1);
+      expect(play.root.text()).toContain('Could not load the bookings. Try again.');
+      expect(play.root.text()).toContain('No bookings yet');
+
+      yield* play.fire(labelled('Retry'), 'press');
+      yield* wait(700);
+      expect(play.root.all(labelled('Previous week')).length).toBe(2);
+    }),
+  ));

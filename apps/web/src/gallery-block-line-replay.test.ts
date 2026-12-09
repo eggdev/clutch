@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test';
 
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
+import { TestClock } from 'effect/testing';
 import { UiSchema } from 'effect/ui';
 import { Html } from 'effect/ui/html';
 import { HtmlLocator, HtmlPlay } from 'effect/ui/html/testing';
@@ -20,7 +21,9 @@ const Demo = Html.component({
 });
 
 const run = <A>(body: Effect.Effect<A, unknown, Scope.Scope | TestHost.TestHost>) =>
-  Effect.runPromise(Effect.scoped(body).pipe(Effect.provide(Layer.mergeAll(TestHost.layer()))));
+  Effect.runPromise(
+    Effect.scoped(body).pipe(Effect.provide(Layer.mergeAll(TestHost.layer(), TestClock.layer()))),
+  );
 
 const button = (name: string | RegExp) => HtmlLocator.role('button', { name });
 
@@ -40,5 +43,21 @@ test('web line replay jumps to key moments, switches speed, and toggles play', (
       yield* play.click(button('Play'));
       expect(play.root.text()).toContain('Playing');
       yield* play.click(button('Pause'));
+    }),
+  ));
+
+test('web line replay shows loading, an error that retries, and an empty state', () =>
+  run(
+    Effect.gen(function* () {
+      const play = yield* HtmlPlay.make(Demo, {});
+      expect(play.root.text()).toContain('Loading');
+      expect(play.root.text()).toContain('Could not load the visits. Try again.');
+      expect(play.root.text()).toContain('No visits yet today');
+
+      yield* play.click(button('Retry'));
+      expect(play.root.text()).not.toContain('Could not load the visits');
+      yield* TestClock.adjust('700 millis');
+      yield* TestHost.settle;
+      expect(play.root.all(button('Play')).length).toBe(2);
     }),
   ));

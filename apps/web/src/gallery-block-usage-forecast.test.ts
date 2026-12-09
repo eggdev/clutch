@@ -2,10 +2,11 @@ import { expect, test } from 'bun:test';
 
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
+import { TestClock } from 'effect/testing';
 import { UiSchema } from 'effect/ui';
 import { Html } from 'effect/ui/html';
 import { HtmlLocator, HtmlPlay } from 'effect/ui/html/testing';
-import { TestHost } from 'effect/ui/testing';
+import { Locator, TestHost } from 'effect/ui/testing';
 
 import { galleryBlockUsageForecast } from '@/src/gallery-block-usage-forecast';
 
@@ -20,9 +21,14 @@ const Demo = Html.component({
 });
 
 const run = <A>(body: Effect.Effect<A, unknown, Scope.Scope | TestHost.TestHost>) =>
-  Effect.runPromise(Effect.scoped(body).pipe(Effect.provide(Layer.mergeAll(TestHost.layer()))));
+  Effect.runPromise(
+    Effect.scoped(body).pipe(Effect.provide(Layer.mergeAll(TestHost.layer(), TestClock.layer()))),
+  );
 
-test('web usage forecast switches usage tabs and updates headline and cost', () =>
+const first = (locator: Locator.Locator) =>
+  Locator.make(`first ${locator.description}`, (root) => locator.all(root).slice(0, 1));
+
+test('web usage forecast switches meters and updates headline and cost', () =>
   run(
     Effect.gen(function* () {
       const play = yield* HtmlPlay.make(Demo, {});
@@ -39,16 +45,44 @@ test('web usage forecast switches usage tabs and updates headline and cost', () 
     }),
   ));
 
-test('web usage forecast adjusts budget with keyboard on the budget handle', () =>
+test('web usage forecast asks for a budget, shows it at once and saves it', () =>
   run(
     Effect.gen(function* () {
       const play = yield* HtmlPlay.make(Demo, {});
-      const handle = HtmlLocator.role('slider', { name: 'Budget' });
+      const handle = first(HtmlLocator.role('slider', { name: 'Budget' }));
       expect(play.root.text()).toContain('Budget 8,000');
 
       yield* play.fire(handle, 'keydown', { key: 'End' });
-      expect(play.root.text()).toContain('Budget 15,000');
+      expect(play.root.text()).toContain('Budget 15,000 · Saving');
       expect(play.root.text()).toContain('Text reminders stay under the budget this period.');
       expect(play.root.text()).toContain('None expected');
+
+      yield* play.click(first(HtmlLocator.role('radio', { name: 'Video' })));
+      expect(play.root.text()).not.toContain('Saving');
+      yield* play.click(first(HtmlLocator.role('radio', { name: 'Reminders' })));
+      expect(play.root.text()).toContain('Budget 15,000 · Saving');
+
+      yield* TestClock.adjust('600 millis');
+      yield* TestHost.settle;
+      expect(play.root.text()).toContain('Budget 15,000');
+      expect(play.root.text()).not.toContain('Saving');
+    }),
+  ));
+
+test('web usage forecast shows loading, an error that retries and an empty state', () =>
+  run(
+    Effect.gen(function* () {
+      const play = yield* HtmlPlay.make(Demo, {});
+      expect(play.root.text()).toContain('Loading');
+      expect(play.root.all(HtmlLocator.role('alert')).length).toBe(1);
+      expect(play.root.text()).toContain(
+        'Could not load usage. Usage is still counted. Try again.',
+      );
+      expect(play.root.text()).toContain('Nothing metered yet');
+
+      yield* play.click(HtmlLocator.role('button', { name: 'Retry' }));
+      yield* TestClock.adjust('700 millis');
+      yield* TestHost.settle;
+      expect(play.root.all(HtmlLocator.role('slider', { name: 'Budget' })).length).toBe(2);
     }),
   ));
