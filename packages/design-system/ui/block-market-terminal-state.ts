@@ -313,7 +313,9 @@ export function blockMarketTerminalView(props: Props, model: BlockMarketTerminal
   }
   const readPct = readPrev === 0 ? 0 : ((read.close - readPrev) / readPrev) * 100;
   const activeRange =
-    MARKET_RANGES.find(([, n]) => Math.min(n, days) === win && model.off === 0)?.[0] ?? '';
+    MARKET_RANGES.find(
+      ([, n]) => n === (model.win > 0 ? model.win : OPENING_WINDOW) && model.off === 0,
+    )?.[0] ?? '';
 
   const loPrice = Math.min(...rows.map((r) => r.low));
   const hiPrice = Math.max(...rows.map((r) => r.high));

@@ -49,8 +49,7 @@ export const revenueExplorerLabels: BlockRevenueExplorerLabels = {
   rangeMonths: '{n}M',
   custom: 'Custom',
   shortTitle: 'Not enough history yet',
-  shortHelp:
-    'Revenue shows here once {n} months are billed. Check back after the next invoice run.',
+  shortHelp: 'Revenue shows here once {n} months are billed.',
   window: '{from} to {to}, {n} months',
   latest: 'Latest month',
   since: 'since {month}',
