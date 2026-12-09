@@ -70,7 +70,10 @@ test('web uptime status opens incident details, shows service in chart, and retu
       expect(play.root.text()).toContain(
         'Appointment reminders left the queue up to 47 minutes late.',
       );
-      expect(play.root.text()).toContain('08:27');
+      // Started and Resolved read the locale's clock, as the chart's times do.
+      const clock = new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' });
+      expect(play.root.text()).toContain(clock.format(new Date(2000, 0, 1, 7, 40)));
+      expect(play.root.text()).toContain(clock.format(new Date(2000, 0, 1, 8, 27)));
 
       yield* play.click(button('Show Reminders in the chart'));
       expect(play.root.text()).toContain('Reminders averaged');

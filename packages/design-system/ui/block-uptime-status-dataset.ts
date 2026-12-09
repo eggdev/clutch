@@ -63,6 +63,11 @@ export function uptimeDataOf(props: UptimeDataInput) {
     count: count(props.locale),
     monthDay: (d: Date) => monthDay.format(d),
     longDay: (d: Date) => longDay.format(d),
+    /** A time of day, `HH:MM`, in the locale's clock, as the chart's times are. */
+    clockOf: (hhmm: string) => {
+      const [hh = 0, mm = 0] = hhmm.split(':').map(Number);
+      return clock.format(new Date(2000, 0, 1, hh, mm));
+    },
     dayDate,
     incidentOn,
     statusOn: (service: number, day: number): Status => incidentOn(service, day)?.status ?? 'good',

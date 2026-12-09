@@ -154,12 +154,12 @@ export function renderNativeIncidentsPane(
                 .children(
                   detailRow(d.labels.service, d.serviceByIndex(opened.service).name),
                   detailRow(d.labels.date, d.incidentDateText(opened)),
-                  detailRow(d.labels.started, opened.started),
+                  detailRow(d.labels.started, d.clockOf(opened.started)),
                   detailRow(
                     d.labels.resolved,
                     opened.ongoing === true
                       ? d.labels.ongoing
-                      : clockAdd(opened.started, opened.minutes),
+                      : d.clockOf(clockAdd(opened.started, opened.minutes)),
                   ),
                   detailRow(d.labels.length, d.minutes(opened.minutes)),
                   detailRow(d.labels.statusWord, d.statusLabel[opened.status]),
