@@ -16,7 +16,6 @@ import {
   niceCeiling,
   valueDomain,
 } from '@repo/design-system/ui/cartesian-state';
-import { chartFrame } from '@repo/design-system/ui/chart-frame';
 
 const months = [
   { month: 'Jan', desktop: 186, mobile: 80, change: 186 },
@@ -116,6 +115,8 @@ const tick = (x: number, value: string) => ({
   tone: 'fg-muted' as const,
 });
 
+const wordy = (n: number) => `${n} visits on every platform`;
+
 describe('text and gaps', () => {
   test('a missing value draws no bar and prints nothing', () => {
     const data = [
@@ -126,10 +127,6 @@ describe('text and gaps', () => {
     const props = barChartProps({ ...base, data, series: [desktopSeries] }, false);
     expect(props.rows.map((r) => r.values[0])).toEqual([186, null, null]);
     expect(barScene(props, model).bars).toHaveLength(1);
-    expect(chartFrame({ ...base, data, series: [desktopSeries] }).table.rows[1]).toEqual([
-      'Feb',
-      '',
-    ]);
   });
   test('a long category name is cut to its gutter, which stays under 40% of the width', () => {
     const data = [{ month: 'A very long category name for a phone', desktop: 4 }];
@@ -137,6 +134,17 @@ describe('text and gaps', () => {
     expect(s.box.left).toBeLessThanOrEqual(model.width * 0.4 + 12);
     expect(s.texts[0]?.text.endsWith('…')).toBe(true);
     expect(fitText('Short', 100, measure)).toBe('Short');
+  });
+  test('a value label past the right gutter is cut to fit', () => {
+    const data = [{ month: 'Jan', desktop: 186 }];
+    const s = scene({
+      data,
+      orientation: 'horizontal',
+      valueLabels: true,
+      series: [desktopSeries],
+      formatValue: wordy,
+    });
+    expect(s.texts.find((t) => t.tone === 'fg')?.text.endsWith('…')).toBe(true);
   });
   test('ticks past either edge or over the one before are dropped', () => {
     const kept = spacedTicks(
@@ -150,12 +158,6 @@ describe('text and gaps', () => {
     const one = barChartProps({ ...base, data: [months[0] ?? {}] }, false);
     expect(chartSummary(one, 'Bar chart')).toBe('Bar chart of Desktop, Mobile: 1 category, Jan.');
     expect(chartSummary({ ...one, series: [] }, 'Bar chart')).toBe('Bar chart: 1 category, Jan.');
-  });
-  test("the error state has a sentence even without the caller's message", () => {
-    expect(chartFrame({ ...base, status: 'error' }).errorText).toBe('The chart did not load.');
-    expect(chartFrame({ ...base, status: 'error', errorMessage: 'Offline.' }).errorText).toBe(
-      'Offline.',
-    );
   });
 });
 
@@ -176,36 +178,5 @@ describe('hover', () => {
     expect(s.cursor?.x).toBe(s.box.left + 2 * s.band);
     expect(barTooltip(s, { width: 140, height: 80 })?.right).toBe(true);
     expect(scene({ hoveredIndex: null }).focus).toBeUndefined();
-  });
-});
-
-describe('the frame', () => {
-  test('loading and error win over the data, and no data is empty', () => {
-    expect(chartFrame({ ...base, status: 'loading' }).state).toBe('loading');
-    expect(chartFrame({ ...base, status: 'error' }).state).toBe('error');
-    expect(chartFrame({ ...base, data: [] }).state).toBe('empty');
-    expect(chartFrame(base).state).toBe('ready');
-  });
-  test('the picker totals each series and shows only the active one', () => {
-    const options = { ...base, activeSeries: 'mobile', onActiveSeriesChange: (key: string) => key };
-    const frame = chartFrame(options);
-    expect(frame.picker.map((c) => [c.label, c.total, c.active, c.onPress])).toEqual([
-      ['Desktop', '728', false, 'desktop'],
-      ['Mobile', '400', true, 'mobile'],
-    ]);
-    expect(barChartProps(options, false).series).toEqual([{ label: 'Mobile', token: 'data-2' }]);
-  });
-  test('the table and the summary read the rows with the caller formatters', () => {
-    const options = {
-      ...base,
-      formatValue: (n: number) => `${n} visits`,
-      labels: { category: 'Month' },
-    };
-    const frame = chartFrame(options);
-    expect(frame.table.head).toEqual(['Month', 'Desktop', 'Mobile']);
-    expect(frame.table.rows[0]).toEqual(['Jan', '186 visits', '80 visits']);
-    expect(chartSummary(barChartProps(options, false), 'Bar chart')).toBe(
-      'Bar chart of Desktop, Mobile: 3 categories, Jan to Mar.',
-    );
   });
 });

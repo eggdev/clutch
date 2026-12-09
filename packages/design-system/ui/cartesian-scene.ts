@@ -239,7 +239,7 @@ export function barScene(
       ? bars.map((bar) =>
           props.horizontal
             ? chartText(
-                bar.text,
+                fitText(bar.text, Math.max(0, width - bar.x - bar.width - 8), measure),
                 bar.x + bar.width + 6,
                 bar.y + bar.height / 2,
                 'start',
