@@ -1,6 +1,17 @@
 import { color, font, radius, shadow, space, weight } from '@repo/design-system/ui/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
 
+/**
+ * The chart's drawing, not spacing: the name column, the bands and the value
+ * column share one grid so each row lines up with the axis above it. A role
+ * would not fit; they change only with the drawing.
+ */
+const geometry = {
+  names: 'calc(var(--spacing) * 37)',
+  values: 'calc(var(--spacing) * 18.25)',
+  tip: 'calc(var(--spacing) * 56)',
+} as const;
+
 export const blockHorizonChartWeb = stylex.create({
   swatchAbove: { backgroundColor: color.data1Fill },
   swatchBelow: { backgroundColor: color.data6Fill },
@@ -56,7 +67,7 @@ export const blockHorizonChartWeb = stylex.create({
   },
   axisRow: {
     display: 'grid',
-    gridTemplateColumns: 'calc(var(--spacing) * 37) minmax(0, 1fr) calc(var(--spacing) * 18.25)',
+    gridTemplateColumns: `${geometry.names} minmax(0, 1fr) ${geometry.values}`,
     alignItems: 'end',
     marginTop: space[4],
     fontFamily: font.sans,
@@ -87,7 +98,7 @@ export const blockHorizonChartWeb = stylex.create({
   },
   rowsGrid: {
     display: 'grid',
-    gridTemplateColumns: 'calc(var(--spacing) * 37) minmax(0, 1fr) calc(var(--spacing) * 18.25)',
+    gridTemplateColumns: `${geometry.names} minmax(0, 1fr) ${geometry.values}`,
     marginTop: space[2],
   },
   namesCol: {
@@ -156,7 +167,7 @@ export const blockHorizonChartWeb = stylex.create({
   tip: {
     position: 'absolute',
     zIndex: 20,
-    width: 'calc(var(--spacing) * 56)',
+    width: geometry.tip,
     transform: 'translateY(-50%)',
     borderRadius: radius.surface,
     borderWidth: 1,

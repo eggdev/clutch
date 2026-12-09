@@ -75,7 +75,7 @@ export const uptimeStatusLabels: BlockUptimeStatusLabels = {
   serviceChart: 'Service shown in the response time chart',
   stripHelp:
     '{service}, last {days} days. Arrow keys read each day. Enter shows this service in the chart.',
-  uptimeOver: '% uptime over {days} days',
+  uptimeOver: 'uptime over {days} days',
   today: 'Today',
   minutesShort: '{minutes} min',
   minutesLong: '{minutes} minutes',

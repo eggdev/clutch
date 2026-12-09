@@ -1,5 +1,7 @@
 import { expect, test } from 'bun:test';
 
+import { dashboardOptions } from '@repo/application/ui/gallery-metrics-dashboard';
+import { BlockMetricsDashboard } from '@repo/design-system/ui/web/block-metrics-dashboard';
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
 import { TestClock } from 'effect/testing';
@@ -72,5 +74,32 @@ test('web metrics dashboard shows loading, an error that retries and an empty st
       yield* play.click(HtmlLocator.role('button', { name: 'Retry' }));
       yield* wait;
       expect(play.root.all(HtmlLocator.role('link', { name: /Download data/u })).length).toBe(2);
+    }),
+  ));
+
+/** A first period: no figure has anything before it to compare against. */
+const FirstPeriod = Html.component({
+  name: 'BlockMetricsDashboardFirstPeriodTest',
+  model: Schema.Null,
+  message: UiSchema.TaggedEnum({}),
+}).make({
+  init: () => null,
+  update: {},
+  view: (h) => {
+    const options = dashboardOptions('30');
+    return BlockMetricsDashboard(h, {
+      key: 'first',
+      ...options,
+      metrics: options.metrics.map((m) => ({ ...m, before: m.before.map(() => 0) })),
+    });
+  },
+});
+
+test('web metrics dashboard marks a figure with nothing before as new', () =>
+  run(
+    Effect.gen(function* () {
+      const play = yield* HtmlPlay.make(FirstPeriod, {});
+      expect(play.root.text()).toContain('New');
+      expect(play.root.text()).not.toContain('0.0%');
     }),
   ));

@@ -1,5 +1,6 @@
 import { withLabels } from '@repo/design-system/ui/block-analytics';
 import { csvHref } from '@repo/design-system/ui/block-metrics-dashboard-data';
+import type { MetricWindow } from '@repo/design-system/ui/block-metrics-dashboard-data';
 import { metricsDashboardLabels } from '@repo/design-system/ui/block-metrics-dashboard-options';
 import type { BlockMetricsDashboardOptions } from '@repo/design-system/ui/block-metrics-dashboard-options';
 import type { DashboardView } from '@repo/design-system/ui/block-metrics-dashboard-state';
@@ -38,7 +39,11 @@ const Control = Html.component(blockMetricsDashboardSpec).make({
     const view = blockMetricsDashboardView(p, model);
     const labels = view?.labels ?? withLabels(metricsDashboardLabels, p.labels);
     const titleId = h.id('metrics-dashboard-title');
-    const deltaBadge = (v: DashboardView, pct: number, goodDir: 'up' | 'down') => {
+    const deltaBadge = (v: DashboardView, win: MetricWindow, goodDir: 'up' | 'down') => {
+      if (!win.comparable) {
+        return h.span.class(css(web.deltaRow, web.deltaNeutral)).children(labels.noBefore);
+      }
+      const { pct } = win;
       const up = pct >= 0;
       const isGood = goodDir === (up ? 'up' : 'down');
       return h.span
@@ -112,7 +117,7 @@ const Control = Html.component(blockMetricsDashboardSpec).make({
                           }),
                           m.unit === '' ? undefined : h.span.children(m.unit),
                         ),
-                        deltaBadge(v, win.pct, m.good),
+                        deltaBadge(v, win, m.good),
                       ),
                     h.span
                       .key('spark')

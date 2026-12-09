@@ -117,3 +117,23 @@ test('web uptime status says when the window had no incidents', () =>
       expect(play.root.text()).toContain('No incidents in the last 90 days.');
     }),
   ));
+
+/** The page read in German: uptime, days and times follow the caller's locale. */
+const German = Html.component({
+  name: 'BlockUptimeStatusGermanTest',
+  model: Schema.Null,
+  message: UiSchema.TaggedEnum({}),
+}).make({
+  init: () => null,
+  update: {},
+  view: (h) => BlockUptimeStatus(h, { key: 'de', ...uptimeOptions(false), locale: 'de-DE' }),
+});
+
+test("web uptime status formats uptime in the caller's locale", () =>
+  run(
+    Effect.gen(function* () {
+      const play = yield* HtmlPlay.make(German, {});
+      expect(play.root.text()).toMatch(/\d{2},\d{2}\s%/u);
+      expect(play.root.text()).not.toMatch(/\d{2}\.\d{2}%/u);
+    }),
+  ));

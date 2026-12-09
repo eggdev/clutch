@@ -1,3 +1,5 @@
+import { dashboardOptions } from '@repo/application/ui/gallery-metrics-dashboard';
+import { BlockMetricsDashboard } from '@repo/design-system/ui/native/block-metrics-dashboard';
 import { Effect } from 'effect';
 import { Play } from 'effect/ui/testing';
 import { expect, test } from 'vitest';
@@ -38,5 +40,23 @@ test('native metrics dashboard shows loading, an error that retries and an empty
       yield* play.fire(labelled('Retry'), 'press');
       yield* wait(700);
       expect(play.root.all(labelled(/^Bookings: /u)).length).toBe(2);
+    }),
+  ));
+
+const options = dashboardOptions('30');
+const FirstPeriod = galleryRoot('NativeMetricsDashboardFirstPeriodTest', (h) =>
+  BlockMetricsDashboard(h, {
+    key: 'first',
+    ...options,
+    metrics: options.metrics.map((m) => ({ ...m, before: m.before.map(() => 0) })),
+  }),
+);
+
+test('native metrics dashboard marks a figure with nothing before as new', () =>
+  runNative(
+    Effect.gen(function* () {
+      const play = yield* Play.make(FirstPeriod, {});
+      expect(play.root.text()).toContain('New');
+      expect(play.root.text()).not.toContain('0.0%');
     }),
   ));

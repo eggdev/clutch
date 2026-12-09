@@ -100,7 +100,10 @@ const Control = Native.component({ ...blockMetricsDashboardSpec, reads: nativeTh
             const on = m.id === metric.id;
             const up = win.pct >= 0;
             const isGood = m.good === (up ? 'up' : 'down');
-            const deltaColor = isGood ? theme.successFg : theme.errorFg;
+            let deltaColor = isGood ? theme.successFg : theme.errorFg;
+            if (!win.comparable) {
+              deltaColor = theme.fgMuted;
+            }
             return Pressable(h, {
               onPress: Message.PickedMetric({ id: m.id }),
               props: { pressedStyle: { opacity: 0.85 } },
@@ -144,11 +147,12 @@ const Control = Native.component({ ...blockMetricsDashboardSpec, reads: nativeTh
                       m.unit === '' ? '' : ` ${m.unit}`,
                     ),
                   h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 4 }).children(
-                    Icon(h, {
-                      icon: up ? ArrowUp : ArrowDown,
-                      size: 12,
-                      color: deltaColor,
-                    }),
+                    win.comparable &&
+                      Icon(h, {
+                        icon: up ? ArrowUp : ArrowDown,
+                        size: 12,
+                        color: deltaColor,
+                      }),
                     h.text
                       .style({
                         ...smallMuted,
@@ -156,7 +160,7 @@ const Control = Native.component({ ...blockMetricsDashboardSpec, reads: nativeTh
                         color: deltaColor,
                         fontVariant: ['tabular-nums'],
                       })
-                      .children(v.pct(Math.abs(win.pct))),
+                      .children(win.comparable ? v.pct(Math.abs(win.pct)) : labels.noBefore),
                   ),
                 ),
                 dashboardSparklineSvg(win.current, on ? theme.data1Ink : theme.fgMuted),

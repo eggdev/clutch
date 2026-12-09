@@ -34,6 +34,8 @@ export type BlockMetricsDashboardLabels = BlockStatusLabels & {
   readonly figure: string;
   readonly download: string;
   readonly up: string;
+  /** A tile with nothing before to compare against. */
+  readonly noBefore: string;
   readonly down: string;
   readonly vs: string;
   readonly compare: string;
@@ -48,6 +50,7 @@ export const metricsDashboardLabels: BlockMetricsDashboardLabels = {
   figure: 'Figure',
   download: 'Download data',
   up: 'Up',
+  noBefore: 'New',
   down: 'Down',
   vs: 'vs',
   compare: 'Compare with the {days} days before',

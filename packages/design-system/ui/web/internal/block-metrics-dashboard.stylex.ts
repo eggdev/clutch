@@ -105,6 +105,9 @@ export const blockMetricsDashboardWeb = stylex.create({
     fontSize: text12,
     fontWeight: weight.medium,
   },
+  deltaNeutral: {
+    color: color.fgMuted,
+  },
   deltaGood: {
     color: color.successFg,
   },

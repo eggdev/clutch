@@ -98,7 +98,7 @@ const Control = Native.component({ ...blockUptimeStatusSpec, reads: nativeThemeR
             .prop('accessibilityRole', 'radio')
             .prop(
               'accessibilityLabel',
-              `${s.name}, ${d.statusLabel[status]}, ${uptimeOf(i).toFixed(2)}${fill(labels.uptimeOver, { days: String(d.days) })}`,
+              `${s.name}, ${d.statusLabel[status]}, ${d.uptimeText(uptimeOf(i))} ${fill(labels.uptimeOver, { days: d.count(d.days) })}`,
             )
             .prop('accessibilityState', { checked })
             .style({ flexDirection: 'row', alignItems: 'center', gap: 10 })
@@ -136,8 +136,7 @@ const Control = Native.component({ ...blockUptimeStatusSpec, reads: nativeThemeR
               h.text
                 .style({ ...bodyText, fontVariant: ['tabular-nums'] })
                 .children(
-                  RollingNumber(h, { key: `uptime-${i}`, text: uptimeOf(i).toFixed(2) }),
-                  '%',
+                  RollingNumber(h, { key: `uptime-${i}`, text: d.uptimeText(uptimeOf(i)) }),
                 ),
             ),
           h.view

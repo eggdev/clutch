@@ -12,6 +12,20 @@ import * as stylex from '@stylexjs/stylex';
 const text14 = 'calc(var(--spacing) * 3.5)';
 const text12 = 'calc(var(--spacing) * 3)';
 
+/**
+ * The explorer's drawing, not spacing: the chart is as tall as the SVG's
+ * viewBox with an axis band under it, and the side column holds the stats at
+ * one width. A role would not fit; they change only with the drawing.
+ */
+const geometry = {
+  side: 'calc(var(--spacing) * 68)',
+  pane: 'calc(var(--spacing) * 102.4)',
+  chart: 'calc(var(--spacing) * 74)',
+  axisBand: 'calc(var(--spacing) * 8.5)',
+  tip: 'calc(var(--spacing) * 50)',
+  stat: 'calc(var(--spacing) * 34)',
+} as const;
+
 export const blockMetricExplorerWeb = stylex.create({
   pickerRow: {
     display: 'flex',
@@ -28,11 +42,11 @@ export const blockMetricExplorerWeb = stylex.create({
   },
   bodyGrid: {
     display: 'grid',
-    gridTemplateColumns: 'minmax(0, 1fr) calc(var(--spacing) * 68)',
+    gridTemplateColumns: `minmax(0, 1fr) ${geometry.side}`,
   },
   chartPane: {
     minWidth: 0,
-    minHeight: 'calc(var(--spacing) * 102.4)',
+    minHeight: geometry.pane,
     paddingInline: space[5],
     paddingTop: space[5],
     paddingBottom: space[5],
@@ -48,16 +62,16 @@ export const blockMetricExplorerWeb = stylex.create({
   chartWrap: {
     position: 'relative',
     marginTop: space[2],
-    height: 'calc(var(--spacing) * 74)',
+    height: geometry.chart,
     paddingLeft: 'calc(var(--spacing) * 12)',
     paddingTop: 'calc(var(--spacing) * 1.5)',
     paddingRight: 'calc(var(--spacing) * 1.5)',
-    paddingBottom: 'calc(var(--spacing) * 8.5)',
+    paddingBottom: geometry.axisBand,
   },
   yAxis: {
     position: 'absolute',
     top: 'calc(var(--spacing) * 1.5)',
-    bottom: 'calc(var(--spacing) * 8.5)',
+    bottom: geometry.axisBand,
     left: 0,
     width: 'calc(var(--spacing) * 11)',
     pointerEvents: 'none',
@@ -101,7 +115,7 @@ export const blockMetricExplorerWeb = stylex.create({
     top: 0,
     pointerEvents: 'none',
     zIndex: 10,
-    minWidth: 'calc(var(--spacing) * 50)',
+    minWidth: geometry.tip,
     borderRadius: radius.surface,
     borderWidth: 1,
     borderStyle: 'solid',
@@ -162,7 +176,7 @@ export const blockMetricExplorerWeb = stylex.create({
   statBlock: {
     display: 'flex',
     flexDirection: 'column',
-    minHeight: 'calc(var(--spacing) * 34)',
+    minHeight: geometry.stat,
   },
   statLast: {
     display: 'flex',
