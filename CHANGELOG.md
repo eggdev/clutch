@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.25.2 (2026-12-09)
+
+### Fixes and maintenance
+
+- fix(issues): overflow full phase ranges to CL-9000, read 4-digit ids in the flake hunt, and quarantine one flaky workflow generator test (CL-9000)
+
 ## 2.25.1 (2026-12-09)
 
 ### Fixes and maintenance
