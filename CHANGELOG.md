@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.47.1 (2026-12-10)
+
+### Fixes and maintenance
+
+- Revert "chore(integration): combine open PRs #545, #546, #549 and #550 (CL-1993) (#551)"
+
 ## 2.47.0 (2026-12-09)
 
 ### Features
