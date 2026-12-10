@@ -30,27 +30,17 @@ const Control = Native.component({ ...fileInputSpec, reads: nativeThemeReads }).
       .prop('accessibilityState', { disabled })
       .style({ ...styles.zone.view, ...(disabled && styles.disabled.view) })
       .children(
-        h.view
-          .style(styles.badge.view)
-          .children(
-            Icon(h, { icon: Upload, size: 20, color: disabled ? h.reads.theme.disabledFg : muted }),
-          ),
+        h.view.style(styles.badge.view).children(Icon(h, { icon: Upload, size: 20, color: muted })),
         h.view
           .style({ ...styles.copy.view })
           .children(
             h.text
               .style({ ...styles.title.text, ...(disabled && styles.disabled.text) })
               .children(h.props.prompt),
-            accept
-              ? h.text
-                  .style({ ...styles.hint.text, ...(disabled && styles.disabledText.text) })
-                  .children(accept)
-              : false,
+            accept ? h.text.style(styles.hint.text).children(accept) : false,
             maxSize === undefined
               ? false
-              : h.text
-                  .style({ ...styles.hint.text, ...(disabled && styles.disabledText.text) })
-                  .children(maxSizeLabel(maxSize)),
+              : h.text.style(styles.hint.text).children(maxSizeLabel(maxSize)),
           ),
       );
     return h.view

@@ -18,8 +18,6 @@ export const fileInput = stylex.create({
     transitionProperty: 'background-color,border-color,box-shadow',
     transitionDuration: 'var(--speed-quick)',
   },
-  // The text of a disabled control, its secondary lines too, so the hierarchy holds.
-  disabledText: { color: color.disabledFg },
   // Disabled: the disabled fill and label, never opacity.
   disabled: { backgroundColor: color.disabled, color: color.disabledFg, cursor: 'not-allowed' },
   badge: {

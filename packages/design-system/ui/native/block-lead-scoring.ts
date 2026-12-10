@@ -1,326 +1,366 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import type { DataSlot } from '@repo/design-system/ui/block-colors';
+import { hueColors, withAlpha } from '@repo/design-system/ui/block-colors';
+import {
+  LEADS,
+  LEAD_PARTS,
+  LEAD_STRONG,
+  leadAgeLabel,
+  leadOverall,
+  leadRingTone,
+} from '@repo/design-system/ui/block-lead-scoring-data';
+import type { Lead } from '@repo/design-system/ui/block-lead-scoring-data';
 import type { BlockLeadScoringOptions } from '@repo/design-system/ui/block-lead-scoring-options';
 import {
   BlockLeadScoringMessage as Message,
-  blockLeadScoringEmit,
-  blockLeadScoringProps,
   blockLeadScoringSpec,
   blockLeadScoringState,
-  blockLeadScoringView,
 } from '@repo/design-system/ui/block-lead-scoring-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Button } from '@repo/design-system/ui/native/button';
 import { Icon } from '@repo/design-system/ui/native/icon';
-import { StatusBody } from '@repo/design-system/ui/native/internal/block-analytics';
+import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
 import { chartPath, chartSurface } from '@repo/design-system/ui/native/internal/chart-svg';
 import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { Check, ChevronDown, ChevronUp, RotateCw, Share2, Square } from 'lucide';
-
-const sp = nativeMetrics.spacing;
-const RING = 36;
-const RADIUS = 15;
-
-/** The arc of a score ring, clockwise from the top, in a 36 by 36 box. */
-function ringArc(score: number) {
-  const share = Math.min(0.9999, Math.max(0.02, score / 100));
-  const angle = share * 2 * Math.PI;
-  const x = 18 + RADIUS * Math.sin(angle);
-  const y = 18 - RADIUS * Math.cos(angle);
-  return `M 18 ${18 - RADIUS} A ${RADIUS} ${RADIUS} 0 ${share > 0.5 ? 1 : 0} 1 ${x.toFixed(2)} ${y.toFixed(2)}`;
-}
+import { Check, ChevronDown, ChevronUp, RotateCw, Share2 } from 'lucide';
 
 const Control = Native.component({ ...blockLeadScoringSpec, reads: nativeThemeReads }).make({
   ...blockLeadScoringState,
-  view: (h, model) => {
+  view: (h: ThemedH<typeof Message.Type>, model) => {
     const { theme } = h.reads;
     const chrome = blockChrome(theme);
-    const { props } = h;
-    const v = blockLeadScoringView(props, model);
-    const { l } = v;
-    const fillOf = (slot: DataSlot) => theme[`data${slot}Fill`];
-    const ringStroke = { good: theme.successFill, mid: theme.accent, low: theme.warningFill };
-    const label = {
-      fontFamily: nativeMetrics.fontFamily,
-      fontSize: nativeMetrics.textLabel,
-      lineHeight: nativeMetrics.labelLineHeight,
-      color: theme.fg,
-    };
-    const caption = {
-      fontFamily: nativeMetrics.fontFamily,
-      fontSize: nativeMetrics.textCaption,
-      lineHeight: nativeMetrics.captionLineHeight,
-      color: theme.fgMuted,
-    };
+    const rescoring = model.mode === 'rescoring';
+    const scores = model.parts.map(leadOverall);
+    const strong = scores.filter((s) => s >= LEAD_STRONG).length;
+    const subtitle = rescoring
+      ? `Rescoring ${LEADS.length} leads`
+      : `${LEADS.length} new this week, ${strong} strong fits`;
 
-    const sortTab = (by: 'score' | 'newest', text: string) => {
-      const on = model.sort === by;
+    const ringStroke = {
+      good: theme.successFill,
+      mid: theme.infoFg,
+      low: theme.warningFill,
+    } as const;
+
+    const sortTab = (by: 'score' | 'newest', label: string) => {
+      const active = model.sort === by;
       return Pressable(h, {
         onPress: Message.Sort({ by }),
-        props: { pressedStyle: { opacity: 0.85 } },
+        props: { pressedStyle: { opacity: 0.8 } },
       })
         .key(`sort-${by}`)
         .prop('accessible', true)
         .prop('accessibilityRole', 'button')
-        .prop('accessibilityLabel', text)
-        .prop('accessibilityState', { selected: on })
+        .prop('accessibilityLabel', `Sort by ${label}`)
+        .prop('accessibilityState', { selected: active })
         .style({
-          minHeight: nativeMetrics.controlHeight,
+          height: 32,
+          paddingHorizontal: 14,
+          borderRadius: 999,
+          alignItems: 'center',
           justifyContent: 'center',
-          paddingHorizontal: sp * 4,
-          borderRadius: nativeMetrics.radiusPill,
-          backgroundColor: on ? theme.press : 'transparent',
+          backgroundColor: active ? theme.press : 'transparent',
         })
         .children(
           h.text
             .style({
-              ...label,
-              fontWeight: on ? '500' : '400',
-              color: on ? theme.fg : theme.fgMuted,
+              fontFamily: nativeMetrics.fontFamily,
+              fontSize: 13,
+              fontWeight: active ? '600' : '400',
+              color: active ? theme.fg : theme.fgMuted,
             })
-            .children(text),
+            .children(label),
         );
     };
 
-    const ring = (id: string, score: number, band: 'good' | 'mid' | 'low', scoring: boolean) =>
-      h.view
-        .key(`ring-${id}`)
+    const scoreBadge = (score: number, key: string) => {
+      const radius = 15;
+      const stroke = ringStroke[leadRingTone(score)];
+      return h.view
+        .key(`ring-${key}`)
         .style({
-          width: RING,
-          height: RING,
+          width: 36,
+          height: 36,
           alignItems: 'center',
           justifyContent: 'center',
-          opacity: scoring ? 0.5 : 1,
+          position: 'relative',
         })
         .children(
           chartSurface
-            .style({ position: 'absolute', width: RING, height: RING })
-            .prop('vbWidth', RING)
-            .prop('vbHeight', RING)
-            .prop('bbWidth', RING)
-            .prop('bbHeight', RING)
+            .style({ position: 'absolute', width: 36, height: 36 })
+            .prop('vbWidth', 36)
+            .prop('vbHeight', 36)
+            .prop('bbWidth', 36)
+            .prop('bbHeight', 36)
             .children(
               chartPath
-                .prop('d', ringArc(score))
+                .prop(
+                  'd',
+                  `M ${18 - radius},18 a ${radius},${radius} 0 1,0 ${2 * radius},0 a ${radius},${radius} 0 1,0 ${-2 * radius},0`,
+                )
                 .prop('fill', 'none')
-                .prop('stroke', ringStroke[band])
-                .prop('strokeWidth', 3)
-                .prop('strokeLinecap', 'round'),
+                .prop('stroke', stroke)
+                .prop('strokeWidth', 3),
             ),
-          h.text
-            .style({ ...caption, fontWeight: '600', color: theme.fg })
-            .children(RollingNumber(h, { key: `score-${id}`, text: String(score) })),
+          RollingNumber(h, { key: `score-${key}`, text: String(score) }),
         );
+    };
 
-    const detail = (lead: (typeof props.leads)[number], r: ReturnType<typeof v.lead>) =>
-      h.view
+    const detail = (lead: Lead, i: number) => {
+      const parts = model.parts[i] ?? [];
+      const sent = model.sent.includes(lead.id);
+      const sending = model.sending === lead.id;
+      return h.view
         .key(`detail-${lead.id}`)
-        .prop('accessibilityLabel', r.whyText)
-        .style({ gap: sp * 4, paddingHorizontal: sp * 4, paddingBottom: sp * 5 })
+        .prop('role', 'region')
+        .style({ paddingLeft: 52, paddingRight: 16, paddingBottom: 16, gap: 12 })
         .children(
-          lead.tags.length === 0
-            ? undefined
-            : h.view.style({ flexDirection: 'row', flexWrap: 'wrap', gap: sp * 2 }).children(
-                lead.tags.map((t) =>
+          h.view.style({ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }).children(
+            ...lead.tags.map((t) =>
+              h.view
+                .key(t)
+                .style({
+                  borderRadius: 999,
+                  borderWidth: 1,
+                  borderStyle: 'solid',
+                  borderColor: theme.line,
+                  paddingHorizontal: 10,
+                  paddingVertical: 2,
+                })
+                .children(
                   h.text
-                    .key(t)
-                    .style({
-                      ...caption,
-                      color: theme.fg,
-                      paddingHorizontal: sp * 3,
-                      paddingVertical: sp,
-                      borderRadius: nativeMetrics.radiusPill,
-                      borderWidth: nativeMetrics.hairline,
-                      borderColor: theme.line,
-                    })
+                    .style({ fontFamily: nativeMetrics.fontFamily, fontSize: 12, color: theme.fg })
                     .children(t),
                 ),
-              ),
-          h.view.style({ gap: sp * 3 }).children(
-            v.factors.map((f, j) => {
-              const val = lead.scores[j] ?? 0;
+            ),
+          ),
+          h.view.style({ gap: 8 }).children(
+            ...LEAD_PARTS.map((p, j) => {
+              const val = parts[j] ?? 0;
               return h.view
-                .key(f.label)
-                .prop('accessible', true)
-                .prop('accessibilityLabel', `${f.label}: ${val}`)
-                .style({ gap: sp })
+                .key(p.label)
+                .style({ gap: 4 })
                 .children(
                   h.view.style({ flexDirection: 'row', justifyContent: 'space-between' }).children(
-                    h.text.style(caption).children(f.label),
                     h.text
                       .style({
-                        ...caption,
+                        fontFamily: nativeMetrics.fontFamily,
+                        fontSize: 12,
+                        color: theme.fgMuted,
+                      })
+                      .children(p.label),
+                    h.text
+                      .style({
+                        fontFamily: nativeMetrics.fontFamily,
+                        fontSize: 12,
                         fontWeight: '600',
                         color: theme.fg,
-                        fontVariant: ['tabular-nums'],
                       })
                       .children(String(val)),
                   ),
                   h.view
                     .style({
-                      height: sp,
-                      borderRadius: nativeMetrics.radiusPill,
+                      height: 4,
+                      borderRadius: 999,
                       backgroundColor: theme.press,
+                      overflow: 'hidden',
                     })
                     .children(
                       h.view.style({
-                        height: sp,
+                        height: 4,
                         width: `${val}%`,
-                        borderRadius: nativeMetrics.radiusPill,
-                        backgroundColor: fillOf(f.slot),
+                        borderRadius: 999,
+                        backgroundColor: nativeColor(p.color),
                       }),
                     ),
                 );
             }),
           ),
-          h.view
-            .style({ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: sp * 3 })
-            .children(
-              Button(h, {
-                variant: 'secondary',
-                icon: r.sent ? Check : Share2,
-                label: r.send,
-                accessibleName: r.sendName,
-                loading: r.sending,
-                loadingLabel: r.sendingText,
-                disabled: r.sent,
-                onPress: Message.Send({ id: lead.id }),
-              }).key(`send-${lead.id}`),
-              r.sent && props.sentNote !== ''
-                ? h.text
-                    .prop('accessibilityLiveRegion', 'polite')
-                    .style(caption)
-                    .children(props.sentNote)
-                : undefined,
-            ),
+          h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 10 }).children(
+            Pressable(h, {
+              onPress: Message.Send({ id: lead.id }),
+              props: { pressedStyle: { opacity: 0.85 } },
+            })
+              .key(`send-${lead.id}`)
+              .prop('accessible', true)
+              .prop('accessibilityRole', 'button')
+              .prop(
+                'accessibilityLabel',
+                sent ? `${lead.name} was sent to Pipeway` : `Send ${lead.name} to Pipeway`,
+              )
+              .style({
+                ...chrome.button.view,
+                ...chrome.h8.view,
+                ...chrome.primary.view,
+                ...(sent || sending ? { opacity: 0.6 } : {}),
+              })
+              .children(
+                Icon(h, {
+                  icon: sent ? Check : Share2,
+                  size: 14,
+                  color: theme.onAccent,
+                }),
+                h.text
+                  .style({ ...chrome.button.text, ...chrome.primary.text })
+                  .children(sent ? 'Sent to Pipeway' : 'Send to Pipeway'),
+              ),
+            sent
+              ? h.text
+                  .prop('role', 'status')
+                  .style({ fontSize: 12, color: theme.fgMuted })
+                  .children('Deal created in the New leads stage')
+              : null,
+          ),
         );
+    };
 
-    const row = (lead: (typeof props.leads)[number], i: number) => {
-      const r = v.lead(lead);
+    const row = (i: number, idx: number) => {
+      const lead = LEADS[i];
+      if (lead === undefined) {
+        return null;
+      }
       const isOpen = model.open === lead.id;
+      const hue = hueColors[lead.hue];
+      const isLast = idx === model.order.length - 1;
       return h.view
         .key(`lead-${lead.id}`)
         .style({
-          borderBottomWidth: i < v.order.length - 1 ? nativeMetrics.hairline : 0,
+          borderBottomWidth: isLast ? 0 : 1,
+          borderStyle: 'solid',
           borderColor: theme.line,
         })
         .children(
           Pressable(h, {
             onPress: Message.Toggled({ id: lead.id }),
-            props: { pressedStyle: { backgroundColor: theme.press } },
+            props: { pressedStyle: { opacity: 0.8 } },
           })
             .prop('accessible', true)
             .prop('accessibilityRole', 'button')
-            .prop('accessibilityLabel', `${lead.name}, ${lead.role}. ${r.scoreText} ${r.age}`)
-            .prop('accessibilityState', { expanded: isOpen, busy: lead.scoring })
+            .prop('accessibilityLabel', `${lead.name}, ${lead.role}, score ${scores[i] ?? 0}`)
+            .prop('accessibilityState', { expanded: isOpen })
             .style({
               flexDirection: 'row',
               alignItems: 'flex-start',
-              gap: sp * 3,
-              paddingHorizontal: sp * 4,
-              paddingVertical: sp * 3,
+              gap: 10,
+              paddingHorizontal: 16,
+              paddingVertical: 12,
             })
             .children(
               h.view
                 .style({
-                  width: sp * 8,
-                  height: sp * 8,
-                  marginTop: sp,
-                  borderRadius: nativeMetrics.radiusPill,
+                  width: 32,
+                  height: 32,
+                  borderRadius: 16,
                   alignItems: 'center',
                   justifyContent: 'center',
-                  backgroundColor: theme.press,
+                  backgroundColor: nativeColor(withAlpha(hue.fill, 0.18)),
                 })
                 .children(
                   h.text
-                    .style({ ...caption, fontWeight: '600', color: theme.fg })
-                    .children(r.initials),
+                    .style({
+                      fontFamily: nativeMetrics.fontFamily,
+                      fontSize: 12,
+                      fontWeight: '600',
+                      color: nativeColor(hue.ink),
+                    })
+                    .children(lead.initials),
                 ),
-              h.view
-                .style({ flex: 1, minWidth: 0 })
-                .children(
-                  h.text.style({ ...label, fontWeight: '600' }).children(lead.name),
-                  h.text.style(caption).children(lead.role),
-                  h.text.style({ ...label, color: theme.fgMuted }).children(lead.why),
-                  h.text.style(caption).children(r.age),
-                ),
-              ring(lead.id, r.score, r.band, lead.scoring),
-              Icon(h, { icon: isOpen ? ChevronUp : ChevronDown, size: 16, color: theme.fgMuted }),
+              h.view.style({ flex: 1, minWidth: 0, gap: 2 }).children(
+                h.text
+                  .style({
+                    fontFamily: nativeMetrics.fontFamily,
+                    fontSize: 14,
+                    fontWeight: '600',
+                    color: theme.fg,
+                  })
+                  .children(lead.name),
+                h.text
+                  .style({
+                    fontFamily: nativeMetrics.fontFamily,
+                    fontSize: 12,
+                    color: theme.fgMuted,
+                  })
+                  .children(lead.role),
+                h.text
+                  .style({
+                    fontFamily: nativeMetrics.fontFamily,
+                    fontSize: 13,
+                    color: theme.fgMuted,
+                  })
+                  .children(lead.why),
+              ),
+              h.text
+                .style({
+                  fontFamily: nativeMetrics.fontFamily,
+                  fontSize: 12,
+                  color: theme.fgMuted,
+                  marginTop: 8,
+                })
+                .children(leadAgeLabel(lead.age)),
+              scoreBadge(scores[i] ?? 0, lead.id),
+              Icon(h, {
+                icon: isOpen ? ChevronUp : ChevronDown,
+                size: 16,
+                color: theme.fgMuted,
+              }),
             ),
-          isOpen ? detail(lead, r) : undefined,
+          isOpen ? detail(lead, i) : null,
         );
     };
 
-    return h.view
-      .prop('accessibilityLabel', props.title)
-      .style(chrome.card.view)
-      .children(
-        h.view
-          .style({
-            gap: sp * 3,
-            paddingHorizontal: sp * 4,
-            paddingVertical: sp * 4,
-            borderBottomWidth: nativeMetrics.hairline,
-            borderColor: theme.line,
-          })
-          .children(
-            h.view
-              .style(chrome.headerLead.view)
+    return h.view.style(chrome.card.view).children(
+      h.view
+        .style({
+          ...chrome.header.view,
+          flexDirection: 'column',
+          alignItems: 'flex-start',
+          gap: 10,
+        })
+        .children(
+          h.view
+            .style({ gap: 2 })
+            .children(
+              h.text
+                .prop('accessibilityRole', 'header')
+                .style(chrome.title.text)
+                .children('Inbound leads'),
+              h.text.prop('role', 'status').style(chrome.subtitle.text).children(subtitle),
+            ),
+          h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 6 }).children(
+            sortTab('score', 'Score'),
+            sortTab('newest', 'Newest'),
+            Pressable(h, {
+              onPress: rescoring ? Message.Stopped() : Message.Rescore(),
+              props: { pressedStyle: { opacity: 0.85 } },
+            })
+              .key('rescore')
+              .prop('accessible', true)
+              .prop('accessibilityRole', 'button')
+              .prop('accessibilityLabel', rescoring ? 'Stop rescoring' : 'Rescore the leads')
+              .style({
+                ...chrome.button.view,
+                ...chrome.h8.view,
+                ...chrome.outline.view,
+                marginLeft: 4,
+              })
               .children(
+                Icon(h, { icon: RotateCw, size: 14, color: theme.fg }),
                 h.text
-                  .prop('accessibilityRole', 'header')
-                  .style(chrome.title.text)
-                  .children(props.title),
-                props.status === 'ready'
-                  ? h.text
-                      .prop('accessibilityLiveRegion', 'polite')
-                      .style(chrome.subtitle.text)
-                      .children(v.summary)
-                  : undefined,
-              ),
-            h.view
-              .style({ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: sp * 2 })
-              .children(
-                h.view
-                  .prop('accessibilityLabel', l.sort)
-                  .style({ flexDirection: 'row', gap: sp })
-                  .children(sortTab('score', l.byScore), sortTab('newest', l.byNewest)),
-                Button(h, {
-                  variant: 'outline',
-                  icon: props.rescoring ? Square : RotateCw,
-                  label: props.rescoring ? l.stop : l.rescore,
-                  accessibleName: props.rescoring ? l.stop : l.rescoreName,
-                  disabled: props.status !== 'ready' || props.leads.length === 0,
-                  onPress: props.rescoring ? Message.Stopped() : Message.Rescore(),
-                }).key('rescore'),
+                  .style({ ...chrome.button.text, ...chrome.outline.text })
+                  .children(rescoring ? 'Rescoring' : 'Rescore'),
               ),
           ),
-        StatusBody(h, {
-          status: props.status,
-          errorMessage: props.errorMessage,
-          retry: props.canRetry ? Message.Retried() : undefined,
-          empty: props.empty,
-          isEmpty: props.leads.length === 0,
-          labels: l,
-          rows: 5,
-          ready: () => h.view.prop('accessibilityLabel', l.leads).children(v.order.map(row)),
-        }),
-      );
+        ),
+      h.view.children(...model.order.map(row)),
+    );
   },
 });
 
-/**
- * Inbound leads ranked by a score, each with the factors behind it and a send
- * to the sales tool. The caller scores the leads and answers rescore and send.
- */
-export function BlockLeadScoring<M>(h: ThemedH<M>, options: BlockLeadScoringOptions<M>) {
+export function BlockLeadScoring<M>(h: ThemedH<M>, options: BlockLeadScoringOptions = {}) {
   return Control(h, {
-    ...(options.key === undefined ? {} : { key: options.key }),
-    props: blockLeadScoringProps(options),
-    onEmit: blockLeadScoringEmit(options),
+    key: options.key,
+    props: options.className === undefined ? {} : { className: options.className },
   });
 }

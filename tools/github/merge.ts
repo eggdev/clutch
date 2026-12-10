@@ -322,8 +322,7 @@ async function ship(run: Run, after: AfterMerge, trunk: string) {
  * branch, and refuses a PR that is not ready, that GitHub says needs a
  * review, that has a failed check, that has an agent review finding with no
  * disposition, that has no finished agent review of its head, or whose
- * user-visible change shows no screens of its head, or of an earlier head with
- * no visible change since, or names no direction.
+ * user-visible change shows no screens of its head or names no direction.
  */
 export async function merge(
   run: Run,

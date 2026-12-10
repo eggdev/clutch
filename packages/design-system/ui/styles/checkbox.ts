@@ -68,8 +68,6 @@ export const checks = stylex.create({
     transitionTimingFunction: 'ease-out',
     transitionDuration: 'var(--speed-slow)',
   },
-  // The text of a disabled control, its secondary lines too, so the hierarchy holds.
-  disabledText: { color: color.disabledFg },
   // Disabled: the disabled fill, edge and label, never opacity.
   disabled: {
     backgroundColor: color.disabled,

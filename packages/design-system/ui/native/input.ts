@@ -6,10 +6,7 @@ export function Input<M>(h: ThemedH<M>, options: InputOptions = {}) {
   const styles = textField(h.reads.theme);
   return h.input
     .prop('editable', !options.disabled)
-    .prop(
-      'placeholderTextColor',
-      options.disabled ? h.reads.theme.disabledFg : styles.field.placeholderTextColor,
-    )
+    .prop('placeholderTextColor', styles.field.placeholderTextColor)
     .style({
       ...styles.field.view,
       ...styles.field.text,

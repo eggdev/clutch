@@ -71,19 +71,16 @@ export const CheckControl = Native.component({ ...checkSpec, reads: nativeThemeR
         })
         .children(
           boxNode(),
-          h.view.style(cardStyles.cardCopy.view).children(
-            h.text
-              .style({ ...cardStyles.cardTitle.text, ...(disabled && cardStyles.disabled.text) })
-              .children(props.label ?? ''),
-            props.description === undefined
-              ? null
-              : h.text
-                  .style({
-                    ...cardStyles.cardDescription.text,
-                    ...(disabled && cardStyles.disabledText.text),
-                  })
-                  .children(props.description),
-          ),
+          h.view
+            .style(cardStyles.cardCopy.view)
+            .children(
+              h.text
+                .style({ ...cardStyles.cardTitle.text, ...(disabled && cardStyles.disabled.text) })
+                .children(props.label ?? ''),
+              props.description === undefined
+                ? null
+                : h.text.style(cardStyles.cardDescription.text).children(props.description),
+            ),
         );
     }
     if (props.kind === 'switch') {

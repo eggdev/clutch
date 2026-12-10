@@ -3,7 +3,6 @@ import { expect, test } from 'bun:test';
 import {
   answered,
   defaultScreens,
-  marker,
   readScreens,
   replaceScreens,
   screensBlock,
@@ -105,39 +104,4 @@ test('the gate passes screens of the head or a reason, and names the fix otherwi
   expect(observed.notice).toEndWith('The gate is in observe mode, so the merge goes on.');
   const many = screensDecision('enforce', { ...pr, body: '', visible: ['a', 'b', 'c', 'd'] });
   expect(many.refuse).toContain('(a, b, c, …)');
-});
-
-/** The files that changed after the capture, read with the default screens settings. */
-const since = (files: Array<string>) => ({ since: files, config: defaultScreens });
-
-test('screens of an earlier head pass when no file a user can see changed since, and name that head', () => {
-  const visible = ['features/notes/web/notes-screen.ts'];
-  const later = { number: '17', head: 'c'.repeat(40), body: shown, visible };
-  // Docs, tests and component metadata changed after the capture.
-  expect(
-    screensDecision(
-      'enforce',
-      later,
-      since([
-        'docs/a.md',
-        'features/notes/web/notes-screen.test.ts',
-        'packages/design-system/ui/card.meta.ts',
-      ]),
-    ),
-  ).toEqual({ shows: head });
-  // A screen changed after the capture, or the diff is not known: the screens are stale.
-  expect(
-    screensDecision('enforce', later, since(['docs/a.md', 'features/notes/web/notes-screen.ts']))
-      .refuse,
-  ).toContain(
-    'its screens show aaaaaaa, not the head ccccccc, and features/notes/web/notes-screen.ts changed since.',
-  );
-  expect(
-    screensDecision('enforce', later, { since: null, config: defaultScreens }).refuse,
-  ).toContain('its screens show aaaaaaa, not the head ccccccc.');
-  // A none line still needs no screens, and no images of the earlier head pass nothing.
-  const noImages = { ...later, body: `## Screens\n\n${marker(head, head)}\n` };
-  expect(screensDecision('enforce', noImages, since([])).refuse).toContain(
-    'its screens show aaaaaaa',
-  );
 });

@@ -38,8 +38,6 @@ export const defaultScreens: ScreensConfig = {
     '**/*.stories.tsx',
     '**/__screenshots__/**',
     '**/*.md',
-    // Component metadata for agents and checks. No screen imports a `*.meta.ts` file.
-    '**/*.meta.ts',
   ],
 };
 
@@ -162,17 +160,12 @@ export const sectionHeading = heading;
 /**
  * What the gate does with PR `number` at `head`, whose changed files include
  * `visible`. A PR with no visible file, a none line, or images of the head
- * passes. Images of an earlier head pass too when `since`, the files that
- * changed from that head to `head`, holds no file a user can see; `shows` then
- * names the head that the screens show. `since` is null when that diff is not
- * known, such as for a head that is no ancestor of `head`. Otherwise `observe`
- * gives a notice and `enforce` refuses.
+ * passes. Otherwise `observe` gives a notice and `enforce` refuses.
  */
 export function screensDecision(
   gate: GateMode,
   pr: { number: string; head: string; body: string; visible: ReadonlyArray<string> },
-  earlier?: { since: ReadonlyArray<string> | null; config: ScreensConfig },
-): { refuse?: string; notice?: string; shows?: string } {
+): { refuse?: string; notice?: string } {
   const state = readScreens(pr.body);
   if (gate === 'off' || pr.visible.length === 0 || state.none !== undefined) {
     return {};
@@ -180,19 +173,11 @@ export function screensDecision(
   if (state.head === pr.head && state.images > 0) {
     return {};
   }
-  const changedSince = earlier?.since ? visibleFiles(earlier.since, earlier.config) : null;
-  if (state.head !== undefined && state.images > 0 && changedSince?.length === 0) {
-    return { shows: state.head };
-  }
   const shown = pr.visible.slice(0, 3).join(', ') + (pr.visible.length > 3 ? ', …' : '');
-  const since =
-    changedSince && changedSince.length > 0
-      ? `, and ${changedSince.slice(0, 3).join(', ')}${changedSince.length > 3 ? ', …' : ''} changed since`
-      : '';
   const why =
     state.head === undefined
       ? 'its body has no screens'
-      : `its screens show ${state.head.slice(0, 7)}, not the head ${pr.head.slice(0, 7)}${since}`;
+      : `its screens show ${state.head.slice(0, 7)}, not the head ${pr.head.slice(0, 7)}`;
   const fix = `Run \`bun run pr shots ${pr.number}\` on its branch, or write \`Screens: none (<reason>)\` in its ${heading} section for a change that a user cannot see.`;
   const problem = `#${pr.number} changes files that a user can see (${shown}), and ${why}.`;
   return gate === 'observe'

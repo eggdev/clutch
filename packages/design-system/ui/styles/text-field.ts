@@ -11,11 +11,7 @@ export const textField = stylex.create({
     fontFamily: font.sans,
     fontSize: 'calc(var(--spacing) * 3.5)',
     lineHeight: space[5],
-    color: {
-      default: color.fg,
-      '::placeholder': { default: color.fgMuted, ':disabled': color.disabledFg },
-      ':disabled': color.disabledFg,
-    },
+    color: { default: color.fg, '::placeholder': color.fgMuted, ':disabled': color.disabledFg },
     borderStyle: 'solid',
     borderWidth: 1,
     // A control the form or field marks `aria-invalid="true"` shows it on the

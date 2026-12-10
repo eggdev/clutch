@@ -102,11 +102,7 @@ function compound<M, R>(h: ThemedH<M>, options: Options<M, R>) {
                 })
                 .children(
                   elements(h, ...children),
-                  Icon(h, {
-                    icon: selectChevron,
-                    size: 16,
-                    color: options.disabled ? h.reads.theme.disabledFg : h.reads.theme.fgMuted,
-                  }),
+                  Icon(h, { icon: selectChevron, size: 16, color: h.reads.theme.fgMuted }),
                 ),
             value: () =>
               h.text

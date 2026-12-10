@@ -55,26 +55,6 @@ async function proposalRecords(
 }
 
 /**
- * The files that changed from `from`, the head that the screens show, to
- * `to`, the PR's head, by GitHub's compare. Null when `from` is no ancestor of
- * `to`, such as after a force push, or when GitHub lists 300 files, its most.
- */
-async function changedSince(run: Run, from: string, to: string) {
-  const result = await run([
-    'gh',
-    'api',
-    `repos/{owner}/{repo}/compare/${from}...${to}`,
-    '--jq',
-    '{status, files: [.files[] | .filename, (.previous_filename // empty)]}',
-  ]);
-  if (!result.ok || !result.out.trim()) {
-    return null;
-  }
-  const compared = JSON.parse(result.out) as { status: string; files: Array<string> };
-  return compared.status === 'ahead' && compared.files.length < 300 ? compared.files : null;
-}
-
-/**
  * The two gates of a change that a user can see: its screens, and its
  * direction. Both read the changed files that `screens.paths` matches.
  */
@@ -90,21 +70,17 @@ export async function visibleChange(
     changed.flatMap((file) => (file.previous ? [file.filename, file.previous] : [file.filename])),
     settings,
   );
-  const { none, head: captured, images } = readScreens(body);
-  // Screens of an earlier head still count when no file a user can see changed since.
-  const since =
-    captured !== undefined && captured !== pr.headRefOid && images > 0 && visible.length > 0
-      ? await changedSince(run, captured, pr.headRefOid)
-      : null;
+  const { none } = readScreens(body);
   const screens = {
     gate: settings.gate,
     visible: visible.length,
     ...(none === undefined ? {} : { none }),
-    ...screensDecision(
-      settings.gate,
-      { number: String(pr.number), head: pr.headRefOid, body, visible },
-      { since, config: settings },
-    ),
+    ...screensDecision(settings.gate, {
+      number: String(pr.number),
+      head: pr.headRefOid,
+      body,
+      visible,
+    }),
   };
   const proposalsGate = proposalsConfig(yaml).gate;
   const direction = readDirection(body);

@@ -58,19 +58,16 @@ export function RadioGroup<M, R = never>(
               })
               .children(
                 h.view.style(circle).children(dot),
-                h.view.style(styles.cardCopy.view).children(
-                  h.text
-                    .style({ ...styles.cardTitle.text, ...(disabled && styles.disabled.text) })
-                    .children(opt.label ?? ''),
-                  opt.description === undefined
-                    ? null
-                    : h.text
-                        .style({
-                          ...styles.cardDescription.text,
-                          ...(disabled && styles.disabledText.text),
-                        })
-                        .children(opt.description),
-                ),
+                h.view
+                  .style(styles.cardCopy.view)
+                  .children(
+                    h.text
+                      .style({ ...styles.cardTitle.text, ...(disabled && styles.disabled.text) })
+                      .children(opt.label ?? ''),
+                    opt.description === undefined
+                      ? null
+                      : h.text.style(styles.cardDescription.text).children(opt.description),
+                  ),
               );
           }
           return opt.label === undefined

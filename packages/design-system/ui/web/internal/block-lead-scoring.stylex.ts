@@ -1,28 +1,15 @@
-import {
-  color,
-  font,
-  leading,
-  radius,
-  size,
-  space,
-  text,
-  weight,
-} from '@repo/design-system/ui/tokens.stylex';
+import { color, font, radius, space, weight } from '@repo/design-system/ui/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
 
+const text14 = 'calc(var(--spacing) * 3.5)';
+const text13 = 'calc(var(--spacing) * 3.25)';
+const text12 = 'calc(var(--spacing) * 3)';
+
 export const blockLeadScoringWeb = stylex.create({
-  root: {
-    containerType: 'inline-size',
-  },
-  header: {
-    flexWrap: 'wrap',
-    rowGap: space[3],
-  },
   headerActions: {
     display: 'flex',
-    flexWrap: 'wrap',
     alignItems: 'center',
-    gap: space[2],
+    gap: space[1],
   },
   sortGroup: {
     display: 'flex',
@@ -30,14 +17,13 @@ export const blockLeadScoringWeb = stylex.create({
     gap: space[1],
   },
   sortTab: {
-    minHeight: size.control,
+    height: space[9],
     borderRadius: radius.pill,
     borderWidth: 0,
-    backgroundColor: color.transparent,
+    backgroundColor: 'transparent',
     paddingInline: space[4],
     fontFamily: font.sans,
-    fontSize: text.label,
-    lineHeight: leading.label,
+    fontSize: text14,
     color: color.fgMuted,
   },
   sortTabActive: {
@@ -45,15 +31,26 @@ export const blockLeadScoringWeb = stylex.create({
     fontWeight: weight.medium,
     color: color.fg,
   },
+  rescoreBtn: {
+    marginLeft: space[2],
+    height: space[9],
+    gap: space[2],
+    paddingInline: space[3],
+    fontSize: text14,
+    fontWeight: weight.semibold,
+  },
   list: {
     margin: 0,
     padding: 0,
     listStyle: 'none',
   },
   rowItem: {
-    borderBottomWidth: { default: size.hairline, ':last-child': 0 },
+    borderBottomWidth: 1,
     borderBottomStyle: 'solid',
     borderBottomColor: color.line,
+  },
+  rowItemLast: {
+    borderBottomWidth: 0,
   },
   rowBtn: {
     display: 'flex',
@@ -61,9 +58,9 @@ export const blockLeadScoringWeb = stylex.create({
     alignItems: 'flex-start',
     gap: space[3],
     borderWidth: 0,
-    backgroundColor: color.transparent,
-    paddingInline: { default: space[4], '@container (min-width: 40rem)': space[5] },
-    paddingBlock: space[3],
+    backgroundColor: 'transparent',
+    paddingInline: space[5],
+    paddingBlock: '0.8125rem',
     textAlign: 'left',
   },
   avatar: {
@@ -75,15 +72,10 @@ export const blockLeadScoringWeb = stylex.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radius.pill,
-    backgroundColor: color.press,
-    color: color.fg,
-    fontFamily: font.sans,
-    fontSize: text.caption,
+    fontSize: text12,
     fontWeight: weight.semibold,
   },
   leadBody: {
-    display: 'flex',
-    flexDirection: 'column',
     minWidth: 0,
     flexGrow: 1,
     flexShrink: 1,
@@ -95,30 +87,26 @@ export const blockLeadScoringWeb = stylex.create({
     columnGap: space[2],
   },
   leadName: {
-    fontFamily: font.sans,
-    fontSize: text.label,
-    lineHeight: leading.label,
+    fontSize: text14,
     fontWeight: weight.semibold,
+    lineHeight: space[5],
     color: color.fg,
   },
   leadRole: {
-    fontFamily: font.sans,
-    fontSize: text.caption,
-    lineHeight: leading.caption,
+    fontSize: text13,
+    lineHeight: space[5],
     color: color.fgMuted,
   },
   leadWhy: {
-    fontFamily: font.sans,
-    fontSize: text.label,
-    lineHeight: leading.label,
+    display: 'block',
+    fontSize: text14,
+    lineHeight: space[5],
     color: color.fgMuted,
   },
   leadAge: {
     marginTop: space[2],
     flexShrink: 0,
-    fontFamily: font.sans,
-    fontSize: text.caption,
-    lineHeight: leading.caption,
+    fontSize: text14,
     color: color.fgMuted,
   },
   ringWrap: {
@@ -130,7 +118,7 @@ export const blockLeadScoringWeb = stylex.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  ringPending: { opacity: 0.5 },
+  ringPending: { opacity: 0.65 },
   ringSvg: {
     position: 'absolute',
     inset: 0,
@@ -140,23 +128,22 @@ export const blockLeadScoringWeb = stylex.create({
   },
   ringNum: {
     position: 'relative',
-    fontFamily: font.sans,
-    fontSize: text.caption,
+    fontSize: text12,
     fontWeight: weight.semibold,
     color: color.fg,
   },
   chevron: {
-    marginTop: space[2],
+    marginTop: '0.625rem',
     color: color.fgMuted,
   },
   detailWrap: {
     paddingBottom: space[5],
-    paddingLeft: { default: space[4], '@container (min-width: 40rem)': space[16] },
+    paddingLeft: '4rem',
     paddingRight: space[5],
   },
   tagsList: {
     margin: 0,
-    marginTop: space[1],
+    marginTop: '0.375rem',
     padding: 0,
     listStyle: 'none',
     display: 'flex',
@@ -165,39 +152,32 @@ export const blockLeadScoringWeb = stylex.create({
   },
   tagPill: {
     borderRadius: radius.pill,
-    borderWidth: size.hairline,
+    borderWidth: 1,
     borderStyle: 'solid',
     borderColor: color.line,
-    paddingInline: space[3],
-    paddingBlock: space[1],
-    fontFamily: font.sans,
-    fontSize: text.caption,
-    lineHeight: leading.caption,
+    paddingInline: '0.625rem',
+    paddingBlock: '2px',
+    fontSize: text12,
     color: color.fg,
   },
   partsGrid: {
     margin: 0,
     marginTop: space[4],
     display: 'grid',
-    gridTemplateColumns: {
-      default: 'minmax(0, 1fr)',
-      '@container (min-width: 30rem)': 'repeat(2, minmax(0, 1fr))',
-    },
+    gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
     columnGap: space[6],
-    rowGap: space[3],
+    rowGap: '0.625rem',
   },
   partHead: {
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'space-between',
-    fontFamily: font.sans,
-    fontSize: text.caption,
-    lineHeight: leading.caption,
+    fontSize: text12,
   },
   partLabel: { color: color.fgMuted },
   partVal: { margin: 0, fontWeight: weight.semibold, color: color.fg },
   partTrack: {
-    marginTop: space[1],
+    marginTop: '0.375rem',
     height: space[1],
     borderRadius: radius.pill,
     backgroundColor: color.press,
@@ -210,14 +190,19 @@ export const blockLeadScoringWeb = stylex.create({
   sendRow: {
     marginTop: space[5],
     display: 'flex',
-    flexWrap: 'wrap',
     alignItems: 'center',
     gap: space[3],
   },
+  sendBtn: {
+    height: space[8],
+    gap: space[2],
+    paddingInline: space[3],
+    fontSize: text14,
+    fontWeight: weight.semibold,
+  },
+  sendBtnDim: { opacity: 0.6 },
   sendStatus: {
-    fontFamily: font.sans,
-    fontSize: text.caption,
-    lineHeight: leading.caption,
+    fontSize: text12,
     color: color.fgMuted,
   },
 });

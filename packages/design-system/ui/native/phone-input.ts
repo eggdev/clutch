@@ -35,11 +35,7 @@ const Control = Native.component({ ...phoneInputSpec, reads: nativeThemeReads })
             h.text
               .style({ ...styles.selector.text, ...(disabled && styles.disabled.text) })
               .children(country.dial),
-            Icon(h, {
-              icon: ChevronDown,
-              size: 14,
-              color: disabled ? h.reads.theme.disabledFg : h.reads.theme.fgMuted,
-            }),
+            Icon(h, { icon: ChevronDown, size: 14, color: h.reads.theme.fgMuted }),
           ),
         h.input
           .value(value)
