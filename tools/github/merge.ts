@@ -6,6 +6,7 @@ import type { Clock } from '@tools/github/github';
 import { mainChecks, requiredChecks } from '@tools/github/main-checks';
 import { reviewRefusal, visibleChangeGates } from '@tools/github/merge-gates';
 import { waitForChecks } from '@tools/github/pr-wait';
+import { reviewGateOf } from '@tools/github/review-gate';
 import { trunkSprig } from '@tools/github/sprig-config';
 import { mergeAtHead, ontoTrunk } from '@tools/github/stack';
 import type { Run } from '@tools/github/stack';
@@ -175,12 +176,14 @@ async function mergeOpen(
   if (problem) {
     throw new Error(problem);
   }
-  // Each finding of every head has a fix or a reason, so none drops out unseen.
-  const open = unanswered(await prFindings(run, number));
-  if (open.length > 0) {
-    throw new Error(
-      `#${number} has ${open.length} agent review finding(s) with no disposition: ${open.map((finding) => `${finding.level} ${finding.path}`).join(', ')}. Run \`bun run pr findings ${number}\`, fix each one or say why not in a "## Review disposition" comment, then merge.`,
-    );
+  // Each finding of every head has a fix or a reason while agent_review.gate is enforce.
+  if ((await reviewGateOf(run, baseRefName)) !== 'off') {
+    const open = unanswered(await prFindings(run, number));
+    if (open.length > 0) {
+      throw new Error(
+        `#${number} has ${open.length} agent review finding(s) with no disposition: ${open.map((finding) => `${finding.level} ${finding.path}`).join(', ')}. Run \`bun run pr findings ${number}\`, fix each one or say why not in a "## Review disposition" comment, then merge.`,
+      );
+    }
   }
   const trunk = await defaultBranch(run);
   if (baseRefName !== trunk) {

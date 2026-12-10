@@ -6,6 +6,8 @@ import { marker } from '@tools/github/auto-merge-rules';
 import { contractBreaks } from '@tools/github/contract-breaks';
 import { must } from '@tools/github/github';
 import { majorChange } from '@tools/github/major-change';
+import { reviewGateOf } from '@tools/github/review-gate';
+import type { ReviewGateMode } from '@tools/github/review-gate';
 import type { Run } from '@tools/github/stack';
 import { visibleChange } from '@tools/github/visible-change';
 
@@ -60,14 +62,19 @@ const reviewContext = 'agent-review';
  * such as one that runs on main after the merge, shows in `pr status` and
  * holds nothing.
  */
-export function gateChecks(checks: ReadonlyArray<Check>, required: ReadonlyArray<string>) {
+export function gateChecks(
+  checks: ReadonlyArray<Check>,
+  required: ReadonlyArray<string>,
+  reviewGate: ReviewGateMode = 'enforce',
+) {
   const listed = required.map(
     (name) =>
       checks.find((check) => check.name === name) ?? { name, state: 'pending' as State, url: '' },
   );
-  const review = checks.filter(
-    (check) => check.name === reviewContext && !required.includes(check.name),
-  );
+  const review =
+    reviewGate === 'off'
+      ? []
+      : checks.filter((check) => check.name === reviewContext && !required.includes(check.name));
   return { required: listed, gate: [...listed, ...review] };
 }
 
@@ -132,8 +139,27 @@ const verdict = (body: string) => (/would not auto-merge/u.test(body) ? 'would n
  * agree on, with its blocking and owner counts. The review and the dry run
  * post with the owner's login, so their markers select them.
  */
-async function readReview(run: Run, number: string, head: string) {
+type AgentReviewStatus = {
+  gate?: ReviewGateMode;
+  posted: boolean;
+  blocking: number | null;
+  owner: number;
+  problem?: string;
+};
+
+async function readReview(
+  run: Run,
+  number: string,
+  head: string,
+  gate: ReviewGateMode,
+): Promise<{ posted: Awaited<ReturnType<typeof issueComments>>; agentReview: AgentReviewStatus }> {
   const posted = await issueComments(run, number);
+  if (gate === 'off') {
+    return {
+      posted,
+      agentReview: { gate, posted: false, blocking: 0, owner: 0 },
+    };
+  }
   const repo = await must(run, [
     'gh',
     'repo',
@@ -183,14 +209,15 @@ export async function prStatus(run: Run, number: string) {
   };
   const checks = (pr.statusCheckRollup ?? []).map(checkOf);
   const names = await requiredChecks(run, pr.baseRefName);
+  const reviewGate = await reviewGateOf(run, pr.baseRefName);
   // A required check that has not started yet is pending.
-  const { required, gate } = gateChecks(checks, names);
+  const { required, gate } = gateChecks(checks, names, reviewGate);
   const all = [...checks, ...required.filter((check) => !checks.includes(check))];
-  const { posted, agentReview } = await readReview(run, number, pr.headRefOid);
+  const { posted, agentReview } = await readReview(run, number, pr.headRefOid, reviewGate);
   const dryRun = posted.findLast((note) => note.body.includes(marker(pr.headRefOid)));
   const count = (state: State) => gate.filter((check) => check.state === state).length;
-  // The trusted review is always required, so a PR cannot merge before local CI posts one.
-  const reviewed = agentReview.posted;
+  // The trusted review is required while agent_review.gate is enforce.
+  const reviewed = reviewGate === 'off' || agentReview.posted;
   // A rule such as a code-owner review can still hold the merge after every check passes.
   // A ruleset's code-owner review leaves reviewDecision empty, but GitHub
   // still reports the merge state as BLOCKED.
@@ -248,11 +275,15 @@ export async function prStatus(run: Run, number: string) {
 export type PrStatus = Awaited<ReturnType<typeof prStatus>>;
 
 function reviewLine(review: {
+  gate?: ReviewGateMode;
   posted: boolean;
   blocking: number | null;
   owner: number;
   problem?: string;
 }) {
+  if (review.gate === 'off') {
+    return 'off (gate off)';
+  }
   if (!review.posted) {
     return `no trusted review: ${review.problem ?? 'none yet'}`;
   }

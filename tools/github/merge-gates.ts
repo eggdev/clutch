@@ -16,11 +16,14 @@ const repoOf = (url: string) =>
 
 /**
  * Why PR `number` cannot merge for its agent review, or null. Each PR needs a
- * trusted review of its head with no blocking finding: one that is missing,
- * still pending or ended in an error refuses the merge, and so do blocking
- * findings.
+ * trusted review of its head with no blocking finding unless `agent_review.gate`
+ * is `off`: one that is missing, still pending or ended in an error refuses the
+ * merge, and so do blocking findings.
  */
 export function reviewRefusal(number: string, status: PrStatus): string | null {
+  if (status.agentReview.gate === 'off') {
+    return null;
+  }
   const short = status.head.slice(0, 7);
   const rerun = `local-ci rerun ${repoOf(status.url)}#${number} agent-review`;
   if (!status.agentReview.posted) {

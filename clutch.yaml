@@ -98,6 +98,9 @@ sprig:
 # run on local CI, and CodeQL's upload needs a GitHub Actions run. Kickoff asks each project.
 # See docs/contributing/capabilities/codeql-sast.md.
 sast: semgrep
+# Whether pr status, pr wait and pr merge require a finished agent review of the head: off or enforce.
+agent_review:
+  gate: off
 # What bun run pr open does with a change that has no passing verify receipt for a flow
 # that the feature map asks for: off, observe or enforce. enforce refuses it, and
 # --unverified "<reason>" opens it with the reason in its record. See docs/contributing/delivery.md.
