@@ -307,7 +307,8 @@ The latest `agent-review` status from that login on the head names that
 comment's link and its blocking count. Both live on GitHub, so `pr merge`
 works on any machine. Without such a review a PR is not ready, even before
 local CI posts any `agent-review` status, and `pr merge` refuses it, with
-`--owner` too. The two records share the owner's login, so a local actor can
+`--owner` too. Set `agent_review.gate: off` in `clutch.yaml` on the default
+branch to disable the agent review gate. The two records share the owner's login, so a local actor can
 still forge them. They stop a confused
 agent, such as one that pastes a review, and the owner accepted that risk. It marks each one that the latest `## Review disposition`
 comment answers. Post or edit that one comment, with one line for each finding:

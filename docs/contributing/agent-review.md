@@ -9,6 +9,8 @@ no GitHub Actions job and no API token to configure. The review rules live in
 Add `agent-review` to a repository's PR `checks` in
 `~/.config/local-ci/config.yaml`, then restart `local-ci`. See
 [local-ci](../../apps/local-ci/README.md#add-a-repository) for repository setup.
+To disable the review gate, remove `agent-review` from `checks` and set
+`agent_review.gate: off` in `clutch.yaml` on the default branch.
 
 The default command uses `claude -p` with read tools and structured JSON output.
 `agent_review.command` selects the Claude executable, optionally with

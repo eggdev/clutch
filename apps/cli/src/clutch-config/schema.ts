@@ -106,6 +106,7 @@ const Input = Schema.Struct({
     Schema.Array(Schema.Struct({ repo, ref: string.check(Schema.isPattern(/^[\w./-]+$/u)) })),
   ),
   sast: optional(Schema.Literals(['auto', 'codeql', 'semgrep'])),
+  agent_review: optional(Schema.Struct({ gate: optional(Schema.Literals(['off', 'enforce'])) })),
   verification: optional(Schema.Struct({ gate: Schema.Literals(['off', 'observe', 'enforce']) })),
   screens: optional(
     Schema.Struct({

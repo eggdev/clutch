@@ -542,6 +542,8 @@ pr: # optional
 tickets: # optional: clutch tickets add needs it
   prefix: CL # ticket ids are CL-1000, CL-1001 and so on
 sast: auto # optional: auto (the default), codeql or semgrep
+agent_review: # optional
+  gate: enforce # off or enforce (the default): whether pr status, pr wait and pr merge require an agent review
 verification: # optional
   gate: enforce # off, observe or enforce (the default): what bun run pr open does with a missing flow
 screens: # optional

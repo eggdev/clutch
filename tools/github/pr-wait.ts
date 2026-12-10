@@ -1,5 +1,6 @@
 import { must } from '@tools/github/github';
 import type { Clock } from '@tools/github/github';
+import type { ReviewGateMode } from '@tools/github/review-gate';
 import type { Run } from '@tools/github/stack';
 import { checkOf, gateChecks, prStatus } from '@tools/github/status';
 import type { PrStatus, Rollup } from '@tools/github/status';
@@ -48,7 +49,12 @@ type Light = {
 };
 
 /** The head of PR `number`, and whether a check that holds the merge is still pending on it. */
-async function lightRead(run: Run, number: string, required: ReadonlyArray<string>) {
+async function lightRead(
+  run: Run,
+  number: string,
+  required: ReadonlyArray<string>,
+  reviewGate: ReviewGateMode,
+) {
   const out = await must(run, [
     'gh',
     'api',
@@ -64,7 +70,7 @@ async function lightRead(run: Run, number: string, required: ReadonlyArray<strin
   ]);
   const pr = (JSON.parse(out) as Light).data.repository.pullRequest;
   const rollup = pr.commits.nodes[0]?.commit.statusCheckRollup?.contexts.nodes ?? [];
-  const { gate } = gateChecks(rollup.map(checkOf), required);
+  const { gate } = gateChecks(rollup.map(checkOf), required, reviewGate);
   return {
     head: pr.headRefOid,
     headRef: pr.headRefName,
@@ -108,6 +114,7 @@ export async function waitForChecks(
       run,
       number,
       status.required.map((check) => check.name),
+      status.agentReview.gate ?? 'enforce',
     );
     if (!light.pending && !behindOf(light, options.local)) {
       status = await prStatus(run, number);
