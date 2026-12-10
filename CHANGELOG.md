@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.49.0 (2026-12-10)
+
+### Features
+
+- feat(github): support `agent_review.gate: off` in `clutch.yaml` to disable the agent review merge gate
+
 ## 2.48.0 (2026-12-10)
 
 ### Features
