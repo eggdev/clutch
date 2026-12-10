@@ -1,333 +1,337 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import { ARENA_PRESETS, withCommas } from '@repo/design-system/ui/block-model-arena-data';
-import type { ArenaSlot } from '@repo/design-system/ui/block-model-arena-data';
-import type { BlockModelArenaOptions } from '@repo/design-system/ui/block-model-arena-options';
+import { fill } from '@repo/design-system/ui/block-analytics';
+import type { DataSlot } from '@repo/design-system/ui/block-colors';
+import type {
+  ArenaAnswer,
+  BlockModelArenaOptions,
+} from '@repo/design-system/ui/block-model-arena-options';
 import {
   BlockModelArenaMessage as Message,
+  blockModelArenaEmit,
+  blockModelArenaProps,
   blockModelArenaSpec,
   blockModelArenaState,
   blockModelArenaView,
 } from '@repo/design-system/ui/block-model-arena-state';
-import { modelOf } from '@repo/design-system/ui/block-reply-data';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
 import { Button } from '@repo/design-system/ui/native/button';
+import { Field } from '@repo/design-system/ui/native/field';
 import { Icon } from '@repo/design-system/ui/native/icon';
 import { Input } from '@repo/design-system/ui/native/input';
-import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
+import { StatusBody } from '@repo/design-system/ui/native/internal/block-analytics';
 import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import { Switch } from '@repo/design-system/ui/native/switch';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { Play, RotateCcw, Scale } from 'lucide';
+import { Play, RotateCcw, Scale, Square } from 'lucide';
+
+const sp = nativeMetrics.spacing;
 
 const Control = Native.component({ ...blockModelArenaSpec, reads: nativeThemeReads }).make({
   ...blockModelArenaState,
   view: (h, model) => {
     const { theme } = h.reads;
     const chrome = blockChrome(theme);
-    const { live, started, slots, revealed, ranked, barWidth, statusText, bodyText, verdict } =
-      blockModelArenaView(model);
+    const { props } = h;
+    const v = blockModelArenaView(props, model);
+    const { l, live } = v;
+    const { round } = props;
+    const fillOf = (slot: DataSlot) => theme[`data${slot}Fill`];
 
-    const bodyTextStyle = {
+    const label = {
       fontFamily: nativeMetrics.fontFamily,
-      fontSize: 14,
-      lineHeight: 20,
+      fontSize: nativeMetrics.textLabel,
+      lineHeight: nativeMetrics.labelLineHeight,
       color: theme.fg,
     };
-    const smallMuted = {
+    const caption = {
       fontFamily: nativeMetrics.fontFamily,
-      fontSize: 12,
-      lineHeight: 16,
+      fontSize: nativeMetrics.textCaption,
+      lineHeight: nativeMetrics.captionLineHeight,
       color: theme.fgMuted,
     };
 
-    const card = (side: 0 | 1) => {
-      const slot: ArenaSlot = slots[side];
-      const letter = side === 0 ? 'A' : 'B';
-      const won =
-        model.vote !== '' && model.vote !== 'tie' && (model.vote === 'a') === (side === 0);
-      const mdl = modelOf(slot.id);
+    const card = (side: 'a' | 'b') => {
+      const answer: ArenaAnswer | undefined = round?.[side];
+      const letter = side.toUpperCase();
+      const won = props.vote === side;
+      let body = { text: l.idleBody, color: theme.fgMuted };
+      if (answer?.status === 'error') {
+        body = { text: l.failedBody, color: theme.errorFg };
+      } else if (answer !== undefined) {
+        body = { text: answer.text, color: theme.fg };
+      }
       return h.view
         .key(`card-${letter}`)
-        .prop('accessibilityLabel', `Answer ${letter}`)
+        .prop('accessibilityLabel', fill(l.answer, { side: letter }))
+        .prop('accessibilityState', { busy: answer?.status === 'thinking' })
         .style({
-          minHeight: 160,
-          borderRadius: 12,
-          borderWidth: 1,
+          minHeight: sp * 16,
+          borderRadius: nativeMetrics.radiusSurface,
+          borderWidth: nativeMetrics.hairline,
           borderColor: won ? theme.accent : theme.line,
-          backgroundColor: won ? theme.panelTint : 'transparent',
+          backgroundColor: won ? theme.press : 'transparent',
           overflow: 'hidden',
         })
         .children(
           h.view
             .style({
-              height: 36,
+              minHeight: sp * 10,
               flexDirection: 'row',
               alignItems: 'center',
               justifyContent: 'space-between',
-              paddingHorizontal: 12,
-              borderBottomWidth: 1,
+              gap: sp * 2,
+              paddingHorizontal: sp * 3,
+              borderBottomWidth: nativeMetrics.hairline,
               borderColor: theme.line,
             })
             .children(
-              h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 8 }).children(
-                h.text
-                  .style({ ...smallMuted, fontWeight: '600', color: theme.fg })
-                  .children(letter),
-                revealed
-                  ? h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 6 }).children(
-                      h.view.style({
-                        width: 8,
-                        height: 8,
-                        borderRadius: 4,
-                        backgroundColor: nativeColor(mdl.dot),
-                      }),
-                      h.text.style({ ...bodyTextStyle, fontWeight: '500' }).children(mdl.name),
-                    )
-                  : h.text.style(smallMuted).children('Hidden model'),
-              ),
-              h.text.style(smallMuted).children(statusText(slot)),
+              h.view
+                .style({ flexDirection: 'row', alignItems: 'center', gap: sp * 2, flexShrink: 1 })
+                .children(
+                  h.text.style({ ...caption, fontWeight: '600', color: theme.fg }).children(letter),
+                  answer !== undefined && v.revealed
+                    ? h.view
+                        .style({ flexDirection: 'row', alignItems: 'center', gap: sp * 2 })
+                        .children(
+                          h.view.style({
+                            width: sp * 2,
+                            height: sp * 2,
+                            borderRadius: nativeMetrics.radiusPill,
+                            backgroundColor: fillOf(v.slotOf(answer.modelId)),
+                          }),
+                          h.text
+                            .prop('numberOfLines', 1)
+                            .style({ ...label, fontWeight: '500' })
+                            .children(v.nameOf(answer.modelId)),
+                        )
+                    : h.text.style(caption).children(l.hiddenModel),
+                ),
+              h.text.style(caption).children(v.statusText(answer)),
             ),
-          h.text
-            .style({
-              fontFamily: nativeMetrics.fontFamily,
-              fontSize: started ? 15 : 14,
-              lineHeight: 22,
-              color: started ? theme.fg : theme.fgMuted,
-              padding: 12,
-            })
-            .children(bodyText(slot)),
+          h.text.style({ ...label, color: body.color, padding: sp * 3 }).children(body.text),
         );
     };
 
-    const voteButton = (side: 'a' | 'b' | 'tie', label: string) =>
-      Pressable(h, {
-        onPress: Message.Voted({ side }),
-        props: { disabled: model.phase !== 'done', pressedStyle: { opacity: 0.85 } },
-      })
-        .key(`vote-${side}`)
-        .prop('accessible', true)
-        .prop('accessibilityRole', 'button')
-        .prop('accessibilityLabel', label)
-        .prop('accessibilityState', { disabled: model.phase !== 'done' })
-        .style({
-          height: 32,
-          paddingHorizontal: 12,
-          borderRadius: 6,
-          backgroundColor: theme.press,
-          alignItems: 'center',
-          justifyContent: 'center',
-          opacity: model.phase === 'done' ? 1 : 0.45,
-        })
-        .children(h.text.style({ ...bodyTextStyle, fontWeight: '600' }).children(label));
+    const voteButton = (vote: 'a' | 'b' | 'tie', text: string) => {
+      const loading = props.votePending && model.pressed === vote;
+      return Button(h, {
+        variant: 'secondary',
+        label: text,
+        disabled: !v.canVote && !loading,
+        loading,
+        loadingLabel: l.voting,
+        onPress: Message.Voted({ vote }),
+      }).key(`vote-${vote}`);
+    };
+
+    const leaderboard = () =>
+      h.view
+        .prop('accessibilityLabel', l.leaderboard)
+        .style({ gap: sp })
+        .children(
+          v.ranked.map((s, i) =>
+            h.view
+              .key(`rank-${s.modelId}`)
+              .prop('accessible', true)
+              .prop('accessibilityLabel', v.rankLabel(s))
+              .style({ minHeight: sp * 8, flexDirection: 'row', alignItems: 'center', gap: sp * 3 })
+              .children(
+                h.text.style({ ...caption, minWidth: sp * 4 }).children(String(i + 1)),
+                h.view.style({ flex: 1, minWidth: 0, gap: sp }).children(
+                  h.text
+                    .prop('numberOfLines', 1)
+                    .style({ ...label, fontWeight: '500' })
+                    .children(v.nameOf(s.modelId)),
+                  h.view
+                    .style({
+                      height: sp,
+                      borderRadius: nativeMetrics.radiusPill,
+                      backgroundColor: theme.press,
+                    })
+                    .children(
+                      h.view.style({
+                        height: sp,
+                        width: `${v.barShare(s.rating)}%`,
+                        borderRadius: nativeMetrics.radiusPill,
+                        backgroundColor: fillOf(v.slotOf(s.modelId)),
+                      }),
+                    ),
+                ),
+                h.text
+                  .style({ ...label, fontWeight: '500', fontVariant: ['tabular-nums'] })
+                  .children(
+                    RollingNumber(h, { key: `rating-${s.modelId}`, text: v.rating(s.rating) }),
+                  ),
+              ),
+          ),
+        );
 
     return h.view
-      .key('model-arena')
-      .prop('accessibilityLabel', 'Model arena')
+      .prop('accessibilityLabel', props.title)
       .style(chrome.card.view)
       .children(
         h.view
-          .style({ padding: 16, gap: 14, borderBottomWidth: 1, borderColor: theme.line })
+          .style({
+            padding: sp * 4,
+            gap: sp * 4,
+            borderBottomWidth: nativeMetrics.hairline,
+            borderColor: theme.line,
+          })
           .children(
             h.view
-              .style({ gap: 4 })
+              .style({ gap: sp })
               .children(
                 h.view
-                  .style({ flexDirection: 'row', alignItems: 'center', gap: 8 })
+                  .style({ flexDirection: 'row', alignItems: 'center', gap: sp * 2 })
                   .children(
                     Icon(h, { icon: Scale, size: 16, color: theme.accent }),
                     h.text
                       .prop('accessibilityRole', 'header')
                       .style(chrome.title.text)
-                      .children('Model arena'),
+                      .children(props.title),
                   ),
-                h.text.style(chrome.subtitle.text).children('Fernhill staff votes, this month'),
+                props.subtitle === ''
+                  ? undefined
+                  : h.text.style(chrome.subtitle.text).children(props.subtitle),
               ),
-            h.view
-              .prop('accessibilityLabel', 'Leaderboard')
-              .style({ gap: 4 })
-              .children(
-                ranked.map((s, i) => {
-                  const mdl = modelOf(s.id);
-                  return h.view
-                    .key(`rank-${s.id}`)
-                    .prop(
-                      'accessibilityLabel',
-                      `${mdl.name}, rating ${withCommas(s.rating)}, ${s.votes} votes`,
-                    )
-                    .style({
-                      height: 28,
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      gap: 10,
-                    })
-                    .children(
-                      h.text
-                        .style({ ...smallMuted, width: 16, textAlign: 'center' })
-                        .children(String(i + 1)),
-                      h.text
-                        .prop('numberOfLines', 1)
-                        .style({ ...bodyTextStyle, fontWeight: '500', flex: 1 })
-                        .children(mdl.name),
-                      h.view.style({ width: 32 }).children(
-                        h.view.style({
-                          height: 4,
-                          width: barWidth(s.rating),
-                          borderRadius: 2,
-                          backgroundColor: nativeColor(mdl.dot),
-                        }),
-                      ),
-                      h.text
-                        .style({
-                          ...bodyTextStyle,
-                          fontWeight: '500',
-                          fontVariant: ['tabular-nums'],
-                          minWidth: 44,
-                          textAlign: 'right',
-                        })
-                        .children(
-                          RollingNumber(h, {
-                            key: `rating-${s.id}`,
-                            text: withCommas(s.rating),
-                          }),
-                        ),
-                    );
-                }),
-              ),
+            StatusBody(h, {
+              status: props.status,
+              errorMessage: props.errorMessage,
+              retry: props.canRetry ? Message.Retried() : undefined,
+              empty: props.empty,
+              isEmpty: props.standings.length === 0,
+              labels: l,
+              rows: 5,
+              ready: leaderboard,
+            }),
             h.view
               .style({
+                minHeight: nativeMetrics.controlHeight,
                 flexDirection: 'row',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                gap: 12,
+                gap: sp * 3,
               })
               .children(
-                h.text.style(bodyTextStyle).children('Hide model names until I vote'),
+                h.text.style({ ...label, flexShrink: 1 }).children(l.hideNames),
                 Switch(h, {
                   key: 'arena-hide',
                   checked: model.hide,
                   onCheckedChange: (hide) => Message.HideChanged({ hide }),
-                  label: 'Hide model names until I vote',
+                  label: l.hideNames,
                 }),
               ),
           ),
-        h.view.style({ padding: 16, gap: 12 }).children(
-          h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 10 }).children(
-            Input(h, { disabled: live })
-              .prop('accessibilityLabel', 'Prompt')
-              .prop('placeholder', 'Write a prompt for both models')
-              .style({ flex: 1, height: 40 })
-              .value(model.prompt)
-              .on('input', ({ value }: { readonly value: string }) => Message.Typed({ value })),
-            Button(h, {
-              variant: 'primary',
-              disabled: !live && model.prompt.trim() === '',
-              onPress: live ? Message.Stopped() : Message.Ran(),
-            })
-              .key('arena-run')
-              .prop('accessibilityLabel', live ? 'Stop' : 'Run')
-              .children(
-                live
-                  ? h.view.style({
-                      width: 10,
-                      height: 10,
-                      borderRadius: 2,
-                      backgroundColor: theme.onAccent,
-                    })
-                  : Icon(h, { icon: Play, size: 14, color: theme.onAccent }),
-                live ? 'Stop' : 'Run',
-              ),
-          ),
-          h.view
-            .prop('accessibilityLabel', 'Example prompts')
-            .style({ flexDirection: 'row', flexWrap: 'wrap', gap: 8 })
-            .children(
-              ARENA_PRESETS.map((p, i) => {
-                const matched = model.prompt === p.prompt;
-                return Pressable(h, {
-                  onPress: Message.Preset({ index: i }),
-                  props: { disabled: live, pressedStyle: { opacity: 0.85 } },
-                })
-                  .key(`preset-${i}`)
-                  .prop('accessible', true)
-                  .prop('accessibilityRole', 'button')
-                  .prop('accessibilityLabel', p.label)
-                  .prop('accessibilityState', { selected: matched, disabled: live })
-                  .style({
-                    height: 32,
-                    paddingHorizontal: 12,
-                    borderRadius: 8,
-                    borderWidth: 1,
-                    borderColor: theme.line,
-                    backgroundColor: matched ? theme.press : 'transparent',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    opacity: live ? 0.5 : 1,
-                  })
-                  .children(
-                    h.text
-                      .style({
-                        ...bodyTextStyle,
-                        fontWeight: '600',
-                        color: matched ? theme.fgMuted : theme.fg,
-                      })
-                      .children(p.label),
-                  );
+        h.view.style({ padding: sp * 4, gap: sp * 3 }).children(
+          h.view.style({ flexDirection: 'row', alignItems: 'flex-end', gap: sp * 3 }).children(
+            h.view.style({ flex: 1, minWidth: 0 }).children(
+              Field(h, {
+                label: l.prompt,
+                children: Input(h, { disabled: live })
+                  .prop('placeholder', l.placeholder)
+                  .value(model.prompt)
+                  .on('input', ({ value }: { readonly value: string }) => Message.Typed({ value }))
+                  .on('submit', Message.Ran()),
               }),
             ),
-          card(0),
-          card(1),
+            Button(h, {
+              variant: 'primary',
+              icon: live ? Square : Play,
+              label: live ? l.stop : l.run,
+              disabled: !live && model.prompt.trim() === '',
+              onPress: live ? Message.Stopped() : Message.Ran(),
+            }).key('arena-run'),
+          ),
+          props.presets.length === 0
+            ? undefined
+            : h.view
+                .prop('accessibilityLabel', l.examples)
+                .style({ flexDirection: 'row', flexWrap: 'wrap', gap: sp * 2 })
+                .children(
+                  props.presets.map((p, i) => {
+                    const matched = model.prompt === p.prompt;
+                    return Pressable(h, {
+                      onPress: Message.Preset({ index: i }),
+                      props: { disabled: live, pressedStyle: { backgroundColor: theme.press } },
+                    })
+                      .key(`preset-${i}`)
+                      .prop('accessible', true)
+                      .prop('accessibilityRole', 'button')
+                      .prop('accessibilityLabel', p.label)
+                      .prop('accessibilityState', { selected: matched, disabled: live })
+                      .style({
+                        minHeight: nativeMetrics.controlHeight,
+                        paddingHorizontal: sp * 3,
+                        borderRadius: nativeMetrics.radiusControl,
+                        borderWidth: nativeMetrics.hairline,
+                        borderColor: theme.line,
+                        backgroundColor: matched ? theme.press : 'transparent',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        opacity: live ? 0.5 : 1,
+                      })
+                      .children(h.text.style({ ...label, fontWeight: '500' }).children(p.label));
+                  }),
+                ),
+          card('a'),
+          card('b'),
           h.view
             .style({
               flexDirection: 'row',
+              flexWrap: 'wrap',
               alignItems: 'center',
               justifyContent: 'space-between',
-              gap: 10,
+              gap: sp * 3,
             })
             .children(
               Button(h, {
                 variant: 'ghost',
-                disabled: !started || live,
+                icon: RotateCcw,
+                label: l.runAgain,
+                disabled: round === null || live,
                 onPress: Message.Ran(),
-              })
-                .key('arena-retry')
-                .children(Icon(h, { icon: RotateCcw, size: 16, color: theme.fg }), 'Retry'),
-              model.vote === ''
+              }).key('arena-again'),
+              props.vote === null
                 ? h.view
-                    .prop('accessibilityLabel', 'Vote')
-                    .style({ flexDirection: 'row', alignItems: 'center', gap: 8 })
+                    .prop('accessibilityLabel', l.vote)
+                    .style({
+                      flexDirection: 'row',
+                      flexWrap: 'wrap',
+                      alignItems: 'center',
+                      gap: sp * 2,
+                    })
                     .children(
-                      voteButton('a', 'A is better'),
-                      voteButton('tie', 'Tie'),
-                      voteButton('b', 'B is better'),
+                      voteButton('a', l.aBetter),
+                      voteButton('tie', l.tie),
+                      voteButton('b', l.bBetter),
                     )
                 : Button(h, {
-                    variant: 'primary',
+                    variant: 'secondary',
+                    label: l.nextRound,
                     onPress: Message.NextRound(),
-                  })
-                    .key('arena-next')
-                    .children('Next round'),
+                  }).key('arena-next'),
             ),
-          verdict === ''
-            ? undefined
-            : h.text.style({ ...bodyTextStyle, color: theme.fgMuted }).children(verdict),
+          h.text
+            .prop('accessibilityLiveRegion', 'polite')
+            .style({ ...label, color: theme.fgMuted })
+            .children(v.verdict === '' ? v.announcement : v.verdict),
         ),
       );
   },
 });
 
 /**
- * Model arena: send one prompt to two hidden models, vote for the better answer,
- * then see who wrote each.
+ * Model arena: send one prompt to two hidden models, vote for the better
+ * answer, then see who wrote each. The caller runs the round and keeps the
+ * leaderboard.
  */
-export function BlockModelArena<M>(h: ThemedH<M>, options: BlockModelArenaOptions = {}) {
+export function BlockModelArena<M>(h: ThemedH<M>, options: BlockModelArenaOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: {
-      ...(options.className === undefined ? {} : { className: options.className }),
-      ...(options.wordMs === undefined ? {} : { wordMs: options.wordMs }),
-    },
+    props: blockModelArenaProps(options),
+    onEmit: blockModelArenaEmit(options),
   });
 }

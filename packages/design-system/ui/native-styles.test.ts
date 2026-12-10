@@ -126,7 +126,7 @@ const expected = (t: NativePalette) => {
     secureTextEntry: false,
     editable: !disabled,
     maxLength: 200,
-    placeholderTextColor: t.fgMuted,
+    placeholderTextColor: disabled ? t.disabledFg : t.fgMuted,
     height: 36,
     minWidth: 0,
     width: '100%',

@@ -68,20 +68,21 @@ export function CheckboxGroup<M, R = never>(h: Html.H<M>, options: CheckboxGroup
               .checked(selected)
               .disabled(option.disabled === true)
               .on('change', () => checkboxSelection(options, option)),
-            h.span
-              .class(stylex.props(checks.lifted, checks.copy).className)
-              .children(
-                h.span
-                  .id(`${inputId}-label`)
-                  .class(stylex.props(checks.label).className)
-                  .children(checkboxContent(option.label)),
-                description.length
-                  ? h.span
-                      .id(`${inputId}-description`)
-                      .class(stylex.props(checks.description).className)
-                      .children(description)
-                  : null,
-              ),
+            h.span.class(stylex.props(checks.lifted, checks.copy).className).children(
+              h.span
+                .id(`${inputId}-label`)
+                .class(stylex.props(checks.label, option.disabled && checks.disabledText).className)
+                .children(checkboxContent(option.label)),
+              description.length
+                ? h.span
+                    .id(`${inputId}-description`)
+                    .class(
+                      stylex.props(checks.description, option.disabled && checks.disabledText)
+                        .className,
+                    )
+                    .children(description)
+                : null,
+            ),
           );
       }),
     );
