@@ -51,16 +51,19 @@ export function CheckboxGroup<M, R = never>(h: ThemedH<M>, options: CheckboxGrou
                   })
                 : null,
             ),
-            h.view
-              .style(styles.copy.view)
-              .children(
-                h.text
-                  .style({ ...styles.label.text, ...(disabled && styles.disabled.text) })
-                  .children(checkboxContent(option.label)),
-                description.length
-                  ? h.text.style(styles.description.text).children(description)
-                  : null,
-              ),
+            h.view.style(styles.copy.view).children(
+              h.text
+                .style({ ...styles.label.text, ...(disabled && styles.disabled.text) })
+                .children(checkboxContent(option.label)),
+              description.length
+                ? h.text
+                    .style({
+                      ...styles.description.text,
+                      ...(disabled && styles.disabledText.text),
+                    })
+                    .children(description)
+                : null,
+            ),
           );
       }),
     );

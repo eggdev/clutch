@@ -29,7 +29,11 @@ export const specialty = stylex.create({
       ':focus-visible': color.fg,
     },
     backgroundColor: { default: color.bg, ':disabled': color.disabled },
-    color: { default: color.fg, '::placeholder': color.fgMuted, ':disabled': color.disabledFg },
+    color: {
+      default: color.fg,
+      '::placeholder': { default: color.fgMuted, ':disabled': color.disabledFg },
+      ':disabled': color.disabledFg,
+    },
     cursor: { default: null, ':disabled': 'not-allowed' },
     fontSize: 'calc(var(--spacing) * 3.5)',
     fontFamily: font.sans,

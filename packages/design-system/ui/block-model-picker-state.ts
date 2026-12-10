@@ -1,9 +1,12 @@
+import { modelSlot } from '@repo/design-system/ui/block-ai-options';
 import {
-  contextText,
-  dollars,
-  pickerModelOf,
-} from '@repo/design-system/ui/block-model-picker-data';
-import { effortOf } from '@repo/design-system/ui/block-reply-data';
+  blockStatusProps,
+  fill,
+  statusProps,
+  withLabels,
+} from '@repo/design-system/ui/block-analytics';
+import { blockModelPickerLabels } from '@repo/design-system/ui/block-model-picker-options';
+import type { BlockModelPickerOptions } from '@repo/design-system/ui/block-model-picker-options';
 import { Schema } from 'effect';
 import { Component, UiSchema } from 'effect/ui';
 
@@ -11,48 +14,95 @@ export const BlockModelPickerMessage = UiSchema.TaggedEnum({
   Opened: { open: Schema.Boolean },
   PickedModel: { id: Schema.String },
   PickedEffort: { id: Schema.String },
+  Retried: {},
+});
+
+const Events = UiSchema.TaggedEnum({
+  ModelChanged: { id: Schema.String },
+  EffortChanged: { id: Schema.String },
+  RetryAsked: {},
+});
+
+const modelSchema = Schema.Struct({
+  id: Schema.String,
+  name: Schema.String,
+  maker: Schema.String,
+  blurb: Schema.String,
+  contextTokens: Schema.Number,
+  inputPrice: Schema.Number,
+  outputPrice: Schema.Number,
 });
 
 export const blockModelPickerSpec = {
   name: 'DesignSystemBlockModelPicker',
-  props: Schema.Struct({ className: Schema.optional(Schema.String) }),
-  model: Schema.Struct({
-    open: Schema.Boolean,
+  props: Schema.Struct({
+    className: Schema.optional(Schema.String),
+    title: Schema.String,
+    models: Schema.Array(modelSchema),
+    efforts: Schema.Array(
+      Schema.Struct({ id: Schema.String, label: Schema.String, note: Schema.String }),
+    ),
     modelId: Schema.String,
     effort: Schema.String,
+    currency: Schema.String,
+    note: Schema.String,
+    pending: Schema.Boolean,
+    ...blockStatusProps,
   }),
+  model: Schema.Struct({ open: Schema.Boolean }),
   message: BlockModelPickerMessage,
+  events: Events,
 } as const;
 
-const definition = Component.define(blockModelPickerSpec);
-const Message = BlockModelPickerMessage;
-
-const state = {
-  init: definition.init(() => ({
-    open: false,
-    modelId: 'juniper-3',
-    effort: 'medium',
-  })),
-  update: definition.update({
-    Opened: ($, { open }) => $.evolve({ open }),
-    // Picking a model closes the list; picking an effort leaves it open.
-    PickedModel: ($, { id }) => $.evolve({ modelId: id, open: false }),
-    PickedEffort: ($, { id }) => $.evolve({ effort: id }),
-  }),
-};
-
+type Props = typeof blockModelPickerSpec.props.Type;
 type Model = typeof blockModelPickerSpec.model.Type;
-type Update = Component.Update<
-  Model,
-  typeof Message.Type,
-  never,
-  typeof blockModelPickerSpec.props.Type
->;
+type Message = typeof BlockModelPickerMessage.Type;
+type Update = Component.Update<Model, Message, typeof Events.Type, Props>;
 
-const blockModelPickerStateRaw = {
-  init: state.init,
-  update: ($: Update, message: typeof Message.Type) => state.update($, message),
+const definition = Component.define(blockModelPickerSpec);
+
+const update = definition.update({
+  Opened: ($, { open }) => $.evolve({ open }),
+  // Picking a model closes the list; picking an effort leaves it open to compare.
+  // While a save is in flight, neither pick acts or closes the list.
+  PickedModel: ($, { id }) => {
+    if ($.props.pending) {
+      return $.model;
+    }
+    return id === $.props.modelId
+      ? $.evolve({ open: false })
+      : $.evolve({ open: false }).emit(Events.ModelChanged({ id }));
+  },
+  PickedEffort: ($, { id }) =>
+    $.props.pending || id === $.props.effort ? $.model : $.emit(Events.EffortChanged({ id })),
+  Retried: ($) => $.emit(Events.RetryAsked()),
+});
+
+export const blockModelPickerState = {
+  init: definition.init((): Model => ({ open: false })),
+  update: ($: Update, message: Message) => update($, message),
 };
+
+/** What `BlockModelPicker(h, options)` hands the component as props. */
+export const blockModelPickerProps = <M>(options: BlockModelPickerOptions<M>): Props => ({
+  ...(options.className === undefined ? {} : { className: options.className }),
+  title: options.title,
+  models: options.models,
+  efforts: options.efforts,
+  modelId: options.modelId,
+  effort: options.effort,
+  currency: options.currency ?? 'USD',
+  note: options.note ?? '',
+  pending: options.pending === true,
+  ...statusProps(options),
+});
+
+/** The options' callbacks, bound to the component's events. */
+export const blockModelPickerEmit = <M>(options: BlockModelPickerOptions<M>) => ({
+  ModelChanged: ({ id }: { readonly id: string }) => options.onModelChange?.(id),
+  EffortChanged: ({ id }: { readonly id: string }) => options.onEffortChange?.(id),
+  RetryAsked: () => options.onRetry?.(),
+});
 
 export type PickerStat = {
   readonly key: string;
@@ -61,29 +111,39 @@ export type PickerStat = {
   readonly sub: string;
 };
 
-/** Derived view model for `BlockModelPicker`, shared by web and native. */
-export function blockModelPickerView(model: Model) {
-  const mdl = pickerModelOf(model.modelId);
-  const eff = effortOf(model.effort);
+/** What both views read: the words, the chosen model and effort, the makers and the figures. */
+export function blockModelPickerView(props: Props) {
+  const l = withLabels(blockModelPickerLabels, props.labels);
+  const mdl = props.models.find((m) => m.id === props.modelId) ?? props.models[0];
+  const eff = props.efforts.find((e) => e.id === props.effort) ?? props.efforts[0];
+  const makers = [...new Set(props.models.map((m) => m.maker))];
+  const money = new Intl.NumberFormat(props.locale, {
+    style: 'currency',
+    currency: props.currency,
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+  const tokens = new Intl.NumberFormat(props.locale, { notation: 'compact' });
+  const context = mdl === undefined ? '' : tokens.format(mdl.contextTokens);
+  const input = mdl === undefined ? '' : money.format(mdl.inputPrice);
+  const output = mdl === undefined ? '' : money.format(mdl.outputPrice);
+  const effortLabel = eff?.label ?? '';
   const stats: ReadonlyArray<PickerStat> = [
-    { key: 'context', label: 'Context', value: contextText(mdl.context), sub: 'tokens' },
-    { key: 'input', label: 'Input', value: dollars(mdl.input), sub: 'per million tokens' },
-    { key: 'output', label: 'Output', value: dollars(mdl.output), sub: 'per million tokens' },
-    { key: 'effort', label: 'Effort', value: eff.label, sub: eff.note },
+    { key: 'context', label: l.context, value: context, sub: l.tokens },
+    { key: 'input', label: l.input, value: input, sub: l.perMillion },
+    { key: 'output', label: l.output, value: output, sub: l.perMillion },
+    { key: 'effort', label: l.effort, value: effortLabel, sub: eff?.note ?? '' },
   ];
-  const announcement = `${mdl.name}, ${eff.label} effort. Context ${contextText(mdl.context)} tokens. Input ${dollars(mdl.input)} and output ${dollars(mdl.output)} per million tokens.`;
-  return { mdl, eff, stats, announcement };
+  const named = { model: mdl?.name ?? '', effort: effortLabel };
+  return {
+    l,
+    mdl,
+    eff,
+    makers,
+    stats,
+    slotOf: (id: string) => modelSlot(props.models, id),
+    trigger: fill(l.trigger, named),
+    about: mdl === undefined ? '' : `${fill(l.about, { ...named, maker: mdl.maker })} ${mdl.blurb}`,
+    announcement: fill(l.announcement, { ...named, context, input, output }),
+  };
 }
-
-type BlockModelPickerStateUpdate = Component.Update<
-  typeof blockModelPickerSpec.model.Type,
-  typeof blockModelPickerSpec.message.Type,
-  never,
-  typeof blockModelPickerSpec.props.Type
->;
-
-export const blockModelPickerState = {
-  ...blockModelPickerStateRaw,
-  update: ($: BlockModelPickerStateUpdate, message: typeof blockModelPickerSpec.message.Type) =>
-    blockModelPickerStateRaw.update($, message),
-};

@@ -8,9 +8,9 @@ const text12 = 'calc(var(--spacing) * 3)';
 export const blockMagicLinkWeb = stylex.create({
   card: {
     marginInline: 'auto',
-    minHeight: '32.8rem',
+    minHeight: 'calc(var(--spacing) * 132)',
     width: '100%',
-    maxWidth: '24rem',
+    maxWidth: 'var(--container-sm)',
     borderRadius: radius2xl,
     borderWidth: 1,
     borderStyle: 'solid',
@@ -31,13 +31,13 @@ export const blockMagicLinkWeb = stylex.create({
     height: space[9],
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: '10px',
+    borderRadius: 'calc(var(--spacing) * 2.5)',
     backgroundColor: color.successFill,
     color: color.onAccent,
   },
   logoIcon: {
-    width: '18px',
-    height: '18px',
+    width: 'calc(var(--spacing) * 4.5)',
+    height: 'calc(var(--spacing) * 4.5)',
   },
   title: {
     margin: 0,
@@ -45,7 +45,7 @@ export const blockMagicLinkWeb = stylex.create({
     fontSize: text.title,
     lineHeight: space[7],
     fontWeight: weight.medium,
-    letterSpacing: '-0.015em',
+    letterSpacing: 'var(--tracking-tight)',
     color: color.fg,
     outlineStyle: 'none',
   },
@@ -65,7 +65,7 @@ export const blockMagicLinkWeb = stylex.create({
     fontWeight: weight.medium,
     color: color.fg,
   },
-  ledeMax: { maxWidth: '20rem' },
+  ledeMax: { maxWidth: 'calc(var(--spacing) * 80)' },
   methods: {
     display: 'flex',
     flexDirection: 'column',
@@ -77,8 +77,8 @@ export const blockMagicLinkWeb = stylex.create({
     fontWeight: weight.semibold,
   },
   btnIcon: {
-    width: '14px',
-    height: '14px',
+    width: 'calc(var(--spacing) * 3.5)',
+    height: 'calc(var(--spacing) * 3.5)',
     flexShrink: 0,
   },
   divider: {
@@ -90,7 +90,7 @@ export const blockMagicLinkWeb = stylex.create({
     color: color.fgMuted,
   },
   dividerLine: {
-    height: '1px',
+    height: 'var(--spacing-hairline)',
     flexGrow: 1,
     flexShrink: 1,
     flexBasis: '0%',
@@ -99,12 +99,12 @@ export const blockMagicLinkWeb = stylex.create({
   field: {
     display: 'flex',
     flexDirection: 'column',
-    marginTop: '1.4375rem',
+    marginTop: 'calc(var(--spacing) * 6)',
   },
   fieldLabel: {
     marginBottom: space[2],
     fontSize: text14,
-    lineHeight: 1,
+    lineHeight: 'var(--text-label--line-height)',
     fontWeight: weight.medium,
     color: color.fg,
   },
@@ -115,7 +115,7 @@ export const blockMagicLinkWeb = stylex.create({
   fieldMsg: {
     margin: 0,
     minHeight: space[5],
-    paddingTop: '0.375rem',
+    paddingTop: 'calc(var(--spacing) * 1.5)',
     fontSize: text12,
     lineHeight: space[4],
     color: color.fgMuted,
@@ -133,11 +133,11 @@ export const blockMagicLinkWeb = stylex.create({
     fontWeight: weight.medium,
     color: color.fg,
     textDecorationLine: 'underline',
-    textUnderlineOffset: '4px',
+    textUnderlineOffset: 'calc(var(--spacing) * 1)',
     cursor: 'pointer',
   },
   submitBtn: {
-    marginTop: '0.9375rem',
+    marginTop: 'calc(var(--spacing) * 4)',
     width: '100%',
   },
   legal: {
@@ -150,7 +150,7 @@ export const blockMagicLinkWeb = stylex.create({
   legalLink: {
     color: 'inherit',
     textDecorationLine: 'underline',
-    textUnderlineOffset: '4px',
+    textUnderlineOffset: 'calc(var(--spacing) * 1)',
   },
   envelopeWrap: {
     display: 'flex',
@@ -158,8 +158,11 @@ export const blockMagicLinkWeb = stylex.create({
     paddingTop: space[3],
   },
   envelopeSvg: {
-    width: '6rem',
-    height: '4.5rem',
+    width: 'calc(var(--spacing) * 24)',
+    height: 'calc(var(--spacing) * 18)',
+  },
+  sentAlert: {
+    marginTop: space[4],
   },
   notice: {
     margin: 0,
@@ -204,10 +207,7 @@ export const blockMagicLinkWeb = stylex.create({
     color: color.successFg,
   },
   doneIcon: {
-    width: '20px',
-    height: '20px',
-  },
-  restartBtn: {
-    marginTop: space[6],
+    width: 'calc(var(--spacing) * 5)',
+    height: 'calc(var(--spacing) * 5)',
   },
 });

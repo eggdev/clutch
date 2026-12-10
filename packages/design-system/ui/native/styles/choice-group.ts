@@ -83,6 +83,7 @@ export const choice = (t: NativePalette) =>
       text: {},
     },
     label: { view: { position: 'relative', zIndex: 1 }, text: {} },
+    disabledText: { view: {}, text: { color: t.disabledFg } },
     disabled: {
       view: { backgroundColor: t.disabled, borderColor: t.line },
       text: { color: t.disabledFg },

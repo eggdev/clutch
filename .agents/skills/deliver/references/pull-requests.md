@@ -116,7 +116,8 @@ A change to a file that a user can see shows its screens in the PR body. The
   and native app source, each feature's `web/` and `native/` folders and
   `packages/design-system/ui/`.
 - `exclude`: globs that `paths` matches but a user cannot see. The default
-  leaves out tests, specs, stories, screenshot baselines and Markdown.
+  leaves out tests, specs, stories, screenshot baselines, Markdown and
+  component metadata (`*.meta.ts`).
 - `gate`: `enforce`, the default, `observe` or `off`.
 - `modes`: the appearance modes that `snap` captures, `[light, dark]` or one
   of them. Without it, the theme decides, as
@@ -164,7 +165,11 @@ one line in the section: `Screens: none (<reason>)`. `open` keeps that line.
 body file has neither screens nor that line.
 
 `pr status` shows the screens state, and `pr merge` refuses a visible change
-whose section has neither screens of its head nor a reason. Under `observe`,
+whose section has neither screens of its head nor a reason. Screens of an
+earlier head still count when no file a user can see changed from that head to
+the PR's head, such as after a push of docs, tests or metadata. GitHub's compare
+reads that diff, and the earlier head must be an ancestor of the head.
+`pr status` then names the head that the screens show. Under `observe`,
 `merge` prints that it would refuse, and goes on.
 
 ### Direction
