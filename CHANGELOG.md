@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.48.0 (2026-12-10)
+
+### Features
+
+- feat(design-system): magic link takes data and emits intents
+- feat(design-system): the model picker, model arena and lead scoring blocks take their data and report each intent
+- feat(screens): accept screens of an earlier head when no visible file changed since
+
+### Fixes and maintenance
+
+- fix(design-system): dim the secondary text of a disabled control
+
 ## 2.47.1 (2026-12-10)
 
 ### Fixes and maintenance
