@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.50.0 (2026-12-11)
+
+### Features
+
+- feat(ci): add host gate, Spark runner routing, merge driver & backoff
+- feat(local-ci): add Nx HTTP remote cache and unified JIT runner pool
+
 ## 2.49.1 (2026-12-11)
 
 ### Fixes and maintenance
