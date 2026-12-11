@@ -83,7 +83,9 @@ test('atLargestText puts the old font size back when the run throws', async () =
   const failure = new Error('The run failed.');
   const result = await atLargestText(page, () => {
     throw failure;
-  }).catch((error: unknown) => error);
+  })
+    .then(() => null)
+    .catch((error: unknown) => error);
   expect(result).toBe(failure);
   expect(await page.evaluate(() => document.documentElement.style.fontSize)).toBe('');
   await close();
