@@ -159,6 +159,8 @@ function buildRunnerArgs(
   const args = [
     ...`run --rm -i --name ${name} --label spark-ci=1 --privileged`.split(' '),
     ...`--cpus ${cpus} --memory ${mem} --memory-swap ${mem} --shm-size ${shm}`.split(' '),
+    '--mount',
+    'type=volume,dst=/var/lib/docker',
   ];
   if (config.docker_network) {
     args.push('--network', config.docker_network);
@@ -199,9 +201,11 @@ export function createRunnerPool(overrides: Partial<RunnersIo> = {}) {
   const io: RunnersIo = { ...defaultIo, ...overrides };
   const etags = new Map<string, string>();
   const cached = new Map<string, unknown[]>();
-  const activeSlots = new Map<number, Promise<void>>();
-  const claimedJobs = new Map<number, number>();
+  const activeSlots = new Map<number, { repo: string; done: Promise<void> }>();
   const lastCleanup = new Map<string, number>();
+
+  const activeForRepo = (repo: string) =>
+    [...activeSlots.values()].filter((s) => s.repo === repo).length;
 
   async function pruneOffline(repo: string, token: string, prefix: string) {
     if (io.now() - (lastCleanup.get(repo) ?? 0) < 60_000) {
@@ -240,7 +244,8 @@ export function createRunnerPool(overrides: Partial<RunnersIo> = {}) {
       (d) => (d as { workflow_runs?: WorkflowRun[] })?.workflow_runs ?? [],
     );
     const allowed = new Set(rc.labels);
-    const out: QueuedJob[] = [];
+    const queued: QueuedJob[] = [];
+    let inProgress = 0;
     for (const run of runs.filter((r) => r.status === 'queued' || r.status === 'in_progress')) {
       const jobs = await fetchCached<WorkflowJob>(
         token,
@@ -248,13 +253,13 @@ export function createRunnerPool(overrides: Partial<RunnersIo> = {}) {
         (d) => (d as { jobs?: WorkflowJob[] })?.jobs ?? [],
       );
       for (const job of jobs) {
-        if (
-          job.status === 'queued' &&
-          !claimedJobs.has(job.id) &&
-          job.labels.length > 0 &&
-          job.labels.every((l) => allowed.has(l))
-        ) {
-          out.push({
+        if (job.labels.length === 0 || !job.labels.every((l) => allowed.has(l))) {
+          continue;
+        }
+        if (job.status === 'in_progress') {
+          inProgress += 1;
+        } else if (job.status === 'queued') {
+          queued.push({
             repo,
             rc,
             job,
@@ -264,31 +269,25 @@ export function createRunnerPool(overrides: Partial<RunnersIo> = {}) {
         }
       }
     }
-    return out;
+    queued.sort((a, b) => a.tier - b.tier || a.createdAt.localeCompare(b.createdAt));
+    const unclaimedBooting = Math.max(0, activeForRepo(repo) - inProgress);
+    return queued.slice(0, Math.max(0, queued.length - unclaimedBooting));
   }
 
-  async function launchSlot(
+  async function runInSlot(
     slot: number,
     args: string[],
     jitConfig: string,
     extraEnv: globalThis.Record<string, string>,
-    jobId: number,
   ) {
     try {
       await io.spawnRunner(args, `${jitConfig}\n`, extraEnv);
     } finally {
       activeSlots.delete(slot);
-      claimedJobs.delete(jobId);
     }
   }
 
   async function poll(config: RunnersConfig, token: string) {
-    const now = io.now();
-    for (const [id, until] of claimedJobs) {
-      if (until <= now) {
-        claimedJobs.delete(id);
-      }
-    }
     const candidates: QueuedJob[] = [];
     for (const [repo, rc] of Object.entries(config.repos)) {
       try {
@@ -325,20 +324,19 @@ export function createRunnerPool(overrides: Partial<RunnersIo> = {}) {
         hasMirror: io.exists(path.join(cacheBase, 'mirrors', `${item.repo}.git`)),
       });
       await Promise.all(built.hostDirs.map((d) => io.mkdir(d)));
-      claimedJobs.set(item.job.id, io.now() + 120_000);
       console.log(`runners: slot ${slot} launching ${item.repo} job=${item.job.id} (${name})`);
       const extraEnv = nxToken ? { NX_SELF_HOSTED_REMOTE_CACHE_ACCESS_TOKEN: nxToken } : {};
-      activeSlots.set(
-        slot,
-        launchSlot(slot, built.args, jit.encoded_jit_config, extraEnv, item.job.id),
-      );
+      activeSlots.set(slot, {
+        repo: item.repo,
+        done: runInSlot(slot, built.args, jit.encoded_jit_config, extraEnv),
+      });
     }
   }
 
   return {
     poll,
     activeCount: () => activeSlots.size,
-    idle: () => Promise.all(activeSlots.values()),
+    idle: () => Promise.all([...activeSlots.values()].map((s) => s.done)),
   };
 }
 
