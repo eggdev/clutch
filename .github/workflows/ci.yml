@@ -7,7 +7,7 @@ name: CI
 # docs/contributing/delivery.md#checks and decision record 0016.
 on:
   pull_request:
-    types: [opened, synchronize, reopened, edited]
+    types: [opened, synchronize, reopened]
   push:
     branches: [main]
   # Runs validate on a branch head that no pull_request event checked, such as
