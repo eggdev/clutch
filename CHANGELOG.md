@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.50.3 (2026-12-11)
+
+### Fixes and maintenance
+
+- Stop PR body edits from cancelling in-flight CI runs.
+
 ## 2.50.2 (2026-12-11)
 
 ### Fixes and maintenance
